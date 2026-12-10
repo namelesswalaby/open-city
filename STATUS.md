@@ -1,8 +1,8 @@
-Written 2026-12-10 06:46 by `tools/manage.py` from `origin/main` (7c16e48), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 06:57 by `tools/manage.py` from `origin/main` (9c3639f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-10 06:46
+ROUNDS: 2 at 2026-12-10 06:57
 - **4 waits on Claudia over 2 h** (the oldest: the PC (Claude) watcher · [ask] the top of the PC's queue was started ...) · since 2026-12-09 07:01 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (bus) · since Iteration 553 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 
@@ -33,26 +33,26 @@ ROUNDS: 2 at 2026-12-10 06:46
 ## Who is doing what
 
 - **Mac** · Bea · (serves M1.2) Standing still is slow: about 110 bodies awake and scripts 20 to 41 ms with nothing ... · since 06:45
-- **Mac 2** · Bea · (serves M1.2) The lag recorder says "on foot, 0 km/h" on a moving train (walaby's 28-minute train ... · since 06:40
+- **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 744 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 740 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 755 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 751 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
 - **Mac**: busy · in hand: (serves M1.2) Standing still is slow: about 110 bodies ...
-- **Mac 2**: busy · in hand: (serves M1.2) The lag recorder says "on foot, 0 km/h" on a ...
-- **Mac 3**: **idle 899 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2675 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2681 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2771 min** · idle since 08:34 (its last session ended)
+- **Mac 2**: busy · idle since 06:56 (its last session ended)
+- **Mac 3**: **idle 910 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2686 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2692 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2782 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
-**Next for the Mac:** [bea] (alongside) (serves M1.2) The lag recorder says "on foot, 0 km/h" on a mov · [bea] (alongside) (serves M1.1) The robot player, at its smallest (Ada's idea 1, · [bea] (serves M1.2) Standing still is slow: about 110 bodies awake and scripts 2 · [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam
+**Next for the Mac:** [bea] (alongside) (serves M1.1) The robot player, at its smallest (Ada's idea 1, · [bea] (serves M1.2) Standing still is slow: about 110 bodies awake and scripts 2 · [bea] (play fix) (serves M1.7) Walkers and cars in the wrong proportion, the sam
 
 **Next for the PC:** [bea] (red) The PC verifier's `trench` check is red on its own verdict count (Ve · [bea] (alongside) (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-1
 
@@ -73,7 +73,7 @@ ROUNDS: 2 at 2026-12-10 06:46
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (24 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (15 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (14 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (13 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (14 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -84,15 +84,15 @@ ROUNDS: 2 at 2026-12-10 06:46
 
 ## In hand
 
-- PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (11 h)
-- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (11 h)
-- Mac 2 · item 397: (serves M1.2) The lag recorder says "on foot, 0 km/h" on a m · since 06:40
+- PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (12 h)
+- PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (12 h)
 - Mac · item 398: (serves M1.2) Standing still is slow: about 110 bodies awake · since 06:45
 - **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 06:56 · Iteration 560: the lag recorder says "aboard the <line> train" and the train's speed on a  · the Mac (builder)
 - 06:39 · Iteration 559 (2026-12-10 06:39): messages have a clock: an `[ask]` unanswered for 24 hour · the Mac (builder, the sweep covers it)
 - 06:38 · Iteration 558 (2026-12-10 06:37): `metro_sound` was red once because a train left the map  · the Mac (builder, the sweep covers it)
 - 06:33 · Iteration 557 (2026-12-10 06:33): `policeguns` was red now and then, and not because of It · the Mac (builder, the sweep covers it)
@@ -168,31 +168,31 @@ ROUNDS: 2 at 2026-12-10 06:46
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $6.90
-- In all: $6.90, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (opus, mac): $8.61
+- In all: $8.61, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 65.0% used (last reading 2026-12-10 06:39); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 0.0% ($6.90); rate 0.062% a dollar, measured from 384 readings.
+- Weekly, all models: about 65.0% used (last reading 2026-12-10 06:56); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 0.0% ($8.61); rate 0.062% a dollar, measured from 385 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 06:39", "rate": 0.0616, "share": 8.45, "source": "measured from 384 readings", "spent": 0.0, "usd_today": 6.9, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 06:56", "rate": 0.0617, "share": 8.45, "source": "measured from 385 readings", "spent": 0.0, "usd_today": 8.61, "week": 65.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:46)
+## Process (today since 00:00, measured to the newest commit, 06:56)
 
-- **Mac**: 366 min idle with an item it may take in the queue, of 406 min watched (longest 361 min, from 00:00)
-- **Mac 2**: 3 min idle with an item it may take in the queue, of 406 min watched (longest 1 min, from 06:00)
-- **Mac 3**: 0 min idle with an item it may take in the queue, of 406 min watched
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 406 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 406 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 406 min watched
+- **Mac**: 367 min idle with an item it may take in the queue, of 417 min watched (longest 361 min, from 00:00)
+- **Mac 2**: 3 min idle with an item it may take in the queue, of 417 min watched (longest 1 min, from 06:00)
+- **Mac 3**: 0 min idle with an item it may take in the queue, of 417 min watched
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 417 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 417 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 417 min watched
 
-Items unclaimed over 10 minutes after they were queued: 9 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 12 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (7 of 7 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (8 of 8 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -201,10 +201,11 @@ Sessions that ended without a landed entry (7 of 7 builder and architect session
 - Mac, 06:39-06:39, builder: The sweep: `bakefiles` went red
 - Mac 2, 06:00-06:07, builder: (red) A check item was run by Bea, claimed by the watcher, and its claim left
 - Mac 2, 06:36-06:39, builder: Plan step 5: messages have a clock
+- Mac 2, 06:40-06:56, builder: The lag recorder says "on foot, 0 km/h" on a moving train
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $6.90 over 6 landed Iteration entries: $1.15 each, of which builders and architects $1.15 each
+- The Mac: $8.61 over 7 landed Iteration entries: $1.23 each, of which builders and architects $1.23 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
