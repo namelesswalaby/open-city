@@ -103,7 +103,8 @@ def command(c, wt, port, gd, broken=False):
         return [a.replace("{godot}", gd).replace("{port}", str(port)) for a in c["cmd"] + extra], None
     pre = list(c.get("godot", []))      # Godot's own switches, before `--` (e.g. --fixed-fps 60: Iteration 232)
     host = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port] + c["args"] + extra
-    guest = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] if c.get("guest") else None
+    gextra = list(c.get("guest_break", [])) if broken else []     # a fault made on the guest (item 408: playinfo_guest)
+    guest = [gd, "--headless"] + pre + ["--path", wt, "--", "--port=%d" % port, "--join=127.0.0.1"] + c["guest"] + gextra if c.get("guest") else None
     return host, guest
 
 
@@ -578,6 +579,10 @@ def selftest():
     check("a script's break is put after its command, and only when broken", h3 == ["python3", "tools/mod.py", "--port=7", "--break=horn"] and h4 == h3[:-1])
     h5, _ = command({"name": "e", "cmd": ["python3", "e.py"], "break": ["--break=a", ["--break=b", "--on=x"]]}, "/w", 7, "g", broken=True)
     check("a fault of several switches is put in whole", h5 == ["python3", "e.py", "--break=a", "--break=b", "--on=x"])
+    gb = {"name": "p", "args": ["--host"], "guest": ["--p"], "guest_break": ["--p-break=pos"]}
+    h6, g6 = command(gb, "/w", 7, "g", broken=True)
+    _, g7 = command(gb, "/w", 7, "g")
+    check("a guest_break goes to the guest only, and only when broken (item 408)", g6[-1] == "--p-break=pos" and "--p-break=pos" not in h6 and g7 == g6[:-1])
     # a variable reaches the host's Popen only, so a Godot check may carry one when it has no guest (Iteration 402's remap)
     check("every check with a break can be broken: switches on a Godot check or a script, a variable on a script or a Godot check with no guest",
           all(isinstance(c.get("break", []), list) and isinstance(c.get("break_env", {}), dict) and ("cmd" in c or not c.get("break_env") or not c.get("guest")) for c in checks))

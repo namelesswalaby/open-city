@@ -46,6 +46,7 @@ func run(m: Node) -> void:
 	var start := me.global_position
 	var worst := 0.0
 	var seen := 0
+	var named := 0          # places whose line named a district or block (item 408: one in open country names neither)
 	for spot: Vector2 in SPOTS:
 		var to := Vector3(start.x + spot.x, start.y, start.z + spot.y)
 		if main.city != null:
@@ -54,7 +55,8 @@ func run(m: Node) -> void:
 		me.velocity = Vector3.ZERO
 		await _wait(1.2)
 		var r0: int = pi.refreshes
-		while pi.refreshes == r0:
+		var asked := Time.get_ticks_msec()
+		while pi.refreshes == r0 and Time.get_ticks_msec() - asked < 3000:     # (item 408: unshown, it waited for ever)
 			await get_tree().process_frame
 		var read := _read_label(str(pi.label.text))
 		var here: Vector3 = me.global_position
@@ -64,9 +66,11 @@ func run(m: Node) -> void:
 		var gap := read.distance_to(here)
 		worst = maxf(worst, gap)
 		seen += 1
+		if pi.place != "" or pi.district != "":
+			named += 1
 		print("PLAYINFO line at (%.1f, %.1f, %.1f): %s" % [here.x, here.z, here.y, pi.label.text])
 	_verdict(seen == SPOTS.size() and worst <= 1.0, "the line's place is the player's within 1 m at %d of %d places (worst %.2f m)" % [seen, SPOTS.size(), worst])
-	_verdict(pi.place != "" or pi.district != "", "the line names the district or the block (%s / %s)" % [pi.district, pi.place])
+	_verdict(named > 0, "the line names the district or the block at %d of %d places (open country names neither; the last: %s / %s)" % [named, seen, pi.district, pi.place])
 	# F8, as the key, half way through the minute
 	while Time.get_ticks_msec() - began < LOG_SECONDS * 500.0:
 		await get_tree().process_frame
@@ -75,7 +79,7 @@ func run(m: Node) -> void:
 		await get_tree().process_frame
 	var per_frame: float = float(pi.overlay_usec - usec0) / maxf(1.0, float(pi.frames - frames0))
 	_verdict(per_frame < 100.0, "the overlay costs under 0.1 ms a frame (%.1f us a frame on average over %d frames, its longest refresh %d us)" % [per_frame, pi.frames - frames0, pi.overlay_most_usec])
-	_verdict(off or pi.log_most_usec < 1000, "no line of the log took 1 ms (the longest %d us, %d lines)" % [pi.log_most_usec, pi.lines_written])
+	_verdict(off or pi.log_most_usec < 1000, "no line of the log took 1 ms (the longest %d us, line %d of %d, its writing %d us)" % [pi.log_most_usec, pi.log_most_line, pi.lines_written, pi.log_most_write_usec])
 	# The file
 	var path: String = pi.log_path
 	var lines: Array = []

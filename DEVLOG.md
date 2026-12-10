@@ -64347,6 +64347,59 @@ Three smaller faults behind `sounds`' 35:
 
 **Backlog.** Unchanged.
 
+## Iteration 572 (2026-12-10 09:58): `playinfo_guest` could only time out: its host never ended; and two playinfo faults behind it
+*Written by Claudia, on the Mac.*
+
+Item 408 asked whether three timeouts on the sweep (`helland`, `playinfo_guest`, `train_apart`) were slow or stuck.
+One was stuck by design. `train_apart` passes now. `helland` is slow because it fails.
+
+**What changed**
+
+- `playinfo_guest` (`tools/sweep.json`): its host ran no test of its own, so it never printed the check's
+  `PLAYINFO: PASS` (that is the guest's line) and never quit. The check could only ever end in 2026-12-10 09:58OUT, whatever
+  the guest found. The host now gets `--host-until-alone`, a new switch in `core/main.gd` (`_on_peer_disconnected`):
+  when its last guest leaves, it prints `HOST: the last guest left` and quits. The check passes on that line, and
+  the guest's `PLAYINFO: PASS` is wanted through `guest_pass`.
+- The guest's verdict "the line names the district or the block" read only the last of the six places the player
+  is put at. On the region map that place is now open country, where the line rightly names neither. It now counts
+  the places whose line named one, and wants at least one (3 of 6 on this run).
+- `core/main.gd` started the playinfo test once **for each** matching switch, so `--playinfo` with a
+  `--playinfo-break=` started two. Their two F3 presses cancelled out, and the line was never shown. That is how the
+  `playinfo` check's breaks have always run, so its "must FAIL" proofs failed for that reason, not for the fault they
+  name. Now one test starts.
+- `tools/playinfo.gd`: with the line not shown, it waited for ever for a refresh. Now it waits at most 3 s.
+- `tools/sweep.py`: a check may carry `guest_break`, switches added to the guest's command when broken (the
+  `break` ones go to the host only). `playinfo_guest`'s is `--playinfo-break=pos`. `tools/check.py` accepts it
+  as a break, and the sweep's selftest has a line for it.
+- `core/play_info.gd` keeps which log line was the slowest, and how much of it was the writing. The verdict "no line
+  of the log took 1 ms" prints both. The 5877 us line of the first failing run was not seen again.
+
+**Verified**
+
+- Before: `playinfo_guest` 2026-12-10 09:58OUT at 240 s. Its guest had finished in about 80 s with `PLAYINFO: FAIL (11
+  verdicts, 2 failed)`: the district verdict, and one log line of 5877 us.
+- After: `load` PASS (389 DUMP lines, exit 0). `playinfo_guest` PASS in 81 s: the host quit on the guest leaving;
+  the district verdict passed at 3 of 6 places; the longest log line 475 us (line 1 of 63, the file being opened;
+  its writing 414 us).
+- `--break=playinfo_guest`: FAIL in 82 s, "the guest printed no line matching ^PLAYINFO: PASS" (the first try, before the
+  double start was mended, hung to 2026-12-10 09:58OUT: that is how the double start was found). `--break=playinfo`: FAIL,
+  `PLAYINFO: FAIL (10 verdicts, 5 failed)`.
+- `train_apart` PASS in 294 s of its 420. Iteration 555 had mended it, and the sweep's record of it is older.
+- `playinfo` PASS (11 verdicts, 72 s) with the double start mended.
+- **`helland` is red for real, and slow because of it** (2026-12-10 09:58OUT at 900 s, 67 verdicts printed by then). 22 landings
+  failed the same way: from 12 m up with the collective held down, the helicopter fell at 15.2 m/s, which is a free
+  fall from that height, and was wrecked (health -60 of 260). And 18 roof places waited the full 60 s for their
+  square to be built ("its square (9, -13) was not built in 60 s"), 18 minutes of the 15 it is given. Not mended
+  here: it is a new red item, the descent first.
+- `check.py selftest` PASS (17 of 17); `sweep.py selftest` PASS, with the new `guest_break` line.
+
+**Not verified**
+
+- Why one log line took 5.9 ms on the first run. The new numbers will say which line it was (line 1 opens the file,
+  and a disk can be slow then) the next time it happens.
+- How many checks the sweep marked red at Iteration 554 only because the machine was loaded (37 at once, 5 h old):
+  only these three were looked at.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

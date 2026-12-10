@@ -64,6 +64,8 @@ var cars_near := 0
 var overlay_usec := 0            # time spent on the overlay since the run began
 var overlay_most_usec := 0       # the longest one refresh took
 var log_most_usec := 0           # the longest one line (gathering and writing) took
+var log_most_line := 0           # which line that was (1 the first, which opens the file), and of it
+var log_most_write_usec := 0     # the writing alone (item 408)
 var frames := 0
 
 var _file: FileAccess
@@ -193,8 +195,13 @@ func _process(delta: float) -> void:
 				_log_left = 1.0
 			var t0 := Time.get_ticks_usec()
 			_sample(true)
+			var tw := Time.get_ticks_usec()
 			_write(0)
-			log_most_usec = maxi(log_most_usec, Time.get_ticks_usec() - t0)
+			var line_usec := Time.get_ticks_usec() - t0
+			if line_usec > log_most_usec:
+				log_most_usec = line_usec
+				log_most_line = lines_written
+				log_most_write_usec = Time.get_ticks_usec() - tw
 	if shown:
 		_refresh_left -= delta
 		if _refresh_left <= 0.0:

@@ -148,7 +148,7 @@ def run(names, cfg, broken=(), jobs=1, even_off=False, window=None, gd=None, out
     if not names:
         print("CHECKS: FAIL (no check named)")
         return 1
-    blunt = [n for n in broken if not known[n].get("break") and not known[n].get("break_env")]
+    blunt = [n for n in broken if not known[n].get("break") and not known[n].get("break_env") and not known[n].get("guest_break")]
     if blunt:       # a --break that changes nothing would pass and prove nothing
         print("CHECKS: FAIL (--break: no 'break' in sweep.json for %s)" % ", ".join(sorted(blunt)))
         return 1

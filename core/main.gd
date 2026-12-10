@@ -1510,8 +1510,11 @@ func _ready() -> void:
 			add_child(dash)
 			dash.run(self)
 		elif arg == "--playinfo" or arg.begins_with("--playinfo-break="):     # test: the F3 line and the play log (see tools/playinfo.gd)
+			if get_node_or_null("PlayInfoTest") != null:
+				continue          # (item 408: --playinfo with a --playinfo-break= started two, whose F3 presses cancelled out)
 			Net.no_capture = true
 			var teller: Node = load("res://tools/playinfo.gd").new()
+			teller.name = "PlayInfoTest"
 			add_child(teller)
 			teller.run(self)
 		elif arg == "--handbrake":       # test: the handbrake swings a car's tail out, and lets go (see tools/handbrake.gd)
@@ -1936,6 +1939,10 @@ func _on_peer_disconnected(id: int) -> void:
 			if e.driver_id == id:
 				e.clear_driver()
 			e.drop_rider(id)              # (a passenger seat)
+	# A host that only serves a guest's test (sweep.json playinfo_guest, item 408) ends when its last guest has gone.
+	if "--host-until-alone" in OS.get_cmdline_user_args() and Array(multiplayer.get_peers()).filter(func(p: int) -> bool: return p != id).is_empty():
+		print("HOST: the last guest left; quitting (--host-until-alone)")
+		quit_quietly()
 
 
 ## A leaver's spawned things stay in the world (the toybox), but not under its id: they go on the

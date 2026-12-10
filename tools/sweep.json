@@ -23,7 +23,7 @@
     {"name": "runabout_frames", "args": ["--host", "--runabout-frames"], "pass": "^RUNFRAMES: PASS", "exit0": true, "secs": 200, "alone": true, "break": ["--spawn-unclear", "--runabout-frames-fault=cost"]},
     {"name": "trylist", "args": ["--host", "--trylist", "--map=base:region"], "pass": "^TRYLIST: PASS", "exit0": true, "break": ["--trylist-break"]},
     {"name": "playinfo", "args": ["--host", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 200, "break": ["--playinfo-break=off", "--playinfo-break=pos"]},
-    {"name": "playinfo_guest", "args": ["--host", "--map=base:region"], "guest": ["--map=base:region", "--playinfo"], "pass": "^PLAYINFO: PASS", "secs": 240},
+    {"name": "playinfo_guest", "args": ["--host", "--map=base:region", "--host-until-alone"], "guest": ["--map=base:region", "--playinfo"], "pass": "^HOST: the last guest left", "guest_pass": "^PLAYINFO: PASS", "secs": 240, "guest_break": ["--playinfo-break=pos"]},
     {"name": "model_holes", "cmd": ["python3", "tools/model_holes.py"], "pass": "^MODEL_HOLES: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "check_bore", "cmd": ["python3", "tools/check_bore.py"], "pass": "^CHECK_BORE: PASS", "secs": 30, "break": ["--break"]},
     {"name": "check_wake", "cmd": ["python3", "tools/check_wake.py"], "pass": "^CHECK_WAKE: PASS", "secs": 30, "break": ["--break"]},
