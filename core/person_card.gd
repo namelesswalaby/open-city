@@ -10,11 +10,13 @@ extends Control
 ##
 ## For script mods and tools, through get_tree().current_scene.person_card:
 ##     person_card.target    who is being looked at (their body), or null
-##     person_card.card      the card that is up ({} when none is): {name, job, dead, lines}
+##     person_card.card      the card that is up ({} when none is): {name, job, dead, lines, medical}
 ##     person_card.hold      true: as if the control were held (a tool has no fingers)
 ## With the control not held, somebody in the middle of the view raises the hint flag
 ## "looking_at_person" (core/hints.gd; mods/base/hints/who.json says which control shows who
-## they are). A card with nothing seen says so, in people's "unseen" words.
+## they are). A card with nothing seen says so, in people's "unseen" words. Their medical history
+## (item 434: wounds, scars, parts lost, times downed, in body.json's "history" words) is under their
+## job, in the warning colour, and absent when nothing has happened to them.
 
 const Ui := preload("res://core/ui.gd")
 const Hints := preload("res://core/hints.gd")
@@ -130,6 +132,8 @@ func _show() -> void:
 	if bool(card.get("dead", false)):
 		var people: Node = Hooks.get_node_or_null("base_people")
 		_lines.add_child(Ui.label(str(people.words.get("dead", "Dead.")) if people != null else "Dead.", Ui.SMALL, Ui.WARN))
+	for text in card.get("medical", []):
+		_lines.add_child(Ui.label(str(text), Ui.SMALL, Ui.WARN))
 	for text in card.get("lines", []):
 		_lines.add_child(Ui.label(str(text), Ui.SMALL, Ui.TEXT))
 	if card.get("lines", []).is_empty() and not bool(card.get("dead", false)):

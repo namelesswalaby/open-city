@@ -16,6 +16,29 @@
     },
     "pain": { "fades": 3.0, "shock": 75, "nerve": 30, "temper": 10, "dull_from": 20, "dulls": 0.45 },
     "blood": { "clots": 0.2, "whole": 100, "weak_from": 0.25, "weakens": 0.5 },
+    "history": {
+      "about": "A person's medical history on their card (item 434; core/body_health.gd history_lines). One line for each part lost, for being downed, for each wound kind on each part and for the scars on each part; worst first by \"order\", at most \"most\" lines, none when nothing has happened. {part} is the part's name in \"parts\", {n} a count, {times} \"times\" when the count is over one. A kind with no line here is not shown.",
+      "most": 4,
+      "order": ["lost", "down", "bullet", "blast", "cut", "burn", "blunt", "scar", "plain"],
+      "lost": "Lost the {part}.",
+      "down_once": "Has been down once.",
+      "down": "Has been down {n} times.",
+      "scar": "Scarred on the {part}{times}.",
+      "times": ", {n} times",
+      "kinds": {
+        "bullet": "Shot in the {part}{times}.",
+        "cut": "Cut on the {part}{times}.",
+        "blunt": "Bruised on the {part}{times}.",
+        "burn": "Burned on the {part}{times}.",
+        "blast": "Hurt by a blast, {part}{times}."
+      },
+      "parts": {
+        "": "body", "head": "head", "neck": "neck", "torso": "chest", "hips": "hips",
+        "thigh_l": "left thigh", "thigh_r": "right thigh", "shin_l": "left shin", "shin_r": "right shin",
+        "upper_arm_l": "left arm", "upper_arm_r": "right arm", "forearm_l": "left forearm", "forearm_r": "right forearm",
+        "hand_l": "left hand", "hand_r": "right hand", "foot_l": "left foot", "foot_r": "right foot"
+      }
+    },
     "downed": {
       "bleed": 1.2,
       "fades": 0.8,

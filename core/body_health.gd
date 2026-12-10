@@ -23,6 +23,11 @@ extends RefCounted
 ##   down) falls under "wake_pain", after "least_secs" at least, if they have not bled out first.
 ##   Someone fighting a player dies outright with the chance "dies_outright" as they go down.
 ##
+## - **A medical history** ("history", item 434): written only when something happens, never ticked:
+##   wounds counted by kind and part, scars by part, parts lost, times downed. It outlasts the
+##   moment (a person's lasting record keeps a copy, mods/base/scripts/people.gd) and is shown on
+##   the person card in the words of "history" in body.json (history_lines), worst first.
+##
 ## The state of one body is a Dictionary (fresh()) kept by its owner: core/npc.gd for a person,
 ## core/combat.gd for each player. Host only; what a guest must see is shared by those owners.
 
@@ -31,6 +36,7 @@ const People := preload("res://core/people.gd")
 static var pain_ignored := _broken("numb")     # tests only (tools/body_health.gd --bodyhealth-break=numb): no pain, nobody goes down, the break
 static var unshared := _broken("unshared")     # tests only (--bodyhealth-break=unshared): downed and the caps are not sent to guests, the break
 static var parts_ignored := _broken("whole")   # tests only (--bodyhealth-break=whole): a hurt part works as a whole one, the break
+static var unrecorded := OS.get_cmdline_user_args().has("--medical-break")   # tests only (tools/medical.gd): nothing is written in the history, as before item 434
 
 
 static func _broken(what: String) -> bool:
@@ -54,7 +60,25 @@ static func part(key: String) -> Dictionary:
 
 
 static func fresh() -> Dictionary:
-	return {"pain": 0.0, "bleed": 0.0, "lost": 0.0, "scars": 0, "downed": false, "down_for": 0.0, "help": 0.0}
+	return {"pain": 0.0, "bleed": 0.0, "lost": 0.0, "scars": 0, "downed": false, "down_for": 0.0, "help": 0.0, "history": empty_history()}
+
+
+## A medical history with nothing in it: {wounds: {kind: {part: n}}, scars: {part: n}, lost: [part], downed: n}.
+static func empty_history() -> Dictionary:
+	return {"wounds": {}, "scars": {}, "lost": [], "downed": 0}
+
+
+static func _history(s: Dictionary) -> Dictionary:
+	if not s.get("history") is Dictionary:
+		s["history"] = empty_history()
+	return s["history"]
+
+
+## A part cut off, into the history.
+static func note_lost(s: Dictionary, part_name: String) -> void:
+	var h := _history(s)
+	if not unrecorded and not h["lost"].has(part_name):
+		h["lost"].append(part_name)
 
 
 ## What kind of wound a hurt makes, from its details and the weapon's file ("wound_kind" there wins).
@@ -84,16 +108,25 @@ static func shock_line(nerve: float, temper: float) -> float:
 
 
 ## A hurt lands: pain and bleeding by its kind. Returns true if it puts them over their shock line.
-static func on_hurt(s: Dictionary, amount: float, kind: String, line: float) -> bool:
-	if kind == "" or amount <= 0.0 or pain_ignored:
+## `at_part`: the part of the body it struck ("" for none), for the history.
+static func on_hurt(s: Dictionary, amount: float, kind: String, line: float, at_part: String = "") -> bool:
+	if kind == "" or amount <= 0.0:
 		return false
 	var k = part("kinds").get(kind, {})
 	if not k is Dictionary:
+		return false
+	var h := _history(s)
+	if not unrecorded:
+		var by_part: Dictionary = h["wounds"].get_or_add(kind, {})
+		by_part[at_part] = int(by_part.get(at_part, 0)) + 1
+	if pain_ignored:
 		return false
 	s["pain"] = float(s["pain"]) + amount * float(k.get("pain", 0.0))
 	s["bleed"] = float(s["bleed"]) + amount * float(k.get("bleed", 0.0))
 	if randf() < float(k.get("scar", 0.0)):
 		s["scars"] = int(s["scars"]) + 1
+		if not unrecorded:
+			h["scars"][at_part] = int(h["scars"].get(at_part, 0)) + 1
 	return not bool(s["downed"]) and float(s["pain"]) >= line
 
 
@@ -125,6 +158,8 @@ static func go_down(s: Dictionary) -> void:
 	s["downed"] = true
 	s["down_for"] = 0.0
 	s["help"] = 0.0
+	if not unrecorded:
+		_history(s)["downed"] = int(_history(s)["downed"]) + 1
 
 
 ## Helped up: wounds bound, pain eased. Returns the health they should have at least.
@@ -178,3 +213,46 @@ static func move_cap(fig_def: Dictionary, wear: Dictionary, s: Dictionary, line:
 static func hand_cap(fig_def: Dictionary, wear: Dictionary, s: Dictionary, line: float) -> float:
 	var arms: Array = conf().get("arms", [])
 	return clampf((1.0 - float(conf().get("arm_loss", 0.75)) * worst(fig_def, wear, arms)) * dulled(s, line), 0.1, 1.0)
+
+
+## A medical history in words, for the person card: the shortest true lines, worst first, at most
+## "most" of them, none when there is nothing. The words are body.json's "history": "lost", "down"
+## (with "down_once"), "scar", a line for each wound kind ("kinds"; a kind with none is left out),
+## "times" for a count over one (put for "{times}"), "parts" naming each part, and "order", worst first.
+static func history_lines(h: Variant) -> Array:
+	if not h is Dictionary:
+		return []
+	var w: Dictionary = conf().get("history", {}) if conf().get("history") is Dictionary else {}
+	var names: Dictionary = w.get("parts", {})
+	var said: Array = []          # [rank, count, text]
+	var order: Array = w.get("order", ["lost", "down", "bullet", "blast", "cut", "burn", "blunt", "scar", "plain"])
+	var rank := func(what: String) -> int:
+		var i := order.find(what)
+		return i if i >= 0 else order.size()
+	var times := func(text: String, n: int) -> String:
+		return text.replace("{times}", "" if n <= 1 else str(w.get("times", ", {n} times")).replace("{n}", str(n)))
+	var named := func(p: String) -> String:
+		return str(names.get(p, p.replace("_", " ") if p != "" else "body"))
+	for p in h.get("lost", []):
+		said.append([rank.call("lost"), 1, str(w.get("lost", "Lost the {part}.")).replace("{part}", named.call(str(p)))])
+	var downs := int(h.get("downed", 0))
+	if downs == 1:
+		said.append([rank.call("down"), 1, str(w.get("down_once", "Has been down once."))])
+	elif downs > 1:
+		said.append([rank.call("down"), downs, str(w.get("down", "Has been down {n} times.")).replace("{n}", str(downs))])
+	var kinds: Dictionary = w.get("kinds", {})
+	for kind in h.get("wounds", {}):
+		if not kinds.has(kind):
+			continue
+		for p in h["wounds"][kind]:
+			var n := int(h["wounds"][kind][p])
+			said.append([rank.call(str(kind)), n, times.call(str(kinds[kind]).replace("{part}", named.call(str(p))), n)])
+	for p in h.get("scars", {}):
+		var n := int(h["scars"][p])
+		said.append([rank.call("scar"), n, times.call(str(w.get("scar", "A scar on the {part}{times}.")).replace("{part}", named.call(str(p))), n)])
+	said.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
+	var out: Array = []
+	for x in said:
+		if out.size() < int(w.get("most", 4)):
+			out.append(x[2])
+	return out

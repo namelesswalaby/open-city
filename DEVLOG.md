@@ -64839,6 +64839,25 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** Unchanged.
 
+## Iteration 593 (2026-12-10 18:32): a person's medical history, kept in their cast record and shown on their card (item 434)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby, 2026-12-10: "dont think we need physical scars as much as we need them onmedical history". Until now `core/body_health.gd` knew each hurt's kind and part, counted scars in one number and knew downed and a part cut off, but kept none of it past the moment.
+
+- **The record** (`core/body_health.gd`, `history` in each body's state): wounds counted by kind and part, scars by part, parts lost, times downed. It is written only when something happens: a hurt (`on_hurt`, now told the part struck), a scar (by the kind's chance, as before), a part cut off (`note_lost`, from `core/npc.gd` where the limb is severed) and going down (`go_down`). Nothing ticks it. A player's body gets the record too, but nothing reads it: the player's own history is not part of this item.
+- **Kept in the cast** (`mods/base/scripts/people.gd`, P9): a person's cast record holds `history`, the same Dictionary as their body's while they live, so it is up to date without a copy each turn, and it stays when the body is gone. Their spawn data carries it, so somebody put back on their street (or anyone spawned with their number) comes back with it. It goes into `to_data` with the rest of the record. It is kept only for people who have a cast record, which is anyone something was done to; a person with no record has it only as long as their body.
+- **On the card.** The host's answer (`card_for`) carries `medical`: at most four lines, worst first (a part lost, then being down, then bullet, blast, cut, burn and blunt wounds, then scars), the most often first within each, and nothing when nothing has happened. `core/person_card.gd` shows them under the job, in the warning colour. A guest gets the same lines, because it is the host's answer. The words are data, in `mods/base/people/body.json`'s new `"history"`: a line for each wound kind, each part's name, a scar, a part lost, "Has been down once." and "Has been down {n} times.", the order and the number of lines. A mod can reword them or add a kind. No scars are drawn on the skin, and the card still says nothing about nerve or temper.
+
+**Verified.**
+- New check `medical` (`tools/medical.gd`, `-- --host --medical` with a guest; in `tools/sweep.json`): a person with no nerve is put beside both players. The check confirms the card has no medical lines yet. Then it shoots them in the left thigh, cuts their right forearm with a knife, and hits them with a bat until they go down (3 blows). The host's card read "Has been down once.", "Shot in the left thigh.", "Cut on the right forearm.", "Bruised on the chest, 3 times.". The cast record held the history, and their spawn data brought the same lines back. The guest's card, asked through `ask_about` as its card asks, had the same four lines. PASS, 16 s.
+- It can fail: `--medical-break` writes nothing into the history, as before this item. That run FAILed (3): host, cast and guest. Its first run, before the cast shared the body's history, failed on "cast". The record was copied when the deed was written, and the wound is written after that, so the copy was empty. That was a real fault, and it is mended.
+- Load check: 389 `DUMP` lines, PASS. `wounds` PASS, `body_health` PASS, `comeback` PASS.
+
+**Not verified.** The card's look in a window: `tools/card.gd` needs one and was not run. Its drawing change is three lines, but how the warning colour reads beside the deeds has not been seen. A part lost and a burn were not driven by the check, only read by the same code. Nobody was put back on their street and then read again with a real walker. The check reads the spawn data rather than a respawned body.
+
+**Backlog.** Unchanged. Still to do: the player's own history, healing over days, and medics (outside this item).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

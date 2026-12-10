@@ -324,6 +324,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	person = pick
 	manner = str(data.get("manner", ""))
 	_manner = People.manners.get(manner, {}) if manner != "" else {}
+	if data.get("history") is Dictionary:      # (their medical history comes back with them from their cast record, item 434)
+		body["history"] = data["history"].duplicate(true)
 	lost = str(data.get("lost", ""))       # (somebody who comes back to their street still lacks what they lost: mods/base/scripts/people.gd)
 	if not data.has("color") and def.get("colors", []).size() > 0:
 		data = data.duplicate()
@@ -1787,6 +1789,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			Hooks.emit("npc_blocked", {"entity": self, "by": by, "amount": amount, "took": took})
 			amount = took
 	var core_stop := false
+	var struck := ""                     # the part it struck, for the medical history (item 434)
 	if not robot.is_empty():
 		info = info.duplicate()
 		info.erase("bleeds")             # (a robot has nothing in it to bleed: core/robot.gd)
@@ -1800,6 +1803,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			r["bleed"] = 0.0
 			core_stop = bool(rh["stop"])      # (a part off or laid open, the holes, blown apart: core/combat.gd)
 		amount = r["amount"]
+		struck = str(r.get("part", ""))
 		if not r["cut"].is_empty():
 			var names: Array = Array(lost.split(",", false)) + r["cut"]
 			lost = ",".join(names)
@@ -1808,6 +1812,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 				legless = true
 				_topple()
 			for part_name in r["cut"]:
+				if multiplayer.is_server() and robot.is_empty():
+					BodyHealth.note_lost(body, str(part_name))
 				Hooks.emit("limb_severed", {"entity": self, "part": part_name, "by": by})
 		if r["bleed"] > 0.0:
 			bleed += float(r["bleed"])
@@ -1847,7 +1853,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_crowd_alarm(by)
 	var shocked := false
 	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null and robot.is_empty():
-		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line())
+		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line(), struck)
 	if health <= 0.0 or fatal:
 		_die(by)
 	elif shocked:

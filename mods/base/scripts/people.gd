@@ -28,7 +28,9 @@ extends Node
 ##
 ## THE CARD. ask_about(path) from any machine: the host answers told(path, card) with the
 ## person's name, what they do, and the deeds that player was there to see, newest first.
-## Their character is never in it. core/person_card.gd shows it while a button is held.
+## Their character is never in it. Their medical history is (item 434: wounds, scars, parts lost,
+## times downed; core/body_health.gd, kept in the cast record as "history" and put back with them),
+## as "medical" lines. core/person_card.gd shows it while a button is held.
 ##
 ## The words are data: mods/base/people/deeds.json.
 ## Events (host): person_remembered {who}, person_moved_in {who, cell, slot, after}.
@@ -36,6 +38,7 @@ extends Node
 const People := preload("res://core/people.gd")
 const Clothes := preload("res://core/clothes.gd")
 const Weather := preload("res://core/weather.gd")
+const BodyHealth := preload("res://core/body_health.gd")
 
 const SEEN_WITHIN := 45.0        # a player this near, with nothing in between, saw what happened
 const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sight of who did it, saw it
@@ -180,6 +183,8 @@ func spawn_data(who: int, at: Vector3 = Vector3.INF) -> Dictionary:
 		data.merge(clothes_for(who, at))
 	if cast.has(who) and str(cast[who]["lost"]) != "":
 		data["lost"] = str(cast[who]["lost"])
+	if cast.has(who) and cast[who].get("history") is Dictionary:
+		data["history"] = cast[who]["history"].duplicate(true)
 	if who > 0:
 		var d := People.describe(who)          # (a settled district's people: its nerve and temper, item 279)
 		for quality in ["nerve", "temper"]:
@@ -258,6 +263,7 @@ func _physics_process(delta: float) -> void:
 		elif cast.has(who):
 			cast[who]["lost"] = str(body.lost)
 			cast[who]["housebound"] = bool(body.legless)
+			_keep_history(cast[who], body)
 	_know_again(main)
 	_move_in(main)
 
@@ -374,6 +380,7 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 	r["last"] = now
 	r["lost"] = str(body.lost)
 	r["housebound"] = bool(body.legless)
+	_keep_history(r, body)
 	if by > 0 and words["grudge"].has(what):
 		r["grudge"][by] = float(r["grudge"].get(by, 0.0)) + float(words["grudge"][what])
 	_forget_some(who)
@@ -470,6 +477,15 @@ func _forget_some(keep: int = -1) -> void:
 		stats["forgotten"] += 1
 
 
+## The body's medical history, into its cast record (item 434; P9: the cast and nothing beside it).
+## The same Dictionary, not a copy: the body writes it as things happen (a wound comes after the
+## deed that made the record), and the record keeps it once the body has gone.
+func _keep_history(r: Dictionary, body: Node) -> void:
+	var b: Variant = body.get("body")
+	if b is Dictionary and b.get("history") is Dictionary:
+		r["history"] = b["history"]
+
+
 func _weight(r: Dictionary) -> int:
 	if r["dead"]:
 		return 1                 # (a dead stranger's story is over; a dead resident whose place is empty is kept above)
@@ -495,7 +511,7 @@ func ask_about(path: NodePath) -> void:
 	told.rpc_id(peer, path, card_for(body, peer))
 
 
-## The host's answer. `card`: {name, job, dead, lines}.
+## The host's answer. `card`: {name, job, dead, lines, medical}.
 @rpc("authority", "call_local", "reliable")
 func told(path: NodePath, card: Dictionary) -> void:
 	if answers.size() > 16:
@@ -512,6 +528,8 @@ func card_for(body: Node, peer: int) -> Dictionary:
 	var def: Dictionary = Mods.defs.get(str(body.get("def_id")), {}) if body.get("def_id") != null else {}
 	var d := People.describe(who, str(def.get("job", "")))
 	var card := {"who": who, "name": d["name"], "job": d["job"], "dead": bool(body.dead), "lines": []}
+	var b: Variant = body.get("body")
+	card["medical"] = BodyHealth.history_lines(b.get("history") if b is Dictionary else cast.get(who, {}).get("history"))
 	if cast.has(who):
 		var deeds: Array = cast[who]["deeds"]
 		for i in range(deeds.size() - 1, -1, -1):
