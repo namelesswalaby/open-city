@@ -66,6 +66,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+408. [vera] **Check Iteration 572 (2026-12-10 09: 58): `playinfo_guest` could only time out: its host never ended; and ...** (pushed 09:59, cc133a9; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show cc133a9`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
 409. [bea] (red) **People and traffic**: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (the milestone's ranked line 2d, queued by the manager, `tools/manage.py`, at 09:51: Mac idle 16 min with nothing queued for it)
 
 
