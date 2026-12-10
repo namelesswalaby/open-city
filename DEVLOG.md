@@ -64492,6 +64492,18 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 **Backlog.** The list is three reds (416 to 418) after 413. The checks of landed builds that Vera made are gone with the freeze: the sweep on the mini is what catches a break now, and Claudia reads it. The radio's daily look is Claudia's by hand. `NOW.md` is still 230 KB, mostly old reports and held items; left alone, since builder sessions do not read it.
 
+## Iteration 580 (2026-12-10 12:02): `bodies` waits while the city is still being built: its red was a busy sweep's build speed, not the bodies (item 416, first half)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `bodies` was red on 21 of the last 23 sweeps, every time on "N blocks never built" (43 to 388), never on a body count. The check was wrong, not the game. It gave the blocks round three players a fixed 150 s to build. Alone on this Mac they took 124 s (674 built). Run beside the rest of the sweep they took longer: 7035e58 had built 442 of 672 when the 150 s ran out. How fast blocks are built is `ahead`'s to judge; `bodies` needs them all built so it can count their bodies. So `tools/bodies.gd` now waits while the building goes on, up to `WAIT_MS` (360 s). It calls blocks "never built" only if `STALL_MS` (30 s) pass with blocks waiting and none built (a stuck queue), or the wait runs out. Either way, a new line, `BODIES building stalled ...` or `... cut off at the wait's end`, says which. The check's time limit in `tools/sweep.json` goes from the default 300 s to 720 s. The longer wait plus the traffic, wrecks and gore after it would not fit in 300 s. New switch `--bodies-wait=<s>` shortens the wait. It is the check's second break, so the "never built" verdict is shown to bite. This check got looser on time and no looser on bodies: every verdict on counts is as it was.
+
+**What was verified.** `python3 tools/check.py load`: LOAD: PASS (389 DUMP lines, exit 0). `python3 tools/check.py bodies` alone: PASS before the change (124 s to build all 674). After it, with `walknet_region`, `footways` and `pavewalk` beside it: all four PASS; bodies built 670 of 670 in 75 s. `-- --host --bodies --map=base:region --bodies-wait=20 --bodies-blocks`: "BODIES building cut off at the wait's end after 21 s: 459 blocks still waiting", then `BODIES: FAIL (452 blocks never built)`, as it should.
+
+**What was not verified.** A run as slow as the sweep's worst (388 waiting at 150 s). My loaded run happened to build quickly, so the longer wait was never needed in it. The next sweeps on the mini will show it. If a sweep still fails, the new `BODIES building` line says whether the queue stalled or was only slow. The game is unchanged.
+
+**Backlog.** Item 416's second half, `ahead`'s cost red (18 of 115 runs fail A7 cost), is the next commit.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

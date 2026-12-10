@@ -35,6 +35,8 @@ const MOST_A_BLOCK := 8.0      # (5.0 a block on the region map after the fold, 
 const LOAD_SHARE := 0.2        # the most bodies at once, blocks and everything on top, as a share of the limit
 const WRECKS := 20
 const WRECK_KINDS := ["base:sedan", "base:pickup", "base:van", "base:police_car", "base:ambulance", "base:police_van", "base:motorcycle"]
+const WAIT_MS := 360000        # the longest wait for the blocks round the players to be built (item 416: was 150 s, short on a busy sweep)
+const STALL_MS := 30000        # blocks waiting and none built for this long is "never built": the queue is stuck, not slow
 const GORE_SECONDS := 60.0
 const GORE_EVERY := 2.0
 
@@ -79,13 +81,33 @@ func run(m: Node) -> void:
 		city.extra_anchors.append(Vector3(float(pair.get_slice(",", 0)), 0, float(pair.get_slice(",", 1))))
 	print("BODIES limit %d; the host at %s and %d more players at %s; static memory %.1f MB" % [limit, main.local_player().global_position.round(), city.extra_anchors.size(), at, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
 	var began := Time.get_ticks_msec()
+	# Item 416: this check counts bodies with every block in reach built; how fast they are built
+	# is tools/ahead.gd's to judge. So it waits while the building goes on (a busy sweep built
+	# 442 of 672 in 150 s, the machine alone 674 in 124 s), and calls blocks "never built" only
+	# when the queue stalls (STALL_MS with none built) or the wait reaches WAIT_MS.
 	var quiet := 0
-	while Time.get_ticks_msec() - began < 150000:
+	var last_built := -1
+	var last_gain := began
+	var stalled := false
+	var wait_ms := WAIT_MS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bodies-wait="):   # a shorter wait, to show "never built" fails (sweep.json's break)
+			wait_ms = int(float(a.get_slice("=", 1)) * 1000.0)
+	while Time.get_ticks_msec() - began < wait_ms:
 		await get_tree().create_timer(2.0).timeout
-		print("BODIES %d s: %d blocks built, %d waiting, %d collision bodies, %d refused" % [(Time.get_ticks_msec() - began) / 1000, city.loaded_count(), city._to_build.size(), _count(main), refused])
+		var now_built: int = city.loaded_count()
+		print("BODIES %d s: %d blocks built, %d waiting, %d collision bodies, %d refused" % [(Time.get_ticks_msec() - began) / 1000, now_built, city._to_build.size(), _count(main), refused])
+		if now_built != last_built:
+			last_built = now_built
+			last_gain = Time.get_ticks_msec()
 		quiet = quiet + 1 if city._to_build.is_empty() else 0
 		if quiet >= 3:
 			break
+		if Time.get_ticks_msec() - last_gain > STALL_MS:
+			stalled = true
+			break
+	if not city._to_build.is_empty():
+		print("BODIES building %s after %d s: %d blocks still waiting, %d built" % ["stalled (none built in %d s)" % (STALL_MS / 1000) if stalled else "cut off at the wait's end", (Time.get_ticks_msec() - began) / 1000, city._to_build.size(), city.loaded_count()])
 	await get_tree().create_timer(1.0).timeout
 	var bodies := _count(main)
 	var bare: Array = []

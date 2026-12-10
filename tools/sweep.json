@@ -369,7 +369,7 @@
     {"name": "errands", "args": ["--host", "--errands"], "guest": ["--errands=guest"], "guest_pass": "^ERRANDS GUEST: PASS", "pass": "^ERRANDS: PASS", "fail": "ERROR|Parse Error", "secs": 420, "weight": 2, "break": ["--errands-break"]},
     {"name": "pavewalk","godot": ["--fixed-fps", "60"], "args": ["--host", "--pavewalk", "--map=base:region"], "pass": "^PAVEWALK: PASS", "weight": 2, "secs": 420, "break": ["--pavewalk-old"]},
     {"name": "footways", "godot": ["--fixed-fps", "60"], "args": ["--host", "--footways", "--map=base:region"], "pass": "^FOOTWAYS: PASS", "weight": 2, "secs": 420, "break": ["--footways-unguarded"]},
-    {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2, "break": ["--bodies-share=0.02"]},
+    {"name": "bodies", "args": ["--host", "--bodies", "--map=base:region"], "pass": "^BODIES: PASS", "weight": 2, "secs": 720, "break": ["--bodies-share=0.02", "--bodies-wait=20"]},
     {"name": "standing", "args": ["--host", "--standing", "--map=base:region"], "pass": "^STANDING: PASS", "weight": 2, "secs": 360, "alone": true},
     {"name": "still", "args": ["--host", "--still", "--map=base:region"], "pass": "^STILL: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 300, "alone": true, "break": ["--still-break=cars"]},
     {"name": "bridges", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region"], "pass": "^BRIDGES: PASS", "weight": 2, "secs": 900, "break": ["--bridges-no-deck", "--bridges-break=parapet"]},
