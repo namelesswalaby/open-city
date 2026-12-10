@@ -804,14 +804,19 @@ Every PowerShell script parses (Iteration 397): `python3 tools/ps_parse.py` (or 
 `PS_PARSE: PASS (N files)`, each fault a `PS_PARSE: FAIL <file>:<line>: <message>` line; in the sweep as `ps_parse`
 (lane PC), so a broken `tools/watch.ps1` is red on the Mac before the PC's watcher restarts on it. Without `pwsh` it
 passes, skipped. It runs its parse as a file (`pwsh -File`): words after `pwsh -Command` are run, not passed.
-The pool's seed (item 153): `tools/pool_seed.md` holds evergreen jobs, one `- [ ] [role] **title** ...` line each. When a
-slot has sat idle over 10 minutes (a Mac slot from its watch log and claim, a PC slot from its heartbeat) and its
-machine's pool holds fewer than three lines, `tools/manage.py write` moves the next unused seed line it may take into
-the pool, numbered on from the highest P number, marks it `- [x] ... (taken as P58, <when>)` and posts one line under
-"Back to Claudia"; a seed with nothing left for a machine is said once there with `[ask]`. `STATUS.md` shows each
-slot's idle minutes under "Idle now", and under "Needs Claudia" a slot left idle 20 minutes with seed left, or a bad
-seed line. Check: `python3 tools/check_pool_seed.py` ends `POOL_SEED: PASS` (forty minutes played a minute at a time;
-`--break` or `OC_MANAGE_BREAK=seed` shows it fails). A seed line never holds `FAILED TWICE` or `STOP:`.
+Slots pull their own work (item 402, `docs/org/plan.md` steps 10 and 11; it retired item 153's hand-written seed,
+`tools/pool_seed.md`). `tools/roles.json`'s `"slots"` says how many standing slots each machine runs (the Mac 2, the PC 0
+while it is held) and lists any batch with its `until`. Only a standing slot, or one in an open batch, is in "Idle now",
+the Rounds and the day's idle minutes. When a standing Mac slot has sat idle 10 minutes (from its watch log and claim)
+with nothing queued for it, `tools/manage.py write` takes the top line of `docs/org/milestone.md`'s ranked list not yet
+marked `[queued as N]` that it may take (slot 1 any; slot 2 only a line marked `(parallel)`; never `(by hand)`, nor a
+line with no `(M1.n)`, `(red)` or `(play fix)` tag), writes it at the end of the Mac's queue as item N (one above the
+highest item number in `NOW.md`, the DEVLOG and the ranked list), marks the ranked line and posts one line under "Back
+to Claudia". A standing Mac slot still idle past 30 minutes with nothing it may take is a Rounds line (the ranked list is
+dry for it); one idle 20 minutes while the list holds a line for it is under "Needs Claudia" (the feeding failed). The
+scorecard's `idle_standing_min` holds each standing slot's minutes with no session today. Checks: `manage_milestone_seed`,
+`manage_parallel`, `manage_standing` and `manage_idle_rounds` in `tools/sweep.json` (the selftest, broken by
+`OC_MANAGE_BREAK=seed`, `parallel`, `standing`, `idle_rounds`).
 
 The PC's twin is `tools/watch.ps1` (`powershell -File tools/watch.ps1`, with `-Once`, `-DryRun`, and `-Fixture <NOW.md copy>` to try a case without touching git; `OC_MACHINE` defaults to `pc`). A `[model]` or `[model effort]` tag in a queue item picks the model and effort of the session it starts, and an untagged item is Opus at medium, as in `watch.sh`. It reads only bullet lines (`- ...`) of an inbox as mail, and a session that runs over `OC_WATCH_MINUTES` is stopped by its process id; its log (`.test/watch_pc.log`) shows a `WATCH: started (pid N, ...)` line at each start, so a restart can be told from a repeated idle line. To start it on the PC, run `tools\watch_pc.cmd` (the starter): it opens the watcher minimized in a window titled "Open City watcher: do not close". Closing that window stops the watcher without a stop line; the next start then posts one line under "Back to Claudia" saying when the log was last written and that the last run was not stopped cleanly. A normal end logs `WATCH: stopped cleanly (pid N)`.
 

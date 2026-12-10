@@ -156,8 +156,8 @@ manage() {   # Mo: STATUS.md (and a [vera] line for a landed build), written and
   MO=$(cd "$WORKDIR" && python3 "$ROOTDIR/tools/manage.py" write 2>&1)
   if printf '%s\n' "$MO" | grep -q '^MANAGE: changed'; then
     MSG="STATUS: the manager's report"; printf '%s\n' "$MO" | grep -q 'queued a' && MSG="NOW: the manager queues a check of what landed; STATUS"
-    printf '%s\n' "$MO" | grep -q 'fed the pool from the seed' && MSG="NOW: the manager feeds the pool from the seed (item 153); STATUS"
-    ( cd "$WORKDIR" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv tools/pool_seed.md && git commit -q -m "$MSG" \
+    printf '%s\n' "$MO" | grep -q "from the milestone's ranked list" && MSG="NOW: the manager queues an item from the milestone (item 402); STATUS"
+    ( cd "$WORKDIR" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv docs/org/milestone.md && git commit -q -m "$MSG" \
       && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1 \
       || log "WATCH: the manager's report did not push"
     printf '%s\n' "$MO" | grep 'queued a' | while IFS= read -r l; do log "WATCH: ${l#MANAGE: }"; done

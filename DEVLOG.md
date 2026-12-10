@@ -64083,6 +64083,67 @@ Ada's idea 2, which walaby agreed to on 2026-12-09 ("I love all of that"): each 
 
 **Backlog**: unchanged, apart from item 391 being done.
 
+## Iteration 565 (2026-12-10 08:01): slots pull their own work: the manager queues the milestone's next ranked line for a standing slot idle ten minutes, and the reports count two standing slots a machine (item 402)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-10 07:43: "I think you need to re evaluate your management scripts, they dont seem to be working". From 2026-12-09 16:00 to 07:43 the Mac's first slot sat idle 561 min and the second 870 min. Every gap had the same cause: a slot only got work when Claudia, a chat that sleeps, wrote an item for it. This entry builds plan steps 10 and 11 (`docs/org/plan.md`, section 5).
+
+**What changed**
+- `tools/manage.py`, `seed_moves`: it reads the milestone, not the seed. A standing Mac slot that has been idle 10 minutes with nothing queued for it gets the highest line of `docs/org/milestone.md`'s ranked list that is not yet `[queued as N]` and that it may take:
+  - slot 1 may take any line;
+  - slot 2 may take only a line marked `(parallel)`;
+  - no slot takes a line marked `(by hand)`, or a line with no `(M1.n)`, `(red)` or `(play fix)` tag.
+  The line is written at the end of the Mac's queue as item N, with `(alongside)` for slot 2, its `(serves M1.n)` and its first clause in bold. It names its ranked line, the time and the idle slot. The ranked line gets `[queued as N]`, and one line goes under "Back to Claudia". N is one above the highest item number in `NOW.md`, in the DEVLOG's headings and in the ranked list. The DEVLOG's bodies are not read: Iteration 541's has a made-up "item 999", which first made the next number 1000. Slot 2 is served before slot 1, because slot 1 may take anything. The PC is never fed: the item says the Mac's queue.
+- `tools/roles.json`, new `"slots"`: the Mac runs 2 standing slots and the PC 0 while it is held (walaby, 07:41), and `"batches"` (empty) lists any batch with its `until`.
+  - `idle_now`, the Rounds, "Process" and the day's idle minutes read this, so slots 3 to 6 are no longer counted as idle.
+  - A slot in an open batch counts as standing. A batch past its end, or with no end, is a Rounds line.
+- The new measure: `idle_standing_min` on the scorecard, for example `Mac 379; Mac 2 414`, is each standing slot's minutes with no session today. "Process" shows it per slot ("N min idle in all").
+  - A new Rounds line: a standing Mac slot idle past 30 min with nothing it may take, which means the ranked list has run dry for it. The line carries the slot's idle minutes today.
+  - "Needs Claudia" gets two kinds of line: a slot left idle 20 minutes while the list still held a line for it (the feeding failed), and a ranked line that can never be queued because it has no tag.
+- `docs/org/milestone.md`, marks only, plus a four-line note under the ranked list's heading saying what the marks mean:
+  - line 3 (370, the lag recorder on a train) is `(parallel)`;
+  - line 0d (corner radii, the PC's map, judged in Direct3D 12), line 4 (374, which waits on line 2's verdict), line 5 (368, which waits on walaby's command on the PC) and line 7 (the bet, 304) are `(by hand)`.
+  - With the queue as it is, slot 1 has one line left (2, the reds) and slot 2 has one (3).
+- **Retired:** `tools/pool_seed.md` and its check `tools/check_pool_seed.py` (sweep check `pool_seed`). Item 402 replaces them, and the milestone is now the one list of what is next. In their place there are four sweep checks, all running `manage.py selftest` with one break each: `manage_milestone_seed`, `manage_parallel`, `manage_standing` and `manage_idle_rounds`.
+  - `tools/mo.sh` and `tools/watch.sh` now commit `docs/org/milestone.md` with the report instead of the seed. A missing path would have made their `git add` fail.
+  - Their commit message for this move is "NOW: the manager queues an item from the milestone (item 402); STATUS".
+- `CONTRIBUTING.md`: the seed's paragraph is rewritten for all this.
+
+**Verified**
+- `manage.py selftest`: MANAGE: PASS, with these new checks:
+  - a made-up milestone and slot 2 idle 12 min give exactly one queue item: its `(parallel)` line, numbered 391 (on from `[queued as 390]`), taken by slot 2 only, with the ranked line marked, a note under Back to Claudia, and no lint fault;
+  - the next run adds nothing;
+  - a line not marked `(parallel)` is not given to slot 2;
+  - slot 1 gets the top line, with its indented lines, and never a `(by hand)` or untagged line;
+  - an idle PC is never fed;
+  - with two standing slots, slot 4 and the held PC are not in the idle list, and slot 3 is in it only while its batch is open;
+  - a batch past its end is a Rounds line;
+  - today's idle minutes count only standing slots;
+  - the scorecard column;
+  - a slot idle 31 min is a Rounds line, and one idle 29 min is not.
+- Each new check fails with its break, through `tools/check.py --break=`:
+  - `manage_milestone_seed`: FAIL (no item queued);
+  - `manage_parallel`: FAIL ("a line not marked (parallel) is not given to slot 2");
+  - `manage_standing`: FAIL (slot 4 in the idle list, and the older "past the standing two" Rounds check);
+  - `manage_idle_rounds`: FAIL (no line at 31 min).
+  - Unbroken, the four checks plus `manage_rounds` and `manage_score`: PASS.
+- The report on the real files, with no write: "Idle now" heads "5 lines left for slot 1, 0 for slot 2; standing slots: the Mac 2, the PC 0" (before the marks). The bet's line was flagged as untagged. "Process" gave Mac 379 and Mac 2 414 min idle in all today.
+- A dry run on the real `NOW.md` and milestone:
+  - Nothing is queued now, because both slots have items.
+  - With the Mac's queue emptied, slot 2 would get "403. [bea] (alongside) (serves M1.2) **370: the lag recorder says "on foot" on a moving train ...**" and slot 1 "404. [bea] (serves M1.1) **The red checks, grouped by cause ...**".
+  - `queue_lint` finds no fault in either.
+- Run directly, because `check.py` held for a windowed copy of the game: `queue_lint.py --self-test`, `watch_role.py selftest` (it reads the new `roles.json`), `pool.py selftest` and `check_wake.py`: all PASS.
+
+**Not verified**
+- The live feeding: it first happens the next time a standing slot sits idle ten minutes with nothing queued for it, once `tools/mo.sh` has restarted on this version (it does so by itself within a minute of the push).
+- `bash -n` on the edited `tools/mo.sh` and `tools/watch.sh` was refused in this session. The edits are two quoted strings each.
+- The watcher checks (`watchclaim`, `watchsections`, `watchvera`) were held because walaby's game window was open. They are left to the sweep.
+- Plan step 11's other halves: `tools/queue_lint.py` still takes its slot count from the running watchers, not from `roles.json`. The PC's watcher has not been asked to read `"slots"`; while the PC is held there is nothing for it to read.
+- **Claudia's live wake** is still the old `.test/claudia_wake.sh` with its greps, so plan step 3 was never in use. Now that the idle line is in the Rounds, the live copy can be retired: Claudia runs the repository's `tools/claudia_wake.sh` (Rounds only) from now on.
+
+**Backlog**: unchanged, apart from item 402 being done. The ranked list now feeds the slots, so a line Claudia adds there is work within ten minutes. Until she adds more, both slots will each take one more line and then show "idle with nothing queued" in the Rounds.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

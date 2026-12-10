@@ -21,7 +21,8 @@
 Report-only: it never reorders, edits, deletes or retries a queue item, never touches code,
 CLAUDE.md, roles.json or another machine's claim. Its moves are the [vera] line above, the day's radio look,
 one [bea] line for a check the sweep (tools/sweep.py) saw go red twice, once a check, and (item 322) taking an
-answered [ask] line out of "Back to Claudia" once its items have left the queues. Under "Needs Claudia" it lists
+answered [ask] line out of "Back to Claudia" once its items have left the queues, and (item 402) one queue item
+from docs/org/milestone.md's ranked list for a standing Mac slot idle with nothing queued for it. Under "Needs Claudia" it lists
 what waits on her (a held line that says so, an [ask] with no answer in the PC's inbox), oldest first; one over
 2 hours is marked **OVERDUE**, which .test/claudia_wake.sh wakes on.
 The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
@@ -1564,11 +1565,16 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += ["## Who is doing what", ""] + who_doing(now_text, now, beats, watchers()) + [""]
     # item 153: how long each slot has sat idle, and the pool fed from the seed when one sits too long
     running = [slot_who(n) for n, s in watchers() if slot_who(n) and s.startswith("running")]
-    idle = idle_now(now_text, now, read_slot_logs(now), running, beats) if on("idle") else []
-    seed_text = open(SEED_FILE, encoding="utf-8").read() if os.path.exists(SEED_FILE) else None
-    left = len([1 for i, used, x in seed_lines(seed_text or "") if not used])
-    L += ["## Idle now (item 153: the pool is fed from `%s` when a slot sits idle over %d min; %d line%s left in it)" % (
-        SEED_FILE, SEED_IDLE, left, "" if left == 1 else "s"), ""] + idle_lines(idle) + [""]
+    slogs = read_slot_logs(now)
+    idle = idle_now(now_text, now, slogs, running, beats) if on("idle") else []
+    today_idle = idle_today(now, now.replace(hour=0, minute=0, second=0, microsecond=0), slogs) if on("idle") else {}
+    ms_text = open(MILESTONE_FILE, encoding="utf-8").read() if os.path.exists(MILESTONE_FILE) else None
+    left = [sum(1 for i, r, q, t in ranked_lines(ms_text) if q is None and rank_for(t, n)) for n in (1, 2)]
+    sc = slot_cfg()
+    L += ["## Idle now (item 402: a standing slot idle %d min with nothing queued for it gets the next line of `%s`'s ranked list; "
+          "%d line%s left for slot 1, %d for slot 2; standing slots: the Mac %s, the PC %s)" % (
+              SEED_IDLE, MILESTONE_FILE, left[0], "" if left[0] == 1 else "s", left[1], sc.get("mac", STANDING_SLOTS), sc.get("pc", STANDING_SLOTS)),
+          ""] + idle_lines(idle) + [""]
     for mach in ("Mac", "PC"):
         nxt = list(queue_items(now_text, mach).values())[:4]
         L += ["**Next for the %s:** " % mach + (" · ".join(re.sub(r"\*\*", "", x)[:80] for x in nxt) or "its queue is empty"), ""]
@@ -1588,15 +1594,16 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     WAITS_OUT[0] = waits
     past = expired_asks(now_text, wnow, arch)       # item 396: the default stands; `write` clears them
     # item 383: the Rounds (put at the top below); an idle line nobody settled in ROUNDS_ESCALATE_H hours is said to walaby
-    rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}))
+    rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}), today_idle)
     rl += ended_lines(now, now_text, BUDGET, b["all"]["week"], lambda items: open_items(now_text, items))   # item 394
+    rl += batch_lines(now)      # item 402: a batch past its end
     walaby += ["- Settled by no one in %d h (the Rounds): %s" % (ROUNDS_ESCALATE_H, l[2:200]) for l, w in rl if w]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
     claudia = lint_lines(now_text, max(running_slots or [6]))
-    claudia += ["- %s has sat idle %d min with its pool under %d lines and the seed not empty: the manager did not feed it (item 153)" % (w, m, SEED_LOW)
-                for w, m in unfed(idle, now_text, seed_text)]
-    claudia += ["- The pool's seed (`%s`): %s" % (SEED_FILE, f) for f in seed_faults(seed_text or "")]
+    claudia += ["- %s has sat idle %d min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)" % (w, m)
+                for w, m in unfed(idle, now_text, ms_text)]
+    claudia += ["- The milestone's ranked list (`%s`): %s" % (MILESTONE_FILE, f) for f in rank_faults(ms_text)]
     claudia = waits_lines(waits) + claudia
     claudia += ["- %d ask%s past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write "
                 "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
@@ -1637,7 +1644,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         L += process_lines(upto, day0, *process_data(git, upto, day0), usage_rows()) + [""]
     # item 382: the day's line of the scorecard (main() writes it with STATUS.md)
     SCORE_OUT[0] = score_row(now.strftime("%Y-%m-%d"), now, now_text, devlog, sw, waits, dict(IDLE_LONGEST),
-                             b["all"]["week"], BUDGET, lambda items: open_items(now_text, items))
+                             b["all"]["week"], BUDGET, lambda items: open_items(now_text, items), dict(IDLE_TODAY))
     L += ["## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)", ""]
     L += ["- %s: %s" % (h, s) for h, t, s in loose] or ["- None."]
     L += ["", "Claudia queues each one or says why not."]
@@ -1653,10 +1660,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
             moves.append("%d ask%s past the clock in Back to Claudia: the default stands (item 396)" % (expired, "" if expired == 1 else "s"))
         new_now, sm = sweep_moves(new_now, sw, st)
         moves += sm
-        new_now, new_seed, fm = seed_moves(new_now, seed_text, idle, now, st, devlog)
+        new_now, new_ms, fm = seed_moves(new_now, ms_text, idle, now, st, devlog)
         moves += fm
-        if fm and new_seed != seed_text:
-            SEED_OUT[0] = new_seed      # main() writes it with NOW.md, only if NOW.md is written
+        if fm and new_ms != ms_text:
+            SEED_OUT[0] = new_ms        # main() writes it with NOW.md, only if NOW.md is written
         last_look = st.get("story_look")
         looked = story_look(new_now, devlog, now, dt.datetime.strptime(last_look, NOW_FMT) if last_look else None)
         if looked is not None:
@@ -1750,56 +1757,147 @@ def history(hours=24):
     print("HISTORY: %d flags over %d looks" % (len(seen), len(times)))
 
 
-# ---------------------------------------------------------------- idle slots and the pool's seed (item 153)
-# walaby, 2026-12-07 06:50: the Mac sat idle from about 04:10 to 06:45 because only Claudia refilled the queues.
-# So the manager (a script, free) says how long each slot has been idle, and when a slot has sat idle over
-# SEED_IDLE minutes with its machine's pool under SEED_LOW lines, it appends the next unused line of
-# tools/pool_seed.md to the pool, marks it used there, and says so under "Back to Claudia". A seed run out is
-# said once, with [ask]. tools/check_pool_seed.py shows a slot is never left idle 20 minutes with seed left.
+# ---------------------------------------------------------------- idle slots, and the milestone feeding them (items 153, 402)
+# walaby, 2026-12-07 06:50: the Mac sat idle from about 04:10 to 06:45 because only Claudia refilled the queues. Item
+# 153 fed the pool from a hand-written seed (tools/pool_seed.md); from 2026-12-09 16:00 to 2026-12-10 07:43 the Mac's
+# two slots still sat idle 561 and 870 min, every gap a wait for a hand-written item (walaby, 07:43: "I think you need
+# to re evaluate your management scripts, they dont seem to be working"). So (item 402, docs/org/plan.md section 5,
+# step 10): a standing Mac slot idle SEED_IDLE minutes with nothing queued for it gets the highest line of the
+# milestone's ranked list (docs/org/milestone.md, "The ranked list") not yet queued and marked for its kind (slot 1:
+# any; slot 2: `(parallel)`, a line that touches only files of its own; never a line marked `(by hand)`), written
+# into the Mac's queue as an item with its milestone line, and `[queued as N]` put on the ranked line. The seed is
+# retired. OC_MANAGE_BREAK=seed turns the feeding off, =parallel lets slot 2 take any line (each fails its selftest).
 
-SEED_FILE = os.path.join("tools", "pool_seed.md")     # read from the folder it is run in, as NOW.md is
-SEED_IDLE = 10          # minutes a slot sits idle before the seed feeds its machine's pool
-SEED_LOW = 3            # the pool is fed while it holds fewer lines than this for that machine
-SEED_LINE = re.compile(r"^- \[( |x)\] (.+)$")
+MILESTONE_FILE = os.path.join("docs", "org", "milestone.md")    # read from the folder it is run in, as NOW.md is
+SEED_IDLE = 10          # minutes a standing slot sits idle with nothing queued for it before the milestone feeds it
+IDLE_ROUNDS = 30        # minutes a standing slot sits idle with nothing it may take before it is a Rounds line
 # the phrases the watchers log for a failure, which tools/manage.py (watch_logs) and the wake script match on:
-# a seed line holding one would be read as a failure when its session's line is logged
+# an item holding one would be read as a failure when its session's line is logged
 FAIL_PHRASES = ("FAILED TWICE", "STOP:")
+RANK_HEAD = "## The ranked list"
+RANK_LINE = re.compile(r"^(\[queued as ([^\]]*)\] )?(\d+[a-z]?)\. (.+)$")
+SERVES_TAG = re.compile(r" ?\((M\d+\.\d+(?:, *M\d+\.\d+)*|red|play fix)\)")
 
 
-def seed_lines(seed_text):
-    """[(index in the file's lines, used, the line's body)] of tools/pool_seed.md."""
+def ranked_lines(ms_text):
+    """[(index of its line in the file, rank, 'queued as' or None, its text with its indented lines joined)] of the
+    milestone file's ranked list, in rank order (the file's)."""
+    L = (ms_text or "").split("\n")
+    h = next((i for i, l in enumerate(L) if l.startswith(RANK_HEAD)), None)
+    if h is None:
+        return []
     out = []
-    for i, l in enumerate(seed_text.split("\n")):
-        m = SEED_LINE.match(l)
-        if m:
-            out.append((i, m.group(1) == "x", m.group(2)))
+    for i in range(h + 1, len(L)):
+        if L[i].startswith("## "):
+            break
+        m = RANK_LINE.match(L[i])
+        if not m:
+            continue
+        body = [m.group(4)]
+        for j in range(i + 1, len(L)):
+            if not L[j].strip() or L[j][0] not in " \t":
+                break
+            body.append(L[j].strip())
+        out.append((i, m.group(3), m.group(2), " ".join(body)))
     return out
 
 
-def seed_faults(seed_text):
-    """What is wrong with the seed file: a body with no [role] and **title**, a failure phrase, a repeat."""
-    bad, seen = [], set()
-    for i, used, body in seed_lines(seed_text):
-        if not re.match(r"^\[\w+(?: \w+)?\] (?:\((?:pc|any)\) )?\*\*[^*]+\*\*", body):
-            bad.append("line %d is not '[role] **title** what to do'" % (i + 1))
-        for p in FAIL_PHRASES:
-            if p.lower() in body.lower():
-                bad.append("line %d holds the failure phrase '%s'" % (i + 1, p))
-        t = re.search(r"\*\*([^*]+)\*\*", body)
-        if t and t.group(1).lower() in seen:
-            bad.append("line %d repeats the title '%s'" % (i + 1, t.group(1)))
-        if t:
-            seen.add(t.group(1).lower())
-    return bad
+def serves_of(text):
+    """The queue tag a ranked line's own tags make: '(serves M1.2, M1.7)', '(red)', '(play fix)', or ''."""
+    ms, other = [], []
+    for g in SERVES_TAG.findall(text):
+        if g.startswith("M"):
+            ms += [x.strip() for x in g.split(",")]
+        elif g not in other:
+            other.append(g)
+    return " ".join((["(serves %s)" % ", ".join(dict.fromkeys(ms))] if ms else []) + ["(%s)" % o for o in other])
+
+
+def rank_for(text, n):
+    """May Mac slot n be given this ranked line? Slot 1 any, slot 2 only `(parallel)`; none `(by hand)` or untagged."""
+    if "(by hand)" in text or not serves_of(text) or n > 2:
+        return False
+    return n == 1 or "(parallel)" in text or not on("parallel")
+
+
+def rank_item(num, rank, text, n, now, who, mins):
+    """The queue line a ranked line becomes for slot n."""
+    body = text.replace("(parallel)", "").replace("(by hand)", "")
+    tags = serves_of(body)
+    body = SERVES_TAG.sub("", body)
+    role = re.match(r"^(\[[^\]]+\]) *", body)
+    body = re.sub(r"  +", " ", body[role.end():] if role else body).strip()
+    if "**" not in body:                 # the first clause in bold, as a queue item's title is
+        cut = [k for k in (body.find(". "), body.find(": ")) if k >= 12]
+        k = min(cut) if cut else len(body)
+        body = "**%s**%s" % (body[:k].rstrip("."), body[k:])
+    return "%d. %s %s%s %s (the milestone's ranked line %s, queued by the manager, `tools/manage.py`, at %s: %s idle %d min with nothing queued for it)" % (
+        num, role.group(1) if role else "[bea]", "(alongside) " if n == 2 else "", tags, body, rank, now.strftime("%H:%M"), who, mins)
+
+
+def rank_faults(ms_text):
+    """Ranked lines not yet queued that the manager can never queue: no (M1.n), (red) or (play fix) tag."""
+    return ["line %s has no (M1.n), (red) or (play fix) tag (mend: add one, or mark it `(by hand)`)" % r
+            for i, r, q, t in ranked_lines(ms_text) if q is None and "(by hand)" not in t and not serves_of(t)]
+
+
+# ---------------------------------------------------------------- standing slots (item 402, plan step 11)
+# tools/roles.json's "slots": how many standing slots each machine runs (two; the PC none while it is held) and any
+# batch with its end. A slot past them, not in an open batch, is off by design: not in the idle list, not a Rounds
+# line, not in the day's idle minutes. OC_MANAGE_BREAK=standing counts every slot (its selftest fails).
+STANDING_SLOTS = 2      # a machine's standing slots when tools/roles.json says nothing (walaby, 2026-12-09)
+SLOT_CFG = [None]       # the selftest puts a made-up "slots" here; None reads tools/roles.json
+
+
+def slot_cfg():
+    return SLOT_CFG[0] if SLOT_CFG[0] is not None else CFG.get("slots", {"mac": STANDING_SLOTS, "pc": STANDING_SLOTS})
+
+
+def batch_end(b):
+    try:
+        return dt.datetime.strptime(str(b.get("until", "")).strip()[:16], NOW_FMT)
+    except ValueError:
+        return None
+
+
+def standing(who, now=None):
+    """Should this slot ('Mac', 'Mac 2', 'PC 2') be working: a standing slot, or in a batch not yet past its end (a
+    batch with no end opens nothing)."""
+    if not on("standing"):
+        return True
+    cfg = slot_cfg()
+    mach = "pc" if who.startswith("PC") else "mac"
+    n = int(who[len(mach):].strip() or 1)
+    if n <= int(cfg.get(mach, STANDING_SLOTS)):
+        return True
+    now = now or dt.datetime.now()
+    return any(b.get("machine", "mac") == mach and n in b.get("slots", []) and batch_end(b) and now < batch_end(b)
+               for b in cfg.get("batches", []))
+
+
+def batch_lines(now):
+    """[(line, False)] for the Rounds: a batch past its end, or with none, still listed in tools/roles.json."""
+    out = []
+    for b in slot_cfg().get("batches", []):
+        end = batch_end(b)
+        if end is None or now >= end:
+            out.append(("- **A batch %s** (%s, the %s's slots %s) · since %s · Claudia's · fallback: its slots count as off; "
+                        "take it out of tools/roles.json's \"slots\" · at her next look" % (
+                            "with no end" if end is None else "past its end", b.get("name", "?"), b.get("machine", "mac"),
+                            ", ".join(map(str, b.get("slots", []))), end.strftime(NOW_FMT) if end else "it was written"), False))
+    return out
 
 
 def idle_now(now_text, now, slot_logs_by_who, running, beats):
     """[(who, minutes idle or None, why)] for each Mac slot whose watcher runs and each PC slot.
     slot_logs_by_who: {'Mac 3': (first logged, [(start, end or None, role, item)])} (slot_logs);
     running: ['Mac', 'Mac 3', ...] (watchers with a live pid); beats: [('PC', (time, words) or None), ...].
-    A slot with a claim in hand, or a session running (a check or mail too), is busy: 0 minutes."""
+    A slot with a claim in hand, or a session running (a check or mail too), is busy: 0 minutes. A slot that is not
+    standing (tools/roles.json's "slots", item 402) is off by design and not listed."""
     held = {c["who"]: c for c in claims(now_text)}
     out = []
+    running = [w for w in running if standing(w, now)]
+    beats = [(w, b) for w, b in beats if standing(w, now)]
     for who in sorted(running, key=lambda w: int(w[4:] or 1)):
         if who in held:
             out.append((who, 0, "in hand: %s" % plain(held[who]["job"], 60)))
@@ -1857,7 +1955,6 @@ def idle_lines(idle):
 # has: idle slots with an item they may take, what has waited on Claudia over WAIT_HOURS, checks gone red and not yet
 # queued. A slot that is off by design (no watcher running, or past the two standing slots with nothing marked for it,
 # CLAUDE.md) is not an idle line. OC_MANAGE_BREAK=rounds turns it off (its selftest fails).
-STANDING_SLOTS = 2      # a machine's standing slots (walaby, 2026-12-09); step 11 moves the number to tools/roles.json
 ROUNDS_MAX = 8
 ROUNDS_ESCALATE_H = 2   # an idle line nobody settles goes to "Needs walaby" after this many hours
 
@@ -1867,25 +1964,32 @@ def slot_may_take(now_text, who):
     mach = "PC" if who.startswith("PC") else "Mac"
     n = int(who[len(mach):] or 1)
     out = [l for l in section(now_text, "Queue for the " + mach).splitlines() if re.match(r"^\d+\. ", l) and n in queue_lint.takers(l)]
-    if n <= STANDING_SLOTS and on("pool"):     # a pool line is for any standing slot of its machine (item 91)
+    if standing(who) and on("pool"):     # a pool line is for any standing slot of its machine (item 91)
         out += pool.pool_lines(now_text, mach.lower())
     return out
 
 
-def rounds_lines(now, now_text, idle, waits, sw, queued=()):
+def rounds_lines(now, now_text, idle, waits, sw, queued=(), today=None):
     """[(line, needs walaby?)] for the Rounds. idle: idle_now's list; waits: claudia_waits'; sw: the latest sweep."""
     if not on("rounds"):
         return []
     out = []
     for who, m, why in idle:
-        if m is None or m < SEED_IDLE:
-            continue
+        if m is None or m < SEED_IDLE or not standing(who, now):
+            continue        # a slot past the standing ones, in no open batch, is off by design (item 402)
         take = slot_may_take(now_text, who)
-        if not take:
-            continue        # idle with nothing it may take: the queue is empty, which is said elsewhere, not a fault
         since = now - dt.timedelta(minutes=m)
         when = since + dt.timedelta(hours=ROUNDS_ESCALATE_H)
         whose = "Claude (the PC's lead)" if who.startswith("PC") else "Claudia"
+        if not take:
+            # item 402: the manager feeds a standing Mac slot from the milestone after SEED_IDLE minutes, so one still
+            # idle past IDLE_ROUNDS with nothing it may take means the ranked list has nothing for it (or the feeding failed)
+            if m > IDLE_ROUNDS and who.startswith("Mac") and on("idle_rounds"):
+                out.append(("- **%s idle %d min with nothing queued for it** (%s%s) · since %s · %s's · fallback: said to walaby under Needs walaby · at %s" % (
+                    who, m, ("%d min idle today; " % today[who]) if today and who in today else "",
+                    "the milestone's ranked list has no line it may take" + (": slot 2 takes only `(parallel)`" if who == "Mac 2" else ""),
+                    since.strftime("%H:%M"), whose, when.strftime("%H:%M")), now >= when))
+            continue
         out.append(("- **%s idle %d min with an item it may take** (%s) · since %s · %s's · fallback: said to walaby under Needs walaby · at %s" % (
             who, m, plain(take[0], 60), since.strftime("%H:%M"), whose, when.strftime("%H:%M")), now >= when))
     over = [w for w in waits if w[1] is not None and w[1] >= WAIT_HOURS]
@@ -2000,59 +2104,96 @@ def add_note(now_text, line):
     return now_text[:m.end()] + body + "\n\n" + line + "\n\n" + now_text[end:]
 
 
-def seed_moves(now_text, seed_text, idle, now, st, devlog=""):
-    """(NOW.md, the seed, [moves]): for each machine with a slot idle over SEED_IDLE minutes and a pool under
-    SEED_LOW lines for it, the next unused seed line it may take goes into the pool, numbered on; one a run."""
+def next_item_number(now_text, ms_text, devlog="", last=0):
+    """One more than the highest item number anywhere: every queue line and claim (used_numbers), any 'item N' in
+    NOW.md or in a DEVLOG heading (a finished item has left NOW.md; its entry's heading names it, and an entry's
+    body may hold a made-up one, "item 999 at 0.515"), the ranked list's 'queued as N', and the last one given."""
+    nums = set(used_numbers(now_text)) | {int(last or 0)}
+    heads = "\n".join(l for l in (devlog or "").split("\n") if l.startswith("## "))
+    for t in (now_text, heads):
+        nums |= {int(n) for n in re.findall(r"\b[Ii]tems? (\d{1,4})\b", t or "")}
+    for i, r, q, x in ranked_lines(ms_text):
+        nums |= {int(n) for n in re.findall(r"\d+", q or "")}
+    return 1 + max(nums | {0})
+
+
+def add_queue_line(now_text, machine, line):
+    """NOW.md with the line put after the last item of a machine's queue (its indented lines too), or at the end of
+    the section when the queue is empty; None if the section is missing."""
+    head = re.search(r"^## Queue for the " + machine + r".*\n", now_text, re.M)
+    if not head:
+        return None
+    start = head.end()
+    nxt = re.search(r"^## ", now_text[start:], re.M)
+    end = start + nxt.start() if nxt else len(now_text)
+    body = now_text[start:end]
+    items = list(re.finditer(r"^\d+\. .*\n(?:[ \t]+.*\n)*", body, re.M))
+    if not items:
+        return now_text[:end].rstrip("\n") + "\n\n" + line + "\n\n" + now_text[end:]
+    spaced = re.search(r"^\d+\. .*\n(?:[ \t]+.*\n)*\n\d+\. ", body, re.M) is not None
+    pos = start + items[-1].end()
+    return now_text[:pos] + ("\n" if spaced else "") + line + "\n" + now_text[pos:]
+
+
+def seed_moves(now_text, ms_text, idle, now, st, devlog=""):
+    """(NOW.md, the milestone file, [moves]): each standing Mac slot idle SEED_IDLE minutes with nothing queued for
+    it gets the highest ranked line not yet queued that it may take (rank_for), as a new item at the end of the Mac's
+    queue, and the ranked line is marked `[queued as N]`. Slot 2 is served first: slot 1 may take any line."""
     moves = []
-    if not on("seed") or seed_text is None:
-        return now_text, seed_text, moves
-    for mach, label in (("mac", "Mac"), ("pc", "PC")):
-        hungry = [(w, m) for w, m, why in idle if m is not None and m > SEED_IDLE and (w.startswith("PC") == (mach == "pc"))]
-        if not hungry:
-            continue
-        have = len(pool.pool_lines(now_text, mach))
-        if have >= SEED_LOW:
-            continue
-        who, mins = max(hungry, key=lambda x: x[1])
-        free = [(i, body) for i, used, body in seed_lines(seed_text) if not used and pool.pool_for("P0. " + body, mach)]
-        key = "seed_out_" + mach
+    if not on("seed") or ms_text is None:
+        return now_text, ms_text, moves
+    hungry = [(w, m) for w, m, why in idle if w.startswith("Mac") and m is not None and m >= SEED_IDLE
+              and standing(w, now) and not slot_may_take(now_text, w)]
+    for who, mins in sorted(hungry, key=lambda x: -int(x[0][3:].strip() or 1)):
+        n = int(who[3:].strip() or 1)
+        free = [(i, r, t) for i, r, q, t in ranked_lines(ms_text) if q is None and rank_for(t, n)]
+        free = [(i, r, t) for i, r, t in free if n in queue_lint.takers(rank_item(0, r, t, n, now, who, mins))]
         if not free:
-            if not st.get(key):
-                st[key] = now.strftime(NOW_FMT)
-                now_text = add_note(now_text, "- %s · Mo, the manager (`tools/manage.py`) · [ask] the pool's seed (`%s`) has no line left for the %s, and %s has been idle %d min with %d pool line%s: write more evergreen lines into it, or queue work" % (
-                    now.strftime(NOW_FMT), SEED_FILE, label, who, mins, have, "" if have == 1 else "s"))
-                moves.append("the seed is used up for the %s: said under Back to Claudia [ask]" % label)
-            continue
-        st.pop(key, None)
-        i, body = free[0]
-        taken = " ".join(b for j, used, b in seed_lines(seed_text) if used)   # the header's example is not a number
-        n = next_pool_number(now_text, taken, devlog, "P%d" % (st.get("pool_seed_last", 0)))
-        t = re.match(r"^(\[[^\]]+\] (?:\((?:pc|any)\) )?\*\*[^*]+\*\*)\s*(.*)$", body)
-        line = "P%d. %s (the seed, %s)%s" % (n, t.group(1), now.strftime("%H:%M"), (". " + t.group(2)) if t.group(2) else "") if t else "P%d. %s" % (n, body)
-        new = add_pool_line(now_text, line)
+            continue        # nothing for it: past IDLE_ROUNDS minutes the Rounds says so
+        i, r, t = free[0]
+        num = next_item_number(now_text, ms_text, devlog, st.get("milestone_last", 0))
+        line = rank_item(num, r, t, n, now, who, mins)
+        new = add_queue_line(now_text, "Mac", line)
         if new is None:
             continue
         now_text = new
-        sl = seed_text.split("\n")
-        sl[i] = "- [x] %s (taken as P%d, %s)" % (body, n, now.strftime(NOW_FMT))
-        seed_text = "\n".join(sl)
-        st["pool_seed_last"] = n
-        left = len([1 for j, used, b in seed_lines(seed_text) if not used])
-        now_text = add_note(now_text, "- %s · Mo, the manager (`tools/manage.py`) · fed the pool from the seed: %s idle %d min, the %s's pool at %d line%s, so P%d added (%d line%s left in `%s`) · %s" % (
-            now.strftime(NOW_FMT), who, mins, label, have, "" if have == 1 else "s", n, left, "" if left == 1 else "s", SEED_FILE, pool.short(line, 80)))
-        moves.append("fed the pool from the seed: P%d for the %s (%s idle %d min)" % (n, label, who, mins))
-    return now_text, seed_text, moves
+        L = ms_text.split("\n")
+        L[i] = "[queued as %d] %s" % (num, L[i])
+        ms_text = "\n".join(L)
+        st["milestone_last"] = num
+        now_text = add_note(now_text, "- %s · Mo, the manager (`tools/manage.py`) · queued item %d for %s (idle %d min, nothing queued for it) from the milestone's ranked line %s (item 402) · %s" % (
+            now.strftime(NOW_FMT), num, who, mins, r, pool.short(line, 90)))
+        moves.append("queued item %d from the milestone's ranked list for %s (idle %d min)" % (num, who, mins))
+    return now_text, ms_text, moves
 
 
-def unfed(idle, now_text, seed_text, limit=20):
-    """The live check: slots idle over `limit` minutes while their machine's pool is under SEED_LOW lines and the
-    seed still holds a line for it. Anything here means the feeding failed (STATUS.md, 'Needs Claudia')."""
+def unfed(idle, now_text, ms_text, limit=20):
+    """The live check: standing Mac slots idle over `limit` minutes with nothing they may take while the ranked list
+    still holds a line for them. Anything here means the feeding failed (STATUS.md, 'Needs Claudia')."""
     out = []
     for who, m, why in idle:
-        mach = "pc" if who.startswith("PC") else "mac"
-        if m is not None and m >= limit and len(pool.pool_lines(now_text, mach)) < SEED_LOW and seed_text and any(
-                not used and pool.pool_for("P0. " + b, mach) for i, used, b in seed_lines(seed_text)):
+        if not who.startswith("Mac") or m is None or m < limit or slot_may_take(now_text, who):
+            continue
+        n = int(who[3:].strip() or 1)
+        if any(q is None and rank_for(t, n) for i, r, q, t in ranked_lines(ms_text)):
             out.append((who, m))
+    return out
+
+
+def idle_today(now, day0, slots):
+    """{who: minutes today with no session running} for each standing Mac slot whose watcher logged today, from
+    slots {who: (first logged, [(start, end or None, role, item)])}: the scorecard's measure (item 402)."""
+    out = {}
+    for who in sorted(slots, key=lambda w: int(w[3:].strip() or 1)):
+        first, sess = slots[who]
+        if not standing(who, now) or not first:
+            continue
+        start = max(day0, first.replace(second=0, microsecond=0))
+        n, t = 0, start
+        while t < now:
+            n += not any(s <= t < (e or now) for s, e, r, i in sess)
+            t += dt.timedelta(minutes=1)
+        out[who] = n
     return out
 
 
@@ -2142,7 +2283,9 @@ def process_lines(now, day0, versions, slots, lands, rows):
             if on("pool"):          # a pool line is for any idle slot of its machine (item 91)
                 takes[key] += pool.pool_lines(text, "mac")
         return takes[key]
-    order = sorted(slots, key=lambda w: int(w[4:] or 1))
+    order = sorted((w for w in slots if standing(w, now)), key=lambda w: int(w[4:] or 1))   # item 402: standing slots only
+    IDLE_TODAY.clear()
+    IDLE_TODAY.update(idle_today(now, day0, slots) if on("idle") else {})
     for who in order:
         first, sess = slots[who]
         n = int(who[4:] or 1)
@@ -2165,8 +2308,8 @@ def process_lines(now, day0, versions, slots, lands, rows):
                 run, run_from = 0, None
             t += dt.timedelta(minutes=1)
         IDLE_LONGEST[who] = longest
-        L.append("- **%s**: %d min idle with an item it may take in the queue, of %d min watched%s" % (
-            who, idle, watched, (" (longest %d min, from %s)" % (longest, longest_at.strftime("%H:%M"))) if longest else ""))
+        L.append("- **%s**: %d min idle with an item it may take in the queue, of %d min watched%s; %d min idle in all" % (
+            who, idle, watched, (" (longest %d min, from %s)" % (longest, longest_at.strftime("%H:%M"))) if longest else "", IDLE_TODAY.get(who, 0)))
     if not L:
         L.append("- No Mac watcher logged anything today.")
     # (b) items unclaimed for over 10 minutes after they were queued. An item waiting behind others is the
@@ -2290,8 +2433,10 @@ SCORE_COLS = [
     "walaby_first",         # Claudia's log in docs/org/decisions.md: not counted yet
     "ideas_unanswered",     # docs/org/ideas.md, unanswered over eight days: not counted yet
     "milestone",            # tools/milestone.py's "3 of 7": not counted yet
+    "idle_standing_min",    # item 402: minutes each standing Mac slot spent with no session today, "Mac 40; Mac 2 125"
 ]
 IDLE_LONGEST = {}       # {Mac slot: longest idle run today, minutes}, filled by process_lines
+IDLE_TODAY = {}         # {standing Mac slot: minutes today with no session running}, filled by process_lines (item 402)
 SCORE_OUT = [None]      # the report's row, for main() to write
 HOLD_LINE = re.compile(r"(?i)\b(paus\w*|hold|held)\b")
 
@@ -2313,7 +2458,7 @@ def exceptions_open(now_text, bcfg, open_left=None):
     return n
 
 
-def score_row(day, now, now_text, devlog, sw, waits, idle_longest, week_pct, bcfg, open_left=None):
+def score_row(day, now, now_text, devlog, sw, waits, idle_longest, week_pct, bcfg, open_left=None, idle_all=None):
     """{column: value} for one day; "" where nothing counts it yet."""
     if not on("score"):
         return {}
@@ -2339,6 +2484,7 @@ def score_row(day, now, now_text, devlog, sw, waits, idle_longest, week_pct, bcf
         "questions_open": len(questions(devlog, now)),
         "to_play": len(tries),
         "to_play_oldest_h": ("%.0f" % max(ages)) if ages else "",
+        "idle_standing_min": "; ".join("%s %d" % kv for kv in (idle_all or {}).items()),
     })
     return row
 
@@ -2379,7 +2525,7 @@ def read_slot_logs(upto):
     return slots
 
 
-SEED_OUT = [None]       # the seed as seed_moves left it, for main() to write
+SEED_OUT = [None]       # the milestone file as seed_moves left it (its `[queued as N]` marks), for main() to write
 
 
 def process_data(git, now, day0):
@@ -2408,6 +2554,7 @@ def selftest():
     bad = []
     BUDGET.pop("week_start", None)   # the checks are of the rules, whatever this week's roles.json says
     BUDGET.pop("spread", None)
+    SLOT_CFG[0] = {"mac": 6, "pc": 2}    # the older checks were written with every slot standing; item 402's set their own
 
     def check(name, ok):
         if not ok:
@@ -2772,7 +2919,7 @@ def selftest():
                           {"Mac 4": slot_logs("2026-12-06 10:00:00 WATCH: started\n", p0 + dt.timedelta(hours=2))}, [], [])
     check("a slot idle while a pool line waits counts as idle with an item it may take",
           any(l.startswith("- **Mac 4**: 60 min idle") for l in idle4))
-    # item 153: how long each slot has been idle (the feeding itself is tools/check_pool_seed.py)
+    # item 153: how long each slot has been idle (the feeding from the milestone is item 402's checks, below)
     i0 = dt.datetime(2026, 12, 7, 6, 0)
     il = {"Mac 3": (i0 - dt.timedelta(hours=3), [(i0 - dt.timedelta(hours=2), i0 - dt.timedelta(minutes=110), "builder", "1. x")]),
           "Mac 4": (i0 - dt.timedelta(hours=3), [(i0 - dt.timedelta(minutes=5), None, "verifier", "2. x")])}
@@ -2781,7 +2928,6 @@ def selftest():
                                           [("PC", (i0, "idle: nothing queued since 04:10")), ("PC 2", (i0 - dt.timedelta(hours=1), "idle since 03:00"))])}
     check("idle minutes: from the last session's end (Mac 3: 110), a session or a claim is busy, a PC's from its beat (110), a stale beat can't tell",
           idl == {"Mac 3": 110, "Mac 4": 0, "Mac 5": 0, "PC": 110, "PC 2": None})
-    check("a seed line holding a failure phrase is a fault", any("failure phrase" in f for f in seed_faults("- [ ] [bea] **x** then STOP: here\n")))
     # item 179: the inbox trim, on a copy of NOW.md at 300 KB (OC_MANAGE_BREAK=trim or =archive shows it failing)
     # item 322: what waits on Claudia. A held item that says it waits on her is listed; an answered ask is not, and
     # once its item has left the queues it is dropped from the inbox; an open ask is listed; over 2 hours, OVERDUE
@@ -2880,6 +3026,7 @@ def selftest():
           w1 and not w2 and w3 and len(sl) == 3 and sl[0] == ",".join(SCORE_COLS)
           and sl[1].startswith("2026-12-09,931,2,40,374,2,3,60.0,2,2,24,") and sl[2].startswith("2026-12-10,931,2,30,"))
     # item 383: the Rounds, on a made-up NOW.md (OC_MANAGE_BREAK=rounds shows it failing)
+    SLOT_CFG[0] = {"mac": 2, "pc": 2}
     rn = dt.datetime(2026, 12, 9, 16, 30)
     rq = ("## In hand\n\n- Mac · item 380: something · `core/` · since 2026-12-09 16:00\n\n"
           "## Queue for the Mac (Claudia), in order\n\n1. [bea] **for slot 1**\n2. [bea] (alongside) **for slot 2**\n\n"
@@ -2903,6 +3050,61 @@ def selftest():
                       {"regressed": ["load", "traffic"], "subject": "Iteration 537 (x): y"}, {"traffic": "16:00"})
     check("rounds: a wait over %d h and a red not yet queued each give one line (%s)" % (WAIT_HOURS, r3),
           len(r3) == 2 and "1 wait on Claudia" in r3[0][0] and "1 check went red" in r3[1][0] and "(load)" in r3[1][0])
+    # item 402 (plan steps 10 and 11): slots pull their work from the milestone's ranked list; two standing slots.
+    # OC_MANAGE_BREAK=seed, =parallel, =standing and =idle_rounds each fail one of these.
+    SLOT_CFG[0] = {"mac": 2, "pc": 0, "batches": [{"name": "blocks", "machine": "mac", "slots": [3], "until": "2026-12-10 12:00"}]}
+    mn = dt.datetime(2026, 12, 10, 8, 0)
+    ms = ("# M1\n\n## The ranked list (not yet queued)\n\nQueued now: x.\n\n"
+          "[queued as 390] 0. **Already queued** (M1.1)\n"
+          "1. **A shared job** touches `core/city.gd`. (M1.2)\n"
+          "    Its second line.\n"
+          "2. 370: the lag recorder says on foot on a moving train (his reports judge speed). (parallel) (M1.2, M1.7)\n"
+          "3. A job that waits on walaby (by hand) (M1.1)\n"
+          "4. A line with no tag at all\n\n## Ways of working\n\n5. not ranked (M1.1)\n")
+    mq = ("## In hand\n\n- Mac · item 380: something · `core/` · since 2026-12-10 07:00\n\n"
+          "## Queue for the Mac (Claudia), in order\n\n380. [bea] **in hand**\n\n"
+          "## Queue for the PC (Claude), in order\n\n## Pool\n\nWork any idle slot may take.\n\n## Back to Claudia\n\n- old note\n\n## Waiting\n")
+    busy1 = ("Mac", 0, "in hand: something")
+    q1, m1, mv1 = seed_moves(mq, ms, [busy1, ("Mac 2", 12, "idle since 07:48")], mn, {})
+    new1 = [l for l in section(q1, "Queue for the Mac").splitlines() if re.match(r"^\d+\. ", l)]
+    check("seed: a made-up milestone and slot 2 idle 12 min give one queue item, its (parallel) line, numbered on, "
+          "for slot 2, with its milestone line; the ranked line is marked (%s)" % new1,
+          len(mv1) == 1 and len(new1) == 2 and new1[1].startswith(
+              "391. [bea] (alongside) (serves M1.2, M1.7) **370: the lag recorder says on foot on a moving train (his reports judge speed)**")
+          and "ranked line 2" in new1[1] and "(parallel)" not in new1[1] and queue_lint.takers(new1[1]) == {2}
+          and "[queued as 391] 2. 370" in m1 and "queued item 391 for Mac 2" in section(q1, "Back to Claudia")
+          and not queue_lint.lint(q1, 2)[0])
+    q1b, m1b, mv1b = seed_moves(q1, m1, [busy1, ("Mac 2", 13, "idle since 07:48")], mn, {"milestone_last": 391})
+    check("seed: the next run gives it nothing more (it has an item now)", not mv1b and q1b == q1)
+    m2 = ms.replace("2. 370:", "[queued as 395] 2. 370:")
+    q2, m2b, mv2 = seed_moves(mq, m2, [busy1, ("Mac 2", 40, "idle since 07:20")], mn, {})
+    check("parallel: a line not marked (parallel) is not given to slot 2", not mv2 and q2 == mq)
+    q3, m3, mv3 = seed_moves(mq.replace("380. [bea] **in hand**\n\n", ""), m2, [("Mac", 15, "idle since 07:45"), ("Mac 2", 40, "x")], mn, {})
+    new3 = [l for l in section(q3, "Queue for the Mac").splitlines() if re.match(r"^\d+\. ", l)]
+    check("seed: slot 1 takes the highest line, any kind, with its indented lines, never (by hand) or untagged (%s)" % new3,
+          len(new3) == 1 and new3[0].startswith("396. [bea] (serves M1.2) **A shared job** touches `core/city.gd`. Its second line.")
+          and queue_lint.takers(new3[0]) == {1} and len(mv3) == 1)
+    check("seed: a ranked line with no tag is a fault said to Claudia; one by hand is not",
+          rank_faults(ms) == ["line 4 has no (M1.n), (red) or (play fix) tag (mend: add one, or mark it `(by hand)`)"])
+    check("seed: an idle PC slot is never fed from the milestone (the Mac's queue only)",
+          not seed_moves(mq, ms, [("PC", 40, "x")], mn, {})[2])
+    beats = [("PC", (mn, "idle since 07:00")), ("PC 2", (mn, "idle since 07:00"))]
+    il = {w: (mn - dt.timedelta(hours=1), []) for w in ("Mac 2", "Mac 3", "Mac 4")}
+    idl = [w for w, m, why in idle_now(mq, mn, il, ["Mac", "Mac 2", "Mac 3", "Mac 4"], beats)]
+    idl_late = [w for w, m, why in idle_now(mq, mn + dt.timedelta(hours=5), il, ["Mac", "Mac 2", "Mac 3", "Mac 4"], beats)]
+    check("standing: with two standing slots, slot 4 is not in the idle list, nor the held PC; slot 3 only while its batch is open (%s, %s)" % (idl, idl_late),
+          idl == ["Mac", "Mac 2", "Mac 3"] and idl_late == ["Mac", "Mac 2"])
+    check("standing: a batch past its end is a Rounds line", not batch_lines(mn) and len(batch_lines(mn + dt.timedelta(hours=5))) == 1)
+    check("standing: today's idle minutes count standing slots only (Mac 2: 60 min watched, 30 in a session)",
+          idle_today(mn, mn.replace(hour=0), {"Mac 2": (mn - dt.timedelta(hours=1), [(mn - dt.timedelta(minutes=50), mn - dt.timedelta(minutes=20), "builder", "1. x")]),
+                                              "Mac 4": (mn - dt.timedelta(hours=1), [])}) == {"Mac 2": 30})
+    check("score: the day's idle minutes of each standing slot are a scorecard column",
+          score_row("2026-12-10", mn, mq, "", None, [], {}, None, {}, None, {"Mac": 40, "Mac 2": 125}).get("idle_standing_min") == "Mac 40; Mac 2 125")
+    r31 = rounds_lines(mn, q2, [busy1, ("Mac 2", 31, "idle since 07:29")], [], None, (), {"Mac 2": 200})
+    check("idle_rounds: a standing slot idle 31 min with nothing it may take is a Rounds line, with today's minutes (%s)" % r31,
+          len(r31) == 1 and "**Mac 2 idle 31 min with nothing queued for it**" in r31[0][0] and "200 min idle today" in r31[0][0]
+          and "(parallel)" in r31[0][0])
+    check("idle_rounds: at 29 min it is no line yet", rounds_lines(mn, q2, [("Mac 2", 29, "idle since 07:31")], [], None) == [])
     # item 394: an exception past its end is a Rounds line (OC_MANAGE_BREAK=ended shows it failing)
     eq = ("## In hand\n\n- PC · paused: gaming · since 2026-12-09 10:00 · until: 2026-12-09 16:00\n"
           "- Mac 3 · held: a batch · since 2026-12-09 12:00 · until: 2026-12-09 18:00\n"
@@ -3030,7 +3232,7 @@ def main(argv):
                 open("NOW.md", "w", encoding="utf-8").write(new_now)
                 changed = True
                 if SEED_OUT[0] is not None:
-                    open(SEED_FILE, "w", encoding="utf-8").write(SEED_OUT[0])
+                    open(MILESTONE_FILE, "w", encoding="utf-8").write(SEED_OUT[0])
                 if LOOKED in moves:
                     st = state_load()
                     st["story_look"] = dt.datetime.now().strftime(NOW_FMT)

@@ -1,6 +1,13 @@
 {
   "_": "Who does a queue item. An item is tagged [role], [role effort] or (for an odd case) [model effort]; tools/watch.sh and tools/watch.ps1 read this file through tools/watch_role.py. Change a model or an effort HERE, not in the queue. 'tools' names a set below; {godot} is OC_GODOT or the Mac's Godot. Each role has a name whose first letter is its department's (walaby, 2026-12-06): Ada (Architecture), Bea (Build), Vera (Verification), Dot (Dispatch), Sam (Scribe), Mo (Management, mostly a script). A tag may give the name instead of the role: [bea high]. Claudia (Chief of staff, the chat walaby talks to on the Mac) and Claude (the PC's lead) are not in this file: they are people's chats, not watcher sessions. 'turns' (item 196) is a role's turn cap, passed as the claude program's --max-turns (OC_WATCH_TURNS overrides it; a role without one has no cap): a session that reaches it is reported as 'hit the turn cap' and is not started again by itself.",
   "default": "builder",
+  "slots": {
+    "_": "Standing slots a machine runs (walaby, 2026-12-09, agreeing docs/org/plan.md, section 3: two a machine; item 402, plan step 11). tools/manage.py reads this: only a standing slot, or one in an open batch, is in the idle list, the Rounds and the day's idle minutes, and only a standing Mac slot is fed from the milestone's ranked list. A batch opens slots past the standing ones for a named run of independent items, written down with its end: {\"name\": \"six block scenes\", \"machine\": \"mac\", \"slots\": [3, 4], \"until\": \"2026-12-11 12:00\"}; past its end it is a Rounds line until it is taken out of this list.",
+    "mac": 2,
+    "pc": 0,
+    "pc_why": "walaby, 2026-12-10 07:41: \"move development off the pc for now unless you need the gpu for something\"; put it back to 2 when he says the PC is back",
+    "batches": []
+  },
   "budget": {
     "_": "The plan's weekly limits, read by tools/manage.py (walaby, 2026-12-06: dispatch the team within the plan). Each limit's remaining percent, less the reserve, is spread evenly over the days left to the reset; a day's unspent share is carried to the next. guess_pct_per_usd is percent of a limit per dollar of list price, a GUESS used until rate_min_readings readings that move by rate_min_span_pct exist in .test/plan.csv; 'fable' counts only Fable's dollars against Fable's own limit. The guess: 5% at 01:32 with $1.32 logged, still 5% at 02:12 with about $11 logged, so under 0.1% a dollar; Fable's limit is taken as smaller.",
     "reset_utc": "2026-12-13T03:59:00Z",

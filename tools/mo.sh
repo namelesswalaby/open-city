@@ -38,10 +38,10 @@ once() {
   if printf '%s\n' "$mo" | grep -q '^MANAGE: changed'; then
     msg="STATUS: the manager's report"; printf '%s\n' "$mo" | grep -q 'queued a \[vera\]' && msg="NOW: the manager queues a check of what landed; STATUS"
     printf '%s\n' "$mo" | grep -q "queued a \[bea\] item for the sweep" && msg="NOW: the manager queues a check the sweep saw go red; STATUS"
-    printf '%s\n' "$mo" | grep -q "fed the pool from the seed" && msg="NOW: the manager feeds the pool from the seed (item 153); STATUS"
+    printf '%s\n' "$mo" | grep -q "from the milestone's ranked list" && msg="NOW: the manager queues an item from the milestone (item 402); STATUS"
     printf '%s\n' "$mo" | grep -q "answered asks\? from Back to Claudia" && msg="NOW: the manager takes answered asks out of Back to Claudia (item 322); STATUS"
     for try in 1 2 3; do
-      if ( cd "$WT" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv tools/pool_seed.md && git commit -q -m "$msg" \
+      if ( cd "$WT" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv docs/org/milestone.md && git commit -q -m "$msg" \
            && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1; then
         log "MO: pushed ($msg)"; break
       fi
