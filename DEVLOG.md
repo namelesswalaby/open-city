@@ -65294,6 +65294,8 @@ Item 409 named eight red checks under people and traffic. Each was read from its
 
 - 2026-12-10 11:44 (by the clock), **one builder, one list**: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot." Told that the morning's faults were mostly the machinery's and offered one builder on one plain list with the rest frozen: "yes". So one Mac slot, one list kept by Claudia, the manager only reports; the roles, the second slot and the remaining plan steps are frozen until he asks for one back (`CLAUDE.md`, "One builder, one list").
 
+- 2026-12-10 12:07 (by the clock), **people next, not more city**: "well once we get this organizational shit worked out I wanna start working on npc mechanics. we wasted a lot of time on the city this week." So once the review's fixes have landed, the list turns to how people behave (the health idea in `docs/org/ideas.md`: physical, mental, social), and map and block work waits unless it is a fault he hits while playing.
+
 ## Questions for walaby
 
 Nothing open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
