@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 - PC · hold: development moved off the PC (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something") (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 403: (play fix) Metro stations: stairs at the fare gates go nowhere (walaby, 2026-12-10 07:59: "you seem ... · the files its item names · since 2026-12-10 07:59
-- Mac 2 · item 401: (serves M1.5) Plan step 6: reds first (`docs/org/plan.md`, section 5, step 6). A red's item may not ... · the files its item names · since 2026-12-10 08:03
 
 ## Queue for the Mac (Claudia), in order
 
@@ -59,7 +58,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-401. [bea] (alongside) (serves M1.5) **Plan step 6: reds first** (`docs/org/plan.md`, section 5, step 6). A red's item may not sit below a new-work item in its queue, nor in "Waiting": `tools/queue_lint.py` fails. Each red shows its age. Three ways out, no others: mended; retired, with a DEVLOG line saying why; or marked `flaky` in `tools/sweep.json`, run nightly and counted. More than five reds in a lane is a Rounds line. Self-test: a queue with a red under a new item fails; break `reds_first` and it passes. `tools/queue_lint.py`, `tools/manage.py`, `tools/sweep.json` (the `flaky` field only). Mac 2, after 391.
 
 403. [bea] (play fix) **Metro stations: stairs at the fare gates go nowhere** (walaby, 2026-12-10 07:59: "you seem confused on the metro stations. the turnstiles have stairs that go nowhere"; reviewed at once: a play fault, queued as a play fix). Station not named: check every metro station (`station_under.tscn`, `station_open.tscn`, `megacorp_tower_station.tscn`, `wendwater_station.tscn` and any other with fare gates; South Ditch's ticket halls, Windows 200 to 210, are the newest). The check first, shown failing on the stations as they are: from each side of each fare gate a walker's path reaches a platform on one side and the street on the other, and every stair's top and bottom each meet a floor that leads somewhere (no stair ending at a wall, in the air or in a dead end). Then mend each stair: take out one that serves nothing, or join it to where it should lead. The map and blocks are the PC's lane, taken by the Mac while development is off the PC (CLAUDE.md); a picture of each mended station in the entry, judged on the Mac, the PC's look check owed. Mac, slot 1, next.
 
