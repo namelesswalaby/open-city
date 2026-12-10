@@ -59,7 +59,7 @@ Queued now: plan steps 1 and 2 (Mac 2), 380 and 381 (Mac), 347 steps 1 and 2 (PC
 2d. People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, `crowd_cap`, `meets`, `metropolice`, `heavy`, `troll`, `churn`. (red)
 2e. The ground and the junctions: `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `squarejoins`, `slopes`, `lanes`, `station_lanes`, `quarry_station`, `lines` (the map's lane, the Mac's while the PC is held). (red)
 2f. Building and cost: `bodies` (250 blocks never built), `ahead` (18 of 116), `boards`, `twocopy`. (red)
-2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (red) (parallel)
+[queued as 408] 2g. Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck? (red) (parallel)
 [queued as 406] 3. 370: the lag recorder says "on foot" on a moving train (his lag reports are how speed is judged). (parallel) (M1.2)
 4. 374: use the other cores, only if line 2 is still "no" once 380 and 381 have landed. (by hand) (M1.2)
 5. 368: the release build against the debug copy. The PC's half landed 15:24; the rest waits on walaby running one

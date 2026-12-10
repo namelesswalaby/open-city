@@ -62,9 +62,13 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+403. [vera] **Check Iteration 569 (2026-12-10 09: 05): `weathers_bolt` green again: its "never aimed at the roofed ...** (pushed 09:05, 0beb672; put here by the manager, `tools/manage.py`, because every build is followed by a check): the sweep's result for this build first (`python3 tools/sweep.py show 0beb672`, when it has run): what it covers is not run again; then every test its entry names that the sweep does not, in your own checkout, with the numbers, and your time on what a script cannot judge: breaking the new check once, and what a guest sees. Say what was not run.
+
 404. [bea] (red) **Four sound checks red: `rain_sound`, `sound_files`, `sound_rates`, `sounds`** (the sweep of 953e65c, Iteration 553: "205 files, 207 named, 35 faults"; the other three print no PASS line). One cause likely: find it before changing anything (sounds named in data with no file, files with no import, or a rate). Mend, and show each check fails with the fault put back. Mac, slot 1, after 403.
 
 405. [bea] (red) **Documents and mods red: `contributing` (272), `mod_docs` (5), `mod`; and `clearincoming`** (the sweep of 953e65c). Mend the first three (documents fallen behind the code, or a mod file); `clearincoming` fails only because it needs PowerShell, so mark it the PC's in `tools/sweep.json` (a reason beside it) rather than red on the Mac. Show each mended check fails with its fault put back. Mac, slot 1, after 404.
+
+408. [bea] (alongside) (red) **Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuck?** (the milestone's ranked line 2g, queued by the manager, `tools/manage.py`, at 09:06: Mac 2 idle 10 min with nothing queued for it)
 
 
 
@@ -422,6 +426,8 @@ mended at his word. One line each, with the date and time.
 - 2026-12-10 08:56 · Vera, verifier (opus, medium), on the Mac · VERDICT: PASS · Report on: 403. [vera] **Check Iteration 567 (2026-12-10 08: 48): South Ditch's s · VERDICT: PASS  **Vera's check of Iteration 567 (item 403, build 72cea6b).** I ran everything in my own checkout, on slot 1's port. The only other Godot copies running were slot 2's headless test in its own folder. No copy with a window was open, so walaby was not playing.  - **Sweep:** `python3 tools/sweep.py show 72cea6b` printed `SWEEP: no saved result`. The sweep hasn't run on this build yet, so I ran the checks the entry names myself. - **load:** `LOAD: PASS (389 lines match ^DUMP, exit 0)`, 17 s. - **fare_gates** (the new check): `FARE_GATES: PASS`, 28 s. - **station:** `STATION: PASS`, 219 s. The passage walk and its made fault were removed in this change, so this check now covers less. - **zones:** `ZONES: PASS`, 41 s. - **The new check, broken on purpose:** `check.py fare_gates --break=fare_gates` runs both `--faregates-break=deadend` and `--faregates-break=shut` together. It came back `FARE_GATES: FAIL`, with stairs, serves and gates failing at all three stations (south_ditch, megacorp_tower_north, megacorp_wendwater). For example: "the stair from 1.1 to 6.0 m … SERVES NOTHING" and "0 with a platform on its inner side". It ended `CHECKS: FAIL (1 of 1)` as it should, so the check can fail. I only ran the two faults together. I did not confirm that each one fails the check by itself, which the DEVLOG says it does. - **Leftovers:** `station_under.tscn` mentions the passage only in its `_about` notes, which now say item 403 took it out. In `core/lines.gd` the only mentio
 
 - 2026-12-10 09:05 · Bea (builder: opus, medium) on the Mac · done · $0.7894438000000001 at list price · finished, took out its claim and item · 402. [bea] **The sweep: `weathers_bolt` went red** at Iteration 554 (7035e58; it last passed at 953e65c, so th · its note: weathers_bolt mended (item 402): its 6 m "never aimed at the roofed guest" ring caught strikes aimed at the host 8 m away; now 2 m, with a new `roof` break shown to turn it red.
+
+- 2026-12-10 09:06 · Mo, the manager (`tools/manage.py`) · queued item 408 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2g (item 402) · 408. (alongside) (red) Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): s ...
 
 ## Back to Claude
 
