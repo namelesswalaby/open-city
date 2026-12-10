@@ -442,6 +442,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 10:10 · Mo, the manager (`tools/manage.py`) · queued item 410 for Mac 2 (idle 10 min, nothing queued for it) from the milestone's ranked line 2h (item 402) · 410. (alongside) (serves M1.6) Plan step 16, the pace line (`docs/org/plan.md`, section 5) ...
 
+- 2026-12-10 10:13 · Bea (builder: opus, medium) on the Mac 2 · done · $0.7342332000000001 at list price · finished, took out its claim and item · 410. [bea] (alongside) (serves M1.6) **Plan step 16, the pace line (`docs/org/plan.md`, section 5)**: share of · its note: Finding for item 410: at the week's pace so far, the all-models limit ends at about 125% by the reset (67% spent, 53% of the week gone), so a Rounds line is up now.
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
