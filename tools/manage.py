@@ -1069,8 +1069,53 @@ def open_asks(now_text, archived=()):
             if l.startswith("- ") and ASK_TAG.search(l) and not is_answered(l, answers)]
 
 
+# item 396 (plan step 5): messages have a clock. Only a line tagged [ask] waits on Claudia (a "done" report without
+# the tag never does). An [ask] unanswered for 24 hours, an [ask!] for 2, is past its clock: the asker's own fallback
+# stands, so it no longer waits; `write` takes the line out of "Back to Claudia" and puts in its place one untagged
+# line saying the default stands. An ask with no time on it has no clock. OC_MANAGE_BREAK=ask_clock turns it off.
+ASK_HOURS, ASK_URGENT_HOURS = 24, 2
+
+
+def ask_clock(line):
+    """The hours an ask waits before its asker's fallback stands."""
+    return ASK_URGENT_HOURS if "[ask!]" in line else ASK_HOURS
+
+
+def expired_asks(now_text, now, archived=()):
+    """The open asks under 'Back to Claudia' whose clock has run out at <now> (none with the rule off)."""
+    if not on("ask_clock"):
+        return []
+    out = []
+    for l in open_asks(now_text, archived):
+        at = _stamp(l)
+        if at and (now - at).total_seconds() / 3600.0 >= ask_clock(l):
+            out.append(l)
+    return out
+
+
+def default_stands_line(ask, now):
+    at = _stamp(ask)
+    text = ASK_TAG.sub("(ask)", short(ask, 140))
+    return "- %s · Mo, the manager (`tools/manage.py`) · the default stands: an ask of %s went %d h with no answer " \
+           "(plan step 5), so its asker's own fallback is taken: %s" % (
+               now.strftime(NOW_FMT), at.strftime(NOW_FMT) if at else "?", ask_clock(ask), text)
+
+
+def expire_asks(now_text, now, archived=()):
+    """NOW.md with each ask past its clock replaced in 'Back to Claudia' by its 'the default stands' line; (text, n)."""
+    gone = set(expired_asks(now_text, now, archived))
+    if not gone:
+        return now_text, 0
+    m = re.search(r"^## Back to Claudia.*$", now_text, re.M)
+    n = re.search(r"^## ", now_text[m.end():], re.M)
+    end = m.end() + n.start() if n else len(now_text)
+    body = "\n".join(default_stands_line(l, now) if l in gone else l for l in now_text[m.end():end].split("\n"))
+    return now_text[:m.end()] + body + now_text[end:], len(gone)
+
+
 def claudia_waits(now_text, now, archived=()):
-    """[(since or None, hours or None, text)], oldest first (undated last): what waits on Claudia."""
+    """[(since or None, hours or None, text)], oldest first (undated last): what waits on Claudia (an ask past its
+    clock does not: its fallback stands)."""
     if not on("waits"):
         return []
     found = []
@@ -1090,7 +1135,8 @@ def claudia_waits(now_text, now, archived=()):
                     nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
                     text += " " + nxt
                 found.append(text)
-    found += [l.strip() for l in open_asks(now_text, archived)]
+    past = set(expired_asks(now_text, now, archived))
+    found += [l.strip() for l in open_asks(now_text, archived) if l not in past]
     out = []
     for text in found:
         at = _stamp(text)
@@ -1295,11 +1341,35 @@ def can_play(now_text, now, beats):
     return "Yes", "; ".join(bits) + " (nothing in a window; a session that wants the game waits for yours)", since
 
 
-def questions(devlog):
-    """[(title, default)] of the DEVLOG's "Questions for walaby" still open (a bullet that says "answered" is not)."""
+QUESTION_TAKEN = re.compile(r"(?i)\btaken (?:on |from )?(20\d\d-\d\d-\d\d)")
+
+
+def last_section(text, head):
+    """The body of the last '## <head>...' heading (the DEVLOG's live "Questions for walaby" is its last one; an old
+    entry has a heading of the same name)."""
+    ms = list(re.finditer(r"^## " + re.escape(head) + r".*$", text, re.M))
+    if not ms:
+        return ""
+    m = ms[-1]
+    n = re.search(r"^## ", text[m.end():], re.M)
+    return text[m.end(): m.end() + n.start()] if n else text[m.end():]
+
+
+def questions(devlog, now=None):
+    """[(title, default)] of the DEVLOG's "Questions for walaby" still open (a bullet that says "answered" is not;
+    item 396: with <now>, nor one whose date for taking its default has come)."""
+    out = questions_dated(devlog)
+    if now is not None and on("ask_clock"):
+        out = [q for q in out if not (q[2] and q[2] <= now.strftime("%Y-%m-%d"))]
+    return [(t, d) for t, d, w in out]
+
+
+def questions_dated(devlog):
+    """[(title, default, the date its default is taken or None)]: item 396, each question carries that date
+    ("Default: yes, taken 2026-12-12")."""
     if not on("questions"):
         return []
-    body = section(devlog, "Questions for walaby")
+    body = last_section(devlog, "Questions for walaby")
     out = []
     for bullet in re.split(r"\n(?=- )", body):
         flat = re.sub(r"\s*\n\s*", " ", bullet).strip()
@@ -1310,7 +1380,8 @@ def questions(devlog):
         title = t.group(1).rstrip(":") if t else re.split(r"(?<=[.?:])\s", flat, 1)[0]
         d = re.search(r"(?:Default[^:.]{0,30}|taken if you say nothing|[Ii]f you say nothing)[:,]\s*(.+?)(?:(?<=[.!?])\s|$)", flat)
         dflt = re.sub(r"\s+", " ", d.group(1)).strip() if d else "none written"
-        out.append((plain(title, 90), dflt if len(dflt) <= 170 else dflt[:170].rsplit(" ", 1)[0] + " ..."))
+        w = QUESTION_TAKEN.search(flat)
+        out.append((plain(title, 90), dflt if len(dflt) <= 170 else dflt[:170].rsplit(" ", 1)[0] + " ...", w.group(1) if w else None))
     return out
 
 
@@ -1326,11 +1397,17 @@ def for_you(now_text, devlog, now, beats, shown=8):
     tries = try_list(now_text)
     L += ["### Waiting on your eye (`NOW.md`, \"For walaby to try\")", ""]
     L += ["- " + x for x in tries] or ["- Nothing waits on you."]
-    qs = questions(devlog)
+    today = now.strftime("%Y-%m-%d")
+    qd = questions_dated(devlog)
+    clock = on("ask_clock")
+    qs = [q for q in qd if not (clock and q[2] and q[2] <= today)]
+    stood = [q for q in qd if q not in qs]
+    when = lambda w: (" (taken %s if you say nothing)" % w) if w else " (no date for its default written yet)" if clock else ""
     L += ["", "### Questions for you (the DEVLOG's \"Questions for walaby\", newest first; the default is taken if you say nothing)", ""]
-    L += ["- **%s**. Default: %s" % q for q in qs[:shown]] or ["- None open."]
+    L += ["- **%s**. Default: %s%s" % (t, d, when(w)) for t, d, w in qs[:shown]] or ["- None open."]
     if len(qs) > shown:
         L += ["- And %d older ones in the DEVLOG." % (len(qs) - shown)]
+    L += ["- **%s**: the default stands since %s: %s" % (t, w, d) for t, d, w in stood]
     return L + [""]
 
 
@@ -1506,8 +1583,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += [rl, ""] if rl else []
     # item 322: what waits on her, aged to the newest commit (so the report does not change with the clock alone)
     arch = archived_answers(inbox_text, now_text)
-    waits = claudia_waits(now_text, min(now, commits[-1][0]) if commits else now, arch)
+    wnow = min(now, commits[-1][0]) if commits else now
+    waits = claudia_waits(now_text, wnow, arch)
     WAITS_OUT[0] = waits
+    past = expired_asks(now_text, wnow, arch)       # item 396: the default stands; `write` clears them
     # item 383: the Rounds (put at the top below); an idle line nobody settled in ROUNDS_ESCALATE_H hours is said to walaby
     rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}))
     rl += ended_lines(now, now_text, BUDGET, b["all"]["week"], lambda items: open_items(now_text, items))   # item 394
@@ -1519,6 +1598,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
                 for w, m in unfed(idle, now_text, seed_text)]
     claudia += ["- The pool's seed (`%s`): %s" % (SEED_FILE, f) for f in seed_faults(seed_text or "")]
     claudia = waits_lines(waits) + claudia
+    claudia += ["- %d ask%s past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write "
+                "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
     L[2:2] = rounds_block(now, rl)     # under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
     L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + [""]
@@ -1567,6 +1648,9 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
         new_now, dropped = drop_answered(new_now, arch)
         if dropped:
             moves.append("dropped %d answered ask%s from Back to Claudia (item 322: their items have left the queues)" % (dropped, "" if dropped == 1 else "s"))
+        new_now, expired = expire_asks(new_now, wnow, arch)
+        if expired:
+            moves.append("%d ask%s past the clock in Back to Claudia: the default stands (item 396)" % (expired, "" if expired == 1 else "s"))
         new_now, sm = sweep_moves(new_now, sw, st)
         moves += sm
         new_now, new_seed, fm = seed_moves(new_now, seed_text, idle, now, st, devlog)
@@ -2252,7 +2336,7 @@ def score_row(day, now, now_text, devlog, sw, waits, idle_longest, week_pct, bcf
         "asks_over_day": sum(1 for at, h, t in waits if h > 24),
         "builder_unstarted": builders,
         "budget_week_pct": ("%.1f" % week_pct) if week_pct is not None else "",
-        "questions_open": len(questions(devlog)),
+        "questions_open": len(questions(devlog, now)),
         "to_play": len(tries),
         "to_play_oldest_h": ("%.0f" % max(ages)) if ages else "",
     })
@@ -2734,6 +2818,36 @@ def selftest():
     check("waits: an answer only in the archive, by Dot, counts; one by a builder does not",
           not any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Dot (Mac) · Read, thank you (item 284)"]))
           and any("item 284" in l for l in open_asks(wq2, ["- 2026-12-08 13:50 · Bea (Mac 3) · item 284 noted"])))
+    # item 396: messages have a clock (OC_MANAGE_BREAK=ask_clock shows it failing). An [ask] 25 hours old turns into
+    # "the default stands", an [ask!] 3 hours old too; a fresh [ask] still waits; a report 25 hours old is never listed
+    cq = ("## Queue for the Mac (Claudia), in order\n\n1. [bea] **x**\n\n## Back to Claudia\n\n"
+          "- 2026-12-08 19:00 · Claude (PC) · [ask] item 300: may the ring cross the Sedge? Default: it does\n\n"
+          "- 2026-12-09 17:00 · Claude (PC) · item 301 done (Windows 190): the bridge\n\n"
+          "- 2026-12-09 17:00 · the PC watcher · [ask!] STOP: cannot fast-forward\n\n"
+          "- 2026-12-09 17:30 · Claude (PC) · [ask] item 302: a fresh question\n\n"
+          "- 2026-12-08 19:00 · Claude (PC) · item 303 done (Windows 191): a report a day old\n\n## Back to Claude\n\n")
+    cn = dt.datetime(2026, 12, 9, 20, 0)
+    cw = [t for at, h, t in claudia_waits(cq, cn)]
+    check("ask clock: only the fresh [ask] waits; the [ask] 25 h old and the [ask!] 3 h old do not (%s)" % cw,
+          len(cw) == 1 and "item 302" in cw[0])
+    check("ask clock: a report 25 hours old is not listed", not any("item 303" in t or "item 301" in t for t in cw))
+    ce, cnum = expire_asks(cq, cn)
+    cb = section(ce, "Back to Claudia")
+    check("ask clock: the expired asks turn into \"the default stands\", untagged; the rest is kept (%d)" % cnum,
+          cnum == 2 and cb.count("the default stands") == 2 and "may the ring cross the Sedge" in cb
+          and len([l for l in cb.splitlines() if ASK_TAG.search(l)]) == 1 and "item 302" in cb and "item 303 done" in cb
+          and "2026-12-09 20:00 · Mo" in cb and open_asks(ce) == [l for l in cb.splitlines() if "item 302" in l])
+    check("ask clock: the posted line no longer counts expired asks", waits_post(claudia_waits(cq, cn)).startswith("waits on Claudia: 1 open,"))
+    cd = ("## Questions for walaby\n\n- **An old heading's question** (Iteration 9). Default: no.\n\n## Iteration 10\n\nx\n\n"
+          "## Questions for walaby\n\n- **Past its date** (Iteration 500). Default: yes, taken 2026-12-09.\n"
+          "- **Not yet** (Iteration 501). Default: no, taken 2026-12-12.\n- **Undated** (Iteration 502). Default: maybe.\n\n## The bar\n")
+    cqs = questions(cd, cn)
+    check("ask clock: a question past the date of its default is no longer open; the live heading is the last (%s)" % cqs,
+          [t for t, d in cqs] == ["Not yet", "Undated"])
+    cfy = "\n".join(for_you("", cd, cn, []))
+    check("ask clock: For you shows each question's date, and the default that stands",
+          "the default stands since 2026-12-09" in cfy and "(taken 2026-12-12 if you say nothing)" in cfy
+          and "Undated**. Default: maybe. (no date for its default written yet)" in cfy)
     # item 382: the scorecard, on a made-up day whose numbers are known (OC_MANAGE_BREAK=score shows it failing)
     sn = dt.datetime(2026, 12, 9, 22, 0)
     sq = ("## In hand\n\n- Mac 2 · item 382: the scorecard · `tools/manage.py` · since 2026-12-09 16:01\n"

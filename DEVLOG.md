@@ -63900,6 +63900,32 @@ The check's own breaks (`--metro-sound-break=bus`, `far`) are unchanged and left
 
 **Backlog.** Unchanged.
 
+## Iteration 559 (2026-12-10 06:39): messages have a clock: an `[ask]` unanswered for 24 hours (2 for `[ask!]`) stops waiting on Claudia and its asker's default stands; each question for walaby shows the date its default is taken (item 396, plan step 5)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/manage.py` only (and one line in `tools/sweep.json`). Only a line tagged `[ask]` was ever listed as
+waiting; the 19 over 2 h in the Rounds were real asks, mostly reports with a question tacked on, some two days old. Now an
+open ask with a time on it is past its clock after 24 h (`[ask!]` 2 h): `claudia_waits` leaves it out, the report says how
+many stand on their default, and `manage.py write` swaps each one in "Back to Claudia" for one untagged line, "the default
+stands: an ask of <time> went 24 h with no answer ..., so its asker's own fallback is taken: <the ask in brief>", which wakes
+nobody. An ask with no time on it has no clock. "Questions for walaby": each question shows "(taken <date> if you say
+nothing)" from a "taken YYYY-MM-DD" in its text, or "(no date for its default written yet)"; once that date comes it is
+listed as "the default stands since <date>" and no longer counted as open (the scorecard's `questions_open` too). Also mended:
+`questions()` read the first "## Questions for walaby" in the DEVLOG, an old iteration's (line ~33584), not the live one at
+the end; it now reads the last.
+
+**Verified.** `python3 tools/check.py manage_ask_clock manage_waits manage_score`: 3 of 3 PASS. The new self-tests: an `[ask]`
+25 h old and an `[ask!]` 3 h old become "the default stands" and drop out of the waits; a fresh `[ask]` still waits; reports
+25 h and 3 h old are never listed; the live questions heading is the last; a question past its date is left out, one not
+yet and one undated are kept, each with its date shown. `--break=manage_ask_clock` (new in `tools/sweep.json`,
+`OC_MANAGE_BREAK=ask_clock`): FAIL, as it should. The report on today's `NOW.md`: 4 wait on Claudia, not 19; 15 asks
+stand on their default; all seven open questions say no date is written.
+
+**Not verified.** `manage.py write` was not run on the real `NOW.md` here (slot 2 does not write it); the watcher's next
+write clears the 15. The questions in the DEVLOG carry no dates yet: writing them is Claudia's.
+
+**Backlog.** Each open "Questions for walaby" wants a "taken YYYY-MM-DD" (Claudia).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
