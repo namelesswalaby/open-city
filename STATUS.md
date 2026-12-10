@@ -1,8 +1,8 @@
-Written 2026-12-09 22:52 by `tools/manage.py` from `origin/main` (953e65c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-09 22:54 by `tools/manage.py` from `origin/main` (67dc2fd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-09 22:52
+ROUNDS: 1 at 2026-12-09 22:54
 - **12 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · item 218 done (Windows 147): the mill church is ...) · since 2026-12-07 21:12 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 **On your phone:** https://namelesswalaby.github.io/open-city/status.html (the same report, reloading itself every minute)
@@ -25,27 +25,27 @@ ROUNDS: 1 at 2026-12-09 22:52
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red because a square kept in memory was ... · since 22:52
 - **Mac 2** · idle, nothing queued for it
 - **Mac 3** · idle, nothing queued for it
 - **Mac 4** · idle, nothing queued for it
 - **Mac 5** · idle, nothing queued for it
 - **Mac 6** · idle, nothing queued for it
-- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 270 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 266 minutes: its watcher may be down)**
+- **PC** · idle: PC has a claim in hand: - PC · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · until: ... **(no heartbeat for 272 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 268 minutes: its watcher may be down)**
 
 ## Idle now (item 153: the pool is fed from `tools/pool_seed.md` when a slot sits idle over 10 min; 0 lines left in it)
 
-- **Mac**: busy · idle since 22:52 (its last session ended)
-- **Mac 2**: **idle 162 min** · idle since 20:09 (its last session ended)
-- **Mac 3**: **idle 425 min** · idle since 15:47 (its last session ended)
-- **Mac 4**: **idle 2201 min** · idle since 10:10 (its last session ended)
-- **Mac 5**: **idle 2207 min** · idle since 10:04 (its last session ended)
-- **Mac 6**: **idle 2297 min** · idle since 08:34 (its last session ended)
+- **Mac**: busy · in hand: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was ...
+- **Mac 2**: **idle 164 min** · idle since 20:09 (its last session ended)
+- **Mac 3**: **idle 427 min** · idle since 15:47 (its last session ended)
+- **Mac 4**: **idle 2203 min** · idle since 10:10 (its last session ended)
+- **Mac 5**: **idle 2209 min** · idle since 10:04 (its last session ended)
+- **Mac 6**: **idle 2299 min** · idle since 08:34 (its last session ended)
 - **PC**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 - **PC 2**: busy · in hand: paused: walaby is gaming on the PC with friends ("leave the ...
 
-**Next for the Mac:** [bea] The sweep: `bakefiles` went red at Iteration 543 (87244d0; it last passed 
+**Next for the Mac:** [vera] Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red because a sq · [bea] The sweep: `bakefiles` went red at Iteration 543 (87244d0; it last passed 
 
 **Next for the PC:** [bea] (red) The PC verifier's `trench` check is red on its own verdict count (Ve · [bea] (alongside) (serves M1.3) Postcards (Ada's idea 2, agreed by walaby 2026-1
 
@@ -74,7 +74,7 @@ ROUNDS: 1 at 2026-12-09 22:52
 - **OVERDUE** waits on Claudia since 2026-12-09 07:01 (16 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - **OVERDUE** waits on Claudia since 2026-12-09 15:28 (7 h): Claude (PC) · Bea · item 368, still owed [ask 2]: started again at 15:22. No other game window was open, but the tool list refused ...
 - **OVERDUE** waits on Claudia since 2026-12-09 16:32 (6 h): Claude (PC) · Bea · item 384, steps 1 and 2 for the start (Windows 218, Windows 219) [ask]: the gate is in (all 19 boxes, `ways_look` joins the sweep, shown ...
-- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (5 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-09 17:22 (6 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 2, 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 
@@ -90,6 +90,7 @@ ROUNDS: 1 at 2026-12-09 22:52
 
 - PC · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (4 h)
 - PC 2 · paused: walaby is gaming on the PC with friends ("leave the PC open fo · since 18:49 (4 h)
+- Mac · item 0: Check Iteration 553 (2026-12-09 22: 51): `helipopin` was red b · since 22:52
 - **FLAG** PC's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 - **FLAG** PC 2's claim (paused: walaby is gaming on the PC with ) has had no push touching its files for over 2 hours (since 18:49)
 
@@ -205,14 +206,14 @@ ROUNDS: 1 at 2026-12-09 22:52
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-09 22:52", "rate": 0.0614, "share": 11.17, "source": "measured from 376 readings", "spent": 19.21, "usd_today": 269.37, "week": 65.0}, "day": "2026-12-09", "fable": {"days": 3.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 21.73, "source": "measured from 6 readings", "spent": 3.0, "usd_today": 5.23, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:51)
+## Process (today since 00:00, measured to the newest commit, 22:53)
 
-- **Mac**: 84 min idle with an item it may take in the queue, of 1372 min watched (longest 13 min, from 18:45)
-- **Mac 2**: 136 min idle with an item it may take in the queue, of 1372 min watched (longest 107 min, from 13:05)
-- **Mac 3**: 1 min idle with an item it may take in the queue, of 1372 min watched (longest 1 min, from 15:47)
-- **Mac 4**: 0 min idle with an item it may take in the queue, of 1372 min watched
-- **Mac 5**: 0 min idle with an item it may take in the queue, of 1372 min watched
-- **Mac 6**: 0 min idle with an item it may take in the queue, of 1372 min watched
+- **Mac**: 85 min idle with an item it may take in the queue, of 1374 min watched (longest 13 min, from 18:45)
+- **Mac 2**: 136 min idle with an item it may take in the queue, of 1374 min watched (longest 107 min, from 13:05)
+- **Mac 3**: 1 min idle with an item it may take in the queue, of 1374 min watched (longest 1 min, from 15:47)
+- **Mac 4**: 0 min idle with an item it may take in the queue, of 1374 min watched
+- **Mac 5**: 0 min idle with an item it may take in the queue, of 1374 min watched
+- **Mac 6**: 0 min idle with an item it may take in the queue, of 1374 min watched
 
 Items unclaimed over 10 minutes after they were queued: 147 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (19; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -282,7 +283,7 @@ Sessions that ended without a landed entry (50 of 50 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $141.11 over 46 landed Iteration entries: $3.07 each, of which builders and architects $2.63 each
+- The Mac: $141.78 over 46 landed Iteration entries: $3.08 each, of which builders and architects $2.64 each
 - The PC: $127.59 over 36 landed Windows entries: $3.54 each, of which builders and architects $3.54 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
