@@ -763,18 +763,28 @@ def gate(line, status_text, today, now_text=None, now=None):
         return 0, "BUDGET: go, walaby's urgent item (its tag ends in !)"
     m = re.search(r"<!-- budget (\{.*?\}) -->", status_text or "")
     b = json.loads(m.group(1)) if m else None
+    note = ""
     if BUDGET.get("off"):   # walaby's word turns the daily share off; the weekly limit itself still stops everything at 100%
         goal = BUDGET.get("off_until")   # a development goal (walaby, 2026-12-07): flat out until these items land, paced after
-        if not goal:
+        if not goal and not on("gate_off_end"):
             return 0, "BUDGET: go, the daily share is off: %s" % BUDGET["off"]
-        if goal.get("week_pct") is not None:   # walaby, 2026-12-09: flat out until the week reaches this, paced (so held) after
+        if not goal:   # item 394 (plan step 4): every exception has an end; an off with none is refused, and paced
+            note = " (the daily share's off is refused: it has no `off_until` in tools/roles.json, so it is paced)"
+        elif goal.get("week_pct") is not None:   # walaby, 2026-12-09: flat out until the week reaches this, paced (so held) after
             if b and b.get("all", {}).get("week") is not None and float(b["all"]["week"]) >= float(goal["week_pct"]):
                 pass   # the end is reached: paced from here
             else:
                 return 0, "BUDGET: go, the daily share is off until the week reaches %s%% (%s): now %s%%" % (goal["week_pct"], goal["name"], (b or {}).get("all", {}).get("week", "?"))
-        left = open_items(now_text, goal.get("items", [])) if now_text else goal.get("items", [])
-        if left:
-            return 0, "BUDGET: go, the daily share is off until %s: %d left (%s)" % (goal["name"], len(left), ", ".join(map(str, left)))
+        if goal:
+            left = open_items(now_text, goal.get("items", [])) if now_text else goal.get("items", [])
+            if left:
+                return 0, "BUDGET: go, the daily share is off until %s: %d left (%s)" % (goal["name"], len(left), ", ".join(map(str, left)))
+    code, msg = gate_paced(line, b, today, now)
+    return code, msg + note
+
+
+def gate_paced(line, b, today, now):
+    """The gate with the daily share on: (exit code, one line)."""
     role, model = (line, CFG["roles"][line]["model"]) if line in CFG["roles"] else watch_role.resolve(line)[:2]
     if line == "mail":
         role = "dispatcher"
@@ -1500,6 +1510,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     WAITS_OUT[0] = waits
     # item 383: the Rounds (put at the top below); an idle line nobody settled in ROUNDS_ESCALATE_H hours is said to walaby
     rl = rounds_lines(now, now_text, idle, waits, sw, st.get("sweep_queued", {}))
+    rl += ended_lines(now, now_text, BUDGET, b["all"]["week"], lambda items: open_items(now_text, items))   # item 394
     walaby += ["- Settled by no one in %d h (the Rounds): %s" % (ROUNDS_ESCALATE_H, l[2:200]) for l, w in rl if w]
     L += ["## Needs walaby", ""] + (walaby or ["- Nothing."]) + [""]
     running_slots = [int(n[3:] or 1) for n, s in watchers() if n.startswith("mac") and s.startswith("running")]
@@ -1803,6 +1814,42 @@ def rounds_lines(now, now_text, idle, waits, sw, queued=()):
         if fresh:
             out.append(("- **%d check%s went red at the sweep** (%s) · since %s · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write" % (
                 len(fresh), "" if len(fresh) == 1 else "s", ", ".join(fresh[:4]), build_name(sw)), False))
+    return out
+
+
+UNTIL_TIME = re.compile(r"until: *(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?")
+
+
+def ended_lines(now, now_text, bcfg, week, open_left):
+    """[(line, False)] for the Rounds: exceptions past their end and still on (item 394, plan step 4). The budget's
+    off whose `off_until` items have all landed (open_left(items) == []) or whose week_pct the week has reached; and
+    In hand lines whose `until:` is a date (and time) now past. An `until:` that is an event is not judged here.
+    OC_MANAGE_BREAK=ended turns it off (its selftest fails)."""
+    if not on("ended"):
+        return []
+    out = []
+    goal = bcfg.get("off_until") if bcfg.get("off") else None
+    if goal:
+        past = None
+        if goal.get("week_pct") is not None:
+            if week is not None and float(week) >= float(goal["week_pct"]):
+                past = "the week is at %s%%, its end %s%%" % (week, goal["week_pct"])
+        elif goal.get("items") and not open_left(goal["items"]):
+            past = "its items have all landed (%s)" % ", ".join(map(str, goal["items"]))
+        if past:
+            out.append(("- **The budget's off is past its end** (%s: %s) · Claudia's · fallback: the gate paces by itself already; "
+                        "take `off` and `off_until` out of tools/roles.json · at her next look" % (goal.get("name", "the goal"), past), False))
+    for line in section(now_text, "In hand").splitlines():
+        m = UNTIL_TIME.search(line) if line.startswith("- ") else None
+        if not m:
+            continue
+        try:
+            end = dt.datetime.strptime(m.group(1) + " " + (m.group(2) or "00:00"), NOW_FMT)
+        except ValueError:
+            continue
+        if now >= end:
+            out.append(("- **An In hand line past its end** (%s) · since %s · Claudia's · fallback: take it out, or give it a new "
+                        "`until:` · at her next look" % (plain(line[2:], 70), end.strftime(NOW_FMT)), False))
     return out
 
 
@@ -2440,7 +2487,12 @@ def selftest():
     check("mail and the verifier always go", gate("mail", status(99, 1, 99, 1), "2026-12-06")[0] == 0 and gate("1. [vera] x", status(99, 1, 99, 1), "2026-12-06")[0] == 0)
     check("a figure from another day does not hold anybody", gate("1. [bea] x", status(99, 1, 99, 1, "2026-12-05"), "2026-12-06")[0] == 0)
     BUDGET["off"] = "test"
-    check("the gate goes on a spent share while walaby has it off", gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06") == (0, "BUDGET: go, the daily share is off: test") and gate("1. [ada] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
+    # item 394 (plan step 4): an off with no end is refused; the gate paces and says why (OC_MANAGE_BREAK=gate_off_end fails it)
+    noend = gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")
+    check("an off with no off_until is refused: a spent share holds, and the line says so (%s)" % (noend,),
+          noend[0] == 1 and "no `off_until`" in noend[1] and gate("1. [bea] x", status(3.0, 13.8, 0, 5), "2026-12-06")[0] == 0)
+    BUDGET["off_until"] = {"name": "the test", "items": [210]}
+    check("the gate goes on a spent share while walaby has it off, to an end", gate("1. [bea] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0 and gate("1. [ada] x", status(14.0, 13.8, 6.0, 5.0), "2026-12-06")[0] == 0)
     BUDGET["off_until"] = {"name": "the goal", "items": [210, 218]}
     nowt = "## In hand\n- Mac 2 · item 210: x\n## Queue for the PC\n218. [bea] y\n## Pool\n## Back to Claudia\n- finished item 219: z\n"
     check("a goal: a spent share goes while its items are open", gate("1. [bea] x", status(14.0, 13.8, 0, 5), "2026-12-06", nowt)[0] == 0)
@@ -2737,6 +2789,18 @@ def selftest():
                       {"regressed": ["load", "traffic"], "subject": "Iteration 537 (x): y"}, {"traffic": "16:00"})
     check("rounds: a wait over %d h and a red not yet queued each give one line (%s)" % (WAIT_HOURS, r3),
           len(r3) == 2 and "1 wait on Claudia" in r3[0][0] and "1 check went red" in r3[1][0] and "(load)" in r3[1][0])
+    # item 394: an exception past its end is a Rounds line (OC_MANAGE_BREAK=ended shows it failing)
+    eq = ("## In hand\n\n- PC · paused: gaming · since 2026-12-09 10:00 · until: 2026-12-09 16:00\n"
+          "- Mac 3 · held: a batch · since 2026-12-09 12:00 · until: 2026-12-09 18:00\n"
+          "- PC 2 · paused: x · since 2026-12-09 10:00 · until: walaby says so\n\n## Pool\n")
+    e1 = ended_lines(rn, eq, {"off": "x", "off_until": {"name": "g", "items": [373]}}, 50.0, lambda i: [])
+    e2 = ended_lines(rn, eq, {"off": "x", "off_until": {"name": "w", "week_pct": 90}}, 91.0, lambda i: i)
+    e3 = ended_lines(rn, "", {"off": "x", "off_until": {"name": "w", "week_pct": 90}}, 60.0, lambda i: i)
+    e4 = ended_lines(rn, "", {"off": "x", "off_until": {"name": "g", "items": [373]}}, 50.0, lambda i: i)
+    check("ended: a passed until: and a landed off_until are Rounds lines; a future or event until:, an unreached end, none (%s)" % (e1,),
+          len(e1) == 2 and "past its end" in e1[0][0] and "(373)" in e1[0][0] and "paused: gaming" in e1[1][0]
+          and "since 2026-12-09 16:00" in e1[1][0] and len(e2) == 2 and "91.0%" in e2[0][0] and e3 == [] and e4 == []
+          and not any(w for l, w in e1 + e2))
     b0 = rounds_block(rn, [])
     b9 = rounds_block(rn, [("- line %d" % i, False) for i in range(12)])
     check("rounds: empty says all clear with the time; never over %d lines (%s)" % (ROUNDS_MAX, b9),

@@ -63655,6 +63655,29 @@ walaby, 2026-12-09, a picture of 0.539 at x 261 z -635 on the region, by a house
 
 **Backlog:** unchanged.
 
+## Iteration 548 (2026-12-09 20:09): Every exception has an end: the lint, the gate and the Rounds say so (item 394, plan step 4)
+
+*Written by Claudia, on the Mac.*
+
+`docs/org/plan.md`, section 5, step 4. Already there: the gate's off switch took an end by items or by `week_pct` (Iteration 544), and the scorecard's `exceptions_open` counted the ones without. Left were three rules, now in:
+
+- **The lint** (`tools/queue_lint.py`): an In hand line that pauses or holds something (not a claim on an item) and has no `until:` is a FAULT, with its mend ("add `until:` and what ends it, a time or an event"). Same words as `exceptions_open`.
+- **The gate** (`tools/manage.py`, `gate`): a budget `off` in `tools/roles.json` with no `off_until` is refused. It no longer waves everything through: it paces as if the share were on, and its line ends "(the daily share's off is refused: it has no `off_until` in tools/roles.json, so it is paced)". Today's `off` has an end (the week at 90%), so the live gate is unchanged: "go ... now 64.0%".
+- **The Rounds** (`ended_lines`): an exception past its end and still on is a Rounds line: the budget's `off` whose `off_until` items have all landed or whose `week_pct` the week has reached ("take `off` and `off_until` out of tools/roles.json"), and an In hand line whose `until:` is a date and time now past. An `until:` that names an event ("until: walaby says the PC is free") is not judged by the script.
+
+**Checks** (in `tools/sweep.json`; a small edit outside the item's two files, so each rule's break runs in the sweep): `queue_lint_selftest` (new; break `OC_QUEUE_LINT_BREAK=hold_until`), `manage_gate_end` (break `gate_off_end`), `manage_ended` (break `ended`).
+
+**Verified**
+- With `--break`, all three FAIL: the gate gave "go, the daily share is off: test" on a spent share; `ended_lines` gave `[]`; the lint let a hold with no `until:` through.
+- Unbroken, PASS: those three, `manage_selftest`, `manage_rounds` (5 of 5).
+- The lint on today's NOW.md: PASS (its two In hand pauses carry `until:`). `ended_lines` on today's NOW.md and budget: no lines, which is right (both pauses end on an event; the week is at 64%, under its 90%).
+- The old gate check "goes on a spent share while walaby has it off" now gives the off an end (`off_until` items): stricter, since an off with no end must now hold.
+
+**Not verified**
+- A whole manage run writing STATUS.md with an ended line in it: the line is built and added to the Rounds' list in the report, but only the selftest has shown it, not a written report.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

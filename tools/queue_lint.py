@@ -7,9 +7,14 @@ Faults: an item no slot can take ((slot 1), (slot 2), a slot above the number ru
 an item named with --expect=N that is not at the start of a line in a queue (it was written into a report line: 2026-12-06, item 56);
 two items with the same number in one queue; free slots with nothing they may take (a warning);
 a queue or pool line tagged [bea high] or [ada high] (or xhigh, max) whose text gives no reason for the cost
-(a warning, item 197: high-effort builders cost about twice medium; high is for a bug wrong only sometimes, or design).
+(a warning, item 197: high-effort builders cost about twice medium; high is for a bug wrong only sometimes, or design);
+an In hand line that is a pause or a hold (not a claim on an item) with no `until:` (item 394, plan step 4: every exception has an end).
 Self-test:  python3 tools/queue_lint.py --self-test  (ends QUEUE_LINT_SELFTEST: PASS or FAIL)."""
-import re, sys
+import os, re, sys
+
+# OC_QUEUE_LINT_BREAK=<rule> turns one rule off, so the self-test can show it fails (as OC_MANAGE_BREAK does)
+BREAK = set(filter(None, os.environ.get("OC_QUEUE_LINT_BREAK", "").split(",")))
+HOLD_LINE = re.compile(r"(?i)\b(paus\w*|hold|held)\b")   # the same words as tools/manage.py's exceptions_open
 
 def sections(text):
     out, cur = {}, None
@@ -48,6 +53,13 @@ def high_effort(secs):
             if m and not HIGH_REASON.search(ln[m.end():]):
                 out.append((name, m.group(1), m.group(2), m.group(3)))
     return out
+
+def holds_without_end(secs):
+    """In hand lines that pause or hold something (not a claim on an item) and say no `until:`."""
+    if "hold_until" in BREAK:
+        return []
+    return [ln for ln in secs.get("In hand", []) if ln.startswith("- ") and HOLD_LINE.search(ln)
+            and not re.search(r"\bitem \d+", ln) and "until:" not in ln]
 
 def lint(text, slots=6, expect=()):
     bad, warn = [], []
@@ -96,13 +108,18 @@ def lint(text, slots=6, expect=()):
         found = any(re.match(r"%s\. \[" % re.escape(n), ln) for name, lines in secs.items() if name.startswith("Queue for") for ln in lines)
         if not found:
             bad.append("item %s is not at the start of a line in any queue (written into a report or a note?) (mend: move it into its queue)" % n)
+    for ln in holds_without_end(secs):
+        bad.append("In hand: a pause or hold with no end: %s (mend: add `until:` and what ends it, a time or an event)" % ln[2:90])
     high = high_effort(secs)
     for name, n, role, eff in high:
         warn.append("%s: item %s is tagged [%s %s] but does not say why (high is for a bug wrong only sometimes, a race or hang, or a design; mend: say why, or drop to [%s])" % (name, n, role, eff, role))
     warn.append("high effort with no reason given: %d line(s)" % len(high))
     return bad, warn
 
-SELF_TEST = """## Queue for the Mac (Claudia), in order
+SELF_TEST = """## In hand
+- Mac 2 · item 50: a claim on held items · since 2026-12-09 10:00
+- PC · paused: walaby is playing · since 2026-12-09 18:49 · until: walaby says the PC is free
+## Queue for the Mac (Claudia), in order
 1. [bea] **plain job**
 2. [bea high] (alongside) **the car's colour in the shop** (no reason given)
 3. [bea high] (slot 3) **the guest hangs after respawn, only sometimes**
@@ -125,7 +142,11 @@ def self_test():
     if "high effort with no reason given: 2 line(s)" not in warn:
         fails.append("the count line is missing or wrong: %s" % [w for w in warn if "line(s)" in w])
     if bad:
-        fails.append("a high tag must warn, not fail: %s" % bad)
+        fails.append("a high tag, a claim on an item, or a pause with an end must not fail: %s" % bad)
+    nohold = SELF_TEST.replace("## In hand\n", "## In hand\n- Mac 3 · held: the sweep is busy (Claudia) · since 2026-12-09 20:00\n")
+    bad2 = lint(nohold)[0]
+    if len(bad2) != 1 or "pause or hold with no end" not in bad2[0] or "the sweep is busy" not in bad2[0]:
+        fails.append("an In hand hold with no until: must fail, alone: %s" % bad2)
     for f in fails:
         print("FAIL:", f)
     print("QUEUE_LINT_SELFTEST: " + ("FAIL (%d)" % len(fails) if fails else "PASS"))
