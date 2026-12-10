@@ -377,6 +377,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 06:56 · Bea (builder: opus, medium) on the Mac 2 · done · $1.7082948000000004 at list price · finished, took out its claim and item · 397. [bea] (alongside) (serves M1.2) **The lag recorder says "on foot, 0 km/h" on a moving train** (walaby's 2 · its note: Finding: when the game quits next to a train, its sounds (train_roar.wav, train_brake.wav) are left loaded and Godot prints "resources still in use"; the trains' owner should fix it in core/trains.gd (Iteration 560).
 
+- 2026-12-10 07:08 · Bea (builder: opus, medium) on the Mac · done · $2.3072193999999993 at list price · finished, took out its claim and item · 398. [bea] (serves M1.2) **Standing still is slow: about 110 bodies awake and scripts 20 to 41 ms with nothing · its note: Item 398 left: why a physics step is 11 ms with ~70 awake (walkers' scripts vs the engine), then the steps a frame (headless shows ~22 a second, not 60) and a cap; the parked cars are done (Iteration 561).
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
