@@ -109,7 +109,9 @@ func run(m: Node) -> void:
 	# shut
 	var leaks: Array = []
 	var inside := {"platform": Vector3(6.0, 2.7, -10.0), "platform left": Vector3(-6.0, 2.7, 10.0), "platform's end": Vector3(5.0, 2.7, 37.0),
-			"ticket hall": Vector3(14.5, 2.7, 0.0), "passage": Vector3(0.0, -1.8, 0.0)}
+			"ticket hall": Vector3(14.5, 2.7, 0.0)}
+	if not (node.get_meta("passage", {}) as Dictionary).is_empty():          # (item 403 took South Ditch's out)
+		inside["passage"] = Vector3(0.0, -1.8, 0.0)
 	for nm: String in inside:
 		var a: Vector3 = inside[nm]
 		for d: Vector3 in [Vector3.UP * 30.0, Vector3(40.0, 4.0, 0.0), Vector3(-40.0, 4.0, 0.0), Vector3(30.0, 20.0, -30.0)]:
@@ -117,7 +119,7 @@ func run(m: Node) -> void:
 			# which the shell does not stand for; the rooms inside it are not walled from one another)
 			if not _hits(verts, idx, a, a + d):
 				leaks.append("%s towards %s" % [nm, d])
-	_verdict("shut", leaks.is_empty(), "%d sight lines from 5 places out through the slab and walls, open: %s" % [20, ", ".join(leaks) if leaks else "none"])
+	_verdict("shut", leaks.is_empty(), "%d sight lines from %d places out through the slab and walls, open: %s" % [inside.size() * 4, inside.size(), ", ".join(leaks) if leaks else "none"])
 
 	# mouths
 	var bare: Array = []

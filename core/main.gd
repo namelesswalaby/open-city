@@ -934,6 +934,10 @@ func _ready() -> void:
 			var station_tool: Node = load("res://tools/station.gd").new()
 			add_child(station_tool)
 			station_tool.run(self)
+		elif arg == "--faregates":       # check: every metro station with fare gates or turnstiles: each stair meets a floor that leads somewhere at both ends, each gate stands between the street and a platform (tools/fare_gates.gd; item 403), then quit
+			var fare_gates_tool: Node = load("res://tools/fare_gates.gd").new()
+			add_child(fare_gates_tool)
+			fare_gates_tool.run(self)
 		elif arg == "--station-lanes":    # check: no station of any line stands in a road's carriageway (tools/station_lanes.gd; the PC's item 71), then quit
 			var station_lanes_tool: Node = load("res://tools/station_lanes.gd").new()
 			add_child(station_lanes_tool)

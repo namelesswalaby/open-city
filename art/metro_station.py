@@ -81,7 +81,11 @@ CAR_W, CAR_L, CAR_H = 2.4, 2.6, 2.5       # the car, outside
 # It lies under dry land (the land at South Ditch is 7.4 m over the rails); the scene marks it dry all the same (item
 # 354, core/dry.gd). mods/base/blocks/station_under.tscn's metadata "passage", its PassageDry nodes and its lamps
 # repeat these numbers: change both together.
-PASSAGE = TICKET
+# Item 403 (walaby, 2026-12-10 07:59: "you seem confused on the metro stations. the turnstiles have stairs that go
+# nowhere"): taken out. Its two stairs stood beside the fare gates and went down to a wall, the passage turning off at
+# their feet, and they saved a walk of 4.5 m over crossing the street above (tools/fare_gates.gd, "serves"). Off
+# unless a station asks for it (STATION_PASSAGE = True before running this file); the code stays for that.
+PASSAGE = STATION_PASSAGE if "STATION_PASSAGE" in globals() else False
 PF = PLAT_H - 4.4                          # -3.4: the passage's floor, 4.4 m under the ticket hall's (a stair of 8.8 m at 1 in 2)
 PCL = 2.8                                  # its clear height: the ceiling at -0.6, under the hall's floor slab
 PZ = 2.0                                   # its half width, along the line

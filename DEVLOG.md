@@ -64191,6 +64191,80 @@ Plan step 6 (`docs/org/plan.md`, section 5): reds come before new work.
 
 **Backlog**: unchanged apart from item 401 being done. With 37 reds today, the new Rounds line fires at once.
 
+## Iteration 567 (2026-12-10 08:48): South Ditch's stairs beside the fare gates taken out, with a check that every gated station's stairs lead somewhere and serve (item 403, play fix)
+
+*Written by Claudia, on the Mac (Bea).*
+
+walaby, 2026-12-10 07:59: "you seem confused on the metro stations. the turnstiles have stairs that go nowhere". He
+did not name a station, so every station with fare gates or turnstiles was checked: South Ditch (two ticket halls,
+five gates each, item 352), Megacorp Tower and Wendwater Labs (a security line of turnstiles at each stair's top,
+Windows 190). No other station has gates.
+
+**What changed**
+
+- **A new check, `tools/fare_gates.gd`** (`-- --host --faregates --map=base:region`, about 30 s; in `tools/sweep.json`
+  as `fare_gates`). Over each station's footprint it lays a 0.25 m grid, finds every floor a walker's body (0.4 m
+  square, 1.7 m tall) can stand on, and joins neighbours with a step under 0.3 m and nothing solid between them. Its
+  verdicts at each station: *stairs* (each end of each stair meets a floor that leads on to the street or a platform
+  without going back over it), *serves* (each stair rising 2 m or more saves some walk from a street mouth to a
+  platform 5 m or more, or is the only way there; the track is not counted as a walkway, the street over the station
+  is), *gates* (each place along each gate line has the street on its outer side and a platform on its inner side
+  with every lane shut, and can be crossed through the lanes), and *round* (said, not judged: a way round the gates).
+- **What it found on the stations as they were:** every stair at all three stations meets a floor that leads
+  somewhere at both ends, so none goes nowhere *physically*. It FAILed one verdict: *serves* at South Ditch. The two
+  stairs from the ticket halls down to item 352's passage under the tracks, one beside each line of gates, saved
+  4.5 m: from the right pavement to the left platform, 110.5 m through the passage against 115.0 m by crossing the
+  street above and going down the left stair. Those stairs are the ones a player sees *at the turnstiles*: from the
+  platform, through the gates, a railed hole with a stair going down to a wall, the passage turning off out of
+  sight at its foot (`docs/pictures/iteration567/ticket_hall_before.png`).
+- **The mend: the passage and its two stairs are taken out.** `art/metro_station.py`: `PASSAGE` is now off unless a
+  station asks for it (`STATION_PASSAGE = True`), so the code stays; `station_hall.glb` rebuilt (6384 triangles, was
+  larger: 360 KB, was 499 KB). The ticket machines go back to their first place, six on the far wall.
+  `mods/base/blocks/station_under.tscn`: the `passage` metadata, the `PassageDry` and two `PassageStairDry` nodes,
+  the three passage lamps, and the passage's room and two portals in `Rooms` are gone. (The occluder's shell still
+  reaches down to -3.6 m, where the passage was; it hides nothing more and nothing less.) This takes back what Windows
+  202 added, and with it item 352's "a player can go down on whichever side he is on and come up on the other". The
+  item allowed it ("take out one that serves nothing"). It can be put back with one revert, or with the passage
+  remade so its stairs do not look like dead ends; that is walaby's to say. After it:
+  `ticket_hall_after.png` and `gates_from_platform_after.png` in the same folder.
+- `tools/zones.gd`: the sight line from the passage is looked from only where a station still has a passage (4
+  places, 16 lines at South Ditch now, was 5 and 20). `tools/sweep.json`: `station`'s made fault
+  `--station-break=passage` is taken out, as there is no passage left to wall (the check's "across" walk skips itself
+  when the metadata is gone, as it did before item 352). Stricter: no. Looser: `station` loses the passage walk.
+  `CONTRIBUTING.md`: a row for the new check.
+
+**Verified**
+
+- Before the mend: `FARE_GATES: FAIL (south_ditch serves)`, the two passage stairs "SERVES NOTHING (street 1 to
+  platform 2: 110.5 m with it, 115.0 m without)"; the main stairs 47.0 m with, 178 m without; Megacorp's "no way
+  without". After: `FARE_GATES: PASS` (seeds, stairs, serves and gates at all three stations; no way round any gates).
+- The check fails when broken: `--faregates-break=deadend` (a block filling each right stair's foot) FAILs stairs at
+  all three stations ("its foot ... meets 11 floors, none leading anywhere"); `--faregates-break=shut` (a wall along
+  each gate line) FAILs gates, and stairs too, since a stair whose ticket hall is walled off then leads nowhere.
+  The first version of `deadend` (a thin wall 0.4 m short of the foot) passed, because South Ditch's foot is already
+  closed there and Megacorp's walkers went round it; it was made a block filling the foot before it was trusted.
+- Three faults in the check itself were found and mended before it was trusted: a ray down exactly on the seam
+  between two solids found neither (the grid now sits off the round numbers); a single headroom ray let the flood
+  walk inside a wall drawn as a mesh, so it found a way round South Ditch's gates that a player cannot take (the
+  headroom is now a body-sized box); and probes beside a gate line landed inside the strip it shuts.
+- `python3 tools/check.py load fare_gates station zones` after the model was reimported: load PASS (389 `DUMP`,
+  exit 0), `FARE_GATES: PASS`, `STATION: PASS` (stood, signs, mouth, under, both ways down, the lift, clear, built),
+  `ZONES: PASS`.
+- Pictures judged on the Mac (Metal): the ticket hall from the stair's door and the gates from the platform, no hole
+  and no stair beside the gates.
+
+**Not verified**
+
+- The look in Direct3D 12 on the PC: owed (the PC's look check).
+- The sweep's other checks that walk South Ditch (`metropolice`, `metropeople`, `metroriders`, `metro_voice`): left
+  to the sweep; none of them read the passage (`grep` finds it only in `tools/station.gd`, `zones.gd` and the new
+  check).
+- Whether this is the stair walaby meant: the check found no stair that goes nowhere physically, and this is the
+  one at the turnstiles that looks like it. South Ditch's main stairs also end at a wall, their door into the ticket
+  hall to one side; they serve (178 m without against 47 m with) and stay.
+
+**Backlog**: for Claudia: walaby's word on the passage (gone, or back remade with stairs whose way on is seen).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
