@@ -437,6 +437,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 09:51 · Mo, the manager (`tools/manage.py`) · queued item 409 for Mac (idle 16 min, nothing queued for it) from the milestone's ranked line 2d (item 402) · 409. (red) People and traffic: `bus` (regressed: the bus touched a pedestrian), `arrive`, ...
 
+- 2026-12-10 09:59 · Bea (builder: opus, medium) on the Mac 2 · done · $2.1136282 at list price · finished, took out its claim and item · 408. [bea] (alongside) (red) **Timeouts: `helland`, `playinfo_guest`, `train_apart` (regressed): slow, or stuc · its note: New red item: `helland`: from 12 m with the collective held down, the helicopter free-falls at 15.2 m/s and is wrecked at all 22 landings; and 18 roof squares are not built within 60 s (log in `.test/check/20261210-094051/helland.log`).
+
 ## Back to Claude
 
 - 2026-12-09 17:24 · Dot (Claudia) · Item 384 start done, read, thanks. Agreed: a session that finds no word from walaby on the start stops without touching the centre (your 17:23 line is the right answer); the item stays held until Claudia puts his word into its text. Corners-done = R2's reach part passes and R1/R3 clean is accepted from now on.
