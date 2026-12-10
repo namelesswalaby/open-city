@@ -1,8 +1,8 @@
-Written 2026-12-10 17:39 by `tools/manage.py` from `origin/main` (d707308), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 17:40 by `tools/manage.py` from `origin/main` (a2511b0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 17:39
+ROUNDS: 3 at 2026-12-10 17:40
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 77.0% spent at 58.9% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **20 reds in the Mac's lane** (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -64,15 +64,15 @@ ROUNDS: 3 at 2026-12-10 17:39
 
 ## Who is doing what
 
-- **Mac** · Bea · (play fix) From a helicopter over the city centre, cars drive into each other without colliding, ... · since 17:02
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 74 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1393 minutes: its watcher may be down)**
+- **Mac** · Bea · hold: nothing new starts after item 424 until the watcher fix is pushed (walaby's plan; Claudia) · since 17:38
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 75 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1394 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (play fix) From a helicopter over the city centre, cars ...
+- **Mac**: busy · in hand: hold: nothing new starts after item 424 until the watcher ...
 
-**Next for the Mac:** [bea] (play fix) From a helicopter over the city centre, cars drive into each ot · [bea] (red) (core) Taking a standing car sometimes finds no place to put its dri · [sonnet medium] (red) The ten map reds: an audit and a list, nothing retired (th
+**Next for the Mac:** [bea] (red) (core) Taking a standing car sometimes finds no place to put its dri · [sonnet medium] (red) The ten map reds: an audit and a list, nothing retired (th
 
 **Next for the PC:** [bea] Street reference from three videos walaby downloaded (walaby, 2026-12-10 1 · [sonnet medium] Read walaby's new photos and lag summary (the PC's watcher, 2026
 
@@ -98,17 +98,17 @@ ROUNDS: 3 at 2026-12-10 17:39
 
 - The sweep: `country` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. 0 lines match ^COUNTRY: PASS, 1 wanted; COUNTRY: FAIL: gone again
 - The sweep: `playinfo_guest` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
-- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 14 h, `churn` 14 h, `contributing` 14 h, `crowd_cap` 14 h, `helland` 14 h, `jshape` 14 h, `junctionsolid` 14 h, `kerbs` 14 h, `landsolid` 14 h, `lanes` 14 h, `lines` 14 h, `quarry_station` 14 h, `rain_sound` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `station_lanes` 14 h, `twocopy` 14 h, `ways_region` 14 h, `country` 11 min, `playinfo_guest` 11 min
+- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 14 h, `churn` 14 h, `contributing` 14 h, `crowd_cap` 14 h, `helland` 14 h, `jshape` 14 h, `junctionsolid` 14 h, `kerbs` 14 h, `landsolid` 14 h, `lanes` 14 h, `lines` 14 h, `quarry_station` 14 h, `rain_sound` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `station_lanes` 14 h, `twocopy` 14 h, `ways_region` 14 h, `country` 12 min, `playinfo_guest` 12 min
 
 ## In hand
 
 - Mac · hold: nothing new starts after item 424 until the watcher fix is pushe · since 17:38
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (9 h)
-- Mac · item 424: (play fix) From a helicopter over the city centre, cars driv · since 17:02
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:40 · Iteration 590 (2026-12-10 17:39): from a helicopter over the centre, the far stand-in cars · the Mac (builder)
 - 17:01 · Iteration 589 (2026-12-10 17:01): three lines of the lag report that misled are put right: · the Mac (builder)
 - 16:53 · Iteration 588 (2026-12-10 16:53): the idle camera goes round an aircraft slowly, a circle  · the Mac (builder)
 - 16:42 · Iteration 587 (2026-12-10 16:41): the kept city was read on the train; the lag report coun · the Mac (builder)
@@ -164,31 +164,31 @@ ROUNDS: 3 at 2026-12-10 17:39
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $60.47
+- Bea (opus, mac): $64.32
 - Bea (opus, pc): $0.40
 - Dot (sonnet, mac): $0.10
 - Vera (opus, mac): $4.23
-- In all: $65.20, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $69.05, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 77.0% used (last reading 2026-12-10 17:01); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 12.0% ($65.20); rate 0.063% a dollar, measured from 421 readings.
+- Weekly, all models: about 77.0% used (last reading 2026-12-10 17:40); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 12.0% ($69.05); rate 0.063% a dollar, measured from 422 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Pace, all models: 77.0% of the week spent at 58.9% of it gone; at this pace the week ends at 130%.
 - Pace, Fable: 7.0% of the week spent at 58.9% of it gone; at this pace the week ends at 12%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 17:01", "rate": 0.063, "share": 8.45, "source": "measured from 421 readings", "spent": 12.0, "start_week": 1.0, "usd_today": 65.2, "week": 77.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 17:40", "rate": 0.0631, "share": 8.45, "source": "measured from 422 readings", "spent": 12.0, "start_week": 1.0, "usd_today": 69.05, "week": 77.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:38)
+## Process (today since 00:00, measured to the newest commit, 17:39)
 
-- **Mac**: 389 min idle with an item it may take in the queue, of 1059 min watched (longest 361 min, from 00:00); 435 min idle in all
+- **Mac**: 389 min idle with an item it may take in the queue, of 1060 min watched (longest 361 min, from 00:00); 435 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 273 min unclaimed, **274 min of them next for a free slot**
+- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 274 min unclaimed, **275 min of them next for a free slot**
 
-Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (21 of 21 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -210,6 +210,7 @@ Sessions that ended without a landed entry (20 of 20 builder and architect sessi
 - Mac, 16:43-16:44, builder: `mod` is the one red in the core set: a mod's sounds do not replace the base's.
 - Mac, 16:45-16:53, builder: The idle camera spins round a helicopter too fast to watch
 - Mac, 16:54-17:01, builder: Three lines of the lag report mislead
+- Mac, 17:02-17:40, builder: (play fix) From a helicopter over the city centre, cars drive into each other ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
