@@ -7,6 +7,34 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
+- **2026-12-10 15:54 · The 2030 perimeter, and Level 7 as android containment.** walaby, headed "Design Note: 2030 Perimeter & Level 7 Lockdown (LOG ONLY - DO NOT BUILD YET)":
+
+> **Goal:** Turn the map boundary and Level 7 into a hard, unsurvivable 2030-era stop to a crime spree with zero idle
+> CPU/network cost (Rule P6).
+>
+> 1. **Zero-Cost Hard Perimeter (`mods/base/rules/perimeter.json`):**
+>    - No idle border guards or standing patrols. Enforcement triggers only when a player enters the perimeter strip
+>      (~100 m from map edge).
+>    - Roads end at closed/automated checkpoint gates; off-road, water, and air trigger an 8-10 s turnback warning
+>      before forced turnback or Level 7 escalation if wanted.
+>    - Toggleable via game rule for pure sandbox sessions.
+> 2. **Level 7 - Two-Phase Android Containment (`mods/base/police/response.json`):**
+>    - **Phase 1 - The Clear-Out (10-15 s before arrival):** Ambient civilian and traffic spawning in active blocks
+>      drops to zero. Existing nearby pedestrians immediately bolt/shelter and despawn out of sight; shops shutter and
+>      local transit halts. Frees physics/ENet budget before units spawn.
+>    - **Phase 2 - Android Deployment (Teleport-In, No Pathfinding Bloat):** A tight, capped squad of android
+>      containment units (e.g., 4-6 units) teleports in out of direct line-of-sight (40-60 m away / around corners),
+>      repositioning by teleport if the player outruns them.
+>    - **Unsurvivable by Design:** Near-perfect accuracy and high durability-players cannot win a firefight against
+>      them, only run and break sight to delay the inevitable. Units give a brief, distinct lock-on cue (audio/visual)
+>      on spotting so deaths feel earned, not glitched.
+>    - **End State:** Level 7 does not decay on a short timer; it ends only on player death or bust.
+
+  - What is there today: the map simply ends (a person past its edge has no ways to walk); the police ladder has five rungs, the top one soldiers in army trucks with android officers among them (`mods/base/police/response.json`); robots are a kind of person (Iteration 507). The seven-star ladder of 2026-12-07 (item 252) is designed and not built, so there is no sixth or seventh rung yet for this to be.
+  - What it changes in the ideas above it: the entry of 13:10 the same day had the heaviest force standing a gate at the border and warning people off. This note has no standing guards at all: gates that are shut and work themselves, and a force that arrives only for somebody who is there. Whether the horde past the treeline stays is not said; it is asked when this is planned.
+  - What a builder will want settled before its jobs are written (none of it decided here): what "forced turnback" does to a car, a boat and an aircraft (turned round, stopped, or put back inside); what rung six is, or whether seven follows five; who a guest's clear-out is for when two players are far apart (the squares round the wanted one only); what "bust" by a unit that cannot be beaten looks like; and that every number (the strip's width, the warning's seconds, the squad's size, its distance, the cue) is in the two files he names. The 2030 year (item 426) is what the lore hangs it on.
+  - First view: **later**, by his word (log only): a feature, behind the stage lock (the reds, then the people's jobs).
+
 - **2026-12-10 15:46 · Stanehollow: a company town beside the Old Hole, and a works shuttle in place of the Quarry Branch's two stations.** walaby, headed "LOG ONLY, DO NOT BUILD YET": "The two-station Quarry Branch layout (village station + Old Hole Halt) is scrapped. Do NOT spend tokens fixing `quarry_station` in the red sweep-retire the check with a DEVLOG line instead." And: "When outlying-town map work unfreezes after stabilization, the target layout is: 1. Downtown (existing cross/town center). 2. A mining-company residential facility built up along the side of the Old Hole (worker housing, company shops, family doctor/clinic). 3. A separate, dedicated rail car/shuttle running between the residential facility and the mine-not the city metro emptying into the pit."
   - What is there today: the town at its cross; the Old Hole east of it (the gate, the weighbridge, the crusher, the crane, the Leap); the quarry branch of the city's railway with two stations, the village's and Old Hole Halt, whose check `quarry_station` is red and is now retired (item 432).
   - What changes, when its turn comes: the branch's two stations go; the housing, the company's shops and a family doctor's go up along the side of the pit; a small rail car of the company's own runs between that and the workings. How the town is reached from the city without the branch (road only, or a station that stops short of the pit) is not said yet: asked when the work is planned.
