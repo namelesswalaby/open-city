@@ -1,10 +1,10 @@
-Written 2026-12-10 17:40 by `tools/manage.py` from `origin/main` (a2511b0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 17:51 by `tools/manage.py` from `origin/main` (b576ddc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 17:40
+ROUNDS: 3 at 2026-12-10 17:51
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 77.0% spent at 58.9% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 77.0% spent at 59.0% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **20 reds in the Mac's lane** (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-09 19:00; drafted by `tools/manage.py` at 2026-12-10 10:27, kept until tomorrow's)
@@ -65,8 +65,8 @@ ROUNDS: 3 at 2026-12-10 17:40
 ## Who is doing what
 
 - **Mac** · Bea · hold: nothing new starts after item 424 until the watcher fix is pushed (walaby's plan; Claudia) · since 17:38
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 75 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1394 minutes: its watcher may be down)**
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 86 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1405 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -90,20 +90,20 @@ ROUNDS: 3 at 2026-12-10 17:40
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (4 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (4 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (5 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (5 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
 
 - The sweep: `country` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. 0 lines match ^COUNTRY: PASS, 1 wanted; COUNTRY: FAIL: gone again
 - The sweep: `playinfo_guest` went red at Iteration 586 (1baacbb), failing twice; it last passed at 4ecc29d, so the cause is in 4ecc29d..1baacbb. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
-- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 14 h, `churn` 14 h, `contributing` 14 h, `crowd_cap` 14 h, `helland` 14 h, `jshape` 14 h, `junctionsolid` 14 h, `kerbs` 14 h, `landsolid` 14 h, `lanes` 14 h, `lines` 14 h, `quarry_station` 14 h, `rain_sound` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `station_lanes` 14 h, `twocopy` 14 h, `ways_region` 14 h, `country` 12 min, `playinfo_guest` 12 min
+- Reds and their age (20; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 14 h, `churn` 14 h, `contributing` 14 h, `crowd_cap` 14 h, `helland` 14 h, `jshape` 14 h, `junctionsolid` 14 h, `kerbs` 14 h, `landsolid` 14 h, `lanes` 14 h, `lines` 14 h, `quarry_station` 14 h, `rain_sound` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `station_lanes` 14 h, `twocopy` 14 h, `ways_region` 14 h, `country` 23 min, `playinfo_guest` 23 min
 
 ## In hand
 
 - Mac · hold: nothing new starts after item 424 until the watcher fix is pushe · since 17:38
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (9 h)
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (10 h)
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -174,19 +174,19 @@ ROUNDS: 3 at 2026-12-10 17:40
 
 - Weekly, all models: about 77.0% used (last reading 2026-12-10 17:40); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 12.0% ($69.05); rate 0.063% a dollar, measured from 422 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 77.0% of the week spent at 58.9% of it gone; at this pace the week ends at 130%.
-- Pace, Fable: 7.0% of the week spent at 58.9% of it gone; at this pace the week ends at 12%.
+- Pace, all models: 77.0% of the week spent at 59.0% of it gone; at this pace the week ends at 130%.
+- Pace, Fable: 7.0% of the week spent at 59.0% of it gone; at this pace the week ends at 12%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 17:40", "rate": 0.0631, "share": 8.45, "source": "measured from 422 readings", "spent": 12.0, "start_week": 1.0, "usd_today": 69.05, "week": 77.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:39)
+## Process (today since 00:00, measured to the newest commit, 17:41)
 
-- **Mac**: 389 min idle with an item it may take in the queue, of 1060 min watched (longest 361 min, from 00:00); 435 min idle in all
+- **Mac**: 390 min idle with an item it may take in the queue, of 1062 min watched (longest 361 min, from 00:00); 436 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 274 min unclaimed, **275 min of them next for a free slot**
+- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 276 min unclaimed, **277 min of them next for a free slot**
 
 Sessions that ended without a landed entry (21 of 21 builder and architect sessions on the Mac):
 
@@ -214,7 +214,7 @@ Sessions that ended without a landed entry (21 of 21 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $64.80 over 36 landed Iteration entries: $1.80 each, of which builders and architects $1.68 each
+- The Mac: $68.65 over 37 landed Iteration entries: $1.86 each, of which builders and architects $1.74 each
 - The PC: $0.40 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
