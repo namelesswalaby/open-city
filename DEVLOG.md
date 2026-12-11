@@ -65888,6 +65888,22 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Backlog.** Unchanged, apart from the above: time a windowed draw of the whole map (a frame-time line in `tools/mapshots.gd`).
 
+## Iteration 622 (2026-12-11 10:54): a teleport or a respawn leaves nobody aboard a train: core/aboard.gd's leave(), called by teleport() and on coming back to life (item 463)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's lag report of 0.614 had rows at the spawn saying `aboard the ditch_line train, 144.0 km/h` right after `the player coming back` and `put at ... by the host`. His reading was right: `teleport()` cleared `vehicle` and `seat` but not `aboard`, `aboard_at`, `aboard_yaw`, `_ride_v` or `_aboard_state`, and while a player waits for unbuilt ground (`_held_for_ground`) `_physics_process` returns before `Aboard.look()` could notice they had left.
+- `core/aboard.gd` **`leave(p)`**: aboard nothing (the shared `aboard`, `aboard_at`, `aboard_yaw`), the speed kept from the thing (`_ride_v`) and the carried state (`body`, `prev`, `v`, `on`, `after`...) forgotten, Godot's floor following back on. `aboard` is shared, so a guest's host stops drawing them in the car at once. A train reads `aboard` afresh each time and keeps no list of riders, so there is nothing on its side to forget.
+- `core/player.gd`: `teleport()` calls it first; so does coming back to life (on the player's own machine; the respawn's teleport may arrive first or after). **Not on dying**: a body that dies in a car rides on in it, as a body should.
+- New check **`aboardleave`** (`tools/aboard_leave.gd`, host and guest, on `tools/aboard.gd`'s test car running round its bend at 79 km/h): B0 both ride it; B1/B2 the host teleports itself and the guest somewhere far; B3 both back in the car; B4/B5 both killed and brought back (`base:respawn_on_click` off). Each time, seen the physics step they land (before their own move) and half a second on, on their own machine and (the guest) on the host: aboard nothing, the lag recorder's row not "aboard ...", its speed and the kept speed a standing one's. Made fault `--aboardleave-break`: `leave()` does nothing.
+
+**Verified.** `aboardleave` PASS (28 s). `--break=aboardleave` FAIL (4): B1, B2, B4, B5 red, each landing "aboard 'AboardCar', 'aboard AboardCar', 78 to 79 km/h", as walaby's rows. `load` PASS (389 DUMP lines), `metroriders`, `respawnnear` and `aboard` PASS.
+
+**Not verified / not done.**
+- On a real train on the region map: the check uses the test car, and the lag recorder's "aboard the <line> train" wording comes from the same `aboard` the check reads (`lagrec_aboard` covers the wording).
+- In the check the far spot's ground was already built on the test city (`held 0`), so it shows the fault at the landing step, not over a long wait for ground as in walaby's game; the mend is the same for both.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

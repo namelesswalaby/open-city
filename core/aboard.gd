@@ -37,6 +37,7 @@ static var lag_world := false
 static var forge := ""           # tests: this machine claims to be in the thing of this name, wherever it is
 static var after_off := false    # tests: carry riders of a "posed_ahead" thing before their move, as before item 174 (tools/train_walk.gd --trainwalk-before: W3 must FAIL)
 static var break_handover := false  # tests: wait the moment going from one walkable thing to the next, as before item 211 (tools/still_guest.gd --stillguest-break=claim)
+static var break_leave := false  # tests: leave() does nothing, as before item 463 (tools/aboard_leave.gd --aboardleave-break: its checks must FAIL)
 static var off := false         # tests: this machine never counts its player aboard (tools/houseboat.gd --houseboat-break=aboard: the guest is seen left behind)
 
 
@@ -125,6 +126,24 @@ static func carry_after(p: CharacterBody3D, delta: float) -> void:
 	var step_v := (p.global_position - was) / maxf(delta, 0.0001)
 	st["v"] = step_v if not st.has("v_seen") else Vector3(st["v"]).lerp(step_v, clampf(delta / 0.2, 0.0, 1.0))
 	st["v_seen"] = true
+
+
+## Put somewhere else by the host (a teleport, a respawn) or alive again: aboard nothing, at the
+## speed of somebody standing (item 463: walaby's lag report of 0.614 had a player back at the spawn
+## "aboard the ditch_line train, 144 km/h", as look() does not run while they wait for their ground).
+## `aboard` is shared, so every other machine stops drawing them in the car too; a train reads
+## `aboard` afresh each time and keeps no list of riders to forget.
+static func leave(p: CharacterBody3D) -> void:
+	if break_leave:
+		return
+	var st: Dictionary = p._aboard_state
+	for key in ["body", "prev", "v", "v_seen", "after", "on", "off"]:
+		st.erase(key)
+	p.aboard = ""
+	p.aboard_at = Vector3.ZERO
+	p.aboard_yaw = 0.0
+	p._ride_v = Vector3.ZERO
+	p.platform_floor_layers = 0xFFFFFFFF
 
 
 ## After the player's own move: are they on or in a walkable thing? Sets the shared state.

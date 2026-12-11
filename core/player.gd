@@ -628,6 +628,8 @@ func _physics_process(delta: float) -> void:
 		if dead and is_local:
 			auto_move = false
 			_run_on = false
+		if not dead and is_local:
+			Aboard.leave(self)       # alive again (the respawn's teleport may come after): aboard nothing (item 463). A body that dies in a car rides on in it.
 			_trigger = false
 			_release(false)
 			if vehicle != null:
@@ -3194,6 +3196,7 @@ func teleport(to: Vector3) -> void:
 	if seat != "":
 		unseat(false)
 	_release(false)
+	Aboard.leave(self)              # off any train they rode: aboard nothing, at a standing speed (item 463)
 	global_position = to
 	velocity = Vector3.ZERO
 	_knock = Vector3.ZERO           # what threw them stays where they were
