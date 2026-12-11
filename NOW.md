@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 469: (red) `contributing` is red again, 11 faults: four new tools and their checks are in none of the thr ... · the files its item names · since 2026-12-11 09:55
 
 ## Queue for the Mac (Claudia), in order
 
