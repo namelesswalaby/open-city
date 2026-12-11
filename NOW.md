@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 485: Rung seven's force: the streets clear, then androids are put down out of sight (walaby, 2026-12-11 1 ... · the files its item names · since 2026-12-11 17:49
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,7 +47,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-485. [bea] **Rung seven's force: the streets clear, then androids are put down out of sight** (walaby, 2026-12-11 15:15, to the PC's chat: "make sure 479 Pieces 2 & 3 ... are queued for tonight too"; item 479's session hit the turn cap after piece 1, Iteration 631, and its item was taken out with two pieces not done; the stage lock's exception for 479 holds for this; the design is in `docs/org/ideas.md`, the notes of 2026-12-10 and the decisions of 2026-12-11) (after item 484; read `docs/lessons/what_we_missed.md` first). Round the wanted player only, a far player's scene untouched: **first the clear-out** (people and traffic stop arriving there; those near bolt, and go when no player sees them), **then the squad**: 4 to 6 android units (`base:android_officer` or a kind made from it in data), put down 40 to 60 m off and out of the player's sight, put down again if outrun, with no road vehicles; very accurate and very hard to kill, with a short cue (sound and sight) when one spots the player. Every number in data. If the session runs short, land the clear-out whole and say the squad is left. A check with a made fault, host and guest. Verify `python3 tools/check.py load police wanted`.
 
 489. [bea] **A grey polygon about 15 m long shoots sideways from a damaged Borg 220** (walaby's play of 0.631, 2026-12-11 13:41, a play fault, so it does not wait; **what item 483 left**: its session hit the turn cap after piece 1, Iteration 633, and the item was taken out; queued again by Claude on the PC, 2026-12-11 16:41; read Iteration 633's entry first, it says where it stopped) In his picture, from a damaged black Borg 220 (a county cruiser or an SPI car) in a shootout. Suspects: a dent pushing a vertex far out of the shell, or a part that came off and is still tied to something. Make it happen: shoot and ram one in a check, and look for a part or a vertex further from the body than the vehicle is long. Mend it if found; if it cannot be made to happen in a fair try, say so and close it. Verify `python3 tools/check.py load` and the check that looks for it.
 
