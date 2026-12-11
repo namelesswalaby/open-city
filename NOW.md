@@ -40,11 +40,9 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 458: (red) `mod_docs` is red on main: `together` and `party_size` are in no table (walaby, 2026-12-11 04: ... · the files its item names · since 2026-12-11 05:31
 
 ## Queue for the Mac (Claudia), in order
 
-458. [bea] (red) **`mod_docs` is red on main: `together` and `party_size` are in no table** (walaby, 2026-12-11 04:58: "Yes, queue it"; a red, so above the new work). `python3 tools/mod_docs.py` fails D1, "every key read is in a table (36 read, 34 rows): missing ['party_size', 'together']": the two keys Iteration 606 (item 445, Job 3) reads from `mods/base/hours/people.json`. Give each a row in the README that table is in, saying what it means and its span, as the other rows do. Verify `python3 tools/check.py mod_docs` and that `--break=row` still fails. One commit.
 
 
 
