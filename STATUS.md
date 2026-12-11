@@ -1,8 +1,8 @@
-Written 2026-12-11 12:44 by `tools/manage.py` from `origin/main` (f398bfb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 12:45 by `tools/manage.py` from `origin/main` (f9340b8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 12:44
+ROUNDS: 3 at 2026-12-11 12:45
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 88.0% spent at 73.6% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,13 +59,13 @@ ROUNDS: 3 at 2026-12-11 12:44
 
 - **Mac** · Bea · Braking feels dead: a car coasts far too long on the pad's left trigger or the keyboard (walaby, ... · since 12:32
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2538 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2539 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: Braking feels dead: a car coasts far too long on the pad's ...
 
-**Next for the Mac:** [bea] Braking feels dead: a car coasts far too long on the pad's left trigger or · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20
+**Next for the Mac:** [bea] Braking feels dead: a car coasts far too long on the pad's left trigger or · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] The wanted ladder goes to seven: county, SPI, the military, the Planetary 
 
 **Next for the PC:** its queue is empty
 
@@ -83,8 +83,8 @@ ROUNDS: 3 at 2026-12-11 12:44
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (23 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (23 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (24 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (24 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 475) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 475) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
@@ -162,7 +162,6 @@ ROUNDS: 3 at 2026-12-11 12:44
 - 16:53 · Iteration 588 (2026-12-10 16:53): the idle camera goes round an aircraft slowly, a circle  · the Mac (builder)
 - 16:42 · Iteration 587 (2026-12-10 16:41): the kept city was read on the train; the lag report coun · the Mac (builder)
 - 13:38 · Iteration 586 (2026-12-10 13:37): namelesswalaby Radio, 91.7: three of walaby's own record · the Mac (builder)
-- 12:44 · Iteration 583 (2026-12-10 12:43): the frozen organisation's rules move out of CLAUDE.md to · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -185,9 +184,9 @@ ROUNDS: 3 at 2026-12-11 12:44
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 12:32", "rate": 0.0678, "share": 9.19, "source": "measured from 459 readings", "spent": 6.0, "start_week": 1.0, "usd_today": 33.55, "week": 88.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:33)
+## Process (today since 00:00, measured to the newest commit, 12:44)
 
-- **Mac**: 165 min idle with an item it may take in the queue, of 754 min watched (longest 149 min, from 07:19); 441 min idle in all
+- **Mac**: 165 min idle with an item it may take in the queue, of 765 min watched (longest 149 min, from 07:19); 441 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 29 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -225,7 +224,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 614 (2026-12-11 06: the call is made only about a player (a call about a person waits for the police's design, as Job 2 left it);
 - Iteration 615 (2026-12-11 06: The call is the event `body_reported {entity, body, by, by_who}` for mods, and `crowd_called` (heat) only about a player who did it: a call about a person still waits for the police's design, as in Jobs 2 and 4.
 
 Claudia queues each one or says why not.
