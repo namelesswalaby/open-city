@@ -1,11 +1,11 @@
-Written 2026-12-11 08:47 by `tools/manage.py` from `origin/main` (b0f55fa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 08:57 by `tools/manage.py` from `origin/main` (0335e17), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 08:47
+ROUNDS: 4 at 2026-12-11 08:57
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
-- **The week is forecast over the budget** (all models: 84.0% spent at 70.5% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 84.0% spent at 70.7% of the week gone; at this pace it ends at 118% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **24 reds in the Mac's lane** (more than 5: arrive, churn, country, crowd_cap ...) · since Iteration 609 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -60,7 +60,7 @@ ROUNDS: 4 at 2026-12-11 08:47
 
 - **Mac** · Bea · The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in the ... · since 07:00
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2301 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2311 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -84,8 +84,8 @@ ROUNDS: 4 at 2026-12-11 08:47
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (19 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (19 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (20 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (20 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -94,7 +94,7 @@ ROUNDS: 4 at 2026-12-11 08:47
 - The sweep: `playinfo` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
 - The sweep: `weathers_bolt` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
 - The sweep: `wreck` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WRECK: PASS, 1 wanted; WRECK: FAIL ( a car was taken out of the traffic)
-- Reds and their age (24; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 29 h, `crowd_cap` 29 h, `helland` 29 h, `jshape` 29 h, `junctionsolid` 29 h, `kerbs` 29 h, `landsolid` 29 h, `lanes` 29 h, `lines` 29 h, `squarejoins` 29 h, `station_lanes` 29 h, `twocopy` 29 h, `ways_region` 29 h, `country` 15 h, `churn` 8 h, `goreplaces` 5 h, `hours` 5 h, `mod_docs` 5 h, `quarry_station` 5 h, `runabout_frames` 5 h, `hours_people` 1 h, `playinfo` 1 h, `weathers_bolt` 1 h, `wreck` 1 h
+- Reds and their age (24; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 29 h, `crowd_cap` 29 h, `helland` 29 h, `jshape` 29 h, `junctionsolid` 29 h, `kerbs` 29 h, `landsolid` 29 h, `lanes` 29 h, `lines` 29 h, `squarejoins` 29 h, `station_lanes` 29 h, `twocopy` 29 h, `ways_region` 29 h, `country` 15 h, `churn` 8 h, `goreplaces` 6 h, `hours` 6 h, `mod_docs` 6 h, `quarry_station` 6 h, `runabout_frames` 6 h, `hours_people` 1 h, `playinfo` 1 h, `weathers_bolt` 1 h, `wreck` 1 h
 
 ## In hand
 
@@ -154,8 +154,6 @@ ROUNDS: 4 at 2026-12-11 08:47
 - 09:33 · Iteration 571 (2026-12-10 09:33): documents and mods green again: every tool and check nam · the Mac (builder, the sweep covers it)
 - 09:15 · Iteration 570 (2026-12-10 09:14): four sound checks green again: the train's 32 spoken ann · the Mac (builder) · Vera: PASS
 - 09:05 · Iteration 569 (2026-12-10 09:05): `weathers_bolt` green again: its "never aimed at the roo · the Mac (builder) · Vera: PASS
-- 08:55 · Iteration 568 (2026-12-10 08:55): the town's hours green again: `hours_people`, `hours_pol · the Mac (builder, the sweep covers it)
-- 08:50 · Iteration 567 (2026-12-10 08:48): South Ditch's stairs beside the fare gates taken out, wi · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -172,15 +170,15 @@ ROUNDS: 4 at 2026-12-11 08:47
 
 - Weekly, all models: about 84.0% used (last reading 2026-12-11 07:19); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 2.0% ($16.13); rate 0.066% a dollar, measured from 446 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 84.0% of the week spent at 70.5% of it gone; at this pace the week ends at 119%.
-- Pace, Fable: 7.0% of the week spent at 70.5% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 84.0% of the week spent at 70.7% of it gone; at this pace the week ends at 118%.
+- Pace, Fable: 7.0% of the week spent at 70.7% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 07:19", "rate": 0.066, "share": 9.19, "source": "measured from 446 readings", "spent": 2.0, "start_week": 1.0, "usd_today": 16.13, "week": 84.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:37)
+## Process (today since 00:00, measured to the newest commit, 08:47)
 
-- **Mac**: 86 min idle with an item it may take in the queue, of 518 min watched (longest 79 min, from 07:19); 362 min idle in all
+- **Mac**: 96 min idle with an item it may take in the queue, of 528 min watched (longest 89 min, from 07:19); 372 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 24 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
