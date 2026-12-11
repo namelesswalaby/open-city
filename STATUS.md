@@ -1,10 +1,10 @@
-Written 2026-12-11 16:21 by `tools/manage.py` from `origin/main` (8342faf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 16:31 by `tools/manage.py` from `origin/main` (41ba09e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 16:21
+ROUNDS: 3 at 2026-12-11 16:31
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 621 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
-- **The week is forecast over the budget** (all models: 89.0% spent at 76.4% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 89.0% spent at 76.5% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, blaze, busside ...) · since Iteration 621 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -45,7 +45,7 @@ ROUNDS: 3 at 2026-12-11 16:21
 
 ### Can you play on the PC now?
 
-- **You are playing**: 1 game window on the PC is yours (no session starts the game while yours is open)
+- **Yes**: PC is idle (nothing in a window; a session that wants the game waits for yours) (since 05:08)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-11 16:21
 
 - **Mac** · Bea · First, before anything else (Claude on the PC, 2026-12-11 16:19): this folder may hold item 481's ... · since 16:20
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2755 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2765 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -101,7 +101,7 @@ ROUNDS: 3 at 2026-12-11 16:21
 - The sweep: `walkabout` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
 - The sweep: `weathers_bolt` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
 - The sweep: `weathers_grip` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (9 verdicts, 1 failed)
-- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 36 h, `crowd_cap` 36 h, `helland` 36 h, `jshape` 36 h, `junctionsolid` 36 h, `kerbs` 36 h, `landsolid` 36 h, `lanes` 36 h, `lines` 36 h, `squarejoins` 36 h, `station_lanes` 36 h, `twocopy` 36 h, `ways_region` 36 h, `country` 22 h, `goreplaces` 13 h, `quarry_station` 13 h, `wreck` 8 h, `blaze` 5 h, `cutlip` 5 h, `lore` 5 h, `places` 5 h, `portlessons_sound` 5 h, `ahead` 2 h, `busside` 2 h, `check_earth` 2 h, `churn` 2 h, `hours_people` 2 h, `sound_files` 2 h, `sounds` 2 h, `walkabout` 2 h, `weathers_bolt` 2 h, `weathers_grip` 2 h
+- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 36 h, `crowd_cap` 36 h, `helland` 36 h, `jshape` 36 h, `junctionsolid` 36 h, `kerbs` 36 h, `landsolid` 36 h, `lanes` 36 h, `lines` 36 h, `squarejoins` 36 h, `station_lanes` 36 h, `twocopy` 36 h, `ways_region` 36 h, `country` 23 h, `goreplaces` 13 h, `quarry_station` 13 h, `wreck` 9 h, `blaze` 5 h, `cutlip` 5 h, `lore` 5 h, `places` 5 h, `portlessons_sound` 5 h, `ahead` 2 h, `busside` 2 h, `check_earth` 2 h, `churn` 2 h, `hours_people` 2 h, `sound_files` 2 h, `sounds` 2 h, `walkabout` 2 h, `weathers_bolt` 2 h, `weathers_grip` 2 h
 
 ## In hand
 
@@ -183,15 +183,15 @@ ROUNDS: 3 at 2026-12-11 16:21
 
 - Weekly, all models: about 89.0% used (last reading 2026-12-11 13:59); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 7.0% ($44.01); rate 0.068% a dollar, measured from 463 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 89.0% of the week spent at 76.4% of it gone; at this pace the week ends at 116%.
-- Pace, Fable: 7.0% of the week spent at 76.4% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 89.0% of the week spent at 76.5% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 76.5% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:59", "rate": 0.0683, "share": 9.19, "source": "measured from 463 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 44.01, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:20)
+## Process (today since 00:00, measured to the newest commit, 16:21)
 
-- **Mac**: 309 min idle with an item it may take in the queue, of 981 min watched (longest 149 min, from 07:19); 585 min idle in all
+- **Mac**: 309 min idle with an item it may take in the queue, of 982 min watched (longest 149 min, from 07:19); 585 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 36 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
