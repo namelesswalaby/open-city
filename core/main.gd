@@ -947,6 +947,10 @@ func _ready() -> void:
 			var station_lanes_tool: Node = load("res://tools/station_lanes.gd").new()
 			add_child(station_lanes_tool)
 			station_lanes_tool.run(self)
+		elif arg == "--portal-clear":    # check: every portal's bore is clear of ground and ways, and its ground hole tears no street (tools/portal_clear.gd; item 460), then quit
+			var portal_clear_tool: Node = load("res://tools/portal_clear.gd").new()
+			add_child(portal_clear_tool)
+			portal_clear_tool.run(self)
 		elif arg == "--station-open":    # check: the metro's open stations as a scene, Yards and College Hill on the region: stood, platforms, tracks clear, open, walked (tools/station_open.gd; Windows 99), then quit
 			var station_open_tool: Node = load("res://tools/station_open.gd").new()
 			add_child(station_open_tool)

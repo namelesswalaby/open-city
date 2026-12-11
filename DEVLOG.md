@@ -65835,6 +65835,22 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Not verified.** The four tools' own runs (not touched).
 
+## Iteration 619 (2026-12-11 10:19): the Ditch Line's portal: hole off the street, a slot and U-trough out of the mouth, and portal_clear (item 460)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Built from what the first session left in its stash (its `core/ways.gd` and `core/square.gd` edits left out, as the item says). In `core/lines.gd` only, plus the check:
+- A portal's ground hole now goes on the open side, out along -Z from the headwall, not over the buried box's roof (+Z) where the street runs. A 2 m square on a street is never left out: a way's carriageway, shoulder, kerb or pavement (`ways.paved_at`), a square street within 7 m (`city.on_road`), or `ways.in_any_carriageway`. `lines.gd` reaches the city through its `land` callable's object, so `square.gd` is untouched.
+- The open slot (hole and trough) is `slot_of(p)` long: at least the portal's `reach`, and on through any ground standing more than 0.5 m over the rail's floor at the bore's middle, up to the first street and at most 40 m. At (-215, 55) it runs about 31 m, through the ground that rose across the approach from z -18.
+- A U-trough made in code fills the slot: a floor, two upright walls up to the land along its edge, and a coping on each. It is drawn as `PortalTrough` and is solid, joining the portal's headwall at z 0.
+- Over the box's first `reach` metres, the hole also leaves out ground squares whose land lies below the box's roof, never a street's. That land is dug into the bore by the open stretch's round end, which is shaped in `core/ways.gd`. Without this, moving the hole put that ground back inside the bore and broke `lines`' "the way down": the walker got out of the portal and could not walk back in. Where the land stands over the roof, nothing is left out.
+- New check `portal_clear` (`tools/portal_clear.gd`, `-- --portal-clear`, dispatched from `core/main.gd`: three lines, the other lane's file kept small). It is in `tools/sweep.json` for the portal by (-215, 55). Rays run along the bore from 15 m inside to 25 m outside, at the floor + 1.0 and + 2.5 m, and must hit no `Ground`, `Ways`, `WayDecks` or `WayWalls`. No square the hole leaves out may lie on a street. Breaks: `--portal-clear-break=hole` puts the hole back over the roof, and `=short` keeps the slot only `reach` long. Its row is in `docs/testing_catalog.md`.
+
+**Verified.** `check_contributing` PASS. `load` PASS (389 `DUMP`, exit 0). `portal_clear` at (-215, 55): **hole PASS** (97 squares, none on a street; with `=hole` it is FAIL, 26 of 37 on the square street, and the bore is red too). **Bore outside the mouth clear**: before this change Ground stood at z -19.6, the approach's ground. Now no ray hits anything from z 0 to -25; `=short` puts it back (FAIL at z -19.6 and -18.8). `lines` fails the same six verdicts it fails at HEAD without this change (walls, kept, holes, mouth, unchanged above, cost; run both ways today). "The way down" passes with this change.
+
+**Not verified / not done.** **`portal_clear` is red**: the bore still hits Ground at z +7.1 to +7.8, inside the box at both portals. These are the street's own squares over the box. The open stretch's round end in `core/ways.gd` digs the land under them down to the rail's floor, so the street has a pit over the tunnel and ground stands in the bore. `lines.gd` cannot change that land, and the item rules out `ways.gd`. The first session's square end in `ways.gd` (about 20 lines; the open stretch's pull stops 2 m short of the headwall) was tried for one run, not committed. With it, `portal_clear` passes at both portals (24 of 24 rays) and `lines`' "the way down" passes too. Its patch is in `.test/` on the Mac. Past the slot, a road crosses the trench at grade from z -30 to -46 (the map's, for a deck). The bore check stops at -25 and does not see it. The look is walaby's to judge on the PC.
+
+**`portal_clear` over the other portals, for item 461** (two on the region's lines): ditch_line at (557, -31): bore FAIL, Ground at z +8.1, h 2.5, inside the box, the same round end; hole PASS (61 squares). Nothing mended there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

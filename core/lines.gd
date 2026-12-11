@@ -661,6 +661,58 @@ const MARKER_KINDS := ["mouth", "hall", "platform", "board"]
 
 ## The land's top at (x, z) (the city's height): set by the city before the first square asks.
 var land: Callable
+const STREET_HALF := 7.0           # a square street's half width, kerb to kerb (tools/portal_clear.gd: ROAD_HALF)
+const SLOT_MOST := 40.0            # item 460: a portal's open slot (its ground hole and U-trough) runs out no farther than this
+## The made fault (tools/portal_clear.gd's "bore" must FAIL outside the mouth): every slot only `reach` long, as before item 460.
+var slot_short := OS.get_cmdline_user_args().has("--portal-clear-break=short")
+
+
+## Item 460: how far a portal's open slot (its ground hole and U-trough) runs out from the headwall along -Z:
+## at least the portal's `reach`, and on through any ground that stands over the rail's floor across the bore
+## (the land pulled up across the mouth on the approach), up to the first street (never torn: a road crossing
+## the line at grade is the map's to bridge) and SLOT_MOST. Read once the land is known; `reach` before.
+func slot_of(p: Dictionary) -> float:
+	if p.has("slot"):
+		return float(p["slot"])
+	var reach := float(p["reach"])
+	if not land.is_valid() or slot_short:
+		return reach
+	var w: Transform3D = p.get("out", p["xf"])
+	var slot := reach
+	var s := 2.0
+	while s <= SLOT_MOST:
+		var at: Vector3 = w * Vector3(0.0, 0.0, -s)
+		if _on_street(at.x, at.z):
+			break
+		if s > reach and float(land.call(at.x, at.z)) - w.origin.y > 0.5:
+			slot = minf(s + 2.0, SLOT_MOST)
+		s += 2.0
+	slot = minf(slot, s - 1.0) if s <= SLOT_MOST else slot
+	p["slot"] = slot
+	return slot
+
+
+## Item 460: is (x, z) on a street: a way's carriageway, shoulder, kerb or pavement (ways.paved_at), a square
+## street within its half width (city.on_road), or any carriageway (ways.in_any_carriageway)? A portal's ground
+## hole leaves such a 2 m square whole. The city is `land`'s object (core/square.gd sets `land` to its height).
+func _on_street(x: float, z: float) -> bool:
+	var city: Object = land.get_object() if land.is_valid() else null
+	if city == null:
+		return false
+	var ways: Object = city.get("ways")
+	if ways != null:
+		var pv: Dictionary = ways.paved_at(x, z)
+		if not pv.is_empty() and pv["part"] != "rail":
+			return true
+	if city.has_method("on_road"):
+		var rd: Dictionary = city.on_road(Vector3(x, 0.0, z))
+		if not rd.is_empty() and float(rd["off"]) < STREET_HALF:
+			return true
+	return ways != null and bool(ways.in_any_carriageway(Vector3(x, float(land.call(x, z)), z)))
+
+
+## The made fault (tools/portal_clear.gd's "hole" must FAIL): a portal's hole over the box's roof, streets and all, as before item 460.
+var hole_into_box := OS.get_cmdline_user_args().has("--portal-clear-break=hole")
 var _made := false
 ## Each station read: {line, name, block, source ("scene <path>", "stand-in", or "open: none"),
 ## xf (world: origin on the rail's floor at its place, +z along the line), k (its square), drop,
@@ -701,9 +753,24 @@ func _make(cell_size: float) -> void:
 				var into: Vector3 = run[end[1] + end[2]] - at
 				into.y = 0.0
 				var xf := _frame(at, into)
-				portals.append({"line": name, "xf": xf, "reach": reach, "past": past, "k": Vector2i(roundi(at.x / cell_size), roundi(at.z / cell_size))})
+				# (item 460: the open stretch's own way at the portal, for the trough and its hole: a line may bend at its portal)
+				var back: Vector3 = at - run[end[1] - end[2]]
+				back.y = 0.0
+				var out := _frame(at, back)
+				portals.append({"line": name, "xf": xf, "out": out, "reach": reach, "past": past, "k": Vector2i(roundi(at.x / cell_size), roundi(at.z / cell_size))})
 				var half := float(box["inside_width"]) * 0.5 + float(box["wall"]) + past
-				_hole("portal", name, xf * Vector3(0.0, 0.0, reach * 0.5), xf.basis, Vector2(half, reach * 0.5))
+				# Item 460: the hole is the open approach's slot, from the headwall (z 0) out along -Z (slot_of), where the
+				# trough stands (_build_portal); not over the buried box's roof (+Z), where a street may run above.
+				if hole_into_box:
+					_hole("portal", name, xf * Vector3(0.0, 0.0, reach * 0.5), xf.basis, Vector2(half, reach * 0.5))
+				else:          # (as long as a slot can be; holes_quads keeps the squares within slot_of(p))
+					_hole("portal", name, out * Vector3(0.0, 0.0, -SLOT_MOST * 0.5), out.basis, Vector2(half, SLOT_MOST * 0.5))
+					holes[-1]["portal"] = portals[-1]
+					# ...and over the box's first `reach` metres, only the ground squares whose land lies below the
+					# box's roof (dug into the bore by the open stretch's round end in core/ways.gd's shaping), never a
+					# street's: where the land stands over the roof (the street, a square end) nothing is left out.
+					_hole("portal", name, xf * Vector3(0.0, 0.0, reach * 0.5), xf.basis, Vector2(half, reach * 0.5))
+					holes[-1]["dug"] = {"floor": at.y, "roof": float(box["clear"]) + float(box["roof"])}
 		# stations
 		for st: Dictionary in line["stations"]:
 			var n := int(st["at"])
@@ -794,6 +861,13 @@ func holes_quads(k: Vector2i, cell_size: float, step: float) -> Dictionary:
 			for i in range(i0, i1 + 1):
 				var d: Vector2 = lo + Vector2((i + 0.5) * step, (j + 0.5) * step) - h["c"]
 				if absf(d.dot(h["ax"])) <= h["half"].x and absf(d.dot(h["az"])) <= h["half"].y:
+					var m: Vector2 = d + h["c"]
+					if h["kind"] == "portal" and not hole_into_box and _on_street(m.x, m.y):
+						continue          # (item 460: a portal's hole never tears a street's carriageway or pavement)
+					if h.has("portal") and SLOT_MOST * 0.5 - d.dot(h["az"]) > slot_of(h["portal"]):
+						continue          # (past the slot's far end: the open rail bed's own ground)
+					if h.has("dug") and not (land.is_valid() and float(land.call(m.x, m.y)) - float(h["dug"]["floor"]) < float(h["dug"]["roof"]) - 0.1):
+						continue          # (over the box, the land standing over its roof: whole)
 					out[j * quads + i] = true
 	return out
 
@@ -1012,6 +1086,29 @@ func _build_portal(p: Dictionary, holder: Node3D, o: Vector3) -> int:
 	n += _span(st, body, f, Vector3(-out, top, 0.0), Vector3(out, top + 0.5, z1), col)
 	n += _span(st, body, f, Vector3(inner, -0.5, 0.0), Vector3(out, top, z1), col)
 	n += _span(st, body, f, Vector3(-out, -0.5, 0.0), Vector3(-inner, top, z1), col)
+	# Item 460: the precast U-trough in the open approach's slot (the ground's hole, -Z from the headwall out
+	# `reach`): a floor, an upright retaining wall each side up to the land along the slot's edge (never lower
+	# than the headwall), and a coping over each wall out to past the hole's edge. Drawn, and solid.
+	var reach := slot_of(p)          # (the slot's length: the hole's, so the trough holds its sides all the way)
+	var w: Transform3D = p.get("out", p["xf"])
+	var g: Transform3D = w
+	g.origin -= o
+	var wall_top := top
+	if land.is_valid():
+		for sg: float in [-1.0, 1.0]:
+			for i in 9:
+				var at: Vector3 = w * Vector3(sg * out, 0.0, -reach * i / 8.0)
+				wall_top = maxf(wall_top, float(land.call(at.x, at.z)) - w.origin.y)
+	wall_top = minf(wall_top, top + 3.0)
+	var bore := float(box["inside_width"]) * 0.5
+	var tr := SurfaceTool.new()          # (drawn on its own: with a model, `st` is the headwall's solids only)
+	tr.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tcol := Color(str(pf.get("trough_color", pf.get("color", "#8f8d88"))))
+	n += _span(tr, body, g, Vector3(-inner, -0.5, -reach), Vector3(inner, -0.05, 0.0), tcol)                    # the floor
+	for sg: float in [-1.0, 1.0]:
+		n += _span(tr, body, g, Vector3(minf(sg * bore, sg * inner), -0.5, -reach), Vector3(maxf(sg * bore, sg * inner), wall_top, 0.0), tcol)   # a wall
+		n += _span(tr, body, g, Vector3(minf(sg * bore, sg * out), wall_top, -reach), Vector3(maxf(sg * bore, sg * out), wall_top + 0.3, 0.0), tcol)   # its coping
+	_commit(tr, "PortalTrough", holder, null)
 	# P3: the look's headwall drawn in place of the grey boxes; the solids above stay as they are.
 	var dm := _dress_mesh(pf) if str(pf.get("model", "")) != "" else null
 	if dm == null:
