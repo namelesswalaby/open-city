@@ -65096,6 +65096,78 @@ unchecked against the frame's ceiling.
 
 **Backlog.** Unchanged by this item.
 
+## Iteration 603 (2026-12-10 21:35): somebody a gun is aimed at answers it: the reactions table and the shared pose (item 443)
+*Written by Claudia, on the Mac.*
+
+This is `docs/people.md` Job 1. Until now a gun held on somebody did nothing: they only reacted once it was fired. Now a
+person a player holds a gun on answers by their own numbers. The armed and hot-tempered draw. The timid put their
+hands up, keep them up while the gun stays on them, and run once it has been off them a while. Most of the rest run
+and call the police. The bold and hot have a word, and the bold and calm back off.
+
+**What changed.**
+- `mods/base/people/reactions.json` (new): the `aimed_at` event as `docs/people.md` section 4 gives it (`within` 14,
+  `sight`, `after` 0.4, `again_after` 6, five answers in order). `core/reactions.gd` (new, static) has `event`, `answer`
+  (the first answer whose conditions are met) and `conditions_met` (`nerve_`/`temper_`/`regard_` `below`/`from`,
+  `fighter`, `armed`, `sitting`, `aboard`, `manner`, `job`, `trait`, `share`, `hours`). A kind's own `"reactions"` wins
+  over the base's. `core/people.gd` loads both new files.
+- `mods/base/people/poses.json` (new): `hands_up` (both arms up), with stand-ins for `cower`, `phone`, `film`, `kneel`,
+  `talk` and `carry`. `core/figure.gd`: `pose_turns` uses the figure's own pose first, then one from this file
+  (`Figure.shared_poses`). The PC can improve these looks later.
+- `core/npc.gd`:
+  - Twice a second, the host checks each player on foot. A player counts as aiming at a person when they have a gun
+    (not a hand weapon) in hand with combat on or the sights up, within 14 m, with their facing and `pitch` within
+    12 degrees of the person (up and down: anywhere between feet and head), and with a clear line from the player to
+    the person.
+  - After 0.4 s of aim, `aimed_at` picks the answer from the table: `draw` (anger at the player, as a shot heard does),
+    `hands_up`, `flee` (scared, and a call `calls` s later), `word` (`npc_word`), `back_off`.
+  - Nobody is asked while fighting, fleeing, down, aboard or seated.
+  - `hands_up` sets the shared `pose`. Its seconds count down only while the aim is off them. Then the pose clears and
+    `then: "flee"` runs. A fight or a fright ends it at once.
+  - New event `person_reacted {entity, event, do, by, by_who}`. New host-side field `aimed_answer`, for tests.
+  - **The figure fault the pack found is mended.** The figure's pose chooser ignored the shared `pose`, so a break's
+    `sulk`, `cry` and `kneel` never showed. It is now used after guard, sit and umbrella and before a drawn gun. A break
+    whose pose has no entry in the figure's file or `poses.json` still shows nothing, as before. `kneel` now has one.
+- The check `tools/aimed.gd`: `aimed` (`-- --host --aimed`) and `aimed_guest` (`=guest`, both halves) in
+  `tools/sweep.json`, with `--aimed-break=blind` and `--aimed-break=first`. One line in `mods/base/npcs/README.md`.
+- **Where the pack and the code disagreed** (`staging/gemini_sprint_pack.md` Item E):
+  - The pack wanted `figure.gd` to read `poses.json` itself. `core/people.gd` already preloads `core/figure.gd`, so
+    loading the people data from the figure would preload in a circle. Instead, People hands the poses to a static
+    field on the figure.
+  - The design's `CROWD_CAP` is not in the code. The load check's 389 `DUMP` lines (unchanged) stand in for it.
+  - The design's line in `tools/sweep.sh` is now the entry in `tools/sweep.json`, the list the sweep reads.
+  - The pack had the hands-up state answer to anger and fright; that is how it was built.
+
+**Verified.**
+- `aimed` PASS, 11 lines:
+  - A gun held pointed at nobody for 2 s: nobody answered.
+  - Aimed at somebody behind a wall for 2 s: nothing.
+  - Nerve 0.2: hands up, with 6.2 s left after 2 more seconds of aim (the count does not run while aimed). The figure
+    was in pose `hands_up`, arm 1.00 of the way.
+  - Nerve 0.6: flees, scared 6.4 s, a call in 7.8 s.
+  - Temper 0.8, unarmed: a word, watching 2.7 s.
+  - Temper 0.2: backs off, 3.4 s.
+  - The aim moved off the timid one: hands still up with 3.6 s left, then the pose cleared and they ran (scared 9.9 s).
+  - Armed with temper 0.8: draws on the player (angry 26 s, foe 1).
+  - 5 `person_reacted` events.
+- `aimed_guest` PASS. On the host, hands up and then down. On the guest, the shared pose `hands_up` arrived, the
+  figure's arms were up 0.05 s later, and both came down again.
+- Each made fault fails:
+  - `--break=aimed` (both switches together) FAIL (9).
+  - `--aimed-break=first` on its own FAIL (7): every person drew.
+  - `--break=aimed_guest` (`blind`) FAIL on both halves.
+- `bumps` PASS. Load check: 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- How the stand-in `hands_up` looks. On the Mac it only runs; the look is judged on the PC.
+- A guest aiming at a person. The guest check has the host aim; a guest's facing and `pitch` reach the host the way
+  any player's do, but no check holds a gun from the guest's side.
+- In third person the aim is the body's facing and the shared `pitch`, not the camera's ray. Close up, off to the side,
+  the 12-degree cone and the crosshair can differ by a little.
+- A person in a car (job 10), barks shown over the head (section 5) and `most`: not built.
+- With the stage lock on, this new behaviour was queued by walaby's sprint list, not by the sweep's reds.
+
+**Backlog.** `docs/people.md` Jobs 2, 3 and 13 are next in the design. Nothing else changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

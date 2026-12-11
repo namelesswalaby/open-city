@@ -122,6 +122,15 @@ var reaction := ""            # how they last met a fight: "fled", "watched", "j
 var party := ""               # people out together (spawn data "party"): friends, as a household is (bumps.json)
 var nudges := 0               # times walked into and stepped aside (for tests)
 var bumped_down := 0          # times run into and knocked down (for tests)
+var aimed_answer := ""        # how they last answered a gun aimed at them: draw, hands_up, flee, word, back_off (host only; reactions.json "aimed_at")
+var hands_up := 0.0           # seconds left with their hands up once the aim is off them (host only; the shared pose shows it)
+var _hands_by := 0            # the player whose aim put them up
+var _hands_aimed := false     # that player still aims at them (the last look)
+var _hands_then := ""         # what they do when the hands come down ("flee")
+var _aimed_since: Dictionary = {}    # peer -> when their aim first fell on this person (unbroken since)
+var _aimed_said: Dictionary = {}     # peer -> when this person last answered their aim ("again_after")
+var _aim_look := randf() * 0.5       # seconds to the next look for guns aimed at them (twice a second)
+var _kind_reactions: Dictionary = {} # the kind's own "reactions", over reactions.json's
 var bump_answer := ""         # how they last answered being knocked down: back_off, word, shove, fight; joined (a friend's), came_over (an officer)
 var shoves := 0               # shoves given back (for tests)
 var _bump_by := 0             # the player who knocked them down, answered on getting up
@@ -165,6 +174,7 @@ const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
 const Umbrella := preload("res://core/umbrella.gd")
 const Mood := preload("res://core/mood.gd")
+const Reactions := preload("res://core/reactions.gd")      # how they answer a gun aimed at them (docs/people.md Job 1)
 const BodyHealth := preload("res://core/body_health.gd")
 const Robot := preload("res://core/robot.gd")
 
@@ -386,6 +396,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	_sit_look = float(Figure.number_for(pick, "sit look") % 100) / 50.0      # (not all on the same step)
 	draws_at = float(def.get("draws_at", 2.0))
 	_crowd = def.get("crowd", {}) if def.get("crowd") is Dictionary else {}
+	_kind_reactions = def.get("reactions", {}) if def.get("reactions") is Dictionary else {}
 	mood_base = Mood.start(self, def, at)
 	if not robot.is_empty():
 		mood_base = 0.0                # (a robot keeps no mood)
@@ -716,6 +727,8 @@ func _process(delta: float) -> void:
 			var wanted := "guard" if guard and not limp else ("sit" if sitting and not limp and not dead else "")
 			if wanted == "" and _umbrella_held and is_instance_valid(figure.held) and str(figure.held.name) == "Umbrella":
 				wanted = str(Umbrella.data().get("pose", "umbrella"))
+			if wanted == "" and pose != "" and not limp and not dead:
+				wanted = pose          # the shared pose the host set (hands_up; a break's sulk, cry, kneel)
 			if drawn != "" and _gun != null and not limp:
 				wanted = str(_gun.get_meta("pose", "aim"))
 			figure.flip = false
@@ -962,8 +975,19 @@ func _physics_process(delta: float) -> void:
 		_alarm()
 		return
 
+	_aim_look -= delta               # a gun aimed at them (docs/people.md Job 1), twice a second
+	if _aim_look <= 0.0:
+		_aim_look = 0.5
+		_aimed_poll()
+	if hands_up > 0.0 and (angry > 0.0 or scared > 0.0):
+		_hands_down(false)
+
 	if angry > 0.0:                # after whoever hit them
 		_fight(delta, flat, pace)
+		return
+
+	if hands_up > 0.0:             # hands up, facing the gun, while it stays on them and `secs` after
+		_hands_step(delta)
 		return
 
 	if _aside_left > 0.0:          # stepping out of a player's way (item 214)
@@ -2095,6 +2119,159 @@ func _nudge(by: Node3D, flat: Vector3, pace: float) -> void:
 	var aside := float(_bumps().get("aside_speed", 2.2))
 	linear_velocity = Vector3(dir.x * aside, linear_velocity.y, dir.z * aside)
 	sleeping = false
+
+
+## A gun aimed at them (docs/people.md Job 1; reactions.json "aimed_at"; host, twice a second): each
+## player on foot with a gun in hand and combat on (or the sights up), within "within" metres, whose
+## aim passes within 12 degrees of them, with a clear line ("sight"), for "after" seconds, is answered
+## from the table, once each "again_after" seconds. One already fighting or fleeing is not asked.
+func _aimed_poll() -> void:
+	var ev := Reactions.event("aimed_at", _kind_reactions)
+	var scene := get_tree().current_scene
+	if ev.is_empty() or Reactions.break_blind or scene == null or scene.get("players") == null:
+		_aimed_since.clear()
+		_hands_aimed = false
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var seen: Dictionary = {}
+	for p in scene.players.get_children():
+		if not _aims_at_me(p, float(ev.get("within", 14.0)), bool(ev.get("sight", true))):
+			continue
+		var by := int(p.peer_id)
+		seen[by] = true
+		var since := float(_aimed_since.get(by, now))
+		_aimed_since[by] = since
+		if now - since + 0.01 < float(ev.get("after", 0.4)) or now - float(_aimed_said.get(by, -INF)) < float(ev.get("again_after", 6.0)):
+			continue
+		if angry > 0.0 or scared > 0.0 or hands_up > 0.0 or knocked > 0.0 or legless or downed or aboard != "" or sitting:
+			continue
+		_aimed_said[by] = now
+		aimed_at(p)
+	for k in _aimed_since.keys():
+		if not seen.has(k):
+			_aimed_since.erase(k)
+	_hands_aimed = seen.has(_hands_by)
+
+
+## Whether this player holds a gun on this person now: on foot, a gun (not a hand weapon) in hand with
+## combat on or the sights up, within `within`, the aim (their facing and `pitch`) within 12 degrees,
+## and, with `sight`, nothing solid between.
+func _aims_at_me(p: Node3D, within: float, sight: bool) -> bool:
+	if p.dead or p.in_car or str(p.weapon) == "":
+		return false
+	var combat = get_tree().current_scene.get("combat")
+	if combat == null or str(combat.weapons.get(str(p.weapon), {}).get("kind", "hitscan")) == "melee":
+		return false
+	if not (p.aiming or p.armed()):
+		return false
+	var eye: Vector3 = p.global_position + Vector3.UP * 0.6
+	var to := global_position - eye
+	if to.length() > within or to.length() < 0.3:
+		return false
+	var aim := (Vector3.FORWARD.rotated(Vector3.RIGHT, float(p.pitch))).rotated(Vector3.UP, p.rotation.y)
+	var flat_aim := Vector2(aim.x, aim.z)
+	var flat_to := Vector2(to.x, to.z)
+	if flat_aim.length() < 0.01 or absf(rad_to_deg(flat_aim.angle_to(flat_to))) > 12.0:
+		return false
+	# up and down: the aim passes within 12 degrees of somewhere between their feet and their head
+	var d := flat_to.length()
+	var up := rad_to_deg(atan2(aim.y, flat_aim.length()))
+	var low := rad_to_deg(atan2(to.y - _half, d)) - 12.0
+	var high := rad_to_deg(atan2(to.y + _half, d)) + 12.0
+	if up < low or up > high:
+		return false
+	if sight:
+		var q := PhysicsRayQueryParameters3D.create(eye, global_position + Vector3.UP * 0.3)
+		q.exclude = [p.get_rid(), get_rid()]
+		if get_world_3d().direct_space_state.intersect_ray(q):
+			return false
+	return true
+
+
+## Told a gun is aimed at them by this player: the first answer of the table they fit (event person_reacted).
+func aimed_at(p: Node3D) -> void:
+	var by := int(p.peer_id)
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+		"sitting": sitting, "aboard": aboard != "", "share": (Figure.number_for(person, "share") % 1000) / 999.0,
+		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
+	var row := Reactions.answer("aimed_at", facts, _kind_reactions)
+	if row.is_empty():
+		return
+	var answer := str(row.get("do", "nothing"))
+	if answer == "draw" and not bool(Rules.get_value("base:fight_back", true)):
+		answer = "word"
+	if (answer == "flee" or answer == "back_off") and not flees:
+		answer = "word"
+	aimed_answer = answer
+	sleeping = false
+	var from: Vector3 = p.global_position
+	match answer:
+		"draw":
+			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "aimed_at"})
+			angry = anger_time
+			foe = by
+			scared = 0.0
+			watching = 0.0
+			_next_strike = Time.get_ticks_msec() / 1000.0 + randf_range(0.7, 1.3)
+		"hands_up":
+			hands_up = _span(row.get("secs", [6, 10]), (Figure.number_for(person, "hands up") % 1000) / 999.0)
+			_hands_by = by
+			_hands_aimed = true
+			_hands_then = str(row.get("then", ""))
+			pose = "hands_up"
+			watching = 0.0
+			_watch_at = from
+		"flee", "back_off":
+			Hooks.emit("npc_scared", {"entity": self, "from": from})
+			scared = (randf_range(6.0, 9.0) if answer == "flee" else _span(row.get("secs", [4, 6]), randf())) * (1.5 - nerve)
+			_danger = from
+			_haven = null
+			watching = 0.0
+			reaction = "fled"
+			if answer == "flee" and float(row.get("calls", 0.0)) > 0.0 and not called and _call_in < 0.0:
+				_call_in = float(row["calls"])
+				_call_about = by
+				_watch_at = from
+		"word":
+			var words: Array = row.get("words", [])
+			var line := str(words[Figure.number_for(person, "aimed word") % words.size()]) if not words.is_empty() else ""
+			watching = maxf(watching, 3.0)
+			_watch_at = from
+			Hooks.emit("npc_word", {"entity": self, "at": by, "line": line})
+	Hooks.emit("person_reacted", {"entity": self, "event": "aimed_at", "do": answer, "by": by, "by_who": 0})
+
+
+## Hands up: still, facing the one with the gun; the seconds run only while the aim is off them.
+func _hands_step(delta: float) -> void:
+	var scene := get_tree().current_scene
+	var who: Node3D = scene.players.get_node_or_null(str(_hands_by)) if scene.get("players") else null
+	if who == null or who.dead:
+		_hands_down(false)
+		return
+	if not _hands_aimed:
+		hands_up -= delta
+	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+	var look := who.global_position - global_position
+	if Vector2(look.x, look.z).length() > 0.2:
+		angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
+	_stuck = 0.0
+	if hands_up <= 0.0:
+		_hands_down(_hands_then == "flee", who.global_position)
+
+
+## The hands come down; `run`: then they run from where the gun was.
+func _hands_down(run: bool, from: Vector3 = Vector3.ZERO) -> void:
+	hands_up = 0.0
+	if pose == "hands_up":
+		pose = ""
+	if run and flees:
+		Hooks.emit("npc_scared", {"entity": self, "from": from})
+		scared = randf_range(6.0, 9.0) * (1.5 - nerve)
+		_danger = from
+		_haven = null
+		reaction = "fled"
+	elif not run:
+		_rejoin()
 
 
 ## Up again after a player ran them down: they answer by their nerve and temper (bumps.json "answers").

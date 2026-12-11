@@ -59,6 +59,8 @@ static var household: Array = [1, 4]
 static var jobs: Array = []
 static var evenings: Array = []
 static var manners: Dictionary = {}        # name -> the manner's data (manners.json)
+static var reactions: Dictionary = {}      # event -> how people answer it: reactions.json "reactions" (core/reactions.gd; a later mod's event replaces base's)
+static var poses: Dictionary = {}          # poses any person may take: poses.json "poses" (core/figure.gd shared_poses)
 static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
 static var moods: Dictionary = {}          # mood and bad days: moods.json "moods" (core/mood.gd; see its "about" for how a mod's file folds in)
 static var robots: Dictionary = {}         # robots, a kind of person: robots.json "robots" (core/robot.gd; a later mod's keys replace base's, "malfunctions" one by one)
@@ -94,6 +96,9 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	evenings = []
 	manners = {}
 	bumps = {}
+	reactions = {}
+	poses = {}
+	Figure.shared_poses = poses
 	moods = {}
 	body = {}
 	robots = {}
@@ -117,6 +122,11 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 					jobs.append(job)
 		if file.get("bumps") is Dictionary:
 			bumps.merge(file["bumps"], true)
+		if file.get("reactions") is Dictionary:
+			reactions.merge(file["reactions"], true)
+		if file.get("poses") is Dictionary:
+			poses.merge(file["poses"], true)
+			Figure.shared_poses = poses
 		if file.get("moods") is Dictionary:
 			_fold_moods(file["moods"])
 		if file.get("body") is Dictionary:

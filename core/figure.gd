@@ -58,6 +58,7 @@ const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 var def: Dictionary = {}
 var parts: Dictionary = {}       # part name -> Node3D
 var roles: Dictionary = {}       # role name -> ShaderMaterial (one per role, shared by its parts)
+static var shared_poses: Dictionary = {}   # poses any person may take (mods/base/people/poses.json, set by core/people.gd): a figure's own "poses" win
 var pose := ""                   # a name from "poses", or "" for none. The body moves into it over a moment ("pose_speed").
 var under := ""                  # a second pose, taken under the first: a part the first does not name takes this one's angle (crouched legs under aiming arms)
 var flip := false                # take the pose mirrored, left for right: parts ending _l and _r swap (a punch with the other hand)
@@ -499,9 +500,10 @@ func voice(kind: String) -> bool:
 ## Mirrored when `flip` is set: left and right parts swap, and the turns to the side with them.
 func pose_turns() -> Dictionary:
 	var out: Dictionary = {}
-	var asked: Dictionary = def.get("poses", {}).get(pose, {})
+	var own: Dictionary = def.get("poses", {})
+	var asked: Dictionary = own.get(pose, shared_poses.get(pose, {})) if pose != "" else {}
 	if under != "":
-		asked = def.get("poses", {}).get(under, {}).merged(asked, true)
+		asked = own.get(under, shared_poses.get(under, {})).merged(asked, true)
 	for part_name in asked:
 		var by = asked[part_name]
 		var turn: Vector3 = Vector3(by[0], by[1], by[2]) if by is Array else Vector3(float(by), 0, 0)

@@ -112,3 +112,7 @@ about one walker in six is now a Jogger in bright kit who bolts when you raise a
 - The check `modpeople` in `tools/sweep.json` (`python3 tools/check.py modpeople`) loads the example,
   and fails unless both kinds walk the street in their share, keep their own clothes on the host and on a
   guest, and answer a punch and a distant shot by their nerve and temper.
+- How people answer what happens near them is in `people/reactions.json` (`core/reactions.gd`). For each event (so far
+  only `aimed_at`, a gun held on them) it gives the first answer whose conditions a person meets. A kind may carry its
+  own `"reactions"`, which replaces that event for that kind. Poses any person may take (`hands_up` and the rest) are in
+  `people/poses.json`.

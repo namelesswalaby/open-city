@@ -1,0 +1,15 @@
+{
+  "about": "How people answer what happens near them (docs/people.md section 4; core/reactions.gd, core/npc.gd; tools/aimed.gd). Each event has its own keys: 'within' (metres), 'sight' (a clear line is needed), 'after' (seconds it must last before it counts), 'again_after' (the same person does not answer the same player again sooner). Its 'answers' are tried in order and the first whose conditions the person meets is what they do. Conditions (all given must hold): 'nerve_below', 'nerve_from', 'temper_below', 'temper_from', 'fighter', 'armed' (they carry a gun), 'manner', 'job', 'share' (their own fixed number is under it), 'sitting', 'aboard', 'hours' [from, to]. Answers ('do'): 'draw' (they carry a gun and go for the player with it; a 'word' with the rule base:fight_back off), 'hands_up' (stand still facing the player, pose hands_up, while the aim stays and 'secs' after, then 'then'), 'flee' (run from the player; 'calls': on the phone to the police that many seconds later), 'word' (stand facing them and say one of 'words': the event npc_word), 'back_off' (walk off from the player for 'secs', times 1.5 - nerve). The event person_reacted {entity, event, do, by, by_who} for each answer. A kind's own 'reactions' (an object of events, as here) replaces that event for that kind; a later mod's event replaces base's.",
+  "reactions": {
+    "aimed_at": {
+      "within": 14, "sight": true, "after": 0.4, "again_after": 6,
+      "answers": [
+        { "do": "draw",     "armed": true, "temper_from": 0.6 },
+        { "do": "hands_up", "nerve_below": 0.45, "secs": [6, 10], "then": "flee" },
+        { "do": "flee",     "nerve_below": 0.75, "calls": 8 },
+        { "do": "word",     "temper_from": 0.6, "words": ["Put that away.", "Go on, then."] },
+        { "do": "back_off", "secs": [4, 6] }
+      ]
+    }
+  }
+}
