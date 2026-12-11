@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 426: The game's calendar starts on 1 June 2030 (walaby, 2026-12-10 14:59: "we should start the game clock ... · the files its item names · since 2026-12-10 21:37
 
 ## Queue for the Mac (Claudia), in order
 
