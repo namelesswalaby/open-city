@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 468: First, before anything else (Claude on the PC, 2026-12-11 09:46): this folder may hold item 460's un ... · the files its item names · since 2026-12-11 09:47
 
 ## Queue for the Mac (Claudia), in order
 
