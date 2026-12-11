@@ -28,6 +28,14 @@ Each rule's line begins with its name, so a made fault is refused by name:
   crossing  no way meets a line on the level: a way over an open or deck stretch is
             "road_clear" (5 m) above its floor, a line on a deck is that over the way under
             it with its "deck_depth"; a way over an under stretch is over the box's roof
+  portal    a portal (a place where an under stretch meets an open or deck one) lies more than
+            PORTAL_CLEAR (core/ways.gd's BLEND, 8 m, + 4 m) past the outer edge of every way (its
+            lanes, median, parking, shoulder, kerb and pavement, mods/base/ways/ways_look.json) and
+            of every square's street (7 m each side of a side of a listed square or a main road):
+            the box runs on under the road and the headwall comes out on clear ground (walaby,
+            2026-12-11 06:33; item 461)
+The land is the map's heights with its "earthworks" levels on them (core/earthworks.gd, rule 2: cut,
+fill and set; its ramps and bare share are not read), so a fill over a box counts as its cover.
 Said, not failed (step L2): "deck", a way's stretch on the land reaching into an open stretch's
 bed or its level shelf (the trench there is filled by the road's ground).
 Not judged yet, each said: a stair's mouth clear of the buildings in its square, and a
@@ -43,12 +51,15 @@ rule of that name must fail; run on a map that has a line (tools/lines.gd writes
            of cover at the least
   road     a way crosses the middle of an open span on the level (refused as "crossing")
   lore     the first station of the line is renamed in the map (refused as "lore")
+  portal   a way is laid across the first portal of the map, on the land (refused as "portal")
 """
 import glob, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-BREAKS = ("height", "water", "bend", "cover", "road", "lore")
+BREAKS = ("height", "water", "bend", "cover", "road", "lore", "portal")
+PORTAL_CLEAR = 8.0 + 4.0        # metres past a road's outer edge: core/ways.gd's BLEND + 4 (item 461)
+SQUARE_STREET_HALF = 7.0        # core/square.gd's ROAD_HALF
 LIES = ("open", "deck", "under")
 NEEDED = ("box", "cover", "above_water", "steepest", "tightest_bend", "station_straight", "road_clear", "deck_depth",
           "cars", "headway", "speed", "dwell", "tail", "track_apart")
@@ -122,7 +133,7 @@ def corner(i, j):
     return None
 
 
-def land(x, z):
+def grid_land(x, z):
     fx, fz = x / CELL + 0.5, z / CELL + 0.5
     i, j = int(math.floor(fx)), int(math.floor(fz))
     tx, tz = fx - i, fz - j
@@ -130,6 +141,42 @@ def land(x, z):
     if None in (a, b, c, d):
         return None
     return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
+
+
+def depth_inside(x, z, ring):
+    """How far inside the closed line `ring` (x, z) is, 0 outside (core/earthworks.gd)."""
+    inside, least = False, math.inf
+    for n in range(len(ring)):
+        a, b = ring[n], ring[(n + 1) % len(ring)]
+        if (a[1] > z) != (b[1] > z) and x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            inside = not inside
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
+        least = min(least, math.hypot(x - a[0] - dx * t, z - a[1] - dz * t))
+    return least if inside else 0.0
+
+
+levels = []         # (how, y, ring, face, its box) of every earthwork's level, in order
+for e in m.get("earthworks", []):
+    for lv in e.get("levels", []):
+        ring = [(float(q[0]), float(q[1])) for q in lv.get("line", [])]
+        if len(ring) >= 3:
+            levels.append((lv.get("how", "set"), float(lv["y"]), ring, float(e.get("face", 3.0)),
+                           (min(q[0] for q in ring), min(q[1] for q in ring), max(q[0] for q in ring), max(q[1] for q in ring))))
+
+
+def land(x, z):
+    h = grid_land(x, z)
+    if h is None:
+        return None
+    for how, y, ring, face, (x0, z0, x1, z1) in levels:
+        if x0 <= x <= x1 and z0 <= z <= z1:
+            d = depth_inside(x, z, ring)
+            if d > 0.0:
+                t = min(1.0, d / face)
+                t = t * t * (3.0 - 2.0 * t)
+                h += ((min(h, y) if how == "cut" else max(h, y) if how == "fill" else y) - h) * t
+    return h
 
 
 held = {(c[0], c[1]): w["level"] for w in m.get("waters", []) for c in w["cells"]}
@@ -248,10 +295,56 @@ if breaks and records:
     if "lore" in breaks and rec.get("stations"):
         rec["stations"][0]["title"] = "Nowhere Junction"
         broke.append("lore: %s's first station renamed Nowhere Junction" % rec["name"])
+    if "portal" in breaks:
+        at = next((s1[1] for s0, s1 in zip(spans, spans[1:]) if "under" in (s0[0], s1[0]) and s0[0] != s1[0]), None)
+        if at is not None:
+            px, pz = float(run[at][0]), float(run[at][1])
+            ways.append({"name": "portal_street", "kind": "street", "lanes": 2,
+                         "run": [[round(px - 40, 2), round(pz, 2)], [round(px + 40, 2), round(pz, 2)]]})
+            broke.append("portal: a street laid across place %d" % at)
 
 read_bad, no_height, steep, tight, station_bad, wet, thin, level = [], [], [], [], [], [], [], []
+near_portal, portals = [], 0     # portals too near a road (item 461), and how many were judged
+looks = {}
+for f in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "ways", "*.json"))):
+    looks.update({k: v for k, v in json.load(open(f, encoding="utf-8")).items() if isinstance(v, dict)})
+
+
+def way_outer(w):
+    """Half a way's width to its outer edge: lanes, median, parking (core/ways.gd) and outside()."""
+    k = looks.get(str(w.get("look") or w.get("kind", "")), looks.get(str(w.get("kind", ""))))
+    out = 1.0
+    if isinstance(k, dict):
+        out = float(k.get("shoulder", 1.0)) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
+    return (int(w.get("lanes", 2)) * 3.5 + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
+
+
+listed = set()          # every square with a block: the grid's and the "cells"
+g = m.get("grid", {})
+for r, row in enumerate(g.get("rows", [])):
+    for c, ch in enumerate(row):
+        if ch != ".":
+            listed.add((g["origin"][0] + c, g["origin"][1] + r))
+listed |= {tuple(c["at"]) for c in m.get("cells", []) if isinstance(c, dict) and "at" in c}
+street_sides = set()    # (a street may run on any side of a listed square: the strict reading)
+for i, j in listed:
+    street_sides |= {((i, j), (i + 1, j)), ((i, j + 1), (i + 1, j + 1)), ((i, j), (i, j + 1)), ((i + 1, j), (i + 1, j + 1))}
+for entry in m.get("main_roads", []):
+    rr = entry.get("run", []) if isinstance(entry, dict) else entry
+    for n in range(len(rr) - 1):
+        street_sides.add((tuple(rr[n]), tuple(rr[n + 1])))
+
+
+def road_pieces():
+    """Every stretch of road: (a, b, half width to its outer edge, what it is)."""
+    for w in ways:
+        wr, half = w["run"], way_outer(w)
+        for i in range(len(wr) - 1):
+            yield (float(wr[i][0]), float(wr[i][1])), (float(wr[i + 1][0]), float(wr[i + 1][1])), half, w.get("name", "?")
+    for a, b in street_sides:
+        yield ((a[0] - 0.5) * CELL, (a[1] - 0.5) * CELL), ((b[0] - 0.5) * CELL, (b[1] - 0.5) * CELL), SQUARE_STREET_HALF, "a square's street"
 bored = []          # metres under the water of each place or middle in a sealed bore (item 354), said
-worst = {"slope": 0.0, "bend": math.inf, "cover": math.inf, "above": math.inf, "clear": math.inf}
+worst = {"slope": 0.0, "bend": math.inf, "cover": math.inf, "above": math.inf, "clear": math.inf, "portal": math.inf}
 crossings = 0
 on_land = []        # ways that cross over an open or deck stretch with a stretch on the land (said: step L2)
 names = set()
@@ -420,6 +513,23 @@ for rec in records:
                     level.append("%s (%s) meets %s at (%.0f, %.0f): the way %.2f, the floor %.2f, %.2f m clear" % (
                         name, how, w.get("name", "?"), a[0] + s[0] * u, a[1] + s[1] * u, road, floor, clear))
 
+    # portals: past every road's outer edge by PORTAL_CLEAR (item 461)
+    for s0, s1 in zip(spans_of(rec), spans_of(rec)[1:]):
+        if "under" not in (s0[0], s1[0]) or s0[0] == s1[0]:
+            continue
+        portals += 1
+        x, z = P[s1[1]][0], P[s1[1]][1]
+        least, who = math.inf, ""
+        for a, b, half, what in road_pieces():
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
+            c = math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) - half
+            if c < least:
+                least, who = c, what
+        worst["portal"] = min(worst["portal"], least)
+        if least < PORTAL_CLEAR:
+            near_portal.append("%s's portal at place %d (%.0f, %.0f): %.1f m past %s's outer edge" % (name, s1[1], x, z, least, who))
+
 if not records:
     out.append("      (this map has no \"lines\" yet: the kinds' files are read, and nothing else is judged)")
 else:
@@ -435,6 +545,8 @@ else:
           (few(wet) if wet else "least %s over it" % num(worst["above"], "%.2f m")) + ("; %d under the water in a bore, at most %.2f m" % (len(bored), -min(bored)) if bored else ""))
     check("cover", "under: the kind's cover of land over the roof across the box's whole width", not thin, ("least %s; " % num(worst["cover"], "%.2f m") + few(thin)) if thin else "least %s" % num(worst["cover"], "%.2f m"))
     check("crossing", "no way meets a line on the level", not level, few(level) if level else "%d crossing%s, least %s clear" % (crossings, "" if crossings == 1 else "s", num(worst["clear"], "%.2f m")))
+    check("portal", "every portal %.0f m or more past every road's outer edge (the box runs on under the road)" % PORTAL_CLEAR, not near_portal,
+          few(near_portal) if near_portal else "%d portal%s, the nearest %s past a road's edge" % (portals, "" if portals == 1 else "s", num(worst["portal"], "%.1f m")))
     if on_land:
         out.append("said  %-9s %s: %s" % ("deck", "no way's stretch on the land reaches into an open stretch's bed or shelf: a way crosses the trench on a deck its whole width (where one does, core/ways.gd lets the way keep its ground and the bed is buried there)", few(on_land)))
     # lore: the map's lore file (a mod's whole one for this map; "adds" files are a game's, not judged here)

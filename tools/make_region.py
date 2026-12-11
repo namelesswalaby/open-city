@@ -134,6 +134,28 @@ DITCH = {
 BOX_HALF = 4.7              # the box's half width outside (8.4 m inside, walls 0.5: Part 3)
 BOX_TALL = 5.0              # rail floor to the roof's top (4.5 m clear, roof 0.5)
 COVER = 0.8                 # the least land over the roof
+PORTAL_CLEAR = 8.0 + 4.0    # a portal lies this far past every road's outer edge: core/ways.gd's BLEND + 4 m (item 461)
+SQUARE_STREET_HALF = 7.0    # a square's street, kerb to kerb and pavements: core/square.gd's ROAD_HALF
+FILL_FACE = 3.0             # the fill over a moved portal's box: its face (core/earthworks.gd's default)...
+FILL_HALF = BOX_HALF + FILL_FACE + 1.0      # ...and its half width, so the box's whole width has its full height
+
+
+def earth_fill(h, p, ring, y, face):
+    """core/earthworks.gd's "fill" level at p: lerp(h, max(h, y), smoothstep(0, face, d)), d how far
+    inside the closed line `ring` p is (0 outside)."""
+    inside, least = False, 1e9
+    for n in range(len(ring)):
+        a, b = ring[n], ring[(n + 1) % len(ring)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            inside = not inside
+        ab = (b[0] - a[0], b[1] - a[1])
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / max(ab[0] * ab[0] + ab[1] * ab[1], 1e-9)))
+        least = min(least, math.hypot(p[0] - a[0] - ab[0] * t, p[1] - a[1] - ab[1] * t))
+    if not inside:
+        return h
+    t = min(1.0, least / face)
+    t = t * t * (3.0 - 2.0 * t)
+    return h + (max(h, y) - h) * t
 LINE_CUT_REACH = 15.0       # no block's square within this of an open stretch that is in a cut...
 SETBACK = 8.0               # ...measured to the square less this: its street's half and pavement, where no building stands
 LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
@@ -983,9 +1005,11 @@ def filleted(corners, radii, step, keep=()):
     return places, arcs
 
 
-def ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut):
+def ditch_line(land_of, natural, cut, out_ways, main_runs, squares, true_cut):
     """The Ditch Line's record (DEVLOG, Iteration 228, Part 3), and the checks the map can hold
-    it to before tools/check_lines.py exists (Part 3's rules, as this map script can read them)."""
+    it to before tools/check_lines.py exists (Part 3's rules, as this map script can read them).
+    Also the earthwork that fills over its box where the south-west portal was moved (item 461), or None."""
+    land = land_of                              # (filled over the box below, once the portal is placed)
     D = DITCH
     m0, m1 = (true_cut[0][0], true_cut[0][1]), (true_cut[-1][0], true_cut[-1][1])
     md = unit(sub(m1, m0))
@@ -1039,10 +1063,57 @@ def ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut):
         u0 -= 1
     while u1 < len(ok) and ok[u1]:
         u1 += 1
+    # A portal never comes up beside a road (walaby, 2026-12-11 06:33; item 461): its place lies more than
+    # a way's outer edge + BLEND + 4 m (PORTAL_CLEAR) from every way and square street. Where the
+    # shallow box nears a road, the box carries on under the whole road and pavement, and the headwall
+    # comes out on clear ground past it. Only the south-west portal is moved here (one section, the
+    # Plat's edge and the ring); tools/check_lines.py ("portal") lists any other the rule fails.
+    look = json.load(open(os.path.join(HERE, "..", "mods", "base", "ways", "ways_look.json"), encoding="utf-8"))
+    def outer_of(w):                            # core/ways.gd: half the lanes, median and parking, and outside()
+        k = look.get(str(w.get("look") or w["kind"]), look.get(w["kind"]))
+        out = 1.0
+        if isinstance(k, dict):
+            out = float(k.get("shoulder", 1.0)) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
+        return (int(w.get("lanes", 2)) * 3.5 + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
+    edges = set()                               # every side of every square, and the main roads' (a street may run on any)
+    for i, j in squares:
+        edges |= {((i, j), (i + 1, j)), ((i, j + 1), (i + 1, j + 1)), ((i, j), (i, j + 1)), ((i + 1, j), (i + 1, j + 1))}
+    near_roads = [(wr[n], wr[n + 1], outer_of(e)) for e in out_ways for wr in [e["run"]] for n in range(len(wr) - 1)]
+    near_roads += [(((a[0] - 0.5) * CELL, (a[1] - 0.5) * CELL), ((b[0] - 0.5) * CELL, (b[1] - 0.5) * CELL), SQUARE_STREET_HALF) for a, b in edges]
+    near_roads += [(r[n], r[n + 1], SQUARE_STREET_HALF) for r in main_runs for n in range(len(r) - 1)]
+    def road_clearance(p):                      # metres past every road's outer edge + PORTAL_CLEAR (below 0: too near)
+        least = 1e9
+        for a, b, half in near_roads:
+            ab = sub(b, a)
+            t = max(0.0, min(1.0, dot(sub(p, a), ab) / max(dot(ab, ab), 1e-9)))
+            least = min(least, dist(p, add(a, mul(ab, t))) - half - PORTAL_CLEAR)
+        return least
+    old_u0 = u0
+    while u0 > 0 and road_clearance(run[u0]) < 0:
+        u0 -= 1
+    # Where the box now runs on with thin cover, the land is filled over it ("fill", core/earthworks.gd):
+    # up to COVER over the roof, across the box and a face each side, from the face's length outside
+    # the portal to the place where the land was deep enough.
+    fill = None
+    if u0 < old_u0:
+        top = round(max(run[n][2] for n in range(u0, old_u0 + 1)) + BOX_TALL + COVER, 2)
+        d_in, d_out = unit(sub(run[u0 + 1], run[u0])), unit(sub(run[old_u0], run[old_u0 - 1]))
+        spine = [sub(run[u0], mul(d_in, FILL_FACE + 1.0))] + [tuple(run[n][:2]) for n in range(u0, old_u0 + 1)] + [add(run[old_u0], mul(d_out, FILL_FACE + 1.0))]
+        sides = []
+        for n, p in enumerate(spine):
+            d = unit(sub(spine[min(n + 1, len(spine) - 1)], spine[max(n - 1, 0)]))
+            sides.append((add(p, mul(right_of(d), FILL_HALF)), sub(p, mul(right_of(d), FILL_HALF))))
+        ring = [s[0] for s in sides] + [s[1] for s in reversed(sides)]
+        fill = {"name": "ditch_line_south_west_fill", "face": FILL_FACE, "bare": False, "color": "",
+                "levels": [{"y": top, "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in ring]}], "ramps": [], "ways": []}
+        def land(p):                            # (the checks below read the filled land, as the game will)
+            return earth_fill(land_of(p), p, fill["levels"][0]["line"], top, FILL_FACE)
     lie = [["open", 0, u0], ["under", u0, u1], ["open", u1, len(run) - 1]]
 
     # The checks (Part 3's rules). Each says where it fails.
     bad = []
+    if road_clearance(run[u0]) < 0:
+        bad.append("the south-west portal within %.0f m past a road's outer edge at (%.0f, %.0f)" % (PORTAL_CLEAR, run[u0][0], run[u0][1]))
     for n in range(len(run) - 1):
         a, b = run[n], run[n + 1]
         if abs(b[2] - a[2]) / dist(a, b) > 0.04:
@@ -1121,8 +1192,8 @@ def ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut):
     notes = {"length": round(s_of[-1]), "places": len(run), "under": [round(s_of[u0]), round(s_of[u1])],
              "least_cover": round(least_cover, 2), "least_over_water": round(least_water, 2),
              "stations": [(s["name"], n, run[n][0], run[n][1], run[n][2], round(land(run[n]), 1)) for s, n in zip(D["stations"], st_n)],
-             "crossed": crossed}
-    return record, notes
+             "crossed": crossed, "south_west_portal": [run[u0][0], run[u0][1]], "moved_from": [run[old_u0][0], run[old_u0][1]]}
+    return record, notes, fill
 
 
 # The metro's quarry branch (DEVLOG, Iteration 228, Part 5 "Stanehollow"; Windows 84, Part 2, the
@@ -2501,7 +2572,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_mrmc.cells()]
     squares += [tuple(c["at"]) for c in make_prison.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
-    line, line_notes = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
+    line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways
     mega_lines, mega_notes = megacorp_lines(land)
@@ -2529,7 +2600,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []),
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
