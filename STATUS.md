@@ -1,10 +1,10 @@
-Written 2026-12-10 21:28 by `tools/manage.py` from `origin/main` (1fb1007), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 21:36 by `tools/manage.py` from `origin/main` (754f633), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 21:28
+ROUNDS: 3 at 2026-12-10 21:36
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 80.0% spent at 61.8% of the week gone; at this pace it ends at 129% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 80.0% spent at 61.9% of the week gone; at this pace it ends at 129% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-10 21:28
 
 ## Who is doing what
 
-- **Mac** · Bea · People, Job 1: somebody aimed at answers it (walaby, 2026-12-10 20:38, the pre-reset sprint, item ... · since 21:24
+- **Mac** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1622 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1630 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: People, Job 1: somebody aimed at answers it (walaby, ...
+- **Mac**: busy · idle since 21:36 (its last session ended)
 
-**Next for the Mac:** [bea] People, Job 1: somebody aimed at answers it (walaby, 2026-12-10 20:38, the · [bea] The game's calendar starts on 1 June 2030 (walaby, 2026-12-10 14:59: "we s · [bea high] People, Job 2: a person can go after a person (walaby, 2026-12-10 20: · [bea] People, Job 3: people walk out together (walaby, 2026-12-10 20:38, the pre
+**Next for the Mac:** [bea] The game's calendar starts on 1 June 2030 (walaby, 2026-12-10 14:59: "we s · [bea high] People, Job 2: a person can go after a person (walaby, 2026-12-10 20: · [bea] People, Job 3: people walk out together (walaby, 2026-12-10 20:38, the pre · [bea] People, Job 13: a guest is sent only the people near them (walaby, 2026-12
 
 **Next for the PC:** its queue is empty
 
@@ -90,16 +90,16 @@ ROUNDS: 3 at 2026-12-10 21:28
 ## Needs attention
 
 - The sweep: `runabout_frames` went red at Iteration 589 (6586c51), failing twice; it last passed at 1baacbb, so the cause is in 1baacbb..6586c51. exit code 1
-- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 4 h, `runabout_frames` 54 min
+- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 18 h, `contributing` 18 h, `crowd_cap` 18 h, `helland` 18 h, `jshape` 18 h, `junctionsolid` 18 h, `kerbs` 18 h, `landsolid` 18 h, `lanes` 18 h, `lines` 18 h, `quarry_station` 18 h, `squarejoins` 18 h, `station_lanes` 18 h, `twocopy` 18 h, `ways_region` 18 h, `country` 4 h, `runabout_frames` 1 h
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (13 h)
-- Mac · item 443: People, Job 1: somebody aimed at answers it (walaby, 2026-12 · since 21:24
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 21:36 · Iteration 603 (2026-12-10 21:35): somebody a gun is aimed at answers it: the reactions tab · the Mac (builder)
 - 21:23 · Iteration 602 (2026-12-10 21:23): the idle bake stays within 10 rings of the player and do · the Mac (builder)
 - 21:05 · Iteration 601 (2026-12-10 21:05): the motorway, overpass and ramp read from kept files dra · the Mac (builder)
 - 21:00 · Iteration 600 (2026-12-10 20:59): people by the bus door are no longer flung at 100 to 250 · the Mac (builder)
@@ -152,7 +152,6 @@ ROUNDS: 3 at 2026-12-10 21:28
 - 22:51 · Iteration 553 (2026-12-09 22:51): `helipopin` was red because a square kept in memory was  · the Mac (builder)
 - 22:41 · Iteration 552 (2026-12-09 22:41): `padplay` was red because the spawn menu stayed open beh · the Mac (builder, the sweep covers it)
 - 22:19 · Iteration 551 (2026-12-09 22:18): `traffic` was red because the nearer traffic queues four · the Mac (builder)
-- 21:30 · Iteration 550 (2026-12-09 21:29): two reds mended: `trylist` read the old station names, a · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -161,32 +160,32 @@ ROUNDS: 3 at 2026-12-10 21:28
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $76.73
+- Bea (opus, mac): $79.42
 - Bea (opus, pc): $0.40
 - Bea (sonnet, mac): $0.35
 - Dot (sonnet, mac): $0.10
 - Vera (opus, mac): $4.23
-- In all: $81.80, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $84.50, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 80.0% used (last reading 2026-12-10 21:24); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 15.0% ($81.80); rate 0.064% a dollar, measured from 430 readings.
+- Weekly, all models: about 80.0% used (last reading 2026-12-10 21:36); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 15.0% ($84.50); rate 0.064% a dollar, measured from 431 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 80.0% of the week spent at 61.8% of it gone; at this pace the week ends at 129%.
-- Pace, Fable: 7.0% of the week spent at 61.8% of it gone; at this pace the week ends at 11%.
+- Pace, all models: 80.0% of the week spent at 61.9% of it gone; at this pace the week ends at 129%.
+- Pace, Fable: 7.0% of the week spent at 61.9% of it gone; at this pace the week ends at 11%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:24", "rate": 0.0641, "share": 8.45, "source": "measured from 430 readings", "spent": 15.0, "start_week": 1.0, "usd_today": 81.8, "week": 80.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:36", "rate": 0.0642, "share": 8.45, "source": "measured from 431 readings", "spent": 15.0, "start_week": 1.0, "usd_today": 84.5, "week": 80.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:26)
+## Process (today since 00:00, measured to the newest commit, 21:28)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1287 min watched (longest 361 min, from 00:00); 554 min idle in all
+- **Mac**: 414 min idle with an item it may take in the queue, of 1289 min watched (longest 361 min, from 00:00); 554 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 60 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, taken 19:34, 389 min unclaimed, **390 min of them next for a free slot**
 
-Sessions that ended without a landed entry (27 of 27 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (28 of 28 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -215,6 +214,7 @@ Sessions that ended without a landed entry (27 of 27 builder and architect sessi
 - Mac, 20:28-21:01, builder: The bus: a rider stepping off is thrown at 207 m/s
 - Mac, 21:01-21:06, builder: (play fix) The motorway, overpass and ramp draw flat pale grey with no lane ...
 - Mac, 21:06-21:24, builder: The idle bake builds hundreds of far-off squares while the player stands still
+- Mac, 21:24-21:36, builder: People, Job 1: somebody aimed at answers it
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
