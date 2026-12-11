@@ -150,6 +150,7 @@
     {"name": "trench", "args": ["--host", "--trench"], "pass": "^TRENCH: PASS", "secs": 240, "break": ["--trench-break=walls", "--trench-break=parapet"]},
     {"name": "cutlip", "args": ["--host", "--map=base:region", "--cutlip"], "pass": "^CUTLIP: PASS", "fail": "CUTLIP: FAIL|SCRIPT ERROR|Parse Error", "secs": 360, "break": ["--cutlip-break=lip", "--cutlip-break=ride"]},
     {"name": "bus", "args": ["--host", "--bus", "--bus-guest"], "guest": ["--bus"], "pass": "^BUS: PASS", "secs": 480, "weight": 2, "break": ["--buses-off", "--bus-break=air"]},
+    {"name": "buscrowd", "args": ["--host", "--bus", "--bus-stops=1", "--bus-crowd=6"], "pass": "^BUS: PASS", "secs": 300, "weight": 2, "break": ["--bus-break=board", "--bus-break=reboard"]},
     {"name": "portlessons_framerate", "args": ["--host", "--portlessons=framerate"], "pass": "^PORTLESSONS FRAMERATE: PASS", "secs": 240, "alone": true, "break": ["--portlessons-break=framerate"]},
     {"name": "portlessons_wreckpaint", "args": ["--host", "--portlessons=wreckpaint"], "pass": "^PORTLESSONS WRECKPAINT: PASS", "secs": 120, "break": ["--portlessons-break=wreckpaint"]},
     {"name": "portlessons_camera", "args": ["--host", "--portlessons=camera"], "pass": "^PORTLESSONS CAMERA: PASS", "secs": 180, "break": ["--portlessons-break=camera"]},

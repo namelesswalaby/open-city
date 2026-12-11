@@ -64956,6 +64956,58 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 **Not verified.** Not run on the PC. No game script changed, so the load check was not run.
 
 **Backlog.** Unchanged.
+## Iteration 600 (2026-12-10 20:59): people by the bus door are no longer flung at 100 to 250 m/s when someone gets on (item 438)
+
+*Written by Claudia, on the Mac.*
+
+walaby's Batch A item 3 put the `bus` red down to riders getting off: moved from inside to the kerb with the
+body frozen, it said, they went 3.45 m in one step, which is 207 m/s. That figure was worked out from the
+source, not seen in a run: no saved sweep log has it. What the sweep's logs do have is two kinds of red.
+(1) A person walking to the door "knocked down beside the bus" at 18 to 156 m/s, 6 to 7 s after the doors
+opened, often with "the last to get on: 0.0 s before". (2) The moving bus touching someone walking at its
+side (x near -1.5 in the bus's space) at about 2.5 m/s. This item is the first kind.
+
+**Made to happen.** `tools/bus.gd --bus-crowd=N` (a new sweep check, `buscrowd`: one stop, six aboard all
+getting off there, six waiting) crowds the door on every run, and traces each step: who got on or off, how
+far they moved, and anyone on foot near the bus who jumps past 8 m/s, with who was near. Anyone on foot by
+the bus going over 20 m/s in a step is now a fault. On the unmended code it failed 2 runs of 3.
+
+**What the trace showed.** The section's cause does not hold. Riders put off at the kerb kept walking pace.
+In the next step, some of them were called straight back on: `_alight` adds them to the walkers, and the
+call to the door takes one in three walkers near it. Their jump from the kerb back inside (2.6 to 5 m in one
+step) is where the speed comes from. Item 260 already makes that jump while the body is loose and freezes it
+after, but Jolt still took the jump as speed: the people standing beside it left at 60 times the metres it
+moved (161 to 254 m/s). A boarder from the queue (5.16 m) flung the person beside them at 183 m/s the same way.
+
+**Mended**, two small changes:
+- `core/npc.gd` `_ride`: on getting on, the body is also put in its place inside through
+  `PhysicsServer3D.body_set_state` (transform, and zero speeds) before it is frozen.
+- `mods/base/scripts/buses.gd` `_open`: people the bus has just put off (still in its `_clear_later`) are not
+  called back on at the same stop.
+- I tried the section's change to `_alight` (the same server move on getting off) and took it out again: the
+  getting-off step was never the fault. Its kerb-row and collision-exception parts were not needed.
+
+**Verified.**
+- `buscrowd`, mended: PASS 5 runs of 5 (51 to 55 s each).
+- `buscrowd --break=buscrowd` (`--bus-break=board` puts back the node-only jump, `--bus-break=reboard` lets
+  people just put off be called back on): FAIL 3 runs of 4, each time with someone on foot by the door jumping
+  from about 1 to 167 to 254 m/s in one step. The run that passed called nobody back on: that pick is one in
+  three per walker. Counting all seven runs on unmended code, 5 failed, so five clean passes in a row would
+  come about one time in a thousand by chance. So this check is very likely to catch the fault, but it does
+  not fail every run.
+- `bus` (the full three-stop check, with its guest) PASS; `busdoor`, `metroriders`, `metropeople` PASS
+  (`_ride` is also the trains' boarding); load check 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- `bus` was run once, not five times: it also goes red on the second kind (the moving bus brushing walkers at
+  its side), which this item does not mend.
+- The guest's view of a crowded stop.
+- Why Jolt takes a jump made through the node as speed, when the node is loose at the time. Teleports made the
+  same way elsewhere (getting up from a seat, `stand_up`; getting off) may do it too. Getting off showed no
+  sign of it in these runs.
+
+**Backlog.** The bus's other red: walkers stepping into its side as it drives (`the bus touched pedestrianN ...
+at 2.5 m/s`, the walker at x about -1.5 in the bus's space). It is not on the list yet.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -133,7 +133,8 @@ var _nudge_said := -100.0
 var _hurt_at := -100.0
 static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
 static var break_aboard_feet := OS.get_cmdline_user_args().has("--metroriders-break=feet")      # made fault: a person aboard posed 0.95 m (FEET) over the floor whatever their height, as before item 210 (tools/metro_riders.gd must FAIL)
-static var break_board_sweep := OS.get_cmdline_user_args().has("--bus-break=sweep")      # made fault: frozen first and then moved inside, as before item 260 (whoever stands by the door may be flung: tools/bus.gd fails some runs, not every one)
+static var break_board_server := OS.get_cmdline_user_args().has("--bus-break=board")      # made fault: the jump inside made through the node alone, as before item 438 (tools/bus.gd --bus-crowd, with --bus-break=reboard, must FAIL)
+static var break_board_sweep :=OS.get_cmdline_user_args().has("--bus-break=sweep")      # made fault: frozen first and then moved inside, as before item 260 (whoever stands by the door may be flung: tools/bus.gd fails some runs, not every one)
 static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
 var shoots_from := 16.0
 var aim_spread := 4.0
@@ -498,6 +499,13 @@ func _ride(delta: float) -> bool:
 				linear_velocity = Vector3.ZERO
 				angular_velocity = Vector3.ZERO
 				_pose_aboard(car)
+				# Item 438: and in the physics server itself, speeds zeroed there. Through the node alone the step
+				# still took the jump as speed: tools/bus.gd --bus-crowd saw one who got on move 5.16 m and the
+				# person beside the door flung at 183 m/s in that step.
+				if not break_board_server:
+					PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, global_transform)
+					PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
+					PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 			freeze = true
 		if knocked > 0.0 and not legless:

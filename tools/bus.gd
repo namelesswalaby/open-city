@@ -70,6 +70,14 @@ func run(m: Node) -> void:
 		_end(false, "no bus route is running (service %s, off %s, routes %d)" % [service != null, service.off if service != null else "-", service.routes.size() if service != null else 0])
 		return
 	var r: Dictionary = service.routes[0]
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bus-crowd="):
+			# Item 438: a crowd at the door, every run: N waiting at each stop, N aboard, all getting off at
+			# the first (the sweep's throws, 18 to 156 m/s, came when a few stood by the door; now many do).
+			var n := int(arg.get_slice("=", 1))
+			r["def"]["waiting"] = [n, n]
+			r["def"]["riding"] = [n, n]
+			r["def"]["off_after"] = [1, 1]
 	var stops: Array = r["stops"]
 	var path: Array = r["path"]
 	var leg: int = posmod(int(stops[0]["leg"]) - 2, path.size())
@@ -145,6 +153,8 @@ func run(m: Node) -> void:
 			for n in get_tree().get_nodes_in_group("npcs"):
 				if n.aboard == "" and n.global_position.distance_to(bus.global_position) < 12.0:
 					print("BUS near %.1f s: %s %.2f m over the ground, sitting %s, %s" % [clock, n.name, n.global_position.y - city.height(n.global_position.x, n.global_position.z), n.get("seat"), _who(n)])
+		if r["def"].get("off_after") == [1, 1]:
+			_trace_crowd()
 		if bus.doors_open and not _was_open:
 			var s: Dictionary = stops[int(c["stop_i"])]
 			var door: Vector3 = bus.to_global(c["door"])
@@ -166,8 +176,10 @@ func run(m: Node) -> void:
 					"none" if foot.is_empty() else "%s %.1f m ahead (%s)" % [foot[0].name, foot[1], _who(foot[0])]])
 	# Out of the last stop.
 	var t1 := clock
-	while clock - t1 < 6.0 and is_instance_valid(bus) and bus.doors_open:
+	while clock - t1 < (30.0 if r["def"].get("off_after") == [1, 1] else 6.0) and is_instance_valid(bus) and bus.doors_open:      # (--bus-crowd: the whole crowd on and off, the doors shut)
 		await get_tree().physics_frame
+		if r["def"].get("off_after") == [1, 1]:
+			_trace_crowd()
 	var got_on: int = int(service.stats["boarded"]) - int(s0["boarded"])
 	var got_off: int = int(service.stats["left"]) - int(s0["left"])
 	var bad: Array = []
@@ -184,6 +196,7 @@ func run(m: Node) -> void:
 		bad.append("%d stops passed without stopping" % (int(service.stats["missed"]) - int(s0["missed"])))
 	bad.append_array(touches)
 	bad.append_array(knocks)
+	bad.append_array(leaps)
 	bad.append_array(aloft)
 	if stood_most > STAND_MOST:
 		bad.append("the bus stood %.0f s on end with its doors shut (more than %.0f s: stuck)" % [stood_most, STAND_MOST])
@@ -200,6 +213,33 @@ func run(m: Node) -> void:
 	if not _guest_word.is_empty():
 		said += "; the guest: " + str(_guest_word[1])
 	_end(bad.is_empty(), said if bad.is_empty() else "; ".join(bad))
+
+
+## --bus-crowd (item 438): each step, how everyone within 12 m of the bus stood the step before; said
+## for one who has just got on or off (how they stood, how far they were moved) and for one on foot
+## going over 8 m/s (who was near, and how they stood), so a throw names what threw it.
+var _was: Dictionary = {}
+var leaps: Array = []
+func _trace_crowd() -> void:
+	var now: Dictionary = {}
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(bus) or n.global_position.distance_to(bus.global_position) > 12.0:
+			continue
+		now[n] = [n.global_position, str(n.aboard), n.freeze, n.freeze_mode, n.get("sitting"), n.linear_velocity.length()]
+		var w: Array = _was.get(n, [])
+		if w.is_empty():
+			continue
+		if (str(w[1]) == "") != (str(n.aboard) == ""):
+			print("BUS crowd %.2f s: %s %s, moved %.2f m in a step; before: frozen %s (mode %d), sitting %s, %.1f m/s" % [clock, n.name, "got on" if n.aboard != "" else "got off", n.global_position.distance_to(w[0]), w[2], w[3], w[4], w[5]])
+		if n.aboard == "" and n.linear_velocity.length() > 8.0 and float(w[5]) <= 8.0:
+			var by := ""
+			for o in _was:
+				if is_instance_valid(o) and o != n and o.global_position.distance_to(n.global_position) < 4.0:
+					by += " %s (%.2f m off, aboard '%s', frozen %s, moved %.2f m this step);" % [o.name, o.global_position.distance_to(n.global_position), o.aboard, o.freeze, o.global_position.distance_to(_was[o][0])]
+			print("BUS crowd %.2f s: %s on foot at %.1f m/s (%.1f the step before); near:%s" % [clock, n.name, n.linear_velocity.length(), w[5], by])
+			if n.linear_velocity.length() > 20.0 and leaps.size() < 6:
+				leaps.append("%s on foot by the bus went from %.1f to %.1f m/s in a step at %.1f s" % [n.name, w[5], n.linear_velocity.length(), clock])
+	_was = now
 
 
 ## Anyone on foot, not aboard, within 12 m of the bus and in the air (item 257): over ALOFT m above the

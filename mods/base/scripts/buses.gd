@@ -55,7 +55,8 @@ const OUT_ALONG := [0.0, -1.0, -2.0, 1.0, -3.0, -4.0, 2.0]   # metres along the 
 const OUT_RADIUS := 0.32         # the room a person getting off needs, m (a little over a pedestrian's own)
 const OUT_LIFT := 0.15           # put a hand's breadth over the surface (a kerb's lip): they settle onto it
 var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
-var _break_twice := OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
+var _break_reboard := OS.get_cmdline_user_args().has("--bus-break=reboard")   # made fault: those just put off may be called straight back on, as before item 438
+var _break_twice :=OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
 var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
@@ -534,9 +535,12 @@ func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
 	for n in s["waiting"]:
 		if is_instance_valid(n) and not coming.has(n):
 			_hand_back(ambient, n)          # (hurt or frightened off: not coming, but still out)
+	# (not those it has just put off: item 438, the walkers by the door they were added to, called on again in
+	# the next step, jumped back inside through the people put off beside them)
+	var just_off: Array = [] if _break_reboard else _clear_later.filter(func(e): return is_same(e[1], v)).map(func(e): return e[0])
 	for w in ambient.walkers.duplicate():
 		var npc = w["node"]
-		if is_instance_valid(npc) and not coming.has(npc) and npc.aboard == "" and not npc.dead and npc.global_position.distance_to(door_at) < float(c["board_reach"]) and randf() < 0.34:
+		if is_instance_valid(npc) and not coming.has(npc) and not just_off.has(npc) and npc.aboard == "" and not npc.dead and npc.global_position.distance_to(door_at) < float(c["board_reach"]) and randf() < 0.34:
 			coming.append(npc)
 			# (out of the traffic's walkers while the bus has them in `boarding`: item 259, counted in both
 			# lists, people_out() and the walkers together rose with nobody more, and ambient's trim then took
