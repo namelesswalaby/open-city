@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 451: `docs/people.md` Job 4: the `friend_hurt` reaction (walaby, 2026-12-11 04:39, Wave 2; the stage lock ... · the files its item names · since 2026-12-11 05:38
 
 ## Queue for the Mac (Claudia), in order
 
@@ -49,7 +48,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-451. [bea] **`docs/people.md` Job 4: the `friend_hurt` reaction** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 4 as section 11 and the events table of section 4 have it: when someone a person `knows` (`household`, `party`, `workmate`, `neighbour`) is hurt, knocked down or killed within 12 m, in sight, they answer from `reactions.json`: the bold or armed `draw` or `fight` the doer (the player `by`, or an NPC `by_who`), the timid (`nerve < 0.3`) `flee` and `call`, the others `help` (pose `kneel`; a downed survivor gets up sooner). `tools/friend_hurt.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
 452. [bea] **`docs/people.md` Job 5: `body_found`, the crowd and the helpers** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 5 as section 11 has it: when a body lies still within 12 m and the danger is 10 s gone, up to 6 bystanders answer from `reactions.json`: people who knew them `help` (`kneel`), a share `film` at 5 m, a share `gather` at 4 m and one `calls`, the timid `flee`. `tools/body_found.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
