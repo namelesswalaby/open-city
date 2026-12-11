@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 460: The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in the ... · the files its item names · since 2026-12-11 07:00
 
 ## Queue for the Mac (Claudia), in order
 
