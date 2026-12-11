@@ -235,6 +235,10 @@ The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
   or retired with its DEVLOG line, before any new feature is started. The core set still says which red comes first. A
   play fault walaby reports is not a feature and does not wait. After the reds: `docs/people.md` Jobs 1 to 3 and 13,
   in the outlying towns.
+  **Lifted for the queue's Wave 2** (walaby, 2026-12-11 04:39: "explicitly lift the `CLAUDE.md` stage lock for the Wave 2 playable
+  queue", so the week's limit goes on playable systems): items 449 to 457 in `NOW.md` (the bus's side, the city's
+  districts, `docs/people.md` Jobs 4 to 7 and section 13's traits and kept thoughts, the HUD's bars) are built though
+  the sweep is not green. The lock holds for every other new feature.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
   host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
   `NAME: PASS` or `FAIL` line.
