@@ -1,8 +1,8 @@
-Written 2026-12-11 04:47 by `tools/manage.py` from `origin/main` (6c9708e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 04:48 by `tools/manage.py` from `origin/main` (3ea877e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 04:47
+ROUNDS: 3 at 2026-12-11 04:48
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 82.0% spent at 67.5% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-11 04:47
 
 ## Who is doing what
 
-- **Mac** · Bea · `core/ads.gd` loads poster PNGs on the main thread, and warns on export (walaby, 2026-12-11 04:35; ... · since 04:43
-- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 50 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2061 minutes: its watcher may be down)**
+- **Mac** · Bea · The bus brushes walkers at its side while driving (walaby, 2026-12-11 04:39, Wave 2; the stage lock ... · since 04:47
+- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 51 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2062 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: `core/ads.gd` loads poster PNGs on the main thread, and ...
+- **Mac**: busy · in hand: The bus brushes walkers at its side while driving (walaby, ...
 
-**Next for the Mac:** [bea] `core/ads.gd` loads poster PNGs on the main thread, and warns on export (w · [bea] The bus brushes walkers at its side while driving (walaby, 2026-12-11 04:3 · [bea] Wire the city's and the mill's districts in `tools/make_region.py` (walaby · [bea] `docs/people.md` Job 4: the `friend_hurt` reaction (walaby, 2026-12-11 04:
+**Next for the Mac:** [bea] The bus brushes walkers at its side while driving (walaby, 2026-12-11 04:3 · [bea] Wire the city's and the mill's districts in `tools/make_region.py` (walaby · [bea] `docs/people.md` Job 4: the `friend_hurt` reaction (walaby, 2026-12-11 04: · [bea] `docs/people.md` Job 5: `body_found`, the crowd and the helpers (walaby, 2
 
 **Next for the PC:** its queue is empty
 
@@ -101,7 +101,7 @@ ROUNDS: 3 at 2026-12-11 04:47
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (21 h)
-- Mac · item 448: `core/ads.gd` loads poster PNGs on the main thread, and warn · since 04:43
+- Mac · item 449: The bus brushes walkers at its side while driving (walaby, 2 · since 04:47
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -185,11 +185,11 @@ ROUNDS: 3 at 2026-12-11 04:47
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 04:47", "rate": 0.0652, "share": 9.19, "source": "measured from 439 readings", "spent": 0.0, "start_week": 1.0, "usd_today": 1.16, "week": 82.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:44)
+## Process (today since 00:00, measured to the newest commit, 04:47)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 285 min watched (longest 1 min, from 04:36); 278 min idle in all
+- **Mac**: 2 min idle with an item it may take in the queue, of 288 min watched (longest 1 min, from 04:36); 278 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 1 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -200,7 +200,7 @@ Sessions that ended without a landed entry (2 of 2 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.29 over 1 landed Iteration entries: $0.29 each, of which builders and architects $0.29 each
+- The Mac: $1.16 over 2 landed Iteration entries: $0.58 each, of which builders and architects $0.58 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
