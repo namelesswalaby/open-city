@@ -1,9 +1,9 @@
-Written 2026-12-11 13:57 by `tools/manage.py` from `origin/main` (b118b12), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 14:00 by `tools/manage.py` from `origin/main` (a2c0cb1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 13:57
-- **The week is forecast over the budget** (all models: 89.0% spent at 74.5% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-11 14:00
+- **The week is forecast over the budget** (all models: 89.0% spent at 74.6% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -58,7 +58,7 @@ ROUNDS: 2 at 2026-12-11 13:57
 
 - **Mac** · Bea · The perimeter: a shut road with spikes, the treeline, and the Directorate's beam (walaby, ... · since 13:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2611 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2614 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -174,29 +174,29 @@ ROUNDS: 2 at 2026-12-11 13:57
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $40.12
+- Bea (opus, mac): $43.22
 - Bea (sonnet, mac): $0.79
-- In all: $40.91, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $44.01, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 89.0% used (last reading 2026-12-11 13:20); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 7.0% ($40.91); rate 0.068% a dollar, measured from 462 readings.
+- Weekly, all models: about 89.0% used (last reading 2026-12-11 13:59); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 7.0% ($44.01); rate 0.068% a dollar, measured from 463 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 89.0% of the week spent at 74.5% of it gone; at this pace the week ends at 119%.
-- Pace, Fable: 7.0% of the week spent at 74.5% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 89.0% of the week spent at 74.6% of it gone; at this pace the week ends at 119%.
+- Pace, Fable: 7.0% of the week spent at 74.6% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:20", "rate": 0.0682, "share": 9.19, "source": "measured from 462 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 40.91, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:59", "rate": 0.0683, "share": 9.19, "source": "measured from 463 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 44.01, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:47)
+## Process (today since 00:00, measured to the newest commit, 13:59)
 
-- **Mac**: 168 min idle with an item it may take in the queue, of 828 min watched (longest 149 min, from 07:19); 444 min idle in all
+- **Mac**: 168 min idle with an item it may take in the queue, of 840 min watched (longest 149 min, from 07:19); 444 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 33 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 34 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (25 of 25 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (26 of 26 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -223,10 +223,11 @@ Sessions that ended without a landed entry (25 of 25 builder and architect sessi
 - Mac, 12:32-12:49, builder: Braking feels dead: a car coasts far too long on the pad's left trigger or the ...
 - Mac, 12:50-13:05, builder: The wanted ladder goes to seven: county, SPI, the military, the Planetary ...
 - Mac, 13:06-13:20, builder: A charge sheet and a trial by machine on a bust
+- Mac, 13:21-13:59, builder: The perimeter: a shut road with spikes, the treeline, and the Directorate's beam
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $40.91 over 24 landed Iteration entries: $1.70 each, of which builders and architects $1.70 each
+- The Mac: $44.01 over 24 landed Iteration entries: $1.83 each, of which builders and architects $1.83 each
 - The PC: $0.00 over 10 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
