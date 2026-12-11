@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 470: Somebody fighting a person goes on hitting them after a player hits the fighter (walaby, 2026-12-11 ... · the files its item names · since 2026-12-11 11:39
 
 ## Queue for the Mac (Claudia), in order
 
@@ -51,7 +50,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-470. [bea] **Somebody fighting a person goes on hitting them after a player hits the fighter** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) `core/npc.gd`: `_provoked` (about line 2365) and `_answer_bump`'s shove and fight (about 2715) set `foe = by` and leave `foe_body`; `_quarry` (about 916) returns `foe_body` first, so the fighter ignores the player; and `_blame` (about 2854) wants `foe == 0`, so their blows on the other person then carry no `by_who`: the victim does not answer, their friends are not told, and a death is written "died", not "Killed by". Clear `foe_body` where a player becomes the foe (as `go_after` and `friend_hurt`'s player branch do). A verdict in `tools/brawl.gd`, host and guest, with a made fault. Verify `python3 tools/check.py load brawl friend_hurt`.
 
 471. [bea] **A guest sees the crowd round another player frozen past 175 m** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iteration 607, item 446). `core/net_body.gd` (about lines 19 to 70): for a person every synced property goes only to the guests within the interest distance, but people are drawn at any distance, so a guest looking at a far player (from a roof, through a scope, from the air) sees the people round them stand where they were last sent. Read `docs/lessons/what_we_missed.md` first. The choice is the builder's, said in the DEVLOG: hide or stand-in a person a guest is not being sent, or send far people seldom instead of never; the 512 kB/s budget of item 446 must hold. A verdict in item 446's two-copy check with a made fault. Verify `python3 tools/check.py load` and that check and `guestsees`.
 
