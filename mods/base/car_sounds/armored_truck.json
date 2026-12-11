@@ -1,0 +1,25 @@
+{
+  "name": "Armored Turbodiesel",
+  "engine": "sounds/armored_diesel.wav",
+  "engine_rpm": 2400,
+  "idle_rpm": 680,
+  "redline_rpm": 3800,
+  "revs": "wheels",
+  "gears": [
+    11,
+    21,
+    33,
+    46
+  ],
+  "engine_gain_db": -2,
+  "engine_reach": 18.0,
+  "horn": "sounds/horn.wav",
+  "horn_gain_db": 0,
+  "crash": [
+    "sounds/crash_1.wav",
+    "sounds/crash_2.wav",
+    "sounds/crash_3.wav"
+  ],
+  "crash_heavy": 12,
+  "crash_gain_db": 0
+}

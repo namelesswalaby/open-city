@@ -1,0 +1,60 @@
+{
+  "sits": 0,
+  "name": "Federal Tactical Agent",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.72,
+  "mass": 80,
+  "speed": 1.7,
+  "blocks": 0.65,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "build": {
+    "height": [
+      0.98,
+      1.08
+    ],
+    "width": [
+      1.0,
+      1.18
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#14181f"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#1c1612",
+      "#14110f",
+      "#4a3520",
+      "#6e6e6e"
+    ],
+    "trousers": [
+      "#181c24"
+    ],
+    "shoes": [
+      "#111317"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#1d2738",
+  "flees": false,
+  "health": 210,
+  "run_speed": 5.5,
+  "fights_with": "base:smg",
+  "strike_every": 0.24,
+  "shoots_from": 28,
+  "aim_spread": 3.2,
+  "aim_damage": 0.85,
+  "stands_blows": 110,
+  "anger_time": 60,
+  "corpse_time": 35
+}

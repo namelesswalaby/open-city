@@ -1,0 +1,61 @@
+{
+  "name": "Planetary Directorate Enforcer",
+  "shape": "capsule",
+  "radius": 0.32,
+  "height": 1.78,
+  "mass": 185,
+  "speed": 1.9,
+  "blocks": 0.8,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d8dce0",
+  "build": {
+    "height": [
+      1.06,
+      1.12
+    ],
+    "width": [
+      1.18,
+      1.26
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#e4e8ec"
+    ],
+    "skin": [
+      "#cad0d6",
+      "#aeb6be"
+    ],
+    "hair": [
+      "#1c2229"
+    ],
+    "trousers": [
+      "#1a1f26"
+    ],
+    "shoes": [
+      "#101318"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#dce2e8",
+  "flees": false,
+  "health": 420,
+  "run_speed": 5.8,
+  "fights_with": "base:smg",
+  "strike_every": 0.2,
+  "shoots_from": 34,
+  "aim_spread": 2.4,
+  "aim_damage": 1.15,
+  "stands_blows": 999,
+  "anger_time": 180,
+  "corpse_time": 45,
+  "robot": {
+    "core_stop": 75,
+    "chance": 0.35
+  },
+  "nerve": 1.0,
+  "temper": 0.5,
+  "sees_harm": 0,
+  "own_clothes": true
+}

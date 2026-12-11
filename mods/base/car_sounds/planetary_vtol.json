@@ -1,0 +1,23 @@
+{
+  "name": "Ducted Tilt-Fan VTOL",
+  "engine": "sounds/vtol_ducted.wav",
+  "engine_rpm": 3120,
+  "idle_rpm": 1200,
+  "redline_rpm": 3900,
+  "revs": "throttle",
+  "hover_load": 0.82,
+  "gears": [
+    75
+  ],
+  "engine_gain_db": 0,
+  "engine_reach": 28.0,
+  "skid": "",
+  "horn": "",
+  "crash": [
+    "sounds/crash_1.wav",
+    "sounds/crash_2.wav",
+    "sounds/crash_3.wav"
+  ],
+  "crash_heavy": 14,
+  "crash_gain_db": 0
+}

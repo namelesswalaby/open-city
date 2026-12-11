@@ -1,0 +1,61 @@
+{
+  "sits": 0,
+  "name": "County Sheriff Deputy",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 75,
+  "speed": 1.65,
+  "blocks": 0.55,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "build": {
+    "height": [
+      0.95,
+      1.08
+    ],
+    "width": [
+      0.95,
+      1.18
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#4a3c2a"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#2a1d14",
+      "#14110f",
+      "#6b4a2b",
+      "#a8843c",
+      "#8c8c8c"
+    ],
+    "trousers": [
+      "#3b3326"
+    ],
+    "shoes": [
+      "#1c1815"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#8f7a56",
+  "flees": false,
+  "health": 155,
+  "run_speed": 5.3,
+  "fights_with": "base:pistol",
+  "strike_every": 0.75,
+  "shoots_from": 22,
+  "aim_spread": 3.4,
+  "aim_damage": 0.75,
+  "stands_blows": 75,
+  "anger_time": 45,
+  "corpse_time": 30
+}

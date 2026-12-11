@@ -1,0 +1,113 @@
+{
+  "_about": "Tier 4 County Sheriff heavy full-size pursuit truck (built on Borg 220 frame): tan & deep-brown county livery, push-bar stance, off-road pursuit grip for country roads & quarries.",
+  "name": "County Sheriff Interceptor",
+  "sink": {
+    "first": 1.1,
+    "lift": 0.8,
+    "float": 4.0
+  },
+  "hud": {
+    "needle_top_kmh": 200
+  },
+  "doors": {
+    "least": 18,
+    "keeps": 0.45,
+    "sitter": [
+      0.3,
+      0.82
+    ],
+    "depth": 3.0
+  },
+  "color": "#c2b08e",
+  "roof_color": "#3b2f20",
+  "no_ambient": true,
+  "mass": 2350,
+  "center_of_mass": [
+    0,
+    0.16,
+    0.05
+  ],
+  "health": 880,
+  "engine_force": 5900,
+  "brake": 58,
+  "handbrake": {
+    "drift": {
+      "angle": 52,
+      "catch": 6,
+      "carry": 0.7,
+      "scrub": 4
+    }
+  },
+  "max_steer": 0.48,
+  "grip": 2.75,
+  "suspension_stiffness": 64,
+  "body": [
+    2.0,
+    0.78,
+    5.85
+  ],
+  "cabin": [
+    1.84,
+    0.72,
+    2.35
+  ],
+  "cabin_at": 0.35,
+  "wheel_radius": 0.4,
+  "wheel_base": 3.7,
+  "track": 1.76,
+  "sounds": "base:car",
+  "sound_pitch": 0.88,
+  "figure": "base:borg_220",
+  "crash_from": 3.8,
+  "crash_damage": 13,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.44,
+      1.24,
+      0.35
+    ],
+    "looks": "base:pedestrian",
+    "colors": {
+      "shirt": "#8f7a56"
+    }
+  },
+  "siren": "sounds/siren_wail.wav",
+  "siren_second": "sounds/siren_yelp.wav",
+  "siren_gain_db": -11,
+  "siren_reach": 20,
+  "lights": [
+    {
+      "pos": [
+        -0.46,
+        1.94,
+        0.25
+      ],
+      "size": [
+        0.5,
+        0.11,
+        0.24
+      ],
+      "color": "#ff2020"
+    },
+    {
+      "pos": [
+        0.46,
+        1.94,
+        0.25
+      ],
+      "size": [
+        0.5,
+        0.11,
+        0.24
+      ],
+      "color": "#2040ff"
+    }
+  ],
+  "map_mark": {
+    "color": "#d4a84f",
+    "shape": "square",
+    "size": 4.0,
+    "when": "wanted"
+  }
+}
