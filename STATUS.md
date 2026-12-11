@@ -1,8 +1,8 @@
-Written 2026-12-10 21:26 by `tools/manage.py` from `origin/main` (8fbc5c4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 21:28 by `tools/manage.py` from `origin/main` (1fb1007), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 21:26
+ROUNDS: 3 at 2026-12-10 21:28
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 80.0% spent at 61.8% of the week gone; at this pace it ends at 129% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-10 21:26
 
 - **Mac** · Bea · People, Job 1: somebody aimed at answers it (walaby, 2026-12-10 20:38, the pre-reset sprint, item ... · since 21:24
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1620 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1622 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -90,7 +90,7 @@ ROUNDS: 3 at 2026-12-10 21:26
 ## Needs attention
 
 - The sweep: `runabout_frames` went red at Iteration 589 (6586c51), failing twice; it last passed at 1baacbb, so the cause is in 1baacbb..6586c51. exit code 1
-- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 3 h, `runabout_frames` 52 min
+- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 4 h, `runabout_frames` 54 min
 
 ## In hand
 
@@ -178,9 +178,9 @@ ROUNDS: 3 at 2026-12-10 21:26
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:24", "rate": 0.0641, "share": 8.45, "source": "measured from 430 readings", "spent": 15.0, "start_week": 1.0, "usd_today": 81.8, "week": 80.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:25)
+## Process (today since 00:00, measured to the newest commit, 21:26)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1286 min watched (longest 361 min, from 00:00); 554 min idle in all
+- **Mac**: 414 min idle with an item it may take in the queue, of 1287 min watched (longest 361 min, from 00:00); 554 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 60 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
