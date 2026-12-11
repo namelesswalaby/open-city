@@ -1,0 +1,90 @@
+{
+  "_about": "Flat-bottomed aluminium river skiff: light, shallow-draft utility boat for creeks, marshes, mill ponds and river shoals.",
+  "name": "River Skiff",
+  "menu": "ride",
+  "hud": {
+    "needle_top_kmh": 60,
+    "gears": false
+  },
+  "no_ambient": true,
+  "color": "#5b6652",
+  "mass": 420,
+  "center_of_mass": [
+    0,
+    0.24,
+    -0.15
+  ],
+  "max_steer": 0.62,
+  "health": 210,
+  "burn": false,
+  "crash_from": 4.0,
+  "crash_damage": 9,
+  "body": [
+    1.64,
+    0.68,
+    4.6
+  ],
+  "body_at": 0.0,
+  "cabin": [
+    0.4,
+    0.2,
+    0.2
+  ],
+  "cabin_at": -1.4,
+  "chase_distance": 7.8,
+  "headlight_range": 28,
+  "sounds": "base:skiff",
+  "figure": "base:jon_skiff",
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      -0.24,
+      0.56,
+      -1.62
+    ],
+    "looks": "base:pedestrian"
+  },
+  "passengers": {
+    "seats": [
+      [
+        0.0,
+        0.56,
+        -0.08
+      ],
+      [
+        0.0,
+        0.56,
+        1.12
+      ]
+    ]
+  },
+  "boat": {
+    "draft": 0.16,
+    "depth": 0.68,
+    "points": [
+      3,
+      5
+    ],
+    "damp": 0.5,
+    "thrust": 2850,
+    "reverse": 0.5,
+    "top_speed": 11.5,
+    "still_drag": 0.28,
+    "side_drag": 11,
+    "turn_damp": 6.5,
+    "prop": [
+      0,
+      -0.13,
+      -2.55
+    ],
+    "trim": 0.05,
+    "chop": 0.03,
+    "aground_drag": 5,
+    "sink_time": 28,
+    "spawn_depth": 0.65,
+    "wake": {
+      "color": "#eef4f6",
+      "amount": 42
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Mahogany runabout",
+  "model": "models/wood_runabout.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav",
+  "glass_gain_db": -3,
+  "debris_time": 40,
+  "debris_mass": 22,
+  "crash": {
+    "front": [
+      "windscreen"
+    ],
+    "back": [],
+    "left": [],
+    "right": []
+  },
+  "parts": {
+    "hull": {
+      "scale": 1.0
+    },
+    "windscreen": {
+      "scale": 0.35,
+      "health": 40,
+      "glass": true
+    }
+  }
+}
