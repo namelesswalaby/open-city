@@ -891,6 +891,7 @@ static func _record(city: Node, n: Node):
 const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
+static var reads := 0                 # files read whole off the disk this run (load_file; item 442: tools/bake.gd's T3 counts the idle bake's)
 static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
 
@@ -981,6 +982,7 @@ static func load_file(path: String):
 				print("FILES dropped: %s: a folder where the kept file goes; built live, and not kept" % path.get_file())
 		return null
 	var bytes := FileAccess.get_file_as_bytes(path)
+	reads += 1
 	var why := file_fault(bytes)
 	if why != "":
 		_refuse(path, why)

@@ -11,7 +11,7 @@ extends Node
 ##                            writes the index and says the cache's size). --bake-fault=part: each
 ##                            share leaves out its last square (tools/bake.py must FAIL).
 ##             --bake-only=title  the bake on the title screen and when idle (core/bake_ahead.gd;
-##                            T1 to T3, on a cache of its own); --bake-fault=title must FAIL T1.
+##                            T1 to T4, on a cache of its own); --bake-fault=title must FAIL T1.
 ##
 ## K0, the measure (section 2 and 9). Sixty squares of every kind (the roundabouts, avenue
 ##    squares, motorway squares, scene blocks, bare country), built here with the loader held,
@@ -1130,6 +1130,10 @@ func _title() -> void:
 	var me: Node3D = main.local_player()
 	for f in 60:
 		await get_tree().physics_frame
+	var cap := 8                              # (item 442: the disc reaches ring 6 here; the default, 10, is reached in about 15 s, so the check's own cap is nearer)
+	var old_rings = city.stream.get("idle_rings", 0.0)
+	city.stream["idle_rings"] = cap
+	var reads0: int = Baked.reads
 	var before: int = int(ahead.stats["idle_baked"])
 	var waits := 0
 	var t0 := Time.get_ticks_msec()
@@ -1137,6 +1141,7 @@ func _title() -> void:
 		await get_tree().physics_frame
 		if ahead.mine != Vector2i.MAX and not city._to_build.is_empty() and city.cell_at(city._to_build[0])["root"] == null and city._missing > 0:
 			waits += 1                        # (somebody's missing ground waiting while the idle bake holds a square)
+	var reads: int = Baked.reads - reads0     # (the cache is new: no square out here has a file but those the idle bake writes; item 442: each was read back whole as it was written)
 	var got: Array = ahead.idle_list.slice(0)
 	var inside: Array = []
 	var stale: Array = []
@@ -1149,8 +1154,16 @@ func _title() -> void:
 			stale.append(k)
 	var ring := func(k: Vector2i) -> int: return maxi(absi(k.x - centre.x), absi(k.y - centre.y))   # (the rings are squares round the player)
 	var outward: bool = got.size() >= 2 and ring.call(got[0]) <= ring.call(got.back())
+	var furthest := 0
+	for k: Vector2i in got:
+		furthest = maxi(furthest, ring.call(k))
 	_verdict("T3 the idle bake", int(ahead.stats["idle_baked"]) > before and inside.is_empty() and stale.is_empty() and outward and waits == 0,
 		"in 15 s standing: %d squares baked (%d pieces, %d checked fresh; the slowest piece %.2f ms, %s), %d inside the disc, %d not fresh, the first on ring %d and the last on ring %d, %d frames the loader's missing ground waited" % [got.size(), ahead.stats["idle_pieces"], ahead.stats["idle_fresh"], ahead.stats["idle_most"], ahead.stats["idle_most_at"], inside.size(), stale.size(), ring.call(got[0]) if not got.is_empty() else -1, ring.call(got.back()) if not got.is_empty() else -1, waits])
+	# T4 (item 442; walaby's play of 0.593: 541 far squares built standing still): standing, the idle
+	# bake stays inside STREAM.idle_rings of the player, and reads no file back off the disk.
+	_verdict("T4 the idle bake stays near", not got.is_empty() and furthest <= cap and reads == 0,
+		"%d squares baked standing, the furthest on ring %d (at most %d); %d files read off the disk meanwhile (none wanted)" % [got.size(), furthest, cap, reads])
+	city.stream["idle_rings"] = old_rings
 	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
 	for fname in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(fname))

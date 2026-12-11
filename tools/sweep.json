@@ -353,7 +353,7 @@
     {"name": "bakefiles", "args": ["--solo", "--bakefiles"], "pass": "^BAKEFILES: PASS", "weight": 1, "break": ["--bakefiles-fault=part"]},
     {"name": "bakefiles_ways", "args": ["--solo", "--bakefiles", "--map=base:region"], "pass": "^BAKEFILES: PASS", "fail": "BAKEFILES: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "break": ["--bakefiles-fault=waysmat"]},
     {"name": "bakestamp", "args": ["--solo", "--bakestamp"], "pass": "^BAKESTAMP: PASS", "fail": "BAKESTAMP: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "break": ["--bakestamp-break"]},
-    {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title"]},
+    {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title", "--bake-fault=near"]},
     {"name": "keepsquares", "core": true, "args": ["--keepsquares", "--host"], "pass": "^KEEPSQUARES: PASS", "fail": "KEEPSQUARES: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 420, "break": ["--stream-keep_mb=0"]},
     {"name": "keptback", "core": true, "args": ["--keptback", "--bake-dir=keptback", "--host", "--stream-keep_mb=0"], "pass": "^KEPTBACK: PASS", "fail": "KEPTBACK: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 420, "break": ["--keptback-break"]},
     {"name": "keptback_stale", "args": ["--keptback", "--keptback-stale", "--bake-dir=keptback_stale", "--host", "--stream-keep_mb=0", "--map=base:region"], "pass": "^KEPTBACK: PASS", "fail": "KEPTBACK: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 600, "break": ["--keptback-break=idle"]},

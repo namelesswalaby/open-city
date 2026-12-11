@@ -134,6 +134,7 @@ const STREAM := {
 	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"title_bake_ms": 25.0, # the kept city's bake on the title screen does this long a frame (core/bake_ahead.gd)...
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
+	"idle_rings": 10.0,    # ...on squares at most this many rings of squares round the first player (item 442: unbounded, 541 squares out to the map's edge were built at 0 km/h in walaby's play of 0.593; the disc itself reaches ring 6 standing); 0: the whole map
 	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 	"square_fade": 0.8,    # seconds a near square shown where it can be seen comes in over, see-through to whole, over the far level, which goes only then (item 315: from the air the built disc's front edge, 900 m ahead, is in plain sight inside the haze, and squares switched in there, 480 a minute in view at 50 m/s; core/square_fade.gd); 0: at once
@@ -221,6 +222,7 @@ var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # mad
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
+var written: Dictionary = {}     # square -> the stamp of the file _write_square wrote for it this run (core/bake_ahead.gd takes its own out)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
@@ -2216,7 +2218,8 @@ func _write_square(k: Vector2i, b: Dictionary) -> void:
 	# On the main thread: written on a worker thread (the file holds the ways' mesh, which is also
 	# in the scene) Godot crashed when it quit, in every run that kept a square (Iteration 178).
 	var a := Time.get_ticks_usec()
-	Baked.save(data, Baked.path_of(self, k))
+	if Baked.save(data, Baked.path_of(self, k)) == OK:
+		written[k] = str(data.stamp)         # (item 442: what the idle bake asks of a square it built, instead of reading the file back whole)
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	bake_stats["keep_ms"] = float(bake_stats.get("keep_ms", 0.0)) + ms
 	bake_stats["keep_most"] = maxf(float(bake_stats.get("keep_most", 0.0)), ms)

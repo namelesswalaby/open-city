@@ -65047,6 +65047,55 @@ material when it was missing.
 
 **Backlog.** Unchanged by this item.
 
+## Iteration 602 (2026-12-10 21:23): the idle bake stays within 10 rings of the player and does not read back what it just wrote (item 442)
+*Written by Claudia, on the Mac.*
+
+walaby's play of 0.593 had 541 stale squares built while he stood on foot at 0.0 km/h, next to 62.9 ms script steps.
+The idle bake (`core/bake_ahead.gd`) bakes the kept city a piece a frame while nobody moves. In play it walked rings of
+squares out to the edge of the map, so a player standing anywhere set off a bake of the whole city. Each square it
+finished was then read back off the disk whole and inflated, in the same frame it was written, only to compare one
+stamp. A dear square left over from the title (one with a junction drawn in it) was begun with its first piece
+unchecked against the frame's ceiling.
+
+**What changed.**
+- `core/city.gd`: `STREAM.idle_rings` (10). In play the idle bake works only on squares at most this many rings round
+  the first player. 0 means the whole map, as before. The title screen and `--bake-title` still bake the whole map.
+  `_write_square` notes the stamp of each file it wrote (`written`).
+- `core/bake_ahead.gd`: `_next_ring` stops at `idle_rings`. `_finished` judges a square by the stamp the loader just
+  wrote, not by reading the file back. In play, a dear square beyond `idle_rings` is left to the loader, which keeps
+  each square as it builds it when somebody comes (counted as `dear_far`). A dear square nearer is begun only if
+  `city._fits` passes, like the ring squares.
+- `core/baked.gd`: `Baked.reads` counts files read whole off the disk.
+- The check: `tools/bake.gd` has a new verdict, T4 "the idle bake stays near". In 15 s standing on a new cache, with
+  its own cap of 8, every square the idle bake baked must be within 8 rings, and no file may be read off the disk.
+  `--bake-fault=near` puts back the old walk and the read-back, and is now on `baketitle`'s break list.
+- **Where the pack and the code disagreed** (`staging/gemini_sprint_pack.md` Item C): the pack set the cap at 6. Run
+  on `base:region`, the player's disc already reaches ring 6 standing, and the first square the idle bake baked was on
+  ring 7. A cap of 6 would have stopped the idle bake entirely, so the default is 10 (about 1 km). The pack's check
+  for `_finished` (the file exists and the square is no longer building) would also pass for an old stale file, so
+  the check uses the stamp written this run instead.
+
+**Verified.**
+- Before the fix, T4 failed: `31 squares baked standing, the furthest on ring 10 (at most 8)`, with one read-back for
+  each square baked.
+- After it: `baketitle` PASS (4 verdicts). T3: 9 squares baked, on rings 7 to 8, all fresh. T4: furthest ring 8,
+  0 files read. T1 still reads every dear square's file back and finds all of them fresh (222 built, 0 refused), so
+  the stamp `_finished` now trusts agrees with what is on the disk.
+- `baketitle --break=baketitle` (`--bake-fault=title` and `--bake-fault=near`): FAIL, with T4 at
+  `23 squares ... furthest on ring 9 (at most 8); 23 files read`.
+- Load check: 389 `DUMP` lines, exit 0.
+- `keptback_stale` PASS (346 s; standing 40 s, the idle bake still finished 27 squares far off) and `keptback` PASS (150 s).
+
+**Not verified.**
+- walaby's own case: a long stand on foot in the city with an old cache, and the 62.9 ms script steps. The check shows
+  the walk stops and the read-back is gone. It does not measure his frame.
+- `_fresh` still reads a square's file whole to learn its stamp, once for each square the walk meets that has a file.
+  With the cap that is at most the squares within 10 rings, once a session. It is still a disk read on the main
+  thread, and a stamp kept apart from the file would remove it.
+- The `docs/lessons/streaming.md` row this follows is row 1: build what is near the player. No new row.
+
+**Backlog.** Unchanged by this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

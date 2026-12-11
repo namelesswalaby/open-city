@@ -35,6 +35,7 @@ var done: Dictionary = {}       # square -> true: its file is fresh (checked, ba
 var at := 0                     # the next index into dear or every
 var mine := Vector2i.MAX        # a square this node has begun to build (Vector2i.MAX: none)
 var fault_title := false
+var fault_near := false         # --bake-fault=near: in play the idle bake walks to the map's edge and reads each file it wrote back whole, as before item 442 (tools/bake.gd's T4 must FAIL)
 var _again: Dictionary = {}     # a dear square let go half built -> how many times it was put back on the list
 var idle_list: Array = []       # the squares the idle bake baked, in order (tools/bake.gd's title check)
 var label: Label = null
@@ -51,6 +52,7 @@ func setup(c: Node, m: Node) -> void:
 	city = c
 	main = m
 	fault_title = "--bake-fault=title" in OS.get_cmdline_user_args()
+	fault_near = "--bake-fault=near" in OS.get_cmdline_user_args()
 	if "--bake-title" in OS.get_cmdline_user_args():
 		var a := Time.get_ticks_usec()
 		while stage != "idle":
@@ -128,19 +130,28 @@ func _make_lists() -> void:
 
 ## A dear square on the title: left alone if the loader has it, checked, built and kept if stale.
 func _dear(k: Vector2i) -> void:
+	if _dear_stale(k):
+		mine = k
+		_build_piece()
+
+
+## Is dear square k one this node is to build (not the loader's, and no fresh file)?
+func _dear_stale(k: Vector2i) -> bool:
 	var cell = city.cell_at(k)
 	if cell == null:
-		return
+		return false
 	if cell["root"] != null or cell.has("building") or cell.has("waking"):
 		stats["dear_loader"] += 1            # (the loader is building or has built it: it keeps it itself)
-		return
+		return false
 	if _fresh(k):
 		stats["dear_fresh"] += 1
-		return
-	if fault_title:
-		return
-	mine = k
-	_build_piece()
+		return false
+	return not fault_title
+
+
+## How many rings of squares round the first player the idle bake works in play (0: no limit).
+func _rings() -> int:
+	return 0 if fault_near else int(float(city.stream.get("idle_rings", 0.0)))
 
 
 ## Is square k's file there with the stamp this machine works out now (F7)?
@@ -168,8 +179,16 @@ func _build_piece() -> void:
 
 func _finished(k: Vector2i) -> void:
 	mine = Vector2i.MAX
-	var data = Baked.load_file(Baked.path_of(city, k))
-	var ok: bool = data != null and str(data.stamp) == Baked.expected(city, k)
+	# Item 442: what the loader wrote for it this run says whether its file is fresh. Read back whole
+	# off the disk (the old way, and the made fault), it was a second disk read and inflate of a file
+	# just written, in the same frame.
+	var ok: bool
+	if fault_near:
+		var data = Baked.load_file(Baked.path_of(city, k))
+		ok = data != null and str(data.stamp) == Baked.expected(city, k)
+	else:
+		ok = str(city.written.get(k, "")) == Baked.expected(city, k)
+	city.written.erase(k)
 	if ok:
 		done[k] = true
 	if stage == "dear":
@@ -264,8 +283,17 @@ func idle(left: int) -> bool:
 		if stage == "dear" and mine == Vector2i.MAX and at < dear.size():
 			var k: Vector2i = dear[at]
 			at += 1
-			_dear(k)                          # (one the loader has, or is building, is left to it)
-			did = "dear %s" % k
+			var c: Vector2i = city.cell_of(shells[0][0])
+			if _rings() > 0 and maxi(absi(k.x - c.x), absi(k.y - c.y)) > _rings():
+				stats["dear_far"] = int(stats.get("dear_far", 0)) + 1   # (item 442: far off, left to the loader, which keeps it as it builds it when somebody comes)
+				did = "dear far %s" % k
+			elif _dear_stale(k):              # (one the loader has, or is building, is left to it)
+				mine = k
+				if city._fits(k, left):       # (item 442: begun only if its first piece fits under the ceiling; else next frame)
+					_build_piece()
+				did = "dear %s" % k
+			else:
+				did = "dear checked %s" % k
 		elif stage == "stamps" or stage == "dear" and mine == Vector2i.MAX:
 			title_step(0)
 			did = "title"
@@ -311,7 +339,8 @@ func _next_ring(shells: Array):
 		_ring = 0
 		_ring_i = 0
 	var walked := 0
-	while walked < 400 and _ring <= _ring_last:
+	var last := _ring_last if _rings() <= 0 else mini(_ring_last, _rings())   # (item 442: no further than STREAM.idle_rings round the player)
+	while walked < 400 and _ring <= last:
 		var k := _ring_square(_ring_at, _ring, _ring_i)
 		_ring_i += 1
 		if _ring_i >= maxi(1, 8 * _ring):
