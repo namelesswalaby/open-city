@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 473: A street errand takes no account of the road (walaby, 2026-12-11 08:22: "Yes, both", to the review o ... · the files its item names · since 2026-12-11 12:10
 
 ## Queue for the Mac (Claudia), in order
 
@@ -55,7 +54,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-473. [bea] **A street errand takes no account of the road** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iteration 616, which lists it under Not verified). `core/street_errand.gd`: `free_for` (about line 54) does not ask `on_crossing()`, so `stands_about` can begin mid-crossing and `_aside` (about 218 to 237) returns the spot they are on when no side is 4.6 m clear: somebody leaning in the carriageway for 15 to 45 s; and a `go` step (about 271 to 299) walks a straight line to a door within 30 to 40 m with `_keep_off` and `_round_heavy` only, so a shop over the street is reached through the lanes mid-block. No errand begins on a crossing or in a carriageway, and a door over a road is reached by the walk's own way across or not picked. A verdict in `tools/people_errands.gd` staged with a road between (its shops stand on a floor with none today), with a made fault. Verify `python3 tools/check.py load people_errands errands`.
 
 474. [bea] **The road's round end over a tunnel roof made square, at portals only** (walaby, 2026-12-11 11:43, to the PC's chat) (item 460's `[ask]`, answered yes with a condition; the map's reading code, the Mac's). The east Ditch Line portal at (557, -31) still has ground in the bore (z +8.1): `core/ways.gd`'s round end digs the street down over the tunnel roof. **Read `.test/item460_ways_square_end.patch` in this folder first** (item 460's session saved it, about 20 lines, said to turn `portal_clear` green at both portals). **Before applying it, count the road ends on the map it would change and say the number in the DEVLOG**: if it changes any end that is not at a tunnel portal, narrow it so the square end is made only at portals. `tools/portal_clear.gd` gets a made fault that bites on clear ground (`--portal-clear-break`), so the check is shown to fail at (-280, 100) and at (557, -31). Verify `python3 tools/check.py load lines ways portal_clear`. If the patch file is gone, write the square end from item 460's DEVLOG entry (Iteration 619).
 
