@@ -32,8 +32,19 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
              `.test/gemini_drop/mods/base/talk/barks.json` becomes `mods/base/talk/barks.json`. A file is
              taken only if it is data or a document (`.json`, `.md`, `.txt`), text, no bigger than 1 MB,
              clean by `tools/privacy.py`'s rules, parses if it is JSON, and is not a file a generator
-             writes (`mods/base/maps/`). Scripts, scenes, shaders and pictures are refused: nothing that
-             runs is pushed without being read. The files taken are put in place and checked:
+             writes (`mods/base/maps/`). Scripts, scenes and shaders (`.gd`, `.tscn`, `.gdshader`, and
+             every kind not named here) are refused: nothing that runs is pushed without being read.
+             Pictures and sound (walaby, 2026-12-11): `.png`, `.jpg`, `.ogg` and `.wav` are taken
+             anywhere under `mods/`, 8 MB at most, if the file is what its name says. A picture is
+             written again from its pixels alone (Pillow), so nothing a camera or a program wrote
+             beside them (EXIF, comments) is pushed; a sound's bytes are read for private things as a
+             text's lines are. A poster, a picture under a mod's `ads/` folder, becomes the PNG
+             `core/ads.gd` reads: 960 x 320 if it is wider than tall, 400 x 600 if not, whatever it was
+             dropped as (`x.jpg` lands as `x.png`). The whole picture is kept: where its shape is not
+             the frame's, the room left over is filled with a blur of the picture itself.
+             **Nobody looks at a picture or listens to a sound here**: that it shows the game alone
+             and holds nobody's voice (`CLAUDE.md`, "walaby's privacy") is on whoever dropped it.
+             The files taken are put in place and checked:
              `tools/mod_docs.py`, then the load check (the count and the fault pattern of `load` in
              `tools/sweep.json`, Godot from OC_GODOT, 180 s at most). A `mod_docs` rule that was failing
              before the drop is not held against it, and if the checks fail with the drop taken out
@@ -76,6 +87,11 @@ DROP_ROOTS = ("mods/base/", "docs/")
 DROP_KINDS = (".json", ".md", ".txt")
 DROP_GENERATED = ("mods/base/maps/",)     # written by tools/make_*.py: change the script, not its output
 DROP_MOST = 10
+DROP_BINARY_ROOT = "mods/"
+DROP_PICTURES = (".png", ".jpg")
+DROP_SOUNDS = (".ogg", ".wav")
+DROP_BINARY_BYTES = 8 * 1024 * 1024
+POSTER_WIDE, POSTER_TALL = (960, 320), (400, 600)     # mods/base/ads/README.md: "wide" 3 : 1, "tall" 2 : 3
 
 
 def git(root, *args, timeout=120):
@@ -355,6 +371,58 @@ def drop_checks(root, known=frozenset()):
     return True, ""
 
 
+def drop_binary(f, rel, wl):
+    """A dropped picture or sound: (the path it lands at, its bytes, "") or (rel, None, why it is refused)."""
+    low = rel.lower()
+    if os.path.getsize(f) > DROP_BINARY_BYTES:
+        return rel, None, "bigger than 8 MB"
+    name = [what for _f, what in privacy.findings_in_text(rel, rel, wl)] if not BROKEN else []
+    if name:
+        return rel, None, "; ".join(sorted(set(name)))
+    raw = open(f, "rb").read()
+    if low.endswith(DROP_SOUNDS):
+        if not (raw[:4] == b"OggS" if low.endswith(".ogg") else raw[:4] == b"RIFF" and raw[8:12] == b"WAVE"):
+            return rel, None, "not the sound its name says"
+        found = faults(raw.decode("latin-1").replace("\x00", "\n"), rel, wl)      # a tag naming a folder or a person
+        return (rel, None, "; ".join(found)) if found else (rel, raw, "")
+    try:
+        from PIL import Image
+    except ImportError:
+        return rel, None, "no Pillow on this machine to read a picture with"
+    import io
+    try:
+        im = Image.open(io.BytesIO(raw))
+        kind = im.format
+        im.load()
+    except Exception:
+        return rel, None, "not a picture"
+    if kind != ("PNG" if low.endswith(".png") else "JPEG"):
+        return rel, None, "not the picture its name says"
+    parts = rel.split("/")
+    poster = len(parts) > 3 and parts[2] == "ads"
+    out = io.BytesIO()
+    if poster:                                   # the PNG core/ads.gd reads, at the size its README gives
+        w, h = POSTER_WIDE if im.width > im.height else POSTER_TALL
+        from PIL import ImageFilter
+        im = im.convert("RGB")
+        k = max(w / im.width, h / im.height)     # behind: the picture covering the frame, blurred
+        back = im.resize((max(w, round(im.width * k)), max(h, round(im.height * k))), Image.LANCZOS)
+        x, y = (back.width - w) // 2, (back.height - h) // 2
+        back = back.crop((x, y, x + w, y + h)).filter(ImageFilter.GaussianBlur(18))
+        k = min(w / im.width, h / im.height)     # in front: the whole picture, nothing cut off
+        whole = im.resize((min(w, round(im.width * k)), min(h, round(im.height * k))), Image.LANCZOS)
+        back.paste(whole, ((w - whole.width) // 2, (h - whole.height) // 2))
+        back.save(out, "PNG", optimize=True)
+        return rel[:rel.rindex(".")] + ".png", out.getvalue(), ""
+    clean = im.copy()                            # the pixels alone: no EXIF, no text chunks
+    clean.info = {}
+    if kind == "PNG":
+        clean.save(out, "PNG", optimize=True)
+    else:
+        clean.convert("RGB").save(out, "JPEG", quality=92)
+    return rel, out.getvalue(), ""
+
+
 def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
     src = os.path.join(root, ".test", "gemini_drop")
     files = waiting(src) if os.path.isdir(src) else []
@@ -363,18 +431,23 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
     if running():
         return 0, "%d file(s) wait: another copy of the game is running" % len(files)
     wl = words(root)
-    good, bad, wait = [], [], max(0, len(files) - DROP_MOST)
+    good, bad, wait, lands = [], [], max(0, len(files) - DROP_MOST), {}     # lands: where it goes -> (its name in the drop, its bytes)
     for f in files[:DROP_MOST]:
         rel = os.path.relpath(f, src).replace(os.sep, "/")
-        why = ""
+        why, data = "", None
         if os.path.islink(f) or rel.startswith("../") or "/../" in "/" + rel or "/." in "/" + rel:
             why = "not a plain file inside the folder"
+        elif rel.lower().endswith(DROP_PICTURES + DROP_SOUNDS):
+            if not rel.startswith(DROP_BINARY_ROOT):
+                why = "a picture or a sound goes under mods/"
+            else:
+                to, data, why = drop_binary(f, rel, wl)
         elif not rel.startswith(DROP_ROOTS):
             why = "its path is not under mods/base/ or docs/"
         elif rel.startswith(DROP_GENERATED):
             why = "a generator writes that folder (tools/make_*.py): change the script"
         elif not rel.lower().endswith(DROP_KINDS):
-            why = "not data or a document (.json, .md, .txt): a script, scene or picture is not pushed unread"
+            why = "not data, a document, a picture or a sound: a script, scene or shader is not pushed unread"
         elif os.path.getsize(f) > MAX_BYTES:
             why = "bigger than 1 MB"
         else:
@@ -395,17 +468,21 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
                         why = "its JSON does not parse"
         if why:
             bad.append((f, rel, why))
-        elif git(root, "status", "--porcelain", "--", rel)[1]:
+            continue
+        if data is None:
+            to, data = rel, open(f, "rb").read()
+        if [l for l in git(root, "status", "--porcelain", "--", to)[1].split("\n") if l and not l.startswith("warning:")]:   # (a folder not there yet is a warning, not a change)
             wait += 1                      # somebody's uncommitted work is at that path: not ours to overwrite
         else:
-            good.append((f, rel))
+            good.append((f, to))
+            lands[to] = (rel, data)
 
-    def put(f, rel):
-        """Put the file in place; what was there, to put back (None: nothing was)."""
-        to = os.path.join(root, rel)
+    def put(f, to_rel):
+        """Put the file in place (a poster as the PNG made of it); what was there, to put back (None: nothing was)."""
+        to = os.path.join(root, to_rel)
         old = open(to, "rb").read() if os.path.exists(to) else None
         os.makedirs(os.path.dirname(to), exist_ok=True)
-        shutil.copyfile(f, to)
+        open(to, "wb").write(lands[to_rel][1])
         return old
 
     def back(rel, old):
@@ -442,6 +519,7 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
                         back(rel, old)
                         bad.append((f, rel, why))
     for f, rel, why in bad:                    # out of the way, with a line saying the kind of fault
+        rel = lands.get(rel, (rel,))[0]
         to = os.path.join(root, ".test", "gemini_rejected", rel)
         os.makedirs(os.path.dirname(to), exist_ok=True)
         os.replace(f, to)
@@ -463,7 +541,7 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
         git(root, "reset", "-q", "--", *paths)
         return 1, "git would not commit the drop (%s)" % out.split("\n")[-1][:120]
     for f, rel in passed:
-        to = os.path.join(root, ".test", "gemini_pushed", rel)
+        to = os.path.join(root, ".test", "gemini_pushed", lands[rel][0])
         os.makedirs(os.path.dirname(to), exist_ok=True)
         os.replace(f, to)
     if new:
@@ -615,6 +693,46 @@ def selftest(broken):
         drop(root, stand_in, lambda: False, lambda r: set())
         ok("the drop: a bad change to a file already there is undone", "Morning" in open(os.path.join(root, "mods", "base", "talk", "barks.json")).read()
            and git(root, "status", "--porcelain", "--", "mods")[1] == "")
+        try:                                       # pictures and sound
+            from PIL import Image
+        except ImportError:
+            Image = None
+            print("  --   no Pillow here: the drop's picture verdicts are NOT run")
+        def give_b(rel, raw):
+            os.makedirs(os.path.dirname(os.path.join(dsrc, rel)), exist_ok=True)
+            open(os.path.join(dsrc, rel), "wb").write(raw)
+        give_b("mods/base/sounds/horn.wav", b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 24)
+        give_b("mods/base/sounds/fake.ogg", b"MZ\x90\x00 a program")
+        give_b("mods/base/sounds/tag.wav", b"RIFF\x24\x00\x00\x00WAVELIST" + (WINHOME + "\\take1").encode())
+        give_b("docs/shot.png", b"\x89PNG\r\n\x1a\n")
+        if Image:
+            def pic(rel, size, kind, **kw):
+                os.makedirs(os.path.dirname(os.path.join(dsrc, rel)), exist_ok=True)
+                Image.new("RGB", size, (200, 40, 40)).save(os.path.join(dsrc, rel), kind, **kw)
+            ex = Image.Exif()
+            ex[0x013B] = "Quimby"              # Artist
+            pic("mods/base/ads/posters/wide.jpg", (3061, 1312), "JPEG", exif=ex)
+            pic("mods/base/ads/posters/tall.jpg", (1664, 2496), "JPEG")
+            pic("mods/base/textures/wall.jpg", (64, 32), "JPEG", exif=ex)
+            give_b("mods/base/textures/liar.png", open(os.path.join(dsrc, "mods", "base", "textures", "wall.jpg"), "rb").read())
+        rc, said = drop(root, stand_in, lambda: False, lambda r: set())
+        tree = git(origin, "ls-tree", "-r", "--name-only", "main")[1].split("\n")
+        ok("the drop: a sound that is one is pushed; one that is not, and one with a folder in a tag, are rejected",
+           "mods/base/sounds/horn.wav" in tree and "mods/base/sounds/fake.ogg" not in tree and "mods/base/sounds/tag.wav" not in tree
+           and os.path.exists(os.path.join(rej, "mods", "base", "sounds", "tag.wav.note.txt")))
+        ok("the drop: a picture outside mods/ is rejected", "docs/shot.png" not in tree and os.path.exists(os.path.join(rej, "docs", "shot.png")))
+        if Image:
+            def size_of(rel):
+                p = os.path.join(root, *rel.split("/"))
+                return Image.open(p).size + (Image.open(p).format,) if os.path.exists(p) else None
+            ok("the drop: a wide poster .jpg lands as a 960 x 320 .png, a tall one as 400 x 600",
+               size_of("mods/base/ads/posters/wide.png") == (960, 320, "PNG") and size_of("mods/base/ads/posters/tall.png") == (400, 600, "PNG")
+               and "mods/base/ads/posters/wide.png" in tree and "mods/base/ads/posters/wide.jpg" not in tree)
+            wall = os.path.join(root, "mods", "base", "textures", "wall.jpg")
+            ok("the drop: another picture keeps its kind and size and loses what was written beside the pixels",
+               size_of("mods/base/textures/wall.jpg") == (64, 32, "JPEG") and not Image.open(wall).getexif() and b"Quimby" not in open(wall, "rb").read())
+            ok("the drop: a picture that is not the kind its name says is rejected", "mods/base/textures/liar.png" not in tree)
+            ok("the drop: a poster's original is kept under its own name", os.path.exists(os.path.join(root, ".test", "gemini_pushed", "mods", "base", "ads", "posters", "wide.jpg")))
         give("docs/later.md", "# Later\n")
         open(os.path.join(root, "RED"), "w").write("x")
         rc, said = drop(root, stand_in, lambda: False, lambda r: set())

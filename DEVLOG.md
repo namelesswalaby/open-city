@@ -65496,6 +65496,31 @@ walaby asked for it: "Add a zero-token step to tools/watch.ps1 (like play_pass.p
 
 **Backlog.** `mod_docs` D1 red since Iteration 606 (`together`, `party_size` want a row in their README): the Mac's, said to walaby. Jobs asked for with this (the bus's side, `docs/people.md` Jobs 4 to 7) were already queued as items 449 and 451 to 454; Job 13 landed as Iteration 607.
 
+## Windows 223 (2026-12-11 05:06): the drop folder takes pictures and sound, and makes a dropped poster the PNG the adverts read
+*Written by Claude, on the PC.*
+
+walaby: "Widen tools/pc_relay.py --drop to also allow .png, .jpg, .ogg, and .wav under mods/ (converting any dropped poster .jpg to 960x320 wide or 400x600 tall .png if core/ads.gd expects .png, while keeping .gd, .tscn, and .gdshader blocked)".
+
+**What changed** (`tools/pc_relay.py`, `--drop`; its top comment has the whole of it).
+- `.png`, `.jpg`, `.ogg` and `.wav` are taken anywhere under `mods/`, 8 MB at most, if the file is the kind its name says (a picture is opened; a sound's first bytes are read). Scripts, scenes, shaders and every kind not named stay refused.
+- A picture is written again from its pixels (Pillow), so EXIF and comments are not pushed. A sound's bytes are read by `tools/privacy.py`'s rules as a text's lines are, which catches a folder or a private word in a tag.
+- A poster (a picture under a mod's `ads/`) lands as the PNG `core/ads.gd` reads (`mods/base/ads/README.md`): 960 x 320 if wider than tall, 400 x 600 if not, `x.jpg` as `x.png`. **The whole picture is kept.** My first version scaled to cover and cropped the middle; on the first real poster (3061 x 1312, which is 2.33 : 1 in a 3 : 1 frame) that cut the town's name off the bottom, so the picture is fitted whole and the room left at the sides is a blur of itself.
+- A mend to Windows 222: a file for a folder that did not exist yet waited for ever. git's warning about the missing folder was read as uncommitted work at that path. The selftest's new files, the first in new folders, showed it.
+- **Nobody looks at a picture or listens to a sound in this step.** That a picture shows the game alone and a sound holds nobody's voice ("walaby's privacy") is on whoever drops it; the machine cannot tell. This is walaby's choice, taken at his word.
+
+**Verified.**
+- `python tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 37 verdicts, six of them new: a real sound pushed, a program named `.ogg` and a sound with a folder in a tag rejected; a picture outside `mods/` rejected; a 3061 x 1312 poster `.jpg` landing as a 960 x 320 `.png` and a 1664 x 2496 one as 400 x 600; another picture keeping its kind and size and losing its EXIF (an artist's name written into it is not in the pushed bytes); a `.jpg` named `.png` rejected; a poster's original kept under its own name.
+- They can fail: before the mend above, four of the six were red (every file for a new folder waited). `selftest --break`: FAIL.
+- One of the four posters waiting in the drop, converted into the scratchpad and looked at: whole, its lettering sharp, 407 kB.
+
+**Not verified.**
+- Where Pillow is missing the picture verdicts are not run, and the selftest says so in a line; a dropped picture is then rejected with that reason.
+- A poster shows in the game only with a data file beside it (`mods/base/ads/<name>.json`: `picture`, `fits`, `weight`, `what`). The four waiting have none, so they will land as pictures no billboard shows yet.
+- The pictures waiting are far heavier than the game's own posters (about 400 kB each against 3 to 5 kB): not measured against the adverts' load.
+- No `.ogg` with real tags was tried, only made bytes.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
