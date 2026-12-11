@@ -2833,9 +2833,43 @@ def town_cells():
     return out
 
 
+# Item 450 (walaby, 2026-12-11 04:39, Wave 2): the city's and the mill's districts, from tools/map_sections.json's
+# sections in their claim order (a square two sections list is the first one's), each section's district by its
+# letter here. In the Plat the Statehouse Quarter's blocks (PLAT_CAPITOL, the PLAT letters) are base:capitol, the
+# rest base:downtown. The towns' letters come from TOWN_PLANS.
+CITY_DISTRICTS = [("start", "base:downtown"), ("centre", "base:downtown"), ("plat", "base:downtown"),
+                  ("north", "base:north_side"), ("north_east", "base:north_east"), ("east", "base:east_side"),
+                  ("south", "base:south_side"), ("west", "base:industry"), ("mill", "base:mill_town")]
+DISTRICT_LETTERS = {"base:downtown": "d", "base:capitol": "c", "base:north_side": "n", "base:north_east": "o",
+                    "base:east_side": "e", "base:south_side": "s", "base:industry": "i", "base:mill_town": "m"}
+PLAT_CAPITOL = "qkhC"
+
+
+def city_districts():
+    """{(i, j): district id} for the CITY_DISTRICTS sections' squares, the first claim winning."""
+    secs = {s["name"]: s for s in json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["sections"]}
+    plat = {}
+    for dj, row in enumerate(PLAT["rows"]):
+        for di, ch in enumerate(row):
+            plat[(PLAT["origin"][0] + di, PLAT["origin"][1] + dj)] = ch
+    out = {}
+    for name, district in CITY_DISTRICTS:
+        for i0, j0, i1, j1 in secs[name]["squares"]:
+            for j in range(j0, j1 + 1):
+                for i in range(i0, i1 + 1):
+                    if (i, j) in out:
+                        continue
+                    out[(i, j)] = "base:capitol" if name == "plat" and plat.get((i, j), ".") in PLAT_CAPITOL else district
+    return out
+
+
 def districts_record():
-    """The map's "districts" (mods/base/districts/README.md): one letter a square, from TOWN_PLANS."""
+    """The map's "districts" (mods/base/districts/README.md): one letter a square, from the city's sections
+    (city_districts) and TOWN_PLANS."""
     letter_at, legend = {}, {}
+    for k, district in city_districts().items():
+        legend[DISTRICT_LETTERS[district]] = district
+        letter_at[k] = DISTRICT_LETTERS[district]
     for plan in TOWN_PLANS.values():
         legend[plan["letter"]] = plan["district"]
         for k in plan_squares(plan):

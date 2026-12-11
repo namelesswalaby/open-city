@@ -27,6 +27,7 @@
     {"name": "playinfo_guest", "args": ["--host", "--map=base:region", "--host-until-alone"], "guest": ["--map=base:region", "--playinfo"], "pass": "^HOST: the last guest left", "guest_pass": "^PLAYINFO: PASS", "secs": 240, "guest_break": ["--playinfo-break=pos"]},
     {"name": "model_holes", "cmd": ["python3", "tools/model_holes.py"], "pass": "^MODEL_HOLES: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "check_bore", "cmd": ["python3", "tools/check_bore.py"], "pass": "^CHECK_BORE: PASS", "secs": 30, "break": ["--break"]},
+    {"name": "city_districts", "cmd": ["python3", "tools/check_city_districts.py"], "pass": "^CITY_DISTRICTS: PASS", "secs": 30, "break": ["--break"]},
     {"name": "check_wake", "cmd": ["python3", "tools/check_wake.py"], "pass": "^CHECK_WAKE: PASS", "secs": 30, "break": ["--break"]},
     {"name": "borg", "cmd": ["python3", "tools/check_borg.py"], "pass": "^BORG: PASS", "secs": 30, "lane": "PC", "break": ["--break"]},
     {"name": "city_name","cmd":["python3", "tools/check_city_name.py"], "pass": "^CITY_NAME: PASS", "secs": 30, "break": ["--break"]},

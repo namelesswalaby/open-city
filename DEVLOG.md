@@ -65592,6 +65592,39 @@ clamps it). Docs only; no script or data changed.
 
 **Backlog.** Unchanged; the list is `NOW.md`.
 
+## Iteration 613 (2026-12-11 05:37): the map names the city's districts and the mill's (item 450)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/make_region.py` `districts_record()` went through `TOWN_PLANS` only, so every square of
+Port Accord was in no district and items 298 and 399 (the dress, the crowd's share) did nothing in the city.
+It now reads `tools/map_sections.json` too, in claim order (`CITY_DISTRICTS`): `start`, `centre` and `plat` to
+`base:downtown` (the Plat's `q`, `k`, `h` and `C` squares, the Statehouse Quarter, to `base:capitol`), `north`
+to `base:north_side`, `north_east` to `base:north_east`, `east` to `base:east_side`, `south` to
+`base:south_side`, `west` to `base:industry`, `mill` to `base:mill_town`; a square two sections list is the
+first one's, so the two Statehouse Square halls inside `centre` stay downtown. The towns keep `q` and `f`.
+`mods/base/maps/region.json` regenerated: the record is now 144 by 139 squares from [-70, -69], 893 city
+squares (capitol 11, downtown 104, east_side 81, industry 143, mill_town 25, north_east 264, north_side 220,
+south_side 45) and the towns' 32. The map's lane, done on the Mac at walaby's word while the PC is held.
+The districts README's line saying the map names only the towns is put right.
+
+A new check, `tools/check_city_districts.py` (`city_districts` in `tools/sweep.json`): D1 every square of
+those sections carries the district `city_districts()` gives it, each district one letter; D2 the towns keep
+theirs; D3 every district named has its file.
+
+**Verified.** Parsed as JSON, `region.json` before and after differ in the `districts` record only: every
+other key is equal, no way, block, square or height moved. (Run here, the generator also writes one point of
+`avenue_south_west` as `-0.0` where the committed file has `0.0`, on unchanged code too; that line was put
+back as it was, so the diff is the record's line alone.) `python3 tools/check.py load districts dress
+alive_crowd`: PASS, 4 of 4 (load 389 `DUMP` lines, exit 0). `city_districts`: PASS; with `--break` (the
+city's letters dropped, as before this item) FAIL, D1 "893 squares ... 893 without their district".
+
+**Not verified.** How the city looks now its districts dress it (facades, colours, wear by district) is not
+seen: a look is judged on the PC. The crowd's numbers in the city's districts were not measured beyond
+`alive_crowd`, which still gives the squares it stands on their district itself.
+
+**Backlog.** Unchanged; the list is `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
