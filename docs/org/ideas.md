@@ -182,4 +182,7 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
   - One place, not a chain: a destination off the motorway. What its billboard promises (`mods/base/ads/walabys_tacos_wide.json`, in the game now): kangaroo meat tacos, 80 pumps, fireworks, jerky, open 24 hours, exit 204; its mascot a cartoon wallaby.
   - It would be the map's first filling station, which the fuel idea above wants if driving is ever to use fuel.
   - The name is his public handle and nothing else of him; the mascot is the game's own.
+  - **Walaby's Kangaroo Ranch** (walaby, 2026-12-11 13:15): "rural high-fence paddock supplying the travel center via Walaby's box trucks. Ramming the fence releases a 50 km/h bounding herd onto county roads; startled bucks deliver ragdoll kick knockbacks to players and police, and poaching/rustling triggers County Sheriff heat."
+    - What it needs that is not built: an animal as a kind of creature (there are none in the game yet), a fence that breaks, and the box lorry (a drawing of one is in `docs/art/concepts/`). The county force is rung four of the ladder (Iteration 631).
+    - First view: **later**, with the travel centre: a place, a creature and a vehicle, so several items.
   - First view: **later**: a place, behind the stage lock; the map's lane, one block as a scene, in one section.
