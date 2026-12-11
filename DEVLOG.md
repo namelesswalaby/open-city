@@ -66013,6 +66013,21 @@ walaby had five pictures made outside the repository and asked for them converte
 
 **Backlog.** Unchanged; item 471 done.
 
+## Windows 227 (2026-12-11 12:05): a Borg 220 billboard, redrawn: the game's own black extended cab
+*Written by Claude, on the PC.*
+
+The billboard held in Windows 226 is discarded at walaby's word, and a redrawn one is in: a low-poly extended-cab pickup in gloss black on slate, with the model's name. (The two files were pushed a few minutes before this entry, in the commit before it: the entry's write failed once on this machine and the commit went without it.)
+
+**What changed** (new files only).
+- `mods/base/ads/posters/borg_220_road_wide.png`, 960 by 320: the middle three quarters of a 4 : 1 drawing. The graphic sits wholly inside (measured: it spans 647 to 3467 of 4096 across, the cut keeps 512 to 3584), so no letter is cut and there are no blurred bands.
+- `mods/base/ads/borg_220_road_wide.json`: the form of `omni_mart_wide.json` (`picture`, `fits` wide, `weight` 1, `what`), with no `written_by`, so `tools/make_posters.py` leaves it alone.
+
+**Verified.** The load check: 389 `DUMP` lines, no `ERROR`, exit 0, no other copy of the game running. `python tools/mod_docs.py`: PASS. The fitted picture looked at.
+
+**Not verified.** Not seen on a roadside frame in the game: walaby's eye, on the PC.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
