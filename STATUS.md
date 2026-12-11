@@ -1,8 +1,8 @@
-Written 2026-12-11 10:32 by `tools/manage.py` from `origin/main` (f835c29), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:34 by `tools/manage.py` from `origin/main` (7713988), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:32
+ROUNDS: 4 at 2026-12-11 10:34
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 71.9% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -60,7 +60,7 @@ ROUNDS: 4 at 2026-12-11 10:32
 
 - **Mac** · Bea · A portal never comes up beside a road: the buried box runs on under it (walaby, 2026-12-11 06:33, a ... · since 10:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2406 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2408 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -72,7 +72,7 @@ ROUNDS: 4 at 2026-12-11 10:32
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 83 KB at the last look (2026-12-11 04:34); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 102 KB at the last look (2026-12-11 10:34); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
 **The sweep:** at Iteration 609 (36e8695), 410 of 434 passing, 171 min; **went red: `hours_people`, `playinfo`, `weathers_bolt`, `wreck`**; also red: `arrive`, `churn`, `country`, `crowd_cap`, `goreplaces`, `helland`, `hours`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `quarry_station`, `runabout_frames`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`; flaky (failed once, passed again): `fare_gates`, `homelife`, `metropeople`, `walkabout`, `walkabout_rain`; now sweeping d0ed086.
 
@@ -104,6 +104,7 @@ ROUNDS: 4 at 2026-12-11 10:32
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:34 · Iteration 620 (2026-12-11 10:33): the Ditch Line's south-west portal moved off the Plat's  · the Mac (builder)
 - 10:20 · Iteration 619 (2026-12-11 10:19): the Ditch Line's portal: hole off the street, a slot and · the Mac (builder)
 - 09:56 · Iteration 618 (2026-12-11 09:57): contributing green again: four tools and seven checks na · the Mac (builder, the sweep covers it)
 - 09:54 · Iteration 617: hours green again: the together curve stops at 23 (item 468) · the Mac (builder)
@@ -174,9 +175,9 @@ ROUNDS: 4 at 2026-12-11 10:32
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:20", "rate": 0.0664, "share": 9.19, "source": "measured from 449 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 18.45, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:31)
+## Process (today since 00:00, measured to the newest commit, 10:32)
 
-- **Mac**: 158 min idle with an item it may take in the queue, of 632 min watched (longest 149 min, from 07:19); 434 min idle in all
+- **Mac**: 158 min idle with an item it may take in the queue, of 633 min watched (longest 149 min, from 07:19); 434 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
