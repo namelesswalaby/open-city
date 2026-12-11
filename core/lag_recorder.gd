@@ -355,6 +355,10 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 	r["doing"] = ""
 	if dog != null and (break_said or Time.get_ticks_usec() - int(dog.get("doing_usec")) <= int(float(conf["doing_secs"]) * 1000000.0)):
 		r["doing"] = str(dog.doing)      # (item 422: only what was said within doing_secs; the last thing said hours ago is not what the game was doing)
+	# Nothing said: the city's block work of this frame or the last (this runs first in the frame), so a slow piece names itself.
+	var city = main.get("city")
+	if str(r["doing"]) == "" and city != null and city.get("frame_log") != null and int(city.frame_logged) >= Engine.get_process_frames() - 1 and not city.frame_log.is_empty():
+		r["doing"] = "block work: " + ", ".join(city.frame_log)
 	var usual := PackedStringArray()
 	for key in USUAL:
 		if _usual.has(key):
@@ -688,7 +692,17 @@ func cause(r: Dictionary) -> String:
 		bits.append("the city building squares (%s waiting%s)" % [r.get("squares_waiting", 0), (", this session " + str(r["kept_city"])) if str(r.get("kept_city", "")) != "" else ""])
 	var physics := float(r.get("physics_ms", 0))
 	var process := float(r.get("process_ms", 0))
-	if physics > frame * 0.4:
+	# A hitch's own steps, measured live in its frame: the monitor's physics_ms is the frame before's (item 437).
+	if str(r.get("kind", "hitch")) == "hitch" and str(r.get("steps", "")) != "" and not break_steps:
+		var n := int(r.get("steps", 0))
+		var scripts_ms := n * float(r.get("step_scripts_ms", 0))
+		var engine_ms := n * float(r.get("step_engine_ms", 0))
+		if scripts_ms + engine_ms > frame * 0.4:
+			if scripts_ms >= engine_ms:
+				bits.append("physics scripts (%.0f ms over %d steps, the worst %.0f ms)" % [scripts_ms, n, float(r.get("step_worst_scripts_ms", 0))])
+			else:
+				bits.append("physics engine (%.0f ms over %d steps, %s bodies awake)" % [engine_ms, n, r.get("bodies_awake", 0)])
+	elif physics > frame * 0.4:
 		bits.append("physics (%.0f ms, %s bodies awake)" % [physics, r.get("bodies_awake", 0)])
 	if process > frame * 0.4:
 		bits.append("the game's scripts (%.0f ms)" % process)

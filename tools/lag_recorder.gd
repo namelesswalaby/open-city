@@ -59,7 +59,7 @@ extends Node
 ##      minute standing there the header's districts are not "no district seen". `--lagrec-break=said` (the
 ##      three as before): L16 FAILS.
 
-const CHECKS := 16
+const CHECKS := 17
 
 var main: Node
 var failed := 0
@@ -244,6 +244,7 @@ func run(m: Node) -> void:
 	_made_file(rec)
 	_sessions(rec)
 	_said(rec)
+	_late(rec)
 	_end()
 
 
@@ -281,6 +282,29 @@ func _said(rec: Node) -> void:
 	var header: String = rec._district_words()
 	var district_ok := at != Vector3.INF and named != "" and (here == "" or not header.begins_with("no district"))
 	_check(cause_ok and doing_ok and district_ok, "L16 no square waiting: '%s'; 3 waiting: '%s' (%s); a doing 10 s old '%s', one just said '%s' (%s); a grid square at %s is '%s', the player at %s is '%s', the header says '%s' (%s)" % [calm_says, busy_says, cause_ok, stale.get("doing"), fresh.get("doing"), doing_ok, at, named, p.global_position.snapped(Vector3.ONE), here, header, district_ok])
+
+
+## L17 (item 437): walaby's 0.593 hitch, a 614 ms step that was all scripts, was blamed on draw calls: the
+## monitor's physics_ms is the frame before's, so the cause reads the row's own steps instead; and a hitch
+## with nothing said names the city's block work of that frame.
+func _late(rec: Node) -> void:
+	var hitch := {"frame_ms": 631.0, "physics_ms": 8.0, "process_ms": 12.0, "draw_calls": 1227, "bodies_awake": 4, "squares_waiting": 0, "squares_read": 0,
+		"steps": 2, "step_scripts_ms": 307.0, "step_engine_ms": 1.0, "step_worst_ms": 614.0, "step_worst_scripts_ms": 613.0, "usual": "draw_calls=600"}
+	var says: String = rec.cause(hitch)
+	var eng := hitch.duplicate()
+	eng["step_scripts_ms"] = 1.0
+	eng["step_engine_ms"] = 300.0
+	var says_eng: String = rec.cause(eng)
+	var city = main.city
+	city.frame_log = ["house 30"]
+	city.frame_logged = Engine.get_process_frames()
+	main.watchdog.doing = ""
+	var row: Dictionary = rec._row("hitch", 100.0, 10.0)
+	var named := str(row.get("doing")).contains("house 30")
+	city.frame_log = []
+	city.frame_logged = -1
+	_check(says.contains("physics scripts") and says_eng.contains("physics engine") and named,
+		"L17 a 631 ms hitch whose steps were scripts: '%s'; engine: '%s'; an empty doing names the block work: '%s' (%s)" % [says, says_eng, row.get("doing"), named])
 
 
 ## L15: what a physics step is made of, in the rows and in the report.

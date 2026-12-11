@@ -339,11 +339,14 @@ static func clear_of(city, pts: Array, clear: float, home_clear: float, homes: A
 
 # --- what is built near the camera ---
 
+const BUILDS_PER_PASS := 2
+
 func _process(delta: float) -> void:
 	_tick -= delta
 	if _tick > 0.0:
 		return
 	_tick = 0.5
+	var made := 0
 	var cam := get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
 	for i in frames.size():
@@ -351,7 +354,11 @@ func _process(delta: float) -> void:
 		var far := float(kinds.get(str(f["kind"]), {}).get("seen_to", 900.0))
 		var d := Vector2(eye.x - f["at"].x, eye.z - f["at"].z).length()
 		if d < far and not built.has(i):
+			if made >= BUILDS_PER_PASS:      # (item 437: each new poster may read and mipmap a PNG; the rest wait for the next frame, not the next half second)
+				_tick = 0.0
+				continue
 			build(i)
+			made += 1
 		elif d > far + 60.0 and built.has(i):
 			built[i].queue_free()
 			built.erase(i)

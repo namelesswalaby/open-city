@@ -64900,6 +64900,21 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** Unchanged.
 
+## Iteration 596 (2026-12-10 20:14): the lag recorder reads a hitch's own physics steps; the adverts build two posters a frame (item 437)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's play of 0.593 had a 614 ms step that was all scripts, blamed on 1227 draw calls.
+- Cause held. `Performance.TIME_PHYSICS_PROCESS` (`physics_ms`) is the frame before's when the recorder reads it, so a hitch's `cause()` saw about 8 ms. I reproduced it first with a new check, L17 in `tools/lag_recorder.gd`. A 631 ms row with 2 steps of 307 ms scripts was blamed on "draw calls 1227".
+- `cause(r)` (`core/lag_recorder.gd`): for a hitch row with step columns, it now uses `steps * step_scripts_ms` and `steps * step_engine_ms` from the row's own frame. It says "physics scripts (N ms over S steps, the worst W ms)" or "physics engine (...)". Slow-second rows and `--lagrec-break=steps` keep the old `physics_ms` reading.
+- When nothing was said (`doing` empty), `_row` now fills `doing` with the city's `frame_log` ("block work: piece ms, ..."), if it was logged this frame or the last. `core/city.gd` is only read.
+- `core/ads.gd`: at most 2 new posters are built per pass (`BUILDS_PER_PASS`). If more wait, the next frame continues instead of the next half second. The patch's "1 uncached" refinement is not done: it caps builds, not PNG loads.
+
+**Verified.** `load`: 389 DUMP lines, exit 0. `lagrec`: PASS with L17 (CHECKS is now 17). `lagrec --break=lagrec` turns L17 red, as the old text did. `ads`: 16 verdicts, 0 failed.
+
+**Not verified.** No play run with real posters, so the hitch size of the ads change is not measured. The ads cap has no check of its own that can fail. The `frame_log` in a real hitch has not been seen.
+
+**Backlog.** An ads check counting builds per frame. Measure a poster build with a profiler.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
