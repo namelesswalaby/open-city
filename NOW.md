@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 453: `docs/people.md` Job 6: the `errand` slot and the first street errands (walaby, 2026-12-11 04:39, Wa ... · the files its item names · since 2026-12-11 06:28
 
 ## Queue for the Mac (Claudia), in order
 
@@ -61,7 +60,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-453. [bea] **`docs/people.md` Job 6: the `errand` slot and the first street errands** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 6 as section 11 has it: the single `errand` slot (`{name, steps, i, since}`, stepped every 0.5 s, staggered by resident number, dropped at once on any reaction, a `give_up` time a step) and its data: `looks_in_shop`, `carries_shopping` (pose `carry`), `stands_about`, `outside_pub` in opening hours. **`mods/base/people/errands.json` already exists** and means something else (item 292: where walkers go, `core/walk_net.gd`); do not overwrite it: add to it under a key of its own or take another file name, and say which in the DEVLOG. Someone frightened inside a shop goes to the `doorway` first. `CROWD_CAP` must hold. `tools/people_errands.gd`, host and guest, in `tools/sweep.json`, with a made fault (`tools/errands.gd` is item 292's check and stays).
 
 454. [bea] **`docs/people.md` Job 7: barks over the head, on host and guest** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 7 as section 11 has it: `mods/base/talk/barks.json` and rate-held text over the head (at most 1 bark a person in 8 s, at most 1 within a player's 22 m earshot in 3 s, the nearest first), sent to guests in earshot, for `aimed_at`, `gun_seen`, `car_close`, `bumped`, `body_found`, `friend_hurt`, `person_fights`, and a greeting between passing residents who `knows` each other. An event whose job has not landed is left in the data and noted. Update `mods/base/talk/README.md` so `mod_docs` stays green. `tools/barks.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
