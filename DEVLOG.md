@@ -66068,6 +66068,21 @@ The billboard held in Windows 226 is discarded at walaby's word, and a redrawn o
 
 **Backlog.** Unchanged.
 
+## Iteration 630 (2026-12-11 12:48): S and the left trigger are the brakes at speed, not only the engine pushing back (item 475)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby (2026-12-11 11:43, to the PC's chat): braking at speed, on the pad's left trigger or the keyboard, "feels mushy/dead — the car coasts far too long instead of biting and decelerating briskly".
+- **What the numbers showed** (measured first, by the new check, with the old way): the trigger's value reaches the car whole (1.00 at full pull, the same as the key), so the way in is not bent by a dead zone or curve. But in a car, S and LT are only `throttle -1`: the engine pushing backward. The car's brakes were never used. Space went to the handbrake, and nothing sent `in_brake`. Godot's wheels brake only while their `engine_force` is 0, so the `"brake"` in every car file did nothing under the pedal. The old way stopped the sedan from 72 km/h in **28.5 m and 2.93 s (6.8 m/s²)**. The pickup took 31.2 m, the van 35.8 m and the Borg 220 32.0 m. (The old `brakes` tool never saw this: it feeds `auto_drive`'s brake directly, which no key reaches.)
+- `core/vehicle.gd`: a new `_pedals()` sets the engine and the brakes for the host and for a guest's predicted car, in one place. While a ground car (not an aircraft, a boat or a tank) rolls forward faster than `BACK_BITE` (1 m/s), the back pedal lets the engine off and applies the brakes: all of `brake_power`, as far as the pedal is pressed. Slower than that, it is reverse, as before. W while rolling backward brakes the same way. Bikes get the same. `back_brakes = false` brings back the old way, for the made fault.
+- **Now**: the sedan from 72 km/h stops in **20.3 m and 2.10 s (9.6 m/s²)** on the key and 20.6 m on the trigger. A real car on a dry road takes some 23 to 26 m from 72 km/h with the brakes full on (about 0.8 to 0.9 g, not counting reaction time). The pickup now takes 23.8 m, the van 26.5 m and the Borg 220 29.4 m (6.6 m/s²). No vehicle file was changed: the fault was the way in, not the force.
+- `tools/stopping.gd`, a new check `stopping` (host and guest) in `tools/sweep.json`, row in `docs/testing_catalog.md`. It drives the sedan to 72 km/h, lets `auto_drive` go and holds the real pedal: once `Input.action_press("drive_back")`, once a joypad motion event on the left trigger through the InputMap's dead zone and the `trigger` curve. The car must stop within 25 m, with the wheel brakes on and the engine off, and still held it must back up. The guest does the same on its own predicted sedan. The pickup, the van and the Borg 220 are printed, not judged. Made fault `--stopping-break=pedal`.
+
+**Verified.** `load` PASS (389 `DUMP`, exit 0). `stopping` PASS (15 verdicts, the guest's 4 among them). With `--break=stopping` it FAILs 5: the sedan's key and trigger give 28.5 and 28.8 m with wheel brake 0.0 and engine -3200 N, and the guest's copy gives the same. `handbrake` PASS (24), `wheelie` PASS (23: S still puts a wheelie down), `takecar` PASS, `traffic` PASS (traffic backs up from standing, so the change does not reach it).
+
+**Not verified / not done.** How it feels is walaby's to judge on the PC, with the pad. The guest's own copy stopped in about 20 m under both the old and the new way, so the guest's distance alone does not show the fault; its brakes-on verdict does. Part pedal was not measured: half the trigger now gives half the brakes. The Borg 220, at 6.6 m/s², is the softest of the four; if walaby still finds it soft, raise its `"brake"` (one car, one commit). There is no check named `drive` in `tools/sweep.json`; `takecar` and `traffic` were run in its place.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

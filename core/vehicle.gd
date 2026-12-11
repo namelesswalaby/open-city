@@ -228,6 +228,13 @@ var in_steer := 0.0
 var stick_speed := 0.0            # how fast in_steer has been moving (travel a second; a key's jump does not count): the wheels follow it (core/controls.gd, "steering")
 var _last_steer := 0.0
 var in_brake := 0.0
+## S or the left trigger is one pedal, "brake, reverse" (item 475): while the car rolls forward faster
+## than BACK_BITE it is the brakes, all of brake_power as far as it is pressed, and the engine is let
+## off (Godot's wheel brakes only while its engine_force is 0); slower, it is reverse. W rolling
+## backward is the brakes the same way. Before, it was only the engine pushing backward, about a
+## third of the brakes: a sedan from 72 km/h took some 70 m to stop. False: that old way (a test's fault).
+var back_brakes := true
+const BACK_BITE := 1.0            # m/s along the car: under it the pedal is the engine again
 var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the back wheels and lets them slide)
 ## The handbrake, from the vehicle file's "handbrake" (false = it has none; aircraft and tanks have none):
 ##   "handbrake": { "force": 30,     brake on each back wheel while it is pulled (enough to lock them)
@@ -2000,8 +2007,7 @@ func _physics_process(delta: float) -> void:
 	_rest = 0
 	if sleeping:                          # (a sleeping body does not feel its own engine's push)
 		sleeping = false
-	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
-	brake = in_brake * brake_power
+	_pedals()
 	_hand(delta)
 	steering = move_toward(steering - _kerb_given, _steer_want(delta) * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
@@ -2021,6 +2027,19 @@ func _physics_process(delta: float) -> void:
 		_fly(maxf(in_throttle, 0.0), in_pitch, in_steer)
 	if not boat.is_empty():
 		_float(in_throttle if in_brake <= 0.0 else -in_brake, in_steer, delta)
+
+
+## The pedals, every physics step a driver drives (on the host, and on a guest for the car it
+## drives): the engine and the brakes from in_throttle and in_brake (back_brakes, above).
+func _pedals() -> void:
+	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
+	brake = in_brake * brake_power
+	if not back_brakes or not fly.is_empty() or not boat.is_empty() or not tank.is_empty():
+		return
+	var rolling := linear_velocity.dot(global_basis.z)
+	if (in_throttle < 0.0 and rolling > BACK_BITE) or (in_throttle > 0.0 and rolling < -BACK_BITE):
+		engine_force = 0.0
+		brake = maxf(brake, absf(in_throttle) * brake_power)
 
 
 ## A boat's wake and spray, a stand-in: white flecks thrown up behind the stern while it moves
@@ -3068,8 +3087,7 @@ func _guest_step(delta: float) -> void:
 	in_steer = _want.y
 	in_brake = _want.z
 	in_hand = _want_hand
-	engine_force = in_throttle * engine_power * float(Rules.get_value("base:vehicle_power", 1.0))
-	brake = in_brake * brake_power
+	_pedals()
 	_hand(delta)
 	steering = move_toward(steering - _kerb_given, _steer_want(delta) * _steer_limit(), _steer_rate(delta))
 	_kerb_kick(delta)
