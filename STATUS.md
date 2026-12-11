@@ -1,9 +1,9 @@
-Written 2026-12-11 18:47 by `tools/manage.py` from `origin/main` (a838e40), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 18:54 by `tools/manage.py` from `origin/main` (3da82d1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 18:47
-- **The week is forecast over the budget** (all models: 91.0% spent at 78.3% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-11 18:54
+- **The week is forecast over the budget** (all models: 92.0% spent at 78.3% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -58,7 +58,7 @@ ROUNDS: 2 at 2026-12-11 18:47
 
 - **Mac** · Bea · The perimeter, land off the road: a warning at the treeline, then a rush out of the trees (walaby, ... · since 18:34
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2901 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2908 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -98,7 +98,7 @@ ROUNDS: 2 at 2026-12-11 18:47
 - The sweep: `robots` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^ROBOTS: PASS, 1 wanted; ROBOTS: FAIL
 - The sweep: `tighten` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^TIGHTEN: PASS, 1 wanted; TIGHTEN: FAIL (4) pavement 4, water 0, rail 0, junction counts 0
 - The sweep: `walkabout_rain` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 39 h, `crowd_cap` 39 h, `helland` 39 h, `jshape` 39 h, `junctionsolid` 39 h, `kerbs` 39 h, `landsolid` 39 h, `lanes` 39 h, `lines` 39 h, `squarejoins` 39 h, `station_lanes` 39 h, `twocopy` 39 h, `ways_region` 39 h, `country` 25 h, `goreplaces` 15 h, `quarry_station` 15 h, `wreck` 11 h, `blaze` 7 h, `cutlip` 7 h, `lore` 7 h, `places` 7 h, `portlessons_sound` 7 h, `ahead` 4 h, `check_earth` 4 h, `churn` 4 h, `hours_people` 4 h, `sound_files` 4 h, `sounds` 4 h, `walkabout` 4 h, `weathers_grip` 4 h, `baketitle` 1 h, `bus` 1 h, `cartable` 1 h, `contributing` 1 h, `robots` 1 h, `tighten` 1 h, `walkabout_rain` 1 h
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 39 h, `crowd_cap` 39 h, `helland` 39 h, `jshape` 39 h, `junctionsolid` 39 h, `kerbs` 39 h, `landsolid` 39 h, `lanes` 39 h, `lines` 39 h, `squarejoins` 39 h, `station_lanes` 39 h, `twocopy` 39 h, `ways_region` 39 h, `country` 25 h, `goreplaces` 16 h, `quarry_station` 16 h, `wreck` 11 h, `blaze` 8 h, `cutlip` 8 h, `lore` 8 h, `places` 8 h, `portlessons_sound` 8 h, `ahead` 4 h, `check_earth` 4 h, `churn` 4 h, `hours_people` 4 h, `sound_files` 4 h, `sounds` 4 h, `walkabout` 4 h, `weathers_grip` 4 h, `baketitle` 1 h, `bus` 1 h, `cartable` 1 h, `contributing` 1 h, `robots` 1 h, `tighten` 1 h, `walkabout_rain` 1 h
 
 ## In hand
 
@@ -107,6 +107,7 @@ ROUNDS: 2 at 2026-12-11 18:47
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:54 · Iteration 639 (2026-12-11 18:54): the perimeter, land off the road: a warning at the treel · the Mac (builder)
 - 18:33 · Iteration 638 (2026-12-11 18:33): the 15 m grey spike from a damaged Borg 220 cannot be ma · the Mac (builder)
 - 18:23 · Iteration 637 (2026-12-11 18:22): rung seven's force: the streets clear, then androids are · the Mac (builder)
 - 18:18 · Windows 234 (2026-12-11 18:18): a changing poster on one bus shelter · the PC (builder)
@@ -174,30 +175,30 @@ ROUNDS: 2 at 2026-12-11 18:47
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $57.79
+- Bea (opus, mac): $60.11
 - Bea (sonnet, mac): $0.79
 - Dot (sonnet, mac): $0.10
-- In all: $58.68, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $61.01, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 91.0% used (last reading 2026-12-11 18:34); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 9.0% ($58.68); rate 0.069% a dollar, measured from 470 readings.
+- Weekly, all models: about 92.0% used (last reading 2026-12-11 18:54); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 10.0% ($61.01); rate 0.069% a dollar, measured from 471 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 91.0% of the week spent at 78.3% of it gone; at this pace the week ends at 116%.
+- Pace, all models: 92.0% of the week spent at 78.3% of it gone; at this pace the week ends at 117%.
 - Pace, Fable: 7.0% of the week spent at 78.3% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 18:34", "rate": 0.0692, "share": 9.19, "source": "measured from 470 readings", "spent": 9.0, "start_week": 1.0, "usd_today": 58.68, "week": 91.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 18:54", "rate": 0.0694, "share": 9.19, "source": "measured from 471 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 61.01, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:37)
+## Process (today since 00:00, measured to the newest commit, 18:47)
 
-- **Mac**: 313 min idle with an item it may take in the queue, of 1117 min watched (longest 149 min, from 07:19); 589 min idle in all
+- **Mac**: 313 min idle with an item it may take in the queue, of 1128 min watched (longest 149 min, from 07:19); 589 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (32 of 32 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (33 of 33 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -231,6 +232,7 @@ Sessions that ended without a landed entry (32 of 32 builder and architect sessi
 - Mac, 17:26-17:47, builder: Rung seven has no arrest and never cools
 - Mac, 17:49-18:23, builder: Rung seven's force: the streets clear, then androids are put down out of sight
 - Mac, 18:24-18:34, builder: A grey polygon about 15 m long shoots sideways from a damaged Borg 220
+- Mac, 18:34-18:54, builder: The perimeter, land off the road: a warning at the treeline, then a rush out of ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
