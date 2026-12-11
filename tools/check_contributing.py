@@ -55,7 +55,7 @@ def own_switch(check):
 
 def main(argv):
     broken = next((a.split("=", 1)[1] for a in argv[1:] if a.startswith("--break=")), "")
-    doc = read("CONTRIBUTING.md")
+    doc = "\n".join(read(p) for p in ("CONTRIBUTING.md", "docs/testing_catalog.md", "docs/watcher_ops.md"))
     tools = sorted(f for f in os.listdir(os.path.join(ROOT, "tools"))
                    if not f.endswith(".uid") and f != "__pycache__" and not f.startswith("."))
     checks = json.loads(read("tools/sweep.json"))["checks"]

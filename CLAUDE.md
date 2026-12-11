@@ -222,7 +222,7 @@ back here on walaby's word. What still binds a session today:
 
 ## Testing
 
-The commands are in `CONTRIBUTING.md` ("Checking a change"). What to hold to:
+The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hold to:
 
 - **Reds come before new work** (walaby, 2026-12-09, agreeing `docs/org/plan.md`). A red check's item never sits below a
   new-work item, nor in "Waiting". It has three ways out: mended; retired, with a DEVLOG line saying why;

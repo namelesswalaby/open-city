@@ -65449,6 +65449,17 @@ the `docs/people.md` table measured again with a guest in the crowd.
 **Backlog.** Item 440 is done; the pre-reset sprint's list is empty. Parked item 435 holds the rest of the
 card (the second layer, the HUD bars) for after the week's reset.
 
+## Iteration 609 (2026-12-11 04:41): CONTRIBUTING.md slimmed, its test table and watcher notes moved (item 447)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `CONTRIBUTING.md` went from 1002 to 440 lines. "Checking a change" and "Every tool and check, in a line" moved whole to `docs/testing_catalog.md`; "The watcher (`tools/watch.sh`)" moved whole to `docs/watcher_ops.md`. A short router section in `CONTRIBUTING.md` says what is where. `tools/check_contributing.py` reads the three files together. Pointers mended: `CLAUDE.md` (Testing), `tools/check.sh`, and the builder brief in `tools/watch.sh`.
+
+**Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS` (571 tools, 440 sweep checks). `--break=R1` to `--break=R9` each print `FAIL` (R8 with 2 faults, the rest 1).
+
+**Not verified.** No game run: no script of the game changed. `bash -n tools/watch.sh` was not run (refused here). Other docs that say "see CONTRIBUTING.md" about checks or the watcher were not hunted through; only the headings' names were searched.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
