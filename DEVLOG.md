@@ -64881,6 +64881,25 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** PC item 423 is off the list. The `contributing` check should come back green in the next sweep, which leaves parked item 430 with `twocopy` alone.
 
+## Iteration 595 (2026-12-10 19:41): the relay mirrors a file a script, and the PC's Play pass queues no session
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A follow-up to Iteration 594, on walaby's word, before he starts the PC's watcher.
+
+- **`tools/pc_relay.py --mirror`** no longer writes one 3.7 MB `.test/gd_mirror.md` (too big for the folder's reader to take whole, and sent again in full on every commit). It keeps `.test/gd_mirror/` in step with HEAD: one Markdown file a script at the same path (`core/person_card.gd` becomes `.test/gd_mirror/core/person_card.gd.md`), written only where its text changed, and the mirror of a deleted script is removed. The old single file is deleted if it is there. `--stage` is unchanged, its refusals kept as they are (text only, 1 MB, no links).
+- **PC item 15 is off the list** (the reading of his play photos and lag summary by a Sonnet session): tonight's lag triage of 0.593 replaces it, and he reads `.test/play/` and the street sheets himself. The PC's queue is empty.
+- **The Play pass would have queued it again** at the next new photo or slow lag file, so `tools/roles.json` has `"play_queues": false` and `tools/watch.ps1` reads it: the pass still copies and sums up into `.test/play/`, and queues nothing. This was not asked for in so many words; it is what "the PC's queue stays token-free" needs. Taking the line out brings the queuing back.
+
+**Verified.**
+- `python3 tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 17 verdicts. Changed for the new mirror (stricter: three new verdicts): a changed script is written again and the count says one; an unchanged script's file is left untouched (its time does not move); a deleted script's mirror is removed. `selftest --break`: `FAIL (4)`, as before.
+- A real run on the Mac with `--force`: 140 files, the largest (`core/main.gd.md`) about 410 KB.
+- `PS_PARSE: PASS (20 files)`, `CONTRIBUTING: PASS`, `PLAY_PASS: PASS`, `WATCHROLE: PASS`, `WATCHTURNS: PASS`. PowerShell on the Mac reads the new line of `roles.json` as false.
+
+**Not verified.** Nothing has run on the PC. The Play pass with the switch off is read, not run: no check starts the PC's watcher through a Play pass with a photo owed and shows nothing is posted. No game script changed, so the load check was not run.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

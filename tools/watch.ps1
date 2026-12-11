@@ -503,6 +503,10 @@ function Play-Pass {
     $last = ($out | Select-Object -Last 1)
     if ($DryRun -or $out.Count -gt 1 -or $last -ne $script:PlaySaid) { $script:PlaySaid = $last; $out | ForEach-Object { Say "WATCH: play: $_" } }
     if ($last -notmatch '^PLAY: owed_photos=([0-9]+) lag_rows=([0-9]+) slow=([01]) queue=1$') { return }
+    # tools/roles.json, "play_queues": false (walaby, 2026-12-10): the pass still copies and sums up, and queues no
+    # reading session; what it brought in is read from .test/play/ by its owner, with no model
+    $pq = $true; try { $pq = (Get-Content (Join-Path $RootDir "tools/roles.json") -Raw | ConvertFrom-Json).play_queues -ne $false } catch { }
+    if (-not $pq) { return }
     $photos = [int]$Matches[1]; $rows = [int]$Matches[2]; $slow = $Matches[3] -eq "1"
     $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
     $what = @(); if ($photos -gt 0) { $what += "$photos new photos in ``.test/play/photos/``" }
@@ -519,8 +523,8 @@ function Play-Pass {
 }
 
 # The Relay pass (walaby, 2026-12-10): tools/pc_relay.py, beside the Play pass, slot 1 only, at most every
-# OC_PLAY_EVERY seconds, only between sessions, no model. Out of git: the GDScript source as one Markdown file
-# in .test/ when HEAD has moved, and once the street reference from the newest videos. Into git: the text files
+# OC_PLAY_EVERY seconds, only between sessions, no model. Out of git: the GDScript source as Markdown, a file a script
+# in .test/gd_mirror/ when HEAD has moved, and once the street reference from the newest videos. Into git: the text files
 # its owner leaves in .test/to_repo/ go to staging/ and are pushed, each read by tools/privacy.py's rules first.
 $script:LastRelay = [datetime]::MinValue
 $script:RelaySaid = ""

@@ -7,10 +7,12 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
     python3 tools/pc_relay.py --mirror [--stage] [--force]
     python3 tools/pc_relay.py selftest [--break]
 
-  --mirror   out of git. When HEAD is not the commit named in `.test/gd_mirror.head`, write
-             `.test/gd_mirror.md`: every `core/*.gd` and `mods/base/scripts/*.gd`, each line numbered, as
-             one Markdown file (a reader that indexes Markdown and not GDScript can then search the
-             source). Anything `tools/privacy.py` calls private is replaced by `[private]` on the way.
+  --mirror   out of git. When HEAD is not the commit named in `.test/gd_mirror.head`, bring
+             `.test/gd_mirror/` up to date: one Markdown file a script (`core/x.gd` becomes
+             `.test/gd_mirror/core/x.gd.md`; `core/*.gd` and `mods/base/scripts/*.gd`), each line numbered,
+             so a reader that indexes Markdown and not GDScript can search the source. Only a file whose
+             text changed is written, and the mirror of a deleted script is removed. Anything
+             `tools/privacy.py` calls private is replaced by `[private]` on the way.
              On Windows it also makes the street reference once: if `.test/research/streets/manifest.json`
              is not there, and `ffmpeg` and `~/Downloads/*.mp4` are, the three newest videos give one
              still every 5 s and 3x4 contact sheets, in `.test/research/streets/`. The videos are read
@@ -88,39 +90,51 @@ def faults(text, name, wl):
 # ---------------------------------------------------------------- out of git: the mirror
 
 def mirror(root):
+    """One Markdown file a script under .test/gd_mirror/, written only where the text changed."""
     rc, head = git(root, "rev-parse", "HEAD")
     if rc != 0:
         return 1, "no HEAD to read"
     test = os.path.join(root, ".test")
-    os.makedirs(test, exist_ok=True)
+    dest = os.path.join(test, "gd_mirror")
     mark = os.path.join(test, "gd_mirror.head")
-    out = os.path.join(test, "gd_mirror.md")
     try:
-        if open(mark, encoding="utf-8").read().strip() == head and os.path.exists(out):
+        if open(mark, encoding="utf-8").read().strip() == head and os.path.isdir(dest):
             return 0, "up to date"
     except OSError:
         pass
     wl = words(root)
     files = sorted(f for pat in SOURCES for f in glob.glob(os.path.join(root, pat)))
-    parts = ["# Open City: the GDScript source, mirrored for reading\n",
-             "Commit %s. %d files. Written by `tools/pc_relay.py --mirror`; do not edit, it is written again "
-             "on the next commit.\n" % (head[:8], len(files))]
-    lines = 0
+    want, wrote = set(), 0
     for f in files:
         rel = os.path.relpath(f, root).replace(os.sep, "/")
-        parts.append("\n## %s\n\n```gdscript" % rel)
         with open(f, encoding="utf-8", errors="replace") as fh:
-            for n, line in enumerate(fh.read().split("\n"), 1):
-                parts.append("%5d  %s" % (n, scrub(line, wl)))
-                lines += 1
-        parts.append("```")
-    tmp = out + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("\n".join(parts) + "\n")
-    os.replace(tmp, out)
+            body = ["%5d  %s" % (n, scrub(line, wl)) for n, line in enumerate(fh.read().split("\n"), 1)]
+        text = "# %s\n\nMirrored by `tools/pc_relay.py --mirror`; do not edit.\n\n```gdscript\n%s\n```\n" % (rel, "\n".join(body))
+        out = os.path.join(dest, rel + ".md")
+        want.add(os.path.normpath(out))
+        try:
+            if open(out, encoding="utf-8", newline="").read() == text:
+                continue                                  # the same: not written, so not sent again
+        except OSError:
+            pass
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out + ".tmp", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.replace(out + ".tmp", out)
+        wrote += 1
+    gone = 0
+    for d, _dirs, names in os.walk(dest):                 # a script deleted: its mirror goes too
+        for n in names:
+            p = os.path.normpath(os.path.join(d, n))
+            if p not in want:
+                os.remove(p)
+                gone += 1
+    old = os.path.join(test, "gd_mirror.md")              # the one big file of Iteration 594
+    if os.path.exists(old):
+        os.remove(old)
     with open(mark, "w", encoding="utf-8") as fh:
         fh.write(head + "\n")
-    return 0, "%d files, %d lines at %s" % (len(files), lines, head[:8])
+    return 0, "%d files, %d written, %d removed at %s" % (len(files), wrote, gone, head[:8])
 
 
 def streets(root, downloads=None):
@@ -264,17 +278,25 @@ def selftest(broken):
 
         # the mirror
         rc, said = mirror(root)
-        md = os.path.join(root, ".test", "gd_mirror.md")
+        mdir = os.path.join(root, ".test", "gd_mirror")
+        md = os.path.join(mdir, "core", "a.gd.md")
+        mb = os.path.join(mdir, "mods", "base", "scripts", "b.gd.md")
         text = open(md, encoding="utf-8").read() if os.path.exists(md) else ""
-        ok("the mirror is written, both folders in it", rc == 0 and "## core/a.gd" in text and "## mods/base/scripts/b.gd" in text)
+        ok("a file a script, its path kept, both folders", rc == 0 and text.startswith("# core/a.gd\n") and os.path.exists(mb))
         ok("its lines are numbered", "    3  var n := 1" in text)
-        ok("only .gd files are in it", "notes.txt" not in text)
+        ok("only .gd files are mirrored", not os.path.exists(os.path.join(mdir, "core", "notes.txt.md")))
         ok("a home folder and a private word are scrubbed out of it", "zebedee" not in text and "quimby" not in text and "[private]" in text)
         ok("the same commit is not written twice", mirror(root)[1] == "up to date")
+        os.utime(mb, (1000000000, 1000000000))
         open(os.path.join(root, "core", "a.gd"), "a").write("var m := 2\n")
         git(root, "commit", "-q", "-am", "second")
-        mirror(root)
-        ok("a new commit is mirrored", "var m := 2" in open(md, encoding="utf-8").read())
+        rc, said = mirror(root)
+        ok("a new commit: the changed script is written again", "var m := 2" in open(md, encoding="utf-8").read() and ", 1 written, 0 removed" in said)
+        ok("and the unchanged one is left untouched", os.path.getmtime(mb) == 1000000000)
+        git(root, "rm", "-q", "mods/base/scripts/b.gd")
+        git(root, "commit", "-q", "-m", "third")
+        rc, said = mirror(root)
+        ok("a deleted script's mirror is removed", not os.path.exists(mb) and os.path.exists(md) and ", 0 written, 1 removed" in said)
 
         # the staging folder
         ok("nothing waiting, nothing done", stage(root) == (0, "nothing waiting"))
