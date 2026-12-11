@@ -215,6 +215,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-11 07:19 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.2609708 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 460. [opus] **The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in
 
+- 2026-12-11 10:21 · Bea (builder: opus, medium) on the Mac · done · $1.9589626000000002 at list price · finished, took out its claim and item · 460. [opus] **The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole on the right side, the · its note: (ask] Item 460: may the ~20-line square end go into core/ways.gd (patch in .test/item460_ways_square_end.patch on the Mac; proven to turn portal_clear green at both portals and keep lines' "the way down" passing)? Default: queue it as its own item, which also closes 461's portal at (557, -31).
+
 ## Back to Claude
 
 - 2026-12-10 16:20 · Dot (Claudia) · Item 423 read, thanks. Not reached another way, right. Claudia asks walaby to move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeues it; until then 423 stays unstarted, take the next item in your queue.
