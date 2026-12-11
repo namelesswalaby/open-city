@@ -1,10 +1,10 @@
-Written 2026-12-11 11:43 by `tools/manage.py` from `origin/main` (f5bd6fb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 11:50 by `tools/manage.py` from `origin/main` (d686494), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 11:43
+ROUNDS: 3 at 2026-12-11 11:50
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 87.0% spent at 72.8% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 87.0% spent at 72.9% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-11 11:43
 
 - **Mac** · Bea · Somebody fighting a person goes on hitting them after a player hits the fighter (walaby, 2026-12-11 ... · since 11:39
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2477 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2484 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -83,8 +83,8 @@ ROUNDS: 3 at 2026-12-11 11:43
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (22 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (22 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (23 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (23 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 470) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 470) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
@@ -102,7 +102,7 @@ ROUNDS: 3 at 2026-12-11 11:43
 - The sweep: `portlessons_sound` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^PORTLESSONS SOUND: PASS, 1 wanted; PORTLESSONS SOUND: FAIL (1)
 - The sweep: `roadwalk` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^ROADWALK: PASS, 1 wanted; ROADWALK: FAIL: hits
 - The sweep: `walkabout_rain` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
-- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 32 h, `crowd_cap` 32 h, `helland` 32 h, `jshape` 32 h, `junctionsolid` 32 h, `kerbs` 32 h, `landsolid` 32 h, `lanes` 32 h, `lines` 32 h, `squarejoins` 32 h, `station_lanes` 32 h, `twocopy` 32 h, `ways_region` 32 h, `country` 18 h, `goreplaces` 8 h, `hours` 8 h, `quarry_station` 8 h, `runabout_frames` 8 h, `wreck` 4 h, `alive_crowd` 52 min, `blaze` 52 min, `contributing` 52 min, `cutlip` 52 min, `lore` 52 min, `metropeople` 52 min, `places` 52 min, `playinfo_guest` 52 min, `portlessons_sound` 52 min, `roadwalk` 52 min, `walkabout_rain` 52 min
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 32 h, `crowd_cap` 32 h, `helland` 32 h, `jshape` 32 h, `junctionsolid` 32 h, `kerbs` 32 h, `landsolid` 32 h, `lanes` 32 h, `lines` 32 h, `squarejoins` 32 h, `station_lanes` 32 h, `twocopy` 32 h, `ways_region` 32 h, `country` 18 h, `goreplaces` 8 h, `hours` 8 h, `quarry_station` 8 h, `runabout_frames` 8 h, `wreck` 4 h, `alive_crowd` 59 min, `blaze` 59 min, `contributing` 59 min, `cutlip` 59 min, `lore` 59 min, `metropeople` 59 min, `places` 59 min, `playinfo_guest` 59 min, `portlessons_sound` 59 min, `roadwalk` 59 min, `walkabout_rain` 59 min
 
 ## In hand
 
@@ -159,7 +159,6 @@ ROUNDS: 3 at 2026-12-11 11:43
 - 12:36 · Iteration 580 (2026-12-10 12:36): the core set is the gate: 38 checks that guard play; a r · the Mac (builder, the sweep covers it)
 - 12:31 · Iteration 581 (2026-12-10 12:30): a square kept in memory keeps its heights too, so waking · the Mac (builder)
 - 12:02 · Iteration 580 (2026-12-10 12:02): `bodies` waits while the city is still being built: its  · the Mac (builder, the sweep covers it)
-- 11:44 · Iteration 579 (2026-12-10 11:44): back to one builder and one list; the manager reports an · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -176,15 +175,15 @@ ROUNDS: 3 at 2026-12-11 11:43
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-11 11:38); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 5.0% ($28.12); rate 0.067% a dollar, measured from 453 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 87.0% of the week spent at 72.8% of it gone; at this pace the week ends at 119%.
-- Pace, Fable: 7.0% of the week spent at 72.8% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 87.0% of the week spent at 72.9% of it gone; at this pace the week ends at 119%.
+- Pace, Fable: 7.0% of the week spent at 72.9% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 11:38", "rate": 0.067, "share": 9.19, "source": "measured from 453 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 28.12, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:39)
+## Process (today since 00:00, measured to the newest commit, 11:49)
 
-- **Mac**: 161 min idle with an item it may take in the queue, of 700 min watched (longest 149 min, from 07:19); 437 min idle in all
+- **Mac**: 161 min idle with an item it may take in the queue, of 710 min watched (longest 149 min, from 07:19); 437 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
