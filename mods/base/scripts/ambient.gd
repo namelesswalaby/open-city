@@ -342,6 +342,16 @@ func _physics_process(delta: float) -> void:
 	stats["drive_steps"] = int(stats.get("drive_steps", 0)) + 1
 
 
+## Item 485: within a clear-out round a player wanted at rung seven (police.gd's "clear_out") nobody on
+## foot and no traffic is put down.
+func _cleared(at: Vector3) -> bool:
+	var cops: Node = Hooks.get_node_or_null("base_police")
+	if cops != null and not (cops.clear_zones as Array).is_empty() and cops.cleared(at):
+		stats["cleared_refused"] = int(stats.get("cleared_refused", 0)) + 1
+		return true
+	return false
+
+
 func _keep_population(main: Node) -> void:
 	var city = main.city
 	var anchors: Array = []
@@ -601,7 +611,7 @@ func _keep_population(main: Node) -> void:
 			var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(a) + flat * randf_range(0.2, 0.8) + _right(flat.normalized()) * _lane_off(city, a, b, lane)
 			var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.5, spot.z)      # (on a bridge, on its deck: the land is far below)
 			var d := _nearest(at, anchors)
-			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0):
+			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0) or _cleared(at):
 				continue
 			var watched := _in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD)      # (item 291: well clear of the screen's edge, as the camera turns)
 			if watched < _r("seen_near") or (not view_old and watched < INF):      # (item 291: only where nobody sees it)
@@ -725,6 +735,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
+		return false
+	if _cleared(at):
 		return false
 	if city.no_foot(at + Vector3.DOWN * 0.95):      # (never on a motorway or a ramp: pavement_loops leaves out loops that cross one, this is the place itself)
 		stats["walkers_kept_off"] = int(stats.get("walkers_kept_off", 0)) + 1
@@ -2432,6 +2444,8 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 				loop = l
 		if loop.size() < 2 or best > cs * 0.5:
 			continue
+		if _cleared(at):
+			continue
 		if door_random:       # (the break: a random spot of a pavement, not the door)
 			var j := randi() % loop.size()
 			at = city.ground(Vector3(1, 0, 1) * (loop[j] as Vector3).lerp(loop[(j + 1) % loop.size()], randf())) + Vector3.UP * 0.95
@@ -2494,6 +2508,8 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 		var a: Vector2i = road[0]
 		var b: Vector2i = road[1]
 		var at := Vector3(p.x, city.road_height(a, b, p.x, p.z) + 0.08, p.z)
+		if _cleared(at):
+			continue
 		var paint: Color = h[4]
 		var spec := {"id": _pick_kind(car_kinds, _district_file(city, at)), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,
 				"color": "#" + Color(paint.r, paint.g, paint.b).linear_to_srgb().to_html(false), "far_id": str(h[0])}

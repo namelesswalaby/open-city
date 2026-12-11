@@ -1,0 +1,266 @@
+extends Node
+## Check: rung seven's force, the clear-out and then the android squad (item 485;
+## mods/base/scripts/police.gd `_contain`, the Planetary Directorate's "clear_out" and "squad" in
+## mods/base/police/response.json; ambient.gd `_cleared`).
+##     host:  -- --host --lockdown --port=N
+##     guest: -- --join=127.0.0.1 --lockdown --port=N      (started within 30 s of the host)
+## With a guest, first: the host stands 400 m off and the guest is put at rung seven.
+##   G1 (guest) the lock-on cue was shown on the guest's machine, its line WANTED 7;            (=cue must FAIL)
+##   H1 (host)  the clear-out is round the guest only: the guest's place is cleared, the host's is not,
+##              and people are still put down round the host.
+## Then the host, alone (it takes no harm: the debug menu's god mode):
+##   L0 people stand round the player before (the control: there is somebody to clear);
+##   L1 the clear-out: the player's place is cleared, nobody is put down within it, those near bolt,
+##      and people and traffic there are taken off unseen;                                    (=clear)
+##   L2 a place 400 m off is not cleared;
+##   L3 no android is put down during the clear-out's seconds;
+##   L4 the squad: least to most androids, each put down from..to metres off and seen by no player; (=seen)
+##   L5 no road vehicle is sent at rung seven;
+##   L6 an android that spots the player gives the cue;                                        (=cue)
+##   L7 outrun (the player 250 m away): the androids are put down again near them;
+##   L8 they are the hardest to kill and the most accurate of the ladder's people;
+##   L9 the player's death ends it: the squad holds fire and is left to be cleared unseen.
+## Made faults: --lockdown-break=clear, =seen, =cue. Ends with LOCKDOWN: PASS or FAIL (host), LOCKDOWN guest: PASS or FAIL.
+
+var main: Node
+var cops: Node
+var amb: Node
+var me: Node3D
+var failed := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	if multiplayer.is_server():
+		Rules.set_value("base:pedestrians", 40)
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	cops = Hooks.get_node("base_police")
+	amb = Hooks.get_node_or_null("base_ambient")
+	if multiplayer.is_server():
+		await _host()
+	else:
+		await _guest()
+
+
+func _host() -> void:
+	var row: Dictionary = cops.row_of(7)
+	var sq: Dictionary = row.get("squad", {})
+	var co: Dictionary = row.get("clear_out", {})
+	_say(not sq.is_empty() and not co.is_empty() and not row.has("vehicle"), "rung seven's row has a clear_out and a squad, and no vehicle (%s)" % [row.keys()])
+	var within := float(co.get("within", 150.0))
+	var after := float(sq.get("after", 12.0))
+	var seven := float(cops.response["level_at"][6]) + 1.0
+	if main.debug_menu != null:
+		main.debug_menu.god[1] = true
+
+	# --- a guest, if one comes ---
+	var guest: Node3D = null
+	var waited := 0.0
+	while waited < 30.0 and guest == null:
+		for p in main.players.get_children():
+			if int(p.peer_id) != 1:
+				guest = p
+		await _wait(0.5)
+		waited += 0.5
+	if guest != null:
+		var gid := int(guest.peer_id)
+		if main.debug_menu != null:
+			main.debug_menu.god[gid] = true
+		await _wait(4.0)
+		_move(me, guest.global_position + Vector3(400, 0, 0))
+		await _wait(6.0)
+		cops.heat[gid] = seven
+		cops._last_crime[gid] = cops._now()
+		var near_host := 0
+		var t0 := _now()
+		var ok_zone := true
+		while _now() - t0 < 50.0 and cops.cues_seen == 0:
+			await _wait(0.5)
+			if _now() - t0 > 2.0:
+				ok_zone = ok_zone and cops.cleared(guest.global_position) and not cops.cleared(me.global_position)
+		near_host = _near(me.global_position, within)
+		_say(ok_zone and near_host > 0, "H1 the clear-out is round the guest only: zone right throughout %s, people within %d m of the host (400 m off) %d, cues %d" % [ok_zone, int(within), near_host, cops.cues_seen])
+		await _wait(6.0)       # (the guest sees its cue and says so)
+		cops._forget(gid)
+		_clear_squad()
+		await _wait(2.0)
+	else:
+		print("LOCKDOWN no guest came (the guest's verdicts are not run)")
+
+	# --- the host alone ---
+	var t_fill := _now()
+	while _now() - t_fill < 20.0 and _near(me.global_position, 60.0) < 3:
+		await _wait(0.5)
+	var n0 := _near(me.global_position, within)
+	var n60 := _near(me.global_position, 60.0)
+	looking = true          # (headless has no camera: the player is given one, looking along +x, so "seen" means something)
+	_say(n0 > 0, "L0 the control: %d people within %d m before (%d within 60 m)" % [n0, int(within), n60])
+	var known: Dictionary = {}
+	for w in amb.walkers:
+		known[w["node"].get_instance_id()] = true
+	var sent0 := int(cops.stats["units_spawned"])
+	var put0 := int(cops.stats.get("squad_put", 0))
+	var cleared0 := int(cops.stats.get("cleared_people", 0)) + int(cops.stats.get("cleared_cars", 0))
+	var bolted0 := int(cops.stats.get("bolted", 0))
+	cops.heat[1] = seven
+	cops._last_crime[1] = cops._now()
+	var began := _now()
+	var put_inside := 0
+	var zone_ok := true
+	var early_put := 0
+	while _now() - began < after - 1.0:
+		await _wait(0.25)
+		if _now() - began > 1.0:
+			zone_ok = zone_ok and cops.cleared(me.global_position)
+		for w in amb.walkers:
+			var id: int = w["node"].get_instance_id()
+			if not known.has(id):
+				known[id] = true
+				if (w["from"] as Vector3).distance_to(me.global_position) < within - 5.0:
+					put_inside += 1
+		early_put = int(cops.stats.get("squad_put", 0)) - put0
+	var bolted := int(cops.stats.get("bolted", 0)) - bolted0
+	var taken := int(cops.stats.get("cleared_people", 0)) + int(cops.stats.get("cleared_cars", 0)) - cleared0
+	_say(zone_ok and put_inside == 0 and (bolted > 0 or n60 == 0) and taken > 0,
+		"L1 the clear-out: place cleared throughout %s, people put down within it %d, bolted %d (%d were within 60 m), taken off unseen %d (people %s, cars %s), within %d m now %d" % [zone_ok, put_inside, bolted, n60, taken, cops.stats.get("cleared_people", 0), cops.stats.get("cleared_cars", 0), int(within), _near(me.global_position, within)])
+	_say(not cops.cleared(me.global_position + Vector3(400, 0, 0)), "L2 a place 400 m off is not cleared")
+	_say(early_put == 0, "L3 no android during the clear-out's %.0f s (%d put)" % [after, early_put])
+
+	var cues0: int = cops.cues_seen
+	var t_sq := _now()
+	var least := int(sq.get("least", 4))
+	var most := int(sq.get("most", 6))
+	while _now() - t_sq < 15.0 and _members() < int(cops.stats.get("squad_want", most)):
+		await _wait(0.25)
+	var puts: Array = (cops.stats.get("squad_puts", []) as Array).slice(-_members())
+	var bad: Array = puts.filter(func(x): return x["seen"] or x["d"] < float(sq.get("from", 40.0)) - 1.0 or x["d"] > float(sq.get("to", 60.0)) + 1.0)
+	_say(_members() >= least and _members() <= most and bad.is_empty() and puts.size() == _members(),
+		"L4 the squad: %d androids (%d to %d), put at %s m, seen %s, height %s m; wrong %d; view known %s" % [_members(), least, most, puts.map(func(x): return snappedf(x["d"], 0.1)), puts.map(func(x): return x["seen"]), puts.map(func(x): return snappedf(x["rise"], 0.1)), bad.size(), me.get("view_lens")])
+	_say(int(cops.stats["units_spawned"]) == sent0 and cops.units.filter(func(u): return u["target"] == 1).is_empty(), "L5 no road vehicle sent at rung seven (sent %d)" % [int(cops.stats["units_spawned"]) - sent0])
+	var t_cue := _now()
+	while _now() - t_cue < 40.0 and int(cops.stats.get("spotted", 0)) == 0:
+		await _wait(0.25)
+	await _wait(0.5)
+	_say(int(cops.stats.get("spotted", 0)) > 0 and cops.cues_seen > cues0, "L6 an android spotted the player and the cue was shown (spotted %d, cues %d)" % [int(cops.stats.get("spotted", 0)), cops.cues_seen - cues0])
+
+	print("LOCKDOWN where: player %s; androids %s" % [me.global_position.snappedf(0.1), cops._squad.get(1, {}).get("members", []).map(func(o): return (o as Node3D).global_position.snappedf(0.1) if is_instance_valid(o) else null)])
+	# (An android left far behind is put down again by the outrun rule, or, if the game has already
+	# cleared it away for being far from every player, its place is filled near them: either way the
+	# squad is back round the player, each new one put down unseen.)
+	var put_before := int(cops.stats.get("squad_put", 0))
+	var again0 := int(cops.stats.get("squad_again", 0))
+	var from: Vector3 = me.global_position
+	var away: Vector3 = me.global_position + Vector3(0, 0, 250)
+	_move(me, away)
+	var t_run := _now()
+	var reach := float(sq.get("to", 60.0)) + 1.0
+	while _now() - t_run < 15.0 and not (_members() >= least and _dists().all(func(d): return d <= reach)):
+		await _wait(0.25)
+	var fresh := int(cops.stats.get("squad_put", 0)) - put_before
+	var latest: Array = (cops.stats.get("squad_puts", []) as Array).slice(-maxi(fresh, 1))
+	_say(fresh > 0 and _members() >= least and latest.all(func(x): return x["d"] <= reach and not x["seen"]),
+		"L7 outrun by %.0f m: %d put down again (%d by the outrun rule), at %s m, unseen %s; the squad now %s m off" % [from.distance_to(me.global_position), fresh, int(cops.stats.get("squad_again", 0)) - again0,
+		latest.map(func(x): return snappedf(x["d"], 0.1)), latest.map(func(x): return not x["seen"]), _dists().map(func(d): return snappedf(d, 1.0))])
+
+	var ref: Dictionary = Mods.defs.get(str(row.get("npc", "")), {})
+	var hardest := true
+	for r in cops.response["ladder"].slice(0, 6):
+		for id in [str(r.get("npc", "")), str(r.get("androids", {}).get("npc", "")) if r.get("androids") is Dictionary else ""]:
+			if id == "" or not Mods.defs.has(id):
+				continue
+			var d: Dictionary = Mods.defs[id]
+			hardest = hardest and float(ref.get("health", 0)) > float(d.get("health", 100)) and float(ref.get("aim_spread", 4.0)) < float(d.get("aim_spread", 4.0))
+	_say(hardest, "L8 the squad's kind is harder to kill and surer of aim than any lower rung's (health %s, spread %s)" % [ref.get("health"), ref.get("aim_spread")])
+
+	var squad_nodes: Array = cops._squad.get(1, {}).get("members", []).duplicate()
+	if main.debug_menu != null:
+		main.debug_menu.god.erase(1)
+	looking = false
+	Hooks.emit("player_killed", {"id": 1, "by": 0, "weapon": ""})
+	await _wait(0.6)
+	var held := squad_nodes.all(func(o): return not is_instance_valid(o) or o.dead or o.hold_fire)
+	_say(not cops.heat.has(1) and not cops._squad.has(1) and held and cops.clear_zones.is_empty(), "L9 death ends it: heat %s, squad kept %s, all hold fire %s, zones %d" % [cops.heat.get(1), cops._squad.has(1), held, cops.clear_zones.size()])
+
+	print("LOCKDOWN: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
+
+
+var looking := false
+
+
+var full := -1.0
+
+
+func _physics_process(_delta: float) -> void:
+	if looking and is_instance_valid(me):
+		_look()
+		# (God mode alone has let the squad kill the player here: their health is kept up instead, so
+		# the squad's rules are what is tested, not how long a player lasts against them.)
+		if main.get("combat") != null and main.combat.health.has(1) and not main.combat.is_dead(1):
+			if full < 0.0:
+				full = float(main.combat.health[1])
+			main.combat.health[1] = maxf(float(main.combat.health[1]), full)
+
+
+## The host's player looks along +x from head height, a 70 degree lens at 16:9.
+func _look() -> void:
+	me.view_at = me.global_position + Vector3.UP * 1.6
+	me.view_dir = Vector3(1, 0, 0)
+	me.view_lens = Vector2(70.0, 16.0 / 9.0)
+
+
+func _dists() -> Array:
+	return (cops._squad.get(1, {}).get("members", []) as Array).filter(func(o): return is_instance_valid(o) and not o.dead).map(func(o): return (o as Node3D).global_position.distance_to(me.global_position))
+
+
+func _members() -> int:
+	return (cops._squad.get(1, {}).get("members", []) as Array).filter(func(o): return is_instance_valid(o) and not o.dead).size()
+
+
+func _near(at: Vector3, r: float) -> int:
+	return (amb.walkers as Array).filter(func(w): return is_instance_valid(w["node"]) and (w["node"] as Node3D).global_position.distance_to(at) < r).size()
+
+
+func _move(p: Node3D, to: Vector3) -> void:
+	p.global_position = main.ground(Vector3(to.x, 0.5, to.z)) + Vector3.UP * 1.0
+	if p.get("velocity") != null:
+		p.velocity = Vector3.ZERO
+
+
+func _clear_squad() -> void:
+	for s in cops.strays:
+		if is_instance_valid(s[0]):
+			s[0].queue_free()
+	cops.strays.clear()
+
+
+# ---------------------------------------------------------------- the guest
+
+func _guest() -> void:
+	var began := _now()
+	while _now() - began < 90.0 and cops.cues_seen == 0:
+		await _wait(0.25)
+		if not multiplayer.has_multiplayer_peer() or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+			break
+	_say(cops.cues_seen > 0 and cops._own_level == 7, "G1 guest: the lock-on cue shown here (%d), its line at WANTED %d" % [cops.cues_seen, cops._own_level])
+	await _wait(3.0)
+	print("LOCKDOWN guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit()
+
+
+# ---------------------------------------------------------------- helpers
+
+func _say(ok: bool, what: String) -> void:
+	print("LOCKDOWN %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0

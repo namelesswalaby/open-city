@@ -1,0 +1,61 @@
+{
+  "name": "Planetary Directorate Android",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 150,
+  "speed": 1.8,
+  "blocks": 0.5,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#4b4f57",
+  "build": {
+    "height": [
+      1.04,
+      1.08
+    ],
+    "width": [
+      1.15,
+      1.22
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#101216"
+    ],
+    "skin": [
+      "#4b4f57",
+      "#5a5e66"
+    ],
+    "hair": [
+      "#2a2c30"
+    ],
+    "trousers": [
+      "#16181d"
+    ],
+    "shoes": [
+      "#101216"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#0d0e12",
+  "flees": false,
+  "health": 1400,
+  "run_speed": 6.4,
+  "fights_with": "base:smg",
+  "strike_every": 0.2,
+  "shoots_from": 45,
+  "aim_spread": 0.6,
+  "aim_damage": 1.0,
+  "stands_blows": 999,
+  "anger_time": 600,
+  "corpse_time": 40,
+  "robot": {
+    "core_stop": 400,
+    "chance": 0.05
+  },
+  "nerve": 1.0,
+  "temper": 0.5,
+  "sees_harm": 0,
+  "own_clothes": true
+}

@@ -534,6 +534,7 @@ func mode_holds_police() -> bool:
 
 
 func _forget(peer) -> void:
+	_squad_off(peer)
 	heat.erase(peer)
 	arrest.erase(peer)
 	lost.erase(peer)
@@ -825,6 +826,10 @@ func _manage_units(main: Node, strength: float) -> void:
 					stats["remounts"] += 1
 			if u["crew_in"] > 0:
 				u["path"] = main.find_path(car.global_position, quarry.global_position)
+	clear_zones = []
+	for peer in _squad.keys():
+		if level_of(peer) < 1 or not (row_of(level_of(peer)).get("squad") is Dictionary) or _down(main, peer):
+			_squad_off(peer)
 	for peer in heat:
 		var level := level_of(peer)
 		stats["max_level"] = maxi(stats["max_level"], level)
@@ -833,13 +838,16 @@ func _manage_units(main: Node, strength: float) -> void:
 			continue
 		if _down(main, peer):
 			continue                     # (item 483: no unit sent and no roadblock put down for a dead player)
+		var row := row_of(level)
 		var whom: Node3D = main.players.get_node_or_null(str(peer))
 		if whom != null:
 			seen[peer] = sees(whom, peer)
 			if seen[peer]:
 				stats["seen_far"] += 1
+			if row.get("squad") is Dictionary:
+				_contain(main, peer, whom, row, strength)      # (item 485: the clear-out, then the squad; no road vehicles)
+				continue
 			_roadblock(main, peer, whom, level)
-		var row := row_of(level)
 		var vehicle_id := str(row.get("vehicle", ""))
 		if not Mods.defs.has(vehicle_id):
 			continue
@@ -1271,6 +1279,9 @@ func _share_levels() -> void:
 ## Runs on every player's machine: this player's own wanted level, an officer's hold on
 ## them, and being caught.
 func _on_shared(key: String, value) -> void:
+	if key == "lockon":
+		_cue(value)
+		return
 	if key != "heat" and key != "arrest" and key != "busted" and key != "heat_lost" and key != "charges":
 		return
 	if key == "heat" and value is Dictionary:
@@ -1525,3 +1536,261 @@ func _clear_parts() -> void:
 
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+# --- Item 485: rung seven's force. Round the wanted player only, first the clear-out, then the squad. ---
+# A ladder row's "clear_out" and "squad" (mods/base/police/response.json, the Planetary Directorate's):
+#     "clear_out": {"within": 150, "bolt_within": 60, "bolt_secs": 8}
+#         nobody on foot and no traffic is put down within `within` metres of the wanted player
+#         (ambient.gd asks cleared()); the street's people within bolt_within run from them for
+#         bolt_secs, and the street's people and traffic within `within` are taken off once no
+#         player sees them (watched(): stray_unseen, stray_seen_within). Another player's streets
+#         are untouched: the zone is round the wanted one only.
+#     "squad": {"after": 12, "least": 4, "most": 6, "from": 40, "to": 60, "every": 1.5, "outrun": 90,
+#               "apart": 6, "rise": 6, "spots_within": 60, "cue": {"sound": "sounds/lockon.wav", "secs": 1.2, "colour": "#ff2a2a", ...}}
+#         `after` seconds into the rung (the clear-out's time), the row's "npc" are put down on foot,
+#         one each `every` seconds, the row's "units" of them (times the police rule) but at least
+#         `least` and at most `most`, `from` to `to` metres off on a pavement no player's camera sees
+#         (or sees only through a wall), `apart` metres from a squad-mate and, off the pavements, within `rise` metres of their height (no roofs): never a vehicle. One farther than `outrun` whom no player
+#         sees is put down again, near. One that first has a clear line to its quarry within
+#         spots_within gives the cue on every machine: its sound at the android and a red light
+#         on its head for `secs`. How accurate and how hard to kill they are is the npc's file.
+# Made faults (tools/lockdown.gd): --lockdown-break=clear (no clear-out), =seen (put down whether seen or
+# not), =cue (no cue).
+var clear_zones: Array = []          # [[where, metres]] round each player wanted at a rung with a clear-out (host)
+var _squad: Dictionary = {}          # peer -> {since, members: [npc], last, spotted: {id: true}}
+var break_squad := ""
+var _cue_n := 0
+var cues_seen := 0                   # cues shown on this machine (every machine; tools/lockdown.gd)
+
+
+func _squad_break(what: String) -> bool:
+	if break_squad == "":
+		break_squad = " "
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--lockdown-break="):
+				break_squad += a.get_slice("=", 1) + " "
+	return break_squad.contains(" " + what + " ")
+
+
+## Whether a person or a car may not be put down at `at`: it is within a clear-out (ambient.gd asks).
+func cleared(at: Vector3) -> bool:
+	for z in clear_zones:
+		if Vector2(at.x - z[0].x, at.z - z[0].z).length() < float(z[1]):
+			return true
+	return false
+
+
+func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float) -> void:
+	var sq: Dictionary = _squad.get(peer, {})
+	if sq.is_empty():
+		sq = {"since": _now(), "members": [], "last": -1000.0, "spotted": {}}
+		_squad[peer] = sq
+		stats["clear_outs"] = int(stats.get("clear_outs", 0)) + 1
+	var here := p.global_position
+	var co: Dictionary = row.get("clear_out", {}) if row.get("clear_out") is Dictionary else {}
+	if not co.is_empty() and not _squad_break("clear"):
+		var within := float(co.get("within", 150.0))
+		clear_zones.append([here, within])
+		var amb: Node = Hooks.get_node_or_null("base_ambient")
+		if amb != null:
+			var bolt := float(co.get("bolt_within", 60.0))
+			for w in (amb.walkers as Array).duplicate():
+				var n = w["node"]
+				if not is_instance_valid(n) or n.dead:
+					continue
+				var d: float = (n as Node3D).global_position.distance_to(here)
+				if d > within:
+					continue
+				if d < bolt and not w.get("bolted", false):
+					w["bolted"] = true
+					n.dodge((n as Node3D).global_position - here, float(co.get("bolt_secs", 8.0)))
+					stats["bolted"] = int(stats.get("bolted", 0)) + 1
+				if not watched(main, n):
+					amb.walkers.erase(w)
+					n.queue_free()
+					stats["cleared_people"] = int(stats.get("cleared_people", 0)) + 1
+			for c in (amb.cars as Array).duplicate():
+				var v = c["node"]
+				if not is_instance_valid(v) or int(v.driver_id) != 0 or v.has_meta("police_unit"):
+					continue
+				if (v as Node3D).global_position.distance_to(here) <= within and not watched(main, v):
+					amb.cars.erase(c)
+					v.queue_free()
+					stats["cleared_cars"] = int(stats.get("cleared_cars", 0)) + 1
+	var spec: Dictionary = row["squad"]
+	sq["members"] = (sq["members"] as Array).filter(func(o): return is_instance_valid(o) and not o.dead)
+	if _now() - float(sq["since"]) < float(spec.get("after", 12.0)):
+		return
+	# Outrun: one far off whom nobody sees is put down again, near.
+	for o: Node3D in (sq["members"] as Array).duplicate():
+		if o.global_position.distance_to(here) > float(spec.get("outrun", 90.0)) and not watched(main, o):
+			var again = _squad_spot(main, here, spec)
+			if again != null:
+				sq["members"].erase(o)
+				o.queue_free()
+				_squad_put(main, peer, row, again, here)
+				stats["squad_again"] = int(stats.get("squad_again", 0)) + 1
+	for o: Node3D in sq["members"]:
+		o.hold_fire = false
+		o.go_after(peer, 5.0)
+		var id := o.get_instance_id()
+		if not sq["spotted"].has(id) and o.global_position.distance_to(here) < float(spec.get("spots_within", 60.0)) and _line(o, p):
+			sq["spotted"][id] = true
+			stats["spotted"] = int(stats.get("spotted", 0)) + 1
+			if not _squad_break("cue"):
+				_cue_n += 1
+				Net.share("lockon", {"n": _cue_n, "at": o.global_position, "path": str(o.get_path()), "peer": peer})
+	var want := clampi(int(ceil(float(row.get("units", 4)) * strength)), int(spec.get("least", 4)), int(spec.get("most", 6)))
+	stats["squad_want"] = want
+	if (sq["members"] as Array).size() >= want or _now() - float(sq["last"]) < float(spec.get("every", 1.5)):
+		return
+	var spot = _squad_spot(main, here, spec)
+	if spot != null:
+		_squad_put(main, peer, row, spot, here)
+		sq["last"] = _now()
+
+
+func _squad_put(main: Node, peer: int, row: Dictionary, at: Vector3, here: Vector3) -> void:
+	var toward := here - at
+	toward.y = 0.0
+	var facing := Basis.looking_at(-toward.normalized(), Vector3.UP) if toward.length() > 0.1 else Basis()
+	var o: Node = main.spawn_entity({"id": str(row.get("npc", "base:android_officer")), "xform": Transform3D(facing, at),
+		"transient": true, "fighter": true, "armed": true, "pick": randi() % 100000})
+	if o == null:
+		return
+	o.set_meta("police_unit", true)
+	o.set_meta("squad", peer)
+	o.hold_fire = false
+	o.go_after(peer, 5.0)
+	_squad[peer]["members"].append(o)
+	stats["squad_put"] = int(stats.get("squad_put", 0)) + 1
+	var log: Array = stats.get("squad_puts", [])
+	log.append({"d": Vector2(at.x - here.x, at.z - here.z).length(), "seen": _spot_seen(main, at), "rise": at.y - 0.95 - here.y})
+	stats["squad_puts"] = log.slice(-24)
+
+
+## A place `from` to `to` metres off on a pavement that no player sees, or null. (Pavements are out
+## of doors and walkable; "seen" is in a player's camera with a clear line, so round a corner is not.)
+func _squad_spot(main: Node, here: Vector3, spec: Dictionary):
+	var lo := float(spec.get("from", 40.0))
+	var hi := float(spec.get("to", 60.0))
+	var city = main.get("city")
+	var near: Array = []
+	if city != null and city.has_method("pavement_loops"):
+		for loop: Array in city.pavement_loops():
+			for i in loop.size():
+				var a: Vector3 = loop[i]
+				var b: Vector3 = loop[(i + 1) % loop.size()]
+				for t in [0.0, 0.5]:
+					var q: Vector3 = a.lerp(b, t)
+					var d := Vector2(q.x - here.x, q.z - here.z).length()
+					if d >= lo and d <= hi:
+						near.append(q)
+	near.shuffle()
+	var ring: Array = []          # (and, after the pavements, the open ground round them)
+	for i in 16:
+		var ang := randf() * TAU
+		var r := randf_range(lo, hi)
+		ring.append(here + Vector3(cos(ang) * r, 0.0, sin(ang) * r))
+	var paved := mini(near.size(), 40)
+	near = near.slice(0, 40) + ring
+	var mates: Array = []
+	for sq in _squad.values():
+		for o in sq["members"]:
+			if is_instance_valid(o):
+				mates.append((o as Node3D).global_position)
+	var apart := float(spec.get("apart", 6.0))
+	for k in near.size():
+		var q: Vector3 = near[k]
+		if mates.any(func(m): return Vector2(m.x - q.x, m.z - q.z).length() < apart):
+			continue              # (not stacked on a squad-mate)
+		var at: Vector3 = (city.ground(Vector3(q.x, 0.0, q.z)) if k < paved else main.ground(Vector3(q.x, here.y + 2.0, q.z))) + Vector3.UP * 0.95      # (a pavement's own height, as ambient.gd puts walkers)
+		if k >= paved and absf(at.y - 0.95 - here.y) > float(spec.get("rise", 6.0)):
+			continue              # (open ground: not on a roof, nor down a cutting; a pavement is walkable as it is)
+		if _squad_break("seen") or not _spot_seen(main, at):
+			return at
+	return null
+
+
+## Whether any player sees `at`: in their camera's view with nothing in the way, or within stray_unseen.
+func _spot_seen(main: Node, at: Vector3) -> bool:
+	for p in main.players.get_children():
+		if (p as Node3D).global_position.distance_to(at) < float(response.get("stray_unseen", 30.0)):
+			return true
+		var lens: Variant = p.get("view_lens")
+		if not (lens is Vector2) or (lens as Vector2).x <= 0.0:
+			continue
+		if ViewCone.sees(p.view_at, p.view_dir, (lens as Vector2).x + ViewCone.SPARE_FOV, (lens as Vector2).y, at, 1.0):
+			var skip: Array = []
+			for n in [p, p.get("vehicle")]:
+				if n is CollisionObject3D and is_instance_valid(n):
+					skip.append(n.get_rid())
+			var hit := (p as Node3D).get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.view_at, at + Vector3.UP * 0.6, 0xFFFFFFFF, skip))
+			if hit.is_empty() or (hit.collider is Node and (hit.collider as Node).has_meta("police_unit")):
+				return true
+	return false
+
+
+## A clear line from officer `o`'s eyes to player `p`.
+func _line(o: Node3D, p: Node3D) -> bool:
+	var skip: Array = [o.get_rid()]
+	for n in [p, p.get("vehicle")]:
+		if n is CollisionObject3D and is_instance_valid(n):
+			skip.append(n.get_rid())
+	var hit := o.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o.global_position + Vector3.UP * 0.7, p.global_position + Vector3.UP, 0xFFFFFFFF, skip))
+	return hit.is_empty() or (hit.collider is Node and (hit.collider as Node).has_meta("police_unit"))
+
+
+## Their quarry is off the rung (dead, gone, cooled): the squad hold fire and are strays, cleared unseen.
+func _squad_off(peer) -> void:
+	var sq: Dictionary = _squad.get(peer, {})
+	_squad.erase(peer)
+	for o in sq.get("members", []):
+		if is_instance_valid(o) and not o.dead:
+			o.hold_fire = true
+			strays.append([o, _now() + 30.0])
+
+
+## The lock-on cue, on every machine: the sound at the android and a red light on its head.
+func _cue(value) -> void:
+	if not (value is Dictionary):
+		return
+	var spec: Dictionary = {}
+	for r in response["ladder"]:
+		if r is Dictionary and r.get("squad") is Dictionary and r["squad"].get("cue") is Dictionary:
+			spec = r["squad"]["cue"]
+	cues_seen += 1
+	var main := get_tree().current_scene
+	if main == null:
+		return
+	var holder := get_tree().root.get_node_or_null(str(value.get("path", ""))) as Node3D
+	var at: Vector3 = value.get("at", Vector3.ZERO)
+	var light := OmniLight3D.new()
+	light.light_color = Color(str(spec.get("colour", "#ff2a2a")))
+	light.light_energy = float(spec.get("light", 3.0))
+	light.omni_range = float(spec.get("light_range", 3.0))
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = Mods.sound(Mods.dir_of("base").path_join(str(spec.get("sound", "sounds/lockon.wav"))))
+	sound.unit_size = float(spec.get("loudness", 18.0))
+	sound.max_distance = 200.0
+	if holder != null:
+		holder.add_child(light)
+		holder.add_child(sound)
+		light.position = Vector3.UP * 0.9
+	else:
+		main.add_child(light)
+		main.add_child(sound)
+		light.global_position = at + Vector3.UP * 0.9
+		sound.global_position = at
+	if sound.stream != null:
+		sound.finished.connect(sound.queue_free)
+		sound.play()
+	else:
+		sound.queue_free()
+	var out := Timer.new()          # (the light's own: gone with it if the android goes first)
+	out.one_shot = true
+	out.wait_time = float(spec.get("secs", 1.2))
+	out.timeout.connect(light.queue_free)
+	light.add_child(out)
+	out.start()

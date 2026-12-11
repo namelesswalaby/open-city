@@ -66336,6 +66336,45 @@ Item 479's piece 2, queued again as item 484 (walaby, 2026-12-11 15:15: "make su
 **Not verified.** No packaged build or guest screenshot. The guest check compares poster choices. The region still reports too few stops for the town bus. This trial does not change its route.
 
 **Backlog.** Judge this one spot before extending it. The panel has no backlight and is dim at dusk.
+## Iteration 637 (2026-12-11 18:22): rung seven's force: the streets clear, then androids are put down out of sight (item 485)
+
+*Written by Claudia, on the Mac.*
+
+Item 479's pieces 2 and 3 (walaby, 2026-12-11 15:15: "make sure 479 Pieces 2 & 3 ... are queued for tonight too"), under the stage lock's exception for 479. The design is his note of 2026-12-10 15:54 in `docs/org/ideas.md` ("Level 7 - Two-Phase Android Containment"). The lessons file has no row on putting a force down out of sight; what is used here is this game's own rule for traffic and strays (nothing appears or goes in a player's view, item 291 and item 317).
+
+**What changed**
+- `mods/base/police/response.json`: the Planetary Directorate's row has no vehicle now. It has a `clear_out` (`within` 150 m, `bolt_within` 60, `bolt_secs` 8) and a `squad` (`after` 12 s, `least` 4, `most` 6, `from` 40 to `to` 60 m, `every` 1.5 s, `outrun` 90, `apart` 6, `rise` 6, `spots_within` 60, and a `cue`: sound, seconds, colour, light, loudness). Every number is in data. A modder can give any rung a squad.
+- `mods/base/scripts/police.gd` (`_contain` and the functions after it):
+  - The clear-out is round the wanted player only. Nobody on foot and no traffic is put down within it: `ambient.gd`'s four places that put people or cars ask `cleared()`. The street's people within 60 m bolt (`dodge` away from the player). People and traffic within 150 m are taken off once no player sees them (`watched`).
+  - After 12 s the squad comes: the row's `npc`, on foot, one every 1.5 s, on a pavement 40 to 60 m off that no player's camera sees with a clear line, and 6 m from a squad-mate. The open ground round them is the fallback, kept within 6 m of the player's height so nobody stands on a roof. One farther than 90 m whom nobody sees is put down again.
+  - The first time an android has a clear line to its quarry within 60 m, every machine gets the cue (`Net.share("lockon")`): its sound at the android and a red light on its head for 1.2 s.
+  - The player's death ends it: the squad holds fire and becomes strays, cleared unseen.
+  - Rung seven gets no roadblocks and sends no road vehicles.
+- `mods/base/npcs/planetary_android.json`: made from `android_officer` in data. Health 1400 (320 before), aim spread 0.6° (4.5), shoots from 45 m, core stop 400.
+- `mods/base/sounds/lockon.wav`, made by the new `tools/make_lockon_sound.py`: three climbing pips and a held tone, credited in `docs/credits.md`.
+- New check `tools/lockdown.gd` (`--lockdown`, host and guest, in `tools/sweep.json`), with made faults `--lockdown-break=clear`, `=seen` and `=cue`. Headless has no camera, so the check gives the host's player a view along +x, which makes "seen" mean something.
+- `tools/police.gd`'s ladder line now accepts a row with a squad and no vehicle. **Looser**, for that row only: such a row must have no `vehicle` at all, and every other row still needs a known one.
+
+**What was verified**
+- `python3 tools/check.py load police wanted rungseven`: all PASS. Load gave 389 DUMP lines and exit 0.
+- `lockdown` passed whole once (18:04), host and guest:
+  - H1: the zone stayed round the guest throughout. 33 people stood within 150 m of the host, who was 400 m off.
+  - L1: 0 people put down inside the zone, 3 bolted, 76 people and 55 cars taken off unseen, 0 left within 150 m.
+  - L3: 0 androids during the 12 s clear-out.
+  - L4: 5 androids, put at 41.7 to 57.8 m, none seen.
+  - L5: 0 road vehicles. L6: 4 cues on the host.
+  - L7: outrun by 250 m, 4 put down again 44 to 60 m off, unseen.
+  - L9: death ends it.
+  - G1: the guest showed the cue at WANTED 7.
+- With all three made faults on at once, H1, L1, L4, L6 and L7 failed.
+
+**What was not verified, and is red**
+- **`lockdown` is red in 3 of its last 4 runs.** L4 and L6 fail because the host's player goes down during the squad phase (`_down` true, so no more puts and no cue). That happens with the debug menu's god mode on, and with the check topping up the player's health every frame. So something harms or kills the player without going through `combat._hurt_player`'s god check. That path is not found yet. The pass at 18:04 was the luck of where the host stood.
+- Each made fault was not shown to fail on its own. In particular, `=seen`'s L4 failure may be this death and not the fault.
+- The outrun rule never fired in the check ("0 by the outrun rule"). The game had already cleared the far androids away, and the ordinary top-up filled their places.
+- The cue's look and sound were not seen or heard; a look is judged on the PC.
+
+**Backlog**: mend `lockdown` (find what kills a god-mode player among the squad, then show each fault fails alone). The shops shuttering and transit halting in the design's phase 1 were not part of this item.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".

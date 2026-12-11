@@ -66,7 +66,9 @@ func run(m: Node) -> void:
 
 	# --- the ladder, as data ---
 	var ladder: Array = cops.response["ladder"]
-	var known := ladder.all(func(row): return Mods.defs.has(str(row.get("vehicle"))) and Mods.defs.has(str(row.get("npc"))))
+	# (A row with a "squad" comes on foot, with no vehicle: rung seven since item 485. Its "vehicle" must
+	# then be absent, not a wrong name.)
+	var known := ladder.all(func(row): return (Mods.defs.has(str(row.get("vehicle"))) or (row.get("squad") is Dictionary and not row.has("vehicle"))) and Mods.defs.has(str(row.get("npc"))))
 	var levels: Array = []
 	for h in [0.9, 1.0, 2.0, 5.9, 6.0, 12.0, 19.9, 20.0, 30.0, 39.9, 40.0, 48.0]:
 		cops.heat[99] = h
