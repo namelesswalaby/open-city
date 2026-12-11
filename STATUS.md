@@ -1,8 +1,8 @@
-Written 2026-12-11 10:21 by `tools/manage.py` from `origin/main` (7114eb8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:22 by `tools/manage.py` from `origin/main` (10500ec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:21
+ROUNDS: 4 at 2026-12-11 10:22
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 71.8% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -58,13 +58,13 @@ ROUNDS: 4 at 2026-12-11 10:21
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · A portal never comes up beside a road: the buried box runs on under it (walaby, 2026-12-11 06:33, a ... · since 10:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2395 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2396 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 10:20 (its last session ended)
+- **Mac**: busy · in hand: A portal never comes up beside a road: the buried box runs ...
 
 **Next for the Mac:** [opus] A portal never comes up beside a road: the buried box runs on under it (w · [opus] The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.6 · [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag  · [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of 
 
@@ -99,6 +99,7 @@ ROUNDS: 4 at 2026-12-11 10:21
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (26 h)
+- Mac · item 461: A portal never comes up beside a road: the buried box runs o · since 10:21
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -173,9 +174,9 @@ ROUNDS: 4 at 2026-12-11 10:21
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:20", "rate": 0.0664, "share": 9.19, "source": "measured from 449 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 18.45, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:20)
+## Process (today since 00:00, measured to the newest commit, 10:21)
 
-- **Mac**: 157 min idle with an item it may take in the queue, of 621 min watched (longest 149 min, from 07:19); 433 min idle in all
+- **Mac**: 158 min idle with an item it may take in the queue, of 622 min watched (longest 149 min, from 07:19); 434 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
