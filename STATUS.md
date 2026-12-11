@@ -1,9 +1,9 @@
-Written 2026-12-10 19:34 by `tools/manage.py` from `origin/main` (0fc7e80), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 19:35 by `tools/manage.py` from `origin/main` (fd3b89e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-10 19:34
-- **Mac idle 61 min with nothing queued for it** (520 min idle today; the milestone's ranked list has no line it may take) · since 18:33 · Claudia's · fallback: said to walaby under Needs walaby · at 20:33
+ROUNDS: 4 at 2026-12-10 19:35
+- **Mac idle 62 min with nothing queued for it** (521 min idle today; the milestone's ranked list has no line it may take) · since 18:33 · Claudia's · fallback: said to walaby under Needs walaby · at 20:33
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 79.0% spent at 60.4% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **20 reds in the Mac's lane** (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,16 +59,16 @@ ROUNDS: 4 at 2026-12-10 19:34
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 189 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1508 minutes: its watcher may be down)**
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 190 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1509 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 61 min** · idle since 18:32 (its last session ended)
+- **Mac**: **idle 62 min** · idle since 18:32 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
-**Next for the PC:** [bea] Street reference from three videos walaby downloaded (walaby, 2026-12-10 1 · [sonnet medium] Read walaby's new photos and lag summary (the PC's watcher, 2026
+**Next for the PC:** [sonnet medium] Read walaby's new photos and lag summary (the PC's watcher, 2026
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -88,7 +88,7 @@ ROUNDS: 4 at 2026-12-10 19:34
 - **OVERDUE** waits on Claudia since 2026-12-10 13:10 (6 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 61 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 62 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 
 ## Needs attention
 
@@ -103,6 +103,7 @@ ROUNDS: 4 at 2026-12-10 19:34
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:34 · Iteration 594 (2026-12-10 19:34): the PC's relay: the source out to its `.test/` as Markdo · the Mac (builder)
 - 18:32 · Iteration 593 (2026-12-10 18:32): a person's medical history, kept in their cast record an · the Mac (builder)
 - 18:23 · Iteration 592 (2026-12-10 18:23): taking a standing car never puts its driver inside somet · the Mac (builder)
 - 18:02 · Iteration 591 (2026-12-10 18:00): the watcher frees a dead claim before it waits on mail,  · the Mac (builder, the sweep covers it)
@@ -174,13 +175,13 @@ ROUNDS: 4 at 2026-12-10 19:34
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 18:32", "rate": 0.0633, "share": 8.45, "source": "measured from 424 readings", "spent": 14.0, "start_week": 1.0, "usd_today": 73.26, "week": 79.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:23)
+## Process (today since 00:00, measured to the newest commit, 19:34)
 
-- **Mac**: 413 min idle with an item it may take in the queue, of 1164 min watched (longest 361 min, from 00:00); 510 min idle in all
+- **Mac**: 413 min idle with an item it may take in the queue, of 1175 min watched (longest 361 min, from 00:00); 521 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 49 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, still waiting, 378 min unclaimed, **379 min of them next for a free slot**
+- PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, taken 19:34, 389 min unclaimed, **390 min of them next for a free slot**
 
 Sessions that ended without a landed entry (23 of 23 builder and architect sessions on the Mac):
 
@@ -210,7 +211,7 @@ Sessions that ended without a landed entry (23 of 23 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $72.86 over 40 landed Iteration entries: $1.82 each, of which builders and architects $1.71 each
+- The Mac: $72.86 over 41 landed Iteration entries: $1.78 each, of which builders and architects $1.67 each
 - The PC: $0.40 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
