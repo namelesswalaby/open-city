@@ -10,24 +10,62 @@ var seen_rot := Quaternion.IDENTITY
 var _seen := false
 var _late: Array = []         # testing a slow network (Net.lag): [when to believe it (ms), position, rotation]
 
+## Interest (docs/people.md Job 13, item 446): a person is sent to a guest only while near them. A person's
+## body has two synchronizers: "Sync", the spawn one (every property's state when it is made, never sent
+## after), always seen by everyone, so every machine still holds every person (the spawner's parity); and
+## "Move", every property sent on change, seen by a guest only within NEAR_ON metres of them, and lost
+## again only past NEAR_OFF (the gap, so someone walking on the line does not flicker). When a guest comes
+## near again Godot sends it the whole state at once (a synchronizer shown to a peer again sends every
+## watched property), and the guest puts the body straight where it is if it is more than SNAP metres
+## off, rather than gliding through the walls between.
+## Always sent, whatever the distance: someone carried, or aboard a train's car.
+const NEAR_ON := 155.0
+const NEAR_OFF := 175.0
+const SNAP := 3.0             # (no walk, and no body thrown by a blast, moves this far between two of the host's 30 a second)
+const LOOK_EVERY := 0.5
+static var filter_off := OS.get_cmdline_user_args().has("--netinterest-break=all")   # testing: everyone sent everywhere (NETINTEREST N1 must FAIL)
+static var no_snap := OS.get_cmdline_user_args().has("--netinterest-break=snap")   # testing, the guest: glided back, not put there (NETINTEREST N3 must FAIL)
+var interest := false
+var move: MultiplayerSynchronizer
+var _near := {}               # host: peer id -> sent now
+var _look_t := 0.0
+
 
 ## Add this to a body. `extra` lists more properties of the body to share, e.g. ".:driver_id".
-func attach(b: RigidBody3D, extra: Array = []) -> void:
+## `near_only`: sent to a guest only while near them (a person; see "Interest" above).
+func attach(b: RigidBody3D, extra: Array = [], near_only := false) -> void:
 	body = b
 	name = "NetBody"
+	interest = near_only
 	b.add_child(self)
+	var props: Array = ["NetBody:net_pos", "NetBody:net_rot"] + extra
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for p in ["NetBody:net_pos", "NetBody:net_rot"] + extra:
+	for p in props:
 		var np := NodePath(p)
 		cfg.add_property(np)
 		cfg.property_set_spawn(np, true)
 		# Only sends when the value changes, so sleeping objects cost nothing.
-		cfg.property_set_replication_mode(np, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		cfg.property_set_replication_mode(np, SceneReplicationConfig.REPLICATION_MODE_NEVER if interest else SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	sync.replication_config = cfg
 	sync.delta_interval = 1.0 / 30.0
 	b.add_child(sync)
+	if interest:
+		move = MultiplayerSynchronizer.new()       # (rooted at this node: Godot keeps one synchronizer to a root, and the body's is "Sync")
+		move.name = "Move"
+		move.root_path = NodePath("..")
+		var mcfg := SceneReplicationConfig.new()
+		for p in props:
+			var np := NodePath(("." + p.substr(7)) if p.begins_with("NetBody:") else ("." + p if p.begins_with(".:") else "../" + p))
+			mcfg.add_property(np)
+			mcfg.property_set_spawn(np, false)
+			mcfg.property_set_replication_mode(np, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		move.replication_config = mcfg
+		move.delta_interval = 1.0 / 30.0
+		move.public_visibility = false        # (each guest is let in by _look on the host, and caught up then)
+		add_child(move)
+		_look_t = (b.get_instance_id() % 20) * (LOOK_EVERY / 20.0)     # (staggered: not every person looks in the same frame)
 
 
 ## Call after the body's starting position is set.
@@ -44,10 +82,53 @@ func _ready() -> void:
 		body.freeze = true
 
 
+func _sent_to(peer: int) -> bool:
+	return peer == 1 or bool(_near.get(peer, false))
+
+
+func _always_sent() -> bool:
+	if filter_off:
+		return true
+	var h = body.get("holder")
+	if h is int and h != 0:
+		return true
+	var a = body.get("aboard")
+	return a is String and a != ""
+
+
+## Host: is each guest near enough to be sent this person? Changes are made at once.
+func _look() -> void:
+	var main: Node = get_tree().current_scene
+	var players: Node = main.get("players") if main != null else null
+	var always := _always_sent()
+	var peers := multiplayer.get_peers()
+	for peer in _near.keys():
+		if not peers.has(peer):
+			_near.erase(peer)
+	for peer in peers:
+		var first := not _near.has(peer)
+		var was := bool(_near.get(peer, true))
+		var want := true
+		if not always and players != null:
+			var p: Node3D = players.get_node_or_null(str(peer))
+			if p != null:
+				var v = p.get("vehicle")
+				var at: Vector3 = v.global_position if v is Node3D and is_instance_valid(v) else p.global_position
+				want = at.distance_to(body.global_position) <= (NEAR_OFF if was else NEAR_ON)
+		if want != was or first:
+			_near[peer] = want
+			move.set_visibility_for(peer, want)      # (shown again, Godot sends it every watched property as it is now: what changed meanwhile is not lost)
+
+
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		net_pos = body.position
 		net_rot = body.quaternion
+		if interest:
+			_look_t -= delta
+			if _look_t <= 0.0:
+				_look_t += LOOK_EVERY
+				_look()
 	else:
 		if body.get("predicting") == true:       # a guest's own car: simulated here, corrected in core/vehicle.gd
 			return
@@ -74,6 +155,10 @@ func _physics_process(delta: float) -> void:
 		if body.get("carried_here") == true:     # a thing this guest's player is carrying: moved here, see core/prop.gd
 			return
 		if body.get("aboard") is String and body.get("aboard") != "":     # someone in a train's car: drawn in its space (core/npc.gd, the metro's L8)
+			return
+		if interest and not no_snap and body.position.distance_to(seen_pos) > SNAP:      # come near again after a walk not sent: put there, not glided through walls
+			body.position = seen_pos
+			body.quaternion = seen_rot.normalized()
 			return
 		var k := 1.0 - exp(-25.0 * delta)
 		body.position = body.position.lerp(seen_pos, k)

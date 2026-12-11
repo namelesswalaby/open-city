@@ -1732,6 +1732,12 @@ func _ready() -> void:
 			guestsees_tool.name = "GuestSeesCheck"  # (the same path on both machines: the guest reports to it)
 			add_child(guestsees_tool)
 			guestsees_tool.run(self)
+		elif arg == "--netinterest":     # check, both halves: a guest is sent only the people near it (tools/net_interest.gd; item 446, docs/people.md Job 13)
+			Net.no_capture = true
+			var netinterest_tool: Node = load("res://tools/net_interest.gd").new()
+			netinterest_tool.name = "NetInterestCheck"  # (the same path on both machines: the guest reports to it)
+			add_child(netinterest_tool)
+			netinterest_tool.run(self)
 		elif arg == "--offers":          # check: one offer at a time, objects job 5 (tools/offers.gd; core/offers.gd)
 			var offers_tool: Node = load("res://tools/offers.gd").new()
 			add_child(offers_tool)

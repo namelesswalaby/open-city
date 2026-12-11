@@ -223,7 +223,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	nb.attach(self, _net_extras())
+	nb.attach(self, _net_extras(), _net_interest())
 	nb.prime()
 
 
@@ -660,6 +660,11 @@ static func _v3(a, fallback: Vector3) -> Vector3:
 
 
 ## Loads a .glb/.gltf straight from the mod folder, no editor needed.
+## Sent to a guest only while near them (core/net_body.gd, "Interest")? A person is; a thing is not.
+func _net_interest() -> bool:
+	return false
+
+
 ## More properties of this object to keep the same on every screen (see core/net_body.gd).
 func _net_extras() -> Array:
 	return [".:holder", ".:rider"]

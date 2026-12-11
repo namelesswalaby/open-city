@@ -508,6 +508,10 @@ func _between(span, pick: int, what: String) -> float:
 	return lerpf(float(span[0]), float(span[1]), (Figure.number_for(pick, what) % 1000) / 999.0)
 
 
+func _net_interest() -> bool:
+	return true
+
+
 func _net_extras() -> Array:
 	return ([] if Robot.unshared else [".:sparks"]) + [".:manner", ".:lost", ".:limp"] + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
 

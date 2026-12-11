@@ -65356,6 +65356,58 @@ where walking in file matters most: the check saw file chosen but does not count
 **Backlog.** docs/people.md Job 4 (a friend hurt is answered) is next on the design's list; it can read
 `knows` and the `party` word now.
 
+## Iteration 607 (2026-12-10 23:20): a guest is sent only the people near them (item 446, docs/people.md Job 13)
+*Written by Claudia, on the Mac.*
+
+**What changed.** A person's place and state now go to a guest only while that guest is within 155 m of
+them, and stop again only past 175 m, so someone walking along the line does not flicker in and out
+(`core/net_body.gd`, "Interest"). Every machine still holds every person: the spawner is not touched,
+and a person who is not sent stands where the guest last heard of them. Someone being carried, or riding
+in a train's car, is always sent. Things and cars are sent as before. That is the next step: the same
+filter for traffic, where the player's own car is always sent.
+- A person's body now has two synchronizers. `Sync` is the spawn one: it carries every property's state
+  when the person is made and is never sent again (mode NEVER), and every guest sees it. `Move` is on the
+  `NetBody` node and sends each property when it changes, at 30 a second. Each guest is let in to it
+  (`public_visibility` off, `set_visibility_for`) by a look on the host every half second, staggered
+  across the crowd.
+- On a guest, a person whose place jumps more than 3 m is put there at once, not glided through the walls
+  between (no walk, and no body thrown by a blast, moves that far between two 30 Hz words).
+- `npc.gd` says `_net_interest()` is true; `prop.gd` says false for everything else.
+- New check `netinterest` (`tools/net_interest.gd`, `--netinterest` on both halves, in `tools/sweep.json`).
+
+**Where the staged pack and the code disagreed (the code won).** `staging/gemini_sprint_pack_2.md` Item I
+had the visibility set on the body's one synchronizer. That synchronizer is the spawner's: hiding it would
+despawn the person on the guest. Godot also keeps one synchronizer per root node, so a second one on the
+body was ignored. The second is rooted at `NetBody` instead. A visibility filter
+(`add_visibility_filter` with `update_visibility`) did not stop the sending in 4.7.2: 6466 words reached
+the guest in 4 s with the host saying 59 of 62 were hidden. Visibility set peer by peer does stop it. The
+pack's catch-up was built, then taken out: a synchronizer shown to a guest again sends it every watched
+property as it is now. With no catch-up, a person stood still 24.8 m from where the guest last heard of
+them was right within 0.14 m. The pack's snap at 8 m left 4-frame glides, so it is 3 m.
+
+**Verified** (on this Mac, headless, the city map, a host and a guest 600 m apart, then beside each other):
+- `netinterest`: N1, 53 to 58 far people walked on the host in the 4 s window and the guest was sent 0 of
+  them (0%; under 20% wanted). The guest received 0.1 to 0.4 kB/s, against 33 kB/s with the filter off.
+  N2: the guest still held every one of them. N3: 1 s after coming back, 15 to 19 people within 60 m of
+  the guest stood where the host had them (the worst 0.28 m). That includes the one far person the host
+  had stood still after a walk not sent. The longest glide was at most 5 frames.
+- Made faults: `--netinterest-break=all` (everyone sent) gives N1 `57 of 57, 100%`, `NETINTEREST: FAIL`.
+  `--netinterest-break=snap` on the guest (glided, not put there) gives N3 `the longest glide 47 frames`
+  (and 8 on a second run), `FAIL`. The sweep's break uses both.
+- `load`: 389 `DUMP` lines, exit 0. `guestsees` PASS (10 of 10), `stillguest` PASS.
+- `crowd_cap` FAIL, as in every sweep since 2026-12-07, on the host's processor: 17.6 ms a frame mean at 300
+  people (physics 16.0). The guest's share at the rule's top was **10 kB/s**, under its 512 kB/s budget;
+  `docs/people.md` measured 398 kB/s at 300 before this. Its guest stands away from the crowd, so the
+  number is lower than a guest in the crowd would see.
+
+**Not verified.** A guest inside a crowd of 300 (the kB/s there). How it looks to a guest: people beyond
+155 m now stand still where last heard of. Whether that shows depends on how far people are drawn; the PC
+judges that. A guest in a car at speed crossing the 155 m line (a look every half second is 15 m at
+30 m/s). The byte counts are a rough guide: `core/lag_recorder.gd` reads the same counter.
+
+**Backlog.** The same filter for traffic cars (autopilot, nobody aboard) is the next piece of Job 13. Then
+the `docs/people.md` table measured again with a guest in the crowd.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
