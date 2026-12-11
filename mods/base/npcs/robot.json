@@ -53,5 +53,23 @@
     "hat": [
       "#d8a020"
     ]
+  },
+  "reactions": {
+    "aimed_at": {
+      "within": 14,
+      "sight": true,
+      "after": 0.4,
+      "again_after": 6,
+      "answers": [
+        {
+          "do": "word",
+          "words": [
+            "Hazard logged. Lower firearm.",
+            "Warning: tampering with Megacorp unit carries statutory penalty.",
+            "Ballistic threat detected. Recording optical telemetry."
+          ]
+        }
+      ]
+    }
   }
 }

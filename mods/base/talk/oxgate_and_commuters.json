@@ -1,0 +1,335 @@
+{
+  "about": "Dialogue for Oxgate's ten settler trades (mods/base/districts/farm_town.json: Grazier, Drover, Cattle dealer, Auctioneer, Innkeeper, Saddler, Co-op storeman, Silo hand, Vet, Haulier) plus deeper shift/commuter lines for hospital, quarry, farm, and night workers.",
+  "lines": [
+    {
+      "id": "ox_grazier_1",
+      "job": [
+        "Grazier"
+      ],
+      "text": "Pasture's holding on the west rise, long as the drainage ditch doesn't choke after a storm."
+    },
+    {
+      "id": "ox_grazier_2",
+      "job": [
+        "Grazier"
+      ],
+      "hours": [
+        4,
+        9
+      ],
+      "text": "Up before the mist clears off the paddocks. Beasts don't care what day of the week it is."
+    },
+    {
+      "id": "ox_grazier_rain",
+      "job": [
+        "Grazier",
+        "Drover"
+      ],
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "text": "Oilskin's soaked clean through at the shoulders, and the gateway mud's ankle-deep."
+    },
+    {
+      "id": "ox_drover_1",
+      "job": [
+        "Drover"
+      ],
+      "text": "Street's thirty metres front to front by the old charter so you can turn a herd without scraping a parlour window."
+    },
+    {
+      "id": "ox_drover_short",
+      "job": [
+        "Drover"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "City drivers lean on the horn round Yard End like fifty head of cattle are going to vanish into thin air."
+    },
+    {
+      "id": "ox_dealer_1",
+      "job": [
+        "Cattle dealer"
+      ],
+      "text": "Never nod twice in the sale ring unless you brought a lorry big enough to take them home."
+    },
+    {
+      "id": "ox_dealer_2",
+      "job": [
+        "Cattle dealer"
+      ],
+      "mood": [
+        "warm"
+      ],
+      "text": "Good weight on the hill stock this month. Even Port Accord butchers are paying cash at the gate."
+    },
+    {
+      "id": "ox_dealer_crime",
+      "job": [
+        "Cattle dealer",
+        "Auctioneer"
+      ],
+      "saw": "crime",
+      "text": "Pull a stunt like that in Oxgate and every yard from here to Farm Road knows your face before sundown."
+    },
+    {
+      "id": "ox_auctioneer_1",
+      "job": [
+        "Auctioneer"
+      ],
+      "text": "Voice goes hoarse by two o'clock on a sale day. Tea with honey's the only thing keeps the gavel moving."
+    },
+    {
+      "id": "ox_auctioneer_2",
+      "job": [
+        "Auctioneer"
+      ],
+      "hours": [
+        15,
+        21
+      ],
+      "text": "Pens are washed down, tallies squared, and nobody argued the weighbridge today. Call that a miracle."
+    },
+    {
+      "id": "ox_innkeeper_1",
+      "job": [
+        "Innkeeper"
+      ],
+      "text": "Two hundred years drovers have drunk on this street. Boards creak, slate holds, beer's cold."
+    },
+    {
+      "id": "ox_innkeeper_night",
+      "job": [
+        "Innkeeper"
+      ],
+      "hours": [
+        19,
+        24
+      ],
+      "text": "Settle your tab in cash if you're staying—half the card lines out from Port Accord drop when the wind gets up."
+    },
+    {
+      "id": "ox_innkeeper_short",
+      "job": [
+        "Innkeeper"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "Start a brawl in my parlour and you're walking back to the motorway."
+    },
+    {
+      "id": "ox_saddler_1",
+      "job": [
+        "Saddler"
+      ],
+      "text": "Less harness leather these days, more lorry straps, gaiters, and tractor seats. Stitching's the same."
+    },
+    {
+      "id": "ox_saddler_2",
+      "job": [
+        "Saddler"
+      ],
+      "mood": [
+        "warm"
+      ],
+      "text": "Smell of wax and hide never leaves your coat. Beats petrol fumes inside the city ring."
+    },
+    {
+      "id": "ox_coop_1",
+      "job": [
+        "Co-op storeman"
+      ],
+      "text": "Fencing wire, salt blocks, and winter feed—if Steve's doesn't stock it on the corner, the co-op shed has a pallet of it."
+    },
+    {
+      "id": "ox_coop_2",
+      "job": [
+        "Co-op storeman",
+        "Silo hand"
+      ],
+      "text": "Co-op silo's stood at Yard End since nineteen twenty-four. Built thicker than half the towers in Port Accord."
+    },
+    {
+      "id": "ox_silo_1",
+      "job": [
+        "Silo hand"
+      ],
+      "hours": [
+        5,
+        13
+      ],
+      "text": "Grain dust coats your eyelashes before seven. Good honest work, just don't strike a match near the auger."
+    },
+    {
+      "id": "ox_silo_fog",
+      "job": [
+        "Silo hand",
+        "Haulier"
+      ],
+      "weather": [
+        "fog"
+      ],
+      "text": "Can't even see the top of the silo in this murk. Watch the yard gate for reversing trailers."
+    },
+    {
+      "id": "ox_vet_1",
+      "job": [
+        "Vet"
+      ],
+      "text": "Calving at four in the morning, stitched a sheepdog at noon. At least my patients don't complain about the weather."
+    },
+    {
+      "id": "ox_vet_2",
+      "job": [
+        "Vet"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "If it walks on two legs, find a hospital in Port Accord. I only carry drench and horse splints."
+    },
+    {
+      "id": "ox_haulier_1",
+      "job": [
+        "Haulier"
+      ],
+      "text": "Stock float down to the west docks at dawn, fertiliser pallets back before dark. Steering box earns its grease."
+    },
+    {
+      "id": "ox_haulier_crash",
+      "job": [
+        "Haulier"
+      ],
+      "saw": "crash",
+      "text": "Saw that smash—city drivers treat country bends like rails and wonder why they end up in a dry-stone wall."
+    },
+    {
+      "id": "ox_quarry_shift_end",
+      "job": [
+        "Quarryman"
+      ],
+      "hours": [
+        15,
+        19
+      ],
+      "text": "Crusher's finally shut down for the afternoon. Ears keep humming an hour after the belt stops."
+    },
+    {
+      "id": "ox_quarry_crime",
+      "job": [
+        "Quarryman"
+      ],
+      "saw": "crime",
+      "text": "Bad move out here, mate. Stanehollow folk know every face on the row and we don't wait on city vans."
+    },
+    {
+      "id": "ox_hillfarm_wall",
+      "job": [
+        "Hill farmer"
+      ],
+      "weather": [
+        "rain",
+        "drizzle"
+      ],
+      "text": "Wet slate splits clean if you know the grain, slips right off your boot if you don't."
+    },
+    {
+      "id": "ox_farmhand_early",
+      "job": [
+        "Farmhand"
+      ],
+      "hours": [
+        5,
+        9
+      ],
+      "text": "Dew's still heavy on the headland grass. Best get the trailer loaded before the road warms up."
+    },
+    {
+      "id": "ox_nurse_night",
+      "job": [
+        "Nurse",
+        "Hospital porter"
+      ],
+      "hours": [
+        19,
+        7
+      ],
+      "text": "Ward corridor's quiet until the rain starts on the ring road. Then we get three ambulances in twenty minutes."
+    },
+    {
+      "id": "ox_doctor_crime",
+      "job": [
+        "Doctor",
+        "Nurse"
+      ],
+      "saw": "crime",
+      "text": "Wonderful. Looks like I'll be seeing the result of that {crime} under theatre lights in half an hour."
+    },
+    {
+      "id": "ox_watchman_night",
+      "job": [
+        "Night watchman"
+      ],
+      "hours": [
+        22,
+        5
+      ],
+      "text": "Torch battery's low, gate padlock's cold, and every stray cat in the yard sounds like footsteps."
+    },
+    {
+      "id": "ox_watchman_crime",
+      "job": [
+        "Night watchman"
+      ],
+      "saw": "crime",
+      "text": "My job's watching the yard padlock, not playing hero in the street. Keep that {crime} away from my fence."
+    },
+    {
+      "id": "ox_shop_asst_lunch",
+      "job": [
+        "Shop assistant"
+      ],
+      "hours": [
+        12,
+        15
+      ],
+      "text": "Feet hurt through the soles by two o'clock, and whoever designed our counter left nowhere to lean."
+    },
+    {
+      "id": "ox_shop_asst_crime",
+      "job": [
+        "Shop assistant"
+      ],
+      "saw": "crime",
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Manager told us never to chase anybody out the door—minimum wage doesn't cover {crime}!"
+    },
+    {
+      "id": "ox_student_late",
+      "job": [
+        "Student"
+      ],
+      "hours": [
+        20,
+        2
+      ],
+      "text": "Missed the Ditch Line at College Hill, so now it's a long walk and cold chips."
+    },
+    {
+      "id": "ox_barstaff_close",
+      "job": [
+        "Bar staff"
+      ],
+      "hours": [
+        23,
+        2
+      ],
+      "text": "Last bell rang twenty minutes ago and three regulars still pretended they didn't hear it."
+    }
+  ]
+}

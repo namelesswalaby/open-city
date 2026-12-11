@@ -1,0 +1,27 @@
+{
+  "about": "Expanded sidewalk bump words (mods/base/people/bumps.json 'words'; merged by core/people.gd without altering physics/answer thresholds).",
+  "bumps": {
+    "words": [
+      "Hey!",
+      "Watch it!",
+      "Do you mind?",
+      "Look where you're going.",
+      "Oi!",
+      "Easy there!",
+      "Whole pavement and you walk through me?",
+      "Mind your shoulders!",
+      "Steady on!",
+      "Eyes front, pal.",
+      "Watch the coat!",
+      "What's the rush?",
+      "You've got room—use it.",
+      "Careful!",
+      "Excuse you.",
+      "Slow down on the flags!",
+      "Nearly had me off my feet.",
+      "Walk round, not through!",
+      "Keep your elbows to yourself.",
+      "You blind or just in a hurry?"
+    ]
+  }
+}

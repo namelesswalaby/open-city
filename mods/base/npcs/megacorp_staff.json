@@ -19,7 +19,7 @@
   ],
   "draws_at": 0.6,
   "crowd": {
-    "about": "A fight in front of them (core/npc.gd see_fight; P68). A player's blow seen within sees_blow metres with nothing built between: one who hits back with temper of joins_temper or more goes for the player; nerve under flee_below runs; the rest stand and watch for watch_secs, and one of those with temper under calls_below calls the police call_secs later (police/response.json called_heat); one who runs, with temper under calls_below, calls runner_calls seconds later, once clear (0: runners never call). A shot heard from too far off to run from, within looks_within of its noise, makes them stop and watch too. Only a shot that passed within shot_at_within metres of a person (or hit one) is phoned in, by a watcher or a runner: a shot into a hydrant, a bin or the air frightens people but brings no police (item 169; left out: every shot is phoned in).",
+    "about": "A fight in front of them (core/npc.gd see_fight; P68).",
     "sees_blow": 14,
     "joins_temper": 0.75,
     "flee_below": 0.3,
@@ -80,5 +80,36 @@
       "#1c1c1f"
     ]
   },
-  "no_ambient": true
+  "no_ambient": true,
+  "reactions": {
+    "aimed_at": {
+      "within": 14,
+      "sight": true,
+      "after": 0.4,
+      "again_after": 6,
+      "answers": [
+        {
+          "do": "hands_up",
+          "nerve_below": 0.6,
+          "secs": [
+            6,
+            10
+          ],
+          "then": "flee"
+        },
+        {
+          "do": "flee",
+          "nerve_below": 0.8,
+          "calls": 6
+        },
+        {
+          "do": "word",
+          "words": [
+            "Tower security has cameras on this whole platform!",
+            "Don't shoot—I'm just shift staff!"
+          ]
+        }
+      ]
+    }
+  }
 }
