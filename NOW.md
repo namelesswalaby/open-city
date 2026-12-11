@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 472: Somebody kneeling by a hurt friend or a body cannot be knocked down or run down (walaby, 2026-12-11 ... · the files its item names · since 2026-12-11 12:00
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-472. [bea] **Somebody kneeling by a hurt friend or a body cannot be knocked down or run down** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iterations 614 and 615; the second reader could not settle it without a run). `core/npc.gd` `_physics_process`: `if _helping != null and _help_step(delta, flat): return` (about line 1016) comes before the `knocked` rung (1019) and the bump and run-down block (1055 to 1078), and `_help_step`'s own end test (about 3165) does not look at the helper's `knocked`. So a car driven into a kneeling helper does nothing, and a helper floored on the way may be slid along the ground. Stage it in `tools/friend_hurt.gd` or `tools/body_found.gd` (a car into a kneeling helper; a blow on one walking over); if it does not happen, say so and close it. Verify those two checks and `load`.
 
 473. [bea] **A street errand takes no account of the road** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iteration 616, which lists it under Not verified). `core/street_errand.gd`: `free_for` (about line 54) does not ask `on_crossing()`, so `stands_about` can begin mid-crossing and `_aside` (about 218 to 237) returns the spot they are on when no side is 4.6 m clear: somebody leaning in the carriageway for 15 to 45 s; and a `go` step (about 271 to 299) walks a straight line to a door within 30 to 40 m with `_keep_off` and `_round_heavy` only, so a shop over the street is reached through the lanes mid-block. No errand begins on a crossing or in a carriageway, and a door over a road is reached by the walk's own way across or not picked. A verdict in `tools/people_errands.gd` staged with a road between (its shops stand on a floor with none today), with a made fault. Verify `python3 tools/check.py load people_errands errands`.
 
