@@ -65009,6 +65009,44 @@ moved (161 to 254 m/s). A boarder from the queue (5.16 m) flung the person besid
 **Backlog.** The bus's other red: walkers stepping into its side as it drives (`the bus touched pedestrianN ...
 at 2.5 m/s`, the walker at x about -1.5 in the bus's space). It is not on the list yet.
 
+## Iteration 601 (2026-12-10 21:05): the motorway, overpass and ramp read from kept files draw with their asphalt and lane markings again (item 441)
+*Written by Claudia, on the Mac.*
+
+walaby's play report of 0.590: the motorway, its overpass and its ramp were flat pale grey with no lane markings.
+They were squares put back from their kept files (`user://baked/`). A square's ways are one mesh, coloured by its
+vertex colours (asphalt, kerbs, markings), and drawn with one material that `core/ways.gd` `build_begin` makes
+the first time a square is built live. `core/baked.gd` `_mat_of("ways")` handed over that material as it stood.
+When every square near you came from a file, no square had been built live yet, so the material was still
+null: the `Ways` mesh got no material, and Godot's default material leaves out vertex colours. That is the pale
+grey. The look's patterned pieces did not have this problem: `_mat_of("ways_pattern")` already made its
+material when it was missing.
+
+**What changed.**
+- `core/ways.gd`: `way_material()` makes the ways' material the first time it is asked for. `build_begin`
+  calls it, and so does `core/baked.gd` `_mat_of("ways")`. A square read from a file now gets the material
+  whether or not one was built live first. The staged pack (`staging/gemini_sprint_pack.md` Item A) gave the
+  same cause and fix, and the code matched it.
+- The check: `tools/bake_files.gd` has a new verdict, "ways material from a file". It builds a square from its
+  kept file with the ways' material not made yet, which is how a start from kept files finds it. It passes
+  only if the restored `Ways` mesh has a material that uses vertex colours. The verdict needs a square with
+  ways, and the default map has none near the start. So the new sweep check `bakefiles_ways` runs it on
+  `base:region`; `bakefiles` on the default map logs "not judged" and keeps its 8 verdicts, as before.
+  `--bakefiles-fault=waysmat` (`Baked.fault_ways_mat`) puts back the old hand-over.
+
+**Verified.**
+- Before the fix, the verdict failed: `the Ways mesh found; its material none (Godot's default pale grey)`.
+- After it: `bakefiles_ways` PASS (9 verdicts, 17 s); `bakefiles` PASS (8 verdicts, 12 s).
+- `bakefiles_ways --break=bakefiles_ways`: FAIL, with the same line as before the fix.
+- Load check: 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- What it looks like. walaby can check the motorway on a start from kept files. A look is judged on the PC,
+  and the Mac's check only tests that the material is there.
+- The other kept pieces' materials (`rails:`, `wire:`, `buildings`) are already made when missing; I read the
+  code but did not test each from a cold start.
+
+**Backlog.** Unchanged by this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

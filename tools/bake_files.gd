@@ -17,6 +17,9 @@ extends Node
 ## and a good file is still read (not refused). Then two writers: this copy and a second
 ## (tools/bake_writer.gd), and a thread of this one, save the same file over and over for 2 s
 ## while this copy reads it: every read must be whole (none refused, none failed).
+## A square read back with the ways' material not yet made (a start from kept files) must draw its
+## ways with their vertex colours (item 441); --bakefiles-fault=waysmat hands them the material as
+## it stands, as before, and that verdict must FAIL.
 ## --bakefiles-fault=part saves through one part name for all, as before: the two writers'
 ## verdict must FAIL. Ends BAKEFILES: PASS or BAKEFILES: FAIL (...).
 
@@ -56,6 +59,8 @@ func run(m: Node) -> void:
 			poison = a.get_slice("=", 1)
 		elif a == "--bakefiles-fault=part":
 			Baked.fault_shared_part = true
+		elif a == "--bakefiles-fault=waysmat":
+			Baked.fault_ways_mat = true
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
@@ -167,6 +172,27 @@ func _spoiled(k: Vector2i, poison: String) -> void:
 	var read1 := int(city.bake_stats["read"]) - int(s1["read"])
 	_verdict("a good file read", read1 == 1 and _refused() == r1, "%d read, %d refused" % [read1, _refused() - r1])
 	city._unload(k, false)
+	# And read back before any square was built live (a start from kept files: build_begin has not
+	# run, so the ways' material is not made yet), its ways still draw with their vertex colours,
+	# the asphalt and the lane markings, not Godot's default pale grey (item 441).
+	var old_mat = city.ways._material
+	city.ways._material = null
+	var s2: Dictionary = city.bake_stats.duplicate(true)
+	_build(k)
+	var read2 := int(city.bake_stats["read"]) - int(s2["read"])
+	var ways: MeshInstance3D = null
+	var root = city.cell_at(k)["root"]
+	if root != null:
+		ways = (root as Node).find_child("Ways", true, false) as MeshInstance3D
+	var mat = ways.material_override if ways != null else null
+	var ok: bool = read2 == 1 and ways != null and mat is StandardMaterial3D and (mat as StandardMaterial3D).vertex_color_use_as_albedo
+	if city.ways.strips(k).is_empty():
+		print("BAKEFILES ways material from a file: not judged (square %s has no ways on this map: the bakefiles_ways check runs it on base:region)" % [k])
+	else:
+		_verdict("ways material from a file", ok, "%d read; the Ways mesh %s; its material %s" % [read2, "found" if ways != null else "NOT found", "none (Godot's default pale grey)" if mat == null else ("vertex colours" if ok else str(mat))])
+	city._unload(k, false)
+	if city.ways._material == null:
+		city.ways._material = old_mat
 
 
 func _flipped(b: PackedByteArray, at: int) -> PackedByteArray:

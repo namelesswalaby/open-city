@@ -1145,18 +1145,26 @@ func build(k: Vector2i, root: Node3D) -> void:
 ## drawn yet; {} for a square with no ways) and build_more does the next pieces of it: each
 ## junction drawn here, each stretch, then the draw, the things, the lamps and the kerbs' shapes
 ## a batch at a time. Iterations 158 and 162: the circle's square took 300 to 395 ms in one frame.
-func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
-	var pieces := strips(k)
-	pieces.append_array(rail_strips(k))      # (a line's open and deck pieces: drawn here, never handed to traffic by strips())
-	junction_records()
-	if pieces.is_empty() and not _junctions_in.has(k):
-		return {}
+## The ways' one material (their colours are the mesh's vertex colours), made the first time it is
+## asked for: by build_begin, or by a square read back from its kept file before any was built live
+## (core/baked.gd _mat_of; item 441: until then such ways drew Godot's default pale grey).
+func way_material() -> StandardMaterial3D:
 	if _material == null:
 		_material = StandardMaterial3D.new()
 		_material.vertex_color_use_as_albedo = true
 		_material.vertex_color_is_srgb = true     # the look's colours are sRGB, as a colour picker gives them
 		_material.roughness = 0.95
 		_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _material
+
+
+func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
+	var pieces := strips(k)
+	pieces.append_array(rail_strips(k))      # (a line's open and deck pieces: drawn here, never handed to traffic by strips())
+	junction_records()
+	if pieces.is_empty() and not _junctions_in.has(k):
+		return {}
+	way_material()
 	return {
 		"k": k, "root": root, "off": root.position,
 		"mesh": {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()},

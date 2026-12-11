@@ -351,6 +351,7 @@
     {"name": "landsolid", "args": ["--host", "--landsolid", "--map=base:region"], "pass": "^LAND_SOLID: PASS", "weight": 2, "secs": 600, "break": ["--landsolid-fault"]},
     {"name": "lanes", "args": ["--host", "--lanes", "--map=base:region"], "pass": "^LANES: PASS", "weight": 2, "secs": 900, "break": ["--lanes-fault"]},
     {"name": "bakefiles", "args": ["--solo", "--bakefiles"], "pass": "^BAKEFILES: PASS", "weight": 1, "break": ["--bakefiles-fault=part"]},
+    {"name": "bakefiles_ways", "args": ["--solo", "--bakefiles", "--map=base:region"], "pass": "^BAKEFILES: PASS", "fail": "BAKEFILES: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "break": ["--bakefiles-fault=waysmat"]},
     {"name": "bakestamp", "args": ["--solo", "--bakestamp"], "pass": "^BAKESTAMP: PASS", "fail": "BAKESTAMP: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "break": ["--bakestamp-break"]},
     {"name": "baketitle", "args": ["--host", "--bake", "--bake-only=title", "--map=base:region"], "pass": "^BAKE: PASS", "weight": 2, "secs": 300, "break": ["--bake-fault=title"]},
     {"name": "keepsquares", "core": true, "args": ["--keepsquares", "--host"], "pass": "^KEEPSQUARES: PASS", "fail": "KEEPSQUARES: FAIL|SCRIPT ERROR|Parse Error", "weight": 2, "secs": 420, "break": ["--stream-keep_mb=0"]},

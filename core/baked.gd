@@ -560,7 +560,7 @@ static func _mat_of(city: Node, name: String) -> Material:
 	if name == "-":
 		return null
 	if name == "ways":
-		return city.ways._material
+		return city.ways._material if fault_ways_mat else city.ways.way_material()     # (made here if no square was built live yet: item 441)
 	if name == "ways_pattern":
 		if city.ways._pattern_material == null:
 			city.ways._pattern_material = ShaderMaterial.new()
@@ -891,6 +891,7 @@ static func _record(city: Node, n: Node):
 const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
+static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
 
 
