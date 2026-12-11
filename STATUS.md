@@ -1,9 +1,8 @@
-Written 2026-12-11 16:19 by `tools/manage.py` from `origin/main` (9042255), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 16:21 by `tools/manage.py` from `origin/main` (8342faf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 16:19
-- **Mac idle 139 min with an item it may take** (First, before anything else) · since 14:00 · Claudia's · fallback: said to walaby under Needs walaby · at 16:00
+ROUNDS: 3 at 2026-12-11 16:21
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 621 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 89.0% spent at 76.4% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, blaze, busside ...) · since Iteration 621 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -58,13 +57,13 @@ ROUNDS: 4 at 2026-12-11 16:19
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · First, before anything else (Claude on the PC, 2026-12-11 16:19): this folder may hold item 481's ... · since 16:20
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2753 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2755 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 139 min** · idle since 13:59 (its last session ended)
+- **Mac**: busy · in hand: First, before anything else (Claude on the PC, 2026-12-11 ...
 
 **Next for the Mac:** [bea] First, before anything else (Claude on the PC, 2026-12-11 16:19): this fol · [bea] The perimeter, roads only: a closed barrier and a spike strip, at one road · [bea] Rung seven has no arrest and never cools (walaby, 2026-12-11 15:15, to the · [bea] Rung seven's force: the streets clear, then androids are put down out of s
 
@@ -80,7 +79,7 @@ ROUNDS: 4 at 2026-12-11 16:19
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 139 min with an item it may take** (First, before anything else) · since 14:00 · Claudia's · fallback: said to walaby under Needs walaby · at 16:00
+- Nothing.
 
 ## Needs Claudia
 
@@ -107,6 +106,7 @@ ROUNDS: 4 at 2026-12-11 16:19
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (32 h)
+- Mac · item 483: First, before anything else (Claude on the PC, 2026-12-11 16 · since 16:20
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 13:06)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -189,9 +189,9 @@ ROUNDS: 4 at 2026-12-11 16:19
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:59", "rate": 0.0683, "share": 9.19, "source": "measured from 463 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 44.01, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:18)
+## Process (today since 00:00, measured to the newest commit, 16:20)
 
-- **Mac**: 307 min idle with an item it may take in the queue, of 979 min watched (longest 149 min, from 07:19); 583 min idle in all
+- **Mac**: 309 min idle with an item it may take in the queue, of 981 min watched (longest 149 min, from 07:19); 585 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 36 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
