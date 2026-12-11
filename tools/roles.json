@@ -21,7 +21,7 @@
     "spread": "walaby, 2026-12-07: each day's share spread over its 24 hours (two hours ahead), so fixes land while he plays",
     "spread_ahead_h": 2,
     "period_days": 7,
-    "reserve_pct": 10,
+    "reserve_pct": 0,
     "guess_pct_per_usd": {
       "all": 0.1,
       "fable": 0.25
@@ -34,10 +34,10 @@
     ],
     "on_again": "walaby, 2026-12-09, afternoon: \"we're supposed to be stayin in the budget\"; the share was off since 2026-12-06 (city QC) and the week ran at about 22% a day (37% to 60% in 25 h)",
     "off_until": {
-      "name": "the week at 98% (walaby, 2026-12-10 20:38)",
-      "week_pct": 98
+      "name": "the week at 100% (walaby, 2026-12-11 04:35)",
+      "week_pct": 100
     },
-    "off": "walaby, 2026-12-09 18:49: \"lets go flat out\" (then to 90%, the rest kept for his personal assistant); 2026-12-10 20:38: to 98%, \"my personal assistant moved to Gemini, so no Claude reserve is needed\""
+    "off": "walaby, 2026-12-09 18:49: \"lets go flat out\" (then to 90%, the rest kept for his personal assistant); 2026-12-10 20:38: to 98%, \"my personal assistant moved to Gemini, so no Claude reserve is needed\"; 2026-12-11 04:35: to 100%, the reserve 0, \"my personal assistant is off Claude completely\""
   },
   "models": [
     "fable",
