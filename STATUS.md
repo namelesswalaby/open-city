@@ -1,10 +1,10 @@
-Written 2026-12-10 23:19 by `tools/manage.py` from `origin/main` (1286c78), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 23:22 by `tools/manage.py` from `origin/main` (699d411), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 23:19
+ROUNDS: 3 at 2026-12-10 23:22
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 81.0% spent at 63.2% of the week gone; at this pace it ends at 128% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 81.0% spent at 63.3% of the week gone; at this pace it ends at 127% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-10 23:19
 
 ## Who is doing what
 
-- **Mac** · Bea · People, Job 13: a guest is sent only the people near them (walaby, 2026-12-10 20:38, the pre-reset ... · since 22:58
+- **Mac** · Bea · The person card pins on a tap (walaby, 2026-12-10 20:43: "trim it to part (a) ONLY - tap-to-pin ... · since 23:21
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1733 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1736 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: People, Job 13: a guest is sent only the people near them ...
+- **Mac**: busy · in hand: The person card pins on a tap (walaby, 2026-12-10 20:43: ...
 
-**Next for the Mac:** [bea] People, Job 13: a guest is sent only the people near them (walaby, 2026-12 · [sonnet medium] The person card pins on a tap (walaby, 2026-12-10 20:43: "trim i
+**Next for the Mac:** [sonnet medium] The person card pins on a tap (walaby, 2026-12-10 20:43: "trim i
 
 **Next for the PC:** its queue is empty
 
@@ -95,11 +95,12 @@ ROUNDS: 3 at 2026-12-10 23:19
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (15 h)
-- Mac · item 446: People, Job 13: a guest is sent only the people near them (w · since 22:58
+- Mac · item 440: The person card pins on a tap (walaby, 2026-12-10 20:43: "tr · since 23:21
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 23:20 · Iteration 607 (2026-12-10 23:20): a guest is sent only the people near them (item 446, doc · the Mac (builder)
 - 22:57 · Iteration 606 (2026-12-10 22:56): people walk out together (item 445, docs/people.md Job 3 · the Mac (builder)
 - 22:06 · Iteration 605 (2026-12-10 22:06): a person can go after a person (item 444, docs/people.md · the Mac (builder)
 - 21:44 · Iteration 604 (2026-12-10 21:44): the game's calendar starts on 1 June 2030 (item 426) · the Mac (builder)
@@ -161,32 +162,32 @@ ROUNDS: 3 at 2026-12-10 23:19
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $86.56
+- Bea (opus, mac): $89.61
 - Bea (opus, pc): $0.40
 - Bea (sonnet, mac): $0.35
 - Dot (sonnet, mac): $0.10
 - Vera (opus, mac): $4.23
-- In all: $91.64, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $94.68, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 81.0% used (last reading 2026-12-10 22:57); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 16.0% ($91.64); rate 0.065% a dollar, measured from 434 readings.
+- Weekly, all models: about 81.0% used (last reading 2026-12-10 23:21); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 16.0% ($94.68); rate 0.065% a dollar, measured from 435 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 81.0% of the week spent at 63.2% of it gone; at this pace the week ends at 128%.
-- Pace, Fable: 7.0% of the week spent at 63.2% of it gone; at this pace the week ends at 11%.
+- Pace, all models: 81.0% of the week spent at 63.3% of it gone; at this pace the week ends at 127%.
+- Pace, Fable: 7.0% of the week spent at 63.3% of it gone; at this pace the week ends at 11%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 22:57", "rate": 0.0646, "share": 8.45, "source": "measured from 434 readings", "spent": 16.0, "start_week": 1.0, "usd_today": 91.64, "week": 81.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 23:21", "rate": 0.0647, "share": 8.45, "source": "measured from 435 readings", "spent": 16.0, "start_week": 1.0, "usd_today": 94.68, "week": 81.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:09)
+## Process (today since 00:00, measured to the newest commit, 23:21)
 
-- **Mac**: 417 min idle with an item it may take in the queue, of 1390 min watched (longest 361 min, from 00:00); 557 min idle in all
+- **Mac**: 417 min idle with an item it may take in the queue, of 1402 min watched (longest 361 min, from 00:00); 557 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 60 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, taken 19:34, 389 min unclaimed, **390 min of them next for a free slot**
 
-Sessions that ended without a landed entry (31 of 31 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (32 of 32 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -219,10 +220,11 @@ Sessions that ended without a landed entry (31 of 31 builder and architect sessi
 - Mac, 21:37-21:45, builder: The game's calendar starts on 1 June 2030
 - Mac, 21:45-22:06, builder: People, Job 2: a person can go after a person
 - Mac, 22:07-22:57, builder: People, Job 3: people walk out together
+- Mac, 22:58-23:21, builder: People, Job 13: a guest is sent only the people near them
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $91.24 over 53 landed Iteration entries: $1.72 each, of which builders and architects $1.64 each
+- The Mac: $94.28 over 54 landed Iteration entries: $1.75 each, of which builders and architects $1.67 each
 - The PC: $0.40 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
