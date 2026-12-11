@@ -1,10 +1,10 @@
-Written 2026-12-11 13:04 by `tools/manage.py` from `origin/main` (133e5c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 13:05 by `tools/manage.py` from `origin/main` (7cf9602), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 13:04
+ROUNDS: 3 at 2026-12-11 13:05
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 88.0% spent at 73.8% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 89.0% spent at 73.9% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-11 13:04
 
 ## Who is doing what
 
-- **Mac** · Bea · The wanted ladder goes to seven: county, SPI, the military, the Planetary Directorate (walaby, ... · since 12:50
+- **Mac** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2558 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2559 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The wanted ladder goes to seven: county, SPI, the military, ...
+- **Mac**: busy · idle since 13:05 (its last session ended)
 
-**Next for the Mac:** [bea] The wanted ladder goes to seven: county, SPI, the military, the Planetary  · [bea] A charge sheet and a trial by machine on a bust (walaby, 2026-12-11 12:44, · [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `
+**Next for the Mac:** [bea] A charge sheet and a trial by machine on a bust (walaby, 2026-12-11 12:44, · [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla
 
 **Next for the PC:** its queue is empty
 
@@ -85,8 +85,8 @@ ROUNDS: 3 at 2026-12-11 13:04
 
 - **OVERDUE** waits on Claudia since 2026-12-10 13:10 (24 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
 - **OVERDUE** waits on Claudia since 2026-12-10 13:10 (24 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
-- Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 479) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 479) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 480) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 480) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -107,7 +107,6 @@ ROUNDS: 3 at 2026-12-11 13:04
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (29 h)
-- Mac · item 479: The wanted ladder goes to seven: county, SPI, the military,  · since 12:50
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -174,29 +173,29 @@ ROUNDS: 3 at 2026-12-11 13:04
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $34.43
+- Bea (opus, mac): $37.98
 - Bea (sonnet, mac): $0.79
-- In all: $35.22, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $38.77, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 88.0% used (last reading 2026-12-11 12:49); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 6.0% ($35.22); rate 0.068% a dollar, measured from 460 readings.
+- Weekly, all models: about 89.0% used (last reading 2026-12-11 13:05); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 7.0% ($38.77); rate 0.068% a dollar, measured from 461 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 88.0% of the week spent at 73.8% of it gone; at this pace the week ends at 119%.
-- Pace, Fable: 7.0% of the week spent at 73.8% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 89.0% of the week spent at 73.9% of it gone; at this pace the week ends at 120%.
+- Pace, Fable: 7.0% of the week spent at 73.9% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 12:49", "rate": 0.0679, "share": 9.19, "source": "measured from 460 readings", "spent": 6.0, "start_week": 1.0, "usd_today": 35.22, "week": 88.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:05", "rate": 0.0681, "share": 9.19, "source": "measured from 461 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 38.77, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:59)
+## Process (today since 00:00, measured to the newest commit, 13:04)
 
-- **Mac**: 166 min idle with an item it may take in the queue, of 780 min watched (longest 149 min, from 07:19); 442 min idle in all
+- **Mac**: 166 min idle with an item it may take in the queue, of 785 min watched (longest 149 min, from 07:19); 442 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (23 of 23 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (24 of 24 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -221,14 +220,16 @@ Sessions that ended without a landed entry (23 of 23 builder and architect sessi
 - Mac, 12:10-12:24, builder: A street errand takes no account of the road
 - Mac, 12:25-12:32, builder: The road's round end over a tunnel roof made square, at portals only
 - Mac, 12:32-12:49, builder: Braking feels dead: a car coasts far too long on the pad's left trigger or the ...
+- Mac, 12:50-13:05, builder: The wanted ladder goes to seven: county, SPI, the military, the Planetary ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $35.22 over 22 landed Iteration entries: $1.60 each, of which builders and architects $1.60 each
+- The Mac: $35.22 over 23 landed Iteration entries: $1.53 each, of which builders and architects $1.53 each
 - The PC: $0.00 over 9 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
+- Iteration 614 (2026-12-11 06: the call is made only about a player (a call about a person waits for the police's design, as Job 2 left it);
 - Iteration 615 (2026-12-11 06: The call is the event `body_reported {entity, body, by, by_who}` for mods, and `crowd_called` (heat) only about a player who did it: a call about a person still waits for the police's design, as in Jobs 2 and 4.
 
 Claudia queues each one or says why not.
