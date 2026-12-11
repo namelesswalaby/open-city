@@ -1,10 +1,9 @@
-Written 2026-12-10 20:37 by `tools/manage.py` from `origin/main` (8c0790e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 20:39 by `tools/manage.py` from `origin/main` (9336c42), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-10 20:37
+ROUNDS: 3 at 2026-12-10 20:39
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **1 check went red at the sweep** (runabout_frames) · since Iteration 589 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 79.0% spent at 61.2% of the week gone; at this pace it ends at 128% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -61,13 +60,13 @@ ROUNDS: 4 at 2026-12-10 20:37
 - **Mac** · Bea · (red) The bus: a rider stepping off is thrown at 207 m/s (walaby, 2026-12-10 20:06, Batch A item 3: ... · since 20:28
 - **Mac 2** · Bea · (red) `helland`: a helicopter entered in the air falls with its rotor still (walaby, 2026-12-10 ... · since 20:14
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1571 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1573 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (red) The bus: a rider stepping off is thrown at 207 m/s ...
 
-**Next for the Mac:** [bea] (red) The bus: a rider stepping off is thrown at 207 m/s (walaby, 2026-12- · [bea] (alongside) (red) `helland`: a helicopter entered in the air falls with it · [bea] The person card pins on a tap, and opens to a second layer (walaby, 2026-1
+**Next for the Mac:** [bea] (red) The bus: a rider stepping off is thrown at 207 m/s (walaby, 2026-12- · [bea] (alongside) (red) `helland`: a helicopter entered in the air falls with it · [bea] (play fix) The motorway, overpass and ramp draw flat pale grey with no lan · [bea] (play fix) The idle bake builds hundreds of far-off squares while the play
 
 **Next for the PC:** its queue is empty
 
@@ -77,7 +76,7 @@ ROUNDS: 4 at 2026-12-10 20:37
 
 **The sweep:** at Iteration 589 (6586c51), 403 of 420 passing, 185 min; **went red: `runabout_frames`**; also red: `arrive`, `contributing`, `country`, `crowd_cap`, `helland`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `quarry_station`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`; flaky (failed once, passed again): `ahead`, `controlfeel_camera`, `homelife`, `hours_people`, `kerbstep_plot`, `lagrec_aboard`, `portlessons_sound`, `slopes`; now sweeping c6508b4.
 
-**Where it runs:** the Mac mini; the mini has 13 GB free (the sweep stops below 8).
+**Where it runs:** the Mac mini; the mini has 12 GB free (the sweep stops below 8).
 
 ## Needs walaby
 
@@ -92,7 +91,7 @@ ROUNDS: 4 at 2026-12-10 20:37
 ## Needs attention
 
 - The sweep: `runabout_frames` went red at Iteration 589 (6586c51), failing twice; it last passed at 1baacbb, so the cause is in 1baacbb..6586c51. exit code 1
-- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 3 h, `runabout_frames` 3 min
+- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 3 h, `runabout_frames` 5 min
 
 ## In hand
 
@@ -177,11 +176,11 @@ ROUNDS: 4 at 2026-12-10 20:37
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 20:27", "rate": 0.0636, "share": 8.45, "source": "measured from 426 readings", "spent": 14.0, "start_week": 1.0, "usd_today": 75.09, "week": 79.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:36)
+## Process (today since 00:00, measured to the newest commit, 20:38)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1237 min watched (longest 361 min, from 00:00); 554 min idle in all
+- **Mac**: 414 min idle with an item it may take in the queue, of 1239 min watched (longest 361 min, from 00:00); 554 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 53 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 52 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, taken 19:34, 389 min unclaimed, **390 min of them next for a free slot**
 
