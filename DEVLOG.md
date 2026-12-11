@@ -66326,7 +66326,19 @@ Item 479's piece 2, queued again as item 484 (walaby, 2026-12-11 15:15: "make su
 
 **Backlog.** Unchanged.
 
+## Windows 234 (2026-12-11 18:18): a changing poster on one bus shelter
+*Written by Codex, on the PC.*
+
+**Changed.** With walaby's exception for this trial, the PC touched the Mac's ad system and its test. One existing shelter at x 179.45, z -957.65 on `base:region` carries a tall poster on its closed end. It follows the shelter's turn, shares the cached pictures and clock, and adds no collision. The data and modding notes are in `mods/base/ads/`.
+
+**Verified.** Load printed 389 DUMP lines, no errors, exit 0. MOD_DOCS passed. The ad check passed 21 verdicts, with the host and guest matching on 136 frames. The road checks still judge all 135 roadside boards. The new A8 checks the extra frame's count, position, facing, size and tall texture. Running with only `--ads-break=shelter` swapped width and height and failed A8 alone. Three D3D12 views in [pictures/windows234](pictures/windows234) show Municipal AI Court by day and The Old Hole in the evening. The neighbouring shelter has no poster.
+
+**Not verified.** No packaged build or guest screenshot. The guest check compares poster choices. The region still reports too few stops for the town bus. This trial does not change its route.
+
+**Backlog.** Judge this one spot before extending it. The panel has no backlight and is dim at dusk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

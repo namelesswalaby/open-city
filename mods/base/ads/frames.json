@@ -19,6 +19,17 @@
    "home_clear": 30.0,
    "frame_colour": "#3a3d40",
    "post_colour": "#55595c"
+  },
+  "shelter": {
+   "map": "base:region",
+   "shelter_at": [179.45, -957.65],
+   "panel_x": -1.604,
+   "height": 0.62,
+   "size": [0.8, 1.2],
+   "fits": "tall",
+   "change_hours": 6,
+   "seen_to": 90,
+   "frame_colour": "#303740"
   }
  }
 }

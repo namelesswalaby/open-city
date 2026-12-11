@@ -49,8 +49,18 @@ clear the barrier and verge),
 from any road's edge) and `home_clear` (from a home in open country), `frame_colour`,
 `post_colour`.
 
-A billboard never stands on a road, a pavement or a rail, in a square the map gives a block (where
+A roadside billboard never stands on a road, a pavement or a rail, in a square the map gives a block (where
 the buildings and their doors are), by a home, or in water: a place that would is skipped.
+
+## The shelter trial
+
+The `shelter` entry in `frames.json` fits one existing bus shelter on `map` (base:region).
+Set `shelter_at` to the shelter's centre in world metres [x, z]. The game looks for a
+`base:bus_shelter` within 10 cm in that square. If it is missing, no panel appears.
+The panel turns with the shelter. Its face sits at `panel_x` in the model's local coordinates,
+just outside the closed end. The lower edge is `height` metres above the pavement.
+The trial uses an 80 by 120 cm picture. Use a 400 by 600 PNG with `"fits": "tall"`.
+The frame shares the roadside clock and poster cache. It has no lamps or extra collision.
 
 ## Who sees what
 
@@ -68,4 +78,6 @@ include "Join the Open City Discord" with the invite, `discord.gg/3XHWamdpqA`.
 
 `tools/ads.gd` (the sweep's `ads`) stands a test mod (`tools/ads_testmods/ads_test/`) beside the
 base game: its poster must be shown, the poster it takes away must not, every frame must show a
-picture, a guest must see the same, and no frame may stand in a road.
+picture, a guest must see the same, and no roadside frame may stand in a road.
+A8 checks that exactly one tall panel fits the shelter. `--ads-break=shelter` swaps its
+width and height to demonstrate the failure.

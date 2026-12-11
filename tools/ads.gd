@@ -20,7 +20,7 @@ extends Node
 ## (A4 must FAIL); --ads-break=same puts a guest's clock a step ahead (A2 must FAIL); --ads-break=still
 ## picks with the old hash and no phase, so posters never change (A5 must FAIL); --ads-break=turn
 ## turns boards the old way, 18 degrees off square to the road (A6 must FAIL); --ads-break=lean tilts
-## them with the ground (A6 must FAIL).
+## them with the ground (A6 must FAIL). --ads-break=shelter swaps the panel dimensions (A8 must FAIL).
 
 var main: Node
 var fails := 0
@@ -62,7 +62,8 @@ func run(m: Node, mode: String = "") -> void:
 		get_tree().quit()
 		return
 	var ads = main.ads
-	var frames: Array = ads.frames
+	# The roadside checks measure carriageway sight lines and post clearance.
+	var frames: Array = ads.frames.filter(func(f): return f.kind != "shelter")
 	# A0
 	var wide: Array = ads.choices("roadside")
 	var ids := wide.map(func(c): return str(c[0]))
@@ -75,6 +76,23 @@ func run(m: Node, mode: String = "") -> void:
 		waited7 += get_process_delta_time()
 	_verdict(ads.cached(), "A7 every poster's picture is cached %.1f s after the start" % waited7)
 	var sync_before: int = ads.sync_reads
+	var panels := 0
+	var fitted := 0
+	for i in ads.frames.size():
+		var f: Dictionary = ads.frames[i]
+		if f.kind != "shelter":
+			continue
+		panels += 1
+		var panel: Node3D = ads.build(i)
+		var face: MeshInstance3D = panel.get_node("Poster")
+		var picture: String = ads.poster_for(f)
+		var tex: Texture2D = face.material_override.albedo_texture
+		if face.mesh.size.is_equal_approx(Vector2(0.8, 1.2)) and panel.get_child_count() == 2 \
+				and face.global_position.distance_to(Vector3(177.8484, 9.32, -957.65)) < 0.05 \
+				and face.global_basis.z.dot(Vector3.LEFT) > 0.99 and tex != null \
+				and tex == ads.texture_of(picture) and ads.posters[picture]["fits"] == "tall":
+			fitted += 1
+	_verdict(panels == 1 and fitted == 1, "A8 one tall poster on the shelter end (%d of %d fit)" % [fitted, panels])
 	# A1
 	var missing := 0
 	var seen := {}

@@ -18,6 +18,7 @@ extends Node3D
 ##   on paving or rail (ways.paved_at), within "clear" metres of a road's edge, in a square the map
 ##   lists a block for (where buildings and their doors are), within "home_clear" metres of a home
 ##   in open country, or under water.
+##   "shelter": one panel on the closed end of an existing shelter, matched by position.
 ## Frames are built only within their "seen_to" of the camera, and taken down past it.
 ##
 ##     main.ads.frames          every frame: {id, kind, at (foot, middle), facing (Vector3, the
@@ -298,6 +299,31 @@ func place() -> void:
 					n += 1
 					t += every
 				gone = t - seg
+	# Keep the roadside indices stable. Match the map's own placement, including its turn.
+	var panel: Dictionary = kinds.get("shelter", {})
+	if panel.get("map") == main.map_id and not choices("shelter").is_empty():
+		_place_shelter(city, panel)
+
+
+func _place_shelter(city, panel: Dictionary) -> void:
+	var target: Array = panel.get("shelter_at", [])
+	var size: Array = panel.get("size", [])
+	if target.size() != 2 or size.size() != 2:
+		return
+	var pos := Vector3(target[0], 0, target[1])
+	var cell: Vector2i = city.cell_of(pos)
+	for thing in city.street_things(cell):
+		if thing["id"] != "base:bus_shelter":
+			continue
+		var stand: Transform3D = thing["xform"]
+		stand.origin += city.origin(cell)
+		pos.y = stand.origin.y
+		if stand.origin.distance_to(pos) > 0.1:
+			continue
+		frames.append({"id": "shelter:%s" % cell, "kind": "shelter", "cell": cell,
+			"at": stand * Vector3(panel["panel_x"], 0, 0), "facing": -stand.basis.x,
+			"size": Vector2(size[0], size[1]), "height": panel["height"], "lit": false})
+		return
 
 
 ## The place `dist` metres from (segment i, t metres along it) along the run, backwards (sense -1,
@@ -432,6 +458,11 @@ func _pass() -> void:
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
 	for i in frames.size():
 		var f: Dictionary = frames[i]
+		if f.has("cell") and not main.city.is_loaded(f["cell"]):
+			if built.has(i):
+				built[i].queue_free()
+				built.erase(i)
+			continue
 		var far := float(kinds.get(str(f["kind"]), {}).get("seen_to", 900.0))
 		var d := Vector2(eye.x - f["at"].x, eye.z - f["at"].z).length()
 		if d < far and not built.has(i):
@@ -464,7 +495,7 @@ func build(i: int) -> Node3D:
 	root.position = f["at"]
 	var look: Vector3 = f["facing"]
 	root.basis = Basis.looking_at(-look, Vector3.UP)      # (local +z is the way the picture looks; upright and level whatever the ground does, item 385)
-	if broke("lean") and main.city != null:
+	if broke("lean") and main.city != null and f.has("feet"):
 		# (made fault: the board leans with the ground between its posts; tools/ads.gd's A6 must FAIL)
 		var fa: Vector2 = f["feet"][0]
 		var fb: Vector2 = f["feet"][1]
@@ -474,9 +505,12 @@ func build(i: int) -> Node3D:
 	var h := float(f["height"])
 	var frame_c := Color.from_string(str(k.get("frame_colour", "#3a3d40")), Color.DIM_GRAY)
 	var post_c := Color.from_string(str(k.get("post_colour", "#55595c")), Color.GRAY)
-	for x in [-size.x * 0.3, size.x * 0.3]:
-		_box(root, Vector3(x, (h + 0.2) * 0.5, -0.3), Vector3(0.45, h + 0.2, 0.45), post_c)
-	_box(root, Vector3(0, h + size.y * 0.5, -0.12), Vector3(size.x + 0.4, size.y + 0.4, 0.2), frame_c)
+	if f["kind"] == "shelter":
+		_box(root, Vector3(0, h + size.y * 0.5, -0.02), Vector3(size.x + 0.06, size.y + 0.06, 0.035), frame_c)
+	else:
+		for x in [-size.x * 0.3, size.x * 0.3]:
+			_box(root, Vector3(x, (h + 0.2) * 0.5, -0.3), Vector3(0.45, h + 0.2, 0.45), post_c)
+		_box(root, Vector3(0, h + size.y * 0.5, -0.12), Vector3(size.x + 0.4, size.y + 0.4, 0.2), frame_c)
 	if bool(f.get("catwalk", false)):
 		_box(root, Vector3(0, h - 0.15, 0.45), Vector3(size.x, 0.08, 0.9), post_c)
 		_box(root, Vector3(0, h + 0.85, 0.88), Vector3(size.x, 0.05, 0.05), post_c)
@@ -484,6 +518,8 @@ func build(i: int) -> Node3D:
 	poster.name = "Poster"
 	var q := QuadMesh.new()
 	q.size = size
+	if f["kind"] == "shelter" and broke("shelter"):
+		q.size = Vector2(size.y, size.x)
 	poster.mesh = q
 	poster.position = Vector3(0, h + size.y * 0.5, 0.0)
 	var mat := StandardMaterial3D.new()
