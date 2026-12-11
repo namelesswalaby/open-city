@@ -1,0 +1,4 @@
+{ "name": "Start year", "type": "int", "default": 2030, "min": 1900, "max": 2200, "step": 1,
+  "month": 6, "day": 1,
+  "help": "The calendar's first day: day 0 of a new world is this year's month and day (1 June 2030 in the base game). A kept world keeps its count of days, so its date is the start plus the days it has lived.",
+  "_about": "core/calendar.gd reads it (item 426; walaby, 2026-12-10: \"start the game clock at june 1st 2030 since we dont have snow mechanics yet\"). month (1-12) and day are data a mod's rule file may set; the year a host may set in the rules panel." }

@@ -1,6 +1,6 @@
 # Port Accord: how the city came to look the way it does
 
-*The story in `city.json`, as a page. Every name is made up for Open City. The year is 2020.*
+*The story in `city.json`, as a page. Every name is made up for Open City. The year is 2030.*
 
 The city is **Port Accord**, and everybody calls it **the AC**.
 

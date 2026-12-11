@@ -9,7 +9,7 @@ extends Node
 ## Frames a second over the last whole second, the longest frame in it, the CPU's time for a
 ## frame and the GPU's (the GPU's measured only while the line is shown); where you are (x and z
 ## on the map, h the height), the district and the block under you, the way the camera faces,
-## your speed and what you are in, the hour and the weather. On a guest it is the guest's own.
+## your speed and what you are in, the date, the hour and the weather. On a guest it is the guest's own.
 ## Hidden, it draws nothing and works nothing out but the frame count.
 ##
 ## The play log: one line a second to user://playlog_<date>.txt (the game's own folder; the
@@ -29,6 +29,7 @@ extends Node
 
 const Options := preload("res://core/options.gd")
 const Weather := preload("res://core/weather.gd")
+const Calendar := preload("res://core/calendar.gd")
 const REFRESH := 0.25            # the overlay's refresh, seconds
 const NEAR := 120.0              # people and cars counted within this many metres
 const COMPASS := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
@@ -57,6 +58,7 @@ var district_name := ""
 var place := ""
 var weather := ""
 var hour := 0.0
+var date := ""                   # the game's date (core/calendar.gd, item 426), shown before the hour
 var people_near := 0
 var cars_near := 0
 
@@ -239,6 +241,7 @@ func _sample(slow: bool) -> void:
 	if not slow:
 		return
 	hour = float(Rules.get_value("base:time_of_day", 13.0))
+	date = Calendar.today()
 	weather = str(Weather.now().get("state", ""))
 	var city = main.get("city")
 	district = ""
@@ -281,11 +284,11 @@ func _draw() -> void:
 	var where := " · ".join([district_name, place].filter(func(w: String) -> bool: return w != ""))
 	if where == "":
 		where = "open country"
-	label.text = "%d fps  worst %d ms  cpu %.1f  gpu %s | x %d z %d h %d | %s | %s %03d | %d m/s %s | %s %s" % [
+	label.text = "%d fps  worst %d ms  cpu %.1f  gpu %s | x %d z %d h %d | %s | %s %03d | %d m/s %s | %s %s %s" % [
 		roundi(fps), roundi(worst_ms), cpu, ("%.1f" % gpu) if _gpu_on else "-",
 		roundi(pos.x), roundi(pos.z), roundi(pos.y), where,
 		COMPASS[int(round(heading / 45.0)) % 8], roundi(heading),
-		roundi(speed), "on foot" if riding == "foot" else riding, _clock(hour), weather]
+		roundi(speed), "on foot" if riding == "foot" else riding, date, _clock(hour), weather]
 
 
 ## One line, as the log writes it (no folder, no name: the place's and the district's own words).

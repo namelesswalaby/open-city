@@ -65168,6 +65168,58 @@ and call the police. The bold and hot have a word, and the bold and calm back of
 
 **Backlog.** `docs/people.md` Jobs 2, 3 and 13 are next in the design. Nothing else changed.
 
+## Iteration 604 (2026-12-10 21:44): the game's calendar starts on 1 June 2030 (item 426)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-10 14:59: "we should start the game clock at june 1st 2030 since we dont have snow mechanics yet";
+15:01: "yes lore is 2030".
+
+**What changed.**
+- `mods/base/rules/start_year.json`: a new rule beside `time_of_day`. Its value is the year (an `int`, 2030), so a host
+  may set another in the rules panel. Its `month` (6) and `day` (1) are data a mod's rule file may change.
+- `core/calendar.gd`: gives the date for a day count, with real month lengths and leap years (the 100- and 400-year
+  rules too). Day 0 is the rule's start date. `today()` reads `Net.shared["day"]`, so a host and a guest show the same
+  date. A kept world keeps its day count, so its date is 1 June 2030 plus the days it has lived. Nothing in the world
+  file changed.
+- The F3 line (`core/play_info.gd`) shows the date before the hour: `... | 1 June 2030 13:00 clear`.
+- Lore: `"now"` is 2030 in `mods/base/lore/city.json`. The one line of `city.md` that states the year now says 2030.
+  No other date was changed.
+- The new check `calendar` (`tools/calendar.gd`, `--calendar` in `core/main.gd`, in `tools/sweep.json`) runs on a host
+  and a guest:
+  - C1: the rule's file and the lore's year.
+  - C2: these dates: day 0 is 1 June 2030; day 30 is 1 July; day 638 is 29 February 2032; day 639 is 1 March 2032; day
+    365 is 1 June 2031; day 1096 is 1 June 2033. It also checks that the day after 28 February 2100 is 1 March.
+  - C3: the host reads 1 June 2030 for a new world. It reads 1 June 2031 with the rule set to 2031, 1 July 2030 after
+    `add_days(30)`, and 1 March 2032 at day 639.
+  - C4: a guest reads the same dates from the shared day.
+- Where the staged pack differs from the code: the pack made the rule a `float` because it believed the rules panel
+  had only bool and float. `core/rules.gd` has an `int` type, which the panel's slider already serves, so the rule is
+  an `int`.
+
+**Verified.**
+- `calendar` PASS (16 verdicts).
+- `--break=calendar` (`--calendar-break=noleap`, which turns off leap years) FAIL on both copies. The host read
+  2 March 2032 at day 639, and so did the guest.
+- `playinfo` and `playinfo_guest` PASS. The F3 line read `1 June 2030 13:00 clear`.
+- `lore` PASS. Load check: 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- What the slider for "Start year" looks like in the rules panel (an `int` from 1900 to 2200). It was not opened in a
+  window.
+- A kept world reopened shows its own date. It keeps its day count (`world_keeps` covers that), and the date is worked
+  out from the day count, but no check reopens a world and reads its date.
+
+**Lore lines that read oddly ten years on** (no change made; listed for the PC's lore, as asked):
+- `city.md` line 610, Tolvermill's water: the lease "runs out next year" was written for 2020. In 2030 that is 2031,
+  and the dry summer of 2019 is now eleven years back.
+- `city.md` line 601: houses Megacorp Properties bought in 2005 and "has not touched" are now 25 years untouched.
+- `city.md` line 613: the pill withdrawn in 2015 still divides the village. That is fifteen years on, not five.
+- `city.md` lines 118 and 599: "The Works Years (2004 to now)" still reads well. The works are now 26 years old, not
+  16.
+
+**Backlog.** Seasons, the sun's height by date and snow are not part of this item. `docs/people.md` Jobs 2, 3 and 13
+are next in the design. Nothing else changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

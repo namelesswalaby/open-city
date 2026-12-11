@@ -1,7 +1,7 @@
 {
   "_about": "The history of the base map's city, as data. The game reads the districts' and towns' names (core/lore.gd: a card as you enter one, names on the map); what else will is in DEVLOG, Windows 57 (names on signs, the radio's stories, places' descriptions). Every name is made up for Open City; none is a real city's or any game's. Ids (\"plat\", \"ring\", \"mill_town\") are the ones the map's files already use (art/map/layout.json, mods/base/maps/region.json); names are for people. A mod's lore/<file>.json with the same file name replaces this whole; another file name adds a map's lore. The form is in README.md beside this file; city.md is the same story as a page to read.",
   "map": "base:region",
-  "now": 2020,
+  "now": 2030,
   "card": { "settle": 1.2, "show": 4.0, "again_after": 30.0 },
   "city": {
     "name": "Port Accord",
