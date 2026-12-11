@@ -1,10 +1,10 @@
-Written 2026-12-10 21:12 by `tools/manage.py` from `origin/main` (c945b15), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 21:19 by `tools/manage.py` from `origin/main` (b5ff6db), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 21:12
+ROUNDS: 3 at 2026-12-10 21:19
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 80.0% spent at 61.6% of the week gone; at this pace it ends at 129% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 80.0% spent at 61.7% of the week gone; at this pace it ends at 129% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-10 21:12
 
 - **Mac** · Bea · (play fix) The idle bake builds hundreds of far-off squares while the player stands still (walaby, ... · since 21:06
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1606 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1613 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -90,7 +90,7 @@ ROUNDS: 3 at 2026-12-10 21:12
 ## Needs attention
 
 - The sweep: `runabout_frames` went red at Iteration 589 (6586c51), failing twice; it last passed at 1baacbb, so the cause is in 1baacbb..6586c51. exit code 1
-- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 3 h, `runabout_frames` 38 min
+- Reds and their age (17; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 17 h, `contributing` 17 h, `crowd_cap` 17 h, `helland` 17 h, `jshape` 17 h, `junctionsolid` 17 h, `kerbs` 17 h, `landsolid` 17 h, `lanes` 17 h, `lines` 17 h, `quarry_station` 17 h, `squarejoins` 17 h, `station_lanes` 17 h, `twocopy` 17 h, `ways_region` 17 h, `country` 3 h, `runabout_frames` 45 min
 
 ## In hand
 
@@ -171,15 +171,15 @@ ROUNDS: 3 at 2026-12-10 21:12
 
 - Weekly, all models: about 80.0% used (last reading 2026-12-10 21:06); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 15.0% ($80.33); rate 0.064% a dollar, measured from 429 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 80.0% of the week spent at 61.6% of it gone; at this pace the week ends at 129%.
-- Pace, Fable: 7.0% of the week spent at 61.6% of it gone; at this pace the week ends at 11%.
+- Pace, all models: 80.0% of the week spent at 61.7% of it gone; at this pace the week ends at 129%.
+- Pace, Fable: 7.0% of the week spent at 61.7% of it gone; at this pace the week ends at 11%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:06", "rate": 0.0639, "share": 8.45, "source": "measured from 429 readings", "spent": 15.0, "start_week": 1.0, "usd_today": 80.33, "week": 80.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:11)
+## Process (today since 00:00, measured to the newest commit, 21:12)
 
-- **Mac**: 414 min idle with an item it may take in the queue, of 1272 min watched (longest 361 min, from 00:00); 554 min idle in all
+- **Mac**: 414 min idle with an item it may take in the queue, of 1273 min watched (longest 361 min, from 00:00); 554 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 60 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
