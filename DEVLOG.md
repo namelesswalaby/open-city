@@ -66129,6 +66129,19 @@ The rest of a batch of pictures made outside the repository at walaby's word; th
 
 **Backlog.** Unchanged.
 
+## Windows 230 (2026-12-11 13:06): three billboards taken out again: Wyrlstone State, Wendwater Labs, the Planetary Directorate
+*Written by Claude, on the PC.*
+
+walaby, to the PC's chat: "Stage only the realistic commercial/transit assets ... and skip `wyrlstone_state`, `wendwater_labs`, and `planetary_directorate`". The three had gone in an hour earlier (Windows 228 and 229), so they are taken out: the picture and the data file of each, six files. Port Coffee, Tolvermill Flour, the Ditch Line, the two Wend Ferry billboards and the SPI tip-line stay (SPI is a force of the ladder, Iteration 631), and so do the drawings.
+
+**Verified.** `python tools/mod_docs.py`: PASS. Nothing in `core/`, `mods/` or `tools/` names the three. The load check, no other copy of the game running, exit 0 and no `ERROR` each time: **388 `DUMP` lines on the first run, 389 on the second**, and 389 on the Mac's newest build without this change.
+
+**The 388 is a finding, and not this change's.** The three runs counted different things: five Borg 220s and five dockhands in one, two and six in the next, Borgs numbered 222 to 224 in a third. So what stands within the dump's reach at the moment it is taken varies from run to run by a car or a person, and the count sits on the edge between 388 and 389. That began no later than Iteration 631, which put Borg 220s into the police's ladder; whether it was so before was not looked at. For the Mac: the load check's count is not steady, and either the count's rule or what it counts wants a look.
+
+**Not verified.** How the remaining billboards look on a frame in the game.
+
+**Backlog.** The load check's count flickering between 388 and 389 (the Mac's; said here, not queued, since it is the gate every item runs).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
