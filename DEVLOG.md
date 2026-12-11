@@ -66100,6 +66100,23 @@ Six more pictures made outside the repository at walaby's word, each looked at, 
 
 **Backlog.** Unchanged.
 
+## Windows 229 (2026-12-11 12:58): four more billboards (Tolvermill Flour, Port Coffee, Wyrlstone State, Wendwater Labs) and a drawing of a flat-bottomed skiff
+*Written by Claude, on the PC.*
+
+The rest of a batch of pictures made outside the repository at walaby's word; the other six of it went in as Windows 228. New files only, each looked at first.
+
+**What changed.**
+- Four roadside billboards, 960 by 320, the middle three quarters of a 4 : 1 drawing, each graphic measured to sit inside the cut: `tolvermill_flour_wide` (a mill wheel in wheat), `port_coffee_wide` (a mug), `wyrlstone_state_wide` (a watchtower in an octagon), `wendwater_labs_wide` (a flask). Their data files are the ones sent with them, checked to hold only `picture`, `fits` wide, `weight` 1 and `what`.
+- `docs/art/concepts/jon_skiff_smooth_3view.png`, 1920 by 1080: side, top, bow and stern of a flat-bottomed aluminium skiff with an outboard, for the Tolvermill boats (`docs/org/ideas.md`).
+- Sent with them and **not put in**: a `mods/base/police/trial.json` and a `mods/base/rules/perimeter.json`. Those are items 480 and 481's to write, with the code that reads them. One note from the same pack was checked against the code and passed on in item 480: `_bust` forgets the player before it shares the bust.
+- `wyrlstone_state_wide` advertises a prison that is not built; `wend_ferry_wide` was already in (Windows 228 says how).
+
+**Verified.** The load check with them in place: 389 `DUMP` lines, no `ERROR`, exit 0, no other copy of the game running. `python tools/mod_docs.py`: PASS.
+
+**Not verified.** None seen on a frame in the game. There are now nine new billboards since this morning on one frame kind, each at weight 1: how often any one comes round is walaby's to judge in play.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
