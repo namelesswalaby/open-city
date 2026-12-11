@@ -40,11 +40,9 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 447: Slim `CONTRIBUTING.md` to cut the builder's context cost (walaby, 2026-12-11 04:35, queued from the ... · the files its item names · since 2026-12-11 04:36
 
 ## Queue for the Mac (Claudia), in order
 
-447. [sonnet medium] **Slim `CONTRIBUTING.md` to cut the builder's context cost** (walaby, 2026-12-11 04:35, queued from the PC's chat at his word). Move `## Checking a change` (the big test table) and `## Every tool and check, in a line` into a new `docs/testing_catalog.md`, and `## The watcher (`tools/watch.sh`)` into a new `docs/watcher_ops.md`, leaving a short router section in `CONTRIBUTING.md` that says what is where. Change nothing about what is said: the text moves whole. Update `tools/check_contributing.py` to read `CONTRIBUTING.md`, `docs/testing_catalog.md` and `docs/watcher_ops.md` together, so that rules R1 to R9 all pass (`CONTRIBUTING: PASS`) and every `--break=R1` to `--break=R9` still fails. Mend any other file that points at the moved headings (`CLAUDE.md` says the commands are in `CONTRIBUTING.md`, "Checking a change"; the watchers' briefs). One commit.
 
 448. [bea] **`core/ads.gd` loads poster PNGs on the main thread, and warns on export** (walaby, 2026-12-11 04:35; what Iteration 596, item 437, left: it capped the builds at two a pass, not the PNG loads). `texture_of` (`core/ads.gd`, about line 163), reached from `_process`, calls `Image.load_from_file("res://mods/...")` in the frame a poster is first seen: a hitch mid-walk, and Godot's "Loaded resource as image file, this will not work on export" warning (`mods/*` is loose, outside the `.pck`). Resolve a loose mod's path cleanly so the warning is gone (in the editor and in a build), and load and cache poster textures outside the hot `_process` frames (at the mod's load, or a piece at a time off the frame that needs it). Give it a check that can fail: no PNG read in a `_process` frame once the posters are cached, and no such warning in the log; Iteration 596's backlog also asks for a count of builds a frame. Verify `python3 tools/check.py load ads`. One commit.
 
