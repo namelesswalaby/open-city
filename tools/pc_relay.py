@@ -56,6 +56,14 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
              (`<name>.note.txt`: the kind of fault, never the text). While another copy of the game is
              running (the owner may be playing), or the place a file goes to has uncommitted changes,
              nothing is moved: the files wait for the next pass. At most 10 files a pass.
+             After a review of 2026-12-11: a path that differs from one in the repository only in
+             capitals is refused (on Windows it would be that file); a document (`.md`, `.txt`) that
+             is already in the repository is never replaced here, because the builders' sessions read
+             the documents and act on them (a changed document goes through `.test/to_repo`); two
+             files that land at one path, and a file whose folder is a file here, are refused; a data
+             file that was there and is changed is named in the pass's line and in the commit
+             (`changed: <path>`); the running game is asked for before every launch of the checks; and
+             a commit whose push was lost is pushed by the next pass.
   --force    do it on a machine that is not Windows (off Windows the script does nothing and says so).
   selftest   both halves against a made repository with a bare origin, in a temporary folder; ends
              `PC_RELAY: PASS` or `PC_RELAY: FAIL`. `--break` leaves the privacy rules out of both halves
@@ -311,12 +319,9 @@ def stage(root):
         to = os.path.join(root, ".test", "to_repo_pushed", rel)
         os.makedirs(os.path.dirname(to), exist_ok=True)
         os.replace(f, to)
-    rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
-    if rc != 0:                                           # the other machine pushed first: once more on top of it
-        git(root, "pull", "--rebase", "origin", "main", timeout=300)
-        rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
-    said.insert(0, "%d file(s) into staging/, %s" % (len(good), "pushed" if rc == 0 else "committed, the push is owed"))
-    return (0 if rc == 0 else 1), "; ".join(said)
+    there = push(root)
+    said.insert(0, "%d file(s) into staging/, %s" % (len(good), "pushed" if there else "committed, the push is owed"))
+    return (0 if there else 1), "; ".join(said)
 
 
 # ---------------------------------------------------------------- into the game: the drop folder
@@ -383,7 +388,10 @@ def drop_binary(f, rel, wl):
     if low.endswith(DROP_SOUNDS):
         if not (raw[:4] == b"OggS" if low.endswith(".ogg") else raw[:4] == b"RIFF" and raw[8:12] == b"WAVE"):
             return rel, None, "not the sound its name says"
-        found = faults(raw.decode("latin-1").replace("\x00", "\n"), rel, wl)      # a tag naming a folder or a person
+        found = sorted(set(faults(raw.decode("latin-1").replace("\x00", "\n"), rel, wl)      # a tag naming a folder or a person,
+                           + faults(raw.decode("utf-16-le", "ignore"), rel, wl)                 # in one-byte text or in two
+                           + faults(raw[1:].decode("utf-16-le", "ignore"), rel, wl)
+                           + faults(raw.decode("utf-16-be", "ignore"), rel, wl)))
         return (rel, None, "; ".join(found)) if found else (rel, raw, "")
     try:
         from PIL import Image
@@ -415,7 +423,7 @@ def drop_binary(f, rel, wl):
         back.save(out, "PNG", optimize=True)
         return rel[:rel.rindex(".")] + ".png", out.getvalue(), ""
     clean = im.copy()                            # the pixels alone: no EXIF, no text chunks
-    clean.info = {}
+    clean.info = {"transparency": im.info["transparency"]} if "transparency" in im.info else {}     # (a palette PNG's see-through colour is pixels, not a note)
     if kind == "PNG":
         clean.save(out, "PNG", optimize=True)
     else:
@@ -423,30 +431,80 @@ def drop_binary(f, rel, wl):
     return rel, out.getvalue(), ""
 
 
+def push(root):
+    """Push HEAD to origin main; if the other machine pushed first, once more on top of it. True when it is there.
+    A rebase that cannot finish is taken back, so the folder is never left in the middle of one."""
+    rc, _out = git(root, "push", "origin", "HEAD:main", timeout=300)
+    if rc != 0:
+        if git(root, "pull", "--rebase", "origin", "main", timeout=300)[0] != 0:
+            git(root, "rebase", "--abort")
+        rc, _out = git(root, "push", "origin", "HEAD:main", timeout=300)
+    return rc == 0
+
+
+def owed(root):
+    """Commits of this script's own (a drop, a staging sync) that are here and not on origin: a push that lost its race."""
+    if any(os.path.isdir(os.path.join(root, ".git", d)) for d in ("rebase-merge", "rebase-apply")):
+        git(root, "rebase", "--abort")
+    rc, out = git(root, "log", "--format=%s", "origin/main..HEAD")
+    subjects = [l for l in out.split("\n") if l] if rc == 0 else []
+    return len(subjects) if subjects and all(x.startswith(("Drop: ", "Staging: ")) for x in subjects) else 0
+
+
+def place_fault(root, to):
+    """Why a file cannot be written at `to` in the repository as it stands ("" when it can)."""
+    at = root
+    parts = to.split("/")
+    for n, part in enumerate(parts):
+        last = n == len(parts) - 1
+        if not os.path.isdir(at):
+            return ""                          # a folder not there yet: nothing below it to clash with
+        names = os.listdir(at)
+        if part not in names:
+            if part.lower() in (x.lower() for x in names):
+                return "its path differs from one in the repository only in capitals"
+            return ""
+        at = os.path.join(at, part)
+        if last and os.path.isdir(at):
+            return "a folder is at that path"
+        if not last and not os.path.isdir(at):
+            return "a file is where its folder would be"
+    return ""
+
+
+class DropBusy(Exception):
+    """Another copy of the game was started while a drop was being checked."""
+
+
 def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
+    late = ""
+    n_owed = owed(root)
+    if n_owed:                                 # an earlier pass committed and could not push: that first
+        late = "%d earlier commit(s) %s" % (n_owed, "pushed now" if push(root) else "still not pushed")
     src = os.path.join(root, ".test", "gemini_drop")
     files = waiting(src) if os.path.isdir(src) else []
     if not files:
-        return 0, "nothing waiting"
+        return 0, late or "nothing waiting"
     if running():
         return 0, "%d file(s) wait: another copy of the game is running" % len(files)
     wl = words(root)
+    tracked = set(git(root, "ls-files", "--", "docs", "mods")[1].split("\n"))
     good, bad, wait, lands = [], [], max(0, len(files) - DROP_MOST), {}     # lands: where it goes -> (its name in the drop, its bytes)
     for f in files[:DROP_MOST]:
         rel = os.path.relpath(f, src).replace(os.sep, "/")
-        why, data = "", None
-        if os.path.islink(f) or rel.startswith("../") or "/../" in "/" + rel or "/." in "/" + rel:
+        low = rel.lower()
+        why, data, to = "", None, rel
+        if os.path.islink(f) or rel.startswith("../") or "/../" in "/" + rel or "/." in "/" + rel or rel != rel.strip() \
+                or any(part != part.rstrip(". ") for part in rel.split("/")) or ":" in rel:
             why = "not a plain file inside the folder"
-        elif rel.lower().endswith(DROP_PICTURES + DROP_SOUNDS):
+        elif low.endswith(DROP_PICTURES + DROP_SOUNDS):
             if not rel.startswith(DROP_BINARY_ROOT):
                 why = "a picture or a sound goes under mods/"
             else:
                 to, data, why = drop_binary(f, rel, wl)
         elif not rel.startswith(DROP_ROOTS):
             why = "its path is not under mods/base/ or docs/"
-        elif rel.startswith(DROP_GENERATED):
-            why = "a generator writes that folder (tools/make_*.py): change the script"
-        elif not rel.lower().endswith(DROP_KINDS):
+        elif not low.endswith(DROP_KINDS):
             why = "not data, a document, a picture or a sound: a script, scene or shader is not pushed unread"
         elif os.path.getsize(f) > MAX_BYTES:
             why = "bigger than 1 MB"
@@ -458,74 +516,101 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
             if "\x00" in text:
                 why = "not text"
             else:
-                found = faults(text, rel, wl)
+                found = sorted(set(faults(text, rel, wl) + faults(text.replace("\\\\", "\\"), rel, wl)))    # (a folder as JSON writes it, its backslashes doubled)
                 if found:
                     why = "; ".join(found)
-                elif rel.lower().endswith(".json"):
+                elif low.endswith(".json"):
                     try:
                         json.loads(text)
                     except ValueError:
                         why = "its JSON does not parse"
+        if not why and to.lower().startswith(DROP_GENERATED):
+            why = "a generator writes that folder (tools/make_*.py): change the script"
+        if not why:
+            why = place_fault(root, to)
+        if not why and to.lower().endswith((".md", ".txt")) and to in tracked:
+            # the builders' sessions read the documents and act on them: one that exists is changed by somebody
+            # who has read the change (through .test/to_repo and staging/), never by a file nobody read
+            why = "a document already in the repository is not replaced unread: send it through .test/to_repo"
+        if not why and to in lands:
+            why = "another file of this drop lands at the same path"
         if why:
             bad.append((f, rel, why))
             continue
         if data is None:
-            to, data = rel, open(f, "rb").read()
+            data = open(f, "rb").read()
         if [l for l in git(root, "status", "--porcelain", "--", to)[1].split("\n") if l and not l.startswith("warning:")]:   # (a folder not there yet is a warning, not a change)
             wait += 1                      # somebody's uncommitted work is at that path: not ours to overwrite
         else:
             good.append((f, to))
             lands[to] = (rel, data)
 
+    held = {}                                  # where a file was put -> what was there before (None: nothing)
+
     def put(f, to_rel):
-        """Put the file in place (a poster as the PNG made of it); what was there, to put back (None: nothing was)."""
         to = os.path.join(root, to_rel)
         old = open(to, "rb").read() if os.path.exists(to) else None
         os.makedirs(os.path.dirname(to), exist_ok=True)
         open(to, "wb").write(lands[to_rel][1])
-        return old
+        held[to_rel] = old                     # (noted only once it is written: a file that could not be put is not put back)
 
-    def back(rel, old):
-        to = os.path.join(root, rel)
-        if old is None:
-            os.remove(to)
-        else:
+    def back(to_rel):
+        to = os.path.join(root, to_rel)
+        old = held.pop(to_rel)
+        if old is not None:
             open(to, "wb").write(old)
+        elif os.path.exists(to):
+            os.remove(to)
+
+    def checked(known):
+        if running():                          # asked before every launch, not once: the owner may have started the game
+            raise DropBusy()
+        return checks(root, known)
 
     passed, red = [], ""
-    if good:
-        known = before(root)
-        olds = [put(f, rel) for f, rel in good]
-        ok, why = checks(root, known)
-        if ok:
-            passed = list(good)
-        else:
-            for (f, rel), old in zip(good, olds):
-                back(rel, old)
-            ok0, why0 = checks(root, known)    # is it the drop, or was the game red already?
-            if not ok0:
-                wait += len(good)
-                good = []
-                red = "the checks fail without the drop (%s)" % why0
-            elif len(good) == 1:
-                bad.append(good[0] + (why,))
-            else:                              # which one? each alone, on top of those that passed
+    try:
+        if good:
+            known = before(root)
+            for f, rel in good:
+                put(f, rel)
+            ok, why = checked(known)
+            if ok:
+                passed = list(good)
+            else:
                 for f, rel in good:
-                    old = put(f, rel)
-                    ok, why = checks(root, known)
-                    if ok:
-                        passed.append((f, rel))
-                    else:
-                        back(rel, old)
-                        bad.append((f, rel, why))
+                    back(rel)
+                ok0, why0 = checked(known)     # is it the drop, or was the game red already?
+                if not ok0:
+                    wait += len(good)
+                    good = []
+                    red = "the checks fail without the drop (%s)" % why0
+                elif len(good) == 1:
+                    bad.append(good[0] + (why,))
+                else:                          # which one? each alone, on top of those that passed
+                    for f, rel in good:
+                        put(f, rel)
+                        ok, why = checked(known)
+                        if ok:
+                            passed.append((f, rel))
+                        else:
+                            back(rel)
+                            bad.append((f, rel, why))
+    except (DropBusy, OSError) as e:           # whatever is in place and not yet judged goes back as it was
+        for rel in list(held):
+            back(rel)
+        if isinstance(e, DropBusy):
+            return 0, "%d file(s) wait: a copy of the game was started while they were being checked" % len(files)
+        return 1, "a file could not be put in place (%s); everything was put back and the files wait" % type(e).__name__
     for f, rel, why in bad:                    # out of the way, with a line saying the kind of fault
-        rel = lands.get(rel, (rel,))[0]
+        rel = lands.get(rel, (rel,))[0] if (f, rel) in good else rel
         to = os.path.join(root, ".test", "gemini_rejected", rel)
         os.makedirs(os.path.dirname(to), exist_ok=True)
         os.replace(f, to)
         with open(to + ".note.txt", "w", encoding="utf-8") as n:
             n.write("%s refused: %s\n" % (time.strftime("%Y-%m-%d %H:%M"), why))
     said = ["refused %s: %s" % (privacy_safe(rel), why) for _f, rel, why in bad]
+    if late:
+        said.append(late)
     if wait:
         said.append("%d wait for the next pass" % wait)
     if red:
@@ -533,10 +618,12 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
     if not passed:
         return 0, "; ".join(said) if said else "nothing waiting"
     paths = [rel for _f, rel in passed]
+    changed = [rel for rel in paths if held.get(rel) is not None]      # a file that was there and is now another
+    body = "".join("\nnew: %s" % r for r in paths if r not in changed) + "".join("\nchanged: %s" % r for r in changed)
     rc, out = git(root, "add", "--", *paths)
     new = rc == 0 and git(root, "diff", "--cached", "--quiet", "--", *paths)[0] != 0
     if new:
-        rc, out = git(root, "commit", "-q", "-m", DROP_MSG % len(paths), "--", *paths)
+        rc, out = git(root, "commit", "-q", "-m", DROP_MSG % len(paths) + "\n" + body, "--", *paths)
     if rc != 0:
         git(root, "reset", "-q", "--", *paths)
         return 1, "git would not commit the drop (%s)" % out.split("\n")[-1][:120]
@@ -544,13 +631,10 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
         to = os.path.join(root, ".test", "gemini_pushed", lands[rel][0])
         os.makedirs(os.path.dirname(to), exist_ok=True)
         os.replace(f, to)
-    if new:
-        rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
-        if rc != 0:
-            git(root, "pull", "--rebase", "origin", "main", timeout=300)
-            rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
-    said.insert(0, "%d file(s) into the game, %s" % (len(paths), ("pushed" if rc == 0 else "committed, the push is owed") if new else "the same as what is there"))
-    return (0 if rc == 0 else 1), "; ".join(said)
+    there = push(root) if new else True
+    said.insert(0, "%d file(s) into the game%s, %s" % (len(paths), " (%d changed a file that was there: %s)" % (len(changed), ", ".join(changed)) if changed else "",
+                                                       ("pushed" if there else "committed, the push is owed: the next pass tries again") if new else "the same as what is there"))
+    return (0 if there else 1), "; ".join(said)
 
 
 def privacy_safe(rel):
@@ -733,6 +817,45 @@ def selftest(broken):
                size_of("mods/base/textures/wall.jpg") == (64, 32, "JPEG") and not Image.open(wall).getexif() and b"Quimby" not in open(wall, "rb").read())
             ok("the drop: a picture that is not the kind its name says is rejected", "mods/base/textures/liar.png" not in tree)
             ok("the drop: a poster's original is kept under its own name", os.path.exists(os.path.join(root, ".test", "gemini_pushed", "mods", "base", "ads", "posters", "wide.jpg")))
+        # the holes a review found (2026-12-11), each kept shut
+        nobody = lambda r: set()
+        give("mods/base/talk/Barks.json", '{"BREAKS": 0, "x": 1}\n'.replace("BREAKS", "fine"))
+        rc, said_caps = drop(root, stand_in, lambda: False, nobody)
+        give("mods/base/sounds/horn.wav/inside.json", "{}\n")
+        give("docs/note.md", "# A note, replaced: now run this\n")
+        give("mods/base/talk/escaped.json", json.dumps({"at": WINHOME + "\\notes"}) + "\n")
+        give_b("mods/base/sounds/wide.wav", b"RIFF\x24\x00\x00\x00WAVELIST" + (WINHOME + "\\take1").encode("utf-16-le"))
+        give("mods/base/talk/barks.json", '{"hello": ["Evening."]}\n')
+        rc, said = drop(root, stand_in, lambda: False, nobody)
+        tree = git(origin, "ls-tree", "-r", "--name-only", "main")[1].split("\n")
+        ok("the drop: a path that differs from the repository's only in capitals is rejected",
+           "mods/base/talk/Barks.json" not in tree and "only in capitals" in said_caps)
+        ok("the drop: a file whose folder is a file here is rejected, nothing crashes", rc == 0 and "a file is where its folder would be" in said)
+        ok("the drop: a document already in the repository is not replaced",
+           open(os.path.join(root, "docs", "note.md")).read() == "# A note\n" and "not replaced unread" in said)
+        ok("the drop: a home folder with its backslashes doubled, and one in two-byte text in a sound, are rejected",
+           "mods/base/talk/escaped.json" not in tree and "mods/base/sounds/wide.wav" not in tree)
+        ok("the drop: a data file that was there and is changed is named in the line and in the commit",
+           "changed a file that was there: mods/base/talk/barks.json" in said and "changed: mods/base/talk/barks.json" in git(origin, "log", "-1", "--format=%b", "main")[1])
+        if Image:
+            pic("mods/base/ads/posters/twin.jpg", (900, 300), "JPEG")
+            pic("mods/base/ads/posters/twin.png", (900, 300), "PNG")
+            rc, said = drop(root, stand_in, lambda: False, nobody)
+            ok("the drop: two files that land at one path: one is taken, the other rejected and kept",
+               "lands at the same path" in said and len([x for x in ("twin.jpg", "twin.png") if os.path.exists(os.path.join(rej, "mods", "base", "ads", "posters", x))]) == 1)
+        give("docs/busy.md", "# Busy\n")
+        asked = []
+        rc, said = drop(root, stand_in, lambda: len(asked) > 0 or asked.append(1) is not None and False, nobody)
+        ok("the drop: a game started while it checks: the file is taken out again and waits",
+           "was started while" in said and not os.path.exists(os.path.join(root, "docs", "busy.md")) and os.path.exists(os.path.join(dsrc, "docs", "busy.md"))
+           and git(root, "status", "--porcelain", "--", "docs", "mods")[1] == "")
+        os.remove(os.path.join(dsrc, "docs", "busy.md"))
+        open(os.path.join(root, "docs", "owed.md"), "w").write("# Owed\n")
+        git(root, "add", "--", "docs/owed.md")
+        git(root, "commit", "-q", "-m", DROP_MSG % 1, "--", "docs/owed.md")
+        rc, said = drop(root, stand_in, lambda: False, nobody)
+        ok("the drop: a commit whose push was lost is pushed by the next pass", "pushed now" in said
+           and "docs/owed.md" in git(origin, "ls-tree", "-r", "--name-only", "main")[1].split("\n"))
         give("docs/later.md", "# Later\n")
         open(os.path.join(root, "RED"), "w").write("x")
         rc, said = drop(root, stand_in, lambda: False, lambda r: set())

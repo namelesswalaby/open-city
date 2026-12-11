@@ -65781,6 +65781,39 @@ Claudia.
 
 **Backlog.** Unchanged; the list is `NOW.md`.
 
+## Windows 224 (2026-12-11 08:23): a review of the last 24 hours; the drop folder's holes shut
+*Written by Claude, on the PC.*
+
+walaby asked for a review of the last day's work (Iterations 581 to 616, Windows 222 and 223, the seven drops). Five readers, one an area, each followed by a second reader told to refute the first; read-only, no game started. 31 findings: 22 confirmed by the second reader, 9 plausible, none refuted. **Read from the code; none seen in a run.** To "fix the drop's holes here and queue the game's for the Mac": "Yes, both".
+
+**What changed** (`tools/pc_relay.py`, `--drop`; all of it mine from this morning).
+- A path that differs from one in the repository only in capitals is refused. `mods/base/Maps/city.json` passed the generated-map rule and, on this disk, would have been the real map.
+- A document already in the repository (`.md`, `.txt`) is never replaced by a drop. The builders' sessions read `docs/` and act on it, and a drop is read by nobody: a dropped `docs/testing_catalog.md` would have been instructions to a session that can run commands and push. New documents and data are taken as before; a changed document goes through `.test/to_repo`.
+- A data file that was there and is changed is named in the watcher's line and in the commit's body (`changed: <path>`), so a drop that rewrites something is seen. (The review found the Borg 220 repainted from walaby's black to crimson that way.)
+- Two files landing at one path (`x.jpg` and `x.png` as a poster): the second is refused; before, one was lost and the old poster was not put back on a failed batch.
+- A file whose folder is a file here is refused; before, it stopped the pass with an exception and left the batch's earlier files in the tree. The put-back also runs on any such error now.
+- A commit whose push lost the race to the Mac is pushed by the next pass, and a rebase that cannot finish is taken back; before, it was said once and never tried again. The staging half uses the same push.
+- Another copy of the game is asked for before every launch of the checks, not once; if one has started, everything is taken out again and waits.
+- A home folder with its backslashes doubled (as JSON writes it) and one in two-byte text in a sound's tag are found. A palette PNG keeps its see-through colour.
+
+**Verified.** `python tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 45 verdicts, 8 new, one a hole. With four of the mends taken out for one run (the path test, the document rule, the one-path rule, the game asked each time) the selftest did not pass: it stopped with the very exception the review described. `selftest --break`: FAIL.
+
+**Not verified.** No real drop has been through the new code. The capitals rule is proved on this disk only by a file name, not by a folder name (Windows merges the two folders before the script sees them).
+
+**Left as it is, said to walaby.** The wide posters carry blurred bands at both ends (the whole picture kept in a 3 : 1 frame): his eye. The sound scan still cannot tell a voice. The week's end at 100% with no reserve may leave the item in hand claimed when the limit cuts it off: a human frees it after the reset.
+
+**Queued for the Mac** (each to be made to happen first): item 468 (`hours` red since Iteration 606: the `together` curve's point at hour 24), item 469 (`contributing` red again, 11 faults), item 470 (a fighter goes on hitting a person after a player hits them: `foe_body` not cleared), item 471 (a guest sees the crowd round a far player frozen past 175 m, since Iteration 607), item 472 (a kneeling helper cannot be knocked or run down), item 473 (a street errand takes no account of the road).
+
+**Found and not queued** (walaby's to decide, or small):
+- `mods/base/vehicles/borg_220.json` was repainted by a drop from his deep gloss black (`#0b0c0f`) to crimson (`#8e1f1c`), its note citing a billboard that does not exist.
+- Iteration 613 changed only the map's `districts` record, as asked, but that record turns on district dress, traffic mix and crowd share over 893 city squares at once; the spawn's square now has 0.3 times the walkers.
+- Megacorp staff talk from four lines since `city_life.json` (one with no condition, so the same sentence by day), and their own aimed-at words can never be reached (the flee row takes everybody). Some new lines put `{crime}` where a crime's name does not read as a noun. `city_life.json` says 78 lines and holds 74.
+- No frame kind takes a `tall` poster (`frames.json` has `roadside` only), so `old_hole_quarry_tall` and the older tall ones are shown nowhere.
+- `desktop_icons.json` is read by nothing yet (item 465), and `shut_down.png` has no icon entry.
+- A parried blow is written into the medical history as a bruise on the body. A pinned person card takes Esc and the pad's B. The host reads a guest's hop under 40 m as speed. Plausible only: the helicopter's hot start on height alone; a boxed-in driver put on an overpass above; a walker backing away along a heavy body's path; the idle bake trusting a save's return code.
+
+**Backlog.** Unchanged beyond the items above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
