@@ -73,6 +73,8 @@ var break_platform := false        # made fault (--metropolice-break=platform): 
 var break_doorway := false         # made fault (--metropolice-break=doorway): door_way never leads anybody to a doorway, as before item 225 (its "aboard" must FAIL)
 var boarded := 0                # host, for tests: loose people taken into a car's space (item 225)
 var _board_shape := BoxShape3D.new()
+var break_walk := false            # item 464: _clear_between walks every metre, as before (tools/step_cost.gd's same-answer look compares the two)
+var break_skip := false            # made fault (--stepcost-break=skip): _skip_apart starts the walk two metres late (the same-answer look must FAIL)
 var break_round := false           # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
 ## L8, the host's: the people standing in each train's cars, "line/n" -> [npc], made with the cars and put away with them
 var riders: Dictionary = {}
@@ -127,6 +129,10 @@ func _ready() -> void:
 			break_police = true
 		elif arg == "--trainapart-break=round":
 			break_round = true
+		elif arg == "--stepcost-break=walk":
+			break_walk = true
+		elif arg == "--stepcost-break=skip":
+			break_skip = true
 		elif arg == "--traintrack-break=cross":
 			break_cross = true
 		elif arg == "--traintrack-break=track":
@@ -393,6 +399,26 @@ func _late_of(line: String, n: int) -> Array:
 ## open), station (stopped at, or "")}. The one function every machine and the check use.
 ## (`late`: the check's, a lateness of its own instead of the host's word.)
 func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictionary:
+	if _step_on and is_nan(t) and is_nan(late):
+		var key := "%s/%d" % [line, n]
+		var kept: Dictionary = _step_at.get(key, {})
+		if kept.is_empty():
+			kept = _train_at(line, n, NAN, NAN)
+			_step_at[key] = kept
+		return kept
+	return _train_at(line, n, t, late)
+
+
+## Item 464: within the host's step over the trains, "where is train n now" is asked some ten times a train
+## (its gap ahead to each other train on the circuit: _gap_ahead, clear_ahead), 160 times a step at some 5 µs
+## each, a millisecond of the trains' two. In the step it is worked out once a train and kept (_step_at), and
+## forgotten when a hold or a let-go changes the word (_send) and at the step's end. (--stepcost-break=walk
+## also turns this off: the trains as before.) Nothing that is given an answer may change it.
+var _step_on := false
+var _step_at: Dictionary = {}
+
+
+func _train_at(line: String, n: int, t: float, late: float) -> Dictionary:
 	var c: Dictionary = circuits[line]
 	if is_nan(t):
 		t = now()
@@ -525,6 +551,7 @@ func _lates(line: String) -> Array:
 
 
 func _send(line: String, l: Array) -> void:
+	_step_at.clear()
 	var all: Dictionary = Net.shared.get("trains", {}).duplicate(true)
 	all[line] = l
 	Net.share("trains", all)
@@ -588,6 +615,8 @@ func _physics_process(delta: float) -> void:
 	# not its whole `reach` (450 m: from the air the trains came and went under the city all the
 	# while, each a frame of 40 to 170 ms making its cars, its riders and their sounds).
 	var eye_up: bool = is_finite(eye.x) and lines.under_at(eye + Vector3.UP * 0.9).is_empty()
+	_step_on = not break_walk
+	_step_at.clear()
 	for line: String in circuits:
 		var c: Dictionary = circuits[line]
 		var reach := float(c["car"]["reach"]) + float(c["h"])
@@ -619,6 +648,8 @@ func _physics_process(delta: float) -> void:
 				_pose(line, at, shown[key])
 				if multiplayer.is_server() and not break_board:
 					_board_loose(shown[key], absf(float(at["v"])) > 0.05)
+	_step_on = false
+	_step_at.clear()
 	if multiplayer.is_server():
 		_police_in -= delta
 		if _police_in <= 0.0:
@@ -786,13 +817,80 @@ func _clear_between(c: Dictionary, a: Dictionary, b: Dictionary, look: float) ->
 	# From the end of the overlap nearest a's back, towards its front and beyond: the first metre found is the nearest.
 	var x := lo if dir > 0.0 else hi
 	var stop := hi if dir > 0.0 else lo
+	if not break_walk:
+		x = _skip_apart(c, a["leg"], b["leg"], wide, x, stop, dir)
+	return _walk_between(c, a["leg"], b["leg"], wide, x, stop, dir, front)
+
+
+## Item 464: the metre walk of _clear_between, from x. It was the trains' dearest work (1.2 of their 2 ms a
+## step, downtown on region.json: 16 trains, each against every other, up to a train's length and 80 m
+## ahead a metre at a time); _skip_apart now starts it at the first metre it would have found.
+func _walk_between(c: Dictionary, la: String, lb: String, wide: float, x: float, stop: float, dir: float, front: float) -> float:
 	while true:
-		if absf(offset_at(c, a["leg"], x) - offset_at(c, b["leg"], x)) < wide:
+		if absf(offset_at(c, la, x) - offset_at(c, lb, x)) < wide:
 			return maxf((x - front) * dir, 0.0)
 		if (stop - x) * dir <= 0.0:
 			return INF
 		x += dir * minf(1.0, absf(stop - x))
 	return INF
+
+
+## Item 464: where the walk from x towards stop (a metre at a time, the last step cut short at stop) may
+## start without passing a metre where the two legs' tracks are nearer than `wide`. On one leg the tracks are
+## one, and on two they are apart all the way between the crossovers and meet only in them (offset_at: each
+## leg's offset falls once, in its own crossover), so they are near only short of p0 (in the c0 crossover) or
+## past p1 (in the c1 one), worked out once a circuit (_apart_span). The walk is started on its own grid a
+## metre short of the first near metre (or of stop), so it still makes the answer itself, in two or three
+## looks. Where a circuit is not so simple (crossovers that overlap), x is given back and the walk does it all.
+func _skip_apart(c: Dictionary, la: String, lb: String, wide: float, x: float, stop: float, dir: float) -> float:
+	if la == lb:
+		return x
+	var span: Array = _apart_span(c, wide)
+	if span.is_empty():
+		return x
+	var p0: float = span[0]
+	var p1: float = span[1]
+	if x < p0 or x > p1:
+		return x                        # (near already: the walk's first look finds it)
+	var to := p1 if dir > 0.0 else p0
+	var j := minf(floorf(absf(to - x)), floorf(absf(stop - x)))     # (a metre short of the first near metre, or the last whole metre before stop)
+	if break_skip:
+		return x + dir * (j + 2.0)
+	return x + dir * maxf(j - 1.0, 0.0)
+
+
+## [p0, p1]: between them the out and back tracks are `wide` or more apart, everywhere else nearer (found
+## by halving, to a millimetre); [] when the circuit's crossovers overlap or the tracks are never so far apart.
+func _apart_span(c: Dictionary, wide: float) -> Array:
+	var key := "apart_span_%.3f" % wide
+	if c.has(key):
+		return c[key]
+	var out: Array = []
+	var x0: Array = c["c0"]
+	var x1: Array = c["c1"]
+	var gap := func(x: float) -> float: return absf(offset_at(c, "out", x) - offset_at(c, "back", x))
+	if float(x0[1]) <= float(x1[0]) and gap.call(float(x0[1])) >= wide and gap.call(float(x1[0])) >= wide \
+			and gap.call(float(x0[0])) < wide and gap.call(float(x1[1])) < wide:
+		var lo := float(x0[0])
+		var hi := float(x0[1])
+		while hi - lo > 0.001:                   # p0: the last of "near" in the c0 crossover
+			var m := (lo + hi) / 2.0
+			if gap.call(m) < wide:
+				lo = m
+			else:
+				hi = m
+		var p0 := lo
+		lo = float(x1[0])
+		hi = float(x1[1])
+		while hi - lo > 0.001:                   # p1: the first of "near" in the c1 one
+			var m := (lo + hi) / 2.0
+			if gap.call(m) < wide:
+				hi = m
+			else:
+				lo = m
+		out = [p0, hi]
+	c[key] = out
+	return out
 
 
 func _round_at(c: Dictionary, at: Dictionary) -> float:

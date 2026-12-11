@@ -35,6 +35,7 @@ var done: Dictionary = {}       # square -> true: its file is fresh (checked, ba
 var at := 0                     # the next index into dear or every
 var mine := Vector2i.MAX        # a square this node has begun to build (Vector2i.MAX: none)
 var fault_title := false
+var fault_index := false        # --stepcost-break=index: the index written in play when the stamps are done, as before item 464 (tools/step_cost.gd must FAIL)
 var fault_near := false         # --bake-fault=near: in play the idle bake walks to the map's edge and reads each file it wrote back whole, as before item 442 (tools/bake.gd's T4 must FAIL)
 var _again: Dictionary = {}     # a dear square let go half built -> how many times it was put back on the list
 var idle_list: Array = []       # the squares the idle bake baked, in order (tools/bake.gd's title check)
@@ -53,6 +54,7 @@ func setup(c: Node, m: Node) -> void:
 	main = m
 	fault_title = "--bake-fault=title" in OS.get_cmdline_user_args()
 	fault_near = "--bake-fault=near" in OS.get_cmdline_user_args()
+	fault_index = "--stepcost-break=index" in OS.get_cmdline_user_args()
 	if "--bake-title" in OS.get_cmdline_user_args():
 		var a := Time.get_ticks_usec()
 		while stage != "idle":
@@ -90,7 +92,11 @@ func title_step(usec: int) -> bool:
 					_dear(k)
 			"stamps":
 				if at >= every.size():
-					Baked.write_index(city)
+					# Item 464: written whole, the index (every square's stamp, 5530 on region.json) was one step
+					# of 112 ms, standing still with nothing waiting (walaby's 70 to 474 ms steps). In play it is
+					# left to the city's going (city.gd _exit_tree writes it); on the title it is written now.
+					if not main.in_game or fault_index:
+						Baked.write_index(city)
 					stage = "idle"
 					return false
 				Baked.expected(city, every[at])

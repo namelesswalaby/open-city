@@ -65904,6 +65904,61 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Backlog.** Unchanged.
 
+## Iteration 623 (2026-12-11 11:37): what each script costs a physics step, downtown and at the portal; the trains' step from 1.9 to 1.2 ms, and the 112 ms step of the idle bake's index gone (item 464)
+
+*Written by Claudia, on the Mac.*
+
+walaby's lag report of 0.614 (2026-12-11 06:46, a 17 minute play at 60 Hz with vsync): a median `step_scripts_ms` of 10.2 to 15.1 ms downtown and in the Yards against 4.5 ms in open country, and single steps of 70 to 474 ms standing still at (-220.6, 41.8) with nothing waiting. Measure first, then mend the dearest thing, then find the long steps.
+
+**What changed**
+
+- `tools/step_systems.gd` (new): each script's share of a physics step, in microseconds. Godot runs `_physics_process` in the order of `process_physics_priority`; while this node is in the tree it gives every node with a physics process its own script's band of priorities, with a mark between each band and the next that reads the clock. Nothing in the game changes while it is not in the tree, so it costs nothing when off. While it is on, nodes run grouped by script rather than in tree order, with the trains' -100 still first. New nodes run at 0 as "(new)" until the next look, every 30 steps.
+- `tools/step_cost.gd` (new, `-- --host --stepcost --map=base:region`): stands the player at downtown (0, 0), the Yards (-800, -300), the portal (-220.6, 41.8) and the country (-120, -1050). At each it waits until nothing waits to be built, lets the street fill for 8 s, times 20 s, and prints the median, mean, 90th and worst step, what the worst was made of, and every script's mean. New check `stepcost` in `tools/sweep.json`: downtown's median under 8.5 ms (this Mac, headless), the trains' band under 1.5 ms downtown, the idle bake's slowest piece in play under 40 ms (its stamps must run out during the tour), and the trains' new gap ahead the same as the old metre walk's on 8,000 random pairs.
+- `core/trains.gd`: in the host's step over the trains, "where is train n now" (`train_at` at the clock's now) is worked out once a train and kept for the step. It is forgotten when a hold or a let-go changes the shared word (`_send`) and at the step's end. It was asked about 160 times a step for 16 trains, at some 5 µs each, by `_gap_ahead` and `clear_ahead` for each train against each other train. `_clear_between` also starts its metre walk where the two legs' tracks first come within a car's width (`_skip_apart`, `_apart_span`: the legs are apart everywhere between the crossovers). It still makes the answer itself, in two or three looks instead of up to a hundred.
+- `core/bake_ahead.gd`: when the idle bake's stamps run out in play, the index is not written then; `city.gd`'s `_exit_tree` writes it as the city goes, as it already did. On the title screen it is written as before. Written whole, it was one step of 112 ms: 5,530 squares' stamps saved and compressed, standing still with nothing waiting.
+- `docs/lessons/what_we_missed.md`: row 18 (background work in small pieces, the bookkeeping too; work out once a step what is asked many times in it).
+
+**The table** (this Mac, headless, region.json, on foot standing still, 20 s each; mean µs a step; before the mends, then after)
+
+| | downtown | the Yards | the portal | country |
+|---|---|---|---|---|
+| median step of scripts, ms | 7.83 → 7.27 | 7.19 → 6.33 | 7.78 → 6.99 | 6.21 → 5.62 |
+| `ambient.gd` (traffic and walkers' driving) | 2294 → 2350 | 832 → 793 | 2025 → 1922 | 1208 → 1195 |
+| `trains.gd` | 1928 → 1210 | 1831 → 1101 | 1950 → 1209 | 1679 → 940 |
+| `vehicle.gd` (33 to 42 cars) | 1265 → 1296 | 1109 → 1121 | 1195 → 1204 | 1300 → 1340 |
+| `city.gd` (loader, signals, middle) | 1261 → 1276 | 1609 → 1616 | 1596 → 1615 | 1440 → 1364 |
+| `npc.gd` (36 to 78 people) | 713 → 729 | 1565 → 1480 | 712 → 705 | 721 → 778 |
+| `player.gd` | 201 | 169 | 176 | 187 |
+| `net_body.gd` (140 to 410 bodies) | 149 | 110 | 119 | 283 |
+| everything else (props, flybys, sound, combat, offers, lights) | about 280 | about 190 | about 230 | about 370 |
+| worst single step, ms | 16.6 | 16.0 | 16.2 | 119.5 (`city.gd` 114) → 17.2 |
+
+Inside the trains' 1.9 ms: `_meet` 1.47 ms, of which keeping trains apart (`_room_ahead`) was 1.17 ms; the sweep ahead for things on the track 0.24 ms; posing the 2 trains in view and their boarding 0.22 ms. Inside `city.gd`: the loader's `_work` is most of it, and in it the idle bake (a stamp a frame, about 1 ms) and building pieces (`_work_one`, about 0.8 ms).
+
+**The long single steps.** The 119.5 ms step in country and a 118 ms one downtown in later runs were the same thing each time: `city.gd` → `_work` → `bake_ahead.idle()` → `title_step` → `Baked.write_index`, at the moment the idle bake's 5,530 stamps ran out (`idle_most` 111.9 ms "at title"). That is one step a session, not several; walaby's report has several of 70 to 474 ms. Other candidates the tour did not catch: the idle bake's ring of squares checks a square's whole file off the disk (`_fresh`, `Baked.load_file`) and builds pieces; freeing a whole square (`_free_one`); and a window's drawing, which headless has none of. The portal at (-220.6, 41.8) showed nothing of its own: its worst step was 17.2 ms.
+
+**Verified**
+
+- `python3 tools/check.py load stepcost`: load PASS (389 `DUMP` lines, exit 0). stepcost PASS: downtown 7.27 ms, trains 1.21 ms, the idle bake's slowest piece 7.0 ms with its stamps run out during the tour, 8,000 of 8,000 pairs the same as the metre walk (2.9 µs a pair against 12.8).
+- Shown to fail (`python3 tools/check.py --break=stepcost`, the four faults at once): FAIL with three reasons: the gap ahead differs from the metre walk (7,994 of 8,000 with `--stepcost-break=skip`), the trains' step at downtown 1.93 ms (`--stepcost-break=walk`, the trains as before), and downtown's median over the ceiling (8 ms wasted a step). With all four, the slower tour did not run the idle bake's stamps out, so `--stepcost-break=index` was run alone: FAIL, its slowest piece 116.2 ms.
+- `python3 tools/check.py lagrec`: PASS. The trains' checks the kept answer could touch: `trains`, `aboard`, `trainthrough`, `train_apart`: PASS. A last `load stepcost` after the verdict's rewrite: PASS, downtown 7.13 ms, trains 1.20 ms.
+
+**Not verified**
+
+- Nothing with a window, and nothing on walaby's machine. His 10 to 15 ms against these 6.3 to 7.8 ms is his machine, its window and its drawing, which headless has none of. The order of the scripts holds, not the size.
+- `core/lag_recorder.gd` does not yet carry the per-script table: a play-time column of it (`tools/step_systems.gd` turned on by a switch) is what is left of the measuring.
+- While `step_systems.gd` measures, nodes of the same priority run grouped by script instead of in tree order. No result a player sees depends on that order today except the trains' -100, which is kept.
+
+**Against walaby's aim** (downtown's median comfortably under 6.5 ms): 7.83 → 7.27 ms here, so not met. On this Mac, the remaining 0.8 ms and some room are each their own item, dearest first:
+
+1. `ambient.gd`'s driving downtown, 2.3 ms for about 20 cars and the walkers it drives. Row 5's far cars without physics are built and off (`carsnear`); the driver's script is the cost.
+2. `vehicle.gd`, 1.3 ms for 33 to 42 cars: per car, the cars' own `_physics_process`.
+3. `city.gd`, 1.3 ms: the idle bake's piece a frame (about 1 ms while its stamps last) could wait while somebody is near traffic, or take a smaller slice.
+4. `trains.gd` still 1.2 ms: the sweep ahead (0.24 ms) for trains nobody is near.
+5. Find the other long steps (above) in play: a lag recorder row with each script's share.
+
+**Backlog**: as in `NOW.md`; items 1 to 5 above are for Claudia to queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -1357,6 +1357,11 @@ func _ready() -> void:
 			var costtour: Node = load("res://tools/cost_tour.gd").new()
 			add_child(costtour)
 			costtour.run(self)
+		elif arg == "--stepcost":       # check: what each script costs a physics step at downtown, the Yards, the portal and in country, and a ceiling on downtown's median (tools/step_cost.gd; item 464), then quit
+			Net.no_capture = true
+			var stepcost: Node = load("res://tools/step_cost.gd").new()
+			add_child(stepcost)
+			stepcost.run(self)
 		elif arg == "--keptback":       # check: a square built, left and come back to is read from the kept city, not built again (tools/kept_back.gd; item 380), then quit
 			Net.no_capture = true
 			var keptback: Node = load("res://tools/kept_back.gd").new()
