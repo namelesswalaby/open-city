@@ -40,6 +40,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 449: The bus brushes walkers at its side while driving (walaby, 2026-12-11 04:39, Wave 2; the stage lock ... · the files its item names · since 2026-12-11 04:47
 
 ## Queue for the Mac (Claudia), in order
 
