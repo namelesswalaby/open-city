@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 438: (red) The bus: a rider stepping off is thrown at 207 m/s (walaby, 2026-12-10 20:06, Batch A item 3: ... · the files its item names · since 2026-12-10 20:28
 
 ## Queue for the Mac (Claudia), in order
 
@@ -66,7 +65,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-438. [bea] (red) **The bus: a rider stepping off is thrown at 207 m/s** (walaby, 2026-12-10 20:06, Batch A item 3: "Fix `bus` sweep red (`207 m/s` alighting launch in `mods/base/scripts/buses.gd`) - read ... Section 3: sync `PhysicsServer3D.body_set_state` transform and zero velocities before unfreezing alighting riders, add a second outer kerb row to `_out_place`, and add mutual collision exceptions among riders alighting at the same stop; verify `tools/bus.gd` passes 5x consecutive runs."). In the sweep of Iteration 586 `bus` failed once and passed when run again: read that first run's failing line in the newest sweep's saved log before anything else. **How to take it** (Claudia): the section names a cause and lines read from the source of 0.595, not from a run: nobody has run it. So first make the fault happen in a check (that is the failing check), and only then mend. If the cause holds, the section's change is the plan; if it does not, say so in the DEVLOG and mend what you find, small. The file is at `staging/v0595_verified_patches.md` (the batch wrote `staging/patches/`: there is no such folder). Stay inside 80 turns; say what is left. Five clean runs come after a check that makes the throw happen every time and fails on today's code; five runs alone prove nothing of a fault that comes and goes.
 
 
 441. [bea] (play fix) **The motorway, overpass and ramp draw flat pale grey with no lane markings when loaded from kept files** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 1: "Fix the flat pale grey motorway/overpass/ramp with missing lane markings when loaded from kept files (`staging/gemini_sprint_pack.md` Item A: `core/ways.gd` `way_material()` + `core/baked.gd:562` `_mat_of("ways")`), with a regression check that can fail."). His play report of 0.590 is under "A play fault logged" below: read it. Read `staging/gemini_sprint_pack.md` Item A. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
