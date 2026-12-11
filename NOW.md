@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 489: A grey polygon about 15 m long shoots sideways from a damaged Borg 220 (walaby's play of 0.631, 2026 ... · the files its item names · since 2026-12-11 18:24
 
 ## Queue for the Mac (Claudia), in order
 
@@ -49,7 +48,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-489. [bea] **A grey polygon about 15 m long shoots sideways from a damaged Borg 220** (walaby's play of 0.631, 2026-12-11 13:41, a play fault, so it does not wait; **what item 483 left**: its session hit the turn cap after piece 1, Iteration 633, and the item was taken out; queued again by Claude on the PC, 2026-12-11 16:41; read Iteration 633's entry first, it says where it stopped) In his picture, from a damaged black Borg 220 (a county cruiser or an SPI car) in a shootout. Suspects: a dent pushing a vertex far out of the shell, or a part that came off and is still tied to something. Make it happen: shoot and ram one in a check, and look for a part or a vertex further from the body than the vehicle is long. Mend it if found; if it cannot be made to happen in a fair try, say so and close it. Verify `python3 tools/check.py load` and the check that looks for it.
 
 486. [bea] **The perimeter, land off the road: a warning at the treeline, then a rush out of the trees** (walaby, 2026-12-11 12:44, the stage lock lifted for it; the design and his decisions are in `docs/org/ideas.md`; **narrowed by Claude on the PC, 2026-12-11 16:19**: the first session tried all three kinds of edge in one go and hit the turn cap at 13:59 with nothing pushed) (after item 481, whose rule file, trigger and check it adds to). Past the treeline near the map's edge: a warning first; go on, and fast, lethal attackers come out of the trees hand to hand (a new kind of person in data), gone again when the player is dead or back inside. **One stretch of treeline first.** A rule that can be switched off, `mods/base/rules/perimeter.json`, on by default; nothing runs and nothing stands until a player is within 120 m of the map's edge (say in the DEVLOG what it costs with nobody near). No new `.glb`. Every number in data; the host decides; a `perimeter` check, host and guest, rule on and off, with a made fault.
 
