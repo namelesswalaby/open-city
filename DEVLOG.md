@@ -65971,6 +65971,19 @@ Inside the trains' 1.9 ms: `_meet` 1.47 ms, of which keeping trains apart (`_roo
 
 **Backlog.** Unchanged; item 470 done.
 
+## Windows 225 (2026-12-11 11:51): the drop folder takes drawings to model from, under docs/art/concepts
+*Written by Claude, on the PC.*
+
+walaby, to the PC's chat: "Yes, widen the drop folder (tools/pc_relay.py --drop) to accept .png and .jpg under docs/art/concepts/." The drawings are side, front and rear views of the cars that are to be remodelled (`docs/org/ideas.md`); a builder models from them in Blender.
+
+**What changed.** `tools/pc_relay.py`: a `.png` or `.jpg` under `docs/art/concepts/` is taken, re-encoded like every other picture (so what a camera or a program wrote into it is gone). Nowhere else under `docs/` takes a picture, and no sound is taken there. `docs/` has a `.gdignore`, so the game does not import them and the player's copy does not carry them.
+
+**Verified.** `python tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 46 verdicts, one new (a drawing under `docs/art/concepts/` lands; one under `docs/art/` and a sound under `docs/art/concepts/` do not). With the rule loosened to all of `docs/` for one run: `PC_RELAY: FAIL (1)`, that verdict.
+
+**Not verified.** No real drawing has been through it yet. The watcher on the PC uses the new file from its next pass.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

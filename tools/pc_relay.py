@@ -64,6 +64,8 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
              file that was there and is changed is named in the pass's line and in the commit
              (`changed: <path>`); the running game is asked for before every launch of the checks; and
              a commit whose push was lost is pushed by the next pass.
+             Pictures (not sounds) are also taken under `docs/art/concepts/`: drawings a builder
+             models from (walaby, 2026-12-11). They are re-encoded like any other picture.
   --force    do it on a machine that is not Windows (off Windows the script does nothing and says so).
   selftest   both halves against a made repository with a bare origin, in a temporary folder; ends
              `PC_RELAY: PASS` or `PC_RELAY: FAIL`. `--break` leaves the privacy rules out of both halves
@@ -97,6 +99,7 @@ DROP_GENERATED = ("mods/base/maps/",)     # written by tools/make_*.py: change t
 DROP_MOST = 10
 DROP_BINARY_ROOT = "mods/"
 DROP_PICTURES = (".png", ".jpg")
+DROP_CONCEPTS = "docs/art/concepts/"       # drawings a builder models from: pictures only, never a sound
 DROP_SOUNDS = (".ogg", ".wav")
 DROP_BINARY_BYTES = 8 * 1024 * 1024
 POSTER_WIDE, POSTER_TALL = (960, 320), (400, 600)     # mods/base/ads/README.md: "wide" 3 : 1, "tall" 2 : 3
@@ -498,8 +501,8 @@ def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
                 or any(part != part.rstrip(". ") for part in rel.split("/")) or ":" in rel:
             why = "not a plain file inside the folder"
         elif low.endswith(DROP_PICTURES + DROP_SOUNDS):
-            if not rel.startswith(DROP_BINARY_ROOT):
-                why = "a picture or a sound goes under mods/"
+            if not (rel.startswith(DROP_BINARY_ROOT) or rel.startswith(DROP_CONCEPTS) and low.endswith(DROP_PICTURES)):
+                why = "a picture or a sound goes under mods/ (a drawing to model from: a picture under %s)" % DROP_CONCEPTS
             else:
                 to, data, why = drop_binary(f, rel, wl)
         elif not rel.startswith(DROP_ROOTS):
@@ -838,6 +841,13 @@ def selftest(broken):
         ok("the drop: a data file that was there and is changed is named in the line and in the commit",
            "changed a file that was there: mods/base/talk/barks.json" in said and "changed: mods/base/talk/barks.json" in git(origin, "log", "-1", "--format=%b", "main")[1])
         if Image:
+            pic("docs/art/concepts/sedan_3view.png", (640, 360), "PNG")
+            pic("docs/art/sedan_loose.png", (640, 360), "PNG")
+            give_b("docs/art/concepts/horn.wav", b"RIFF\x24\x00\x00\x00WAVEfmt ")
+            rc, said = drop(root, stand_in, lambda: False, nobody)
+            tree = git(origin, "ls-tree", "-r", "--name-only", "main")[1].split("\n")
+            ok("the drop: a drawing to model from is taken under docs/art/concepts, and nowhere else under docs, and no sound there",
+               "docs/art/concepts/sedan_3view.png" in tree and "docs/art/sedan_loose.png" not in tree and "docs/art/concepts/horn.wav" not in tree)
             pic("mods/base/ads/posters/twin.jpg", (900, 300), "JPEG")
             pic("mods/base/ads/posters/twin.png", (900, 300), "PNG")
             rc, said = drop(root, stand_in, lambda: False, nobody)
