@@ -65959,6 +65959,18 @@ Inside the trains' 1.9 ms: `_meet` 1.47 ms, of which keeping trains apart (`_roo
 
 **Backlog**: as in `NOW.md`; items 1 to 5 above are for Claudia to queue.
 
+## Iteration 624 (2026-12-11 11:50): a fighter hit by a player turns on the player, and no longer goes on hitting the person nameless (item 470)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Somebody fighting a person (`foe_body` set, docs/people.md Job 2) who was then hit by a player kept `foe_body`: `_quarry()` returns the person first, so they ignored the player and went on hitting the person, and with `foe` now the player `_blame()` (which wants `foe == 0`) put no `by_who` on those blows. The person did not answer, their friends were not told, and a death read "died", not "Killed by". Made to happen first: in `tools/brawl.gd` with the fix taken out, 5 blows in 6 s landed on the person, all `by 0, by_who 0`, while the fighter stayed after the person. `core/npc.gd`: `_provoked` (a player's fist), `_answer_bump`'s shove and fight, and `_friends_join` now clear `foe_body` when a player becomes the foe, as `go_after` and `friend_hurt`'s player branch already did. If the person hits back, `_provoked_by_person` sets the fighter on them again, by name. That is how it should work: whoever hit you last is who you fight.
+
+**Verified.** `tools/brawl.gd` step 5, host and guest: one fighting a person who does not fight back and does not run, hit by a player's fist (the guest's peer in `=guest`), goes after that player (`foe` the player, `foe_body` none, the quarry the player's body), and lands no nameless blow on the person in the next 6 s. Made fault `--brawl-break=keep` (the hit leaves `foe_body`): `BRAWL: FAIL (2)`, both new verdicts red. sweep.json's `brawl` break is now this fault; the older `--brawl-break=peer` stays as `brawl_guest`'s. `python3 tools/check.py load brawl brawl_guest friend_hurt`: all PASS (load 389 DUMP lines). The first try put the pair 170 m from the player, and the fighter gave the player up at once (foe 0); the check now stands them 6 to 9 m from whoever hits.
+
+**Not verified.** Not seen in a windowed game. The bump path (`_answer_bump`, `_friends_join`) is mended the same way but has no verdict of its own: the bump's answer is drawn from `bumps.json`, so the check reaches `_provoked` only. The player's blow is given with `_provoked()` directly, not `hurt()`, so the check makes no crime in a player's name (the same as `main.gd`'s own check).
+
+**Backlog.** Unchanged; item 470 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

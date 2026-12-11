@@ -11,7 +11,9 @@ extends Node
 ##     -- --host --brawl=guest   with   -- --join=127.0.0.1 --brawl=guest   beside it
 ## The same, with a guest standing near the first fight: it must see the guard go up and the
 ## blows thrown (BRAWL guest: PASS). Made fault --brawl-break=peer (the quarry looked up among the
-## players only, as before Job 2): BRAWL: FAIL. Ends with BRAWL: PASS or FAIL (BRAWL_GUEST: on =guest).
+## players only, as before Job 2): BRAWL: FAIL. Item 470: one fighting a person, hit by a player's
+## fist, goes after the player and lands no nameless blow on the person; made fault --brawl-break=keep
+## (a player's blow left foe_body set): BRAWL: FAIL. Ends with BRAWL: PASS or FAIL (BRAWL_GUEST: on =guest).
 
 const Figure := preload("res://core/figure.gd")
 const People := preload("res://core/people.gd")
@@ -164,6 +166,31 @@ func run(m: Node, mode: String = "") -> void:
 	_say(watcher.reaction == "watched" or watcher.watching > 0.0, "and a person near stopped to watch (%s)" % (watcher.reaction if watcher.reaction != "" else "nothing"))
 	_say(not_one.picked == 0, "the drunk not of the share picked no fight (%d)" % not_one.picked)
 	_clear([drunk, near, watcher, not_one])
+
+	# 5. one fighting a person, hit by a player (item 470): the player is the one now. They go after the
+	# player, not the person, and no blow of theirs lands on the person nameless (by 0, by_who 0).
+	var hitter: Node3D = guest if guest != null else me
+	var hit_by: int = int(hitter.peer_id) if hitter.get("peer_id") != null else 1
+	var near_hitter := Vector3(hitter.global_position.x, 0, hitter.global_position.z)      # (near the one who hits: a player out of sight is given up)
+	var f: Node3D = await _someone(near_hitter + Vector3(0, 0, -6), {"pick": 70010, "fighter": true, "nerve": 0.9, "temper": 0.9})
+	var g: Node3D = await _someone(near_hitter + Vector3(0, 0, -9), {"pick": 70011, "fighter": false, "nerve": 0.9, "temper": 0.5})     # (no fighter: a blow back from them would set the fighter on them again, rightly, and hide the fault)
+	g.flees = false      # (they stand and take it, so the blows go on landing on them while the fault holds)
+	f.go_after_body(g, 30.0)
+	t = 0.0
+	while t < 8.0 and f.strikes == 0:
+		await _wait(0.2)
+		t += 0.2
+	f._provoked(hit_by, {"weapon": main.combat.bare})     # (as a player's fist; not hurt(): no crime in a player's name for the heat verdict below)
+	var since := hurts.size()
+	await _wait(0.1)
+	var after: Node3D = f._quarry(get_tree().current_scene)
+	_say(f.strikes > 0 and f.foe == hit_by and f.foe_body == null and after == hitter, "one fighting a person (%d blows), hit by player %d, goes after the player: foe %d, after %s" % [f.strikes, hit_by, f.foe, str(after.name) if after != null else "nobody"])
+	var struck_before: int = f.strikes
+	await _wait(6.0)
+	var nameless := hurts.slice(since).filter(func(i): return i.get("entity") == g and int(i.get("by", -1)) == 0 and int(i.get("by_who", 0)) == 0)
+	var on_g := hurts.slice(since).filter(func(i): return i.get("entity") == g)
+	_say(nameless.is_empty(), "and lands no blow on the person after it with no name on it (%d blows thrown in 6 s; %d on the person, %d of them nameless: %s)" % [f.strikes - struck_before, on_g.size(), nameless.size(), str(on_g.map(func(i): return [i.get("by"), i.get("by_who")]))])
+	_clear([f, g])
 
 	var heat := 0.0
 	if police != null:

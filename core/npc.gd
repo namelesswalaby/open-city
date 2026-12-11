@@ -107,6 +107,7 @@ var angry := 0.0              # seconds left going after `foe` (host only)
 var foe := 0                  # the player they are after (peer id; host only)
 var foe_body: Node3D = null   # or the person they are after, when it is a person (go_after_body; docs/people.md Job 2; host only)
 static var brawl_peer_only := OS.get_cmdline_user_args().has("--brawl-break=peer")   # (made fault: the quarry looked up among the players only)
+static var brawl_keep_body := OS.get_cmdline_user_args().has("--brawl-break=keep")   # (made fault, item 470: a player's blow leaves them on the person)
 var guard := false            # fists up. Set by the host, shared with everyone.
 var strikes := 0              # blows thrown. Set by the host, shared: each machine swings the arm when it goes up.
 var carries := ""             # the gun they carry, "" = none (host only; see "armed")
@@ -2367,6 +2368,8 @@ func _provoked(by: int, info: Dictionary) -> void:
 			Hooks.emit("npc_angry", {"entity": self, "at": by})
 		angry = anger_time
 		foe = by
+		if not brawl_keep_body:
+			foe_body = null      # (item 470: else _quarry() keeps them on the person, and their blows there carry no name)
 		scared = 0.0
 	elif flees and who != null and angry <= 0.0:
 		if scared <= 0.0:
@@ -2715,6 +2718,7 @@ func _answer_bump(by: int) -> void:
 		"shove", "fight":
 			Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "bumped"})
 			foe = by
+			foe_body = null      # (item 470: the player is the one now, not a person they were after)
 			scared = 0.0
 			_bump_mode = "shove" if answer == "shove" else "fists"
 			angry = float(pick.get("secs", 12)) * (1.0 if answer == "shove" else 0.5 + temper)
@@ -2750,6 +2754,7 @@ func _friends_join(by: int, secs: float) -> void:
 			continue
 		Hooks.emit("npc_angry", {"entity": other, "at": by, "why": "friend"})
 		other.foe = by
+		other.foe_body = null
 		other.scared = 0.0
 		other.watching = 0.0
 		other._bump_mode = "fists"
