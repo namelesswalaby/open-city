@@ -44,6 +44,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+458. [bea] (red) **`mod_docs` is red on main: `together` and `party_size` are in no table** (walaby, 2026-12-11 04:58: "Yes, queue it"; a red, so above the new work). `python3 tools/mod_docs.py` fails D1, "every key read is in a table (36 read, 34 rows): missing ['party_size', 'together']": the two keys Iteration 606 (item 445, Job 3) reads from `mods/base/hours/people.json`. Give each a row in the README that table is in, saying what it means and its span, as the other rows do. Verify `python3 tools/check.py mod_docs` and that `--break=row` still fails. One commit.
+
 
 
 449. [bea] **The bus brushes walkers at its side while driving** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) (what Iteration 600 left: `the bus touched pedestrianN ... at 2.5 m/s`, the walker at x about -1.5 in the bus's space; it still turns `bus` red). Make it happen first, every run, with a check that can fail (a mode of `tools/bus.gd` in `tools/sweep.json`, as `buscrowd` was made), then mend the bus's side clearance or lane keeping, or the walkers' road sense, whichever the trace shows. Headless only. Verify `python3 tools/check.py load bus buscrowd`.
