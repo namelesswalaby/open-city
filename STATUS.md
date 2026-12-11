@@ -1,8 +1,8 @@
-Written 2026-12-11 09:15 by `tools/manage.py` from `origin/main` (db123c6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 09:18 by `tools/manage.py` from `origin/main` (63a4ffd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 09:15
+ROUNDS: 4 at 2026-12-11 09:18
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 84.0% spent at 70.9% of the week gone; at this pace it ends at 118% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -60,7 +60,7 @@ ROUNDS: 4 at 2026-12-11 09:15
 
 - **Mac** · Bea · The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in the ... · since 07:00
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2329 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2332 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -153,7 +153,6 @@ ROUNDS: 4 at 2026-12-11 09:15
 - 10:13 · Iteration 573 (2026-12-10 10:12): the pace line (item 410, plan step 16) · the Mac (builder, the sweep covers it)
 - 09:59 · Iteration 572 (2026-12-10 09:58): `playinfo_guest` could only time out: its host never end · the Mac (builder) · Vera: PASS
 - 09:33 · Iteration 571 (2026-12-10 09:33): documents and mods green again: every tool and check nam · the Mac (builder, the sweep covers it)
-- 09:15 · Iteration 570 (2026-12-10 09:14): four sound checks green again: the train's 32 spoken ann · the Mac (builder) · Vera: PASS
 
 ## Failed or stalled
 
@@ -176,9 +175,9 @@ ROUNDS: 4 at 2026-12-11 09:15
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 07:19", "rate": 0.066, "share": 9.19, "source": "measured from 446 readings", "spent": 2.0, "start_week": 1.0, "usd_today": 16.13, "week": 84.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:14)
+## Process (today since 00:00, measured to the newest commit, 09:17)
 
-- **Mac**: 123 min idle with an item it may take in the queue, of 555 min watched (longest 116 min, from 07:19); 399 min idle in all
+- **Mac**: 126 min idle with an item it may take in the queue, of 558 min watched (longest 119 min, from 07:19); 402 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 24 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
