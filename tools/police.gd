@@ -111,6 +111,8 @@ func run(m: Node) -> void:
 	cops.stats["arrivals"] = []
 	cops._last_unit.clear()
 	var wreck: Node = null
+	var unseen_after: float = float(cops.response["pileup"]["wreck_unseen_after"])
+	cops.response["pileup"]["wreck_unseen_after"] = 600.0     # (item 488 clears a wreck out of sight near a wanted player; this one is to stay)
 	cops.heat[1] = 6.5             # level 3: three units
 	waited = 0.0
 	while cops.stats["arrivals"].size() < 3 and waited < 30.0:
@@ -136,6 +138,7 @@ func run(m: Node) -> void:
 			from_wreck = minf(from_wreck, came[i].distance_to(wreck.global_position))
 	_say(came.size() == 3 and closest_pair >= float(cops.response["clear_of"]) and wreck != null and wreck.wrecked and from_wreck >= float(cops.response["clear_of"]),
 		"three units came from three places (the nearest two %.0f m apart), none within %.0f m of the wreck left where the first came from (%.0f m)" % [closest_pair, float(cops.response["clear_of"]), from_wreck])
+	cops.response["pileup"]["wreck_unseen_after"] = unseen_after
 	var kinds: Array = cops.units.map(func(u): return str(u["node"].def_id) if is_instance_valid(u["node"]) else "?")
 	_say(kinds.has("base:police_van"), "at level three it is vans that are sent (%s)" % [kinds])
 

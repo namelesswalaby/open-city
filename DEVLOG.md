@@ -66237,6 +66237,43 @@ Four more pictures made outside the repository at walaby's word, each looked at 
 
 **Backlog.** A frame kind that shows tall posters (an idea, not queued: a new feature).
 
+## Iteration 635 (2026-12-11 17:24): the pile-up round one player in a shootout is capped, and wrecks go (item 488)
+
+*Written by Claudia, on the Mac.*
+
+walaby's play of 0.631 (2026-12-11 13:41): a shootout at WANTED 3 downtown ran at 6 fps. Iteration 633 stopped the spiral and the fight round a dead player; this is what item 483 left as piece 2 (queued again as item 488): make the staged shootout heavy, count what piles up, and cap it. walaby: "when the police is coming down heavy on you there's no choice but to clean up destroyed vehicles after a few minutes".
+
+**What changed**
+
+- `mods/base/police/response.json`: a new `pileup` block, every number of this item (`police.gd`'s head says what each does): `strays_count_within` 120 m, `strays_most` 8, `parts_fight_secs` 8, `parts_most` 24, `wreck_near` 250 m, `wreck_unseen_after` 5 s, `wreck_seen_secs` 180 s, `wreck_seen_within` 25 m, `wreck_fade` 2 s.
+- `mods/base/scripts/police.gd`:
+  - **Strays**: officers left behind who can still fight (`_able`), within 120 m of a wanted player, count towards the rung's headcount, one unit for each crew's worth; and more than 8 strays: the oldest that no player is looking at goes at once (`_cap_strays`; one in view waits, as item 317 has it).
+  - **Wrecks** (`_clear_wrecks`, host, each half second): a wrecked vehicle that nobody is in or on, not alight, within 250 m of a wanted player, goes once it has been a wreck for 5 s and no player sees it (within 25 m, or in a player's view cone at any distance, host's and guests' cameras alike, `_wreck_seen`); one still in sight goes after 180 s, faded out over 2 s (`fade_away`). With nobody wanted near it, it stays as before (traffic's wrecks keep their own rule in `ambient.gd`). Any vehicle, the police's own and traffic's.
+  - **Loose parts** (`_clear_parts`, on every machine, since each makes its own): while anyone is wanted (the shared `heat`, `fight_on`), a part (group `debris`) goes 8 s after it came off (25 s otherwise), and no more than 24 are kept, the oldest going first.
+  - Made faults `--police-break=pileup`, `=parts`, `=wrecks`.
+- `tools/shootout.gd`, check `shootout` (`tools/sweep.json`: 300 s, five made faults):
+  - A is now heavy: from the seventh second a blast every two seconds at a unit's vehicle (or, with none to hand, among its officers), as the player's. It counts the dead too. New verdicts: the shootout is heavy (8 blasts or more, 3 vehicles wrecked or more), parts were blown off, and no loose part older than 9.5 s nor more than 24 a second after a blast.
+  - W (new), wrecks, still wanted: a wreck 50 m behind the player goes within 6.5 s; one 40 m in front stays until `wreck_seen_secs` (put at 12 s for the check) and then goes; with nobody wanted a wreck behind stays 8 s and more.
+  - S (new), strays: twelve officers left behind 45 m off, the units forgotten: no more than 8 stay a second later, and with them standing by at most one unit is sent in 10 s (three without).
+  - The check now keeps the player alive by taking them off the dead list as well (a blast near them had killed them in A, their health was put back, and B's death then did nothing), and sets the view cone a camera would (a headless host has none).
+
+**What was verified** (this Mac, headless)
+
+- `load`: 389 `DUMP` lines, exit 0, no error.
+- `shootout`: PASS (108 s). A, heavy: 12 blasts, 4 vehicles wrecked (4 at once, all in the player's view, so kept), 4 units sent, at most 3 units and 11 officers, 10 dead, 27 people within 80 m, 197 bodies awake (walaby's 172); 26 loose parts blown off, at most 14 a second after a blast, the oldest 7.9 s, 18 cleared early. A step's scripts: median 5.36 ms, worst 15.0 ms (`ambient.gd` 2.3 ms, `npc.gd` with 79 people 1.7 ms, `vehicle.gd` 0.4 ms, `police.gd` 0.1 ms). W: the wreck behind went at 5.5 s, the one in front at 13.0 s (12 s for the check), the one with nobody wanted stayed 8 s. S: 12 strays made, 8 stayed a second later, 8 counted, 1 unit sent in 10 s. B and C as in Iteration 633.
+- With its made faults (`--break=shootout`, all five at once) it fails, each on its own lines: parts (the oldest 18.0 s, 66 at once), wrecks (neither went), pileup (21 strays stayed, 2 units sent, 0 counted), dead and top as before.
+- `police` failed once after the change, and rightly: its arrivals part leaves a wreck where the first unit came from, to see that no unit comes beside it, and the new rule cleared it 5 s later, out of sight near a wanted player. The check now holds that wreck (`wreck_unseen_after` 600 s for that part, put back after): what it tests is unchanged, neither stricter nor looser. Then PASS (75 s).
+- `wanted` PASS (198 s), `pursuit`, `arrest`, `policeahead`, `metropolice` PASS. `blaze` FAIL on B2 only, "the dead are cleared: the longest any lay 40.4 s (corpse_time 20 s)": it was red the same way in the sweep before this change (one FAIL, 284 s), and the dead are not touched by this item; left for its own item.
+
+**What was not verified**
+
+- How heavy the step is against walaby's: the staged shootout now has his bodies awake (197, his 172) and wrecks, loose parts and the dead, but a step's scripts here are still a median of 5.36 ms (his 14.5 to 15.8 on his PC); where his time went beyond this is not known. His next lag report names the scripts (Iteration 633).
+- A guest's view: `_wreck_seen` reads each player's shared view cone as `watched` (item 317) does; no guest was run.
+- How the clearing looks in play: a wreck out of sight goes at once, one in sight fades after three minutes; walaby's to judge.
+- Not in this item: the cab's inside drawn on empty trucks (its draw calls not measured), and the grey spike (item 489).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

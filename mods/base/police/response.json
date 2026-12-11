@@ -15,6 +15,7 @@
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
   "arrest_from_vehicle": { "stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3 },
   "dismount_at": 14, "remount_beyond": 40, "bail_at": 0.4, "stray_unseen": 30, "stray_seen_within": 200,
+  "pileup": { "strays_count_within": 120, "strays_most": 8, "parts_fight_secs": 8, "parts_most": 24, "wreck_near": 250, "wreck_unseen_after": 5, "wreck_seen_secs": 180, "wreck_seen_within": 25, "wreck_fade": 2 },
   "reinforce_every": 5, "adopt_within": 120, "adopt_dismount_at": 30, "arrive_from": 45, "arrive_within": 170, "clear_of": 15,
   "ahead": { "from_speed": 9, "seconds": 6, "half_width": 30, "spread": 0.6, "smooth": 3, "in_view": 150 },
   "wanted_words": "WANTED %d / 7", "lost_words": "out of sight: it is falling",

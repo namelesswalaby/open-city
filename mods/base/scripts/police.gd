@@ -78,6 +78,17 @@ extends Node
 ##     "bail_at": 0.4                 a vehicle with less than this share of its health left is abandoned
 ##     "stray_unseen": 30             an officer left behind is cleared away only once no player is this near
 ##     "stray_seen_within": 200       ...nor has them in their camera's view within this (item 317)
+##     "pileup": {...}                item 488, what a shootout leaves round one player (walaby's 0.631):
+##        "strays_count_within": 120  officers left behind who can still fight, this near a wanted player, count
+##                                    towards their rung's headcount (a unit's crew each): fewer units are sent
+##        "strays_most": 8            more strays than this: the oldest nobody is looking at goes at once
+##        "parts_fight_secs": 8       while anyone is wanted, a loose part (group "debris") goes this long after
+##                                    it came off (25 s otherwise), on every machine; "parts_most" 24 at most
+##        "wreck_near": 250           a wrecked vehicle nobody is in, this near a wanted player, is cleared away:
+##        "wreck_unseen_after": 5     once it has been wrecked this long and no player sees it (host and guests;
+##                                    within "wreck_seen_within" 25 m counts as seen),
+##        "wreck_seen_secs": 180      or, still in sight, after this long, faded out over "wreck_fade" seconds.
+##                                    With nobody wanted near it a wreck stays as before (traffic's own rule).
 ##     "reinforce_every": 5           seconds between new units for one player
 ##     "adopt_within": 120            a patrol among the traffic (hours/police.json's "cruisers", ambient.gd)
 ##                                    this near the player is the next unit, from where it is (T7)
@@ -131,6 +142,13 @@ var _own_lost := false
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
 var break_strays := OS.get_cmdline_user_args().has("--metropolice-break=strays")    # made fault (tools/metro_police.gd): a stray is cleared when its time is up, before a player's eyes, as before item 317
+var break_pileup := OS.get_cmdline_user_args().has("--police-break=pileup")    # made fault (tools/shootout.gd): strays neither counted nor capped, as before item 488
+var break_parts := OS.get_cmdline_user_args().has("--police-break=parts")      # made fault: loose parts keep their 25 s in a fight
+var break_wrecks := OS.get_cmdline_user_args().has("--police-break=wrecks")    # made fault: wrecks stay, as before item 488
+var _wrecked_at: Dictionary = {}   # instance id of a wrecked vehicle -> when it was first seen wrecked (host)
+var _parts_at: Dictionary = {}     # instance id of a loose part -> when it was first seen (every machine)
+var _parts_tick := 0.0
+var fight_on := false              # anyone wanted, as last shared (every machine)
 var break_dead := OS.get_cmdline_user_args().has("--police-break=dead")    # made fault (tools/shootout.gd): the police go on round a dead player, as before item 483
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
@@ -605,6 +623,7 @@ func _physics_process(delta: float) -> void:
 		_tick = 0.5
 		_manage_units(main, strength)
 		_share_levels()
+		_clear_wrecks(main)
 	_drive(main, delta)
 
 
@@ -720,6 +739,7 @@ func _manage_units(main: Node, strength: float) -> void:
 		elif _now() >= float(s[1]) and (break_strays or not watched(main, s[0])):     # (item 317: never before a player's eyes)
 			s[0].queue_free()
 			strays.erase(s)
+	_cap_strays(main)
 	for u in units.duplicate():
 		u["crew"] = u["crew"].filter(func(o): return is_instance_valid(o) and not o.dead)
 		var car = u["node"]
@@ -818,6 +838,15 @@ func _manage_units(main: Node, strength: float) -> void:
 		stats["shift_want"] = want
 		stats["shift_every"] = every
 		var have := units.filter(func(u): return u["target"] == peer and not u.get("roadblock", false)).size()
+		if not break_pileup:              # (item 488: strays who can still fight count, a crew each)
+			var free_n := 0
+			var reach := float(_pileup("strays_count_within", 120.0))
+			var pw: Node3D = main.players.get_node_or_null(str(peer))
+			for st in strays:
+				if pw != null and _able(st[0]) and (st[0] as Node3D).global_position.distance_to(pw.global_position) <= reach:
+					free_n += 1
+			have += free_n / maxi(1, int(row.get("crew", 2)))
+			stats["strays_counted"] = free_n
 		if have >= want or _now() - float(_last_unit.get(peer, -1000.0)) < every:
 			continue
 		var p: Node3D = main.players.get_node_or_null(str(peer))
@@ -1195,6 +1224,7 @@ func _share_levels() -> void:
 	for peer in heat:
 		if level_of(peer) >= 1:
 			levels[peer] = level_of(peer)
+	fight_on = not levels.is_empty()
 	if levels != _sent:
 		_sent = levels.duplicate()
 		Net.share("heat", levels)
@@ -1227,6 +1257,8 @@ func _share_levels() -> void:
 func _on_shared(key: String, value) -> void:
 	if key != "heat" and key != "arrest" and key != "busted" and key != "heat_lost" and key != "charges":
 		return
+	if key == "heat" and value is Dictionary:
+		fight_on = not (value as Dictionary).is_empty()      # (item 488: loose parts go sooner while a fight is on)
 	var main := get_tree().current_scene
 	if main == null or main.get("hud") == null:
 		return
@@ -1355,7 +1387,11 @@ func _text(main: Node, at: Vector2, size: int, colour: Color) -> Label:
 	return l
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_parts_tick -= delta
+	if _parts_tick <= 0.0:
+		_parts_tick = 0.5
+		_clear_parts()
 	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
 		_busted.text = ""
 	if _court != null:
@@ -1365,6 +1401,110 @@ func _process(_delta: float) -> void:
 				pair[0].visible = true
 		if now >= _court_shut_at:
 			_close_trial()
+
+
+func _pileup(key: String, otherwise: float) -> float:
+	var p: Variant = response.get("pileup")
+	return float((p as Dictionary).get(key, otherwise)) if p is Dictionary else otherwise
+
+
+## Item 488: more strays than strays_most: the oldest that no player is looking at goes now.
+func _cap_strays(main: Node) -> void:
+	if break_pileup:
+		return
+	var most := int(_pileup("strays_most", 8.0))
+	var over := strays.size() - most
+	for s in strays.duplicate():
+		if over <= 0:
+			break
+		if is_instance_valid(s[0]) and not s[0].dead and not watched(main, s[0]):
+			s[0].queue_free()
+			strays.erase(s)
+			over -= 1
+			stats["strays_capped"] = int(stats.get("strays_capped", 0)) + 1
+
+
+## Item 488 (walaby: "when the police is coming down heavy on you there's no choice but to clean up destroyed
+## vehicles after a few minutes"): host, each half second. A wrecked vehicle nobody is in, near a wanted player,
+## goes once no player sees it, or after wreck_seen_secs in sight (faded). Nobody wanted near: it stays.
+func _clear_wrecks(main: Node) -> void:
+	var now := _now()
+	var wanted: Array = []
+	for peer in heat:
+		if level_of(peer) >= 1:
+			var p: Node3D = main.players.get_node_or_null(str(peer))
+			if p != null:
+				wanted.append(p.global_position)
+	var near := _pileup("wreck_near", 250.0)
+	var alive: Dictionary = {}
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not is_instance_valid(v) or not bool(v.get("wrecked")) or v.is_queued_for_deletion():
+			continue
+		var k: int = v.get_instance_id()
+		alive[k] = true
+		var first := float(_wrecked_at.get_or_add(k, now))
+		if break_wrecks or wanted.is_empty() or int(v.driver_id) != 0 or Array(v.riders).any(func(r): return int(r) != 0) or int(v.fire) == 1 or float(v.fade) > 0.0:
+			continue
+		var by_wanted := false
+		for at: Vector3 in wanted:
+			by_wanted = by_wanted or at.distance_to(v.global_position) <= near
+		if not by_wanted:
+			continue
+		var age := now - first
+		if age < _pileup("wreck_unseen_after", 5.0):
+			continue
+		if not _wreck_seen(main, v):
+			v.queue_free()
+			stats["wrecks_cleared"] = int(stats.get("wrecks_cleared", 0)) + 1
+		elif age >= _pileup("wreck_seen_secs", 180.0):
+			stats["wrecks_faded"] = int(stats.get("wrecks_faded", 0)) + 1
+			if v.has_method("fade_away") and _pileup("wreck_fade", 2.0) > 0.0:
+				v.fade_away.rpc(_pileup("wreck_fade", 2.0))
+			else:
+				v.queue_free()
+	for k in _wrecked_at.keys():
+		if not alive.has(k):
+			_wrecked_at.erase(k)
+
+
+## Whether any player (host or guest, by their camera's view) could see wreck `v`: within wreck_seen_within
+## metres of them, or in their view at any distance. No line of sight is asked for: a wall counts as seen through.
+func _wreck_seen(main: Node, v: Node3D) -> bool:
+	var near := _pileup("wreck_seen_within", 25.0)
+	for p in main.players.get_children():
+		var d: float = (p as Node3D).global_position.distance_to(v.global_position)
+		if d < near:
+			return true
+		var lens: Variant = p.get("view_lens")
+		if lens is Vector2 and (lens as Vector2).x > 0.0 and ViewCone.sees(p.view_at, p.view_dir, (lens as Vector2).x + ViewCone.SPARE_FOV, (lens as Vector2).y, v.global_position, 3.0):
+			return true
+	return false
+
+
+## Item 488: on every machine, while anyone is wanted, a loose part goes parts_fight_secs after it came off
+## (its own 25 s otherwise), and no more than parts_most are kept (the oldest go first).
+func _clear_parts() -> void:
+	var now := _now()
+	var seen_now: Dictionary = {}
+	var pieces: Array = []
+	for piece in get_tree().get_nodes_in_group("debris"):
+		if not is_instance_valid(piece) or piece.is_queued_for_deletion():
+			continue
+		var k: int = piece.get_instance_id()
+		seen_now[k] = true
+		pieces.append([float(_parts_at.get_or_add(k, now)), piece])
+	for k in _parts_at.keys():
+		if not seen_now.has(k):
+			_parts_at.erase(k)
+	if not fight_on or break_parts:
+		return
+	pieces.sort_custom(func(a, b): return a[0] < b[0])
+	var over := pieces.size() - int(_pileup("parts_most", 24.0))
+	for e in pieces:
+		if over > 0 or now - float(e[0]) >= _pileup("parts_fight_secs", 8.0):
+			(e[1] as Node).queue_free()
+			over -= 1
+			stats["parts_cleared"] = int(stats.get("parts_cleared", 0)) + 1
 
 
 func _now() -> float:
