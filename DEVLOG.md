@@ -66296,6 +66296,36 @@ walaby's play of 0.631 (2026-12-11 13:41): a shootout at WANTED 3 downtown ran a
 
 **Backlog.** Only roadside frames take pictures today. The tall posters still need a shelter or wall frame.
 
+## Iteration 636 (2026-12-11 17:46): rung seven has no arrest and never cools (item 484)
+
+*Written by Claudia, on the Mac.*
+
+Item 479's piece 2, queued again as item 484 (walaby, 2026-12-11 15:15: "make sure 479 Pieces 2 & 3 ... are queued for tonight too"; under the stage lock's exception for 479). At rung seven, the Planetary Directorate, nobody is arrested and the heat never falls: it ends only on the player's death. Busts, and item 480's trial, stay on rungs 1 to 6.
+
+**What changed**
+
+- `mods/base/police/response.json`: `"no_arrest_from": 7` and `"never_cools_from": 7`, the rung from which each holds (`police.gd`'s head says what each does; with neither in a mod's file, neither holds).
+- `mods/base/scripts/police.gd`, the host's step for each wanted player:
+  - from `no_arrest_from`, the hold is set to nothing every step: an officer at their side builds none, none is shared, and a hold part-built at six is cleared on the step the rung reaches seven;
+  - from `never_cools_from`, they are never "lost": the heat does not drain and the guest's line never gets "out of sight: it is falling". Death still wipes it (`player_killed`, as before), and so does switching the police off by hand.
+  - Made faults `--rungseven-break=arrest`, `=cool` (both may be given at once).
+- `tools/rungseven.gd`, check `rungseven` (`tools/sweep.json`, host and guest, 240 s, both faults); `core/main.gd` starts it on `--rungseven`. The guest is put at rung seven with an officer held at its side for twice `arrest_time`, then left alone past the grace; then the host alone: R1 (control) at six the officer makes the arrest; R2 a hold 70% built at six is cleared at seven; R3 at seven the officer gets no hold, no bust, nothing shared; R4 (control) at six, alone past the grace, the heat falls and "out of sight" is shared; R5 at seven it holds and is not; R6 death ends it. Guest: G1 its line said WANTED 7 throughout, never out of sight; G2 no hold ever shown on its screen.
+
+**What was verified** (this Mac, headless)
+
+- `python3 tools/check.py load police wanted arrest rungseven`: all PASS (load 389 `DUMP` lines, exit 0; police 90 s, arrest 62 s, rungseven 76 s, wanted 220 s).
+- `rungseven` in detail: R1 bust after a 1.50 s hold; R2 0.00 s left; R3 3.0 s at the side, 0 busts, hold 0.00 s, 0 quarters shared; R4 heat 31.00 to 30.00, out of sight shared; R5 heat 41.00 held, not out of sight; the guest G1 and G2 ok.
+- With its faults (`--break=rungseven`) it fails: R2 (1.02 s left), R3 (a bust, 4 quarters shared), R5 (heat 40.20, out of sight shared), the guest's G1 (dropped to six) and G2 ("An officer has hold of you: get away!  [####]"). With `=cool` alone in an earlier run, G1 and R5 failed on their own.
+- The first load check timed out at the engine's banner while the machine's load average stood at 40 (something else running); rerun at a load of 10: PASS. The machine, not the game.
+
+**What was not verified**
+
+- `court`: its C8 (no trial at seven) calls the bust directly and is untouched by this; not rerun, the sweep reruns it.
+- In play: how rung seven feels when it can only end in death; walaby's to judge.
+- Item 479's piece 3 is not in this item.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

@@ -30,6 +30,10 @@ extends Node
 ## How they respond is data too: files in a mod's police/ folder (base's is response.json).
 ##     "level_at": [1, 2, 6, 12, 20, 30, 40]  the heat at which each wanted level (1 to 7) begins (item 479: seven rungs)
 ##     "heat_most": 30                heat never goes above this
+##     "no_arrest_from": 7            from this rung up nobody is arrested (no hold builds; one part-built is
+##                                    cleared), so busts and the trial stay below it (item 484)
+##     "never_cools_from": 7          from this rung up the heat never falls and "out of sight" is never shown:
+##                                    it ends only on the player's death (item 484)
 ##     "cool": 0.15                   out of their sight, a level's worth of heat drains in 1 / cool seconds
 ##     "lose_seconds": [6, 8, 12, 18, 30]
 ##                                    instead of "cool", one per level: out of their sight, the seconds that
@@ -190,12 +194,17 @@ var _court_keys_at := 0
 # Made faults (tools/court.gd): --court-break=count (nothing counted), =forget (the sheet read after _forget:
 # empty), =seven (a trial at every rung), =key (a key or button leaves it open), =others (everybody's trial shown).
 var break_court := ""
+# Made faults (tools/rungseven.gd, item 484): --rungseven-break=arrest (a hold still builds at the top rung),
+# =cool (the heat still falls out of sight there).
+var break_top := ""
 
 
 func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--court-break="):
 			break_court = a.get_slice("=", 1)
+		if a.begins_with("--rungseven-break="):
+			break_top += a.get_slice("=", 1) + " "      # (both may be given at once)
 	var crimes: Dictionary = Mods.data("crimes")
 	for id in crimes:
 		Hooks.on(str(crimes[id].get("event", "")), _on_crime.bind(crimes[id]))
@@ -609,10 +618,17 @@ func _physics_process(delta: float) -> void:
 				stats["armour_calls"] += 1
 		in_sight = in_sight or bool(seen.get(peer, false))
 		lost[peer] = not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE
+		# Item 484: from "never_cools_from" (the Planetary Directorate, rung seven) the heat never falls and
+		# nobody is "out of sight": it ends only on the player's death.
+		if lost[peer] and level_of(peer) >= int(response.get("never_cools_from", 99)) and not break_top.contains("cool"):
+			lost[peer] = false
 		if lost[peer]:
 			heat[peer] = float(heat[peer]) - _drain_at(peer) * delta
 		# An officer who has hold of someone for long enough has caught them; let go, the hold wears off twice as fast.
 		arrest[peer] = float(arrest.get(peer, 0.0)) + delta if held and level_of(peer) >= 1 else maxf(0.0, float(arrest.get(peer, 0.0)) - delta * 2.0)
+		# Item 484: from "no_arrest_from" nobody is arrested: no hold builds, and one part-built below is cleared.
+		if level_of(peer) >= int(response.get("no_arrest_from", 99)) and not break_top.contains("arrest"):
+			arrest[peer] = 0.0
 		if float(arrest[peer]) >= float(response["arrest_time"]):
 			_bust(main, peer, p)
 		elif float(heat[peer]) <= 0.0:

@@ -1,6 +1,6 @@
 {
   "shoot_level": 3, "shoot_armed_level": 2, "called_heat": 1.0,
-  "level_at": [1, 2, 6, 12, 20, 30, 40], "heat_most": 48, "cool": 0.15,
+  "level_at": [1, 2, 6, 12, 20, 30, 40], "heat_most": 48, "cool": 0.15, "no_arrest_from": 7, "never_cools_from": 7,
   "lose_seconds": [6, 8, 12, 16, 22, 30, 30], "sight": 70,
   "roadblock": { "from_level": 3, "from_speed": 12, "every": 25, "ahead": [60, 150], "on_road": 10, "cars": 2, "gap": 4.6, "clear_of": 10, "lasts": 45 },
   "ladder": [
