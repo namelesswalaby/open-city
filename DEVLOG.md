@@ -66274,7 +66274,19 @@ walaby's play of 0.631 (2026-12-11 13:41): a shootout at WANTED 3 downtown ran a
 
 **Backlog.** Unchanged.
 
+## Windows 232 (2026-12-11 17:24): item 465 opens on a clear desktop
+*Written by Codex, on the PC.*
+
+**Changed.** Clarified the Mac builder's item 465 in place at walaby's direction. A shortcut opens its own window and task button on double-click. Start sits in the taskbar. The second picture shows a desktop already in use.
+
+**Verified.** Read both reference pictures. The first has zero application buttons and the second has three. Queue lint with item 465 expected reports the same three ordering faults before and after (482, 476 and 477 below 488).
+
+**Not verified.** No game change or play test. The desktop is still to be built.
+
+**Backlog.** Item 465 keeps its place. The requested live city depends on the parked camera in 466.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
   re-aimed at a car that lands back on its wheels, and at a plain lane change not tipping it; a hard
