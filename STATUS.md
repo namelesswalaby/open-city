@@ -1,9 +1,9 @@
-Written 2026-12-10 19:42 by `tools/manage.py` from `origin/main` (43b5898), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 19:46 by `tools/manage.py` from `origin/main` (e85f86e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-10 19:42
-- **Mac idle 69 min with nothing queued for it** (528 min idle today; the milestone's ranked list has no line it may take) · since 18:33 · Claudia's · fallback: said to walaby under Needs walaby · at 20:33
+ROUNDS: 4 at 2026-12-10 19:46
+- **Mac idle 73 min with nothing queued for it** (532 min idle today; the milestone's ranked list has no line it may take) · since 18:33 · Claudia's · fallback: said to walaby under Needs walaby · at 20:33
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 79.0% spent at 60.5% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **20 reds in the Mac's lane** (more than 5: arrive, churn, contributing, country ...) · since Iteration 586 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,12 +59,12 @@ ROUNDS: 4 at 2026-12-10 19:42
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 197 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1516 minutes: its watcher may be down)**
+- **PC** · idle: top item already started once and is still on the queue (look at watch_pc.log):423. Street reference from three ... **(no heartbeat for 201 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1520 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 69 min** · idle since 18:32 (its last session ended)
+- **Mac**: **idle 73 min** · idle since 18:32 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
@@ -88,7 +88,7 @@ ROUNDS: 4 at 2026-12-10 19:42
 - **OVERDUE** waits on Claudia since 2026-12-10 13:10 (7 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 69 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 73 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 
 ## Needs attention
 
@@ -176,9 +176,9 @@ ROUNDS: 4 at 2026-12-10 19:42
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 18:32", "rate": 0.0633, "share": 8.45, "source": "measured from 424 readings", "spent": 14.0, "start_week": 1.0, "usd_today": 73.26, "week": 79.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:41)
+## Process (today since 00:00, measured to the newest commit, 19:45)
 
-- **Mac**: 413 min idle with an item it may take in the queue, of 1182 min watched (longest 361 min, from 00:00); 528 min idle in all
+- **Mac**: 413 min idle with an item it may take in the queue, of 1186 min watched (longest 361 min, from 00:00); 532 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 49 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
