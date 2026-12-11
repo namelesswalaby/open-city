@@ -1,0 +1,135 @@
+{
+  "about": "Regional dialogue lines for Stanehollow quarry/hill-farm workers, Oxgate market/farm hands, and Port Accord corporate/civic workers (dropped via .test/gemini_drop).",
+  "lines": [
+    {
+      "id": "reg_quarry_dust",
+      "job": [
+        "Quarryman"
+      ],
+      "text": "Old Hole hit deep water on the lower bench. Sump pumps run day and night just to keep the haul road dry."
+    },
+    {
+      "id": "reg_quarry_pub",
+      "job": [
+        "Quarryman"
+      ],
+      "hours": [
+        15,
+        23
+      ],
+      "text": "Pint at The Plug and Feather is still cheap, long as you leave Port Accord trouble on the main road."
+    },
+    {
+      "id": "reg_quarry_grid",
+      "job": [
+        "Quarryman",
+        "Hill farmer"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "No Megacorp grid poles out in Stanehollow. Out here, trouble only reaches the police if somebody survives to make a call."
+    },
+    {
+      "id": "reg_quarry_rain",
+      "job": [
+        "Quarryman"
+      ],
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "text": "Limestone mud slicks every bench past the crusher gate when it rains. Watch your footing near the Leap."
+    },
+    {
+      "id": "reg_hillfarm_1",
+      "job": [
+        "Hill farmer"
+      ],
+      "hours": [
+        5,
+        12
+      ],
+      "text": "Dry-stone walls don't mend themselves, and the city lorries shake half of them loose on the climb."
+    },
+    {
+      "id": "reg_oxgate_farm_1",
+      "job": [
+        "Farmhand"
+      ],
+      "text": "Half the price at Steve's Food n Stuff than driving into Port Accord, and nobody scans your plate at the turnoff."
+    },
+    {
+      "id": "reg_oxgate_farm_2",
+      "job": [
+        "Farmhand"
+      ],
+      "mood": [
+        "warm"
+      ],
+      "text": "Quiet morning in Oxgate till the stock lorries roll past the sale yard."
+    },
+    {
+      "id": "reg_oxgate_nogrid",
+      "job": [
+        "Farmhand"
+      ],
+      "saw": "crime",
+      "text": "No city relays out here. People settle their own grudges or remember your face next time you come down the road."
+    },
+    {
+      "id": "reg_megacorp_grid_1",
+      "job": [
+        "Megacorp office worker",
+        "Megacorp manager"
+      ],
+      "text": "Every lamp post inside the ring logs plates. Start a fight on open pavement in Port Accord and the grid tags you in seconds."
+    },
+    {
+      "id": "reg_megacorp_grid_2",
+      "job": [
+        "Megacorp security"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "Keep moving. Civic grid flags loitering round the Tower forecourt."
+    },
+    {
+      "id": "reg_megamart_1",
+      "job": [
+        "Mega Mart till operator",
+        "Mega Mart late tills",
+        "Mega Mart shelf stacker"
+      ],
+      "text": "Smile for the till cameras, stack the aisles, catch the last metro. That's the whole week."
+    },
+    {
+      "id": "reg_dock_ferry",
+      "job": [
+        "Docker",
+        "Crane driver"
+      ],
+      "text": "Yards never really sleep\u2014between the Wend barges and the ring viaduct overhead, the ground hums all night."
+    },
+    {
+      "id": "reg_stanehollow_bar",
+      "job": [
+        "Bar staff"
+      ],
+      "hours": [
+        18,
+        24
+      ],
+      "text": "Quarry shift drinks early, city strays drink late. Wipe your boots before you lean on the bar."
+    },
+    {
+      "id": "reg_pump_road",
+      "job": [
+        "Pump attendant",
+        "Mechanic"
+      ],
+      "text": "Last cheap fuel before the Quarry Road climb. Check your tyres if you're heading down the old pit track."
+    }
+  ]
+}
