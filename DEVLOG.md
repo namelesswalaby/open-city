@@ -66221,6 +66221,22 @@ walaby (2026-12-11 12:44), under the stage-lock exception for tonight's demo: th
 
 **Backlog.** Unchanged.
 
+## Windows 231 (2026-12-11 17:00): four more adverts: Walaby's at exit 204, the Lady Wend casino, and two tall posters nothing shows yet
+*Written by Claude, on the PC.*
+
+Four more pictures made outside the repository at walaby's word, each looked at first; new files only, their data files the ones sent with them (checked to hold `picture`, `fits`, `weight` 1 and `what` and nothing else).
+
+**What changed.**
+- Two roadside billboards, 960 by 320, the middle of a 4 : 1 drawing with the graphic measured inside the cut: `walabys_exit204_wide` and `lady_wend_wide` (a riverboat casino).
+- Two tall posters, 400 by 600 from drawings of the same shape: `port_plasma_tall` and `insta_cash_tall`.
+- **The tall ones are not seen in the game.** `mods/base/ads/frames.json` has one kind of frame, `roadside`, and it takes `wide` only; nothing takes `tall` (Windows 224 said so of the older tall posters). They wait for a frame of their own, a bus shelter or a wall, which is not queued.
+
+**Verified.** The load check: 389 `DUMP` lines, no `ERROR`, exit 0, no other copy of the game running. `python tools/mod_docs.py`: PASS.
+
+**Not verified.** None seen on a frame in the game.
+
+**Backlog.** A frame kind that shows tall posters (an idea, not queued: a new feature).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
