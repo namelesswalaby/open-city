@@ -1,8 +1,8 @@
-Written 2026-12-11 04:48 by `tools/manage.py` from `origin/main` (3ea877e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 04:50 by `tools/manage.py` from `origin/main` (2f013a9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 04:48
+ROUNDS: 3 at 2026-12-11 04:50
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 82.0% spent at 67.5% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -58,8 +58,8 @@ ROUNDS: 3 at 2026-12-11 04:48
 ## Who is doing what
 
 - **Mac** · Bea · The bus brushes walkers at its side while driving (walaby, 2026-12-11 04:39, Wave 2; the stage lock ... · since 04:47
-- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 51 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2062 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 53 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2064 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -102,10 +102,10 @@ ROUNDS: 3 at 2026-12-11 04:48
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (21 h)
 - Mac · item 449: The bus brushes walkers at its side while driving (walaby, 2 · since 04:47
-- **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 04:49 · Windows 222 (2026-12-11 04:49): a drop folder on the PC: data and documents left in .test/ · the PC (builder, the sweep covers it)
 - 04:47 · Iteration 610: poster PNGs read off the main thread, with no export warning (item 448) · the Mac (builder)
 - 04:40 · Iteration 609: CONTRIBUTING.md slimmed, its test table and watcher notes moved (item 447) · the Mac (builder, the sweep covers it)
 - 23:34 · Iteration 608 (2026-12-10 23:34): a tap pins the person card (item 440) · the Mac (builder)
@@ -185,11 +185,11 @@ ROUNDS: 3 at 2026-12-11 04:48
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 04:47", "rate": 0.0652, "share": 9.19, "source": "measured from 439 readings", "spent": 0.0, "start_week": 1.0, "usd_today": 1.16, "week": 82.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:47)
+## Process (today since 00:00, measured to the newest commit, 04:49)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 288 min watched (longest 1 min, from 04:36); 278 min idle in all
+- **Mac**: 3 min idle with an item it may take in the queue, of 290 min watched (longest 1 min, from 04:36); 279 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 1 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 10 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -201,7 +201,7 @@ Sessions that ended without a landed entry (2 of 2 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $1.16 over 2 landed Iteration entries: $0.58 each, of which builders and architects $0.58 each
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
