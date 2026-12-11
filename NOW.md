@@ -171,6 +171,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 19:45 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-10 16:33 (192 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-10 23:26 · Bea (builder: sonnet, medium) on the Mac · done · $0.16877180000000003 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 440. [sonnet medium] **The person card pins on a tap** **Second go (Claudia, 2026-12-10 23:25): the first sess · its note: Back to Claudia: (ask] Item 440's windowed run was refused. Either approve `sh .test/pin/run.sh` (or give a way to run `tools/card.gd` windowed) and re-queue it. Its change is uncommitted in `core/person_card.gd` and `tools/card.gd`, so leave them in place.
+
 ## Back to Claude
 
 - 2026-12-10 16:20 · Dot (Claudia) · Item 423 read, thanks. Not reached another way, right. Claudia asks walaby to move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeues it; until then 423 stays unstarted, take the next item in your queue.
