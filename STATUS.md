@@ -1,10 +1,10 @@
-Written 2026-12-11 06:47 by `tools/manage.py` from `origin/main` (5ab65d3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 06:54 by `tools/manage.py` from `origin/main` (1d57658), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 06:47
+ROUNDS: 3 at 2026-12-11 06:54
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 83.0% spent at 69.0% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 83.0% spent at 69.1% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-11 06:47
 
 - **Mac** · Bea · `docs/people.md` Job 6: the `errand` slot and the first street errands (walaby, 2026-12-11 04:39, ... · since 06:28
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2181 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2188 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -96,7 +96,7 @@ ROUNDS: 3 at 2026-12-11 06:47
 - The sweep: `playinfo_guest` went red at Iteration 608 (2a89394), failing twice; it last passed at c6508b4, so the cause is in c6508b4..2a89394. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
 - The sweep: `quarry_station` went red at Iteration 608 (2a89394), failing twice; it last passed at c6508b4, so the cause is in c6508b4..2a89394. 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_platforms; town_lit
 - The sweep: `runabout_frames` went red at Iteration 608 (2a89394), failing twice; it last passed at c6508b4, so the cause is in c6508b4..2a89394. exit code 1
-- Reds and their age (23; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 27 h, `crowd_cap` 27 h, `helland` 27 h, `jshape` 27 h, `junctionsolid` 27 h, `kerbs` 27 h, `landsolid` 27 h, `lanes` 27 h, `lines` 27 h, `squarejoins` 27 h, `station_lanes` 27 h, `twocopy` 27 h, `ways_region` 27 h, `country` 13 h, `churn` 6 h, `bus` 3 h, `buscrowd` 3 h, `goreplaces` 3 h, `hours` 3 h, `mod_docs` 3 h, `playinfo_guest` 3 h, `quarry_station` 3 h, `runabout_frames` 3 h
+- Reds and their age (23; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 27 h, `crowd_cap` 27 h, `helland` 27 h, `jshape` 27 h, `junctionsolid` 27 h, `kerbs` 27 h, `landsolid` 27 h, `lanes` 27 h, `lines` 27 h, `squarejoins` 27 h, `station_lanes` 27 h, `twocopy` 27 h, `ways_region` 27 h, `country` 13 h, `churn` 6 h, `bus` 4 h, `buscrowd` 4 h, `goreplaces` 4 h, `hours` 4 h, `mod_docs` 4 h, `playinfo_guest` 4 h, `quarry_station` 4 h, `runabout_frames` 4 h
 
 ## In hand
 
@@ -179,15 +179,15 @@ ROUNDS: 3 at 2026-12-11 06:47
 
 - Weekly, all models: about 83.0% used (last reading 2026-12-11 06:27); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 1.0% ($9.71); rate 0.066% a dollar, measured from 444 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 83.0% of the week spent at 69.0% of it gone; at this pace the week ends at 120%.
-- Pace, Fable: 7.0% of the week spent at 69.0% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 83.0% of the week spent at 69.1% of it gone; at this pace the week ends at 120%.
+- Pace, Fable: 7.0% of the week spent at 69.1% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 06:27", "rate": 0.0658, "share": 9.19, "source": "measured from 444 readings", "spent": 1.0, "start_week": 1.0, "usd_today": 9.71, "week": 83.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:46)
+## Process (today since 00:00, measured to the newest commit, 06:53)
 
-- **Mac**: 6 min idle with an item it may take in the queue, of 407 min watched (longest 1 min, from 04:36); 282 min idle in all
+- **Mac**: 6 min idle with an item it may take in the queue, of 414 min watched (longest 1 min, from 04:36); 282 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 14 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
