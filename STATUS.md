@@ -1,8 +1,8 @@
-Written 2026-12-11 11:52 by `tools/manage.py` from `origin/main` (03ad97b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 11:53 by `tools/manage.py` from `origin/main` (7acde85), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 11:52
+ROUNDS: 3 at 2026-12-11 11:53
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 88.0% spent at 72.9% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -57,13 +57,13 @@ ROUNDS: 3 at 2026-12-11 11:52
 
 ## Who is doing what
 
-- **Mac** · Bea · A guest sees the crowd round another player frozen past 175 m (walaby, 2026-12-11 08:22: · since 11:52
+- **Mac** · Bea · A guest sees the crowd round another player frozen past 175 m (walaby, 2026-12-11 08:22: "Yes, ... · since 11:52
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2486 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2487 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in a session (builder) since 11:52
+- **Mac**: busy · in hand: A guest sees the crowd round another player frozen past 175 ...
 
 **Next for the Mac:** [bea] A guest sees the crowd round another player frozen past 175 m (walaby, 202 · [bea] Somebody kneeling by a hurt friend or a body cannot be knocked down or run · [bea] A street errand takes no account of the road (walaby, 2026-12-11 08:22: "Y · [bea] The road's round end over a tunnel roof made square, at portals only (wala
 
@@ -102,15 +102,16 @@ ROUNDS: 3 at 2026-12-11 11:52
 - The sweep: `portlessons_sound` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^PORTLESSONS SOUND: PASS, 1 wanted; PORTLESSONS SOUND: FAIL (1)
 - The sweep: `roadwalk` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^ROADWALK: PASS, 1 wanted; ROADWALK: FAIL: hits
 - The sweep: `walkabout_rain` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
-- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 32 h, `crowd_cap` 32 h, `helland` 32 h, `jshape` 32 h, `junctionsolid` 32 h, `kerbs` 32 h, `landsolid` 32 h, `lanes` 32 h, `lines` 32 h, `squarejoins` 32 h, `station_lanes` 32 h, `twocopy` 32 h, `ways_region` 32 h, `country` 18 h, `goreplaces` 8 h, `hours` 8 h, `quarry_station` 8 h, `runabout_frames` 8 h, `wreck` 4 h, `alive_crowd` 1 h, `blaze` 1 h, `contributing` 1 h, `cutlip` 1 h, `lore` 1 h, `metropeople` 1 h, `places` 1 h, `playinfo_guest` 1 h, `portlessons_sound` 1 h, `roadwalk` 1 h, `walkabout_rain` 1 h
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 32 h, `crowd_cap` 32 h, `helland` 32 h, `jshape` 32 h, `junctionsolid` 32 h, `kerbs` 32 h, `landsolid` 32 h, `lanes` 32 h, `lines` 32 h, `squarejoins` 32 h, `station_lanes` 32 h, `twocopy` 32 h, `ways_region` 32 h, `country` 18 h, `goreplaces` 9 h, `hours` 9 h, `quarry_station` 9 h, `runabout_frames` 9 h, `wreck` 4 h, `alive_crowd` 1 h, `blaze` 1 h, `contributing` 1 h, `cutlip` 1 h, `lore` 1 h, `metropeople` 1 h, `places` 1 h, `playinfo_guest` 1 h, `portlessons_sound` 1 h, `roadwalk` 1 h, `walkabout_rain` 1 h
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (28 h)
-- **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 08:23)
+- Mac · item 471: A guest sees the crowd round another player frozen past 175  · since 11:52
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:52 · Windows 225 (2026-12-11 11:51): the drop folder takes drawings to model from, under docs/a · the PC (builder, the sweep covers it)
 - 11:51 · Iteration 624 (2026-12-11 11:50): a fighter hit by a player turns on the player, and no lo · the Mac (builder)
 - 11:37 · Iteration 623 (2026-12-11 11:37): what each script costs a physics step, downtown and at t · the Mac (builder)
 - 10:54 · Iteration 622 (2026-12-11 10:54): a teleport or a respawn leaves nobody aboard a train: co · the Mac (builder)
@@ -181,9 +182,9 @@ ROUNDS: 3 at 2026-12-11 11:52
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 11:51", "rate": 0.0671, "share": 9.19, "source": "measured from 454 readings", "spent": 6.0, "start_week": 1.0, "usd_today": 29.22, "week": 88.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:51)
+## Process (today since 00:00, measured to the newest commit, 11:52)
 
-- **Mac**: 161 min idle with an item it may take in the queue, of 712 min watched (longest 149 min, from 07:19); 437 min idle in all
+- **Mac**: 162 min idle with an item it may take in the queue, of 713 min watched (longest 149 min, from 07:19); 438 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -212,7 +213,7 @@ Sessions that ended without a landed entry (17 of 17 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $29.22 over 16 landed Iteration entries: $1.83 each, of which builders and architects $1.83 each
-- The PC: $0.00 over 3 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 4 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
