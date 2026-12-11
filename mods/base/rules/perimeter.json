@@ -1,0 +1,27 @@
+{
+  "name": "Perimeter",
+  "type": "bool",
+  "default": true,
+  "help": "The map's edge is shut. A road that runs off the map meets a closed barrier with a spike strip before it: driving over the strip cripples the tyres and brings the police (two rungs more, at least three). Off: the edge is open, for pure sandbox play.",
+  "_about": "Item 481 (walaby, 2026-12-11 12:44; docs/org/ideas.md, the perimeter notes). mods/base/scripts/perimeter.gd reads every number here. near: metres from the map's edge within which a player wakes it; nothing is built and nothing is checked past that but one distance a player (wake_margin: metres further out it stays awake, so it does not flicker). roads: a way (the map's \"ways\") whose end lies within end_within of the edge is shut; spike_in and barrier_in: metres in from the edge for the strip and the barrier, along the way; wide: metres across, by the way's kind (else \"other\"); depth: the strip's metres along the way; low: metres above the strip a wheel must be under to touch it. tyres: the share of grip a spiked vehicle's tyres keep (core/vehicle.gd tyres; 1 whole, a bare hub is 0.5 of 2.6). rungs: rungs of heat added to its driver; least_rung: the least rung they are left at; charge: the line on their sheet. Colours: the strip's, its teeth's, and the barrier's bands.",
+  "near": 120.0,
+  "wake_margin": 30.0,
+  "roads": {
+    "end_within": 150.0,
+    "spike_in": 100.0,
+    "barrier_in": 88.0,
+    "wide": {"motorway": 30.0, "ramp": 12.0, "other": 12.0},
+    "depth": 0.9,
+    "low": 1.6,
+    "tyres": 0.22,
+    "rungs": 2,
+    "least_rung": 3,
+    "charge": "Breaching the perimeter",
+    "strip_color": "#1c1d20",
+    "teeth_color": "#b8bcc2",
+    "barrier_colors": ["#c8202a", "#eeeeea"],
+    "barrier_bands": 8,
+    "barrier_high": 1.3,
+    "barrier_thick": 0.7
+  }
+}

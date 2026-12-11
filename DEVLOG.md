@@ -66189,6 +66189,38 @@ walaby's play of 0.631 (2026-12-11 13:42): a police shootout at WANTED 3 downtow
 - Piece 2, the pile-up round one player: make the shootout as heavy as walaby's (shoot and wreck the units' vehicles), count what is there, and cap it (strays who can fight count towards the rung's headcount or have a cap of their own; loose parts and wrecks go sooner while a fight is on; a wreck nobody is in goes once out of every player's sight, one in sight after a few minutes while a player near it is wanted; times in `response.json`; a row for wrecks in `docs/lessons/what_we_missed.md`). Measure the cab insides' draw calls before touching them.
 - Piece 3, the 15 m grey spike from a damaged Borg 220.
 
+## Iteration 634 (2026-12-11 16:51): the perimeter, roads only: a closed barrier and a spike strip where a road meets the map's edge (item 481)
+
+*Written by Claudia, on the Mac.*
+
+walaby (2026-12-11 12:44), under the stage-lock exception for tonight's demo: the map's edge is shut (the design and his decisions are in `docs/org/ideas.md`). The first session tried roads, treeline and beam at once and hit its turn cap with nothing pushed; Claude on the PC split it (16:19): this is the roads alone. This session started from that session's stash (`item481`) and kept all of it, which was the roads' part only; `tools/make_lockdown_cue.py`, also in the stash, is item 479's and is left out of the commit, untracked.
+
+**What changed**
+
+- `mods/base/rules/perimeter.json` (new rule `base:perimeter`, on by default): every number. `near` 120 m from the map's edge wakes it (`wake_margin` 30 m more before it sleeps again, so it does not flicker); a way of the map's `ways` whose end lies within `roads.end_within` (150 m) of the edge is shut, with a spike strip `spike_in` 100 m in along the way and a closed barrier `barrier_in` 88 m in, `wide` by the way's kind (motorway 30 m), the tyres' share of grip left after the strip (`tyres` 0.22), `rungs` 2 and `least_rung` 3, the charge's words, the colours and the barrier's size.
+- `mods/base/scripts/perimeter.gd` (new): finds the edge (the map's `extent`, or its `grid`) and the shut road ends from the map alone, so every machine knows them with no message. While no player is within `near`, nothing is made and a step costs one distance to the edge's rectangle per player. Near, the strip (flat boxes) and the barrier (a `StaticBody3D` in red and white bands, no new `.glb`) are put up on every machine, so a guest's own predicted car meets the same barrier. The host decides what the strip does: a vehicle's wheels crossing it sets its `tyres` to the rule's share, and its driver's heat goes up two rungs, to at least three, with "Breaching the perimeter" on their charge sheet (item 480's court reads it; its `months_other` covers it).
+- `core/vehicle.gd`: `tyres` (1.0 whole), shared host to guests, multiplies the grip the wheels already have (`_grip_share`, beside the wet share; a bare hub keeps its own).
+- `mods/base/scripts/police.gd`: `raise_rungs(peer, rungs, least, charge)`, host only, nothing with the police rule at 0.
+- `core/main.gd`: `-- --perimeter` starts the check; `tools/perimeter.gd` (new), check `perimeter` in `tools/sweep.json` (host and guest, on `base:region`).
+- This session: the check drives over **every** shut road end, not the first only (R7), and the script keeps every `--perimeter-break=` it is given, not the last only (with `check.py --break` passing all four at once, only `rule` was being tested).
+
+**What was verified** (this Mac, headless)
+
+- `load`: 389 `DUMP` lines, exit 0, no error.
+- `perimeter`: PASS, host and guest (86 s). The region has four shut road ends, all motorways, one on each side of the map: (719, -10350), (395, 10250), (-9950, 559), (9850, -391). A1 at the spawn, 9,657 m from the edge, nothing made and no step awake of 120. A2 asleep, a step costs 1.5 microseconds with one player (2,000 steps). K1/G1-G3: the guest drove its own car over the second road end's strip; the host spiked it and put it at rung 3, and on the guest's machine the barrier stood, its wheels held 0.22 of their grip and its rung was 3. R1-R4 at the first road end: the barrier is a solid body, a car over the strip has 0.22 of its grip, its driver goes from no heat to rung 3, and from rung 3 to rung 5. R7: the other three road ends the same (tyres 0.22, rung 3). R5 rule off: nothing stands, a car over the place keeps its tyres, rung 0. R6 back at the spawn it all went (8 made, 8 freed).
+- With its made faults (`--break=perimeter`, all four at once) it fails, each on its own lines: idle (A1, R6: "120 steps awake of 120, 4 made"), grip (R2, R7: tyres 1.0), heat (R3, R4, K1: rung 0), rule (R5: still standing).
+
+**What was not verified**
+
+- How the barrier and strip look: plain boxes, judged on the PC when it is back.
+- How a spiked car feels to drive by hand (0.22 of its grip is a number picked to be near a bare hub's, not felt).
+- The city map (`city.json`, a `grid` with no `extent`): its edge is worked out, but the check runs on the region only.
+- A barrier stands on every shut road end once any player is near any edge (four small nodes); it is not per road end.
+
+**What is left of the perimeter**: the treeline (item 486) and the beam (item 487); the prison is not made.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

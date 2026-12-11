@@ -212,6 +212,23 @@ func level_of(peer: int) -> int:
 	return mini(level, (response["level_at"] as Array).size())
 
 
+## Item 481 (the perimeter, mods/base/scripts/perimeter.gd): a player's heat goes up `rungs` rungs, to at least
+## rung `least`, and `charge` is put on their sheet. Host only; nothing with the police rule at 0. Returns the rung.
+func raise_rungs(peer: int, rungs: int, least: int, charge: String) -> int:
+	if not multiplayer.is_server() or float(Rules.get_value("base:police", 1.0)) <= 0.0 or peer <= 0:
+		return 0
+	var steps: Array = response["level_at"]
+	var want := clampi(maxi(level_of(peer) + rungs, least), 1, steps.size())
+	heat[peer] = minf(float(response["heat_most"]), maxf(float(heat.get(peer, 0.0)), float(steps[want - 1])))
+	_last_crime[peer] = _now()
+	lost.erase(peer)
+	if charge != "":
+		var sheet: Dictionary = ledger.get(peer, {})
+		sheet[charge] = int(sheet.get(charge, 0)) + 1
+		ledger[peer] = sheet
+	return level_of(peer)
+
+
 ## What is sent at a level (1 to 7): the ladder's line for it, or its last line.
 func row_of(level: int) -> Dictionary:
 	var ladder: Array = response["ladder"]

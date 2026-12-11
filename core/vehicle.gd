@@ -337,6 +337,7 @@ var _blurred := false
 
 var figure: Node3D                # the modelled body in parts, if the data file names one ("figure": "base:sedan")
 var lost := ""                    # parts that have come off, comma separated. Set by the host, shared with everyone.
+var tyres := 1.0                  # share of its tyres' grip left (item 481: a spike strip at the perimeter, mods/base/scripts/perimeter.gd). Set by the host, shared with everyone.
 var crash_from := 3.5             # a knock that changes the speed by more than this (m/s) along the touch's normal, from the side (a wall, a car, a post), does damage
 var crash_damage := 12.0          # damage per m/s over that
 ## "land_from": a landing, a touch of anything (wheels or body) that stops a fall, hurts only
@@ -845,7 +846,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:tyres", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
 	if fly.has("rotor"):
@@ -3292,9 +3293,9 @@ func _grip_share() -> void:
 	var wet := wet_share()
 	var hand := lerpf(1.0, float(handbrake["grip"]), hand_seen) if has_handbrake() else 1.0
 	for w: VehicleWheel3D in _steered:
-		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * (1.0 if w.has_meta("bare") else wet)
+		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * (1.0 if w.has_meta("bare") else wet * tyres)
 	for w: VehicleWheel3D in _rear:
-		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * hand * (1.0 if w.has_meta("bare") else wet)
+		w.wheel_friction_slip = float(w.get_meta("grip", 2.6)) * hand * (1.0 if w.has_meta("bare") else wet * tyres)
 	if wet < 1.0:
 		brake = minf(brake, brake_power * wet)
 
