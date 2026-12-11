@@ -13,8 +13,11 @@ extends Node
 ## by the data's shares, and no errand puts anybody in the street (the crowd's count holds).
 ##     -- --host --peopleerrands=guest   with   -- --join=127.0.0.1 --peopleerrands=guest   beside it
 ## The same, with a guest near: it must see somebody carrying shopping and somebody leaning.
+## Over a long stretch of the map's road under the floor (item 473), judged by the road under it: nobody in
+## its lanes or on a crossing of their way takes an errand, a stand aside is never in the lanes, and a shop
+## over the road is not picked though nearer than one on this side.
 ## Made faults: --errands-break=stay (a reaction never drops an errand), --errands-break=shut (a shut
-## shop is gone into): each must end ERRANDS: FAIL. Ends with ERRANDS: PASS or FAIL (ERRANDS_GUEST: on =guest).
+## shop is gone into), --errands-break=road (the road is not looked at): each must end ERRANDS: FAIL. Ends with ERRANDS: PASS or FAIL (ERRANDS_GUEST: on =guest).
 
 const Errand := preload("res://core/street_errand.gd")
 const DoorBox := preload("res://core/door_box.gd")
@@ -201,12 +204,109 @@ func run(m: Node, mode: String = "") -> void:
 	var on := walkers.filter(func(w): return not w.errand.is_empty())
 	_say(on.size() > 0, "%d of 16 walkers took an errand of their own" % on.size())
 	_say(get_tree().get_nodes_in_group("npcs").size() == crowd_before + 16, "no errand puts anybody in the street (%d people, %d before and 16 more)" % [get_tree().get_nodes_in_group("npcs").size(), crowd_before])
+	for w in walkers:
+		_drop(w)
+		w._err_next = 99999.0
+
+	# 8. the road (item 473): over a stretch of the map's road, judged by the road under the floor
+	await _road()
 	for p in spawned:
 		if is_instance_valid(p):
 			p.queue_free()
 	if guest != null:
 		await _wait(6.0)
 	_end()
+
+
+## Item 473: a long straight stretch of the map's road under the floor (within the floor's 300 m): no errand
+## begins in its lanes or on a crossing, a stand aside is never in them, and a door over it is not picked
+## (a nearer one across the road loses to a farther one on this side). Made fault: --errands-break=road.
+func _road() -> void:
+	var city = main.get("city")
+	if city == null or not city.has_method("in_lanes"):
+		_say(false, "the road: no city to stage over")
+		return
+	var mid := Vector2.INF
+	var u := Vector2.ZERO
+	for seg in city.road_segments():
+		var a: Vector2 = city.corner_flat(seg[0])
+		var b: Vector2 = city.corner_flat(seg[1])
+		var c := (a + b) * 0.5
+		if a.distance_to(b) < 50.0 or absf(c.x) > 120.0 or absf(c.y) > 120.0:
+			continue
+		if not _lanes(city, c):
+			continue
+		mid = c
+		u = (b - a).normalized()
+		break
+	_say(mid != Vector2.INF, "a stretch of road under the floor (%s)" % mid)
+	if mid == Vector2.INF:
+		return
+	var n := Vector2(-u.y, u.x)
+	var edge: Array[float] = [0.0, 0.0]
+	for k in 2:
+		var s := 1.0 if k == 0 else -1.0
+		while edge[k] < 20.0 and _lanes(city, mid + n * s * edge[k]):
+			edge[k] += 0.25
+	var here := mid + n * (edge[0] + 2.0)
+	var over := mid - n * (edge[1] + 2.0)
+	var along := here + u * 22.0
+	_say(edge[0] < 20.0 and edge[1] < 20.0 and not _lanes(city, here) and not _lanes(city, over) and not _lanes(city, along) and not city.lanes_between(_on3(here), _on3(along), 0.5),
+		"its lanes end %.1f and %.1f m from its middle; both pavements are clear of them" % [edge[0], edge[1]])
+	# the door over the road is nearer than the one along this side
+	var far := _door_at("t5", "test_road", along)
+	var near := _door_at("t4", "test_road", over)
+	var g: Node3D = await _someone(Vector3(here.x, 0, here.y), 81200, Vector3(here.x + u.x * 4.0, 0, here.y + u.y * 4.0))
+	var got: Dictionary = Errand.place_near(g, "test_road", 40.0)
+	_say(str(got.get("key", "")) == far["key"], "a door over the road (%.1f m) is not picked; the one on this side (%.1f m) is (picked %s)" % [here.distance_to(over), here.distance_to(along), got.get("key", "none")])
+	keeper_forget(["t4:0", "t5:0"])
+	# in the lanes
+	var h: Node3D = await _someone(Vector3(mid.x, 0, mid.y), 81201, Vector3(mid.x + u.x * 4.0, 0, mid.y + u.y * 4.0))
+	h.global_position = _on(Vector3(mid.x, 0, mid.y), 0.95)
+	var in_free: bool = Errand.free_for(h)
+	var in_took := Errand.try(h, "stands_about")
+	_say(not in_free and not in_took, "nobody in the lanes takes an errand (free %s, took %s)" % [in_free, in_took])
+	_drop(h)
+	h.path = PackedVector3Array([h.global_position, h.global_position + Vector3(n.x, 0, n.y) * 0.1])
+	h.path_i = 0
+	var stand = Errand._aside(h)
+	_say(stand == null or not Errand.lanes_at(h, stand), "a stand aside is never in the lanes (%s)" % [stand])
+	# on a crossing of their way
+	var k2: Node3D = await _someone(Vector3(here.x, 0, here.y), 81202, Vector3(over.x, 0, over.y))
+	var was_free: bool = Errand.free_for(k2)
+	k2.one_way = true
+	k2.crossings = PackedInt32Array([0])
+	k2.path_i = 1
+	k2._back_to = null
+	var crossing_free: bool = Errand.free_for(k2)
+	_say(was_free and k2.on_crossing() and not crossing_free, "one on a crossing of their way takes no errand (free before %s, on the crossing %s)" % [was_free, crossing_free])
+	k2.one_way = false
+
+
+func keeper_forget(keys: Array) -> void:
+	for key in keys:
+		main.hours_keeper.doors.erase(key)
+
+
+func _lanes(city, at: Vector2) -> bool:
+	return city.in_lanes(Vector3(at.x, city.height(at.x, at.y), at.y))
+
+
+func _on3(at: Vector2) -> Vector3:
+	return Vector3(at.x, FLOOR, at.y)
+
+
+## A door record of `trade` at `at` on the floor (no walls: it is only to be picked or not).
+func _door_at(key: String, trade: String, at: Vector2) -> Dictionary:
+	var door_at := Vector3(at.x, FLOOR + 1.1, at.y)
+	var holder := Node3D.new()
+	main.hours_keeper.add_child(holder)
+	holder.global_position = door_at + Vector3(0, 0, 3.0)      # (its shutter out of the way: nobody walks to it)
+	var box := DoorBox.make(holder, Vector3(1.6, 2.2, 0.3), StandardMaterial3D.new(), "Shutter")
+	var d := {"key": key + ":0", "cell": Vector2i(0, 0), "building": key, "trade": trade, "rect": Rect2(at.x - 3.0, at.y - 3.0, 6.0, 6.0),
+		"floor": FLOOR, "top": FLOOR + 3.0, "box": box, "sign": null, "at": at, "door_at": door_at, "lit": null}
+	main.hours_keeper.doors[key + ":0"] = d
+	return d
 
 
 func _drop(p: Node3D) -> void:

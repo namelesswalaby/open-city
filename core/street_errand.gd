@@ -15,7 +15,7 @@ extends RefCounted
 
 const FILE := "res://mods/base/people/street_errands.json"
 static var _data: Dictionary = {}
-static var break_mode := ""      # made fault: --errands-break=stay (a reaction never drops an errand), =shut (a shut shop is gone into)
+static var break_mode := ""      # made fault: --errands-break=stay (a reaction never drops an errand), =shut (a shut shop is gone into), =road (item 473: the road is not looked at)
 static var taken := 0            # errands begun on this host (for the checks)
 static var dropped := 0          # ...dropped by a reaction or give_up
 
@@ -54,7 +54,37 @@ static func _keeper(p: Node3D):
 static func free_for(p: Node3D) -> bool:
 	return p.errand.is_empty() and p.path.size() >= 2 and p.party == "" and p.party_leader == null and p.robot.is_empty() \
 		and not p.has_meta("police_unit") and not p.has_meta("keeper") and p.seat == "" and p.cover == null and p.aboard == "" \
-		and busy(p) == ""
+		and busy(p) == "" and not _off_way(p)
+
+
+## Item 473: is the person where no errand may begin: on a crossing of their way, or in a road's driving
+## lanes? (A junction is no lane in city.in_lanes: one crossing there is on_crossing.)
+static func _off_way(p: Node3D) -> bool:
+	if break_mode == "road":
+		return false
+	if p.has_method("on_crossing") and p.on_crossing():
+		return true
+	return lanes_at(p, p.global_position)
+
+
+## In a road's lanes at `at`'s place on the ground (as city.lanes_between looks: a street errand is walked
+## at street level, and a floor stood over the map for a check is judged by the road under it).
+static func lanes_at(p: Node3D, at: Vector3) -> bool:
+	var city = p.get_tree().current_scene.get("city")
+	if city == null or not city.has_method("in_lanes"):
+		return false
+	return city.in_lanes(Vector3(at.x, city.height(at.x, at.z), at.z))
+
+
+## Would the straight walk from the person to `door` go through a road's lanes? (A "go" step walks a
+## straight line, so a door over a road is not picked; item 473.)
+static func road_between(p: Node3D, door: Vector3) -> bool:
+	if break_mode == "road":
+		return false
+	var city = p.get_tree().current_scene.get("city")
+	if city == null or not city.has_method("lanes_between"):
+		return false
+	return city.lanes_between(p.global_position, door, 0.5)
 
 
 ## What reaction they are in ("" for none): any of these drops an errand (P3).
@@ -93,7 +123,7 @@ static func place_near(p: Node3D, trade: String, within: float) -> Dictionary:
 			continue
 		var door: Vector3 = d["door_at"]
 		var dist := Vector2(door.x - p.global_position.x, door.z - p.global_position.z).length()
-		if dist < best_d:
+		if dist < best_d and not road_between(p, door):
 			best_d = dist
 			best = d
 	return best
@@ -214,13 +244,14 @@ static func _spot(p: Node3D, where: String):
 	return null
 
 
-## A stand beside their way, on the side away from the road (where they are when both sides are road).
-static func _aside(p: Node3D) -> Vector3:
+## A stand beside their way, on the side away from the road; null (the errand dropped) when neither side
+## is clear of it, or the stand would be in a road's lanes (item 473: before, they stood where they were).
+static func _aside(p: Node3D):
 	var here: Vector3 = p.global_position
 	var way: Vector3 = p.path[p.path_i] - here
 	way.y = 0.0
 	if way.length() < 0.1:
-		return here
+		return null if _off_way(p) else here
 	var side := way.normalized().cross(Vector3.UP)
 	var city = p.get_tree().current_scene.get("city")
 	var best := here
@@ -234,7 +265,9 @@ static func _aside(p: Node3D) -> Vector3:
 		if off > best_off:
 			best_off = off
 			best = at
-	return best if best_off > 4.6 else here
+	if break_mode == "road":
+		return best if best_off > 4.6 else here
+	return best if best_off > 4.6 and not lanes_at(p, best) else null
 
 
 static func _end(p: Node3D, how: String) -> void:

@@ -66040,6 +66040,18 @@ The billboard held in Windows 226 is discarded at walaby's word, and a redrawn o
 
 **Backlog.** Unchanged; item 472 done.
 
+## Iteration 628 (2026-12-11 12:24): a street errand keeps out of the road (item 473)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The review of the last 24 hours read three road faults in `core/street_errand.gd` from the code (Iteration 616 listed them as not verified). I staged them first, in a new part 8 of `tools/people_errands.gd`, and **all three happened**. The test floor stands 360 m over the map, so the part finds a long straight stretch of the map's road under it (one 50 m or longer, within the floor's 300 m) and judges by the road beneath. With the old code: somebody standing in the lanes was free to take an errand and took "Stands about"; their stand aside was the spot they were on, in the lanes; somebody on a crossing of their way (`on_crossing()`) was free to take an errand; and of two shop doors, the nearer one, 17.5 m away across the road, was picked over one 22 m along their own side, to be walked to in a straight line through the lanes. The fix, all in `core/street_errand.gd`: `free_for` refuses anybody on a crossing or in a road's lanes (`_off_way`). `_aside` returns null when neither side is 4.6 m clear of the road, or when the stand would be in the lanes, and a null spot drops the errand as a lost place already does. `place_near` skips a door when the straight walk to it goes through lanes for more than 0.5 m (`city.lanes_between`). So a door over a road is not picked, which is one of the two ways out the item allowed; walking there by the way's own crossing is not built. Lanes are looked at on the ground under the person, as `lanes_between` already does. A new made fault, `--errands-break=road`, turns all of this off.
+
+**Verified.** `python3 tools/check.py load people_errands errands`: load PASS (389 DUMP lines, exit 0); people_errands PASS (61 s; part 8: the stretch's lanes end 6.8 m either side of its middle, the door on this side picked (t5), nobody in the lanes free, stand aside null, free before the crossing true and false on it); errands PASS (311 s). `--break=people_errands` (now `--errands-break=road`): ERRANDS: FAIL (4), each of the four road verdicts red as described above. The check's listed fault in `tools/sweep.json` moves from `stay` to `road`. `stay` is still the listed fault of `people_errands_guest`, so the sweep still proves both. This is stricter, not looser.
+
+**Not verified.** Not seen in a windowed game or on the map's own pavements, only over the staged stretch. A shop over the road is now never an errand's place; one reached by the way's own crossing is not built (a later item if walaby wants people to cross for a shop). A person on a deck or bridge over a road is judged by the road below them, so they take no errand there; that errs safe and is not tested. The guest check was not rerun (the change is host-only).
+
+**Backlog.** Unchanged; item 473 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
