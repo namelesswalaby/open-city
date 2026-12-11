@@ -1,0 +1,34 @@
+{
+  "name": "AI Court Camera Mast",
+  "model": "models/ai_camera_mast.glb",
+  "line": "kerb",
+  "faces": "road",
+  "share": 0,
+  "seen_to": 260,
+  "solid": [
+    {
+      "size": [
+        0.35,
+        5.8,
+        0.35
+      ],
+      "pos": [
+        0,
+        2.9,
+        0
+      ]
+    },
+    {
+      "size": [
+        0.58,
+        1.2,
+        0.4
+      ],
+      "pos": [
+        0,
+        0.8,
+        -0.34
+      ]
+    }
+  ]
+}

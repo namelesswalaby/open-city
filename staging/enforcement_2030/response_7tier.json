@@ -1,0 +1,141 @@
+{
+  "_about": "walaby's 7-tier 2030 escalation ladder: 1 Local PD (arrest only), 2 Local PD (violent/shoots if armed), 3 Local SWAT, 4 County Sheriff, 5 Federal / FBI HRT, 6 Military + Megacorp Androids, 7 Planetary Directorate Containment. Requires 1-line change in police.gd level_of(): mini(level, response['level_at'].size()).",
+  "shoot_level": 3,
+  "shoot_armed_level": 2,
+  "called_heat": 1.0,
+  "level_at": [
+    1,
+    2,
+    6,
+    12,
+    20,
+    30,
+    44
+  ],
+  "heat_most": 56,
+  "cool": 0.15,
+  "lose_seconds": [
+    6,
+    8,
+    12,
+    16,
+    22,
+    30,
+    45
+  ],
+  "sight": 80,
+  "roadblock": {
+    "from_level": 3,
+    "from_speed": 12,
+    "every": 22,
+    "ahead": [
+      60,
+      155
+    ],
+    "on_road": 10,
+    "cars": 2,
+    "gap": 4.8,
+    "clear_of": 10,
+    "lasts": 45
+  },
+  "ladder": [
+    {
+      "_tier": "1: Local PD (nonviolent arrest)",
+      "units": 1,
+      "vehicle": "base:police_car",
+      "crew": 2,
+      "npc": "base:officer"
+    },
+    {
+      "_tier": "2: Local PD (shoots if armed)",
+      "units": 2,
+      "vehicle": "base:police_car",
+      "crew": 2,
+      "npc": "base:officer"
+    },
+    {
+      "_tier": "3: Local SWAT",
+      "units": 3,
+      "vehicle": "base:swat_apc",
+      "crew": 4,
+      "npc": "base:armed_officer",
+      "every": 4.0
+    },
+    {
+      "_tier": "4: County Sheriff",
+      "units": 4,
+      "vehicle": "base:county_cruiser",
+      "crew": 3,
+      "npc": "base:county_deputy",
+      "every": 3.5
+    },
+    {
+      "_tier": "5: Federal / FBI Tactical",
+      "units": 4,
+      "vehicle": "base:federal_apc",
+      "crew": 4,
+      "npc": "base:federal_agent",
+      "every": 3.0
+    },
+    {
+      "_tier": "6: Military + Security Androids",
+      "units": 5,
+      "vehicle": "base:army_truck",
+      "crew": 4,
+      "npc": "base:soldier",
+      "every": 2.5,
+      "androids": {
+        "npc": "base:android_officer",
+        "share": 0.5
+      }
+    },
+    {
+      "_tier": "7: Planetary Containment",
+      "units": 6,
+      "vehicle": "base:planetary_apc",
+      "crew": 4,
+      "npc": "base:planetary_enforcer",
+      "every": 2.0,
+      "androids": {
+        "npc": "base:planetary_enforcer",
+        "share": 1.0
+      }
+    }
+  ],
+  "arrest_reach": 2.2,
+  "arrest_time": 1.5,
+  "arrest_speed": 3.5,
+  "arrest_from_vehicle": {
+    "stopped_below": 1.0,
+    "door_reach": 1.4,
+    "armour_below": 0.5,
+    "heavier_than": 40,
+    "call_level": 3
+  },
+  "dismount_at": 14,
+  "remount_beyond": 40,
+  "bail_at": 0.4,
+  "stray_unseen": 30,
+  "stray_seen_within": 200,
+  "reinforce_every": 5,
+  "adopt_within": 120,
+  "adopt_dismount_at": 30,
+  "arrive_from": 45,
+  "arrive_within": 175,
+  "clear_of": 15,
+  "ahead": {
+    "from_speed": 9,
+    "seconds": 6,
+    "half_width": 30,
+    "spread": 0.6,
+    "smooth": 3,
+    "in_view": 150
+  },
+  "wanted_words": "WANTED %d / 7",
+  "lost_words": "out of sight: it is falling",
+  "weapon": "base:pistol",
+  "fire_range": 30,
+  "fire_every": 1.0,
+  "spread": 3.2,
+  "damage": 0.65
+}

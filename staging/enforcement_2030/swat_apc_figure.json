@@ -1,0 +1,127 @@
+{
+  "name": "Armoured tactical APC",
+  "model": "models/swat_apc.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav",
+  "glass_gain_db": -3,
+  "dent_depth": 0.03,
+  "dents_at": [
+    120,
+    320
+  ],
+  "debris_time": 45,
+  "debris_mass": 24,
+  "crash": {
+    "front": [
+      "ram_bumper",
+      "headlight_l",
+      "headlight_r",
+      "bonnet",
+      "windscreen"
+    ],
+    "back": [
+      "taillight_l",
+      "taillight_r",
+      "door_bl",
+      "door_br"
+    ],
+    "left": [
+      "door_fl",
+      "wheel_fl",
+      "wheel_rl"
+    ],
+    "right": [
+      "door_fr",
+      "wheel_fr",
+      "wheel_rr"
+    ]
+  },
+  "wheels": {
+    "wheel_fl": [
+      1,
+      1
+    ],
+    "wheel_fr": [
+      -1,
+      1
+    ],
+    "wheel_rl": [
+      1,
+      -1
+    ],
+    "wheel_rr": [
+      -1,
+      -1
+    ]
+  },
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "ram_bumper": {
+      "scale": 0.6,
+      "health": 260
+    },
+    "bonnet": {
+      "scale": 0.7,
+      "health": 190
+    },
+    "windscreen": {
+      "scale": 0.4,
+      "health": 150,
+      "glass": true
+    },
+    "roof_turret": {
+      "scale": 0.5,
+      "health": 220
+    },
+    "door_fl": {
+      "scale": 0.6,
+      "health": 180
+    },
+    "door_fr": {
+      "scale": 0.6,
+      "health": 180
+    },
+    "door_bl": {
+      "scale": 0.6,
+      "health": 170
+    },
+    "door_br": {
+      "scale": 0.6,
+      "health": 170
+    },
+    "headlight_l": {
+      "scale": 0.2,
+      "health": 35
+    },
+    "headlight_r": {
+      "scale": 0.2,
+      "health": 35
+    },
+    "taillight_l": {
+      "scale": 0.2,
+      "health": 35
+    },
+    "taillight_r": {
+      "scale": 0.2,
+      "health": 35
+    },
+    "wheel_fl": {
+      "scale": 0.35,
+      "health": 240
+    },
+    "wheel_fr": {
+      "scale": 0.35,
+      "health": 240
+    },
+    "wheel_rl": {
+      "scale": 0.35,
+      "health": 240
+    },
+    "wheel_rr": {
+      "scale": 0.35,
+      "health": 240
+    }
+  }
+}

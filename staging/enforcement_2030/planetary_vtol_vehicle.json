@@ -1,0 +1,200 @@
+{
+  "_about": "Tier 7 Planetary Directorate tilt-duct VTOL aircraft: spawnable from Rides menu and usable by air-containment patrols; chin searchlight tracks wanted targets at night.",
+  "name": "Planetary Containment VTOL",
+  "menu": "ride",
+  "color": "#dce2e8",
+  "roof_color": "#181d24",
+  "no_ambient": true,
+  "searchlight": {
+    "pos": [
+      0,
+      -0.62,
+      3.1
+    ],
+    "range": 150,
+    "angle": 13,
+    "energy": 18,
+    "ahead": 26,
+    "turn": 3.2
+  },
+  "mass": 1850,
+  "brake": 75,
+  "max_steer": 0.01,
+  "grip": 3.0,
+  "health": 950,
+  "armour": {
+    "bullet": 0.35,
+    "melee": 0.2
+  },
+  "burn": {
+    "at_once": 40,
+    "time": 4,
+    "blast": {
+      "radius": 13,
+      "damage": 1000
+    },
+    "hop": 1.2
+  },
+  "dodge_wide": 5.0,
+  "body": [
+    2.1,
+    1.6,
+    4.2
+  ],
+  "body_at": 0.6,
+  "cabin": [
+    1.4,
+    0.4,
+    1.5
+  ],
+  "cabin_at": 0.1,
+  "solid": [
+    {
+      "size": [
+        6.4,
+        0.55,
+        2.2
+      ],
+      "pos": [
+        0,
+        1.68,
+        0.15
+      ]
+    },
+    {
+      "size": [
+        0.45,
+        0.5,
+        4.4
+      ],
+      "pos": [
+        0,
+        1.55,
+        -3.6
+      ]
+    },
+    {
+      "size": [
+        2.2,
+        1.1,
+        0.7
+      ],
+      "pos": [
+        0,
+        2.25,
+        -5.6
+      ]
+    },
+    {
+      "size": [
+        0.12,
+        0.12,
+        3.8
+      ],
+      "pos": [
+        1.18,
+        0.09,
+        0.35
+      ]
+    },
+    {
+      "size": [
+        0.12,
+        0.12,
+        3.8
+      ],
+      "pos": [
+        -1.18,
+        0.09,
+        0.35
+      ]
+    }
+  ],
+  "wheel_radius": 0.1,
+  "track": 2.36,
+  "front_z": 2.1,
+  "rear_z": -1.2,
+  "wheel_y": 0.2,
+  "suspension_stiffness": 65,
+  "headlight_range": 85,
+  "radio": true,
+  "sounds": "base:planetary_vtol",
+  "chase_distance": 15.0,
+  "figure": "base:planetary_vtol",
+  "crash_from": 5.0,
+  "crash_damage": 18,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.38,
+      1.16,
+      1.3
+    ],
+    "looks": "base:pedestrian",
+    "colors": {
+      "shirt": "#1c2229"
+    }
+  },
+  "siren": "sounds/siren_containment.wav",
+  "siren_gain_db": -9,
+  "siren_reach": 32,
+  "lights": [
+    {
+      "pos": [
+        -1.16,
+        2.8,
+        -5.98
+      ],
+      "size": [
+        0.22,
+        0.14,
+        0.22
+      ],
+      "color": "#00e5ff"
+    },
+    {
+      "pos": [
+        1.16,
+        2.8,
+        -5.98
+      ],
+      "size": [
+        0.22,
+        0.14,
+        0.22
+      ],
+      "color": "#ff3d00"
+    }
+  ],
+  "flight": {
+    "top_speed": 66,
+    "stall_speed": 0,
+    "center_of_mass": [
+      0,
+      1.25,
+      0.0
+    ],
+    "inertia": [
+      1.3,
+      1.7,
+      1.0
+    ],
+    "rotor": {
+      "climb": 0.78,
+      "sink": 0.42,
+      "damp": 1.35,
+      "tilt": 0.44,
+      "bank": 0.4,
+      "hold": [
+        7.5,
+        5.0
+      ],
+      "yaw": [
+        2.7,
+        2.9
+      ],
+      "spin_up": 1.8,
+      "brake": 0.04
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "_about": "Tier 7 Planetary Directorate ground containment carrier: clinical white & cyan-strobe autonomous/enforcer chassis deploying synthetic planetary wardens.",
+  "name": "Planetary Containment Carrier",
+  "sink": {
+    "first": 1.2,
+    "lift": 0.85,
+    "float": 3.5
+  },
+  "hud": {
+    "needle_top_kmh": 160
+  },
+  "doors": {
+    "least": 25,
+    "keeps": 0.45,
+    "sitter": [
+      0.32,
+      0.85
+    ],
+    "depth": 3.2
+  },
+  "color": "#dce2e8",
+  "roof_color": "#181d24",
+  "mass": 4400,
+  "center_of_mass": [
+    0,
+    0.18,
+    0.05
+  ],
+  "health": 2800,
+  "armour": {
+    "bullet": 0.2,
+    "melee": 0.08,
+    "crash": 0.4
+  },
+  "shot_through": 0.06,
+  "burn": {
+    "time": 9,
+    "blast": {
+      "radius": 11,
+      "damage": 850
+    }
+  },
+  "engine_force": 9400,
+  "brake": 70,
+  "handbrake": {
+    "drift": {
+      "angle": 40,
+      "catch": 4.0,
+      "carry": 0.5,
+      "scrub": 5
+    }
+  },
+  "max_steer": 0.44,
+  "grip": 2.6,
+  "suspension_stiffness": 68,
+  "suspension_max_force": 18000,
+  "body": [
+    2.2,
+    0.92,
+    5.7
+  ],
+  "cabin": [
+    1.92,
+    1.04,
+    4.1
+  ],
+  "cabin_at": -0.45,
+  "wheel_radius": 0.44,
+  "wheel_base": 3.6,
+  "track": 2.0,
+  "sounds": "base:armored_truck",
+  "sound_pitch": 0.96,
+  "horn_pitch": 0.78,
+  "figure": "base:swat_apc",
+  "crash_from": 4.2,
+  "crash_damage": 11,
+  "land_from": 6.0,
+  "land_damage": 18,
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.48,
+      1.26,
+      0.72
+    ],
+    "looks": "base:pedestrian",
+    "colors": {
+      "shirt": "#181c24"
+    }
+  },
+  "no_ambient": true,
+  "siren": "sounds/siren_containment.wav",
+  "siren_second": "sounds/siren_containment.wav",
+  "siren_gain_db": -10,
+  "siren_reach": 22,
+  "lights": [
+    {
+      "pos": [
+        -0.52,
+        2.41,
+        1.14
+      ],
+      "size": [
+        0.52,
+        0.1,
+        0.24
+      ],
+      "color": "#00e5ff"
+    },
+    {
+      "pos": [
+        0.52,
+        2.41,
+        1.14
+      ],
+      "size": [
+        0.52,
+        0.1,
+        0.24
+      ],
+      "color": "#ff3d00"
+    }
+  ],
+  "map_mark": {
+    "color": "#00e5ff",
+    "shape": "square",
+    "size": 5.2,
+    "when": "wanted"
+  }
+}

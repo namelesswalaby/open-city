@@ -1,0 +1,38 @@
+{
+  "name": "Planetary Containment VTOL",
+  "model": "models/planetary_vtol.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav",
+  "glass_gain_db": -3,
+  "debris_time": 45,
+  "debris_mass": 28,
+  "crash": {
+    "front": [
+      "canopy"
+    ],
+    "back": [
+      "tail_rotor"
+    ],
+    "left": [],
+    "right": []
+  },
+  "wheels": {},
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "canopy": {
+      "scale": 0.45,
+      "health": 160,
+      "glass": true
+    },
+    "rotor": {
+      "scale": 0.85,
+      "health": 280
+    },
+    "tail_rotor": {
+      "scale": 0.4,
+      "health": 120
+    }
+  }
+}

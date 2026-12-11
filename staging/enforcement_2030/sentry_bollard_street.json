@@ -1,0 +1,22 @@
+{
+  "name": "Containment Sentry Bollard",
+  "model": "models/sentry_bollard.glb",
+  "line": "kerb",
+  "faces": "road",
+  "share": 0,
+  "seen_to": 220,
+  "solid": [
+    {
+      "size": [
+        0.65,
+        1.65,
+        0.65
+      ],
+      "pos": [
+        0,
+        0.825,
+        0
+      ]
+    }
+  ]
+}
