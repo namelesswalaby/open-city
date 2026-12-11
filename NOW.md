@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 471: A guest sees the crowd round another player frozen past 175 m (walaby, 2026-12-11 08:22: "Yes, both" ... · the files its item names · since 2026-12-11 11:52
 
 ## Queue for the Mac (Claudia), in order
 
@@ -54,7 +53,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-471. [bea] **A guest sees the crowd round another player frozen past 175 m** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iteration 607, item 446). `core/net_body.gd` (about lines 19 to 70): for a person every synced property goes only to the guests within the interest distance, but people are drawn at any distance, so a guest looking at a far player (from a roof, through a scope, from the air) sees the people round them stand where they were last sent. Read `docs/lessons/what_we_missed.md` first. The choice is the builder's, said in the DEVLOG: hide or stand-in a person a guest is not being sent, or send far people seldom instead of never; the 512 kB/s budget of item 446 must hold. A verdict in item 446's two-copy check with a made fault. Verify `python3 tools/check.py load` and that check and `guestsees`.
 
 472. [bea] **Somebody kneeling by a hurt friend or a body cannot be knocked down or run down** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) (Iterations 614 and 615; the second reader could not settle it without a run). `core/npc.gd` `_physics_process`: `if _helping != null and _help_step(delta, flat): return` (about line 1016) comes before the `knocked` rung (1019) and the bump and run-down block (1055 to 1078), and `_help_step`'s own end test (about 3165) does not look at the helper's `knocked`. So a car driven into a kneeling helper does nothing, and a helper floored on the way may be slid along the ground. Stage it in `tools/friend_hurt.gd` or `tools/body_found.gd` (a car into a kneeling helper; a blow on one walking over); if it does not happen, say so and close it. Verify those two checks and `load`.
 
