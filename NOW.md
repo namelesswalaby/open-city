@@ -40,14 +40,12 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 484: Rung seven has no arrest and never cools (walaby, 2026-12-11 15:15, to the PC's chat: "make sure 479 ... · the files its item names · since 2026-12-11 17:25
 
 ## Queue for the Mac (Claudia), in order
 
 
 
 
-484. [bea] **Rung seven has no arrest and never cools** (walaby, 2026-12-11 15:15, to the PC's chat: "make sure 479 Pieces 2 & 3 ... are queued for tonight too"; item 479's session hit the turn cap after piece 1, Iteration 631, and its item was taken out with two pieces not done; the stage lock's exception for 479 holds for this; the design is in `docs/org/ideas.md`, the notes of 2026-12-10 and the decisions of 2026-12-11) `mods/base/scripts/police.gd`, numbers in `mods/base/police/response.json`. At rung seven, the Planetary Directorate: no arrest check (the hold never builds, and a hold part-built at six is cleared on reaching seven, so it cannot finish there), the heat never falls and "out of sight" is never shown, and it ends only on the player's death. Busts, and item 480's trial, stay on rungs 1 to 6. The rung from which each holds is a number in the data. Small: this item is this rule and its verdicts only (host and guest, each with a made fault). Verify `python3 tools/check.py load police wanted arrest`.
 
 485. [bea] **Rung seven's force: the streets clear, then androids are put down out of sight** (walaby, 2026-12-11 15:15, to the PC's chat: "make sure 479 Pieces 2 & 3 ... are queued for tonight too"; item 479's session hit the turn cap after piece 1, Iteration 631, and its item was taken out with two pieces not done; the stage lock's exception for 479 holds for this; the design is in `docs/org/ideas.md`, the notes of 2026-12-10 and the decisions of 2026-12-11) (after item 484; read `docs/lessons/what_we_missed.md` first). Round the wanted player only, a far player's scene untouched: **first the clear-out** (people and traffic stop arriving there; those near bolt, and go when no player sees them), **then the squad**: 4 to 6 android units (`base:android_officer` or a kind made from it in data), put down 40 to 60 m off and out of the player's sight, put down again if outrun, with no road vehicles; very accurate and very hard to kill, with a short cue (sound and sight) when one spots the player. Every number in data. If the session runs short, land the clear-out whole and say the squad is left. A check with a made fault, host and guest. Verify `python3 tools/check.py load police wanted`.
 
