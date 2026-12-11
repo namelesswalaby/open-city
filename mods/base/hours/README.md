@@ -33,6 +33,8 @@ game reads is missing here, or a row names a key nothing reads.
 | `out_of_doors.hours` | span | - | ... within this span |
 | `out_of_doors.share` | share | 0 | of the walkers put out in that moment who come out of a door |
 | `out_of_doors.near` | metres | 10 | a door nearer a player than this is not used (nor one a player looks at from nearer than 60 m) |
+| `together` | curve of shares | 0.1 at night, 0.25 by day, 0.5 at 20:00 | the share of the walkers put out who come out as a party (the household first, else people they know); 0 is nobody, 1 every one; a party is counted within the Pedestrians rule, never on top of it (`mods/base/scripts/ambient.gd`, Job 3) |
+| `party_size` | [least, most] people | [2, 3] | how many walk in one party, the leader among them, picked between the two; never under 2, and never more than the rule has room for |
 
 `traffic.json`:
 

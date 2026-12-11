@@ -65573,6 +65573,25 @@ and those are still counted. None of the passing runs below needed this allowanc
 **Backlog.** Nothing new from this item. If `bus` still goes red in the sweep, its log now names the brush, the
 knock or the touch.
 
+## Iteration 612 (2026-12-11 05:31): the hours README gives `together` and `party_size` their rows (item 458)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/mod_docs.py` was red on main: D1, "every key read is in a table (36 read, 34 rows):
+missing ['party_size', 'together']", the two keys Iteration 606 (item 445, docs/people.md Job 3) reads from
+`mods/base/hours/people.json` in `mods/base/scripts/ambient.gd`. `mods/base/hours/README.md`'s `people.json`
+table now has a row for each: `together` (a curve of shares, 0.1 at night, 0.25 by day, 0.5 at 20:00: the
+share of the walkers put out who come out as a party, counted within the Pedestrians rule) and `party_size`
+([least, most], default [2, 3]; never under 2, never more than the rule has room for, as `_party_mates`
+clamps it). Docs only; no script or data changed.
+
+**Verified.** `python3 tools/check.py mod_docs`: PASS (FAIL before the rows). `python3 tools/mod_docs.py
+--break=row` still fails (MOD_DOCS: FAIL (1)), so the check can still go red.
+
+**Not verified.** Nothing else was run: no script changed, so the load check was not needed.
+
+**Backlog.** Unchanged; the list is `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
