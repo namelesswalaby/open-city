@@ -1,9 +1,9 @@
-Written 2026-12-11 18:36 by `tools/manage.py` from `origin/main` (1b6ce4a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 18:47 by `tools/manage.py` from `origin/main` (a838e40), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 18:36
-- **The week is forecast over the budget** (all models: 91.0% spent at 78.1% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-11 18:47
+- **The week is forecast over the budget** (all models: 91.0% spent at 78.3% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -58,7 +58,7 @@ ROUNDS: 2 at 2026-12-11 18:36
 
 - **Mac** · Bea · The perimeter, land off the road: a warning at the treeline, then a rush out of the trees (walaby, ... · since 18:34
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2890 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2901 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -102,7 +102,7 @@ ROUNDS: 2 at 2026-12-11 18:36
 
 ## In hand
 
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (34 h)
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (35 h)
 - Mac · item 486: The perimeter, land off the road: a warning at the treeline, · since 18:34
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -183,15 +183,15 @@ ROUNDS: 2 at 2026-12-11 18:36
 
 - Weekly, all models: about 91.0% used (last reading 2026-12-11 18:34); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 9.0% ($58.68); rate 0.069% a dollar, measured from 470 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 91.0% of the week spent at 78.1% of it gone; at this pace the week ends at 116%.
-- Pace, Fable: 7.0% of the week spent at 78.1% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 91.0% of the week spent at 78.3% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 78.3% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 18:34", "rate": 0.0692, "share": 9.19, "source": "measured from 470 readings", "spent": 9.0, "start_week": 1.0, "usd_today": 58.68, "week": 91.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:35)
+## Process (today since 00:00, measured to the newest commit, 18:37)
 
-- **Mac**: 313 min idle with an item it may take in the queue, of 1116 min watched (longest 149 min, from 07:19); 589 min idle in all
+- **Mac**: 313 min idle with an item it may take in the queue, of 1117 min watched (longest 149 min, from 07:19); 589 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
