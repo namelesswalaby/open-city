@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 441: (play fix) The motorway, overpass and ramp draw flat pale grey with no lane markings when loaded fro ... · the files its item names · since 2026-12-10 21:01
 
 ## Queue for the Mac (Claudia), in order
 
@@ -68,7 +67,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-441. [bea] (play fix) **The motorway, overpass and ramp draw flat pale grey with no lane markings when loaded from kept files** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 1: "Fix the flat pale grey motorway/overpass/ramp with missing lane markings when loaded from kept files (`staging/gemini_sprint_pack.md` Item A: `core/ways.gd` `way_material()` + `core/baked.gd:562` `_mat_of("ways")`), with a regression check that can fail."). His play report of 0.590 is under "A play fault logged" below: read it. Read `staging/gemini_sprint_pack.md` Item A. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
 442. [bea] (play fix) **The idle bake builds hundreds of far-off squares while the player stands still** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 3: "Cap `core/bake_ahead.gd` live-play idle baking to `STREAM.idle_rings`, check `city._fits` on `dear` squares during play, and stop re-reading the newly saved `.res` off disk on the same frame in `_finished` (`staging/gemini_sprint_pack.md` Item C)."). His play of 0.593: 541 stale squares built at 0.0 km/h on foot, beside 62.9 ms script steps. Read `staging/gemini_sprint_pack.md` Item C, and `docs/lessons/streaming.md` and `what_we_missed.md` first. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
