@@ -1,8 +1,8 @@
-Written 2026-12-11 16:52 by `tools/manage.py` from `origin/main` (893080e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 16:53 by `tools/manage.py` from `origin/main` (4a8282f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 16:52
+ROUNDS: 3 at 2026-12-11 16:53
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 621 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 90.0% spent at 76.8% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, blaze, busside ...) · since Iteration 621 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-11 16:52
 
 ## Who is doing what
 
-- **Mac** · Bea · The perimeter, roads only: a closed barrier and a spike strip, at one road end first (walaby, ... · since 16:40
+- **Mac** · Bea · The pile-up round one player in a shootout is capped, and wrecks go (walaby's play of 0.631, ... · since 16:53
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2786 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2787 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The perimeter, roads only: a closed barrier and a spike ...
+- **Mac**: busy · in hand: The pile-up round one player in a shootout is capped, and ...
 
-**Next for the Mac:** [bea] The pile-up round one player in a shootout is capped, and wrecks go (walab · [bea] The perimeter, roads only: a closed barrier and a spike strip, at one road · [bea] Rung seven has no arrest and never cools (walaby, 2026-12-11 15:15, to the · [bea] Rung seven's force: the streets clear, then androids are put down out of s
+**Next for the Mac:** [bea] The pile-up round one player in a shootout is capped, and wrecks go (walab · [bea] Rung seven has no arrest and never cools (walaby, 2026-12-11 15:15, to the · [bea] Rung seven's force: the streets clear, then androids are put down out of s · [bea] A grey polygon about 15 m long shoots sideways from a damaged Borg 220 (wa
 
 **Next for the PC:** its queue is empty
 
@@ -101,12 +101,12 @@ ROUNDS: 3 at 2026-12-11 16:52
 - The sweep: `walkabout` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
 - The sweep: `weathers_bolt` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
 - The sweep: `weathers_grip` went red at Iteration 621 (f79cf0d), failing twice; it last passed at d0ed086, so the cause is in d0ed086..f79cf0d. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (9 verdicts, 1 failed)
-- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 37 h, `crowd_cap` 37 h, `helland` 37 h, `jshape` 37 h, `junctionsolid` 37 h, `kerbs` 37 h, `landsolid` 37 h, `lanes` 37 h, `lines` 37 h, `squarejoins` 37 h, `station_lanes` 37 h, `twocopy` 37 h, `ways_region` 37 h, `country` 23 h, `goreplaces` 13 h, `quarry_station` 13 h, `wreck` 9 h, `blaze` 6 h, `cutlip` 6 h, `lore` 6 h, `places` 6 h, `portlessons_sound` 6 h, `ahead` 2 h, `busside` 2 h, `check_earth` 2 h, `churn` 2 h, `hours_people` 2 h, `sound_files` 2 h, `sounds` 2 h, `walkabout` 2 h, `weathers_bolt` 2 h, `weathers_grip` 2 h
+- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 37 h, `crowd_cap` 37 h, `helland` 37 h, `jshape` 37 h, `junctionsolid` 37 h, `kerbs` 37 h, `landsolid` 37 h, `lanes` 37 h, `lines` 37 h, `squarejoins` 37 h, `station_lanes` 37 h, `twocopy` 37 h, `ways_region` 37 h, `country` 23 h, `goreplaces` 14 h, `quarry_station` 14 h, `wreck` 9 h, `blaze` 6 h, `cutlip` 6 h, `lore` 6 h, `places` 6 h, `portlessons_sound` 6 h, `ahead` 2 h, `busside` 2 h, `check_earth` 2 h, `churn` 2 h, `hours_people` 2 h, `sound_files` 2 h, `sounds` 2 h, `walkabout` 2 h, `weathers_bolt` 2 h, `weathers_grip` 2 h
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (33 h)
-- Mac · item 481: The perimeter, roads only: a closed barrier and a spike stri · since 16:40
+- Mac · item 488: The pile-up round one player in a shootout is capped, and wr · since 16:53
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 13:06)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -190,11 +190,11 @@ ROUNDS: 3 at 2026-12-11 16:52
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 16:52", "rate": 0.0686, "share": 9.19, "source": "measured from 465 readings", "spent": 8.0, "start_week": 1.0, "usd_today": 48.41, "week": 90.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:42)
+## Process (today since 00:00, measured to the newest commit, 16:52)
 
-- **Mac**: 309 min idle with an item it may take in the queue, of 1003 min watched (longest 149 min, from 07:19); 585 min idle in all
+- **Mac**: 309 min idle with an item it may take in the queue, of 1013 min watched (longest 149 min, from 07:19); 585 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 40 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -231,7 +231,7 @@ Sessions that ended without a landed entry (28 of 28 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $47.13 over 25 landed Iteration entries: $1.89 each, of which builders and architects $1.89 each
+- The Mac: $48.41 over 26 landed Iteration entries: $1.86 each, of which builders and architects $1.86 each
 - The PC: $0.00 over 10 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
