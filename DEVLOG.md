@@ -65814,6 +65814,18 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Backlog.** Unchanged beyond the items above.
 
+## Iteration 617 (2026-12-11 09:55): `hours` green again: the `together` curve stops at 23 (item 468)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `mods/base/hours/people.json`: the `together` curve lost its last point `[24, 0.1]`. The curve wraps from 23 to the first point `[0, 0.1]`, so play is the same; `tools/hours.gd`'s shape check (hours in order, under 24) is unchanged.
+
+**Verified.** `python3 tools/check.py load hours together`: load 389 DUMP lines, exit 0; hours PASS (11 verdicts); together PASS.
+
+**Not verified.** Item 460's unfinished work was put aside in a stash (`item460`), untouched. The stash first took the editor's untracked `.import` and `.uid` files too, which broke model loading; those were put back, the work stays stashed.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
