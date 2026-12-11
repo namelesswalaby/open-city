@@ -1,10 +1,10 @@
-Written 2026-12-11 06:01 by `tools/manage.py` from `origin/main` (1bff473), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 06:08 by `tools/manage.py` from `origin/main` (e6a6461), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 06:01
+ROUNDS: 3 at 2026-12-11 06:08
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 83.0% spent at 68.4% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 83.0% spent at 68.5% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -57,13 +57,13 @@ ROUNDS: 3 at 2026-12-11 06:01
 
 ## Who is doing what
 
-- **Mac** · Bea · `docs/people.md` Job 5: `body_found`, the crowd and the helpers (walaby, 2026-12-11 04:39 · since 06:01
+- **Mac** · Bea · `docs/people.md` Job 5: `body_found`, the crowd and the helpers (walaby, 2026-12-11 04:39, Wave 2; ... · since 06:01
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2135 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2142 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in a session (builder) since 06:01
+- **Mac**: busy · in hand: `docs/people.md` Job 5: `body_found`, the crowd and the ...
 
 **Next for the Mac:** [bea] `docs/people.md` Job 5: `body_found`, the crowd and the helpers (walaby, 2 · [bea] `docs/people.md` Job 6: the `errand` slot and the first street errands (wa · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20 · [bea] `docs/people.md` section 13, part A: `People.traits(who)`, the same on eve
 
@@ -101,6 +101,7 @@ ROUNDS: 3 at 2026-12-11 06:01
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (22 h)
+- Mac · item 452: `docs/people.md` Job 5: `body_found`, the crowd and the help · since 06:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -166,7 +167,6 @@ ROUNDS: 3 at 2026-12-11 06:01
 - 06:33 · Iteration 557 (2026-12-10 06:33): `policeguns` was red now and then, and not because of It · the Mac (builder, the sweep covers it)
 - 06:19 · Iteration 556 (2026-12-10 06:19): `slopes` was red because it counted the police station's · the Mac (builder, the sweep covers it)
 - 06:12 · Iteration 555 (2026-12-10 06:12): `train_apart` was red because Megacorp's one-train line  · the Mac (builder, the sweep covers it)
-- 06:07 · Iteration 554 (2026-12-10 06:05): the watcher ran Vera's check as Bea because the queue's  · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -183,15 +183,15 @@ ROUNDS: 3 at 2026-12-11 06:01
 
 - Weekly, all models: about 83.0% used (last reading 2026-12-11 06:01); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 1.0% ($7.39); rate 0.066% a dollar, measured from 443 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 83.0% of the week spent at 68.4% of it gone; at this pace the week ends at 121%.
-- Pace, Fable: 7.0% of the week spent at 68.4% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 83.0% of the week spent at 68.5% of it gone; at this pace the week ends at 121%.
+- Pace, Fable: 7.0% of the week spent at 68.5% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 06:01", "rate": 0.0656, "share": 9.19, "source": "measured from 443 readings", "spent": 1.0, "start_week": 1.0, "usd_today": 7.39, "week": 83.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:00)
+## Process (today since 00:00, measured to the newest commit, 06:07)
 
-- **Mac**: 5 min idle with an item it may take in the queue, of 361 min watched (longest 1 min, from 04:36); 281 min idle in all
+- **Mac**: 5 min idle with an item it may take in the queue, of 368 min watched (longest 1 min, from 04:36); 281 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 11 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -208,7 +208,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $5.09 over 6 landed Iteration entries: $0.85 each, of which builders and architects $0.85 each
+- The Mac: $7.39 over 6 landed Iteration entries: $1.23 each, of which builders and architects $1.23 each
 - The PC: $0.00 over 2 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
