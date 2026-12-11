@@ -1,8 +1,8 @@
-Written 2026-12-11 15:12 by `tools/manage.py` from `origin/main` (d42cfaa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 15:16 by `tools/manage.py` from `origin/main` (e818a0d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 15:12
+ROUNDS: 3 at 2026-12-11 15:16
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 621 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 89.0% spent at 75.5% of the week gone; at this pace it ends at 118% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, blaze, busside ...) · since Iteration 621 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,13 +59,13 @@ ROUNDS: 3 at 2026-12-11 15:12
 
 - **Mac** · Bea · The perimeter: a shut road with spikes, the treeline, and the Directorate's beam (walaby, ... · since 13:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2686 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2690 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: The perimeter: a shut road with spikes, the treeline, and ...
 
-**Next for the Mac:** [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] A police shootout downtown runs at 6 frames a second for half a minute, de · [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `
+**Next for the Mac:** [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] A police shootout downtown runs at 6 frames a second for half a minute, de · [bea] Rung seven has no arrest and never cools (walaby, 2026-12-11 15:15, to the · [bea] Rung seven's force: the streets clear, then androids are put down out of s
 
 **Next for the PC:** its queue is empty
 
@@ -189,9 +189,9 @@ ROUNDS: 3 at 2026-12-11 15:12
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:59", "rate": 0.0683, "share": 9.19, "source": "measured from 463 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 44.01, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:02)
+## Process (today since 00:00, measured to the newest commit, 15:15)
 
-- **Mac**: 231 min idle with an item it may take in the queue, of 903 min watched (longest 149 min, from 07:19); 507 min idle in all
+- **Mac**: 244 min idle with an item it may take in the queue, of 916 min watched (longest 149 min, from 07:19); 520 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 34 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
