@@ -398,10 +398,12 @@ The other files in `tools/`:
 - `tools/ad_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/ad_views.json`.
 - `tools/ads_testmods`: A folder read by `tools/ads.gd`.
 - `tools/bank.gd`: Open City Bank and the money under it (item 325): core/economy.gd and core/bank.gd, run on the base mod's data with no game around them.
+- `tools/body_found.gd`: Check (docs/people.md Job 5): a body in the street is found; the friend kneels, the timid run, one calls it in: `-- --host --bodyfound`, and `--bodyfound=guest` on a guest; ends `BODYFOUND: PASS` (sweep: `body_found`, `body_found_guest`; break with `--body-break=blind`).
 - `tools/borg_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/borg_views.json`.
 - `tools/check_bore.py`: Item 354: a line may run under a river in a sealed bore, and not out of one.
 - `tools/check_borg.py`: Borg and the Borg 220 hang together (the PC's item 378, Windows 215).
 - `tools/check_circle.py`: Checks the Circle as downtown's park (the PC's item 285).
+- `tools/check_city_districts.py`: Item 450: the map names the city's and the mill's districts, the towns keep theirs, each district has its file; ends `CITY_DISTRICTS: PASS` (sweep: `city_districts`).
 - `tools/check_city_name.py`: The city's old name is gone from what the game and its docs say (item 328, Iteration 499).
 - `tools/check_clear_incoming.py`: CLEARINCOMING: tools/watch.ps1 clears Godot's own incoming files before a fast-forward (item 273).
 - `tools/check_gates.py`: A gate tells you why (item 303, part 1): nobody turns you back without a word.
@@ -416,6 +418,7 @@ The other files in `tools/`:
 - `tools/clear_incoming.ps1`: Clear-Incoming: untracked files that origin/main now adds stop a fast-forward or a checkout (2026-12-08 08:51: Iteration 462 committed 196 .uid files that each checkout's Godot had already made untracked, and the PC's watcher ...
 - `tools/discord_changelog.py`: Post each pushed build's DEVLOG headline to the Discord (item 254).
 - `tools/ferry_probe.gd`: Probe (item 242): the ground's height round a place on the Wend, to put the ferry's berths and its way in on water the game really has.
+- `tools/friend_hurt.gd`: Check (docs/people.md Job 4): one a person knows is hurt, and they answer: `-- --host --friendhurt`, and `--friendhurt=guest` on a guest; ends `FRIENDHURT: PASS` (sweep: `friend_hurt`, `friend_hurt_guest`; break with `--friend-break=blind`).
 - `tools/home_walk.py`: Reads a home's scene (mods/base/homes/<name>.tscn) and walks it, for tools/check_homes.py H7 (the PC's item 316: the family house).
 - `tools/house_scene.gd`: Check: the family house's scene on its own (the PC's item 316), no game and no port.
 - `tools/house_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/house_views.json`.
@@ -445,6 +448,7 @@ The other files in `tools/`:
 - `tools/old_city_solid.gd`: Check (the PC's item 277): the old city's stone kit (art/old_city.py) is solid where a body meets it and open where it walks through.
 - `tools/oxgate_cost.gd`: Measurement (item 280): frame time and draw calls standing at Oxgate's centre (base:region), in a window.
 - `tools/oxgate_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/oxgate_views.json`.
+- `tools/people_errands.gd`: Check (docs/people.md Job 6): the errand slot and the first street errands: `-- --host --peopleerrands`, and `--peopleerrands=guest` on a guest; ends `ERRANDS: PASS` (sweep: `people_errands`, `people_errands_guest`; break with `--errands-break=stay`).
 - `tools/pharma_works_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/pharma_works_views.json`.
 - `tools/medical.gd`: Check (item 434): a person's medical history, kept and shown on their card, on the host and on a guest: `-- --host --medical` with a guest `-- --join=127.0.0.1 --medical`; ends `MEDICAL: PASS`.
 - `tools/pc_relay.py`: The PC watcher's Relay pass, no model: `python3 tools/pc_relay.py --mirror --stage` keeps `.test/gd_mirror/` in step with HEAD, one Markdown file a script and only the changed ones written, with `NOW.md`, `STATUS.md` and the DEVLOG's newest ten entries beside them (and, once, stills and contact sheets of the newest street videos), and copies the text files left in `.test/to_repo/` into `staging/` and pushes them, each read by the privacy rules first. Off Windows it does nothing unless `--force`. `python3 tools/pc_relay.py selftest` ends `PC_RELAY: PASS`; `python3 tools/pc_relay.py selftest --break` must fail.

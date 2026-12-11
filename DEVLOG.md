@@ -65826,6 +65826,15 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Backlog.** Unchanged.
 
+## Iteration 618 (2026-12-11 09:57): contributing green again: four tools and seven checks named (item 469)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `docs/testing_catalog.md` names `tools/body_found.gd`, `tools/check_city_districts.py`, `tools/friend_hurt.gd` and `tools/people_errands.gd`, each with its switch, verdict word and the sweep checks that run it (`city_districts`, `friend_hurt(_guest)`, `body_found(_guest)`, `people_errands(_guest)`). Docs only.
+
+**Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS` (was FAIL 11); `--break=R1` gives FAIL (1).
+
+**Not verified.** The four tools' own runs (not touched).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
