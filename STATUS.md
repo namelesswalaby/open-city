@@ -1,8 +1,8 @@
-Written 2026-12-11 12:59 by `tools/manage.py` from `origin/main` (77db613), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 13:04 by `tools/manage.py` from `origin/main` (133e5c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 12:59
+ROUNDS: 3 at 2026-12-11 13:04
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 88.0% spent at 73.8% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,7 +59,7 @@ ROUNDS: 3 at 2026-12-11 12:59
 
 - **Mac** · Bea · The wanted ladder goes to seven: county, SPI, the military, the Planetary Directorate (walaby, ... · since 12:50
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2553 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2558 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -111,6 +111,7 @@ ROUNDS: 3 at 2026-12-11 12:59
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:04 · Iteration 631 (2026-12-11 13:03): the wanted ladder goes to seven: county, SPI, the milita · the Mac (builder)
 - 12:58 · Windows 229 (2026-12-11 12:58): four more billboards (Tolvermill Flour, Port Coffee, Wyrls · the PC (builder)
 - 12:52 · Windows 228 (2026-12-11 12:52): four billboards (SPI, the Planetary Directorate, the Ditch · the PC (builder)
 - 12:49 · Iteration 630 (2026-12-11 12:48): S and the left trigger are the brakes at speed, not only · the Mac (builder)
@@ -187,9 +188,9 @@ ROUNDS: 3 at 2026-12-11 12:59
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 12:49", "rate": 0.0679, "share": 9.19, "source": "measured from 460 readings", "spent": 6.0, "start_week": 1.0, "usd_today": 35.22, "week": 88.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:58)
+## Process (today since 00:00, measured to the newest commit, 12:59)
 
-- **Mac**: 166 min idle with an item it may take in the queue, of 779 min watched (longest 149 min, from 07:19); 442 min idle in all
+- **Mac**: 166 min idle with an item it may take in the queue, of 780 min watched (longest 149 min, from 07:19); 442 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
