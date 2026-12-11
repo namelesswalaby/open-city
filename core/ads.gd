@@ -39,6 +39,12 @@ var break_mode := ""              # --ads-break=turn: the old turn, 18 degrees o
 var _tick := 0.0
 var _lit := false
 var _mats: Dictionary = {}
+var _reading: Dictionary = {}     # poster id -> its worker task (item 448: PNGs read off the main thread)
+var _images: Dictionary = {}      # poster id -> {"path", "image"}: the worker's result
+var sync_reads := 0               # pictures the main thread asked for before they were cached
+var process_reads := 0            # of those, in a _process pass (tools/ads.gd's A7)
+var most_builds := 0              # the most frames built in one _process pass (A7: no more than BUILDS_PER_PASS)
+var in_process := false
 
 
 func setup(m: Node) -> void:
@@ -48,6 +54,7 @@ func setup(m: Node) -> void:
 			break_mode += "," + a.get_slice("=", 1)   # several switches add up
 	read()
 	place()
+	warm()
 
 
 ## Tests only: whether --ads-break named this made fault.
@@ -152,23 +159,87 @@ func poster_for(f: Dictionary, s: int = -1) -> String:
 	return str(list[-1][0])
 
 
-## The picture of a poster, loaded once; null if it cannot be read.
+## The picture of a poster, loaded once; null if it cannot be read. The PNGs are read off the main
+## thread from the mod's load (warm()); a poster asked for before its read is done waits for that read
+## (counted in sync_reads; tools/ads.gd's A7 wants none in a _process frame once the posters are cached).
 func texture_of(id: String) -> Texture2D:
 	var p: Dictionary = posters.get(id, {})
 	if p.is_empty():
 		return null
 	if p.has("texture"):
 		return p["texture"]
-	var path := Mods.dir_of(str(p["mod"])).path_join("ads").path_join(str(p.get("picture", "")))      # (beside the poster's file)
-	var img := Image.load_from_file(path) if FileAccess.file_exists(path) else null
+	if not _reading.has(id):
+		_start_read(id)       # (not warmed: a poster no frame could show, or a made fault)
+	sync_reads += 1
+	if in_process:
+		process_reads += 1
+	_finish(id)
+	return p["texture"]
+
+
+## Where poster id's picture is, as a path on disk: a loose mod is read as a plain file, so res:// is
+## made a disk path (Image.load_from_file of a res:// path warns "this will not work on export", item
+## 448; in a build a mod's folder is one already, beside the program).
+func picture_path(id: String) -> String:
+	var p: Dictionary = posters.get(id, {})
+	var path := Mods.dir_of(str(p.get("mod", ""))).path_join("ads").path_join(str(p.get("picture", "")))      # (beside the poster's file)
+	if broke("respath"):
+		return path       # (made fault: the res:// path, and Godot's warning; the check's fail pattern must catch it)
+	return ProjectSettings.globalize_path(path)
+
+
+## Starts reading every poster a frame could show, each on a worker thread (item 448).
+func warm() -> void:
+	if broke("sync"):
+		return            # (made fault: no reads ahead; tools/ads.gd's A7 must FAIL)
+	var ids := posters.keys()
+	ids.sort()
+	for id in ids:
+		if not off.has(id) and float(posters[id].get("weight", 1.0)) > 0.0:
+			_start_read(str(id))
+
+
+func _start_read(id: String) -> void:
+	var path := picture_path(id)
+	var box := {"path": path, "image": null}
+	_images[id] = box
+	_reading[id] = WorkerThreadPool.add_task(_read_picture.bind(box), true, "poster " + id)
+
+
+## On a worker thread: reads one PNG and makes its mipmaps.
+static func _read_picture(box: Dictionary) -> void:
+	var path := str(box["path"])
+	if FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			box["image"] = img
+
+
+## Makes poster id's texture from its finished read (the main thread: an upload, no file read).
+func _finish(id: String) -> void:
+	WorkerThreadPool.wait_for_task_completion(int(_reading[id]))
+	var box: Dictionary = _images[id]
+	_reading.erase(id)
+	_images.erase(id)
+	var img: Image = box["image"]
 	var tex: Texture2D = null
-	if img != null and not img.is_empty():
-		img.generate_mipmaps()
+	if img != null:
 		tex = ImageTexture.create_from_image(img)
 	else:
-		push_warning("Ads: poster %s has no picture at %s" % [id, path])
-	p["texture"] = tex
-	return tex
+		push_warning("Ads: poster %s has no picture at %s" % [id, box["path"]])
+	posters[id]["texture"] = tex
+
+
+## Whether every read started has become a texture.
+func cached() -> bool:
+	return _reading.is_empty()
+
+
+func _exit_tree() -> void:
+	for id in _reading:
+		WorkerThreadPool.wait_for_task_completion(int(_reading[id]))
+	_reading.clear()
 
 
 # --- where frames stand ---
@@ -342,10 +413,20 @@ static func clear_of(city, pts: Array, clear: float, home_clear: float, homes: A
 const BUILDS_PER_PASS := 2
 
 func _process(delta: float) -> void:
+	for id in _reading.keys():       # (item 448: a finished read becomes a texture, one a frame)
+		if WorkerThreadPool.is_task_completed(int(_reading[id])):
+			_finish(id)
+			break
 	_tick -= delta
 	if _tick > 0.0:
 		return
 	_tick = 0.5
+	in_process = true
+	_pass()
+	in_process = false
+
+
+func _pass() -> void:
 	var made := 0
 	var cam := get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
@@ -359,6 +440,7 @@ func _process(delta: float) -> void:
 				continue
 			build(i)
 			made += 1
+			most_builds = maxi(most_builds, made)
 		elif d > far + 60.0 and built.has(i):
 			built[i].queue_free()
 			built.erase(i)
@@ -425,6 +507,9 @@ func _show(i: int) -> void:
 	var root: Node3D = built[i]
 	var id := poster_for(frames[i])
 	if str(root.get_meta("poster", "")) == id:
+		return
+	if in_process and _reading.has(id):
+		_tick = 0.0      # (item 448: its picture is still being read; shown on a later pass, never waited for in a frame)
 		return
 	root.set_meta("poster", id)
 	var mat: StandardMaterial3D = (root.get_node("Poster") as MeshInstance3D).material_override

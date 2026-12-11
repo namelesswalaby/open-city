@@ -68,6 +68,13 @@ func run(m: Node, mode: String = "") -> void:
 	var ids := wide.map(func(c): return str(c[0]))
 	_verdict(frames.size() >= 10, "A0 %d roadside frames stand on the map (%d places refused)" % [frames.size(), ads.refused.size()])
 	_verdict(ids.has("base:discord_wide") and ids.has("base:discord_road"), "A0 the Discord's posters are among the %d choices" % ids.size())
+	# A7 (item 448): the posters' PNGs are read off the main thread from the mod's load
+	var waited7 := 0.0
+	while not ads.cached() and waited7 < 20.0:
+		await get_tree().process_frame
+		waited7 += get_process_delta_time()
+	_verdict(ads.cached(), "A7 every poster's picture is cached %.1f s after the start" % waited7)
+	var sync_before: int = ads.sync_reads
 	# A1
 	var missing := 0
 	var seen := {}
@@ -85,6 +92,9 @@ func run(m: Node, mode: String = "") -> void:
 		if mat.albedo_texture != null and mat.albedo_texture == ads.texture_of(ads.poster_for(frames[i])):
 			shown += 1
 	_verdict(shown == mini(3, frames.size()), "A1 %d of %d frames built show their poster's picture on the board" % [shown, mini(3, frames.size())])
+	_verdict(ads.sync_reads == sync_before, "A7 no picture read on the main thread once cached (%d read while every frame was shown at eight steps)" % (ads.sync_reads - sync_before))
+	_verdict(ads.process_reads == 0, "A7 no picture read in a _process pass (%d were)" % ads.process_reads)
+	_verdict(ads.most_builds <= ads.BUILDS_PER_PASS, "A7 at most %d frames built in one pass (%d were)" % [ads.BUILDS_PER_PASS, ads.most_builds])
 	# A3
 	_verdict(ids.has("ads_test:test_poster"), "A3 the test mod's poster is a choice")
 	_verdict(int(seen.get("ads_test:test_poster", 0)) > 0, "A3 the test mod's poster is shown (%d frame-steps)" % int(seen.get("ads_test:test_poster", 0)))

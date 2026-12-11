@@ -65460,6 +65460,17 @@ card (the second layer, the HUD bars) for after the week's reset.
 
 **Backlog.** Unchanged.
 
+## Iteration 610 (2026-12-11 04:46): poster PNGs read off the main thread, with no export warning (item 448)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `core/ads.gd`: when the mod loads, `warm()` starts one `WorkerThreadPool` task per poster a frame could show (not taken away, weight over 0). Each task reads its PNG and makes the mipmaps. `_process` turns one finished read into an `ImageTexture` each frame (an upload, no file read). If a frame's picture is still being read, `_show` leaves the board blank and tries again on the next pass, so a `_process` frame never waits for a read. `texture_of` still answers at once outside `_process` (tests, a poster nobody warmed) by waiting for its task, and counts each wait in `sync_reads`/`process_reads`. The path is now `picture_path()`: `ProjectSettings.globalize_path` turns `res://mods/...` into a plain disk path, so Godot's "Loaded resource as image file, this will not work on export" warning is gone. A build's mod folder is already a disk path, beside the program. `most_builds` counts the most frames built in one pass (Iteration 596's backlog asked for it).
+
+**Verified.** `python3 tools/check.py load ads`: `LOAD: PASS` (389 `DUMP` lines, exit 0), `ADS: PASS` (20 verdicts). The new A7 says: every poster is cached, no picture is read on the main thread once cached, none is read in a `_process` pass, and no more than 2 frames are built in one pass (2 were). The ads check's fail pattern in `tools/sweep.json` now also has `will not work on export`, and the green log has 0 such lines. Shown to fail: `--ads-break=sync` (no reads ahead, the old way) fails A7 (3 main-thread reads once cached, 5 in `_process`). `--ads-break=respath` (the `res://` path) prints the warning 8 times, and the fail pattern catches it. Both are added to the check's `break` list. The first try failed A7 (3 reads in `_process`): the first passes ran before the workers were done. That is why `_show` now waits for the next pass.
+
+**Not verified.** No exported build was run: the export side is reasoned from `core/mod_loader.gd`'s `mod_roots()`, not seen. No made fault for the builds-a-pass count (it is capped by `BUILDS_PER_PASS` and read, not broken). No windowed walk to feel the hitch is gone. The liveries in `core/vehicle.gd:864` still call `Image.load_from_file` on the main thread with a path that may be `res://`: the same warning may come from there. It is outside this item.
+
+**Backlog.** New: `core/vehicle.gd`'s livery picture load (main thread, `res://` path), the same mend as here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
