@@ -40,11 +40,9 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 488: The pile-up round one player in a shootout is capped, and wrecks go (walaby's play of 0.631, 2026-12 ... · the files its item names · since 2026-12-11 16:53
 
 ## Queue for the Mac (Claudia), in order
 
-488. [bea] **The pile-up round one player in a shootout is capped, and wrecks go** (walaby's play of 0.631, 2026-12-11 13:41, a play fault, so it does not wait; **what item 483 left**: its session hit the turn cap after piece 1, Iteration 633, and the item was taken out; queued again by Claude on the PC, 2026-12-11 16:41; read Iteration 633's entry first, it says where it stopped) `tools/shootout.gd` (Iteration 633) stages a shootout that is much lighter than his: nobody fires back, so nothing is wrecked and nobody is left behind (a step 5.5 ms of scripts against his 14.5 to 15.8). **First make it as heavy as his**: shoot and wreck the units' vehicles in the check, and count officers in units, strays, wrecks, loose parts, bodies awake and the step's scripts. **Then the cap** (`mods/base/scripts/police.gd`, numbers in `mods/base/police/response.json`): strays who can still fight count towards the rung's headcount or have a cap of their own; loose parts go sooner while a fight is on. **And the wrecks, in walaby's words**: "when the police is coming down heavy on you there's no choice but to clean up destroyed vehicles after a few minutes"; the old games take one away as soon as no player sees it. So a wrecked vehicle nobody is in goes once out of every player's sight (host and guests), and one still in sight goes after a few minutes while a player near it is wanted; with nobody wanted it stays as today. Times in data; a row in `docs/lessons/what_we_missed.md` if there is none. **Not in this item**: the cab's inside drawn on empty trucks (measure the draw calls and say what they are; the look is the PC's), and the grey spike (item 489). The `shootout` check gains verdicts for the caps and the wrecks, each with a made fault. Verify `python3 tools/check.py load police wanted shootout`.
 
 
 
