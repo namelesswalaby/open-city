@@ -65625,6 +65625,49 @@ seen: a look is judged on the PC. The crowd's numbers in the city's districts we
 
 **Backlog.** Unchanged; the list is `NOW.md`.
 
+## Iteration 614 (2026-12-11 06:00): a friend hurt is answered: fight, run and call, or kneel by them (item 451)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `docs/people.md` Job 4, built as section 4 has it. `mods/base/people/reactions.json` gains the
+event `friend_hurt` (within 12 m, in sight, `again_after` 8 s for the same doer): the armed with nerve 0.3 or
+more `draw`; a temper of 0.6 or more, or a fighter, with that nerve, `fight` the one who did it; nerve under
+0.3 `flee` with a call 4 s later; everybody else `help`. `core/reactions.gd` gains the condition `knows`
+(`household`, `neighbour`, `workmate`, `party`, or `any`) and the made fault `--friend-break=blind`.
+`core/npc.gd`: `hurt()` on the host, for a blow, shot or car of a player (`by`) or a person's blow (`by_who`)
+that was not taken on the guard, tells everyone near who knows the one hurt (`People.knows`, or the same
+party), on their feet, not fighting, fleeing, helping or seated, in a clear line (`_tell_friend_hurt`). It is
+told before the crowd's alarm and a death's, so a friend answers as a friend, not as a bystander who runs.
+`friend_hurt()` answers from the table: a fight goes for the player (`foe`) or the person (`go_after_body`);
+the call is made only about a player (a call about a person waits for the police's design, as Job 2 left
+it); `help` goes to them, pose `kneel`, for the row's 8 to 12 s at most: one knocked down is up 0.5 s after the
+friend kneels (alone, 4 s), one downed is helped up through the old `help_up`, by a body they kneel till the
+seconds run out. A friend going to help does not run from the death's alarm (`see_harm`). Event
+`person_reacted` with `event: "friend_hurt"`. Before this a friend answered only a bump (`_friends_join`,
+unchanged).
+
+A new check, `tools/friend_hurt.gd` (`-- --host --friendhurt`, and `=guest` for both halves; `friend_hurt` and
+`friend_hurt_guest` in `tools/sweep.json`).
+
+**Verified.** `python3 tools/check.py load friend_hurt`: load PASS (389 `DUMP` lines, exit 0), `FRIENDHURT:
+PASS`: the player knocks down one of a party: the bold friend goes for the player (anger 11 s), the timid runs
+(12.2 s) with a call 3.7 s off, the plain one kneels and the one down was up in 2.0 s; a stranger as near, a
+friend 20 m off and a friend behind a wall did nothing; struck by a person, the bold friend went for that
+person and the timid ran with no call; killed, a friend knelt by the body and rose within the seconds.
+With `--break` (`--friend-break=blind`): FAIL (11). `friend_hurt_guest`: PASS, the guest saw the friend kneel.
+Run beside it, as the code they share could move them: `brawl`, `harm`, `crowd_fight`, `mood`, `bumps`,
+`aimed`, `together`: PASS, 8 of 8. The first run failed twice for one reason, found before it was rerun: the
+tell came after the crowd's alarm and the death's, which had already sent the timid friend and the helper
+running; the tell was moved ahead of both.
+
+**Not verified.** How the kneel looks (a stand-in pose; judged on the PC). A shot: `hear_shot` sends people
+running when the gun fires, before anyone is hit, so a friend of one shot near them is usually already
+fleeing and is not asked; only a fighter or someone who does not flee is left to answer a shot. Whether that
+is right against the bar is walaby's to play. Household, neighbour and workmate friends (`People.knows`) are
+covered by the same line as a party but were not staged by the check, which uses a party.
+
+**Backlog.** Unchanged; the list is `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

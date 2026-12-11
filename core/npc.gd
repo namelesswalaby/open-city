@@ -205,6 +205,10 @@ var downs := 0                   # host: times gone down (for the checks)
 var helped := 0                  # host: times helped up (for the checks)
 var _helping: Node3D = null      # host: the downed friend they are going to help up
 var _help_t := 0.0
+var _help_friend := false        # host: helping one they know who was hurt (friend_hurt), for at most _help_left seconds
+var _help_left := 0.0
+var friend_answer := ""          # host: how they last answered one they know being hurt (reactions.json "friend_hurt"; for checks)
+var _friend_said: Dictionary = {}    # host: who did it ("p<peer>" or "w<person>") -> when they last answered them ("again_after")
 var _crawl_from := Vector3.ZERO
 
 # Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json). Host only, but for
@@ -1958,8 +1962,8 @@ func _crowd_alarm(by: int) -> void:
 ## walkabout (tools/walkabout.gd) found seven people within 15 m of a quiet killing, every
 ## one with a clear sight of it, walking on as if nothing had happened. Host only.
 func see_harm(at: Vector3) -> void:
-	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0:
-		return
+	if not multiplayer.is_server() or dead or (freeze and aboard == "" and not sitting) or holder != 0 or not flees or angry > 0.0 or knocked > 0.0 or sees_harm <= 0.0 or _help_friend:
+		return                       # (_help_friend: going to one of theirs who was hurt, Job 4, they do not run from it)
 	_why = "harm"
 	if global_position.distance_to(at) > sees_harm * (1.5 - nerve):
 		return
@@ -2117,8 +2121,11 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_friends_feel()
 		if by != 0:
 			Mood.regard_by(self, by, "hurt")
+	if multiplayer.is_server() and robot.is_empty() and not info.has("blocked") and (by != 0 or by_who != 0):
+		# (before the crowd's alarm and a death's: those who know them answer as friends, not as bystanders)
+		_tell_friend_hurt(by, by_who, info["by_body"] if info.get("by_body") is Node3D else null)
 	if by_hand and (by != 0 or info.get("by_body") is Node3D) and multiplayer.is_server() and not crowd_blind:
-		_crowd_alarm(by)             # (a person's blow: by 0, so they watch and nobody calls about a player)
+		_crowd_alarm(by)           # (a person's blow: by 0, so they watch and nobody calls about a player)
 	var shocked := false
 	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null and robot.is_empty():
 		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line(), struck)
@@ -2134,6 +2141,97 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		_provoked(by, info)
 	elif by == 0 and not downed and info.get("by_body") is Node3D:
 		_provoked_by_person(info["by_body"], info)
+
+
+## One they know was hurt, knocked down or killed (docs/people.md Job 4; reactions.json "friend_hurt";
+## host): each person within "within" metres who knows this one (People.knows, or the same party), in a
+## clear line ("sight"), on their feet and not already fighting, fleeing or helping, answers from the
+## table, once each "again_after" seconds for the same doer: the player `by`, or the person `doer`
+## (`by_who` their number). Made fault --friend-break=blind: nobody is told.
+func _tell_friend_hurt(by: int, by_who: int, doer: Node3D) -> void:
+	if Reactions.break_friend:
+		return
+	var space := get_world_3d().direct_space_state
+	var now := Time.get_ticks_msec() / 1000.0
+	var key := ("p%d" % by) if by != 0 else ("w%d" % by_who)
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other == doer or other.dead or other.downed or other.legless or other.knocked > 0.0 or other.holder != 0 or other.aboard != "" or other.sitting:
+			continue
+		if other.angry > 0.0 or other.scared > 0.0 or other.hands_up > 0.0 or other._helping != null or not other.robot.is_empty():
+			continue
+		var ev := Reactions.event("friend_hurt", other._kind_reactions)
+		if ev.is_empty() or other.global_position.distance_to(global_position) > float(ev.get("within", 12.0)):
+			continue
+		var knows: String = "party" if party != "" and other.party == party else People.knows(person, other.person)
+		if knows == "" or now - float(other._friend_said.get(key, -INF)) < float(ev.get("again_after", 8.0)):
+			continue
+		if bool(ev.get("sight", true)):
+			var q := PhysicsRayQueryParameters3D.create(other.global_position + Vector3.UP * 0.7, global_position + Vector3.UP * 0.3, 1, [get_rid(), other.get_rid()])
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and hit.collider is StaticBody3D:
+				continue
+		other._friend_said[key] = now
+		other.friend_hurt(self, knows, by, by_who, doer)
+
+
+## Told one they know (`knows`) was hurt by the player `by` or the person `doer`: the first answer of
+## the table they fit. `draw` and `fight` go for the doer; `flee` runs from them (and `calls` the police
+## about a player; a call about a person waits for the police's design); `help` goes to the one hurt and
+## kneels by them (_help_step). Event person_reacted {entity, event, do, by, by_who}.
+func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node3D) -> void:
+	var share := (Figure.number_for(person, "share") % 1000) / 999.0
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
+		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
+	var row := Reactions.answer("friend_hurt", facts, _kind_reactions)
+	if row.is_empty():
+		return
+	var answer := str(row.get("do", "nothing"))
+	var scene := get_tree().current_scene
+	var who: Node3D = doer
+	if by != 0:
+		who = scene.players.get_node_or_null(str(by)) if scene.get("players") != null else null
+	if who != null and (not is_instance_valid(who) or bool(who.get("dead"))):
+		who = null
+	if (answer == "draw" or answer == "fight") and (who == null or not bool(Rules.get_value("base:fight_back", true))):
+		answer = "help"
+	if answer == "flee" and (not flees or who == null):
+		answer = "help"
+	friend_answer = answer
+	sleeping = false
+	match answer:
+		"draw", "fight":
+			var secs := _span(row.get("secs", [10, 18]), share)
+			_bump_mode = ""
+			if by != 0:
+				Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "friend_hurt"})
+				angry = secs
+				foe = by
+				foe_body = null
+				scared = 0.0
+				watching = 0.0
+				_next_strike = Time.get_ticks_msec() / 1000.0 + randf_range(0.5, 1.0)
+			else:
+				go_after_body(who, secs)
+			reaction = "joined"
+		"flee":
+			Hooks.emit("npc_scared", {"entity": self, "from": who.global_position})
+			scared = randf_range(6.0, 9.0) * (1.5 - nerve)
+			_danger = who.global_position
+			_haven = null
+			watching = 0.0
+			reaction = "fled"
+			if by != 0 and float(row.get("calls", 0.0)) > 0.0 and not called and _call_in < 0.0:
+				_call_in = float(row["calls"])
+				_call_about = by
+				_watch_at = victim.global_position
+		"help":
+			_helping = victim
+			_help_t = 0.0
+			_help_friend = true
+			_help_left = _span(row.get("secs", [8, 12]), share)
+			watching = 0.0
+	Hooks.emit("person_reacted", {"entity": self, "event": "friend_hurt", "do": answer, "by": by, "by_who": by_who})
 
 
 ## What a blow would cost them through their guard (P65): `amount` if it is not blocked.
@@ -3020,8 +3118,16 @@ func _call_helper() -> void:
 ## Going to a downed friend, kneeling by them, and helping them up. False when not helping. Host.
 func _help_step(delta: float, flat: Vector3) -> bool:
 	var t := _helping
-	if t == null or not is_instance_valid(t) or t.dead or not t.downed or scared > 0.0 or angry > 0.0:
+	if _help_friend:
+		_help_left -= delta
+	var over: bool = t == null or not is_instance_valid(t) or scared > 0.0 or angry > 0.0
+	if not over:
+		# (a friend hurt, Job 4: by one who is down, knocked or dead for at most `secs`; by one hurt
+		# standing until they are reached. The helper of item 319: while they are down.)
+		over = (_help_left <= 0.0 or (_help_t > 0.0 and not t.dead and not t.downed and t.knocked <= 0.0)) if _help_friend else (t.dead or not t.downed)
+	if over:
 		_helping = null
+		_help_friend = false
 		if pose == "kneel":
 			pose = ""
 		return false
@@ -3029,9 +3135,12 @@ func _help_step(delta: float, flat: Vector3) -> bool:
 		return true
 	pose = "kneel"
 	_help_t += delta
-	if _help_t >= float(BodyHealth.part("downed").get("help_secs", 2.0)):
+	if _help_friend and not t.dead and not t.downed and t.knocked > 0.0:
+		t.knocked = minf(t.knocked, 0.5)          # (a friend kneeling by them: up sooner than the 4 s alone)
+	if t.downed and not t.dead and _help_t >= float(BodyHealth.part("downed").get("help_secs", 2.0)):
 		t.help_up(self)
 		_helping = null
+		_help_friend = false
 		pose = ""
 	return true
 

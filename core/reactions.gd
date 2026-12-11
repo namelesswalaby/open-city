@@ -6,15 +6,17 @@ extends RefCounted
 ##     Reactions.answer("aimed_at", facts, kind_table)  the first answer whose conditions `facts` meets, or {}
 ##     Reactions.conditions_met(row, facts)             whether `facts` meets every condition `row` gives
 ## `facts` holds what is known of the one answering: nerve, temper, fighter, armed, manner, job, share
-## (their own fixed number, 0..1), sitting, aboard, hour. A key `facts` lacks fails a condition on it.
+## (their own fixed number, 0..1), sitting, aboard, hour, knows (how they know the one it happened to:
+## household, neighbour, workmate, party; "any" in a row is any of them). A key `facts` lacks fails a condition on it.
 ## Made faults: --aimed-break=first (the first answer always wins) and --aimed-break=blind (nobody is
-## told an aim: core/npc.gd), for tools/aimed.gd.
+## told an aim: core/npc.gd), for tools/aimed.gd; --friend-break=blind (nobody is told a friend was hurt), for
+## tools/friend_hurt.gd.
 
 const People := preload("res://core/people.gd")
 
 static var break_first := OS.get_cmdline_user_args().has("--aimed-break=first")
 static var break_blind := OS.get_cmdline_user_args().has("--aimed-break=blind")
-
+static var break_friend := OS.get_cmdline_user_args().has("--friend-break=blind")     # nobody is told a friend was hurt (core/npc.gd; tools/friend_hurt.gd)
 
 static func event(name: String, kind_table: Dictionary = {}) -> Dictionary:
 	if kind_table.get(name) is Dictionary:
@@ -47,6 +49,10 @@ static func conditions_met(row: Dictionary, facts: Dictionary) -> bool:
 				return false
 		elif k in ["manner", "job", "trait"]:
 			if str(facts.get(k, "")) != str(want):
+				return false
+		elif k == "knows":             # (how they know the one it happened to; "any": any way at all)
+			var have := str(facts.get("knows", ""))
+			if have == "" or (str(want) != "any" and have != str(want)):
 				return false
 		elif k == "share":
 			if not facts.has("share") or float(facts["share"]) >= float(want):
