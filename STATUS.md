@@ -1,8 +1,8 @@
-Written 2026-12-11 06:44 by `tools/manage.py` from `origin/main` (2648874), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 06:47 by `tools/manage.py` from `origin/main` (5ab65d3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 06:44
+ROUNDS: 3 at 2026-12-11 06:47
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 83.0% spent at 69.0% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -59,13 +59,13 @@ ROUNDS: 3 at 2026-12-11 06:44
 
 - **Mac** · Bea · `docs/people.md` Job 6: the `errand` slot and the first street errands (walaby, 2026-12-11 04:39, ... · since 06:28
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2178 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2181 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: `docs/people.md` Job 6: the `errand` slot and the first ...
 
-**Next for the Mac:** [opus] The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel · [opus] A portal never comes up beside a road: the buried box runs on under it (w · [bea] `docs/people.md` Job 6: the `errand` slot and the first street errands (wa · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20
+**Next for the Mac:** [opus] The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel · [opus] A portal never comes up beside a road: the buried box runs on under it (w · [opus] The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.6 · [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag 
 
 **Next for the PC:** its queue is empty
 
@@ -83,8 +83,8 @@ ROUNDS: 3 at 2026-12-11 06:44
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (17 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (17 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (18 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (18 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -185,11 +185,11 @@ ROUNDS: 3 at 2026-12-11 06:44
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 06:27", "rate": 0.0658, "share": 9.19, "source": "measured from 444 readings", "spent": 1.0, "start_week": 1.0, "usd_today": 9.71, "week": 83.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:34)
+## Process (today since 00:00, measured to the newest commit, 06:46)
 
-- **Mac**: 6 min idle with an item it may take in the queue, of 395 min watched (longest 1 min, from 04:36); 282 min idle in all
+- **Mac**: 6 min idle with an item it may take in the queue, of 407 min watched (longest 1 min, from 04:36); 282 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 12 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 14 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
