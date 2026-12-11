@@ -1,8 +1,8 @@
-Written 2026-12-11 10:31 by `tools/manage.py` from `origin/main` (643552f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:32 by `tools/manage.py` from `origin/main` (f835c29), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:31
+ROUNDS: 4 at 2026-12-11 10:32
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 71.9% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -60,7 +60,7 @@ ROUNDS: 4 at 2026-12-11 10:31
 
 - **Mac** · Bea · A portal never comes up beside a road: the buried box runs on under it (walaby, 2026-12-11 06:33, a ... · since 10:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2405 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2406 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -94,7 +94,7 @@ ROUNDS: 4 at 2026-12-11 10:31
 - The sweep: `playinfo` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
 - The sweep: `weathers_bolt` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
 - The sweep: `wreck` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WRECK: PASS, 1 wanted; WRECK: FAIL ( a car was taken out of the traffic)
-- Reds and their age (24; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 30 h, `crowd_cap` 30 h, `helland` 30 h, `jshape` 30 h, `junctionsolid` 30 h, `kerbs` 30 h, `landsolid` 30 h, `lanes` 30 h, `lines` 30 h, `squarejoins` 30 h, `station_lanes` 30 h, `twocopy` 30 h, `ways_region` 30 h, `country` 17 h, `churn` 10 h, `goreplaces` 7 h, `hours` 7 h, `mod_docs` 7 h, `quarry_station` 7 h, `runabout_frames` 7 h, `hours_people` 3 h, `playinfo` 3 h, `weathers_bolt` 3 h, `wreck` 3 h
+- Reds and their age (24; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 31 h, `crowd_cap` 31 h, `helland` 31 h, `jshape` 31 h, `junctionsolid` 31 h, `kerbs` 31 h, `landsolid` 31 h, `lanes` 31 h, `lines` 31 h, `squarejoins` 31 h, `station_lanes` 31 h, `twocopy` 31 h, `ways_region` 31 h, `country` 17 h, `churn` 10 h, `goreplaces` 7 h, `hours` 7 h, `mod_docs` 7 h, `quarry_station` 7 h, `runabout_frames` 7 h, `hours_people` 3 h, `playinfo` 3 h, `weathers_bolt` 3 h, `wreck` 3 h
 
 ## In hand
 
@@ -174,9 +174,9 @@ ROUNDS: 4 at 2026-12-11 10:31
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:20", "rate": 0.0664, "share": 9.19, "source": "measured from 449 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 18.45, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:30)
+## Process (today since 00:00, measured to the newest commit, 10:31)
 
-- **Mac**: 158 min idle with an item it may take in the queue, of 631 min watched (longest 149 min, from 07:19); 434 min idle in all
+- **Mac**: 158 min idle with an item it may take in the queue, of 632 min watched (longest 149 min, from 07:19); 434 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
