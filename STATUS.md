@@ -1,8 +1,8 @@
-Written 2026-12-11 10:34 by `tools/manage.py` from `origin/main` (7713988), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:35 by `tools/manage.py` from `origin/main` (4d6d836), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:34
+ROUNDS: 4 at 2026-12-11 10:35
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 71.9% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -58,15 +58,15 @@ ROUNDS: 4 at 2026-12-11 10:34
 
 ## Who is doing what
 
-- **Mac** · Bea · A portal never comes up beside a road: the buried box runs on under it (walaby, 2026-12-11 06:33, a ... · since 10:21
+- **Mac** · Bea · The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.614, 2026-12-11 06:46: a 17 ... · since 10:35
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2408 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2409 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: A portal never comes up beside a road: the buried box runs ...
+- **Mac**: busy · in hand: The whole map ([M]) open costs 190 ms a frame (walaby's lag ...
 
-**Next for the Mac:** [opus] A portal never comes up beside a road: the buried box runs on under it (w · [opus] The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.6 · [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag  · [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of 
+**Next for the Mac:** [opus] The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.6 · [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag  · [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of  · [bea] Somebody fighting a person goes on hitting them after a player hits the fi
 
 **Next for the PC:** its queue is empty
 
@@ -99,7 +99,7 @@ ROUNDS: 4 at 2026-12-11 10:34
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (26 h)
-- Mac · item 461: A portal never comes up beside a road: the buried box runs o · since 10:21
+- Mac · item 462: The whole map ([M]) open costs 190 ms a frame (walaby's lag  · since 10:35
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 08:23)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -161,29 +161,29 @@ ROUNDS: 4 at 2026-12-11 10:34
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $17.79
+- Bea (opus, mac): $20.77
 - Bea (sonnet, mac): $0.66
-- In all: $18.45, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $21.42, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 87.0% used (last reading 2026-12-11 10:20); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 5.0% ($18.45); rate 0.066% a dollar, measured from 449 readings.
+- Weekly, all models: about 87.0% used (last reading 2026-12-11 10:34); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 5.0% ($21.42); rate 0.067% a dollar, measured from 450 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Pace, all models: 87.0% of the week spent at 71.9% of it gone; at this pace the week ends at 121%.
 - Pace, Fable: 7.0% of the week spent at 71.9% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:20", "rate": 0.0664, "share": 9.19, "source": "measured from 449 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 18.45, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:34", "rate": 0.0666, "share": 9.19, "source": "measured from 450 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 21.42, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:32)
+## Process (today since 00:00, measured to the newest commit, 10:34)
 
-- **Mac**: 158 min idle with an item it may take in the queue, of 633 min watched (longest 149 min, from 07:19); 434 min idle in all
+- **Mac**: 158 min idle with an item it may take in the queue, of 635 min watched (longest 149 min, from 07:19); 434 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (12 of 12 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (13 of 13 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -197,10 +197,11 @@ Sessions that ended without a landed entry (12 of 12 builder and architect sessi
 - Mac, 09:47-09:55, builder: First, before anything else
 - Mac, 09:55-09:56, builder: (red) `contributing` is red again, 11 faults: four new tools and their checks ...
 - Mac, 09:57-10:20, builder: The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole on ...
+- Mac, 10:21-10:34, builder: A portal never comes up beside a road: the buried box runs on under it
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $18.45 over 11 landed Iteration entries: $1.68 each, of which builders and architects $1.68 each
+- The Mac: $21.42 over 12 landed Iteration entries: $1.79 each, of which builders and architects $1.79 each
 - The PC: $0.00 over 3 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
