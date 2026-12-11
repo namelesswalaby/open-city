@@ -1,0 +1,621 @@
+{
+  "about": "Expanded resident, trade, police, soldier, keeper, and Megacorp android dialogue pack (mods/base/scripts/talk.gd; dropped via .test/gemini_drop). Adds roles for base:android_officer, base:robot, and base:megacorp_staff, deeper declines, and 78 job-, mood-, hour-, weather-, and witness-conditioned lines.",
+  "roles": {
+    "base:android_officer": {
+      "role": "android",
+      "name": "Unit {last}",
+      "job": "Security android"
+    },
+    "base:robot": {
+      "role": "android",
+      "name": "Unit {last}",
+      "job": "Works unit"
+    },
+    "base:megacorp_staff": {
+      "role": "megacorp",
+      "name": "{first} {last}",
+      "job": "Megacorp staff"
+    }
+  },
+  "declines": {
+    "afraid": [
+      "Stay back! I didn't see anything!",
+      "No, no, leave me out of it!",
+      "Please—I'm just walking home!",
+      "Don't come near me!"
+    ],
+    "angry": [
+      "Keep walking before I lose my temper.",
+      "Try me. Go on, say one more word.",
+      "Get out of my face right now."
+    ],
+    "armed": [
+      "Clear the line of fire.",
+      "Step back. Weapon is live.",
+      "Hands where I can see them and move off."
+    ]
+  },
+  "lines": [
+    {
+      "id": "exp_android_1",
+      "role": "android",
+      "text": "Civic compliance logged. Keep the footway clear, citizen."
+    },
+    {
+      "id": "exp_android_2",
+      "role": "android",
+      "text": "Diagnostic nominal. No active warrant matched to your gait."
+    },
+    {
+      "id": "exp_android_3",
+      "role": "android",
+      "saw": "crime",
+      "text": "Incident telemetry uploaded to Port Accord dispatch. Clear this sector."
+    },
+    {
+      "id": "exp_android_4",
+      "role": "android",
+      "saw": "crash",
+      "text": "Collision logged. Roadway obstruction flagged for clearance."
+    },
+    {
+      "id": "exp_android_5",
+      "role": "android",
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "text": "Precipitation within chassis seal limits. Proceed with caution on wet kerbstone."
+    },
+    {
+      "id": "exp_android_6",
+      "role": "android",
+      "hours": [
+        23,
+        5
+      ],
+      "text": "Night patrol active. Unscheduled loitering increases sector risk score."
+    },
+    {
+      "id": "exp_megastaff_1",
+      "role": "megacorp",
+      "text": "Company line's staff-only for a reason. At least underground nobody asks for spare change."
+    },
+    {
+      "id": "exp_megastaff_2",
+      "role": "megacorp",
+      "mood": [
+        "short"
+      ],
+      "text": "If you're eyeing my staff pass, forget it. Losing one docks two weeks' pay."
+    },
+    {
+      "id": "exp_megastaff_3",
+      "role": "megacorp",
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Wendwater shift starts in ten minutes and they log badge taps to the second."
+    },
+    {
+      "id": "exp_megastaff_4",
+      "role": "megacorp",
+      "hours": [
+        18,
+        6
+      ],
+      "text": "Half the night train out to the robot works is just engineers sleeping upright."
+    },
+    {
+      "id": "exp_police_rain",
+      "role": "police",
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "text": "Half the drivers in this city forget what brakes do the second the asphalt gets wet."
+    },
+    {
+      "id": "exp_police_crash",
+      "role": "police",
+      "saw": "crash",
+      "text": "Another bumper left in the gutter. Step back off the kerb unless you're giving a statement."
+    },
+    {
+      "id": "exp_police_fire",
+      "role": "police",
+      "saw": "fire",
+      "text": "Get back! Fuel tank goes up twice sometimes, and I'm not scraping spectators off the stone."
+    },
+    {
+      "id": "exp_police_short",
+      "role": "police",
+      "mood": [
+        "short"
+      ],
+      "text": "Don't test me today. My radio hasn't shut up since six this morning."
+    },
+    {
+      "id": "exp_police_warm",
+      "role": "police",
+      "mood": [
+        "warm"
+      ],
+      "text": "Quiet beat so far. Keep both wheels off the pavement and we'll stay friends."
+    },
+    {
+      "id": "exp_police_morning",
+      "role": "police",
+      "hours": [
+        5,
+        9
+      ],
+      "text": "Shift handover's in twenty minutes. Please don't do anything that needs paperwork."
+    },
+    {
+      "id": "exp_soldier_2",
+      "role": "soldier",
+      "mood": [
+        "short"
+      ],
+      "text": "This isn't a parade, pal. Step off and keep your hands empty."
+    },
+    {
+      "id": "exp_soldier_crime",
+      "role": "soldier",
+      "saw": "crime",
+      "text": "Command only rolls us out when the local vans lose control. Don't give us a reason to stay."
+    },
+    {
+      "id": "exp_soldier_night",
+      "role": "soldier",
+      "hours": [
+        22,
+        5
+      ],
+      "text": "Curfew's not called, not yet. Still smarter to be indoors."
+    },
+    {
+      "id": "exp_medic_fire",
+      "role": "medic",
+      "saw": "fire",
+      "text": "Smoke inhalation and flash burns—every time somebody treats the ring road like a circuit."
+    },
+    {
+      "id": "exp_medic_crime",
+      "role": "medic",
+      "saw": "crime",
+      "text": "Police count shell casings; we count pulses. Guess who runs out of tape first."
+    },
+    {
+      "id": "exp_medic_night",
+      "role": "medic",
+      "hours": [
+        22,
+        5
+      ],
+      "text": "Pubs empty out at midnight and A and E fills up by half past. Clockwork."
+    },
+    {
+      "id": "exp_keeper_crime",
+      "role": "keeper",
+      "saw": "crime",
+      "text": "Shutter's going half-down if that carries on outside. Glass costs more than a week's takings."
+    },
+    {
+      "id": "exp_keeper_rain",
+      "role": "keeper",
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "text": "Half of you only come inside to drip on my floor till the rain lets up."
+    },
+    {
+      "id": "exp_keeper_morning",
+      "role": "keeper",
+      "hours": [
+        6,
+        10
+      ],
+      "text": "Float's barely in the till. Small notes if you've got them."
+    },
+    {
+      "id": "exp_keeper_short",
+      "role": "keeper",
+      "mood": [
+        "short"
+      ],
+      "text": "Read the sign, pick something, or clear the doorway."
+    },
+    {
+      "id": "exp_baker_1",
+      "job": [
+        "Baker"
+      ],
+      "hours": [
+        4,
+        9
+      ],
+      "text": "Ovens went on at half three. By noon I'm asleep standing up."
+    },
+    {
+      "id": "exp_baker_2",
+      "job": [
+        "Baker"
+      ],
+      "text": "Mega Mart sells bread wrapped in plastic that lasts a month. Ours doesn't, because it's bread."
+    },
+    {
+      "id": "exp_butcher_1",
+      "job": [
+        "Butcher"
+      ],
+      "text": "Cold room keeps your fingers stiff till lunchtime, even in dry weather."
+    },
+    {
+      "id": "exp_barber_1",
+      "job": [
+        "Barber"
+      ],
+      "text": "You hear every rumour in town holding scissors behind people's ears. Half of them are even true."
+    },
+    {
+      "id": "exp_clerk_1",
+      "job": [
+        "Clerk",
+        "Council officer"
+      ],
+      "text": "Three floors of filing at Town Hall and somehow the roadworks form is always on somebody else's desk."
+    },
+    {
+      "id": "exp_accountant_1",
+      "job": [
+        "Accountant"
+      ],
+      "text": "Everyone in Port Accord wants creative books until the bank auditors walk through the Circle."
+    },
+    {
+      "id": "exp_solicitor_1",
+      "job": [
+        "Solicitor"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "Free advice in the street is worth exactly what you're paying for it. Book the office."
+    },
+    {
+      "id": "exp_solicitor_crime",
+      "job": [
+        "Solicitor"
+      ],
+      "saw": "crime",
+      "text": "That right there? That's billable hours walking down the pavement."
+    },
+    {
+      "id": "exp_police_clerk_1",
+      "job": [
+        "Police clerk"
+      ],
+      "text": "I don't chase anybody. I just type up what's left of the patrol cars afterwards."
+    },
+    {
+      "id": "exp_weld_mach_1",
+      "job": [
+        "Machinist",
+        "Welder"
+      ],
+      "text": "Arc flash in your eyes all afternoon and the foreman still asks why you squint at the docket."
+    },
+    {
+      "id": "exp_warehouse_1",
+      "job": [
+        "Warehouse hand"
+      ],
+      "text": "Pallets in off the west docks, pallets out over the ring. Never once opened a crate to see what's inside."
+    },
+    {
+      "id": "exp_lorry_1",
+      "job": [
+        "Lorry driver"
+      ],
+      "text": "Try taking an eighteen-tonner round the Circle when four hatchbacks cut across your nose."
+    },
+    {
+      "id": "exp_bus_driver_1",
+      "job": [
+        "Bus driver"
+      ],
+      "text": "Timetable says twelve minutes across the bridge. Timetable was written by a man who owns a helicopter."
+    },
+    {
+      "id": "exp_water_eng_1",
+      "job": [
+        "Water engineer"
+      ],
+      "text": "Thirty metres of head behind that reservoir dam up north-east. Folks turn a tap and never think twice."
+    },
+    {
+      "id": "exp_firefighter_1",
+      "job": [
+        "Firefighter"
+      ],
+      "text": "Quiet shift's a good shift. Whenever we roll the appliance out, somebody's already having their worst Tuesday."
+    },
+    {
+      "id": "exp_firefighter_fire",
+      "job": [
+        "Firefighter"
+      ],
+      "saw": "fire",
+      "text": "Smell that? Burning tyres and wiring loom. Stand upwind of it."
+    },
+    {
+      "id": "exp_airport_1",
+      "job": [
+        "Baggage handler",
+        "Aircraft fitter"
+      ],
+      "text": "Ears still ringing off the apron. Nothing quiet ever taxies out of that hangar."
+    },
+    {
+      "id": "exp_teacher_1",
+      "job": [
+        "Teacher"
+      ],
+      "hours": [
+        15,
+        20
+      ],
+      "text": "Thirty kids asking 'why' for seven hours straight. Don't ask me anything harder than the time."
+    },
+    {
+      "id": "exp_caretaker_1",
+      "job": [
+        "Caretaker"
+      ],
+      "text": "Boiler clanks, lift sticks on floor four, and they hand me one spanner and a tin of grey paint."
+    },
+    {
+      "id": "exp_grounds_1",
+      "job": [
+        "Groundskeeper"
+      ],
+      "text": "Takes three weeks to get the turf level on the green and one idiot in a saloon car to rut it."
+    },
+    {
+      "id": "exp_forester_1",
+      "job": [
+        "Forester"
+      ],
+      "text": "Up above forty metres it's all pine and moorstone. Half an hour out of the ring and you can hear yourself think."
+    },
+    {
+      "id": "exp_megacorp_mgr_1",
+      "job": [
+        "Megacorp manager"
+      ],
+      "text": "Quarterlies are up, headcount's flat, and the robotics division wants two more floors of the Tower."
+    },
+    {
+      "id": "exp_megacorp_worker_2",
+      "job": [
+        "Megacorp office worker"
+      ],
+      "mood": [
+        "jumpy"
+      ],
+      "text": "They replaced half the fourth-floor clerks with software and the other half with android guards."
+    },
+    {
+      "id": "exp_megamart_park_1",
+      "job": [
+        "Mega Mart car park attendant"
+      ],
+      "text": "Four hundred trolleys and somehow six of them end up in the motorway cutting every weekend."
+    },
+    {
+      "id": "exp_megamart_late_1",
+      "job": [
+        "Mega Mart late tills",
+        "Mega Mart shelf stacker"
+      ],
+      "hours": [
+        21,
+        3
+      ],
+      "text": "Fluorescent tubes buzzing till two in the morning. When I shut my eyes I still see barcode stripes."
+    },
+    {
+      "id": "exp_keeps_house_1",
+      "job": [
+        "Keeps house"
+      ],
+      "hours": [
+        9,
+        14
+      ],
+      "text": "Out for milk and bread before the school run clogs every corner from here to the avenue."
+    },
+    {
+      "id": "exp_retired_hist_1",
+      "job": [
+        "Retired"
+      ],
+      "text": "I remember before the sixty-eight ring went up—you could walk straight down to the Wend without concrete overhead."
+    },
+    {
+      "id": "exp_retired_short_1",
+      "job": [
+        "Retired"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "Used to be stone fronts all round the Circle. Now it's glass towers and robots in hats."
+    },
+    {
+      "id": "exp_out_of_work_2",
+      "job": [
+        "Out of work"
+      ],
+      "text": "Tried the robot works gate out west. Security droid told me applications are online only."
+    },
+    {
+      "id": "exp_drunk_3",
+      "manner": "drunk",
+      "text": "Kerbs are taller on this street. Council raised 'em while I was inside, swear to God."
+    },
+    {
+      "id": "exp_drunk_4",
+      "manner": "drunk",
+      "mood": [
+        "short"
+      ],
+      "text": "What're you staring at? Pavement's wide enough for both of us—go round!"
+    },
+    {
+      "id": "exp_drunk_5",
+      "manner": "drunk",
+      "mood": [
+        "warm"
+      ],
+      "text": "Listen—no, listen. If you ever get out to Stanehollow, don't jump in the quarry with your boots on."
+    },
+    {
+      "id": "exp_drunk_crime",
+      "manner": "drunk",
+      "saw": "crime",
+      "text": "Whoa. Did that really just happen or did somebody spike my last pint?"
+    },
+    {
+      "id": "exp_saw_crime_warm",
+      "saw": "crime",
+      "mood": [
+        "warm"
+      ],
+      "text": "Careful up ahead—some lunatic just pulled a {crime} right in front of everybody."
+    },
+    {
+      "id": "exp_saw_crime_plain",
+      "saw": "crime",
+      "text": "Sirens'll be screaming through here any minute after that {crime}. I'm taking the back street."
+    },
+    {
+      "id": "exp_saw_crash_short",
+      "saw": "crash",
+      "mood": [
+        "short"
+      ],
+      "text": "Fifty metres of straight road and they still found something solid to hit. Unbelievable."
+    },
+    {
+      "id": "exp_saw_crash_jumpy",
+      "saw": "crash",
+      "mood": [
+        "jumpy"
+      ],
+      "text": "My knees are still shaking—that bumper missed the pavement by about two feet!"
+    },
+    {
+      "id": "exp_saw_fire_jumpy",
+      "saw": "fire",
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Black smoke's never a good sign. Keep walking before the whole street gets cordoned off!"
+    },
+    {
+      "id": "exp_saw_fire_short",
+      "saw": "fire",
+      "mood": [
+        "short"
+      ],
+      "text": "Great. Another burnt-out shell blocking the lane till tomorrow afternoon."
+    },
+    {
+      "id": "exp_saw_fright_short",
+      "saw": "fright",
+      "mood": [
+        "short"
+      ],
+      "text": "Made me spill half my bag running! This city's losing its mind."
+    },
+    {
+      "id": "exp_saw_fright_jumpy",
+      "saw": "fright",
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Is it over? Tell me nobody's shooting back there anymore."
+    },
+    {
+      "id": "exp_fog_short",
+      "weather": [
+        "fog"
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "River fog off the Wend. Can't see the Megacorp tower, which is the one good thing about it."
+    },
+    {
+      "id": "exp_fog_jumpy",
+      "weather": [
+        "fog"
+      ],
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Headlights come out of nowhere in this fog. Listen before you step off the kerb."
+    },
+    {
+      "id": "exp_storm_jumpy",
+      "weather": [
+        "storm"
+      ],
+      "mood": [
+        "jumpy"
+      ],
+      "text": "Keep away from the utility poles when lightning's cracking like that!"
+    },
+    {
+      "id": "exp_drizzle_plain",
+      "weather": [
+        "drizzle"
+      ],
+      "text": "Not heavy enough for an umbrella, just wet enough to ruin a jacket."
+    },
+    {
+      "id": "exp_lunch_1",
+      "hours": [
+        12,
+        14
+      ],
+      "text": "Thirty minutes for lunch and twenty of it's standing in a queue."
+    },
+    {
+      "id": "exp_dusk_1",
+      "hours": [
+        19,
+        21
+      ],
+      "weather": [
+        "clear"
+      ],
+      "text": "Best twenty minutes in Port Accord, right when the sodium lamps kick on."
+    },
+    {
+      "id": "exp_small_hours_short",
+      "hours": [
+        1,
+        4
+      ],
+      "mood": [
+        "short"
+      ],
+      "text": "Nobody stops a stranger at three in the morning for a friendly chat. Keep moving."
+    }
+  ]
+}
