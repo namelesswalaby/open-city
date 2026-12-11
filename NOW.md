@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 450: Wire the city's and the mill's districts in `tools/make_region.py` (walaby, 2026-12-11 04:39, Wave 2 ... · the files its item names · since 2026-12-11 05:32
 
 ## Queue for the Mac (Claudia), in order
 
@@ -48,7 +47,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-450. [bea] **Wire the city's and the mill's districts in `tools/make_region.py`** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) (the map's lane, done on the Mac at his word while the PC is held). `districts_record()` only goes through `TOWN_PLANS` (Stanehollow and Oxgate), so every city square has `''` ("in no district seen") and items 298 and 399 do nothing in Port Accord. Have it read `tools/map_sections.json` in claim order: `start`, `centre`, `plat` (its `q`, `k`, `h` and `C` Statehouse blocks to `base:capitol`, the rest to `base:downtown`), `north`, `north_east`, `east`, `south`, `west`, `mill`. Regenerate `mods/base/maps/region.json`; **only its `districts` record may differ** (show the diff says so: no road, block or square moves). Verify `python3 tools/check.py load districts dress alive_crowd`.
 
 451. [bea] **`docs/people.md` Job 4: the `friend_hurt` reaction** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 4 as section 11 and the events table of section 4 have it: when someone a person `knows` (`household`, `party`, `workmate`, `neighbour`) is hurt, knocked down or killed within 12 m, in sight, they answer from `reactions.json`: the bold or armed `draw` or `fight` the doer (the player `by`, or an NPC `by_who`), the timid (`nerve < 0.3`) `flee` and `call`, the others `help` (pose `kneel`; a downed survivor gets up sooner). `tools/friend_hurt.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
