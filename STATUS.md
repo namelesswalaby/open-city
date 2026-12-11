@@ -1,8 +1,8 @@
-Written 2026-12-11 13:42 by `tools/manage.py` from `origin/main` (23be54e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 13:43 by `tools/manage.py` from `origin/main` (7249d79), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 13:42
+ROUNDS: 2 at 2026-12-11 13:43
 - **The week is forecast over the budget** (all models: 89.0% spent at 74.3% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -58,13 +58,13 @@ ROUNDS: 2 at 2026-12-11 13:42
 
 - **Mac** · Bea · The perimeter: a shut road with spikes, the treeline, and the Directorate's beam (walaby, ... · since 13:21
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2596 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2597 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: The perimeter: a shut road with spikes, the treeline, and ...
 
-**Next for the Mac:** [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla
+**Next for the Mac:** [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] A police shootout downtown runs at 6 frames a second for half a minute, de · [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `
 
 **Next for the PC:** its queue is empty
 
@@ -188,11 +188,11 @@ ROUNDS: 2 at 2026-12-11 13:42
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 13:20", "rate": 0.0682, "share": 9.19, "source": "measured from 462 readings", "spent": 7.0, "start_week": 1.0, "usd_today": 40.91, "week": 89.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:32)
+## Process (today since 00:00, measured to the newest commit, 13:42)
 
-- **Mac**: 168 min idle with an item it may take in the queue, of 813 min watched (longest 149 min, from 07:19); 444 min idle in all
+- **Mac**: 168 min idle with an item it may take in the queue, of 823 min watched (longest 149 min, from 07:19); 444 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 33 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
@@ -231,7 +231,6 @@ Cost per landed item (list price, sessions only; chats are not counted):
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
-- Iteration 614 (2026-12-11 06: the call is made only about a player (a call about a person waits for the police's design, as Job 2 left it);
 - Iteration 615 (2026-12-11 06: The call is the event `body_reported {entity, body, by, by_who}` for mods, and `crowd_called` (heat) only about a player who did it: a call about a person still waits for the police's design, as in Jobs 2 and 4.
 
 Claudia queues each one or says why not.
