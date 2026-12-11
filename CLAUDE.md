@@ -32,6 +32,11 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   When judging whether a mechanic is done, compare it with that bar and say plainly in the
   DEVLOG where it falls short.
 
+- **The Star Trek V rule: "What does God need with a starship?"** (walaby, 2026-12-11 18:36). Before adding any asset, sign, vehicle, UI element or mechanic, ask what the in-world actor or the player actually needs it for:
+  - **Cut unmotivated filler**: if no person, company, agency or player in the city has a real motive to build, buy or use it (a highway billboard advertising a state prison, or a secret orbital force), do not ship it.
+  - **Keep motivated absurdity**: never be afraid to ask the question of a weird idea. If asking shows a funny, greedy or bureaucratic 2030 reason why it would exist (a city council buying PR posters for an AI court, a sleazy lawyer advertising next to it, an 80-pump travel centre spamming turnaround boards for kangaroo tacos), lean into it.
+  - **No dead vehicle or prop shells**: a new specialty vehicle or prop must justify its polygons with a distinct role, silhouette or systemic interaction.
+
 ## Rules the code keeps
 
 - No `class_name`. Scripts find each other with `const X := preload("res://core/x.gd")`.
