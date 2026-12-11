@@ -526,13 +526,15 @@ function Play-Pass {
 # OC_PLAY_EVERY seconds, only between sessions, no model. Out of git: the GDScript source as Markdown, a file a script
 # in .test/gd_mirror/ when HEAD has moved, and once the street reference from the newest videos. Into git: the text files
 # its owner leaves in .test/to_repo/ go to staging/ and are pushed, each read by tools/privacy.py's rules first.
+# Into the game (walaby, 2026-12-11): data and documents left in .test/gemini_drop/ go to the same path under mods/base/ or
+# docs/, are checked (privacy, mod_docs, the load check) and pushed; what fails goes to .test/gemini_rejected/ with a note.
 $script:LastRelay = [datetime]::MinValue
 $script:RelaySaid = ""
 function Relay-Pass {
     if ($Slot -ne 1 -or $Fixture -or $DryRun) { return }
     if (((Get-Date) - $script:LastRelay).TotalSeconds -lt $PlayEvery) { return }
     $script:LastRelay = Get-Date
-    $out = @(python (Join-Path $RootDir "tools/pc_relay.py") --mirror --stage 2>&1 | ForEach-Object { "$_" })
+    $out = @(python (Join-Path $RootDir "tools/pc_relay.py") --mirror --stage --drop 2>&1 | ForEach-Object { "$_" })
     $all = $out -join " | "
     if ($all -ne $script:RelaySaid) { $script:RelaySaid = $all; $out | ForEach-Object { Say "WATCH: relay: $_" } }
 }

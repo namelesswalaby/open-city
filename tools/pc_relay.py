@@ -4,7 +4,7 @@
 The PC's `.test/` is a folder its owner reads and writes from outside the repository. Two things cross
 it, both by this script, run from the watcher's five-minute no-model pass (`tools/watch.ps1`, Relay-Pass):
 
-    python3 tools/pc_relay.py --mirror [--stage] [--force]
+    python3 tools/pc_relay.py --mirror [--stage] [--drop] [--force]
     python3 tools/pc_relay.py selftest [--break]
 
   --mirror   out of git. When HEAD is not the commit named in `.test/gd_mirror.head`, bring
@@ -27,6 +27,24 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
              is and is named with the kind of fault, never the text. `staging/` is not part of the game:
              Godot does not import it (`staging/.gdignore`) and the player's copy leaves it out
              (`launcher.json`). Nothing outside `staging/` is ever written, added or committed here.
+  --drop     into the game, with no model (walaby, 2026-12-11). Every file under `.test/gemini_drop/` goes to
+             the same relative path in the repository, which must be under `mods/base/` or `docs/`: so
+             `.test/gemini_drop/mods/base/talk/barks.json` becomes `mods/base/talk/barks.json`. A file is
+             taken only if it is data or a document (`.json`, `.md`, `.txt`), text, no bigger than 1 MB,
+             clean by `tools/privacy.py`'s rules, parses if it is JSON, and is not a file a generator
+             writes (`mods/base/maps/`). Scripts, scenes, shaders and pictures are refused: nothing that
+             runs is pushed without being read. The files taken are put in place and checked:
+             `tools/mod_docs.py`, then the load check (the count and the fault pattern of `load` in
+             `tools/sweep.json`, Godot from OC_GODOT, 180 s at most). A `mod_docs` rule that was failing
+             before the drop is not held against it, and if the checks fail with the drop taken out
+             again, the game was red already: nothing is rejected and the files wait. If the batch fails, each file is
+             tried alone on top of those that passed. What passes is committed ("Drop: N file(s) from
+             .test/gemini_drop", those paths only) and pushed to origin main, and its original moves to
+             `.test/gemini_pushed/`. What is refused or fails a check is put back as it was in the
+             repository and moves to `.test/gemini_rejected/`, with a one-line note beside it
+             (`<name>.note.txt`: the kind of fault, never the text). While another copy of the game is
+             running (the owner may be playing), or the place a file goes to has uncommitted changes,
+             nothing is moved: the files wait for the next pass. At most 10 files a pass.
   --force    do it on a machine that is not Windows (off Windows the script does nothing and says so).
   selftest   both halves against a made repository with a bare origin, in a temporary folder; ends
              `PC_RELAY: PASS` or `PC_RELAY: FAIL`. `--break` leaves the privacy rules out of both halves
@@ -43,6 +61,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,6 +71,11 @@ SOURCES = ["core/*.gd", "mods/base/scripts/*.gd"]
 STAGE_MSG = "Staging: sync from .test/to_repo"
 MAX_BYTES = 1024 * 1024
 BROKEN = False          # selftest --break: the privacy rules are left out
+DROP_MSG = "Drop: %d file(s) from .test/gemini_drop"
+DROP_ROOTS = ("mods/base/", "docs/")
+DROP_KINDS = (".json", ".md", ".txt")
+DROP_GENERATED = ("mods/base/maps/",)     # written by tools/make_*.py: change the script, not its output
+DROP_MOST = 10
 
 
 def git(root, *args, timeout=120):
@@ -279,6 +303,178 @@ def stage(root):
     return (0 if rc == 0 else 1), "; ".join(said)
 
 
+# ---------------------------------------------------------------- into the game: the drop folder
+
+def game_running():
+    """Is a copy of the game running on this machine that is not the editor? Unknown counts as yes."""
+    if not sys.platform.startswith("win"):
+        return False
+    ps = ("(Get-CimInstance Win32_Process -Filter \"Name like 'godot%' or Name like 'OpenCity%'\" | "
+          "Where-Object { $_.CommandLine -notmatch '--editor(\\s|$)' } | Measure-Object).Count")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60)
+        return int(r.stdout.strip() or "1") != 0
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return True
+
+
+def mod_docs_fails(root):
+    """The rules tools/mod_docs.py fails on the tree as it stands (empty: it passes)."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(root, "tools", "mod_docs.py")], cwd=root, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+    except subprocess.TimeoutExpired:
+        return {"mod_docs did not end in 120 s"}
+    if re.search(r"^MOD_DOCS: PASS", r.stdout, re.M):
+        return set()
+    return set(re.findall(r"^\s*FAIL (.*)$", r.stdout, re.M)) or {"mod_docs did not pass"}
+
+
+def drop_checks(root, known=frozenset()):
+    """(ok, why) for the tree as it stands: the mods' documents (a rule already failing before the drop, `known`,
+    is not the drop's fault), then the load check."""
+    if mod_docs_fails(root) - set(known):
+        return False, "mod_docs fails a rule it passed before the drop"
+    godot = os.environ.get("OC_GODOT") or os.environ.get("GODOT") or ""
+    if not os.path.isfile(godot):
+        return False, "no Godot to run the load check with (OC_GODOT)"
+    load = [c for c in json.load(open(os.path.join(root, "tools", "sweep.json"), encoding="utf-8"))["checks"] if c.get("name") == "load"][0]
+    try:
+        r = subprocess.run([godot, "--headless", "--path", root, "--"] + load["args"], cwd=root, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=180)
+    except subprocess.TimeoutExpired:      # (run() has stopped the copy it started, by its own handle)
+        return False, "the load check did not end in 180 s"
+    out = r.stdout + "\n" + r.stderr
+    n = len(re.findall(load["pass"], out, re.M))
+    if r.returncode != 0:
+        return False, "the load check ended with exit code %d" % r.returncode
+    if re.search(load["fail"], out):
+        return False, "the load check printed an error"
+    if n != load["count"]:
+        return False, "the load check printed %d DUMP lines, not %d" % (n, load["count"])
+    return True, ""
+
+
+def drop(root, checks=drop_checks, running=game_running, before=mod_docs_fails):
+    src = os.path.join(root, ".test", "gemini_drop")
+    files = waiting(src) if os.path.isdir(src) else []
+    if not files:
+        return 0, "nothing waiting"
+    if running():
+        return 0, "%d file(s) wait: another copy of the game is running" % len(files)
+    wl = words(root)
+    good, bad, wait = [], [], max(0, len(files) - DROP_MOST)
+    for f in files[:DROP_MOST]:
+        rel = os.path.relpath(f, src).replace(os.sep, "/")
+        why = ""
+        if os.path.islink(f) or rel.startswith("../") or "/../" in "/" + rel or "/." in "/" + rel:
+            why = "not a plain file inside the folder"
+        elif not rel.startswith(DROP_ROOTS):
+            why = "its path is not under mods/base/ or docs/"
+        elif rel.startswith(DROP_GENERATED):
+            why = "a generator writes that folder (tools/make_*.py): change the script"
+        elif not rel.lower().endswith(DROP_KINDS):
+            why = "not data or a document (.json, .md, .txt): a script, scene or picture is not pushed unread"
+        elif os.path.getsize(f) > MAX_BYTES:
+            why = "bigger than 1 MB"
+        else:
+            try:
+                text = open(f, "rb").read().decode("utf-8")
+            except UnicodeDecodeError:
+                text = "\x00"
+            if "\x00" in text:
+                why = "not text"
+            else:
+                found = faults(text, rel, wl)
+                if found:
+                    why = "; ".join(found)
+                elif rel.lower().endswith(".json"):
+                    try:
+                        json.loads(text)
+                    except ValueError:
+                        why = "its JSON does not parse"
+        if why:
+            bad.append((f, rel, why))
+        elif git(root, "status", "--porcelain", "--", rel)[1]:
+            wait += 1                      # somebody's uncommitted work is at that path: not ours to overwrite
+        else:
+            good.append((f, rel))
+
+    def put(f, rel):
+        """Put the file in place; what was there, to put back (None: nothing was)."""
+        to = os.path.join(root, rel)
+        old = open(to, "rb").read() if os.path.exists(to) else None
+        os.makedirs(os.path.dirname(to), exist_ok=True)
+        shutil.copyfile(f, to)
+        return old
+
+    def back(rel, old):
+        to = os.path.join(root, rel)
+        if old is None:
+            os.remove(to)
+        else:
+            open(to, "wb").write(old)
+
+    passed, red = [], ""
+    if good:
+        known = before(root)
+        olds = [put(f, rel) for f, rel in good]
+        ok, why = checks(root, known)
+        if ok:
+            passed = list(good)
+        else:
+            for (f, rel), old in zip(good, olds):
+                back(rel, old)
+            ok0, why0 = checks(root, known)    # is it the drop, or was the game red already?
+            if not ok0:
+                wait += len(good)
+                good = []
+                red = "the checks fail without the drop (%s)" % why0
+            elif len(good) == 1:
+                bad.append(good[0] + (why,))
+            else:                              # which one? each alone, on top of those that passed
+                for f, rel in good:
+                    old = put(f, rel)
+                    ok, why = checks(root, known)
+                    if ok:
+                        passed.append((f, rel))
+                    else:
+                        back(rel, old)
+                        bad.append((f, rel, why))
+    for f, rel, why in bad:                    # out of the way, with a line saying the kind of fault
+        to = os.path.join(root, ".test", "gemini_rejected", rel)
+        os.makedirs(os.path.dirname(to), exist_ok=True)
+        os.replace(f, to)
+        with open(to + ".note.txt", "w", encoding="utf-8") as n:
+            n.write("%s refused: %s\n" % (time.strftime("%Y-%m-%d %H:%M"), why))
+    said = ["refused %s: %s" % (privacy_safe(rel), why) for _f, rel, why in bad]
+    if wait:
+        said.append("%d wait for the next pass" % wait)
+    if red:
+        said.append(red)
+    if not passed:
+        return 0, "; ".join(said) if said else "nothing waiting"
+    paths = [rel for _f, rel in passed]
+    rc, out = git(root, "add", "--", *paths)
+    new = rc == 0 and git(root, "diff", "--cached", "--quiet", "--", *paths)[0] != 0
+    if new:
+        rc, out = git(root, "commit", "-q", "-m", DROP_MSG % len(paths), "--", *paths)
+    if rc != 0:
+        git(root, "reset", "-q", "--", *paths)
+        return 1, "git would not commit the drop (%s)" % out.split("\n")[-1][:120]
+    for f, rel in passed:
+        to = os.path.join(root, ".test", "gemini_pushed", rel)
+        os.makedirs(os.path.dirname(to), exist_ok=True)
+        os.replace(f, to)
+    if new:
+        rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
+        if rc != 0:
+            git(root, "pull", "--rebase", "origin", "main", timeout=300)
+            rc, out = git(root, "push", "origin", "HEAD:main", timeout=300)
+    said.insert(0, "%d file(s) into the game, %s" % (len(paths), ("pushed" if rc == 0 else "committed, the push is owed") if new else "the same as what is there"))
+    return (0 if rc == 0 else 1), "; ".join(said)
+
+
 def privacy_safe(rel):
     """A refused file's name is not printed if the name itself is the fault."""
     return rel if not privacy.findings_in_text(rel, rel, []) else "(a file)"
@@ -373,6 +569,58 @@ def selftest(broken):
         ok("a file with a private word in it is refused and stays", "staging/word.md" not in tree and os.path.exists(os.path.join(src, "word.md")))
         ok("a picture is refused: it cannot be read", "staging/shot.png" not in tree and os.path.exists(os.path.join(src, "shot.png")))
         ok("the refusals say the kind, never the text", "refused leak.md: a home folder" in said and "Zeb" not in said and "Quimby" not in said)
+        # the drop folder (the checks stood in for: a file holding BREAKS fails them, as a bad load would)
+        def stand_in(r, known=frozenset()):
+            if os.path.exists(os.path.join(r, "RED")):
+                return False, "the load check printed an error"
+            for d, _dirs, names in os.walk(os.path.join(r, "mods")):
+                for n in names:
+                    if "BREAKS" in open(os.path.join(d, n), encoding="utf-8", errors="replace").read():
+                        return False, "the load check printed an error"
+            return True, ""
+        ok("the drop: nothing waiting, nothing done", drop(root, stand_in, lambda: False, lambda r: set()) == (0, "nothing waiting"))
+        dsrc = os.path.join(root, ".test", "gemini_drop")
+        rej = os.path.join(root, ".test", "gemini_rejected")
+        def give(rel, text):
+            os.makedirs(os.path.dirname(os.path.join(dsrc, rel)), exist_ok=True)
+            open(os.path.join(dsrc, rel), "w").write(text)
+        give("mods/base/talk/barks.json", '{"hello": ["Morning."]}\n')
+        give("docs/note.md", "# A note\n")
+        give("mods/base/talk/bad.json", '{"BREAKS": 1}\n')
+        give("mods/base/talk/torn.json", '{"a": \n')
+        give("mods/base/scripts/x.gd", "extends Node\n")
+        give("mods/base/maps/city.json", "{}\n")
+        give("core/x.md", "outside\n")
+        give("docs/leak.md", "see " + WINHOME + "\\notes\n")
+        ok("the drop waits while a game is running", "wait" in drop(root, stand_in, lambda: True, lambda r: set())[1] and os.path.exists(os.path.join(dsrc, "docs", "note.md")))
+        before = git(origin, "rev-parse", "main")[1]
+        rc, said = drop(root, stand_in, lambda: False, lambda r: set())
+        tree = git(origin, "ls-tree", "-r", "--name-only", "main")[1].split("\n")
+        shown = [f for f in git(origin, "show", "--name-only", "--format=", "main")[1].split("\n") if f]
+        ok("the drop: clean files are pushed at their own paths", rc == 0 and "mods/base/talk/barks.json" in tree and "docs/note.md" in tree
+           and git(origin, "rev-parse", "main")[1] != before)
+        ok("the drop: one commit, those two paths only", sorted(shown) == ["docs/note.md", "mods/base/talk/barks.json"]
+           and git(origin, "log", "-1", "--format=%s", "main")[1] == DROP_MSG % 2)
+        ok("the drop: their originals moved to gemini_pushed", os.path.exists(os.path.join(root, ".test", "gemini_pushed", "docs", "note.md")))
+        ok("the drop: a file that fails the checks is put back out and rejected, with its note",
+           not os.path.exists(os.path.join(root, "mods", "base", "talk", "bad.json")) and "mods/base/talk/bad.json" not in tree
+           and "the load check" in open(os.path.join(rej, "mods", "base", "talk", "bad.json.note.txt")).read())
+        ok("the drop: torn JSON, a script, a generated map and a path outside are rejected",
+           all(os.path.exists(os.path.join(rej, *r.split("/"))) and r not in tree
+               for r in ("mods/base/talk/torn.json", "mods/base/scripts/x.gd", "mods/base/maps/city.json", "core/x.md")))
+        ok("the drop: a file with a home folder in it is rejected, the note says the kind only",
+           "docs/leak.md" not in tree and "Zeb" not in open(os.path.join(rej, "docs", "leak.md.note.txt")).read() and "Zeb" not in said)
+        ok("the drop: the folder is left empty", waiting(dsrc) == [])
+        give("mods/base/talk/barks.json", '{"BREAKS": 2}\n')
+        drop(root, stand_in, lambda: False, lambda r: set())
+        ok("the drop: a bad change to a file already there is undone", "Morning" in open(os.path.join(root, "mods", "base", "talk", "barks.json")).read()
+           and git(root, "status", "--porcelain", "--", "mods")[1] == "")
+        give("docs/later.md", "# Later\n")
+        open(os.path.join(root, "RED"), "w").write("x")
+        rc, said = drop(root, stand_in, lambda: False, lambda r: set())
+        ok("the drop: when the game is red without it, nothing is rejected and the file waits",
+           os.path.exists(os.path.join(dsrc, "docs", "later.md")) and not os.path.exists(os.path.join(root, "docs", "later.md")) and "without the drop" in said)
+        os.remove(os.path.join(root, "RED"))
         ok("no video means no street reference", streets(root, os.path.join(tmp, "none")) in ("no videos", "no ffmpeg"))
     finally:
         BROKEN = False
@@ -385,7 +633,7 @@ def main(argv):
     args = argv[1:]
     if "selftest" in args:
         return selftest("--break" in args)
-    if "--mirror" not in args and "--stage" not in args:
+    if "--mirror" not in args and "--stage" not in args and "--drop" not in args:
         print(__doc__)
         return 2
     windows = sys.platform.startswith("win")
@@ -404,6 +652,10 @@ def main(argv):
         r, said = stage(root)
         rc |= r
         print("RELAY: stage: " + said)
+    if "--drop" in args:
+        r, said = drop(root)
+        rc |= r
+        print("RELAY: drop: " + said)
     return rc
 
 

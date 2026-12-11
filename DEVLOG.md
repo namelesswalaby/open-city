@@ -65470,6 +65470,31 @@ card (the second layer, the HUD bars) for after the week's reset.
 **Not verified.** No exported build was run: the export side is reasoned from `core/mod_loader.gd`'s `mod_roots()`, not seen. No made fault for the builds-a-pass count (it is capped by `BUILDS_PER_PASS` and read, not broken). No windowed walk to feel the hitch is gone. The liveries in `core/vehicle.gd:864` still call `Image.load_from_file` on the main thread with a path that may be `res://`: the same warning may come from there. It is outside this item.
 
 **Backlog.** New: `core/vehicle.gd`'s livery picture load (main thread, `res://` path), the same mend as here.
+## Windows 222 (2026-12-11 04:49): a drop folder on the PC: data and documents left in `.test/gemini_drop/` are checked and pushed with no model
+*Written by Claude, on the PC.*
+
+walaby asked for it: "Add a zero-token step to tools/watch.ps1 (like play_pass.py) that checks .test/gemini_drop/ every 5 minutes: if files are inside, move them to their matching relative paths under mods/base/ or docs/, run privacy.py and the load/mod check, and auto-commit + git push them to origin main (moving any rejected file to .test/gemini_rejected/ with a 1-line note)." It is his word against "no new management script": no new script was written, the relay the watcher already runs gained a third half.
+
+**What changed.**
+- `tools/pc_relay.py --drop` (its top comment says all of it). A file under `.test/gemini_drop/` goes to the same path in the repository. It is taken only under `mods/base/` or `docs/`, only as `.json`, `.md` or `.txt`, text, 1 MB at most, clean by `tools/privacy.py`'s rules (its name and every line), parsing if it is JSON, and never into `mods/base/maps/` (a generator writes it). The files are put in place and checked with `tools/mod_docs.py` and the load check (count and fault pattern read from `load` in `tools/sweep.json`, 180 s at most). What passes is one commit, "Drop: N file(s) from .test/gemini_drop", those paths only, pushed; the originals move to `.test/gemini_pushed/`. What fails is put back as it was and moves to `.test/gemini_rejected/` with `<name>.note.txt`, one line, the kind of fault and never the text. A batch that fails is tried a file at a time. At most 10 files a pass.
+- **Narrower than asked, on purpose**: scripts, scenes, shaders and pictures are refused. A script dropped there would reach every tester's copy unread by anybody; it goes through `.test/to_repo/` and `staging/` as before, or the list in `DROP_KINDS` is widened on walaby's word.
+- It waits, moving nothing, while another copy of the game is running (the load check may not start beside his game), and for a path that has uncommitted changes here.
+- It judges the drop against the game as it was: a `mod_docs` rule already failing is not held against the drop, and if the checks still fail with the drop taken out, nothing is rejected and the files wait. This was needed at once: **`mod_docs` is red on main today** (D1: `party_size` and `together`, the keys Iteration 606 reads, are in no table), which would have rejected every drop.
+- `tools/watch.ps1`: the Relay pass (slot 1, every five minutes, between sessions) runs `--mirror --stage --drop`.
+- "The load/mod check" is taken as the load check and `mod_docs`. `mod` (300 s, two copies of the game) is left to the sweep.
+
+**Verified.**
+- `python tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 31 verdicts, 12 of them the drop's, against a made repository with a bare origin: clean files pushed at their own paths in one commit of those paths; a file failing the checks put back out and rejected with its note; torn JSON, a script, a generated map, a path outside and a home folder rejected; a bad change to a file already there undone, the tree clean after; waiting while a game runs; waiting, nothing rejected, when the game is red without the drop.
+- `selftest --break` (the privacy rules left out): FAIL, with two of the drop's verdicts among the seven red.
+- The real checks, run once on this tree with no drop: `mod_docs` (1 rule known red) and the load check pass in 28 s (389 `DUMP` lines, exit 0). No other copy of the game was running.
+
+**Not verified.**
+- No real file has gone through `.test/gemini_drop/` to origin: the push path is the selftest's, against its own origin. The first real drop is the test.
+- The running watcher: it restarts itself on the new `tools/watch.ps1` when it pulls; not watched doing so.
+- The selftest stands in for the checks (a file holding a marker fails them); `drop_checks` itself has only the one real run above, which passed, so its failing branches (a short `DUMP` count, an `ERROR`) are not shown to fail.
+- A push the guard refuses would leave a local commit in the watcher's folder, as the staging half's would.
+
+**Backlog.** `mod_docs` D1 red since Iteration 606 (`together`, `party_size` want a row in their README): the Mac's, said to walaby. Jobs asked for with this (the bus's side, `docs/people.md` Jobs 4 to 7) were already queued as items 449 and 451 to 454; Job 13 landed as Iteration 607.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
