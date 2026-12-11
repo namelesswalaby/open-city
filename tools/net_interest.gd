@@ -19,6 +19,9 @@ extends Node
 ##       shown to again); and no person is drawn more than OFF from where the host says for more than
 ##       GLIDE_MOST physics frames in a row (put there, not glided through walls: --netinterest-break=snap,
 ##       the guest's, must FAIL)
+##   N4  far: the guest draws none of the far people whose moves it is not sent (item 471: they would stand
+##       where they were last sent, frozen, to a guest looking at a far player; --netinterest-break=draw,
+##       the guest's, must FAIL)
 ## The guest prints NETINTEREST far: kB/s received, far and near. Ends with NETINTEREST: PASS or FAIL.
 
 const FAR := 600.0
@@ -86,14 +89,17 @@ func g_watch() -> void:
 func g_tell_far() -> void:
 	var moved := []
 	var held := []
+	var drawn := []
 	for n in _people():
 		held.append(str(n.name))
+		if (n as Node3D).is_visible_in_tree():
+			drawn.append(str(n.name))
 		var nb: Node = n.get_node_or_null("NetBody")
 		if nb != null and _watch_pos.has(str(n.name)) and (nb.net_pos as Vector3).distance_to(_watch_pos[str(n.name)]) > 0.05:
 			moved.append(str(n.name))
 	var kbs := _bytes() / 1024.0 / maxf(0.001, (Time.get_ticks_msec() - _kbs_from) / 1000.0)
 	print("NETINTEREST far: the guest received %.1f kB/s" % kbs)
-	h_report.rpc_id(1, {"moved": moved, "held": held, "kbs": kbs})
+	h_report.rpc_id(1, {"moved": moved, "held": held, "drawn": drawn, "kbs": kbs})
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -217,6 +223,11 @@ func _host() -> void:
 	print("NETINTEREST N2: %s (%d of the %d far people not held by the guest%s)" % ["PASS" if missing.is_empty() else "FAIL",
 		missing.size(), far_moved.size(), (": " + ", ".join(missing.slice(0, 5))) if not missing.is_empty() else ""])
 	failed += 0 if missing.is_empty() else 1
+	var frozen := far_moved.filter(func(x): return not far["moved"].has(x) and far.get("drawn", []).has(x))
+	var n4 := far_moved.size() >= MOST_FEW and frozen.is_empty()
+	print("NETINTEREST N4: %s (%d of the %d far people whose moves the guest was not sent are drawn there, frozen%s)" % ["PASS" if n4 else "FAIL",
+		frozen.size(), far_moved.size() - seen.size(), (": " + ", ".join(frozen.slice(0, 5))) if not frozen.is_empty() else ""])
+	failed += 0 if n4 else 1
 
 	g_follow.rpc_id(_guest_id)
 	_put_guest(home + Vector3(3.0, 0.0, 3.0))

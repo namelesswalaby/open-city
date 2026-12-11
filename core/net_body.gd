@@ -19,11 +19,17 @@ var _late: Array = []         # testing a slow network (Net.lag): [when to belie
 ## watched property), and the guest puts the body straight where it is if it is more than SNAP metres
 ## off, rather than gliding through the walls between.
 ## Always sent, whatever the distance: someone carried, or aboard a train's car.
+## Not drawn where not sent (item 471): a guest hides a person past NEAR_OFF of it (shown again within NEAR_ON,
+## the host's own two lines and gap, worked out by the guest from its own player), since one not sent stands
+## frozen where it was last sent, and a guest looking at a far player from a roof, a scope or the air saw the
+## crowd round them stand still. Hidden, not stood in: the far crowd (core/far_crowd.gd) leaves the ground near
+## every player to the real people, so the street round a far player is empty to this guest. Costs nothing sent.
 const NEAR_ON := 155.0
 const NEAR_OFF := 175.0
 const SNAP := 3.0             # (no walk, and no body thrown by a blast, moves this far between two of the host's 30 a second)
 const LOOK_EVERY := 0.5
 static var filter_off := OS.get_cmdline_user_args().has("--netinterest-break=all")   # testing: everyone sent everywhere (NETINTEREST N1 must FAIL)
+static var no_hide := OS.get_cmdline_user_args().has("--netinterest-break=draw")   # testing, the guest: far people drawn frozen (NETINTEREST N4 must FAIL)
 static var no_snap := OS.get_cmdline_user_args().has("--netinterest-break=snap")   # testing, the guest: glided back, not put there (NETINTEREST N3 must FAIL)
 var interest := false
 var move: MultiplayerSynchronizer
@@ -120,6 +126,19 @@ func _look() -> void:
 			move.set_visibility_for(peer, want)      # (shown again, Godot sends it every watched property as it is now: what changed meanwhile is not lost)
 
 
+## Guest: draw this person only while the host is sending it (see "Interest" above).
+func _hide_far() -> void:
+	var main: Node = get_tree().current_scene
+	var me: Node3D = main.call("local_player") if main != null and main.has_method("local_player") else null
+	var shown := true
+	if me != null and not _always_sent():
+		var v = me.get("vehicle")
+		var at: Vector3 = v.global_position if v is Node3D and is_instance_valid(v) else me.global_position
+		shown = at.distance_to(body.global_position) <= (NEAR_OFF if body.visible else NEAR_ON)
+	if shown != body.visible:
+		body.visible = shown
+
+
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		net_pos = body.position
@@ -130,6 +149,11 @@ func _physics_process(delta: float) -> void:
 				_look_t += LOOK_EVERY
 				_look()
 	else:
+		if interest and not no_hide:
+			_look_t -= delta
+			if _look_t <= 0.0:
+				_look_t += LOOK_EVERY
+				_hide_far()
 		if body.get("predicting") == true:       # a guest's own car: simulated here, corrected in core/vehicle.gd
 			return
 		var ridden = body.get("rider")
