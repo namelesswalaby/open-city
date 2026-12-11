@@ -3198,6 +3198,7 @@ func teleport(to: Vector3) -> void:
 	_held_for_ground = 0
 	_restand = 0
 	var scene_now := get_tree().current_scene
+	scene_now.city.note_teleport(self)     # item 436: the jump is not a speed (the disc stays round the new place)
 	if scene_now.get("watchdog") != null:
 		scene_now.watchdog.doing = "the player put at %s by the host" % str(to.snapped(Vector3.ONE))
 	get_tree().current_scene.city.refresh(false, false)    # the blocks round here go to the front of the queue (we wait for our own: see _physics_process)

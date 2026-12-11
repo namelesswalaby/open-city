@@ -10,6 +10,12 @@ extends Node
 ##     respawn looks like to the host: the host's own player stays where they are);
 ##   - the old way, for comparing: everything near built in one go (city.refresh()).
 ## Prints one ARRIVE line per check and ends with ARRIVE: PASS or FAIL.
+##     -- --host --arrive --arrive-respawn   (item 436) only a short respawn: the player put
+## 140 m away, under city.TELEPORT, as a death on the street does; ends ARRIVE RESPAWN: PASS
+## or FAIL. Before item 436 the jump was read as one step's speed (8400 m/s, 280 m/s once
+## smoothed), the built disc was centred 175 m past the new place and 80-odd squares were
+## queued at once (walaby's play of 0.593: a 934 ms freeze). --arrive-break=teleport puts
+## that back (city.fault_teleport_lead) and must FAIL.
 
 const KINDS := ["towers", "offices", "shops", "houses", "terrace", "estate", "works", "hangars", "woods", "farm"]
 const LONG_FRAME_MS := 45.0     # no frame may be longer than this while the blocks arrive (60 until iteration 119; the frames are 20 to 33 ms here since)
@@ -27,6 +33,9 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	me = main.local_player()
 	city = main.city
+	if OS.get_cmdline_user_args().has("--arrive-respawn"):
+		await _respawn()
+		return
 	var settled := await _settle()
 	_say(settled >= 0.0, "the city round the start had nothing left to build or wake after %.1f s (each place starts from that, so the places tried, and the city when each is tried, are the same each run)" % settled)
 	var home: Vector3 = me.global_position
@@ -92,6 +101,73 @@ func run(m: Node) -> void:
 	print("ARRIVE the slowest arrival was all there after %.2f s; the city hurried %d times" % [slowest_ready, int(city.stats.get("hurries", 0))])
 	print("ARRIVE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Item 436: a respawn 140 m away. Judged on the player's smoothed speed as the city sees it
+## (city._movers, which centres the built disc ahead of it) and the squares waiting after.
+const RESPAWN_FAR := 140.0
+const RESPAWN_MOST_SPEED := 20.0     # m/s on the map: a player put down stands still (the phantom was 280)
+const RESPAWN_MOST_WAITING := 50     # squares queued at once after it
+
+
+func _respawn() -> void:
+	if OS.get_cmdline_user_args().has("--arrive-break=teleport"):
+		city.fault_teleport_lead = true
+	var settled := await _settle()
+	var home: Vector3 = me.global_position
+	var to := Vector3.ZERO
+	var found := false
+	for i in 16:                      # the first way round home that lands on dry ground 140 m off
+		var d := Vector3(cos(i * TAU / 16.0), 0.0, sin(i * TAU / 16.0)) * RESPAWN_FAR
+		var at: Vector3 = city.ground(home + d) + Vector3.UP
+		if at.y > float(city.water_level) + 1.0:
+			to = at
+			found = true
+			break
+	if not found or settled < 0.0:
+		print("ARRIVE RESPAWN FAIL: no dry place 140 m from home, or the city never settled (%.1f s)" % settled)
+		print("ARRIVE RESPAWN: FAIL")
+		get_tree().quit()
+		return
+	var key := "p%d" % me.get_instance_id()
+	var waiting_before := _waiting()
+	me.teleport(to)
+	var most_v := 0.0
+	var most_waiting := 0
+	var longest := 0.0
+	var last := Time.get_ticks_usec()
+	for step in 180:                  # three seconds of physics steps
+		await get_tree().physics_frame
+		var now := Time.get_ticks_usec()
+		longest = maxf(longest, (now - last) / 1000.0)
+		last = now
+		var vel: Vector3 = (city._movers.get(key, {}) as Dictionary).get("vel", Vector3.ZERO)
+		most_v = maxf(most_v, vel.length())
+		most_waiting = maxi(most_waiting, _waiting())
+	var ok_v := most_v < RESPAWN_MOST_SPEED
+	print("ARRIVE RESPAWN %s: put %.0f m away (from %s to %s); the fastest the city thought the player was going after it: %.1f m/s (no more than %.0f; a jump read as speed is hundreds)" % ["ok" if ok_v else "FAIL", home.distance_to(to), str(home.snapped(Vector3.ONE)), str(to.snapped(Vector3.ONE)), most_v, RESPAWN_MOST_SPEED])
+	var ok_w := most_waiting <= RESPAWN_MOST_WAITING
+	print("ARRIVE RESPAWN %s: squares waiting %d before, at most %d in the three seconds after (no more than %d; 105 with the jump read as speed, 22 without, the Mac, 2026-12-10); the longest step %.0f ms" % ["ok" if ok_w else "FAIL", waiting_before, most_waiting, RESPAWN_MOST_WAITING, longest])
+	# A guest's respawn, as the host sees it: the place jumps with nobody calling note_teleport
+	# (an extra anchor stands in for the guest), so only _track_movers' jump guard can catch it.
+	city.extra_anchors = [to]
+	for step in 30:
+		await get_tree().physics_frame
+	city.extra_anchors = [home]
+	var most_x := 0.0
+	for step in 60:
+		await get_tree().physics_frame
+		var vel: Vector3 = (city._movers.get("x0", {}) as Dictionary).get("vel", Vector3.ZERO)
+		most_x = maxf(most_x, vel.length())
+	city.extra_anchors = []
+	var ok_x := most_x < RESPAWN_MOST_SPEED
+	print("ARRIVE RESPAWN %s: somebody else (a guest, to the host) jumps %.0f m back with no word of it: the fastest the city thought they were going %.1f m/s (no more than %.0f)" % ["ok" if ok_x else "FAIL", home.distance_to(to), most_x, RESPAWN_MOST_SPEED])
+	print("ARRIVE RESPAWN: %s" % ("PASS" if ok_v and ok_w and ok_x else "FAIL"))
+	get_tree().quit()
+
+
+func _waiting() -> int:
+	return city._to_build.size() + city._to_wake.size() + city._heights_jobs.size()
 
 
 ## Far blocks of different kinds: [kind, cell, a place on its pavement a metre above the ground].

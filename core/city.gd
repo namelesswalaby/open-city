@@ -141,6 +141,7 @@ const STREAM := {
 	"keep_mb": 2048.0,     # item 381: a square taken down is kept in memory, out of the tree (not drawn, no physics), up to this many megabytes of squares, the least lately seen freed first; coming back puts it back at once, nothing built or read (docs/lessons/what_we_missed.md row 10: the old games freed a section on leaving it because they had 32 MB). 0: freed, as before
 	"things_fade": 0.6,    # seconds a block's things (parked cars, bins, benches, glass) and the walkers put out near a player come in over, see-through to whole, instead of snapping into sight (item 162: they were the pop-in while driving, 60 to 200 m off, well inside the haze; core/fade_in.gd); 0: at once
 }
+const JUMP_STEP := 40.0  # ...and in one physics step this far (item 436): the jet's 130 m/s is 2 m a step, a guest's position comes ten times a second
 const TELEPORT := 250.0  # an anchor that moves this far in one step was put there: its speed starts again from 0
 const ROUTES_PENDING := 1        # a waking block's stage while its routes are worked out on another thread
 const THINGS := 2                # ...and while its things come out
@@ -229,7 +230,8 @@ var forced_budget_usec := 0      # tools/ahead.gd A8: when above 0, block work h
 var supply := 0.0                # item 42: squares built a second by _work while squares were waiting, measured as it runs (0 = not yet: STREAM.feed)
 var supply_secs := 0.0           # ...seconds of such work measured so far
 var feed_now := 0.0              # ...and the feed it gives, as it stands (feed())
-var fault_supply := false        # tools/ahead.gd --ahead-fault=supply: the feed held at STREAM.feed, as before item 42 (a made fault)
+var fault_teleport_lead := false  # tools/arrive.gd --arrive-break=teleport (item 436): a jump under TELEPORT read as one step's speed, as before (ARRIVE RESPAWN must fail)
+var fault_supply := false       # tools/ahead.gd --ahead-fault=supply: the feed held at STREAM.feed, as before item 42 (a made fault)
 var _supply_clock := -1.0
 var _supply_busy := false
 var _work_loads := 0
@@ -1254,7 +1256,18 @@ func reset_reach() -> void:
 	stats.erase("least_reach_cap")
 
 
+## A player was put somewhere (player.teleport, item 436): their speed on the map starts
+## again from 0 there, so the jump is not read as speed and the disc not centred past them.
+func note_teleport(who: Node3D) -> void:
+	if who == null or fault_teleport_lead:
+		return
+	_movers["p%d" % who.get_instance_id()] = {"at": who.global_position, "vel": Vector3.ZERO}
+
+
 ## Every physics step: each anchor's speed on the map, smoothed over STREAM.smooth_secs.
+## A step longer than JUMP_STEP (or 140 m/s for the step, if more) is a jump, not a speed
+## (item 436: a 140 m respawn, under TELEPORT, read as 8400 m/s and queued 80 squares); a
+## guest's respawn reaches the host this way, with no note_teleport.
 func _track_movers(delta: float) -> void:
 	var seen := {}
 	var k := minf(1.0, delta / maxf(0.01, float(stream["smooth_secs"])))
@@ -1263,7 +1276,8 @@ func _track_movers(delta: float) -> void:
 		var at: Vector3 = a[0]
 		seen[key] = true
 		var m: Dictionary = _movers.get(key, {})
-		if m.is_empty() or (at - (m["at"] as Vector3)).length() > TELEPORT:
+		var jump := TELEPORT if fault_teleport_lead else maxf(JUMP_STEP, 140.0 * delta)
+		if m.is_empty() or (at - (m["at"] as Vector3)).length() > jump:
 			_movers[key] = {"at": at, "vel": Vector3.ZERO}
 			continue
 		var step: Vector3 = (at - (m["at"] as Vector3)) / maxf(delta, 0.0001)

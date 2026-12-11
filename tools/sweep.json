@@ -125,6 +125,7 @@
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS", "break": ["--rule=base:police=0"]},
     {"name": "arrive", "args": ["--host", "--arrive"], "pass": "^ARRIVE: PASS", "alone": true},
+    {"name": "respawnnear", "args": ["--host", "--arrive", "--arrive-respawn"], "pass": "^ARRIVE RESPAWN: PASS", "break": ["--arrive-break=teleport"]},
     {"name": "uplands", "args": ["--host", "--uplands"], "pass": "^UPLANDS: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
     {"name": "blockscene", "args": ["--host", "--blockscene"], "pass": "^BLOCKSCENE: PASS"},
     {"name": "country", "args": ["--host", "--country"], "pass": "^COUNTRY: PASS", "alone": true},

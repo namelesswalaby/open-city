@@ -64915,6 +64915,21 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** An ads check counting builds per frame. Measure a poster build with a profiler.
 
+## Iteration 597 (2026-12-10 20:20): a respawn 140 m away no longer reads as 280 m/s and queues a hundred squares (item 436)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's play of 0.593 froze for 934 ms on a death, with 82 squares waiting after he came back about 110 m away. `staging/v0595_verified_patches.md` section 1 said why, from the source and not a run: a jump under `TELEPORT` (250 m) is read by `_track_movers` as one step's speed. **It holds, measured first**: a new check put the player 140 m away and the city read 280.0 m/s, which pulled the built disc 175 m past the new place and queued up to 105 squares (122 in a second run). The section's change is the mend, with small differences:
+
+- `core/city.gd`: `note_teleport(who)` starts a player's tracked speed again from 0 where they were put, and `player.teleport` calls it (`core/player.gd`). `_track_movers` takes any single step over `JUMP_STEP` (40 m), or 140 m/s for the step if that is more, as a jump, not as speed, so a guest's respawn, which reaches the host as a moved position with no call, is caught too (that is all of the section's part 3 this needed: no change in `core/combat.gd`). `fault_teleport_lead` puts the old behaviour back for the check.
+- `tools/arrive.gd --arrive-respawn` (a new sweep check, `respawnnear`): the player put 140 m away, then an extra anchor standing in for a guest jumping 140 m with no call. Three verdicts: the fastest tracked speed after each is under 20 m/s, and at most 50 squares wait at once. The rest of `arrive` (red, item 431) is not touched and not run by this mode.
+
+**Verified.** Load check: 389 `DUMP` lines, exit 0, run after the change. `respawnnear` PASS: 0.0 m/s for the player and 0.0 m/s for the stand-in guest, at most 22 squares waiting, longest step 50 ms (headless). `--break=respawnnear` (`--arrive-break=teleport`) FAILs all three verdicts: 280.0 m/s and 280.0 m/s, 122 squares.
+
+**Not verified.** No play in a window, so the 934 ms freeze itself is not measured: the check shows the cause gone, not the frame. `ahead` (the fast movers' lead), run with the change: all 20 `A2 ahead` verdicts ok, so a real mover's lead is untouched; it was red on one other verdict, `country 60 A7 cost`, one frame of 30.5 ms building `base:quarry_crusher`'s buildings (block cost, not the speed this changes; two other games were running on the machine at the time), left to the sweep. A real guest over the network: a guest whose updates stall can now lose their lead for a moment if they come more than 40 m apart (130 m/s for 0.3 s), which only shrinks their disc's lead back to the plain disc for half a second. The section's parts 2 to 5 are other items.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
