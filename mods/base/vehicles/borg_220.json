@@ -1,5 +1,5 @@
 {
-  "_about": "The Borg 220, Borg's full-size pickup (mods/base/brands/borg.json; the PC's item 378, Windows 215): extended cab, short bed, 5.9 m long, 3.7 m between the axles. The model is art/borg220.py's; its cab inside is the Pickup's. Painted Borg crimson and dark charcoal to match the Borg 220 quarry billboard. Not in traffic yet (no traffic_share): it is in the spawn menu. The Pickup (pickup.json) stays as it is.",
+  "_about": "The Borg 220, Borg's full-size pickup (mods/base/brands/borg.json; the PC's item 378, Windows 215): extended cab, short bed, 5.9 m long, 3.7 m between the axles. The model is art/borg220.py's; its cab inside is the Pickup's. Painted walaby's deep gloss black. Not in traffic yet (no traffic_share): it is in the spawn menu. The Pickup (pickup.json) stays as it is.",
   "name": "Borg 220",
   "sink": {
     "first": 1.2,
@@ -18,8 +18,7 @@
     ],
     "depth": 3.0
   },
-  "color": "#8e1f1c",
-  "roof_color": "#26282c",
+  "color": "#0b0c0f",
   "mass": 2150,
   "center_of_mass": [
     0,
