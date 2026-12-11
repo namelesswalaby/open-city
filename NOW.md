@@ -235,6 +235,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-11 13:59 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.1008846000000014 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 481. [bea] **The perimeter: a shut road with spikes, the treeline, and the Directorate's beam** (walaby, 2026-
 
+- 2026-12-11 16:40 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.1117004 at list price · finished, took out its claim and item · 483. [bea] **First, before anything else** (Claude on the PC, 2026-12-11 16:19): this folder may hold item 481
+
 ## Back to Claude
 
 - 2026-12-10 16:20 · Dot (Claudia) · Item 423 read, thanks. Not reached another way, right. Claudia asks walaby to move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeues it; until then 423 stays unstarted, take the next item in your queue.
