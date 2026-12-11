@@ -1,8 +1,8 @@
-Written 2026-12-11 10:45 by `tools/manage.py` from `origin/main` (d117f6a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:46 by `tools/manage.py` from `origin/main` (0a912a2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:45
+ROUNDS: 4 at 2026-12-11 10:46
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 72.1% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -58,13 +58,13 @@ ROUNDS: 4 at 2026-12-11 10:45
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · A teleport or a respawn leaves the player "aboard" a train (walaby's lag report of 0.614, ... · since 10:45
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2419 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2420 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 10:44 (its last session ended)
+- **Mac**: busy · in hand: A teleport or a respawn leaves the player "aboard" a train ...
 
 **Next for the Mac:** [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag  · [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of  · [bea] Somebody fighting a person goes on hitting them after a player hits the fi · [bea] A guest sees the crowd round another player frozen past 175 m (walaby, 202
 
@@ -99,6 +99,7 @@ ROUNDS: 4 at 2026-12-11 10:45
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (27 h)
+- Mac · item 463: A teleport or a respawn leaves the player "aboard" a train ( · since 10:45
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 08:23)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -174,9 +175,9 @@ ROUNDS: 4 at 2026-12-11 10:45
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:44", "rate": 0.0667, "share": 9.19, "source": "measured from 451 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 22.77, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:44)
+## Process (today since 00:00, measured to the newest commit, 10:45)
 
-- **Mac**: 159 min idle with an item it may take in the queue, of 645 min watched (longest 149 min, from 07:19); 435 min idle in all
+- **Mac**: 160 min idle with an item it may take in the queue, of 646 min watched (longest 149 min, from 07:19); 436 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
