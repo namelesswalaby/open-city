@@ -13,8 +13,14 @@ extends Node
 ## wheels cross it has its tyres' share of grip (core/vehicle.gd `tyres`, shared) set to roads.tyres, and its
 ## driver's heat goes up roads.rungs rungs, to at least roads.least_rung (police.gd raise_rungs).
 ##
+## Piece 2, the treeline (item 486): land off the road, on the stretches of edge in "treeline". A player within its
+## warn_at is warned on their own machine (a toast, from the map alone, no message); within rush_at for its "after"
+## seconds the host sends "count" people of the kind "npc" out of the trees, between the player and the edge, after
+## that player alone, hand to hand. They are freed when that player is dead or back past back_at, or it all sleeps.
+##
 ## Made faults (tools/perimeter.gd): --perimeter-break=grip (the strip leaves the tyres whole), =heat (it brings no
-## police), =idle (it is all made whether anyone is near or not), =rule (the rule's off is not heard).
+## police), =idle (it is all made whether anyone is near or not), =rule (the rule's off is not heard), =warn (the
+## treeline warns nobody), =rush (nobody comes out of the trees), =linger (they are never called off).
 
 const RULE := "base:perimeter"
 
@@ -23,7 +29,13 @@ var roads: Dictionary = {}
 var edge := Rect2()                # the map's edge, in metres (x, z)
 var sites: Array = []              # one a shut road: {at, out, wide, bar_at, node, prev: {vehicle id: along}}
 var awake := false
-var stats := {"steps": 0, "awake_steps": 0, "built": 0, "freed": 0, "spiked": 0, "raised": 0}
+var stats := {"steps": 0, "awake_steps": 0, "built": 0, "freed": 0, "spiked": 0, "raised": 0, "warned": 0, "rushes": 0, "sent": 0, "called_off": 0}
+var tree: Dictionary = {}          # the rule's "treeline"
+var rushes: Dictionary = {}        # host: peer -> the people sent after them out of the trees
+var _past: Dictionary = {}         # host: peer -> seconds they have been within rush_at
+var _warn_next := 0.0              # this machine: when its own player may be warned again (seconds)
+var said := ""                     # this machine: the last warning shown (for tools)
+var rushed: Dictionary = {}        # host: peer -> how many were sent after them the last time (for tools)
 var breaks: Array = []         # made faults, any of them at once (tools/perimeter.gd)
 var _map_for = null                # the map dictionary the sites were found in
 
@@ -34,6 +46,7 @@ func _ready() -> void:
 			breaks.append(a.get_slice("=", 1))
 	conf = Mods.rules.get(RULE, {})
 	roads = conf.get("roads", {})
+	tree = conf.get("treeline", {})
 
 
 func on() -> bool:
@@ -45,7 +58,7 @@ func edge_dist(p: Vector3) -> float:
 	return minf(minf(p.x - edge.position.x, edge.end.x - p.x), minf(p.z - edge.position.y, edge.end.y - p.z))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var main := get_tree().current_scene
 	if main == null or not main.get("in_game") or main.get("players") == null:
 		return
@@ -68,11 +81,17 @@ func _physics_process(_delta: float) -> void:
 				_build(main, s)
 			else:
 				_free(s)
+		if not awake:
+			for peer in rushes.keys():
+				_call_off(peer)
+			_past.clear()
 	if not awake:
 		return
 	stats["awake_steps"] += 1
+	_warn(main)
 	if multiplayer.is_server():
 		_spikes(main)
+		_treeline(main, delta)
 
 
 ## The map's edge, and each shut road's place on it.
@@ -242,3 +261,117 @@ func _spike(v: Node) -> void:
 		cops.raise_rungs(who, int(roads.get("rungs", 2)), int(roads.get("least_rung", 3)), str(roads.get("charge", "")))
 		stats["raised"] += 1
 	Hooks.emit("perimeter_spiked", {"vehicle": v, "by": who})
+
+
+## Where a point is on the treeline: {"in": metres in from the stretch's side, "out": the way to the edge (flat)},
+## or {} when it is on no stretch, or near a shut road (the road's barrier guards that place).
+func tree_where(p: Vector3) -> Dictionary:
+	var best := {}
+	for st in tree.get("stretches", []):
+		var side := str(st.get("side", ""))
+		var along := p.x if side == "north" or side == "south" else p.z
+		if along < float(st.get("from", 0.0)) or along > float(st.get("to", 0.0)):
+			continue
+		var d := INF
+		var out := Vector3.ZERO
+		match side:
+			"north":
+				d = p.z - edge.position.y
+				out = Vector3.FORWARD
+			"south":
+				d = edge.end.y - p.z
+				out = Vector3.BACK
+			"west":
+				d = p.x - edge.position.x
+				out = Vector3.LEFT
+			"east":
+				d = edge.end.x - p.x
+				out = Vector3.RIGHT
+		if d < float(best.get("in", INF)):
+			best = {"in": d, "out": out}
+	if best.is_empty():
+		return best
+	var clear := float(tree.get("road_clear", 60.0))
+	for s: Dictionary in sites:
+		var a: Vector3 = s["at"]
+		if Vector2(p.x - a.x, p.z - a.z).length() < clear + float(s["wide"]) * 0.5:
+			return {}
+	return best
+
+
+## This machine's own player, at the treeline: the warning.
+func _warn(main: Node) -> void:
+	var me: Node3D = main.local_player()
+	if me == null or bool(me.get("dead")) or breaks.has("warn"):
+		return
+	var w := tree_where(me.global_position)
+	var now := Time.get_ticks_msec() / 1000.0
+	if w.is_empty() or float(w["in"]) > float(tree.get("warn_at", 110.0)) or now < _warn_next:
+		return
+	_warn_next = now + float(tree.get("warn_every", 4.0))
+	stats["warned"] += 1
+	said = str(tree.get("warning", ""))
+	if main.has_method("toast"):
+		main.toast(str(tree.get("warning", "")))
+	Hooks.emit("perimeter_warned", {"in": w["in"]})
+
+
+## Host: who has gone on past the warning, and whom to call off.
+func _treeline(main: Node, delta: float) -> void:
+	for peer in rushes.keys():
+		if main.players.get_node_or_null(str(peer)) == null:
+			_call_off(peer)
+	for p: Node3D in main.players.get_children():
+		var pid := int(p.peer_id)
+		var w := tree_where(p.global_position)
+		var depth := float(w.get("in", INF))
+		if rushes.has(pid):
+			if (bool(p.dead) or depth > float(tree.get("back_at", 115.0))) and not breaks.has("linger"):
+				_call_off(pid)
+			else:
+				for o in rushes[pid]:
+					if is_instance_valid(o) and not o.dead and o.angry < 60.0:
+						o.go_after(pid, 600.0)
+			continue
+		if bool(p.dead) or depth > float(tree.get("rush_at", 90.0)):
+			_past.erase(pid)
+			continue
+		_past[pid] = float(_past.get(pid, 0.0)) + delta
+		if float(_past[pid]) >= float(tree.get("after", 1.0)):
+			_rush(main, p, w)
+
+
+## Host: out of the trees, between the player and the edge, after them.
+func _rush(main: Node, p: Node3D, w: Dictionary) -> void:
+	var pid := int(p.peer_id)
+	_past.erase(pid)
+	var out: Vector3 = w["out"]
+	var across := Vector3.UP.cross(out)
+	var back := minf(float(tree.get("come_from", 35.0)), maxf(0.0, float(w["in"]) - float(tree.get("least_in", 4.0))))
+	var n := int(tree.get("count", 4))
+	var spread := float(tree.get("spread", 6.0))
+	var sent: Array = []
+	for i in (0 if breaks.has("rush") else n):
+		var at: Vector3 = p.global_position + out * back + across * ((i - (n - 1) * 0.5) * spread)
+		at = main.ground(Vector3(at.x, 0.0, at.z)) + Vector3.UP * 1.0
+		var o: Node = main.spawn_entity({"id": str(tree.get("npc", "base:treeline_sentinel")), "xform": Transform3D(Basis.looking_at(-out, Vector3.UP), at),
+			"transient": true, "fighter": true, "pick": randi() % 100000})
+		if o == null:
+			continue
+		o.set_meta("perimeter_rush", pid)
+		o.hold_fire = false
+		o.go_after(pid, 600.0)
+		sent.append(o)
+	rushes[pid] = sent
+	rushed[pid] = sent.size()
+	stats["rushes"] += 1
+	stats["sent"] += sent.size()
+	Hooks.emit("perimeter_rush", {"peer": pid, "npcs": sent})
+
+
+func _call_off(peer) -> void:
+	for o in rushes.get(peer, []):
+		if is_instance_valid(o) and not o.is_queued_for_deletion():
+			o.queue_free()
+	rushes.erase(peer)
+	stats["called_off"] += 1

@@ -19,6 +19,18 @@ extends Node
 ##      at rung three at least;                                                                 (=grip, =heat)
 ##   R5 with the rule off, nothing stands and a car over the place keeps its tyres;           (=rule)
 ##   R6 back at the spawn with the rule on again, it all goes and sleeps.
+## Piece 2, the treeline (item 486), the host at the middle of the rule's first stretch:
+##   T1 just inside back_at (awake) nobody is warned and nobody comes;
+##   T2 within warn_at the warning is shown (the toast's text) and nobody comes yet;           (warn)
+##   T3 within rush_at, "count" of the kind come out of the trees, between the player and the
+##      edge, after this player;                                                                (rush)
+##   T4 they kill the player standing there (hand to hand);
+##   T5 dead, they are called off: none left;                                                   (linger)
+##   T6 again, and the player walks back inside: they are called off, the player alive;        (linger)
+##   T7 with the rule off, past rush_at: no warning, nobody comes.                             (rule)
+## With a guest, after G3: G4 the guest is warned on its own machine (warn); G5 they come out of the trees on its
+## machine, the kind's people near it (rush); G6 back inside, they are gone from its machine (linger); K2 (host)
+## the rush was for the guest; K3 (host) it was called off when the guest went back.
 ## Ends with PERIMETER: PASS or FAIL (host), PERIMETER guest: PASS or FAIL (guest).
 
 const RULE := "base:perimeter"
@@ -37,6 +49,7 @@ func run(m: Node) -> void:
 	if multiplayer.is_server():
 		for rule in ["base:pedestrians", "base:traffic"]:
 			Rules.set_value(rule, 0)
+		Rules.set_value("base:respawn_on_click", false)     # (T4: the dead player comes back by themselves)
 		Rules.set_value("base:teleport", true)         # (a guest is moved to the edge as from the big map)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
@@ -82,8 +95,20 @@ func _host() -> void:
 			t += 1.0
 		print("PERIMETER the host refused %s" % [Net.refused])
 		_say(per.stats["spiked"] > spiked_before and cops.level_of(gid) >= 3, "K1 the guest's car was spiked on the host (%d) and the guest is at rung %d" % [per.stats["spiked"] - spiked_before, cops.level_of(gid)])
-		await _wait(8.0)          # the guest's own verdicts
+		await _wait(4.0)          # (the guest's G3 reads its rung first)
 		cops._forget(gid)
+		t = 0.0
+		while t < 90.0 and not per.rushed.has(gid):
+			await _wait(0.25)
+			t += 0.25
+		var sent: int = int(per.rushed.get(gid, 0))
+		_say(sent == int(per.tree["count"]), "K2 the guest went on past the treeline and %d came out of the trees after it" % sent)
+		t = 0.0
+		while t < 30.0 and per.rushes.has(gid):
+			await _wait(0.25)
+			t += 0.25
+		_say(sent > 0 and not per.rushes.has(gid), "K3 the guest went back inside (or died) and they were called off (%s)" % [not per.rushes.has(gid)])
+		await _wait(5.0)          # the guest's own verdicts
 	else:
 		print("PERIMETER no guest came (the guest's verdicts are not run)")
 
@@ -116,6 +141,8 @@ func _host() -> void:
 	if per.sites.size() > 1:
 		await _go_to(s)           # (back to the first, for R5)
 
+	await _treeline()
+
 	Rules.set_value(RULE, false)
 	await _wait(0.5)
 	var gone: bool = s["node"] == null and not per.awake
@@ -123,6 +150,12 @@ func _host() -> void:
 	_say(gone and v != null and float(v.tyres) == 1.0 and cops.level_of(1) == 0,
 		"R5 with the rule off nothing stands (%s) and a car over the place keeps its tyres (%s), its driver at rung %d" % [gone, v.tyres if v else "?", cops.level_of(1)])
 	await _out(v)
+	var warned_off: int = per.stats["warned"]
+	var rushes_off: int = per.stats["rushes"]
+	await _go_point(_tree_spot(float(per.tree["rush_at"]) - 10.0))
+	await _wait(float(per.tree["after"]) + 2.0)
+	_say(per.stats["warned"] == warned_off and per.stats["rushes"] == rushes_off and _kind_near(me.global_position, 200.0) == 0,
+		"T7 with the rule off, %.0f m from the edge: %d warnings, %d rushes" % [per.edge_dist(me.global_position), per.stats["warned"] - warned_off, per.stats["rushes"] - rushes_off])
 	Rules.set_value(RULE, true)
 	_place(home)
 	await _wait(1.5)
@@ -173,7 +206,110 @@ func _guest() -> void:
 	_say(absf(float(v.tyres) - share) < 0.001 and _wheel_grip(v) < share + 0.01,
 		"G2 its own car's tyres were crippled on its machine: %s of their grip, its wheels hold %.2f at most" % [v.tyres, _wheel_grip(v)])
 	_say(int(cops._own_level) >= 3, "G3 its rung reached it: %d" % cops._own_level)
+	if me.in_car:
+		me._use()
+	await _wait(1.0)
+	var warned: int = per.stats["warned"]
+	await _go_point(_tree_spot(float(per.tree["warn_at"]) - 10.0) + _along_side(-300.0))
+	await _wait(1.0)
+	_say(per.stats["warned"] > warned and per.said == str(per.tree["warning"]),
+		"G4 the guest is warned on its own machine (%d), \"%s\"" % [per.stats["warned"] - warned, per.said])
+	var past: Vector3 = _tree_spot(float(per.tree["rush_at"]) - 10.0) + _along_side(-300.0)
+	_place(past)
+	var seen := 0
+	t = 0.0
+	while t < 15.0 and seen < int(per.tree["count"]):
+		await _wait(0.2)
+		t += 0.2
+		seen = _kind_near(me.global_position, 80.0)
+	_say(seen == int(per.tree["count"]), "G5 on the guest's machine %d came out of the trees (%.0f m from the edge)" % [seen, per.edge_dist(me.global_position)])
+	_place(_tree_spot(float(per.tree["back_at"]) + 10.0) + _along_side(-300.0))
+	t = 0.0
+	while t < 15.0 and _kind_near(past, 300.0) > 0:
+		await _wait(0.25)
+		t += 0.25
+	_say(seen > 0 and _kind_near(past, 300.0) == 0 and not me.dead, "G6 back inside, alive (%s), they are gone from its machine (%d left)" % [not me.dead, _kind_near(past, 300.0)])
 	_end()
+
+
+## Piece 2, the treeline: the host alone.
+func _treeline() -> void:
+	var tw: Dictionary = per.tree
+	var warned: int = per.stats["warned"]
+	await _go_point(_tree_spot(float(tw["back_at"]) + 3.0))
+	await _wait(1.0)
+	print("PERIMETER treeline: the ground at %s is at %.1f m (water %.1f)" % [me.global_position.snappedf(0.1), me.global_position.y, float(main.map.get("water_level", 0.0))])
+	_say(per.awake and per.stats["warned"] == warned and per.rushes.is_empty(), "T1 just inside (%.0f m from the edge) nobody is warned (%d) and nobody comes" % [per.edge_dist(me.global_position), per.stats["warned"] - warned])
+	_place(_tree_spot(float(tw["warn_at"]) - 10.0))
+	await _wait(1.5)
+	_say(per.stats["warned"] > warned and per.said == str(tw["warning"]) and per.rushes.is_empty(),
+		"T2 at %.0f m the warning is shown (%d): \"%s\"; nobody comes yet (%d)" % [per.edge_dist(me.global_position), per.stats["warned"] - warned, per.said, per.rushes.size()])
+	var t0 := Time.get_ticks_msec()
+	_place(_tree_spot(float(tw["rush_at"]) - 10.0))
+	var t := 0.0
+	while t < float(tw["after"]) + 5.0 and not per.rushes.has(1):
+		await _wait(0.1)
+		t += 0.1
+	var sent: Array = per.rushes.get(1, [])
+	var mine := sent.filter(func(o): return is_instance_valid(o) and str(o.def_id) == str(tw["npc"]) and int(o.foe) == 1 and per.tree_where(o.global_position).get("in", INF) < per.tree_where(me.global_position).get("in", -INF))
+	_say(sent.size() == int(tw["count"]) and mine.size() == sent.size(), "T3 %.1f s past rush_at, %d came out of the trees (%d of the kind, between the player and the edge, after the player)" % [(Time.get_ticks_msec() - t0) / 1000.0, sent.size(), mine.size()])
+	t = 0.0
+	while t < 30.0 and not me.dead:
+		await _wait(0.1)
+		t += 0.1
+	_say(me.dead, "T4 they killed the player in %.1f s (dead %s)" % [(Time.get_ticks_msec() - t0) / 1000.0, me.dead])
+	await _wait(0.5)
+	_say(not per.rushes.has(1) and sent.all(func(o): return not is_instance_valid(o) or o.is_queued_for_deletion()), "T5 dead, they were called off (%d of %d still stand)" % [sent.filter(func(o): return is_instance_valid(o) and not o.is_queued_for_deletion()).size(), sent.size()])
+	t = 0.0
+	while t < 15.0 and me.dead:
+		await _wait(0.25)
+		t += 0.25
+	await _go_point(_tree_spot(float(tw["rush_at"]) - 10.0))
+	t = 0.0
+	while t < float(tw["after"]) + 5.0 and not per.rushes.has(1):
+		await _wait(0.1)
+		t += 0.1
+	sent = per.rushes.get(1, [])
+	_place(_tree_spot(float(tw["back_at"]) + 5.0))
+	await _wait(0.5)
+	_say(sent.size() > 0 and not per.rushes.has(1) and not me.dead and sent.all(func(o): return not is_instance_valid(o) or o.is_queued_for_deletion()),
+		"T6 they came again (%d) and the player walked back inside alive (%s): called off (%s)" % [sent.size(), not me.dead, not per.rushes.has(1)])
+
+
+## The middle of the first stretch of treeline, `depth` metres in from its side (flat).
+func _tree_spot(depth: float) -> Vector3:
+	var st: Dictionary = per.tree["stretches"][0]
+	var mid := (float(st["from"]) + float(st["to"])) * 0.5
+	match str(st["side"]):
+		"north":
+			return Vector3(mid, 0.0, per.edge.position.y + depth)
+		"south":
+			return Vector3(mid, 0.0, per.edge.end.y - depth)
+		"west":
+			return Vector3(per.edge.position.x + depth, 0.0, mid)
+	return Vector3(per.edge.end.x - depth, 0.0, mid)
+
+
+## Metres along the first stretch's side (the guest's half is kept apart from the host's).
+func _along_side(m: float) -> Vector3:
+	var side := str(per.tree["stretches"][0]["side"])
+	return Vector3(m, 0.0, 0.0) if side == "north" or side == "south" else Vector3(0.0, 0.0, m)
+
+
+## How many of the treeline's kind stand within `r` of `at`, on this machine.
+func _kind_near(at: Vector3, r: float) -> int:
+	return main.entities.get_children().filter(func(e): return str(e.get("def_id")) == str(per.tree["npc"]) and not e.is_queued_for_deletion() and e.global_position.distance_to(at) < r).size()
+
+
+## The player to a place, until the ground there is made.
+func _go_point(at: Vector3) -> void:
+	_place(at)
+	var t := 0.0
+	while t < 60.0 and not main.city.ground_ready(at):
+		await _wait(0.5)
+		t += 0.5
+	_place(at)
+	await _wait(1.5)
 
 
 ## The player to the shut road's inside, standing, until the ground there is made.

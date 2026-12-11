@@ -66402,6 +66402,55 @@ walaby's play of 0.631 (2026-12-11 13:41): in a shootout, a grey polygon about 1
 
 **Backlog**: unchanged. Item 483 has no pieces left.
 
+## Iteration 639 (2026-12-11 18:54): the perimeter, land off the road: a warning at the treeline, then sentinels out of the trees (item 486)
+
+*Written by Claudia, on the Mac.*
+
+walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): off the road at the map's edge, "a warning at the treeline, then a lethal rush out of the trees". Claude on the PC narrowed it (16:19) to one stretch of treeline first. This is that stretch, built on item 481's rule file, script and check. Who wants them there (the Star Trek V rule, `CLAUDE.md`): the 2030 perimeter in walaby's design keeps the county shut, and the sentinels are its guard where no road runs.
+
+**What changed**
+
+- `mods/base/rules/perimeter.json`: a `treeline` record holds every number. `stretches` is one stretch for now: the north side, x -3000 to -1000. `warn_at` 110 m from the edge, with the warning's words, shown every `warn_every` 4 s while you stand there. `rush_at` 90 m, `after` 1 s. `npc` and `count` 4. `come_from` 35 m further out than the player and never nearer the edge than `least_in` 4 m, `spread` 6 m apart. `back_at` 115 m. `road_clear` 60 m, because near a shut road the barrier guards that place. The rule's help says what the treeline does.
+- `mods/base/npcs/treeline_sentinel.json` (new kind of person, `no_ambient`): a knife, 7.2 m/s at a run, 900 health, `stands_blows` 999, blocks half, never flees. Built on `base:person`, so no new `.glb`.
+- `mods/base/scripts/perimeter.gd`, piece 2:
+  - `tree_where(p)` gives how deep a point is on a stretch.
+  - The warning is each machine's own toast for its own player, worked out from the map alone with no message sent.
+  - The host decides the rush. After `after` seconds within `rush_at`, it sends `count` sentinels between the player and the edge, after that player alone (`go_after`, 600 s).
+  - It calls them off (frees them) when that player is dead, goes back past `back_at` or leaves the game, or when the perimeter goes to sleep (which includes the rule being turned off).
+  - New made faults: `=warn`, `=rush`, `=linger`.
+- `tools/perimeter.gd`: T1 to T7 on the host. G4 to G6 on the guest, with K2 and K3 on the host for it. `tools/sweep.json` runs the three new faults as well, so the check got stricter.
+
+**What was verified** (this Mac, headless)
+
+- `load`: 389 `DUMP` lines, exit 0, no error.
+- `perimeter`: PASS, host and guest (113 s). The stretch's ground was at 20.6 m, above water.
+  - T1: at 118 m from the edge, no warning and nobody comes.
+  - T2: at 100 m, the warning shows and nobody comes yet.
+  - T3: 1.0 s after passing 90 m, four sentinels come out between the player and the edge, all after the player.
+  - T4: they killed the player standing there 6.4 s after the player went past 90 m.
+  - T5: once the player was dead, all four were freed.
+  - T6: the next rush came, the player walked back to 120 m alive, and the sentinels were called off.
+  - T7: with the rule off, at 80 m, no warning and nobody came.
+  - Guest: G4, the guest is warned on its own machine. G5, four sentinels came out of the trees on the guest's machine. G6, it went back inside alive and they were gone from its machine. On the host, K2 (the rush was for the guest) and K3 (it was called off) passed.
+- What it costs with nobody near: nothing more than item 481. The treeline runs only after the perimeter wakes, so asleep a step is still one distance per player: A2 measured 2.5 microseconds for a step with 2 players. Awake, each player costs one stretch test per step.
+- The made faults (`--break=perimeter`, all seven at once) fail as expected:
+  - `warn`: T2.
+  - `rush`: T3, T4, K2, G5, G6.
+  - Item 481's faults fail as before.
+  - With `rush` on, nobody comes, so `linger` cannot show. A separate host-only run with `--perimeter-break=linger` alone failed T5 ("4 of 4 still stand") and T6 (not called off).
+
+**What was not verified**
+
+- How it looks and feels: the sentinels' clothes, and whether 6.4 s is the right death. This is judged by hand and on the PC.
+- A player in a car off the road: the sentinels come, but how hand-to-hand fighting meets a car was not tested.
+- Whether you can outrun them: they run at 7.2 m/s. Players' sprint and vehicles were not measured against that.
+- Trees standing in their way: they slide along whatever is in the way. They have no path through a dense wood.
+- The other stretches, and the city map: only one stretch exists.
+
+**What is left of the perimeter**: more stretches of treeline, each its own data line and check run. Then the beam at sea and in the air (item 487).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
