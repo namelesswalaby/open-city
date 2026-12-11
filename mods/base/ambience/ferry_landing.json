@@ -1,0 +1,15 @@
+{
+  "title": "A ferry landing: river water lapping the timber piles",
+  "at": {
+    "blocks": [
+      "base:ferry_yards",
+      "base:ferry_meet",
+      "base:ferry_coldacre"
+    ]
+  },
+  "sound": "sounds/place_river_wharf.wav",
+  "gain_db": -9.0,
+  "full_within": 24.0,
+  "reach": 75.0,
+  "where": "above"
+}

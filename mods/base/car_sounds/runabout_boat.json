@@ -1,0 +1,21 @@
+{
+  "name": "Inboard V8",
+  "engine": "sounds/inboard_v8.wav",
+  "engine_rpm": 2640,
+  "idle_rpm": 720,
+  "redline_rpm": 4800,
+  "revs": "throttle",
+  "gears": [
+    22
+  ],
+  "engine_gain_db": -3,
+  "engine_reach": 14.0,
+  "horn": "sounds/horn.wav",
+  "horn_gain_db": -1,
+  "crash": [
+    "sounds/crash_1.wav",
+    "sounds/crash_2.wav"
+  ],
+  "crash_heavy": 10,
+  "crash_gain_db": -2
+}

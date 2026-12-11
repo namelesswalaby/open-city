@@ -1,0 +1,20 @@
+{
+  "name": "Tiller outboard",
+  "engine": "sounds/tiller_skiff.wav",
+  "engine_rpm": 3000,
+  "idle_rpm": 950,
+  "redline_rpm": 5400,
+  "revs": "throttle",
+  "gears": [
+    12
+  ],
+  "engine_gain_db": -5,
+  "engine_reach": 9.0,
+  "horn": "",
+  "crash": [
+    "sounds/crash_1.wav",
+    "sounds/crash_2.wav"
+  ],
+  "crash_heavy": 9,
+  "crash_gain_db": -3
+}
