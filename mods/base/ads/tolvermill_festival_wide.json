@@ -1,0 +1,9 @@
+{
+  "picture": "posters/tolvermill_festival_wide.png",
+  "fits": "wide",
+  "weight": 2,
+  "off": [
+    "base:fair_wide"
+  ],
+  "what": "Tolvermill River and Boat Festival, 10 days on the mill pond"
+}
