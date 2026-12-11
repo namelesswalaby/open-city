@@ -34,10 +34,10 @@
     ],
     "on_again": "walaby, 2026-12-09, afternoon: \"we're supposed to be stayin in the budget\"; the share was off since 2026-12-06 (city QC) and the week ran at about 22% a day (37% to 60% in 25 h)",
     "off_until": {
-      "name": "the week at 90% (walaby, 2026-12-09 18:49)",
-      "week_pct": 90
+      "name": "the week at 98% (walaby, 2026-12-10 20:38)",
+      "week_pct": 98
     },
-    "off": "walaby, 2026-12-09 18:49: \"lets go flat out\" (asked: flat out to 90%, then hold until the Saturday reset; the rest is for his personal assistant)"
+    "off": "walaby, 2026-12-09 18:49: \"lets go flat out\" (then to 90%, the rest kept for his personal assistant); 2026-12-10 20:38: to 98%, \"my personal assistant moved to Gemini, so no Claude reserve is needed\""
   },
   "models": [
     "fable",
