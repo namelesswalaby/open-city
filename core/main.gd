@@ -1168,6 +1168,10 @@ func _ready() -> void:
 			var friend_tool: Node = load("res://tools/friend_hurt.gd").new()
 			add_child(friend_tool)
 			friend_tool.run(self, "guest" if arg.contains("=") else "")
+		elif arg == "--bodyfound" or arg == "--bodyfound=guest":         # check: a body in the street is found (tools/body_found.gd, docs/people.md Job 5; =guest both halves), then quit
+			var body_tool: Node = load("res://tools/body_found.gd").new()
+			add_child(body_tool)
+			body_tool.run(self, "guest" if arg.contains("=") else "")
 		elif arg == "--bumps" or arg.begins_with("--bumps="):         # development tool: walking into people, a nudge; running, down; and how they answer (tools/bumps.gd, item 214; =guest), then quit
 			var bumps_tool: Node = load("res://tools/bumps.gd").new()
 			add_child(bumps_tool)

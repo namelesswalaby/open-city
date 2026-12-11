@@ -415,7 +415,7 @@ The rest, in order; Claudia writes each out when the one before lands:
 4. **A friend hurt is answered** (`friend_hurt`; needs 2 for a person who did it). **Built in Iteration 614**
    (`tools/friend_hurt.gd`): fight, flee and
    call, or `help` (kneel). Check: a party of three, one struck, each of the three answers.
-5. **A body in the street** (`body_found`): gather, call, film, kneel; at most six a body.
+5. **A body in the street** (`body_found`). **Built in Iteration 615** (`tools/body_found.gd`): gather, call, film, kneel; at most six a body.
 6. **The errand slot, and its first three**: "Looks in a shop", "Stands about", "Carries shopping
    home". Check: by the hour, in and out, frightened out through the doorway, `give_up` works.
 7. **Barks** (`talk/barks.json`), on every machine in earshot, rate held.

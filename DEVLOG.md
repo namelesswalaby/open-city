@@ -65668,6 +65668,50 @@ covered by the same line as a party but were not staged by the check, which uses
 
 **Backlog.** Unchanged; the list is `NOW.md`.
 
+## Iteration 615 (2026-12-11 06:26): a body in the street is found: kneel, run, call, film, gather (item 452)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `docs/people.md` Job 5, built as sections 4 and 11 have it. `mods/base/people/reactions.json` gains
+the event `body_found`: a body lying still (under 0.3 m/s) is found once nothing dangerous has happened near it
+for 10 s (`quiet`: no shot heard within 30 m, nobody fighting within 15 m; the death itself starts the count).
+Then at most 6 (`most`) of the people within 12 m in a clear line are told, once, those who knew them first and
+then the nearest: one who knew them `help`s (kneels by the body, 12 to 18 s); nerve under 0.25 `flee`s; the
+first of the rest `call`s (a row's new key `most`: 1 a body), walking to 4 m with the phone up, the call 4 s
+later; a share under 0.3 `film`s from 5 m (pose `film`); a share under 0.8 `gather`s in a ring at 4 m and
+watches; the rest walk on. Each goes back to their way when the row's seconds are up, or at once when frightened,
+angered or a gun is held on them. A body somebody is round is kept 30 s past its `corpse_time` (`keeps_body`), so
+it does not vanish in front of the crowd. The call is the event `body_reported {entity, body, by, by_who}` for
+mods, and `crowd_called` (heat) only about a player who did it: a call about a person still waits for the
+police's design, as in Jobs 2 and 4. `core/reactions.gd`: `answer()` takes the answers already `given`, for a
+row's `most`; made fault `--body-break=blind`. `core/npc.gd`: `killed_by`, `killed_by_who`, `_body_poll` (the
+body, twice a second, host), `body_found` (the finder), `_found_step` and `_corpse_due`. Event `person_reacted`
+with `event: "body_found"`. Before this people walked past a body. A README line in `mods/base/npcs/README.md`.
+
+A new check, `tools/body_found.gd` (`-- --host --bodyfound`, and `=guest` for both halves; `body_found` and
+`body_found_guest` in `tools/sweep.json`).
+
+**Verified.** `python3 tools/check.py load body_found body_found_guest`: load PASS (389 `DUMP` lines, exit 0),
+`BODYFOUND: PASS` (17 lines): the player kills one alone, ten people stand near afterwards; a shot 5 s after
+the death put the finding off (nobody at 14.1 s), they answered 10.4 s after the shot; six answered, no more;
+the friend, the furthest of them, knelt by the body; the timid ran; one called from 3.5 m with the phone up
+(one `body_reported`, one `crowd_called` about the player); one filmed from 4.5 m; two gathered within 0.5 m of
+the 4 m ring; the seventh and eighth nearest, one behind a wall and one 20 m off did nothing; the body was still
+there past its 20 s; all went back to their way 8 s after. `body_found_guest`: PASS, the guest saw somebody
+filming. With `--break` (`--body-break=blind`): FAIL (11). Run beside it, as the code they share could move
+them: `friend_hurt`, `harm`, `crowd_fight`, `mood`, `aimed`, `together`, `brawl`: PASS, 7 of 7. The guest run
+failed once, for a reason found before it was rerun: with a guest near, moods wake and people shift before the
+body is found, so the one the check had placed nearest was not; the code's rule (nearest first) held. The check
+now takes the caller and filmer by their answer (both have a filming share, whichever is nearer calls).
+
+**Not verified.** How the poses look (stand-ins; judged on the PC). The stand-off distances are 0.5 m short of
+the row's (the walk stops within 0.5 m of the place). A body in a real street at a busy hour: the check stages
+it on a floor of its own; whether six round a body reads right against the bar is walaby's to play. A shot
+fired far off but heard (beyond 30 m) does not hold the finding off; nor does a player standing over the body
+with a gun, unless they fire.
+
+**Backlog.** Unchanged; the list is `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

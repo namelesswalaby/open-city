@@ -10,13 +10,14 @@ extends RefCounted
 ## household, neighbour, workmate, party; "any" in a row is any of them). A key `facts` lacks fails a condition on it.
 ## Made faults: --aimed-break=first (the first answer always wins) and --aimed-break=blind (nobody is
 ## told an aim: core/npc.gd), for tools/aimed.gd; --friend-break=blind (nobody is told a friend was hurt), for
-## tools/friend_hurt.gd.
+## tools/friend_hurt.gd; --body-break=blind (nobody finds a body), for tools/body_found.gd.
 
 const People := preload("res://core/people.gd")
 
 static var break_first := OS.get_cmdline_user_args().has("--aimed-break=first")
 static var break_blind := OS.get_cmdline_user_args().has("--aimed-break=blind")
 static var break_friend := OS.get_cmdline_user_args().has("--friend-break=blind")     # nobody is told a friend was hurt (core/npc.gd; tools/friend_hurt.gd)
+static var break_body := OS.get_cmdline_user_args().has("--body-break=blind")         # nobody finds a body (core/npc.gd; tools/body_found.gd)
 
 static func event(name: String, kind_table: Dictionary = {}) -> Dictionary:
 	if kind_table.get(name) is Dictionary:
@@ -25,8 +26,12 @@ static func event(name: String, kind_table: Dictionary = {}) -> Dictionary:
 	return e if e is Dictionary else {}
 
 
-static func answer(name: String, facts: Dictionary, kind_table: Dictionary = {}) -> Dictionary:
+## `given`: how many have given each answer ("do" -> count) to this one event; a row whose "most" is
+## reached is passed over (body_found's one caller).
+static func answer(name: String, facts: Dictionary, kind_table: Dictionary = {}, given: Dictionary = {}) -> Dictionary:
 	for row in event(name, kind_table).get("answers", []):
+		if row is Dictionary and row.has("most") and int(given.get(str(row.get("do", "")), 0)) >= int(row["most"]):
+			continue
 		if row is Dictionary and (break_first or conditions_met(row, facts)):
 			return row
 	return {}

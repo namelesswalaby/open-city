@@ -208,6 +208,21 @@ var _help_t := 0.0
 var _help_friend := false        # host: helping one they know who was hurt (friend_hurt), for at most _help_left seconds
 var _help_left := 0.0
 var friend_answer := ""          # host: how they last answered one they know being hurt (reactions.json "friend_hurt"; for checks)
+# A body found (docs/people.md Job 5; reactions.json "body_found"; tools/body_found.gd). Host only.
+var killed_by := 0               # host: the player who killed them (0: none, or a person: killed_by_who)
+var killed_by_who := 0           # host: the person who killed them
+var body_told := false           # host, a body: those near have been told it is lying there (once)
+var _quiet_since := 0.0          # host, a body: when the last danger near it was (its death, a fight)
+var _body_look := 0.0
+var _keep_until := 0.0           # host, a body: kept till then though corpse_time is up (people round it)
+var found_answer := ""           # host: how they last answered a body found (for checks)
+var _found_do := ""              # host: "call", "film" or "gather" while at it ("" for none)
+var _found_body: Node3D = null
+var _found_spot := Vector3.ZERO
+var _found_left := 0.0
+var _found_walk := 0.0
+var _found_there := false
+var _found_call := -1.0          # seconds till the call goes in ("call"), -1 for none
 var _friend_said: Dictionary = {}    # host: who did it ("p<peer>" or "w<person>") -> when they last answered them ("again_after")
 var _crawl_from := Vector3.ZERO
 
@@ -969,6 +984,11 @@ func _physics_process(delta: float) -> void:
 			return
 	if party != "" and scared > 0.0 and multiplayer.is_server():
 		_party_over()              # a fright scatters them: each runs by their own nerve, the party is over
+	if dead and multiplayer.is_server() and not body_told and holder == 0 and robot.is_empty():
+		_body_look -= delta          # a body lying still, the danger gone: found (Job 5), twice a second
+		if _body_look <= 0.0:
+			_body_look = 0.5
+			_body_poll()
 	if not multiplayer.is_server() or holder != 0 or freeze or dead:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
@@ -1046,6 +1066,9 @@ func _physics_process(delta: float) -> void:
 		_aimed_poll()
 	if hands_up > 0.0 and (angry > 0.0 or scared > 0.0):
 		_hands_down(false)
+
+	if _found_do != "" and _found_step(delta, flat):
+		return                     # round a body found: a call, filming it, or in the ring (Job 5)
 
 	if angry > 0.0:                # after whoever hit them
 		_fight(delta, flat, pace)
@@ -3152,10 +3175,158 @@ func _die(by: int, by_who: int = 0) -> void:
 	dead = true
 	health = 0.0
 	_topple()
+	killed_by = by
+	killed_by_who = by_who
+	_quiet_since = Time.get_ticks_msec() / 1000.0
+	_found_end()
 	Hooks.emit("npc_killed", {"entity": self, "by": by, "by_who": by_who})
 	if multiplayer.is_server():
 		_alarm()
-	get_tree().create_timer(corpse_time).timeout.connect(queue_free)
+	get_tree().create_timer(corpse_time).timeout.connect(_corpse_due)
+
+
+## The body's time is up: cleared away, unless people are still round it (body_found's "keeps_body").
+func _corpse_due() -> void:
+	var left := _keep_until - Time.get_ticks_msec() / 1000.0
+	if left > 0.0 and is_inside_tree():
+		get_tree().create_timer(left).timeout.connect(_corpse_due)
+	else:
+		queue_free()
+
+
+## A body (host; docs/people.md Job 5; reactions.json "body_found"): once it lies still and nothing
+## dangerous has happened near it for "quiet" seconds (no shot heard within "shots_within" metres, nobody
+## fighting within "danger_within"), the "most" people within "within" metres in a clear line, those who
+## knew them first and then the nearest, are told, once (body_found). Made fault --body-break=blind.
+func _body_poll() -> void:
+	if Reactions.break_body:
+		return
+	var ev := Reactions.event("body_found")
+	if ev.is_empty():
+		body_told = true
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var quiet := float(ev.get("quiet", 10.0))
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if not o.dead and (o.angry > 0.0 or o.breaking == "fight" or o.breaking == "berserk") and o.global_position.distance_to(global_position) < float(ev.get("danger_within", 15.0)):
+			_quiet_since = now
+	for shot in Mood._shots:
+		if (shot[0] as Vector3).distance_to(global_position) < float(ev.get("shots_within", 30.0)) and Mood.now() - float(shot[1]) < quiet:
+			return
+	if now - _quiet_since < quiet or linear_velocity.length() > float(ev.get("still_below", 0.3)):
+		return
+	body_told = true
+	var space := get_world_3d().direct_space_state
+	var near: Array = []
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other.dead or other.downed or other.legless or other.knocked > 0.0 or other.holder != 0 or other.aboard != "" or other.sitting or not other.robot.is_empty():
+			continue
+		if other.angry > 0.0 or other.scared > 0.0 or other.hands_up > 0.0 or other._helping != null or other._found_do != "" or other.breaking != "":
+			continue
+		var d: float = other.global_position.distance_to(global_position)
+		if d > float(ev.get("within", 12.0)):
+			continue
+		if bool(ev.get("sight", true)):
+			var q := PhysicsRayQueryParameters3D.create(other.global_position + Vector3.UP * 0.7, global_position + Vector3.UP * 0.3, 1, [get_rid(), other.get_rid()])
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and hit.collider is StaticBody3D:
+				continue
+		var knows: String = "party" if party != "" and other.party == party else People.knows(person, other.person)
+		near.append([0 if knows != "" else 1, d, other, knows])
+	near.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var given := {}
+	for i in mini(near.size(), int(ev.get("most", 6))):
+		var did: String = near[i][2].body_found(self, near[i][3], given)
+		given[did] = int(given.get(did, 0)) + 1
+	if not near.is_empty():
+		_keep_until = now + float(ev.get("keeps_body", 30.0))
+
+
+## Told a body lies near (`knows`: how they knew them, "" for a stranger): the first answer of the
+## table they fit, `given` the answers already given to this body ("most"). Returns the answer.
+func body_found(dead_one: Node3D, knows: String, given: Dictionary) -> String:
+	var share := (Figure.number_for(person, "share") % 1000) / 999.0
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
+		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
+	var row := Reactions.answer("body_found", facts, _kind_reactions, given)
+	var answer := str(row.get("do", "nothing"))
+	if answer == "flee" and not flees:
+		answer = "gather"
+	found_answer = answer
+	sleeping = false
+	match answer:
+		"help":
+			_helping = dead_one
+			_help_t = 0.0
+			_help_friend = true
+			_help_left = _span(row.get("secs", [12, 18]), share)
+			watching = 0.0
+		"flee":
+			Hooks.emit("npc_scared", {"entity": self, "from": dead_one.global_position})
+			scared = randf_range(4.0, 6.0) * (1.5 - nerve)
+			_danger = dead_one.global_position
+			_haven = null
+			watching = 0.0
+			reaction = "fled"
+		"call", "film", "gather":
+			var away: Vector3 = global_position - dead_one.global_position
+			away.y = 0.0
+			if away.length() < 0.1:
+				away = Vector3.FORWARD
+			_found_do = answer
+			_found_body = dead_one
+			_found_spot = dead_one.global_position + away.normalized() * float(row.get("from", 4.0))
+			_found_left = _span(row.get("secs", [10, 16]), share)
+			_found_walk = 0.0
+			_found_there = false
+			_found_call = float(row.get("calls", 4.0)) if answer == "call" else -1.0
+			watching = 0.0
+	Hooks.emit("person_reacted", {"entity": self, "event": "body_found", "do": answer, "by": dead_one.killed_by, "by_who": dead_one.killed_by_who, "body": dead_one})
+	return answer
+
+
+## Round a body found (host): walk to their place in the ring, then stand facing it (pose "film" or
+## "phone"; the call goes in "calls" seconds after they get there). False once it is over.
+func _found_step(delta: float, flat: Vector3) -> bool:
+	var b := _found_body
+	_found_left -= delta
+	if _found_left <= 0.0 or b == null or not is_instance_valid(b) or scared > 0.0 or angry > 0.0 or hands_up > 0.0 or breaking != "":
+		_found_end()
+		return false
+	if not _found_there:
+		_found_walk += delta
+		if not _go_to(_found_spot, 0.5, walk_pace(), flat, delta) and _found_walk < 10.0:
+			return true
+		_found_there = true
+	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+	var look := b.global_position - global_position
+	if Vector2(look.x, look.z).length() > 0.2:
+		angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
+	_stuck = 0.0
+	pose = "film" if _found_do == "film" else ("phone" if _found_do == "call" else "")
+	if _found_call >= 0.0:
+		_found_call -= delta
+		if _found_call < 0.0:
+			called = true
+			Hooks.emit("body_reported", {"entity": self, "body": b, "by": b.killed_by, "by_who": b.killed_by_who})
+			if b.killed_by != 0:
+				_call_about = b.killed_by
+				_watch_at = b.global_position
+				Hooks.emit("crowd_called", {"entity": self, "by": b.killed_by, "at": b.global_position})
+	return true
+
+
+func _found_end() -> void:
+	if _found_do == "":
+		return
+	if pose == "film" or pose == "phone":
+		pose = ""
+	_found_do = ""
+	_found_body = null
+	_found_call = -1.0
+	if not dead:
+		_rejoin()
 
 
 func _upright(on: bool) -> void:
