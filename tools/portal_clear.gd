@@ -9,7 +9,11 @@ extends Node
 ##          pavement (ways.paved_at) or within a square street's half width (city.on_road, ROAD_HALF)
 ## Made faults: --portal-clear-break=hole (the hole put back over the box's roof, +Z, streets and all, as before
 ## item 460: hole FAILs where a street runs over the tunnel); --portal-clear-break=short (core/lines.gd's slot only
-## the portal's `reach` long, as before item 460: the ground pulled up across the approach stands in the bore, bore FAILs).
+## the portal's `reach` long, as before item 460: the ground pulled up across the approach stands in the bore, bore FAILs);
+## --portal-clear-break=round (core/ways.gd's open stretch ends round at a portal, as before item 474: it digs the land over
+## the box's roof down into the bore, bore FAILs at (557, -31)); --portal-clear-break=ground (item 474: a slab named Ground
+## stood across the mouth, 5 m out, the 0.614 fault's shape; bites at any portal, clear ground or not, so the bore's rays
+## are shown to see ground where no street runs).
 ## --portal-clear-survey prints the land over the rail's floor across the bore, every 4 m from +20 to -60.
 ## Ends with PORTAL_CLEAR: PASS or PORTAL_CLEAR: FAIL; each portal's verdicts on PORTAL lines.
 
@@ -82,6 +86,21 @@ func _portal(p: Dictionary, lines, ways, city: Node) -> void:
 		me.global_position = near
 		me.velocity = Vector3.ZERO
 		await get_tree().physics_frame
+	if OS.get_cmdline_user_args().has("--portal-clear-break=ground"):
+		var slab := StaticBody3D.new()
+		var holder := Node3D.new()
+		holder.name = "PortalClearBreak"
+		main.add_child(holder)
+		slab.name = "Ground"
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(8.0, 6.0, 1.0)
+		shape.shape = box
+		slab.add_child(shape)
+		holder.add_child(slab)
+		slab.global_transform = Transform3D(ox.basis, ox * Vector3(0, 2.0, -5.0))
+		for i in 3:
+			await get_tree().physics_frame
 	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
 	if OS.get_cmdline_user_args().has("--portal-clear-survey"):
 		print("SURVEY %s: right (%.2f, %.2f), into (%.2f, %.2f), floor %.2f; each: land/base over the floor, r way s square street t rail" % [tag, xf.basis.x.x, xf.basis.x.z, xf.basis.z.x, xf.basis.z.z, xf.origin.y])

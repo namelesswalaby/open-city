@@ -66052,6 +66052,22 @@ The billboard held in Windows 226 is discarded at walaby's word, and a redrawn o
 
 **Backlog.** Unchanged; item 473 done.
 
+## Iteration 629 (2026-12-11 12:31): the rail's open stretch ends square at a tunnel portal, and portal_clear looks at both portals (item 474)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby said yes to item 460's `[ask]` (2026-12-11 11:43), on one condition: the square end is made only at portals.
+- `core/ways.gd`: item 460's saved patch, applied as it was (about 20 lines). An open stretch of a line pulls the land down to its floor with a round end. Where the stretch meets an `under` stretch, its end is now square: the pull stops `PORTAL_CAP` (2 m) short of the headwall, inside the portal's hole, and nothing past that end is pulled. `shape_from` skips a rail segment past a capped end. A deck's ends and every way's ends are as before.
+- **The count, before applying it**: the patch changes only an open stretch's end whose neighbour in the line's `lie` is `under`. On the maps in `mods/*/maps/` that is **2 ends**, both on the Ditch Line in `region.json`: the end of `open 0-50` at (-280, 100) and the start of `open 98-140` at (557, -31). Both are tunnel portals. `quarry_line` has only open and deck stretches, and `megacorp_wendwater` is under all the way. `city.json` has no lines, and no road's end is touched. So nothing needed narrowing.
+- Made fault `--portal-clear-break=round` (in `ways.gd`): the round end, as before.
+- `tools/portal_clear.gd`: a made fault that bites on clear ground, `--portal-clear-break=ground`. It stands a slab named Ground across the mouth, 5 m out, which is the shape of the 0.614 fault.
+- `tools/sweep.json`: `portal_clear` (at (-280, 100)) gains `=ground` in its break. A new check, `portal_clear_east`, at (557, -31), breaks with `=ground` and `=round`. Its row is in `docs/testing_catalog.md`.
+
+**Verified.** `load` PASS (389 `DUMP`, exit 0). `ways` PASS (16 verdicts). `portal_clear` PASS at (-280, 100): 24 of 24 rays, 37 of 37 of the hole's squares on no street. **`portal_clear_east` PASS at (557, -31)**, which was red before: Ground at z +8.1. With `--break` both FAIL: the slab is hit at z -4.5 to -5.6 (12 of 24 and 11 of 24 rays clear). `=round` alone at (557, -31) FAILs as before the patch, with Ground at z +8.1 (h 2.5) and 23 of 24 rays clear. That shows the square end is what turned it green. `lines` fails the same six verdicts it failed before (walls, kept, holes, mouth, unchanged above, cost: Iterations 619 and 620). "The way down" passes.
+
+**Not verified / not done.** `=round` does not bite at (-280, 100). The earthwork fill holds the land there, so the round end left no ground in the bore even before (Iteration 620). The street's height over the box at (557, -31) was not measured in the game, only the bore's rays. The look at both mouths is walaby's to judge on the PC.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

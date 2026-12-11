@@ -267,6 +267,8 @@ var _shape_grid: Dictionary = {}     # square -> _grid's buckets with the rails'
 var lines_road := OS.get_cmdline_user_args().has("--lines-break=road")   # made fault: the lines laid as ways, into the road graph (tools/lines.gd's "not a road" must FAIL)
 var lines_land_off := OS.get_cmdline_user_args().has("--lines-break=land")   # made fault: the land not shaped to the lines (tools/lines.gd's "floor" must FAIL)
 const Lines := preload("res://core/lines.gd")
+const PORTAL_CAP := 2.0            # item 460: an open stretch's pull on the land stops this short of a portal's headwall
+var portal_round := OS.get_cmdline_user_args().has("--portal-clear-break=round")   # made fault: the round end, as before item 460 (tools/portal_clear.gd's bore must FAIL)
 const RAIL_PULL := 1.0 / OUTRANKS   # a rail's pull on the land counts for less than any way's: where a road on the land
                                      # meets a line's trench (the map's fault: it should cross on a deck the trench's
                                      # whole width), the road keeps its ground and the bed is buried there, not the road
@@ -316,13 +318,27 @@ func _lay_lines(recs) -> void:
 		var look: Dictionary = form.get("look", {}) if form.get("look") is Dictionary else {}
 		var run: PackedVector3Array = line["run"]
 		var edges_flat := flat_strip(run, 1.0, false)      # (across at each place, mitred: [left, right])
-		for span: Array in line["lie"]:
+		var lie: Array = line["lie"]
+		for si in lie.size():
+			var span: Array = lie[si]
 			if span[0] == "under":
 				continue
 			var deck: bool = span[0] == "deck"
 			for n in range(int(span[1]), int(span[2])):
 				var a: Vector3 = run[n]
 				var b: Vector3 = run[n + 1]
+				# Item 460: an open stretch's end at a portal is square, not round: its pull stops PORTAL_CAP short
+				# of the headwall (inside the portal's hole), so the land over the buried box is never dug out.
+				var cap := 0
+				var sa := a
+				var sb := b
+				if not deck and not portal_round:
+					if n == int(span[1]) and si > 0 and lie[si - 1][0] == "under":
+						cap |= 1
+						sa = a.move_toward(b, PORTAL_CAP)
+					if n + 1 == int(span[2]) and si + 1 < lie.size() and lie[si + 1][0] == "under":
+						cap |= 2
+						sb = b.move_toward(a, PORTAL_CAP)
 				# Open: in a cut where the land stands over the floor anywhere along it (a bank of
 				# CUT_BANK and walls), else on the land or a bank (BLEND), as a way is.
 				var cut := false
@@ -336,8 +352,8 @@ func _lay_lines(recs) -> void:
 				var ac1: Vector3 = (edges_flat[n + 1][1] - edges_flat[n + 1][0]) * 0.5
 				rail.append({"line": name, "at": n, "a": a, "b": b, "deck": deck, "cut": cut, "half": half, "levelled": half + LEVEL,
 					"ac0": ac0, "ac1": ac1, "look": look})
-				_shape_seg.append(PackedFloat32Array([a.x, a.z, b.x, b.z, a.y, b.y, half + LEVEL, 1.0 if deck else 0.0, RAIL_PULL,
-						CUT_BANK if cut else BLEND]))
+				_shape_seg.append(PackedFloat32Array([sa.x, sa.z, sb.x, sb.z, sa.y, sb.y, half + LEVEL, 1.0 if deck else 0.0, RAIL_PULL,
+						CUT_BANK if cut else BLEND, cap]))
 				var pa := Vector2(a.x, a.z)
 				var pb := Vector2(b.x, b.z)
 				var reach := half + LEVEL + BLEND
@@ -866,6 +882,8 @@ static func shape_from(g: Array, segs, cs: float, k: Vector2i, x: float, z: floa
 		var dz := s[3] - s[1]
 		var far2 := dx * dx + dz * dz
 		var along := ((x - s[0]) * dx + (z - s[1]) * dz) / far2
+		if s.size() > 10 and ((along < 0.0 and int(s[10]) & 1) or (along > 1.0 and int(s[10]) & 2)):
+			continue                     # (item 460: a rail's square end at a portal: nothing past it)
 		var t := clampf(along, 0.0, 1.0)
 		var ox := x - s[0] - dx * t
 		var oz := z - s[1] - dz * t
