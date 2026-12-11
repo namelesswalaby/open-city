@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 446: People, Job 13: a guest is sent only the people near them (walaby, 2026-12-10 20:38, the pre-reset s ... · the files its item names · since 2026-12-10 22:58
 
 ## Queue for the Mac (Claudia), in order
 
@@ -74,7 +73,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-446. [bea] **People, Job 13: a guest is sent only the people near them** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 9: "Build `docs/people.md` Job 13: Per-player network distance filtering (`MultiplayerSynchronizer` per-guest visibility with 155/175 m hysteresis + guest snap-on-reenter in `core/net_body.gd` while keeping `EntitySpawner` parity intact, plus `tools/net_interest.gd` host+guest check; `staging/gemini_sprint_pack_2.md` Item I)."). `docs/people.md` is the design; `staging/gemini_sprint_pack_2.md` Item I is where it joins the code. `guestsees`, `stillguest` and `crowd_cap` guard what this could break: run them. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
 440. [sonnet medium] **The person card pins on a tap** (walaby, 2026-12-10 20:43: "trim it to part (a) ONLY - tap-to-pin `[I]` on the existing Quick Card (`30 m` pin, switch on tap, `45 m` / `Esc` / vehicle / death unpin, keeping `hold` backwards-compatible for `tools/card.gd`) - and switch 440 to `[sonnet medium]`"; from Batch A item 5 of `staging/queue_batch.md`; last in the queue, after 446). Today the card (`core/person_card.gd`) is up only while the "who" control is held, and a long card on somebody walking is hard to read (his play of 0.593). **The whole item**: a tap on the control pins the card to the person looked at, within 30 m; a tap on another person switches to them; a tap on nobody, Esc (the card closes before the options open), 45 m, getting into a vehicle or dying lets go. The card shows what it shows today, nothing more. `person_card.hold` still works as it does, so every verdict of `tools/card.gd` passes untouched. `staging/v0595_verified_patches.md` Section 5, its "Pin toggle" part only, says where it joins the code: read from the source mirror, not run; where it and the code disagree the code wins. **Not here**: `Tab`, a second layer, tabs, any new field in `card_for` (back in parked item 435). **Done** when a check that fails on today's code shows the pin, the switch and each way of letting go, on the host and on a guest. Stay inside 80 turns; say what is left.
 
