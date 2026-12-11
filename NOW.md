@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 464: Downtown's physics scripts take 10 to 15 ms a step, with single steps of 70 to 474 ms (walaby's lag ... · the files its item names · since 2026-12-11 10:55
 
 ## Queue for the Mac (Claudia), in order
 
@@ -50,7 +49,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-464. [opus] **Downtown's physics scripts take 10 to 15 ms a step, with single steps of 70 to 474 ms** (walaby's lag report of 0.614, 2026-12-11 06:46: a 17 minute play, 60 Hz with vsync; a play fault, so it does not wait; queued from the PC's chat) Median `step_scripts_ms` 10.2 to 15.1 ms downtown and in the Yards against 4.5 ms in open country, so the game runs 21 to 25 fps catching up with several steps a frame; and single steps of 70 to 474 ms of scripts standing still at (-220.6, 41.8), at 0 km/h with 0 squares waiting. **Measure first, one piece**: per-system microseconds of `_physics_process` (`mods/base/scripts/ambient.gd`'s cars and walkers, `core/npc.gd`, the trains, `buses.gd`, `core/vehicle.gd`, `core/city.gd`) in `tools/frame_marks.gd` and `core/lag_recorder.gd`, costing nothing when off, read headless at downtown (0, 0), the Yards (-800, -300) and (-220, 42); the table goes in the DEVLOG. Read `docs/lessons/what_we_missed.md` and `streaming.md` first, and add a row for what is found. Then mend **the one dearest thing** the table shows, and find what makes the 70 to 474 ms single steps (make one happen; (-220, 42) is beside the portal of items 460 and 461, which may be part of it). The aim he gives: downtown's median `step_scripts_ms` comfortably under 6.5 ms, so 60 fps holds without catching up. Say plainly how far this item got against that and what is left: each further cut is its own item, not a sweeping pass. A check that can fail holds what was won (a ceiling on the median step at downtown, said for the Mac it ran on). Verify `python3 tools/check.py load lagrec` and it.
 
 470. [bea] **Somebody fighting a person goes on hitting them after a player hits the fighter** (walaby, 2026-12-11 08:22: "Yes, both", to the review of the last 24 hours run from the PC's chat; read from the code by one reader and confirmed by a second, not seen in a run, so **make it happen first**) `core/npc.gd`: `_provoked` (about line 2365) and `_answer_bump`'s shove and fight (about 2715) set `foe = by` and leave `foe_body`; `_quarry` (about 916) returns `foe_body` first, so the fighter ignores the player; and `_blame` (about 2854) wants `foe == 0`, so their blows on the other person then carry no `by_who`: the victim does not answer, their friends are not told, and a death is written "died", not "Killed by". Clear `foe_body` where a player becomes the foe (as `go_after` and `friend_hurt`'s player branch do). A verdict in `tools/brawl.gd`, host and guest, with a made fault. Verify `python3 tools/check.py load brawl friend_hurt`.
 
