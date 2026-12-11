@@ -78,6 +78,7 @@
     {"name": "notes", "args": ["--host", "--notes"], "pass": "^NOTES: PASS"},
     {"name": "police", "core": true, "args": ["--host", "--police"], "pass": "^POLICE: PASS", "secs": 420, "break": ["--rule=base:police=0"]},
     {"name": "pursuit", "args": ["--host", "--pursuit"], "pass": "^PURSUIT: PASS", "fail": "ERROR|Parse Error", "secs": 300, "break": ["--pursuit-old"]},
+    {"name": "court", "args": ["--host", "--court"], "guest": ["--court"], "pass": "^COURT: PASS", "guest_pass": "^COURT guest: PASS", "fail": "ERROR|Parse Error|COURT FAIL|COURT: FAIL", "secs": 150, "weight": 2, "break": ["--court-break=count", "--court-break=forget", "--court-break=key", "--court-break=seven", "--court-break=others"]},
     {"name": "wanted", "args": ["--host", "--wanted"], "pass": "^WANTED: PASS", "fail": "ERROR|Parse Error|WANTED: FAIL", "secs": 360, "break": ["--rule=base:police=0"]},
     {"name": "hours", "args": ["--host", "--hours"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "break": ["--hours-steps"]},
     {"name": "hours_people", "args": ["--host", "--hours=people"], "guest": ["--hours=people"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--hours-flat"]},

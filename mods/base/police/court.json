@@ -1,0 +1,32 @@
+{
+  "_about": "Item 480: the charge sheet and the trial by machine on a bust (mods/base/scripts/police.gd; walaby, 2026-12-11). Merged into the police's settings like response.json; only the 'court' record is read for it. While a player is wanted the host counts the crimes that were witnessed, by their crime file's name, until the streak ends; on a bust at a rung from rungs[0] to rungs[1] that player's own screen shows the court terminal, then they are remanded as any bust is. Keys: on (false: the old BUSTED word instead); rungs [from, to] the rungs that get a trial; title, case, agency, charges_head, charge (a charge line: %s its name, %d its count), none (the line when nothing was counted), verdict, sentence (%d the months), remand: the terminal's lines, top to bottom, %s in case the player's number, in agency the arresting force (the rung's ladder row's name); months_each a charge's months by its name, months_other for one not listed, months_least and months_most the sentence's bounds; line_every seconds between one line and the next; shows_for seconds before it closes by itself; close_after seconds before a key or a pad's button closes it; colour, verdict_colour, back the text, the verdict's and the screen's colours; size the text's size; margin the space around it, in pixels.",
+  "court": {
+    "on": true,
+    "rungs": [1, 6],
+    "title": "UNIFIED CIVIC JUDICIAL TERMINAL  //  AUTOMATED TRIBUNAL 7",
+    "case": "CASE %s  //  DEFENDANT NOT PRESENT  //  PROCEEDING IN ABSENTIA",
+    "agency": "ARRESTING AGENCY: %s",
+    "charges_head": "CHARGES (WITNESSED):",
+    "charge": "  %-34s x%d",
+    "none": "  NO WITNESSED OFFENCE ON RECORD: RESISTING ARREST",
+    "verdict": "VERDICT: GUILTY IN ABSENTIA",
+    "sentence": "SENTENCE: %d MONTHS, SERVED BY REMAND",
+    "remand": "DEFENDANT REMANDED TO THE NEAREST POLICE STATION.  NEXT CASE.",
+    "months_each": {
+      "Assault": 6, "Breaking in": 9, "Gunfire": 3, "Hit a pedestrian": 4, "Killing an officer": 120,
+      "Murder": 60, "Trespass on a staff line": 2, "Trespass": 1, "Vandalism": 2, "Vehicle theft": 8,
+      "Destroyed a vehicle": 5
+    },
+    "months_other": 3,
+    "months_least": 1,
+    "months_most": 999,
+    "line_every": 0.15,
+    "shows_for": 8.0,
+    "close_after": 0.6,
+    "colour": "#8cf2b0",
+    "verdict_colour": "#ff5a4a",
+    "back": "#05080acc",
+    "size": 22,
+    "margin": 80
+  }
+}

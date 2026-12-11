@@ -100,8 +100,10 @@ extends Node
 ##                                    speed.) seconds 0 is the old choice, with no regard to it.
 ##     "weapon", "fire_range", "fire_every", "spread", "damage"
 ##                                    shots from a moving vehicle, at someone who is in one
+##     "court": { ... }               the charge sheet and the trial by machine on a bust (item 480): its words,
+##                                    months and timings are in mods/base/police/court.json, which says each
 ##     "wanted_words": "WANTED %d / 7", "lost_words": "out of sight: it is falling"
-##                                    the wanted line in the panel at the top left, on every player's
+##                                 the wanted line in the panel at the top left, on every player's
 ##                                    own screen; while nobody sees them and their heat is draining,
 ##                                    lost_words is added after it (P66: the line used not to say
 ##                                    whether the police had lost them)
@@ -156,9 +158,25 @@ var _tick := 0.0
 var _held: Label
 var _busted: Label
 var _busted_until := 0
+# The charge sheet (item 480): peer id -> {crime name: times}, the witnessed crimes of a wanted streak,
+# from the first until the streak ends (_forget). Host only; each player's own is shared as "charges".
+var ledger: Dictionary = {}
+var _charges_sent: Dictionary = {}
+var own_charges: Dictionary = {}     # this machine's player's sheet, as last shared
+var trial: Dictionary = {}           # the last trial shown on this machine's screen (for tools/court.gd)
+var _court: Control
+var _court_lines: Array = []         # [Label, the time it shows]
+var _court_shut_at := 0
+var _court_keys_at := 0
+# Made faults (tools/court.gd): --court-break=count (nothing counted), =forget (the sheet read after _forget:
+# empty), =seven (a trial at every rung), =key (a key or button leaves it open), =others (everybody's trial shown).
+var break_court := ""
 
 
 func _ready() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--court-break="):
+			break_court = a.get_slice("=", 1)
 	var crimes: Dictionary = Mods.data("crimes")
 	for id in crimes:
 		Hooks.on(str(crimes[id].get("event", "")), _on_crime.bind(crimes[id]))
@@ -220,6 +238,11 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 		heat[by] = minf(float(response["heat_most"]), float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
+	if break_court != "count":
+		var sheet: Dictionary = ledger.get(by, {})
+		var kind := str(crime.get("name", crime.get("event", "?")))
+		sheet[kind] = int(sheet.get(kind, 0)) + 1
+		ledger[by] = sheet
 	Hooks.emit("crime_committed", {"by": by, "crime": crime, "heat": heat[by]})
 
 
@@ -469,6 +492,7 @@ func _forget(peer) -> void:
 	heat.erase(peer)
 	arrest.erase(peer)
 	lost.erase(peer)
+	ledger.erase(peer)
 
 
 func _physics_process(delta: float) -> void:
@@ -630,11 +654,33 @@ func _able(o) -> bool:
 func _bust(main: Node, peer: int, p: Node) -> void:
 	stats["busts"] += 1
 	stats["when"].append("arrest %.1f s" % (Time.get_ticks_msec() / 1000.0))
+	# The rung and the sheet are read before _forget wipes them (the PC's warning, 2026-12-11 12:58).
+	var rung := level_of(peer)
+	var sheet: Dictionary = ledger.get(peer, {}).duplicate()
 	_forget(peer)
+	if break_court == "forget":
+		sheet = ledger.get(peer, {}).duplicate()
 	p.teleport.rpc_id(peer, main.come_back_at(peer, "busted"))     # (a hook, a home, or the map's spawn)
 	Modes.announce("Player %d was caught by the police" % peer)
-	Net.share("busted", {"id": peer, "n": stats["busts"]})
+	var told := {"id": peer, "n": stats["busts"], "rung": rung}
+	var court: Dictionary = response.get("court", {}) if response.get("court") is Dictionary else {}
+	var rungs: Array = court.get("rungs", [1, 6])
+	if bool(court.get("on", false)) and (break_court == "seven" or (rung >= int(rungs[0]) and rung <= int(rungs[1]))):
+		told["agency"] = str(row_of(rung).get("name", ""))
+		told["charges"] = sheet
+		told["months"] = sentence_of(sheet)
+	Net.share("busted", told)
 	Hooks.emit("player_busted", {"id": peer})
+
+
+## The months a sheet earns (court.json's months_each, months_other, months_least, months_most).
+func sentence_of(sheet: Dictionary) -> int:
+	var court: Dictionary = response.get("court", {}) if response.get("court") is Dictionary else {}
+	var each: Dictionary = court.get("months_each", {})
+	var months := 0
+	for kind in sheet:
+		months += int(each.get(kind, court.get("months_other", 0))) * int(sheet[kind])
+	return clampi(months, int(court.get("months_least", 0)), int(court.get("months_most", 999)))
 
 
 func _manage_units(main: Node, strength: float) -> void:
@@ -1134,12 +1180,16 @@ func _share_levels() -> void:
 	if holds != _arrest_sent:
 		_arrest_sent = holds.duplicate()
 		Net.share("arrest", holds)
+	# Each wanted player's charge sheet (item 480): sent when it changes; each machine reads its own.
+	if ledger != _charges_sent:
+		_charges_sent = ledger.duplicate(true)
+		Net.share("charges", _charges_sent)
 
 
 ## Runs on every player's machine: this player's own wanted level, an officer's hold on
 ## them, and being caught.
 func _on_shared(key: String, value) -> void:
-	if key != "heat" and key != "arrest" and key != "busted" and key != "heat_lost":
+	if key != "heat" and key != "arrest" and key != "busted" and key != "heat_lost" and key != "charges":
 		return
 	var main := get_tree().current_scene
 	if main == null or main.get("hud") == null:
@@ -1168,12 +1218,93 @@ func _on_shared(key: String, value) -> void:
 		"arrest":
 			var part := int(value.get(own, 0))
 			_held.text = "An officer has hold of you: get away!  [%s%s]" % ["#".repeat(part), "-".repeat(4 - mini(part, 4))] if part > 0 else ""
+		"charges":
+			own_charges = (value.get(own, {}) as Dictionary).duplicate() if value is Dictionary and value.get(own) is Dictionary else {}
 		"busted":
-			if int(value.get("id", 0)) == own:
-				_busted.text = "BUSTED\n"
+			if int(value.get("id", 0)) == own or (break_court == "others" and value.has("charges")):
 				_held.text = ""
-				_busted_until = Time.get_ticks_msec() + 3000
+				own_charges = {}
+				if value.has("charges"):
+					_show_trial(main, value)
+				else:
+					_busted.text = "BUSTED\n"
+					_busted_until = Time.get_ticks_msec() + 3000
 				main.toast("Caught by the police: back to the start, patched up, your slate clean")
+
+
+## The court terminal (item 480): the charges itemised, the arresting agency, the verdict and the
+## sentence, line by line, on this player's own screen; it closes by itself (shows_for) or on a key
+## or a pad's button (after close_after). Its words, colours and timings are court.json's.
+func _show_trial(main: Node, told: Dictionary) -> void:
+	var court: Dictionary = response.get("court", {})
+	_close_trial()
+	var lines: Array = []     # [text, colour]
+	var plain := Color.from_string(str(court.get("colour", "#8cf2b0")), Color(0.55, 0.95, 0.7))
+	var red := Color.from_string(str(court.get("verdict_colour", "#ff5a4a")), Color(1.0, 0.35, 0.3))
+	lines.append([str(court.get("title", "")), plain])
+	lines.append([str(court.get("case", "%s")) % ("%d-%04d" % [int(told.get("id", 0)), int(told.get("n", 0))]), plain])
+	lines.append(["", plain])
+	lines.append([str(court.get("agency", "%s")) % str(told.get("agency", "")).to_upper(), plain])
+	lines.append([str(court.get("charges_head", "")), plain])
+	var sheet: Dictionary = told.get("charges", {})
+	var kinds: Array = sheet.keys()
+	kinds.sort()
+	for kind in kinds:
+		lines.append([str(court.get("charge", "%s x%d")) % [str(kind).to_upper(), int(sheet[kind])], plain])
+	if kinds.is_empty():
+		lines.append([str(court.get("none", "")), plain])
+	lines.append(["", plain])
+	lines.append([str(court.get("verdict", "")), red])
+	lines.append([str(court.get("sentence", "%d")) % int(told.get("months", 0)), red])
+	lines.append([str(court.get("remand", "")), plain])
+	_court = PanelContainer.new()
+	_court.name = "CourtTerminal"
+	_court.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_court.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color.from_string(str(court.get("back", "#05080acc")), Color(0.02, 0.03, 0.04, 0.8))
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		back.set_content_margin(side, float(court.get("margin", 80)))
+	_court.add_theme_stylebox_override("panel", back)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_court.add_child(column)
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "monospace"])
+	var every := float(court.get("line_every", 0.15))
+	var now := Time.get_ticks_msec()
+	_court_lines = []
+	for i in lines.size():
+		var l := Label.new()
+		l.text = lines[i][0]
+		l.add_theme_font_override("font", mono)
+		l.add_theme_font_size_override("font_size", int(court.get("size", 22)))
+		l.add_theme_color_override("font_color", lines[i][1])
+		l.visible = false
+		column.add_child(l)
+		_court_lines.append([l, now + int(i * every * 1000.0)])
+	main.hud.add_child(_court)
+	_court_shut_at = now + int(float(court.get("shows_for", 8.0)) * 1000.0)
+	_court_keys_at = now + int(float(court.get("close_after", 0.6)) * 1000.0)
+	trial = {"lines": lines.map(func(x): return x[0]), "agency": str(told.get("agency", "")), "charges": sheet.duplicate(), "months": int(told.get("months", 0)), "open": true}
+
+
+func _close_trial() -> void:
+	if _court != null and is_instance_valid(_court):
+		_court.queue_free()
+	_court = null
+	_court_lines = []
+	if not trial.is_empty():
+		trial["open"] = false
+
+
+func _input(event: InputEvent) -> void:
+	if _court == null or Time.get_ticks_msec() < _court_keys_at or break_court == "key":
+		return
+	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed):
+		_close_trial()
+		get_viewport().set_input_as_handled()
 
 
 func _text(main: Node, at: Vector2, size: int, colour: Color) -> Label:
@@ -1191,6 +1322,13 @@ func _text(main: Node, at: Vector2, size: int, colour: Color) -> Label:
 func _process(_delta: float) -> void:
 	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
 		_busted.text = ""
+	if _court != null:
+		var now := Time.get_ticks_msec()
+		for pair in _court_lines:
+			if not pair[0].visible and now >= int(pair[1]):
+				pair[0].visible = true
+		if now >= _court_shut_at:
+			_close_trial()
 
 
 func _now() -> float:

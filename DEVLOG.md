@@ -66142,6 +66142,21 @@ walaby, to the PC's chat: "Stage only the realistic commercial/transit assets ..
 
 **Backlog.** The load check's count flickering between 388 and 389 (the Mac's; said here, not queued, since it is the gate every item runs).
 
+## Iteration 632 (2026-12-11 13:19): a charge sheet and a trial by machine on a bust (item 480)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby (2026-12-11 12:44): on a bust, a brief court terminal, "GUILTY IN ABSENTIA", then remand; built under the stage-lock exception for tonight's demo. No prison: Wyrlstone is not built.
+- **The ledger** (`mods/base/scripts/police.gd`): while a player is wanted, the host counts each crime the police take (one that passed its witness test) by its crime file's `name`, from the first until the streak ends (`_forget`: a bust, death, leaving, the police switched off). It is shared as `"charges"` whenever it changes; each machine reads only its own player's.
+- **The terminal**: `_bust` now reads the rung and a copy of the sheet *before* `_forget` wipes them (the PC's warning of 12:58), and at rungs 1 to 6 shares with "busted" the arresting force (the rung's ladder row's `name`), the charges and the sentence in months. The busted player's own screen shows a full-screen terminal, line by line in a monospaced green: the tribunal's title, the case number, the arresting agency, the charges itemised with their counts, then "VERDICT: GUILTY IN ABSENTIA" and the sentence in red, then the remand. It closes by itself after 8 s, or on any key or a pad's button after 0.6 s. The player is remanded to the police station as a bust did before. At rung seven no trial is shown; with `"on": false` the old BUSTED word is shown instead.
+- **Its words, months and timings are data**: `mods/base/police/court.json` (merged into the police's settings, like `chases.json`): every line's words, months for each crime by name (murder 60, killing an officer 120, a vehicle theft 8...), the bounds, `rungs`, `line_every`, `shows_for`, `close_after`, the colours, the size and the margin.
+- **A new check, `court`** (`tools/court.gd`, host and guest, in `tools/sweep.json`): K1 the guest's trial is not on the host's screen; G1 the guest's own sheet reached it while wanted; G2 the guest's own trial (rung three, "local armed response"); C1 the ledger counted by kind; C2 the sheet was shared; C3 a bust at rung five opens the terminal with the charges, SPI, the verdict and the months; C4 the ledger goes with the streak; C5 a key closes it; C6 a pad's button closes it; C7 it closes by itself; C8 no trial at rung seven. Made faults `--court-break=count`, `=forget`, `=key`, `=seven`, `=others`.
+
+**Verified.** `load` PASS (389 `DUMP`). `court` PASS, host and guest (45 s): the guest saw `{Murder: 2, Vehicle theft: 1}` while wanted and its own trial, 128 months; the host's trial at rung five read as above with SPI. Each made fault, run on its own, FAILs its verdicts: `count` C1, C2, C3; `forget` C3 (an empty sheet, 1 month: the PC's warning was real); `key` C5, C6; `seven` C8; `others` K1 (this one through `check.py --break`, which passes all five switches at once, so the last wins; the other four were run by hand). `arrest` PASS, `wanted` PASS.
+
+**Not verified / not done.** The terminal was not looked at on a screen (the checks run headless; how it looks is the PC's to judge). The crime kinds are counted by the crime file's name as given (English, sorted by name, upper-cased); a crowd's call (`crowd_called`) raises heat but is not a charge, since the crime it reports is counted itself. At rung seven a bust can still happen today: item 479's lockdown (no arrest at seven) is not in the repository; this item only shows no trial there.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
