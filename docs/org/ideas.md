@@ -178,3 +178,8 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
   - Buildings of the river trade along the bank: old homesteads put to new use, with covered boat slips, on brick and timber foundations of wharf shops.
   - Three boats to begin with, more as it matures: a passenger river ferry, a flat-bottomed aluminium skiff, a classic wooden runabout. (A ferry and a runabout have art in `art/data/` already; whether they are these is to be checked when it is queued.)
   - It is a place, an event on the calendar and vehicles: three kinds of work, so three or more items when its time comes, the map's part one section at a time.
+- **Walaby's, one very large travel centre on the highway** (walaby, 2026-12-11 13:13, to the PC's chat: "I explicitly authorize using my handle/mascot name \"Walaby's\" in the public repo, plus logging a single massive \"Walaby's\" highway travel center destination").
+  - One place, not a chain: a destination off the motorway. What its billboard promises (`mods/base/ads/walabys_tacos_wide.json`, in the game now): kangaroo meat tacos, 80 pumps, fireworks, jerky, open 24 hours, exit 204; its mascot a cartoon wallaby.
+  - It would be the map's first filling station, which the fuel idea above wants if driving is ever to use fuel.
+  - The name is his public handle and nothing else of him; the mascot is the game's own.
+  - First view: **later**: a place, behind the stage lock; the map's lane, one block as a scene, in one section.
