@@ -1,0 +1,63 @@
+{
+  "_about": "SPI, Special Police and Investigations: the federal force at wanted rung five (mods/base/police/response.json; item 479). An armed response officer in a dark suit, with a submachine gun.",
+  "sits": 0,
+  "name": "SPI Agent",
+  "shape": "capsule",
+  "radius": 0.3,
+  "height": 1.7,
+  "mass": 70,
+  "speed": 1.6,
+  "blocks": 0.5,
+  "fights_back": 1.0,
+  "figure": "base:person",
+  "skin": "#d9a77f",
+  "build": {
+    "height": [
+      0.93,
+      1.07
+    ],
+    "width": [
+      0.9,
+      1.16
+    ]
+  },
+  "looks": {
+    "hat": [
+      "#0d0e12"
+    ],
+    "skin": [
+      "#e0b08a",
+      "#c68e62",
+      "#8d5a3b",
+      "#5e3b28",
+      "#f0c8a0"
+    ],
+    "hair": [
+      "#2a1d14",
+      "#14110f",
+      "#6b4a2b",
+      "#a8843c",
+      "#8c8c8c",
+      "#7a2f1c"
+    ],
+    "trousers": [
+      "#121419"
+    ],
+    "shoes": [
+      "#0b0b0d"
+    ]
+  },
+  "no_ambient": true,
+  "color": "#16181e",
+  "flees": false,
+  "health": 190,
+  "run_speed": 5.2,
+  "fights_with": "base:smg",
+  "strike_every": 0.28,
+  "shoots_from": 25,
+  "aim_spread": 3.8,
+  "aim_damage": 0.8,
+  "stands_blows": 80,
+  "anger_time": 30,
+  "corpse_time": 30
+}

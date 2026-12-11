@@ -28,7 +28,7 @@ extends Node
 ## neither: the victim suffers it.
 ##
 ## How they respond is data too: files in a mod's police/ folder (base's is response.json).
-##     "level_at": [1, 2, 6, 14, 26]  the heat at which each wanted level (1 to 5) begins
+##     "level_at": [1, 2, 6, 12, 20, 30, 40]  the heat at which each wanted level (1 to 7) begins (item 479: seven rungs)
 ##     "heat_most": 30                heat never goes above this
 ##     "cool": 0.15                   out of their sight, a level's worth of heat drains in 1 / cool seconds
 ##     "lose_seconds": [6, 8, 12, 18, 30]
@@ -47,6 +47,8 @@ extends Node
 ##                                    ordinary units and give chase. They are not counted in the ladder's "units".
 ##     "ladder": [ ... ]              one line per level: what is sent while a player is at it
 ##         { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" }
+##         a row's "name" says whose force it is (local police, county, SPI, the military, the Planetary
+##         Directorate: item 479); nothing reads it but the checks and a modder
 ##         a row's "androids": {"npc": id, "share": 0.5} puts that share of each crew out as that kind
 ##         instead (Megacorp's security androids, a robot kind: core/robot.gd; item 321)
 ##                                    how many vehicles in all, which kind new ones are, how many
@@ -98,13 +100,13 @@ extends Node
 ##                                    speed.) seconds 0 is the old choice, with no regard to it.
 ##     "weapon", "fire_range", "fire_every", "spread", "damage"
 ##                                    shots from a moving vehicle, at someone who is in one
-##     "wanted_words": "WANTED %d / 5", "lost_words": "out of sight: it is falling"
+##     "wanted_words": "WANTED %d / 7", "lost_words": "out of sight: it is falling"
 ##                                    the wanted line in the panel at the top left, on every player's
 ##                                    own screen; while nobody sees them and their heat is draining,
 ##                                    lost_words is added after it (P66: the line used not to say
 ##                                    whether the police had lost them)
 ##
-## A level is a whole number, 0 to 5. Stay out of sight of every unit and officer and heat
+## A level is a whole number, 0 to the number of level_at's steps (7 in the base game). Stay out of sight of every unit and officer and heat
 ## drains. Caught: heat resets and you go back to the start, healed. Killing an officer is
 ## a crime of its own (event officer_killed).
 ## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id},
@@ -138,7 +140,7 @@ var response := {
 	"ahead": {"from_speed": 9.0, "seconds": 6.0, "half_width": 30.0, "spread": 0.6, "smooth": 3.0, "in_view": 150.0},
 	"ladder": [{"units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer"}],
 	"lose_seconds": [], "sight": 0.0, "roadblock": {},
-	"wanted_words": "WANTED %d / 5", "lost_words": "out of sight: it is falling",
+	"wanted_words": "WANTED %d / 7", "lost_words": "out of sight: it is falling",
 }
 var seen: Dictionary = {}          # peer id -> a unit or officer has a clear line to them within "sight" (host, each half second)
 var _last_block: Dictionary = {}   # peer id -> when a roadblock was last put up for them
@@ -188,10 +190,10 @@ func level_of(peer: int) -> int:
 	for at in response["level_at"]:
 		if h >= float(at):
 			level += 1
-	return mini(level, 5)
+	return mini(level, (response["level_at"] as Array).size())
 
 
-## What is sent at a level (1 to 5): the ladder's line for it, or its last line.
+## What is sent at a level (1 to 7): the ladder's line for it, or its last line.
 func row_of(level: int) -> Dictionary:
 	var ladder: Array = response["ladder"]
 	return ladder[clampi(level - 1, 0, ladder.size() - 1)] if not ladder.is_empty() else {}
@@ -1158,7 +1160,7 @@ func _on_shared(key: String, value) -> void:
 				_own_level = int(value.get(own, 0))
 			else:
 				_own_lost = value.has(own)
-			var words := str(response.get("wanted_words", "WANTED %d / 5")) % _own_level if _own_level > 0 else ""
+			var words := str(response.get("wanted_words", "WANTED %d / 7")) % _own_level if _own_level > 0 else ""
 			if words != "" and _own_lost:
 				words += "  " + str(response.get("lost_words", ""))
 			main.status_line("wanted", words, Color(1.0, 0.72, 0.5) if _own_lost else Color(1.0, 0.45, 0.38))       # (in the panel at the top left)

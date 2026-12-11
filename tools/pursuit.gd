@@ -52,7 +52,7 @@ func run(m: Node) -> void:
 	# --- a pursuit at each level, standing still ---
 	var steps: Array = cops.response["level_at"]
 	var table: Array = []
-	for level in range(1, 6):
+	for level in range(1, 7):      # (rungs 1 to 6: seven, the Planetary Directorate, is tools/lockdown.gd's; item 479)
 		_clear()
 		cops._last_unit.clear()
 		var shots_was := int(cops.stats["shots"])      # (police.gd counts an officer's shot on foot there too: P66 found them counted twice)
@@ -82,7 +82,7 @@ func run(m: Node) -> void:
 	for r in table:
 		print("PURSUIT level %d: first unit after %.1f s, %d units at most (%s), %d crews out, %d police shots, %s after %.1f s" % [r["level"], r["first"], r["most"], ", ".join(r["kinds"]), r["out"], r["shots"], "CAUGHT" if r["caught"] else "not caught", r["after"]])
 	_say(table[0]["caught"] and table[0]["shots"] == 0, "at level one an officer on foot arrests the player, nobody fires")
-	_say(table[4]["most"] > table[1]["most"] and table[4]["most"] >= 4 and table[4]["kinds"].has("base:army_truck") and table[2]["shots"] > 0, "the scale rises: %d units at two, %d at five and the army there; shots from three (%d)" % [table[1]["most"], table[4]["most"], table[2]["shots"]])
+	_say(table[5]["most"] > table[1]["most"] and table[5]["most"] >= 4 and table[5]["kinds"].has("base:army_truck") and table[2]["shots"] > 0, "the scale rises: %d units at two, %d at six and the army there; shots from three (%d)" % [table[1]["most"], table[5]["most"], table[2]["shots"]])
 
 	# --- shaking them off: longer the higher the level ---
 	_clear()

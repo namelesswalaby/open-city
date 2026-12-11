@@ -5975,7 +5975,7 @@ static func version_text() -> String:
 
 ## For script mods: a line of the status panel (top left), under the version and the mode.
 ## Lines stay in the order they were first set; "" takes the line away.
-##     main.status_line("wanted", "WANTED 2 / 5", Color(1, 0.45, 0.38))
+##     main.status_line("wanted", "WANTED 2 / 7", Color(1, 0.45, 0.38))
 func status_line(id: String, text: String, colour: Color = Ui.TEXT, size: int = Ui.SIZE) -> Label:
 	if status_box == null:
 		return null

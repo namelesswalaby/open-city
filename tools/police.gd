@@ -68,11 +68,11 @@ func run(m: Node) -> void:
 	var ladder: Array = cops.response["ladder"]
 	var known := ladder.all(func(row): return Mods.defs.has(str(row.get("vehicle"))) and Mods.defs.has(str(row.get("npc"))))
 	var levels: Array = []
-	for h in [0.9, 1.0, 2.0, 5.9, 6.0, 14.0, 25.9, 26.0, 30.0]:
+	for h in [0.9, 1.0, 2.0, 5.9, 6.0, 12.0, 19.9, 20.0, 30.0, 39.9, 40.0, 48.0]:
 		cops.heat[99] = h
 		levels.append(cops.level_of(99))
 	cops.heat.erase(99)
-	_say(ladder.size() == 5 and known and levels == [0, 1, 2, 2, 3, 4, 4, 5, 5], "the ladder has a line for each of five levels, every vehicle and person on it is known (%s), and heat becomes levels as the file says (%s)" % [known, levels])
+	_say(ladder.size() == 7 and known and levels == [0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 7], "the ladder has a line for each of seven levels (item 479), every vehicle and person on it is known (%s), and heat becomes levels as the file says (%s)" % [known, levels])
 
 	# --- breaking things: a crime only if it is somebody's and somebody saw (iteration 122) ---
 	await _breaking(me)
@@ -202,15 +202,15 @@ func run(m: Node) -> void:
 		await _wait(3.5)
 		combat.heal(1)
 
-	# --- five: the army ---
+	# --- six: the army (five until item 479 put county and SPI below it) ---
 	cops._last_unit.clear()
 	out_events.clear()
-	cops.heat[1] = 27.0
+	cops.heat[1] = 31.0
 	waited = 0.0
 	while out_events.is_empty() and waited < 30.0:
 		await _wait(0.1)
 		waited += 0.1
-		cops.heat[1] = 27.0
+		cops.heat[1] = 31.0
 		cops._last_crime[1] = cops._now()
 		combat.heal(1)
 	var level_then: int = cops.level_of(1)
@@ -224,7 +224,7 @@ func run(m: Node) -> void:
 		main.map_view.close()
 	var truck: String = str(out_events[0]["vehicle"].def_id) if not out_events.is_empty() else "?"
 	var troops: Array = out_events[0]["crew"].map(func(o): return str(o.def_id)) if not out_events.is_empty() else []
-	_say(level_then == 5 and truck == "base:army_truck" and troops.size() == 4 and troops.count("base:soldier") == 2 and troops.count("base:android_officer") == 2, "at five it is the army and Megacorp's androids (item 321): a %s, and out of it %s" % [truck, troops])
+	_say(level_then == 6 and truck == "base:army_truck" and troops.size() == 4 and troops.count("base:soldier") == 2 and troops.count("base:android_officer") == 2, "at six it is the army and Megacorp's androids (item 321): a %s, and out of it %s" % [truck, troops])
 	_say(run_down == 0, "and in all of this no unit ran the player down on its way in (player_run_over: %d) %s" % [run_down, ran_down])
 	cops.heat.clear()
 	Rules.set_value("base:police", 0)

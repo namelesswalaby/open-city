@@ -48,7 +48,7 @@ const UNDER := 2.0                 # metres under the ground: fallen through
 const SHOTS_LEAST := 8             # shots each player must have fired that the host saw
 const DRIVEN_LEAST := 60.0         # metres each player's car must have covered while they drove it (the path, half a second at a time)
 const CYCLE := 60.0                # seconds: one round of walk, car, walk (the chaos soak repeats it)
-const CHAOS_HEAT := 30.0           # the police ladder's top (mods/base/scripts/police.gd heat_most): five stars
+const CHAOS_HEAT := 30.0           # the police ladder at the military (mods/base/police/response.json level_at): six stars, the military (item 479)
 const CHAOS_PCTL := 0.99           # the chaos soak judges G4 and G5 on this percentile
 
 var main: Node
@@ -425,7 +425,7 @@ func _chaos_loop(centre: Vector3, everyone: Array) -> void:
 			var five := true
 			for id in everyone:
 				cops.heat[id] = CHAOS_HEAT
-				if cops.level_of(id) < 5:
+				if cops.level_of(id) < 6:      # (the military: six since item 479)
 					five = false
 			_chaos["looks"] = int(_chaos["looks"]) + 1
 			_chaos["five"] = int(_chaos["five"]) + (1 if five else 0)

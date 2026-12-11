@@ -1,5 +1,5 @@
 extends Node
-## Development tool: the police against the bar, one star to five, in a place (pool P66).
+## Development tool: the police against the bar, one star to six (seven is tools/lockdown.gd's), in a place (pool P66).
 ##     host:  -- --host --wanted --port=N                                   (the city; about 3 minutes)
 ##            -- --host --wanted --map=base:region --wanted-at=stanehollow --port=N   (the town)
 ##     guest: -- --join=127.0.0.1 --wanted --port=N     (started within 30 s of the host)
@@ -11,14 +11,14 @@ extends Node
 ## the first unit reached the player (within 35 m), how many at most and of what kind, crews
 ## out, shots. Then:
 ##   W1 every level: a unit sent within 6 s and one at the player within 30 s;
-##   W2 the scale: the units at five more than at two, at least four, the army there;
+##   W2 the scale: the units at six more than at two, at least four, the army there; county at four, SPI at five;
 ##   W3 searching: at three, the player put 150 to 320 m off, out of their sight: a unit is within
 ##      60 m of them again within 40 s (they go where the player is: no last-seen search);
 ##   W4 the fall: no units and none sent, from just inside three, the level goes 3, 2, 1, none
 ##      in order, out of sight all the way down ("lost"), in about lose_seconds' worth.
 ## With a guest, first: the guest put 10 m from the host and wanted at three for 5 s with
 ## nobody near, then let go. On the guest's own screen (its half of this tool):
-##   G1 the wanted line read "WANTED 3 / 5" while the heat was fresh;
+##   G1 the wanted line read "WANTED 3 / 7" while the heat was fresh;
 ##   G2 it then said the police had lost them (the response's lost_words);
 ##   G3 it went down 3, 2, 1 and away;
 ##   G4 later, during the host's ladder, police vehicles with sirens going seen near it.
@@ -90,7 +90,7 @@ func _host() -> void:
 	var table: Array = []
 	_clear()
 	cops._last_unit.clear()
-	for level in range(1, 6):
+	for level in range(1, mini(steps.size(), 6) + 1):      # (rungs 1 to 6; seven, the Planetary Directorate, is not a ladder of units: item 479)
 		var began := _now()
 		var sent_n := int(cops.stats["units_spawned"]) + int(cops.stats.get("adopted", 0))
 		var dism_was := int(cops.stats["dismounts"])
@@ -149,8 +149,8 @@ func _host() -> void:
 		if not ok:
 			said.append("level %d (sent %.1f s, met %.1f s)" % [r["level"], r["sent"], r["met"]])
 	_say(all_ok, "W1 at every level a unit is sent within 6 s and one is at the player within 30 s%s" % (": short at " + ", ".join(said) if not said.is_empty() else ""))
-	_say(table[4]["most"] > table[1]["most"] and table[4]["most"] >= 4 and table[4]["kinds"].has("base:army_truck"),
-		"W2 the scale: %d units at two, %d at five, the army there %s" % [table[1]["most"], table[4]["most"], table[4]["kinds"].has("base:army_truck")])
+	_say(table[5]["most"] > table[1]["most"] and table[5]["most"] >= 4 and table[5]["kinds"].has("base:army_truck") and table[3]["kinds"].has("base:county_cruiser") and table[4]["kinds"].has("base:spi_car"),
+		"W2 the scale: %d units at two, %d at six, the army there %s; county cruisers at four %s, SPI's black Borg 220s at five %s (item 479)" % [table[1]["most"], table[5]["most"], table[5]["kinds"].has("base:army_truck"), table[3]["kinds"].has("base:county_cruiser"), table[4]["kinds"].has("base:spi_car")])
 
 	# --- searching: put 220 m off, out of their sight ---
 	await _search(home, steps)
@@ -320,10 +320,10 @@ func _guest() -> void:
 			break
 		if not multiplayer.has_multiplayer_peer() or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 			break
-	var fresh := seen.find("WANTED 3 / 5")
+	var fresh := seen.find("WANTED 3 / 7")
 	var lost_at := -1
 	for i in seen.size():
-		if i > fresh and fresh >= 0 and lost_words != "" and str(seen[i]).begins_with("WANTED 3 / 5") and str(seen[i]).contains(lost_words):
+		if i > fresh and fresh >= 0 and lost_words != "" and str(seen[i]).begins_with("WANTED 3 / 7") and str(seen[i]).contains(lost_words):
 			lost_at = i
 			break
 	var levels: Array = []
@@ -333,7 +333,7 @@ func _guest() -> void:
 		if levels.is_empty() or levels[-1] != lv:
 			levels.append(lv)
 	var down := levels.slice(levels.find(3)) if levels.has(3) else []
-	_say(fresh >= 0, "G1 guest: the wanted line read 'WANTED 3 / 5' while the heat was fresh (%s)" % [seen])
+	_say(fresh >= 0, "G1 guest: the wanted line read 'WANTED 3 / 7' while the heat was fresh (%s)" % [seen])
 	_say(lost_at >= 0, "G2 guest: then it said the police had lost them ('%s')" % lost_words)
 	_say(down.size() >= 4 and down.slice(0, 4) == [3, 2, 1, 0], "G3 guest: it went down 3, 2, 1 and away (%s)" % [levels])
 	_say(sirens_near >= 3, "G4 guest: police vehicles with sirens going seen within 200 m during the host's ladder: %d at once (%d anywhere)" % [sirens_near, sirens])

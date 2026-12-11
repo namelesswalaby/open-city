@@ -1,20 +1,22 @@
 {
   "shoot_level": 3, "shoot_armed_level": 2, "called_heat": 1.0,
-  "level_at": [1, 2, 6, 14, 26], "heat_most": 30, "cool": 0.15,
-  "lose_seconds": [6, 8, 12, 18, 30], "sight": 70,
+  "level_at": [1, 2, 6, 12, 20, 30, 40], "heat_most": 48, "cool": 0.15,
+  "lose_seconds": [6, 8, 12, 16, 22, 30, 30], "sight": 70,
   "roadblock": { "from_level": 3, "from_speed": 12, "every": 25, "ahead": [60, 150], "on_road": 10, "cars": 2, "gap": 4.6, "clear_of": 10, "lasts": 45 },
   "ladder": [
-    { "units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" },
-    { "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" },
-    { "units": 3, "vehicle": "base:police_van", "crew": 4, "npc": "base:officer" },
-    { "units": 4, "vehicle": "base:police_van", "crew": 4, "npc": "base:armed_officer", "every": 3.5 },
-    { "units": 5, "vehicle": "base:army_truck", "crew": 4, "npc": "base:soldier", "every": 2.5, "androids": { "npc": "base:android_officer", "share": 0.5 } }
+    { "name": "local police", "units": 1, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" },
+    { "name": "local police", "units": 2, "vehicle": "base:police_car", "crew": 2, "npc": "base:officer" },
+    { "name": "local armed response", "units": 3, "vehicle": "base:police_van", "crew": 4, "npc": "base:officer" },
+    { "name": "county", "units": 4, "vehicle": "base:county_cruiser", "crew": 3, "npc": "base:county_deputy", "every": 3.5 },
+    { "name": "SPI, Special Police and Investigations", "units": 5, "vehicle": "base:spi_car", "crew": 4, "npc": "base:spi_agent", "every": 3.0 },
+    { "name": "the military", "units": 6, "vehicle": "base:army_truck", "crew": 4, "npc": "base:soldier", "every": 2.5, "androids": { "npc": "base:android_officer", "share": 0.5 } },
+    { "name": "the Planetary Directorate", "units": 6, "vehicle": "base:army_truck", "crew": 4, "npc": "base:android_officer", "every": 2.0 }
   ],
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
   "arrest_from_vehicle": { "stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3 },
   "dismount_at": 14, "remount_beyond": 40, "bail_at": 0.4, "stray_unseen": 30, "stray_seen_within": 200,
   "reinforce_every": 5, "adopt_within": 120, "adopt_dismount_at": 30, "arrive_from": 45, "arrive_within": 170, "clear_of": 15,
   "ahead": { "from_speed": 9, "seconds": 6, "half_width": 30, "spread": 0.6, "smooth": 3, "in_view": 150 },
-  "wanted_words": "WANTED %d / 5", "lost_words": "out of sight: it is falling",
+  "wanted_words": "WANTED %d / 7", "lost_words": "out of sight: it is falling",
   "weapon": "base:pistol", "fire_range": 28, "fire_every": 1.1, "spread": 3.5, "damage": 0.6
 }

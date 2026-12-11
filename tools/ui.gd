@@ -137,7 +137,7 @@ func run(m: Node) -> void:
 	combat.health[me.peer_id] = combat.max_health()
 	_say(full == "100" and is_equal_approx(full_bar, 1.0) and low_text == "25" and is_equal_approx(low_bar, 0.25) and low_red
 			and combat.hud_weapons.size() == combat.order.size() + 1 and held == str(combat.weapons[combat.order[1]].get("name", ""))
-			and wanted_text == "WANTED 2 / 5" and wanted.get_parent() == main.status_box,
+			and wanted_text == "WANTED 2 / 7" and wanted.get_parent() == main.status_box,
 		"health reads %s with a full bar, then %s with the bar at %.2f, in the warning colour (%s); %d weapons in the row, the one in hand lifted ('%s'); wanted, the panel at the top left says '%s'" % [full, low_text, low_bar, low_red, combat.hud_weapons.size(), held, wanted_text])
 
 	# --- everything stays apart and on the screen: keys, then each kind of pad ---
