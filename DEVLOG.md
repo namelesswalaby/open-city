@@ -64945,6 +64945,18 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** Roof solids for the newer block models listed above (the PC's lane: the models and blocks). Bridge decks drawn 8 cm over their solid (the map, the PC's lane). The slope landing (14 cm). A check that boards a helicopter in the air.
 
+## Iteration 599 (2026-12-10 20:59): the relay's mirror carries the project's state beside its code
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby has a reader outside the repository working from the PC's mirror (`.test/gd_mirror/`, Iteration 595). It saw the code and not where the work stood, and tonight's staged batches showed it: two fixes queued again after they had landed, `bus` and `helland` called plain reds when one came and went and the other ran out of time. So `tools/pc_relay.py --mirror` now also writes `.test/gd_mirror/_state/`: `NOW.md` and `STATUS.md` whole, and `DEVLOG_latest.md`, the DEVLOG's newest ten entries (the whole log is 66,000 lines). Scrubbed by the privacy rules like the scripts, written only when changed. A file in the PC's lane, changed on his word.
+
+**Verified.** `python3 tools/pc_relay.py selftest`: `PC_RELAY: PASS`, 20 verdicts, three new (stricter): the list and the status are there; of twelve made entries the newest ten are kept, the two oldest are not, and nothing after the entries comes along; a private word in the list is scrubbed. `selftest --break`: `FAIL (5)`. A real run on the Mac with `--force`: 143 files written, the three state files 90 KB, 17 KB and 34 KB, entries 589 to 598. `CONTRIBUTING: PASS`.
+
+**Not verified.** Not run on the PC. No game script changed, so the load check was not run.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

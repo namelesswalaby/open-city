@@ -13,6 +13,9 @@ it, both by this script, run from the watcher's five-minute no-model pass (`tool
              so a reader that indexes Markdown and not GDScript can search the source. Only a file whose
              text changed is written, and the mirror of a deleted script is removed. Anything
              `tools/privacy.py` calls private is replaced by `[private]` on the way.
+             Beside the code, in `.test/gd_mirror/_state/`: `NOW.md` and `STATUS.md` whole and the
+             DEVLOG's newest ten entries, so a reader knows what is queued, what is red and what just
+             changed, and not only the code.
              On Windows it also makes the street reference once: if `.test/research/streets/manifest.json`
              is not there, and `ffmpeg` and `~/Downloads/*.mp4` are, the three newest videos give one
              still every 5 s and 3x4 contact sheets, in `.test/research/streets/`. The videos are read
@@ -122,6 +125,22 @@ def mirror(root):
             fh.write(text)
         os.replace(out + ".tmp", out)
         wrote += 1
+    # The project's state beside its code: what is queued and in hand, which checks are red, and what the last
+    # builds changed. Without these a reader of the mirror knows the code and not where the work stands.
+    for name, text in state_files(root):
+        out = os.path.join(dest, "_state", name)
+        want.add(os.path.normpath(out))
+        text = "\n".join(scrub(line, wl) for line in text.split("\n"))
+        try:
+            if open(out, encoding="utf-8", newline="").read() == text:
+                continue
+        except OSError:
+            pass
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out + ".tmp", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.replace(out + ".tmp", out)
+        wrote += 1
     gone = 0
     for d, _dirs, names in os.walk(dest):                 # a script deleted: its mirror goes too
         for n in names:
@@ -135,6 +154,31 @@ def mirror(root):
     with open(mark, "w", encoding="utf-8") as fh:
         fh.write(head + "\n")
     return 0, "%d files, %d written, %d removed at %s" % (len(files), wrote, gone, head[:8])
+
+
+STATE = ["NOW.md", "STATUS.md"]
+DEVLOG_LAST = 10
+DEVLOG_END = "## walaby's direction"
+
+
+def state_files(root):
+    """[(name, text)]: NOW.md and STATUS.md whole, and the DEVLOG's newest entries (it is far too long whole)."""
+    out = []
+    for name in STATE:
+        try:
+            out.append((name, open(os.path.join(root, name), encoding="utf-8", errors="replace").read()))
+        except OSError:
+            pass
+    try:
+        log = open(os.path.join(root, "DEVLOG.md"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return out
+    end = log.find("\n" + DEVLOG_END)
+    entries = re.split(r"\n(?=## (?:Iteration|Windows) [0-9])", log[:end] if end >= 0 else log)[1:]
+    last = entries[-DEVLOG_LAST:]
+    if last:
+        out.append(("DEVLOG_latest.md", "# The DEVLOG's newest %d entries (the oldest first)\n\n" % len(last) + "\n".join(e.rstrip("\n") + "\n" for e in last)))
+    return out
 
 
 def streets(root, downloads=None):
@@ -268,6 +312,10 @@ def selftest(broken):
         open(os.path.join(root, "mods", "base", "scripts", "b.gd"), "w").write("extends Node\n")
         open(os.path.join(root, "core", "notes.txt"), "w").write("not a script\n")
         open(os.path.join(root, ".gitignore"), "w").write(".test/\n")
+        open(os.path.join(root, "NOW.md"), "w").write("## Queue\n7. [bea] a job, asked for by quimby\n")
+        open(os.path.join(root, "STATUS.md"), "w").write("# Status\n2 reds\n")
+        open(os.path.join(root, "DEVLOG.md"), "w").write("# Log\n" + "".join("\n## Iteration %d (x): t\nbody %d\n" % (n, n) for n in range(1, 13))
+                                                         + "\n## walaby's direction (then)\n- a word\n")
         os.makedirs(os.path.join(root, ".git", "info"), exist_ok=True)
         open(os.path.join(root, ".git", "info", "private_words"), "w").write("quimby\n")
         git(root, "add", "-A")
@@ -286,6 +334,13 @@ def selftest(broken):
         ok("its lines are numbered", "    3  var n := 1" in text)
         ok("only .gd files are mirrored", not os.path.exists(os.path.join(mdir, "core", "notes.txt.md")))
         ok("a home folder and a private word are scrubbed out of it", "zebedee" not in text and "quimby" not in text and "[private]" in text)
+        st = os.path.join(mdir, "_state")
+        now = open(os.path.join(st, "NOW.md"), encoding="utf-8").read() if os.path.exists(os.path.join(st, "NOW.md")) else ""
+        dl = open(os.path.join(st, "DEVLOG_latest.md"), encoding="utf-8").read() if os.path.exists(os.path.join(st, "DEVLOG_latest.md")) else ""
+        ok("the state is beside the code: the list and the status", "7. [bea] a job" in now and os.path.exists(os.path.join(st, "STATUS.md")))
+        ok("the DEVLOG's newest ten entries, no older one, none of what follows them",
+           "## Iteration 12 " in dl and "## Iteration 3 " in dl and "## Iteration 2 " not in dl and "direction" not in dl)
+        ok("the state is scrubbed too", "quimby" not in now and "[private]" in now)
         ok("the same commit is not written twice", mirror(root)[1] == "up to date")
         os.utime(mb, (1000000000, 1000000000))
         open(os.path.join(root, "core", "a.gd"), "a").write("var m := 2\n")
