@@ -1,9 +1,9 @@
-Written 2026-12-11 18:54 by `tools/manage.py` from `origin/main` (3da82d1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 18:56 by `tools/manage.py` from `origin/main` (727dd03), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 18:54
-- **The week is forecast over the budget** (all models: 92.0% spent at 78.3% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-11 18:56
+- **The week is forecast over the budget** (all models: 92.0% spent at 78.4% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -56,15 +56,15 @@ ROUNDS: 2 at 2026-12-11 18:54
 
 ## Who is doing what
 
-- **Mac** · Bea · The perimeter, land off the road: a warning at the treeline, then a rush out of the trees (walaby, ... · since 18:34
+- **Mac** · Bea · The perimeter, sea and air: the Directorate's beam draws a boat or an aircraft back (walaby, ... · since 18:55
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2908 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2910 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The perimeter, land off the road: a warning at the ...
+- **Mac**: busy · in hand: The perimeter, sea and air: the Directorate's beam draws a ...
 
-**Next for the Mac:** [bea] The perimeter, land off the road: a warning at the treeline, then a rush o · [bea] The perimeter, sea and air: the Directorate's beam draws a boat or an airc · [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `
+**Next for the Mac:** [bea] The perimeter, sea and air: the Directorate's beam draws a boat or an airc · [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla
 
 **Next for the PC:** its queue is empty
 
@@ -82,10 +82,10 @@ ROUNDS: 2 at 2026-12-11 18:54
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-11 17:24 (1 h): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
-- Queue fault: Queue for the Mac (Claudia), in order: red item 482 sits below new work (item 486) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 486) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 486) (mend: move it above, plan step 6: reds first)
+- waits on Claudia since 2026-12-11 17:24 (2 h): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
+- Queue fault: Queue for the Mac (Claudia), in order: red item 482 sits below new work (item 487) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 487) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 487) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 2 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
@@ -103,7 +103,7 @@ ROUNDS: 2 at 2026-12-11 18:54
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (35 h)
-- Mac · item 486: The perimeter, land off the road: a warning at the treeline, · since 18:34
+- Mac · item 487: The perimeter, sea and air: the Directorate's beam draws a b · since 18:55
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -184,15 +184,15 @@ ROUNDS: 2 at 2026-12-11 18:54
 
 - Weekly, all models: about 92.0% used (last reading 2026-12-11 18:54); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 10.0% ($61.01); rate 0.069% a dollar, measured from 471 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 92.0% of the week spent at 78.3% of it gone; at this pace the week ends at 117%.
-- Pace, Fable: 7.0% of the week spent at 78.3% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 92.0% of the week spent at 78.4% of it gone; at this pace the week ends at 117%.
+- Pace, Fable: 7.0% of the week spent at 78.4% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 18:54", "rate": 0.0694, "share": 9.19, "source": "measured from 471 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 61.01, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:47)
+## Process (today since 00:00, measured to the newest commit, 18:55)
 
-- **Mac**: 313 min idle with an item it may take in the queue, of 1128 min watched (longest 149 min, from 07:19); 589 min idle in all
+- **Mac**: 314 min idle with an item it may take in the queue, of 1136 min watched (longest 149 min, from 07:19); 590 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -236,7 +236,7 @@ Sessions that ended without a landed entry (33 of 33 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $58.68 over 30 landed Iteration entries: $1.96 each, of which builders and architects $1.95 each
+- The Mac: $61.01 over 31 landed Iteration entries: $1.97 each, of which builders and architects $1.96 each
 - The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
