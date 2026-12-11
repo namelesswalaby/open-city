@@ -65871,6 +65871,23 @@ walaby asked for a review of the last day's work (Iterations 581 to 616, Windows
 
 **Backlog.** Unchanged, apart from the above: a `portal_clear` fault that bites at a portal on clear ground; `south_bridge`'s deck over the line, now under there.
 
+## Iteration 621 (2026-12-11 10:43): the whole map open no longer costs 190 ms a frame: the bus service keeps an empty answer, a draw asks for the routes once, and the sheet is redrawn on change (item 462)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby's lag report of 0.614 had 185 to 199 ms `process_ms` every frame with the whole map ([M]) open, standing still (4 to 8 fps). His reading was right:
+- `mods/base/scripts/buses.gd` `map_routes()` kept its answer only when it was not empty. With no route found (or before the host built its routes, the first 1.5 s), every call scanned the squares round each route's middle (17 x 17 for 800 m) and searched the roads again. One draw of the sheet called it three times, and the sheet was redrawn every frame. Now the answer is kept even when empty, thrown away when `build()` makes the host's routes, and never kept while there is no city. Made fault `--busdoor-break=slowmap`: an empty answer is not kept, as before.
+- `core/map_view.gd`: `_draw_overlay()` asks `map_bus_routes()` once and hands the list to `label_boxes(buses)` (which still asks for itself when called alone, as the tests do). `_process()` redraws the sheet at once when its view changes (middle, zoom, size, the waypoint, the way to it, pad or mouse), and otherwise every 0.1 s (`SHEET_LIVE`) for the marks that move. Opening the map redraws it at once.
+- `tools/busdoor.gd` **B6**: the bus routes swapped for one that finds no stop (`stop_kind` none), the host's running routes set aside and the cache cleared, the whole map open, then `map_bus_routes()` asked three times a frame (what one draw asked before) for 20 frames after the first. It must cost under 2 ms a frame at worst. Everything is put back after. B6 sets the map's own made fault (`leave_out_bus`, B4's) aside while it measures, so the sweep's `--break=busdoor` reaches it. `tools/sweep.json`: busdoor's break gains `--busdoor-break=slowmap`.
+
+**Verified.** **Before the mend, B6 red**: "0 routes, ... cost 322.89 ms a frame at the middle, 333.31 ms at worst over 20 frames" (headless on the Mac, three calls; walaby's 190 ms was the whole frame on the PC). After it: **B6 0.01 ms** at the middle and at worst; `busdoor` PASS (B1 to B6, the guest's B5 too). `--break=busdoor` FAIL, with B6 red at 323.36 ms (and B4 red from its own fault). `bus` PASS (3 stops, 7 on, 5 off), `mapmarks` PASS. `load` PASS (389 `DUMP`, exit 0) on its own. Run alongside `busdoor`, `mapmarks` and `bus` with `--jobs=4`, it counted 387: the machine was busy, so the count of what had come near the spawn was short. It was not a fault of this change, but `load` counts things that come with time, so it is not safe to run in parallel.
+
+**Not verified / not done.**
+- **The draw itself was not timed**: headless runs never draw, so B6 times what a draw asks of the bus service, not `_draw_sheet()`. The rest of a draw (the picture, lines, rims, label layout) is still done whole at up to 10 Hz plus on every change of view. Its cost with the map open in a window was not measured on the Mac, nor on the PC where walaby saw it.
+- The live marks (you, other players, your last car) on the whole map now move at 10 Hz, not every frame. Whether that looks jerky is walaby's to say.
+- Why no route was found in his game (at those teleport spots, on 0.614) was not looked into. The routes worked out from the map are kept for the whole game until the host builds its own. A guest never builds, so a guest keeps the first answer it worked out.
+
+**Backlog.** Unchanged, apart from the above: time a windowed draw of the whole map (a frame-time line in `tools/mapshots.gd`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

@@ -56,6 +56,7 @@ const OUT_RADIUS := 0.32         # the room a person getting off needs, m (a lit
 const OUT_LIFT := 0.15           # put a hand's breadth over the surface (a kerb's lip): they settle onto it
 var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
 var _break_reboard := OS.get_cmdline_user_args().has("--bus-break=reboard")   # made fault: those just put off may be called straight back on, as before item 438
+var _break_slowmap := OS.get_cmdline_user_args().has("--busdoor-break=slowmap")   # made fault: an empty map_routes() answer not kept, as before item 462 (tools/busdoor.gd's B6 must FAIL)
 var _break_twice :=OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
@@ -92,6 +93,7 @@ func _physics_process(delta: float) -> void:
 
 func build(city: Node, ambient: Node) -> void:
 	routes.clear()
+	_map_cache = null             # the map's routes worked out again, from the host's running ones
 	var all: Dictionary = Mods.data("buses")
 	for id in all:
 		var r: Dictionary = all[id]
@@ -257,7 +259,10 @@ func map_routes(city: Node) -> Array:
 		var def: Dictionary = r["def"]
 		out.append({"id": str(r["id"]), "title": str(def.get("name", r["id"])), "color": Color(str(def.get("color", "#2f6d9e"))),
 			"points": pts, "stops": stops})
-	if not out.is_empty():
+	# Kept even when empty (item 462: an empty answer worked out again three times a draw cost 190 ms a
+	# frame with the whole map open), and thrown away only when build() makes the routes; never kept with
+	# no city to work it out from.
+	if city != null and not (_break_slowmap and out.is_empty()):
 		_map_cache = out
 	return out
 

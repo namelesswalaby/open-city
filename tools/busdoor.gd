@@ -114,7 +114,49 @@ func run(m: Node) -> void:
 			t += 0.5
 		var theirs: String = _guest_word[0] if not _guest_word.is_empty() else "(no word from a guest in 60 s)"
 		_say(theirs == mine and mine != "[]", "B5 the guest's map has the host's routes: the guest %s; the host %s" % [theirs, mine])
+	await _no_route_map(mv)
 	_end()
+
+
+## B6 (item 462, walaby's lag report of 0.614: the whole map open cost 190 ms a frame): with the map open
+## and no bus route to be found, what a draw of the sheet asks of the bus service (map_bus_routes(), as many
+## times as the old draw asked: three) costs under 2 ms a frame once the first answer is known. Before the
+## mend an empty answer was never kept, so every call scanned the squares round the route's middle again.
+func _no_route_map(mv: Node) -> void:
+	var service: Node = Hooks.get_node_or_null("base_buses")
+	if service == null:
+		_say(false, "B6 the bus service is there to ask")
+		return
+	var all: Dictionary = Mods.data("buses")
+	var kept_defs := all.duplicate(true)
+	var kept_routes: Array = service.routes
+	all.clear()
+	all["test:nowhere"] = {"name": "Nowhere", "from": [0, 0], "within": 800.0, "stop_kind": "test:no_such_stop"}
+	service.routes = []
+	service.set("_map_cache", null)
+	var left_out: bool = mv.leave_out_bus
+	mv.leave_out_bus = false              # (B4's made fault would hide the service from B6: B6 asks it whatever)
+	mv.open()
+	await _wait(0.3)
+	var costs: Array = []
+	var found := -1
+	for f in 21:
+		var t0 := Time.get_ticks_usec()
+		for n in 3:
+			found = (mv.map_bus_routes() as Array).size()
+		if f > 0:
+			costs.append((Time.get_ticks_usec() - t0) / 1000.0)
+		await get_tree().process_frame
+	mv.close()
+	mv.leave_out_bus = left_out
+	all.clear()
+	all.merge(kept_defs)
+	service.routes = kept_routes
+	service.set("_map_cache", null)
+	costs.sort()
+	var worst: float = costs[-1]
+	var mid: float = costs[costs.size() / 2]
+	_say(found == 0 and worst < 2.0, "B6 the whole map open with no bus route found: %d routes, the bus routes a draw asks for cost %.2f ms a frame at the middle, %.2f ms at worst over %d frames (under 2)" % [found, mid, worst, costs.size()])
 
 
 ## The routes as one line to compare: [id: stop, stop, ...].
@@ -174,7 +216,7 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var expected := 5 if _guest_expected else 4
+	var expected := 6 if _guest_expected else 5
 	if said != expected and failed == 0:
 		print("BUSDOOR FAIL: %d verdicts, %d expected: a part did not run" % [said, expected])
 		failed += 1

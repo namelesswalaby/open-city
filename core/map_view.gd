@@ -137,6 +137,9 @@ var mini_conf: Dictionary = MINI_DEFAULTS.duplicate()
 var mini_base := 280.0         # metres of town across the corner map at rest
 var mini_shows := 280.0        # ...and just now, widened with speed
 var frozen_view := false       # (tests: the view is stepped by hand, not by _process)
+const SHEET_LIVE := 0.1        # s between redraws of the whole map for its live marks (you, players, the last car) when its view is still (item 462)
+var _sheet_seen := []          # the whole map's view at its last redraw: a change redraws it at once
+var _sheet_wait := 0.0
 
 
 func setup(m: Node) -> void:
@@ -658,7 +661,14 @@ func _process(delta: float) -> void:
 	if full.visible:
 		pad_step(Input.get_vector("move_left", "move_right", "move_fwd", "move_back"),
 			Input.get_action_strength("fire") - Input.get_action_strength("aim"), delta)
-		sheet.queue_redraw()
+		# Redrawn when the view, the waypoint or the way to it changes, and otherwise a few times a second
+		# for the marks that move (item 462: redrawn every frame, it cost what a whole draw costs, each frame).
+		var seen := [_middle, _zoom, sheet.size, waypoint, route.size(), route_length, Controls.pad]
+		_sheet_wait -= delta
+		if seen != _sheet_seen or _sheet_wait <= 0.0:
+			_sheet_seen = seen
+			_sheet_wait = SHEET_LIVE
+			sheet.queue_redraw()
 
 
 ## A pad (or W A S D) on the whole map: stick moves it, zoom > 0 closer, < 0 further.
@@ -787,6 +797,7 @@ func open() -> void:
 	_press_at = null
 	full.show()
 	full.queue_redraw()
+	_sheet_seen = []
 
 
 func close() -> void:
@@ -978,6 +989,7 @@ func map_homes() -> Array:
 
 func _draw_overlay(inside: Rect2) -> void:
 	var dark := Color(0.05, 0.05, 0.07, 0.8)
+	var buses := map_bus_routes()           # asked once a draw (item 462)
 	for rim: Dictionary in map_rims():
 		var pts := PackedVector2Array()
 		for p: Vector2 in rim["points"]:
@@ -994,7 +1006,7 @@ func _draw_overlay(inside: Rect2) -> void:
 		var faded := c.lerp(Color(0.85, 0.85, 0.85), 0.45)
 		for n in on.size() - 1:
 			sheet.draw_line(on[n], on[n + 1], faded if line["under"][n] else c, 3.5, true)
-	for route: Dictionary in map_bus_routes():
+	for route: Dictionary in buses:
 		var on := PackedVector2Array()
 		for p: Vector2 in route["points"]:
 			on.append(to_sheet(p.x, p.y))
@@ -1007,7 +1019,7 @@ func _draw_overlay(inside: Rect2) -> void:
 			var at := to_sheet(st["x"], st["z"])
 			if inside.has_point(at):
 				_draw_station(at, line["symbol"], line["color"], st["under"], dark)
-	for route: Dictionary in map_bus_routes():
+	for route: Dictionary in buses:
 		for st: Dictionary in route["stops"]:
 			var at := to_sheet(st["x"], st["z"])
 			if inside.has_point(at):
@@ -1036,7 +1048,7 @@ func _draw_overlay(inside: Rect2) -> void:
 				var house := PackedVector2Array([at + Vector2(-4, 5), at + Vector2(-4, -1), at + Vector2(0, -5), at + Vector2(4, -1), at + Vector2(4, 5), at + Vector2(-4, 5)])
 				sheet.draw_polyline(house, dark, 3.5, true)
 				sheet.draw_polyline(house, Color(0.92, 0.92, 0.88), 1.6, true)
-	for b: Dictionary in label_boxes():
+	for b: Dictionary in label_boxes(buses):
 		var r: Rect2 = b["rect"]
 		var base := r.position + Vector2(0, _font.get_ascent(b["size"]))
 		sheet.draw_string_outline(_font, base, b["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, b["size"], 4 if b["size"] > 13 else 3, dark)
@@ -1075,7 +1087,7 @@ func map_places() -> Array:
 ## The districts' names first, centred on their middles; then each place's and station's name beside
 ## its mark (right, left, above, below: the first with room). A label never covers another, nor a mark
 ## not its own; one with no room is left off (a district's name never: it takes its middle regardless).
-func label_boxes() -> Array:
+func label_boxes(buses = null) -> Array:
 	var inside := Rect2(Vector2.ZERO, sheet.size)
 	var marks_at: Array = []          # the marks' squares: a name keeps off them
 	var wanted: Array = []            # [text, point, gap from the point to the label, font size, colour, a district's]
@@ -1092,7 +1104,7 @@ func label_boxes() -> Array:
 			var at := to_sheet(st["x"], st["z"])
 			marks_at.append(Rect2(at - Vector2.ONE * (r + 2.0), Vector2.ONE * (r + 2.0) * 2.0))
 			wanted.append([st["title"], at, r + 4.0, 13, Color(0.85, 0.92, 1.0), false])
-	for route: Dictionary in map_bus_routes():
+	for route: Dictionary in (buses if buses != null else map_bus_routes()):
 		for st: Dictionary in route["stops"]:
 			var at := to_sheet(st["x"], st["z"])
 			marks_at.append(Rect2(at - Vector2.ONE * (BUS_STOP_R + 2.0), Vector2.ONE * (BUS_STOP_R + 2.0) * 2.0))
