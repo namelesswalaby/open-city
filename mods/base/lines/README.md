@@ -89,6 +89,7 @@ Who rides (`core/trains.gd`):
 | `police.officers` | count | 3 | 3 | at most, one a car, on the next station's platform |
 | `police.kind` | npc id | "base:officer" | - | who they are |
 | `police.chase` | seconds | 60 | 60 | how long they are set on the rider ... |
+| `security.near` | metres | 3.0 | 3.0 | how far behind a player past a staff line the guards are stood when sent (`core/staff_line.gd`; in `megacorp.json`) |
 | `police.set_on` | metres | 12 | 12 | ... once within this |
 
 How it looks (`look`, `core/ways.gd` and `core/lines.gd`):
