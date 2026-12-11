@@ -1,11 +1,11 @@
-Written 2026-12-11 09:38 by `tools/manage.py` from `origin/main` (35ad2a1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 09:47 by `tools/manage.py` from `origin/main` (07c87c4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 09:38
+ROUNDS: 4 at 2026-12-11 09:47
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
-- **The week is forecast over the budget** (all models: 84.0% spent at 71.2% of the week gone; at this pace it ends at 118% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 84.0% spent at 71.3% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **24 reds in the Mac's lane** (more than 5: arrive, churn, country, crowd_cap ...) · since Iteration 609 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -58,15 +58,15 @@ ROUNDS: 4 at 2026-12-11 09:38
 
 ## Who is doing what
 
-- **Mac** · Bea · The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in the ... · since 07:00
+- **Mac** · Bea · First, before anything else (Claude on the PC, 2026-12-11 09:46): this folder m · since 09:47
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2352 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2361 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The Ditch Line's portal at (-215, 55): a wall of ground ...
+- **Mac**: busy · in a session (builder) since 09:47
 
-**Next for the Mac:** [sonnet medium] (red) `hours` is red since Iteration 606: the `together` curve e · [sonnet medium] (red) `contributing` is red again, 11 faults: four new tools and · [opus] The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel · [opus] A portal never comes up beside a road: the buried box runs on under it (w
+**Next for the Mac:** [sonnet medium] First, before anything else (Claude on the PC, 2026-12-11 09:46) · [sonnet medium] (red) `contributing` is red again, 11 faults: four new tools and · [opus] The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole · [opus] A portal never comes up beside a road: the buried box runs on under it (w
 
 **Next for the PC:** its queue is empty
 
@@ -84,8 +84,9 @@ ROUNDS: 4 at 2026-12-11 09:38
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (20 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (20 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (21 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (21 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- Queue fault: Queue for the Mac (Claudia), in order: red item 469 sits below new work (item 468) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -98,9 +99,7 @@ ROUNDS: 4 at 2026-12-11 09:38
 
 ## In hand
 
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (25 h)
-- Mac · item 460: The Ditch Line's portal at (-215, 55): a wall of ground acro · since 07:00 (2 h)
-- **FLAG** Mac's claim (item 460: The Ditch Line's portal at (-2) has had no push touching its files for over 2 hours (since 07:00)
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (26 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -168,15 +167,15 @@ ROUNDS: 4 at 2026-12-11 09:38
 
 - Weekly, all models: about 84.0% used (last reading 2026-12-11 07:19); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 2.0% ($16.13); rate 0.066% a dollar, measured from 446 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 84.0% of the week spent at 71.2% of it gone; at this pace the week ends at 118%.
-- Pace, Fable: 7.0% of the week spent at 71.2% of it gone; at this pace the week ends at 10%.
+- Pace, all models: 84.0% of the week spent at 71.3% of it gone; at this pace the week ends at 117%.
+- Pace, Fable: 7.0% of the week spent at 71.3% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 07:19", "rate": 0.066, "share": 9.19, "source": "measured from 446 readings", "spent": 2.0, "start_week": 1.0, "usd_today": 16.13, "week": 84.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:28)
+## Process (today since 00:00, measured to the newest commit, 09:46)
 
-- **Mac**: 137 min idle with an item it may take in the queue, of 569 min watched (longest 130 min, from 07:19); 413 min idle in all
+- **Mac**: 155 min idle with an item it may take in the queue, of 587 min watched (longest 148 min, from 07:19); 431 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 24 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
