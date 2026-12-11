@@ -1115,6 +1115,8 @@ func set_dent(part_name: String, stage: int) -> bool:
 			to_figure = walk.transform * to_figure
 			walk = walk.get_parent() as Node3D
 		var middle: Vector3 = to_figure.affine_inverse() * Vector3(0, 0.75, 0)
+		if walk != self and is_inside_tree():      # a mesh not under the figure (a car's wheel rides on its VehicleWheel3D): the walk passed the figure by, so from the world (item 489)
+			middle = mi.global_transform.affine_inverse() * (global_transform * Vector3(0, 0.75, 0))
 		var kept: Array = []
 		for i in src.get_surface_count():
 			kept.append(mi.get_surface_override_material(i))

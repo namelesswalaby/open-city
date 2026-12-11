@@ -66376,6 +66376,32 @@ Item 479's pieces 2 and 3 (walaby, 2026-12-11 15:15: "make sure 479 Pieces 2 & 3
 
 **Backlog**: mend `lockdown` (find what kills a god-mode player among the squad, then show each fault fails alone). The shops shuttering and transit halting in the design's phase 1 were not part of this item.
 
+## Iteration 638 (2026-12-11 18:33): the 15 m grey spike from a damaged Borg 220 cannot be made to happen; a check now looks for it (item 489, item 483's piece 3)
+
+*Written by Claudia, on the Mac.*
+
+walaby's play of 0.631 (2026-12-11 13:41): in a shootout, a grey polygon about 15 m long shot sideways from a damaged black Borg 220 (a county cruiser or an SPI car). Iteration 633 left this as item 483's third piece. The suspects were a dent pushing a corner far out of the shell, or a part that came off and is still tied to something.
+
+**What changed**
+
+- `tools/spike.gd` (new; `-- --host --spike`), check `spike` in `tools/sweep.json` (core: no). For the county cruiser, the SPI car and the plain Borg 220 it dents and then crumples every part, hits the shell at 24 random points, rams the car into a van side on at 25 m/s twice, shoots it 120 times with parts allowed to come off, knocks off every part that is left, and wrecks and burns it. After each step it measures every corner of every mesh shown on the car from the car's middle, and every corner of every loose piece from that piece's middle. A corner on the car may be no further out than the new car's own furthest corner plus 0.5 m; a loose piece's may be no further than half the car's length. With a window it saves a picture of each step in `.test/spike/`. Made fault `--spike-break=dent`: one corner of the bonnet 15 m out to the side.
+- `core/figure.gd` `set_dent`: a mesh that is not under the figure is now dented towards the car's middle. A car's wheel is moved onto its `VehicleWheel3D`, so the walk up the tree from the wheel passed the figure by and ended in the world, and the wheel was dented towards the world's origin. A corner moves 0.15 m at most (`dent_depth` 0.06 a stage, times 1.25), so this was not the spike, but it was wrong. Found while reading for this item.
+
+**What was verified** (this Mac)
+
+- `spike`: PASS, headless (66 s). New, each car's furthest corner is 3.28 to 3.29 m from its middle. Over every step on all three cars, the closest any corner came to the limit was 0.49 m inside it (the SPI car, ramming). No loose piece went over.
+- The same check with a window (Metal): PASS, 309 pictures. The ones looked at (the cruiser dented, and the cruiser stripped and on fire) show nothing outside the car but its own pieces, the smoke and the flames.
+- `--break=spike`: FAIL as it should ("a corner 14.32 m from the car's middle (allowed 3.79)").
+- `load`: 389 `DUMP` lines, exit 0. `cardamage`: PASS after the change to `set_dent`.
+
+**What was not verified**
+
+- The spike itself: it could not be made to happen in a fair try, so the item is closed. If it is seen again, a picture with the time and the car's state (lit, burning, someone inside) would say where to look next.
+- What only the PC draws: Direct3D 12 against Metal, the headlight cones (no car in the check had a driver, so its lights were off) and particles in a real fight. None of these is grey or that long: a cone is 9 m long and pale, a tracer is 2.5 cm thick and yellow, and smoke is spheres.
+- What the wheel's dent looks like after the change: not measured on its own.
+
+**Backlog**: unchanged. Item 483 has no pieces left.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

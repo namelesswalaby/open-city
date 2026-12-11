@@ -93,6 +93,7 @@
     {"name": "policeahead","args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},
     {"name": "hours_drunk", "args": ["--host", "--hours=drunk"], "guest": ["--hours=drunk"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--hours-nomanner"]},
     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS", "break": ["--shove-break=blind"]},
+    {"name": "spike", "args": ["--host", "--spike"], "pass": "^SPIKE: PASS", "fail": "SPIKE: FAIL|SCRIPT ERROR|Parse Error", "secs": 180, "break": ["--spike-break=dent"]},
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS", "break": ["--rule=base:vehicle_damage=0"]},
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS", "break": ["--rule=base:vehicle_fire=0"]},
     {"name": "crash", "core": true, "args": ["--host", "--crash"], "pass": "^CRASH: PASS", "break": ["--rule=base:vehicle_damage=0", "--rule=base:damage=0"]},
