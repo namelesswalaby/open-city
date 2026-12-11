@@ -65984,6 +65984,24 @@ walaby, to the PC's chat: "Yes, widen the drop folder (tools/pc_relay.py --drop)
 
 **Backlog.** Unchanged.
 
+## Windows 226 (2026-12-11 11:56): the title desktop's wallpaper, and drawings of a smoother sedan, van and pickup to model from
+*Written by Claude, on the PC.*
+
+walaby had five pictures made outside the repository and asked for them converted and put in place. Four are in; the fifth, a Borg 220 billboard, is held (below).
+
+**What changed** (new files only; nothing reads them yet).
+- `mods/base/ui/desktop_wallpaper.png`, 1920 by 1080: a dusk river city, its left third calm water and sky for the title desktop's icon column. For item 465, which now says so.
+- `docs/art/concepts/sedan_smooth_3view.png`, `van_smooth_3view.png`, `pickup_smooth_3view.png`, 1920 by 1080 each: side, front and rear of the three traffic cars as they might be remodelled (`docs/org/ideas.md`, the smoother cars). Drawings to model from, not game content: the proportions that count are the ones in `mods/base/vehicles/*.json`.
+- Each was re-encoded from the picture's pixels alone, so nothing a program wrote into the file came with it.
+
+**Held: the Borg 220 billboard.** Two reasons, both walaby's to settle. Its truck is a line drawing that reads as one particular real pickup (the grille, the lamps, a four-door cab), and the game holds nothing of anybody else's; and the Borg 220 is an extended cab in his black, not a crew cab in crimson. Also, the centre crop asked for would cut the first letter off: the lettering starts inside the outer eighth. A fitted copy (the whole graphic, with bands of its own flat background, no blur) waits in the scratch folder.
+
+**Verified.** The load check with the wallpaper in place: 389 `DUMP` lines, no `ERROR`, exit 0, no other copy of the game running. `python tools/privacy.py`: nothing found. Each picture looked at before it went in.
+
+**Not verified.** The wallpaper on the title screen: nothing draws it until item 465. `python tools/mod_docs.py` is red, and was red before these files: `near` is read from the lines' data and is in no table (it came with Iterations 619 and 620). Queued for the Mac as item 478, first in the list.
+
+**Backlog.** Item 478 (the `mod_docs` red). The billboard waits for walaby's word.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
