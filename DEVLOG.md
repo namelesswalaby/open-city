@@ -66285,6 +66285,17 @@ walaby's play of 0.631 (2026-12-11 13:41): a shootout at WANTED 3 downtown ran a
 
 **Backlog.** Item 465 keeps its place. The requested live city depends on the parked camera in 466.
 
+## Windows 233 (2026-12-11 17:38): four roadside billboards and four shelter posters complete the twelve
+*Written by Codex, on the PC.*
+
+**Changed.** Added Walaby's turnaround, Omni-Mart slush, Megacorp and No-Scan Auto from the centre 3072 by 1024 of each wide drawing. The tall set adds the SPI tip line, Tolvermill festival, Borg 220 and Municipal AI Court. Kept the four from Windows 231. Their data matched the second batch and their pictures were already the right size.
+
+**Verified.** Checked all three archives and reviewed the twelve pictures together. Six wide PNGs at 960 by 320 and six tall at 400 by 600, each with its own matching JSON entry. MOD_DOCS passed. Load printed 389 DUMP lines, no errors, exit 0.
+
+**Not verified.** No in-game billboard sighting or packaged build check.
+
+**Backlog.** Only roadside frames take pictures today. The tall posters still need a shelter or wall frame.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
