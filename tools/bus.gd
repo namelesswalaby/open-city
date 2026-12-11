@@ -17,6 +17,10 @@ extends Node
 ## time from the way along the route (4 m/s and 25 s a stop), not 70 s a stop.
 ##     ... --bus-break=air on the host: people waiting put 9 m up and round the bus at its stop: FAIL
 ##     ... --bus-near   prints everyone on foot within 12 m of the bus twice a second while its doors are open
+## Item 449 added: --bus-side=N puts N people, one at a time, on a crossing at the moving bus's side (by
+## its front, 0.9 m off its flank, x below zero in its space, as the sweep's reds had them), walking across
+## its way; touching it fails, as anyone does (the sweep's `busside`). `--bus-break=side` lets them walk
+## along a moving vehicle's flank as round a parked one (core/npc.gd, the rule before item 449): FAIL.
 ## The guest holds its player over the bus too, and counts what it sees: the doors opening (the
 ## shared doors_open), the people aboard drawn inside the bus (each within its "inside", however
 ## it moves), and the bus moving. Ends with BUSGUEST: PASS or FAIL: the doors seen open at as
@@ -44,6 +48,9 @@ var _statics: Dictionary = {}
 var _guest_word: Array = []      # [ok, what it saw]: the guest's verdict, on the host
 var _guest_expected := OS.get_cmdline_user_args().has("--bus-guest")   # a guest is to join (the sweep's run): its verdict is needed
 var _guest_joined := false
+var side_want := 0               # --bus-side=N (item 449): people to put on a crossing at the moving bus's side
+var side_put: Array = []         # [who, clock] put there
+var _side_next := 0.0
 
 
 func run(m: Node) -> void:
@@ -59,6 +66,8 @@ func run(m: Node) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--bus-stops="):
 			want = int(arg.get_slice("=", 1))
+		if arg.begins_with("--bus-side="):
+			side_want = int(arg.get_slice("=", 1))
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:time_of_day", 13.0)
 	Rules.set_value("base:buses", 0)            # (none sent by the service itself: the test sends its own)
@@ -163,6 +172,8 @@ func run(m: Node) -> void:
 		if not bus.doors_open and _was_open:
 			print("BUS doors shut: %d got on, %d got off, %d aboard" % [int(c.get("on_here", 0)), int(c.get("off_here", 0)), c["riders"].size()])
 		_was_open = bus.doors_open
+		if side_want > 0:
+			_stage_side()
 		if int(service.stats["boarded"]) != _boarded_seen:
 			_boarded_seen = int(service.stats["boarded"])
 			_last_on = [clock, str(c["riders"][-1]["node"].name) if not c["riders"].is_empty() and is_instance_valid(c["riders"][-1]["node"]) else "?"]
@@ -198,10 +209,17 @@ func run(m: Node) -> void:
 	bad.append_array(knocks)
 	bad.append_array(leaps)
 	bad.append_array(aloft)
+	if side_put.size() < side_want:
+		bad.append("only %d of %d people were put at the moving bus's side" % [side_put.size(), side_want])
 	if stood_most > STAND_MOST:
 		bad.append("the bus stood %.0f s on end with its doors shut (more than %.0f s: stuck)" % [stood_most, STAND_MOST])
 	bad.append_array(touches_look)
 	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing, %s" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"]), _look_said(bus)]
+	if side_want > 0:
+		var waited := 0
+		for e in side_put:
+			waited += 1 if is_instance_valid(e[0]) and int(e[0].get("side_waits")) > 0 else 0
+		said += "; %d people put at its side as it drove, %d of them stood for it" % [side_put.size(), waited]
 	# The guest says what it saw (guest_said); give it a moment to finish and leave first.
 	var t2 := clock
 	while clock - t2 < 25.0 and multiplayer.get_peers().size() > 0:
@@ -213,6 +231,51 @@ func run(m: Node) -> void:
 	if not _guest_word.is_empty():
 		said += "; the guest: " + str(_guest_word[1])
 	_end(bad.is_empty(), said if bad.is_empty() else "; ".join(bad))
+
+
+## --bus-side=N (item 449): with the bus driving slowly (1.5 to 4.5 m/s, doors shut: pulling out, turning,
+## as in the sweep's reds), every 3 s someone on foot near it is put on a crossing beside it, 1 m in front
+## of its middle and 0.8 m off its flank, walking at their pace on an errand across the road, and asked
+## out of a car's way (step_aside: on a crossing that hurries them on across)
+## through where the bus is. They must wait for it to pass, not walk into it or along it.
+func _stage_side() -> void:
+	if not side_put.is_empty() and clock - float(side_put[-1][1]) < 1.5 and Engine.get_physics_frames() % 6 == 0 and is_instance_valid(side_put[-1][0]):
+		var w: Node3D = side_put[-1][0]      # (the last one put: how they went, for a red's why)
+		print("BUS side   %.2f s: %s, heavy ahead %s %.2f m, stood for it %d, path_i %d, back_to %s" % [clock, _who(w), w.get("_heavy_face"), float(w.get("_heavy_near")), int(w.get("side_waits")), int(w.path_i), w.get("_back_to")])
+	if side_put.size() >= side_want or clock < _side_next or bus.doors_open or bus.linear_velocity.length() < 1.5 or bus.linear_velocity.length() > 4.5:
+		return
+	var size: Vector3 = bus.body_size if bus.get("body_size") is Vector3 else Vector3(2.5, 2.7, 11.0)
+	var best: Node3D = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if str(n.aboard) != "" or n.dead or n.limp or n.knocked > 0.0 or n.seat != "" or n.party != "" or n.angry > 0.0 or n.watching > 0.0 or side_put.any(func(e): return e[0] == n):
+			continue
+		if best == null or n.global_position.distance_to(bus.global_position) < best.global_position.distance_to(bus.global_position):
+			best = n
+	if best == null or best.global_position.distance_to(bus.global_position) > 90.0:
+		if Engine.get_physics_frames() % 60 == 0:
+			print("BUS side %.1f s: nobody on foot within 90 m of the bus to put at its side (%d people)" % [clock, get_tree().get_nodes_in_group("npcs").size()])
+		return
+	_side_next = clock + 3.0
+	var z := 1.0
+	var at: Vector3 = bus.to_global(Vector3(-(size.x * 0.5 + 0.8), 0, z))
+	var to: Vector3 = bus.to_global(Vector3(size.x * 0.5 + 8.0, 0, z))
+	at.y = city.height(at.x, at.z) + 0.95
+	to.y = city.height(to.x, to.z) + 0.95
+	best.global_position = at
+	PhysicsServer3D.body_set_state(best.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, best.global_transform)
+	PhysicsServer3D.body_set_state(best.get_rid(), PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
+	var pace: Vector3 = (to - at).normalized() * float(best.walk_speed)
+	PhysicsServer3D.body_set_state(best.get_rid(), PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, pace)
+	best.linear_velocity = pace
+	best.path = [at, to]
+	best.path_i = 1
+	best.crossings = PackedInt32Array([0])
+	best.one_way = true
+	best.arrived = false
+	best._back_to = null
+	best.step_aside(to - at, 1.0)          # (as a car behind asks them out of its way: on a crossing, on across. The sweep's reds were this hurry, 2.7 to 3.9 m/s)
+	side_put.append([best, clock])
+	print("BUS side %.1f s: %s put on a crossing 0.8 m off the bus's flank, %.1f m behind its front, walking at it, the bus at %.1f m/s, %s" % [clock, best.name, size.z * 0.5 - z, bus.linear_velocity.length(), _who(best)])
 
 
 ## --bus-crowd (item 438): each step, how everyone within 12 m of the bus stood the step before; said
@@ -491,6 +554,11 @@ func _touched(other: Node) -> void:
 		if not _statics.has(key2):
 			_statics[key2] = true
 			print("BUS touched a loose thing: %s (%s) at %.1f s (a ball, debris: not counted)" % [other.name, other.get_class(), clock])
+		return
+	if is_instance_valid(bus) and bus.linear_velocity.length() < 0.3 and other.is_in_group("npcs") and other.linear_velocity.length() < 2.5 and float(other.get("knocked")) <= 0.0:
+		# (Item 449: someone walking past the bus standing, at a light, brushing its corner. Any harm
+		# shows as a knock, counted on its own (knocks); the fault is the bus moving into people.)
+		print("BUS %s brushed past the bus standing at %.1f s: %s" % [other.name, clock, _who(other)])
 		return
 	if touches.size() < 12:
 		var what := "the bus touched %s (%s) at %.1f s, at %.1f m/s" % [other.name, other.get_class(), clock, bus.linear_velocity.length() if is_instance_valid(bus) else 0.0]

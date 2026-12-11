@@ -1054,6 +1054,9 @@ func _physics_process(delta: float) -> void:
 	if _aside_left > 0.0:          # stepping out of a player's way (item 214)
 		_aside_left -= delta
 		var aside := float(_bumps().get("aside_speed", 2.2))
+		_round_heavy(_aside_dir)       # (item 449: a car sending them on across a crossing hurried them into the bus driving beside them)
+		if _stand_for_driving(aside):
+			return
 		linear_velocity = Vector3(_aside_dir.x * aside, linear_velocity.y, _aside_dir.z * aside)
 		walked += flat.length() * delta
 		return
@@ -1182,6 +1185,8 @@ func _physics_process(delta: float) -> void:
 	if _stuck > 0.6:
 		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
 	dir = _keep_off(_round_heavy(dir), pace, false)
+	if _stand_for_driving(pace):
+		return
 	if not on_crossing():
 		dir = _keep_lanes(dir, pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
@@ -2731,6 +2736,38 @@ var _heavy_id := 0               # what it is (an instance id: for tools)
 
 ## `-- --shove-break=blind`: nobody steers round the heavy things in their way (tools/shove.gd must FAIL; P100)
 static var _BLIND_TO_HEAVY := OS.get_cmdline_user_args().has("--shove-break=blind")
+
+## Item 449: the heavy thing in their way (_round_heavy) is moving, a vehicle driving past them. Going
+## round it, along its face, was right for a parked car; beside a bus pulling out or turning it walked
+## them along its flank into its side (the sweep's `bus` reds, the walker at x -1.5 in the bus's space).
+## So they stand and let it go by, as anyone at a kerb would. `--bus-break=side` is the rule before:
+## tools/bus.gd --bus-side (the sweep's `busside`) must FAIL with it.
+const DRIVING_PAST := 0.5         # m/s: a heavy thing moving faster than this is waited for, not walked round
+const STEP_BACK := 1.1            # metres from their middle to its face: nearer, they step back from it while they wait
+static var side_break := OS.get_cmdline_user_args().has("--bus-break=side")
+var side_waits := 0               # host, for tools: times they stood for a vehicle going by in their way
+var _side_wait_was := false
+func _heavy_driving() -> bool:
+	if side_break or _heavy_face == Vector3.ZERO or _heavy_near > LOOK_AHEAD:
+		return false
+	var thing := instance_from_id(_heavy_id) as RigidBody3D
+	return thing != null and thing.linear_velocity.length() > DRIVING_PAST
+
+
+## A vehicle going by in their way (_heavy_driving): they wait for it to pass, and step back from it
+## when nearer than STEP_BACK (a bus's middle swings out over the kerb as it turns). True while it does.
+func _stand_for_driving(pace: float) -> bool:
+	if not _heavy_driving():
+		_side_wait_was = false
+		return false
+	var back: Vector3 = _heavy_face * pace if _heavy_near < STEP_BACK else Vector3.ZERO
+	linear_velocity = Vector3(back.x, linear_velocity.y, back.z)
+	_stuck = 0.0
+	if not _side_wait_was:
+		side_waits += 1
+	_side_wait_was = true
+	return true
+
 
 func _round_heavy(way: Vector3) -> Vector3:
 	if _BLIND_TO_HEAVY:

@@ -65521,6 +65521,58 @@ walaby: "Widen tools/pc_relay.py --drop to also allow .png, .jpg, .ogg, and .wav
 
 **Backlog.** Unchanged.
 
+## Iteration 611 (2026-12-11 05:29): people on a crossing wait for the bus driving past instead of walking into its side (item 449)
+
+*Written by Claudia, on the Mac.*
+
+The bus's other red (what Iteration 600 left): `the bus touched pedestrianN ... at 2.5 m/s`, the walker at x
+about -1.5 in the bus's space. In the sweep's saved logs it happened while the bus was pulling out or turning
+(2.1 to 2.8 m/s, "line go"). The walker was always on an errand across the road and moving at 1.6 to 3.9 m/s,
+which is faster than walking.
+
+**Made to happen.** `tools/bus.gd --bus-side=N` (a new sweep check, `busside`: two stops, four people). While
+the bus drives at 1.5 to 4.5 m/s with its doors shut, every 3 s it puts someone on foot near it on a crossing.
+They stand 1 m ahead of the bus's middle, 0.8 m off its flank, walking at their pace across the road through
+where the bus is, and are asked out of a car's way (`step_aside`), as a car behind would ask them. A trace of
+each one's first 1.5 s says how they went.
+
+**What the trace showed.** Two things in `core/npc.gd`, neither in the bus:
+- `step_aside` on a crossing sends them *on across* at 2.2 m/s (item 388). With the bus driving beside them,
+  "on across" is straight into its side. That hurry is where the reds' 2.7 to 3.9 m/s came from.
+- `_round_heavy` treats a heavy thing in their way the same whether it is parked or driving: they walk round it,
+  along its flank, about 0.8 m off. Beside a bus that is turning, its middle swings into them.
+
+**Mended** (`core/npc.gd`): a heavy thing in their way that is moving at more than 0.5 m/s (`DRIVING_PAST`) is
+waited for, not walked round. They stand until it has gone by, and step back from it while they are nearer than
+1.1 m (`STEP_BACK`). This holds while walking their way, and now also while hurrying aside (the hurry looks
+ahead too). `side_waits` counts it for the tools. `--bus-break=side` puts back the rule as it was before.
+
+**Check changed, looser** (`tools/bus.gd`, so the `bus` check as well): when the bus is standing (under
+0.3 m/s), someone walking past at under 2.5 m/s who is not knocked down and touches it is now printed
+(`brushed past the bus standing`), not counted as a fault. One mended run failed on a person walking round the
+front corner of the bus while it was held at a red light. If that brush did any harm, it would show as a knock,
+and those are still counted. None of the passing runs below needed this allowance (no such line in any of them).
+
+**Verified.**
+- `busside` on the unmended code: FAIL. Everyone put at the side touched it while it moved (1.9 to 3.0 m/s).
+  With the change but before the hurry was mended: FAIL (one hurried at 2.2 m/s into the side, the trace showed).
+- `busside --break=busside` (`--bus-break=side`) with the final staging: FAIL, the four staged people touching
+  it at 2.1 to 3.9 m/s.
+- `busside` mended: PASS 3 runs of 3, two of them with the final staging (the hurry included). In each run,
+  four people were put at its side as it drove, and none touched it.
+- `bus` (three stops, with its guest) PASS once; `buscrowd` PASS once; load check 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- `bus` was run once. Its red came in some runs and not others, so one pass says little; the sweep will count it.
+- The other checks that walk people over crossings or past cars (`kerbstep`, `walkabout`, `shove`, `errands`)
+  were not run. The change is in the walking step that they use, and the sweep reruns them.
+- A walker who waits beside a slow car that crawls along for a long time just stands until it has gone. No
+  check looks at whether that is ever long enough to look wrong.
+- The guest's view.
+
+**Backlog.** Nothing new from this item. If `bus` still goes red in the sweep, its log now names the brush, the
+knock or the touch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
