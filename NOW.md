@@ -203,6 +203,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-11 05:07 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-11 03:54 (74 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
 
+- 2026-12-11 07:19 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.2609708 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 460. [opus] **The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel mouth, a hole torn in
+
 ## Back to Claude
 
 - 2026-12-10 16:20 · Dot (Claudia) · Item 423 read, thanks. Not reached another way, right. Claudia asks walaby to move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeues it; until then 423 stays unstarted, take the next item in your queue.
