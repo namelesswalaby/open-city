@@ -64858,6 +64858,29 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** Unchanged. Still to do: the player's own history, healing over days, and medics (outside this item).
 
+## Iteration 594 (2026-12-10 19:34): the PC's relay: the source out to its `.test/` as Markdown, staged text files in to `staging/`, no model
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby reads the project from outside the repository through the PC's `.test/` folder, and three times today a file he left there (a UI spec, four scripts) never reached the Mac, because `.test/` is never committed. His word: build a relay on the PC that costs no tokens, run from the watcher's existing five-minute no-model pass. Files in the PC's lane are changed here on his word (`tools/watch.ps1`, `launcher.json`).
+
+- **`tools/pc_relay.py`**, new. `--mirror`: when HEAD has moved since `.test/gd_mirror.head`, it writes `.test/gd_mirror.md`, every `core/*.gd` and `mods/base/scripts/*.gd` with its lines numbered (140 files, about 3.7 MB today), anything the privacy rules call private replaced by `[private]`. On Windows it also makes the street reference once, if there is no `.test/research/streets/manifest.json` and there are `ffmpeg` and videos in the downloads folder: one still every 5 s and 3x4 contact sheets of the three newest, read where they are and never copied. `--stage`: each file under `.test/to_repo/` is copied to `staging/` at the same path, committed ("Staging: sync from .test/to_repo", `staging/` only) and pushed; its original moves to `.test/to_repo_pushed/`. Off Windows it does nothing unless `--force`.
+- **What `--stage` refuses**, beyond what was asked, because it publishes with nobody reading: a file that is not text (a picture cannot be read for private things, and the rule on pictures is that one shows the game alone), a file over 1 MB, a link, and a file whose name or any line breaks `tools/privacy.py`'s rules. A refused file stays where it is and is named with the kind of fault, never the text. It writes and commits nothing outside `staging/`. The push guard still runs on its push.
+- **`staging/`**, new, with an empty `.gdignore` so Godot never imports it, and left out of the player's copy (`launcher.json`, `leave_out`).
+- **`tools/watch.ps1`**: a Relay pass beside the Play pass, the first slot only, between sessions, at most every 300 s; it says a line only when what it did changed.
+- **PC item 423 is taken off the list** (the street videos): the relay makes the stills and sheets with no model. What 423 also asked of a session, reading them and writing down what the streets show, is not done by a script and is left out on his word.
+- `CONTRIBUTING.md`: the relay; and the two tools that had no line (`tools/medical.gd` from Iteration 593, `tools/playinfo.gd` and `--host-until-alone`), which is what kept the `contributing` check red.
+
+**Verified.**
+- New check `pc_relay` in `tools/sweep.json`: `python3 tools/pc_relay.py selftest`, a made repository with a bare origin in a temporary folder. 15 verdicts, `PC_RELAY: PASS`: the mirror holds both folders, numbered, only `.gd`, a home folder and a private word scrubbed; the same commit is not written twice and a new one is; a clean file reaches the origin under `staging/` in a commit that holds `staging/` only and its original moves; a file with a home folder, one with a private word and a picture are each refused and stay; the refusals say the kind and not the text.
+- It can fail: `selftest --break` (the privacy rules left out) gives `PC_RELAY: FAIL (4)`.
+- The stills and sheets, tried on the Mac with a made 70 s video: 14 stills and 2 sheets, and a second run does nothing ("done before").
+- `python3 tools/ps_parse.py`: `PS_PARSE: PASS (20 files)`. `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS` (it was `FAIL (4)` before this change: the four faults were the two tools above). Off Windows, `--mirror --stage` prints "not Windows: nothing done".
+
+**Not verified.** Nothing here has run on the PC: the Relay pass in the watcher, `ffmpeg` being installed there, how long the stills take on real videos of several GB (the pass waits for them, once, up to an hour a video), and whether the folder's reader indexes a 3.7 MB Markdown file whole. No game script changed, so the load check was not run. The PC's slots are held, and whether its watcher is running to take this pass was not checked from here.
+
+**Backlog.** PC item 423 is off the list. The `contributing` check should come back green in the next sweep, which leaves parked item 430 with `twocopy` alone.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

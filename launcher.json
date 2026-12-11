@@ -4,6 +4,7 @@
     "art/",
     "preview/",
     "launcher/",
+    "staging/",
     ".github/",
     "DEVLOG.md",
     "CLAUDE.md",

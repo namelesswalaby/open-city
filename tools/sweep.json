@@ -33,6 +33,7 @@
     {"name": "play_pass", "cmd": ["python3", "tools/play_pass.py", "--self-test"], "pass": "^PLAY_PASS: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "playlog_py", "cmd": ["python3", "tools/playlog.py", "--self-test"], "pass": "^PLAYLOG: PASS", "secs": 30, "break_env": {"OC_PLAYLOG_BREAK": "1"}},
     {"name": "watch_autostart", "cmd": ["python3", "tools/check_watch_autostart.py"], "pass": "^WATCH_AUTOSTART: PASS", "secs": 90, "lane": "PC", "break": ["--break"]},
+    {"name": "pc_relay", "cmd": ["python3", "tools/pc_relay.py", "selftest"], "pass": "^PC_RELAY: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "ps_parse","cmd": ["python3", "tools/ps_parse.py"], "pass": "^PS_PARSE: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "homes_py", "cmd": ["python3", "tools/check_homes.py"], "pass": "^HOMES: PASS", "secs": 30, "lane": "PC", "break": ["--break=spawn"]},
     {"name": "homes_selftest", "cmd": ["python3", "tools/check_homes.py", "--selftest"], "pass": "^HOMES SELFTEST: PASS", "secs": 30, "lane": "PC"},

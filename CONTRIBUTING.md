@@ -804,8 +804,11 @@ The other files in `tools/`:
 - `tools/oxgate_cost.gd`: Measurement (item 280): frame time and draw calls standing at Oxgate's centre (base:region), in a window.
 - `tools/oxgate_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/oxgate_views.json`.
 - `tools/pharma_works_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/pharma_works_views.json`.
+- `tools/medical.gd`: Check (item 434): a person's medical history, kept and shown on their card, on the host and on a guest: `-- --host --medical` with a guest `-- --join=127.0.0.1 --medical`; ends `MEDICAL: PASS`.
+- `tools/pc_relay.py`: The PC watcher's Relay pass, no model: `python3 tools/pc_relay.py --mirror --stage` writes the GDScript source as one Markdown file into `.test/` when HEAD has moved (and, once, stills and contact sheets of the newest street videos), and copies the text files left in `.test/to_repo/` into `staging/` and pushes them, each read by the privacy rules first. Off Windows it does nothing unless `--force`. `python3 tools/pc_relay.py selftest` ends `PC_RELAY: PASS`; `python3 tools/pc_relay.py selftest --break` must fail.
 - `tools/play_pass.py`: The watcher's Play pass (item 263): bring in what walaby makes in play, with no model.
 - `tools/play_review.py`: Turn the recording of a play session into a transcript and frames to read together.
+- `tools/playinfo.gd`: Test of the F3 line and the play log (`core/play_info.gd`): `-- --host --playinfo`, and on a guest beside a host started with `--host-until-alone` (the host quits when its last guest has left); ends `PLAYINFO: PASS`.
 - `tools/prison_gate_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/prison_gate_views.json`.
 - `tools/prison_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/prison_views.json`.
 - `tools/rain_sound.py`: Check: the rain sounds like rain, not "diamonds falling" (item 215).

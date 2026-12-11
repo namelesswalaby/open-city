@@ -518,6 +518,21 @@ function Play-Pass {
     }
 }
 
+# The Relay pass (walaby, 2026-12-10): tools/pc_relay.py, beside the Play pass, slot 1 only, at most every
+# OC_PLAY_EVERY seconds, only between sessions, no model. Out of git: the GDScript source as one Markdown file
+# in .test/ when HEAD has moved, and once the street reference from the newest videos. Into git: the text files
+# its owner leaves in .test/to_repo/ go to staging/ and are pushed, each read by tools/privacy.py's rules first.
+$script:LastRelay = [datetime]::MinValue
+$script:RelaySaid = ""
+function Relay-Pass {
+    if ($Slot -ne 1 -or $Fixture -or $DryRun) { return }
+    if (((Get-Date) - $script:LastRelay).TotalSeconds -lt $PlayEvery) { return }
+    $script:LastRelay = Get-Date
+    $out = @(python (Join-Path $RootDir "tools/pc_relay.py") --mirror --stage 2>&1 | ForEach-Object { "$_" })
+    $all = $out -join " | "
+    if ($all -ne $script:RelaySaid) { $script:RelaySaid = $all; $out | ForEach-Object { Say "WATCH: relay: $_" } }
+}
+
 function Get-Tries([string]$id) {
     if (-not (Test-Path $Tries)) { return 0 }
     $n = 0
@@ -545,6 +560,7 @@ function Step {
     }
     try { Study-Pass } catch { Say "WATCH: study: the pass failed: $_" }   # never stops the watcher
     try { Play-Pass } catch { Say "WATCH: play: the pass failed: $_" }     # the same (item 263)
+    try { Relay-Pass } catch { Say "WATCH: relay: the pass failed: $_" }   # the same (tools/pc_relay.py)
     $r = Look; $kind = $r[0]; $text = $r[1]
 
     $mail = @(Get-NewMail)
