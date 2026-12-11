@@ -1,8 +1,8 @@
-Written 2026-12-11 04:39 by `tools/manage.py` from `origin/main` (fef490c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 04:40 by `tools/manage.py` from `origin/main` (173739f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 04:39
+ROUNDS: 3 at 2026-12-11 04:40
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 82.0% spent at 67.4% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **23 reds in the Mac's lane** (more than 5: arrive, bus, buscrowd, churn ...) · since Iteration 608 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -58,8 +58,8 @@ ROUNDS: 3 at 2026-12-11 04:39
 ## Who is doing what
 
 - **Mac** · Bea · Slim `CONTRIBUTING.md` to cut the builder's context cost (walaby, 2026-12-11 04:35, queued from the ... · since 04:36
-- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 42 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2053 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 19:49 **(no heartbeat for 43 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2054 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -106,6 +106,7 @@ ROUNDS: 3 at 2026-12-11 04:39
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 04:40 · Iteration 609: CONTRIBUTING.md slimmed, its test table and watcher notes moved (item 447) · the Mac (builder, the sweep covers it)
 - 23:34 · Iteration 608 (2026-12-10 23:34): a tap pins the person card (item 440) · the Mac (builder)
 - 23:20 · Iteration 607 (2026-12-10 23:20): a guest is sent only the people near them (item 446, doc · the Mac (builder)
 - 22:57 · Iteration 606 (2026-12-10 22:56): people walk out together (item 445, docs/people.md Job 3 · the Mac (builder)
@@ -182,9 +183,9 @@ ROUNDS: 3 at 2026-12-11 04:39
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-10 23:26", "rate": 0.0649, "share": 9.19, "source": "measured from 437 readings", "spent": 0.0, "start_week": 1.0, "usd_today": 0, "week": 82.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:36)
+## Process (today since 00:00, measured to the newest commit, 04:39)
 
-- **Mac**: 1 min idle with an item it may take in the queue, of 277 min watched (longest 1 min, from 04:36); 277 min idle in all
+- **Mac**: 1 min idle with an item it may take in the queue, of 280 min watched (longest 1 min, from 04:36); 277 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
