@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 444: People, Job 2: a person can go after a person (walaby, 2026-12-10 20:38, the pre-reset sprint, item ... · the files its item names · since 2026-12-10 21:45
 
 ## Queue for the Mac (Claudia), in order
 
@@ -72,7 +71,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-444. [bea high] **People, Job 2: a person can go after a person** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 7, high effort on his word: the change runs through the fight, the hurt and the cast, with three places that crash on a person who is not a player: "Build `docs/people.md` Job 2: A person can go after a person (`foe_body` + `go_after_body` in `core/npc.gd`, guarding `Player`-only `in_car`/`shove.rpc_id`, threading `by_who` through `combat.shoot` -> `hurt` -> `cast` with `\"Killed by <Name>.\"` and zero player heat, drunk `picks_fights` in `manners.json`, plus `tools/brawl.gd` host+guest check; `staging/gemini_sprint_pack_2.md` Item G)."). `docs/people.md` is the design; `staging/gemini_sprint_pack_2.md` Item G is where it joins the code. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left. First piece if it must be cut: `go_after_body`, the fight and the record of who did it, with the check; the drunk who picks fights second.
 
 445. [bea] **People, Job 3: people walk out together** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 8: "Build `docs/people.md` Job 3: People walk out together (`People.knows` in `core/people.gd`, `\"together\"` curve in `mods/base/hours/people.json`, party spawning inside `want_walkers` in `ambient.gd` preserving `load`'s 389 `DUMP` lines, `0.8 m` abreast / single-file fallback + `talk` stops + fright scatter in `core/npc.gd`, plus `tools/together.gd` host+guest check; `staging/gemini_sprint_pack_2.md` Item H)."). `docs/people.md` is the design; `staging/gemini_sprint_pack_2.md` Item H is where it joins the code. The `talk` pose comes from item 443: if that has not landed, walk and scatter first and leave the stops. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
