@@ -158,6 +158,30 @@ func who_for(cell: Vector2i) -> int:
 	return near.pick_random() if not near.is_empty() else 0
 
 
+## For the script that fills the streets (docs/people.md Job 3): up to `want_more` residents to walk
+## out with `leader`, found among the people of `cell` and the blocks round it, not out already, alive
+## and not housebound, each one the leader knows (People.knows): the household first, then the rest.
+## Empty when nobody is to be had: the party is not made.
+func party_for(leader: int, cell: Vector2i, want_more: int) -> Array:
+	if leader <= 0 or want_more <= 0 or not _census():
+		return []
+	var home: Array = []
+	var known: Array = []
+	for dx in [0, -1, 1]:
+		for dz in [0, -1, 1]:
+			for who in haunts.get(cell + Vector2i(dx, dz), []):
+				if who == leader or out.has(who) or home.has(who) or known.has(who) or not alive(who) or (cast.has(who) and bool(cast[who]["housebound"])):
+					continue
+				var k := People.knows(leader, who)
+				if k == "household":
+					home.append(who)
+				elif k != "":
+					known.append(who)
+	home.shuffle()
+	known.shuffle()
+	return (home + known).slice(0, want_more)
+
+
 ## For the script that fills the streets: the people with something against a player who
 ## are not on the street, each [who, the block they are in at this hour].
 func due() -> Array:

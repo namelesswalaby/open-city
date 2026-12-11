@@ -65295,6 +65295,67 @@ Where the staged pack and the code differ (the code won):
 **Backlog.** `docs/people.md` Job 3 (people walk out together) is next, then Job 13. A bad day's brawl could carry
 `by_who` too, so its deaths are named. That is a small later item.
 
+## Iteration 606 (2026-12-10 22:56): people walk out together (item 445, docs/people.md Job 3)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A share of the residents put on the street now come out as a party of two or three, walk
+together, stop to talk, and scatter at a fright.
+
+- `mods/base/hours/people.json`: `"together"`, a curve of the share put out as a party (0.1 at night, 0.25 by
+  day, 0.5 in the evening), and `"party_size": [2, 3]`. Data, so a mod can change both.
+- `core/people.gd` `knows(a, b)`: `"household"`, `"neighbour"` (same block), `"workmate"` (same workplace, both
+  with a job) or `""`. A pure function of the two numbers and the map, nothing stored.
+- `mods/base/scripts/people.gd` `party_for(leader, cell, n)`: people of that block and the eight round it who are
+  not out, alive and not housebound, that the leader knows, the household first. Nobody to be had: no party.
+- `mods/base/scripts/ambient.gd` (`_put_walker`, `_put_party`): when a resident is put out, the roll against the
+  share may bring the rest of a party, 0.8 m to the side (behind, in file, where the side is no pavement or is in
+  the lanes). They share a `party` word in their spawn data (the bump answers already read it). **A party only
+  takes the room left under the walkers wanted** (`_want_walkers`), so it counts within the Pedestrians rule,
+  not on top of it. A follower's errands are the leader's (`_errands` skips them); a leader who goes in, or is
+  taken off out of sight, takes their party along (`_party_off`).
+- `core/npc.gd`: a follower keeps a place 0.8 m beside the leader (right for the first, left for the second),
+  or 0.9 m a place behind where a ray to that side finds a wall or the spot is in the lanes (`_party_step`,
+  `_no_room_beside`, looked at every 0.3 s). The leader stops every 30 to 90 s for 8 to 20 s (never on a
+  crossing), and they stand facing one another in the `talk` pose (`poses.json`, item 443's; shared, so a guest
+  sees it). A fright ends the party for all of them within 30 m, and each runs or not by their own nerve
+  (`_party_over`). A follower more than 6 m from their place for 5 s has lost them: the party is over for them.
+- `tools/together.gd` (`-- --host --together`, `=guest` both halves), in `tools/sweep.json` as `together` and
+  `together_guest`.
+
+**Where the pack and the code differed.** `staging/gemini_sprint_pack_2.md` Item H had the party scatter on
+anger or a fall as well; a fight ends nothing here (the follower stays of the party and waits), because the
+bump answers' friends joining in read the same `party` word.
+
+**Verified** (on this Mac, headless, at 13:00 with the share forced to 1):
+- `together`: 18 parties out (22 put out, 56 walkers of 56 wanted); every follower knows their leader, 26 of
+  26 (13 household, 7 neighbour, 6 workmate); over 60 s, 2121 looks at a follower: 8 more than 2.5 m from the
+  leader (the farthest 5.0 m), 9 in the lanes with the leader not; none lost their leader; 247 of 281 looks
+  during a talk had the follower stood facing the leader in the talk pose; a shot 4 m off ended the party for
+  2 of 2, both ran, and 10 s on both walked 8 m in 5 s; at share 0, 32 new walkers, none in a party; 52 out
+  of 52 wanted.
+- `together_guest`: the host sent the guest where it had each party member, once a second for 60 s: 1462 of
+  1462 within 1 m on the guest, the farthest 0.22 m.
+- Made faults: `--together-break=alone` (nobody put out together) gives `TOGETHER: FAIL (7)`;
+  `--together-break=apart` (followers walk their own way) gives `kept together: 1994 of 2260 looks more than
+  2.5 m, the farthest 136.8 m` and `0 of 10 ... facing them in the talk pose`, `TOGETHER: FAIL (2)`.
+- `load`: 389 `DUMP` lines four times (three alone, one straight after both together checks). **Once 388**,
+  straight after `together` and `together_guest` in one `check.py` call; not seen again. Not chased: if the sweep
+  shows it, it is this item's.
+- Found on the way and mended before landing: a follower that had lost its leader kept the party word (one was
+  seen 123 m away and still counted); the scatter sat behind the early returns of a frozen body, so a shot left
+  a far party's word in place (`a shot 4 m off: the party is over for 0 of 2, 1 ran`). Steering a follower round
+  heavy things with `_keep_off` made it worse (7% of looks over 2.5 m, 6% in the lanes), so it only sidesteps
+  when stuck; the check now counts followers who lost their leader (10% at most).
+
+**Not verified.** How it looks: on Metal headless, nothing drawn; the PC judges the pose and the spacing.
+Parties at the evening's 0.5 against the curve by the hour (the check forces the share). Narrow pavements
+where walking in file matters most: the check saw file chosen but does not count it. Bus stops and
+`out_of_doors` put walkers out alone, as before.
+
+**Backlog.** docs/people.md Job 4 (a friend hurt is answered) is next on the design's list; it can read
+`knows` and the `party` word now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

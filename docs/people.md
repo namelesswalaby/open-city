@@ -392,7 +392,7 @@ Made fault `--brawl-break=peer` (the quarry looked up among the players only): `
 old checks that must not move: `tools/bumps.gd`, the crowd's (P68), `--folk`. Files: `core/npc.gd`,
 `mods/base/scripts/people.gd`, `mods/base/people/{manners,deeds}.json`, `tools/brawl.gd`.
 
-**Job 3. [bea] People walk out together.** `mods/base/hours/people.json` gains `"together"` (a curve,
+**Job 3. [bea] People walk out together.** **Built in Iteration 606.** `mods/base/hours/people.json` gains `"together"` (a curve,
 the share of walkers put out as a party; 0.25 by day, 0.5 in the evening, 0.1 at night) and
 `"party_size": [2, 3]`. `core/people.gd` gains `knows(a, b)` (section 3). The street
 (`ambient.gd`, where it puts a walker out) puts the rest of a party beside the first: of the same

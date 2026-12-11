@@ -374,6 +374,23 @@ static func describe(who: int, job: String = "") -> Dictionary:
 	return out
 
 
+## Whether `a` knows `b` (docs/people.md section 3, Job 3): "household" (the same home and household),
+## "neighbour" (the same block, another household), "workmate" (the same workplace and a job), or "".
+## A pure function of their numbers and the map: the same on every machine, nothing stored.
+static func knows(a: int, b: int) -> String:
+	if a <= 0 or b <= 0 or a == b:
+		return ""
+	var da := describe(a)
+	var db := describe(b)
+	if not bool(da.get("resident", false)) or not bool(db.get("resident", false)):
+		return ""
+	if da.get("home") == db.get("home"):
+		return "household" if int(da.get("household", -1)) == int(db.get("household", -2)) else "neighbour"
+	if da.get("work") == db.get("work") and str(da.get("job", "")) != "" and str(db.get("job", "")) != "":
+		return "workmate"
+	return ""
+
+
 ## A number from 0 to 1 for a quality: `span` is one number or [least, most], drawn by the person's own number.
 static func _drawn(span: Variant, who: int, quality: String) -> float:
 	if span is Array and (span as Array).size() >= 2:

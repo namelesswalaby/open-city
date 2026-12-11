@@ -125,6 +125,20 @@ var called := false           # has called the police (host only; for tests)
 var reaction := ""            # how they last met a fight: "fled", "watched", "joined" (host only; for tests)
 ## Walked into by a player (item 214; mods/base/people/bumps.json, core/people.gd `bumps`). Host only.
 var party := ""               # people out together (spawn data "party"): friends, as a household is (bumps.json)
+var party_leader: Node3D = null   # out together (docs/people.md Job 3; ambient.gd _put_party): the one they keep beside (host only; null: they lead or walk alone)
+var party_slot := 0               # 1: on the leader's right; 2: on the left; in file, this many places behind
+var talking := 0.0                # seconds left stood talking with their party (host only; the shared pose "talk" shows it)
+var _talk_next := -1.0            # seconds until a party's leader next stops to talk (-1: not yet drawn)
+var _party_head := Vector3.ZERO   # the leader's way, smoothed, that the follower keeps beside
+var _in_file := false             # no room beside the leader (a wall, the kerb, the lanes): behind them
+var _file_look := 0.0
+var _party_stuck := 0.0
+var stats_lost := 0               # times they lost their leader and the party was over for them (for tests)
+var _party_far := 0.0             # seconds kept more than PARTY_LOST from their place: lost, the party over for them
+var party_scattered := 0          # times a fright ended their party (for tests)
+const PARTY_SIDE := 0.8           # metres beside the leader
+const PARTY_FILE := 0.9           # metres behind, a place each, in file
+const PARTY_LOST := 6.0
 var nudges := 0               # times walked into and stepped aside (for tests)
 var bumped_down := 0          # times run into and knocked down (for tests)
 var aimed_answer := ""        # how they last answered a gun aimed at them: draw, hands_up, flee, word, back_off (host only; reactions.json "aimed_at")
@@ -945,6 +959,8 @@ func _physics_process(delta: float) -> void:
 			angular_velocity = Vector3.ZERO if spin <= roll_brake * delta else angular_velocity * (1.0 - roll_brake * delta / spin)
 		if seat != "" and _sit_step(delta):
 			return
+	if party != "" and scared > 0.0 and multiplayer.is_server():
+		_party_over()              # a fright scatters them: each runs by their own nerve, the party is over
 	if not multiplayer.is_server() or holder != 0 or freeze or dead:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
@@ -1092,7 +1108,11 @@ func _physics_process(delta: float) -> void:
 			_rejoin()
 		return
 
+	if party_leader != null and _party_step(delta, flat, pace):
+		return
 	if minds_rain and _rain_step(delta, flat, pace):
+		return
+	if party != "" and party_leader == null and _talk_step(delta):
 		return
 	if _sit_choose(delta):
 		return
@@ -1162,6 +1182,156 @@ func _physics_process(delta: float) -> void:
 		dir = _keep_lanes(dir, pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
 	angular_velocity.y = wrapf(atan2(dir.x, dir.z) - rotation.y, -PI, PI) * 6.0
+
+
+## --- Out together (docs/people.md Job 3) ---
+## A follower keeps a place PARTY_SIDE beside their leader (slot 1 on the right, 2 on the left), or,
+## where a look to that side finds a wall or the kerb's lanes, PARTY_FILE a place behind, in file.
+## While the leader stands talking they stand at their place facing them. Busy leaders (a fight, a
+## fall) are waited for; a dead or lost one ends the party. True while it moves them.
+static var together_break := OS.get_cmdline_user_args().has("--together-break=apart")   # --together-break=apart: followers walk their own way (tools/together.gd must FAIL)
+func _party_step(delta: float, flat: Vector3, pace: float) -> bool:
+	var lead: Node3D = party_leader
+	if angry > 0.0 or seat != "":
+		return false               # (busy: a fight, a seat; still of the party)
+	if together_break or not is_instance_valid(lead) or lead.dead or party == "" or lead.party != party:
+		_leave_party(not together_break)
+		return false
+	var head := Vector3(lead.linear_velocity.x, 0, lead.linear_velocity.z)
+	if head.length() > 0.4:
+		_party_head = (_party_head.lerp(head.normalized(), minf(1.0, delta * 4.0))) if _party_head != Vector3.ZERO else head.normalized()
+	elif _party_head == Vector3.ZERO:
+		_party_head = Vector3(sin(lead.rotation.y), 0, cos(lead.rotation.y))
+	var ahead := _party_head.normalized() if _party_head.length() > 0.05 else Vector3.FORWARD
+	var side := ahead.cross(Vector3.UP).normalized() * (PARTY_SIDE if party_slot <= 1 else -PARTY_SIDE)
+	_file_look -= delta
+	if _file_look <= 0.0:
+		_file_look = 0.3
+		_in_file = _no_room_beside(lead, side)
+	var place: Vector3 = lead.global_position + (-ahead * PARTY_FILE * maxi(1, party_slot) if _in_file else side)
+	var to := place - global_position
+	to.y = 0.0
+	var d := to.length()
+	_party_far = _party_far + delta if d > PARTY_LOST else 0.0
+	if _party_far > 5.0:
+		_leave_party(true)         # lost them: the party is over for this one
+		stats_lost += 1
+		return false
+	var stand: bool = lead.talking > 0.0 or bool(lead.get("arrived")) or lead.scared > 0.0 or lead.angry > 0.0 or lead.knocked > 0.0 or bool(lead.get("downed")) or bool(lead.get("sitting"))
+	var want := pose
+	if lead.talking > 0.0 and d < 0.6:
+		want = "talk"
+	elif pose == "talk":
+		want = ""
+	if pose != want:
+		pose = want
+	_stuck = 0.0
+	if stand and d < 0.4:
+		linear_velocity = Vector3(0, linear_velocity.y, 0)
+		var look: Vector3 = lead.global_position - global_position
+		angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
+		return true
+	var v: Vector3 = (Vector3.ZERO if stand else Vector3(lead.linear_velocity.x, 0, lead.linear_velocity.z)) + to * 2.0
+	var top := maxf(pace, walk_speed) * (2.2 if d > 3.0 else 1.5)
+	if v.length() > top:
+		v = v.normalized() * top
+	if d > 1.2 and v.length() > 0.1:
+		# Fallen behind: round what is in the way, as a walker does (a lamp post, a bench, a car).
+		_party_stuck = _party_stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
+		var way := v.normalized()
+		if _party_stuck > 0.5:
+			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+		v = way * v.length()
+	else:
+		_party_stuck = 0.0
+	linear_velocity = Vector3(v.x, linear_velocity.y, v.z)
+	var face := ahead if d < 1.5 and not stand else v
+	if face.length() > 0.05:
+		angular_velocity.y = wrapf(atan2(face.x, face.z) - rotation.y, -PI, PI) * 6.0
+	walked += flat.length() * delta
+	return true
+
+
+## A look to the side from the leader: a wall (anything solid that is not a body) within a metre,
+## or the lanes there.
+func _no_room_beside(lead: Node3D, side: Vector3) -> bool:
+	var city = get_tree().current_scene.get("city")
+	var spot: Vector3 = lead.global_position + side
+	if city != null and city.has_method("in_lanes") and city.lane_guard and city.in_lanes(spot + Vector3.DOWN * FEET):
+		return true
+	var q := PhysicsRayQueryParameters3D.create(lead.global_position, lead.global_position + side.normalized() * 1.0)
+	q.exclude = [get_rid(), lead.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit["collider"] is StaticBody3D
+
+
+## The leader of a party: now and then (every 30 to 90 s) they stop on the pavement for 8 to 20 s and
+## talk, facing the others. True while they stand.
+func _talk_step(delta: float) -> bool:
+	if talking > 0.0:
+		talking -= delta
+		linear_velocity = Vector3(0, linear_velocity.y, 0)
+		_stuck = 0.0
+		var other := _party_near()
+		if other != null:
+			var look: Vector3 = other.global_position - global_position
+			angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
+		if talking <= 0.0:
+			talking = 0.0
+			if pose == "talk":
+				pose = ""
+		elif pose == "":
+			pose = "talk"
+		return true
+	if _talk_next < 0.0:
+		_talk_next = randf_range(30.0, 90.0)
+	_talk_next -= delta
+	if _talk_next <= 0.0 and not on_crossing() and not arrived and _party_near() != null:
+		_talk_next = randf_range(30.0, 90.0)
+		talking = randf_range(8.0, 20.0)
+		return true
+	return false
+
+
+## The nearest of their party within a few metres (null: none).
+func _party_near() -> Node3D:
+	var best: Node3D = null
+	var best_d := 4.0
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o != self and o.get("party") == party and not o.dead:
+			var dd := global_position.distance_to(o.global_position)
+			if dd < best_d:
+				best_d = dd
+				best = o
+	return best
+
+
+## Out of a party (a dead or lost leader): on their own way again, and (`over`) no longer of it.
+func _leave_party(over: bool = true) -> void:
+	party_leader = null
+	if over:
+		party = ""
+	if pose == "talk":
+		pose = ""
+	_rejoin()
+
+
+## A fright: the party is over for all of them, each left to run (or not) by their own nerve.
+func _party_over() -> void:
+	var word := party
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o.get("party") == word and o.global_position.distance_to(global_position) < 30.0:
+			o.party = ""
+			if o.party_leader != null and o != self:
+				o.party_leader = null
+				o._rejoin()
+			o.party_leader = null
+			o.talking = 0.0
+			o.party_scattered += 1
+			if o.pose == "talk":
+				o.pose = ""
+	party = ""
+	party_leader = null
 
 
 ## Walking a stretch of an errand that crosses a road (ambient.gd _send_on marks it; they looked for

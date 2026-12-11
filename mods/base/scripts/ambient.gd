@@ -382,6 +382,7 @@ func _keep_population(main: Node) -> void:
 	var carried := _carried()
 	stats["people_wanted"] = want_walkers
 	want_walkers = maxi(0, want_walkers - carried)
+	_want_walkers = want_walkers
 	# A host turning the rule down by hand: gone at once, as ever (R6 leaves that alone).
 	while not walkers.is_empty() and walkers.size() > (want_walkers if free_in_view else maxi(0, roundi(rule_walkers * crowd_top.x) - carried)):
 		walkers.pop_back()["node"].queue_free()
@@ -736,6 +737,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
 	if float(city.stream.get("things_fade", 0.0)) > 0.0:
 		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
+	var mates: Array = []
 	if people != null:
 		if who == 0:
 			who = int(people.who_for(city.cell_of(at)))
@@ -743,6 +745,9 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			# (The same person is the same kind of person each time they are seen.)
 			data["id"] = walker_kind(kinds, float(who % 1000) / 1000.0)
 			data.merge(people.spawn_data(who, at))
+			mates = _party_mates(city, people, who, at)
+			if not mates.is_empty():
+				data["party"] = "p%d_%d" % [who, Time.get_ticks_msec()]
 		else:
 			data.merge(people.clothes_for(absi(int(at.x * 7.0 + at.z * 13.0)), at))      # (a stranger dresses for the place too, by the number core/npc.gd gives them)
 	var node: Node = main.spawn_entity(data)
@@ -750,7 +755,90 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		walkers.append({"node": node, "from": at, "age": 0.0, "who": who})
 		if people != null:
 			people.went_out(who, node)
+		if not mates.is_empty():
+			_put_party(main, city, node, data, mates, kinds, people)
 	return true
+
+
+## --- Out together (docs/people.md Job 3) ---
+## A share of the residents put out (hours/people.json "together", by the hour) come out as a party of
+## "party_size": the household first, else people they know (People.knows), else nobody and no party.
+## The party is counted within the Pedestrians rule, never on top of it: only as many as there is room
+## for. The first leads; the others keep a place beside them (core/npc.gd, party_leader).
+var together_alone := OS.get_cmdline_user_args().has("--together-break=alone")   # --together-break=alone: nobody is put out together (tools/together.gd must FAIL)
+var together_force := -1.0       # tests only (tools/together.gd): the share, in place of the curve's (-1: the curve's)
+var _want_walkers := 0           # the walkers wanted at this keeping (_keep_population), so a party never goes over it
+
+
+func together_share() -> float:
+	if together_force >= 0.0:
+		return together_force
+	var points: Variant = Hours.table("people", "together")
+	if not (points is Array) or (points as Array).is_empty():
+		return 0.0
+	return Hours.curve(points, float(Rules.get_value("base:time_of_day", 13.0)))
+
+
+func _party_mates(city: Node, people: Node, who: int, at: Vector3) -> Array:
+	if together_alone or not people.has_method("party_for"):
+		return []
+	var room := _want_walkers - walkers.size() - 1
+	if room < 1 or randf() >= together_share():
+		return []
+	var sizes: Variant = Hours.table("people", "party_size")
+	var least := 2
+	var most := 3
+	if sizes is Array and (sizes as Array).size() >= 2:
+		least = maxi(2, int(sizes[0]))
+		most = maxi(least, int(sizes[1]))
+	var size := mini(room + 1, randi_range(least, most))
+	return people.party_for(who, city.cell_of(at), size - 1)
+
+
+func _put_party(main: Node, city: Node, leader: Node, data: Dictionary, mates: Array, kinds: Array, people: Node) -> void:
+	var at: Vector3 = (data["xform"] as Transform3D).origin
+	var route: Array = data["path"]
+	var ahead: Vector3 = (route[int(data["path_i"]) % route.size()] as Vector3) - at
+	ahead.y = 0.0
+	ahead = ahead.normalized() if ahead.length() > 0.05 else Vector3.FORWARD
+	var right := ahead.cross(Vector3.UP).normalized()
+	for i in mates.size():
+		var m := int(mates[i])
+		var place: Vector3 = at + right * (0.8 if i == 0 else -0.8)
+		if city.no_foot(place + Vector3.DOWN * 0.95) or (city.has_method("in_lanes") and city.in_lanes(place + Vector3.DOWN * 0.95)):
+			place = at - ahead * 0.9 * (i + 1)        # (no room beside: behind, in file)
+		place = city.ground(Vector3(place.x, 0, place.z)) + Vector3.UP * 0.95
+		var md := {"id": walker_kind(kinds, float(m % 1000) / 1000.0), "xform": Transform3D(Basis(), place), "path": route.duplicate(),
+			"path_i": data["path_i"], "transient": true, "party": data["party"]}
+		if data.has("fade_in"):
+			md["fade_in"] = data["fade_in"]
+		md.merge(people.spawn_data(m, place))
+		var mn: Node = main.spawn_entity(md)
+		if mn == null:
+			continue
+		mn.party_leader = leader
+		mn.party_slot = i + 1
+		walkers.append({"node": mn, "from": place, "age": 0.0, "who": m, "lead": leader})
+		people.went_out(m, mn)
+		stats["together_put"] = int(stats.get("together_put", 0)) + 1
+	stats["parties_put"] = int(stats.get("parties_put", 0)) + 1
+
+
+## Whether this walker follows a leader now (their errands are the leader's).
+func _following(w: Dictionary) -> bool:
+	var lead: Variant = w.get("lead")
+	if lead == null or not is_instance_valid(lead):
+		return false
+	var node: Node = w["node"]
+	return node.party != "" and node.party_leader == lead and not lead.dead
+
+
+## A leader taken off (gone in, or unseen and far): those following them go with them.
+func _party_off(leader: Node) -> void:
+	for w: Dictionary in walkers.duplicate():
+		if w.get("lead") == leader and is_instance_valid(w["node"]) and w["node"].party_leader == leader:
+			walkers.erase(w)
+			w["node"].queue_free()
 
 
 ## --- Errands (item 292) ---
@@ -806,12 +894,13 @@ func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
 			if w["unseen"] >= float(c["unseen_secs"]):
 				walkers.erase(w)
 				node.queue_free()
+				_party_off(node)
 				stats["walkers_unseen_off"] = int(stats.get("walkers_unseen_off", 0)) + 1
 				continue
 		else:
 			w["unseen"] = 0.0
-		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "":
-			continue
+		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "" or _following(w):
+			continue                 # (busy; or in a party behind a leader, whose errand it is)
 		if node.arrived:
 			if not w.has("stay"):
 				w["stay"] = randf_range(float(stay[0]), float(stay[1]))
@@ -823,6 +912,7 @@ func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
 			if randf() < float(c["go_in"]) and d > WALKER_NEAR and _in_view(main, node.global_position) == INF:
 				walkers.erase(w)
 				node.queue_free()
+				_party_off(node)
 				stats["errands_went_in"] = int(stats.get("errands_went_in", 0)) + 1
 				continue
 		elif node.one_way:
