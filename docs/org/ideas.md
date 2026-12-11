@@ -151,3 +151,10 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
   - Cost: a few lines of colour in a shader the cars already use; the stages are already sent, dirt is one more number a car. No pictures to make.
   - Separate and not yet asked for: damage a part that changes how the car drives (a burst tyre pulling, a dead radiator overheating).
   - First view: **later**: a new feature, behind the stage lock; walaby: "lets save it for when that limit resets". One small item on one car first, the look judged on the PC, then the rest come with the shader.
+- **Fuel in the tank, deciding how a car blows up** (walaby, 2026-12-11 09:17, to the PC's chat): "what about a fuel system that maybe determines how car explosions react, is that too much?"; asked whether to keep it beside the dirt and damage note: "yes thank you".
+  - What is built already (`core/vehicle.gd`): a car catches fire, bursts and burns out (`fire`, `_burst`), and a hit lands on a part.
+  - The cheap piece: one number a vehicle, the fuel in its tank, its size in the car's file. The burst's size follows the fuel left (a full tanker a big one, a nearly empty hatchback mostly burns out); a hit on the tank starts a leak, so the blast shrinks the longer it leaks; traffic and parked cars start with a random amount. One number a car, sent when it changes much.
+  - The dear piece, a second step of its own: fuel trails on the ground that can be lit and burn back to the tank (puddles, fire spreading, clearing up, what a guest sees).
+  - His to decide: whether driving uses fuel. Claude's suggestion: a rule in the rules panel, off by default, so fuel matters only for explosions unless a player or a mission maker turns the rest on; if it is on, it needs somewhere to fill up (whether the map has a filling station was not checked).
+  - With the note above and damage a part that changes how the car drives, three small pieces of one set, each one builder item.
+  - First view: **later**: a new feature, behind the stage lock.
