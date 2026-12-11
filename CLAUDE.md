@@ -239,6 +239,7 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   queue", so the week's limit goes on playable systems): items 449 to 457 in `NOW.md` (the bus's side, the city's
   districts, `docs/people.md` Jobs 4 to 7 and section 13's traits and kept thoughts, the HUD's bars) are built though
   the sweep is not green; and for item 465, the title screen as a desktop, whose art had landed (walaby, 2026-12-11 08:00).
+  And for items 479 to 481, the ladder of seven, the trial by machine and the perimeter, not the prison (walaby, 2026-12-11 12:44: "under a Stage-Lock exception so I can demo it to friends tonight").
   The lock holds for every other new feature.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the
   host's half of `tools/test.ps1`) or a tool of its own in `tools/` that ends with a
