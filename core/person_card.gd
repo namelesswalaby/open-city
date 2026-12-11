@@ -28,6 +28,8 @@ const NEAR := 6.0
 const ASK_EVERY := 1.0           # seconds between questions about the same person (their card can change)
 const OFFSET := Vector2(36, 26)  # from the middle of the screen to the card's corner
 const LOOK_EVERY := 0.25         # seconds between looks for the hint while the control is not held
+const PIN_FAR := 45.0            # a pinned card lets go of somebody this far away
+const TAP := 0.3                 # a press let go within this many seconds is a tap
 const UNSEEN := "You have not seen them do anything."      # (if the people script's words have no "unseen")
 
 var main: Node
@@ -35,6 +37,9 @@ var target: Node3D
 var card: Dictionary = {}
 var hold := false
 var fault := ""                  # tools/card.gd --card-break only: "key" hears no key or button, "wide" looks 40 degrees aside
+var pinned: Node3D               # a tap on the control pins the card to the person looked at (item 440)
+var unpinned_why := ""           # why the last pin let go: tap, esc, far, vehicle, dead, gone (for tools)
+var _down_at := -1.0             # when the control went down, seconds; -1 while it is up
 var _look_left := 0.0
 var _panel: PanelContainer
 var _name: Label
@@ -69,10 +74,55 @@ func setup(m: Node) -> void:
 	_panel.hide()
 
 
+func _input(event: InputEvent) -> void:
+	if fault == "key" or main == null or main.get("in_game") != true:
+		return
+	if pinned != null and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		unpin("esc")                 # the card closes before the options open
+		get_viewport().set_input_as_handled()
+		return
+	if not InputMap.has_action("who") or event.is_echo():
+		return
+	if event.is_action_pressed("who"):
+		_down_at = Time.get_ticks_msec() / 1000.0
+	elif event.is_action_released("who") and _down_at >= 0.0:
+		var was := Time.get_ticks_msec() / 1000.0 - _down_at
+		_down_at = -1.0
+		if was <= TAP:
+			tap()
+
+
+## A tap: pin the card to the person looked at (switching from another), or let go when it is nobody.
+func tap() -> void:
+	var me: Node3D = main.local_player()
+	if me == null or me.get("vehicle") != null or bool(me.get("dead")):
+		return
+	var hit: Node3D = _looked_at(me)
+	if hit == null or is_same(hit, pinned):
+		unpin("tap")
+		return
+	pinned = hit
+	unpinned_why = ""
+	_look_left = 0.0
+
+
+func unpin(why: String) -> void:
+	if pinned != null:
+		unpinned_why = why
+	pinned = null
+
+
 func _physics_process(delta: float) -> void:
 	var me: Node3D = main.local_player() if main != null and main.get("in_game") == true else null
-	var held: bool = hold or (fault != "key" and InputMap.has_action("who") and Input.is_action_pressed("who"))
+	var held: bool = hold or pinned != null or (fault != "key" and InputMap.has_action("who") and Input.is_action_pressed("who"))
+	if pinned != null:
+		if not is_instance_valid(pinned):
+			unpin("gone")
+		elif me != null and me.global_position.distance_to(pinned.global_position) > PIN_FAR:
+			unpin("far")
 	if me == null or me.get("vehicle") != null or bool(me.get("dead")):
+		if pinned != null:
+			unpin("vehicle" if me != null and me.get("vehicle") != null else "dead")
 		Hints.flags["looking_at_person"] = false
 		_put_away()
 		return
@@ -84,7 +134,7 @@ func _physics_process(delta: float) -> void:
 			_look_left = LOOK_EVERY
 			Hints.flags["looking_at_person"] = _looked_at(me) != null
 		return
-	target = _looked_at(me)
+	target = pinned if pinned != null else _looked_at(me)
 	if target == null:
 		_put_away()
 		return

@@ -65408,6 +65408,47 @@ judges that. A guest in a car at speed crossing the 155 m line (a look every hal
 **Backlog.** The same filter for traffic cars (autopilot, nobody aboard) is the next piece of Job 13. Then
 the `docs/people.md` table measured again with a guest in the crowd.
 
+## Iteration 608 (2026-12-10 23:34): a tap pins the person card (item 440)
+*Written by Claudia, on the Mac.*
+
+**What changed.** walaby, 2026-12-10, from play: holding the key to read a card is awkward; and at 20:43:
+"trim it to part (a) ONLY". So the card now pins on a tap (`core/person_card.gd`).
+- A press of the `who` control let go within 0.3 s is a tap. A tap while looking at somebody pins their
+  card: it stays up with the key let go. A tap on somebody else moves the pin to them. A tap on nobody, or
+  on the pinned person again, lets go.
+- A pin also lets go on Esc (the card closes and the options do not open on that press), when the person is
+  more than 45 m away, when they are gone, when the player gets into a vehicle, and when the player dies.
+- Holding the key works as before, and `hold` is untouched, so the old check runs unchanged. Nothing new
+  goes over the network: a pinned card asks the host the same question a held one does, once a second.
+- No `Tab`, no second layer, no new card fields: those stay in parked item 435.
+- The change was written by the builder (Sonnet), whose two sessions could not start a windowed copy to
+  test it; the test was run, and the test's three faults mended, by Claudia.
+
+**Verified** (windowed, on the Mac, Metal).
+- `--host --card --card-pin` with a guest beside it: `CARD: PASS`, 15 verdicts, the guest's among them (a tap
+  pinned, the card stayed, a tap on nobody let go, Esc let go). The host alone (`--card-alone`): PASS, two
+  runs more.
+- It can fail: `--card-break=key` gives `CARD: FAIL (10)`, all seven pin verdicts among them.
+- The first run of the builder's test gave `FAIL (3)`. All three were the test: it sent the second person
+  300 m away while pinned (the pin rightly let go as "far" before the tap on nobody); it set the player's
+  `dead` by hand, which the player works out again from its health every frame (the test now kills the
+  player through `combat.damage` and brings them back); and so the vehicle step tapped on a still-pinned
+  person. One more: the second person was stood straight in front of the first, so the look could land on
+  the one behind (failed 1 run in 2); they are now stood 50 degrees aside.
+- The old check, without `--card-pin`: PASS twice, 7 verdicts. Before those, once, it failed its pad verdict
+  with another person's name on the card. Not explained and not seen again in two runs; said here so it
+  is not lost.
+- The load check: 389 `DUMP` lines, no `ERROR`, exit 0.
+- `CONTRIBUTING.md` had 13 faults from tonight's sprint (the checks of Iterations 603 to 607 were not
+  named in it: `aimed`, `brawl`, `together`, `netinterest`, `calendar`). Five rows added from each tool's own
+  header and its line in `tools/sweep.json`; `python3 tools/check_contributing.py` is back to PASS.
+
+**Not verified.** By hand, with a real key and a real pad. On the PC (Direct3D 12). The hint still says
+"hold: who is that" and does not mention the tap. Whether 0.3 s is the right tap length is walaby's to feel.
+
+**Backlog.** Item 440 is done; the pre-reset sprint's list is empty. Parked item 435 holds the rest of the
+card (the second layer, the HUD bars) for after the week's reset.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
