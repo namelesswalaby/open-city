@@ -1,12 +1,12 @@
-Written 2026-12-11 10:52 by `tools/manage.py` from `origin/main` (e79760e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 10:55 by `tools/manage.py` from `origin/main` (17e7869), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 10:52
+ROUNDS: 4 at 2026-12-11 10:55
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **11 checks went red at the sweep** (alive_crowd, blaze, contributing, cutlip) · since Iteration 616 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 72.2% of the week gone; at this pace it ends at 120% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
-- **24 reds in the Mac's lane** (more than 5: arrive, churn, country, crowd_cap ...) · since Iteration 609 · Claudia's · fallback: the Mac's first slot takes reds only · at once
+- **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
 
@@ -58,15 +58,15 @@ ROUNDS: 4 at 2026-12-11 10:52
 
 ## Who is doing what
 
-- **Mac** · Bea · A teleport or a respawn leaves the player "aboard" a train (walaby's lag report of 0.614, ... · since 10:45
+- **Mac** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2426 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2429 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: A teleport or a respawn leaves the player "aboard" a train ...
+- **Mac**: busy · idle since 10:55 (its last session ended)
 
-**Next for the Mac:** [opus] A teleport or a respawn leaves the player "aboard" a train (walaby's lag  · [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of  · [bea] Somebody fighting a person goes on hitting them after a player hits the fi · [bea] A guest sees the crowd round another player frozen past 175 m (walaby, 202
+**Next for the Mac:** [opus] Downtown's physics scripts take 10 to 15 ms a step, with single steps of  · [bea] Somebody fighting a person goes on hitting them after a player hits the fi · [bea] A guest sees the crowd round another player frozen past 175 m (walaby, 202 · [bea] Somebody kneeling by a hurt friend or a body cannot be knocked down or run
 
 **Next for the PC:** its queue is empty
 
@@ -74,7 +74,7 @@ ROUNDS: 4 at 2026-12-11 10:52
 
 **NOW.md's size:** 102 KB at the last look (2026-12-11 10:34); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 609 (36e8695), 410 of 434 passing, 171 min; **went red: `hours_people`, `playinfo`, `weathers_bolt`, `wreck`**; also red: `arrive`, `churn`, `country`, `crowd_cap`, `goreplaces`, `helland`, `hours`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `mod_docs`, `quarry_station`, `runabout_frames`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`; flaky (failed once, passed again): `fare_gates`, `homelife`, `metropeople`, `walkabout`, `walkabout_rain`; now sweeping d0ed086.
+**The sweep:** at Iteration 616 (d0ed086), 412 of 442 passing, 199 min; **went red: `alive_crowd`, `blaze`, `contributing`, `cutlip`, `lore`, `metropeople`, `places`, `playinfo_guest`, `portlessons_sound`, `roadwalk`, `walkabout_rain`**; also red: `arrive`, `country`, `crowd_cap`, `goreplaces`, `helland`, `hours`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `quarry_station`, `runabout_frames`, `squarejoins`, `station_lanes`, `twocopy`, `ways_region`, `wreck`; flaky (failed once, passed again): `ahead`, `alive_idleair`, `boatdam`, `fare_gates`, `homelife`, `hours_drunk`, `skate`, `walkabout`; now sweeping f79cf0d.
 
 **Where it runs:** the Mac mini; the mini has 12 GB free (the sweep stops below 8).
 
@@ -90,20 +90,27 @@ ROUNDS: 4 at 2026-12-11 10:52
 
 ## Needs attention
 
-- The sweep: `hours_people` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 6 verdicts)
-- The sweep: `playinfo` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^PLAYINFO: PASS, 1 wanted; PLAYINFO: FAIL (11 verdicts, 1 failed)
-- The sweep: `weathers_bolt` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WEATHERS: PASS, 1 wanted; WEATHERS: FAIL (8 verdicts, 1 failed)
-- The sweep: `wreck` went red at Iteration 609 (36e8695), failing twice; it last passed at 2a89394, so the cause is in 2a89394..36e8695. 0 lines match ^WRECK: PASS, 1 wanted; WRECK: FAIL ( a car was taken out of the traffic)
-- Reds and their age (24; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 31 h, `crowd_cap` 31 h, `helland` 31 h, `jshape` 31 h, `junctionsolid` 31 h, `kerbs` 31 h, `landsolid` 31 h, `lanes` 31 h, `lines` 31 h, `squarejoins` 31 h, `station_lanes` 31 h, `twocopy` 31 h, `ways_region` 31 h, `country` 17 h, `churn` 10 h, `goreplaces` 7 h, `hours` 7 h, `mod_docs` 7 h, `quarry_station` 7 h, `runabout_frames` 7 h, `hours_people` 3 h, `playinfo` 3 h, `weathers_bolt` 3 h, `wreck` 3 h
+- The sweep: `alive_crowd` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^ALIVE CROWD: PASS, 1 wanted; ALIVE CROWD: FAIL (1)
+- The sweep: `blaze` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^BLAZE: PASS, 1 wanted; BLAZE: FAIL (1)
+- The sweep: `contributing` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (11)
+- The sweep: `cutlip` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. a line it must not print: CUTLIP: FAIL bus (4 verdicts)
+- The sweep: `lore` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^LORE: PASS, 1 wanted; LORE: FAIL (1)
+- The sweep: `metropeople` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^METROPEOPLE: PASS, 1 wanted; METROPEOPLE: FAIL (count)
+- The sweep: `places` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^PLACES: PASS, 1 wanted; PLACES: FAIL (3)
+- The sweep: `playinfo_guest` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
+- The sweep: `portlessons_sound` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^PORTLESSONS SOUND: PASS, 1 wanted; PORTLESSONS SOUND: FAIL (1)
+- The sweep: `roadwalk` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^ROADWALK: PASS, 1 wanted; ROADWALK: FAIL: hits
+- The sweep: `walkabout_rain` went red at Iteration 616 (d0ed086), failing twice; it last passed at 36e8695, so the cause is in 36e8695..d0ed086. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 31 h, `crowd_cap` 31 h, `helland` 31 h, `jshape` 31 h, `junctionsolid` 31 h, `kerbs` 31 h, `landsolid` 31 h, `lanes` 31 h, `lines` 31 h, `squarejoins` 31 h, `station_lanes` 31 h, `twocopy` 31 h, `ways_region` 31 h, `country` 17 h, `goreplaces` 8 h, `hours` 8 h, `quarry_station` 8 h, `runabout_frames` 8 h, `wreck` 3 h, `alive_crowd` 4 min, `blaze` 4 min, `contributing` 4 min, `cutlip` 4 min, `lore` 4 min, `metropeople` 4 min, `places` 4 min, `playinfo_guest` 4 min, `portlessons_sound` 4 min, `roadwalk` 4 min, `walkabout_rain` 4 min
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (27 h)
-- Mac · item 463: A teleport or a respawn leaves the player "aboard" a train ( · since 10:45
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 08:23)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:54 · Iteration 622 (2026-12-11 10:54): a teleport or a respawn leaves nobody aboard a train: co · the Mac (builder)
 - 10:44 · Iteration 621 (2026-12-11 10:43): the whole map open no longer costs 190 ms a frame: the b · the Mac (builder)
 - 10:34 · Iteration 620 (2026-12-11 10:33): the Ditch Line's south-west portal moved off the Plat's  · the Mac (builder)
 - 10:20 · Iteration 619 (2026-12-11 10:19): the Ditch Line's portal: hole off the street, a slot and · the Mac (builder)
@@ -160,29 +167,29 @@ ROUNDS: 4 at 2026-12-11 10:52
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $22.12
+- Bea (opus, mac): $23.57
 - Bea (sonnet, mac): $0.66
-- In all: $22.77, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $24.22, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 87.0% used (last reading 2026-12-11 10:44); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 5.0% ($22.77); rate 0.067% a dollar, measured from 451 readings.
+- Weekly, all models: about 87.0% used (last reading 2026-12-11 10:55); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 5.0% ($24.22); rate 0.067% a dollar, measured from 452 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Pace, all models: 87.0% of the week spent at 72.2% of it gone; at this pace the week ends at 120%.
 - Pace, Fable: 7.0% of the week spent at 72.2% of it gone; at this pace the week ends at 10%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:44", "rate": 0.0667, "share": 9.19, "source": "measured from 451 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 22.77, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 10:55", "rate": 0.0669, "share": 9.19, "source": "measured from 452 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 24.22, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:51)
+## Process (today since 00:00, measured to the newest commit, 10:54)
 
-- **Mac**: 160 min idle with an item it may take in the queue, of 652 min watched (longest 149 min, from 07:19); 436 min idle in all
+- **Mac**: 160 min idle with an item it may take in the queue, of 655 min watched (longest 149 min, from 07:19); 436 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 25 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (14 of 14 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (15 of 15 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -198,10 +205,11 @@ Sessions that ended without a landed entry (14 of 14 builder and architect sessi
 - Mac, 09:57-10:20, builder: The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole on ...
 - Mac, 10:21-10:34, builder: A portal never comes up beside a road: the buried box runs on under it
 - Mac, 10:35-10:44, builder: The whole map ([M]) open costs 190 ms a frame
+- Mac, 10:45-10:55, builder: A teleport or a respawn leaves the player "aboard" a train
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $22.77 over 13 landed Iteration entries: $1.75 each, of which builders and architects $1.75 each
+- The Mac: $22.77 over 14 landed Iteration entries: $1.63 each, of which builders and architects $1.63 each
 - The PC: $0.00 over 3 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
