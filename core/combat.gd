@@ -1185,7 +1185,7 @@ func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 ## spread (see pull_trigger); leave it 0.
 ## `move`: which of a hand weapon's moves this is (see next_move); landing on someone who is
 ## lying down it becomes the weapon's "ground" move whatever it was.
-func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude: Array = [], extra_spread: float = 0.0, damage_scale: float = 1.0, number: int = 0, move: String = "") -> int:
+func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude: Array = [], extra_spread: float = 0.0, damage_scale: float = 1.0, number: int = 0, move: String = "", blame: Dictionary = {}) -> int:
 	var def: Dictionary = weapons.get(weapon_id, {})
 	if def.is_empty() or not multiplayer.is_server() or (aim - from).length() < 0.05:
 		return 0
@@ -1236,6 +1236,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				"opens": bool(wounds.get("opens", false)) and gap <= float(wounds.get("opens_within", INF)),
 				"blow": blows.get_or_add(target, {}),
 				"floors": bool(how.get("floors", def.get("floors", false))), "move": move, "bleeds": def.get("bleeds")}
+			details.merge(blame)          # (a person's blow: by_who and by_body, docs/people.md Job 2; `by` stays 0, so no player is blamed)
 			if def.has("throw"):
 				details["throw"] = float(def["throw"])
 				details["lift"] = float(def.get("lift", 0.0))

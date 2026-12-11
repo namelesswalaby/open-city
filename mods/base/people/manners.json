@@ -1,5 +1,5 @@
 {
-  "about": "How somebody walks and stands for a while (core/people.gd, core/npc.gd; Iteration 266, the people's day, Part 3 point 4, step T6). 'who': whose it is: 'drinks' (somebody whose evening's pastime in evenings.json has 'drinks'), in 'hours' (from, until, by the game's clock; past midnight is fine), and 'share' of them, by their own number, so it is the same people every night. In those hours they are on the streets by their evening's place, not at home. What it does to them, on the host: 'speed' times their walking pace; 'sway' metres off their line and back, either side (never into the road), over 'sway_every' seconds; standing still for 'stops' seconds now and then, every 'stop_every' seconds; 'nerve' and 'temper' added to their own (0 to 1), so a shot their sober self would run from leaves them where they are; 'fights_back' the chance added that they hit back; 'stands_blows' times the blows they take before going down. The name goes in the walker's spawn data, so every machine knows it. A later mod's manner of the same name replaces it.",
+  "about": "How somebody walks and stands for a while (core/people.gd, core/npc.gd; Iteration 266, the people's day, Part 3 point 4, step T6). 'who': whose it is: 'drinks' (somebody whose evening's pastime in evenings.json has 'drinks'), in 'hours' (from, until, by the game's clock; past midnight is fine), and 'share' of them, by their own number, so it is the same people every night. In those hours they are on the streets by their evening's place, not at home. What it does to them, on the host: 'speed' times their walking pace; 'sway' metres off their line and back, either side (never into the road), over 'sway_every' seconds; standing still for 'stops' seconds now and then, every 'stop_every' seconds; 'nerve' and 'temper' added to their own (0 to 1), so a shot their sober self would run from leaves them where they are; 'fights_back' the chance added that they hit back; 'stands_blows' times the blows they take before going down. 'picks_fights' (docs/people.md Job 2): a 'share' of them, by their own number, now and then (every 'every' seconds) go for the nearest person within 'within' metres who holds no weapon, with bare hands if 'fists'; the struck one answers as to any blow, and people near stop to watch. The name goes in the walker's spawn data, so every machine knows it. A later mod's manner of the same name replaces it.",
   "manners": {
     "drunk": {
       "speed": 0.7,
@@ -11,6 +11,7 @@
       "temper": 0.3,
       "fights_back": 0.3,
       "stands_blows": 0.5,
+      "picks_fights": { "share": 0.15, "within": 6, "every": [40, 90], "fists": true },
       "who": { "drinks": true, "hours": [22, 1.5], "share": 0.5 }
     }
   }

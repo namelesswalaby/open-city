@@ -65220,6 +65220,81 @@ walaby, 2026-12-10 14:59: "we should start the game clock at june 1st 2030 since
 **Backlog.** Seasons, the sun's height by date and snow are not part of this item. `docs/people.md` Jobs 2, 3 and 13
 are next in the design. Nothing else changed.
 
+## Iteration 605 (2026-12-10 22:06): a person can go after a person (item 444, docs/people.md Job 2)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-10 20:38, the pre-reset sprint, item 7: "Build `docs/people.md` Job 2: A person can go after a
+person".
+
+**What changed.**
+- `core/npc.gd`:
+  - New `go_after_body(target, seconds)` beside `go_after(peer)`. It sets `foe_body` (a person; `foe` is 0) and emits
+    `npc_angry` with the target's number as `by_who`.
+  - New `_quarry()`: whoever they are after, the person or the player. `_fight`, `_gunfight` and `_chase_aboard` use
+    it.
+  - Three places in the fight that assumed a `Player` are guarded. `who.in_car` is now read with `get`. `shove.rpc_id`
+    is never sent for a person (the blow's own push moves them). A shove answer (`_bump_mode` "shove") is a
+    player's only.
+  - Two places read `foe` 0 as "a player with peer 0": the gun's line of sight (a parked car, `driver_id` 0, counted
+    as the quarry's car and was shot through) and going round heavy things. Both now ask `foe != 0` first.
+  - A person who is down is stood over, not struck, as in a bad day's brawl.
+  - A person's blow carries `by_who` (their number) and `by_body` through `combat.shoot` (new last argument `blame`,
+    merged into the hit's details). `by` stays 0, so no player gets heat for it.
+  - `hurt` reads `by_who` into `npc_hurt`, `limb_severed`, `npc_killed` (`_die(by, by_who)`) and the bleed-out. The
+    struck one answers by their own numbers (`_provoked_by_person`): a fighter goes after the one who hit them; one
+    who runs runs from them.
+  - The crowd is told by the same `_crowd_alarm(0)` as a bad day's brawl. With `by` 0 they watch, and nobody calls
+    the police about a player.
+- `mods/base/scripts/people.gd`: deeds keep `by_who` (hurt, lost, killed, went for, hit, shot at). A death by a
+  person is "killed", not "died". `line_for` names the person for `{by}` or `{who}`, so the card reads "Killed by
+  Kofi Rahman.". A burst of blows is one deed only when `by_who` matches too. `from_data` puts `by_who` back as a
+  whole number.
+- `mods/base/people/deeds.json`: `{who}` and a `someone` word (used when no name can be worked out).
+- `mods/base/people/manners.json`: the drunk gains `"picks_fights": {"share": 0.15, "within": 6, "every": [40, 90],
+  "fists": true}`. A drunk of that share, by their own number, now and then goes for the nearest person within 6 m
+  who holds no weapon and is not police, with bare hands. The struck one answers as to any blow, and people near
+  stop to watch.
+- New check `brawl` and `brawl_guest` (`tools/brawl.gd`, `--brawl` / `--brawl=guest` in `core/main.gd`, both in
+  `tools/sweep.json`).
+
+Where the staged pack and the code differ (the code won):
+- The code already had a person-on-person fight: a bad day's `fight`/`berserk` (`_brawl_step`, `struck_by_person`,
+  item 318). It is left as it is. Its blows carry no `by_who`, so a bad-day death still reads "Died.". Its hits now
+  reach the cast as "Hit <name>.", because `npc_struck` already named the one struck. Joining the two is a later
+  item.
+- The pack routed `person_fights` through `core/reactions.gd`. The code's crowd answer (`see_fight` with `by` 0:
+  watch, nobody calls) already does what the design asks, so it is used.
+- The pack wanted `temper >= 0.55` as well as the share for the drunk. The design names only the share, and the
+  drunk's manner already adds temper, so only the share is used.
+
+**Verified.**
+- `brawl` PASS, 14 verdicts:
+  - one person sent after another 8 m off reached them and struck in 1.8 s, and the hurt came with by 0 and by_who
+    70001;
+  - the struck fighter went after them and struck back;
+  - a bystander 6 m off watched;
+  - called off, both were after nobody and walked on 8.0 m each;
+  - one who is no fighter, struck, ran (7.0 s);
+  - one killed by a blow: `npc_killed` by 0, by_who 70006, and the cast reads "Killed by Kofi Rahman.";
+  - the killer was after nobody once the quarry was dead;
+  - a drunk of the share (pick 80007) went for the person 3 m off and struck them in 1.0 s, and a person near
+    watched; a drunk not of the share (80001) picked nothing;
+  - police heat stayed 0 and there were no calls.
+- `brawl_guest` PASS. The guest saw the guard up and 3 blows thrown by one person.
+- Made fault `--brawl-break=peer` (the quarry looked up among the players only, as before): `brawl` FAIL (8), and
+  `brawl_guest` FAIL (6; that run was before the drunk's verdicts were added).
+- These did not move: `bumps`, `crowd_fight`, `mood`, `fight`, `folk`, `hours_drunk` and `walkabout` all PASS. Load
+  check: 389 `DUMP` lines, exit 0.
+
+**Not verified.**
+- A drunk picking a fight on a real street at night, in a window. The check stages it on a floor of its own, and
+  `hours_drunk` and `walkabout` stayed green with the drunk's new rows in.
+- A person sent after somebody who carries a gun (`_gunfight` on a person). The guards are in, but no check runs it.
+- A person after a person aboard a train (`_chase_aboard` now goes through `_quarry`).
+
+**Backlog.** `docs/people.md` Job 3 (people walk out together) is next, then Job 13. A bad day's brawl could carry
+`by_who` too, so its deaths are named. That is a small later item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

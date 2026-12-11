@@ -1,5 +1,5 @@
 {
-  "about": "The words for what is remembered of people (mods/base/scripts/people.gd), and how much is kept. 'deeds': one line for each kind of deed; {by} is whoever did it or had it done to them ('you', 'other' or 'something' below), {part} what was lost ('parts'), {crime} the crime's own name. 'grudge': how much each deed done to somebody sets them against the player who did it (a deed not listed sets them against nobody). 'cast_most': how many people are remembered at once. 'deeds_kept': how many deeds are kept for one person. 'card_lines': how many of them a card shows. 'unseen': what a card says when this player has seen nothing of them (core/person_card.gd).",
+  "about": "The words for what is remembered of people (mods/base/scripts/people.gd), and how much is kept. 'deeds': one line for each kind of deed; {by} (or {who}) is whoever did it or had it done to them ('you', 'other' or 'something' below, or, when another person did it, that person's name; 'someone' if the name cannot be worked out), {part} what was lost ('parts'), {crime} the crime's own name. 'grudge': how much each deed done to somebody sets them against the player who did it (a deed not listed sets them against nobody). 'cast_most': how many people are remembered at once. 'deeds_kept': how many deeds are kept for one person. 'card_lines': how many of them a card shows. 'unseen': what a card says when this player has seen nothing of them (core/person_card.gd).",
   "deeds": {
     "hurt": "Hurt by {by}.",
     "run_down": "Run down by {by}.",
@@ -20,6 +20,7 @@
   "you": "you",
   "other": "another player",
   "something": "something",
+  "someone": "someone",
   "parts": {
     "head": "their head",
     "upper_arm_l": "the left arm", "upper_arm_r": "the right arm",

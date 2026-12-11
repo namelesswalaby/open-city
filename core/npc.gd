@@ -66,6 +66,9 @@ var _sway_t := 0.0            # where in their sway they are (radians)
 var _sway_rate := 0.0
 var _stop_left := 0.0         # seconds left standing still
 var _next_stop := 0.0         # seconds until they next stand still
+var _picks: Dictionary = {}    # their manner's "picks_fights", when they are one of its share (the drunk; docs/people.md Job 2)
+var _pick_t := 0.0            # seconds until they next look for somebody to go for
+var picked := 0               # fights they have picked (host only; for tests)
 var off_line := 0.0           # metres off their line at the last step (host; for tools/hours.gd)
 var path: Array = []          # points to walk between, in a loop
 var path_i := 0
@@ -102,6 +105,8 @@ var anger_time := 20.0
 var stands_blows := 25.0
 var angry := 0.0              # seconds left going after `foe` (host only)
 var foe := 0                  # the player they are after (peer id; host only)
+var foe_body: Node3D = null   # or the person they are after, when it is a person (go_after_body; docs/people.md Job 2; host only)
+static var brawl_peer_only := OS.get_cmdline_user_args().has("--brawl-break=peer")   # (made fault: the quarry looked up among the players only)
 var guard := false            # fists up. Set by the host, shared with everyone.
 var strikes := 0              # blows thrown. Set by the host, shared: each machine swings the arm when it goes up.
 var carries := ""             # the gun they carry, "" = none (host only; see "armed")
@@ -166,6 +171,7 @@ var _limp: Node               # the ragdoll (core/limp.gd), if the figure descri
 var _lost_shown := ""
 var _wear: Dictionary = {}    # damage taken per part (host only)
 var _bled_by := 0
+var _bled_by_who := 0          # the person whose blow left them bleeding (a person's number; by is then 0)
 
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
@@ -388,6 +394,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_sway_rate = TAU / maxf(0.5, _span(every, (Figure.number_for(pick, "sway") % 1000) / 999.0))
 		_sway_t = float(Figure.number_for(pick, "sway at") % 628) / 100.0
 		_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
+		var picks: Variant = _manner.get("picks_fights")
+		if picks is Dictionary and Figure.number_for(pick, "picks_fights") % 1000 < int(float(picks.get("share", 0.0)) * 1000.0):
+			_picks = picks
+			_pick_t = _span(picks.get("every", [60, 60]), randf())
 	_half = float(def.get("height", 1.7)) * 0.5
 	var sc := Seats.people_conf()
 	sits = float(data["sits"]) if data.has("sits") else (float(def["sits"]) if def.has("sits") else _span(sc.get("sits", 0.0), (Figure.number_for(pick, "sits") % 1000) / 999.0))
@@ -599,7 +609,7 @@ func _chase_aboard(car: Node3D, delta: float) -> bool:
 	var scene := get_tree().current_scene
 	var trains = scene.get("trains")
 	var st: Dictionary = trains.car_state(aboard) if trains != null else {}
-	var who: Node3D = scene.players.get_node_or_null(str(foe)) if scene.get("players") != null else null
+	var who: Node3D = _quarry(scene)
 	var theirs: Dictionary = trains.car_state(str(who.get("aboard"))) if who != null and trains != null else {}
 	var same: bool = not st.is_empty() and not theirs.is_empty() and theirs["line"] == st["line"] and int(theirs["n"]) == int(st["n"])
 	if who != null and not same and not st.is_empty() and absf(float(st["v"])) < 0.05:
@@ -837,14 +847,45 @@ func go_after(peer: int, seconds: float = 20.0) -> void:
 		Hooks.emit("npc_angry", {"entity": self, "at": peer})
 	angry = seconds
 	foe = peer
+	foe_body = null
 	scared = 0.0
 	relentless = true
+
+
+## The same for a person (docs/people.md Job 2): set this one on `target`, another person on
+## foot, for `seconds`. They run at them and fight with what they fight with; the struck one
+## answers as they answer a player's blow. Nobody's heat moves: no player did it. Host only.
+func go_after_body(target: Node3D, seconds: float = 20.0) -> void:
+	if dead or legless or target == null or target == self or not is_instance_valid(target) or bool(target.get("dead")):
+		return
+	if angry <= 0.0 or foe_body != target:
+		Hooks.emit("npc_angry", {"entity": self, "at": 0, "by_who": int(target.get("person")) if target.get("person") != null else 0, "target": target})
+	angry = seconds
+	foe = 0
+	foe_body = target
+	scared = 0.0
+	watching = 0.0
+	sleeping = false
+	if breaking != "":
+		end_break()
+
+
+## Whoever they are after: the person (foe_body) or the player (foe). Null when gone.
+func _quarry(scene: Node) -> Node3D:
+	if foe_body != null:
+		if is_instance_valid(foe_body) and not brawl_peer_only:
+			return foe_body
+		if not is_instance_valid(foe_body):
+			foe_body = null
+	if scene.get("players") == null:
+		return null
+	return scene.players.get_node_or_null(str(foe))
 
 
 func calm() -> void:
 	# (item 317: also one whose anger has run out while still marked as after someone, so nothing set on
 	# a player is left steering them)
-	if angry > 0.0 or foe != 0 or relentless or _came_over:
+	if angry > 0.0 or foe != 0 or foe_body != null or relentless or _came_over:
 		if foe != 0 and not rogue and Mood.goes_rogue(self, foe):
 			# (item 318: a hot-tempered officer whose regard for this player has hit bottom keeps after
 			# them when the force stands down: on purpose, with their fists, never a gun)
@@ -886,11 +927,11 @@ func _physics_process(delta: float) -> void:
 	if losing > 0.0 and not dead and multiplayer.is_server():
 		health -= losing * float(Rules.get_value("base:bleeding", 1.0)) * delta
 		if health <= 0.0:
-			_die(_bled_by)
+			_die(_bled_by, _bled_by_who)
 	if not dead and multiplayer.is_server() and (downed or float(body["pain"]) > 0.0 or float(body["bleed"]) > 0.0):
 		health -= BodyHealth.step(body, delta)      # pain fades, wounds bleed and clot (item 319)
 		if health <= 0.0:
-			_die(_bled_by)
+			_die(_bled_by, _bled_by_who)
 	if _ride(delta):
 		return
 	if multiplayer.is_server():
@@ -1061,6 +1102,19 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = Vector3(0, linear_velocity.y, 0)
 		_stuck = 0.0
 		return
+	if not _picks.is_empty() and bool(Rules.get_value("base:fight_back", true)):
+		# Now and then one of them goes for somebody near (the drunk who picks fights): bare hands if
+		# "fists", and never somebody holding a weapon.
+		_pick_t -= delta
+		if _pick_t <= 0.0:
+			_pick_t = _span(_picks.get("every", [60, 60]), randf())
+			var other := _nearest_person(float(_picks.get("within", 6.0)))
+			if other != null and str(other.carries) == "" and not other.has_meta("police_unit"):
+				if bool(_picks.get("fists", true)):
+					_bump_mode = "fists"
+				go_after_body(other, anger_time)
+				picked += 1
+				return
 	if not _manner.is_empty() and _back_to == null:
 		# Standing still now and then (the drunk), and not taken for stuck while they do.
 		if _stop_left > 0.0:
@@ -1805,6 +1859,7 @@ func make_for(place: Vector3) -> void:
 ## a limb less, and a part that takes enough comes off. That works on the dead too.
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
+	var by_who := int(info.get("by_who", 0)) if by == 0 else 0     # a person's blow (docs/people.md Job 2): their number, `by` 0
 	_hurt_at = Time.get_ticks_msec() / 1000.0      # (thrown by a blow just now is no bump: item 214)
 	var combat_here = get_tree().current_scene.get("combat")
 	if multiplayer.is_server() and seat != "":
@@ -1846,10 +1901,11 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			for part_name in r["cut"]:
 				if multiplayer.is_server() and robot.is_empty():
 					BodyHealth.note_lost(body, str(part_name))
-				Hooks.emit("limb_severed", {"entity": self, "part": part_name, "by": by})
+				Hooks.emit("limb_severed", {"entity": self, "part": part_name, "by": by, "by_who": by_who})
 		if r["bleed"] > 0.0:
 			bleed += float(r["bleed"])
 			_bled_by = by
+			_bled_by_who = by_who
 		fatal = bool(r["fatal"])
 	if dead:
 		return
@@ -1862,6 +1918,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		cut = float(info["bleeds"].get("rate", 2.0))
 		cut_left = float(info["bleeds"].get("time", 8.0))
 		_bled_by = by
+		_bled_by_who = by_who
 	var combat_now = get_tree().current_scene.get("combat")
 	var by_hand: bool = combat_now != null and str(combat_now.weapons.get(str(info.get("weapon", "")), {}).get("kind", "")) == "melee"
 	if info.has("blocked"):
@@ -1875,19 +1932,19 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		knocked = 4.0
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
-	Hooks.emit("npc_hurt", {"entity": self, "by": by, "amount": amount})
+	Hooks.emit("npc_hurt", {"entity": self, "by": by, "by_who": by_who, "amount": amount})
 	if multiplayer.is_server() and robot.is_empty():
 		Mood.feel(self, "hurt")
 		_friends_feel()
 		if by != 0:
 			Mood.regard_by(self, by, "hurt")
-	if by_hand and by != 0 and multiplayer.is_server() and not crowd_blind:
-		_crowd_alarm(by)
+	if by_hand and (by != 0 or info.get("by_body") is Node3D) and multiplayer.is_server() and not crowd_blind:
+		_crowd_alarm(by)             # (a person's blow: by 0, so they watch and nobody calls about a player)
 	var shocked := false
 	if multiplayer.is_server() and health > 0.0 and not fatal and combat_now != null and robot.is_empty():
 		shocked = BodyHealth.on_hurt(body, amount, BodyHealth.kind_of(info, combat_now.weapons), shock_line(), struck)
 	if health <= 0.0 or fatal:
-		_die(by)
+		_die(by, by_who)
 	elif shocked:
 		_go_down(by)
 	elif not robot.is_empty() and multiplayer.is_server():
@@ -1896,6 +1953,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			_provoked(by, info)
 	elif by != 0 and not downed:
 		_provoked(by, info)
+	elif by == 0 and not downed and info.get("by_body") is Node3D:
+		_provoked_by_person(info["by_body"], info)
 
 
 ## What a blow would cost them through their guard (P65): `amount` if it is not blocked.
@@ -1998,10 +2057,37 @@ func _provoked(by: int, info: Dictionary) -> void:
 		_haven = null
 
 
+## A person hurt this one and they lived (docs/people.md Job 2): they answer as they answer a
+## player's blow, by their own numbers: fight them, or run from them. Host only.
+func _provoked_by_person(attacker: Node3D, info: Dictionary) -> void:
+	if not is_instance_valid(attacker) or attacker == self or freeze:
+		return
+	var combat = get_tree().current_scene.get("combat")
+	var weapon: Dictionary = combat.weapons.get(str(info.get("weapon", "")), {}) if combat else {}
+	if str(weapon.get("kind", "")) != "melee" and carries == "":
+		return                       # (guns are loud: hear_shot() has already sent them running)
+	if fighter and bool(Rules.get_value("base:fight_back", true)):
+		if angry <= 0.0 or foe_body != attacker:
+			Hooks.emit("npc_angry", {"entity": self, "at": 0, "by_who": int(attacker.get("person")) if attacker.get("person") != null else 0, "target": attacker})
+		angry = anger_time
+		foe = 0
+		foe_body = attacker
+		scared = 0.0
+		reaction = "fought"
+	elif flees and angry <= 0.0:
+		if scared <= 0.0:
+			Hooks.emit("npc_scared", {"entity": self, "from": attacker.global_position})
+		scared = randf_range(6.0, 9.0)
+		_danger = attacker.global_position
+		_haven = null
+		reaction = "fled"
+
+
 func _calm(stop := true) -> void:
 	angry = 0.0
 	rogue = false
 	foe = 0
+	foe_body = null
 	_bump_mode = ""
 	if _came_over:
 		_came_over = false
@@ -2386,10 +2472,12 @@ func _officers_see(by: int) -> void:
 func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	angry -= delta
 	var scene := get_tree().current_scene
-	var who: Node3D = scene.players.get_node_or_null(str(foe))
+	var who: Node3D = _quarry(scene)
+	var is_person := foe_body != null and who == foe_body      # (a person: no car of theirs to be in, no shove sent to a machine)
 	var to := (_toward(who.global_position, str(who.get("aboard"))) - global_position) if who != null else Vector3.ZERO
 	to.y = 0.0
-	if angry <= 0.0 or who == null or who.dead or ((who.in_car or to.length() > 45.0 or not bool(Rules.get_value("base:fight_back", true))) and not relentless):
+	var who_in_car: bool = who != null and who.get("in_car") == true
+	if angry <= 0.0 or who == null or bool(who.get("dead")) or (is_person and bool(who.get("legless"))) or ((who_in_car or to.length() > 45.0 or not bool(Rules.get_value("base:fight_back", true))) and not relentless):
 		_calm()
 		return
 	var scene_combat = scene.combat
@@ -2417,9 +2505,11 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 	_stuck = 0.0
 	var now := Time.get_ticks_msec() / 1000.0
-	if hold_fire or who.in_car or now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
+	if hold_fire or who_in_car or now < _next_strike or absf(who.global_position.y - global_position.y) > 2.0:
 		return                       # (someone on a roof or a floor above is out of reach, however near on the map)
-	if _bump_mode == "shove":        # a push back, once, and it is let go (item 214)
+	if is_person and float(who.get("knocked")) > 0.0:
+		return                       # (a person down: stood over, not kicked, as in a bad day's brawl)
+	if _bump_mode == "shove" and not is_person:        # a push back, once, and it is let go (item 214)
 		shoves += 1
 		var push := float(_bumps().get("shove_speed", 3.0))
 		for a in _bumps().get("answers", []):
@@ -2434,10 +2524,16 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 	strikes += 1
 	var combat = scene.combat
 	var with: String = fights_with if fights_with != "" and _bump_mode == "" else combat.bare
-	var hits: int = combat.shoot(with, global_position + Vector3.UP * 0.4, who.global_position + Vector3.UP * 0.3, 0, [get_rid()])
-	if hits > 0:
-		who.shove.rpc_id(foe, way * 2.5)
-	Hooks.emit("npc_struck", {"entity": self, "at": foe, "hits": hits})
+	var hits: int = combat.shoot(with, global_position + Vector3.UP * 0.4, who.global_position + Vector3.UP * 0.3, 0, [get_rid()], 0.0, 1.0, 0, "", _blame())
+	if hits > 0 and not is_person and foe > 0:
+		who.shove.rpc_id(foe, way * 2.5)     # (a person is pushed by the blow itself: combat.shoot)
+	Hooks.emit("npc_struck", {"entity": self, "at": foe, "hits": hits, "who": who if is_person else null})
+
+
+## What a blow or a shot of theirs carries to whoever it lands on, when it is a person they are
+## after: who struck (their number, for the cast's "Killed by ...") and the body (for the answer).
+func _blame() -> Dictionary:
+	return {"by_who": person, "by_body": self} if foe_body != null and foe == 0 else {}
 
 
 ## A person does not shove a car along. On their feet their speed is set afresh every
@@ -2485,7 +2581,7 @@ func _round_heavy(way: Vector3) -> Vector3:
 			var body := hit.collider as RigidBody3D
 			if body.mass < mass * HEAVY or body.freeze:
 				continue                 # light enough to push, or fixed like a wall (being stuck deals with walls)
-			if angry > 0.0 and body.get("driver_id") == foe:
+			if angry > 0.0 and foe != 0 and body.get("driver_id") == foe:
 				continue                 # the car of the one they are after: that they go straight at
 			var face: Vector3 = hit.normal
 			face.y = 0.0
@@ -2595,17 +2691,17 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 	if now < _next_strike:
 		return
 	var from: Vector3 = global_position + Vector3.UP * 0.5
-	var aim: Vector3 = who.global_position + Vector3.UP * (0.6 if who.in_car else 0.4)
+	var aim: Vector3 = who.global_position + Vector3.UP * (0.6 if who.get("in_car") == true else 0.4)
 	var q := PhysicsRayQueryParameters3D.create(from, aim)
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.collider != who and hit.collider.get("driver_id") != foe:
+	if hit and hit.collider != who and (foe == 0 or hit.collider.get("driver_id") != foe):
 		_no_view = 0.8                # something in the way: move up
 		_next_strike = now + 0.2
 		return
 	_next_strike = now + strike_every * randf_range(0.8, 1.3)
 	shots += 1
-	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread / hand_cap(), aim_damage)
+	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread / hand_cap(), aim_damage, 0, "", _blame())
 	Hooks.emit("npc_fired", {"entity": self, "at": foe, "hits": hits})
 
 
@@ -2729,14 +2825,14 @@ func _help_step(delta: float, flat: Vector3) -> bool:
 	return true
 
 
-func _die(by: int) -> void:
+func _die(by: int, by_who: int = 0) -> void:
 	if dead:
 		return
 	downed = false
 	dead = true
 	health = 0.0
 	_topple()
-	Hooks.emit("npc_killed", {"entity": self, "by": by})
+	Hooks.emit("npc_killed", {"entity": self, "by": by, "by_who": by_who})
 	if multiplayer.is_server():
 		_alarm()
 	get_tree().create_timer(corpse_time).timeout.connect(queue_free)
@@ -2851,8 +2947,8 @@ func _go_to(to: Vector3, near: float, pace: float, flat: Vector3, delta: float) 
 
 
 ## The nearest other person on their feet within the data's "reach", or null.
-func _nearest_person() -> Node3D:
-	var reach := float(Mood.conf().get("reach", 25.0))
+func _nearest_person(within := -1.0) -> Node3D:
+	var reach := within if within > 0.0 else float(Mood.conf().get("reach", 25.0))
 	var best: Node3D = null
 	var best_d := reach * reach
 	for other in get_tree().get_nodes_in_group("npcs"):

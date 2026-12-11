@@ -375,7 +375,7 @@ wins): each must end `AIMED: FAIL`. Files: `core/reactions.gd`, `core/npc.gd`, `
 stand-in pose only), `mods/base/people/reactions.json`, `mods/base/people/poses.json`,
 `tools/aimed.gd`, a line in `tools/sweep.sh`'s list.
 
-**Job 2. [bea high] A person can go after a person.** P4 in the code. `go_after_body(body, seconds)`
+**Job 2. [bea high] A person can go after a person.** P4 in the code. **Built in Iteration 605** (the bad day's brawl keeps its own path). `go_after_body(body, seconds)`
 beside `go_after(peer)`; `_fight` and `_gunfight` take their quarry from `foe_body` when it is set
 (a person: no car, no `in_car`); `hurt`'s `info` carries `by_who` when a person struck, `by` then 0;
 the cast writes such a deed with `by_who` and the card reads "Killed by Edie Marsh."

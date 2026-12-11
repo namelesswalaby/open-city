@@ -76,14 +76,14 @@ func _ready() -> void:
 					words[key].merge(file[key], true)
 				elif key != "about":
 					words[key] = file[key]
-	Hooks.on("npc_hurt", func(i): _did(i.get("entity"), "hurt", int(i.get("by", 0))))
+	Hooks.on("npc_hurt", func(i): _did(i.get("entity"), "hurt", int(i.get("by", 0)), _bw(i)))
 	Hooks.on("npc_knocked", func(i): _did(i.get("entity"), "run_down", int(i.get("by", 0))))
-	Hooks.on("limb_severed", func(i): _did(i.get("entity"), "lost", int(i.get("by", 0)), {"part": str(i.get("part", ""))}))
+	Hooks.on("limb_severed", func(i): _did(i.get("entity"), "lost", int(i.get("by", 0)), _bw(i).merged({"part": str(i.get("part", ""))})))
 	Hooks.on("npc_killed", _killed)
 	Hooks.on("npc_scared", func(i): _did(i.get("entity"), "ran", 0))
-	Hooks.on("npc_angry", func(i): _did(i.get("entity"), "drew" if str(i.get("why", "")) == "shots" else "went_for", int(i.get("at", 0))))
+	Hooks.on("npc_angry", func(i): _did(i.get("entity"), "drew" if str(i.get("why", "")) == "shots" else "went_for", int(i.get("at", 0)), _bw(i)))
 	Hooks.on("npc_struck", _struck)
-	Hooks.on("npc_fired", func(i): _did(i.get("entity"), "shot_at", int(i.get("at", 0))))
+	Hooks.on("npc_fired", func(i): _did(i.get("entity"), "shot_at", int(i.get("at", 0)), _bw(i)))
 	Hooks.on("driver_put_out", func(i): _did(i.get("driver"), "put_out", int(i.get("by", 0))))
 	Hooks.on("crime_committed", _crime_seen)
 
@@ -336,6 +336,15 @@ func _move_in(main: Node) -> void:
 # --- remembering ---
 
 ## The number of a person's body, 0 for anything that has none.
+## The person who did it, when a person did (docs/people.md Job 2: a hook's "by_who", or the
+## body it names as "who"), as a deed's extra: {} when it was a player or nothing.
+func _bw(i: Dictionary) -> Dictionary:
+	var n := int(i.get("by_who", 0))
+	if n <= 0 and i.get("who") is Node3D:
+		n = _who_is(i["who"])
+	return {"by_who": n} if n > 0 else {}
+
+
 func _who_is(body: Variant) -> int:
 	if body == null or not is_instance_valid(body) or not body is Node or not body.is_in_group("npcs"):
 		return 0
@@ -366,7 +375,7 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 		Hooks.emit("person_remembered", {"who": who})
 	# The same thing by the same player straight away is the same deed (a burst of blows).
 	for d in r["deeds"]:
-		if d["what"] == what and int(d["by"]) == by and now - float(d["at"]) < SAME_DEED_AFTER and str(d.get("part", "")) == str(more.get("part", "")) and str(d.get("crime", "")) == str(more.get("crime", "")):
+		if d["what"] == what and int(d["by"]) == by and int(d.get("by_who", 0)) == int(more.get("by_who", 0)) and now - float(d["at"]) < SAME_DEED_AFTER and str(d.get("part", "")) == str(more.get("part", "")) and str(d.get("crime", "")) == str(more.get("crime", "")):
 			d["at"] = now
 			for peer in _seen_by(main, body, by):
 				if not d["seen"].has(peer):
@@ -388,7 +397,7 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 
 func _struck(info: Dictionary) -> void:
 	if int(info.get("hits", 0)) > 0:
-		_did(info.get("entity"), "hit", int(info.get("at", 0)))
+		_did(info.get("entity"), "hit", int(info.get("at", 0)), _bw(info))
 
 
 func _killed(info: Dictionary) -> void:
@@ -397,7 +406,8 @@ func _killed(info: Dictionary) -> void:
 	if who <= 0 or not multiplayer.is_server():
 		return
 	var by := int(info.get("by", 0))
-	_note(who, body, "killed" if by > 0 else "died", by)
+	var more := _bw(info)
+	_note(who, body, "killed" if by > 0 or not more.is_empty() else "died", by, more)
 	if cast.has(who):        # (not there before the census is taken)
 		cast[who]["dead"] = true
 	var p := People.parts(who)
@@ -543,8 +553,11 @@ func line_for(deed: Dictionary, peer: int) -> String:
 	var by := int(deed["by"])
 	var text := str(words["deeds"].get(deed["what"], str(deed["what"]).capitalize() + "."))
 	var whom := str(words["you"]) if by == peer else (str(words["other"]) if by > 0 else str(words["something"]))
+	if by == 0 and int(deed.get("by_who", 0)) > 0:
+		var named := name_of(int(deed["by_who"]))      # a person did it: by their name (docs/people.md Job 2)
+		whom = named if named != "" else str(words.get("someone", whom))
 	var part := str(words["parts"].get(str(deed.get("part", "")), str(deed.get("part", "")).replace("_", " ")))
-	text = text.replace("{by}", whom).replace("{part}", part).replace("{crime}", str(deed.get("crime", "")))
+	text = text.replace("{by}", whom).replace("{who}", whom).replace("{part}", part).replace("{crime}", str(deed.get("crime", "")))
 	return text.left(1).to_upper() + text.substr(1)
 
 
@@ -593,6 +606,8 @@ func from_data(data: Dictionary) -> void:
 		r["grudge"] = grudge
 		for d in r.get("deeds", []):
 			d["by"] = int(d["by"])
+			if d.has("by_who"):
+				d["by_who"] = int(d["by_who"])
 			d["seen"] = d["seen"].map(func(p): return int(p))
 		cast[int(key)] = r
 	now = float(data.get("now", 0.0))
