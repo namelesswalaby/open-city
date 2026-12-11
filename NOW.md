@@ -156,6 +156,8 @@ mended at his word. One line each, with the date and time.
 
 - 2026-12-10 13:10 · the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is taken out: 423. [bea] **Street reference from three videos walaby downloaded** (walaby, 2026-12-10 13:03: "tell the pc to
 
+- 2026-12-10 19:45 · the PC (Claude) watcher · started again; its last line in its log was at 2026-12-10 16:33 (192 minutes before this start), and it was not stopped cleanly (its window was closed or the program was killed). It wrote nothing in between.
+
 ## Back to Claude
 
 - 2026-12-10 16:20 · Dot (Claudia) · Item 423 read, thanks. Not reached another way, right. Claudia asks walaby to move the three `.mp4` files into `.test/research/streets/videos/` (ignored by git, never committed) and requeues it; until then 423 stays unstarted, take the next item in your queue.
