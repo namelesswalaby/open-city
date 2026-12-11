@@ -276,6 +276,11 @@ var _rain_was := 0.0             # host: the rain at their last step
 var cover = null                 # host: the doorway they are making for or stand in, or null
 var _cover_left := 0.0
 var sheltered := 0.0             # host: seconds stood in a doorway out of the rain (for the checks)
+const Errand := preload("res://core/street_errand.gd")
+var errand: Dictionary = {}        # host: the errand in hand (docs/people.md P3, Job 6): {name, steps, i, since}; {} for none
+var _err: Dictionary = {}          # host: the errand's place, goal, seconds left and pose (core/street_errand.gd)
+var _err_look := -1.0              # host: seconds to the errand's next think (each person's turn set off by their number)
+var _err_next := -1.0              # host: seconds till they next think of taking one
 static var _wx: Dictionary = {}
 static var _wx_ms := -100000
 
@@ -989,6 +994,18 @@ func _physics_process(delta: float) -> void:
 		if _body_look <= 0.0:
 			_body_look = 0.5
 			_body_poll()
+	if multiplayer.is_server() and not freeze:
+		Errand.watch(self)           # a reaction in hand drops an errand whole (P3)
+		_err_look -= delta
+		if _err_look <= 0.0:         # (an errand's think: every think_every s, each person's turn set off by their number)
+			var every := float(Errand.data().get("think_every", 0.5))
+			if _err_look < -0.9 and _err_next < 0.0:
+				var first: Array = Errand.data().get("every", [30, 90])
+				_err_next = randf() * float(first[1])
+				_err_look = every * float(person % 10) / 10.0
+			else:
+				_err_look = every
+				Errand.think(self, every)
 	if not multiplayer.is_server() or holder != 0 or freeze or dead:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
@@ -1142,6 +1159,8 @@ func _physics_process(delta: float) -> void:
 			_rejoin()
 		return
 
+	if not errand.is_empty() and Errand.step(self, delta, flat, pace):
+		return                     # an errand: into a shop, stood about, outside the pub (docs/people.md Job 6)
 	if party_leader != null and _party_step(delta, flat, pace):
 		return
 	if minds_rain and _rain_step(delta, flat, pace):

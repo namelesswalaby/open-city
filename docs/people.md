@@ -417,7 +417,8 @@ The rest, in order; Claudia writes each out when the one before lands:
    call, or `help` (kneel). Check: a party of three, one struck, each of the three answers.
 5. **A body in the street** (`body_found`). **Built in Iteration 615** (`tools/body_found.gd`): gather, call, film, kneel; at most six a body.
 6. **The errand slot, and its first three**: "Looks in a shop", "Stands about", "Carries shopping
-   home". Check: by the hour, in and out, frightened out through the doorway, `give_up` works.
+   home". **Built in Iteration 616** (`core/street_errand.gd`, `people/street_errands.json`, `tools/people_errands.gd`),
+   with "Stands outside the pub" as a fourth. Check: by the hour, in and out, frightened out through the doorway, `give_up` works.
 7. **Barks** (`talk/barks.json`), on every machine in earshot, rate held.
 8. **Crossing**: waiting for the lights or a gap, by nerve.
 9. **The old answers onto the table**, one event an item: `bumped`, `fight_seen`, `shot_heard`. No

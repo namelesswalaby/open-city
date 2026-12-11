@@ -1,0 +1,15 @@
+{
+  "about": "Errands people take in the street (docs/people.md P3, section 6, Job 6; core/street_errand.gd). Not errands.json, which is item 292's: where walkers go across the city. A person walking a way of their own, alone, thinks every 'think_every' seconds (each one's turn set off by their number); every 'every' seconds (a span) they look down this list in order and take the first errand whose 'share' they roll, whose 'hours' (by the game's clock; none: any) hold and, with 'near', whose kind of place ('trade' in hours/shops.json) is open within 'within' metres of them (a shut shop is never gone into). Steps: {\"go\": doorway | inside | outside | aside | path}, {\"wait\": [a, b], \"pose\"}, {\"carry\": [a, b]} (walk on along their way holding the shopping, pose 'carry', so many seconds). 'path' ends the errand. 'give_up': seconds on one 'go' step before the errand is dropped. Any reaction (a fright, a fight, hands up, a body found) drops it whole; frightened inside a shop, they make for its doorway first. Poses are poses.json's. A mod's file replaces this one whole.",
+  "think_every": 0.5,
+  "every": [30, 90],
+  "errands": [
+    { "name": "outside_pub", "label": "Stands outside the pub", "share": 0.35, "near": "pub", "within": 40,
+      "steps": [ {"go": "outside"}, {"wait": [30, 90], "pose": "lean"}, {"go": "path"} ], "give_up": 45 },
+    { "name": "carries_shopping", "label": "Carries shopping home", "share": 0.12, "near": "shop", "within": 30,
+      "steps": [ {"go": "doorway"}, {"go": "inside"}, {"wait": [12, 35]}, {"go": "doorway"}, {"carry": [40, 90]} ], "give_up": 45 },
+    { "name": "looks_in_shop", "label": "Looks in a shop", "share": 0.25, "near": "shop", "within": 30,
+      "steps": [ {"go": "doorway"}, {"go": "inside"}, {"wait": [10, 40]}, {"go": "doorway"}, {"go": "path"} ], "give_up": 45 },
+    { "name": "stands_about", "label": "Stands about", "share": 0.08, "hours": [7, 23],
+      "steps": [ {"go": "aside"}, {"wait": [15, 45], "pose": "lean"}, {"go": "path"} ], "give_up": 15 }
+  ]
+}

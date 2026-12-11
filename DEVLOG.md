@@ -65712,6 +65712,75 @@ with a gun, unless they fire.
 
 **Backlog.** Unchanged; the list is `NOW.md`.
 
+## Iteration 616 (2026-12-11 06:58): people go into shops, carry shopping home, stand about and stand outside the pub (item 453)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `docs/people.md` Job 6, as P3 and sections 6 and 11 have it. A person now has one `errand` slot
+(`{name, steps, i, since}`, host only), held in `core/npc.gd` and worked by a new static script,
+`core/street_errand.gd`. Its data is a **new file, `mods/base/people/street_errands.json`**: `people/errands.json`
+is item 292's (where walkers go, `core/walk_net.gd`) and is not touched. There are four errands, tried in order:
+"Stands outside the pub" (`outside_pub`, only while the pub is open), "Carries shopping home"
+(`carries_shopping`), "Looks in a shop" (`looks_in_shop`) and "Stands about" (`stands_about`, 07:00 to 23:00).
+Each has a `share`, optional `hours`, a kind of place `near` it (a trade from `hours/shops.json`) within
+`within` m, its steps, and `give_up`. A step is `go` (doorway, inside, outside, aside, path), `wait` (seconds,
+with a pose) or `carry` (walk on along their way with the pose `carry`). The places are the hours keeper's door
+records (`core/hours_keeper.gd`), so only shops stood near a player are known, and a shut one is never gone into.
+
+How it runs. A person walking a way of their own, alone, thinks every 0.5 s (`think_every`), each person's turn
+set off by their number. Every 30 to 90 s (`every`) they may draw an errand. The errand is its own rung of the
+ladder (P1): below every reaction and stepping aside, above the party, the rain, a seat and the path. Any
+reaction (scared, angry, watching, hands up, a body found, a bad day, down) drops the errand whole, on the frame
+it starts. Someone frightened inside a shop makes for its doorway first (`make_for`). A `go` step that takes
+longer than `give_up` drops the errand. The pose an errand set is taken off with it, and a reaction's own pose is
+kept. Events: `person_errand {entity, name, step}` for each step begun, and `step: "done"` or `"dropped"` at the
+end. A new stand-in pose, `lean`, in `people/poses.json` (the PC betters the look). Officers, keepers, robots,
+parties, the seated and the aboard take no errands. Nobody is added: an errand moves people who are already
+there. A README line in `mods/base/npcs/README.md`; `docs/people.md` marks Job 6 built.
+
+A new check, `tools/people_errands.gd` (`-- --host --peopleerrands`, and `=guest` for both halves;
+`people_errands` and `people_errands_guest` in `tools/sweep.json`). Made faults: `--errands-break=stay` (a
+reaction never drops an errand; the sweep's break) and `--errands-break=shut` (a shut shop is gone into).
+
+**Verified.** `python3 tools/check.py people_errands`: `ERRANDS: PASS` (22 lines). On a floor of its own with two
+shops and a pub as door records:
+- At 20:00 the shop is shut and nobody takes "Looks in a shop", while the pub is open. At 13:00 the shop is open.
+- One walked in through the doorway (0.1 m from it), stood inside, came out through it (0.5 m), ended `done`
+  and was back on their way outside (17 m walked).
+- One carried shopping out at 1.6 m/s with the pose `carry`, and the pose went with the errand.
+- One frightened inside dropped the errand on the next frame, made for the doorway (0.0 m off) and went out
+  through it (0.2 m).
+- One whose doorway was blocked gave up after 4.2 s (a `give_up` of 4).
+- One leaned outside the pub, 2.8 m from its door; one stood about, leaning and still.
+- 5 of 16 walkers left alone took errands of their own (12 of 16 in another run).
+- The count of people was 10 before the 16 walkers and 26 after: nobody was added.
+
+`people_errands_guest`: PASS, twice. The guest saw somebody carrying shopping and somebody leaning.
+`--break=people_errands` (`stay`): FAIL (2: the errand not dropped, no doorway). By hand with
+`--errands-break=shut`: FAIL (1: a shut shop gone into). Load check: 389 `DUMP` lines and exit 0 in 5 of 6 runs.
+Once it printed 388: the people and cars put out differ from run to run (43 + 12 on foot and 15 cars against
+50 + 7 and 16), and errands add or remove nobody. It is the load's own spread, and earlier entries in this log
+record the same one-off 388. Run beside it: `body_found`, `together`: PASS.
+
+**Red, and not from this.** `crowd_cap` fails at 300 people: the processor's mean is 15.9 ms against a cap of 10.
+With this change taken out (`core/npc.gd` stashed) it still fails at 15.2 ms, physics 14.1 ms of it. The
+errands' scripts add about 0.1 ms at 300 people (1.2 against 1.1). `hours` fails on `people.together`: its curve
+has an hour 24.0 that the shape check refuses, which is Iteration 606's data, not this change's. Both go to
+Claudia.
+
+**Not verified.**
+- Errands in the real city at a busy hour. The check stages its shops on a floor of its own. Map shops' doorways
+  are the same records, but no walker was watched going into one.
+- How `lean` and `carry` look. They are stand-ins with no shopping bag prop, to be judged on the PC.
+- A shop shutting while someone is inside on an errand. They wait at most 40 s, but the shut door's box might
+  hold them in.
+- `stands_about`'s step aside is 1 m off their line, away from the road. On the test floor it found no road; in
+  the city it is unwatched.
+- Old checks with walkers near shops (`walkabout`, `errands`) were left to the sweep. A walker may now step into
+  a shop now and then.
+
+**Backlog.** Unchanged; the list is `NOW.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

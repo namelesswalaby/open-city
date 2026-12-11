@@ -117,3 +117,7 @@ about one walker in six is now a Jogger in bright kit who bolts when you raise a
   danger is 10 s gone, answered by up to six: kneel, run, call, film or gather) it gives the first answer whose conditions a person meets. A kind may carry its
   own `"reactions"`, which replaces that event for that kind. Poses any person may take (`hands_up` and the rest) are in
   `people/poses.json`.
+- Errands people take in the street (into an open shop and out, carrying shopping home, standing about, outside the
+  pub in its hours) are in `people/street_errands.json` (`core/street_errand.gd`): a list of steps (`go`, `wait`,
+  `carry`), tried in order by share, hours and an open place near; any reaction drops one. (`people/errands.json`
+  is something else: where walkers go across the city.)
