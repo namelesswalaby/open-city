@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 437: (play fix) The lag recorder blames the wrong thing for a slow physics step, and the adverts build se ... · the files its item names · since 2026-12-10 20:06
+- Mac · item 436: (play fix) A respawn 140 m away queues 80 squares at once (walaby, 2026-12-10 20:06, Batch A item 1 ... · the files its item names · since 2026-12-10 20:06
 
 ## Queue for the Mac (Claudia), in order
 
