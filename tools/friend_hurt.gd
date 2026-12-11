@@ -145,11 +145,70 @@ func run(m: Node, mode: String = "") -> void:
 	_say(h3._helping == null and h3.pose != "kneel", "and get up again within the table's 8 to 12 s (%.1f s more)" % t)
 	_clear([v3, h3])
 
+	# 4. a helper can still be knocked down (item 472): a blow on one walking over floors them and ends
+	# the help (not slid on along the ground), and a car driven into one kneeling by a body runs them down.
+	await _helper_hit(peer)
+	await _helper_run_down(peer)
+
 	var told := said.size()
 	_say(told >= 6, "person_reacted for friend_hurt %d times (6 or more wanted)" % told)
 	if guest != null:
 		await _wait(6.0)                       # (the guest's verdict is in its own log; the sweep reads it)
 	_end()
+
+
+## One walking over to a body is floored by a blow (by nobody, so neither fright nor anger ends it):
+## they lie where it threw them and give up helping.
+func _helper_hit(peer: int) -> void:
+	me.global_position = _on(Vector3(0, 0, -50), 1.0)
+	var v: Node3D = await _someone(Vector3(0, 0, -70), {"pick": 71031, "party": "fh4", "fighter": false, "nerve": 0.6, "temper": 0.3})
+	var h: Node3D = await _someone(Vector3(9, 0, -70), {"pick": 71032, "party": "fh4", "fighter": false, "nerve": 0.6, "temper": 0.3})
+	await _wait(0.3)
+	v.health = 1.0
+	v.hurt(5.0, peer, {})
+	await _wait(0.8)                          # (on their way: about half of the 9 m)
+	var going: bool = h._helping == v and h.pose != "kneel"
+	h.hurt(1.0, 0, {"floors": true})
+	var floored: bool = h.knocked > 0.0
+	await _wait(0.6)                          # (the throw itself spent: then they lie, not go on towards the body)
+	var from: Vector3 = h.global_position
+	await _wait(1.2)
+	var crept: float = Vector2(h.global_position.x - from.x, h.global_position.z - from.z).length()
+	_say(going and floored and h.knocked > 0.0 and h._helping == null and h.pose != "kneel" and crept < 0.6,
+		"a blow on one walking over floors them and ends the help (going %s, knocked %.1f, helping %s, %s, moved %.1f m while down)" % [going, h.knocked, h._helping != null, h.pose, crept])
+	_clear([v, h])
+
+
+## A car at 12 m/s into one kneeling by a body: run down, knocked off their knees, the help over.
+func _helper_run_down(peer: int) -> void:
+	me.global_position = _on(Vector3(-60, 0, -50), 1.0)
+	var v: Node3D = await _someone(Vector3(-60, 0, -70), {"pick": 71041, "party": "fh5", "fighter": false, "nerve": 0.6, "temper": 0.3})
+	var h: Node3D = await _someone(Vector3(-58, 0, -70), {"pick": 71042, "party": "fh5", "fighter": false, "nerve": 0.6, "temper": 0.3})
+	await _wait(0.3)
+	v.health = 1.0
+	v.hurt(5.0, peer, {})
+	var t := 0.0
+	while t < 5.0 and h.pose != "kneel":
+		await _wait(0.1)
+		t += 0.1
+	var knelt: bool = h.pose == "kneel"
+	await _wait(0.5)
+	var at: Vector3 = h.global_position
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), Vector3(at.x, FLOOR + 0.6, at.z + 5.0)), "transient": true})
+	await _wait(0.3)
+	car.freeze = false
+	h.last_run_down = 0.0
+	var hit_knocked := 0.0
+	t = 0.0
+	while t < 3.0:
+		if car.global_position.z > at.z - 8.0:
+			car.linear_velocity = Vector3(0, car.linear_velocity.y, -12.0)
+		hit_knocked = maxf(hit_knocked, h.knocked)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_say(knelt and h.last_run_down > 0.0 and hit_knocked > 0.0 and h._helping == null and h.pose != "kneel",
+		"a car into one kneeling by a body runs them down (knelt %s, struck at %.1f m/s, knocked %.1f, helping %s, %s; car %.1f m on)" % [knelt, h.last_run_down, hit_knocked, h._helping != null, h.pose, at.z - car.global_position.z])
+	_clear([v, h, car])
 
 
 func _a(p: Node3D) -> String:

@@ -66028,6 +66028,18 @@ The billboard held in Windows 226 is discarded at walaby's word, and a redrawn o
 
 **Backlog.** Unchanged.
 
+## Iteration 627 (2026-12-11 12:09): a helper floored on the way to a hurt friend or a body lies where they fall, and gives up helping (item 472)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The review of the last 24 hours found two possible faults by reading the code: a car driven into somebody kneeling by a hurt friend or a body does nothing, and a helper floored on the way is slid along the ground. I staged both first, as part 4 of `tools/friend_hurt.gd`. **Only the second happened.** Struck by a blow from nobody, so that neither fright nor anger ends the help, a helper walking over was knocked down (4 s), still helping, and went on 1.8 to 3 m towards the body while lying down. They knelt where they lay. The car did not happen as read. At 22 m off, the kneeling helper sees the car, gets up and steps aside, and the help ends. That is the dodge, and it is right. At 5 m, too near to dodge, the car's own contact runs them down: knocked down, `last_run_down` set, the help over. So the car part is kept as a guard and needed no mending. The fix, in `core/npc.gd` `_physics_process`: the `knocked` rung now comes before the help, and ends it through a new `_help_end()` (shared with `_help_step`'s own end). The help step is skipped for one frame if something has thrown the helper faster than their run pace plus 1.5 m/s, so the bump and run-down test below sees them like anyone else. A helper knocked down does not go back to the body on getting up.
+
+**Verified.** `python3 tools/check.py friend_hurt` with the old `core/npc.gd`: FAIL (1): the blow on one walking over, `knocked 4.0, helping true, kneel, moved 1.8 m while down`. The car into a kneeling helper passed even then. With the fix: FRIENDHURT: PASS, and the blow case reads helping false, not kneeling, under 0.6 m moved between 0.6 s and 1.8 s after the blow. `load` PASS (389 DUMP lines, exit 0), `body_found` PASS.
+
+**Not verified.** Not seen in a windowed game. Not tested: a player on foot shoving a kneeling helper (the help step still runs for a push slower than the run pace, so a shove does not floor one who is kneeling). Not tested: a guest's view of a helper knocked off their knees. When a car hits from within 5 m, the dodge does not get its chance, which is as intended. The car's own contact is what floors them, not the person's speed test. The commit "Iteration 626" (item 478) has no DEVLOG entry of its own, so this entry is 627 and the version goes from 0.625 to 0.627.
+
+**Backlog.** Unchanged; item 472 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

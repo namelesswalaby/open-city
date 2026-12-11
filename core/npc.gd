@@ -1014,10 +1014,9 @@ func _physics_process(delta: float) -> void:
 	if downed:
 		_downed_step(delta)
 		return
-	if _helping != null and _help_step(delta, flat):
-		return
-
 	if knocked > 0.0:
+		if _helping != null:
+			_help_end()        # (knocked off their feet on the way or off their knees: the help is over; item 472)
 		knocked -= delta
 		if knocked <= 0.0:
 			if legless:
@@ -1033,6 +1032,10 @@ func _physics_process(delta: float) -> void:
 					_bump_by = 0
 			else:
 				knocked = 0.5      # still tumbling, check again shortly
+		return
+	# Going to a friend or kneeling by them, unless something has just thrown them faster than they can
+	# run: then on to the bump and run-down below, as anyone (item 472: a car went through a kneeling helper).
+	if _helping != null and flat.length() <= run_pace() + 1.5 and _help_step(delta, flat):
 		return
 
 	if _call_in >= 0.0:              # on the phone to the police (see_fight)
@@ -3162,6 +3165,14 @@ func _call_helper() -> void:
 		best._help_t = 0.0
 
 
+## No longer helping: off their knees. Host.
+func _help_end() -> void:
+	_helping = null
+	_help_friend = false
+	if pose == "kneel":
+		pose = ""
+
+
 ## Going to a downed friend, kneeling by them, and helping them up. False when not helping. Host.
 func _help_step(delta: float, flat: Vector3) -> bool:
 	var t := _helping
@@ -3173,10 +3184,7 @@ func _help_step(delta: float, flat: Vector3) -> bool:
 		# standing until they are reached. The helper of item 319: while they are down.)
 		over = (_help_left <= 0.0 or (_help_t > 0.0 and not t.dead and not t.downed and t.knocked <= 0.0)) if _help_friend else (t.dead or not t.downed)
 	if over:
-		_helping = null
-		_help_friend = false
-		if pose == "kneel":
-			pose = ""
+		_help_end()
 		return false
 	if not _go_to(t.global_position, float(BodyHealth.part("downed").get("help_reach", 1.7)) * 0.8, run_pace(), flat, delta):
 		return true
