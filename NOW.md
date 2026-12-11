@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 452: `docs/people.md` Job 5: `body_found`, the crowd and the helpers (walaby, 2026-12-11 04:39, Wave 2; t ... · the files its item names · since 2026-12-11 06:01
 
 ## Queue for the Mac (Claudia), in order
 
@@ -50,7 +49,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-452. [bea] **`docs/people.md` Job 5: `body_found`, the crowd and the helpers** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 5 as section 11 has it: when a body lies still within 12 m and the danger is 10 s gone, up to 6 bystanders answer from `reactions.json`: people who knew them `help` (`kneel`), a share `film` at 5 m, a share `gather` at 4 m and one `calls`, the timid `flee`. `tools/body_found.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
 453. [bea] **`docs/people.md` Job 6: the `errand` slot and the first street errands** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 6 as section 11 has it: the single `errand` slot (`{name, steps, i, since}`, stepped every 0.5 s, staggered by resident number, dropped at once on any reaction, a `give_up` time a step) and its data: `looks_in_shop`, `carries_shopping` (pose `carry`), `stands_about`, `outside_pub` in opening hours. **`mods/base/people/errands.json` already exists** and means something else (item 292: where walkers go, `core/walk_net.gd`); do not overwrite it: add to it under a key of its own or take another file name, and say which in the DEVLOG. Someone frightened inside a shop goes to the `doorway` first. `CROWD_CAP` must hold. `tools/people_errands.gd`, host and guest, in `tools/sweep.json`, with a made fault (`tools/errands.gd` is item 292's check and stays).
 
