@@ -1,9 +1,9 @@
-Written 2026-12-11 18:11 by `tools/manage.py` from `origin/main` (453f174), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 18:19 by `tools/manage.py` from `origin/main` (1f323c0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 18:11
-- **The week is forecast over the budget** (all models: 91.0% spent at 77.8% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+ROUNDS: 2 at 2026-12-11 18:19
+- **The week is forecast over the budget** (all models: 91.0% spent at 77.9% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -58,7 +58,7 @@ ROUNDS: 2 at 2026-12-11 18:11
 
 - **Mac** · Bea · Rung seven's force: the streets clear, then androids are put down out of sight (walaby, 2026-12-11 ... · since 17:49
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2865 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2873 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -82,7 +82,7 @@ ROUNDS: 2 at 2026-12-11 18:11
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-11 17:24 (37 min): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
+- waits on Claudia since 2026-12-11 17:24 (54 min): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
 - Queue fault: Queue for the Mac (Claudia), in order: red item 482 sits below new work (item 485) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 476 sits below new work (item 485) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 477 sits below new work (item 485) (mend: move it above, plan step 6: reds first)
@@ -107,6 +107,7 @@ ROUNDS: 2 at 2026-12-11 18:11
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:18 · Windows 234 (2026-12-11 18:18): a changing poster on one bus shelter · the PC (builder)
 - 17:47 · Iteration 636 (2026-12-11 17:46): rung seven has no arrest and never cools (item 484) · the Mac (builder)
 - 17:38 · Windows 233 (2026-12-11 17:38): four roadside billboards and four shelter posters complete · the PC (builder)
 - 17:25 · Windows 232 (2026-12-11 17:24): item 465 opens on a clear desktop · the PC (builder, nothing to test)
@@ -182,15 +183,15 @@ ROUNDS: 2 at 2026-12-11 18:11
 
 - Weekly, all models: about 91.0% used (last reading 2026-12-11 17:48); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 9.0% ($52.82); rate 0.069% a dollar, measured from 468 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 91.0% of the week spent at 77.8% of it gone; at this pace the week ends at 117%.
-- Pace, Fable: 7.0% of the week spent at 77.8% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 91.0% of the week spent at 77.9% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 77.9% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 17:48", "rate": 0.069, "share": 9.19, "source": "measured from 468 readings", "spent": 9.0, "start_week": 1.0, "usd_today": 52.82, "week": 91.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:01)
+## Process (today since 00:00, measured to the newest commit, 18:18)
 
-- **Mac**: 312 min idle with an item it may take in the queue, of 1082 min watched (longest 149 min, from 07:19); 588 min idle in all
+- **Mac**: 312 min idle with an item it may take in the queue, of 1099 min watched (longest 149 min, from 07:19); 588 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -232,7 +233,7 @@ Sessions that ended without a landed entry (30 of 30 builder and architect sessi
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $52.82 over 28 landed Iteration entries: $1.89 each, of which builders and architects $1.88 each
-- The PC: $0.00 over 13 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
