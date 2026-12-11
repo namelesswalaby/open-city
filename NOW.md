@@ -40,12 +40,10 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 448: `core/ads.gd` loads poster PNGs on the main thread, and warns on export (walaby, 2026-12-11 04:35; w ... · the files its item names · since 2026-12-11 04:43
 
 ## Queue for the Mac (Claudia), in order
 
 
-448. [bea] **`core/ads.gd` loads poster PNGs on the main thread, and warns on export** (walaby, 2026-12-11 04:35; what Iteration 596, item 437, left: it capped the builds at two a pass, not the PNG loads). `texture_of` (`core/ads.gd`, about line 163), reached from `_process`, calls `Image.load_from_file("res://mods/...")` in the frame a poster is first seen: a hitch mid-walk, and Godot's "Loaded resource as image file, this will not work on export" warning (`mods/*` is loose, outside the `.pck`). Resolve a loose mod's path cleanly so the warning is gone (in the editor and in a build), and load and cache poster textures outside the hot `_process` frames (at the mod's load, or a piece at a time off the frame that needs it). Give it a check that can fail: no PNG read in a `_process` frame once the posters are cached, and no such warning in the log; Iteration 596's backlog also asks for a count of builds a frame. Verify `python3 tools/check.py load ads`. One commit.
 
 449. [bea] **The bus brushes walkers at its side while driving** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) (what Iteration 600 left: `the bus touched pedestrianN ... at 2.5 m/s`, the walker at x about -1.5 in the bus's space; it still turns `bus` red). Make it happen first, every run, with a check that can fail (a mode of `tools/bus.gd` in `tools/sweep.json`, as `buscrowd` was made), then mend the bus's side clearance or lane keeping, or the walkers' road sense, whichever the trace shows. Headless only. Verify `python3 tools/check.py load bus buscrowd`.
 
