@@ -159,4 +159,16 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
   - With the note above and damage a part that changes how the car drives, three small pieces of one set, each one builder item.
   - First view: **later**: a new feature, behind the stage lock.
 - **Boxy cars replaced, other than the Borg** (walaby, 2026-12-11 11:43, to the PC's chat, by name only: "log the boxy car replacements and Tolvermill boat festival in docs/org/ideas.md"). The cars that are still boxes get models of their own, as the Borg 220 did (`art/borg220.py`). Which cars, and in what order, is his to say. First view: **later**: new art, behind the stage lock; one car an item.
+  - 2026-12-11 11:49, the detail, from walaby. The fault: the Borg 220 (`art/borg220.py`) has sculpted proportions, while the traffic's `base:sedan`, `base:van` and `base:pickup` are still slab-sided two-box figures.
+  - The rule for every one: the physics envelope in `mods/base/vehicles/*.json` is kept exactly, so the drawn wheels stay on the physics wheels and the variants that share the figure (emergency, livery) do not break.
+  - (a) the sedan (4.2 m by 1.8 m, wheel base 2.6, wheel radius 0.34, track 1.6; shared with the police car): slight swells at the wings, a nose and tail that taper seen from above, a sloped rear pillar, recessed pockets for the grille and lamps.
+  - (b) the van (4.9 m by 1.9 m, wheel base 3.2, wheel radius 0.37, track 1.7; shared with the ambulance, the police van and the fire engine): a softly sloped cab nose, flared wheel arches, recessed lamps; the cargo sides stay flat for the Megacorp mark.
+  - (c) the pickup (4.9 m by 1.9 m, wheel base 3.1, wheel radius 0.40, track 1.68; shared with the army truck): a single-cab mid-size work truck, clearly not the 5.9 m extended-cab Borg 220, with sculpted arches and a tapered bonnet.
+  - Later, each its own item: a civilian estate car and a box lorry for the traffic.
+  - Reference drawings are being made outside the repository (side, front and rear of each, low-poly): the builder models from them. The sizes above are as given and are checked against the vehicle files when an item is written.
+  - One car an item, the sedan first; its look is judged on the PC before the next.
 - **A boat festival at Tolvermill** (walaby, 2026-12-11 11:43, by name only, with the line above). Nothing more is written down yet; it joins the note above on the fairground, the farms and Tolvermill as a place visitors come to. First view: **later**: a place and an event, behind the stage lock.
+  - 2026-12-11 11:49, the detail, from walaby: on the mill pond and the Wendwater's banks at Tolvermill; a boat show and festival that comes round every Thursday to Saturday, on the water and on the bank.
+  - Buildings of the river trade along the bank: old homesteads put to new use, with covered boat slips, on brick and timber foundations of wharf shops.
+  - Three boats to begin with, more as it matures: a passenger river ferry, a flat-bottomed aluminium skiff, a classic wooden runabout. (A ferry and a runabout have art in `art/data/` already; whether they are these is to be checked when it is queued.)
+  - It is a place, an event on the calendar and vehicles: three kinds of work, so three or more items when its time comes, the map's part one section at a time.
