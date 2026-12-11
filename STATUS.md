@@ -1,8 +1,8 @@
-Written 2026-12-11 09:55 by `tools/manage.py` from `origin/main` (862c7d6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 09:56 by `tools/manage.py` from `origin/main` (f334501), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-11 09:55
+ROUNDS: 4 at 2026-12-11 09:56
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **1 check went red at the sweep** (weathers_bolt) · since Iteration 609 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **The week is forecast over the budget** (all models: 87.0% spent at 71.4% of the week gone; at this pace it ends at 121% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
@@ -58,13 +58,13 @@ ROUNDS: 4 at 2026-12-11 09:55
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · (red) `contributing` is red again, 11 faults: four new tools and their checks are in none of the ... · since 09:55
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2369 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2370 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 09:55 (its last session ended)
+- **Mac**: busy · in hand: (red) `contributing` is red again, 11 faults: four new ...
 
 **Next for the Mac:** [sonnet medium] (red) `contributing` is red again, 11 faults: four new tools and · [opus] The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole · [opus] A portal never comes up beside a road: the buried box runs on under it (w · [opus] The whole map ([M]) open costs 190 ms a frame (walaby's lag report of 0.6
 
@@ -99,6 +99,7 @@ ROUNDS: 4 at 2026-12-11 09:55
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (26 h)
+- Mac · item 469: (red) `contributing` is red again, 11 faults: four new tools · since 09:55
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -173,9 +174,9 @@ ROUNDS: 4 at 2026-12-11 09:55
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 09:55", "rate": 0.0662, "share": 9.19, "source": "measured from 447 readings", "spent": 5.0, "start_week": 1.0, "usd_today": 16.32, "week": 87.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:54)
+## Process (today since 00:00, measured to the newest commit, 09:55)
 
-- **Mac**: 156 min idle with an item it may take in the queue, of 595 min watched (longest 149 min, from 07:19); 432 min idle in all
+- **Mac**: 156 min idle with an item it may take in the queue, of 596 min watched (longest 149 min, from 07:19); 432 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 24 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -196,7 +197,7 @@ Sessions that ended without a landed entry (10 of 10 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $16.13 over 9 landed Iteration entries: $1.79 each, of which builders and architects $1.79 each
+- The Mac: $16.32 over 9 landed Iteration entries: $1.81 each, of which builders and architects $1.81 each
 - The PC: $0.00 over 3 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
