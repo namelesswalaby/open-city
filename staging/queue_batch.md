@@ -1,0 +1,16 @@
+# Pre-Reset & Post-Reset Queue Batch (Cost-Optimized Roles)
+
+Use `[sonnet medium]` for self-contained single-file/data items (~75% cheaper than Opus `[bea]`) and reserve `[bea]` (Opus) for multi-file physics/streaming integrations.
+
+## Batch A — Five Verified v0.595 Fixes (Run First Whenever `manage.py gate` Allows)
+
+1. `[bea]` **Fix short-range respawn streaming storm (`core/city.gd`, `core/player.gd`, `tools/arrive.gd`)** — read `staging/patches/v0595_verified_patches.md` Section 1: add `city.note_teleport(who)` to zero `_movers` velocity on `player.teleport(to)` and tighten `_track_movers` single-step jump reset below `TELEPORT` (`250 m`) so a `140 m` respawn does not create a `286 m/s` phantom lead that queues 80+ squares; add a `140 m` respawn check + `--arrive-break=teleport` to `tools/arrive.gd`.
+2. `[sonnet medium]` (alongside) **Fix `LagRecorder.cause()` 1-frame physics monitor lag and `ads.gd` frame-build hitch (`core/lag_recorder.gd`, `core/ads.gd`, `tools/lag_recorder.gd`)** — read `staging/patches/v0595_verified_patches.md` Section 2: use live `steps * step_scripts_ms` / `step_engine_ms` in `cause(r)` instead of 1-frame-late `Performance.TIME_PHYSICS_PROCESS`, surface `city.frame_log` when `doing` is empty, and cap `ads.gd` `_process` uncached poster builds per frame.
+3. `[bea]` **Fix `bus` sweep red (`207 m/s` alighting launch in `mods/base/scripts/buses.gd`)** — read `staging/patches/v0595_verified_patches.md` Section 3: sync `PhysicsServer3D.body_set_state` transform and zero velocities before unfreezing alighting riders, add a second outer kerb row to `_out_place`, and add mutual collision exceptions among riders alighting at the same stop; verify `tools/bus.gd` passes 5x consecutive runs.
+4. `[bea]` (alongside) **Fix `helland` sweep red (`15.2 m/s` airborne free-fall in `core/vehicle.gd`, `core/player.gd`, `tools/heli_land.gd`)** — read `staging/patches/v0595_verified_patches.md` Section 4: auto-enable `engine_on` + `rotor_spin = 1.0` when entering or auto-driving an already-airborne helicopter (`leave_hold() > 0.0`) while keeping grounded cold-start (`tools/heli_keys.gd`) unchanged; verify `tools/heli_land.gd` and `tools/heli_keys.gd` both pass.
+5. `[bea]` **Tap-to-pin two-layer `[I]` NPC Inspector (`core/person_card.gd`, `mods/base/scripts/people.gd`, `tools/card.gd`)** — read `staging/patches/v0595_verified_patches.md` Section 5 and `staging/specs/hud_and_npc_inspector_spec.md`: add tap-to-pin `[I]` (`30 m` pin, `45 m` / `Esc` unpin, `hold` backwards-compatible) and `Tab` Layer 2 dossier using host-formatted words in `card_for` (never sending raw trait floats).
+
+## Batch B — Zero-Opus Repo Diet & City Districts (After Reset)
+
+6. `[sonnet medium]` **Split `CONTRIBUTING.md` into `docs/testing_catalog.md` (`staging/tools/doc_diet.py`)** — review and run `staging/tools/doc_diet.py --apply`, cutting `CONTRIBUTING.md` below 120 lines while keeping `python3 tools/check_contributing.py` green.
+7. `[sonnet medium]` (alongside) **Define inner-city districts on `base:region` (`staging/tools/patch_city_districts.py`)** — wire inner-city district polygons into `tools/make_region.py` and `mods/base/districts/*.json` so `district_at` resolves named city neighbourhoods instead of `"the city"`.
