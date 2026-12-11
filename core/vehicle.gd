@@ -2735,6 +2735,11 @@ func request_enter() -> void:
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
 		driver_id = Net.sender()
+		# Taken over in the air (item 439), the rotor is turning already: the engine stays on at full
+		# revs rather than falling while it runs up. On its skids it starts cold (tools/heli_keys.gd).
+		if fly.has("rotor") and not wrecked and not has_lost("rotor") and leave_hold() > 0.0:
+			engine_on = true
+			rotor_spin = 1.0
 		Hooks.emit("vehicle_entered", {"vehicle": self, "driver": driver_id})
 
 

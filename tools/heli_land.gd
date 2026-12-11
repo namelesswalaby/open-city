@@ -25,7 +25,8 @@ extends Node
 
 const ALL := ["ground", "slope", "roofs", "bridge", "boat", "bus"]
 const NEAR := 0.05                    # how near the skids must stand to the surface (m)
-const FLAT := 2.6                     # half the width of the flat place a landing needs (m)
+const SINK_MOST := 8.0                # (m/s) let down with the rotor turning it sinks slower than this; a free fall from 12 m is 15 (item 439)
+const FLAT := 2.6                    # half the width of the flat place a landing needs (m)
 const SKIP_KINDS := ["base:park", "base:sports_ground", "base:village_green", "base:circle_green", "base:walled_field", "base:quarry_bench", "base:quarry_leap", "base:quarry_slip", "base:old_pit_track", "base:home_plot", "base:house_plot", "base:mill_falls"]
 
 var main: Node
@@ -44,6 +45,8 @@ func run(m: Node, which: String) -> void:
 		await get_tree().physics_frame
 	me = main.local_player()
 	_guest = not multiplayer.is_server()
+	if OS.get_cmdline_user_args().has("--helland-break=engine"):
+		me.auto_engine = false        # (shows the check fails: no script starts the engine, and it falls with the rotor still)
 	if multiplayer.is_server():
 		for rule in ["base:pedestrians", "base:police", "base:traffic"]:
 			Rules.set_value(rule, 0)
@@ -399,7 +402,7 @@ func _land(what: String, top: Vector3, mover: Node3D) -> void:
 			break
 	await _for(3.0, -1.0)
 	var j := _judge(top, mover)
-	var ok: bool = j["ok"] and craft.health >= start_health - 1.0
+	var ok: bool = j["ok"] and craft.health >= start_health - 1.0 and worst < SINK_MOST
 	_verdict(what, ok, "sank at most %.1f m/s, down in %.1f s; skids over the drawn surface %s, over the solid %s; %s; moving %.2f m/s against it; inside a solid: %s; %.1f degrees from level; health %.0f of %.0f; at %s; under it %s" % [
 			worst, took, j["drawn"], j["solid"], j["note"], j["moving"], j["inside"], j["tilt"], craft.health, start_health, str(craft.global_position.snapped(Vector3.ONE * 0.1)), _under])
 

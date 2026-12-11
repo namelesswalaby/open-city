@@ -64930,6 +64930,21 @@ The check's case "crates at all four places" now wants place 4 (behind the car),
 
 **Backlog.** Unchanged.
 
+## Iteration 598 (2026-12-10 20:43): a helicopter taken over in the air keeps its rotor turning; `helland` ends in 555 s, not at its 900 s limit (item 439)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The sweep had `helland` stopping at its 900 s limit in two sweeps running. I ran it before changing anything. Every landing fell at 15.2 m/s (a free fall from 12 m) and the helicopter was wrecked on the first one (health -60 of 260). After that, 30-odd roof parts each waited 60 s for a square that never built, and that is what used up the 900 s.
+- The cause in `staging/v0595_verified_patches.md`, section 4, held. The check boards the helicopter on the ground with the throttle at 0. A script only started the engine when it asked to climb (`throttle > 0`), so the engine stayed off. When the helicopter was put 12 m up with the throttle right back, it fell with the rotor still.
+- `core/player.gd`: when a script flies a helicopter, any throttle starts the engine once the helicopter is in the air (`leave_hold() > 0`), not only a climb. The ray is cast only while the engine is off.
+- `core/vehicle.gd` `request_enter`: a pilot who takes over a helicopter in the air finds the engine on and the rotor at full revs. On its skids it still starts cold, so `helikeys` is unchanged.
+- `tools/heli_land.gd`: a landing now fails if it sank at 8 m/s or faster (`SINK_MOST`). Before, the sink rate was printed but not judged, and only the health loss caught a fall. New break `--helland-break=engine` (in `tools/sweep.json`) turns off the scripted engine start.
+
+**Verified.** `load`: 389 DUMP lines, exit 0. `helland`: ends in 555 s with a verdict, 223 landings judged. Every landing sinks at 2.9 m/s with health 260 of 260, and no square goes unbuilt. On ground, slope and bridge only, `--helland-break=engine` brings back the 15.2 m/s fall and health -60. `helikeys`, `helistill`, `airseat`: PASS.
+
+**Not verified.** `helland` is still red, with 45 failures of other kinds. 22 roofs are drawn 0.5 to 0.6 m above their solid: the prison houses (canteen, infirmary, workshop, laundry, governor), `city_fronts_72_old`/`36_old`/`36_new`, `city_library_old` and `mrmc_office`. Their landings fail the 5 cm test too. Both bridges' decks are drawn 8 cm above the solid. On the 8-degree slope one skid corner stands 14 cm off. The hot start in `request_enter` has no check of its own: the check boards on the ground. No guest run of `helland`.
+
+**Backlog.** Roof solids for the newer block models listed above (the PC's lane: the models and blocks). Bridge decks drawn 8 cm over their solid (the map, the PC's lane). The slope landing (14 cm). A check that boards a helicopter in the air.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is

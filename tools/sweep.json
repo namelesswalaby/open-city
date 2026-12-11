@@ -10,7 +10,7 @@
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
     {"name": "airbar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--airbar"], "pass": "^AIRBAR: PASS", "secs": 400, "break": ["--airbar-break=seabed", "--airbar-break=at_once"]},
     {"name": "ferry", "args": ["--host", "--map=base:region", "--ferry"], "pass": "^FERRY: PASS", "fail": "FERRY FAIL|SCRIPT ERROR|Parse Error", "secs": 240, "break": ["--ferry-break=run", "--ferry-break=deck"]},
-    {"name": "helland","godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland"], "pass": "^HELLAND: PASS", "secs": 900, "break": ["--helland-break=lid"]},
+    {"name": "helland","godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland"], "pass": "^HELLAND: PASS", "secs": 900, "break": ["--helland-break=lid", "--helland-break=engine"]},
     {"name": "airseat", "args": ["--host", "--airseat=pilot"], "guest": ["--airseat=ride"], "pass": "^AIRSEAT: PASS", "fail": "AIRSEAT FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--airseat-break=hold", "--airseat-break=keys"]},
     {"name": "airbar_ride", "args": ["--host", "--airbar=pilot"], "guest": ["--airbar=ride"], "pass": "^AIRBAR: PASS", "secs": 300, "weight": 2, "break": ["--rule=base:gravity=40"]},
     {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS", "break": ["--rule=base:gravity=0.2", "--slopes-break"]},

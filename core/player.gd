@@ -813,8 +813,11 @@ func _physics_process(delta: float) -> void:
 				pitch = auto_drive.w
 			if auto_drive != null:
 				hand = auto_hand
-				# A script flying a helicopter knows no engine key: asking it to climb starts the engine.
-				if throttle > 0.0 and vehicle.fly.has("rotor") and not vehicle.engine_on and auto_engine and Time.get_ticks_msec() - _engine_asked > 500:
+				# A script flying a helicopter knows no engine key: asking it to climb starts the engine,
+				# and so does any throttle once it is in the air (item 439: let down from 12 m with the
+				# throttle back, it fell like a stone with the rotor still).
+				if vehicle.fly.has("rotor") and not vehicle.engine_on and auto_engine and Time.get_ticks_msec() - _engine_asked > 500 \
+						and (throttle > 0.0 or vehicle.leave_hold() > 0.0):
 					_engine_asked = Time.get_ticks_msec()
 					vehicle.rpc_id(1, "request_engine", true)
 			vehicle.drive(throttle, steer, braking, pitch, hand)
