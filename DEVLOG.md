@@ -66083,6 +66083,23 @@ The billboard held in Windows 226 is discarded at walaby's word, and a redrawn o
 
 **Backlog.** Unchanged.
 
+## Windows 228 (2026-12-11 12:52): four billboards (SPI, the Planetary Directorate, the Ditch Line, the Wend Ferry) and drawings of an estate car and a box lorry
+*Written by Claude, on the PC.*
+
+Six more pictures made outside the repository at walaby's word, each looked at, then converted and put in place. New files only.
+
+**What changed.**
+- Four roadside billboards, 960 by 320, each the middle three quarters of a 4 : 1 drawing with its graphic measured to sit wholly inside the cut, and each with its data file (`fits` wide, `weight` 1, no `written_by`): `spi_tipline_wide` ("SPI: REPORT DISSENT", an amber shield), `planetary_directorate_wide` (an android's helmet), `ditch_line_metro_wide` (a train in a tunnel's ring), `wend_ferry_badge_wide` (a riverboat). All in `mods/base/ads/` and `mods/base/ads/posters/`.
+- **One name changed from what was asked.** The ferry's was to be `wend_ferry_wide`, and that billboard is already in the game (a painted one, landed by a drop on 2026-12-11, weight 2). Nothing that is there is replaced, so the new one is `wend_ferry_badge_wide`, beside it.
+- `docs/art/concepts/station_wagon_smooth_3view.png` and `box_truck_smooth_3view.png`, 1920 by 1080: side, front and rear, to model from when those two cars are queued (`docs/org/ideas.md`).
+- SPI and the Planetary Directorate advertise forces that items 479 to 481 are still building: the billboards will stand before the forces do.
+
+**Verified.** The load check with all of them in place: 389 `DUMP` lines, no `ERROR`, exit 0, no other copy of the game running. `python tools/mod_docs.py`: PASS.
+
+**Not verified.** None seen on a frame in the game: walaby's eye, on the PC. Whether two ferry billboards is one too many is his to say.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
