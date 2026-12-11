@@ -1,0 +1,78 @@
+{
+  "name": "Station Wagon",
+  "sink": {
+    "first": 1.1,
+    "lift": 0.8,
+    "float": 4.0
+  },
+  "hud": {
+    "needle_top_kmh": 190
+  },
+  "doors": {
+    "least": 15,
+    "keeps": 0.55,
+    "sitter": [
+      0.28,
+      0.8
+    ],
+    "depth": 3.0
+  },
+  "color": "#3f5e4d",
+  "traffic_share": 0.55,
+  "traffic_speed": 0.96,
+  "mass": 1340,
+  "center_of_mass": [
+    0,
+    0.14,
+    -0.05
+  ],
+  "health": 340,
+  "engine_force": 3350,
+  "brake": 42,
+  "handbrake": {
+    "drift": {
+      "angle": 58,
+      "catch": 7.5,
+      "carry": 0.78,
+      "scrub": 3.2
+    }
+  },
+  "max_steer": 0.49,
+  "grip": 2.55,
+  "body": [
+    1.84,
+    0.7,
+    4.56
+  ],
+  "cabin": [
+    1.62,
+    0.62,
+    3.05
+  ],
+  "cabin_at": -0.5,
+  "wheel_radius": 0.34,
+  "wheel_base": 2.76,
+  "track": 1.62,
+  "sounds": "base:car",
+  "sound_pitch": 0.96,
+  "figure": "base:wagon",
+  "crash_from": 3.5,
+  "crash_damage": 15,
+  "land_from": 5.5,
+  "land_damage": 22,
+  "crash_roll": {
+    "from": 6.5,
+    "spin": 1.7,
+    "hop": 0.85,
+    "most": 8
+  },
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.38,
+      0.94,
+      0.22
+    ],
+    "looks": "base:pedestrian"
+  }
+}

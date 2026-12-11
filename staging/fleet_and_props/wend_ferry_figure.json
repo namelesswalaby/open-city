@@ -1,0 +1,47 @@
+{
+  "name": "The Wend Ferry",
+  "model": "models/wend_ferry_boat.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav",
+  "glass_gain_db": -3,
+  "debris_time": 45,
+  "debris_mass": 40,
+  "crash": {
+    "front": [
+      "windscreen"
+    ],
+    "back": [],
+    "left": [
+      "gate_port"
+    ],
+    "right": [
+      "gate_starboard"
+    ]
+  },
+  "doors": {
+    "port": [
+      "gate_port"
+    ],
+    "starboard": [
+      "gate_starboard"
+    ]
+  },
+  "parts": {
+    "hull": {
+      "scale": 1.0
+    },
+    "windscreen": {
+      "scale": 0.4,
+      "health": 90,
+      "glass": true
+    },
+    "gate_port": {
+      "scale": 0.4,
+      "health": 140
+    },
+    "gate_starboard": {
+      "scale": 0.4,
+      "health": 140
+    }
+  }
+}

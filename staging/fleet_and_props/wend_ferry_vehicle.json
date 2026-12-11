@@ -1,0 +1,135 @@
+{
+  "_about": "The Wend River Passenger Ferry: 18.0 x 5.30 m steel river launch built to wend_ferry.json's exact clearances (draft 0.70 m -> deck at +2.10 m flush with landings; wheelhouse top at +3.95 m clearing 4.2 m bridges).",
+  "name": "Wend Passenger Ferry",
+  "menu": "ride",
+  "hud": {
+    "needle_top_kmh": 50,
+    "gears": false
+  },
+  "no_ambient": true,
+  "color": "#1c3f60",
+  "roof_color": "#f0ece1",
+  "mass": 14500,
+  "center_of_mass": [
+    0,
+    0.95,
+    0.0
+  ],
+  "max_steer": 0.36,
+  "health": 2400,
+  "burn": false,
+  "crash_from": 3.5,
+  "crash_damage": 16,
+  "body": [
+    5.3,
+    2.8,
+    18.0
+  ],
+  "body_at": 0.0,
+  "cabin": [
+    3.8,
+    1.6,
+    5.0
+  ],
+  "cabin_at": -4.3,
+  "chase_distance": 21.0,
+  "headlight_range": 55,
+  "sounds": "base:armored_truck",
+  "sound_pitch": 0.68,
+  "figure": "base:wend_ferry_boat",
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      0.0,
+      3.82,
+      3.65
+    ],
+    "looks": "base:pedestrian",
+    "colors": {
+      "shirt": "#1c3f60"
+    }
+  },
+  "passengers": {
+    "seats": [
+      [
+        1.05,
+        3.22,
+        5.65
+      ],
+      [
+        -1.05,
+        3.22,
+        5.65
+      ],
+      [
+        1.18,
+        3.22,
+        -2.65
+      ],
+      [
+        -1.18,
+        3.22,
+        -2.65
+      ],
+      [
+        1.18,
+        3.22,
+        -3.95
+      ],
+      [
+        -1.18,
+        3.22,
+        -3.95
+      ],
+      [
+        1.18,
+        3.22,
+        -5.25
+      ],
+      [
+        -1.18,
+        3.22,
+        -5.25
+      ],
+      [
+        1.35,
+        3.22,
+        -7.65
+      ],
+      [
+        -1.35,
+        3.22,
+        -7.65
+      ]
+    ]
+  },
+  "boat": {
+    "draft": 0.7,
+    "depth": 2.8,
+    "points": [
+      4,
+      7
+    ],
+    "damp": 0.65,
+    "thrust": 38000,
+    "reverse": 0.5,
+    "top_speed": 9.5,
+    "still_drag": 0.35,
+    "side_drag": 24,
+    "turn_damp": 16,
+    "prop": [
+      0,
+      -0.22,
+      -7.68
+    ],
+    "trim": 0.015,
+    "chop": 0.015,
+    "aground_drag": 14,
+    "sink_time": 45,
+    "spawn_depth": 1.5,
+    "wake": {
+      "color": "#edf4f7",
+      "amount": 95
+    }
+  }
+}

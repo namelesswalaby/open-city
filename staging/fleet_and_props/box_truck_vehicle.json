@@ -1,0 +1,109 @@
+{
+  "name": "Box Truck",
+  "sink": {
+    "first": 1.2,
+    "lift": 0.85,
+    "float": 3.5
+  },
+  "hud": {
+    "needle_top_kmh": 140
+  },
+  "doors": {
+    "least": 18,
+    "keeps": 0.4,
+    "sitter": [
+      0.32,
+      0.9
+    ],
+    "depth": 3.2
+  },
+  "color": "#e6e2d8",
+  "roof_color": "#eceae4",
+  "traffic_share": 0.22,
+  "traffic_speed": 0.84,
+  "mass": 3600,
+  "center_of_mass": [
+    0,
+    0.22,
+    -0.15
+  ],
+  "health": 780,
+  "engine_force": 6400,
+  "brake": 62,
+  "handbrake": {
+    "drift": {
+      "angle": 38,
+      "catch": 3.5,
+      "carry": 0.45,
+      "scrub": 5.5
+    }
+  },
+  "max_steer": 0.45,
+  "grip": 2.35,
+  "suspension_stiffness": 70,
+  "suspension_max_force": 18000,
+  "body": [
+    2.32,
+    1.0,
+    6.5
+  ],
+  "cabin": [
+    2.32,
+    1.95,
+    6.2
+  ],
+  "cabin_at": -0.1,
+  "wheel_radius": 0.44,
+  "wheel_base": 3.8,
+  "track": 1.88,
+  "chase_distance": 11.5,
+  "sounds": "base:armored_truck",
+  "sound_pitch": 0.88,
+  "horn_pitch": 0.76,
+  "figure": "base:box_truck",
+  "livery": {
+    "brand": "megacorp",
+    "traffic_share": 0.35,
+    "paint": "#f2f1ec",
+    "model": "models/megacorp_mark.glb",
+    "at": [
+      {
+        "pos": [
+          1.18,
+          2.05,
+          -1.0
+        ],
+        "face": "left",
+        "size": 1.35
+      },
+      {
+        "pos": [
+          -1.18,
+          2.05,
+          -1.0
+        ],
+        "face": "right",
+        "size": 1.35
+      }
+    ]
+  },
+  "crash_from": 3.8,
+  "crash_damage": 12,
+  "land_from": 5.8,
+  "land_damage": 19,
+  "crash_roll": {
+    "from": 6.2,
+    "spin": 1.5,
+    "hop": 0.75,
+    "most": 7
+  },
+  "driver": {
+    "model": "models/driver_truck.glb",
+    "seat": [
+      0.52,
+      1.38,
+      2.18
+    ],
+    "looks": "base:pedestrian"
+  }
+}

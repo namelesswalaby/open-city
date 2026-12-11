@@ -1,0 +1,128 @@
+{
+  "name": "Commercial box truck",
+  "model": "models/box_truck.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav",
+  "glass_gain_db": -3,
+  "dent_depth": 0.05,
+  "dents_at": [
+    80,
+    220
+  ],
+  "debris_time": 45,
+  "debris_mass": 20,
+  "crash": {
+    "front": [
+      "bumper_f",
+      "headlight_l",
+      "headlight_r",
+      "windscreen",
+      "deflector"
+    ],
+    "back": [
+      "bumper_r",
+      "taillight_l",
+      "taillight_r",
+      "door_bl",
+      "door_br"
+    ],
+    "left": [
+      "door_fl",
+      "wheel_fl",
+      "wheel_rl"
+    ],
+    "right": [
+      "door_fr",
+      "wheel_fr",
+      "wheel_rr"
+    ]
+  },
+  "wheels": {
+    "wheel_fl": [
+      1,
+      1
+    ],
+    "wheel_fr": [
+      -1,
+      1
+    ],
+    "wheel_rl": [
+      1,
+      -1
+    ],
+    "wheel_rr": [
+      -1,
+      -1
+    ]
+  },
+  "parts": {
+    "chassis": {
+      "scale": 1.0
+    },
+    "deflector": {
+      "scale": 0.6,
+      "health": 85
+    },
+    "windscreen": {
+      "scale": 0.45,
+      "health": 50,
+      "glass": true
+    },
+    "door_fl": {
+      "scale": 0.6,
+      "health": 110
+    },
+    "door_fr": {
+      "scale": 0.6,
+      "health": 110
+    },
+    "door_bl": {
+      "scale": 0.7,
+      "health": 120
+    },
+    "door_br": {
+      "scale": 0.7,
+      "health": 120
+    },
+    "bumper_f": {
+      "scale": 0.35,
+      "health": 90
+    },
+    "bumper_r": {
+      "scale": 0.35,
+      "health": 95
+    },
+    "headlight_l": {
+      "scale": 0.2,
+      "health": 15
+    },
+    "headlight_r": {
+      "scale": 0.2,
+      "health": 15
+    },
+    "taillight_l": {
+      "scale": 0.2,
+      "health": 15
+    },
+    "taillight_r": {
+      "scale": 0.2,
+      "health": 15
+    },
+    "wheel_fl": {
+      "scale": 0.35,
+      "health": 140
+    },
+    "wheel_fr": {
+      "scale": 0.35,
+      "health": 140
+    },
+    "wheel_rl": {
+      "scale": 0.35,
+      "health": 160
+    },
+    "wheel_rr": {
+      "scale": 0.35,
+      "health": 160
+    }
+  }
+}
