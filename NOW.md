@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 442: (play fix) The idle bake builds hundreds of far-off squares while the player stands still (walaby, 2 ... · the files its item names · since 2026-12-10 21:06
 
 ## Queue for the Mac (Claudia), in order
 
@@ -69,7 +68,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-442. [bea] (play fix) **The idle bake builds hundreds of far-off squares while the player stands still** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 3: "Cap `core/bake_ahead.gd` live-play idle baking to `STREAM.idle_rings`, check `city._fits` on `dear` squares during play, and stop re-reading the newly saved `.res` off disk on the same frame in `_finished` (`staging/gemini_sprint_pack.md` Item C)."). His play of 0.593: 541 stale squares built at 0.0 km/h on foot, beside 62.9 ms script steps. Read `staging/gemini_sprint_pack.md` Item C, and `docs/lessons/streaming.md` and `what_we_missed.md` first. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
 443. [bea] **People, Job 1: somebody aimed at answers it** (walaby, 2026-12-10 20:38, the pre-reset sprint, item 5: "Build `docs/people.md` Job 1 (`aimed_at` gunpoint reactions, `core/reactions.gd`, `mods/base/people/reactions.json`, `mods/base/people/poses.json`, wiring `npc.pose` into `core/npc.gd:708` and `poses.json` fallback into `core/figure.gd`, plus `tools/aimed.gd` host+guest check; `staging/gemini_sprint_pack.md` Item E)."). `docs/people.md` is the design (its rules and Job 1); `staging/gemini_sprint_pack.md` Item E is where it joins the code. **How to take it** (Claudia): the staged pack gives a cause, lines and a change read from the source mirror, not from a run. Make the fault (or, for a new thing, the missing behaviour) show in a check that fails first; then build. Where the pack and the code disagree, the code wins, and the DEVLOG says so. Stay inside 80 turns; if it will not fit, land the first whole piece with its check and say what is left.
 
