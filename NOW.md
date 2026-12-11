@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac 2 · item 439: (red) `helland`: a helicopter entered in the air falls with its rotor still (walaby, 2026-12-10 20:0 ... · the files its item names · since 2026-12-10 20:14
+- Mac · item 438: (red) The bus: a rider stepping off is thrown at 207 m/s (walaby, 2026-12-10 20:06, Batch A item 3: ... · the files its item names · since 2026-12-10 20:28
 
 ## Queue for the Mac (Claudia), in order
 
