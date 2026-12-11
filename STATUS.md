@@ -1,8 +1,8 @@
-Written 2026-12-11 12:49 by `tools/manage.py` from `origin/main` (b6884e0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 12:50 by `tools/manage.py` from `origin/main` (30302a8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 12:49
+ROUNDS: 3 at 2026-12-11 12:50
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 88.0% spent at 73.7% of the week gone; at this pace it ends at 119% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **30 reds in the Mac's lane** (more than 5: alive_crowd, arrive, blaze, contributing ...) · since Iteration 616 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -57,13 +57,13 @@ ROUNDS: 3 at 2026-12-11 12:49
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · The wanted ladder goes to seven: county, SPI, the military, the Planetary Directorate (walaby, ... · since 12:50
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2543 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2544 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 12:49 (its last session ended)
+- **Mac**: busy · in hand: The wanted ladder goes to seven: county, SPI, the military, ...
 
 **Next for the Mac:** [bea] The wanted ladder goes to seven: county, SPI, the military, the Planetary  · [bea] A charge sheet and a trial by machine on a bust (walaby, 2026-12-11 12:44, · [bea] The perimeter: a shut road with spikes, the treeline, and the Directorate' · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `
 
@@ -107,6 +107,7 @@ ROUNDS: 3 at 2026-12-11 12:49
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (29 h)
+- Mac · item 479: The wanted ladder goes to seven: county, SPI, the military,  · since 12:50
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -184,9 +185,9 @@ ROUNDS: 3 at 2026-12-11 12:49
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 12:49", "rate": 0.0679, "share": 9.19, "source": "measured from 460 readings", "spent": 6.0, "start_week": 1.0, "usd_today": 35.22, "week": 88.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:48)
+## Process (today since 00:00, measured to the newest commit, 12:49)
 
-- **Mac**: 165 min idle with an item it may take in the queue, of 769 min watched (longest 149 min, from 07:19); 441 min idle in all
+- **Mac**: 165 min idle with an item it may take in the queue, of 770 min watched (longest 149 min, from 07:19); 441 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 29 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -220,7 +221,7 @@ Sessions that ended without a landed entry (23 of 23 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $33.55 over 21 landed Iteration entries: $1.60 each, of which builders and architects $1.60 each
+- The Mac: $35.22 over 22 landed Iteration entries: $1.60 each, of which builders and architects $1.60 each
 - The PC: $0.00 over 7 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
