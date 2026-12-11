@@ -1205,6 +1205,10 @@ func _ready() -> void:
 			var crowd_tool: Node = load("res://tools/crowd_fight.gd").new()
 			add_child(crowd_tool)
 			crowd_tool.run(self)
+		elif arg == "--shootout":        # check: a staged police shootout downtown, alive then dead, its counts and its step's scripts, and the lag recorder's look at them (tools/shootout.gd, item 483), then quit
+			var shootout_tool: Node = load("res://tools/shootout.gd").new()
+			add_child(shootout_tool)
+			shootout_tool.run(self)
 		elif arg == "--policeguns":      # development tool: a shot the police hear gives a star, they shoot the armed at two stars, a close shotgun through a car door (tools/police_guns.gd, item 250), then quit
 			var guns_tool: Node = load("res://tools/police_guns.gd").new()
 			add_child(guns_tool)

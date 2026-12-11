@@ -131,6 +131,7 @@ var _own_lost := false
 var units: Array = []              # [{node, target, row, crew_in, crew, stuck, reverse, idle, path, fire}]
 var strays: Array = []             # officers left behind by their vehicle: [npc, when to clear them away]
 var break_strays := OS.get_cmdline_user_args().has("--metropolice-break=strays")    # made fault (tools/metro_police.gd): a stray is cleared when its time is up, before a player's eyes, as before item 317
+var break_dead := OS.get_cmdline_user_args().has("--police-break=dead")    # made fault (tools/shootout.gd): the police go on round a dead player, as before item 483
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
 	"shoot_level": 3, "shoot_armed_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
@@ -533,6 +534,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			var smooth := float(response["ahead"].get("smooth", 3.0))
 			moving[peer] = (moving.get(peer, flat) as Vector3).lerp(flat, clampf(delta * smooth, 0.0, 1.0))
+		# Item 483: a player lying dead, waiting to come back, is not fought over: no hold on them, no
+		# look for them, their heat held as it is (walaby's 0.631: 6 fps for half a minute while he lay dead).
+		if _down(main, peer):
+			arrest[peer] = 0.0
+			lost[peer] = false
+			continue
 		var in_sight := false
 		var held := false
 		var armoured_near := false
@@ -645,6 +652,11 @@ func watched(main: Node, o: Node3D) -> bool:
 	return false
 
 
+## Item 483: whether player `peer` lies dead, waiting to come back (or --police-break=dead: never, the made fault).
+func _down(main: Node, peer) -> bool:
+	return not break_dead and main.get("combat") != null and main.combat.is_dead(int(peer))
+
+
 ## On their feet and able to act.
 func _able(o) -> bool:
 	# (frozen aboard a train's car is still on their feet: core/npc.gd carries them in its space, item 225)
@@ -729,6 +741,11 @@ func _manage_units(main: Node, strength: float) -> void:
 		var quarry: Node3D = main.players.get_node_or_null(str(u["target"]))
 		if quarry == null:
 			continue
+		if _down(main, u["target"]):
+			for o in u["crew"]:          # (item 483: nobody set on a dead player again; each one's anger runs out)
+				o.hold_fire = true
+			stats["held_dead"] = int(stats.get("held_dead", 0)) + 1
+			continue
 		for o in u["crew"]:
 			o.hold_fire = not may_shoot(u["target"])
 			if not u.get("roadblock", false) or u.get("met", false):     # (a roadblock's crew stand by it until their quarry comes,
@@ -761,6 +778,8 @@ func _manage_units(main: Node, strength: float) -> void:
 		if level < 1:
 			seen.erase(peer)
 			continue
+		if _down(main, peer):
+			continue                     # (item 483: no unit sent and no roadblock put down for a dead player)
 		var whom: Node3D = main.players.get_node_or_null(str(peer))
 		if whom != null:
 			seen[peer] = sees(whom, peer)

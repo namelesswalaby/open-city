@@ -48,7 +48,7 @@ extends Node
 ## navigation, calls put off to the end of the step, and code waiting on a timer or on physics_frame).
 ## What the engine hands back before the frame's first step is in neither. Each row carries, at the end:
 ## `steps` (physics steps run in the hitch's frame, or in the slow second), `steps_most` (the most in one
-## frame of the moment: 2 and up is the game catching up, 8 is Godot's limit), `step_scripts_ms` and
+## frame of the moment: 2 and up is the game catching up, 4 is the limit, project.godot's since item 483), `step_scripts_ms` and
 ## `step_engine_ms` (the mean over the moment's steps), `step_worst_ms` (the longest single step) and
 ## `step_worst_scripts_ms` (the scripts' part of that step). The report says them at the end of a
 ## place's line and of a moment's line. A row from before this has none, and its lines say nothing.
@@ -58,13 +58,15 @@ extends Node
 ## (main.plays_only()), keeps its rows in memory, unless a check gives it a folder of its own.
 
 const BugReport := preload("res://core/bug_report.gd")
+const StepSystems := preload("res://tools/step_systems.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
 	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
-	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1, "doing_secs": 5.0}
+	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1, "doing_secs": 5.0,
+	"top_secs": 4.0, "top_every": 60.0, "top_keep": 90.0, "top_most": 6, "top_look_steps": 120}
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
 	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city",
-	"steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms"]
+	"steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms", "step_top"]
 ## The last of them, what a physics step was made of: new columns go after these, never between.
 const STEP_COLUMNS := ["steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms"]
 ## The groups whose bodies "bodies awake" counts (bodies_awake): every RigidBody3D the game moves is in one.
@@ -131,6 +133,16 @@ var _words: Array = []
 var _version := ""
 var _wrote_today := 0            # bytes in today's file
 var _today := ""
+## Item 483: what a step's scripts are made of, by script (item 464's tools/step_systems.gd). A slow second
+## puts it in the tree for top_secs (no more than once in top_every); the words of the last such look go
+## on every row written within top_keep seconds of it (`step_top`), and the report says them.
+var step_top := ""               # the last look's words
+var _top_at := 0                 # usec it ended
+var _top_next := 0               # usec: no new look before this
+var _top_until := 0
+var _top_sys: Node = null
+var looks := 0                   # looks finished this run (tests)
+var break_top := false           # --lagrec-break=top: no look, as before item 483 (the shootout check must FAIL)
 
 
 func setup(m: Node) -> void:
@@ -154,6 +166,7 @@ func setup(m: Node) -> void:
 	break_aboard = args.has("--lagrec-break=aboard")
 	break_steps = args.has("--lagrec-break=steps")
 	break_said = args.has("--lagrec-break=said")
+	break_top = args.has("--lagrec-break=top")
 	process_physics_priority = -1000000      # (first in the step; StepEnd is last)
 	var tail := StepEnd.new()
 	tail.name = "StepEnd"
@@ -259,18 +272,43 @@ func _process(_delta: float) -> void:
 			_districts[where] = int(_districts.get(where, 0)) + 1
 		if slow:
 			_write(_row("slow", _sec_usec / 1000.0 / _sec_frames, fps))
+			_look_start(t0)
 		elif _sec_hitches == 0:
 			_sample_usual()
 		_sec_usec = 0
 		_sec_frames = 0
 		_sec_hitches = 0
 		_s = [0, 0, 0, 0, 0, 0]
+	if _top_sys != null and t0 >= _top_until:
+		_look_end(t0)
 	if rows == rows_before:
 		quiet_usec += Time.get_ticks_usec() - t0
 		quiet_frames += 1
 	else:
 		row_usec += Time.get_ticks_usec() - t0
 	_after(t0)
+
+
+## Item 483: a slow second starts a look at what each script costs a step (none while one is on, or too soon after one).
+func _look_start(now: int) -> void:
+	if break_top or _top_sys != null or now < _top_next:
+		return
+	_top_sys = StepSystems.new()
+	_top_sys.name = "StepSystems"
+	_top_sys.look_steps = int(conf["top_look_steps"])
+	add_child(_top_sys)
+	_top_until = now + int(float(conf["top_secs"]) * 1000000.0)
+	_top_next = now + int(float(conf["top_every"]) * 1000000.0)
+
+
+func _look_end(now: int) -> void:
+	if _top_sys.steps > 0:
+		step_top = "%s (a mean step over %d steps; the number of each one's nodes in brackets)" % [_top_sys.top_words(int(conf["top_most"])), _top_sys.steps]
+		_top_at = now
+		looks += 1
+	remove_child(_top_sys)
+	_top_sys.free()
+	_top_sys = null
 
 
 ## The frame-rate cap Godot knows of: Engine.max_fps, and the display's rate when vsync is on; the
@@ -380,6 +418,7 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 		r["step_engine_ms"] = snappedf((st[2] - st[1]) / 1000.0 / n, 0.01)
 		r["step_worst_ms"] = snappedf(st[3] / 1000.0, 0.01)
 		r["step_worst_scripts_ms"] = snappedf(st[4] / 1000.0, 0.01)
+	r["step_top"] = step_top if step_top != "" and Time.get_ticks_usec() - _top_at <= int(float(conf["top_keep"]) * 1000000.0) else ""
 	return r
 
 
@@ -393,9 +432,11 @@ static func steps_words(r: Dictionary) -> String:
 		return "Physics steps: none in the %s." % ("frame" if hitch else "second")
 	var worst := float(r.get("step_worst_ms", 0))
 	var worst_scripts := float(r.get("step_worst_scripts_ms", 0))
-	return "Physics steps: %d in the %s, a step %.1f ms scripts + %.1f ms engine on average, the worst single step %.1f ms (%.1f scripts + %.1f engine)." % [
+	var top := str(r.get("step_top", ""))
+	return "Physics steps: %d in the %s, a step %.1f ms scripts + %.1f ms engine on average, the worst single step %.1f ms (%.1f scripts + %.1f engine).%s" % [
 		n, "frame" if hitch else "second (the most in one frame %d)" % int(r.get("steps_most", 0)),
-		float(r.get("step_scripts_ms", 0)), float(r.get("step_engine_ms", 0)), worst, worst_scripts, worst - worst_scripts]
+		float(r.get("step_scripts_ms", 0)), float(r.get("step_engine_ms", 0)), worst, worst_scripts, worst - worst_scripts,
+		"" if top == "" else " The scripts of a step, the dearest first: %s." % top]
 
 
 ## The same over a place's rows: the medians of a step's two parts, the worst single step, the most steps in one frame.

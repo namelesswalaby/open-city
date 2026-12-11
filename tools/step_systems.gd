@@ -32,6 +32,8 @@ var steps := 0
 var step_ms: Array = []
 var worst := {"ms": 0.0, "parts": {}}
 var _since_look := LOOK_STEPS
+var look_steps := LOOK_STEPS  # steps between looks for new nodes (the lag recorder looks less often: a look walks the whole tree)
+var _orig: Dictionary = {}      # instance id -> the priority a node had before its band (put back when this leaves the tree)
 
 
 class Mark extends Node:
@@ -55,6 +57,23 @@ func _ready() -> void:
 	_t.resize(1)
 	process_physics_priority = BASE - 10      # this node: the step's first clock, and the look for new nodes
 	_look()
+
+
+## Item 483: taken out of the tree (the lag recorder's look is over), every node gets its own priority back.
+func _exit_tree() -> void:
+	for id in _orig:
+		var n = instance_from_id(id)
+		if n != null and is_instance_valid(n):
+			n.process_physics_priority = int(_orig[id])
+	_orig.clear()
+
+
+## The dearest `most` scripts of the window, as words: "vehicle.gd (40) 1.3 ms, npc.gd (78) 0.7 ms".
+func top_words(most: int) -> String:
+	var parts := PackedStringArray()
+	for row in table().slice(0, most):
+		parts.append("%s (%d) %.1f ms" % [row[0], int(row[1]), float(row[2]) / 1000.0])
+	return ", ".join(parts)
 
 
 func reset() -> void:
@@ -121,13 +140,16 @@ func _look() -> void:
 		_nodes[k] = int(_nodes.get(k, 0)) + 1
 	var order: Array = keys.duplicate()
 	for n in found:
+		var id: int = n.get_instance_id()
+		if not _orig.has(id):
+			_orig[id] = n.process_physics_priority
 		n.process_physics_priority = BASE + 2 * order.find(_key(n)) + 1
 
 
 func _physics_process(_d: float) -> void:
 	_t[0] = Time.get_ticks_usec()          # (mark 0, if any, runs just after this and sets it again)
 	_since_look += 1
-	if _since_look >= LOOK_STEPS:
+	if _since_look >= look_steps:
 		_look()
 
 

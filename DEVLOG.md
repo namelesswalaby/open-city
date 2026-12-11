@@ -66157,6 +66157,38 @@ walaby, to the PC's chat: "Stage only the realistic commercial/transit assets ..
 
 **Backlog.** Unchanged.
 
+## Iteration 633 (2026-12-11 16:33): a slow frame no longer spirals, and the police stop round a dead player; the lag report names a step's scripts (item 483, piece 1)
+
+*Written by Claudia, on the Mac.*
+
+walaby's play of 0.631 (2026-12-11 13:42): a police shootout at WANTED 3 downtown, at (299, -589), ran at 5.8 to 6.3 fps for more than 30 s, and went on so while he lay dead on "Click to come back". A physics step took 14.5 to 15.8 ms of scripts, so Godot ran its limit of eight catch-up steps every frame: 120 to 159 ms of scripts a frame. People near 43 (usually 9.7), bodies awake 172 (usually 54.8), draw calls 9,595 (usually 3,580). The item has three pieces; this is the first.
+
+**What changed**
+
+- `project.godot`: `physics/common/max_physics_steps_per_frame` 4 (Godot's own was 8). A frame that would need more than four steps runs four, and the world moves slower than the clock for that frame instead of the next frame having to do eight steps' work. What a slow moment now looks like: at 15 ms of scripts a step the frame is about 60 ms of scripts plus drawing, some 10 to 12 fps with the world at about half speed, where it was 6 fps with every frame 120 to 159 ms; the game slows a little and does not stall. Row 19 in `docs/lessons/what_we_missed.md`.
+- `mods/base/scripts/police.gd`: a player lying dead (`combat.is_dead`, `_down`) is not fought over. Their heat is held as it is (no hold, no look for them, no loss of it), no unit is sent and no roadblock put down for them, and the officers of their units are not set on them again every half second (`go_after` set each officer's anger again, `_fight` called it off in the next step since the player was dead, twice a second for every officer); they hold their fire and their anger runs out. Made fault `--police-break=dead`.
+- `core/lag_recorder.gd`: item 464's per-script cost of a step goes into the lag report. A slow second puts `tools/step_systems.gd` in the tree for 4 s (no more than once a minute; `top_secs`, `top_every` in the recorder's conf), and every row written within 90 s after carries its words in a new last column, `step_top` ("npc.gd (73) 2.4 ms, ambient.gd (1) 2.2 ms, ..."); the report's line for a moment ends "The scripts of a step, the dearest first: ...". Made fault `--lagrec-break=top`.
+- `tools/step_systems.gd`: it puts back every node's own physics priority when it leaves the tree (it changed them for good before, harmless in a check that then quit, not in play), it looks for new nodes every `look_steps` steps (the recorder's look every 120: a look walks the whole tree), and `top_words()`.
+- `tools/shootout.gd` (new; `-- --host --shootout`), check `shootout` in `tools/sweep.json`: a shootout staged downtown at three stars, 30 s alive (their health put back each second), then 20 s dead, the units forgotten after the first second so there is room for more. Each second it counts the units, their officers, the strays, wrecks, loose parts, people within 80 m and bodies awake, and it times the step's scripts. It holds: the police came; a step's median scripts under 10 ms (this Mac, headless); while dead, no unit sent, no roadblock, nobody set on the player (hook `npc_angry`); the lag recorder's look finishes, names scripts, and leaves no node in a band.
+
+**What was verified** (this Mac, headless)
+
+- `load`: 389 `DUMP` lines, exit 0, no error.
+- `shootout`: PASS. Alive, at most 3 units, 12 officers, 0 strays, 0 wrecks, 0 loose parts, 41 people within 80 m, 166 bodies awake; a step's scripts median 5.46 ms, worst 15.7 ms (`ambient.gd` 2.2 ms, `npc.gd` with 73 people 2.0 ms, `vehicle.gd` 0.3 ms). Dead for 20 s: 0 units sent, 0 roadblocks, set on the player 0 times.
+- The check fails with its made faults (`--break=shootout`, both at once): "no unit sent while they lie dead (3 sent)", "nobody set on a dead player (... set on them 48 times)", "the lag recorder's look names the scripts:" (empty).
+- `python3 tools/check.py police wanted arrest lagrec`: all four PASS (police 74 s, wanted 199 s, arrest 47 s, lagrec 93 s); `load` and `shootout` PASS again after the last edit.
+
+**What was not verified**
+
+- The frame rate itself, and how the four-step limit feels in a slow moment: walaby's to see on the PC.
+- The staged shootout is much lighter than walaby's: the player does not fire back, so no police vehicle is wrecked, no officer is left behind and nothing is blown off (0 of each), and a step is 5.5 ms of scripts against his 14.5 to 15.8. Making it as heavy as his is the start of piece 2.
+- What happens to the heat when the dead player comes back is as before (held); only what is done round them while they lie dead changed.
+
+**What is left of item 483**
+
+- Piece 2, the pile-up round one player: make the shootout as heavy as walaby's (shoot and wreck the units' vehicles), count what is there, and cap it (strays who can fight count towards the rung's headcount or have a cap of their own; loose parts and wrecks go sooner while a fight is on; a wreck nobody is in goes once out of every player's sight, one in sight after a few minutes while a player near it is wanted; times in `response.json`; a row for wrecks in `docs/lessons/what_we_missed.md`). Measure the cab insides' draw calls before touching them.
+- Piece 3, the 15 m grey spike from a damaged Borg 220.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,
   and as long as you land on your wheels it adds humor to the game". (So the roll stays: item 54 is
