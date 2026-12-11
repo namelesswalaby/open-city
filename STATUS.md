@@ -1,10 +1,10 @@
-Written 2026-12-10 21:38 by `tools/manage.py` from `origin/main` (c47e6b9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-10 21:45 by `tools/manage.py` from `origin/main` (c355cec), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-10 21:38
+ROUNDS: 3 at 2026-12-10 21:45
 - **2 waits on Claudia over 2 h** (the oldest: Claude (PC, Bea) · [ask] item 423 not started: the session's tool ...) · since 2026-12-10 13:10 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 80.0% spent at 61.9% of the week gone; at this pace it ends at 128% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 81.0% spent at 62.0% of the week gone; at this pace it ends at 130% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **17 reds in the Mac's lane** (more than 5: arrive, contributing, country, crowd_cap ...) · since Iteration 589 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-10 19:00; drafted by `tools/manage.py` at 2026-12-10 19:03, kept until tomorrow's)
@@ -57,15 +57,15 @@ ROUNDS: 3 at 2026-12-10 21:38
 
 ## Who is doing what
 
-- **Mac** · Bea · The game's calendar starts on 1 June 2030 (walaby, 2026-12-10 14:59: "we should start the game ... · since 21:37
+- **Mac** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 19:49
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1632 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 1639 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The game's calendar starts on 1 June 2030 (walaby, ...
+- **Mac**: busy · idle since 21:45 (its last session ended)
 
-**Next for the Mac:** [bea] The game's calendar starts on 1 June 2030 (walaby, 2026-12-10 14:59: "we s · [bea high] People, Job 2: a person can go after a person (walaby, 2026-12-10 20: · [bea] People, Job 3: people walk out together (walaby, 2026-12-10 20:38, the pre · [bea] People, Job 13: a guest is sent only the people near them (walaby, 2026-12
+**Next for the Mac:** [bea high] People, Job 2: a person can go after a person (walaby, 2026-12-10 20: · [bea] People, Job 3: people walk out together (walaby, 2026-12-10 20:38, the pre · [bea] People, Job 13: a guest is sent only the people near them (walaby, 2026-12 · [sonnet medium] The person card pins on a tap (walaby, 2026-12-10 20:43: "trim i
 
 **Next for the PC:** its queue is empty
 
@@ -83,8 +83,8 @@ ROUNDS: 3 at 2026-12-10 21:38
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (8 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
-- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (8 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (9 h): Claude (PC, Bea) · [ask] item 423 not started: the session's tool permissions refuse reading walaby's Downloads folder (only the project folder may be listed ...
+- **OVERDUE** waits on Claudia since 2026-12-10 13:10 (9 h): the PC (Claude) watcher · [ask] the top of the PC's queue was started once and is still there, so the watcher will not start it again until it changes or is ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -94,12 +94,12 @@ ROUNDS: 3 at 2026-12-10 21:38
 
 ## In hand
 
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (13 h)
-- Mac · item 426: The game's calendar starts on 1 June 2030 (walaby, 2026-12-1 · since 21:37
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (14 h)
 - **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 07:41)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 21:44 · Iteration 604 (2026-12-10 21:44): the game's calendar starts on 1 June 2030 (item 426) · the Mac (builder)
 - 21:36 · Iteration 603 (2026-12-10 21:35): somebody a gun is aimed at answers it: the reactions tab · the Mac (builder)
 - 21:23 · Iteration 602 (2026-12-10 21:23): the idle bake stays within 10 rings of the player and do · the Mac (builder)
 - 21:05 · Iteration 601 (2026-12-10 21:05): the motorway, overpass and ramp read from kept files dra · the Mac (builder)
@@ -161,32 +161,32 @@ ROUNDS: 3 at 2026-12-10 21:38
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $79.42
+- Bea (opus, mac): $80.56
 - Bea (opus, pc): $0.40
 - Bea (sonnet, mac): $0.35
 - Dot (sonnet, mac): $0.10
 - Vera (opus, mac): $4.23
-- In all: $84.50, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $85.64, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 80.0% used (last reading 2026-12-10 21:36); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 15.0% ($84.50); rate 0.064% a dollar, measured from 431 readings.
+- Weekly, all models: about 81.0% used (last reading 2026-12-10 21:45); today's share 8.4% (3.0 days to the reset, 10% kept back), spent 16.0% ($85.64); rate 0.064% a dollar, measured from 432 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 28.1% (3.0 days to the reset, 10% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 80.0% of the week spent at 61.9% of it gone; at this pace the week ends at 128%.
-- Pace, Fable: 7.0% of the week spent at 61.9% of it gone; at this pace the week ends at 11%.
+- Pace, all models: 81.0% of the week spent at 62.0% of it gone; at this pace the week ends at 130%.
+- Pace, Fable: 7.0% of the week spent at 62.0% of it gone; at this pace the week ends at 11%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:36", "rate": 0.0642, "share": 8.45, "source": "measured from 431 readings", "spent": 15.0, "start_week": 1.0, "usd_today": 84.5, "week": 80.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-10 21:45", "rate": 0.0643, "share": 8.45, "source": "measured from 432 readings", "spent": 16.0, "start_week": 1.0, "usd_today": 85.64, "week": 81.0}, "day": "2026-12-10", "fable": {"days": 2.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 28.06, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 10.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:37)
+## Process (today since 00:00, measured to the newest commit, 21:44)
 
-- **Mac**: 415 min idle with an item it may take in the queue, of 1298 min watched (longest 361 min, from 00:00); 555 min idle in all
+- **Mac**: 415 min idle with an item it may take in the queue, of 1305 min watched (longest 361 min, from 00:00); 555 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 60 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - PC 423. Street reference from three videos walaby downloaded (slot 1): queued 13:04, taken 19:34, 389 min unclaimed, **390 min of them next for a free slot**
 
-Sessions that ended without a landed entry (28 of 28 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (29 of 29 builder and architect sessions on the Mac):
 
 - Mac, 06:00-06:12, builder: The sweep: `train_apart` went red
 - Mac, 06:13-06:19, builder: The sweep: `slopes` went red
@@ -216,10 +216,11 @@ Sessions that ended without a landed entry (28 of 28 builder and architect sessi
 - Mac, 21:01-21:06, builder: (play fix) The motorway, overpass and ramp draw flat pale grey with no lane ...
 - Mac, 21:06-21:24, builder: The idle bake builds hundreds of far-off squares while the player stands still
 - Mac, 21:24-21:36, builder: People, Job 1: somebody aimed at answers it
+- Mac, 21:37-21:45, builder: The game's calendar starts on 1 June 2030
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $84.10 over 50 landed Iteration entries: $1.68 each, of which builders and architects $1.60 each
+- The Mac: $84.10 over 51 landed Iteration entries: $1.65 each, of which builders and architects $1.56 each
 - The PC: $0.40 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
