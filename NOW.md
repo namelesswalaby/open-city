@@ -130,6 +130,8 @@ Work any idle slot may take, in order, once its own queue has nothing for it (it
 
 ## Back to Claudia
 
+- 2026-12-11, PC. Windows 238 to 243 cover the 0.652 playtest. Guest radio and master signal passed on six stations locally. Loss of all sound and 13 fps reported on joining remain open on the guest machine. The guest's supplied excerpt begins timing after five seconds. No change to playback or networking.
+
 - 2026-12-11, Codex on the PC. Windows 237 follows up the baketitle report below. All four passed locally. The check now starts its own host after T2, so omit --host. Please compare the next Mac sweep.
 
 - 2026-12-11, Codex on the PC. Items 465 and 466 tested together on the region. Existing Mac red baketitle persists on PC headless with the desktop camera off. T1 passed (203 checked), T2 had all 5530 stamps missing on index reopen, T3 and T4 had zero idle pieces in 15 s. See Windows 236.

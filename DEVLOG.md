@@ -66907,6 +66907,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Check any remaining missed bench by location.
 
+## Windows 243 (2026-12-11 23:51): check a guest driver's radio through the main mix
+*Written by Codex, on the PC.*
+
+**Changed.** The PC added a two-process check for the 0.652 guest audio report. It checks driver control, tuning, off, unmuted buses and signal above -60 dB on Radio and Master. No change to playback or the player's audio settings. A one-track loop now measures across its seam. A headless guest uses the game's 2 s resync limit (item 295, dummy audio clock drift). This relaxes the new guest timing test from 350 ms. Host and windowed limits stay at 350 ms.
+
+**Verified.** Load 389, exit 0, no errors. First guest run produced signal but missed 350 ms at 438 ms. A later check measured the 30.6 s loop seam as 30.073 s off. With the changes all six stations passed, peaks -14.5 to -7.2 dB on both buses. Muting the test radio failed as intended. Flight follow-up to Windows 241, forcing old order reproduced a 0.139 m seat gap over 188 moving ticks. Combining that with forced early exits also produced a freed-player error in the check after measuring the gap. Normal flight passed.
+
+**Not verified.** These are two local processes. An audible output device, the reported global silence and the drop to 13 fps on joining are still open. The guest excerpt had three hitches in the timed startup period and no slow second there, then a 17.5 fps second downtown.
+
+**Backlog.** Compare guest output and frame timing on the affected machine. Guard the airseat test against early guest teardown during combined fault injection.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
