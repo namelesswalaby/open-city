@@ -6,6 +6,7 @@
   "kind": "music",
   "tracks": [
     { "file": "rio_afternoon.mp3", "title": "Rio Afternoon", "by": "namelesswalaby, with Suno" },
-    { "file": "a_little_wild_friend.mp3", "title": "A Little Wild Friend", "by": "namelesswalaby, with Suno" }
+    { "file": "a_little_wild_friend.mp3", "title": "A Little Wild Friend", "by": "namelesswalaby, with Suno" },
+    { "file": "laid_back_lounge.mp3", "title": "Laid-back Lounge", "by": "namelesswalaby, with Suno" }
   ]
 }

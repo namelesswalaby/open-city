@@ -71,3 +71,12 @@ A fifth station, for the bossa nova: Rio Afternoon (moved here from Low Light) a
 Wild Friend, which still plays at Stanehollow's pub as well (the same file, kept twice:
 once in `sounds/` for the pub, once in the station's folder). More is one file and one
 line each.
+
+# The platform and the pub play Bossa Azul
+
+Bossa Azul holds three songs now: Laid-back Lounge joined it. The metro's platforms and
+Stanehollow's pub no longer loop one song each: `ambience/platform_music.json` and
+`ambience/pub_music.json` name the station (`"station": "namelesswalaby:bossa_azul"`), and
+the place plays the station's broadcast, the same song at the same moment as a car tuned
+to 89.9. The `sounds/` folder is gone: every song is in its station's folder, once. Any
+mod's place can name any station the same way.

@@ -1,7 +1,7 @@
 {
-  "title": "Music on a metro platform: Laid-back Lounge, played quietly over the hall",
+  "title": "Music on a metro platform: Bossa Azul (89.9), the station's own broadcast, played quietly over the hall",
   "at": {"stations": "metro"},
-  "sound": "sounds/laid_back_lounge.mp3",
+  "station": "namelesswalaby:bossa_azul",
   "gain_db": -16.0,
   "full_within": 25.0,
   "reach": 70.0,

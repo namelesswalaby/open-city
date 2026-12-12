@@ -16,6 +16,7 @@ if a key the game reads is missing here, or a row names a key nothing reads.
 | `at.blocks` | block ids | [] | every square of the map holding one of these blocks (measured from the square's middle) |
 | `at.stations` | line kind | - | every station under the land of a line of this kind (`"metro"`) |
 | `sound` | file, from the mod's root | "" (silent) | the loop; a mod's file of the same name wins (`mods/<yours>/sounds/place_pub.wav`) |
+| `station` | a radio station's id, `"mod:folder"` | - | in place of `sound`: the place plays that station's broadcast, the same song at the same moment as a car tuned to it (`mods/namelesswalaby/ambience/pub_music.json`) |
 | `gain_db` | dB | -6.0 | the level at full |
 | `full_within` | metres | 30 | at full level within this of the nearest spot ... |
 | `reach` | metres | 90 | ... fading to silence here, stopped beyond; 0 silences the place |

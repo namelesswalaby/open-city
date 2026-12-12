@@ -20,18 +20,24 @@ extends Node
 ##   "where"        "above": heard only above the land (silent in a tunnel or a station's hall);
 ##                  "under": heard only under it (`city.under_at`). Distance is measured flat for
 ##                  "above", in three dimensions for "under" (a platform lies below the street).
+##   "station"      in place of "sound": a radio station's id ("mod:folder", core/radio.gd). The place
+##                  plays that station's broadcast, the same song at the same moment as a car tuned
+##                  to it (and as every other player hears), at the track's own trim under gain_db
 ##   "ease_s"       seconds a change of level takes (0.5 if not given): going under the land or
 ##                  coming up crosses over in that time, not in a step
 ## Checked by `--placesound` (tools/place_sound.gd); `--placesound-break=range` hears every bed
-## at full however far off its place is, which the check must catch.
+## at full however far off its place is, which the check must catch; `--placesound-break=station`
+## plays a station's place half a track away from its broadcast, which A6 must catch.
 
 const SILENT := -80.0
 const FOLDER := "ambience"
+const STATION_OFF_S := 2.0       # a station's place this far from the broadcast is moved to it (core/radio.gd, SEEK_IF_OFF_BY)
 
 var main: Node
 var places: Array = []           # each {id, title, conf, kind ("blocks"/"stations"), ids, where, anchors: Array[Vector3], player, amp (now, linear), target_db}
 var ear_override = null          # tests only: a Vector3 to hear from in place of the camera or the player
 var break_range := false         # --placesound-break=range: every bed at full, its reach ignored
+var break_station := false       # --placesound-break=station: a station's place plays half a track off its broadcast
 var _made := false
 var _stations_seen := -1
 
@@ -39,6 +45,7 @@ var _stations_seen := -1
 func _ready() -> void:
 	name = "PlaceSound"
 	break_range = "--placesound-break=range" in OS.get_cmdline_user_args()
+	break_station = "--placesound-break=station" in OS.get_cmdline_user_args()
 
 
 func setup(m: Node) -> void:
@@ -58,7 +65,8 @@ func _make() -> bool:
 		var p := {"id": id, "title": str(c.get("title", id)), "where": str(c.get("where", "above")),
 			"gain_db": float(c.get("gain_db", -6.0)), "full": float(c.get("full_within", 30.0)),
 			"reach": float(c.get("reach", 90.0)), "ease": maxf(0.01, float(c.get("ease_s", 0.5))),
-			"anchors": [], "amp": 0.0, "target_db": SILENT, "d": INF}
+			"anchors": [], "amp": 0.0, "target_db": SILENT, "d": INF,
+			"station": str(c.get("station", "")), "trim": 0.0, "on": {}}
 		if at.has("stations"):
 			p["kind"] = "stations"
 			p["ids"] = [str(at["stations"])]
@@ -67,7 +75,8 @@ func _make() -> bool:
 			p["ids"] = (at.get("blocks", []) as Array).map(func(b): return str(b))
 		var player := AudioStreamPlayer.new()
 		player.name = "Bed_" + id.replace(":", "_")
-		player.stream = _stream(id, str(c.get("sound", "")))
+		if p["station"] == "":
+			player.stream = _stream(id, str(c.get("sound", "")))
 		player.bus = &"Ambience"            # (never Master, which no slider but the first reaches)
 		player.volume_db = SILENT
 		add_child(player)
@@ -185,10 +194,34 @@ func _process(delta: float) -> void:
 			if player.playing:
 				player.stop()
 			player.volume_db = SILENT
+		elif p["station"] != "":
+			_broadcast(p, player)
 		else:
 			player.volume_db = maxf(SILENT, linear_to_db(p["amp"]))
 			if not player.playing and player.stream != null:
 				player.play()
+
+
+## A station's place: its player holds the station's song of this moment, at the broadcast's place in
+## it (silent while the radio is still reading the station's files).
+func _broadcast(p: Dictionary, player: AudioStreamPlayer) -> void:
+	var radio = main.get("radio")
+	var on: Dictionary = radio.what_is_on(p["station"]) if radio != null else {}
+	p["on"] = on
+	if on.is_empty() or on.get("stream") == null:
+		if player.playing:
+			player.stop()
+		return
+	var at := float(on["at"])
+	if break_station:
+		at = fmod(at + float(on["length"]) * 0.5, float(on["length"]))
+	p["trim"] = float(on["gain_db"])
+	player.volume_db = maxf(SILENT, linear_to_db(p["amp"]) + p["trim"])
+	if player.stream != on["stream"] or not player.playing:
+		player.stream = on["stream"]
+		player.play(at)
+	elif absf(player.get_playback_position() - at) > STATION_OFF_S:
+		player.seek(at)
 
 
 ## For the checks: each place's state now.
@@ -198,5 +231,6 @@ func report() -> Array:
 		var player: AudioStreamPlayer = p["player"]
 		out.append({"id": p["id"], "anchors": (p["anchors"] as Array).size(), "d": p["d"], "target_db": p["target_db"],
 			"playing": player.playing, "volume_db": player.volume_db, "stream": player.stream != null,
-			"bus": str(player.bus), "full": p["full"], "reach": p["reach"], "gain_db": p["gain_db"], "where": p["where"]})
+			"bus": str(player.bus), "full": p["full"], "reach": p["reach"], "gain_db": p["gain_db"], "where": p["where"],
+			"station": p["station"], "trim": p["trim"], "title": str((p["on"] as Dictionary).get("title", ""))})
 	return out

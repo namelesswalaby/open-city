@@ -14,7 +14,10 @@ extends Node
 ##               every other place's bed whose reach does not cover it is stopped too
 ##   A5 side     a metro platform's bed is stopped on the street straight above the station (it is
 ##               heard only under the land), and an "above" place's bed is stopped in the station
-## Made fault: --placesound-break=range (every bed at full however far off): A3 and A4 must FAIL.
+##   A6 station  a place that plays a radio station ("station" in its file) holds, at its spot, the
+##               song the station is broadcasting, within 1 s of the broadcast's place in it
+## Made faults: --placesound-break=range (every bed at full however far off): A3 and A4 must FAIL;
+## --placesound-break=station (a station's place half a track off its broadcast): A6 must FAIL.
 ## Ends PLACESOUND: PASS or PLACESOUND: FAIL.
 
 const WANT := ["base:chapel", "base:farm", "base:metro", "base:mill", "base:pub", "base:quarry"]
@@ -43,8 +46,11 @@ func run(m: Node) -> void:
 		_say(w in ids, "A1 places: %s is read" % w)
 	for p: Dictionary in ps.places:
 		var pl: AudioStreamPlayer = p["player"]
-		_say(pl.stream != null and str(pl.bus) == "Ambience" and (p["anchors"] as Array).size() > 0,
-			"A1 places: %s: loop %s, bus %s, %d spots on the map" % [p["id"], "loaded" if pl.stream else "MISSING", pl.bus, (p["anchors"] as Array).size()])
+		var has: bool = pl.stream != null
+		if p["station"] != "":      # (a station's place has no loop of its own: the station must be on the dial, its files readable)
+			has = main.radio.stations.has(p["station"]) and main.radio.ready_to_play(p["station"], true) and not main.radio.what_is_on(p["station"]).is_empty()
+		_say(has and str(pl.bus) == "Ambience" and (p["anchors"] as Array).size() > 0,
+			"A1 places: %s: %s %s, bus %s, %d spots on the map" % [p["id"], "station " + p["station"] if p["station"] != "" else "loop", "loaded" if has else "MISSING", pl.bus, (p["anchors"] as Array).size()])
 	var spots: Dictionary = {}
 	for p: Dictionary in ps.places:
 		if (p["anchors"] as Array).is_empty():
@@ -107,6 +113,17 @@ func run(m: Node) -> void:
 			if o["where"] == "above":
 				var ro := _state(o)
 				_say(not ro["playing"], "A5 side: %s in the station: %s" % [o["id"], "PLAYING" if ro["playing"] else "stopped"])
+	# A6
+	for p: Dictionary in ps.places:
+		if p["station"] == "" or not spots.has(p["id"]):
+			continue
+		await _hear(spots[p["id"]])
+		var pl: AudioStreamPlayer = p["player"]
+		var on: Dictionary = main.radio.what_is_on(p["station"])
+		var off: float = absf(pl.get_playback_position() - float(on.get("at", INF)))
+		_say(pl.playing and not on.is_empty() and pl.stream == on["stream"] and off < 1.0,
+			"A6 station: %s at its spot: %s \"%s\" of %s, %.0f ms from the broadcast (%.1f s into its %.1f s)" % [p["id"], "playing" if pl.playing else "STOPPED",
+				on.get("title", "?"), p["station"], off * 1000.0, float(on.get("at", -1.0)), float(on.get("length", -1.0))])
 	ps.ear_override = null
 	print("PLACESOUND: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
@@ -175,7 +192,7 @@ func _hear(at: Vector3) -> void:
 
 func _state(p: Dictionary) -> Dictionary:
 	var pl: AudioStreamPlayer = p["player"]
-	return {"playing": pl.playing, "volume_db": pl.volume_db, "d": p["d"]}
+	return {"playing": pl.playing, "volume_db": pl.volume_db - float(p["trim"]), "d": p["d"]}      # (a station's track has a trim of its own over the place's level)
 
 
 func _say(ok: bool, what: String) -> void:

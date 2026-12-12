@@ -265,7 +265,7 @@
     {"name": "quarry_leap", "args": ["--host", "--quarryleap"], "pass": "^PIT: PASS", "secs": 90, "weight": 1, "break": ["--pit-nogap"]},
     {"name": "mapmarks", "args": ["--host", "--mapmarks", "--map=base:region"], "pass": "^MAPMARKS: PASS", "secs": 180, "weight": 1, "break": ["--mapmarks-break=line", "--mapmarks-break=symbol"]},
     {"name": "old_pit","args": ["--host", "--oldpit", "--map=base:region"], "pass": "^OLDPIT: PASS", "secs": 120, "weight": 1, "break": ["--oldpit-break"]},
-    {"name": "place_sound", "args": ["--host", "--placesound", "--map=base:region"], "pass": "^PLACESOUND: PASS", "secs": 180, "weight": 1, "break": ["--placesound-break=range"]},
+    {"name": "place_sound", "args": ["--host", "--placesound", "--map=base:region"], "pass": "^PLACESOUND: PASS", "secs": 180, "weight": 1, "break": ["--placesound-break=range", "--placesound-break=station"]},
     {"name": "sounds", "cmd": ["python3", "tools/sounds.py", "--godot={godot}", "--jobs=2"], "pass": "^SOUNDS: PASS", "secs": 300, "weight": 2, "break": ["--break=missing", "--break=silent", "--break=loud", "--break=over", "--break=mix"]},
     {"name": "rain_sound", "cmd": ["python3", "tools/rain_sound.py"], "pass": "^RAIN_SOUND: PASS", "secs": 120, "break": ["--break=glass", "--break=dc", "--break=level"]},
     {"name": "sound_files", "cmd": ["python3", "tools/sound_files.py"], "pass": "^SOUND_FILES: PASS", "secs": 60, "break": ["--break=missing", "--break=orphan", "--break=credit", "--break=maker"]},

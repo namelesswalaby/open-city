@@ -67039,6 +67039,33 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** The worst queue in that stretch rose from 17 to 19. The separate 524 ms freeze with no squares waiting remains unexplained. Check both on a real drive before attributing more to traffic.
 
+## Iteration 655 (2026-12-12 10:16): a place can play a radio station: the metro's platforms and Stanehollow's pub play Bossa Azul's broadcast, and Laid-back Lounge joins the station
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-12, of the two songs that played at places and not on the dial: "lets get the two not on the dial on the bossa station, and lets just play the bossa station at those locations."
+
+**What changed.**
+- `core/place_sound.gd`: a place's file may name a radio station (`"station": "mod:folder"`) in place of a loop (`"sound"`). The place's player then holds what `core/radio.gd` says the station is broadcasting (`what_is_on`): the same song at the same moment as a car tuned to it, so the same on every player's machine; it takes the next song when one ends, is moved when it is more than 2 s from the broadcast (the radio's own limit), plays the track's own trim under the place's `gain_db`, and is silent while the station's files are still being read. The distance, the fade and the Ambience bus are as for any place. About 30 lines; a place with a `sound` is untouched.
+- `mods/namelesswalaby/`: Bossa Azul (89.9) gains Laid-back Lounge, three songs now, 10 min 24 s round. `ambience/platform_music.json` and `ambience/pub_music.json` name the station in place of their one song each, at the same levels and reaches as before (-16 dB; 25 to 70 m under the land, 20 to 60 m at the pub). The mod's `sounds/` folder is gone: each song is in its station's folder, once.
+- `tools/place_sound.gd`: a new verdict, A6 (a station's place holds, at its spot, the song its station is broadcasting, within 1 s of the broadcast), and a made fault for it, `--placesound-break=station` (the place plays half a track off), added to the check's line in `tools/sweep.json`. Two old verdicts changed, neither looser for a place with a loop: A1 asks of a station's place that its station is on the dial and its files read, where it asks a loop to load; A2 and A3 take the track's trim off before comparing the level with `gain_db`.
+- `mods/base/ambience/README.md`: the `station` key in the table (a file in the PC's lane of the map's places only by its folder: one line, for modders). `project.godot`: the version, 0.655.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`. A6: the platform's place playing "Rio Afternoon" of `namelesswalaby:bossa_azul` 64 ms from the broadcast, the pub's 67 ms; A2 both at -16.0 dB, A3 both at -19.0 as wanted; no `ERROR` line.
+- A6 shown to fail: with `--placesound-break=station`, `FAIL (2)`, both places some 94 s from the broadcast, and nothing else red. The old fault still bites: `--placesound-break=range`, `FAIL (62)`.
+- `-- --host --radio`: `RADIO: PASS`, eight stations, Bossa Azul on "Laid-back Lounge" (track 3 of 3), never more than 235 ms from its broadcast.
+
+**What was not verified.**
+- Nobody has heard it. A car on 89.9 passing the pub plays the same song from two players a few tens of milliseconds apart: whether that is heard as one, or as a flam or a comb, is walaby's ear to judge; it was not measured.
+- The check heard each place for about a second: a song ending at a place and the next beginning was not waited for (the radio's own check does that for a car).
+- A guest: the broadcast's clock is the host's, so a guest's place should play the host's moment once the clock is told, but the two-copy test was not run.
+- The "Radio" rule switched off stops cars' radios; a place goes on playing its station. Left so on purpose (a pub's music is not a car radio), and not checked.
+- A station place draws on the options' "Ambience" level, not "Radio music".
+
+**Backlog.** (a) walaby to listen, at the pub and on a platform, with and without a car's radio on the same station. (b) If the doubled song is heard, the place's player can duck while the listener's own car is on that station: a small item. (c) More bossa nova is one file and one line each, and now reaches both places with no other change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".
