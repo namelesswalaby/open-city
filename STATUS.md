@@ -1,10 +1,10 @@
-Written 2026-12-11 19:26 by `tools/manage.py` from `origin/main` (b5c1895), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 19:37 by `tools/manage.py` from `origin/main` (0f18316), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 19:26
+ROUNDS: 3 at 2026-12-11 19:37
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 92.0% spent at 78.8% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 92.0% spent at 78.9% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-11 19:00; drafted by `tools/manage.py` at 2026-12-11 19:06, kept until tomorrow's)
@@ -58,13 +58,13 @@ ROUNDS: 3 at 2026-12-11 19:26
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `places`, `roadw · since 19:26
+- **Mac** · Bea · (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `places`, `roadwalk`, ... · since 19:26
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2940 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2951 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in a session (builder) since 19:26
+- **Mac**: busy · in hand: (red) The people reds since Iteration 616: `alive_crowd`, ...
 
 **Next for the Mac:** [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20 · [bea] `docs/people.md` section 13, part A: `People.traits(who)`, the same on eve
 
@@ -97,11 +97,12 @@ ROUNDS: 3 at 2026-12-11 19:26
 - The sweep: `robots` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^ROBOTS: PASS, 1 wanted; ROBOTS: FAIL
 - The sweep: `tighten` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^TIGHTEN: PASS, 1 wanted; TIGHTEN: FAIL (4) pavement 4, water 0, rail 0, junction counts 0
 - The sweep: `walkabout_rain` went red at Iteration 632 (7e6dd5e), failing twice; it last passed at f79cf0d, so the cause is in f79cf0d..7e6dd5e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 39 h, `crowd_cap` 39 h, `helland` 39 h, `jshape` 39 h, `junctionsolid` 39 h, `kerbs` 39 h, `landsolid` 39 h, `lanes` 39 h, `lines` 39 h, `squarejoins` 39 h, `station_lanes` 39 h, `twocopy` 39 h, `ways_region` 39 h, `country` 25 h, `goreplaces` 16 h, `quarry_station` 16 h, `wreck` 11 h, `blaze` 8 h, `cutlip` 8 h, `lore` 8 h, `places` 8 h, `portlessons_sound` 8 h, `ahead` 5 h, `check_earth` 5 h, `churn` 5 h, `hours_people` 5 h, `sound_files` 5 h, `sounds` 5 h, `walkabout` 5 h, `weathers_grip` 5 h, `baketitle` 2 h, `bus` 2 h, `cartable` 2 h, `contributing` 2 h, `robots` 2 h, `tighten` 2 h, `walkabout_rain` 2 h
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 40 h, `crowd_cap` 40 h, `helland` 40 h, `jshape` 40 h, `junctionsolid` 40 h, `kerbs` 40 h, `landsolid` 40 h, `lanes` 40 h, `lines` 40 h, `squarejoins` 40 h, `station_lanes` 40 h, `twocopy` 40 h, `ways_region` 40 h, `country` 26 h, `goreplaces` 16 h, `quarry_station` 16 h, `wreck` 12 h, `blaze` 8 h, `cutlip` 8 h, `lore` 8 h, `places` 8 h, `portlessons_sound` 8 h, `ahead` 5 h, `check_earth` 5 h, `churn` 5 h, `hours_people` 5 h, `sound_files` 5 h, `sounds` 5 h, `walkabout` 5 h, `weathers_grip` 5 h, `baketitle` 2 h, `bus` 2 h, `cartable` 2 h, `contributing` 2 h, `robots` 2 h, `tighten` 2 h, `walkabout_rain` 2 h
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (35 h)
+- Mac · item 476: (red) The people reds since Iteration 616: `alive_crowd`, `m · since 19:26
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -166,7 +167,6 @@ ROUNDS: 3 at 2026-12-11 19:26
 - 20:27 · Iteration 597 (2026-12-10 20:20): a respawn 140 m away no longer reads as 280 m/s and queu · the Mac (builder)
 - 20:13 · Iteration 596 (2026-12-10 20:14): the lag recorder reads a hitch's own physics steps; the  · the Mac (builder)
 - 19:41 · Iteration 595 (2026-12-10 19:41): the relay mirrors a file a script, and the PC's Play pas · the Mac (builder, the sweep covers it)
-- 19:34 · Iteration 594 (2026-12-10 19:34): the PC's relay: the source out to its `.test/` as Markdo · the Mac (builder)
 
 ## Failed or stalled
 
@@ -184,15 +184,15 @@ ROUNDS: 3 at 2026-12-11 19:26
 
 - Weekly, all models: about 92.0% used (last reading 2026-12-11 19:25); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 10.0% ($64.90); rate 0.070% a dollar, measured from 473 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 92.0% of the week spent at 78.8% of it gone; at this pace the week ends at 116%.
-- Pace, Fable: 7.0% of the week spent at 78.8% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 92.0% of the week spent at 78.9% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 78.9% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 19:25", "rate": 0.0696, "share": 9.19, "source": "measured from 473 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 64.9, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:25)
+## Process (today since 00:00, measured to the newest commit, 19:26)
 
-- **Mac**: 315 min idle with an item it may take in the queue, of 1166 min watched (longest 149 min, from 07:19); 591 min idle in all
+- **Mac**: 316 min idle with an item it may take in the queue, of 1167 min watched (longest 149 min, from 07:19); 592 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
