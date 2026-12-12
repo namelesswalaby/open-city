@@ -1,10 +1,10 @@
-Written 2026-12-11 20:45 by `tools/manage.py` from `origin/main` (594caad), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 20:53 by `tools/manage.py` from `origin/main` (2563d3b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 20:45
+ROUNDS: 3 at 2026-12-11 20:53
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 92.0% spent at 79.8% of the week gone; at this pace it ends at 115% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 93.0% spent at 79.9% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **35 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Windows 231 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-11 19:00; drafted by `tools/manage.py` at 2026-12-11 19:06, kept until tomorrow's)
@@ -60,7 +60,7 @@ ROUNDS: 3 at 2026-12-11 20:45
 
 - **Mac** · Bea · `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast` (walaby, 2026-12-11 ... · since 20:44
 - **PC** · idle: PC has a claim in hand: - PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and ...
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3019 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3027 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -93,7 +93,7 @@ ROUNDS: 3 at 2026-12-11 20:45
 - The sweep: `lagrec` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. 0 lines match ^LAGREC: PASS, 1 wanted; LAGREC: FAIL (1)
 - The sweep: `playinfo_guest` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
 - The sweep: `trains` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. 0 lines match ^TRAINS: PASS, 1 wanted; TRAINS: FAIL (board)
-- Reds and their age (36; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 41 h, `crowd_cap` 41 h, `helland` 41 h, `jshape` 41 h, `junctionsolid` 41 h, `kerbs` 41 h, `landsolid` 41 h, `lanes` 41 h, `lines` 41 h, `squarejoins` 41 h, `station_lanes` 41 h, `twocopy` 41 h, `ways_region` 41 h, `country` 27 h, `goreplaces` 17 h, `quarry_station` 17 h, `wreck` 13 h, `blaze` 9 h, `cutlip` 9 h, `lore` 9 h, `places` 9 h, `ahead` 6 h, `check_earth` 6 h, `churn` 6 h, `sound_files` 6 h, `sounds` 6 h, `walkabout` 6 h, `weathers_grip` 6 h, `baketitle` 3 h, `cartable` 3 h, `contributing` 3 h, `robots` 3 h, `tighten` 3 h, `lagrec` 44 min, `playinfo_guest` 44 min, `trains` 44 min
+- Reds and their age (36; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 41 h, `crowd_cap` 41 h, `helland` 41 h, `jshape` 41 h, `junctionsolid` 41 h, `kerbs` 41 h, `landsolid` 41 h, `lanes` 41 h, `lines` 41 h, `squarejoins` 41 h, `station_lanes` 41 h, `twocopy` 41 h, `ways_region` 41 h, `country` 27 h, `goreplaces` 18 h, `quarry_station` 18 h, `wreck` 13 h, `blaze` 10 h, `cutlip` 10 h, `lore` 10 h, `places` 10 h, `ahead` 6 h, `check_earth` 6 h, `churn` 6 h, `sound_files` 6 h, `sounds` 6 h, `walkabout` 6 h, `weathers_grip` 6 h, `baketitle` 3 h, `cartable` 3 h, `contributing` 3 h, `robots` 3 h, `tighten` 3 h, `lagrec` 52 min, `playinfo_guest` 52 min, `trains` 52 min
 
 ## In hand
 
@@ -103,6 +103,7 @@ ROUNDS: 3 at 2026-12-11 20:45
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:52 · Iteration 649 (2026-12-11 20:51): kept thoughts, carried in the cast (`docs/people.md` sec · the Mac (builder)
 - 20:43 · Iteration 648 (2026-12-11 20:43): a person's traits, the same on every machine (`docs/peop · the Mac (builder)
 - 20:33 · Iteration 647 (2026-12-11 20:33): barks over the head, on host and guest (`docs/people.md` · the Mac (builder)
 - 20:20 · Iteration 646 (2026-12-11 20:20): Riff Machine, 98.3: five rock and metal songs made with  · the Mac (builder)
@@ -176,30 +177,30 @@ ROUNDS: 3 at 2026-12-11 20:45
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $72.39
+- Bea (opus, mac): $74.55
 - Bea (sonnet, mac): $0.79
 - Dot (sonnet, mac): $0.10
-- In all: $73.28, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $75.44, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 92.0% used (last reading 2026-12-11 20:43); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 10.0% ($73.28); rate 0.070% a dollar, measured from 477 readings.
+- Weekly, all models: about 93.0% used (last reading 2026-12-11 20:52); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 11.0% ($75.44); rate 0.070% a dollar, measured from 478 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 92.0% of the week spent at 79.8% of it gone; at this pace the week ends at 115%.
-- Pace, Fable: 7.0% of the week spent at 79.8% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 93.0% of the week spent at 79.9% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 79.9% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 20:43", "rate": 0.0701, "share": 9.19, "source": "measured from 477 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 73.28, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 20:52", "rate": 0.0702, "share": 9.19, "source": "measured from 478 readings", "spent": 11.0, "start_week": 1.0, "usd_today": 75.44, "week": 93.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:44)
+## Process (today since 00:00, measured to the newest commit, 20:52)
 
-- **Mac**: 320 min idle with an item it may take in the queue, of 1245 min watched (longest 149 min, from 07:19); 596 min idle in all
+- **Mac**: 320 min idle with an item it may take in the queue, of 1253 min watched (longest 149 min, from 07:19); 596 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 44 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (39 of 39 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (40 of 40 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -240,10 +241,11 @@ Sessions that ended without a landed entry (39 of 39 builder and architect sessi
 - Mac, 19:43-20:11, builder: (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, ...
 - Mac, 20:12-20:33, builder: `docs/people.md` Job 7: barks over the head, on host and guest
 - Mac, 20:34-20:43, builder: `docs/people.md` section 13, part A: `People.traits(who)`, the same on every ...
+- Mac, 20:44-20:52, builder: `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast`
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $73.28 over 40 landed Iteration entries: $1.83 each, of which builders and architects $1.83 each
+- The Mac: $75.44 over 41 landed Iteration entries: $1.84 each, of which builders and architects $1.84 each
 - The PC: $0.00 over 15 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
