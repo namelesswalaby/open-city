@@ -66984,7 +66984,20 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** Check the final wheels on both sides and the cost in traffic before carrying details into another model. The van, pickup and new vehicles remain separate jobs.
 
+## Windows 246 (2026-12-12 03:38): STATIC, the South Ditch duo on Low Light
+*Written by Codex, on the PC.*
+
+**Changed.** Saved the band profile, debut album and art direction in `docs/org/ideas.md` at walaby's request. Possible appearances in the city are listed separately.
+
+**Verified.** Checked the Low Light station file for the name and 100.7 dial. All five tracks keep their existing credits.
+
+**Still to try.** Documentation only. No game run or station edits.
+
+**Backlog.** Which songs belong to STATIC in the fiction is open. No new work queued.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on giving the trip-hop tracks a band in the city, walaby: "why not just static". He asked to keep the band profile in the project notes (see STATIC in `docs/org/ideas.md`).
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
 
