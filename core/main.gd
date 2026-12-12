@@ -3584,6 +3584,33 @@ func _dump_now() -> void:
 	_dump()
 
 
+## Item 482: the load check's count, split. The DUMP lines are everything in `entities`, and some
+## of it roams: the traffic and the walkers the ambient keeper puts down "transient" and takes off
+## again (out of reach, in at a door, a car retired), topping the street up every half second. A
+## dump taken between a taking-off and the next top-up is one short, so the whole count sat on a
+## 387/388/389 edge on a slower machine. The gate counts what does not roam (the map's own things,
+## stood people, parked cars: no "transient" in their data), which is the same every run; the
+## roaming ones are counted beside it, and tools/sweep.json holds them to a range.
+func _load_count_line() -> String:
+	var fixed := 0
+	var walkers := 0
+	var cars := 0
+	var other := 0
+	for e in entities.get_children():
+		if not e is Node3D:
+			continue
+		var data = e.get_meta("data", null)
+		if not (data is Dictionary and data.get("transient", false)):
+			fixed += 1
+		elif e.is_in_group("npcs"):
+			walkers += 1
+		elif e is VehicleBody3D or e.get("driver_id") != null:
+			cars += 1
+		else:
+			other += 1
+	return "LOAD fixed=%d roaming=%d (walkers %d, cars %d, other %d) players=%d" % [fixed, walkers + cars + other, walkers, cars, other, players.get_child_count()]
+
+
 func _dump() -> void:
 	if _dumped:
 		return
@@ -3602,6 +3629,7 @@ func _dump() -> void:
 			lines.append("DUMP %s %.1f %.1f %.1f%s" % [e.name, e.position.x, e.position.y, e.position.z, " moving" if rolling else ""])
 	lines.sort()
 	print("\n".join(lines))        # (in one go: a print for each of several hundred lines took most of ten seconds when both copies wrote at once)
+	print(_load_count_line())
 	var rule_ids: Array = Rules.values.keys()
 	rule_ids.sort()
 	if Hooks.has_node("base_ambient") and multiplayer.is_server():

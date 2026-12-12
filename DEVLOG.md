@@ -66501,6 +66501,35 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog.** Unchanged.
 
+## Iteration 641 (2026-12-11 19:24): the load check counts what does not roam; the traffic and walkers beside it, within a range (item 482)
+
+*Written by Claudia, on the Mac.*
+
+**The fault** (walaby, 2026-12-11 13:31; the PC at Windows 230): `-- --host --dump=8` printed 388, then 389, then 389 `DUMP` lines, and walaby has seen 387, so a builder's gate could go red for nothing.
+
+**The cause.** Of the 388 things in `entities`, 77 roam: the 61 people on foot and the 16 cars of the traffic that `mods/base/scripts/ambient.gd` puts down "transient". Every half second `_keep_population` takes off the ones past `WALKER_GONE` or the cars' `gone`, the ones who go in at a door on an errand, and the dead. It then tops the street back up from random spots, eight tries each. A car being retired fades out before it is freed. So the dump counts whatever is standing at that moment, and on a slower machine (the PC, or a busy Mac) it can land between a taking-off and the next top-up, or after a top-up whose eight tries all missed. That is one short, sometimes two. The kinds are drawn from Godot's clock-seeded `randf()`, which is why the runs counted five Borg 220s and five dockhands in one and two and six in the next. The kinds change the mix, not the total. The edge was there from the moment the traffic and the walkers came into the count. The history does not say when it first showed: every Mac run in `.test/check/` today was 389.
+
+**Which of walaby's two ways, and why.** The second: the count that gates is what does not roam. A fixed seed would not have mended it. The top-ups run on the wall clock and the physics frames, so a slower machine reaches the dump at a different step of the same seeded streets and still catches the gap.
+- `core/main.gd`, `_load_count_line()`: after the `DUMP` lines the dump prints `LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1`. "Fixed" is everything with no `"transient"` in its spawn data: the map's things, the stood guard, the parked cars, the bus. Roaming is split into walkers, cars and anything else transient.
+- `tools/sweep.json`, `load` and `load_solo`: they now pass on `^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) `, one line (until now it was 389 `^DUMP` lines). The `DUMP` lines are unchanged, so `tools/test.ps1`'s two-copy comparison and the PC's pack and build scripts (`'DUMP *'`) read the same as before.
+- `CLAUDE.md`'s rule and `docs/testing_catalog.md`'s row say the new line.
+
+**Stricter or looser.** Stricter on what does not roam: before, a missing bench could be hidden by an extra walker, and now the 311 must be exact. Looser on what roams: 66 to 89 instead of exactly 77, so one person stepping out of reach no longer turns the gate red. A street left nearly empty still fails.
+
+**Verified (on the Mac):**
+- `python3 tools/check.py load load_solo`: PASS, both `fixed=311 roaming=77`.
+- Ten runs: five at a time twice (`--jobs=5`, the machine kept busy as a slower one would be), PASS ten of ten. Each kept log reads `LOAD fixed=311 roaming=77 (walkers 61, cars 16)`, and so do three more runs on their own. The logs of parallel runs of one name share a file, so not all ten lines survive to be read.
+- It fails when something is truly missing: with the planks taken out of the block files for one run (and put back), it printed `fixed=310` with 388 `DUMP` lines and no `ERROR`. The check was FAIL.
+- `--break=load` (`--rule=base:pedestrians=0`): `fixed=311 roaming=17 (walkers 1)`, FAIL, as it should be.
+
+**Not verified:**
+- The 388/387 runs themselves were not reproduced on the Mac: every run here gave 389, even five at once. The cause above comes from reading `ambient.gd`'s keeper, not from catching one in the act.
+- Not run on the PC, where it was seen.
+- `tools/pc_relay.py`'s message still says "DUMP lines" when its count misses (it reads the pattern from `sweep.json`, so it judges right).
+- The sweep's other checks were left to the sweep.
+
+**Backlog:** unchanged by this item. The sweep's next run on the mini will show whether `load` and `load_solo` stay green there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
