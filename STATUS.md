@@ -1,10 +1,10 @@
-Written 2026-12-11 20:11 by `tools/manage.py` from `origin/main` (b8f68a5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 20:13 by `tools/manage.py` from `origin/main` (3b37dd5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 20:11
+ROUNDS: 3 at 2026-12-11 20:13
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 92.0% spent at 79.3% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 92.0% spent at 79.4% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **35 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Windows 231 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-11 19:00; drafted by `tools/manage.py` at 2026-12-11 19:06, kept until tomorrow's)
@@ -58,13 +58,13 @@ ROUNDS: 3 at 2026-12-11 20:11
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 2026-12-11 04:39, Wave 2; ... · since 20:12
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2985 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2987 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 20:11 (its last session ended)
+- **Mac**: busy · in hand: `docs/people.md` Job 7: barks over the head, on host and ...
 
 **Next for the Mac:** [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20 · [bea] `docs/people.md` section 13, part A: `People.traits(who)`, the same on eve · [bea] `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `ca · [bea] Item 435, part 1: the player's and the vehicle's bars hide themselves (wal
 
@@ -93,11 +93,12 @@ ROUNDS: 3 at 2026-12-11 20:11
 - The sweep: `lagrec` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. 0 lines match ^LAGREC: PASS, 1 wanted; LAGREC: FAIL (1)
 - The sweep: `playinfo_guest` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. the guest printed no line matching ^PLAYINFO: PASS; its last: BAKE AHEAD: play began at the title's lists (0 of 0 dear squares, 0 of 0 stamps); world part ...
 - The sweep: `trains` went red at Windows 231 (c652fbd), failing twice; it last passed at 7e6dd5e, so the cause is in 7e6dd5e..c652fbd. 0 lines match ^TRAINS: PASS, 1 wanted; TRAINS: FAIL (board)
-- Reds and their age (36; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 40 h, `crowd_cap` 40 h, `helland` 40 h, `jshape` 40 h, `junctionsolid` 40 h, `kerbs` 40 h, `landsolid` 40 h, `lanes` 40 h, `lines` 40 h, `squarejoins` 40 h, `station_lanes` 40 h, `twocopy` 40 h, `ways_region` 40 h, `country` 26 h, `goreplaces` 17 h, `quarry_station` 17 h, `wreck` 12 h, `blaze` 9 h, `cutlip` 9 h, `lore` 9 h, `places` 9 h, `ahead` 6 h, `check_earth` 6 h, `churn` 6 h, `sound_files` 6 h, `sounds` 6 h, `walkabout` 6 h, `weathers_grip` 6 h, `baketitle` 3 h, `cartable` 3 h, `contributing` 3 h, `robots` 3 h, `tighten` 3 h, `lagrec` 10 min, `playinfo_guest` 10 min, `trains` 10 min
+- Reds and their age (36; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 40 h, `crowd_cap` 40 h, `helland` 40 h, `jshape` 40 h, `junctionsolid` 40 h, `kerbs` 40 h, `landsolid` 40 h, `lanes` 40 h, `lines` 40 h, `squarejoins` 40 h, `station_lanes` 40 h, `twocopy` 40 h, `ways_region` 40 h, `country` 26 h, `goreplaces` 17 h, `quarry_station` 17 h, `wreck` 12 h, `blaze` 9 h, `cutlip` 9 h, `lore` 9 h, `places` 9 h, `ahead` 6 h, `check_earth` 6 h, `churn` 6 h, `sound_files` 6 h, `sounds` 6 h, `walkabout` 6 h, `weathers_grip` 6 h, `baketitle` 3 h, `cartable` 3 h, `contributing` 3 h, `robots` 3 h, `tighten` 3 h, `lagrec` 12 min, `playinfo_guest` 12 min, `trains` 12 min
 
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (36 h)
+- Mac · item 454: `docs/people.md` Job 7: barks over the head, on host and gue · since 20:12
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -183,15 +184,15 @@ ROUNDS: 3 at 2026-12-11 20:11
 
 - Weekly, all models: about 92.0% used (last reading 2026-12-11 20:11); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 10.0% ($68.57); rate 0.070% a dollar, measured from 475 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 92.0% of the week spent at 79.3% of it gone; at this pace the week ends at 116%.
-- Pace, Fable: 7.0% of the week spent at 79.3% of it gone; at this pace the week ends at 9%.
+- Pace, all models: 92.0% of the week spent at 79.4% of it gone; at this pace the week ends at 116%.
+- Pace, Fable: 7.0% of the week spent at 79.4% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 20:11", "rate": 0.0699, "share": 9.19, "source": "measured from 475 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 68.57, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:10)
+## Process (today since 00:00, measured to the newest commit, 20:12)
 
-- **Mac**: 317 min idle with an item it may take in the queue, of 1211 min watched (longest 149 min, from 07:19); 593 min idle in all
+- **Mac**: 318 min idle with an item it may take in the queue, of 1213 min watched (longest 149 min, from 07:19); 594 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -239,7 +240,7 @@ Sessions that ended without a landed entry (37 of 37 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $66.38 over 37 landed Iteration entries: $1.79 each, of which builders and architects $1.79 each
+- The Mac: $68.57 over 37 landed Iteration entries: $1.85 each, of which builders and architects $1.85 each
 - The PC: $0.00 over 15 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
