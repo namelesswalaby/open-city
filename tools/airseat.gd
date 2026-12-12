@@ -241,10 +241,23 @@ func _ride() -> void:
 	_check("the guest takes a seat", me.vehicle == heli)
 	if me.vehicle != heli:
 		return
+	if "--airseat-break=order" in OS.get_cmdline_user_args():
+		heli.get_node("NetBody").process_physics_priority = 0
+	# At the next step boundary both transforms from the previous tick are final.
+	var worst := 0.0
+	var samples := 0
+	var last := heli.global_position
 	took = 0.0
-	while took < 30.0 and _height(heli) < 12.0:
-		await _wait(0.2)
-		took += 0.2
+	while took < 30.0 and is_instance_valid(heli) and me.vehicle == heli and me.riding >= 0 and _height(heli) < 12.0:
+		await get_tree().physics_frame
+		took += get_physics_process_delta_time()
+		if not is_instance_valid(heli) or me.vehicle != heli or me.riding < 0:
+			break
+		if heli.global_position.distance_to(last) > 0.01:
+			samples += 1
+			worst = maxf(worst, me.global_position.distance_to(heli.to_global(heli.seats[me.riding])))
+		last = heli.global_position
+	_check("the guest follows the same helicopter pose over %d moving ticks, worst seat gap %.3f m" % [samples, worst], samples >= 3 and worst <= 0.01)
 	var bad: Array = await _tap_all(heli)
 	_check("the passenger taps every key in the air: still seated; out after %s" % str(bad), bad.is_empty())
 	took = 0.0

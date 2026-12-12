@@ -66885,6 +66885,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Investigate the guest's separate loss of all sound.
 
+## Windows 241 (2026-12-11 23:45): update the guest helicopter before its passenger
+*Written by Codex, on the PC.*
+
+**Changed.** In the Mac's vehicle setup, the PC moved the guest rotorcraft's network pose ahead of the passenger physics step. The chase view was following the seat from the previous step. The host still flies the aircraft.
+
+**Verified.** Load 389 with zero errors, exit 0. Airseat passed with the new guest verdict required. The worst gap between seat and passenger was 0.000 m across 188 moving physics steps. Both players stayed in through their key checks and could leave on a hold.
+
+**Still to try.** Whether the correction removes the visible twitch over the internet. It does not change packet delivery or smooth a whole aircraft that jumps.
+
+**Backlog.** Check the passenger view in the next flight together.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
