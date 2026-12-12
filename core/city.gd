@@ -300,6 +300,8 @@ func setup(m: Node, map_def: Dictionary) -> void:
 			stream[a.trim_prefix("--stream-").get_slice("=", 0)] = a.get_slice("=", 1).to_float()
 	_shape()                        # what the map makes each square of (core/city_shape.gd: in every kept square's stamp)
 	_road_grid_of = -1
+	_walk_junctions.clear()
+	_walk_keys.clear()
 	_build_sea()
 	_build_far_country()
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.5)
@@ -1037,20 +1039,52 @@ func _footway_kinds() -> Array:
 					_footway_list.append(str(kind))
 	return _footway_list
 
+## The lane bands and footways need the same local junctions. Index by actual
+## position (ways can have arbitrary keys), keeping road order for tied choices.
+var _walk_junctions := {}
+var _walk_keys: Array = []
+
+
+func walk_junctions_near(k: Vector2i) -> Array:
+	if _walk_keys.size() != roads.size():
+		_walk_junctions.clear()
+		_walk_keys = roads.keys()
+		for i in _walk_keys.size():
+			var p := corner_flat(_walk_keys[i])
+			var bucket := Vector2i(roundi(p.x / cell_size), roundi(p.y / cell_size))
+			if not _walk_junctions.has(bucket):
+				_walk_junctions[bucket] = []
+			_walk_junctions[bucket].append(i)
+	# A point within 1.6 cells rounds to at most two cells away.
+	var candidates: Array = []
+	for x in range(k.x - 2, k.x + 3):
+		for z in range(k.y - 2, k.y + 3):
+			var bucket := Vector2i(x, z)
+			if _walk_junctions.has(bucket):
+				candidates.append_array(_walk_junctions[bucket])
+	candidates.sort()
+	var out: Array = []
+	var reach := cell_size * 1.6
+	var centre := Vector2(k) * cell_size
+	for i in candidates:
+		var j: Vector2i = _walk_keys[i]
+		var p := corner_flat(j)
+		if absf(p.x - centre.x) <= reach and absf(p.y - centre.y) <= reach:
+			out.append(j)
+	return out
+
+
 func _footways(k: Vector2i, o: Vector3) -> Array:
 	var out: Array = []
 	var kinds: Array = map.get("no_foot_kinds", NO_FOOT_KINDS)
 	var c := Vector2(o.x, o.z)
 	var half := cell_size * 0.5
-	var reach := cell_size * 1.6
 	# Every stretch of road about the square, a way's or a street of the squares (Stanehollow's
 	# Back Walls are the squares' own streets): [a, b, half width, walked beside].
 	var near_strips: Array = []
 	var seen := {}
-	for j: Vector2i in roads:
+	for j: Vector2i in walk_junctions_near(k):
 		var fa := corner_flat(j)
-		if absf(fa.x - c.x) > reach or absf(fa.y - c.y) > reach:
-			continue
 		for n: Vector2i in arms(j):
 			var key := _road_key(j, n)
 			if seen.has(key):
@@ -2810,12 +2844,8 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
 					var line: PackedVector3Array = st["line"]
 					bands.append([Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z), float(st["width"]) * 0.5 - LANE_IN, line[0].y, line[1].y, bool(st["deck"])])
-	var o := origin(k)
-	var reach := cell_size * 1.6
-	for j: Vector2i in roads:
+	for j: Vector2i in walk_junctions_near(k):
 		var fj := corner_flat(j)
-		if absf(fj.x - o.x) > reach or absf(fj.y - o.z) > reach:
-			continue
 		var out_arms: Array = arms(j)
 		var widest := 0.0
 		for n: Vector2i in out_arms:

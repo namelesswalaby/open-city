@@ -411,11 +411,15 @@ func _keep_population(main: Node) -> void:
 				w["node"].queue_free()
 				taken += 1
 		stats["walkers_taken_off"] = int(stats.get("walkers_taken_off", 0)) + taken
+	parts["walkers gone"] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	var loops: Array = city.pavement_loops()
+	parts["pavement loops"] = Time.get_ticks_usec() - part_began
+	part_began = Time.get_ticks_usec()
 	var kinds := _ids("npc")
 	if errands_on and not loops.is_empty():
 		_errands(main, city, anchors, loops)
-	parts["walkers gone, loops"] = Time.get_ticks_usec() - part_began
+	parts["errands"] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# Who walks here: the people of these streets (people.gd), each one somebody. First
 	# anybody with something against a player whose street this is: they are back on it.

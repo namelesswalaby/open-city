@@ -66595,6 +66595,17 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog:** unchanged.
 
+## Windows 235 (2026-12-11 20:06): look up nearby junctions when building pavements
+*Written by Codex, on the PC.*
+
+**Changed.** With walaby's go-ahead for traffic work on the PC, changed the Mac's city, ambient script and drive check. Both lane bands and footways now look up local junctions in a grid instead of scanning all 6,070 for each square. The exact bounds and road order are kept. The drive now times taking walkers off, pavement loops and errands separately.
+
+**Verified on 0.642.** Load 389 DUMP, no errors, exit 0. Lane bands, footways and loops had the same serialized hash across 70 squares. Lane bands took 262 then 74 ms total, footways 299 then 108, loops with lane bands already made 665 then 861. The unchanged reference scan itself varied from 285 to 397 ms. The stricter longdrive check passed all seven route verdicts. D5 compared 1,204 junction entries in order at 60 places. Dropping one with `--longdrive-fault=junctions` failed D5 alone at all 60. Errands passed on host and guest (71 of 76 watched on the host crossed a block). Footways passed at four places, though it found no pavement loops there.
+
+**Drive.** D3D12 window, `--longdrive-route=313,-554;-830,-554 --longdrive-speed=30 --secs=38` on region, traffic 16, people 60, 800 m view, full scale. One run each, both logged a respawn. 30.9 then 36.5 frames per game second. Median 29.2 then 21.0 ms, p99 91.8 then 89.1 ms. Average population upkeep 1.64 then 1.18 ms per frame, worst 116.8 then 125.2. The original worst frame included 277 ms drawing. Live traffic and caches vary, so the difference cannot all be credited to the index.
+
+**Not verified and backlog.** No packaged build or sustained 60 fps. The new worst frame spent 106 ms in errands. Measure network construction separately from route searches there next. The town errands check recorded a 67 ms network build and a 3.2 ms slowest route.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

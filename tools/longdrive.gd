@@ -11,6 +11,7 @@ extends Node
 ##                         stretch of base:region), at --longdrive-speed=M m/s (8), there and back in --secs
 ##     --longdrive-fault=walkers  every traffic car sorts every person on foot again, every step (item 265): D4 must FAIL
 ##     --longdrive-fault=lanes    every person looks at the lanes every step again (item 265)
+##     --longdrive-fault=junctions    omit a local junction (D5 must fail)
 ##     --uncapped          in a window, no 60 cap and no vsync: a frame's total is then what drawing it costs this
 ##                         machine, the card's share too (P101: a capped frame is 16.7 ms however light it is)
 ## Also prints LONGDRIVE memory: the most memory the drive held (Godot's static memory and the card's video
@@ -285,7 +286,7 @@ func _report() -> void:
 	_verdict("D1 the city's step", city_over <= OVER_LEAST or route.size() >= 2, "%d frames over %.0f ms (at most %d), the worst %.1f ms" % [city_over, CEILING, OVER_LEAST, float(parts.get("city step", [0.0])[0])])
 	var could := _start_along + speed * secs >= length       # (a short look, --secs or --longdrive-from, is not asked to reach the east end)
 	_verdict("D2 the whole way", (reached_east or not could) and _clock >= secs - 0.5, "east end %s, %.0f of %.0f s" % ["reached" if reached_east else ("NOT reached" if could else "not in reach of this run"), _clock, secs])
-	print("LONGDRIVE: %s" % (("PASS (%d verdicts)" % (6 if route.size() >= 2 else 4)) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]))
+	print("LONGDRIVE: %s" % (("PASS (%d verdicts)" % (7 if route.size() >= 2 else 5)) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]))
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0)
 
@@ -301,8 +302,24 @@ func _d3() -> void:
 	var differ := 0
 	var found := 0
 	var was: bool = city.fault_longdrive
+	var wrong := 0
+	var junctions := 0
+	var omit := "--longdrive-fault=junctions" in OS.get_cmdline_user_args()
 	for n in 60:
 		var at := _at(length * n / 59.0)
+		var k: Vector2i = city.cell_of(at)
+		var o: Vector3 = city.origin(k)
+		var local: Array = city.walk_junctions_near(k)
+		var expected: Array = []
+		for j: Vector2i in city.roads:
+			var p: Vector2 = city.corner_flat(j)
+			if absf(p.x - o.x) <= 1.6 * city.cell_size and absf(p.y - o.z) <= 1.6 * city.cell_size:
+				expected.append(j)
+		if omit and not local.is_empty():
+			local.pop_back()
+		junctions += expected.size()
+		if local != expected:
+			wrong += 1
 		var t0 := Time.get_ticks_usec()
 		var got: Array = city.road_segments_near([at], within)
 		slowest = maxf(slowest, (Time.get_ticks_usec() - t0) / 1000.0)
@@ -314,6 +331,7 @@ func _d3() -> void:
 			differ += 1
 	_verdict("D3 roads near, the same", differ == 0, "%d of 60 places differ from a look at every stretch; %d stretches found in all, within %.0f m" % [differ, found, within])
 	_verdict("D3 roads near, the cost", slowest <= D3_MS, "the slowest ask %.2f ms (at most %.1f)" % [slowest, D3_MS])
+	_verdict("D5 pavement junctions in road order", wrong == 0 and junctions > 0, "%d of 60 places differ, %d junctions" % [wrong, junctions])
 
 
 func _verdict(name: String, ok: bool, what: String) -> void:
