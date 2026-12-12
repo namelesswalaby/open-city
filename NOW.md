@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 454: `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 2026-12-11 04:39, Wave 2; th ... · the files its item names · since 2026-12-11 20:12
 
 ## Queue for the Mac (Claudia), in order
 
@@ -79,7 +78,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-454. [bea] **`docs/people.md` Job 7: barks over the head, on host and guest** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) Build Job 7 as section 11 has it: `mods/base/talk/barks.json` and rate-held text over the head (at most 1 bark a person in 8 s, at most 1 within a player's 22 m earshot in 3 s, the nearest first), sent to guests in earshot, for `aimed_at`, `gun_seen`, `car_close`, `bumped`, `body_found`, `friend_hurt`, `person_fights`, and a greeting between passing residents who `knows` each other. An event whose job has not landed is left in the data and noted. Update `mods/base/talk/README.md` so `mod_docs` stays green. `tools/barks.gd`, host and guest, in `tools/sweep.json`, with a made fault.
 
 455. [bea] **`docs/people.md` section 13, part A: `People.traits(who)`, the same on every machine** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) `brave`/`skittish` and `hothead`/`mild` come straight from nerve and temper (thresholds 0.28 and 0.72, so a label never contradicts a number); 0 to 2 flavour traits are hashed from the resident (`nosy`/`keeps_to_self`, `loyal`/`opportunist`, `gossip`/`discreet`, never both of a pair), all in `mods/base/people/traits.json`. Give `core/reactions.gd` and `core/talk.gd` a `trait` condition. A check in `tools/sweep.json`: host and guest give the same traits, a pair never comes together, and a made fault.
 
