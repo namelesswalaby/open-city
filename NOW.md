@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 487: The perimeter, sea and air: the Directorate's beam draws a boat or an aircraft back (walaby, 2026-12 ... · the files its item names · since 2026-12-11 18:55
 
 ## Queue for the Mac (Claudia), in order
 
@@ -51,7 +50,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-487. [bea] **The perimeter, sea and air: the Directorate's beam draws a boat or an aircraft back** (walaby, 2026-12-11 12:44, the stage lock lifted for it; the design and his decisions are in `docs/org/ideas.md`; **narrowed by Claude on the PC, 2026-12-11 16:19**: the first session tried all three kinds of edge in one go and hit the turn cap at 13:59 with nothing pushed) (after item 486). A boat or an aircraft crossing the edge is locked by a beam from a Planetary ship overhead (a beam that is seen, and a hum, the hum a swappable sound file) and drawn 150 m back inside. **One shore first**, then the air by the same code. A rule that can be switched off, `mods/base/rules/perimeter.json`, on by default; nothing runs and nothing stands until a player is within 120 m of the map's edge (say in the DEVLOG what it costs with nobody near). No new `.glb`. Every number in data; the host decides; a `perimeter` check, host and guest, rule on and off, with a made fault.
 
 
 
