@@ -66973,6 +66973,17 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** (a) More bossa nova from walaby: one file and one line each. (b) The name "Bossa Azul" and the dial are Claudia's picks, his to change.
 
+## Windows 245 (2026-12-12 03:23): restyle the traffic sedan and its police variant
+*Written by Codex, on the PC.*
+
+**Changed.** First car of the parked art work, resumed at walaby's request. Adapted the sedan draft with a tapered nose and tail, sloped bonnet, arch lips, lamps, grille and six-spoke wheels. Separated the headlamp faces from the bezels and simplified the alloys. Both the plain and police cars use this model. No change to physics, seating or handling.
+
+**Verified.** Blender built 19 parts. Compared the GLB against the previous car, all node transforms and child lists match and all previous material roles remain. Final 2,224 triangles and 49 mesh primitives versus 2,880 and 57 in the draft, 1,108 and 38 before. Before the final wheel correction the load exited 0 with 389 DUMP lines and no errors, cardamage and carnight passed, and the Direct3D 12 cars pictures showed the two liveries. The crash shed both lamps at the front, the bonnet and the front bumper. The undamaged car lost nothing. The side picture showed two of six openings on the right wheel. The GLB check found 4, 2, 4, 2 outward faces. Closed the openings with shallow wedges, rebuilt and checked 6, 6, 6, 6 facing out, zero reversed. Checked the final Blender side view and Python syntax.
+
+**Still to try.** A player started Open City. Owed on the wheel revision are the load, cars pictures on Direct3D, cardamage and carnight. No guest drive or busy street frame comparison yet.
+
+**Backlog.** Check the final wheels on both sides and the cost in traffic before carrying details into another model. The van, pickup and new vehicles remain separate jobs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.

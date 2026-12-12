@@ -1,17 +1,18 @@
 {
   "model": "sedan",
   "file": "mods/base/models/sedan.glb",
-  "bytes": 78444,
-  "blender": "5.3.0",
-  "built": "2026-12-03",
-  "build_seconds": 0.15,
-  "triangles": 1108,
+  "bytes": 141392,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.19,
+  "triangles": 2224,
   "size_m": [
-    2.03,
-    4.422,
-    1.533
+    2.04,
+    4.379,
+    1.543
   ],
   "roles": [
+    "amber",
     "dial",
     "glass",
     "headlight",
@@ -25,7 +26,8 @@
     "trim",
     "tyre"
   ],
-  "notes": "Second pass: wheel arches, sloped bonnet and boot, rub strips, handles, mirrors, plates. Panels are separate objects hinged where a real one hinges.",
+  "notes": "Third pass: smooth low-poly saloon with tapered nose/tail, crowned bonnet and roof, recessed slatted grille, arch flares, aero mirrors, and 6-spoke wheels. Same 19 parts and joints.",
+  "markers": [],
   "parts": [
     {
       "name": "chassis",
@@ -36,14 +38,16 @@
         0.25
       ],
       "lean_deg": 0.0,
-      "triangles": 492,
+      "triangles": 920,
       "roles": [
         "paint",
         "trim",
         "interior",
-        "seat",
         "dial",
-        "roof"
+        "plate",
+        "seat",
+        "roof",
+        "glass"
       ]
     },
     {
@@ -55,7 +59,7 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 36,
       "roles": [
         "paint"
       ]
@@ -69,7 +73,7 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 24,
       "roles": [
         "paint"
       ]
@@ -111,7 +115,7 @@
         0.62
       ],
       "lean_deg": 0.0,
-      "triangles": 60,
+      "triangles": 96,
       "roles": [
         "paint",
         "trim",
@@ -127,7 +131,7 @@
         0.62
       ],
       "lean_deg": 0.0,
-      "triangles": 64,
+      "triangles": 120,
       "roles": [
         "paint",
         "trim",
@@ -143,9 +147,11 @@
         0.7
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 36,
       "roles": [
-        "headlight"
+        "trim",
+        "headlight",
+        "amber"
       ]
     },
     {
@@ -157,9 +163,11 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 48,
       "roles": [
-        "taillight"
+        "trim",
+        "taillight",
+        "headlight"
       ]
     },
     {
@@ -171,7 +179,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 128,
       "roles": [
         "tyre",
         "hub"
@@ -186,7 +194,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 128,
       "roles": [
         "tyre",
         "hub"
@@ -201,7 +209,7 @@
         0.62
       ],
       "lean_deg": 0.0,
-      "triangles": 60,
+      "triangles": 96,
       "roles": [
         "paint",
         "trim",
@@ -217,7 +225,7 @@
         0.62
       ],
       "lean_deg": 0.0,
-      "triangles": 64,
+      "triangles": 120,
       "roles": [
         "paint",
         "trim",
@@ -233,9 +241,11 @@
         0.7
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 36,
       "roles": [
-        "headlight"
+        "trim",
+        "headlight",
+        "amber"
       ]
     },
     {
@@ -247,9 +257,11 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 48,
       "roles": [
-        "taillight"
+        "trim",
+        "taillight",
+        "headlight"
       ]
     },
     {
@@ -261,7 +273,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 128,
       "roles": [
         "tyre",
         "hub"
@@ -276,7 +288,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 128,
       "roles": [
         "tyre",
         "hub"
@@ -291,8 +303,9 @@
         0.42
       ],
       "lean_deg": 0.0,
-      "triangles": 24,
+      "triangles": 84,
       "roles": [
+        "paint",
         "trim",
         "plate"
       ]
@@ -308,8 +321,8 @@
       "lean_deg": 0.0,
       "triangles": 24,
       "roles": [
-        "trim",
-        "plate"
+        "paint",
+        "trim"
       ]
     }
   ]
