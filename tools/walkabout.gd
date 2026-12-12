@@ -28,6 +28,7 @@ const CAP_CPU_WORST := 16.7
 const CAP_GUEST_KBS := 512.0
 const CAP_SPAWNED := 0.9
 const FrameMarks := preload("res://tools/frame_marks.gd")
+const StreetErrand := preload("res://core/street_errand.gd")
 
 var main: Node
 var city: Node
@@ -37,6 +38,7 @@ var marks := {}                      # body -> {"last": position, "walked_at": [
 var t := 0.0
 var counts := {"looks": 0, "through_wall": 0, "in_road": 0, "fell": 0, "stuck": 0, "overlap": 0, "popped": 0, "appeared": 0, "people_looks": 0}
 var stuck_ones := {}
+var break_errand_wait := false       # made fault (item 476): stood about on an errand counted stuck, errands every 1 to 3 s
 var kerb_waits: Array = []            # seconds of each wait at a kerb seen through (item 343)
 const KERB_LONG := 8.0                # a wait at a kerb this long is a long one
 const KERB_LONG_SHARE := 0.25         # ...and at most this share of the waits may be long ones
@@ -56,6 +58,9 @@ func run(m: Node, mode: String = "") -> void:
 	Rules.set_value("base:police", 0)
 	var hour := 13.0
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--walkabout-errand-break":
+			break_errand_wait = true
+			StreetErrand.data()["every"] = [1, 3]
 		if arg.begins_with("--walkabout-hour="):          # (the people's day T6: the audit at 23:30, the drunk among them)
 			hour = float(arg.get_slice("=", 1))
 	Rules.set_value("base:time_of_day", hour)
@@ -407,6 +412,11 @@ func _look() -> void:
 		var busy: bool = n.dead or n.knocked > 0.0 or n.scared > 0.0 or n.angry > 0.0 or n.holder != 0 or n.freeze or n.arrived or n.watching > 0.0      # (arrived: stood at the end of an errand a while, item 292, not stuck; watching: stood watching a fight or a shot, 6 to 10 s, see_fight, item 343)
 		# At a kerb, held by the traffic (item 343): waiting, not stuck, for as long as the wait's limit
 		# allows; the wait is timed and judged on its own (_report_walk).
+		# Stood about on a street errand's wait (item 476: Iteration 616's errands lean outside the pub 30 to
+		# 90 s, look round a shop, stand aside): meant, not stuck. A "go" step that stalls still counts.
+		busy = busy or (_errand_wait(n) and not break_errand_wait)
+		# ...and a bad day's sulk or cry (item 318, moods.json: 15 to 30 s stood still) is meant too.
+		busy = busy or ((str(n.get("breaking")) == "sulk" or str(n.get("breaking")) == "cry") and not break_errand_wait)
 		var kerb: bool = n.has_method("at_kerb") and n.at_kerb()
 		if kerb:
 			mk["kerb"] = maxf(float(mk.get("kerb", 0.0)), float(n.kerb_waited))
@@ -481,6 +491,16 @@ func _on_foot() -> Array:
 	return get_tree().get_nodes_in_group("npcs").filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
 
 
+## Whether `n` is on a street errand's wait step (core/street_errand.gd: {"wait": [a, b]}), stood on purpose.
+func _errand_wait(n: Node) -> bool:
+	var e = n.get("errand")
+	if not (e is Dictionary) or (e as Dictionary).is_empty():
+		return false
+	var i := int(e.get("i", -1))
+	var steps: Array = e.get("steps", [])
+	return i >= 0 and i < steps.size() and (steps[i] as Dictionary).has("wait")
+
+
 ## Where a walker counted stuck stands and what they were doing (item 343: the kerb wait).
 func _why_stuck(n: Node) -> String:
 	var p: Vector3 = n.global_position
@@ -495,6 +515,9 @@ func _why_stuck(n: Node) -> String:
 		s += ", at a crossing: waited %.1f s, %s" % [float(n.get("kerb_waited")), str(n.get("kerb_for"))]
 	s += ", speed %.1f m/s, sitting %s, watching %.1f s, breaking '%s', back to %s, stopped %.1f s, reaction '%s'" % [Vector2(n.linear_velocity.x, n.linear_velocity.z).length(), str(n.get("sitting")),
 		float(n.get("watching")), str(n.get("breaking")), str(n.get("_back_to")), float(n.get("_stop_left")), str(n.get("reaction"))]
+	var e = n.get("errand")
+	if e is Dictionary and not (e as Dictionary).is_empty():
+		s += ", street errand '%s' step %d" % [str(e.get("name", "")), int(e.get("i", -1))]
 	return s
 
 

@@ -66530,6 +66530,35 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog:** unchanged by this item. The sweep's next run on the mini will show whether `load` and `load_solo` stay green there.
 
+## Iteration 642 (2026-12-11 19:41): the people reds since Iteration 616 traced: three of the five already green, `places` mended, `walkabout_rain` no longer counts a deliberate stand as stuck (item 476)
+
+*Written by Claudia, on the Mac.*
+
+**What the sweep says now.** All five went red at d0ed086 (Iteration 616). Since then, three are green in both later sweeps that ran them: `alive_crowd`, `metropeople` and `roadwalk` PASS at 79cf0db (Iteration 621), e6dd5e1 (Iteration 632) and c652fbd (Windows 231). The item said to leave them, so they are left. Iteration 613's districts were not the cause of the two still red. Neither check reads a district, so the spawn square's walker share was not changed.
+
+**`places`: three lines naming places the map does not have.** Neither 613 nor 616 caused this. Three content drops added text that names "Town Hall", "Farm Road" and "Stanehollow Quarry Works". `tools/check_places.py` finds none of them in the map, the lore or the districts. Each one now uses a name the map has, or no place name:
+- `mods/base/talk/city_life.json`: "filing at Town Hall" becomes "filing at the council offices". The map has no town hall, so there is no place name.
+- `mods/base/talk/oxgate_and_commuters.json`: "from here to Farm Road" becomes "from here to Drove Road". That is the map's name for the way whose id is `farm_road`, the one that runs to Oxgate's farms.
+- `mods/base/ads/old_hole_quarry_tall.json`: the "what" line names the "Stanehollow Stone Company", the lore's name for the quarry's owners.
+- The check itself is unchanged.
+
+**`walkabout_rain`: Iteration 616's errands stand still on purpose.** The sweep's failures say "people keep walking (N stuck of 31)". `tools/walkabout.gd` calls anyone who walks under a metre in 6 s stuck. Since 616, a walker can take a street errand (`core/street_errand.gd`), and its "wait" steps stand them still on purpose: leaning outside the pub for 30 to 90 s, looking round a shop for 10 to 40 s, standing about for 15 to 45 s. Errands are rolled at random. Some runs had enough people on a wait to pass the limit of 3 and some did not, which is why it went red, green at 621, then red again at 632. One run here also had a bad day's sulk (item 318, 15 to 30 s still) among the stuck.
+- `tools/walkabout.gd`: a person on a street errand's wait step, or in a "sulk" or "cry" break, counts as busy, like somebody stood at the end of an errand or watching a fight. A stuck line now names the street errand and its step, if there is one.
+- **Looser**, by those two kinds of deliberate stand only. A "go" step that stalls on the way to a door, or any other stop, still counts as stuck.
+- `--walkabout-errand-break`, a made fault: it takes the new exclusion away and has errands drawn every 1 to 3 s. That run gave `WALK FAIL: on a walk: people keep walking`, with 48 stuck lines naming `stands_about` step 1. So the check can fail on what it now excuses.
+
+**Verified (on the Mac):**
+- `python3 tools/check_places.py`: PASS (42 places named, 413 known). `--break`: FAIL (2).
+- `python3 tools/check.py load walkabout_rain walkabout`: `load` PASS (`fixed=311`). `walkabout_rain` PASS.
+- One `walkabout_rain` run made before the sulk exclusion failed with 4 stuck of 32: the sulk, two walkers on 2-point paths, and one walking back after watching something. That is why the sulk was added.
+
+**Not verified, and left over:**
+- `walkabout` (clear weather, not one of the five) failed in the same run, on a different line. Its "somebody calming down goes back to their own pavement" walk measured 0.9 m for 9 m off, then 3.7 m off. Its stuck count, 4 of 61, was within the limit. The sweep had it red at c652fbd too (10 stuck of 61), before this change.
+- A pattern is still in the stuck lines of every failing log: an item-292 errand walker halts at speed 0 mid-route, not at a kerb and not on a street errand, and the two "round their block" walkers numbered just after it halt beside them (for example pedestrians 6, 7 and 8 at 42,41). It looks like a party of three whose leader stopped. Why the leader stopped is not traced. If it grows it will turn `walkabout_rain` red again, and the stuck line does not yet show the person's party.
+- `alive_crowd`, `metropeople` and `roadwalk` were not run here. They are green in the sweep.
+
+**Backlog:** the party-of-three halt and `walkabout`'s calming-down walk are new findings for the list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
