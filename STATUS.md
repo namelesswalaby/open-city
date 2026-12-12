@@ -1,11 +1,11 @@
-Written 2026-12-12 00:02 by `tools/manage.py` from `origin/main` (d0387f9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-12 00:13 by `tools/manage.py` from `origin/main` (479ed2e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-12 00:02
-- **Mac idle 168 min with nothing queued for it** (2 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
+ROUNDS: 4 at 2026-12-12 00:13
+- **Mac idle 179 min with nothing queued for it** (13 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **The week is forecast over the budget** (all models: 93.0% spent at 82.3% of the week gone; at this pace it ends at 113% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
+- **The week is forecast over the budget** (all models: 93.0% spent at 82.4% of the week gone; at this pace it ends at 113% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **41 reds in the Mac's lane** (more than 5: ahead, airbar, arrive, baketitle ...) · since Iteration 643 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-11 19:00; drafted by `tools/manage.py` at 2026-12-11 19:06, kept until tomorrow's)
@@ -61,11 +61,11 @@ ROUNDS: 4 at 2026-12-12 00:02
 
 - **Mac** · idle, nothing queued for it
 - **PC** · idle: nothing queued since 21:10
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3216 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3227 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 168 min** · idle since 21:13 (its last session ended)
+- **Mac**: **idle 179 min** · idle since 21:13 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
@@ -81,14 +81,14 @@ ROUNDS: 4 at 2026-12-12 00:02
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 168 min with nothing queued for it** (2 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 2
+- Settled by no one in 2 h (the Rounds): **Mac idle 179 min with nothing queued for it** (13 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-11 17:24 (6 h): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
+- **OVERDUE** waits on Claudia since 2026-12-11 17:24 (7 h): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 168 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 179 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 - 2 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
 ## Needs attention
@@ -102,7 +102,7 @@ ROUNDS: 4 at 2026-12-12 00:02
 - The sweep: `shootout` went red at Iteration 643 (4a3d3b8), failing twice; it last passed at c652fbd, so the cause is in c652fbd..4a3d3b8. a line it must not print: SHOOTOUT: FAIL (2)
 - The sweep: `vehicles` went red at Iteration 643 (4a3d3b8), failing twice; it last passed at c652fbd, so the cause is in c652fbd..4a3d3b8. 0 lines match ^VEHICLES: PASS, 1 wanted; VEHICLES: FAIL (2 failed)
 - The sweep: `walkabout_rain` went red at Iteration 643 (4a3d3b8), failing twice; it last passed at c652fbd, so the cause is in c652fbd..4a3d3b8. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 44 h, `crowd_cap` 44 h, `helland` 44 h, `jshape` 44 h, `junctionsolid` 44 h, `kerbs` 44 h, `landsolid` 44 h, `lanes` 44 h, `lines` 44 h, `squarejoins` 44 h, `station_lanes` 44 h, `twocopy` 44 h, `ways_region` 44 h, `country` 30 h, `goreplaces` 21 h, `quarry_station` 21 h, `wreck` 16 h, `blaze` 13 h, `cutlip` 13 h, `ahead` 9 h, `check_earth` 9 h, `churn` 9 h, `sound_files` 9 h, `sounds` 9 h, `weathers_grip` 9 h, `baketitle` 6 h, `cartable` 6 h, `contributing` 6 h, `robots` 6 h, `tighten` 6 h, `playinfo_guest` 4 h, `trains` 4 h, `airbar` 1 h, `busside` 1 h, `controlfeel_camera` 1 h, `flight` 1 h, `hours_drunk` 1 h, `lockdown` 1 h, `options` 1 h, `shootout` 1 h, `vehicles` 1 h, `walkabout_rain` 1 h
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 44 h, `crowd_cap` 44 h, `helland` 44 h, `jshape` 44 h, `junctionsolid` 44 h, `kerbs` 44 h, `landsolid` 44 h, `lanes` 44 h, `lines` 44 h, `squarejoins` 44 h, `station_lanes` 44 h, `twocopy` 44 h, `ways_region` 44 h, `country` 30 h, `goreplaces` 21 h, `quarry_station` 21 h, `wreck` 16 h, `blaze` 13 h, `cutlip` 13 h, `ahead` 10 h, `check_earth` 10 h, `churn` 10 h, `sound_files` 10 h, `sounds` 10 h, `weathers_grip` 10 h, `baketitle` 7 h, `cartable` 7 h, `contributing` 7 h, `robots` 7 h, `tighten` 7 h, `playinfo_guest` 4 h, `trains` 4 h, `airbar` 1 h, `busside` 1 h, `controlfeel_camera` 1 h, `flight` 1 h, `hours_drunk` 1 h, `lockdown` 1 h, `options` 1 h, `shootout` 1 h, `vehicles` 1 h, `walkabout_rain` 1 h
 
 ## In hand
 
@@ -192,69 +192,28 @@ ROUNDS: 4 at 2026-12-12 00:02
 
 - Weekly, all models: about 93.0% used (last reading 2026-12-11 21:13); today's share 7.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.070% a dollar, measured from 480 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 93.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
-- Pace, all models: 93.0% of the week spent at 82.3% of it gone; at this pace the week ends at 113%.
-- Pace, Fable: 7.0% of the week spent at 82.3% of it gone; at this pace the week ends at 8%.
+- Pace, all models: 93.0% of the week spent at 82.4% of it gone; at this pace the week ends at 113%.
+- Pace, Fable: 7.0% of the week spent at 82.4% of it gone; at this pace the week ends at 8%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-11 21:13", "rate": 0.0705, "share": 7.0, "source": "measured from 480 readings", "spent": 0.0, "start_week": 1.0, "usd_today": 0, "week": 93.0}, "day": "2026-12-12", "fable": {"days": 1.0, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 93.0, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:52)
+## Process (today since 00:00, measured to the newest commit, 00:02)
 
-- **Mac**: 322 min idle with an item it may take in the queue, of 1433 min watched (longest 149 min, from 07:19); 757 min idle in all
+- **Mac**: 0 min idle with an item it may take in the queue, of 3 min watched; 3 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 44 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (42 of 42 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
-- Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
-- Mac, 04:48-05:30, builder: The bus brushes walkers at its side while driving
-- Mac, 05:31-05:32, builder: `mod_docs` is red on main: `together` and `party_size` are in no table
-- Mac, 05:32-05:37, builder: Wire the city's and the mill's districts in `tools/make_region.py`
-- Mac, 05:38-06:01, builder: `docs/people.md` Job 4: the `friend_hurt` reaction
-- Mac, 06:01-06:27, builder: `docs/people.md` Job 5: `body_found`, the crowd and the helpers
-- Mac, 06:28-06:59, builder: `docs/people.md` Job 6: the `errand` slot and the first street errands
-- Mac, 07:00-07:19, builder: The Ditch Line's portal at (-215, 55): a wall of ground across the tunnel ...
-- Mac, 09:47-09:55, builder: First, before anything else
-- Mac, 09:55-09:56, builder: (red) `contributing` is red again, 11 faults: four new tools and their checks ...
-- Mac, 09:57-10:20, builder: The Ditch Line's portal at (-215, 55), narrowed to fit 80 turns: the hole on ...
-- Mac, 10:21-10:34, builder: A portal never comes up beside a road: the buried box runs on under it
-- Mac, 10:35-10:44, builder: The whole map ([M]) open costs 190 ms a frame
-- Mac, 10:45-10:55, builder: A teleport or a respawn leaves the player "aboard" a train
-- Mac, 10:55-11:38, builder: Downtown's physics scripts take 10 to 15 ms a step, with single steps of 70 to ...
-- Mac, 11:39-11:51, builder: Somebody fighting a person goes on hitting them after a player hits the fighter
-- Mac, 11:52-11:59, builder: A guest sees the crowd round another player frozen past 175 m
-- Mac, 11:59-12:00, builder: `mod_docs` is red: `near` is read from the lines' data and is in no table
-- Mac, 12:01-12:09, builder: Somebody kneeling by a hurt friend or a body cannot be knocked down or run down
-- Mac, 12:10-12:24, builder: A street errand takes no account of the road
-- Mac, 12:25-12:32, builder: The road's round end over a tunnel roof made square, at portals only
-- Mac, 12:32-12:49, builder: Braking feels dead: a car coasts far too long on the pad's left trigger or the ...
-- Mac, 12:50-13:05, builder: The wanted ladder goes to seven: county, SPI, the military, the Planetary ...
-- Mac, 13:06-13:20, builder: A charge sheet and a trial by machine on a bust
-- Mac, 13:21-13:59, builder: The perimeter: a shut road with spikes, the treeline, and the Directorate's beam
-- Mac, 16:20-16:40, builder: First, before anything else
-- Mac, 16:41-16:52, builder: The perimeter, roads only: a closed barrier and a spike strip, at one road end ...
-- Mac, 16:53-17:25, builder: The pile-up round one player in a shootout is capped, and wrecks go
-- Mac, 17:26-17:47, builder: Rung seven has no arrest and never cools
-- Mac, 17:49-18:23, builder: Rung seven's force: the streets clear, then androids are put down out of sight
-- Mac, 18:24-18:34, builder: A grey polygon about 15 m long shoots sideways from a damaged Borg 220
-- Mac, 18:34-18:54, builder: The perimeter, land off the road: a warning at the treeline, then a rush out of ...
-- Mac, 18:55-19:18, builder: The perimeter, sea and air: the Directorate's beam draws a boat or an aircraft ...
-- Mac, 19:19-19:25, builder: The load check's count is not steady: 388 `DUMP` lines one run, 389 the next
-- Mac, 19:26-19:42, builder: (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ...
-- Mac, 19:43-20:11, builder: (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, ...
-- Mac, 20:12-20:33, builder: `docs/people.md` Job 7: barks over the head, on host and guest
-- Mac, 20:34-20:43, builder: `docs/people.md` section 13, part A: `People.traits(who)`, the same on every ...
-- Mac, 20:44-20:52, builder: `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast`
-- Mac, 20:53-21:05, builder: Item 435, part 1: the player's and the vehicle's bars hide themselves
-- Mac, 21:06-21:13, builder: The Borg 220 rebuilt from the staged script
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $77.63 over 44 landed Iteration entries: $1.76 each, of which builders and architects $1.76 each
-- The PC: $0.00 over 23 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $0.00 over 0 landed Iteration entries
+- The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
