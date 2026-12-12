@@ -11,9 +11,9 @@ extends Node
 ## over a border shows no card; crossing into the next district and staying shows one card, and
 ## not a second; going out of the districts and back soon after shows none; the whole map names
 ## the districts at their middles; a guest is sent the host's names (the host renames one and
-## sends again, and the guest's card says the host's name). The map's own districts are not
-## drawn yet (Windows 57, Part 9 step 7), so the tool lays a few squares of districts round the
-## player for the run. Ends with LORE: PASS or FAIL.
+## sends again, and the guest's card says the host's name). The tool lays a few squares of
+## districts round the player for the run, taking A's and B's own squares off the map first
+## (Iteration 613 drew the map's districts), so the middle it checks is known. Ends with LORE: PASS or FAIL.
 
 const Lore := preload("res://core/lore.gd")
 const A := "base:downtown"
@@ -88,6 +88,11 @@ func _lay(only_a: bool) -> Vector2i:
 	var d = main.city.districts
 	var p: Node3D = main.local_player()
 	var k := Vector2i(roundi(p.global_position.x / d.cell_size), roundi(p.global_position.z / d.cell_size))
+	# The map draws its own districts since Iteration 613: A's and B's squares elsewhere are taken
+	# out first, so the squares laid here are theirs alone and their middle is known.
+	for sq: Vector2i in d._of.keys():
+		if str(d._of[sq]) in [A, B]:
+			d._of.erase(sq)
 	for i in range(-3, 4):
 		for j in range(-3, 4):
 			d._of[k + Vector2i(i, j)] = A if (only_a or i <= 0) else B

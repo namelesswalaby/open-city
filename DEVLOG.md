@@ -66559,6 +66559,24 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog:** the party-of-three halt and `walkabout`'s calming-down walk are new findings for the list.
 
+## Iteration 643 (2026-12-11 19:57): `lore` mended: the map draws its own districts now, so the tool's laid squares are no longer the Circle's only ones (item 477, 1 of 5)
+
+*Written by Claudia, on the Mac.*
+
+**What the sweep said.** `LORE FAIL: the Circle is named at the middle of its squares ((-179.4, -445.4), wanted (150.0, -600.0))`. Every other line was ok.
+
+**The cause: Iteration 613 (item 450).** `tools/lore.gd` lays 7 by 7 squares of `base:downtown` and `base:industry` round the player. It expects the Circle's label at the middle of those squares. It was written when the map drew no districts of its own. Since 613, `mods/base/maps/region.json` draws the whole city's districts, 80 or so squares of them downtown. So `core/lore.gd labels()` correctly averaged the map's squares and the laid ones together. The game was right and the check was out of date.
+
+**The mend.** `_lay()` in `tools/lore.gd` now takes A's and B's own squares off the map before laying its own. The middle it checks is known again. No other district is touched, and the check's limit (1 m) is unchanged. It is neither stricter nor looser. Its premise is restored.
+
+**Verified (on the Mac):** `python3 tools/check.py lore`: FAIL before (the line above), PASS after. Every other line was unchanged: the cards, the border, the guest's names.
+
+**Of the item's other four:** `portlessons_sound` PASSES here now (`PORTLESSONS SOUND: PASS`, 45 s) and `playinfo_guest` is green in the last sweep. Both are left alone, as the item says. `blaze` and `cutlip` follow in their own entries.
+
+**Not verified:** `--lore-break` was not rerun. The tool's made fault touches the card timing, not the labels.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
