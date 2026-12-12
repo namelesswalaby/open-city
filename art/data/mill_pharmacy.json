@@ -1,0 +1,93 @@
+{
+  "model": "mill_pharmacy",
+  "file": "mods/base/models/mill_pharmacy.glb",
+  "bytes": 303356,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.32,
+  "triangles": 5316,
+  "size_m": [
+    8.44,
+    9.34,
+    5.765
+  ],
+  "roles": [
+    "alu",
+    "amber",
+    "board_line",
+    "boards",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "lamp",
+    "patch",
+    "roof",
+    "sack",
+    "shelf",
+    "sign",
+    "steel",
+    "timber",
+    "tin_blue",
+    "tin_green",
+    "trim",
+    "upvc"
+  ],
+  "notes": "Tolvermill independent pharmacy: 8.0 x 8.0 m one-storey converted timber shop with front gable roof (side eaves 0.20 m), older west timber display window and blank sign frieze, newer east level-threshold accessible entrance (1.52 x 2.32 m) under a 0.82 m canopy, rear staff door (1.08 x 2.25 m) and rear stock-room HVAC condenser (to z = -4.52 m). Inside: 4.66 m clear accessible route and turning space, unbaked waiting seat bay at (3.40, 0.00, 1.95) facing -x, one low 1.16 m OTC shelf run, clear till and lowered pickup counter (marks 1.95 m apart), private consultation nook beside counter, and separate lockable stock room. Zero at floor centre; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_pharmacy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4704,
+      "roles": [
+        "footing",
+        "concrete",
+        "floor",
+        "timber",
+        "alu",
+        "boards",
+        "upvc",
+        "board_line",
+        "trim",
+        "glass",
+        "amber",
+        "sign",
+        "patch",
+        "steel",
+        "tin_blue",
+        "galv",
+        "lamp",
+        "dark",
+        "roof",
+        "shelf",
+        "tin_green",
+        "counter",
+        "sack"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

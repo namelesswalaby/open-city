@@ -67201,6 +67201,17 @@ the moves. The manifests match the audio files. No multiplayer test.
 
 **Backlog.** The seat bay is reserved. The village scenery list alone would give a bench no Sit action. Check the full village again after placing the pharmacy. K1, S2, D2 and A1 are still owed.
 
+## Windows 261 (2026-12-12 18:42): a walk-in pharmacy next to the Tolvermill laundromat
+*Written by Codex, on the PC.*
+
+**Changed.** Converted a timber shop for prescription pickup on the way home from the works. A wide front walk leads to the counter and a separate consultation room. A short rear landing serves stock deliveries. Added four lights and separate customer and delivery walks to the village check.
+
+**Verified.** Blender exported 5,316 triangles, 303,356 bytes. Load exited 0 with 389 DUMP lines and no errors. The village check detected the missing pharmacy, then passed all 26 checks. The full region MILLPLACE passed with 117 checks including pictures. Rechecked the garage floor, shelter and both pharmacy doorways in Direct3D 12. See pictures/windows261. Section mill passed with its aerial view.
+
+**Not verified.** No guest or manual playthrough. No shopping or treatment logic. The region run warned that mega_mart exceeded its paint slab count. That block is unchanged.
+
+**Backlog.** K1, S2, D2 and A1 remain owed. The map-wide prison_road spacing warning remains outside the section.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.
