@@ -66995,7 +66995,20 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** Which songs belong to STATIC in the fiction is open. No new work queued.
 
+## Windows 247 (2026-12-12 03:41): Pistachio Blues is the planned title for STATIC's hit
+*Written by Codex, on the PC.*
+
+**Changed.** Named the duo's only confirmed song in the band profile and the proposed South Ditch billboard scene.
+
+**Verified.** Matched the current title to the Low Light listing and checked the audio file exists. Credits unchanged.
+
+**Still to try.** Notes only. No game run needed.
+
+**Backlog.** The radio listing stays as Longing for Pistachios until the rename. No other tracks assigned.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".
 
 - 2026-12-12, on giving the trip-hop tracks a band in the city, walaby: "why not just static". He asked to keep the band profile in the project notes (see STATIC in `docs/org/ideas.md`).
 
