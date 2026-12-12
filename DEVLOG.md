@@ -67225,6 +67225,26 @@ the moves. The manifests match the audio files. No multiplayer test.
 
 **Backlog.** Keep the two door routes open as Upper Street grows. Leave the wider hills and lakeshore layout for terrain review.
 
+## Iteration 657 (2026-12-12 18:55): a station's place is checked through a song's end: the pub and the platform take Bossa Azul's next song
+
+*Written by Claudia, on the Mac.*
+
+Iteration 655 let a place play a radio station and said plainly that a song ending at a place had not been waited for. With three songs coming round every ten minutes at the pub and on the platforms, a place that fell silent after its first song would have been heard within minutes. This closes that.
+
+**What changed.** No change to how the game plays.
+- `tools/place_sound.gd`: a new verdict, A7. At each station place's spot the radio's clock is moved to 1.5 s before the end of the song on air (as `tools/radio.gd` does for a car), and 3 s later the place must be playing the station's next song, within 1 s of the broadcast. The check is stricter: nothing else in it changed.
+- `core/place_sound.gd`: a made fault for it, `--placesound-break=stuck` (a station's place never takes the next song), three lines, off unless asked for; added to the check's line in `tools/sweep.json`.
+- `project.godot`: the version, 0.657.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`, no `ERROR` line. A7: on the platform "Laid-back Lounge" ended and "A Little Wild Friend" was playing 59 ms from the broadcast; at the pub "A Little Wild Friend" ended and "Rio Afternoon" was playing 43 ms from it. A6 as before (80 and 79 ms).
+- A7 shown to fail: with `--placesound-break=stuck`, `FAIL (1)`: the platform not playing the next song. The pub passed under the fault in that run, because the song it had held from earlier in the check was by chance the next one on air; one of the two places is enough to turn the check red, and with three songs it will not always be the same one.
+
+**What was not verified.** Nobody has listened to a change of song at a place: the check says the next song is playing and in step, not that the join sounds clean (the radio fades a car's player over 0.1 s at a change; a place's player cuts). The two-copy test was not run. The doubled song from a car on 89.9 passing the pub is still unheard and unmeasured (Iteration 655's backlog).
+
+**Backlog.** (a) walaby to listen at the pub through a song's end. (b) If the cut is heard, give a place's player the radio's short fade. (c) Duck a place while the listener's own car is on its station, if the doubling is heard.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.

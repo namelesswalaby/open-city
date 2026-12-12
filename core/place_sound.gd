@@ -27,7 +27,8 @@ extends Node
 ##                  coming up crosses over in that time, not in a step
 ## Checked by `--placesound` (tools/place_sound.gd); `--placesound-break=range` hears every bed
 ## at full however far off its place is, which the check must catch; `--placesound-break=station`
-## plays a station's place half a track away from its broadcast, which A6 must catch.
+## plays a station's place half a track away from its broadcast, which A6 must catch;
+## `--placesound-break=stuck` keeps a station's place on the song it began with, which A7 must catch.
 
 const SILENT := -80.0
 const FOLDER := "ambience"
@@ -38,6 +39,7 @@ var places: Array = []           # each {id, title, conf, kind ("blocks"/"statio
 var ear_override = null          # tests only: a Vector3 to hear from in place of the camera or the player
 var break_range := false         # --placesound-break=range: every bed at full, its reach ignored
 var break_station := false       # --placesound-break=station: a station's place plays half a track off its broadcast
+var break_stuck := false         # --placesound-break=stuck: a station's place never takes the station's next song
 var _made := false
 var _stations_seen := -1
 
@@ -46,6 +48,7 @@ func _ready() -> void:
 	name = "PlaceSound"
 	break_range = "--placesound-break=range" in OS.get_cmdline_user_args()
 	break_station = "--placesound-break=station" in OS.get_cmdline_user_args()
+	break_stuck = "--placesound-break=stuck" in OS.get_cmdline_user_args()
 
 
 func setup(m: Node) -> void:
@@ -213,6 +216,8 @@ func _broadcast(p: Dictionary, player: AudioStreamPlayer) -> void:
 			player.stop()
 		return
 	var at := float(on["at"])
+	if break_stuck and player.stream != null and player.stream != on["stream"]:
+		return
 	if break_station:
 		at = fmod(at + float(on["length"]) * 0.5, float(on["length"]))
 	p["trim"] = float(on["gain_db"])

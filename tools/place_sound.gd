@@ -16,8 +16,12 @@ extends Node
 ##               heard only under the land), and an "above" place's bed is stopped in the station
 ##   A6 station  a place that plays a radio station ("station" in its file) holds, at its spot, the
 ##               song the station is broadcasting, within 1 s of the broadcast's place in it
+##   A7 next     when the station's song ends (the radio's clock is moved to 1.5 s before its end, as
+##               tools/radio.gd does), a station's place is playing the next song 3 s later, within
+##               1 s of the broadcast
 ## Made faults: --placesound-break=range (every bed at full however far off): A3 and A4 must FAIL;
-## --placesound-break=station (a station's place half a track off its broadcast): A6 must FAIL.
+## --placesound-break=station (a station's place half a track off its broadcast): A6 must FAIL;
+## --placesound-break=stuck (a station's place never takes the next song): A7 must FAIL.
 ## Ends PLACESOUND: PASS or PLACESOUND: FAIL.
 
 const WANT := ["base:chapel", "base:farm", "base:metro", "base:mill", "base:pub", "base:quarry"]
@@ -124,6 +128,23 @@ func run(m: Node) -> void:
 		_say(pl.playing and not on.is_empty() and pl.stream == on["stream"] and off < 1.0,
 			"A6 station: %s at its spot: %s \"%s\" of %s, %.0f ms from the broadcast (%.1f s into its %.1f s)" % [p["id"], "playing" if pl.playing else "STOPPED",
 				on.get("title", "?"), p["station"], off * 1000.0, float(on.get("at", -1.0)), float(on.get("length", -1.0))])
+	# A7
+	for p: Dictionary in ps.places:
+		if p["station"] == "" or not spots.has(p["id"]):
+			continue
+		await _hear(spots[p["id"]])
+		var pl: AudioStreamPlayer = p["player"]
+		var was: Dictionary = main.radio.what_is_on(p["station"])
+		if was.is_empty():
+			_say(false, "A7 next: %s: its station is playing nothing" % p["id"])
+			continue
+		main.radio._base += float(was["length"]) - float(was["at"]) - 1.5
+		await get_tree().create_timer(3.0).timeout
+		var on: Dictionary = main.radio.what_is_on(p["station"])
+		var off: float = absf(pl.get_playback_position() - float(on.get("at", INF)))
+		_say(pl.playing and not on.is_empty() and int(on["index"]) != int(was["index"]) and pl.stream == on["stream"] and off < 1.0,
+			"A7 next: %s: \"%s\" ended and it is %s \"%s\", %.0f ms from the broadcast (%.1f s in)" % [p["id"], was.get("title", "?"),
+				"playing" if pl.playing and pl.stream == on.get("stream") else "NOT playing", on.get("title", "?"), off * 1000.0, float(on.get("at", -1.0))])
 	ps.ear_override = null
 	print("PLACESOUND: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
