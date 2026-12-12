@@ -1,0 +1,85 @@
+{
+  "model": "mill_boarded_house",
+  "file": "mods/base/models/mill_boarded_house.glb",
+  "bytes": 223508,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.15,
+  "triangles": 3864,
+  "size_m": [
+    9.46,
+    10.48,
+    7.99
+  ],
+  "roles": [
+    "board_line",
+    "boards",
+    "brick",
+    "concrete",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "notice",
+    "osb",
+    "roof",
+    "rust",
+    "stain",
+    "steel",
+    "tar",
+    "tarp",
+    "timber",
+    "trim"
+  ],
+  "notes": "Tolvermill vacant boarded frame house: 9 x 8 m 1.5-storey 1840s cottage bought by Megacorp Properties in 2005 and mothballed for 25 years. Reuses mill_frame_house proportions (ridge 6.52 m, west brick chimney, front porch, rear lean-to) with closed exterior-only geometry: sagging shored front-west porch with missing railing, OSB-boarded windows, steel-screened doors, tar-and-tarp patched roof, sagging rusted gutters and strapped chimney. Zero at floor centre threshold; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_boarded_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3672,
+      "roles": [
+        "footing",
+        "boards",
+        "roof",
+        "tar",
+        "stain",
+        "board_line",
+        "concrete",
+        "osb",
+        "trim",
+        "glass",
+        "timber",
+        "steel",
+        "iron",
+        "dark",
+        "notice",
+        "rust",
+        "tarp",
+        "brick",
+        "floor"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

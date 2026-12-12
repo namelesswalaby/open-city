@@ -17,6 +17,7 @@ extends Node3D
 ## "roof", "roof_color", "front", "door". The height is found; "pos"'s y is ignored.
 ## A building with "model" (a scene's path) is that model instead, walked into if it has a
 ## solid of its own (Windows 92, the store): stood the same way, turned by "yaw" degrees, with
+## optional "lift" above the bank and "walk_in" false for a sealed model. Add
 ## a warm lamp at each of its "lights" [[x, y, z], ...] in the model's own frame.
 @export var buildings: Array = []
 ## The facades the buildings choose among, when one names none.
@@ -103,12 +104,13 @@ func build() -> void:
 				var g: float = banks.height_at(float(p[0]) + float(s[0]) * fx, float(p[2]) + float(s[2]) * fz)
 				hi = maxf(hi, g)
 				lo = minf(lo, g)
-		b["pos"] = [float(p[0]), hi, float(p[2])]
+		var foot := hi + float(b.get("lift", 0.0))
+		b["pos"] = [float(p[0]), foot, float(p[2])]
 		if b.has("model"):
 			models.append(b)
 		else:
 			stood.append(b)
-		feet.append([str(b.get("id", "")), float(p[0]), hi, float(p[2]), float(s[0]), float(s[2]), float(s[1]), hi - lo])
+		feet.append([str(b.get("id", "")), float(p[0]), foot, float(p[2]), float(s[0]), float(s[2]), float(s[1]), hi - lo])
 	set_meta("feet", feet)
 	var houses := Node3D.new()
 	houses.name = "Buildings"
@@ -224,7 +226,8 @@ func _model_building(b: Dictionary, parent: Node3D) -> void:
 	node.name = str(b.get("id", "Building"))
 	var p: Array = b["pos"]
 	node.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(b.get("yaw", 0.0)))), Vector3(float(p[0]), float(p[1]), float(p[2])))
-	node.set_meta("walk_in", true)
+	if b.get("walk_in", true):
+		node.set_meta("walk_in", true)
 	parent.add_child(node)
 	for l in b.get("lights", []):
 		var lamp := OmniLight3D.new()

@@ -1,0 +1,81 @@
+{
+  "model": "mill_glebe_duplex",
+  "file": "mods/base/models/mill_glebe_duplex.glb",
+  "bytes": 323028,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.16,
+  "triangles": 5800,
+  "size_m": [
+    12.86,
+    10.235,
+    8.07
+  ],
+  "roles": [
+    "brick",
+    "cabinet",
+    "concrete",
+    "dark",
+    "door_e",
+    "door_w",
+    "floor",
+    "footing",
+    "glass",
+    "plant",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "trim",
+    "upvc"
+  ],
+  "notes": "Tolvermill post-2005 Glebe duplex: 12.4 x 8.4 m two-storey attached commuter homes under a shared side-gable roof (ridge 6.83 m), pressed-brick plinth skirt, smooth fibre-cement siding, uPVC casements, two independent covered front porches and rear stoops. Solid x = 0 party wall separating two walkable, distinctly furnished ground floors (west family layout vs east commuter/breakfast-bar layout; upper storey closed). Zero at floor centre threshold; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_glebe_duplex",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4876,
+      "roles": [
+        "footing",
+        "floor",
+        "seam",
+        "siding",
+        "brick",
+        "concrete",
+        "trim",
+        "steel",
+        "dark",
+        "glass",
+        "upvc",
+        "door_w",
+        "door_e",
+        "roof",
+        "timber",
+        "plant",
+        "cabinet"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 924,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

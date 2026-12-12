@@ -1,0 +1,79 @@
+{
+  "model": "mill_cafe",
+  "file": "mods/base/models/mill_cafe.glb",
+  "bytes": 311112,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.13,
+  "triangles": 5580,
+  "size_m": [
+    7.42,
+    9.33,
+    5.73
+  ],
+  "roles": [
+    "board_line",
+    "boards",
+    "ceramic",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "pastry",
+    "roof",
+    "seat",
+    "sign",
+    "steel",
+    "timber",
+    "trim"
+  ],
+  "notes": "Tolvermill shift cafe: one-storey frame conversion, 7 x 8 m, weathered cream clapboards and muted green trim, shallow side-facing gable (side eaves 0.21 m), bracketed front metal canopy (0.88 m), big front windows facing the green, short kitchen vent, rear service door. Walk-in ground floor: 1.56 x 2.35 m centred entrance, straight unobstructed route to the service counter, framed kitchen pass and cooking line, two -x booths, three +x front window stools. Zero on ground at threshold in middle; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_cafe",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4896,
+      "roles": [
+        "footing",
+        "floor",
+        "dark",
+        "boards",
+        "board_line",
+        "trim",
+        "glass",
+        "iron",
+        "roof",
+        "steel",
+        "sign",
+        "counter",
+        "timber",
+        "pastry",
+        "ceramic",
+        "seat"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 684,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

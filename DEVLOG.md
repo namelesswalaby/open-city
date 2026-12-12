@@ -67066,7 +67066,20 @@ walaby, 2026-12-12, of the two songs that played at places and not on the dial: 
 
 **Backlog.** (a) walaby to listen, at the pub and on a platform, with and without a car's radio on the same station. (b) If the doubled song is heard, the place's player can duck while the listener's own car is on that station: a small item. (c) More bossa nova is one file and one line each, and now reaches both places with no other change.
 
+## Windows 251 (2026-12-12 11:05): four buildings on Tolvermill's Main Street
+*Written by Codex, on the PC.*
+
+**Changed.** One section, the village in mill_falls. Added the shift café across from the store. Replaced house_1 with the frame house, house_2 with the vacant boarded house and house_4 beyond the church with the Glebe duplex. Built the four Gemini designs in Blender. Corrected the porch footing and moved the café clear of the bridge slope. In the shared village builder the boarded model opts out of walk_in and stands 0.10 m higher to clear its sagging deck. Other buildings keep their defaults. Ten new interior lamps. No road or shelter changes.
+
+**Verified.** Godot load 389 DUMP lines, exit 0, no errors. Fixed a type error in the new door check. The standalone parser lacks the game's Rules autoload. In the running region MILLPLACE passed 101 checks including pictures, four routes from the street through to the back, lamps and both sealed doors (stopped 0.35 and 0.37 m out). The same checks in a scratch scene rejected all three wrong routes when a boarded model replaced the café and an open model replaced the boarded house. The separate loft walk went up and back. Direct3D 12 street views in pictures/windows251. The mill section passed with its aerial view. The map-wide road spacing failure reports prison_road, with no fault placed in this section.
+
+**Not verified.** No manual or multiplayer playthrough. The section tool still lists K1, S2, D2 and A1 as owed. The duplex upper floor is closed by design.
+
+**Backlog.** Review the works shelter separately and check seating at the stop.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on the PC placing the four buildings, walaby: "alright go ahead and get those 4 buildings into tolvermill while gemini works on the shelter"
 
 - 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".
 

@@ -1,0 +1,77 @@
+{
+  "model": "mill_frame_house",
+  "file": "mods/base/models/mill_frame_house.glb",
+  "bytes": 387472,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.15,
+  "triangles": 6972,
+  "size_m": [
+    9.46,
+    10.5,
+    8.27
+  ],
+  "roles": [
+    "board_line",
+    "boards",
+    "brick",
+    "ceramic",
+    "cloth",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "patch",
+    "roof",
+    "timber",
+    "trim"
+  ],
+  "notes": "Tolvermill 1840s frame house: 9 x 8 m one-and-a-half-storey timber home maintained by a shift worker, weathered clapboards with fresh pine repair patches, steep side-gable roof (ridge 6.52 m), west brick chimney and hearth, covered front porch with repaired post, small walkable rear lean-to. Walkable ground floor (living room, kitchen) and east stairs to a hollow full-headroom loft. Zero at floor centre threshold; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_frame_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5916,
+      "roles": [
+        "footing",
+        "floor",
+        "dark",
+        "boards",
+        "board_line",
+        "patch",
+        "trim",
+        "glass",
+        "timber",
+        "iron",
+        "roof",
+        "brick",
+        "cloth",
+        "counter",
+        "ceramic"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1056,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

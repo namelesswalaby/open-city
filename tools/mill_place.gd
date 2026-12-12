@@ -211,6 +211,9 @@ func _shots(set_node: Node3D, sub := "") -> void:
 	cam.current = true
 	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(56, 4.3, 4.5))
 	var views := [
+		["shift_cafe", Vector3(80, 6.2, -17), Vector3(67, 6, -20.75)],
+		["frame_and_boarded", Vector3(75, 7, 12), Vector3(89, 6.5, 12)],
+		["glebe_duplex", Vector3(74, 6.5, -72), Vector3(90, 7, -80)],
 		["mill_dam_and_bridge", Vector3(26, 1.7, 42.5), Vector3(52, 5.5, 4.5)],
 		["bridge_and_falls_from_downstream", Vector3(-8, 1.6, 52.5), Vector3(4, 4.5, -9.5)],
 		["bridge_from_the_west_bank", Vector3(-51, 6.2, 20.5), Vector3(4, 6.5, -9.5)],
@@ -969,7 +972,47 @@ func _reference(set_node: Node3D) -> void:
 	var lamps := store.find_children("*", "OmniLight3D", false, false).size()
 	_say(absf(ceiling - 3.6) < 0.1 and cd < 1.6 and bz > -5.8 and bz < -5.0 and lamps == 3,
 		"the store's room: its ceiling at %.2f m (3.6), the counter %.2f m in front of a customer, the back wall's shelves at z %.2f, %d lamps lit" % [ceiling, cd, bz, lamps])
+	await _main_street(v)
 	walk_holder.queue_free()
+
+
+## Check each side of the duplex independently. Coordinates are in each model's frame.
+func _main_street(v: Node3D) -> void:
+	for row in [["cafe", 3], ["house_1", 3], ["house_4", 4], ["house_2", 0]]:
+		var model := v.get_node_or_null("Buildings/" + str(row[0])) as Node3D
+		var enterable := int(row[1]) > 0
+		if model == null:
+			_say(false, "missing village model " + str(row[0]))
+			continue
+		var lamps := model.find_children("*", "OmniLight3D", false, false).size()
+		_say(lamps == row[1] and model.has_meta("walk_in") == enterable, "%s has %d lamps and walk_in %s" % [row[0], lamps, enterable])
+		match str(row[0]):
+			"cafe":
+				await _through(model, [Vector2(0, 10), Vector2(0, -0.3), Vector2(2.45, -0.3), Vector2(2.45, -5)])
+			"house_1":
+				await _through(model, [Vector2(0, 11), Vector2(0, 1), Vector2(1.55, 1), Vector2(1.55, -6)])
+			"house_4":
+				for x in [-4.35, 4.35]:
+					await _through(model, [Vector2(x, 12), Vector2(x, -6)])
+			"house_2":
+				for door: Vector3 in [Vector3(0, 0, 4), Vector3(1.55, 0, -5.35)]:
+					var side := signf(door.z)
+					var walker := _walker(model.to_global(door + Vector3(0, 0, 3 * side)))
+					var crossed := await _go(walker, model.to_global(door - Vector3(0, 0, side)), 2.0)
+					var gap := (model.to_local(walker.global_position).z - door.z) * side
+					_say(not crossed and absf(gap - 0.35) < 0.12, "boarded door at %.2f stops the walker %.2f m outside" % [door.z, gap])
+					walker.free()
+
+
+func _through(model: Node3D, route: Array) -> void:
+	var walker := _walker(model.to_global(Vector3(route[0].x, 0, route[0].y)))
+	var reached := 0
+	for point: Vector2 in route.slice(1):
+		if not await _go(walker, model.to_global(Vector3(point.x, 0, point.y)), 8.0):
+			break
+		reached += 1
+	_say(reached == route.size() - 1, "%s from street %s to rear exit, %d stops, ended at %s" % [model.name, route[0], reached, model.to_local(walker.global_position)])
+	walker.free()
 
 
 ## Item 218 (walaby, 2026-12-07: "I would like an interior on the church at the old mill, please"):
