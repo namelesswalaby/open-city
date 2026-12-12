@@ -1,0 +1,87 @@
+{
+  "model": "mill_laundromat",
+  "file": "mods/base/models/mill_laundromat.glb",
+  "bytes": 372412,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.26,
+  "triangles": 6608,
+  "size_m": [
+    9.36,
+    9.22,
+    5.65
+  ],
+  "roles": [
+    "boards",
+    "brick",
+    "cabinet",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_blue",
+    "tin_yellow",
+    "trim",
+    "upvc"
+  ],
+  "notes": "Tolvermill self-service laundromat: 9.0 x 8.0 m late-1970s single-storey CMU and brick masonry building updated with 2030 contactless payment. Large storefront windows, 0.90 m recessed entrance (1.52 x 2.38 m) under a 0.74 m cantilevered canopy, blank sign fascia, low-pitched metal roof with make-up air hood and B-vent boiler flue, four west dryer vents and 1.44 x 2.34 m rear maintenance entrance. Inside: six east front-load washers, four west stacked dryers, central folding table, rear-west detergent dispenser, rear-east utility enclosure with coin changer and contactless terminal, and clear front-west space for a bench at (-2.60, 0.00, 3.40) facing -z. Zero at floor centre; front to +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_laundromat",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5972,
+      "roles": [
+        "footing",
+        "concrete",
+        "floor",
+        "brick",
+        "counter",
+        "galv",
+        "dark",
+        "siding",
+        "seam",
+        "trim",
+        "glass",
+        "steel",
+        "upvc",
+        "lamp",
+        "roof",
+        "tin_blue",
+        "boards",
+        "cabinet",
+        "tin_yellow",
+        "timber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

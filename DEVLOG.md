@@ -67135,6 +67135,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** Investigate the reported startup crash if a failing log or reproduction becomes available.
 
+## Windows 256 (2026-12-12 15:06): a walk-in laundromat on Main Street in Tolvermill
+*Written by Codex, on the PC.*
+
+**Changed.** Built the revised laundromat for renters and shift workers on the west side of Main Street in mill_falls. Added a concrete walk, rear landing and four lights. Extended the shared mill placement test with two views and walks around both sides of the folding table.
+
+**Verified.** Load exited 0 with 389 DUMP lines and no errors. Before placement the new check failed only on the missing laundromat. With it placed, MILLPLACE passed 106 checks including both street-to-rear walks and pictures. The exported model has 5,972 visible triangles and 636 collision triangles. A local 0.70 m square by 1.80 m clearance check found no intersections at 15 standing positions on either mesh and detected the rear wall as a control. Direct3D 12 views in pictures/windows256. Section mill passed with its aerial view. The wider road spacing report still names prison_road.
+
+**Not verified.** No manual or guest playthrough. K1, S2, D2 and A1 remain owed in the section tool.
+
+**Backlog.** Machines and terminals are scenery. Waiting bay left clear for a seat that players can use.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"
