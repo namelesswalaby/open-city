@@ -1,75 +1,75 @@
 # Open City
 
-An open-source, open-world city sandbox: a living low-poly city to drive, fly, fight and mod.
-About 20 km of country, with a city inside a ring road, motorways, rivers and bridges, and four
-small towns, alone or with friends, built so that everything in it can be changed. Made with
-Godot 4.7.
+Drive across the city, catch a train or fly out over the river to Tolvermill. Open City is an
+open-source, low-poly sandbox built with Godot 4.7. Play solo, host a game with friends or
+build a mod of your own.
 
-![A covered bridge over a weir, a red mill beside it, in Open City's low-poly country](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
+**[Download the Windows launcher](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip)** · [Play together](#play-together) · [Run from source](#run-from-source) · [Make a mod](mods/README.md) · [Build status](https://namelesswalaby.github.io/open-city/status.html)
 
-| | |
+**Early development.** The launcher follows the latest changes on `main`. Expect bugs and
+changes between sessions. See [release readiness](docs/release_readiness.md) for known gaps.
+
+![Tolvermill's covered bridge, weir and red mill](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
+
+## Play on Windows
+
+1. Extract the [launcher ZIP](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip) into its own folder.
+2. Double-click `OpenCity.bat`. The first run downloads the game and Godot into
+   `OpenCityFiles` beside the launcher. Later runs check for updates.
+3. When the **in-game desktop** appears over the city, double-click **Open City.exe** and
+   choose **Single player**. You can also select a shortcut and press Enter.
+
+The launcher is unsigned. You can [read the script](launcher/OpenCity.bat) and
+[check the first-run instructions](launcher/zip-readme.txt) before running it.
+
+### Play together
+
+Everyone should start the launcher to pick up the same build. Double-click **Server Browser**
+on the in-game desktop, or choose **Multiplayer** inside **Open City.exe**.
+
+- **Host** — Choose **Host a game** and tell your friends your address and port. The default port is `24565`.
+- **Guests** — Enter the host's address, match the port and choose **Join a game**.
+  On the same home network, use the host's local IP address. The default `127.0.0.1` is for two copies on one computer.
+
+## Explore the world
+
+| Downtown after dark | Tolvermill's Main Street |
 |---|---|
-| <img src="docs/pictures/windows191/b09_bank_from_the_air_at_night.png" alt="The city at night from the air, Open City Bank in the middle" width="400"> | <img src="docs/pictures/windows191/b08_bank_from_the_avenue_at_night.png" alt="Open City Bank from the avenue at night" width="400"> |
-| <img src="docs/pictures/windows122/shops_rain.png" alt="People of the town on a crossing in the rain" width="400"> | <img src="docs/pictures/windows191/b10_the_banking_hall_at_night.png" alt="Inside the bank's hall, walked into from the street with no loading screen" width="400"> |
-| <img src="docs/pictures/windows163/07_tower_at_night.png" alt="A tower at night under the moon" width="400"> | <img src="docs/pictures/windows123/big_2_city.png" alt="The map: the city inside its ring road, rivers and the metro" width="400"> |
+| ![Open City Bank and the city lights from above](docs/pictures/windows191/b09_bank_from_the_air_at_night.png) | ![The café beside the covered bridge](pictures/windows252/shift_cafe.png) |
+| ![Inside the banking hall at night](docs/pictures/windows191/b10_the_banking_hall_at_night.png) | ![Washers, dryers and the folding table inside the laundromat](pictures/windows256/laundry_inside.png) |
 
-**Play it** (Windows): download
-[OpenCity-launcher.zip](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip),
-extract it into a folder of its own and double-click `OpenCity.bat`. It fetches the game
-and keeps it up to date; the read-me inside says what Windows may ask the first time.
+- **Take the long way home.** Follow the ring road, ride a bus, board the metro or take a ferry.
+  Try a skateboard, motorbike, helicopter or airliner.
+- **Walk straight inside.** Step off the street into the bank, explore the old mill or walk
+  through the café. Interiors share the world outside, with no loading screen at the door.
+- **Make your own plans.** Earn money, keep a home, change the weather or see how the police
+  respond to trouble. The base game leaves missions to modders.
 
-**What the team is doing now:** https://namelesswalaby.github.io/open-city/status.html
+### On the radio
 
-It is a sandbox you play inside, not a city builder, and not a remake of any existing game. Every model,
-sound and piece of music in it was made for it, most of them by scripts that are in this
-repository; nothing comes from an asset pack or from another game.
+Tune in to **Bossa Azul** (89.9) for bossa nova, **Steel & Dust** (94.5) for country,
+**Riff Machine** (98.3) for heavy guitars or **Low Light** (100.7) for trip hop and reggae.
+**namelesswalaby Radio** (91.7) plays the creator's own recordings. **Claude Radio** (103.5)
+mixes music with stories about making the game. Listen for *Laid-back Lounge* on the underground platforms.
 
-**State: early and unfinished.** There is the country and its city, rooms you walk into
-without a loading screen, cars, vans, motorbikes, a police car, an ambulance, a fire engine,
-an army truck, a tank, a light aircraft, a jet, a helicopter and an airliner, a skateboard,
-buses, trains, a metro and a ferry, weather, people with their own nerve and temper who keep
-the town's hours, traffic, police, fighting, weapons, bodies and vehicles that come apart, a car
-radio (one station of the game's own music, with short stories of how the game was made
-between the songs), menus for options, spawning things and the rules of the world, and
-host-and-join network play, money that sits in purses, tills and a bank, work to earn it, and
-player homes the world keeps between games. There are no missions: those are for modders to make.
-What is missing is listed plainly near the end of `DEVLOG.md`, under the heading "The bar, and what is missing against it".
+## Controls
 
-## Run it
+Press **F1** for the full controls list, **Q** for the spawn menu or **R** for world rules
+such as traffic and time of day. On a controller, press **D-pad up** to spawn things or
+open **Start → Every control** for the full list. See the [default bindings](mods/base/controls/default.json).
 
-1. Install [Godot 4.7](https://godotengine.org/) (the standard build, not .NET).
-2. Get the source: `git clone https://github.com/namelesswalaby/open-city.git` (about 430 MB
-   with its history; about 370 MB with `--depth 1`, the newest version alone), or GitHub's
-   "Code > Download ZIP".
-3. In Godot's Project Manager choose "Import" and pick `project.godot` in that folder. The
-   first time, Godot imports the models (under a minute on a recent machine; it does it once).
-   Then press F5.
-4. On the title screen, "Single player" plays alone. "Host a game" plays on the network, and
-   a second copy can "Join a game" at the host's address (port 24565; 127.0.0.1 on the same
-   computer). The very first start on a machine takes longer: the game keeps a copy of the
-   town it builds in its own user folder, and makes the part round the start while the
-   title shows (a count under the buttons). On the Mac the game is made on, that work
-   and the start take about 16 s the first time and 8 s after (measured with no window).
+## Run from source
 
-**On Windows, with nothing installed:** use the zip under "Play it" above. The
-[launcher/OpenCity.bat](launcher/OpenCity.bat) in it is plain text you can read first: it
-fetches the game and the Godot engine into `OpenCityFiles` beside itself, and each time it
-is started it fetches the newest version before starting the game. It is not signed, so
-Windows may warn the first time; the read-me in the zip says what to press.
-[launcher/OpenCityLauncher.exe](launcher/OpenCityLauncher.exe) does the same as a program,
-and `launcher/OpenCity.command` is the Mac's.
+1. Install the standard build of [Godot 4.7](https://godotengine.org/).
+2. [Download the source ZIP](https://github.com/namelesswalaby/open-city/archive/refs/heads/main.zip)
+   and extract it, or clone the latest revision with Git.
 
-There is no other download yet. `powershell -File tools/build.ps1` makes a Windows build that
-runs without Godot (see [CONTRIBUTING.md](CONTRIBUTING.md)); it has only been run on the
-machine that made it.
+   ```sh
+   git clone --depth 1 https://github.com/namelesswalaby/open-city.git
+   ```
 
-Controls are taught a few at a time as you play, and F1 (or the options menu) lists them
-all. Keyboard and mouse, or a pad (left stick move, right stick look, triggers fire and
-guard on foot, drive and brake in a car): the hints draw the buttons of the pad in your
-hands, an Xbox pad's letters or a PlayStation pad's shapes. Q (or the pad's d-pad up)
-opens a menu that spawns anything; R changes the rules of the world (traffic, police,
-time of day). Every binding, and what each kind of pad calls its buttons, is in
-`mods/base/controls/default.json`.
+3. In Godot's Project Manager, choose **Import** and select `project.godot`. Wait for the
+   first asset import to finish, then press **F5**.
 
 ## The editor's viewport is empty. That is on purpose.
 
@@ -80,8 +80,8 @@ you need to change something.
 
 ## Change it
 
-The base game is itself a mod: `mods/base/` is loaded the same way yours would be. A new
-prop is one small JSON file. `mods/example/` is a complete mod in three files.
+The base game is itself a mod: `mods/base/` is loaded the same way yours would be. See
+[the example mod](mods/example/README.md) for a small map, a car and a radio station.
 
 - [mods/README.md](mods/README.md): start here to make a mod. What a mod is, where it goes, and the files it may hold.
 - [CONTRIBUTING.md](CONTRIBUTING.md): where things are, the rules the code keeps, how to test.
@@ -91,13 +91,12 @@ prop is one small JSON file. `mods/example/` is a complete mod in three files.
 
 ## Licence
 
-MIT: see [LICENSE](LICENSE). Copyright (c) 2026 namelesswalaby.
+The code is available under the [MIT licence](LICENSE). Copyright (c) 2026 namelesswalaby.
+
+The [music mod](mods/namelesswalaby/README.md) has separate reuse terms. Its notes cover
+the original recordings and the tracks made with Suno from the creator's riffs.
 
 The radio's two voices are made by Piper, a speech program, in voices trained on
 public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where
 their licences were read (`README.md` for Claudia's, `claude.json` for Claude's).
-[docs/credits.md](docs/credits.md) lists who and what made every model, sound, piece of music
-and voice in the game.
-
-There is no release yet. [docs/release_readiness.md](docs/release_readiness.md) is an honest
-list of what is still missing or rough before there is one.
+See [the credits](docs/credits.md) for contributors and asset sources.

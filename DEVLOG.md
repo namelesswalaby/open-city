@@ -67146,6 +67146,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** Machines and terminals are scenery. Waiting bay left clear for a seat that players can use.
 
+## Windows 257 (2026-12-12 15:19): refresh the GitHub introduction and play instructions
+*Written by Codex, on the PC.*
+
+**Changed.** Moved the Windows launcher above the pictures. Documented the desktop shortcuts, solo play and hosting or joining. Paired downtown views with the Tolvermill café and laundromat. Updated the radio guide, linked the music terms and removed outdated download sizes and timings.
+
+**Verified.** All 21 local README links and pictures point to tracked content. Matched six station names and frequencies to their files. Release self-test passed. The release check passed its documentation checks but failed its working tree check on unrelated untracked files.
+
+**Not verified.** No fresh install or multiplayer run. Documentation only.
+
+**Backlog.** The local checkout still has untracked files. No packaging or release change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"
