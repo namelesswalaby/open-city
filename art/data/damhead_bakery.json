@@ -1,0 +1,83 @@
+{
+  "model": "damhead_bakery",
+  "file": "mods/base/models/damhead_bakery.glb",
+  "bytes": 265348,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.31,
+  "triangles": 4676,
+  "size_m": [
+    7.52,
+    10.63,
+    8.15
+  ],
+  "roles": [
+    "brick",
+    "counter",
+    "crate",
+    "crumb",
+    "crust",
+    "dark",
+    "flagstone",
+    "flour",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "quoin",
+    "sill_worn",
+    "slate",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "Damhead Upper Street stone bakehouse: 7.0 x 9.0 m local rubble-stone and dressed gritstone building on a continuous 1.50 m foundation skirt (y = -1.50..0.00 m) with level y = 0.000 flagstone floor. Stepped slate roof rising from front shop (ridge 4.93 m) to rear bakehouse (ridge 5.36 m) and one stone oven chimney (6.65 m). Deep-set front shop window with worn stone sill, 1.42 x 2.30 m front customer door, 1.28 x 2.26 m covered rear flour delivery door under a 1.05 m slate canopy, bread racks, 1.04 m working aisle behind counter, substantial stone/firebrick deck oven and direct sack-to-prep-bench route. Zero at floor centre; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_bakery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4112,
+      "roles": [
+        "stone_dark",
+        "flagstone",
+        "quoin",
+        "sill_worn",
+        "stone",
+        "flour",
+        "timber",
+        "glass",
+        "iron",
+        "slate",
+        "crust",
+        "crumb",
+        "lamp",
+        "galv",
+        "brick",
+        "counter",
+        "dark",
+        "crate"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "stone_dark"
+      ]
+    }
+  ]
+}

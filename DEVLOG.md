@@ -67212,6 +67212,19 @@ the moves. The manifests match the audio files. No multiplayer test.
 
 **Backlog.** K1, S2, D2 and A1 remain owed. The map-wide prison_road spacing warning remains outside the section.
 
+## Windows 262 (2026-12-12 18:50): the first bakery on Damhead Upper Street
+*Written by Codex, on the PC.*
+
+**Changed.** Set the stone bakery just west of the crossroads, facing south. The warm shop opens onto Upper Street. A separate flour delivery path runs down the east side to the bakehouse. Four paving slabs carry the front walk across the verge where the block stops drawing its ground paint. Regenerated region.json with make_region.py. The only data change is one cell at [78, -53]. A zero on avenue_south_west serialized without its minus sign.
+
+**Verified.** Blender exported 4,676 triangles, 265,348 bytes. Load exited 0 with 389 DUMP lines and no errors. In a scratch test of the live region, a 0.7 by 1.8 m walker crossed the street edge, reached the counter and returned. A second walk reached the rear door and working aisle. A deliberate route into the front wall failed. Nine terrain samples put the floor 55 to 68 mm above the land. After extending the approach, the walks and all 16 checks including three Direct3D 12 views passed again. See pictures/windows262. A deliberately obstructed copy of the map failed B1 on lake_town_link.
+
+**Section result.** country_north_east still FAILS on R2 only. The same 32-degree crossing at (4050, -3250) and five-arm junction at (7950, -4850) were recorded before this change under item 348. No junction exceeds the reach limit. R1, R3, B1, S1, D1 and P1 passed. The section stays open. Road design remains with item 347, and K1, S2, D2 and A1 remain owed.
+
+**Not verified.** No guest or manual playthrough. The shop has no purchase interaction.
+
+**Backlog.** Keep the two door routes open as Upper Street grows. Leave the wider hills and lakeshore layout for terrain review.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.
