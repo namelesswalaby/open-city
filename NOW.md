@@ -39,7 +39,6 @@ Kept by Claudia: what has landed and wants his eye or his hands, **most likely t
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and checks · since 2026-12-11 20:37
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 459: The Borg 220 rebuilt from the staged script (walaby, 2026-12-11 06:13, queued from the PC's chat; `a ... · the files its item names · since 2026-12-11 21:06
 
@@ -121,12 +120,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the PC (Claude), in order
 
-Taken directly by Codex on the PC at walaby's request (2026-12-11 20:37). The live camera is unparked for this trial. Item 467 stays parked.
-
-465. [sonnet medium] **The title screen as a desktop: icons down the left, a taskbar along the bottom** (unparked by walaby, 2026-12-11 08:00: "if the art is done and we have the space in processing power to do it, can we do it?"; his exception to the stage lock for this one item, `CLAUDE.md`; items 466 and 467 stay parked) (walaby, 2026-12-11 06:53, queued from the PC's chat; a new feature, queued by him and last on the list; the data is on main: `mods/base/ui/desktop_icons.json` and seven pixel icons in `mods/base/ui/icons/`) **walaby's revised brief, 2026-12-11, PC chat.** See the two bridge references in `to_claude/`. Match `desktop_title_default_state.jpg` on boot. Only the left shortcut column and bottom Start taskbar appear over the live city as squares stream in. No centered window or application buttons. Selection and focus alone never open a window. Read `mods/base/ui/desktop_icons.json` and set the shipped `single_click` to false. Double-click Open City.exe, Server Browser, Mod Folder, AI Court Records, Claude Radio 91.7 or the taskbar Start control to open the corresponding window and its own taskbar button. In `desktop_title_after_doubleclick.jpg` the other buttons illustrate previously opened windows. Never pre-open them. Minimize hides the window and leaves its button for restore. Close removes its button. Both return to the clear desktop when no other window is visible. Use the live camera from item 466 for the final look. Its stage lock still applies independently. The still wallpaper is only a fallback. Preserve keyboard and pad activation, SoloButton, OptionsButton, HowToButton, host/join fields and help, edition_label and updater status within this flow. Use MenuTheme, load loose icon files off the hot frame as in item 448. Keep the benchmark in item 467. Test boot, single selection, double-click, minimize, restore and close including button counts. Document `ui/desktop_icons.json` in `mods/base/ui/README.md` so `mod_docs` passes. A new `--title=desktop` check in `tools/title.gd` with a `--title-break` fault, in `tools/sweep.json`. Keep `title`, `words`, `menu_look`, `fit`, `text_size` and `mod_docs` passing: `python3 tools/check.py load` and those. Nothing in `launcher/` or the updater's own files changes (the PC's). The look is walaby's to judge on the PC.
-466. [bea] **The title screen's wallpaper is the live city: a camera orbiting the spawn** (parked by walaby, 2026-12-11 06:56: "Do NOT lift the stage lock for 465-467"; a new feature, so it waits for the lock) (walaby, 2026-12-11 06:53, queued from the PC's chat; a new feature, queued by him and last on the list; the data is on main: `mods/base/ui/desktop_icons.json` and seven pixel icons in `mods/base/ui/icons/`) (after item 465). While on the title screen, in a window and not headless, a `Camera3D` orbits the map's spawn inside the spawn shell that is already loaded (`wallpaper_camera` in `desktop_icons.json`: `radius_m`, `height_m`, `look_height_m`, `period_s`, `fov`), in place of the opaque teal `MenuTheme.backdrop`, so `BakeAhead` is not starved and Single Player drops straight in. Read `docs/lessons/streaming.md` first: the orbit must not make the city stream or build anything the title did not already hold (show it: squares built and waiting, with and without the camera), and the title's idle bake must go on as before (`baketitle`). A check that can fail for what can be judged headless (the camera made, on its orbit, the backdrop out of the way; no extra squares); the picture itself is owed to a windowed run and to walaby on the PC. Verify `python3 tools/check.py load title baketitle` and the new verdicts.
-
-
 **M1, "Runs well, nothing red"** (`docs/org/milestone.md`; walaby agreed the plan 2026-12-09). The queue holds only the next two items a slot; the rest wait there, ranked. Each item says what it serves. **Paused after the items above** (Claudia, 2026-12-09 16:04: walaby is rearranging the machines and moving his assistant off the mini; nothing more is queued until he says the setup is back; the slots then idle on purpose).
 
 ## Pool
@@ -138,6 +131,8 @@ Work any idle slot may take, in order, once its own queue has nothing for it (it
 *Moved to `docs/archive/now_2026-12-10.md`: the PC is held, and the map is walaby's, a block at a time.*
 
 ## Back to Claudia
+
+- 2026-12-11, Codex on the PC. Items 465 and 466 tested together on the region. Existing Mac red baketitle persists on PC headless with the desktop camera off. T1 passed (203 checked), T2 had all 5530 stamps missing on index reopen, T3 and T4 had zero idle pieces in 15 s. See Windows 236.
 
 *Older lines: `docs/archive/now_2026-12-10.md` and `docs/archive/inbox_*.md`.*
 

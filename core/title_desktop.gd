@@ -1,0 +1,402 @@
+extends Control
+## The title desktop owns its windows. Only the selected task is visible.
+const MT := preload("res://core/menu_theme.gd")
+const Ui := preload("res://core/ui.gd")
+var main: Node
+var config: Dictionary
+var shortcuts := {}
+var windows := {}
+var tasks := {}
+var active := ""
+var area := Control.new()
+var column := VBoxContainer.new()
+var bar := PanelContainer.new()
+var tabs := HBoxContainer.new()
+var clock := Label.new()
+var background := TextureRect.new()
+var _elapsed := 0.0
+var camera: Camera3D
+var _angle := 0.7
+var _centre := Vector3.ZERO
+var _orbit_data: Dictionary
+
+
+# The city's existing spawn anchor owns streaming. The camera only reads the map.
+func _start_view() -> void:
+	if main.in_game or not visible or camera != null:
+		return
+	_orbit_data = config.get("wallpaper_camera", {})
+	if _orbit_data.get("mode") != "spawn_orbit" or not main.map.has("spawn"):
+		background.texture = _picture(Mods.dir_of("base").path_join("ui/desktop_wallpaper.png"))
+		return
+	var at: Array = main.map.spawn
+	_centre = main.city.ground(Vector3(at[0], 0, at[2]))
+	camera = Camera3D.new()
+	camera.name = "DesktopCamera"
+	camera.fov = clampf(_orbit_data.get("fov", 62.0), 1.0, 179.0)
+	main.add_child(camera)
+	_orbit(0.0)
+	camera.make_current()
+	background.hide()
+
+
+func _orbit(delta: float) -> void:
+	_angle = fmod(_angle + delta * TAU / maxf(1, _orbit_data.get("period_s", 55.0)), TAU)
+	var r := maxf(1, _orbit_data.get("radius_m", 42.0))
+	camera.position = _centre + Vector3(r * sin(_angle), _orbit_data.get("height_m", 18.0), r * cos(_angle))
+	camera.look_at(_centre + Vector3.UP * float(_orbit_data.get("look_height_m", 4.5)))
+
+
+func _stop_view() -> void:
+	if camera != null:
+		if camera.current:
+			camera.clear_current()
+		camera.queue_free()
+		camera = null
+
+
+
+func setup(m: Node) -> void:
+	main = m
+	name = "Desktop"
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	MT.apply(self)
+	var dir := Mods.dir_of("base")
+	for mod in Mods.mods:
+		var path: String = mod.dir.path_join("ui/desktop_icons.json")
+		if FileAccess.file_exists(path):
+			var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if data is Dictionary:
+				config.merge(data, true)
+	if DisplayServer.get_name() != "headless":
+		main.ready.connect(_start_view)
+	hidden.connect(_stop_view)
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(background)
+	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(area)
+	area.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	area.add_child(column)
+	column.position = Vector2(8, 6)
+	column.add_theme_constant_override("separation", 4)
+	var entries: Array = config.get("icons", []).duplicate()
+	entries.sort_custom(func(a, b): return a.get("order", 0) < b.get("order", 0))
+	for entry in entries:
+		var id := str(entry.id)
+		if id in ["game", "servers", "mods", "court", "radio"] and not shortcuts.has(id):
+			_shortcut(id, str(entry.label), _picture(dir.path_join(entry.icon)))
+	_taskbar(dir)
+	_applications()
+	if "--title-break" in OS.get_cmdline_user_args():
+		open_app("game")
+	resized.connect(_layout)
+	bar.minimum_size_changed.connect(_layout)
+	_layout.call_deferred()
+	if shortcuts.has("game"):
+		shortcuts.game.call_deferred("grab_focus")
+
+
+func _picture(path: String) -> Texture2D:
+	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
+func _shortcut(id: String, caption: String, icon: Texture2D) -> void:
+	var b := Button.new()
+	b.name = id.capitalize() + "Shortcut"
+	b.flat = true
+	b.custom_minimum_size = Vector2(174, 96)
+	b.tooltip_text = caption
+	column.add_child(b)
+	shortcuts[id] = b
+	var art := TextureRect.new()
+	art.texture = icon
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = MOUSE_FILTER_IGNORE
+	art.position = Vector2(55, 2)
+	art.size = Vector2(64, 64)
+	b.add_child(art)
+	var label := Label.new()
+	label.name = "ShortcutLabel"
+	label.text = caption
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", Color("152030"))
+	label.add_theme_constant_override("outline_size", 4)
+	# The bitmap font has no outline on some renderers.
+	label.add_theme_color_override("font_shadow_color", Color("101726"))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_font_size_override("font_size", 12)
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	b.add_child(label)
+	label.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM)
+	label.grow_horizontal = GROW_DIRECTION_BOTH
+	label.offset_top -= 6
+	label.offset_bottom -= 6
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var selection := StyleBoxFlat.new()
+	selection.bg_color = Color("173c8d")
+	selection.content_margin_left = 4
+	selection.content_margin_right = 4
+	b.focus_entered.connect(func(): label.add_theme_stylebox_override("normal", selection))
+	b.focus_exited.connect(func(): label.remove_theme_stylebox_override("normal"))
+	_bind_shortcut(b, id)
+
+
+func _bind_shortcut(b: Button, id: String) -> void:
+	b.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			b.grab_focus()
+			if event.double_click or config.get("single_click", false):
+				open_app(id)
+			b.accept_event()
+		elif event.is_action_pressed("ui_accept"):
+			open_app(id)
+			b.accept_event())
+
+
+func _taskbar(dir: String) -> void:
+	add_child(bar)
+	bar.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	bar.grow_vertical = GROW_DIRECTION_BEGIN
+	bar.add_theme_stylebox_override("panel", MT.raised(Vector2i(4, 3)))
+	var row := HBoxContainer.new()
+	bar.add_child(row)
+	var start := Button.new()
+	start.name = "Start"
+	start.text = str(config.get("start_label", "Start"))
+	start.icon = _picture(dir.path_join("ui/icons/shut_down.png"))
+	start.expand_icon = true
+	start.custom_minimum_size = Vector2(94, 32)
+	row.add_child(start)
+	shortcuts.start = start
+	_bind_shortcut(start, "start")
+	tabs.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(tabs)
+	main.status = Label.new()
+	main.status.text = Net.title_note
+	Net.title_note = ""
+	main.edition_label = Label.new()
+	main.edition_label.text = main.version_text()
+	for label: Label in [main.status, main.edition_label, clock]:
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_stylebox_override("normal", MT.sunken(MT.colour("face")))
+		row.add_child(label)
+	for label: Label in [main.status, main.edition_label]:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+	main.status.size_flags_stretch_ratio = 1.6
+	_tick()
+
+
+func _layout() -> void:
+	area.offset_bottom = -bar.size.y
+	var factor := minf(1.0, (area.size.y - 12.0) / maxf(1.0, column.get_combined_minimum_size().y))
+	column.scale = Vector2.ONE * maxf(0.1, factor)
+
+
+func _process(delta: float) -> void:
+	if main.in_game or not visible:
+		return
+	if camera != null:
+		_orbit(delta)
+	_elapsed += delta
+	if _elapsed > 0.5:
+		_elapsed = 0.0
+		_tick()
+
+
+func _tick() -> void:
+	var time := Time.get_time_dict_from_system()
+	clock.text = "%02d:%02d" % [time.hour, time.minute]
+	if main.status.text.is_empty() or main.status.text.begins_with("City squares"):
+		var built: int = main.city._up.size()
+		var waiting: int = main.city._to_build.size()
+		main.status.text = "City squares  %d built  /  %d waiting" % [built, waiting]
+	for label: Label in [main.status, main.edition_label]:
+		label.tooltip_text = label.text
+
+
+func _window(id: String, caption: String, width: int) -> VBoxContainer:
+	var body := VBoxContainer.new()
+	body.custom_minimum_size.x = width
+	body.add_theme_constant_override("separation", 6)
+	var win := MT.window(caption, body, close_app.bind(id), minimize.bind(id))
+	win.name = id.capitalize() + "Window"
+	win.hide()
+	area.add_child(win)
+	Ui.keep_fitted(win)
+	windows[id] = win
+	return body
+
+
+func _button(body: Control, caption: String, action: Callable, key := "") -> Button:
+	var b := Button.new()
+	b.text = caption
+	if key != "":
+		b.name = key
+	b.pressed.connect(action)
+	body.add_child(b)
+	return b
+
+
+func _line(body: Control, text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(l)
+	return l
+
+
+func _applications() -> void:
+	var game := _window("game", "Open City " + main.version_text() + "  -  Sandbox Client", 410)
+	game.name = "Menu"
+	var title := _line(game, "OPEN CITY")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 36)
+	title.add_theme_color_override("font_color", Color("ffdd90"))
+	title.add_theme_stylebox_override("normal", MT.sunken(Color("142538"), Vector2i(4, 12)))
+	_button(game, "Single player", main._host_solo, "SoloButton")
+	_button(game, "Multiplayer", open_app.bind("servers"))
+	_button(game, "Mod Manager", open_app.bind("mods"))
+	_button(game, "Options", func():
+		main.options_panel.set_title(true)
+		main.options_panel.show()
+		main._focus_first(main.options_panel), "OptionsButton")
+	_button(game, "How to play", func(): main.howto.show_card("title"), "HowToButton")
+	_button(game, "Quit", func(): get_tree().quit(), "QuitButton")
+	var server := _window("servers", "Server Browser", 570)
+	var port := HBoxContainer.new()
+	server.add_child(port)
+	var caption := Label.new()
+	caption.text = "Port"
+	port.add_child(caption)
+	main.port_box = SpinBox.new()
+	main.port_box.min_value = 1024
+	main.port_box.max_value = 65535
+	main.port_box.value = Net.PORT
+	main.port_box.size_flags_horizontal = SIZE_EXPAND_FILL
+	port.add_child(main.port_box)
+	_button(server, "Host a game", main._host, "HostButton")
+	main.address = LineEdit.new()
+	main.address.text = "127.0.0.1"
+	main.address.placeholder_text = "Host's address"
+	server.add_child(main.address)
+	_button(server, "Join a game", func(): main._join(main.address.text.strip_edges()))
+	var how := _line(server, main._how_to_play_together())
+	how.add_theme_font_size_override("font_size", 14)
+	var mods := _window("mods", "Mod Folder", 400)
+	_line(mods, "%d loaded mods  /  %d things to spawn" % [Mods.mods.size(), Mods.defs.size()])
+	var list := ItemList.new()
+	list.custom_minimum_size.y = 172
+	for mod in Mods.mods:
+		list.add_item("%s   %s" % [mod.name, mod.version])
+	mods.add_child(list)
+	_button(mods, "Open mods folder", func():
+		OS.shell_open(ProjectSettings.globalize_path(Mods.dir_of("base").get_base_dir())))
+	var court := _window("court", "AI Court Records", 430)
+	_line(court, "Municipal AI Court   /   Sentencing table")
+	var rules: Dictionary = Mods.data("police").get("base:court", {}).get("court", {})
+	var charges := GridContainer.new()
+	charges.columns = 2
+	court.add_child(charges)
+	for charge in rules.get("months_each", {}):
+		var l := Label.new()
+		l.size_flags_horizontal = SIZE_EXPAND_FILL
+		l.text = charge
+		charges.add_child(l)
+		var months := Label.new()
+		months.text = "%d mo." % rules.months_each[charge]
+		charges.add_child(months)
+	_line(court, "Case files are shown at trial. No personal case history is stored here.")
+	var guide := _window("radio", "Radio Guide", 420)
+	_line(guide, "On the dial   /   Select a station to see its tracks.")
+	var stations := OptionButton.new()
+	guide.add_child(stations)
+	var tracks := ItemList.new()
+	tracks.custom_minimum_size.y = 210
+	guide.add_child(tracks)
+	stations.item_selected.connect(func(index: int):
+		tracks.clear()
+		var station: Dictionary = main.radio.stations[main.radio.dial[index]]
+		for track in station.tracks:
+			tracks.add_item(track.title))
+	main.ready.connect(func():
+		for station_id in main.radio.dial:
+			var station: Dictionary = main.radio.stations[station_id]
+			stations.add_item("%.1f FM   %s" % [station.dial, station.name])
+		if stations.item_count > 0:
+			stations.item_selected.emit(0))
+	var start := _window("start", str(config.get("taskbar_title", "Open City")), 280)
+	for id in shortcuts:
+		if id != "start":
+			_button(start, shortcuts[id].tooltip_text, _launch.bind(id))
+	_button(start, "Shut down Open City", func(): get_tree().quit())
+
+
+func _launch(id: String) -> void:
+	close_app("start")
+	open_app(id)
+
+
+func open_app(id: String) -> void:
+	if not windows.has(id):
+		return
+	if active != "":
+		windows[active].hide()
+	if not tasks.has(id):
+		var task := Button.new()
+		task.text = "Open City" if id == "game" else shortcuts[id].tooltip_text
+		if id == "start":
+			task.text = shortcuts.start.text
+		task.clip_text = true
+		task.tooltip_text = task.text
+		task.size_flags_horizontal = SIZE_EXPAND_FILL
+		task.toggle_mode = true
+		task.pressed.connect(func():
+			if active == id:
+				minimize(id)
+			else:
+				open_app(id))
+		tabs.add_child(task)
+		tasks[id] = task
+	active = id
+	for key in tasks:
+		tasks[key].set_pressed_no_signal(key == id)
+	var win: Control = windows[id]
+	win.show()
+	Ui.fit(win)
+	if id == "game":
+		win.find_child("SoloButton", true, false).grab_focus()
+	else:
+		for child in win.find_children("*", "Control", true, false):
+			if child.focus_mode == FOCUS_ALL:
+				child.grab_focus()
+				return
+
+
+func minimize(id: String) -> void:
+	windows[id].hide()
+	tasks[id].set_pressed_no_signal(false)
+	active = ""
+	shortcuts[id].grab_focus()
+
+
+func close_app(id: String) -> void:
+	minimize(id)
+	var task: Button = tasks[id]
+	tabs.remove_child(task)
+	task.queue_free()
+	tasks.erase(id)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not main.in_game and active != "" and event.is_action_pressed("ui_cancel"):
+		close_app(active)
+		get_viewport().set_input_as_handled()

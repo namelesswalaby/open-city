@@ -66749,6 +66749,21 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 
 **Backlog:** section 13 part B (traits and mood on the card, in words), D (regard between residents and `knew_again`, after Job 11). Maybe join kept thoughts to the mood a person comes back with.
 
+## Windows 236 (2026-12-11 21:03): the title opens on the live city desktop
+*Written by Codex, on the PC.*
+
+**What changed.** Items 465 and 466 together on the PC at walaby's request, including the small changes in the Mac's title setup and checks. The live camera orbits spawn without becoming a streaming anchor. Only shortcuts and the taskbar appear at boot. Double-click or use the keyboard or pad to open a window. Minimize keeps its task, close removes it. Server Browser uses the existing direct connection. Court shows the sentencing table and Radio lists stations and tracks. The updater and launcher are unchanged.
+
+Returning to the title exposed two faults. The idle scene shared an empty health table after reset. The rebuilt scene registered a lighting global twice. Keep the title clear of empty health updates and register each runtime global once.
+
+**Verified.** Load exited 0 with 389 DUMP lines and no errors. On Direct3D 12 at 1280 by 720 on the region, all eight desktop checks passed. The deliberate open window failed two. Orbit passed four, including a quarter turn at 42 m with the same anchors, 34 squares up and 205 waiting before and after, and release on solo. Forcing the still layer visible failed one. The windowed title passed four including a second game (56 walkers and 16 cars). Solo now opens the game window before checking focus. Menu look checks the clear desktop and wallpaper in place of the obsolete opaque colour sample, and checks contrast for shortcut text.
+
+Solo, words, menu look, text size, fit (10 verdicts) and mod_docs passed. The existing baketitle red (already in STATUS at Windows 231) remains with no camera in headless host mode. T1 passed all 203 files checked. T2 missed 5530 stamps on index reopen and T3 and T4 saw no idle pieces in 15 seconds. Reported in NOW for the Mac.
+
+**Still to see.** No physical controller or second machine tried. The orbit check isolates a turn within one frame. It does not measure long-term frame timing.
+
+**Backlog.** The benchmark (467) stays parked. The look is walaby's to judge.
+
 ## Iteration 650 (2026-12-11 21:04): the health and vehicle bars hide themselves (item 457, item 435 part 1)
 
 *Written by Claudia, on the Mac.*
@@ -66791,6 +66806,8 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 **Backlog:** the `options` red above (perimeter and police sounds need a bus).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-11, on taking items 465 and 466 on the PC, walaby: "yeah and I want you to see for anything else that was completed and not yet committed".
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
 - 2026-12-06, 16:50, on how vehicles roll (item 54): "the way the vehicles rolled was kinda funny,

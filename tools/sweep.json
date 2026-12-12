@@ -5,6 +5,8 @@
     {"name": "load", "core": true, "args": ["--host", "--dump=8"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
     {"name": "load_solo", "core": true, "args": ["--host", "--dump=8", "--solo"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
     {"name": "solo", "core": true, "args": ["--title=solo"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120},
+    {"name": "orbit", "args": ["--title=orbit", "--map=base:region"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=orbit"]},
+    {"name": "desktop", "args": ["--title=desktop"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break"]},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true},
 
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2"]},

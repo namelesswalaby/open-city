@@ -268,12 +268,16 @@ static func register() -> void:
 	global_number("oc_lines")
 
 
+static var _added_globals := {}
+
 ## Makes a number every material can read, starting at 0. project.godot lists the same
 ## numbers under [shader_globals], so that the editor can draw the game's materials (the
 ## preview scenes: see tools/preview.gd); where it does, the number is already there.
 static func global_number(number: String) -> void:
-	if not ProjectSettings.has_setting("shader_globals/" + number):
+	# RenderingServer keeps runtime globals when Leave rebuilds the title scene.
+	if not ProjectSettings.has_setting("shader_globals/" + number) and not _added_globals.has(number):
 		RenderingServer.global_shader_parameter_add(number, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+		_added_globals[number] = true
 
 
 ## Apply the retro rules. `host` is any node in the scene; the screen pass is

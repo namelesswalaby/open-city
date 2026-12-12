@@ -350,8 +350,8 @@ static func apply(c: Control) -> void:
 
 
 ## The bar along a window's top: its title on the gradient, and three small square buttons.
-## Only the last does anything, and only when `on_close` is given.
-static func title_bar(title: String, on_close: Callable = Callable()) -> PanelContainer:
+## Desktop windows also supply a minimize action.
+static func title_bar(title: String, on_close: Callable = Callable(), minimize: Callable = Callable()) -> PanelContainer:
 	var bar := PanelContainer.new()
 	bar.name = "TitleBar"
 	bar.theme_type_variation = "TitleBar"
@@ -378,7 +378,14 @@ static func title_bar(title: String, on_close: Callable = Callable()) -> PanelCo
 		b.custom_minimum_size = Vector2(18, 16)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if i == 2:
+		if i == 0 and minimize.is_valid():
+			b.name = "Minimize"
+			b.tooltip_text = "Minimize"
+			b.pressed.connect(minimize)
+		elif i == 1 and minimize.is_valid():
+			b.free()
+			continue
+		elif i == 2:
 			b.name = "Close"
 			if on_close.is_valid():
 				b.pressed.connect(on_close)
@@ -401,13 +408,13 @@ static func _gap(w: int) -> Control:
 
 
 ## A window: the title bar over `body`, in a raised frame, with the theme on it.
-static func window(title: String, body: Control, on_close: Callable = Callable()) -> PanelContainer:
+static func window(title: String, body: Control, on_close: Callable = Callable(), minimize: Callable = Callable()) -> PanelContainer:
 	var win := PanelContainer.new()
 	win.name = "Window"
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	win.add_child(col)
-	col.add_child(title_bar(title, on_close))
+	col.add_child(title_bar(title, on_close, minimize))
 	var m := MarginContainer.new()
 	var pad := number("padding", 8)
 	for side in ["left", "right", "top", "bottom"]:

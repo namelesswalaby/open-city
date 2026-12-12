@@ -14,14 +14,18 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 4}
 
 
 func run(m: String) -> void:
 	mode = m
 	name = "TitleTool"
 	await _wait(1.0)
-	if mode == "guest":
+	if mode == "desktop":
+		await _desktop()
+	elif mode == "orbit":
+		await _check_orbit()
+	elif mode == "guest":
 		await _guest()
 	elif mode == "host":
 		await _host_then_leave()
@@ -43,6 +47,84 @@ func run(m: String) -> void:
 		_say(false, "%d checks ran, not %d (a script error stopped one?)" % [said, int(EXPECT.get(mode, 1))])
 	print("TITLE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _click(control: Control, twice := false) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = control.get_global_rect().get_center()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.double_click = twice and down
+		get_viewport().push_input(event, true)
+	await _wait(0.1)
+
+
+func _picture(file: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path("res://.test/desktop")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_viewport().get_texture().get_image().save_png(dir.path_join(file + ".png"))
+
+
+func _check_orbit() -> void:
+	var main: Node = get_tree().current_scene
+	var desk = main.start_menu
+	var city = main.city
+	var anchors: Array = city._anchor_list()
+	var before := Vector2i(city._up.size(), city._to_build.size())
+	# Headless normally skips drawing. Exercise the same camera without advancing streaming.
+	desk._start_view()
+	var cam: Camera3D = desk.camera
+	if "--title-break=orbit" in OS.get_cmdline_user_args():
+		desk.background.show()
+	_say(cam != null and cam.current and not desk.background.visible, "live camera replaces still wallpaper")
+	var eye := cam.position
+	desk._orbit(desk.config.wallpaper_camera.period_s / 4.0)
+	var radius := float(desk.config.wallpaper_camera.radius_m)
+	var a := Vector2(eye.x - main.map.spawn[0], eye.z - main.map.spawn[2])
+	var b := Vector2(cam.position.x - main.map.spawn[0], cam.position.z - main.map.spawn[2])
+	_say(is_equal_approx(a.length(), radius) and is_equal_approx(b.length(), radius)
+			and absf(a.normalized().dot(b.normalized())) < 0.001, "quarter turn around spawn at %.1f m" % radius)
+	var after := Vector2i(city._up.size(), city._to_build.size())
+	_say(before == after and anchors == city._anchor_list(), "same anchors, squares built/waiting %s -> %s" % [before, after])
+	main._host_solo()
+	await _wait(1.0)
+	_say(main.in_game and desk.camera == null and not is_instance_valid(cam), "solo releases the title camera")
+
+
+func _desktop() -> void:
+	if DisplayServer.get_name() != "headless":
+		await _wait(7.0)
+	var desk = get_tree().current_scene.start_menu
+	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.game.has_focus()
+			and desk.windows.values().all(func(w): return not w.visible), "boots with only shortcuts and the taskbar")
+	await _picture("desktop")
+	await _click(desk.shortcuts.game)
+	_say(desk.active == "" and desk.tasks.is_empty(), "one click selects without launching")
+	await _click(desk.shortcuts.game, true)
+	_say(desk.active == "game" and desk.tabs.get_child_count() == 1 and desk.windows.game.visible, "double-click opens only Open City")
+	if desk.active != "game":
+		return
+	await _picture("game")
+	await _click(desk.windows.game.find_child("Minimize", true, false))
+	_say(desk.active == "" and not desk.windows.game.visible and desk.tasks.size() == 1, "minimize leaves a task")
+	await _click(desk.tasks.game)
+	_say(desk.active == "game" and desk.windows.game.visible, "task restores the window")
+	await _click(desk.windows.game.find_child("Close", true, false))
+	_say(desk.active == "" and desk.tabs.get_child_count() == 0, "close removes the task")
+	var opened := 0
+	for id in ["mods", "servers", "court", "radio", "start"]:
+		await _click(desk.shortcuts[id], true)
+		if desk.active == id and desk.windows[id].visible and desk.tasks.size() == 1:
+			opened += 1
+			desk.close_app(id)
+	_say(opened == 5, "%d other shortcuts opened their windows" % opened)
+	desk.open_app("game")
+	desk.open_app("servers")
+	_say(desk.tasks.size() == 2 and not desk.windows.game.visible and desk.windows.servers.visible, "two applications keep two tasks")
 
 
 func _alone() -> void:
@@ -80,6 +162,7 @@ func _alone() -> void:
 		same_scripts = same_scripts and not hook_kids.has(kid)
 	_say(hosted and changed and opened and fresh != null and fresh != main and not fresh.in_game and fresh.start_menu.visible,
 		"hosted a game (%s), changed a rule (%s), opened the options (%s), and their button leads back to the title screen" % [hosted, changed, opened])
+	print("TITLE reset: ", Net.shared.keys(), " UI ", Net.ui_open, " gravity restored ", float(Rules.get_value("base:gravity", 0.0)) == 9.8)
 	_say(float(Rules.get_value("base:gravity", 0.0)) == 9.8 and Modes.current_id == "" and Net.shared.is_empty() and Net.ui_open \
 			and multiplayer.multiplayer_peer is OfflineMultiplayerPeer and same_scripts,
 		"back at the title everything is as at the start: gravity %.1f, no mode ('%s'), nothing shared, no link (%s), the mod scripts started again (%d, all new: %s)" % [
@@ -100,13 +183,20 @@ func _alone() -> void:
 ## port already taken by somebody else (here a server this tool opens on the menu's port).
 func _solo() -> void:
 	var main: Node = get_tree().current_scene
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	get_viewport().push_input(enter, true)
+	var release := enter.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release, true)
 	var buttons: Array = []
 	for c in main.start_menu.find_child("Menu", true, false).get_children():      # (the title's buttons, in their window: Windows 63)
 		if c is Button:
 			buttons.append(c)
 	var first: Button = buttons[0] if not buttons.is_empty() else null
 	await _wait(0.2)
-	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Host a game" and first.has_focus(),
+	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Multiplayer" and first.has_focus(),
 		"the title's first button is '%s' (then '%s'), and it has the focus" % [first.text if first else "none", buttons[1].text if buttons.size() > 1 else "none"])
 	var blocker := ENetMultiplayerPeer.new()
 	var blocked: bool = blocker.create_server(main._port(), 2) == OK

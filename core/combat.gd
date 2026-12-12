@@ -951,6 +951,9 @@ func hand_cap_of(peer: int) -> float:
 
 
 func _share() -> void:
+	# The idle title has no players. Do not repopulate Net.shared after Leave.
+	if main != null and not main.in_game and health.is_empty():
+		return
 	if not multiplayer.is_server():
 		return
 	var caps: Dictionary = {}

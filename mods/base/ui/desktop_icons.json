@@ -1,8 +1,8 @@
 {
-  "_about": "Open City's late-nineties Active Desktop title screen: left-column single-click desktop icons over a live local spawn-area camera, with a deterministic multi-district frame test under Benchmark.exe. Moddable via ui/desktop_icons.json.",
-  "single_click": true,
+  "_about": "The title desktop. Select a shortcut, then double-click or press Enter to open it.",
+  "single_click": false,
   "taskbar_title": "Open City OS 98",
-  "start_label": "City",
+  "start_label": "Start",
   "wallpaper_camera": {
     "mode": "spawn_orbit",
     "radius_m": 42.0,
@@ -13,42 +13,11 @@
     "_note": "Stays within the spawn square's already-loaded shell so BakeAhead is never starved and Single Player drops in seamlessly."
   },
   "icons": [
-    {
-      "id": "single_player",
-      "label": "Single Player",
-      "icon": "ui/icons/single_player.png",
-      "order": 10
-    },
-    {
-      "id": "host_game",
-      "label": "Host Game",
-      "icon": "ui/icons/host_game.png",
-      "order": 20
-    },
-    {
-      "id": "join_game",
-      "label": "Join Game",
-      "icon": "ui/icons/join_game.png",
-      "order": 30
-    },
-    {
-      "id": "options",
-      "label": "Control Panel",
-      "icon": "ui/icons/options.png",
-      "order": 40
-    },
-    {
-      "id": "how_to_play",
-      "label": "How to Play.hlp",
-      "icon": "ui/icons/how_to_play.png",
-      "order": 50
-    },
-    {
-      "id": "benchmark",
-      "label": "Frame Test.exe",
-      "icon": "ui/icons/benchmark.png",
-      "order": 60
-    }
+    {"id": "game", "label": "Open City.exe", "icon": "ui/icons/single_player.png", "order": 10},
+    {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/options.png", "order": 20},
+    {"id": "servers", "label": "Server Browser", "icon": "ui/icons/join_game.png", "order": 30},
+    {"id": "court", "label": "AI Court Records", "icon": "ui/icons/how_to_play.png", "order": 40},
+    {"id": "radio", "label": "Claude Radio 91.7", "icon": "ui/icons/benchmark.png", "order": 50}
   ],
   "benchmark": {
     "settle_frames_after_stream": 90,

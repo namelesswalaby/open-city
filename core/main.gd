@@ -576,7 +576,7 @@ func _ready() -> void:
 			var shover: Node = load("res://tools/shove.gd").new()
 			add_child(shover)
 			shover.run(self)
-		elif arg.begins_with("--title"):     # development tool: back to the title screen (tools/title.gd); it hangs on the root, so it outlives the scene being rebuilt
+		elif arg == "--title" or arg.begins_with("--title="):     # development tool: back to the title screen (tools/title.gd); it hangs on the root, so it outlives the scene being rebuilt
 			if get_tree().root.get_node_or_null("TitleTool") == null:
 				var title_tool: Node = load("res://tools/title.gd").new()
 				title_tool.name = "TitleTool"
@@ -2646,98 +2646,10 @@ func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 
-	# Start menu
-	start_menu = Control.new()               # (not a CenterContainer: one grows past the screen with a window taller than it; item 170)
-	start_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(start_menu)
-	MenuTheme.backdrop(start_menu)          # the title screen as a window on a desk (core/menu_theme.gd, its look in mods/base/ui/)
-	var box := VBoxContainer.new()
-	box.name = "Menu"                        # (in the window: tools find it by name)
-	box.custom_minimum_size.x = 620                 # (the pixel font runs wide: Windows 63)
-	box.add_theme_constant_override("separation", 6)
-	var title_window := MenuTheme.window("Open City", box)
-	start_menu.add_child(title_window)
-	MenuTheme.apply(start_menu)
-	Ui.keep_fitted(title_window)             # centred, and shrunk to the screen when it is taller (core/ui.gd)
-	var title := Label.new()
-	title.text = "OPEN CITY"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	box.add_child(title)
-	var tagline := str(Controls.howto.get("tagline", ""))        # what the game is, in a line (mods/base/controls/howto.json; item 193)
-	if tagline != "":
-		var said := Ui.label(tagline, Ui.SMALL, MenuTheme.colour("text"))
-		said.name = "Tagline"
-		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(said)
-	var edition := Ui.label(version_text(), Ui.SMALL, MenuTheme.colour("text_dim"))
-	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(edition)
-	edition_label = edition
-	var port_row := HBoxContainer.new()
-	box.add_child(port_row)
-	var port_label := Label.new()
-	port_label.text = "Port"
-	port_label.custom_minimum_size.x = 60
-	port_row.add_child(port_label)
-	port_box = SpinBox.new()
-	port_box.min_value = 1024
-	port_box.max_value = 65535
-	port_box.value = Net.PORT
-	port_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	port_row.add_child(port_box)
-	var solo_btn := Button.new()
-	solo_btn.name = "SoloButton"
-	solo_btn.text = "Single player"
-	solo_btn.tooltip_text = "Play alone. No network and no port: nothing else on the computer can stop it."
-	solo_btn.pressed.connect(_host_solo)
-	box.add_child(solo_btn)
-	box.move_child(solo_btn, port_row.get_index())      # (first, above the port and Host)
-	var host_btn := Button.new()
-	host_btn.text = "Host a game"
-	host_btn.pressed.connect(_host)
-	box.add_child(host_btn)
-	address = LineEdit.new()
-	address.text = "127.0.0.1"
-	address.placeholder_text = "Host's address"
-	box.add_child(address)
-	var join_btn := Button.new()
-	join_btn.text = "Join a game"
-	join_btn.pressed.connect(func(): _join(address.text.strip_edges()))
-	box.add_child(join_btn)
-	var howto_btn := Button.new()
-	howto_btn.name = "HowToButton"
-	howto_btn.text = "How to play"
-	howto_btn.tooltip_text = "The essential controls on one card. F1 in a game shows every control."
-	howto_btn.pressed.connect(func(): howto.show_card("title"))
-	box.add_child(howto_btn)
-	var options_btn := Button.new()         # the sound levels, the pad and the keys before playing (pool P49)
-	options_btn.name = "OptionsButton"
-	options_btn.text = "Options"
-	options_btn.tooltip_text = "Sound levels, controls, the pad and the keys. Esc in a game opens them too."
-	options_btn.pressed.connect(func():
-		options_panel.set_title(true)
-		options_panel.show()
-		_focus_first(options_panel))
-	box.add_child(options_btn)
-	var quit_btn := Button.new()
-	quit_btn.name = "QuitButton"
-	quit_btn.text = "Quit"
-	quit_btn.pressed.connect(func(): get_tree().quit())
-	box.add_child(quit_btn)
-	status = Label.new()
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.text = Net.title_note if Net.title_note != "" else "%d mods, %d things to spawn" % [Mods.mods.size(), Mods.defs.size()]
-	Net.title_note = ""
-	box.add_child(status)
-	var how := Label.new()
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	how.add_theme_font_size_override("font_size", 13)
-	how.text = _how_to_play_together()
-	box.add_child(how)
-	solo_btn.call_deferred("grab_focus")       # (so a pad or the keyboard can start at once: A or Enter starts single player)
+	var desktop := preload("res://core/title_desktop.gd").new()
+	start_menu = desktop
+	layer.add_child(desktop)
+	desktop.setup(self)
 
 	# In-game overlay. Everything on it sits in one frame (a margin in from the screen's
 	# edges) and is placed by Ui.place, so no two things can lie over each other:

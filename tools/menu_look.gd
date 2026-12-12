@@ -46,9 +46,9 @@ func run(m: Node) -> void:
 		_check_theme(MT)
 		_check_tree(MT, main.start_menu, "title screen", true)
 		var back: Color = MT.colour("backdrop")
-		var drawn: Variant = _backdrop_colour()
-		_say(drawn == null or (drawn as Color).is_equal_approx(back),
-			"the title's backdrop is the data file's %s (drawn: %s)" % [back.to_html(false), "headless" if drawn == null else (drawn as Color).to_html(false)])
+		_say(main.start_menu.active == "" and main.start_menu.tabs.get_child_count() == 0
+			and (DisplayServer.get_name() == "headless" or main.start_menu.camera != null or main.start_menu.background.texture != null),
+			"the desktop starts clear and its wallpaper loads in a window")
 		for a in OS.get_cmdline_user_args():      # --menulook-backdrop=RRGGBB: a mod's ui/desktop.json is to have won over base's
 			if a.begins_with("--menulook-backdrop="):
 				var want := Color.html(a.get_slice("=", 1))
@@ -139,6 +139,10 @@ func _check_tree(MT: Script, root: Control, what: String, bar: bool) -> void:
 		if _in_title_bar(label):
 			continue
 		labels += 1
+		if label.name == "ShortcutLabel":
+			if label.get_theme_constant("outline_size") < 2 or label.get_theme_color("font_color") != Color.WHITE:
+				bad.append(label.text)
+			continue
 		var c := label.get_theme_color("font_color") * label.modulate
 		if absf(_lum(c) - _lum(face)) < 0.35:
 			bad.append("%s (%s)" % [label.text.left(24), c.to_html(false)])
