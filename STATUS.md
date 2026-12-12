@@ -1,8 +1,8 @@
-Written 2026-12-11 21:10 by `tools/manage.py` from `origin/main` (f7efcc8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 21:14 by `tools/manage.py` from `origin/main` (10cfc7d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 21:10
+ROUNDS: 3 at 2026-12-11 21:14
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 93.0% spent at 80.1% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **35 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Windows 231 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -46,7 +46,7 @@ ROUNDS: 3 at 2026-12-11 21:10
 
 ### Can you play on the PC now?
 
-- **Yes**: PC is idle (nothing in a window; a session that wants the game waits for yours) (since 20:37)
+- **Yes**: PC is idle (nothing in a window; a session that wants the game waits for yours) (since 21:10)
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
@@ -58,15 +58,15 @@ ROUNDS: 3 at 2026-12-11 21:10
 
 ## Who is doing what
 
-- **Mac** · Bea · The Borg 220 rebuilt from the staged script (walaby, 2026-12-11 06:13, queued from the PC's chat; ... · since 21:06
-- **PC** · idle: PC has a claim in hand: - PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and ...
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3044 minutes: its watcher may be down)**
+- **Mac** · idle, nothing queued for it
+- **PC** · idle: nothing queued since 21:10
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 3048 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: The Borg 220 rebuilt from the staged script (walaby, ...
+- **Mac**: busy · idle since 21:13 (its last session ended)
 
-**Next for the Mac:** [sonnet medium] The Borg 220 rebuilt from the staged script (walaby, 2026-12-11 
+**Next for the Mac:** its queue is empty
 
 **Next for the PC:** its queue is empty
 
@@ -85,6 +85,7 @@ ROUNDS: 3 at 2026-12-11 21:10
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-11 17:24 (4 h): Codex on the PC · [ask] Claudia, walaby clarified item 465 after both desktop pictures arrived. The final desktop needs the live camera. Keep 466 parked under ...
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
 - 2 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
@@ -98,10 +99,10 @@ ROUNDS: 3 at 2026-12-11 21:10
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (37 h)
-- Mac · item 459: The Borg 220 rebuilt from the staged script (walaby, 2026-12 · since 21:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 21:13 · Iteration 651 (2026-12-11 21:13): the Borg 220 rebuilt from the staged script (item 459) · the Mac (builder)
 - 21:09 · Windows 236 (2026-12-11 21:03): the title opens on the live city desktop · the PC (builder)
 - 21:05 · Iteration 650 (2026-12-11 21:04): the health and vehicle bars hide themselves (item 457, i · the Mac (builder)
 - 20:52 · Iteration 649 (2026-12-11 20:51): kept thoughts, carried in the cast (`docs/people.md` sec · the Mac (builder)
@@ -176,29 +177,29 @@ ROUNDS: 3 at 2026-12-11 21:10
 ## Cost today (list price)
 
 - Bea (opus, mac): $76.43
-- Bea (sonnet, mac): $0.79
+- Bea (sonnet, mac): $1.10
 - Dot (sonnet, mac): $0.10
-- In all: $77.32, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $77.63, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 93.0% used (last reading 2026-12-11 21:05); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 11.0% ($77.32); rate 0.070% a dollar, measured from 479 readings.
+- Weekly, all models: about 93.0% used (last reading 2026-12-11 21:13); today's share 9.2% (2.0 days to the reset, 0% kept back), spent 11.0% ($77.63); rate 0.070% a dollar, measured from 480 readings.
 - Weekly, Fable: about 7.0% used (last reading 2026-12-09 15:13); today's share 47.5% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.257% a dollar, measured from 6 readings.
 - Pace, all models: 93.0% of the week spent at 80.1% of it gone; at this pace the week ends at 116%.
 - Pace, Fable: 7.0% of the week spent at 80.1% of it gone; at this pace the week ends at 9%.
 - Resets 2026-12-12 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 21:05", "rate": 0.0703, "share": 9.19, "source": "measured from 479 readings", "spent": 11.0, "start_week": 1.0, "usd_today": 77.32, "week": 93.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 21:13", "rate": 0.0705, "share": 9.19, "source": "measured from 480 readings", "spent": 11.0, "start_week": 1.0, "usd_today": 77.63, "week": 93.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:09)
+## Process (today since 00:00, measured to the newest commit, 21:13)
 
-- **Mac**: 322 min idle with an item it may take in the queue, of 1270 min watched (longest 149 min, from 07:19); 598 min idle in all
+- **Mac**: 322 min idle with an item it may take in the queue, of 1274 min watched (longest 149 min, from 07:19); 598 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 44 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
-Sessions that ended without a landed entry (41 of 41 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (42 of 42 builder and architect sessions on the Mac):
 
 - Mac, 04:36-04:42, builder: Slim `CONTRIBUTING.md` to cut the builder's context cost
 - Mac, 04:43-04:47, builder: `core/ads.gd` loads poster PNGs on the main thread, and warns on export
@@ -241,10 +242,11 @@ Sessions that ended without a landed entry (41 of 41 builder and architect sessi
 - Mac, 20:34-20:43, builder: `docs/people.md` section 13, part A: `People.traits(who)`, the same on every ...
 - Mac, 20:44-20:52, builder: `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast`
 - Mac, 20:53-21:05, builder: Item 435, part 1: the player's and the vehicle's bars hide themselves
+- Mac, 21:06-21:13, builder: The Borg 220 rebuilt from the staged script
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $77.32 over 42 landed Iteration entries: $1.84 each, of which builders and architects $1.84 each
+- The Mac: $77.63 over 43 landed Iteration entries: $1.81 each, of which builders and architects $1.80 each
 - The PC: $0.00 over 16 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
