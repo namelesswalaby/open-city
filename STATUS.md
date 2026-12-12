@@ -1,8 +1,8 @@
-Written 2026-12-11 19:42 by `tools/manage.py` from `origin/main` (4ce4807), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 19:43 by `tools/manage.py` from `origin/main` (fe4af26), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-11 19:42
+ROUNDS: 3 at 2026-12-11 19:43
 - **1 wait on Claudia over 2 h** (the oldest: Codex on the PC · [ask] Claudia, walaby clarified item 465 after both ...) · since 2026-12-11 17:24 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **The week is forecast over the budget** (all models: 92.0% spent at 79.0% of the week gone; at this pace it ends at 116% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
@@ -58,15 +58,15 @@ ROUNDS: 3 at 2026-12-11 19:42
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `places`, `roadwalk`, ... · since 19:26
+- **Mac** · Bea · (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, `lore`, ... · since 19:43
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2956 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2957 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (red) The people reds since Iteration 616: `alive_crowd`, ...
+- **Mac**: busy · in hand: (red) The other reds since Iteration 616: `cutlip` (bus, 4 ...
 
-**Next for the Mac:** [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20 · [bea] `docs/people.md` section 13, part A: `People.traits(who)`, the same on eve
+**Next for the Mac:** [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20 · [bea] `docs/people.md` section 13, part A: `People.traits(who)`, the same on eve · [bea] `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `ca
 
 **Next for the PC:** its queue is empty
 
@@ -102,7 +102,7 @@ ROUNDS: 3 at 2026-12-11 19:42
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (36 h)
-- Mac · item 476: (red) The people reds since Iteration 616: `alive_crowd`, `m · since 19:26
+- Mac · item 477: (red) The other reds since Iteration 616: `cutlip` (bus, 4 v · since 19:43
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -190,9 +190,9 @@ ROUNDS: 3 at 2026-12-11 19:42
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 19:42", "rate": 0.0697, "share": 9.19, "source": "measured from 474 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 66.38, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:37)
+## Process (today since 00:00, measured to the newest commit, 19:42)
 
-- **Mac**: 316 min idle with an item it may take in the queue, of 1178 min watched (longest 149 min, from 07:19); 592 min idle in all
+- **Mac**: 316 min idle with an item it may take in the queue, of 1183 min watched (longest 149 min, from 07:19); 592 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -239,7 +239,7 @@ Sessions that ended without a landed entry (36 of 36 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $64.90 over 33 landed Iteration entries: $1.97 each, of which builders and architects $1.96 each
+- The Mac: $66.38 over 34 landed Iteration entries: $1.95 each, of which builders and architects $1.95 each
 - The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
