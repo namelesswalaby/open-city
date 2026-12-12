@@ -1,8 +1,8 @@
-Written 2026-12-11 19:18 by `tools/manage.py` from `origin/main` (afc2ceb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-11 19:20 by `tools/manage.py` from `origin/main` (fede90c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-11 19:18
+ROUNDS: 2 at 2026-12-11 19:20
 - **The week is forecast over the budget** (all models: 92.0% spent at 78.7% of the week gone; at this pace it ends at 117% by the reset, 2026-12-12 22:59) · Claudia's · fallback: the daily gate holds each day at its share · at her next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, baketitle, blaze ...) · since Iteration 632 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -57,13 +57,13 @@ ROUNDS: 2 at 2026-12-11 19:18
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
+- **Mac** · Bea · (red) The load check's count is not steady: 388 `DUMP` lines one run, 389 the next (walaby, ... · since 19:19
 - **PC** · idle: nothing queued since 05:08
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2932 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 2934 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 19:18 (its last session ended)
+- **Mac**: busy · in hand: (red) The load check's count is not steady: 388 `DUMP` ...
 
 **Next for the Mac:** [bea] (red) The load check's count is not steady: 388 `DUMP` lines one run, 389  · [bea] (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, ` · [bea] (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `bla · [bea] `docs/people.md` Job 7: barks over the head, on host and guest (walaby, 20
 
@@ -101,6 +101,7 @@ ROUNDS: 2 at 2026-12-11 19:18
 ## In hand
 
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (35 h)
+- Mac · item 482: (red) The load check's count is not steady: 388 `DUMP` lines · since 19:19
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -188,9 +189,9 @@ ROUNDS: 2 at 2026-12-11 19:18
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-11 19:18", "rate": 0.0695, "share": 9.19, "source": "measured from 472 readings", "spent": 10.0, "start_week": 1.0, "usd_today": 63.71, "week": 92.0}, "day": "2026-12-11", "fable": {"days": 1.96, "last_reading": "2026-12-09 15:13", "rate": 0.2565, "share": 47.51, "source": "measured from 6 readings", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 7.0}, "reserve": 0.0, "reset": "2026-12-12 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:17)
+## Process (today since 00:00, measured to the newest commit, 19:19)
 
-- **Mac**: 314 min idle with an item it may take in the queue, of 1158 min watched (longest 149 min, from 07:19); 590 min idle in all
+- **Mac**: 315 min idle with an item it may take in the queue, of 1160 min watched (longest 149 min, from 07:19); 591 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -235,7 +236,7 @@ Sessions that ended without a landed entry (34 of 34 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $61.01 over 32 landed Iteration entries: $1.91 each, of which builders and architects $1.90 each
+- The Mac: $63.71 over 32 landed Iteration entries: $1.99 each, of which builders and architects $1.99 each
 - The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
