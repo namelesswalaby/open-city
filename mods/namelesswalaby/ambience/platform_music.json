@@ -1,0 +1,9 @@
+{
+  "title": "Music on a metro platform: Laid-back Lounge, played quietly over the hall",
+  "at": {"stations": "metro"},
+  "sound": "sounds/laid_back_lounge.mp3",
+  "gain_db": -16.0,
+  "full_within": 25.0,
+  "reach": 70.0,
+  "where": "under"
+}

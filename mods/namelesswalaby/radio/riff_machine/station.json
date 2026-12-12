@@ -1,0 +1,14 @@
+{
+  "name": "Riff Machine",
+  "dial": 98.3,
+  "about": "Metal and rock made by machine: songs generated with Suno from guitar riffs namelesswalaby wrote.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "source_riff.mp3", "title": "Source Riff", "by": "namelesswalaby, with Suno" },
+    { "file": "family_name.mp3", "title": "Family Name", "by": "namelesswalaby, with Suno", "gain_db": -3.5 },
+    { "file": "i_almost_lost.mp3", "title": "I Almost Lost", "by": "namelesswalaby, with Suno" },
+    { "file": "come_through_the_dry_ground.mp3", "title": "Come Through the Dry Ground", "by": "namelesswalaby, with Suno" },
+    { "file": "came_up_wrong.mp3", "title": "Came Up Wrong", "by": "namelesswalaby, with Suno" }
+  ]
+}

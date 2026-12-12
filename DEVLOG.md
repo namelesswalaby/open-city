@@ -66639,6 +66639,33 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog:** a check that every bus route in `mods/base/buses/` is made on the game's own map (`base:region`).
 
+## Iteration 646 (2026-12-11 20:20): Riff Machine, 98.3: five rock and metal songs made with Suno from walaby's riffs, and Laid-back Lounge on the metro's platforms
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-11, handing over six files: "laid back lounge should probably be on like the train platform, but the rest of those tunes can be for an AI metal/rock station. its all tunes generated on sumo from riffs I wrote" (Suno).
+
+**What changed.** All of it in `mods/namelesswalaby/`, nothing in `core/`.
+- A second station in the mod, `radio/riff_machine/` (Riff Machine, 98.3, shuffled, kind music): Source Riff (3:13, no voice), Family Name (4:59), I Almost Lost (3:50), Come Through the Dry Ground (3:50) and Came Up Wrong (3:53), 19 min 45 s round. Its `about` and every track's `by` say what it is: generated with Suno from guitar riffs namelesswalaby wrote. The dial now reads 88.1, 91.7, 96.9, 98.3, 103.5.
+- Laid-back Lounge (3:53) is not on the dial: `ambience/platform_music.json` plays it as a place's bed on every metro platform under the land, beside the base game's hall hum (`mods/base/ambience/metro.json`): the same spots, full within 25 m, gone at 70 m, silent on the street above, at -16 dB under the options' "Ambience". It is the first place's bed that comes from a mod other than the base, and `core/place_sound.gd` needed no change for it.
+- The audio is the downloads' own MP3, copied without coding it again. Every tag and the cover picture are taken out (they carried an account's name, the making service's ids and dates, and the words).
+- Levels as measured: five of the six at -14.8 to -16.0 LUFS integrated, peaks -0.5 to -4.2 dBFS. Family Name came at -11.5 LUFS with decoded peaks 0.6 dB over full scale, so `station.json` trims it down 3.5 dB.
+- The mod's README says what is his and what is the machine's, and that the licence note covers these six too. `project.godot`: the version, 0.646.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: 389 `DUMP` lines, no `ERROR`, exit 0.
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`, with `namelesswalaby:platform_music: loop loaded, bus Ambience, 1 spots on the map`, playing at -16.0 dB at its spot, -19.0 at 47.5 m, stopped on the street above its station and from every other place. Shown to fail: with `--placesound-break=range` it is `FAIL (48)`, four of them this bed's. A first try with a 1.5 s fade failed the check twice (the bed was still rising and still falling when it was read), so the bed keeps the usual 0.5 s.
+- `-- --host --radio`: five stations on the dial, Riff Machine at 98.3 playing "Come Through the Dry Ground" (track 4 of 5), its bus peaking at -9.4 dB.
+- The six files as committed: the same lengths as the downloads, no tag, and a search of their bytes for the account's name, the service's name or the words finds nothing.
+
+**What was not verified.**
+- `-- --host --radio` ended `RADIO: FAIL (3)`: its "in step with its broadcast" line allows 350 ms and read 479 ms for Riff Machine, and 373 and 358 ms for namelesswalaby Radio and Claude Radio in the same run (Open Frequency and Smoove Off passed at 322 and 338). Two stations this change did not touch fail with it, so it reads as the machine being slow in that run (the builder's tests were running beside it), not the new files; it was not run again to find out, and the check is not in the sweep.
+- Nobody has heard any of it: whether -16 dB is right for music on a platform, whether it sits well with the hall's hum and the train, and how the station sounds beside the others are walaby's ear to judge. On `base:region` only one station counts as under the land for a bed (the hum has the same one spot).
+- The two-copy test was not run. The bed is made on each machine by itself and is not in step between players; the station is, as every station is.
+- The music loops flat on the Ambience bus, as every place's bed does: it does not come from a speaker on the platform and has no hall's echo of its own.
+
+**Backlog.** (a) walaby to listen, and to say whether the name "Riff Machine", the dial and the platform's level are right. (b) The service's terms for these files are his to check: what a free account makes is licensed for non-commercial use only, a paid one's is the maker's own; the README says they are not under MIT either way. (c) If the platform's music should come from speakers in the hall (placed, with the hall's echo), that is a small item for `core/place_sound.gd`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

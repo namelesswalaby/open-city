@@ -20,3 +20,21 @@ The station is a mod of its own, so the base game keeps only music made for it
   `station.json` (`gain_db`), which leaves every peak under -1 dBFS as played. Dusty Roads
   still plays about 4.5 LU under the others: more trim would take its peaks over.
 - To add a song: put the file in `radio/namelesswalaby_radio/` and a line in `station.json`.
+
+# Riff Machine (98.3), and the music on the metro's platforms
+
+A second station in this mod: metal and rock **generated with Suno** from guitar riffs
+namelesswalaby wrote (Source Riff, Family Name, I Almost Lost, Come Through the Dry Ground,
+Came Up Wrong), shuffled. The riffs are his; the performances, voices and words are the
+machine's. A sixth piece made the same way, Laid-back Lounge, is not on the dial: it plays
+quietly on every metro platform under the land (`ambience/platform_music.json`, the same
+kind of file as the base game's places in `mods/base/ambience/`).
+
+The note on the licence above holds for these six as well.
+
+- The files are the downloads' own audio, copied without coding it again, with every tag
+  and the cover picture taken out.
+- Five of the six sit at -14.8 to -16.0 LUFS. Family Name came at -11.5 LUFS with decoded
+  peaks 0.6 dB over full scale, so it is trimmed down 3.5 dB in `station.json`.
+- The platform's music plays at -16 dB under the Ambience level, at full within 25 m of a
+  platform's middle and gone at 70 m, the same reach as the hall's own hum.
