@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 477: (red) The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, `lore`, `portlessons_ ... · the files its item names · since 2026-12-11 19:43
 
 ## Queue for the Mac (Claudia), in order
 
@@ -70,7 +69,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-477. [bea] (red) **The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, `lore`, `portlessons_sound`, `playinfo_guest`** (walaby, 2026-12-11 11:43, to the PC's chat) (as item 476: last green at 36e8695, red in 36e8695..d0ed086; leave any a later sweep has cleared). None traced. Where to look first: `cutlip`'s bus verdicts against Iteration 611 (the bus no longer brushing walkers); `lore` and `portlessons_sound` against the files the drop folder landed that day (talk, posters) and the Mac's own documents; `playinfo_guest` printed no PASS line and its last line was the idle bake's, so see whether the guest ran out of time or stopped; `blaze` on its own log. Find each cause, mend or retire with a DEVLOG line, one small commit a red where the causes differ. Say what is left if the session runs short. **Runs after item 481, not before it** (walaby, 2026-12-11 12:47: "Run 476 and 477 immediately after 481"; his exception to reds before new work, for this evening's play).
 
 
 
