@@ -67113,6 +67113,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** No replacement station planned.
 
+## Windows 254 (2026-12-12 14:45): limit the live title camera to 300 metres
+*Written by Codex, on the PC.*
+
+**What changed.** Following a report of a crash while the desktop was loading or idle, the orbit builds detailed blocks and sets haze out to the lesser of 300 m and the player's view. Hiding it reapplies the current rule, including a host's setting. The rule itself stays untouched. Extended the camera check in tools and documented it.
+
+**Verified.** On the region in Direct3D 12, after 1,500 frames the last process samples went from 3,124 to 2,466 MiB private and 1,537 to 1,317 MiB resident. Separate runs, warm caches can differ. The picture showed the live desktop with 43 squares ready and none waiting, reach and haze 300 m, rule 800 m. Load 389 lines, exit 0. Desktop 8 checks passed. Orbit 6 passed at 800 and 200 m, removing the cap failed the new check. A rendered guest joined on the region. With custom port switches the guest quits when the host leaves. The standard title pair returned to the menu but emitted two script errors on guest teardown.
+
+**Not verified.** Could not reproduce the reported crash here. Its cause, the affected PC and the packaged update remain unverified.
+
+**Backlog.** Guard the two stale disconnect callbacks separately.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"

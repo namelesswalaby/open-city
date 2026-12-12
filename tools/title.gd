@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 4}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6}
 
 
 func run(m: String) -> void:
@@ -76,7 +76,12 @@ func _check_orbit() -> void:
 	var anchors: Array = city._anchor_list()
 	var before := Vector2i(city._up.size(), city._to_build.size())
 	# Headless normally skips drawing. Exercise the same camera without advancing streaming.
+	var play_view := float(Rules.get_value("base:view_distance", 800.0))
+	if "--title-break=reach" in OS.get_cmdline_user_args():
+		desk.config.wallpaper_camera.erase("view_limit_m")
 	desk._start_view()
+	_say(city.shell_within == minf(play_view, 300.0) and (not main.haze or main.haze.view == city.shell_within)
+			and Rules.get_value("base:view_distance", 800.0) == play_view, "title limits streaming without changing the rule")
 	var cam: Camera3D = desk.camera
 	if "--title-break=orbit" in OS.get_cmdline_user_args():
 		desk.background.show()
@@ -93,6 +98,7 @@ func _check_orbit() -> void:
 	main._host_solo()
 	await _wait(1.0)
 	_say(main.in_game and desk.camera == null and not is_instance_valid(cam), "solo releases the title camera")
+	_say(city.shell_within == play_view and (not main.haze or main.haze.view == play_view), "play restores the selected view distance")
 
 
 func _desktop() -> void:

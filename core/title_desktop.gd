@@ -21,7 +21,7 @@ var _centre := Vector3.ZERO
 var _orbit_data: Dictionary
 
 
-# The city's existing spawn anchor owns streaming. The camera only reads the map.
+# Keep the spawn anchor. The orbit needs fewer detailed blocks than driving does.
 func _start_view() -> void:
 	if main.in_game or not visible or camera != null:
 		return
@@ -33,6 +33,10 @@ func _start_view() -> void:
 	_centre = main.city.ground(Vector3(at[0], 0, at[2]))
 	camera = Camera3D.new()
 	camera.name = "DesktopCamera"
+	var reach := minf(main.city.shell_within, float(_orbit_data.get("view_limit_m", main.city.shell_within)))
+	main.city.set_view_distance(reach)
+	if main.haze:
+		main.haze.set_view(main.city.shell_within)
 	camera.fov = clampf(_orbit_data.get("fov", 62.0), 1.0, 179.0)
 	main.add_child(camera)
 	_orbit(0.0)
@@ -53,6 +57,8 @@ func _stop_view() -> void:
 			camera.clear_current()
 		camera.queue_free()
 		camera = null
+		# A joining player may already have received a different host rule.
+		main._apply_rule("base:view_distance", Rules.get_value("base:view_distance", 800.0))
 
 
 
