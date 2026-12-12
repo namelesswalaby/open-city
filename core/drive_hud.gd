@@ -40,7 +40,7 @@ const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 const PER := {"km/h": 3.6, "mph": 2.236936}
 const DEFAULTS := {"units": "km/h", "h": "end", "needle_top_kmh": 200.0, "font_size": 15, "speed_size": 30,
-	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "still_kmh": 1.5, "radio_action": "radio_next",
+	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "bar_linger": 5.0, "bar_fade": 0.6, "still_kmh": 1.5, "radio_action": "radio_next",
 	"colours": {"text": "#ffffff", "dim": "#ffffff8c", "back": "#0d0f1499", "needle": "#ffd866", "needle_back": "#ffffff24",
 		"health": "#6cd06a", "health_low": "#ff5a4a", "hand_on": "#ff5a4a", "hand_off": "#ffffff30", "fire": "#ff7a2a"},
 	"words": {"health": "CAR", "hand": "(P)", "fire": "ON FIRE: GET OUT", "smoke": "SMOKING", "radio_off": "Radio off",
@@ -70,6 +70,11 @@ var _key_for := ""                  # the markup the key box was drawn for
 var _rev := {}                      # the gearbox's state for the car shown (CarSound.rev)
 var _top_ms := 55.0
 var _gears := true
+var bar_wanted := false            # (for tests) the health bar means something now (item 457)
+var bar_shown := 0.0               # (for tests) how much of the health bar is seen, 0 gone to 1 full
+var _health_row: HBoxContainer
+var _bar_quiet := 1.0e9            # seconds since the health bar last meant something
+var _bar_last := -1.0              # the health last frame (a fall is a hit)
 var _broken := false               # `-- --drivehud-break`: the speed shown in m/s, labelled as km/h (tools/drivehud.gd D2 must FAIL)
 
 
@@ -193,6 +198,10 @@ func _make(car: Node) -> void:
 	hrow.add_child(_health)
 	hrow.visible = _on("health")
 	stack.add_child(hrow)
+	_health_row = hrow
+	_bar_quiet = 1.0e9             # a whole vehicle's bar starts hidden; a damaged one's comes in on the first frame
+	_bar_last = -1.0
+	bar_shown = 0.0
 	_warn = Ui.label("", Ui.SMALL, _colour("fire"))
 	_warn.hide()
 	stack.add_child(_warn)
@@ -294,6 +303,7 @@ func _refresh(car: Node, delta: float) -> void:
 	_needle.value = read["needle"]
 	_health.value = health
 	_health.colour = _colour("health_low" if health <= float(conf["low_at"]) else "health")
+	_bar_seen(health, warn, delta)
 	_warn.visible = warn != ""
 	_warn.text = str(conf["words"].get(warn, "")) if warn != "" else ""
 	_hand.add_theme_color_override("font_color", _colour("hand_on" if hand else "hand_off"))
@@ -307,3 +317,23 @@ func _refresh(car: Node, delta: float) -> void:
 			var line := Ui.line(key, Ui.SMALL)
 			Ui.hush(line)
 			_key_box.add_child(line)
+
+
+## Whether the health bar is seen (item 457), by the player's option "HUD bars": Always, Off,
+## or Auto: hidden while the vehicle is whole in ordinary travel; in on a hit, a fault (smoke,
+## fire) or getting into a damaged one; it stays while damaged, and fades "bar_linger" seconds
+## after it is whole again (over "bar_fade" seconds).
+func _bar_seen(health: float, warn: String, delta: float) -> void:
+	var mode := Options.hud_bars
+	var hit := _bar_last >= 0.0 and health < _bar_last - 0.0005
+	_bar_last = health
+	var whole := health >= 0.999 and warn == ""
+	bar_wanted = mode == "always" or (mode == "auto" and (not whole or hit))
+	_bar_quiet = 0.0 if bar_wanted else _bar_quiet + delta
+	var on := mode != "off" and _bar_quiet <= float(conf["bar_linger"])
+	var secs := 0.2 if on else float(conf["bar_fade"])
+	bar_shown = move_toward(bar_shown, 1.0 if on else 0.0, delta / maxf(secs, 0.001))
+	read["bar_shown"] = bar_shown
+	if _health_row != null:
+		_health_row.modulate.a = bar_shown
+		_health_row.visible = _on("health") and bar_shown > 0.0

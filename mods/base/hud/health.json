@@ -1,6 +1,6 @@
 {
-  "about": "When the health bar is seen (core/combat.gd, HEALTH_HUD; item 193: a guest could not find their health on foot; item 231: a first player, \"I can't see my health\", so the base game shows it always). show_health_bar: true always, false never, \"relevant\" while it means something (hurt, dead, or in combat: fists or a weapon out, or a fight forced on you). Once it stops meaning anything it stays 'linger' seconds and fades over 'fade' seconds.",
-  "show_health_bar": true,
+  "about": "When the health bar is seen (core/combat.gd, HEALTH_HUD; item 193: a guest could not find their health on foot; item 231: a first player, \"I can't see my health\", so the base game showed it always; item 457, walaby's Wave 2: \"relevant\" again, now that harm, healing and wanted heat bring it in too, and the player's option HUD bars, Auto / Always / Off, has the last word). show_health_bar: true always, false never, \"relevant\" while it means something (hurt, dead, harmed or healed this moment, wanted by the police, or in combat: fists or a weapon out, or a fight forced on you; it never fades while under full health). Once it stops meaning anything it stays 'linger' seconds and fades over 'fade' seconds.",
+  "show_health_bar": "relevant",
   "linger": 3.0,
   "fade": 0.6
 }

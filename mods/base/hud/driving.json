@@ -7,6 +7,8 @@
   "needle_size": [170, 8],
   "health_size": [170, 6],
   "low_at": 0.3,
+  "bar_linger": 5.0,
+  "bar_fade": 0.6,
   "still_kmh": 1.5,
   "radio_action": "radio_next",
   "colours": {

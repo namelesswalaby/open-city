@@ -66749,6 +66749,47 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 
 **Backlog:** section 13 part B (traits and mood on the card, in words), D (regard between residents and `knew_again`, after Job 11). Maybe join kept thoughts to the mood a person comes back with.
 
+## Iteration 650 (2026-12-11 21:04): the health and vehicle bars hide themselves (item 457, item 435 part 1)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Part 1 of walaby's item 435, from Wave 2 (2026-12-11 04:39). The stage lock is lifted for it. Part 2, the tap-to-pin card, landed as Iteration 608. A new option, **HUD bars: Auto / Always / Off**, defaults to Auto. It is in the options menu and saved as `hud/bars`.
+- `core/options.gd`: `hud_bars`, `HUD_BARS`, `set_hud_bars`, and a "HUD bars" pick, which is put back by reset.
+- `core/combat.gd`, the player's health:
+  - `health_mode_now()`: Always and Off override the file. Auto follows `hud/health.json`.
+  - On Auto, the bar now also comes in on harm or healing (any change in health this frame) and on wanted heat (`Net.shared.heat`). This is on top of hurt, dead and combat.
+  - It never fades while under full health. Once nothing holds it, it lingers 3 s and fades.
+  - The bar is built or taken off as the option changes, every frame. `show_health_bar` is split into `_build_health_bar`.
+- `mods/base/hud/health.json`: `show_health_bar` goes from `true` (always, item 231) back to `"relevant"`. The item asks for Auto as the default, and harm, healing and heat now bring the bar in.
+- `core/drive_hud.gd`, the vehicle's or aircraft's bar (`_bar_seen`):
+  - On Auto, it is hidden while the vehicle is whole and nothing is wrong. It comes in on a hit (health falls), a fault (smoke or fire) or getting into a damaged vehicle.
+  - It stays while the vehicle is damaged. It fades `bar_linger` seconds after it is whole again, over `bar_fade` seconds.
+  - Always and Off do what they say.
+  - `mods/base/hud/driving.json`: `bar_linger` 5.0, `bar_fade` 0.6.
+  - A vehicle's smoke is worked out from its health, so a fault at full health does not happen in the base game yet. The warning is counted anyway, for a mod's fault.
+
+**Checks.**
+- New: `tools/hudbars.gd`, `hudbars` in `tools/sweep.json` (headless, 12 verdicts).
+  - H1 to H7 cover the health bar: hidden at full and calm; harm; still seen 6 s on at 60%; healed, seen and then gone; fists up; wanted, until the heat and the chase's forced combat end; Always, Off (no bar though hurt) and back to Auto.
+  - V1 to V5 cover the vehicle's bar: a whole sedan's bar is hidden getting in and driving; a hit, still seen 6 s on; mended whole, seen at 3 s and gone after 5 s and the fade; into a damaged car, seen at once; Off hides it on a damaged car, and Always shows it on a whole one.
+  - The made fault `--hudbars-break` lets the health bar fade while hurt. H3 FAILS with it (shown 0.00).
+  - The first run failed H6 because a chase forces 30 s of combat (`_hands_step`), which keeps the bar up by itself. That is right in play, so the test now ends the forced combat too. V5 read a 0.6 s fade at 0.5 s; it now waits 1 s.
+- Changed for the new default: `tools/regen.gd` ("bar") and `tools/ui.gd` expected the base game's mode to be `always`. They now expect `relevant`. Each is as strict as before, aimed at the new default; `hudbars` checks when the bar is seen.
+
+**Verified (on the Mac):**
+- `python3 tools/check.py load hudbars`: PASS (`fixed=311`).
+- `regen`, `firstminutes`, `drivehud` and `hudfocus`: all PASS.
+- `hudbars` with its made fault: FAIL, as it should.
+- `options` FAILS on sound players with no mixer bus, in `core/perimeter.gd:511` and `core/police.gd:1773`. Neither file is touched here: that red was already there.
+
+**Not verified:**
+- `tools/ui.gd` needs a window and was not run.
+- The flying HUD (`core/flight_view.gd`) has no health bar of its own. An aircraft's bar is the driving HUD's, so it is covered by the same code, but no aircraft was tested.
+- A guest's bars were not tested. Both bars read only what the guest's machine already has: its own health, the shared heat, and the car's shared health.
+- The look and feel are walaby's to judge on the PC. Hiding the vehicle's row makes the driving panel shorter, so it moves when the bar comes in.
+
+**Backlog:** the `options` red above (perimeter and police sounds need a bus).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

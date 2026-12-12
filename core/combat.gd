@@ -134,6 +134,7 @@ const Look := preload("res://core/look.gd")
 const Movement := preload("res://core/movement.gd")
 const Ui := preload("res://core/ui.gd")
 const Controls := preload("res://core/controls.gd")
+const Options := preload("res://core/options.gd")
 
 var main: Node
 var weapons: Dictionary = {}       # "mod:name" -> weapon data
@@ -193,8 +194,9 @@ var _hud_health := -1
 var health_bar_on := false         # hud/health.json "show_health_bar" is not false: the health bar is built (whether it is seen: health_mode)
 ## When the health bar is seen (item 193: a guest could not find their health on foot):
 ## hud/health.json "show_health_bar" true is always, false never, and "relevant" (the base
-## game's) while it means something: hurt, dead, or in combat (fists or a weapon out, or a
-## fight forced on them). Once it stops meaning anything it stays "linger" seconds, then fades
+## game's) while it means something: hurt, dead, harmed or healed this moment, wanted by the
+## police, or in combat (fists or a weapon out, or a fight forced on them). The player's option
+## "HUD bars" (Options.hud_bars, item 457) overrides it: Always or Off. Once it stops meaning anything it stays "linger" seconds, then fades
 ## over "fade" seconds, as the rest of the HUD does (core/hud_focus.gd).
 const HEALTH_HUD := {"show_health_bar": "relevant", "linger": 3.0, "fade": 0.6}
 var health_conf: Dictionary = HEALTH_HUD.duplicate()
@@ -203,6 +205,8 @@ var health_wanted := false         # (for tests) the bar means something now
 var health_shown := 0.0            # (for tests) how much of the bar is seen, 0 gone to 1 full
 var _health_quiet := 1.0e9         # seconds since the bar last meant something (a new player at full health: long ago)
 var _health_read := false
+var _health_last := -1.0           # the health last frame: a change (harm or healing) brings the bar in (item 457)
+static var BARS_BREAK := OS.get_cmdline_user_args().has("--hudbars-break")     # made fault: on Auto the bar fades while still hurt; tools/hudbars.gd must FAIL
 static var HEALTH_OLD := OS.get_cmdline_user_args().has("--healthbar-break")     # made fault: the bar as before item 193 (never on foot); tools/first_minutes.gd must FAIL
 var _back_label: Label             # dead: how to come back, in the middle of the screen
 var _dead_since := -1              # when this machine saw its own player die (ms), -1 alive
@@ -1894,6 +1898,21 @@ func show_health_bar(on: bool) -> void:
 		health_mode = "always"       # (a script mod's call: on means seen)
 	elif not on:
 		health_mode = "never"
+	_build_health_bar(on)
+
+
+## The player's option "HUD bars" (core/options.gd, item 457) over the file's: Always is
+## "always", Off is "never", and Auto is what hud/health.json (or a script mod) says.
+func health_mode_now() -> String:
+	match Options.hud_bars:
+		"always":
+			return "always"
+		"off":
+			return "never"
+	return health_mode
+
+
+func _build_health_bar(on: bool) -> void:
 	if on and _health_bar == null:
 		_health_bar = main.vital("HEALTH", 100, 8, Ui.TEXT)
 		_health_bar.name = "HealthBar"
@@ -1924,6 +1943,10 @@ func _health_hud(delta: float) -> void:
 	if not _health_read:
 		_health_read = true
 		_read_health_hud()
+	var mode := health_mode_now()
+	var built := _health_bar != null and is_instance_valid(_health_bar)
+	if built != (mode != "never"):
+		_build_health_bar(mode != "never")
 	if _health_bar == null or not is_instance_valid(_health_bar):
 		health_wanted = false
 		health_shown = 0.0
@@ -1936,8 +1959,11 @@ func _health_hud(delta: float) -> void:
 		_health_bar.colour = Ui.WARN if hp <= 30 else Ui.TEXT
 		_health_label.text = str(hp) if hp > 0 else "DEAD"
 		_health_label.add_theme_color_override("font_color", Ui.WARN if hp <= 30 else Ui.TEXT)
-	var hurt := left < max_health() - 0.5
-	health_wanted = health_mode == "always" or (health_mode == "relevant" and (hurt or bool(me.get("dead")) or armed_of(me.peer_id)))
+	var hurt := left < max_health() - 0.5 and not BARS_BREAK
+	var changed := _health_last >= 0.0 and absf(left - _health_last) > 0.01      # harm or healing, this frame
+	_health_last = left
+	var heat := int(Net.shared.get("heat", {}).get(me.peer_id, 0)) > 0          # wanted by the police
+	health_wanted = mode == "always" or (mode == "relevant" and (hurt or changed or heat or bool(me.get("dead")) or armed_of(me.peer_id)))
 	_health_quiet = 0.0 if health_wanted else _health_quiet + delta
 	var on := _health_quiet <= float(health_conf.get("linger", 3.0))
 	var secs := 0.2 if on else float(health_conf.get("fade", 0.6))

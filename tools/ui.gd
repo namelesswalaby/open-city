@@ -117,11 +117,11 @@ func run(m: Node) -> void:
 
 	# --- the health, the weapons and the wanted line follow the game ---
 	var combat: Node = main.combat
-	# The health bar is always seen in the base game (hud/health.json, item 231); a mod may show it only when relevant.
-	var bar_off: bool = combat.health_mode == "always"      # (item 231: always seen; tools/first_minutes.gd checks "relevant", the choice a mod may make)
+	# The base game's health bar is seen while it means something (hud/health.json, item 457; tools/hudbars.gd checks when).
+	var bar_off: bool = combat.health_mode == "relevant"
 	combat.show_health_bar(true)
 	await _wait(0.3)
-	_say(bar_off and combat._health_bar != null and combat._health_bar.is_inside_tree(), "the health bar is always seen, as the base game has it (%s), and on once a mod turns it on" % bar_off)
+	_say(bar_off and combat._health_bar != null and combat._health_bar.is_inside_tree(), "the health bar is seen while relevant, as the base game has it (%s), and on once a mod turns it on" % bar_off)
 	var full: String = combat._health_label.text
 	var full_bar: float = combat._health_bar.value
 	combat.health[me.peer_id] = 25.0

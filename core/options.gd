@@ -49,6 +49,10 @@ extends PanelContainer
 ## "speed_unit": the driving HUD's speed (core/drive_hud.gd), "km/h" or "mph"; "" = what
 ## hud/driving.json says.
 ##
+## "hud_bars" (item 457): when the player's health bar and the vehicle's bar are seen, "auto"
+## (they hide while they say nothing: whole and calm), "always" or "off". core/combat.gd and
+## core/drive_hud.gd read it every frame, so a change shows at once.
+##
 ## "flashes": how lightning lights the world on this machine (core/lightning.gd), "full", "soft"
 ## or "off": flashing light harms some people, and a look is each player's to turn down.
 ##
@@ -77,6 +81,7 @@ const LEAST := -41.0
 const MOST := 6.0
 const PATH := "user://options.cfg"
 const FLASHES := ["full", "soft", "off"]
+const HUD_BARS := ["auto", "always", "off"]
 const TEXT_SIZES := {"small": 0.92, "normal": 1.0, "large": 1.3, "larger": 1.6}
 const TEXT_NAMES := ["small", "normal", "large", "larger"]
 const WINDOWS := ["windowed", "maximized", "fullscreen"]
@@ -121,6 +126,7 @@ static var pad_light := true             # a light bar shows the wanted level
 static var pad_kind := ""                # draw this kind of pad's buttons ("" = the pad in use)
 static var run_toggle := false           # the run key switches running on and off instead of being held
 static var speed_unit := ""              # the driving HUD's speed: "km/h", "mph", "" = the HUD file's
+static var hud_bars := "auto"            # HUD_BARS: the health and vehicle bars hide themselves, are always seen, or never
 static var flashes := "full"             # lightning's flash: "full", "soft", "off" (core/lightning.gd)
 static var play_log := OS.is_debug_build()   # write the play log (core/play_info.gd)
 static var text_size := "normal"         # TEXT_SIZES: how big menus, cards and the HUD are drawn
@@ -141,6 +147,7 @@ var _light_box: CheckBox
 var _run_box: CheckBox
 var _mph_box: CheckBox
 var _flash_pick: OptionButton
+var _bars_pick: OptionButton             # "HUD bars" (item 457)
 var _text_pick: OptionButton             # "Text size" (item 216)
 var _window_pick: OptionButton           # "Window"
 var _log_box: CheckBox
@@ -174,6 +181,7 @@ static func start(use_file: bool) -> void:
 	pad_kind = ""
 	run_toggle = false
 	speed_unit = ""
+	hud_bars = "auto"
 	flashes = "full"
 	play_log = OS.is_debug_build()
 	text_size = "normal"
@@ -223,6 +231,9 @@ static func start(use_file: bool) -> void:
 			speed_unit = _text(file, "hud", "speed_unit", "")
 			if not speed_unit in ["", "km/h", "mph"]:
 				speed_unit = ""
+			hud_bars = _text(file, "hud", "bars", "auto")
+			if not hud_bars in HUD_BARS:
+				hud_bars = "auto"
 			flashes = _text(file, "look", "flashes", "full")
 			if not flashes in FLASHES:
 				flashes = "full"
@@ -349,6 +360,7 @@ static func save() -> void:
 	file.set_value("pad", "kind", pad_kind)
 	file.set_value("controls", "run_toggle", run_toggle)
 	file.set_value("hud", "speed_unit", speed_unit)
+	file.set_value("hud", "bars", hud_bars)
 	file.set_value("look", "flashes", flashes)
 	file.set_value("debug", "play_log", play_log)
 	file.set_value("look", "text_size", text_size)
@@ -449,6 +461,13 @@ static func set_play_log(on: bool, write: bool = true) -> void:
 
 
 ## Lightning's flash on this machine: "full", "soft" or "off".
+## When the health and vehicle bars are seen: "auto", "always" or "off" (HUD_BARS).
+static func set_hud_bars(how: String, write: bool = true) -> void:
+	hud_bars = how if how in HUD_BARS else "auto"
+	if write:
+		save()
+
+
 static func set_flashes(how: String, write: bool = true) -> void:
 	flashes = how if how in FLASHES else "full"
 	if write:
@@ -667,6 +686,8 @@ func _ready() -> void:
 	_flash_pick.item_selected.connect(func(i: int): set_flashes(FLASHES[i]))
 	flash_row.add_child(_flash_pick)
 	list.add_child(flash_row)
+	_bars_pick = _pick_row(list, "HUD bars", ["Auto", "Always", "Off"],
+		func(i: int): set_hud_bars(HUD_BARS[i]))
 	_text_pick = _pick_row(list, "Text size", ["Small", "Normal", "Large", "Larger"],
 		func(i: int): set_text_size(TEXT_NAMES[i]))
 	_window_pick = _pick_row(list, "Window", ["Windowed", "Maximized", "Full screen"],
@@ -832,6 +853,7 @@ static func as_shipped() -> void:
 	set_run_toggle(false, false)
 	set_speed_unit("", false)
 	set_flashes("full", false)
+	set_hud_bars("auto", false)
 	set_play_log(OS.is_debug_build(), false)
 	set_text_size("normal", false)
 	hints_on = true
@@ -885,6 +907,8 @@ func refresh() -> void:
 		_mph_box.set_pressed_no_signal(speed_unit == "mph")
 	if _flash_pick != null:
 		_flash_pick.select(FLASHES.find(flashes))
+	if _bars_pick != null:
+		_bars_pick.select(HUD_BARS.find(hud_bars))
 	if _text_pick != null:
 		_text_pick.select(TEXT_NAMES.find(text_size))
 	if _window_pick != null:
