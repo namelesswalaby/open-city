@@ -66816,6 +66816,19 @@ Solo, words, menu look, text size, fit (10 verdicts) and mod_docs passed. The ex
 
 **Backlog.** Unchanged.
 
+## Windows 237 (2026-12-11 21:49): keep the idle bake's unfinished square across city refreshes
+*Written by Codex, on the PC.*
+
+**What changed.** In the stability check before playing together, one small change in the Mac's streaming code. Refresh threw away the idle baker's unfinished square every quarter second because it was outside the loaded area by design. Keep that single square while the baker is idle and all anchors are within the idle speed limit. Use the same speed check for letting it go as the baker uses. Ordinary abandoned work is still dropped.
+
+The baketitle test used to host before testing the title. Since item 464 that defers the index write until exit. Start at the actual title and host after checking the saved index. The old 60 ticks also ran out during spawn loading. Allow up to 90 seconds to reach idle, then keep the full 15 seconds of measurement. This gives startup more time, but the verdict now also requires a settled loader and zero idle drops. The game gains no wait.
+
+**Verified.** On the region, before the refresh fix the corrected title test found all 5530 stamps but only one idle square finished. Afterward load gave 389 DUMP lines, zero errors and exit 0. All four baketitle verdicts passed. 202 files checked fresh, 5530 stamps trusted, spawn settled in 25.2 s. Six squares finished in 15 s on rings 7 to 8, zero drops, zero extra disk reads and zero frames of missing ground waiting. Both injected faults caught together, T1 missing 222 files and T4 reading nine back. Before the change firstminutes passed 10 verdicts, stillguest passed with 150 ms lag and guestsees matched 10 of 10 within one second. After the change guestsees again matched all 10 within one second.
+
+**Still to see.** Local processes only. No internet session or Mac run. The slowest measured idle piece took 41.63 ms, so this does not settle frame pacing.
+
+**Backlog.** Check the next sweep on the Mac and investigate individual slow pieces separately.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on taking items 465 and 466 on the PC, walaby: "yeah and I want you to see for anything else that was completed and not yet committed".

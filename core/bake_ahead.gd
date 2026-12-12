@@ -267,6 +267,13 @@ func _say(text: String) -> void:
 	label.text = text
 
 
+func can_idle(shells: Array) -> bool:
+	for sh: Array in shells:
+		if float(sh[2]) > float(city.stream.get("idle_speed", 6.0)):
+			return false
+	return true
+
+
 ## The third way: called by the loader's _work when it found nothing to do this frame, with the
 ## ceiling's usec. One piece, or nothing. True if it did something.
 func idle(left: int) -> bool:
@@ -275,13 +282,11 @@ func idle(left: int) -> bool:
 	if not city._to_free.is_empty():
 		return false
 	var shells: Array = city._shells(city._anchor_list())
-	for sh: Array in shells:
-		if float(sh[2]) > float(city.stream.get("idle_speed", 6.0)):
-			# Somebody is moving: a square of ours half built is let go at once (a few pieces lost),
-			# so that the loader never meets it half built in its path.
-			if mine != Vector2i.MAX and city.cell_at(mine).has("building"):
-				city._drop_build(mine)
-			return false
+	if not can_idle(shells):
+		# Let go of the unfinished square before the loader reaches it.
+		if mine != Vector2i.MAX and city.cell_at(mine).has("building"):
+			city._drop_build(mine)
+		return false
 	var a := Time.get_ticks_usec()
 	var did := ""
 	if stage != "idle":

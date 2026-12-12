@@ -10,7 +10,7 @@ extends Node
 ##                            the shares side by side, then --bake-part=1/1, the warm pass, which
 ##                            writes the index and says the cache's size). --bake-fault=part: each
 ##                            share leaves out its last square (tools/bake.py must FAIL).
-##             --bake-only=title  the bake on the title screen and when idle (core/bake_ahead.gd;
+##             --bake-only=title  omit --host, this check hosts after the title bake (core/bake_ahead.gd;
 ##                            T1 to T4, on a cache of its own); --bake-fault=title must FAIL T1.
 ##
 ## K0, the measure (section 2 and 9). Sixty squares of every kind (the roundabouts, avenue
@@ -102,8 +102,10 @@ func run(m: Node) -> void:
 			part_fault = a.get_slice("=", 1)
 		elif a.begins_with("--bake-part="):
 			part = a.get_slice("=", 1)
-	while not main.in_game or main.local_player() == null:
-		await get_tree().physics_frame
+	# T1 and T2 need the real title. In play the index is deliberately deferred until exit.
+	if only != "title":
+		while not main.in_game or main.local_player() == null:
+			await get_tree().physics_frame
 	city = main.city
 	city.stream["keep_mb"] = 0.0         # (item 381: these checks take squares down to build them again from their files; kept in memory, they would come back without either)
 	if part != "":
@@ -113,8 +115,17 @@ func run(m: Node) -> void:
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:pedestrians", 0)
-	for i in 30:
-		await get_tree().physics_frame
+	if only == "title":
+		if main.in_game:
+			push_error("Run --bake-only=title without --host. It starts its own host after T2.")
+			get_tree().quit(1)
+			return
+		if city.bake_ahead != null:
+			city.bake_ahead.set_process(false)  # _title advances the same work in measured steps
+		await get_tree().process_frame
+	else:
+		for i in 30:
+			await get_tree().physics_frame
 	_logger = Counter.new()
 	OS.add_logger(_logger)
 	city.bake = false                     # (every square this tool builds is built live: K1 compares a file with the live build, never a file with a file; the batches still keep their places)
@@ -1127,13 +1138,24 @@ func _title() -> void:
 	_verdict("T2 the title's index", Baked.index_trusted() and missing == 0 and int(ahead.stats["stamped"]) == kept.size(),
 		"read again: %s; %d squares in the kept set, %d stamps worked out on the title, %d missing from the index" % ["trusted" if Baked.index_trusted() else "NOT trusted", kept.size(), ahead.stats["stamped"], missing])
 	# T3: the player standing; the loader runs as in play.
+	ahead.set_process(true)
+	main._host()
 	var me: Node3D = main.local_player()
-	for f in 60:
-		await get_tree().physics_frame
+	if me == null:
+		_verdict("T3 the idle bake", false, "host did not start")
+		return
 	var cap := 8                              # (item 442: the disc reaches ring 6 here; the default, 10, is reached in about 15 s, so the check's own cap is nearer)
 	var old_rings = city.stream.get("idle_rings", 0.0)
 	city.stream["idle_rings"] = cap
+	# A fixed number of physics ticks can expire while the spawn is still streaming.
+	var start := Time.get_ticks_msec()
+	while not city.idle() and Time.get_ticks_msec() - start < 90000:
+		await get_tree().physics_frame
+	print("BAKE spawn: idle=", city.idle(), " after ", Time.get_ticks_msec() - start,
+		" ms, queued ", city._to_build.size(), " waking ", city._to_wake.size(), " freeing ", city._to_free.size())
+	var settled: bool = city.idle()
 	var reads0: int = Baked.reads
+	var dropped := int(ahead.stats.get("idle_dropped", 0))
 	var before: int = int(ahead.stats["idle_baked"])
 	var waits := 0
 	var t0 := Time.get_ticks_msec()
@@ -1157,7 +1179,9 @@ func _title() -> void:
 	var furthest := 0
 	for k: Vector2i in got:
 		furthest = maxi(furthest, ring.call(k))
-	_verdict("T3 the idle bake", int(ahead.stats["idle_baked"]) > before and inside.is_empty() and stale.is_empty() and outward and waits == 0,
+	dropped = int(ahead.stats.get("idle_dropped", 0)) - dropped
+	print("BAKE idle: dropped ", dropped, " while standing, ring ", ahead._ring, ", in progress ", ahead.mine)
+	_verdict("T3 the idle bake", settled and dropped == 0 and int(ahead.stats["idle_baked"]) > before and inside.is_empty() and stale.is_empty() and outward and waits == 0,
 		"in 15 s standing: %d squares baked (%d pieces, %d checked fresh; the slowest piece %.2f ms, %s), %d inside the disc, %d not fresh, the first on ring %d and the last on ring %d, %d frames the loader's missing ground waited" % [got.size(), ahead.stats["idle_pieces"], ahead.stats["idle_fresh"], ahead.stats["idle_most"], ahead.stats["idle_most_at"], inside.size(), stale.size(), ring.call(got[0]) if not got.is_empty() else -1, ring.call(got.back()) if not got.is_empty() else -1, waits])
 	# T4 (item 442; walaby's play of 0.593: 541 far squares built standing still): standing, the idle
 	# bake stays inside STREAM.idle_rings of the player, and reads no file back off the disk.

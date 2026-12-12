@@ -1469,6 +1469,10 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 				if share <= float(stream["late_share"]) and at[4] > 5.0:     # (a standing player waiting for his disc to fill is not the loader falling behind)
 					late_now[k] = _waiting_since.get(k, now)
 			elif cell.has("building"):
+				# This one square is deliberately outside the loaded area. A refresh
+				# must not throw away its progress every quarter second at rest.
+				if bake_ahead != null and bake_ahead.mine == k and bake_ahead.stage == "idle" and bake_ahead.can_idle(shells):
+					continue
 				_drop_build(k)
 		elif past > SHELL_KEEP:
 			_unload(k)
