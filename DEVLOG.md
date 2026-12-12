@@ -66929,6 +66929,29 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Keep the host recorder failure open. Compare the guest line on real hardware during another dropout. This does not establish what reached the speakers or explain sustained low fps.
 
+## Iteration 653 (2026-12-12 03:14): Low Light, 100.7, a fourth station of walaby's Suno tunes (electronic, trip hop, a bossa nova); three more on Riff Machine and four on Steel & Dust
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-12, handing over thirteen more files with a genre for each (electronic, western, country, chill, metal, bossa, industrial, trip hop) and no word on where they go. Claudia placed them by genre on the dial; which song sits on which station is one line to move.
+
+**What changed.** All of it in `mods/namelesswalaby/radio/`, nothing in `core/`.
+- A fourth station, `low_light/` (Low Light, 100.7, shuffled, kind music), six songs, 22 min 31 s round: Rounded Sub-Bass (electronic), Uneasy Brew (chill), Longing for Pistachios, Spy-film Tension and Spy Film Noir (trip hop), and Rio Afternoon (bossa nova, put here because a place takes one loop and the pub has its own already).
+- Riff Machine (98.3) gains That First Fall and Measured Rise (metal) and Neon Shadows (industrial): eight songs now, and its `about` says industrial too.
+- Steel & Dust (94.5) gains Dus Counterline and Western Lead Guitar (western), Coffee Shop Country and Kangaroo, Slow Down (country): six songs now, and its `about` says "country and western" and no longer "instrumentals" (one of the new ones is sung).
+- The audio is the downloads' own MP3, copied without coding it again, every tag and the cover picture taken out. Levels as measured: -13.9 to -16.2 LUFS integrated, peaks -2.4 to -5.3 dBFS, so only Uneasy Brew (-13.9) is trimmed, down 1 dB.
+- The dial now reads 88.1, 91.7, 94.5, 96.9, 98.3, 100.7, 103.5. The mod's README has a section for the batch. `project.godot`: the version, 0.653.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: 389 `DUMP` lines, no `ERROR`, exit 0; its log reads `SYNC radio: 7 stations`.
+- `-- --host --radio`: `RADIO: PASS`, seven stations on the dial; Steel & Dust (track 2 of 6), Riff Machine (track 3 of 8) and Low Light ("Longing for Pistachios", track 3 of 6) each playing in step, never more than 211, 222 and 302 ms from the broadcast, buses peaking at -9.1 to -12.4 dB.
+- The thirteen files as committed: no tag, the same audio as the downloads. A search of their bytes for the account's name and the words finds nothing; the service's four letters turn up once, by chance, in the middle of one file's audio frames (Western Lead Guitar, 1.16 MB in), not in a tag.
+- No new check: the stations are read by the checks that read every station, and those were not shown to fail again here.
+
+**What was not verified.** Nobody has heard any of it, and Claudia cannot: the sorting is by the genre walaby gave each song, not by ear, so whether industrial belongs beside the metal, or a bossa nova beside the trip hop, is his to say. The check played one track a station, not each new file to its end. The two-copy test was not run.
+
+**Backlog.** (a) walaby to listen and move what sits wrong; the names "Low Light", "Steel & Dust" and "Riff Machine" and their dials are still Claudia's picks. (b) Places that could take a loop of their own, if he would rather hear some of these in the world than on the dial (a place's bed holds one loop; a list of several is a small item for `core/place_sound.gd`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.

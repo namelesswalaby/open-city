@@ -1,0 +1,15 @@
+{
+  "name": "Low Light",
+  "dial": 100.7,
+  "about": "Late and slow, made by machine: electronic, trip hop and a bossa nova generated with Suno from riffs namelesswalaby wrote.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "rounded_sub_bass.mp3", "title": "Rounded Sub-Bass", "by": "namelesswalaby, with Suno" },
+    { "file": "uneasy_brew.mp3", "title": "Uneasy Brew", "by": "namelesswalaby, with Suno", "gain_db": -1.0 },
+    { "file": "longing_for_pistachios.mp3", "title": "Longing for Pistachios", "by": "namelesswalaby, with Suno" },
+    { "file": "spy_film_tension.mp3", "title": "Spy-film Tension", "by": "namelesswalaby, with Suno" },
+    { "file": "spy_film_noir.mp3", "title": "Spy Film Noir", "by": "namelesswalaby, with Suno" },
+    { "file": "rio_afternoon.mp3", "title": "Rio Afternoon", "by": "namelesswalaby, with Suno" }
+  ]
+}

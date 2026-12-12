@@ -1,11 +1,15 @@
 {
   "name": "Steel & Dust",
   "dial": 94.5,
-  "about": "Country made by machine: instrumentals generated with Suno from guitar riffs namelesswalaby wrote.",
+  "about": "Country and western made by machine: songs generated with Suno from guitar riffs namelesswalaby wrote.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
     { "file": "low_b_shuffle.mp3", "title": "Low-B Shuffle", "by": "namelesswalaby, with Suno", "gain_db": -2.0 },
-    { "file": "pedal_steel_shuffle.mp3", "title": "Pedal Steel Shuffle", "by": "namelesswalaby, with Suno", "gain_db": -4.0 }
+    { "file": "pedal_steel_shuffle.mp3", "title": "Pedal Steel Shuffle", "by": "namelesswalaby, with Suno", "gain_db": -4.0 },
+    { "file": "dus_counterline.mp3", "title": "Dus Counterline", "by": "namelesswalaby, with Suno" },
+    { "file": "western_lead_guitar.mp3", "title": "Western Lead Guitar", "by": "namelesswalaby, with Suno" },
+    { "file": "coffee_shop_country.mp3", "title": "Coffee Shop Country", "by": "namelesswalaby, with Suno" },
+    { "file": "kangaroo_slow_down.mp3", "title": "Kangaroo, Slow Down", "by": "namelesswalaby, with Suno" }
   ]
 }

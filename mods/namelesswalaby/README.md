@@ -52,3 +52,15 @@ the top holds for these three as well.
   are trimmed down 2 and 4 dB in `station.json`, to about -15 LUFS. The bossa nova is
   -15.7 LUFS and plays at -16 dB under the Ambience level, full within 20 m of the pub
   and gone at 60 m, the same reach as the pub's own sound.
+
+# Low Light (100.7), and more for the other two
+
+A fourth station, made the same way: electronic, trip hop and a bossa nova (Rounded Sub-Bass,
+Uneasy Brew, Longing for Pistachios, Spy-film Tension, Spy Film Noir, Rio Afternoon),
+shuffled. Riff Machine gains That First Fall, Measured Rise and Neon Shadows (industrial);
+Steel & Dust gains Dus Counterline, Western Lead Guitar, Coffee Shop Country and Kangaroo,
+Slow Down. The licence note at the top holds for these thirteen as well.
+
+- The audio is copied without coding it again, tags and cover picture taken out.
+- All thirteen came at -13.9 to -16.2 LUFS with peaks under -2 dBFS, so only Uneasy Brew
+  is trimmed (down 1 dB).
