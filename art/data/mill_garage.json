@@ -1,0 +1,83 @@
+{
+  "model": "mill_garage",
+  "file": "mods/base/models/mill_garage.glb",
+  "bytes": 236492,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.26,
+  "triangles": 4136,
+  "size_m": [
+    6.08,
+    8.11,
+    5.296
+  ],
+  "roles": [
+    "board_line",
+    "boards",
+    "cardboard",
+    "concrete",
+    "dark",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "jug_blue",
+    "lamp",
+    "patch",
+    "roof",
+    "stain",
+    "tar",
+    "timber",
+    "tool_red",
+    "trim"
+  ],
+  "notes": "Tolvermill shift-worker's detached residential garage: 5.5 x 7.5 m weathered timber frame on an oil-stained concrete slab, corrugated metal front-gable roof (ridge 4.06 m) with galvanized repair panel, permanently open 3.20 x 2.50 m front vehicle entrance, separate 1.08 x 2.22 m east pedestrian door, clear full-sized sedan bay, daylight workbench with vice and tool chest, 4-tier parts shelving and three shop lights. Zero at slab centre threshold; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_garage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3788,
+      "roles": [
+        "footing",
+        "concrete",
+        "stain",
+        "galv",
+        "tar",
+        "boards",
+        "board_line",
+        "trim",
+        "dark",
+        "patch",
+        "glass",
+        "iron",
+        "timber",
+        "roof",
+        "lamp",
+        "tool_red",
+        "cardboard",
+        "jug_blue"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

@@ -67179,7 +67179,20 @@ the moves. The manifests match the audio files. No multiplayer test.
 
 **Backlog.** Reconcile the note against the next completed sweep before selecting a fix.
 
+## Windows 259 (2026-12-12 18:32): a detached garage beside the mill yard in Tolvermill
+*Written by Codex, on the PC.*
+
+**Changed.** A shift worker can pull off Main Street at the house south of the yard. The garage has a 3.2 m open bay, a lit workbench, a short drive and a separate footpath from its side door to the yard. The placement test now walks in, turns in the bay and goes out the side.
+
+**Verified.** Blender exported 4,136 triangles, 236,492 bytes. Standalone load exited 0 with 389 DUMP lines and no errors. Before placement, MILLPLACE failed only on the absent garage. With it placed the full test passed, but the Direct3D 12 view showed grass through the slab. Raised it 55 mm. The final isolated block passed all 21 village and Main Street checks including the side exit and three lights. See pictures/windows259/garage_bay.png. Section mill passed with its aerial picture. The existing map-wide prison_road spacing failure remains outside this section.
+
+**Not verified.** No driven parking test, multiplayer pass or full region traversal after the slab adjustment. The isolated view uses test lighting and warned about the missing global night parameter.
+
+**Backlog.** Check vehicle clearance with a player at the wheel. Section checks K1, S2, D2 and A1 are still owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"
 
