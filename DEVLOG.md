@@ -67157,6 +67157,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** The local checkout still has untracked files. No packaging or release change.
 
+## Mac radio (2026-12-12 16:52): eleven songs and seven new genre stations
+
+Onomatopoeia plays Already Started and Five Is Plenty on After Five. The nine
+Claude Radio arrangements are filed by genre. The originals stay on 103.5.
+Mend the Crack joins Western Lead Guitar on Yard Echo. Still Got Spring is
+STATIC's chiptune demo on Pulse Width. The music mod README lists the dial.
+
+**Verified.** Godot discovered the eight receiving stations and played a sample
+from each of the twelve relocated MP3s. Audio hashes matched before and after
+the moves. The manifests match the audio files. No multiplayer test.
+
 ## Windows 258 (2026-12-12 16:53): hand the current sweep diagnosis to Claudia
 *Written by Codex, on the PC.*
 

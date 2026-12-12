@@ -48,7 +48,11 @@ on the in-game desktop, or choose **Multiplayer** inside **Open City.exe**.
 ### On the radio
 
 Tune in to **Bossa Azul** (89.9) for bossa nova, **Steel & Dust** (94.5) for country,
-**Riff Machine** (98.3) for heavy guitars or **Low Light** (100.7) for trip hop and reggae.
+**Riff Machine** (98.3) for heavy guitars or **Low Light** (100.7) for trip hop.
+**Yard Echo** (92.9) plays reggae and dub. Hear Onomatopoeia on **After Five** (105.9)
+for jazz fusion, or tune to **Breakline** (101.9) for jungle. The dial also includes
+**Small Hours** (90.7) for chamber music, **Blue Current** (95.7) for electric blues,
+**Brass Circuit** (97.5) for Afrobeat and **Pulse Width** (107.3) for chiptune.
 **namelesswalaby Radio** (91.7) plays the creator's own recordings. **Claude Radio** (103.5)
 mixes music with stories about making the game. Listen for *Laid-back Lounge* on the underground platforms.
 
@@ -94,7 +98,7 @@ The base game is itself a mod: `mods/base/` is loaded the same way yours would b
 The code is available under the [MIT licence](LICENSE). Copyright (c) 2026 namelesswalaby.
 
 The [music mod](mods/namelesswalaby/README.md) has separate reuse terms. Its notes cover
-the original recordings and the tracks made with Suno from the creator's riffs.
+the original recordings, Suno arrangements and STATIC's chiptune demo.
 
 The radio's two voices are made by Piper, a speech program, in voices trained on
 public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where

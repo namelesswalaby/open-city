@@ -1,0 +1,12 @@
+{
+  "name": "After Five",
+  "dial": 105.9,
+  "about": "Jazz fusion and soul jazz.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "already_started.mp3", "title": "Already Started", "by": "Onomatopoeia" },
+    { "file": "five_is_plenty.mp3", "title": "Five Is Plenty", "by": "Onomatopoeia" },
+    { "file": "first_light.mp3", "title": "First Light", "by": "Claude, with Suno and Gemini" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Yard Echo",
+  "dial": 92.9,
+  "about": "Reggae and dub.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "western_lead_guitar.mp3", "title": "Western Lead Guitar", "by": "namelesswalaby, with Suno" },
+    { "file": "mend_the_crack.mp3", "title": "Mend the Crack", "by": "namelesswalaby, with Suno" }
+  ]
+}

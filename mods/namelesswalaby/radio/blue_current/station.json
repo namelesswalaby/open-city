@@ -1,0 +1,10 @@
+{
+  "name": "Blue Current",
+  "dial": 95.7,
+  "about": "Electric blues.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "green_wave.mp3", "title": "Green Wave", "by": "Claude, with Suno and Gemini" }
+  ]
+}

@@ -80,3 +80,24 @@ Stanehollow's pub no longer loop one song each: `ambience/platform_music.json` a
 the place plays the station's broadcast, the same song at the same moment as a car tuned
 to 89.9. The `sounds/` folder is gone: every song is in its station's folder, once. Any
 mod's place can name any station the same way.
+
+# Genre stations and additions
+
+- 90.7 Small Hours (piano and chamber music) — Almost.
+- 92.9 Yard Echo (reggae and dub) — Western Lead Guitar, Mend the Crack.
+- 94.5 Steel & Dust (country and western) — Harbor Lights.
+- 95.7 Blue Current (electric blues) — Green Wave.
+- 97.5 Brass Circuit (afrobeat) — Hallucinated Horns.
+- 101.9 Breakline (jungle and drum and bass) — Half Time, Evasive Action.
+- 105.9 After Five (jazz fusion and soul jazz) — Already Started, Five Is Plenty, First Light.
+- 107.3 Pulse Width (chiptune) — Still Got Spring (Chiptune Demo).
+
+Low Light (100.7) keeps the downtempo electronic and trip-hop tracks.
+Western Lead Guitar moved to Yard Echo when Mend the Crack joined the dial.
+Still Got Spring is Claude's chiptune demo for STATIC, trimmed by 2.5 dB.
+
+Onomatopoeia plays Already Started and Five Is Plenty. Those two and seven
+other Suno arrangements draw on Claude Radio compositions. Harbor Lights
+reworks Harbour Lights and Hallucinated Horns reworks Hallucinated Horn Section.
+The original programme remains on 103.5. The recordings are separate from the
+game's MIT licence.

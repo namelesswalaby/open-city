@@ -1,0 +1,10 @@
+{
+  "name": "Pulse Width",
+  "dial": 107.3,
+  "about": "Chiptune.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "still_got_spring_chiptune.mp3", "title": "Still Got Spring (Chiptune Demo)", "by": "STATIC (music by Claude)", "gain_db": -2.5 }
+  ]
+}

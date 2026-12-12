@@ -1,0 +1,11 @@
+{
+  "name": "Breakline",
+  "dial": 101.9,
+  "about": "Jungle and drum and bass.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "half_time.mp3", "title": "Half Time", "by": "Claude, with Suno and Gemini" },
+    { "file": "evasive_action.mp3", "title": "Evasive Action", "by": "Claude, with Suno and Gemini" }
+  ]
+}

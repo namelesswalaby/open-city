@@ -1,0 +1,10 @@
+{
+  "name": "Brass Circuit",
+  "dial": 97.5,
+  "about": "Afrobeat.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "hallucinated_horns.mp3", "title": "Hallucinated Horns", "by": "Claude, with Suno and Gemini" }
+  ]
+}

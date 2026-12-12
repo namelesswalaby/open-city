@@ -1,0 +1,10 @@
+{
+  "name": "Small Hours",
+  "dial": 90.7,
+  "about": "Piano and chamber music.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "almost.mp3", "title": "Almost", "by": "Claude, with Suno and Gemini" }
+  ]
+}
