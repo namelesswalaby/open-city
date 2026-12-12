@@ -167,6 +167,7 @@ var _look_idle := 0.0
 var _main: Node
 var _rumble_hp := -1.0             # (core/rumble.gd: what this machine's own player feels)
 var _rumble_car: Node = null
+var _rumble_car_hp := 0.0
 var _rumble_v := Vector3.ZERO
 var _rumble_rough := false
 var _rumble_crash_at := 0
@@ -2728,7 +2729,7 @@ func _select(slot: int) -> void:
 ## Fire at whatever the crosshair is on. The host decides what is hit; this machine
 ## shows the shot without waiting for it (see combat.pull_trigger).
 ## What this machine's own player feels through the pad (core/rumble.gd): being hurt, a
-## vehicle's crash by the speed it lost, a kerb, its engine and tyres; and the wanted level
+## vehicle damage (or a mod's road feedback), and the wanted level
 ## on a light bar. Shots are felt where they are fired (_fire, _tank_gun).
 func _rumble_step(delta: float) -> void:
 	var stars := int(Net.shared.get("heat", {}).get(peer_id, 0))
@@ -2738,6 +2739,19 @@ func _rumble_step(delta: float) -> void:
 		Rumble.play("hit", clampf((_rumble_hp - hp) / maxf(full, 1.0), 0.25, 1.0))
 	_rumble_hp = hp
 	if in_car and vehicle != null and is_instance_valid(vehicle) and vehicle is RigidBody3D:
+		# Health is authoritative on both seats. Network corrections, takeoff and
+		# wheel slip can all change velocity without the vehicle taking damage.
+		var damage_full := float(Controls.rumble.get("vehicle_damage_fraction", 0.0))
+		if damage_full > 0.0:
+			var current := float(vehicle.health)
+			if vehicle == _rumble_car and current < _rumble_car_hp and Time.get_ticks_msec() >= _rumble_crash_at:
+				var lost := (_rumble_car_hp - current) / maxf(1.0, float(vehicle.full_health) * damage_full)
+				Rumble.play("crash", minf(1.0, lost))
+				_rumble_crash_at = Time.get_ticks_msec() + 300
+			_rumble_car = vehicle
+			_rumble_car_hp = current
+			Rumble.step(delta, stars)
+			return
 		var v: Vector3 = vehicle.linear_velocity
 		if _rumble_car == vehicle and delta > 0.0:
 			var amount := Rumble.crash_amount((_rumble_v - v).length() / delta)

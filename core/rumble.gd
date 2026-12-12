@@ -7,6 +7,8 @@ extends RefCounted
 ##         a jolt: the two motors' strengths (0 to 1) and how long. weak is the small fast
 ##         motor in the right grip, strong the heavy one in the left. Asked for with
 ##         play(name, amount): amount (0 to 1, or more) scales both strengths.
+##     "vehicle_damage_fraction": 0.20   vehicle feedback only on health loss, with a full
+##         crash pulse at this share of maximum health. Zero or absent uses the road effects below.
 ##     "crash":  { "from": 25, "full": 220 }   a car's speed lost in a second (m/s a second)
 ##         that starts to be felt, and that is felt at full strength
 ##     "hum":    { "idle": [0.03, 0.0], "speed": [0.10, 0.04], "top": 40, "rough": [0.0, 0.16], "slip": [0.10, 0.22] }

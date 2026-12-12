@@ -1,8 +1,9 @@
 {
   "about": "What the pad's rumble motors play, and its light bar. See core/rumble.gd for the format. weak is the small fast motor, strong the heavy one; strengths 0 to 1, seconds how long. The options menu's rumble slider multiplies them all (0 is off).",
   "rumble": {
+    "vehicle_damage_fraction": 0.20,
     "events": {
-      "crash":  { "weak": 0.55, "strong": 1.0,  "seconds": 0.35 },
+      "crash":  { "weak": 0.30, "strong": 0.50, "seconds": 0.16 },
       "kerb":   { "weak": 0.35, "strong": 0.15, "seconds": 0.07 },
       "shot":   { "weak": 0.30, "strong": 0.55, "seconds": 0.08 },
       "punch":  { "weak": 0.15, "strong": 0.25, "seconds": 0.06 },

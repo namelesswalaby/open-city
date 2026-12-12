@@ -155,33 +155,31 @@ func _in_car() -> void:
 	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	_verdict(_proportional(thr), old_prop.get("throttle", false), "the right trigger is the car's throttle by how far it is pulled (%s)" % _r(thr))
 	_verdict(_proportional(brk), old_prop.get("brake", false), "the left trigger is its brake and reverse by how far it is pulled (%s)" % _r(brk))
-	# Rumble: the engine hums, a made crash is felt by its force, braking is not a crash.
-	await _frames(3)
+	# No motor noise while driving. Even a sudden sync correction is silent.
+	await _wait(0.5)
 	var hum := Rumble.felt
-	_verdict(hum.x > 0.0, false, "the engine's hum is felt while driving (weak %.3f, strong %.3f)" % [hum.x, hum.y])
+	_verdict(hum.is_zero_approx(), false, "steady driving is quiet (%s)" % hum)
 	var want: Dictionary = Controls.rumble.get("events", {}).get("crash", {})
-	var dt := get_physics_process_delta_time()
-	var soft: Array = await _jolt(car, 6.0, 5.8)          # 12 m/s a second: hard braking, not a crash
-	_verdict(soft.is_empty(), true, "slowing as hard brakes do is not felt as a crash (%d jolts)" % soft.size())
-	var crash: Array = await _jolt(car, 20.0, 0.0)         # 20 m/s gone in one step: a wall
-	_verdict(crash.size() == 1 and _same(crash[0], want, 1.0), false,
-		"a made crash at 20 m/s is one jolt at the data's full strength (%s; the data says %s)" % [crash, want])
-	var knock: Array = await _jolt(car, 8.0, 4.0)          # 4 m/s gone in a step: a knock
-	var knock_amount := Rumble.crash_amount(4.0 / dt)
-	var got := float(knock[0][2]) / maxf(float(want.get("strong", 1.0)), 0.001) if knock.size() == 1 else -1.0
-	_verdict(knock.size() == 1 and absf(got - knock_amount) < 0.1 and got < 0.6 and _same(knock[0], want, got), false,
-		"a knock is felt less, by its force (%s: %.2f of full, %.2f expected from 4 m/s in a step)" % [knock, got, knock_amount])
+	var soft: Array = await _jolt(car, 6.0, 5.8)
+	_verdict(soft.is_empty(), true, "normal braking is quiet")
+	var correction: Array = await _jolt(car, 20.0, 0.0)
+	_verdict(correction.is_empty(), false, "velocity correction without damage is quiet")
+	var crash: Array = await _jolt(car, 20.0, 0.0, 0.20)
+	_verdict(crash.size() == 1 and _same(crash[0], want, 1.0), false, "one pulse for 20 percent damage (%s)" % [crash])
+	var knock: Array = await _jolt(car, 8.0, 8.0, 0.05)
+	_verdict(knock.size() == 1 and _same(knock[0], want, 0.25), false, "5 percent damage gives a quarter pulse (%s)" % [knock])
 	await _leave(car)
 
 
 ## Bring the car to `from` m/s and hold it there long enough to be the last crash's past,
-## then change it to `to` in one step: the crash jolts that change asks for.
-func _jolt(car: Node3D, from: float, to: float) -> Array:
+## then change velocity and optionally remove a share of full health.
+func _jolt(car: Node3D, from: float, to: float, damage := 0.0) -> Array:
 	for i in 30:
 		car.linear_velocity = car.global_basis.z * from
 		await _frames(1)
 	Rumble.asked.clear()
 	car.linear_velocity = car.global_basis.z * to
+	car.health -= car.full_health * damage
 	await _frames(3)
 	return Rumble.asked.filter(func(a): return a[0] == "crash")
 

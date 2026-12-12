@@ -66852,7 +66852,20 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** (a) walaby to listen, and to say whether the name "Steel & Dust", the dial and the pub's level are right. (b) More country is one file and one line each; the station is thin at two. (c) As for the platform (Iteration 646): music from a speaker in the room, quieter through the wall, is a small item for `core/place_sound.gd` if he wants it.
 
+## Windows 238 (2026-12-11 23:39): vehicle rumble only on damage
+*Written by Codex, on the PC.*
+
+**Changed.** For the 0.652 playtest fixes walaby asked the PC to take on confirmed faults in the Mac's systems. Vehicle feedback now follows health lost on the same vehicle, including for a guest. No constant engine, slip or kerb rumble. A full pulse at a fifth of the vehicle's health lasts 0.16 s at reduced strength. Mods without the new setting keep their road effects.
+
+**Verified.** Load 389, no errors, exit 0. Padfeel passed 30 checks. The old hum expectation is reversed. The check now distinguishes a harmless velocity correction from damage and checks full and quarter pulses.
+
+**Still to try.** A physical controller.
+
+**Backlog.** The other 0.652 play reports follow separately.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
 
 - 2026-12-11, on taking items 465 and 466 on the PC, walaby: "yeah and I want you to see for anything else that was completed and not yet committed".
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
