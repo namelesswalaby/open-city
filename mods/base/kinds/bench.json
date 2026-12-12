@@ -2,6 +2,7 @@
   "made_of": "wood",
   "seats": {
     "height": 0.45,
+    "reach_edge": 0.25,
     "each": 0.55,
     "back": "-z"
   }

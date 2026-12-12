@@ -66896,6 +66896,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Check the passenger view in the next flight together.
 
+## Windows 242 (2026-12-11 23:49): offer Sit from the edge of street and park benches
+*Written by Codex, on the PC.*
+
+**Changed.** The PC traced the street or park report to a gap in prompt reach. The Mac's seat query now honours a bench kind's reach_edge in metres, bounded by half its narrow dimension. Add 0.25 m to the centre test for this bench only when offering the player a seat. No change to where people sit, NPC searches, host validation, or other kinds.
+
+**Verified.** Beforehand both a street and a movable bench missed at 1.75 m from the sitting point. Afterward both offered at 1 and 1.75 m, neither at 2.05 m or facing away. The host and guest sit check passed all 14 verdicts, up from 12 with two new edge checks. The first run passed those but failed the old expected total. Load 389, no errors, exit 0. Mod docs passed.
+
+**Still to try.** The particular bench walaby found was not identified.
+
+**Backlog.** Check any remaining missed bench by location.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.

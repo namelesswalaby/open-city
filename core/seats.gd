@@ -210,7 +210,7 @@ static func peer_in(v) -> int:
 
 ## Every seat within `reach` of `at` (flat distance): [[name, place], ...]. Loose things only while
 ## upright and still.
-func near(at: Vector3, reach: float) -> Array:
+func near(at: Vector3, reach: float, player_offer := false) -> Array:
 	var out: Array = []
 	if main == null or main.city == null:
 		return out
@@ -227,9 +227,10 @@ func near(at: Vector3, reach: float) -> Array:
 				var foot: Vector3 = o + (t["xform"] as Transform3D).origin
 				if Vector2(foot.x - at.x, foot.z - at.z).length() > reach + 3.0:
 					continue
-				var count: int = (Kinds.of("street/" + str(t["id"])).get("seats", []) as Array).size()
+				var rec := Kinds.of("street/" + str(t["id"]))
+				var count: int = (rec.get("seats", []) as Array).size()
 				for i in count:
-					_add_near(out, "s:%d,%d,%d:%d" % [k.x, k.y, n, i], at, reach)
+					_add_near(out, "s:%d,%d,%d:%d" % [k.x, k.y, n, i], at, reach + (float(rec.get("reach_edge", 0.0)) if player_offer else 0.0))
 	if main.entities != null:
 		for e in main.entities.get_children():
 			if not e is RigidBody3D or str(e.get("def_id")) == "":
@@ -238,9 +239,10 @@ func near(at: Vector3, reach: float) -> Array:
 				continue
 			if (e as RigidBody3D).linear_velocity.length() > STILL:
 				continue
-			var count: int = (Kinds.of("props/" + str(e.get("def_id"))).get("seats", []) as Array).size()
+			var rec := Kinds.of("props/" + str(e.get("def_id")))
+			var count: int = (rec.get("seats", []) as Array).size()
 			for i in count:
-				_add_near(out, "p:%s:%d" % [e.name, i], at, reach)
+				_add_near(out, "p:%s:%d" % [e.name, i], at, reach + (float(rec.get("reach_edge", 0.0)) if player_offer else 0.0))
 	# Item 205: the benches of a train's car near by (moving or not: the seat is carried by the car).
 	for car in main.get_tree().get_nodes_in_group("walkable"):
 		var list = car.get_meta("seats") if is_instance_valid(car) and car.has_meta("seats") else null
@@ -272,7 +274,7 @@ func offer_for(body: Node3D) -> Array:
 	face = face.normalized()
 	var best := ""
 	var best_d := INF
-	for row in near(body.global_position, float(c["reach"])):
+	for row in near(body.global_position, float(c["reach"]), true):
 		var p: Vector3 = (row[1] as Transform3D).origin
 		var to := Vector3(p.x - body.global_position.x, 0, p.z - body.global_position.z)
 		var d := to.length()

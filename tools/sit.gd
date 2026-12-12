@@ -45,7 +45,7 @@ extends Node
 
 const Seats := preload("res://core/seats.gd")
 const Kinds := preload("res://core/kinds.gd")
-const CHECKS := 12
+const CHECKS := 14     # S1 to S12 and the two bench edges
 const NEAR := 0.05
 const BENCH := "base:sitcheck_bench"      # the loose bench with the street bench's loose_at (S9, S10)
 
@@ -135,6 +135,19 @@ func run(m: Node) -> void:
 		return
 	var gid: int = guest.peer_id
 	await _wait(2.0)
+
+	# A street bench and a loose park bench: the prompt reaches the front edge.
+	for key in [a, c]:
+		var point = seats.place(key)
+		var edge_ok := false
+		if point != null:
+			var origin: Vector3 = point.origin - Vector3.UP * 0.45
+			var forward: Vector3 = -point.basis.z
+			var reach := float(Seats.conf()["reach"])
+			var close: Array = seats.near(origin + forward * (reach + 0.15), reach, true)
+			var far: Array = seats.near(origin + forward * (reach + 0.45), reach, true)
+			edge_ok = close.any(func(row): return row[0] == key) and not far.any(func(row): return row[0] == key)
+		_check(edge_ok, "Sit reaches the edge of %s and stops beyond it" % key)
 
 	# S1: the host sits on A.
 	await _go_before(me, a)

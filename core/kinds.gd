@@ -151,6 +151,9 @@ static func resolve(def: Dictionary, from: String, name: String) -> Dictionary:
 	rec["height"] = _height(top)
 	# Seats: said (a list, a layout, or false), or found from flat tops.
 	var seats_said = def.get("seats", kind.get("seats", null))
+	if seats_said is Dictionary and seats_said.has("reach_edge"):
+		# Distance from the sitting point to the edge a player can approach.
+		rec["reach_edge"] = clampf(float(seats_said["reach_edge"]), 0.0, 0.5 * minf(rec.box[0], rec.box[2]))
 	if seats_said == null:
 		rec["seats"] = [] if (break_rule or heft == "none") else find_seats(boxes, _foot(def, from))
 	else:
