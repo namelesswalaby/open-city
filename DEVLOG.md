@@ -67077,6 +67077,20 @@ walaby, 2026-12-12, of the two songs that played at places and not on the dial: 
 
 **Backlog.** Review the works shelter separately and check seating at the stop.
 
+## Iteration 656 (2026-12-12 11:43): Western Lead Guitar is a reggae track: off Steel & Dust, onto Low Light
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-12, sending the file again: "did I give you this one? its a reggae track". He had: it came in Iteration 653's thirteen under the genre "western" (its name says so too) and went on the country station unheard.
+
+**What changed.** `mods/namelesswalaby/radio/`: `western_lead_guitar.mp3` moves from `steel_and_dust/` to `low_light/`, with its line in the two `station.json` files; Low Light's `about` says reggae too. Steel & Dust (94.5) is five songs, 16 min 32 s round; Low Light (100.7) six, 22 min 31 s. The file sent again is the one already committed (the same audio, by its checksum), so no audio changes. There is no reggae station yet, and one song would come round every three minutes: Low Light is the nearest in pace. `project.godot`: the version, 0.656.
+
+**What was verified.** On the Mac, headless, no other copy of the game running. The load check, `-- --host --dump=8`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, with `steel_and_dust 5 tracks 992.04 s` and `low_light 6 tracks 1350.52 s`. `-- --host --radio`: `RADIO: PASS`, both stations playing in step (222 and 207 ms).
+
+**What was not verified.** Nobody has listened; whether reggae sits with the trip hop is walaby's ear to judge. The other songs sorted by their given genre in Iteration 653 were not checked again.
+
+**Backlog.** A reggae station when he has a few more: this song moves to it with one line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on the PC placing the four buildings, walaby: "alright go ahead and get those 4 buildings into tolvermill while gemini works on the shelter"
