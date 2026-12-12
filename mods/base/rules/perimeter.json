@@ -2,7 +2,7 @@
   "name": "Perimeter",
   "type": "bool",
   "default": true,
-  "help": "The map's edge is shut. A road that runs off the map meets a closed barrier with a spike strip before it: driving over the strip cripples the tyres and brings the police (two rungs more, at least three). Off the road, at the treeline, a warning; walk on and sentinels come out of the trees, hand to hand, until you are dead or back inside. Off: the edge is open, for pure sandbox play.",
+  "help": "The map's edge is shut. A road that runs off the map meets a closed barrier with a spike strip before it: driving over the strip cripples the tyres and brings the police (two rungs more, at least three). Off the road, at the treeline, a warning; walk on and sentinels come out of the trees, hand to hand, until you are dead or back inside. At sea and in the air, a boat or an aircraft that crosses the edge is locked by a beam from a Planetary ship overhead and drawn back inside. Off: the edge is open, for pure sandbox play.",
   "_about_treeline": "Item 486, piece 2: land off the road, one stretch of treeline first. stretches: where it holds, each a side of the map (north, south, east or west) and its span along that side (from, to: x for north and south, z for east and west); distances are metres in from that side. A player within warn_at gets the warning, on their own machine, every warn_every seconds while there. Within rush_at for after seconds, the host sends count of the npc kind out of the trees: come_from metres further out than the player (towards the edge, never nearer it than least_in), spread metres apart along it, after that player alone. They are called off (freed) when that player is dead or back past back_at, or the perimeter sleeps. road_clear: metres from a shut road's strip within which the treeline does not count (the road's barrier guards that place).",
   "treeline": {
     "stretches": [{"side": "north", "from": -3000.0, "to": -1000.0}],
@@ -18,6 +18,30 @@
     "spread": 6.0,
     "back_at": 115.0,
     "road_clear": 60.0
+  },
+  "_about_beam": "Item 487: at sea and in the air. kinds: which craft it holds, each with its own stretches of edge (as the treeline's: side, from, to): sea is a vehicle whose file has boat, air one whose file has flight. A craft within lock_at metres of the edge (or past it) on one of its kind's stretches is locked by the host and drawn pull metres back in from where it was locked (straight in from that side), at speed metres a second, held at its height in the air; it is let go there (within let_go metres) or after most seconds. A craft let go is not locked again for free_for seconds. Every machine shows a Planetary ship ship_high metres over the craft (a disc ship_wide across and ship_thick deep, ship_color, its underside lit lamp_color) and the beam, a column beam_wide across from the ship down to the craft (beam_color, its alpha the share seen), and plays hum (a swappable sound file, again and again while held; loudness is the 3D unit size, heard to hum_reach metres). The machine that moves the craft (the host, or a guest for its own) draws it.",
+  "beam": {
+    "kinds": {
+      "sea": {"stretches": [{"side": "east", "from": -3500.0, "to": -3300.0}]},
+      "air": {"stretches": [{"side": "north", "from": -10100.0, "to": 10000.0}, {"side": "south", "from": -10100.0, "to": 10000.0},
+                            {"side": "west", "from": -10500.0, "to": 10400.0}, {"side": "east", "from": -10500.0, "to": 10400.0}]}
+    },
+    "lock_at": 15.0,
+    "pull": 150.0,
+    "speed": 14.0,
+    "let_go": 3.0,
+    "most": 25.0,
+    "free_for": 3.0,
+    "ship_high": 45.0,
+    "ship_wide": 26.0,
+    "ship_thick": 4.0,
+    "ship_color": "#2a2f3a",
+    "lamp_color": "#9fe8ff",
+    "beam_wide": 7.0,
+    "beam_color": "#8fe3ff55",
+    "hum": "sounds/beam_hum.wav",
+    "loudness": 20.0,
+    "hum_reach": 300.0
   },
   "_about": "Item 481 (walaby, 2026-12-11 12:44; docs/org/ideas.md, the perimeter notes). mods/base/scripts/perimeter.gd reads every number here. near: metres from the map's edge within which a player wakes it; nothing is built and nothing is checked past that but one distance a player (wake_margin: metres further out it stays awake, so it does not flicker). roads: a way (the map's \"ways\") whose end lies within end_within of the edge is shut; spike_in and barrier_in: metres in from the edge for the strip and the barrier, along the way; wide: metres across, by the way's kind (else \"other\"); depth: the strip's metres along the way; low: metres above the strip a wheel must be under to touch it. tyres: the share of grip a spiked vehicle's tyres keep (core/vehicle.gd tyres; 1 whole, a bare hub is 0.5 of 2.6). rungs: rungs of heat added to its driver; least_rung: the least rung they are left at; charge: the line on their sheet. Colours: the strip's, its teeth's, and the barrier's bands.",
   "near": 120.0,

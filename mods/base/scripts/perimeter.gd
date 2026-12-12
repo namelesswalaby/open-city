@@ -18,9 +18,16 @@ extends Node
 ## seconds the host sends "count" people of the kind "npc" out of the trees, between the player and the edge, after
 ## that player alone, hand to hand. They are freed when that player is dead or back past back_at, or it all sleeps.
 ##
+## Piece 3, the beam (item 487): at sea and in the air. A boat (one shore, the rule's "beam" "kinds" "sea") or an
+## aircraft (every side, "air") within lock_at of the edge is locked by the host and drawn "pull" metres back in.
+## The host shares what it holds (Net.share "beam"); every machine shows the Planetary ship over each craft held,
+## its beam and its hum; the machine that moves the craft (the host, or a guest for its own) draws it in, so a
+## guest's own boat, which it predicts, goes the same way the host's copy does.
+##
 ## Made faults (tools/perimeter.gd): --perimeter-break=grip (the strip leaves the tyres whole), =heat (it brings no
 ## police), =idle (it is all made whether anyone is near or not), =rule (the rule's off is not heard), =warn (the
-## treeline warns nobody), =rush (nobody comes out of the trees), =linger (they are never called off).
+## treeline warns nobody), =rush (nobody comes out of the trees), =linger (they are never called off), =beam (no
+## craft is locked), =pull (a craft locked is not drawn in), =hum (the beam is silent).
 
 const RULE := "base:perimeter"
 
@@ -38,6 +45,12 @@ var said := ""                     # this machine: the last warning shown (for t
 var rushed: Dictionary = {}        # host: peer -> how many were sent after them the last time (for tools)
 var breaks: Array = []         # made faults, any of them at once (tools/perimeter.gd)
 var _map_for = null                # the map dictionary the sites were found in
+var beam: Dictionary = {}          # the rule's "beam"
+var held: Dictionary = {}          # every machine: what the host says is held, craft path -> {to, y, kind, at}
+var _holds: Dictionary = {}        # host: the same, with when each was locked (seconds)
+var _free_until: Dictionary = {}   # host: craft path -> not locked again before (seconds)
+var _shows: Dictionary = {}        # every machine: craft path -> its ship, beam and hum
+var beam_seen := {"shown": 0, "hums": 0, "drawn_steps": 0}     # this machine (for tools)
 
 
 func _ready() -> void:
@@ -47,6 +60,8 @@ func _ready() -> void:
 	conf = Mods.rules.get(RULE, {})
 	roads = conf.get("roads", {})
 	tree = conf.get("treeline", {})
+	beam = conf.get("beam", {})
+	Net.shared_changed.connect(_on_shared)
 
 
 func on() -> bool:
@@ -65,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	if not is_same(_map_for, main.map):
 		_find_sites(main)
 	stats["steps"] += 1
+	if not held.is_empty():
+		_draw()
 	var near := float(conf.get("near", 120.0)) + (float(conf.get("wake_margin", 30.0)) if awake else 0.0)
 	var want := false
 	if on():
@@ -85,6 +102,9 @@ func _physics_process(delta: float) -> void:
 			for peer in rushes.keys():
 				_call_off(peer)
 			_past.clear()
+			if multiplayer.is_server() and not _holds.is_empty():
+				_holds.clear()
+				_share_holds()
 	if not awake:
 		return
 	stats["awake_steps"] += 1
@@ -92,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		_spikes(main)
 		_treeline(main, delta)
+		_lock(main)
 
 
 ## The map's edge, and each shut road's place on it.
@@ -266,8 +287,22 @@ func _spike(v: Node) -> void:
 ## Where a point is on the treeline: {"in": metres in from the stretch's side, "out": the way to the edge (flat)},
 ## or {} when it is on no stretch, or near a shut road (the road's barrier guards that place).
 func tree_where(p: Vector3) -> Dictionary:
+	var best := where_on(p, tree.get("stretches", []))
+	if best.is_empty():
+		return best
+	var clear := float(tree.get("road_clear", 60.0))
+	for s: Dictionary in sites:
+		var a: Vector3 = s["at"]
+		if Vector2(p.x - a.x, p.z - a.z).length() < clear + float(s["wide"]) * 0.5:
+			return {}
+	return best
+
+
+## Where a point is on a list of stretches of edge (each a side and its span along it): {"in": metres in from the
+## nearest such side (below 0: past it), "out": the way to that edge (flat)}, or {} when it is on none.
+func where_on(p: Vector3, stretches: Array) -> Dictionary:
 	var best := {}
-	for st in tree.get("stretches", []):
+	for st in stretches:
 		var side := str(st.get("side", ""))
 		var along := p.x if side == "north" or side == "south" else p.z
 		if along < float(st.get("from", 0.0)) or along > float(st.get("to", 0.0)):
@@ -289,13 +324,6 @@ func tree_where(p: Vector3) -> Dictionary:
 				out = Vector3.RIGHT
 		if d < float(best.get("in", INF)):
 			best = {"in": d, "out": out}
-	if best.is_empty():
-		return best
-	var clear := float(tree.get("road_clear", 60.0))
-	for s: Dictionary in sites:
-		var a: Vector3 = s["at"]
-		if Vector2(p.x - a.x, p.z - a.z).length() < clear + float(s["wide"]) * 0.5:
-			return {}
 	return best
 
 
@@ -375,3 +403,158 @@ func _call_off(peer) -> void:
 			o.queue_free()
 	rushes.erase(peer)
 	stats["called_off"] += 1
+
+
+## A craft's kind for the beam: "sea" (its file has "boat"), "air" ("flight"), or "".
+func craft_kind(v: Node) -> String:
+	if not (v is VehicleBody3D) or v.get("boat") == null:
+		return ""
+	if not (v.boat as Dictionary).is_empty():
+		return "sea"
+	if not (v.fly as Dictionary).is_empty():
+		return "air"
+	return ""
+
+
+## Host: a boat or an aircraft at the edge is locked; one drawn in far enough (or held too long) is let go.
+func _lock(main: Node) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var kinds: Dictionary = beam.get("kinds", {})
+	var changed := false
+	for path in _holds.keys():
+		var h: Dictionary = _holds[path]
+		var v := get_node_or_null(NodePath(path)) as Node3D
+		var to: Vector3 = h["to"]
+		var done := v == null or v.is_queued_for_deletion() or now - float(h["since"]) > float(beam.get("most", 25.0))
+		if not done and Vector2(v.global_position.x - to.x, v.global_position.z - to.z).length() <= float(beam.get("let_go", 3.0)):
+			done = true
+		if done:
+			_holds.erase(path)
+			_free_until[path] = now + float(beam.get("free_for", 3.0))
+			stats["let_go"] = int(stats.get("let_go", 0)) + 1
+			changed = true
+	if not breaks.has("beam"):
+		for v in main.entities.get_children():
+			var kind := craft_kind(v)
+			if kind == "" or not (kinds.get(kind) is Dictionary) or v.is_queued_for_deletion() or bool(v.get("wrecked")):
+				continue
+			var path := str(v.get_path())
+			if _holds.has(path) or now < float(_free_until.get(path, 0.0)):
+				continue
+			var w := where_on(v.global_position, kinds[kind].get("stretches", []))
+			if w.is_empty() or float(w["in"]) > float(beam.get("lock_at", 15.0)):
+				continue
+			var p: Vector3 = v.global_position
+			var to: Vector3 = p - Vector3(w["out"]) * float(beam.get("pull", 150.0))
+			_holds[path] = {"to": Vector3(to.x, 0.0, to.z), "y": p.y if kind == "air" else NAN, "kind": kind, "at": p, "since": now}
+			stats["locked"] = int(stats.get("locked", 0)) + 1
+			var by := "locked_%d" % int(v.get("driver_id"))
+			stats[by] = int(stats.get(by, 0)) + 1
+			changed = true
+			Hooks.emit("perimeter_beam", {"vehicle": v, "kind": kind, "by": int(v.get("driver_id"))})
+	if changed:
+		_share_holds()
+
+
+func _share_holds() -> void:
+	var out := {}
+	for path in _holds:
+		var h: Dictionary = _holds[path]
+		out[path] = {"to": h["to"], "y": h["y"], "kind": h["kind"], "at": h["at"]}
+	Net.share("beam", out)
+
+
+func _on_shared(key: String, value) -> void:
+	if key != "beam" or not (value is Dictionary):
+		return
+	held = value
+	for path in _shows.keys():
+		if not held.has(path):
+			if is_instance_valid(_shows[path]):
+				_shows[path].queue_free()
+			_shows.erase(path)
+	var main := get_tree().current_scene
+	if main == null or main.get("world") == null:
+		return
+	for path in held:
+		if not _shows.has(path):
+			_shows[path] = _show_beam(main)
+
+
+## The ship over a held craft, its beam down to it and its hum (every machine). Plain shapes: no model.
+func _show_beam(main: Node) -> Node3D:
+	var root := Node3D.new()
+	root.name = "PerimeterBeam"
+	root.top_level = true
+	main.world.add_child(root)
+	var high := float(beam.get("ship_high", 45.0))
+	var wide := float(beam.get("ship_wide", 26.0))
+	var thick := float(beam.get("ship_thick", 4.0))
+	var ray := float(beam.get("beam_wide", 7.0)) * 0.5
+	var hull := StandardMaterial3D.new()
+	hull.albedo_color = Color(str(beam.get("ship_color", "#2a2f3a")))
+	hull.metallic = 0.7
+	_disc(root, "Ship", wide * 0.3, wide * 0.5, thick, high, hull)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(str(beam.get("lamp_color", "#9fe8ff")))
+	_disc(root, "Lamp", ray, ray, 0.3, high - thick * 0.5 - 0.1, glow)
+	var see := StandardMaterial3D.new()
+	see.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	see.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	see.cull_mode = BaseMaterial3D.CULL_DISABLED
+	see.albedo_color = Color(str(beam.get("beam_color", "#8fe3ff55")))
+	var col := _disc(root, "Beam", ray, ray * 1.2, high, high * 0.5, see)
+	col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(col.mesh as CylinderMesh).cap_top = false
+	(col.mesh as CylinderMesh).cap_bottom = false
+	var hum := AudioStreamPlayer3D.new()
+	hum.name = "Hum"
+	if not breaks.has("hum"):
+		hum.stream = Mods.sound(Mods.dir_of("base").path_join(str(beam.get("hum", "sounds/beam_hum.wav"))))
+	hum.unit_size = float(beam.get("loudness", 20.0))
+	hum.max_distance = float(beam.get("hum_reach", 300.0))
+	root.add_child(hum)
+	if hum.stream != null:
+		hum.finished.connect(hum.play)         # (again and again while held)
+		hum.play()
+		beam_seen["hums"] += 1
+	beam_seen["shown"] += 1
+	return root
+
+
+func _disc(parent: Node3D, called: String, top: float, bottom: float, high: float, y: float, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = called
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = high
+	mesh.material = mat
+	mi.mesh = mesh
+	mi.position = Vector3.UP * y
+	parent.add_child(mi)
+	return mi
+
+
+## Every machine: each held craft's ship and beam follow it; the craft is drawn in where this machine moves it.
+func _draw() -> void:
+	var speed := float(beam.get("speed", 14.0))
+	for path in held:
+		var v := get_node_or_null(NodePath(path)) as VehicleBody3D
+		if v == null:
+			continue
+		var show = _shows.get(path)
+		if show != null and is_instance_valid(show):
+			show.global_position = v.global_position
+		if not (multiplayer.is_server() or bool(v.get("predicting"))) or breaks.has("pull"):
+			continue
+		var h: Dictionary = held[path]
+		var to: Vector3 = h["to"]
+		var flat := Vector3(to.x - v.global_position.x, 0.0, to.z - v.global_position.z)
+		var go := flat.normalized() * minf(speed, flat.length() * 2.0)
+		var y := float(h["y"])
+		go.y = v.linear_velocity.y if is_nan(y) else clampf((y - v.global_position.y) * 2.0, -speed, speed)
+		v.linear_velocity = go
+		v.angular_velocity *= 0.5
+		beam_seen["drawn_steps"] += 1

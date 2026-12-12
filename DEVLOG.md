@@ -66451,6 +66451,56 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): of
 
 **Backlog.** Unchanged.
 
+## Iteration 640 (2026-12-11 19:17): the perimeter, sea and air: a Planetary ship's beam draws a boat or an aircraft back inside (item 487)
+
+*Written by Claudia, on the Mac.*
+
+walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "at sea and in the air a Planetary ship's beam (seen and heard) draws the craft 150 m back inside". Claude on the PC narrowed it (16:19): one shore first, then the air by the same code. Both are here, on item 481's rule file, script and check. Who wants it (the Star Trek V rule, `CLAUDE.md`): the Directorate keeps the county shut, and a road barrier cannot stop a boat or a helicopter.
+
+**What changed**
+
+- `mods/base/rules/perimeter.json`: a `beam` record holds every number.
+  - `kinds`: `sea` (a vehicle whose file has `boat`) has one stretch, the east river's mouth on the east side (z -3500 to -3300). `air` (a vehicle with `flight`) has all four sides.
+  - `lock_at` 15 m from the edge, `pull` 150 m, `speed` 14 m/s, `let_go` 3 m, `most` 25 s, `free_for` 3 s.
+  - The ship and beam: `ship_high` 45 m over the craft, `ship_wide` 26, `ship_thick` 4, `beam_wide` 7, their colours.
+  - `hum`: `sounds/beam_hum.wav`, with its loudness and reach.
+- `mods/base/sounds/beam_hum.wav` (new, 2 s, a seamless loop), written by `tools/make_beam_sound.py` (new): a 55 Hz drone with a slow beat and a 4 Hz throb. It is a stand-in, swappable for a recording of the same name.
+- `mods/base/scripts/perimeter.gd`, piece 3:
+  - The host locks a craft of a kind within `lock_at` of one of its stretches. Its target is `pull` metres straight in from where it was locked, and an aircraft is held at the height it was locked at.
+  - The host lets it go there (within `let_go`), or after `most` seconds. It shares what it holds (`Net.share("beam")`).
+  - Every machine shows a ship over each held craft, made of plain cylinders (no `.glb`): a dark disc, a lit lamp under it and a see-through beam down to the craft. The hum plays at the craft, again and again while it is held.
+  - The machine that moves the craft draws it in: the host, or a guest for its own boat, which it predicts. So both copies go the same way, with no fight between them. The craft's own engine cannot pull it away.
+  - `where_on()` is the treeline's stretch test, now shared by the two. A `perimeter_beam` hook fires on each lock.
+  - New made faults: `=beam`, `=pull`, `=hum`.
+- `tools/perimeter.gd`:
+  - Host: B1 to B3 (a boat at the shore) and C1 to C3 (a helicopter at the north edge). Each checks the lock, then the ship, beam and hum, then the 150 m draw (the aircraft also at its height) and the let-go. B4: with the rule off, a boat at 5 m from the edge is not locked.
+  - Guest: G7 and G8, its own boat with the throttle held open the whole time. K4 on the host.
+  - `tools/sweep.json` runs the three new faults, so the check got stricter.
+
+**What was verified** (this Mac, headless)
+
+- `load`: 389 `DUMP` lines, exit 0, no error.
+- `perimeter`: PASS, host and guest, in 182 s (it was 113 s; the limit is 300 s). Everything from items 481 and 486 still passes.
+  - B1 to B3, the shore: the boat locked 14.8 m from the edge. The ship, the beam and the hum were over it, the hum playing. It was drawn 142 m back in 9.5 s and let go, and the ship was gone. (The distance is measured from where the check stopped pushing it, a step after the lock; the target is 150 m in, let go within 3 m.)
+  - C1 to C3, the air: a helicopter 60 m up at the north edge locked 14.7 m from the edge. It was drawn 142 m back in 9.4 s, at +0.0 m from the height it was locked at.
+  - B4: with the rule off, a boat driven 4.9 m past the edge was not locked, and nothing was shown.
+  - Guest: G7, its own boat, throttle held open, locked 14.8 m from the edge, with the ship, beam and hum on its machine. G8, it was drawn 147 m back in (162 m from the edge) and the ship was gone. K4 on the host: the guest's boat was locked and let go.
+- What it costs with nobody near: nothing more than items 481 and 486. Asleep, a step is one distance per player plus an empty-dictionary test for anything held; A2 measured 1.66 microseconds a step with 1 player. Awake, the host walks the entities once a step for boats and aircraft.
+- The made faults:
+  - With all ten at once (`--break=perimeter`), the run is red. Under `=beam` the guest's boat sailed 550 m past the edge unlocked (G7, G8 and K4 red). That run hit the 300 s limit at R7, before the host's own beam part.
+  - So a separate host-only run took `=pull` and `=hum` alone. `=hum` failed B2 and C2 (no sound). `=pull` failed B3 and C3: the craft was let go after `most` (24.7 s), far outside.
+
+**What was not verified**
+
+- How the ship and beam look, and how the hum sounds. That is judged on the PC and by ear.
+- A plane at speed (only a helicopter was tested). A plane drawn at 14 m/s and let go may stall; it is held level while drawn.
+- Other shores: only the east river's mouth is a `sea` stretch. The main river ends past the south edge, and each new shore is one data line and a check run.
+- A boat let go in a narrow river: the draw is straight in from the side, not along the river. Here the river runs nearly straight in, so it lands in the water.
+
+**What is left of the perimeter**: more shores and more treeline, each a data line.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

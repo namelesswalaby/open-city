@@ -35,6 +35,9 @@ extends Node
 
 const RULE := "base:perimeter"
 const CAR := "base:sedan"
+const BOAT := "base:motorboat"
+const HELI := "base:helicopter"
+const Buoyancy := preload("res://core/buoyancy.gd")
 
 var main: Node
 var per: Node
@@ -108,6 +111,14 @@ func _host() -> void:
 			await _wait(0.25)
 			t += 0.25
 		_say(sent > 0 and not per.rushes.has(gid), "K3 the guest went back inside (or died) and they were called off (%s)" % [not per.rushes.has(gid)])
+		t = 0.0
+		while t < 120.0 and int(per.stats.get("locked_" + str(gid), 0)) == 0:
+			await _wait(0.25)
+			t += 0.25
+		while t < 120.0 and not per.held.is_empty():
+			await _wait(0.25)
+			t += 0.25
+		_say(int(per.stats.get("locked_" + str(gid), 0)) > 0 and per.held.is_empty(), "K4 the guest's boat was locked at the shore (%d) and let go (%s)" % [int(per.stats.get("locked_" + str(gid), 0)), per.held.is_empty()])
 		await _wait(5.0)          # the guest's own verdicts
 	else:
 		print("PERIMETER no guest came (the guest's verdicts are not run)")
@@ -142,8 +153,11 @@ func _host() -> void:
 		await _go_to(s)           # (back to the first, for R5)
 
 	await _treeline()
+	await _beam_host("sea", true)
+	await _beam_host("air", true)
 
 	Rules.set_value(RULE, false)
+	await _beam_host("sea", false)
 	await _wait(0.5)
 	var gone: bool = s["node"] == null and not per.awake
 	v = await _drive_over(s)
@@ -229,7 +243,156 @@ func _guest() -> void:
 		await _wait(0.25)
 		t += 0.25
 	_say(seen > 0 and _kind_near(past, 300.0) == 0 and not me.dead, "G6 back inside, alive (%s), they are gone from its machine (%d left)" % [not me.dead, _kind_near(past, 300.0)])
+	await _beam_guest()
 	_end()
+
+
+## Piece 3, the beam, a guest's own boat: it drives out at the shore, the throttle held all the while.
+##   G7 on its machine the ship, the beam and the hum are shown over its boat;                  (=beam, =hum)
+##   G8 its boat, which it predicts, is drawn back in "pull" metres from where it was locked.     (=pull)
+func _beam_guest() -> void:
+	var bm: Dictionary = per.beam
+	var st: Dictionary = bm["kinds"]["sea"]["stretches"][0]
+	var out: Vector3 = _side_out(str(st["side"]))
+	var spot: Vector3 = _side_spot(st, float(bm["lock_at"]) + 45.0)
+	await _go_point(spot)
+	var wet: Vector3 = Buoyancy.find_water(main.city, spot, 1.2)
+	if wet == Vector3.INF:
+		_say(false, "G7 the shore has water near %s" % spot.snappedf(1.0))
+		return
+	main.rpc_id(1, "request_spawn", BOAT, Transform3D(Basis.looking_at(-out, Vector3.UP), wet))
+	await _wait(2.0)
+	var v: Node3D = null
+	for i in 10:
+		v = _nearest_car(wet)
+		if v != null:
+			break
+		await _wait(0.5)
+	if v == null:
+		_say(false, "G7 the guest's boat came")
+		return
+	me.pending_vehicle = v
+	v.rpc_id(1, "request_enter")
+	await _wait(1.5)
+	var shown: int = per.beam_seen["shown"]
+	var path := str(v.get_path())
+	Input.action_press("drive_fwd")
+	var t := 0.0
+	while t < 40.0 and not per.held.has(path):
+		await _wait(0.1)
+		t += 0.1
+	var locked_in: float = per.edge_dist(v.global_position)
+	var at: Vector3 = v.global_position
+	await _wait(0.5)
+	var show = per._shows.get(path)
+	var hum: AudioStreamPlayer3D = show.get_node_or_null("Hum") if show != null and is_instance_valid(show) else null
+	_say(per.held.has(path) and per.beam_seen["shown"] > shown and show.get_node_or_null("Beam") != null and hum != null and hum.stream != null and hum.playing,
+		"G7 its boat (driving %s) locked %.1f m from the edge; on its machine the ship, the beam and the hum (%s)" % [me.in_car, locked_in, hum != null and hum.stream != null and hum.playing])
+	while t < 60.0 and per.held.has(path):
+		await _wait(0.25)
+		t += 0.25
+	Input.action_release("drive_fwd")
+	await _wait(1.0)
+	var back := Vector2(v.global_position.x - at.x, v.global_position.z - at.z).length()
+	_say(per.held.is_empty() and per.edge_dist(v.global_position) > locked_in + float(bm["pull"]) * 0.9 and not is_instance_valid(show),
+		"G8 its own boat, throttle open, was drawn %.0f m back in (%.0f m from the edge), the ship gone (%s)" % [back, per.edge_dist(v.global_position), not is_instance_valid(show)])
+	if me.in_car:
+		me._use()
+
+
+## Piece 3, the beam, on the host: a craft of the kind driven out over its first stretch of edge.
+##   B1 (sea) / C1 (air) it is locked within lock_at;                                     (=beam)
+##   B2 / C2 the ship, the beam and the hum are there, over it;                           (=hum)
+##   B3 / C3 it is drawn "pull" metres back in (the aircraft at the height it was locked) and let go, the ship gone;  (=pull)
+##   B4 with the rule off, a boat driven out to 5 m from the edge is not locked.          (=rule)
+func _beam_host(kind: String, rule_on: bool) -> void:
+	var bm: Dictionary = per.beam
+	var st: Dictionary = bm["kinds"][kind]["stretches"][0]
+	var out: Vector3 = _side_out(str(st["side"]))
+	var spot: Vector3 = _side_spot(st, float(bm["lock_at"]) + 45.0)
+	if kind == "air":
+		var mid := (float(st["from"]) + float(st["to"])) * 0.5
+		spot = _side_spot(st, float(bm["lock_at"]) + 45.0) + _along_side_of(str(st["side"]), 2500.0 - mid)
+	await _go_point(spot)
+	var at: Vector3
+	if kind == "sea":
+		at = Buoyancy.find_water(main.city, spot, 1.2)
+		if at == Vector3.INF:
+			_say(false, "B1 the shore has water near %s" % spot.snappedf(1.0))
+			return
+	else:
+		at = main.ground(spot) + Vector3.UP * 60.0
+	var v: Node3D = main.spawn_entity({"id": BOAT if kind == "sea" else HELI, "xform": Transform3D(Basis.looking_at(-out, Vector3.UP), at), "transient": true})
+	await _wait(1.0)
+	me.pending_vehicle = v
+	v.request_enter()
+	await _wait(1.0)
+	var path := str(v.get_path())
+	var locked: int = int(per.stats.get("locked", 0))
+	var shown: int = per.beam_seen["shown"]
+	var b := "B" if kind == "sea" else "C"
+	var y0: float = v.global_position.y
+	var t := 0.0
+	var stop := 5.0 if not rule_on else -INF
+	while t < 30.0 and not per.held.has(path) and per.edge_dist(v.global_position) > stop:
+		v.linear_velocity = Vector3(out.x * 12.0, v.linear_velocity.y if kind == "sea" else (y0 - v.global_position.y), out.z * 12.0)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var locked_in: float = per.edge_dist(v.global_position)
+	var from: Vector3 = v.global_position
+	if not rule_on:
+		await _wait(1.0)
+		_say(not per.held.has(path) and int(per.stats.get("locked", 0)) == locked and per.beam_seen["shown"] == shown,
+			"B4 with the rule off, the boat %.1f m from the edge is not locked (%d locks, %d shown)" % [per.edge_dist(v.global_position), int(per.stats.get("locked", 0)) - locked, per.beam_seen["shown"] - shown])
+		await _out(v)
+		return
+	await _wait(0.3)
+	_say(per.held.has(path) and locked_in <= float(bm["lock_at"]) + 0.5 and locked_in > 0.0, "%s1 the %s locked %.1f m from the edge (lock_at %.0f)" % [b, kind, locked_in, float(bm["lock_at"])])
+	var show = per._shows.get(path)
+	var hum: AudioStreamPlayer3D = show.get_node_or_null("Hum") if show != null and is_instance_valid(show) else null
+	_say(show != null and show.get_node_or_null("Ship") != null and show.get_node_or_null("Beam") != null and hum != null and hum.stream != null and hum.playing,
+		"%s2 the ship, its beam and its hum over it (sound %s)" % [b, hum != null and hum.stream != null and hum.playing])
+	t = 0.0
+	while t < float(bm["most"]) + 5.0 and per.held.has(path):
+		v.linear_velocity += Vector3(out.x, 0.0, out.z) * 0.5          # (its engine still pulling out)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	await _wait(0.5)
+	var back := Vector2(v.global_position.x - from.x, v.global_position.z - from.z).length()
+	var high := v.global_position.y - from.y
+	_say(not per.held.has(path) and absf(back - float(bm["pull"])) < float(bm["let_go"]) + 6.0 and t < float(bm["most"]) and not is_instance_valid(show)
+			and (kind == "sea" or absf(high) < 5.0),
+		"%s3 drawn %.0f m back in (pull %.0f) in %.1f s, %+.1f m in height, let go, the ship gone (%s)" % [b, back, float(bm["pull"]), t, high, not is_instance_valid(show)])
+	await _out(v)
+
+
+## The way out of the map from a side, flat.
+func _side_out(side: String) -> Vector3:
+	match side:
+		"north":
+			return Vector3.FORWARD
+		"south":
+			return Vector3.BACK
+		"west":
+			return Vector3.LEFT
+	return Vector3.RIGHT
+
+
+## The middle of a stretch of edge, `depth` metres in from its side (flat).
+func _side_spot(st: Dictionary, depth: float) -> Vector3:
+	var mid := (float(st["from"]) + float(st["to"])) * 0.5
+	match str(st["side"]):
+		"north":
+			return Vector3(mid, 0.0, per.edge.position.y + depth)
+		"south":
+			return Vector3(mid, 0.0, per.edge.end.y - depth)
+		"west":
+			return Vector3(per.edge.position.x + depth, 0.0, mid)
+	return Vector3(per.edge.end.x - depth, 0.0, mid)
+
+
+func _along_side_of(side: String, m: float) -> Vector3:
+	return Vector3(m, 0.0, 0.0) if side == "north" or side == "south" else Vector3(0.0, 0.0, m)
 
 
 ## Piece 2, the treeline: the host alone.
