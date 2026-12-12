@@ -67102,7 +67102,20 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** Fit the works shelter separately once reviewed, leaving the Green entrance clear.
 
+## Windows 253 (2026-12-12 13:02): retire Smoove Off Radio from 96.9
+*Written by Codex, on the PC.*
+
+**What changed.** At walaby's request, removed the standalone placeholder mod and its five tracks from the game. The remaining stations keep their frequencies and playlists.
+
+**Verified.** The first sandboxed load could not write logs or baked files. With normal access the load passed with 389 DUMP lines (311 fixed, 77 roaming, one player), exit 0 and no errors. The headless car radio check passed on all seven remaining stations, with 96.9 absent.
+
+**Not verified.** No guest session or packaged build tested.
+
+**Backlog.** No replacement station planned.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"
 
 - 2026-12-12, walaby on Tolvermill: "alright go ahead and get those footpaths and landscaping done in tolvermill while gemini works on that."
 
