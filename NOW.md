@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 476: (red) The people reds since Iteration 616: `alive_crowd`, `metropeople`, `places`, `roadwalk`, `walk ... · the files its item names · since 2026-12-11 19:26
 
 ## Queue for the Mac (Claudia), in order
 
@@ -69,7 +68,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-476. [bea] (red) **The people reds since Iteration 616: `alive_crowd`, `metropeople`, `places`, `roadwalk`, `walkabout_rain`** (walaby, 2026-12-11 11:43, to the PC's chat) (reds before new work; all five last passed at 36e8695 and went red in 36e8695..d0ed086, Iterations 611 to 616; if a later sweep has cleared one, leave it). Find each one's cause before changing anything; none has been traced. Two likely sources: Iteration 613 (the map's `districts` record switched district dress, traffic and crowd share on over 893 squares; the spawn's square has 0.3 times the walkers) and Iteration 616 (walkers leaving the pavement for shops and errands). **walaby's decision on 613: the districts record stays on.** Say which district the spawn's square is in: if it is meant to be a busy city, shopping or station street, raise that district's walker share in its data (to about 0.7 to 1.0), because 0.3 makes the first minute look dead; if it is meant to be industrial or the fringe, keep 0.3 and change the checks to read the named districts and not the old unnamed one, saying in the DEVLOG for each check whether it got stricter or looser. Each red leaves mended, or retired with its DEVLOG line; never rerun until green. If five is too many for one session, do `alive_crowd`, `metropeople` and `places` and say what is left. **Runs after item 481, not before it** (walaby, 2026-12-11 12:47: "Run 476 and 477 immediately after 481"; his exception to reds before new work, for this evening's play).
 
 477. [bea] (red) **The other reds since Iteration 616: `cutlip` (bus, 4 verdicts), `blaze`, `lore`, `portlessons_sound`, `playinfo_guest`** (walaby, 2026-12-11 11:43, to the PC's chat) (as item 476: last green at 36e8695, red in 36e8695..d0ed086; leave any a later sweep has cleared). None traced. Where to look first: `cutlip`'s bus verdicts against Iteration 611 (the bus no longer brushing walkers); `lore` and `portlessons_sound` against the files the drop folder landed that day (talk, posters) and the Mac's own documents; `playinfo_guest` printed no PASS line and its last line was the idle bake's, so see whether the guest ran out of time or stopped; `blaze` on its own log. Find each cause, mend or retire with a DEVLOG line, one small commit a red where the causes differ. Say what is left if the session runs short. **Runs after item 481, not before it** (walaby, 2026-12-11 12:47: "Run 476 and 477 immediately after 481"; his exception to reds before new work, for this evening's play).
 
