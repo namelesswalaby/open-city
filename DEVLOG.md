@@ -67017,6 +67017,17 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** Measure the traffic cost before repeating the wheel detail on another car.
 
+## Windows 249 (2026-12-12 09:59): keep the five test drivers in the wreck scenario
+*Written by Codex, on the PC.*
+
+**Changed.** During the PC investigation of the reported downtown slowdown, the Mac's wreck check lost its fourth driver in both scenarios. A forced storm on the pre-change traffic code reproduced the loss, with a target of four for five scripted cars and retirements recorded. The first failing run did not log weather. Pause the population timer while the check supplies its own cars, then restore it. This narrows the test to driving. No clearance, passing or contact verdict changed. Traffic counts stay covered by hours_traffic.
+
+**Verified.** Load 389 DUMP lines, exit 0, no errors. In a controlled storm the original and revised drivers both passed, four of four around each of two wrecks with three and four waiting respectively. With --wreck-blind the check still failed on clearance and passing.
+
+**Still to try.** The storm check is host only. The guest traffic count check is separate.
+
+**Backlog.** Keep real population changes active in normal play.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".

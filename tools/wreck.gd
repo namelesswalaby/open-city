@@ -138,6 +138,11 @@ func _scenario(lie: String, pick: Array, from: Vector3, dir: Vector3, right: Vec
 	if oncoming == null:
 		return [["%s: the oncoming car could not be put down" % lie], []]
 	var waited0 := int(ambient.stats.get("wreck_waited", 0))
+	# This scenario supplies its own five drivers. The half-second population pass
+	# can retire the last one in a storm or replace it with a distant car.
+	# Pause only that pass. All drivers still steer and avoid obstacles every step.
+	var population_timer: float = ambient._timer
+	ambient._timer = INF
 	Rules.set_value("base:traffic", 5)
 	for c in test_cars:
 		c["_wt"] = {"passed": false, "min_gap": INF, "lost": false}
@@ -199,6 +204,7 @@ func _scenario(lie: String, pick: Array, from: Vector3, dir: Vector3, right: Vec
 		bad.append("[%s] no car got by the wreck in %.0f s (the other lane was clear after the one car)" % [lie, watch])
 	said.append("[%s] %d of 4 went round (%d waited for the way to clear first)" % [lie, passed, int(ambient.stats.get("wreck_waited", 0)) - waited0])
 	# Put it all away for the next.
+	ambient._timer = population_timer
 	Rules.set_value("base:traffic", 0)
 	for c in test_cars + [oncoming]:
 		if is_instance_valid(c["node"]):
