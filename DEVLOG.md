@@ -66863,6 +66863,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** The other 0.652 play reports follow separately.
 
+## Windows 239 (2026-12-11 23:40): bring the downed player to the ground
+*Written by Codex, on the PC.*
+
+**Changed.** A separate ground pose for a downed player replaces the swimming height of 1.3 m on dry land. A small PC change in the player script for the guest report. The swim and recovery poses ease back as before.
+
+**Verified.** Load 389, no errors, exit 0. Body health passed host and guest. The stricter guest check saw a horizontal body within 0.36 m of the feet and an upright body after help. Swimming passed.
+
+**Still to try.** A remote playtest on two machines.
+
+**Backlog.** Guest flight and sound checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.

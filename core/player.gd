@@ -96,6 +96,7 @@ var swims := 0                 # how many times this player has been seen to go 
 var _swim := false             # this machine's own player is afloat
 var _swim_v := Vector2.ZERO    # how fast it is swimming over the ground (it eases: water has some glide)
 var _drown_wait := 0.0
+var _prone := 0.0              # on land a downed body lies at ground level
 var _lie := 0.0                # how far the body lies forward now, in radians (it eases into a swim and out)
 var locked: Node3D             # who this machine's own player has their guard up at, or null
 var aiming := false            # aiming down the sights (see the top of this file). Shared: the host spreads this player's shots by it.
@@ -615,6 +616,7 @@ func _physics_process(delta: float) -> void:
 		# Dying: the body tips over (below) with its limbs loose. Alive again: straight back up.
 		_fall = 0.0 if dead else 1.0
 		_lie = 0.0
+		_prone = 0.0
 		_duck = 0.0
 		if not dead:
 			body_mesh.rotation.x = 0.0
@@ -642,15 +644,19 @@ func _physics_process(delta: float) -> void:
 		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
 	# In water the body lies forward, on every machine, from the stance.
 	var swim_look: Dictionary = Movement.conf()["swim"]
-	var lying: float = float(swim_look["tilt"]) if (stance == "swim" or stance == "dive" or downed_now()) and not dead else 0.0
+	var swimming := stance == "swim" or stance == "dive"
+	var lying: float = float(swim_look["tilt"]) if swimming and not dead else 0.0
+	var prone := 1.0 if not swimming and not dead and downed_now() else 0.0
 	# Crouched (or bent double by a landing) the body is lower, on every machine, from the stance.
 	var low_look: Dictionary = Movement.conf()["crouch"]
 	var down: float = 1.0 if (stance == "crouch" or stance == "land") and not dead else 0.0
-	if not dead and (_lie != lying or _duck != down):
+	if not dead and (_lie != lying or _duck != down or _prone != prone):
 		_lie = move_toward(_lie, lying, delta * 5.0)
 		_duck = move_toward(_duck, down, delta * 7.0)
-		body_mesh.rotation.x = -_lie
-		body_mesh.position.y = lerpf(lerpf(0.9, float(swim_look["body_at"]), _lie / maxf(0.01, float(swim_look["tilt"]))), float(low_look["body_at"]), _duck)
+		_prone = move_toward(_prone, prone, delta / 0.3)
+		var height := lerpf(0.9, float(swim_look["body_at"]), _lie / maxf(0.01, float(swim_look["tilt"])))
+		body_mesh.rotation.x = lerpf(-_lie, -PI * 0.5, _prone)
+		body_mesh.position.y = lerpf(lerpf(height, float(low_look["body_at"]), _duck), 0.15 if figure else 0.35, _prone)
 	# On a board the body stands on the deck, turned across it, on every machine, from the stance.
 	var skating := on_board() and not dead
 	if skating != _skate_shown:

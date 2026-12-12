@@ -236,6 +236,7 @@ func _guest() -> void:
 	_stage()
 	var own := multiplayer.get_unique_id()
 	var saw_down := false
+	var grounded := false
 	var refused := false
 	var crawl := 1.0
 	var saw_npc := false
@@ -246,6 +247,8 @@ func _guest() -> void:
 			if n.get("downed") == true:
 				saw_npc = true
 		if main.combat.is_downed(own):
+			if me.body_mesh.position.y <= 0.36 and absf(me.body_mesh.rotation.x + PI * 0.5) < 0.05:
+				grounded = true
 			if not saw_down:
 				saw_down = true
 				refused = main.combat.pull_trigger("base:pistol", me.global_position + Vector3(0, 1, -10)) == ""
@@ -256,7 +259,9 @@ func _guest() -> void:
 		await _wait(0.1)
 		t += 0.1
 	await _wait(0.5)
-	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and up_after
+	var upright := absf(me.body_mesh.position.y - 0.9) < 0.05 and absf(me.body_mesh.rotation.x) < 0.05
+	print("BODYHEALTH guest: down at ground level ", grounded, ", upright on recovery ", upright)
+	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and up_after and grounded and upright
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
