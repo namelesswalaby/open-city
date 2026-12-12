@@ -66805,6 +66805,17 @@ Solo, words, menu look, text size, fit (10 verdicts) and mod_docs passed. The ex
 
 **Backlog:** the `options` red above (perimeter and police sounds need a bus).
 
+## Iteration 651 (2026-12-11 21:13): the Borg 220 rebuilt from the staged script (item 459)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `art/borg220.py` is the staged script (read whole first: it only builds in Blender through `art/lib/oc_build` and `borg_badge`, runs `art/pickup.py`'s cab through `exec` as the old one did, and writes the model and `art/data/borg_220*`). Rebuilt `mods/base/models/borg_220.glb` (9588 triangles, 22 parts) and the four pictures. The staged script's base `paint` role was crimson (`#8e1f1c`; the vehicle file's colour would have overridden it in game); set back to walaby's deep gloss black (`#0b0c0f`, rough 0.18) so the model and `mods/base/vehicles/borg_220.json` agree. `staging/art/borg220.py` removed.
+
+**Verified.** Every part `mods/base/figures/borg_220.json` names is built by the script (chassis, bonnet, grille, tailgate, four doors, both bumpers, both glass parts, four lights, four wheels, cab, steering wheel). `tools/check.py load modcar`: PASS. `--host --cartable=base:borg_220`: PASS, 3 verdicts (top 50.1 m/s, 0-20 in 5.1 s, stop from 20 in 29.5 m, 2150 kg).
+
+**Not verified.** The look: walaby's to judge on the PC (Direct3D 12). The part names were checked in the script text, not in the exported glb.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on taking items 465 and 466 on the PC, walaby: "yeah and I want you to see for anything else that was completed and not yet committed".

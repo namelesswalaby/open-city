@@ -1,15 +1,15 @@
 {
   "model": "borg_220",
   "file": "mods/base/models/borg_220.glb",
-  "bytes": 422724,
-  "blender": "5.3.1",
-  "built": "2026-12-09",
-  "build_seconds": 0.2,
-  "triangles": 7272,
+  "bytes": 557000,
+  "blender": "5.3.0",
+  "built": "2026-12-11",
+  "build_seconds": 0.16,
+  "triangles": 9588,
   "size_m": [
-    2.7,
-    6.177,
-    2.05
+    2.73,
+    6.267,
+    2.06
   ],
   "roles": [
     "amber",
@@ -19,6 +19,7 @@
     "black",
     "button",
     "chrome",
+    "cladding",
     "clear_lens",
     "dash",
     "dash_pad",
@@ -54,7 +55,7 @@
     "visor",
     "wheel"
   ],
-  "notes": "The Borg 220 (item 378): a full-size pickup, extended cab with rear doors hinged at the back, a 2 m bed with its floor at 0.88. Wheels 0.40: the body rides 6 cm above the model's zero. The cab inside is art/pickup.py's.",
+  "notes": "The Borg 220 (item 378, quarry-ad off-road spec): full-size extended-cab 4x4 pickup with two-tone gunmetal cladding, winch bumper, C-clamp headlamps, pocket flares and lugged mud tyres. Wheels 0.40: zero 6 cm above the road.",
   "markers": [],
   "parts": [
     {
@@ -66,7 +67,7 @@
         0.32
       ],
       "lean_deg": 0.0,
-      "triangles": 1540,
+      "triangles": 2080,
       "roles": [
         "trim",
         "grille",
@@ -74,8 +75,10 @@
         "interior",
         "seat",
         "roof",
+        "amber",
         "taillight",
-        "chrome",
+        "cladding",
+        "silver",
         "lettering",
         "decal",
         "black"
@@ -137,9 +140,12 @@
         1.18
       ],
       "lean_deg": 0.0,
-      "triangles": 24,
+      "triangles": 36,
       "roles": [
-        "paint"
+        "paint",
+        "cladding",
+        "trim",
+        "grille"
       ]
     },
     {
@@ -179,11 +185,13 @@
         0.88
       ],
       "lean_deg": 0.0,
-      "triangles": 552,
+      "triangles": 516,
       "roles": [
         "grille",
-        "chrome",
+        "cladding",
         "trim",
+        "silver",
+        "amber",
         "badge",
         "badge_field",
         "badge_gate"
@@ -198,9 +206,10 @@
         0.88
       ],
       "lean_deg": 0.0,
-      "triangles": 600,
+      "triangles": 612,
       "roles": [
         "paint",
+        "cladding",
         "trim",
         "chrome",
         "badge",
@@ -218,13 +227,15 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 120,
+      "triangles": 144,
       "roles": [
         "paint",
+        "cladding",
         "trim",
         "glass",
         "door_panel",
         "door_top",
+        "amber",
         "mirror"
       ]
     },
@@ -237,10 +248,10 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 48,
+      "triangles": 60,
       "roles": [
         "paint",
-        "trim",
+        "cladding",
         "door_panel",
         "glass"
       ]
@@ -254,10 +265,10 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 36,
+      "triangles": 84,
       "roles": [
-        "headlight",
         "trim",
+        "headlight",
         "amber"
       ]
     },
@@ -285,11 +296,13 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 320,
+      "triangles": 708,
       "roles": [
         "tyre",
         "pocket",
         "hub",
+        "chrome",
+        "trim",
         "badge_field"
       ]
     },
@@ -302,11 +315,13 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 320,
+      "triangles": 708,
       "roles": [
         "tyre",
         "pocket",
         "hub",
+        "chrome",
+        "trim",
         "badge_field"
       ]
     },
@@ -319,13 +334,15 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 120,
+      "triangles": 144,
       "roles": [
         "paint",
+        "cladding",
         "trim",
         "glass",
         "door_panel",
         "door_top",
+        "amber",
         "mirror"
       ]
     },
@@ -338,10 +355,10 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 48,
+      "triangles": 60,
       "roles": [
         "paint",
-        "trim",
+        "cladding",
         "door_panel",
         "glass"
       ]
@@ -355,10 +372,10 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 36,
+      "triangles": 84,
       "roles": [
-        "headlight",
         "trim",
+        "headlight",
         "amber"
       ]
     },
@@ -386,11 +403,13 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 320,
+      "triangles": 708,
       "roles": [
         "tyre",
         "pocket",
         "hub",
+        "chrome",
+        "trim",
         "badge_field"
       ]
     },
@@ -403,11 +422,13 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 320,
+      "triangles": 708,
       "roles": [
         "tyre",
         "pocket",
         "hub",
+        "chrome",
+        "trim",
         "badge_field"
       ]
     },
@@ -420,12 +441,14 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 244,
+      "triangles": 264,
       "roles": [
         "trim",
-        "plate",
+        "cladding",
+        "headlight",
         "chrome",
-        "headlight"
+        "silver",
+        "black"
       ]
     },
     {
@@ -437,11 +460,12 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 96,
+      "triangles": 144,
       "roles": [
-        "trim",
-        "plate",
-        "chrome"
+        "cladding",
+        "clear_lens",
+        "chrome",
+        "plate"
       ]
     }
   ]
