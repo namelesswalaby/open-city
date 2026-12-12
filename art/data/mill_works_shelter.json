@@ -1,0 +1,75 @@
+{
+  "model": "mill_works_shelter",
+  "file": "mods/base/models/mill_works_shelter.glb",
+  "bytes": 96664,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.28,
+  "triangles": 1584,
+  "size_m": [
+    4.4,
+    2.497,
+    3.818
+  ],
+  "roles": [
+    "board_line",
+    "boards",
+    "concrete",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "paper",
+    "patch",
+    "roof",
+    "stain",
+    "timber",
+    "trim"
+  ],
+  "notes": "Tolvermill works bus shelter: 4.0 x 2.0 m timber post-and-beam shelter on a 4.36 x 2.36 m concrete pad, backward-sloping corrugated metal roof (with replacement galvanized panel), rear timber windbreak, partial side windscreens with upper sightline windows, unlettered timetable case and overhead caged bulkhead light. No baked bench: west bay reserves clear space for Open City's 1.70 x 0.88 x 0.59 m interactive bench at (-0.90, 0.00, -0.54) facing +z; east bay provides clear covered standing room. Zero at pad centre threshold; front to +z. Solid shape: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_works_shelter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1500,
+      "roles": [
+        "footing",
+        "concrete",
+        "galv",
+        "timber",
+        "stain",
+        "boards",
+        "board_line",
+        "patch",
+        "trim",
+        "glass",
+        "roof",
+        "paper",
+        "iron",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

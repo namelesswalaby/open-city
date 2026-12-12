@@ -211,6 +211,7 @@ func _shots(set_node: Node3D, sub := "") -> void:
 	cam.current = true
 	var mill_place := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(56, 4.3, 4.5))
 	var views := [
+		["works_shelter", Vector3(79, 6, -31.5), Vector3(85.5, 5.6, -29)],
 		["garage_bay", Vector3(77, 6.2, 22), Vector3(67, 5.7, 19)],
 		["shift_cafe", Vector3(80, 6.2, -17), Vector3(67, 6, -20.75)],
 		["laundry_street", Vector3(80, 6.1, -89), Vector3(68, 6, -93)],
@@ -981,7 +982,7 @@ func _reference(set_node: Node3D) -> void:
 
 ## Check each side of the duplex independently. Coordinates are in each model's frame.
 func _main_street(v: Node3D) -> void:
-	for row in [["garage", 3], ["cafe", 3], ["laundromat", 4], ["house_1", 3], ["house_4", 4], ["house_2", 0]]:
+	for row in [["works_shelter", 1], ["garage", 3], ["cafe", 3], ["laundromat", 4], ["house_1", 3], ["house_4", 4], ["house_2", 0]]:
 		var model := v.get_node_or_null("Buildings/" + str(row[0])) as Node3D
 		var enterable := int(row[1]) > 0
 		if model == null:
@@ -990,6 +991,10 @@ func _main_street(v: Node3D) -> void:
 		var lamps := model.find_children("*", "OmniLight3D", false, false).size()
 		_say(lamps == row[1] and model.has_meta("walk_in") == enterable, "%s has %d lamps and walk_in %s" % [row[0], lamps, enterable])
 		match str(row[0]):
+			"works_shelter":
+				# Enter the standing bay, cross in front of the bench, leave for the Green.
+				await _through(model, [Vector2(0.9, 8), Vector2(0.9, -0.32),
+					Vector2(0.9, 0.57), Vector2(-0.9, 0.57), Vector2(-0.9, 2.5), Vector2(-4, 2.5)])
 			"garage":
 				# Walk the vehicle bay, turn back and leave through the side door.
 				await _through(model, [Vector2(-0.35, 10), Vector2(-0.35, -1.9),

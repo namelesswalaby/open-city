@@ -67190,6 +67190,17 @@ the moves. The manifests match the audio files. No multiplayer test.
 
 **Backlog.** Check vehicle clearance with a player at the wheel. Section checks K1, S2, D2 and A1 are still owed.
 
+## Windows 260 (2026-12-12 18:35): a covered waiting place beside Tolvermill Green
+*Written by Codex, on the PC.*
+
+**Changed.** Added the timber works shelter facing Main Street. A concrete apron and a 1.6 m path link the covered standing bay to the Green entrance without blocking the path. The placement check walks under the light, across the reserved seat bay and out towards the Green.
+
+**Verified.** Blender exported 1,584 triangles, 96,664 bytes. Load exited 0 with 389 DUMP lines and no errors. The isolated village test failed on the missing shelter before placement, then passed all 23 checks. Direct3D 12 view in pictures/windows260/works_shelter.png. The quick mill section check passed. Roads and junctions are unchanged since the full garage check.
+
+**Not verified.** No multiplayer, weather or service test. The picture uses isolated lighting with the same missing global night parameter warning. No bus route or stop logic added.
+
+**Backlog.** The seat bay is reserved. The village scenery list alone would give a bench no Sit action. Check the full village again after placing the pharmacy. K1, S2, D2 and A1 are still owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.
