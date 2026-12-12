@@ -2,7 +2,7 @@
   "title": "The pub: talk and glasses through the walls",
   "at": {"blocks": ["base:stanehollow_pub"]},
   "sound": "sounds/place_pub.wav",
-  "gain_db": -10.0,
+  "gain_db": -30.0,
   "full_within": 20.0,
   "reach": 60.0,
   "where": "above"

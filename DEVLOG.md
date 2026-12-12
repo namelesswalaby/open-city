@@ -66874,6 +66874,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Guest flight and sound checks.
 
+## Windows 240 (2026-12-11 23:44): quiet the repeating crowd loop at Stanehollow pub
+*Written by Codex, on the PC.*
+
+**Changed.** With approval for the 0.652 reports, the PC lowered the base pub chatter from -10 to -30 dB. Its repeating bursts sounded like scraping. The pub song stays at -16 dB. No other place or mixer setting changed.
+
+**Verified.** Load 389, no errors, exit 0. Place sound passed including both loops at the pub, fade and outside silence. The source loops measured -24.0 and -17.5 dB mean respectively before their gains. Mod docs passed.
+
+**Still to try.** Listen in the pub in multiplayer.
+
+**Backlog.** Investigate the guest's separate loss of all sound.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
