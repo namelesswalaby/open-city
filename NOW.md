@@ -41,6 +41,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and checks · since 2026-12-11 20:37
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
+- Mac · item 459: The Borg 220 rebuilt from the staged script (walaby, 2026-12-11 06:13, queued from the PC's chat; `a ... · the files its item names · since 2026-12-11 21:06
 
 ## Queue for the Mac (Claudia), in order
 
