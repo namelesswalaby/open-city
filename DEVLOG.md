@@ -67006,6 +67006,17 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** The radio listing stays as Longing for Pistachios until the rename. No other tracks assigned.
 
+## Windows 248 (2026-12-12 09:28): check the final sedan wheels in Direct3D
+*Written by Codex, on the PC.*
+
+**Changed.** Closed the outstanding Windows 245 wheel checks on 0.654. No changes to the model or game.
+
+**Verified.** Load exited 0 with 389 DUMP lines and no errors. The Direct3D 12 cars run produced 11 pictures. In the side view both visible sedan wheels now show six openings each. In the exported model all 24 opening faces point outwards across four wheels. The crash took off the front bumper, both headlamps and bonnet, leaving the untouched car intact. Both cardamage (28 s) and carnight (67 s) passed.
+
+**Still to try.** No multiplayer drive or busy street frame comparison in this run.
+
+**Backlog.** Measure the traffic cost before repeating the wheel detail on another car.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".
