@@ -145,8 +145,40 @@ var looks := 0                   # looks finished this run (tests)
 var break_top := false           # --lagrec-break=top: no look, as before item 483 (the shootout check must FAIL)
 
 
+# Keep just the latest connection in memory, separate from the ranked play rows.
+var _join_start := 0
+var _join_last := 0
+var _join_frames := 0
+var _join_worst := 0
+var _join_sample := 0
+var _join_peak := -200.0
+var _join_muted := false
+
+
+func _begin_join() -> void:
+	_join_start = Time.get_ticks_usec()
+	_join_last = _join_start
+	_join_frames = 0
+	_join_worst = 0
+	_join_sample = 0
+	_join_peak = -200.0
+	_join_muted = false
+
+
+func _join_frame(now: int) -> void:
+	_join_frames += 1
+	_join_worst = maxi(_join_worst, now - _join_last)
+	_join_last = now
+	if now >= _join_sample:
+		_join_sample = now + 100000
+		_join_muted = _join_muted or AudioServer.is_bus_mute(0)
+		_join_peak = maxf(_join_peak, maxf(AudioServer.get_bus_peak_volume_left_db(0, 0),
+			AudioServer.get_bus_peak_volume_right_db(0, 0)))
+
+
 func setup(m: Node) -> void:
 	main = m
+	multiplayer.connected_to_server.connect(_begin_join)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -999
 	var data: Dictionary = Mods.data("ui").get("base:lag", {})
@@ -235,6 +267,8 @@ func _process(_delta: float) -> void:
 	if off or main == null or not main.get("in_game"):
 		_since = 0
 		return
+	if _join_start > 0 and _join_last - _join_start < 5000000:
+		_join_frame(t0)
 	if _since == 0:
 		_since = t0
 		_sec_usec = 0
@@ -894,7 +928,7 @@ func start_line(rows: Array) -> String:
 		squares["%s %s" % [r.get("map", ""), square_of(r)]] = true
 	var where: Array = squares.keys()
 	where.sort()
-	return "Start of a game (the first %d s after entering, the first %d not timed): %d freezes, the worst %d ms; %d slow seconds; up to %d squares waiting, the city building squares in %d of %d; at %s." % [
+	return "Start of a game (the first %d s after entering, the first %d excluded from these totals): %d freezes, the worst %d ms; %d slow seconds; up to %d squares waiting, the city building squares in %d of %d; at %s." % [
 		int(conf["start_secs"]), int(conf["grace_secs"]), freezes, int(worst), slows, waiting, building, rows.size(), ", ".join(where.slice(0, 3))]
 
 
@@ -930,6 +964,11 @@ func copy_text() -> String:
 		_version, Time.get_datetime_string_from_system(true, true), _length_words(_played_usec / 1000000.0), _version, _district_words(),
 		all.size(), int(conf["frame_ms"]), mine.size(), earlier.size(), _version, older.size(), cap_words(),
 		(""  if at_cap == 0 else "; %d seconds at %.0f fps or more left out (written by an older version: a capped frame rate is not slow)" % [at_cap, floor_fps])], 1200, _words, false)[0])
+	if _join_frames > 0:
+		var seconds := maxf(0.000001, (_join_last - _join_start) / 1000000.0)
+		out.append("Guest join (first %.2f s): %d frames, %.1f fps, longest gap %.1f ms. Master sampled peak %.1f dB, mute seen %s, muted now %s, dummy audio %s." % [
+			seconds, _join_frames, _join_frames / seconds, _join_worst / 1000.0, _join_peak,
+			_join_muted, AudioServer.is_bus_mute(0), AudioServer.get_driver_name() == "Dummy"])
 	if break_session:
 		_section(out, mine, "", "", 0)
 	else:

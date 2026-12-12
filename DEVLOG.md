@@ -66918,6 +66918,17 @@ walaby, 2026-12-11, handing over three more files: "the two shuffles are country
 
 **Backlog.** Compare guest output and frame timing on the affected machine. Guard the airseat test against early guest teardown during combined fault injection.
 
+## Windows 244 (2026-12-12 01:08): measure guest frame gaps and the main mix at connection
+*Written by Codex, on the PC.*
+
+**Changed.** Small PC follow-up to the approved multiplayer play faults in the Mac's recorder and guest test. Copy lag report now puts the latest guest connection just below the header. Count frames through the first five seconds, including the first gap from connection, and sample the Master peak and mute state at most ten times a second. Include current mute and dummy driver status. No device names, disk changes or changes to the ranked totals.
+
+**Verified.** Load exited 0 with 389 DUMP lines and no errors. radio_guest passed on a local headless pair, 108 frames in 5.00 s, 21.6 fps, longest gap 576 ms, sampled Master peak -10.7 dB, no mute seen, dummy audio. Its deliberate fault now also disables the recorder and failed the new report check as well as the mute checks.
+
+**Still to try.** Host lagrec failed L2, L4, L5, L5b, L13 and L15. L1 counted 864 hitches in 909 frames. Only 42 quiet frames at 13.4 us each against over 600 required. The forced hitch was missing after restoring the four-per-second limit, consistent with a saturated limit. No STALL or LINK lines. No thresholds changed. The host does not enter the guest measurement.
+
+**Backlog.** Keep the host recorder failure open. Compare the guest line on real hardware during another dropout. This does not establish what reached the speakers or explain sustained low fps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.

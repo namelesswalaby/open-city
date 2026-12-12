@@ -80,6 +80,13 @@ func run(m: Node) -> void:
 			if DisplayServer.get_name() != "headless":
 				_say(loudest > -40.0, "and sound is coming out of the bus")
 	if not multiplayer.is_server():
+		var report: String = main.lag_recorder.copy_text()
+		var join_line := report.get_slice("\n", 1)
+		print("RADIO join check: ", join_line.left(210))
+		_say(join_line.begins_with("Guest join (first ") and "longest gap" in join_line
+			and "Master sampled peak" in join_line and "muted now false" in join_line
+			and main.lag_recorder._join_last - main.lag_recorder._join_start >= 5000000
+			and main.lag_recorder._join_frames > 1, "guest report covers connection and mixer")
 		# Only the host can move the station clock and set up the parked car below.
 		_say(not radio.dial.is_empty() and me.vehicle == car and car.driver_id == multiplayer.get_unique_id(),
 			"the guest drove the car and received the station list")

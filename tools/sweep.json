@@ -457,7 +457,7 @@
     {"name": "sweep_selftest", "cmd": ["python3", "tools/sweep.py", "selftest"], "pass": "^SWEEP: PASS", "secs": 60, "break_env": {"OC_SWEEP_BREAK": "1"}},
     {"name": "sweep_program", "cmd": ["python3", "tools/sweep.py", "selftest"], "pass": "^SWEEP: PASS", "secs": 60, "break_env": {"OC_SWEEP_BREAK": "program"}},
     {"name": "sweepaudit_selftest", "cmd": ["python3", "tools/sweep_audit.py", "selftest"], "pass": "^SWEEPAUDIT: PASS", "secs": 60, "break_env": {"OC_SWEEPAUDIT_BREAK": "1"}},
-    {"name": "radio_guest", "args": ["--host", "--host-until-alone"], "guest": ["--radio=4"], "pass": "^HOST: the last guest left", "guest_pass": "^RADIO guest: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "guest_break": ["--mute-test-radio"]},
+    {"name": "radio_guest", "args": ["--host", "--host-until-alone"], "guest": ["--radio=4"], "pass": "^HOST: the last guest left", "guest_pass": "^RADIO guest: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "guest_break": ["--mute-test-radio", "--lagrec-break"]},
     {"name": "radio_stories", "cmd": ["python3", "tools/make_story.py", "check"], "pass": "^RADIO_STORY: PASS", "secs": 120, "break_env": {"OC_RADIO_STORY_BREAK": "1"}},
     {"name": "launcher_zip", "cmd": ["python3", "tools/launcher_zip.py", "--check"], "pass": "^LAUNCHERZIP: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
     {"name": "layout", "cmd": ["python3", "tools/make_layout.py", "--check"], "pass": "^LAYOUT: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},
