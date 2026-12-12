@@ -18,7 +18,9 @@ extends Node
 ## Verdicts (the host):
 ##   B1  nothing burns for ever: no car alight longer than its burn time and a second, and
 ##       none still alight 12 s after the last chain
-##   B2  the dead are cleared: none lies longer than its corpse_time and five seconds
+##   B2  the dead are cleared: none lies longer than its corpse_time and five seconds, or, when
+##       people found it and stood round it (Iteration 615, body_found's keeps_body), longer
+##       than the time they kept it and five seconds
 ##   B3  wrecks of traffic are cleared by their rule: their number does not grow from the
 ##       second sample on more than GROW_WRECKS
 ##   B4  memory: static memory, nodes, objects and orphans grow no more than a soak's noise, the
@@ -57,6 +59,9 @@ var dead_at := {}                # npc -> ms first seen dead
 var longest_burn := -1000.0     # seconds alight past the car's own burn time, the most seen
 var longest_burn_is := ""
 var longest_dead := 0.0
+var dead_wall := {}              # npc -> the clock's seconds when first seen dead (its _keep_until is on that clock)
+var longest_over := -1000.0      # seconds a body lay past what it was allowed (corpse_time, or kept by people round it)
+var kept_most := 0.0             # the longest a body was kept by people round it, from its death
 var chains: Array = []           # each chain's cars (the host's own)
 var frame_worst := 0.0
 var grenades := 0
@@ -188,7 +193,7 @@ func _host() -> void:
 		print("BLAZE growth from minute %.1f to %.1f: memory %+.1f MB, nodes %+d, objects %+d, orphans %+d, traffic wrecks %+d (most %d), the host's wrecks %+d, dead %+d, pieces %+d, pools %+d" % [a["min"], b["min"], grow.call("mb"), grow.call("nodes"), grow.call("objects"), grow.call("orphans"), grow.call("wrecks"), most_wrecks, grow.call("own"), grow.call("dead"), grow.call("debris"), grow.call("pools")])
 		kbs = sent_total / took / 1024.0 / maxi(1, guests)
 		_say(longest_burn <= 1.0 and burning_end == 0, "B1 nothing burns for ever: the longest fire ran %.1f s past its car's burn time (%s; a second allowed), %d still alight 12 s after the last chain" % [longest_burn, longest_burn_is, burning_end])
-		_say(longest_dead <= _corpse_most(), "B2 the dead are cleared: the longest any lay %.1f s (corpse_time %.0f s and 5 s allowed)" % [longest_dead, _corpse_most() - 5.0])
+		_say(longest_over <= 5.0, "B2 the dead are cleared: the longest any lay %.1f s, at most %.1f s past its time (corpse_time %.0f s, or kept by people round it, at most %.1f s; 5 s allowed)" % [longest_dead, longest_over, _corpse_most() - 5.0, kept_most])
 		_say(grow.call("wrecks") <= GROW_WRECKS, "B3 wrecks of traffic are cleared by their rule: %+d from minute %.1f to %.1f (most %d at once)" % [grow.call("wrecks"), a["min"], b["min"], most_wrecks])
 		var mem_ok := not halves.is_empty()
 		var mem_said: Array = []
@@ -300,13 +305,19 @@ func _watch() -> void:
 			continue
 		if not dead_at.has(n):
 			dead_at[n] = now
-		longest_dead = maxf(longest_dead, (now - dead_at[n]) / 1000.0)
+			dead_wall[n] = Time.get_ticks_msec() / 1000.0
+		var lay: float = (now - dead_at[n]) / 1000.0
+		var kept: float = float(n._keep_until) - float(dead_wall[n])      # (core/npc.gd _corpse_due)
+		kept_most = maxf(kept_most, kept)
+		longest_dead = maxf(longest_dead, lay)
+		longest_over = maxf(longest_over, lay - maxf(_corpse_most() - 5.0, kept))
 	for k in lit_at.keys():
 		if not is_instance_valid(k):
 			lit_at.erase(k)
 	for k in dead_at.keys():
 		if not is_instance_valid(k):
 			dead_at.erase(k)
+			dead_wall.erase(k)
 
 
 func _sample(minute: float, kbs: float, sky: String) -> Dictionary:

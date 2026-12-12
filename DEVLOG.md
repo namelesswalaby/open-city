@@ -66577,6 +66577,24 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Backlog:** unchanged.
 
+## Iteration 644 (2026-12-11 20:04): `blaze`'s B2 allows for a body that people stand round (Iteration 615 keeps it 30 s more) (item 477, 2 of 5)
+
+*Written by Claudia, on the Mac.*
+
+**What the sweep said.** `BLAZE FAIL B2 the dead are cleared: the longest any lay 40.1 s (corpse_time 20 s and 5 s allowed)`. It was the same on a run here.
+
+**The cause: Iteration 615 (item 452), by design.** People find a body in the street once things have been quiet for `quiet` seconds (10). Then `core/npc.gd` keeps it `keeps_body` seconds (30, `mods/base/people/reactions.json` `body_found`) while they kneel, call, film and gather. `_corpse_due` waits for that before clearing it. B2 was written before this and allowed only `corpse_time` plus 5 s. A body that was found and then cleared when its people were done is right.
+
+**The mend (`tools/blaze.gd`).** B2 now measures how far each body lay past what it was allowed. That allowance is the file's `corpse_time`, or, if people kept it, the time from its death to its `_keep_until`, whichever is longer. The verdict is no more than 5 s past it. The line now also reports the longest any lay and the longest any was kept.
+- **Looser**, only by the time people stand round a body.
+- A body that is never cleared still fails: `--blaze-break=body` sets `corpse_time` to 100000. The allowance uses the file's `corpse_time`, not the body's, so it does not grow with that change.
+
+**Verified (on the Mac):** `python3 tools/check.py blaze`: PASS, 286 s. The worst body lay 36.7 s, 0.2 s inside its allowance (kept by people at most 40.3 s from its death). B1 and B3 to B7 passed as before. `--break=blaze` (fire, body and wrecks-kept together): FAIL (2), B2 among them: `the longest any lay 231.6 s, at most 211.6 s past its time`.
+
+**Not verified:** a guest's view of a kept body. B2 is the host's verdict.
+
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
