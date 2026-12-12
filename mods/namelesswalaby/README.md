@@ -64,3 +64,10 @@ Slow Down. The licence note at the top holds for these thirteen as well.
 - The audio is copied without coding it again, tags and cover picture taken out.
 - All thirteen came at -13.9 to -16.2 LUFS with peaks under -2 dBFS, so only Uneasy Brew
   is trimmed (down 1 dB).
+
+# Bossa Azul (89.9)
+
+A fifth station, for the bossa nova: Rio Afternoon (moved here from Low Light) and A Little
+Wild Friend, which still plays at Stanehollow's pub as well (the same file, kept twice:
+once in `sounds/` for the pub, once in the station's folder). More is one file and one
+line each.

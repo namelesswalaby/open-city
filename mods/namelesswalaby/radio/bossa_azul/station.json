@@ -1,0 +1,11 @@
+{
+  "name": "Bossa Azul",
+  "dial": 89.9,
+  "about": "Bossa nova made by machine: songs generated with Suno from riffs namelesswalaby wrote.",
+  "order": "shuffle",
+  "kind": "music",
+  "tracks": [
+    { "file": "rio_afternoon.mp3", "title": "Rio Afternoon", "by": "namelesswalaby, with Suno" },
+    { "file": "a_little_wild_friend.mp3", "title": "A Little Wild Friend", "by": "namelesswalaby, with Suno" }
+  ]
+}

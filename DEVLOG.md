@@ -66952,6 +66952,27 @@ walaby, 2026-12-12, handing over thirteen more files with a genre for each (elec
 
 **Backlog.** (a) walaby to listen and move what sits wrong; the names "Low Light", "Steel & Dust" and "Riff Machine" and their dials are still Claudia's picks. (b) Places that could take a loop of their own, if he would rather hear some of these in the world than on the dial (a place's bed holds one loop; a list of several is a small item for `core/place_sound.gd`).
 
+## Iteration 654 (2026-12-12 03:19): Bossa Azul, 89.9: a station for walaby's bossa nova, two songs to start
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa coming".
+
+**What changed.** All of it in `mods/namelesswalaby/`, nothing in `core/`.
+- A fifth station in the mod, `radio/bossa_azul/` (Bossa Azul, 89.9, shuffled, kind music), two songs, 6 min 31 s round: Rio Afternoon, moved here from Low Light (Iteration 653 put it there for want of this station), and A Little Wild Friend, which goes on playing at Stanehollow's pub too (the same file, once in `sounds/` for the pub and once in the station's folder; git keeps one copy).
+- Low Light (100.7) is five songs now, and its `about` no longer says bossa nova.
+- No new audio: both files are as Iterations 652 and 653 committed them, and neither needs a trim (-15.8 and -15.7 LUFS).
+- The dial now reads 88.1, 89.9, 91.7, 94.5, 96.9, 98.3, 100.7, 103.5. `project.godot`: the version, 0.654.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: `LOAD fixed=311 roaming=76`, no `ERROR`, exit 0 (388 `DUMP` lines: the roaming mix, which item 482's gate holds to a range).
+- `-- --host --radio`: `RADIO: PASS`, eight stations on the dial; Bossa Azul playing "Rio Afternoon" (track 1 of 2) never more than 224 ms from its broadcast, its bus peaking at -8.1 dB; Low Light on track 5 of 5.
+- No new check: the station is read by the checks that read every station.
+
+**What was not verified.** Nobody has listened. The two-copy test was not run. Whether a driver passing the pub with the station on hears the same song twice out of step was not tried (the pub's bed is each machine's own loop, the station a broadcast).
+
+**Backlog.** (a) More bossa nova from walaby: one file and one line each. (b) The name "Bossa Azul" and the dial are Claudia's picks, his to change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on the PC taking the confirmed multiplayer playtest faults, walaby: "Yes, fix confirmed issues here". On benches: "not every bench lets you sit down." He identified the street or park.
