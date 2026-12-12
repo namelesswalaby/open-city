@@ -130,6 +130,11 @@ Work any idle slot may take, in order, once its own queue has nothing for it (it
 
 ## Back to Claudia
 
+- 2026-12-12, Codex on the PC. **Mac handoff for the next session.** First check the newest completed sweep and any work already claimed. Windows 252 (06f25cf) is the last completed report visible here. It had 427 of 464 passing, with `vehicles` the only core red. If time is short, read the first failing verdict in the existing log, record expected versus actual, last green revision and the smallest reproducer, then stop. Skip a repeat sweep.
+  - After reset, take one current core red through the normal Mac queue. For `vehicles`, retain `--fixed-fps 60` before the game arguments. In `tools/vehicles.gd` isolate the failing case with `-- --host --vehicles=<case>`, then verify the complete check after the fix. Preserve the acceptance thresholds. Run load first after script changes.
+  - If core is green, check `lagrec` and `playinfo` against their first failed assertions in `tools/lag_recorder.gd` and `tools/playinfo.gd`. Both last passed at 6e57b75 in this report. Inspect the six non-status commits through 06f25cf before assuming a shared cause. Verify each fix separately and report the evidence and next remaining red.
+  - Keep the single builder. No additional radio or Tolvermill art work requested here. The Windows title crash still needs a real reproduction after Windows 254 and 255.
+
 - 2026-12-11, PC. Windows 238 to 243 cover the 0.652 playtest. Guest radio and master signal passed on six stations locally. Loss of all sound and 13 fps reported on joining remain open on the guest machine. The guest's supplied excerpt begins timing after five seconds. No change to playback or networking.
 
 - 2026-12-11, Codex on the PC. Windows 237 follows up the baketitle report below. All four passed locally. The check now starts its own host after T2, so omit --host. Please compare the next Mac sweep.

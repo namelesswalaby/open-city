@@ -67157,6 +67157,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** The local checkout still has untracked files. No packaging or release change.
 
+## Windows 258 (2026-12-12 16:53): hand the current sweep diagnosis to Claudia
+*Written by Codex, on the PC.*
+
+**Changed.** Added a short diagnosis and verification plan under Back to Claudia in NOW.md. The Mac queue and its claims are untouched.
+
+**Verified.** QUEUE_LINT passed before and after the note with the same empty queue warning. Checked the six non-status commits in the reported regression range and the vehicle test's case selector.
+
+**Not verified.** The Mac's latest local logs and the Windows title crash. No gameplay changes.
+
+**Backlog.** Reconcile the note against the next completed sweep before selecting a fix.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"
