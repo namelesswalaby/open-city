@@ -520,5 +520,9 @@ Nothing here changes his design; these are the joins a builder would otherwise f
   the kind's `traits` (section 10) are not yet joined to a person's.
 - **B. Traits and mood on the person card** (the card exists): their lines, in words.
 - **C. Kept thoughts**: the mood's own thoughts, marked in `moods.json`, in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
+  **Built** (Iteration 649, item 456): `keep_hours` on `heard_shot` 2, `knocked_down` 6, `hurt` 8, `saw_harm` 12,
+  `friend_hurt` 24 (the game's own hours); `"kept"`: at most 4, their sum held to +/-50, moving nerve down and temper
+  up by at most 0.15 each, only where a reaction is looked up (`felt_nerve`, `felt_temper`); barks and the mood's own
+  weighing still read the plain numbers. The kept thoughts do not yet join the mood a person comes back with.
 - **D. Regard between residents and `knew_again`** (after Job 11).
 

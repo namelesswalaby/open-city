@@ -39,6 +39,7 @@ const People := preload("res://core/people.gd")
 const Clothes := preload("res://core/clothes.gd")
 const Weather := preload("res://core/weather.gd")
 const BodyHealth := preload("res://core/body_health.gd")
+const Mood := preload("res://core/mood.gd")
 
 const SEEN_WITHIN := 45.0        # a player this near, with nothing in between, saw what happened
 const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sight of who did it, saw it
@@ -56,7 +57,7 @@ const DEFAULT_WORDS := {
 
 var words: Dictionary = DEFAULT_WORDS.duplicate(true)
 var gens: Dictionary = {}        # place key -> how many people have had that place before the one who has it now
-var cast: Dictionary = {}        # who -> {who, name, deeds: [{what, by, at, seen, part, crime}], lost, dead, housebound, grudge: {peer: amount}, last}
+var cast: Dictionary = {}        # who -> {who, name, deeds: [{what, by, at, seen, part, crime}], lost, dead, housebound, grudge: {peer: amount}, last, history, thoughts: [{id, value, until_hour}] (kept thoughts, item 456)}
 var empty: Dictionary = {}       # place key -> {who, by, since}: a dead resident's place, waiting for a stranger
 var out: Dictionary = {}         # who -> their body, while they are on the street
 var haunts: Dictionary = {}      # cell -> the residents whose home or day's place it is
@@ -86,6 +87,7 @@ func _ready() -> void:
 	Hooks.on("npc_fired", func(i): _did(i.get("entity"), "shot_at", int(i.get("at", 0)), _bw(i)))
 	Hooks.on("driver_put_out", func(i): _did(i.get("driver"), "put_out", int(i.get("by", 0))))
 	Hooks.on("crime_committed", _crime_seen)
+	Hooks.on("npc_thought", func(i): _thought(i.get("entity"), str(i.get("thought", "")), float(i.get("value", 0.0))))
 
 
 ## The census, taken once a game when the city is there: who haunts which block.
@@ -209,6 +211,10 @@ func spawn_data(who: int, at: Vector3 = Vector3.INF) -> Dictionary:
 		data["lost"] = str(cast[who]["lost"])
 	if cast.has(who) and cast[who].get("history") is Dictionary:
 		data["history"] = cast[who]["history"].duplicate(true)
+	if cast.has(who) and cast[who].get("thoughts") is Array:       # (their kept thoughts, read and so pruned: item 456)
+		var push := Mood.kept_offset(cast[who]["thoughts"], Mood.game_hour())
+		if push != Vector2.ZERO:
+			data["kept"] = [push.x, push.y]
 	if who > 0:
 		var d := People.describe(who)          # (a settled district's people: its nerve and temper, item 279)
 		for quality in ["nerve", "temper"]:
@@ -390,13 +396,7 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 	# first pavement is filled: the two-copy test found that, on a street with nobody on it.)
 	if main == null or main.get("players") == null or not _census():
 		return
-	var r: Dictionary = cast.get(who, {})
-	if r.is_empty():
-		var def: Dictionary = Mods.defs.get(str(body.get("def_id")), {}) if body.get("def_id") != null else {}
-		r = {"who": who, "name": People.describe(who, str(def.get("job", "")))["name"], "job": str(People.describe(who, str(def.get("job", "")))["job"]),
-			"deeds": [], "lost": "", "dead": false, "housebound": false, "grudge": {}, "last": now}
-		cast[who] = r
-		Hooks.emit("person_remembered", {"who": who})
+	var r := _record(who, body)
 	# The same thing by the same player straight away is the same deed (a burst of blows).
 	for d in r["deeds"]:
 		if d["what"] == what and int(d["by"]) == by and int(d.get("by_who", 0)) == int(more.get("by_who", 0)) and now - float(d["at"]) < SAME_DEED_AFTER and str(d.get("part", "")) == str(more.get("part", "")) and str(d.get("crime", "")) == str(more.get("crime", "")):
@@ -417,6 +417,38 @@ func _note(who: int, body: Node3D, what: String, by: int, more: Dictionary = {})
 	if by > 0 and words["grudge"].has(what):
 		r["grudge"][by] = float(r["grudge"].get(by, 0.0)) + float(words["grudge"][what])
 	_forget_some(who)
+
+
+## Their cast record, made if this is the first thing kept of them.
+func _record(who: int, body: Node3D) -> Dictionary:
+	var r: Dictionary = cast.get(who, {})
+	if r.is_empty():
+		var def: Dictionary = Mods.defs.get(str(body.get("def_id")), {}) if body.get("def_id") != null else {}
+		r = {"who": who, "name": People.describe(who, str(def.get("job", "")))["name"], "job": str(People.describe(who, str(def.get("job", "")))["job"]),
+			"deeds": [], "lost": "", "dead": false, "housebound": false, "grudge": {}, "last": now}
+		cast[who] = r
+		Hooks.emit("person_remembered", {"who": who})
+	return r
+
+
+## A thought felt (core/mood.gd feel): one marked "keep_hours" in moods.json goes into their cast
+## record's "thoughts" (core/mood.gd keep: at most "kept"."most", pruned as it is read), and its push
+## on their nerve and temper is put on the body at once (docs/people.md section 13 part C, item 456).
+func _thought(body: Variant, what: String, value: float) -> void:
+	if not multiplayer.is_server() or Mood.keep_hours(what) <= 0.0:
+		return
+	var who := _who_is(body)
+	var main := get_tree().current_scene
+	if who <= 0 or main == null or main.get("players") == null or not _census():
+		return
+	var r := _record(who, body)
+	if not r.get("thoughts") is Array:
+		r["thoughts"] = []
+	var hour := Mood.game_hour()
+	if Mood.keep(r["thoughts"], what, value, hour):
+		body.kept = Mood.kept_offset(r["thoughts"], hour)
+		r["last"] = now
+		_forget_some(who)
 
 
 func _struck(info: Dictionary) -> void:

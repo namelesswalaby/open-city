@@ -59,6 +59,7 @@ extends Node
 ## STACK_M across and STACK_UP up, the most at one look this minute in stacked_most; strays: cars
 ## the game drives that are in no list, so nothing would ever take them away). soak.py judges them.
 
+const Mood := preload("res://core/mood.gd")
 const DRIVE := 30.0          # m/s along the motorway
 const PARK_SIDE := 22.0      # --soak-motorway: metres off the motorway's line, where the host stands
 const CAR_EVERY := 1.0       # seconds between looks at the cars
@@ -807,7 +808,10 @@ func _motorway() -> PackedVector3Array:
 ## is filled as a long game would fill it, then given one tick of its own:
 ##   T1 people.gd _knew (who:peer -> when they last reacted): 500 reactions a minute old and one
 ##      just now; after a tick, the old ones are gone and the new one kept.
-## Ends SOAK TRIM: PASS or FAIL. --soak-break=knew puts the old way back (never trimmed): T1 must FAIL.
+##   T2 kept thoughts (core/mood.gd keep; item 456): 2000 thoughts felt over 100 game hours into one
+##      record: at most "kept"."most" kept, their push on nerve and temper inside its bound.
+## Ends SOAK TRIM: PASS or FAIL. --soak-break=knew puts the old way back (never trimmed): T1 must FAIL;
+## --soak-break=thoughts takes away the cap and the limit: T2 must FAIL.
 func _trim_check() -> void:
 	var bad := 0
 	var people: Node = Hooks.get_node_or_null("base_people")
@@ -827,6 +831,29 @@ func _trim_check() -> void:
 		var ok: bool = knew.size() == 1 and knew.has("1:1")
 		print("SOAK TRIM T1 people's reactions: %s (%d left of 501; the newest kept: %s)" % ["ok" if ok else "FAILED", knew.size(), knew.has("1:1")])
 		if not ok:
+			bad += 1
+		# T2 kept thoughts (item 456): a long game feels every kept thought over and over; a cast
+		# record holds at most "kept"."most" of them, and their push stays inside its bound.
+		if OS.get_cmdline_user_args().has("--soak-break=thoughts"):
+			Mood.kept_break = "unbounded"            # (no cap, no limit: T2 must FAIL)
+		var waited := 0.0
+		while not people._census() and waited < 60.0:     # (moods.json is folded in with the census)
+			await _wait(0.5)
+			waited += 0.5
+		var c := Mood.kept_conf()
+		var list: Array = []
+		var marked: Array = ["saw_fight"]          # (one not marked: felt, never kept)
+		for what in Mood.conf().get("thoughts", {}):
+			if Mood.keep_hours(str(what)) > 0.0:
+				marked.append(str(what))
+		var hour := 0.0
+		for i in 2000:
+			Mood.keep(list, str(marked[i % marked.size()]), -40.0, hour)
+			hour += 0.05
+		var push := Mood.kept_offset(list, hour)
+		var ok2: bool = marked.size() > 4 and list.size() <= int(c.get("most", 4)) and absf(push.x) <= float(c.get("nerve", 0.0)) + 0.0001 and absf(push.y) <= float(c.get("temper", 0.0)) + 0.0001
+		print("SOAK TRIM T2 kept thoughts: %s (%d kept after 2000 felt over %.0f hours of %s; push %s)" % ["ok" if ok2 else "FAILED", list.size(), hour, marked, push])
+		if not ok2:
 			bad += 1
 	print("SOAK TRIM: %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
 	_quit(1 if bad else 0)

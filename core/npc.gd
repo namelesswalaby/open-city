@@ -233,6 +233,7 @@ var mood := 0.0                  # host: the mood shown (below 0 is bad); moves 
 var mood_base := 0.0             # host: the mood they came into the street with (Mood.start)
 var mood_on := false             # host: a player is near, so their mood is kept
 var _thoughts: Array = []        # host: [name, value, until (s)]
+var kept := Vector2.ZERO          # host: what their kept thoughts do to nerve (x) and temper (y) at a reaction's lookup (item 456; people.gd sets it)
 var felt := 0                    # host: thoughts felt (for the checks)
 var breaking := ""               # the break they are in ("" for none: a "do" of moods.json). Set by the host, shared with everyone.
 var pose := ""                   # one shared pose for a look the figure is asked to take ("sulk", "cry"; "" for none). Set by the host, shared with everyone.
@@ -376,6 +377,16 @@ func traits() -> Array:
 	return People.traits(person, nerve, temper)
 
 
+## The nerve and temper a reaction is looked up with: their own, moved by what their kept thoughts
+## do to them (`kept`, from their cast record: core/mood.gd kept_offset; item 456), held to 0..1.
+func felt_nerve() -> float:
+	return clampf(nerve + kept.x, 0.0, 1.0)
+
+
+func felt_temper() -> float:
+	return clampf(temper + kept.y, 0.0, 1.0)
+
+
 func setup(def: Dictionary, data: Dictionary) -> void:
 	# Pick a clothing colour that is the same on every player's machine.
 	# (data "pick" names the person outright: a driver put out of a car is the same person
@@ -387,7 +398,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	_manner = People.manners.get(manner, {}) if manner != "" else {}
 	if data.get("history") is Dictionary:      # (their medical history comes back with them from their cast record, item 434)
 		body["history"] = data["history"].duplicate(true)
-	lost = str(data.get("lost", ""))       # (somebody who comes back to their street still lacks what they lost: mods/base/scripts/people.gd)
+	if data.get("kept") is Array and (data["kept"] as Array).size() == 2:      # (their kept thoughts' push on nerve and temper, item 456)
+		kept = Vector2(float(data["kept"][0]), float(data["kept"][1]))
+	lost =str(data.get("lost", ""))       # (somebody who comes back to their street still lacks what they lost: mods/base/scripts/people.gd)
 	if not data.has("color") and def.get("colors", []).size() > 0:
 		data = data.duplicate()
 		data["color"] = def["colors"][pick % def["colors"].size()]
@@ -2231,7 +2244,7 @@ func _tell_friend_hurt(by: int, by_who: int, doer: Node3D) -> void:
 ## kneels by them (_help_step). Event person_reacted {entity, event, do, by, by_who}.
 func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node3D) -> void:
 	var share := (Figure.number_for(person, "share") % 1000) / 999.0
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
+	var facts := {"nerve": felt_nerve(), "temper": felt_temper(), "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("friend_hurt", facts, _kind_reactions)
@@ -2607,7 +2620,7 @@ func _aims_at_me(p: Node3D, within: float, sight: bool) -> bool:
 ## Told a gun is aimed at them by this player: the first answer of the table they fit (event person_reacted).
 func aimed_at(p: Node3D) -> void:
 	var by := int(p.peer_id)
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
+	var facts := {"nerve": felt_nerve(), "temper": felt_temper(), "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": (Figure.number_for(person, "share") % 1000) / 999.0,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("aimed_at", facts, _kind_reactions)
@@ -3283,7 +3296,7 @@ func _body_poll() -> void:
 ## table they fit, `given` the answers already given to this body ("most"). Returns the answer.
 func body_found(dead_one: Node3D, knows: String, given: Dictionary) -> String:
 	var share := (Figure.number_for(person, "share") % 1000) / 999.0
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
+	var facts := {"nerve": felt_nerve(), "temper": felt_temper(), "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("body_found", facts, _kind_reactions, given)

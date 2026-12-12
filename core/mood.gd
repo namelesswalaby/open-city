@@ -110,7 +110,7 @@ static func feel(n: Node, what: String) -> void:
 	else:
 		n._thoughts.append(entry)
 	n.felt += 1
-	Hooks.emit("npc_thought", {"entity": n, "thought": what})
+	Hooks.emit("npc_thought", {"entity": n, "thought": what, "value": float(entry[1])})
 
 
 ## The sum their mood moves toward: the base and every thought still running.
@@ -226,6 +226,79 @@ static func pick(n: Node, tier: String) -> Dictionary:
 		if r <= 0.0:
 			return rows[i]
 	return rows[-1]
+
+
+# --- Kept thoughts (docs/people.md section 13 part C, item 456) ---
+# A thought marked "keep_hours" in moods.json outlasts the body: mods/base/scripts/people.gd writes it
+# into the person's cast record as {id, value, until_hour} (the game's own hours: day x 24 + the hour),
+# at most "kept"."most" of them, and reads them back when the person is put out again. Pruned only
+# when read: nothing is ticked, on or off screen. Their sum, held to +/- "kept"."limit", moves the nerve
+# and temper a reaction is looked up with by at most "kept"."nerve" and "kept"."temper" (core/npc.gd
+# felt_nerve, felt_temper): a bad lot makes them jumpier and shorter.
+static var kept_break := ""            # tests only (tools/kept.gd): "unbounded" (no cap, no limit), "forget" (never kept)
+
+
+## The game's own hour count: days since the world began times 24, plus the hour (host and guest alike).
+static func game_hour() -> float:
+	return float(Net.shared.get("day", 0)) * 24.0 + float(Rules.get_value("base:time_of_day", 13.0))
+
+
+static func kept_conf() -> Dictionary:
+	return conf().get("kept", {}) if conf().get("kept") is Dictionary else {}
+
+
+## How many hours the thought `what` is kept for (0: not kept).
+static func keep_hours(what: String) -> float:
+	var row: Variant = conf().get("thoughts", {}).get(what)
+	return float(row.get("keep_hours", 0.0)) if row is Dictionary else 0.0
+
+
+## The thoughts in `list` that have run out by `hour` are taken out (the read's prune). Returns `list`.
+static func prune(list: Array, hour: float) -> Array:
+	var i := list.size() - 1
+	while i >= 0:
+		if not list[i] is Dictionary or float(list[i].get("until_hour", 0.0)) <= hour:
+			list.remove_at(i)
+		i -= 1
+	return list
+
+
+## `what` (felt as `value`) into the kept `list` at `hour`, if moods.json marks it kept. The same
+## thought again is one thought: the worse value, the later end. Past "most", the one that would end
+## first goes. Returns whether it was kept.
+static func keep(list: Array, what: String, value: float, hour: float) -> bool:
+	var hours := keep_hours(what)
+	if hours <= 0.0 or kept_break == "forget":
+		return false
+	prune(list, hour)
+	for th in list:
+		if str(th["id"]) == what:
+			if absf(value) >= absf(float(th["value"])):
+				th["value"] = value
+			th["until_hour"] = maxf(float(th["until_hour"]), hour + hours)
+			return true
+	list.append({"id": what, "value": value, "until_hour": hour + hours})
+	var most := int(kept_conf().get("most", 4))
+	while list.size() > most and kept_break != "unbounded":
+		var first := 0
+		for i in list.size():
+			if float(list[i]["until_hour"]) < float(list[first]["until_hour"]):
+				first = i
+		list.remove_at(first)
+	return true
+
+
+## What the kept thoughts in `list` do to nerve and temper at `hour`: Vector2(nerve's, temper's), each
+## within +/- "kept"."nerve" / "temper". Prunes `list` (a read).
+static func kept_offset(list: Array, hour: float) -> Vector2:
+	prune(list, hour)
+	var c := kept_conf()
+	var limit := maxf(1.0, float(c.get("limit", 50.0)))
+	var sum := 0.0
+	for th in list:
+		sum += float(th["value"])
+	var f := sum / limit if kept_break == "unbounded" else clampf(sum / limit, -1.0, 1.0)
+	return Vector2(float(c.get("nerve", 0.0)) * f, -float(c.get("temper", 0.0)) * f)
 
 
 ## What this person thinks of the player `peer` is moved by the deed `what` (a key of "regard":

@@ -66717,6 +66717,38 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 
 **Backlog:** section 13 part B (traits and mood on the person card, in words: walaby's word changes the card's "nothing of their character" rule), C (kept thoughts), D (regard between residents, after Job 11). Reaction and bark rows that use traits.
 
+## Iteration 649 (2026-12-11 20:51): kept thoughts, carried in the cast (`docs/people.md` section 13 part C, item 456)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A bad thing that happens to a resident now stays with them for some hours of the game's clock, even after their body is gone. Before, a mood was forgotten when the body was. One system, as walaby settled: the kept thoughts are the mood's own thoughts, marked in `moods.json`. There is no `thoughts.json`.
+- `mods/base/people/moods.json`: `keep_hours` on `heard_shot` 2, `knocked_down` 6, `hurt` 8, `saw_harm` 12 and `friend_hurt` 24. A new `"kept"` block holds `most` 4, `limit` 50, `nerve` 0.15 and `temper` 0.15. A mod's `kept` replaces these key by key.
+- `core/mood.gd`: `keep`, `prune`, `kept_offset` and `game_hour`, all pure. Hours are counted as day × 24 + the hour. When the same thought comes again it stays one entry, keeping the worse value and the later end. Past 4 entries, the one that ends first is dropped. Expired entries are pruned only when the list is read, so nothing is ticked. The sum is held to ±50. A full bad lot lowers nerve by 0.15 and raises temper by 0.15. `feel` now puts the weighed value on `npc_thought`.
+- `mods/base/scripts/people.gd`: on `npc_thought`, a marked thought goes into the person's cast record as `thoughts: [{id, value, until_hour}]`. The record is created if needed (`_record`, split out of `_note`), and the body's push is set at once. `spawn_data` reads the list, which prunes it, and sends `kept: [nerve's, temper's]` when the push is not zero. A record that holds only thoughts weighs the same as one with nothing in it, so it is among the first forgotten past `cast_most`.
+- `core/npc.gd`: `kept` comes from the spawn data. `felt_nerve()` and `felt_temper()` (held to 0..1) are now what the `friend_hurt`, `aimed_at` and `body_found` reactions are looked up with. Barks, traits, the break line and the mood's weighing still read the plain numbers.
+
+**Checks.**
+- `tools/kept.gd`, `kept` in `tools/sweep.json`.
+  - K1 (pure): five thoughts leave four, with `heard_shot` (ends first) gone. Feeling `hurt` again keeps one entry at -30. `saw_fight` (not marked) is not kept. Four thoughts at -100 push exactly -0.15 and +0.15. A list read after its hours is empty.
+  - K2: a pedestrian feels `saw_harm`, `knocked_down` and `saw_fight`. Their record keeps the first two only, and their felt nerve and temper move within the bound.
+  - K3: the body is freed, and the same person (80) is put out again from `spawn_data` with the same push.
+  - K4: 13 hours later, the spawn data has no push and the record has been read down to 0.
+- `soak_trim` gains T2: 2000 thoughts (all five marked ones and one unmarked) felt over 100 game hours. At most 4 are kept and the push stays in bounds. T2 waits for the census, because `moods.json` is folded in there; its first run failed on an empty config for that reason. The check got stricter: T1 is unchanged and T2 is new.
+- Made faults:
+  - `--kept-break=forget` fails `kept` (6 of its lines; this is the sweep's `break`).
+  - `--kept-break=unbounded` fails K1: 5 kept, push ±1.5.
+  - `--soak-break=thoughts` fails T2: 5 kept, push ±0.6.
+
+**Verified (on the Mac):** `python3 tools/check.py load kept soak_trim`: PASS (`load` `fixed=311`). `mood aimed friend_hurt body_found medical traits mood_guest`: all PASS. All three made faults FAIL.
+
+**Not verified:**
+- No player played it. Whether a resident hurt earlier is noticeably jumpier later in play has not been judged; 0.15 is a first guess.
+- Kept thoughts do not join the mood a person comes back with (`Mood.start`). They move reactions only.
+- Kept thoughts are not saved in the world file: the cast is not saved yet (`to_data` exists unused). `from_data` takes `thoughts` as written.
+- Thoughts felt while nobody is within the mood's 60 m are never felt, so they are never kept. That is the P6 rule, as designed.
+
+**Backlog:** section 13 part B (traits and mood on the card, in words), D (regard between residents and `knew_again`, after Job 11). Maybe join kept thoughts to the mood a person comes back with.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
