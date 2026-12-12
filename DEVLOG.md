@@ -67091,7 +67091,20 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** A reggae station when he has a few more: this song moves to it with one line.
 
+## Windows 252 (2026-12-12 11:59): footpaths and planting on Tolvermill's Main Street
+*Written by Codex, on the PC.*
+
+**Changed.** In mill_falls alone, a café apron and a walk along the verge line up with the path across the Green. Moved one lamp 1.85 m out of the way. Separate concrete walks and rear patios serve the two Glebe households. The older house has a gravel walk and rear landing, the vacant house a worn approach. Five trees and seven hedges give shade and divide gardens. Reused the village's existing bank surfaces and street models. No change to the road or the benches.
+
+**Verified.** Load 389 DUMP lines, exit 0 with no errors. MILLPLACE passed 101 checks including all four walk-throughs and both sealed doors. A local geometry check sampled 992 points along the new routes, including the road between the two verges. Continuous coverage and at least 1.01 m from their centrelines to street collision boxes or the lamp allowance. Direct3D 12 pictures in pictures/windows252. The mill section passed with its aerial view. The wider road spacing report still names prison_road.
+
+**Not verified.** No manual or guest playthrough. The section tool still lists K1, S2, D2 and A1 as owed.
+
+**Backlog.** Fit the works shelter separately once reviewed, leaving the Green entrance clear.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, walaby on Tolvermill: "alright go ahead and get those footpaths and landscaping done in tolvermill while gemini works on that."
 
 - 2026-12-12, on the PC placing the four buildings, walaby: "alright go ahead and get those 4 buildings into tolvermill while gemini works on the shelter"
 
