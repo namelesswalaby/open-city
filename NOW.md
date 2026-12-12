@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and checks · since 2026-12-11 20:37
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 456: `docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast` (walaby, 2026-12-11 04 ... · the files its item names · since 2026-12-11 20:44
 
 ## Queue for the Mac (Claudia), in order
 
@@ -82,7 +81,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-456. [bea] **`docs/people.md` section 13, part C: kept thoughts in `moods.json` and `cast`** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) A thought marked `keep_hours` in `mods/base/people/moods.json` is kept in `cast` (at most 4 a resident, pruned when read, never ticked off screen) and moves the nerve and temper a reaction is looked up with, by a bounded amount. A check in `tools/sweep.json`: thoughts last through a despawn and respawn, go after `keep_hours`, and stay bounded in `soak_trim`; a made fault.
 
 457. [bea] **Item 435, part 1: the player's and the vehicle's bars hide themselves** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) (part 2, the tap-to-pin card, landed as Iteration 608). An option `HUD Bars: Auto / Always / Off`, default `Auto`. The player's health hides at 100% when calm; it comes in on harm, healing, a weapon drawn or wanted heat, and never fades while under 100%. The vehicle's or aircraft's bar hides at 100% in ordinary travel; it comes in on a hit, a fault, or getting into a damaged one, and fades after 5 s only if whole. A check that can fail (headless: the bars' shown state through each case); the look and feel are walaby's to judge on the PC.
 
