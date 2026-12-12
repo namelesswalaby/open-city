@@ -7,21 +7,22 @@ extends Node
 ## What was found: the town street from junction (-1, 1) to (-2, 1) (z = 50, x -150 to -250) runs past
 ## the ditch line's mouth, and the metro cut lies in its north (eastbound) lane: the land falls from
 ## 7 m to the cut's floor at 0.5 m between x -235 and -210, at x -215 to the street's middle line.
-## Traffic and the bus drove it; a wheel over the lip tips a car, and the bus with it.
+## Traffic and the bus drove it; a wheel over the lip tips a car, and the bus with it. The city then
+## found the street broken and kept traffic off it; since Iteration 620 (item 461) the portal is moved
+## off the street (the box runs on under it, with a fill), so the street is whole again and driven.
 ## Verdicts:
-##   found    the city finds that street broken (core/city.gd road_broken: a sheer drop in its
-##            carriageway), and no more than BROKEN_MOST stretches on the whole map (the rest drive)
+##   found    the street is whole (core/city.gd road_broken finds no sheer drop in its carriageway),
+##            and no more than BROKEN_MOST stretches on the whole map are broken (the rest drive)
 ##   traffic  with Traffic 40 and Buses 3, for WATCH s with the player by the mouth, and with a sedan and
-##            a bus sent from the west towards the broken street (told to take it if the traffic would):
-##            no car of the game's ever on that street, none more than 1.5 m below its road, none
-##            tipped past 35 degrees; at least 10 cars seen, and one sent one at least driven past the junction
+##            a bus sent from the west along the street: traffic drives the street, none more than
+##            1.5 m below its road, none tipped past 35 degrees; at least 10 cars seen, and one sent
+##            one at least driven past the junction
 ##   bus      no bus route (mods/base/scripts/buses.gd) runs along a broken street
 ##   ride     a player riding the ditch line's train through its mouth (from RIDE s before to RIDE s
 ##            after) is aboard at least 95 % of the time, never falls, lands, swims or bails, is never
 ##            hurt, never dies and never lies down (the body's tilt under 0.3 rad), and passes within
 ##            20 m of the mouth
 ## Made faults, each of which must fail:
-##     --cutlip-break=lip    no road is broken (core/city.gd): found and traffic FAIL
 ##     --cutlip-break=ride   the player is never counted aboard (core/aboard.gd off): ride FAILS
 ## Ends with CUTLIP: PASS or CUTLIP: FAIL.
 
@@ -67,8 +68,8 @@ func run(m: Node) -> void:
 		if city.road_broken(seg[0], seg[1]):
 			broken.append("%s-%s at %s" % [seg[0], seg[1], city._find_drop(seg[0], seg[1]).round()])
 	var the_street: bool = city.road_broken(BROKEN[0], BROKEN[1])
-	_verdict("found", the_street and broken.size() <= BROKEN_MOST,
-		"the street %s-%s broken: %s; %d broken stretches on the map of %d: %s" % [BROKEN[0], BROKEN[1], the_street, broken.size(), city.road_segments().size(), broken])
+	_verdict("found", not the_street and broken.size() <= BROKEN_MOST,
+		"the street %s-%s broken (whole since Iteration 620): %s; %d broken stretches on the map of %d: %s" % [BROKEN[0], BROKEN[1], the_street, broken.size(), city.road_segments().size(), broken])
 
 	# traffic
 	Rules.set_value("base:traffic", 40)
@@ -83,8 +84,8 @@ func run(m: Node) -> void:
 	await get_tree().create_timer(WATCH).timeout
 	watching = false
 	var low_tip: Array = events.values()
-	_verdict("traffic", on_broken == 0 and low_tip.is_empty() and seen.size() >= 10 and sent.size() == 2 and passed.size() >= 1,
-		"%d frames, %d cars seen, %d car-frames on the broken street, %d low or tipped%s; sent %d, past the junction %d" % [frames, seen.size(), on_broken, low_tip.size(), (": " + "; ".join(low_tip.slice(0, 8))) if not low_tip.is_empty() else "", sent.size(), passed.size()])
+	_verdict("traffic", on_broken > 0 and low_tip.is_empty() and seen.size() >= 10 and sent.size() == 2 and passed.size() >= 1,
+		"%d frames, %d cars seen, %d car-frames on the street by the mouth, %d low or tipped%s; sent %d, past the junction %d" % [frames, seen.size(), on_broken, low_tip.size(), (": " + "; ".join(low_tip.slice(0, 8))) if not low_tip.is_empty() else "", sent.size(), passed.size()])
 
 	# bus
 	var bad_legs: Array = []
@@ -107,8 +108,8 @@ func run(m: Node) -> void:
 	get_tree().quit()
 
 
-## A car of `kind` on the street west of the broken one, heading east into (-2, 1), told to go on along
-## the broken street if the traffic's own choices there allow it (they do not, once it is broken).
+## A car of `kind` on the street west of the one by the mouth, heading east into (-2, 1), told to go on
+## along that street if the traffic's own choices there allow it (they did not while it was broken).
 func _send(kind: String, share: float) -> void:
 	var a: Vector2i = WEST
 	var b: Vector2i = BROKEN[1]

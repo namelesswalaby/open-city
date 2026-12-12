@@ -16,6 +16,7 @@
     "sides": 2
   },
   "street_things": {
+    "base:bus_shelter": 1,
     "base:bench": 2,
     "base:post_box": 1
   },

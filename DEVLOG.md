@@ -66606,6 +66606,39 @@ walaby (2026-12-11 12:44, the stage lock lifted for it; `docs/org/ideas.md`): "a
 
 **Not verified and backlog.** No packaged build or sustained 60 fps. The new worst frame spent 106 ms in errands. Measure network construction separately from route searches there next. The town errands check recorded a 67 ms network build and a 3.2 ms slowest route.
 
+## Iteration 645 (2026-12-11 20:10): the Town line runs on the player's map again (downtown's street things gain a bus shelter), and `cutlip` is checked against the mended street (item 477, 3 to 5 of 5)
+
+*Written by Claudia, on the Mac.*
+
+**What the sweep said.** `CUTLIP: FAIL found, traffic, bus (4 verdicts)`. Run here, `found` and `traffic` both said the street `(-1, 1)-(-2, 1)` by the Ditch Line's mouth is not broken. `bus` said `0 routes`. The log's eighth line said `BUSES route base:town_line: not enough stops found`.
+
+**Two different causes.**
+- **`bus`, a real play fault, from Iteration 613 (item 450).**
+  - When 613 laid the city's districts on `base:region` (the game's own map), each district's `"street_things"` started to replace the block's own street things (`mods/base/districts/README.md`). It is the same rule as before. It now applies to the whole city.
+  - The Town line looks for `base:bus_shelter` within 800 m of (0, 0). That ground is about 80 squares of downtown, 24 of south side, 8 of east side and 3 of capitol. None of those districts listed a shelter, so the line found no stops and **no bus ran on the player's map** since 613.
+  - The test map (`base:city`, which `load`, `bus` and `busdoor` use) has no districts, so every bus check stayed green.
+  - The mend is data: `mods/base/districts/downtown.json` gains `"base:bus_shelter": 1`. The Plat's people want a stop for the Town line, as north side and north west already had. The line now finds `6 stops, a loop of 20 streets, 2000 m`.
+- **`found` and `traffic`, a check outdated by Iteration 620 (item 461).**
+  - 620 moved the south-west portal off that street. The box runs on under it, with a fill, so the street is whole and is driven again, which is what 620 meant.
+  - The two verdicts still expected the street to be broken and kept free of traffic. `tools/cutlip.gd` now expects the street whole. `found` holds if `road_broken` finds no drop on it and at most 12 broken stretches on the map (it found 0 of 7006). `traffic` holds if traffic does drive it (car-frames on it above 0). Neither verdict changed its 1.5 m low and 35 degree tip limits.
+  - Which way the check moved: `found` is inverted. `traffic` is stricter, because cars must now use the street, and none may sink or tip there.
+  - `--cutlip-break=lip` (road_broken never finds a drop) can no longer fail anything, because no drop is left to find. It is taken out of `tools/sweep.json`'s break list. `--cutlip-break=ride` stays.
+
+**Verified (on the Mac):**
+- `python3 tools/check.py load cutlip districts`: all PASS. `load` `fixed=311`.
+- `cutlip`: `traffic PASS: 62 cars seen, 28439 car-frames on the street by the mouth, 0 low or tipped; sent 2, past the junction 2`; `bus PASS: 1 routes`. The `bus` verdict failed on the same build before the data line (`0 routes`).
+- `python3 tools/dress.py`: PASS.
+
+**Not verified:**
+- How downtown's shelters look. One stands on each dressed downtown block's pavement, as in north side. A look is the PC's to judge in Direct3D 12.
+- A bus driven round the region's loop by a player.
+- `--break=cutlip` was not rerun (the ride's fault is unchanged).
+- No check yet guards a bus on `base:region`. `cutlip`'s `bus` verdict caught it only by chance. A check that the game's own map has every route in `mods/base/buses/` would have caught it the day it happened.
+
+**Of item 477's five:** `lore` was mended (Iteration 643), `blaze` was mended (644), and `cutlip` is mended here. `portlessons_sound` passes here, and `playinfo_guest` is green in the last sweep. Both are left, as the item says.
+
+**Backlog:** a check that every bus route in `mods/base/buses/` is made on the game's own map (`base:region`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
