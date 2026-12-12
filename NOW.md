@@ -41,7 +41,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · items 465 and 466, desktop and live camera, at walaby's request · title UI and checks · since 2026-12-11 20:37
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 457: Item 435, part 1: the player's and the vehicle's bars hide themselves (walaby, 2026-12-11 04:39, Wav ... · the files its item names · since 2026-12-11 20:53
 
 ## Queue for the Mac (Claudia), in order
 
@@ -83,7 +82,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-457. [bea] **Item 435, part 1: the player's and the vehicle's bars hide themselves** (walaby, 2026-12-11 04:39, Wave 2; the stage lock is lifted for it, `CLAUDE.md`) (part 2, the tap-to-pin card, landed as Iteration 608). An option `HUD Bars: Auto / Always / Off`, default `Auto`. The player's health hides at 100% when calm; it comes in on harm, healing, a weapon drawn or wanted heat, and never fades while under 100%. The vehicle's or aircraft's bar hides at 100% in ordinary travel; it comes in on a hit, a fault, or getting into a damaged one, and fades after 5 s only if whole. A check that can fail (headless: the bars' shown state through each case); the look and feel are walaby's to judge on the PC.
 
 459. [sonnet medium] **The Borg 220 rebuilt from the staged script** (walaby, 2026-12-11 06:13, queued from the PC's chat; `art/` is the PC's lane, done on the Mac at his word while the PC is held). `staging/art/borg220.py` (dropped through `.test/to_repo`, 308 lines different from `art/borg220.py`) replaces `art/borg220.py`. **Read it whole first**: nobody has; it should only build the model in Blender and write under `art/data/` and `mods/base/models/` (like the one it replaces, it runs `art/pickup.py`'s cab through `exec`); if it does anything else, stop and say so with `[ask]`. Then `python3 art/build.py borg220` to rebuild `mods/base/models/borg_220.glb` and `art/data/borg_220*`; check that the part names `mods/base/figures/borg_220.json` asks for are all in the new model; verify `python3 tools/check.py load` and the car table for this car alone (`--host --cartable=borg_220`, as `modcar` in `tools/sweep.json` runs one car). **The paint stays walaby's deep gloss black** (`"color": "#0b0c0f"` in `mods/base/vehicles/borg_220.json`; walaby, 2026-12-11 08:26: "Yes, black", after a drop had made it crimson): if the staged script paints the model any other colour, say so with `[ask]` and leave the black. Remove `staging/art/borg220.py`, one commit, pushed. The look is walaby's to judge on the PC.
 
