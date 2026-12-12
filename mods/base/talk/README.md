@@ -66,6 +66,7 @@ conditions do:
 | `mood` | list of text | any | only somebody in one of these moods |
 | `job` | list of text | any | only somebody with one of these jobs (`people/jobs.json`'s names) |
 | `manner` | text | any | only somebody with this manner (`people/manners.json`: "drunk") |
+| `trait` | text or list | any | only somebody with this trait, or any of a list (`people/traits.json`: "nosy", "brave"; `core/people.gd` traits()); counts 2 |
 | `hours` | [from, to] hours | any | only between these hours of the game's clock (a pair past midnight wraps) |
 | `weather` | list of text | any | only in one of these weathers (`weather/states.json`'s names) |
 | `saw` | text | any | only somebody who saw this lately: "crime", "crash", "fire", or "fright" (they ran from something: a shot, a killing, a fight) |
@@ -116,7 +117,7 @@ weighs more:
 | `bark.manner` | text or list | any | only somebody with this manner ("drunk") |
 | `bark.knows` | text | any | only when they know the one it is about this way ("household", "neighbour", "workmate", "party"; "any") |
 | `bark.hours` | [from, to] | any | only between these hours (a pair past midnight wraps) |
-| `bark.trait` | text | any | only somebody with this trait (`docs/people.md` section 13; none is given yet) |
+| `bark.trait` | text or list | any | only somebody with this trait, or any of a list (`people/traits.json`, `core/people.gd` traits()) |
 | `bark.weight` | count | 1 | how much more often it is drawn |
 | `bark.sound` | file | none | a sound to play with it: kept for when the voices are chosen, and nothing plays it yet |
 

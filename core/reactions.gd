@@ -7,7 +7,8 @@ extends RefCounted
 ##     Reactions.conditions_met(row, facts)             whether `facts` meets every condition `row` gives
 ## `facts` holds what is known of the one answering: nerve, temper, fighter, armed, manner, job, share
 ## (their own fixed number, 0..1), sitting, aboard, hour, knows (how they know the one it happened to:
-## household, neighbour, workmate, party; "any" in a row is any of them). A key `facts` lacks fails a condition on it.
+## household, neighbour, workmate, party; "any" in a row is any of them), trait (their traits, a list:
+## core/people.gd traits(); a row's "trait" holds when they have it, or any of a list). A key `facts` lacks fails a condition on it.
 ## Made faults: --aimed-break=first (the first answer always wins) and --aimed-break=blind (nobody is
 ## told an aim: core/npc.gd), for tools/aimed.gd; --friend-break=blind (nobody is told a friend was hurt), for
 ## tools/friend_hurt.gd; --body-break=blind (nobody finds a body), for tools/body_found.gd.
@@ -52,8 +53,14 @@ static func conditions_met(row: Dictionary, facts: Dictionary) -> bool:
 		elif k in ["fighter", "armed", "sitting", "aboard"]:
 			if bool(facts.get(k, false)) != bool(want):
 				return false
-		elif k in ["manner", "job", "trait"]:
+		elif k in ["manner", "job"]:
 			if str(facts.get(k, "")) != str(want):
+				return false
+		elif k == "trait":             # (one word, or a list: any of them; the person's traits are a list, People.traits)
+			var have: Variant = facts.get("trait", [])
+			var held: Array = have if have is Array else ([str(have)] if str(have) != "" else [])
+			var wants: Array = want if want is Array else [want]
+			if not wants.any(func(w): return held.has(str(w))):
 				return false
 		elif k == "knows":             # (how they know the one it happened to; "any": any way at all)
 			var have := str(facts.get("knows", ""))

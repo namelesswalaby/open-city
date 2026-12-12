@@ -29,6 +29,9 @@
   "lines": [
     { "id": "plain_1", "text": "Can't stop long. The day won't run itself." },
     { "id": "plain_2", "text": "If you're lost, I'm lost too. I just walk like I'm not." },
+    { "id": "trait_nosy", "trait": "nosy", "text": "New round here? I know every door on this street. Which one's yours?" },
+    { "id": "trait_gossip", "trait": "gossip", "text": "You didn't hear it from me, but half this block owes the other half money." },
+    { "id": "trait_keeps", "trait": "keeps_to_self", "text": "Mm. Fine, thanks. Bye now." },
     { "id": "plain_3", "text": "Morning, afternoon, whichever it is. They all feel the same lately." },
     { "id": "plain_4", "text": "Nice day to be somewhere else, isn't it?" },
     { "id": "plain_5", "text": "I'm {first}. Don't wear it out." },

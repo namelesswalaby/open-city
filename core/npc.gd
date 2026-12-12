@@ -371,6 +371,11 @@ var _sit_last := ""
 var _up_grace := 0.0          # host: seconds after getting up in which a push is not a blow
 
 
+## Their traits (core/people.gd traits(): read off their nerve and temper as they are now, and their number).
+func traits() -> Array:
+	return People.traits(person, nerve, temper)
+
+
 func setup(def: Dictionary, data: Dictionary) -> void:
 	# Pick a clothing colour that is the same on every player's machine.
 	# (data "pick" names the person outright: a driver put out of a car is the same person
@@ -2226,7 +2231,7 @@ func _tell_friend_hurt(by: int, by_who: int, doer: Node3D) -> void:
 ## kneels by them (_help_step). Event person_reacted {entity, event, do, by, by_who}.
 func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node3D) -> void:
 	var share := (Figure.number_for(person, "share") % 1000) / 999.0
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("friend_hurt", facts, _kind_reactions)
@@ -2602,7 +2607,7 @@ func _aims_at_me(p: Node3D, within: float, sight: bool) -> bool:
 ## Told a gun is aimed at them by this player: the first answer of the table they fit (event person_reacted).
 func aimed_at(p: Node3D) -> void:
 	var by := int(p.peer_id)
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": (Figure.number_for(person, "share") % 1000) / 999.0,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("aimed_at", facts, _kind_reactions)
@@ -3278,7 +3283,7 @@ func _body_poll() -> void:
 ## table they fit, `given` the answers already given to this body ("most"). Returns the answer.
 func body_found(dead_one: Node3D, knows: String, given: Dictionary) -> String:
 	var share := (Figure.number_for(person, "share") % 1000) / 999.0
-	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner,
+	var facts := {"nerve": nerve, "temper": temper, "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
 		"sitting": sitting, "aboard": aboard != "", "share": share, "knows": knows,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
 	var row := Reactions.answer("body_found", facts, _kind_reactions, given)

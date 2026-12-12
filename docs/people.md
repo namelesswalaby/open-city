@@ -515,7 +515,9 @@ Nothing here changes his design; these are the joins a builder would otherwise f
 ### Its jobs, in order (each one small; queued one at a time after Jobs 1, 2, 3 and 13)
 
 - **A. Traits**: the function, `traits.json`, the `trait` condition reading them, a check that two machines agree
-  and that an exclusive pair never comes out together.
+  and that an exclusive pair never comes out together. **Built** (Iteration 648, item 455): `People.traits(who, nerve,
+  temper)` takes the body's own nerve and temper (a manner moves them), so the drunk can be brave for an evening;
+  the kind's `traits` (section 10) are not yet joined to a person's.
 - **B. Traits and mood on the person card** (the card exists): their lines, in words.
 - **C. Kept thoughts**: the mood's own thoughts, marked in `moods.json`, in the cast, pruned on read, the offset on nerve and temper at the reaction's lookup.
 - **D. Regard between residents and `knew_again`** (after Job 11).

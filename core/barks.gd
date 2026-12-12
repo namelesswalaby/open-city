@@ -166,8 +166,8 @@ func pick(who: Node3D, event: String, answer: String = "", other: Node3D = null,
 		"manner": str(who.get("manner")) if who.get("manner") != null else "", "job": str(d.get("job", "")),
 		"share": (Figure.number_for(person, "share") % 1000) / 999.0, "knows": knows,
 		"hour": float(Rules.get_value("base:time_of_day", 12.0))}
-	if who.get("trait") != null:
-		facts["trait"] = str(who.get("trait"))
+	if who.has_method("traits"):
+		facts["trait"] = who.traits()
 	var weather := str(Weather.now().get("state", "clear"))
 	var fits: Array = []
 	var total := 0

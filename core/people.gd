@@ -64,6 +64,8 @@ static var poses: Dictionary = {}          # poses any person may take: poses.js
 static var bumps: Dictionary = {}          # walking into people: bumps.json "bumps" (core/npc.gd; a later mod's keys replace base's)
 static var moods: Dictionary = {}          # mood and bad days: moods.json "moods" (core/mood.gd; see its "about" for how a mod's file folds in)
 static var robots: Dictionary = {}         # robots, a kind of person: robots.json "robots" (core/robot.gd; a later mod's keys replace base's, "malfunctions" one by one)
+static var traits_conf: Dictionary = {}    # a person's traits: traits.json "traits" (traits(); a later mod's nerve, temper and count replace base's, its pairs are added)
+static var traits_break := ""              # tests only (tools/traits.gd): "pairs" draws each side alone (both of a pair can come), "local" draws by this machine's dice
 static var body: Dictionary = {}           # health by body part, pain and being downed: body.json "body" (core/body_health.gd; a later mod's keys replace base's)
 static var manners_ignored := false       # tests only (tools/hours.gd --hours=drunk --hours-nomanner): nobody in a manner, the break
 static var near_ignored := false           # tests only (tools/town_day.gd --townday-break=far): "only_near" ignored, the break
@@ -100,6 +102,7 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	poses = {}
 	Figure.shared_poses = poses
 	moods = {}
+	traits_conf = {"pairs": []}
 	body = {}
 	robots = {}
 	reach = 6
@@ -131,6 +134,12 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 			_fold_moods(file["moods"])
 		if file.get("body") is Dictionary:
 			body.merge(file["body"], true)
+		if file.get("traits") is Dictionary:
+			for tk in file["traits"]:
+				if str(tk) == "pairs" and file["traits"][tk] is Array:
+					(traits_conf["pairs"] as Array).append_array(file["traits"][tk])
+				else:
+					traits_conf[str(tk)] = file["traits"][tk]
 		if file.get("robots") is Dictionary:
 			var had: Dictionary = robots.get("malfunctions", {}).duplicate()
 			robots.merge(file["robots"], true)
@@ -534,6 +543,53 @@ static func manner(who: int, hour: float) -> String:
 		if Figure.number_for(who, "manner " + str(mname)) % 1000 < int(clampf(float(w.get("share", 1.0)), 0.0, 1.0) * 1000.0):
 			return str(mname)
 	return ""
+
+
+## A person's traits (docs/people.md section 13, part A; mods/base/people/traits.json): words for
+## the `trait` condition. The number pairs are read off `nerve` and `temper` (the body's own, which
+## a manner moves; less than 0: describe()'s, if it has one, else that pair says nothing), so a word
+## never contradicts its number; then 0 to 2 flavour traits drawn from `who`, each from a different
+## pair and one side of it. A pure function: the same on every machine, nothing kept, nothing sent.
+static func traits(who: int, nerve: float = -1.0, temper: float = -1.0) -> Array:
+	if first_names.is_empty():
+		learn_map({})
+	var out: Array = []
+	var d: Dictionary = describe(who) if (nerve < 0.0 or temper < 0.0) else {}
+	for quality in ["nerve", "temper"]:
+		var span: Variant = traits_conf.get(quality)
+		var v: float = nerve if quality == "nerve" else temper
+		if v < 0.0:
+			v = float(d.get(quality, -1.0))
+		if not span is Dictionary or v < 0.0:
+			continue
+		if v < float(span.get("below", 0.0)):
+			out.append(str(span.get("low", "")))
+		elif v >= float(span.get("from", 2.0)):
+			out.append(str(span.get("high", "")))
+	var pairs: Array = (traits_conf.get("pairs", []) as Array).filter(func(p): return p is Array and (p as Array).size() >= 2)
+	var weights: Array = traits_conf.get("count", [1]) if traits_conf.get("count") is Array else [1]
+	var total := 0
+	for w in weights:
+		total += maxi(0, int(w))
+	var roll := _trait_number(who, "traits") % maxi(1, total)
+	var n := 0
+	for i in weights.size():
+		roll -= maxi(0, int(weights[i]))
+		if roll < 0:
+			n = i
+			break
+	var left: Array = range(pairs.size())
+	for k in mini(n, pairs.size()):
+		var at := int(left.pop_at(_trait_number(who, "trait pair %d" % k) % left.size()))
+		var side := _trait_number(who, ("trait side %d" % at) if traits_break != "pairs" else ("trait side %d %d" % [at, k])) % 2
+		out.append(str(pairs[at][side]))
+		if traits_break == "pairs":
+			left.append(at)              # (the break: a pair can be drawn again, its other side with it)
+	return out
+
+
+static func _trait_number(who: int, what: String) -> int:
+	return randi() if traits_break == "local" else Figure.number_for(who, what)
 
 
 ## One number for the whole census: two machines that work out the same people, with the

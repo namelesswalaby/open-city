@@ -1,0 +1,13 @@
+{
+  "about": "A person's traits (docs/people.md section 13, part A; core/people.gd traits(); tools/traits.gd checks it). Words the core gives no meaning: a 'trait' condition in people/reactions.json, talk/talk.json and talk/barks.json asks for one. Two pairs are read off the person's own numbers, so a word never says other than its number: below 'below' the 'low' word, from 'from' up the 'high' word, between them neither (nerve: skittish or brave; temper: mild or hothead). Then the flavour: 0 to 2 traits drawn from the person's number, how many by the weights in 'count' (the weight of none, one, two ...), each from a different one of 'pairs' and one side of it, so both of a pair never come together. The same number gives the same traits on every machine, and nothing is kept or sent. A later mod's 'nerve', 'temper' and 'count' replace these; its 'pairs' are added.",
+  "traits": {
+    "nerve": { "low": "skittish", "high": "brave", "below": 0.28, "from": 0.72 },
+    "temper": { "low": "mild", "high": "hothead", "below": 0.28, "from": 0.72 },
+    "count": [2, 3, 2],
+    "pairs": [
+      ["nosy", "keeps_to_self"],
+      ["loyal", "opportunist"],
+      ["gossip", "discreet"]
+    ]
+  }
+}

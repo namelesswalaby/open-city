@@ -269,10 +269,11 @@ func line_for(body: Node, peer: int) -> Dictionary:
 			return answer
 	var weather := str(Weather.now().get("state", "clear"))
 	var lately := _lately(who)
+	var traits: Array = body.traits() if body.has_method("traits") else []
 	var picks: Array = []
 	var total := 0
 	for l in lines:
-		var w := _weight(l, role, mood, answer["job"], str(body.get("manner")) if body.get("manner") != null else "", hour, weather, lately)
+		var w := _weight(l, role, mood, answer["job"], str(body.get("manner")) if body.get("manner") != null else "", hour, weather, lately, traits)
 		if w > 0:
 			picks.append([l, w])
 			total += w
@@ -366,7 +367,7 @@ func _lately(who: int) -> Dictionary:
 
 
 ## How heavily a line weighs for this person now: 0 when any of its conditions does not hold.
-func _weight(l: Dictionary, role: String, mood: String, job: String, manner: String, hour: float, weather: String, lately: Dictionary) -> int:
+func _weight(l: Dictionary, role: String, mood: String, job: String, manner: String, hour: float, weather: String, lately: Dictionary, traits: Array = []) -> int:
 	if str(l.get("role", "person")) != role:
 		return 0
 	var named := 0
@@ -380,6 +381,11 @@ func _weight(l: Dictionary, role: String, mood: String, job: String, manner: Str
 		named += 2
 	if l.has("manner"):
 		if str(l["manner"]) != manner:
+			return 0
+		named += 2
+	if l.has("trait"):               # (one trait or a list: any of the person's, core/people.gd traits())
+		var wants: Array = l["trait"] if l["trait"] is Array else [l["trait"]]
+		if not wants.any(func(t): return traits.has(str(t))):
 			return 0
 		named += 2
 	if l.has("hours"):

@@ -66693,6 +66693,30 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 
 **Backlog:** `gun_seen`'s job (section 4). A bark's `sound` once the voices are chosen. The look of the words (PC).
 
+## Iteration 648 (2026-12-11 20:43): a person's traits, the same on every machine (`docs/people.md` section 13 part A, item 455)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Each person now has a few words for what they are like, worked out from their number and their own nerve and temper. Nothing is kept or sent.
+- `mods/base/people/traits.json`: two pairs read off the numbers, so a word never contradicts its number. Nerve below 0.28 is `skittish` and from 0.72 `brave`. Temper below 0.28 is `mild` and from 0.72 `hothead`. Between those, the person gets neither word. Then 0 to 2 flavour traits are drawn from the number, weights 2:3:2 for none, one or two. Each comes from a different pair (`nosy`/`keeps_to_self`, `loyal`/`opportunist`, `gossip`/`discreet`) and takes one side of it. A mod's `pairs` add to these; its `nerve`, `temper` and `count` replace them.
+- `core/people.gd` `traits(who, nerve, temper)`. It is a pure function, the same on every machine. It takes the body's own nerve and temper, which a manner moves, so a drunk can be `brave` for the evening. Given no numbers, it uses `describe()`'s, where a settled district has them. `core/npc.gd` `traits()` calls it for a body. The facts of `aimed_at`, `friend_hurt` and `body_found` now carry `trait`.
+- The `trait` condition now reads a list. In `core/reactions.gd` (reactions and barks), a row's `trait` holds if the person has that trait. A row can also name a list and hold for any of it. Before this, it compared one word with a `trait` nobody had. `core/barks.gd` now gives the body's traits. `mods/base/scripts/talk.gd` gains a line condition `trait`, weighted 2 like a job. Three talk lines use it, for `nosy`, `gossip` and `keeps_to_self`. `mods/base/talk/README.md` has both rows.
+
+**Check** `tools/traits.gd`, `traits` and `traits_guest` in `tools/sweep.json`.
+- The host runs 2396 residents and 3000 other numbers on a grid of nerve and temper that includes the edges (0.279, 0.28, 0.719, 0.72). Each one gives the same answer twice. The number words match their numbers (0 wrong). No person had both of a pair. Flavour counts: none 1480, one 2327, two 1589, more 0. Every word was given to somebody.
+- The `trait` condition was tested for one word, a list, and a person without it. The talk weight is 5 for someone with the trait, 0 for someone without it, and 1 for a plain line. All 17 bodies in the street have their number's traits.
+- The guest half: the host sends, by name, the traits of every body it has (53). The guest works out its own for the same bodies and all 53 are the same.
+- Made faults: `--traits-break=pairs` (a pair can be drawn twice) fails `traits` with 273 people holding both of a pair. `--traits-break=local` (drawn by the machine's own dice) fails `traits_guest`: the guest matched 4 of 53, and the host's own repeat check and body check failed too.
+
+**Verified (on the Mac):** `python3 tools/check.py load traits traits_guest barks talk friend_hurt aimed`: all PASS (`load` `fixed=311`). `--break=traits` and `--break=traits_guest` FAIL as they should. `python3 tools/mod_docs.py` PASS.
+
+**Not verified:**
+- No reaction or bark row asks for a trait yet, so nothing in play acts on one except the three talk lines. A row that does is a data change.
+- The talk lines were not drawn by a player. The check tests the weight, not a conversation.
+- A kind's own `traits` (section 10) are still not joined to a person's: no kind has any, and no code reads them yet.
+
+**Backlog:** section 13 part B (traits and mood on the person card, in words: walaby's word changes the card's "nothing of their character" rule), C (kept thoughts), D (regard between residents, after Job 11). Reaction and bark rows that use traits.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."
