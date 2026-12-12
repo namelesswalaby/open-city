@@ -66829,6 +66829,29 @@ The baketitle test used to host before testing the title. Since item 464 that de
 
 **Backlog.** Check the next sweep on the Mac and investigate individual slow pieces separately.
 
+## Iteration 652 (2026-12-11 22:30): Steel & Dust, 94.5: two country shuffles made with Suno from walaby's riffs, and a bossa nova in Stanehollow's pub
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-11, handing over three more files: "the two shuffles are country, the other is a bossa nova."; asked where each should play: "do the country station, play the bossa in the pub".
+
+**What changed.** All of it in `mods/namelesswalaby/`, nothing in `core/`.
+- A third station in the mod, `radio/steel_and_dust/` (Steel & Dust, 94.5, shuffled, kind music): Low-B Shuffle (3:33) and Pedal Steel Shuffle (3:24), both without a voice, 6 min 57 s round. Credited as Riff Machine's are: generated with Suno from riffs namelesswalaby wrote. The dial now reads 88.1, 91.7, 94.5, 96.9, 98.3, 103.5.
+- A Little Wild Friend (3:23, a bossa nova, sung) is not on the dial: `ambience/pub_music.json` plays it as a second bed at Stanehollow's pub (`base:stanehollow_pub`), beside the base game's talk and glasses: the same spot, full within 20 m, gone at 60 m, at -16 dB under the options' "Ambience" (the talk is at -10).
+- The audio is the downloads' own MP3, copied without coding it again, every tag and the cover picture taken out.
+- Levels as measured: the shuffles at -13.1 and -11.1 LUFS integrated with decoded peaks 0.3 and 0.1 dB over full scale, trimmed down 2 and 4 dB in `station.json` to about -15 LUFS; the bossa nova at -15.7 LUFS, peak -1.9 dBFS.
+- The mod's README has a section for them. `project.godot`: the version, 0.652.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: 389 `DUMP` lines, no `ERROR`, exit 0.
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`, with `namelesswalaby:pub_music` loaded on the Ambience bus with 1 spot, playing at -16.0 dB at the pub, -19.0 at 40 m, stopped in the metro's station. Shown to fail: with `--placesound-break=range` it is `FAIL (62)`, 14 of them this bed's.
+- `-- --host --radio`: `RADIO: PASS`, six stations on the dial, Steel & Dust playing "Low-B Shuffle" never more than 226 ms from its broadcast, its bus peaking at -11.4 dB. Iteration 646 left this check at `FAIL (3)` on its 350 ms line and took it for a slow machine: with the builder idle it passes for every station, Riff Machine among them, so that reading holds.
+- The three files as committed: the same lengths as the downloads, no tag, and a search of their bytes for the account's name, the service's name or the words finds nothing.
+
+**What was not verified.** Nobody has heard any of it: whether a sung bossa nova at -16 dB sits under the pub's talk or fights it, and how two tracks round in seven minutes wears on a drive, are walaby's ear to judge. The pub's music is heard from the street as the talk is (a bed is flat, with no wall between), not only inside. The two-copy test was not run.
+
+**Backlog.** (a) walaby to listen, and to say whether the name "Steel & Dust", the dial and the pub's level are right. (b) More country is one file and one line each; the station is thin at two. (c) As for the platform (Iteration 646): music from a speaker in the room, quieter through the wall, is a small item for `core/place_sound.gd` if he wants it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-11, on taking items 465 and 466 on the PC, walaby: "yeah and I want you to see for anything else that was completed and not yet committed".

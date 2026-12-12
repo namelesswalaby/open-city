@@ -38,3 +38,17 @@ The note on the licence above holds for these six as well.
   peaks 0.6 dB over full scale, so it is trimmed down 3.5 dB in `station.json`.
 - The platform's music plays at -16 dB under the Ambience level, at full within 25 m of a
   platform's middle and gone at 70 m, the same reach as the hall's own hum.
+
+# Steel & Dust (94.5), and the music in the pub
+
+A third station, made the same way as Riff Machine: two country instrumentals generated
+with Suno from namelesswalaby's riffs (Low-B Shuffle, Pedal Steel Shuffle), shuffled. A
+bossa nova made the same way, A Little Wild Friend, plays quietly at Stanehollow's pub
+(`ambience/pub_music.json`), under the base game's talk and glasses. The licence note at
+the top holds for these three as well.
+
+- The audio is copied without coding it again, tags and cover picture taken out.
+- The two shuffles came at -13.1 and -11.1 LUFS with peaks just over full scale, so they
+  are trimmed down 2 and 4 dB in `station.json`, to about -15 LUFS. The bossa nova is
+  -15.7 LUFS and plays at -16 dB under the Ambience level, full within 20 m of the pub
+  and gone at 60 m, the same reach as the pub's own sound.
