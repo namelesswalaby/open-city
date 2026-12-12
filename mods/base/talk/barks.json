@@ -1,0 +1,70 @@
+{
+  "about": "Barks: lines people say unasked, shown as words over the head on every machine whose player is in earshot (docs/people.md section 5 and Job 7; core/barks.gd; tools/barks.gd). Kept rare: one bark a person every 'bark_every' seconds, one within a player's 'earshot' every 'earshot_every' seconds, the nearest first. 'barks' holds, for each event, the lines that may be said; a line's other keys are its conditions (README.md, 'Barks'). 'gun_seen' has no job yet (docs/people.md section 4: nobody is told it), so its lines wait here until it lands.",
+  "earshot": 22,
+  "bark_every": 8,
+  "earshot_every": 3,
+  "shown_for": 3.2,
+  "above": 0.45,
+  "greet_within": 3.5,
+  "greet_again": 90,
+  "barks": {
+    "aimed_at": [
+      {"text": "Okay, okay! Easy!", "do": "hands_up"},
+      {"text": "Don't shoot! Please!", "do": "hands_up", "nerve_below": 0.25},
+      {"text": "He's got a gun!", "do": "flee"},
+      {"text": "Somebody call someone!", "do": "flee"},
+      {"text": "Put that away.", "do": "word"},
+      {"text": "Go on, then.", "do": "word", "temper_from": 0.8},
+      {"text": "Point that somewhere else.", "do": "back_off"},
+      {"text": "Bad idea, friend.", "do": "draw"}
+    ],
+    "gun_seen": [
+      {"text": "Is that real?", "nerve_from": 0.4},
+      {"text": "Nope. Not today.", "nerve_below": 0.25},
+      {"text": "Somebody tell him to put that away.", "temper_from": 0.6}
+    ],
+    "car_close": [
+      {"text": "Watch it!"},
+      {"text": "Learn to drive!", "temper_from": 0.55},
+      {"text": "Oh my god!", "nerve_below": 0.3},
+      {"text": "This is a pavement!", "temper_from": 0.4},
+      {"text": "You nearly had me!", "manner": "drunk"}
+    ],
+    "bumped": [
+      {"text": "Excuse you.", "do": "word"},
+      {"text": "Hey, watch where you're going.", "do": "word", "temper_from": 0.4},
+      {"text": "Right, that's it.", "do": "fight"},
+      {"text": "Get off me!", "do": "shove"},
+      {"text": "Sorry, sorry.", "do": "flee"},
+      {"text": "Oi!"}
+    ],
+    "body_found": [
+      {"text": "Oh no. Oh no, no.", "do": "help"},
+      {"text": "Is he breathing?", "do": "gather"},
+      {"text": "Somebody do something.", "do": "gather"},
+      {"text": "Yes, police? There's someone in the street...", "do": "call"},
+      {"text": "Are you getting this?", "do": "film"},
+      {"text": "I'm not staying here.", "do": "flee"}
+    ],
+    "friend_hurt": [
+      {"text": "Get away from {other}!", "do": "fight"},
+      {"text": "Back off!", "do": "draw"},
+      {"text": "{other}! Are you okay?", "do": "help"},
+      {"text": "Help! Somebody help!", "do": "flee"}
+    ],
+    "person_fights": [
+      {"text": "Fight! Fight!", "temper_from": 0.5},
+      {"text": "Somebody stop them.", "temper_below": 0.5},
+      {"text": "Not again.", "hours": [20, 4]}
+    ],
+    "greeting": [
+      {"text": "Morning, {other}.", "hours": [5, 12]},
+      {"text": "Afternoon, {other}.", "hours": [12, 18]},
+      {"text": "Evening, {other}.", "hours": [18, 5]},
+      {"text": "Alright, {other}?"},
+      {"text": "See you at home, {other}.", "knows": "household"},
+      {"text": "Hiya, {other}. Lovely weather.", "weather": ["drizzle", "rain", "storm"]},
+      {"text": "Back to the grind, {other}?", "knows": "workmate", "hours": [6, 10]}
+    ]
+  }
+}

@@ -66666,6 +66666,33 @@ walaby, 2026-12-11, handing over six files: "laid back lounge should probably be
 
 **Backlog.** (a) walaby to listen, and to say whether the name "Riff Machine", the dial and the platform's level are right. (b) The service's terms for these files are his to check: what a free account makes is licensed for non-commercial use only, a paid one's is the maker's own; the README says they are not under MIT either way. (c) If the platform's music should come from speakers in the hall (placed, with the hall's echo), that is a small item for `core/place_sound.gd`.
 
+## Iteration 647 (2026-12-11 20:33): barks over the head, on host and guest (`docs/people.md` Job 7, item 454)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** People now say things unasked. The words show over their head on every machine whose player is in earshot, and on no other.
+- `mods/base/talk/barks.json`: lines for `aimed_at`, `friend_hurt`, `body_found`, `bumped`, `car_close`, `person_fights` and `greeting`. A line's other keys are its conditions: `do` (the answer they gave), the nerve and temper bounds, `manner`, `job`, `knows`, `hours`, `weather`, `trait`. `{other}` is the friend, the body or the one greeted.
+- `core/barks.gd`, a node made on every machine as `Barks`. The host decides. It listens to the hooks people already send: `person_reacted` (aimed_at, friend_hurt, body_found), `npc_answered` (bumped), `npc_scared` when a car scared them (car_close), and `npc_watching` when the fight is a person's (person_fights). Once a second it looks for two residents near a player who `knows` each other within 3.5 m: one greets the other by first name ("Morning, Stan."), and the same two not again for 90 s.
+- The rate, as section 11 has it: one bark a person in 8 s; one within a player's 22 m earshot in 3 s; what is offered in one frame is taken nearest a player first; nobody barks where no player hears. A bark goes to each guest in earshot by one reliable call (`heard`), and the host shows it only if its own player is in earshot. Event `npc_barked`.
+- **Not landed, left in the data:** `gun_seen`. It has three lines, and nothing tells it yet: its job is not built (section 4). `mods/base/talk/README.md` says so. `mood` as a condition is not read by barks (talk's moods live in `talk.gd`); the nerve and temper bounds cover it. A line's `sound` is kept and nothing plays it, until walaby says what the voices are.
+- `core/npc.gd`: `friend_hurt`'s `person_reacted` carries `about` (the friend) and `knows`. `core/main.gd` makes the node and runs `--barks`.
+- `mods/base/talk/README.md`: "Every key: barks", two tables and an example. `tools/mod_docs.py` reads `core/barks.gd` for the talk subject, with `gun_seen` a name, not a key.
+
+**Check** `tools/barks.gd`, `barks` and `barks_guest` in `tools/sweep.json`.
+- The host's half, on a floor of its own: the table draws a line for the answer given and none for an answer it has no line for. A greeting names the other. A car at one 5 m off gives a bark over their head, gone after its seconds. The same one 3.5 s later says nothing, while another does. A third, 1.5 s after, says nothing. Of two at once, the one 3 m off speaks and the one 12 m off does not. One 30 m off speaks to nobody. A friend hurt: "Iris! Are you okay?". Two of one household 2 m apart: "Morning, Stan.", once in 11 s. A person's fight watched: "Somebody stop them."
+- The guest's half: the guest is put beside the one 30 m off, who barks again. The host does not show it, and the guest does. The guest heard 6 barks, every one over the head, the furthest 13.4 m off.
+- Made faults: `--barks-break=rate` (the rates not held) fails `barks` with 3 verdicts. `--barks-break=deaf` (nothing said) fails `barks_guest` with 8, and `barks` with 7 when run by hand.
+
+**Verified (on the Mac):** `python3 tools/check.py load barks barks_guest talk friend_hurt bumps` all PASS (`load` `fixed=311`). `--break=barks` and `--break=barks_guest` FAIL as they should. `python3 tools/mod_docs.py` PASS.
+
+**Not verified:**
+- How the words look: a plain white Label3D with a dark outline, 0.45 m over the body. The look is the PC's to judge.
+- `aimed_at`, `body_found` and `bumped` barks through a real gun, body or bump. The check drives car_close, friend_hurt, greeting and person_fights through the game, and the table for aimed_at. The other three come by the same hooks, which `aimed`, `body_found` and `bumps` guard.
+- Barks in a busy street at night with a full crowd, and what they cost then. The greeting scan is pairs of people within earshot, once a second.
+- A guest in a car or on a train.
+
+**Backlog:** `gun_seen`'s job (section 4). A bark's `sound` once the voices are chosen. The look of the words (PC).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - (2026-12-11, PC chat) On a stage-lock and lane exception for one bus-shelter poster trial, "Yes, implement and test one shelter here".
 - (2026-12-11, PC chat, item 465) "NO centered modal window and NO open taskbar tabs on startup" and "only the left-column desktop shortcut icons and bottom Start taskbar floating directly over the live 3D city camera as grid squares stream in." Windows open on double-click, and "closing/minimizing returns to the unobstructed live city desktop."

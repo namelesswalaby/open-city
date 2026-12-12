@@ -2277,7 +2277,7 @@ func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node
 			_help_friend = true
 			_help_left = _span(row.get("secs", [8, 12]), share)
 			watching = 0.0
-	Hooks.emit("person_reacted", {"entity": self, "event": "friend_hurt", "do": answer, "by": by, "by_who": by_who})
+	Hooks.emit("person_reacted", {"entity": self, "event": "friend_hurt", "do": answer, "by": by, "by_who": by_who, "about": victim, "knows": knows})
 
 
 ## What a blow would cost them through their guard (P65): `amount` if it is not blocked.

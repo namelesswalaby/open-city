@@ -67,7 +67,7 @@ SUBJECTS = [
 	{"name": "earthworks", "readme": f"{BASE}/maps/EARTHWORKS.md", "files": [f"{BASE}/maps/*.json"],
 	 "path": "earthworks", "readers": ["core/earthworks.gd", "tools/check_earth.py"]},
 	{"name": "talk", "readme": f"{BASE}/talk/README.md", "files": [f"{BASE}/talk/*.json"],
-	 "readers": ["mods/base/scripts/talk.gd"]},
+	 "readers": ["mods/base/scripts/talk.gd", "core/barks.gd"], "names": ["gun_seen"]},
 	{"name": "mill drive", "readme": f"{BASE}/blocks/MILL_DRIVE.md", "exports": "core/blocks/mill_drive.gd"},
 ]
 

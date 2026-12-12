@@ -419,7 +419,8 @@ The rest, in order; Claudia writes each out when the one before lands:
 6. **The errand slot, and its first three**: "Looks in a shop", "Stands about", "Carries shopping
    home". **Built in Iteration 616** (`core/street_errand.gd`, `people/street_errands.json`, `tools/people_errands.gd`),
    with "Stands outside the pub" as a fourth. Check: by the hour, in and out, frightened out through the doorway, `give_up` works.
-7. **Barks** (`talk/barks.json`), on every machine in earshot, rate held.
+7. **Barks** (`talk/barks.json`), on every machine in earshot, rate held. **Built in Iteration 647**
+   (`core/barks.gd`, `tools/barks.gd`); `gun_seen`'s lines wait in the data for its job.
 8. **Crossing**: waiting for the lights or a gap, by nerve.
 9. **The old answers onto the table**, one event an item: `bumped`, `fight_seen`, `shot_heard`. No
    behaviour changes; each old check passes untouched and the kind's `crowd` keeps working for mods.

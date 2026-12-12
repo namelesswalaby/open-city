@@ -72,6 +72,59 @@ conditions do:
 | `weight` | count | 1 | how much more often it is drawn than a line that names as much |
 | `then` | record | {} | what comes after the line: passed to the speaker's machine as the answer's `then`, and nothing reads it yet (below) |
 
+## Every key: barks (`barks.json`)
+
+Barks are lines people say unasked when something happens to them, shown as words over the head on
+every machine whose player is within `earshot` of them, and on no other (`core/barks.gd`;
+`docs/people.md` Job 7; DEVLOG Iteration 646). The host picks the line and sends it. They are kept
+rare: one person barks at most once in `bark_every` seconds, at most one bark is heard within any
+player's earshot in `earshot_every` seconds, and of the barks offered at one moment the one nearest a
+player goes first. Nobody barks where no player can hear. Any `talk/` file may hold `barks`: the lines
+of each event are added to the base game's, and the numbers replace them.
+
+| key | unit | base | default | what it does |
+|---|---|---|---|---|
+| `earshot` | metres | 22 | 22 | a bark is heard (shown and sent) by a player this near |
+| `bark_every` | seconds | 8 | 8 | one person barks at most once in this long |
+| `earshot_every` | seconds | 3 | 3 | at most one bark within one player's earshot in this long |
+| `shown_for` | seconds | 3.2 | 3.2 | the words stay over the head this long |
+| `above` | metres | 0.45 | 0.45 | the words sit this far over the top of the body |
+| `greet_within` | metres | 3.5 | 3.5 | two residents who know each other this near greet (one says the line) |
+| `greet_again` | seconds | 90 | 90 | the same two do not greet again for this long |
+| `barks` | event -> list of lines | below | {} | the lines for each event |
+| `barks.aimed_at` | lines | 8 | none | a gun pointed at them (`people/reactions.json` `aimed_at`; `do` is their answer: `hands_up`, `flee`, `word`, `back_off`, `draw`) |
+| `barks.friend_hurt` | lines | 4 | none | one they know hurt in front of them (`do`: `fight`, `draw`, `help`, `flee`; `{other}` is the friend) |
+| `barks.body_found` | lines | 6 | none | a body found (`do`: `help`, `gather`, `call`, `film`, `flee`) |
+| `barks.bumped` | lines | 6 | none | a player walked into them (`people/bumps.json`; `do`: `word`, `shove`, `fight`, `flee`) |
+| `barks.car_close` | lines | 5 | none | a car (or a plane, or a boat) came straight at them and they got out of its way |
+| `barks.person_fights` | lines | 3 | none | they stopped to watch a person fight a person |
+| `barks.greeting` | lines | 7 | none | they pass one they know (`people/` `knows`: household, neighbour, workmate); `{other}` is the other's first name |
+
+`gun_seen` (a gun in a player's hand near them, not pointed at them) holds lines in `barks.json`, and
+nothing tells it yet: its job (`docs/people.md` section 4) has not landed, and its lines wait for it.
+
+A bark's line: `text` is what they say (`{first}` their first name, `{other}` the one it is about).
+Every other key is a condition, and a line is drawn only when all of them hold; a line that names more
+weighs more:
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `bark.text` | text | required | what they say, at most 160 characters |
+| `bark.do` | text or list | any | only when their answer to the event was this (above) |
+| `bark.weather` | list of text | any | only in one of these weathers |
+| `bark.job` | text or list | any | only somebody with this job |
+| `bark.manner` | text or list | any | only somebody with this manner ("drunk") |
+| `bark.knows` | text | any | only when they know the one it is about this way ("household", "neighbour", "workmate", "party"; "any") |
+| `bark.hours` | [from, to] | any | only between these hours (a pair past midnight wraps) |
+| `bark.trait` | text | any | only somebody with this trait (`docs/people.md` section 13; none is given yet) |
+| `bark.weight` | count | 1 | how much more often it is drawn |
+| `bark.sound` | file | none | a sound to play with it: kept for when the voices are chosen, and nothing plays it yet |
+
+The numbers `nerve_below`, `nerve_from`, `temper_below` and `temper_from` (0 to 1) hold as they do in
+`people/reactions.json`. A bark of your own, in `mods/<your mod>/talk/more_barks.json`:
+
+    { "barks": { "car_close": [ { "text": "My shopping!", "nerve_below": 0.4, "hours": [9, 18] } ] } }
+
 ## How this is meant to grow
 
 None of it is built. A line's `then` record is the hook, carried untouched to the machine of the
