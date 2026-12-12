@@ -67028,6 +67028,17 @@ walaby, 2026-12-12: "we should probably start a bossa station, I have more bossa
 
 **Backlog.** Keep real population changes active in normal play.
 
+## Windows 250 (2026-12-12 09:59): share the stopped vehicle scan across traffic drivers
+*Written by Codex, on the PC.*
+
+**Changed.** Approved PC follow-up in the Mac's ambient script for the 0.654 Borg slowdown downtown. Apply lesson 18 from what_we_missed. Once per driving step, when first needed, collect parked and wrecked candidates in group order. Refresh on a player taking a car. Each driver still measures its own lane, distance and footprint. The reported session ran 714e033 with the earlier sedan.
+
+**Verified.** Same results for 1,664 scratch comparisons, including 706 occupied cases. Emptying the list changed 706. In the synthetic 26-driver, 58-vehicle timing the scan fell from 977–1,033 to 266–272 microseconds per step. Load initially 388 DUMP lines with 311 fixed and 76 roaming, within item 482. Final load 389, no errors, exit 0. Traffic, takecar and hours_traffic passed, host and guest each counting 36 cars near the guest. Wreck passed after Windows 249 isolated the test population.
+
+**Measured and still to try.** A scratch Direct3D camera followed a player west from x 310 at z -550.4 on the region, 28 seconds settling, 23 seconds moving at 18 to 36 m/s. One warmed run each at 1280 by 720. Seconds 5 through 16 ended with 26 traffic cars in both runs. Driving took 3.82 then 2.87 ms per step over 716 steps each. Median of those one-second rates 26.9 then 30.2 fps, seconds below 27 fell from six to one. Full-route medians both 33.8. This was a moving anchor, not a driven pickup at the player's resolution. The street mix varies.
+
+**Backlog.** The worst queue in that stretch rose from 17 to 19. The separate 524 ms freeze with no squares waiting remains unexplained. Check both on a real drive before attributing more to traffic.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on which songs belong to STATIC, walaby: "right now just their mega hit Longing for Pistachios". He clarified, "acutally thats its current name but we're going to rename it pistachio blues".

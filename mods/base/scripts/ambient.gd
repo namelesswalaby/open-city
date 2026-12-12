@@ -1008,6 +1008,8 @@ func _drive(main: Node, delta: float) -> void:
 	var city = main.city
 	_ghosts_wake_odd()
 	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
+	var obstacles: Array = []
+	var scanned := false
 	_walkers_grid = {}            # (item 265: built at the first car that looks, once a step, not once a car)
 	_walkers_built = false
 	for c in cars.duplicate():
@@ -1028,6 +1030,7 @@ func _drive(main: Node, delta: float) -> void:
 			continue
 		if v.driver_id != 0:          # a player took it: it is their car now
 			v.autopilot = false
+			scanned = false          # later drivers must see the newly player-controlled car
 			v.set_meta("data", {"id": v.def_id, "xform": v.transform})    # no longer passing traffic
 			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
 			cars.erase(c)
@@ -1057,7 +1060,10 @@ func _drive(main: Node, delta: float) -> void:
 			if c.get("round") != null:
 				aside = float(c["round_aside"])
 			else:
-				block = _blocker(c, v, from, dir, done, span.length(), all_cars, city)
+				if not scanned:
+					obstacles = _stopped_cars(all_cars)
+					scanned = true
+				block = _blocker(c, v, from, dir, done, span.length(), obstacles, city)
 		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside
 		var look_on := WRECK_ROUND_LOOK if c.get("round") != null else 10.0
 		var target: Vector3 = from + dir * clampf(done + look_on, 7.0, span.length()) + _right(dir) * lane
@@ -2141,25 +2147,36 @@ func _footprint(o: Node3D, from: Vector3, dir: Vector3) -> Array:
 	return out
 
 
-## The nearest thing standing in this car's lane ahead on its stretch that is not traffic (a
-## wreck, a car left there): {node, near, far, left, right} in the stretch's metres (as
-## `_footprint`), or {} if the lane is clear. Traffic that has stopped is queued behind
-## instead (`_drive`, "leader").
-func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float, length: float, all_cars: Array, city: Node) -> Dictionary:
-	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"])
-	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
-	var best: Dictionary = {}
+## The list of parked cars and wrecks is shared by the drivers in one physics step.
+## Keep group order for ties. The distance, lane and footprint checks remain per driver.
+func _stopped_cars(all_cars: Array) -> Array:
+	var stopped: Array = []
+	var now := Time.get_ticks_msec()
 	for o in all_cars:
-		if o == v or not is_instance_valid(o) or o.get("def_id") == null:
+		if not is_instance_valid(o) or o.get("def_id") == null:
 			continue
 		if not o.wrecked and o.get("autopilot") == true:
 			continue                     # traffic, or police: followed as traffic, not gone round
-		var now := Time.get_ticks_msec()
 		if o.linear_velocity.length() > WRECK_STILL:
 			o.set_meta("moved_ms", now)
 			continue
 		if not o.wrecked and now - int(o.get_meta("moved_ms", 0)) < int(WRECK_LEFT * 1000.0):
 			continue                     # a car (a player's) that has only just stopped: waited behind, as at a line
+		stopped.append(o)
+	return stopped
+
+
+## The nearest thing standing in this car's lane ahead on its stretch that is not traffic (a
+## wreck, a car left there): {node, near, far, left, right} in the stretch's metres (as
+## `_footprint`), or {} if the lane is clear. Traffic that has stopped is queued behind
+## instead (`_drive`, "leader").
+func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float, length: float, obstacles: Array, city: Node) -> Dictionary:
+	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"])
+	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
+	var best: Dictionary = {}
+	for o in obstacles:
+		if o == v or not is_instance_valid(o):
+			continue
 		var d: Vector3 = (o.global_position - v.global_position) * Vector3(1, 0, 1)
 		if d.length() > WRECK_LOOK + 6.0 or absf(o.global_position.y - v.global_position.y) > 4.0:
 			continue
