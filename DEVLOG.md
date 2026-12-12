@@ -67124,6 +67124,17 @@ walaby, 2026-12-12, sending the file again: "did I give you this one? its a regg
 
 **Backlog.** Guard the two stale disconnect callbacks separately.
 
+## Windows 255 (2026-12-12 14:47): ignore disconnects on the outgoing scene
+*Written by Codex, on the PC.*
+
+**What changed.** During the desktop investigation a rendered guest returned to the title with two script errors. The previous scene's player and wardrobe callbacks could still receive the disconnect after losing their multiplayer context. Both now stop if outside the tree. Narrow PC fix to the shared gameplay scripts for the confirmed fault.
+
+**Verified.** Load 389 lines, exit 0. Repeated the same Direct3D host and guest title test on the old town. Both joined the session and returned to their menus, the guest saw the host-left message, both exited 0 and both logs and error streams were free of errors. Before the fix both verdicts passed but the guest logged two errors.
+
+**Not verified.** This happened after joining. It does not explain a crash before joining. No packaged or remote-machine test.
+
+**Backlog.** Investigate the reported startup crash if a failing log or reproduction becomes available.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on 96.9: "we can remove smoove off radio, it wast just a placeholder meme"

@@ -2030,7 +2030,8 @@ func _on_peer_connected(id: int) -> void:
 
 
 func _on_peer_disconnected(id: int) -> void:
-	if not Net.link_up() or not multiplayer.is_server():          # (a guest that has lost the host: asking is_server() then is an ERROR, P33)
+	# Returning to the title can detach this scene during the disconnect signal.
+	if not is_inside_tree() or not Net.link_up() or not multiplayer.is_server():
 		return
 	var p := players.get_node_or_null(str(id))
 	if p and not Net.hole("keep"):          # (tools/churn.gd --churn-break=keep: the leaver's body kept, L and M must FAIL)
