@@ -40,7 +40,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
-- Mac · item 459: The Borg 220 rebuilt from the staged script (walaby, 2026-12-11 06:13, queued from the PC's chat; `a ... · the files its item names · since 2026-12-11 21:06
 
 ## Queue for the Mac (Claudia), in order
 
@@ -83,7 +82,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
-459. [sonnet medium] **The Borg 220 rebuilt from the staged script** (walaby, 2026-12-11 06:13, queued from the PC's chat; `art/` is the PC's lane, done on the Mac at his word while the PC is held). `staging/art/borg220.py` (dropped through `.test/to_repo`, 308 lines different from `art/borg220.py`) replaces `art/borg220.py`. **Read it whole first**: nobody has; it should only build the model in Blender and write under `art/data/` and `mods/base/models/` (like the one it replaces, it runs `art/pickup.py`'s cab through `exec`); if it does anything else, stop and say so with `[ask]`. Then `python3 art/build.py borg220` to rebuild `mods/base/models/borg_220.glb` and `art/data/borg_220*`; check that the part names `mods/base/figures/borg_220.json` asks for are all in the new model; verify `python3 tools/check.py load` and the car table for this car alone (`--host --cartable=borg_220`, as `modcar` in `tools/sweep.json` runs one car). **The paint stays walaby's deep gloss black** (`"color": "#0b0c0f"` in `mods/base/vehicles/borg_220.json`; walaby, 2026-12-11 08:26: "Yes, black", after a drop had made it crimson): if the staged script paints the model any other colour, say so with `[ask]` and leave the black. Remove `staging/art/borg220.py`, one commit, pushed. The look is walaby's to judge on the PC.
 
 
 
