@@ -67532,7 +67532,20 @@ The reset note's next two lines: `lagrec` and `playinfo`, then the guest who los
 
 **Backlog.** Check placement on other body shapes and the look in a convoy.
 
+## Windows 276 (2026-12-13 00:32): Damhead overflow stays dry at normal lake level
+*Written by Codex, on the PC.*
+
+**Changed.** Exposed the existing concrete lip 0.65 m above the reservoir. Removed the animated water that climbed over the rim and ran down the chute. Kept the lake opening, grate, concrete apron and river.
+
+**Verified.** Load 389, exit 0. Region check passed 242 deck probes and four site rays. Opening radius 16 m, area 800.95 square metres. Reviewed both sides in Direct3D 12.
+
+**Limits.** Visual change only. Water queries still use the lake level at the grate. No changing water level or flood simulation.
+
+**Backlog.** Check swimming against the intake on the next water pass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
+
 - 2026-12-13, walaby on vehicles: "can we get some car exhaust and maybe dirt that kicks up when youre offroad, and the truck engine sound should be deeper but louder on the outside of the cab, not the inside."
 
 

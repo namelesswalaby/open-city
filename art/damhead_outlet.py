@@ -1,6 +1,6 @@
 """Damhead reservoir. Model zero at (6400, 0, -5450), +Z downstream.
 The deck clears the 34 m rim and the outlet meets the east branch.
-The lake scene supplies moving water and the aperture above the strainer.
+The lake scene supplies the aperture above the strainer.
 """
 import math, sys
 from pathlib import Path
