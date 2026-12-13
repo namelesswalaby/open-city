@@ -870,6 +870,18 @@ def damhead_ridge(x, z):
     return (71 + west + east) * across * along
 
 
+def damhead_spurs(x, z):
+    """Two shoulders above the north shore, split by a cleft below the saddle."""
+    if not (5750 < x < 7350 and -7450 < z < -6550):
+        return 0.0
+    t = smooth(-7450, -6950, z)
+    west = 113 * math.exp(-((x - 6160 + 65 * t) / 206) ** 2)
+    east = 151 * math.exp(-((x - 6990 + 245 * t) / 249) ** 2)
+    outline = smooth(5750, 5950, x) * (1 - smooth(7090, 7350, x))
+    toe = -6670 + 35 * math.cos((x - 6730) / 120)
+    return (west + east) * outline * t * (1 - smooth(toe - 218, toe + 78, z))
+
+
 def smooth(a, b, v):
     t = min(1.0, max(0.0, (v - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -1564,7 +1576,7 @@ def build():
         h = PLAIN + roll * (2.2 * math.sin(x / 830.0 + 1.3) * math.cos(z / 1110.0 - 0.4) + 1.6 * math.sin((x + z) / 1700.0) + 2.0)
         for hx, hz, top, wide in HILLS:
             h += top * math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * wide * wide))
-        h += damhead_ridge(x, z)
+        h += damhead_ridge(x, z) + damhead_spurs(x, z)
         # The shoulder behind the east-shore lots. The two approaches climb
         # its gentler ends. Ease the bank down towards the water at the toe.
         if 7450 < x < 7950 and -6450 < z < -5650:

@@ -67987,6 +67987,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Compare equal work per physics step with a fixed train phase. Keep the chase limit at 33 ms.
 
+## Windows 300 (2026-12-13 13:39): Two steep spurs above Damhead reservoir
+*Written by Codex, on the PC.*
+
+**Changed.** Raised two shoulders below the north saddle on the selected stretch. Preserved the waterline, town, dam and roads.
+
+**Verified.** Of 42420 corner heights only 120 rose, up to 150.9 m. The spurs reach 260.4 and 357.8 m. Nearest road centreline 540.5 m from a changed corner. All wet corners and non-height data identical. Load 389, haze 8/8. Three D3D12 views including water level.
+
+**Limits.** The shoreline still looks angular, with sharp changes in ground colour. Northeast still fails R2 at (41, -32) and (80, -48), four checks owed. No guest run. The ring lap predates this change.
+
+**Backlog.** Keep the wider terrain untouched pending review.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
