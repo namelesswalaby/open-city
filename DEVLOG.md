@@ -67566,6 +67566,30 @@ Iteration 662 left one thing owed: a join measured on `base:region`, where the 0
 
 **Backlog.** (a) Make the stale case on purpose (kept files written by an older build, then a join on this one) and time it: if it is the slow join, every player's first join after an update has it. (b) Claude Radio's two seconds of silence: read the track that is on first and the rest after, as the old games streamed one file at a time. (c) `radio_guest` on the big map is not in the sweep; it would be red whenever Claude Radio is not ready in its 4 s, so (b) comes first. (d) `airbar` and `helland` against the beam (Iteration 661).
 
+## Iteration 664 (2026-12-13 08:09): the slow join chased: not stale kept files, not the stamps' file reads; it came twice, each time on the first start after new files arrived
+
+*Written by Claudia, on the Mac.*
+
+Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms gap) and a guess: its kept street files were stale. This is that guess tested, and it is wrong. Findings only; no game or check file changed.
+
+**What was tried.** A headless host and guest on this Mac, `--join=127.0.0.1 --map=base:region --radio=4`, the guest's kept files in a folder of its own (`--bake-dir=`). The join line is the first 5 s after connecting. Twelve more joins.
+- **Stale files, made on purpose** (written under another stamp by a run with one more switch, then joined without it): 212 and 213 squares stale, and the joins were healthy, 108.7 and 97.2 fps, the longest gap 635 and 799 ms. So stale kept files do not slow a join.
+- **A join straight after an import run**: 101.3 and 103.8 fps, gaps 802 and 831 ms. Healthy.
+- **The stamps' file reads made slow on the guest** (a temporary 1 ms for each file the fingerprint looks at and 4 ms for each model hashed): the world's part took 2395 and 2400 ms instead of about 126, and the joins were still healthy, 93.8 and 101.1 fps, gaps 802 and 810 ms. That work is done in the start's loading, before the connection, so it is not in the join.
+- **The slow join came back once, unasked**: 16.1 fps over 5.09 s, a 2538 ms gap, Master silent. That run's own lines: the guest's world part 3709 ms (126 in every other run), one stamp 1294 ms; and the host was slow in the same run, one stamp 1284 ms, 13 ms a stamp against 1.2.
+
+**What it points to.** Both slow joins (this one and Iteration 663's) were the first start of the game after new files had arrived from the other machine: the first after a pull, and the first after a pull and an import of a new model. Host and guest were slow together, and everything that reads files was slow, not one piece of the game. That reads as the machine: files not yet in memory on an external drive, with two copies of the game reading them at once. It is a reading, not a finding: I cannot empty the machine's file memory on demand to show it.
+
+**What it means for the report** (all sound gone and 13 fps on joining, 0.652). A first start after an update is exactly when a tester joins. If slow files are the cause, the game's part in it is what it reads in play rather than before it; the two things I could slow on purpose are not that part.
+
+**One thing that did repeat.** Claude Radio had nothing on for the whole 4 s it was listened to in 4 of the 17 joins on the big map (Iteration 663: its 70 tracks are all read before the first plays, 1.6 to 2.1 s on a quiet machine, longer on a busy one).
+
+**What was verified.** The numbers above, each from its run's lines. The temporary delay was taken out again: `git status` shows only this entry and the version. The load check was not run again: no script or data file is changed from Iteration 663's.
+
+**What was not verified.** The cause. A real sound card, a real link, the reporter's machine. The 524 ms freeze (Windows 250).
+
+**Backlog.** (a) Claude Radio: play the track that is on without reading the other 69 first. It is the one fault here that repeats and that a player hears. (b) To catch the slow join in the act: have the lag recorder's join line say how long the frame's file reads took, so the next report carries its own cause. (c) `airbar` and `helland` against the beam (Iteration 661).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
