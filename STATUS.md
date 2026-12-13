@@ -1,9 +1,9 @@
-Written 2026-12-12 23:28 by `tools/manage.py` from `origin/main` (6d4b116), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-12 23:32 by `tools/manage.py` from `origin/main` (6906235), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-12 23:28
-- **Mac idle 1574 min with nothing queued for it** (1408 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
+ROUNDS: 2 at 2026-12-12 23:32
+- **Mac idle 1578 min with nothing queued for it** (1412 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
 - **37 reds in the Mac's lane** (more than 5: ahead, airbar, arrive, bus ...) · since Windows 260 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-12 19:00; drafted by `tools/manage.py` at 2026-12-12 19:04, kept until tomorrow's)
@@ -58,12 +58,12 @@ ROUNDS: 2 at 2026-12-12 23:28
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 1117 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 4622 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 1121 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 4626 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 1574 min** · idle since 21:13 (its last session ended)
+- **Mac**: **idle 1578 min** · idle since 21:13 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
@@ -79,13 +79,13 @@ ROUNDS: 2 at 2026-12-12 23:28
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 1574 min with nothing queued for it** (1408 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · 
+- Settled by no one in 2 h (the Rounds): **Mac idle 1578 min with nothing queued for it** (1412 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · 
 
 ## Needs Claudia
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 1574 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 1578 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 - 3 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
 ## Needs attention
@@ -101,6 +101,7 @@ ROUNDS: 2 at 2026-12-12 23:28
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 23:30 · Iteration 661 (2026-12-12 23:30): the core red is mended: the vehicles and flight checks f · the Mac (builder, the sweep covers it)
 - 23:05 · Windows 271 (2026-12-12 23:04): Seven walk-in buildings join the villa on Damhead's reserv · the PC (builder)
 - 22:29 · Windows 270 (2026-12-12 22:29): Damhead gets a crest road and a spillway into the river · the PC (builder)
 - 22:10 · Windows 269 (2026-12-12 22:10): Give radio artists their own line and Low Light its first  · the PC (builder)
@@ -164,9 +165,9 @@ ROUNDS: 2 at 2026-12-12 23:28
 
 <!-- budget {"all": {"days": 7.96, "last_reading": "", "rate": 0.1, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-12", "fable": {"days": 7.96, "last_reading": "", "rate": 0.25, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:16)
+## Process (today since 00:00, measured to the newest commit, 23:30)
 
-- **Mac**: 0 min idle with an item it may take in the queue, of 1397 min watched; 1397 min idle in all
+- **Mac**: 0 min idle with an item it may take in the queue, of 1411 min watched; 1411 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -178,7 +179,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.00 over 8 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $0.00 over 9 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
 - The PC: $0.00 over 28 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
