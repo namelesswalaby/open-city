@@ -10,15 +10,16 @@ works on an ordinary day, the freedom to interrupt it, and a reason to stay and 
 what happens. A player who parks in the driveway to hear the end of a song has found
 something worth doing, too.
 
-Use two questions to choose work. The **Star Trek V Rule** asks who in the city
-would build, buy or use a thing, and why. The **What If Rule** asks what happens
-when a player uses it in a way nobody planned.
+Use four questions to choose and review work.
 
-1. What would someone normally do here?
-2. What's the first ridiculous thing a curious player will try?
-3. Which other people, objects or systems could get involved?
-4. What can the player see or hear that tells them the city noticed?
-5. When the player walks away, how does normal life resume? What should people remember?
+- **Star Trek V Rule** — Who would build, buy or use this, and why?
+- **What If Rule** — What happens when a player tries something nobody planned?
+- **One Note Different Rule** — How have people adapted to the extraordinary?
+- **Before You, After You Rule** — What would this person be doing if the player weren't here?
+
+A song about a morning after a loss can mean something to everyone living inside
+the barrier without ever mentioning it. Let people hear their own lives in it.
+Some mornings the only thing on a commuter's mind is missing the bus.
 
 On a country road, a Kestrel tried to pass a Borg 220 on the shoulder. The driver
 blocked it. The Kestrel honked, kept pushing and exploded against a white marker post.
@@ -34,10 +35,18 @@ only work queue. Existing test gates and reported play faults come first.
 | --- | --- | --- |
 | Keep a session playable | Join a friend on the region map after an update, ride together, leave and rejoin. | Both hear the city, see the same ride and keep control. Record the worst frame gap as well as average fps. |
 | Give the countryside reasons to explore | Walk, drive and fly over one Damhead wood. Leave the road and find a way back. | The canopy reads from the air, the ground is passable, and the same route has a measured frame cost before and after. |
-| Give people routines they can interrupt | Follow one small-town commuter. Block the usual route, then clear it. | The commuter makes a visible choice, avoids a permanent jam and can finish the trip. |
+| Give people routines the player can interrupt | Watch a small-town commuter make the trip unaided. Then block the usual route, clear it and step away. | Their destination is apparent before the interruption. They make a visible choice and can finish the trip without the player or a restart. |
 | Connect existing systems | Block a bus stop with a car while a friend waits to board. Move the car. | Driver, passengers and traffic react. Service resumes for both players without resetting the session. |
 | Rebuild Port Accord one block at a time | Bring a proven town interaction into one busy block inside the ring. | It still works in traffic, on foot and with a guest. Check doors, streets and frame times before expanding. |
 | Put the sandbox in other hands | Give a fresh player the build and a modder one example of changing a local rule. | The player finds something worth trying without a mission prompt. The modder can change the outcome through documented data. |
+
+For a town, a character or a broadcast, ask what a local would take for granted.
+A bus timetable might allow for a checkpoint delay. Can a player notice that
+just by catching the bus? Give the player room to figure it out.
+
+For NPC work, watch once without intervening. Look for a purpose before contact
+and a plausible next action after the player leaves. A convincing routine can
+resume when the area loads again without simulating every resident off screen.
 
 For each change, try the ordinary use, interrupt it, then leave or undo the
 interruption. Check what a guest sees when state is shared. Record the surprise,

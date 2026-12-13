@@ -42,6 +42,14 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   how the world visibly responds and how it recovers without a restart. Keep surprising interactions.
   Fix failures that take away the player's next choice. See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
 
+- **The One Note Different Rule** (walaby, 2026-12-13). **How have people adapted to the extraordinary?**
+  Life goes on. Let the player discover what is strange about the city through the ordinary things people
+  have learned to live with. Leave room for a love song to be a love song.
+
+- **The Before You, After You Rule** (walaby, 2026-12-13). **What would this person be doing if the player
+  weren't here?** Give them a reason to be here, something already under way and somewhere to go next.
+  The player can interrupt their day. They still have a life of their own when the player leaves.
+
 ## Rules the code keeps
 
 - No `class_name`. Scripts find each other with `const X := preload("res://core/x.gd")`.

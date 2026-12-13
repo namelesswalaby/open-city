@@ -67676,6 +67676,17 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 
 **Backlog.** Hold wider use pending a moving flight comparison. Both junctions remain open.
 
+## Windows 283 (2026-12-13 09:30): One Note Different and Before You, After You guide the development plan
+*Written by Codex, on the PC.*
+
+**Changed.** Added both rules beside Star Trek V and What If. The plan asks what residents take for granted and has us watch a commuter make an ordinary trip before we interrupt it.
+
+**Verified.** Both rules appear in the shared builder notes, the local PC instructions and the development plan. The documentation diff passed its whitespace check.
+
+**Limits.** Design guidance only. No new simulation, lore requirement or play test.
+
+**Backlog.** Apply the four questions when reviewing the next town and NPC routine. The existing queue stands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68526,6 +68537,7 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 - (2026-12-13, to the PC's chat) "can we get an overhaul on the cinematic camera?  some of the angles hang around so long the player can move out of view, and some of the views are obsucred by doors or helicopter parts"
 - (2026-12-13, to the PC's chat) "I was also thinkin, it might be helpful to have a test thats just flying in the helicopter following the ring road, could test several things at once potentially?"
 - (2026-12-13, to the PC's chat) "can we make the wilderness look more like woods without murdering the framerate"
+- (2026-12-13, to the PC's chat) "yeah see all these people in this city?  they were here before you and they will be here after you.  thats the vibe anyway even though they all go away when you turn it off"
 
 ## Questions for walaby
 
