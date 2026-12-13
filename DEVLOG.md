@@ -67612,6 +67612,17 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 
 **Backlog.** Check the credits on the HUD and the station change in the next listening pass.
 
+## Windows 279 (2026-12-13 09:04): Idle Process opens the city desktop
+*Written by Codex, on the PC.*
+
+**Changed.** The desktop loops The Andy's recording from Low Light, loaded separately on a worker. It follows the RadioMusic bus and stops when play starts. Removing the music mod leaves the desktop silent.
+
+**Verified.** The first load timed out at 200 s while starting the city. Disk reads were still progressing before the timeout. With a longer allowance load exited 0 with 389 dumps. A rendered title check found a looping 269.62 s player, kept it through opening and minimising the game window and confirmed it was released on entering solo play.
+
+**Limits.** Dummy audio driver. Playback state checked, no listening verdict. No cause established for slow startup.
+
+**Backlog.** Listen to the title through speakers and compare its level with gameplay.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68458,6 +68469,7 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 - (2026-12-11 18:36, to the PC's chat) **The Star Trek V rule: "What does God need with a starship?"** Before any asset, sign, vehicle, UI element or mechanic is added, ask what the in-world actor or the player needs it for: cut what nobody in the city has a motive to build, buy or use; keep the absurd where asking shows a funny, greedy or bureaucratic 2030 reason for it; no vehicle or prop that is a dead shell. In full in `CLAUDE.md`, "What the game is". (It is why the prison's and the Directorate's billboards came out in Windows 230.)
 - (2026-12-13, to the PC's chat) **The What If Rule.** "well ill tell you whenever I boot up an open world game I get bored with whatever path a game is trying to put me on and I try to break it.  so maybe that should be the focus and let everything else come from that" See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
 - (2026-12-13, to the PC's chat) On the android band, "the robot band should not be polyester, they should be their own thing with the tracks we just discussed" and "how about The Andy's". On the country rotation, "also uneasy brew is on the wrong channel, it belongs on the country channel".
+- (2026-12-13, to the PC's chat) "idle process should be the title screen music"
 
 ## Questions for walaby
 

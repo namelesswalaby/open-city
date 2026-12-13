@@ -3,6 +3,7 @@
   "single_click": false,
   "taskbar_title": "Open City OS 98",
   "start_label": "Start",
+  "title_music": {"station": "namelesswalaby:low_light", "file": "idle_process.mp3"},
   "wallpaper_camera": {
     "mode": "spawn_orbit",
     "radius_m": 42.0,

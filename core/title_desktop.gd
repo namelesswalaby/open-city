@@ -19,12 +19,48 @@ var camera: Camera3D
 var _angle := 0.7
 var _centre := Vector3.ZERO
 var _orbit_data: Dictionary
+var _music_load: Thread
+var _music: AudioStreamPlayer
+
+
+# Read just the selected recording. The music mod is optional, and its live
+# station clock and cached tracks must stay independent of the desktop loop.
+func _start_music() -> void:
+	var song: Dictionary = config.get("title_music", {})
+	var station: Dictionary = main.radio.stations.get(song.get("station", ""), {})
+	for track: Dictionary in station.get("tracks", []):
+		if track["file"] != song.get("file"):
+			continue
+		var path: String = track["path"]
+		_music_load = Thread.new()
+		if _music_load.start(func(): return AudioStreamMP3.load_from_file(path)) != OK:
+			_music_load = null
+		return
+
+
+func _finish_music_load() -> void:
+	var stream: AudioStreamMP3 = _music_load.wait_to_finish()
+	_music_load = null
+	if stream == null or main.in_game or not is_visible_in_tree():
+		return
+	stream.loop = true
+	_music = AudioStreamPlayer.new()
+	_music.bus = "RadioMusic"
+	_music.stream = stream
+	add_child(_music)
+	_music.play()
+
+
+func _exit_tree() -> void:
+	if _music_load != null:
+		_music_load.wait_to_finish()
 
 
 # Keep the spawn anchor. The orbit needs fewer detailed blocks than driving does.
 func _start_view() -> void:
 	if main.in_game or not visible or camera != null:
 		return
+	_start_music()
 	_orbit_data = config.get("wallpaper_camera", {})
 	if _orbit_data.get("mode") != "spawn_orbit" or not main.map.has("spawn"):
 		background.texture = _picture(Mods.dir_of("base").path_join("ui/desktop_wallpaper.png"))
@@ -52,6 +88,10 @@ func _orbit(delta: float) -> void:
 
 
 func _stop_view() -> void:
+	if _music != null:
+		_music.stop()
+		_music.queue_free()
+		_music = null
 	if camera != null:
 		if camera.current:
 			camera.clear_current()
@@ -208,6 +248,8 @@ func _layout() -> void:
 
 
 func _process(delta: float) -> void:
+	if _music_load != null and not _music_load.is_alive():
+		_finish_music_load()
 	if main.in_game or not visible:
 		return
 	if camera != null:
