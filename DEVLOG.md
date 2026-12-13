@@ -67454,6 +67454,14 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** (a) `airbar` and `helland` against the beam, one at a time. (b) Read the next sweep for `bus`, `busside` and `trains` before touching them. (c) From the reset note, next: `lagrec` and `playinfo`, then the guest's audio loss and frame collapse on joining.
 
+## Mac radio (2026-12-12 23:41): STATIC joins Low Light with Fries in the Bag (It's Over)
+
+Low Light 100.7 now shuffles eight tracks in 29:55. The new MP3 retains its original
+audio without tags or artwork. It measures -15.0 LUFS and -3.8 dBTP with no trim.
+
+FFmpeg decoded the full song. Headless Godot found all eight tracks and played
+nonzero audio at 15, 90 and 155 seconds. No multiplayer test.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".

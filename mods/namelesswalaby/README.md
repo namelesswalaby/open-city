@@ -94,7 +94,7 @@ The table below supersedes the earlier track lists. Times are for one full rotat
 | 94.5 | Steel & Dust | 7 | 23:30 |
 | 95.7 | Blue Current | 2 | 7:41 |
 | 98.3 | Riff Machine | 10 | 36:22 |
-| 100.7 | Low Light | 7 | 26:55 |
+| 100.7 | Low Light | 8 | 29:55 |
 | 101.9 | Breakline | 3 | 9:17 |
 | 105.9 | After Five | 9 | 30:47 |
 
@@ -107,7 +107,8 @@ checking that 107.3 is free.
 
 Claude wrote the original Claude Radio compositions. The new arrangements were
 made in Suno. The original programme remains intact on 103.5. In the game,
-Polyester plays Seven, STATIC plays Idle Process and Sodium Lights, and
+Polyester plays Seven. STATIC plays Idle Process, Sodium Lights and
+Fries in the Bag (It's Over).
 Onomatopoeia plays Already Started, Five Is Plenty and Round Again (Not Really).
 Harbor Lights reworks Harbour Lights and Hallucinated Horns reworks Hallucinated
 Horn Section. The recordings are separate from the game's MIT licence.
