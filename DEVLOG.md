@@ -67808,6 +67808,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Worst 106.89 ms at 7,591 m as a train came into range, 93.1 ms before main in physics. Worst in km 13 now 49.41 ms including 31 ms drawing.
 
+## Windows 292 (2026-12-13 11:46): Keep stacked radio boosts from clipping the title music
+*Written by Codex, on the PC.*
+
+**Changed.** Trim only the desktop player before playback and while settings change. Master, Radio and Radio Music can turn it down or mute it, with their combined gain capped at unity. Gameplay and saved settings unchanged.
+
+**Verified.** Idle Process measured −3.7 dB true peak. Two +6 dB boosts put 2,403,109 of 25,883,230 decoded samples over full scale. The headless mixer probe failed before and passed after. Combined +12 and +18 dB both fell to 0 dB, −5 and −7 stayed unchanged. Loop, mute and player release passed. Load 389 dumps, exit 0.
+
+**Limits.** Dummy audio driver and offline decode. No speaker verdict.
+
+**Backlog.** Listen for any remaining breakup during startup.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

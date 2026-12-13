@@ -2,6 +2,7 @@ extends Control
 ## The title desktop owns its windows. Only the selected task is visible.
 const MT := preload("res://core/menu_theme.gd")
 const Ui := preload("res://core/ui.gd")
+const Options := preload("res://core/options.gd")
 var main: Node
 var config: Dictionary
 var shortcuts := {}
@@ -48,7 +49,17 @@ func _finish_music_load() -> void:
 	_music.bus = "RadioMusic"
 	_music.stream = stream
 	add_child(_music)
+	_trim_music()
 	_music.play()
+
+
+# The title plays a mastered recording. RadioMusic feeds Radio, then Master.
+# Keep their attenuation, but don't amplify the recording above its own peak.
+func _trim_music() -> void:
+	var boost := Options.value("music") + Options.value("radio") + Options.value("master")
+	var trim := -maxf(0.0, boost)
+	if not is_equal_approx(_music.volume_db, trim):
+		_music.volume_db = trim
 
 
 func _exit_tree() -> void:
@@ -252,6 +263,8 @@ func _process(delta: float) -> void:
 		_finish_music_load()
 	if main.in_game or not visible:
 		return
+	if _music != null:
+		_trim_music()
 	if camera != null:
 		_orbit(delta)
 	_elapsed += delta
