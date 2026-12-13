@@ -173,6 +173,13 @@ var wipers := 0                   # 0 off, 1 slow, 2 fast: the record's, while s
 var spray := 0.0                  # 0 to 1: wet x open x its speed's share (core/weather.gd spray_for): the PC draws it off the back wheels; the tyres' hiss plays by it
 var open := 1.0                   # W10: 1 in the open, 0 under a roof or under the land (looked at four times a second while driven)
 var _wx_look := 0.0
+const WheelSurface := preload("res://core/footsteps.gd")
+static var _puff_falloff: GradientTexture2D
+var _road_fx := false
+var _trail_wait := 0.0
+var _trail_from := Vector3.INF
+var _tail_vapour: CPUParticles3D
+var _tyre_dust := {}
 var _wx_from := Vector3.INF       # where it was at the last look (its speed is worked out from that, so a guest's glided copy has one too)
 var _wiper_parts = null           # the model's "wiper_l" and "wiper_r", with their rest basis: found the first time the wipers go
 var wrecked := false              # out of health: will not drive again. Shared with everyone.
@@ -568,6 +575,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	land_damage = float(def.get("land_damage", crash_damage * 1.5))
 	crash_roll = def["crash_roll"] if def.get("crash_roll") is Dictionary else {}
 	sound_set = str(def.get("sounds", ""))
+	_road_fx = DisplayServer.get_name() != "headless" and bool(def.get("road_fx", sound_set == "base:car" and tank.is_empty()))
 	sound_pitch = float(def.get("sound_pitch", 1.0))
 	chase = float(def.get("chase_distance", 7.0))
 	horn_pitch = float(def.get("horn_pitch", 1.0))
@@ -1711,6 +1719,80 @@ func _crash(dv: Vector3, from: float = -1.0, per: float = -1.0, ground: bool = f
 		_burn_left = 0.0
 
 
+# World-space puffs stay behind the car. Only create emitters on first use.
+func _road_puffs(dust: bool) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.local_coords = false
+	p.amount = 10 if dust else 6
+	p.lifetime = 0.78 if dust else 0.58
+	p.direction = Vector3(0, 0.75, -1) if dust else Vector3(0, 0.12, -1)
+	p.gravity = Vector3(0, -1.3 if dust else 0.65, 0)
+	p.spread = 36.0 if dust else 14.0
+	p.initial_velocity_min = 1.1 if dust else 0.45
+	p.initial_velocity_max = 2.8 if dust else 1.05
+	if _puff_falloff == null:
+		_puff_falloff = GradientTexture2D.new()
+		_puff_falloff.gradient = Gradient.new()
+		_puff_falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+		_puff_falloff.fill = GradientTexture2D.FILL_RADIAL
+		_puff_falloff.fill_from = Vector2(0.5, 0.5)
+		_puff_falloff.fill_to = Vector2(1, 0.5)
+	var puff := QuadMesh.new()
+	puff.size = Vector2.ONE * (1.3 if dust else 0.48)
+	var mat := Look.fading_smoke(p, Color(0.64, 0.49, 0.32, 0.42) if dust else Color(0.83, 0.85, 0.87, 0.23))
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_keep_scale = true
+	mat.albedo_texture = _puff_falloff
+	puff.material = mat
+	p.mesh = puff
+	add_child(p)
+	return p
+
+
+func _road_trails(delta: float) -> void:
+	if driver_id == 0 and not autopilot and not _trail_from.is_finite():
+		return
+	_trail_wait -= delta
+	if _trail_wait > 0.0:
+		return
+	var elapsed := 0.10 - _trail_wait
+	_trail_wait = 0.10
+	var camera := get_viewport().get_camera_3d()
+	var nearby := camera != null and camera.global_position.distance_squared_to(global_position) < 60.0 * 60.0
+	var running := nearby and (driver_id != 0 or autopilot) and not wrecked and not flooded and is_visible_in_tree()
+	# Displacement also works for guest copies that only interpolate.
+	var speed := global_position.distance_to(_trail_from) / elapsed if _trail_from.is_finite() else 0.0
+	_trail_from = global_position if running else Vector3.INF
+	var exhaust := running and speed < 12.0 and fire == 0
+	if exhaust and _tail_vapour == null:
+		_tail_vapour = _road_puffs(false)
+		_tail_vapour.position = Vector3(-body_size.x * 0.33, 0.38, -body_size.z * 0.5 - 0.04)
+	if _tail_vapour != null:
+		_tail_vapour.emitting = exhaust
+	if not running or speed < 4.0 or speed > 100.0 or spray > 0.1:
+		for p: CPUParticles3D in _tyre_dust.values():
+			p.emitting = false
+		return
+	var scene := get_tree().current_scene
+	for wheel: VehicleWheel3D in _rear:
+		var p: CPUParticles3D = _tyre_dust.get(wheel)
+		var feet := wheel.global_position - Vector3.UP * wheel.wheel_radius
+		var loose := false
+		if (freeze or wheel.is_in_contact()) and scene != null:
+			var material := WheelSurface.surface_at(scene, get_world_3d().direct_space_state, feet, self)
+			loose = material in ["grass", "gravel"]
+		if loose and p == null:
+			p = _road_puffs(true)
+			_tyre_dust[wheel] = p
+		if p != null:
+			p.emitting = loose
+			if loose:
+				p.global_position = feet + Vector3.UP * 0.08
+				p.scale_amount_max = clampf(speed / 14.0, 0.45, 1.6)
+				p.scale_amount_min = p.scale_amount_max * 0.6
+
+
 ## Smoke from under the bonnet. how: 3 a burnt-out wreck (as before), 2 thick and dark, 1 a grey wisp.
 func _add_smoke(how: int = 3) -> CPUParticles3D:
 	if DisplayServer.get_name() == "headless":
@@ -1849,6 +1931,8 @@ func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool
 
 
 func _physics_process(delta: float) -> void:
+	if _road_fx:
+		_road_trails(delta)
 	if not multiplayer.is_server():
 		_guest_step(delta)
 		return

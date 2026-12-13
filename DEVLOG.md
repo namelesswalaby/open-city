@@ -67521,6 +67521,17 @@ The reset note's next two lines: `lagrec` and `playinfo`, then the guest who los
 
 **Backlog.** Listen to a pass and compare with the cab in traffic.
 
+## Windows 275 (2026-12-13 00:30): Exhaust at idle and dust under each rear tyre
+*Written by Codex, on the PC.*
+
+**Changed.** Nearby running cars show light exhaust below 12 m/s. Each rear tyre samples grass or gravel from 4 m/s, yielding to wet spray. Up to 26 soft particles per car, no shadows, a shared fade texture and a 60 m camera limit. No extra network state.
+
+**Verified.** Load 389, exit 0. Six Direct3D 12 cases on a Borg 220 test deck passed. Idle showed exhaust, split surfaces lit one dust emitter, two loose surfaces lit both, asphalt and spray lit neither, parking stopped all. Reviewed idle and moving captures after raising the exhaust and softening the edges.
+
+**Limits.** Generic tailpipe position. No guest drive or frame-time comparison.
+
+**Backlog.** Check placement on other body shapes and the look in a convoy.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on vehicles: "can we get some car exhaust and maybe dirt that kicks up when youre offroad, and the truck engine sound should be deeper but louder on the outside of the cab, not the inside."
 
