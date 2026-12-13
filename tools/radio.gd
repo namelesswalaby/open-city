@@ -96,6 +96,25 @@ func run(m: Node) -> void:
 				_say(loudest > -60.0 and mix > -60.0, "guest Radio %.1f dB and Master %.1f dB" % [loudest, mix])
 			if DisplayServer.get_name() != "headless":
 				_say(loudest > -40.0, "and sound is coming out of the bus")
+	# A station first tuned to comes on at once, its lengths kept (Iteration 666): the one with the most tracks,
+	# read whole so that its lengths are kept, then forgotten as if never tuned to, then tuned to. Reading all
+	# its files first took 1.6 to 2.1 s (--break-radio=nokeep: FAIL).
+	var big: String = radio.dial[0]
+	for id: String in radio.dial:
+		if radio.stations[id]["tracks"].size() > radio.stations[big]["tracks"].size():
+			big = id
+	radio.ready_to_play(big, true)
+	radio.forget_station(big)
+	var read_before: int = radio.stats["tracks_read"]
+	radio.ask(car, big)
+	var tuned := Time.get_ticks_msec()
+	while not (radio.heard()["playing"] and radio._inside.stream != null) and Time.get_ticks_msec() - tuned < 6000:
+		await get_tree().process_frame
+	var came_on := Time.get_ticks_msec() - tuned
+	var read_for_it: int = radio.stats["tracks_read"] - read_before
+	_say(radio.heard()["playing"] and radio._inside.stream != null and came_on < 1000 and read_for_it <= 2, "%s (%d tracks), first tuned to, is playing within 1 s having read no more than 2 of its files: %d ms, %d read" % [radio.stations[big]["name"], radio.stations[big]["tracks"].size(), came_on, read_for_it])
+	radio.ask(car, "")
+	await _wait(0.5)
 	if not multiplayer.is_server():
 		var report: String = main.lag_recorder.copy_text()
 		var join_line := report.get_slice("\n", 1)

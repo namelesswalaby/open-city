@@ -67687,6 +67687,37 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 
 **Backlog.** Apply the four questions when reviewing the next town and NPC routine. The existing queue stands.
 
+## Iteration 666 (2026-12-13 09:31): a station comes on at once: its tracks' lengths are kept, and its files are read one at a time
+
+*Written by Claudia, on the Mac.*
+
+Iteration 664's one fault that repeated: Claude Radio had nothing on for the whole 4 s it was listened to in 4 of 17 joins on the big map. A station's clock needs every track's length, so the first time a station was tuned to all its files were read before any played: 70 files for Claude Radio, 1.6 to 2.1 s on a guest busy building the map, and longer than 4 s on a bad run. The old games streamed their radio one file at a time; this does the same.
+
+**What changed.**
+- `core/radio.gd`:
+  - The lengths, once read, are kept in a file on the player's machine (`user://radio_lengths.dat`: each track's path, size, time and seconds). A track whose file has changed is not trusted, and its station is read whole again.
+  - A station whose lengths are all kept is ready at once. Its tracks are then read one at a time, on a worker: the one that is on, and the one after it when the one on has 20 s left (`READ_NEXT`), so a song change does not wait either.
+  - The first time ever on a machine, a station is still read whole, as before; that read is what fills the file.
+  - A made fault, `--break-radio=nokeep` (the kept lengths are not used), and `forget_station()` for the checks.
+- `tools/radio.gd`: a new verdict, for host and guest. The station with the most tracks is read whole, forgotten, and tuned to: it must be playing within 1 s having read no more than 2 of its files. The check got stricter.
+- `tools/sweep.json`: `--break-radio=nokeep` added to `radio_guest`'s made faults.
+- `project.godot`: the version, 0.666.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- `-- --host --radio`: `RADIO: PASS`, three times; Claude Radio (70 tracks) playing 13 to 17 ms after being tuned to, 1 file read. The track change it already watches: silent for 7 ms between two songs.
+- Shown to fail: `--break-radio=nokeep`: `FAIL (1)`, 70 read. (On a quiet host those 70 take 125 ms, so the time alone would not have failed: that is why the verdict counts files.) `--break-radio=late` still `FAIL (13)`.
+- A guest on `base:region`, three joins: `RADIO guest: PASS` each time, Claude Radio on in 14 to 17 ms. Before the change it failed 4 of 17. On the town map: `PASS`; its made fault `--mute-test-radio`: `FAIL (13)`.
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS` (the places that play a station take their tracks the same way).
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified.**
+- Nobody has listened: every run had the dummy sound driver.
+- A machine's first ever tune of a station, which is as slow as before.
+- An hour's play: tracks stay in memory once read, as they always did, but now only the ones that have played.
+- A mod's station whose file is replaced by one of the same size at the same second would keep its old length.
+
+**Backlog.** (a) The lengths could ship in each `station.json`, written by a tool, so that even the first tune reads one file. (b) `helland`: the old city's roofs (Iteration 665). (c) The lag recorder's join line saying how long the frame's file reads took (Iteration 664).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 

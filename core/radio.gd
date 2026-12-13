@@ -39,12 +39,24 @@ const FADE := 0.1                   # s: a player fades out before it is moved, 
 var main: Node
 var stations: Dictionary = {}       # "mod:folder" -> {id, name, dial, about, order, gain_db, dir, tracks: [{file, path, title, by, gain_db}]}
 var dial: Array = []                # station ids, by "dial" number then name
-var stats := {"tunes": 0, "refused": 0, "starts": 0, "seeks": 0, "clock_words": 0, "clock_off_first": 0.0, "clock_off_worst": 0.0, "load_ms": 0}
+var stats := {"tunes": 0, "refused": 0, "starts": 0, "seeks": 0, "clock_words": 0, "clock_off_first": 0.0, "clock_off_worst": 0.0, "load_ms": 0, "tracks_read": 0}
 var volume_db := -5.0               # the "Radio" bus; music sits under gunshots (--radio-volume=DB)
 
 var _streams: Dictionary = {}       # station id -> [AudioStream or null per track]
 var _lengths: Dictionary = {}       # station id -> [seconds per track] (0 = could not be read)
 var _loading: Dictionary = {}       # station id -> the worker task reading its files, while it does
+# The lengths kept (Iteration 666). A station's clock needs every track's length, and reading 70 files for
+# them left Claude Radio silent for 1.6 to 2.1 s when first tuned to, longer on a busy machine. So the
+# lengths, once read, are kept in a file on this machine (by each file's path, size and time), and a station
+# whose lengths are all kept is ready at once: its tracks are then read one at a time, the one that is on and,
+# near its end, the one after it. The old games streamed their radio one file at a time for the same reason.
+const LENGTHS_FILE := "user://radio_lengths.dat"
+const READ_NEXT := 20.0             # s before a track ends: the one after it is read
+var _kept: Dictionary = {}          # a track's path -> [size, time, seconds]
+var _kept_read := false
+var _track_tasks: Dictionary = {}   # "station#index" -> the worker task reading that one track
+var _track_failed: Dictionary = {}  # "station#index" -> true: read, and no stream came of it
+var break_nokeep := "--break-radio=nokeep" in OS.get_cmdline_user_args()   # tests: the kept lengths are not used (tools/radio.gd must fail)
 var _base := 0.0                    # host: what the clock read when the game started
 var _ref := []                      # guest: [the host's clock, this machine's time (ms) when it was told]
 var _clock_wait := 0.0
@@ -147,6 +159,9 @@ func _exit_tree() -> void:
 	for id in _loading:
 		WorkerThreadPool.wait_for_task_completion(int(_loading[id]))
 	_loading.clear()
+	for key in _track_tasks:
+		WorkerThreadPool.wait_for_task_completion(int(_track_tasks[key]))
+	_track_tasks.clear()
 	for p in [_inside] + _outside:
 		if p != null and is_instance_valid(p):
 			p.stop()
@@ -197,6 +212,13 @@ func ready_to_play(id: String, wait: bool = false) -> bool:
 		var got: Array = _read(paths)
 		_loaded(id, got[0], got[1], got[2])
 		return true
+	var kept := _kept_lengths(paths)
+	if not kept.is_empty() and not _loading.has(id):
+		var none: Array = []
+		none.resize(paths.size())
+		_streams[id] = none             # (each read when it is on: _want)
+		_lengths[id] = kept
+		return true
 	if not _loading.has(id):
 		# (The task's number is kept and the task collected when it is done: a task never
 		# collected crashed the game on the way out.)
@@ -233,9 +255,72 @@ func _loaded(id: String, streams: Array, lengths: Array, took: int) -> void:
 	_streams[id] = streams
 	_lengths[id] = lengths
 	stats["load_ms"] += took
+	stats["tracks_read"] += lengths.size()
+	_keep_lengths(stations[id]["tracks"].map(func(t): return t["path"]), lengths)
 	for i in lengths.size():
 		if float(lengths[i]) <= 0.0:
 			push_warning("Radio: could not read %s" % stations[id]["tracks"][i]["path"])
+
+
+## The kept lengths of these files, or [] unless every one is kept for the file as it is now.
+func _kept_lengths(paths: Array) -> Array:
+	if break_nokeep:
+		return []
+	if not _kept_read:
+		_kept_read = true
+		var f := FileAccess.open(LENGTHS_FILE, FileAccess.READ)
+		if f != null:
+			var got = f.get_var()
+			if got is Dictionary:
+				_kept = got
+	var out: Array = []
+	for path: String in paths:
+		var row = _kept.get(path)
+		if not (row is Array) or row.size() != 3 or int(row[0]) != FileAccess.get_size(path) or int(row[1]) != FileAccess.get_modified_time(path):
+			return []
+		out.append(float(row[2]))
+	return out
+
+
+func _keep_lengths(paths: Array, lengths: Array) -> void:
+	_kept_lengths([])                   # (the file read first, so that it is added to, not replaced)
+	for i in paths.size():
+		_kept[paths[i]] = [FileAccess.get_size(paths[i]), FileAccess.get_modified_time(paths[i]), float(lengths[i])]
+	var f := FileAccess.open(LENGTHS_FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_var(_kept)
+
+
+## Track `index` of a station read from its kept lengths: read now, on a worker, unless it is read already.
+func _want(id: String, index: int) -> void:
+	var key := "%s#%d" % [id, index]
+	if _streams[id][index] != null or _track_tasks.has(key) or _track_failed.has(key):
+		return
+	var path: String = stations[id]["tracks"][index]["path"]
+	_track_tasks[key] = WorkerThreadPool.add_task(func():
+		var got: Array = _read([path])
+		_track_read.call_deferred(id, index, got[0][0]))
+
+
+func _track_read(id: String, index: int, stream: AudioStream) -> void:
+	var key := "%s#%d" % [id, index]
+	if _track_tasks.has(key):
+		WorkerThreadPool.wait_for_task_completion(int(_track_tasks[key]))
+		_track_tasks.erase(key)
+	stats["tracks_read"] += 1
+	if stream == null:
+		_track_failed[key] = true
+		push_warning("Radio: could not read %s" % stations[id]["tracks"][index]["path"])
+	elif _streams.has(id) and index < _streams[id].size():
+		_streams[id][index] = stream
+
+
+## For the checks: a station as if it had never been tuned to (its lengths stay kept in the file).
+func forget_station(id: String) -> void:
+	if _loading.has(id):
+		return
+	_streams.erase(id)
+	_lengths.erase(id)
 
 
 ## The order a station plays its tracks in on its `cycle`-th time round: as listed, or
@@ -272,7 +357,8 @@ func _shuffled(id: String, cycle: int, n: int) -> Array:
 func what_is_on(id: String, t: float = INF) -> Dictionary:
 	if not ready_to_play(id):
 		return {}
-	if is_inf(t):
+	var live := is_inf(t)               # asked what is on now: its track is read if it is not yet
+	if live:
 		t = now()
 	var lengths: Array = _lengths[id]
 	var total := 0.0
@@ -282,10 +368,16 @@ func what_is_on(id: String, t: float = INF) -> Dictionary:
 		return {}
 	var cycle := int(floor(t / total))
 	var at := t - cycle * total
-	for index: int in order_for(id, cycle):
+	var order: Array = order_for(id, cycle)
+	for i in order.size():
+		var index: int = order[i]
 		var length := float(lengths[index])
 		if at < length:
 			var track: Dictionary = stations[id]["tracks"][index]
+			if live:
+				_want(id, index)
+				if length - at < READ_NEXT:
+					_want(id, int(order[i + 1]) if i + 1 < order.size() else int(order_for(id, cycle + 1)[0]))
 			return {"station": id, "index": index, "title": str(track["title"]), "by": str(track.get("by", "")), "at": at, "length": length,
 				"stream": _streams[id][index], "gain_db": float(stations[id]["gain_db"]) + float(track.get("gain_db", 0.0)),
 				"kind": str(track.get("kind", "music"))}
