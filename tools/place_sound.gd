@@ -19,9 +19,12 @@ extends Node
 ##   A7 next     when the station's song ends (the radio's clock is moved to 1.5 s before its end, as
 ##               tools/radio.gd does), a station's place is playing the next song 3 s later, within
 ##               1 s of the broadcast
+##   A8 one copy while the listener's own car plays the place's station the place is stopped, and it
+##               plays again when the car is on another station
 ## Made faults: --placesound-break=range (every bed at full however far off): A3 and A4 must FAIL;
 ## --placesound-break=station (a station's place half a track off its broadcast): A6 must FAIL;
-## --placesound-break=stuck (a station's place never takes the next song): A7 must FAIL.
+## --placesound-break=stuck (a station's place never takes the next song): A7 must FAIL;
+## --placesound-break=double (the place plays on beside the car's radio): A8 must FAIL.
 ## Ends PLACESOUND: PASS or PLACESOUND: FAIL.
 
 const WANT := ["base:chapel", "base:farm", "base:metro", "base:mill", "base:pub", "base:quarry"]
@@ -145,6 +148,19 @@ func run(m: Node) -> void:
 		_say(pl.playing and not on.is_empty() and int(on["index"]) != int(was["index"]) and pl.stream == on["stream"] and off < 1.0,
 			"A7 next: %s: \"%s\" ended and it is %s \"%s\", %.0f ms from the broadcast (%.1f s in)" % [p["id"], was.get("title", "?"),
 				"playing" if pl.playing and pl.stream == on.get("stream") else "NOT playing", on.get("title", "?"), off * 1000.0, float(on.get("at", -1.0))])
+	# A8
+	for p: Dictionary in ps.places:
+		if p["station"] == "" or not spots.has(p["id"]):
+			continue
+		ps.own_station_test = p["station"]
+		await _hear(spots[p["id"]])
+		var same: bool = (p["player"] as AudioStreamPlayer).playing
+		ps.own_station_test = "base:claude_radio"
+		await _hear(spots[p["id"]])
+		var other: bool = (p["player"] as AudioStreamPlayer).playing
+		_say(not same and other, "A8 one copy: %s: with the car on its station it is %s, with the car on another it is %s" % [p["id"],
+			"PLAYING" if same else "stopped", "playing" if other else "STOPPED"])
+	ps.own_station_test = null
 	ps.ear_override = null
 	print("PLACESOUND: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)

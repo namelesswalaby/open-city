@@ -67245,6 +67245,30 @@ Iteration 655 let a place play a radio station and said plainly that a song endi
 
 **Backlog.** (a) walaby to listen at the pub through a song's end. (b) If the cut is heard, give a place's player the radio's short fade. (c) Duck a place while the listener's own car is on its station, if the doubling is heard.
 
+## Iteration 658 (2026-12-12 19:03): one copy of the song: a place that plays a station is silent while your own car plays that station
+
+*Written by Claudia, on the Mac.*
+
+Iteration 655's backlog: a car on 89.9 passing the pub plays the same song from two players a few tens of milliseconds apart (the check measured 30 to 120 ms between a place and the broadcast). Two copies of one signal that far apart are heard as a slap or a comb, so this is mended before anyone has to hear it.
+
+**What changed.**
+- `core/place_sound.gd`: a place that plays a station is silent while the listener's own car is playing that station on this machine (`_own_station`: the local player's vehicle, asked of `radio.station_of`, which is "" on foot or with the radio off). It fades out and in over the place's usual `ease_s`. On foot, or with the car on any other station, the place plays as before. Each machine decides for itself; nothing is sent.
+- `tools/place_sound.gd`: a new verdict, A8 (with the car on the place's station the place is stopped; with the car on another it plays), and a made fault, `--placesound-break=double`, added to the check's line in `tools/sweep.json`. The check gives the place a car's station through `own_station_test`; it does not sit in a car. Stricter; nothing else in it changed.
+- `project.godot`: the version, 0.658.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check, `-- --host --dump=8`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. (A first run printed four `ERROR` lines for `damhead_bakery.glb`: Windows 262's new model, not yet imported on this machine. After `--import`, none.)
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`, no `ERROR` line. A8 for both places: stopped with the car on Bossa Azul, playing with the car on Claude Radio. A7 still passes (120 and 29 ms after a song's end).
+- A8 shown to fail: with `--placesound-break=double`, `FAIL (2)`, both places playing beside the car.
+
+**What was not verified.**
+- The path from a real car: the check hands the place a station's name and does not put the player in a car tuned to it, so the four lines of `_own_station` that read the player's vehicle are run by no check. They mirror `radio.heard()`.
+- `-- --host --radio` ended `RADIO: FAIL (3)` on its 350 ms timing line (Blue Current 447 ms, Brass Circuit 430, Low Light 439; the other eleven of fourteen stations 278 to 344). This change does not touch a car's radio; the machine's load was 3.6 with the builder at work, as in Iteration 646, and the check was not run again.
+- Another player's car on the same station passing the pub is still two copies for a listener on foot: that car's radio is placed in the world and low-passed, so it is a different sound, but it was not listened to.
+- Nobody has listened to any of it.
+
+**Backlog.** (a) walaby to drive past the pub and stand on a platform with 89.9 on and off. (b) A check that sits in a real car for A8, if the tools/radio.gd car set-up is worth sharing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.

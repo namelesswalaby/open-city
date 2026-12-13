@@ -29,6 +29,8 @@ extends Node
 ## at full however far off its place is, which the check must catch; `--placesound-break=station`
 ## plays a station's place half a track away from its broadcast, which A6 must catch;
 ## `--placesound-break=stuck` keeps a station's place on the song it began with, which A7 must catch.
+## A station's place is silent while the listener's own car is playing that station (the car's radio is
+## the one copy heard); `--placesound-break=double` leaves it playing, which A8 must catch.
 
 const SILENT := -80.0
 const FOLDER := "ambience"
@@ -39,6 +41,8 @@ var places: Array = []           # each {id, title, conf, kind ("blocks"/"statio
 var ear_override = null          # tests only: a Vector3 to hear from in place of the camera or the player
 var break_range := false         # --placesound-break=range: every bed at full, its reach ignored
 var break_station := false       # --placesound-break=station: a station's place plays half a track off its broadcast
+var break_double := false        # --placesound-break=double: a station's place plays on while the listener's own car plays that station
+var own_station_test = null      # tests only: a String to take as the station of the listener's own car
 var break_stuck := false         # --placesound-break=stuck: a station's place never takes the station's next song
 var _made := false
 var _stations_seen := -1
@@ -49,6 +53,7 @@ func _ready() -> void:
 	break_range = "--placesound-break=range" in OS.get_cmdline_user_args()
 	break_station = "--placesound-break=station" in OS.get_cmdline_user_args()
 	break_stuck = "--placesound-break=stuck" in OS.get_cmdline_user_args()
+	break_double = "--placesound-break=double" in OS.get_cmdline_user_args()
 
 
 func setup(m: Node) -> void:
@@ -186,9 +191,12 @@ func _process(delta: float) -> void:
 	var at := ear()
 	var city = main.city
 	var under: bool = is_finite(at.x) and city.has_method("under_at") and not (city.under_at(at) as Dictionary).is_empty()
+	var own := _own_station()
 	for p: Dictionary in places:
 		p["d"] = distance(p, at) if is_finite(at.x) else INF
 		p["target_db"] = level_at(p, at, under)
+		if p["station"] != "" and p["station"] == own and not break_double:
+			p["target_db"] = SILENT      # (the listener's own car is playing this station: one copy of the song, not two a moment apart)
 		var want := 0.0 if p["target_db"] <= SILENT else db_to_linear(p["target_db"])
 		var step: float = delta / p["ease"] * maxf(db_to_linear(p["gain_db"]), 0.001)
 		p["amp"] = move_toward(p["amp"], want, step)
@@ -203,6 +211,17 @@ func _process(delta: float) -> void:
 			player.volume_db = maxf(SILENT, linear_to_db(p["amp"]))
 			if not player.playing and player.stream != null:
 				player.play()
+
+
+## The station the listener's own car is playing on this machine ("" on foot, or with the radio off).
+func _own_station() -> String:
+	if own_station_test is String:
+		return own_station_test
+	var radio = main.get("radio")
+	var me = main.local_player() if main.has_method("local_player") else null
+	if radio == null or me == null or me.get("vehicle") == null or not is_instance_valid(me.vehicle):
+		return ""
+	return radio.station_of(me.vehicle)
 
 
 ## A station's place: its player holds the station's song of this moment, at the broadcast's place in
