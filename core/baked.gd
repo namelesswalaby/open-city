@@ -118,6 +118,7 @@ static var _index = null              # the index read at the start (null: none,
 static var _trusted := false          # the index's world and fed parts are this run's: its stamps hold
 static var _seen: Dictionary = {}     # square -> stamp: what this run worked out or wrote
 static var _stamp_ms := [0, 0.0, 0.0] # stamps worked out: [n, ms, most]
+static var _hash_ms := [0, 0.0, 0.0, ""]  # model and scene files hashed for the stamps: [n, ms, most, the file that took it]
 static var _cache_cell: Dictionary = {}   # square -> the hash of its land (inputs_of)
 static var _cache_block: Dictionary = {}  # square -> the hash of its block and turn
 static var _cache_rec: Dictionary = {}    # a junction's place -> [the hash of its record, its arms' ways]
@@ -272,7 +273,14 @@ static func fed_part() -> String:
 
 static func _model_md5(path: String) -> String:
 	if not _md5.has(path):
+		var a := Time.get_ticks_usec()
 		_md5[path] = FileAccess.get_md5(path) if FileAccess.file_exists(path) else "-"
+		var ms := (Time.get_ticks_usec() - a) / 1000.0
+		_hash_ms[0] += 1
+		_hash_ms[1] += ms
+		if ms > float(_hash_ms[2]):
+			_hash_ms[2] = ms
+			_hash_ms[3] = path
 	return _md5[path]
 
 
@@ -526,6 +534,11 @@ static func write_index(city: Node) -> int:
 
 static func stamp_stats() -> Array:
 	return _stamp_ms
+
+
+## What reading the model files for the stamps cost: [files, ms in all, the most for one, that file].
+static func hash_stats() -> Array:
+	return _hash_ms
 
 
 static func dir_of(city: Node) -> String:

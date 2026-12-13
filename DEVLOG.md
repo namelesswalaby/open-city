@@ -67819,6 +67819,48 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Listen for any remaining breakup during startup.
 
+## Iteration 667 (2026-12-13 12:25): the nine core checks the last sweep did not hold are green; a run now says what hashing the model files cost
+
+*Written by Claudia, on the Mac.*
+
+**What changed**
+
+- The newest sweep result showed nine core checks as red (`guestsees`, `trainthrough`, `stillguest`, `hands`,
+  `firstminutes`, `deathhang`, `keepsquares`, `keptback`, `bankwalk`). They were not failing: that result did not
+  hold them ("NOT RUN"). I ran them on Windows 292's build (19c617f) through `tools/sweep.py run --only=`.
+- `core/baked.gd` times each model and scene file it hashes for a square's stamp (`hash_stats()`), and
+  `core/city.gd` prints it at the end of a run that keeps its streets: `BAKE HASHES: n model and scene files read
+  for the stamps in x ms (most y ms, the file)`. Nothing else is changed: it is a measurement.
+- Why: run nine at once, `deathhang` failed on a freeze of 2588 and 3147 ms on host and guest together, and its log
+  put it on one stamp worked out in play (`stamps worked out 5570 (7.20 ms each, most 3137.29)`, the idle work's
+  most `3137.30, title`). A stamp hashes whole model files on the main thread the first time it meets each. That is
+  the same size as the slow big-map joins of Iterations 663 and 664 (gaps of 2538 and 2608 ms, stamps of 629 and
+  1294 ms). It is a lead, not a proof: the new line names the file and the time the next time it happens.
+
+**What was verified** (the Mac, headless)
+
+- Nine at once: `guestsees`, `stillguest`, `hands`, `firstminutes`, `keepsquares`, `keptback`, `bankwalk` PASS;
+  `deathhang` FAIL (2), `trainthrough` TIMEOUT (370 s; its guest had finished and passed its own half).
+- One at a time: `trainthrough` PASS (227 s), `deathhang` PASS (205 s; longest stamp 6.97 ms). So both reds were my
+  nine running together, not the build.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, and it prints `BAKE HASHES: 10 ... in 1.3 ms`.
+  On `base:region` with a new kept folder: `68 model and scene files read for the stamps in 11.9 ms (most 2.1 ms,
+  bank_tower.glb)`: with the files warm, hashing costs nothing.
+
+**What was not verified**
+
+- That hashing is what took the 3 s. Warm, it is 12 ms for 68 files; I could not make the files cold on purpose.
+  The line is there to catch it on a busy or cold run.
+- The other 29 core checks were not rerun on this build; they were green in the sweep's last result.
+- No new check: the change is one printed line.
+
+**Backlog**
+
+- If `BAKE HASHES` names a slow file on a slow run: hash the model files on a worker before play needs them, and let
+  the idle stamps wait for it.
+- The five checks that went red together after f0d469e (`country`, `hours_doors`, `options`, `skylook`, `sounds`).
+- `helland` waits for the PC's roofs (Iteration 665).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
