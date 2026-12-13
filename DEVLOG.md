@@ -67472,6 +67472,32 @@ nonzero audio at 15, 90 and 155 seconds. No multiplayer test.
 **Limits.** Storage and landing only. No boats, rentals or staff routines added. No new northeast faults. The same two R2 junctions still fail, with K1, S2, D2 and A1 owed.
 
 **Backlog.** Upper Street outfitter, guesthouse and cottage.
+## Iteration 662 (2026-12-13 00:00): the reset's second look: lagrec and playinfo need nothing, a guest's join is measured, and the radio check waits out a song change
+
+*Written by Claudia, on the Mac.*
+
+The reset note's next two lines: `lagrec` and `playinfo`, then the guest who lost all sound and fell to 13 fps on joining (the 0.652 playtest). Mostly findings; one small mend to a check.
+
+**What was found.**
+- `lagrec` and `playinfo` are not on the sweep's red list any more (at Windows 260, dd5d644), and here `-- --host --lagrec` ends `LAGREC: PASS`. `-- --host --playinfo` ended `FAIL (11 verdicts, 1 failed)` once: "no line of the log took 1 ms", the longest 1042 us, 973 us of it the write to the file. That is the disk on a busy machine (load 2.7), 42 us over, not the game; nothing was changed. An earlier run of it did not finish inside 240 s and I do not know why: it had printed its first two verdicts and was in its minute of logging.
+- A guest's join, measured on this Mac with a host and a guest on the town map (`radio_guest`'s pair): 587 frames in the first 5.00 s, 117.3 fps, the longest gap 170.9 ms; again 595 frames, 118.8 fps, 175.6 ms. Master peaked at -11.0 and -10.5 dB, never muted. No `STALL` or `LINK` line on either side. So the join is healthy here, and the report is not reproduced.
+- What can mute everything: only the options screen (`core/options.gd`) ever mutes a bus or sets its level. No other script touches the buses or the output device. So the reported silence is not a mute the game sets on joining.
+- One red in that pair, and it was the check: the guest failed "Breakline is playing" with the player 334 ms from the broadcast, inside its limit. The line above it says why: the verdict was asked 0.1 s into a song that had just begun, before the player had taken the new track.
+
+**What changed.**
+- `tools/radio.gd`: a verdict asked within 0.6 s of a song beginning waits 0.6 s first (`SONG_SETTLE`). The check is no looser about a station that is not playing: it asks the same question a moment later.
+- `project.godot`: the version, 0.662.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The guest pair after the change: `RADIO guest: PASS`. Its made fault, `--mute-test-radio`: FAIL, as before. `-- --host --radio`: `RADIO: PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified.**
+- The song-change case was not made to happen again: it needs a run to land on a boundary. The wait is from reading the line, not from a second failure.
+- A join on the big map: `tools/radio.gd` as a guest finds no car there ("no car"), so there is no join line for `base:region`, where the playtest was.
+- The affected machine. A headless pair on one Mac has no sound card and a fast link; it cannot show a real output device going silent or a slow guest. The 524 ms freeze with no squares waiting (Windows 250) was not looked at.
+
+**Backlog.** (a) A join line on `base:region`: let the radio tool, or the lag recorder alone, run as a guest there. (b) The next time the silence happens, the guest's "Copy lag report" has the join line and the mute state at its top (Windows 244): that file is the evidence needed. (c) `airbar` and `helland` against the beam (Iteration 661).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

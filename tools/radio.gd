@@ -11,6 +11,7 @@ extends Node
 var main: Node
 var each := 4.0
 const DUMMY_BASE := 0.15
+const SONG_SETTLE := 0.6      # s: a verdict asked this soon after a song began waits this long first
 const DUMMY_DRIFT := 0.12
 var failed := 0
 
@@ -84,6 +85,11 @@ func run(m: Node) -> void:
 		else:
 			print("RADIO %s: \"%s\" (track %d of %d), %.1f s into its %.1f s; the player was never more than %.0f ms from the broadcast; the bus peaked at %.1f dB" % [
 				radio.stations[id]["name"], on.get("title", "?"), int(on.get("index", -1)) + 1, radio.stations[id]["tracks"].size(), on.get("at", -1.0), on.get("length", -1.0), worst_off * 1000.0, loudest])
+			# A song that began in the last moment: the player takes the new track a step or two later and fades
+			# it in, so "playing" asked at once is false by chance (a guest's run, Iteration 662: Breakline 0.1 s
+			# into "Last Call"). Wait for the change to be over, then ask.
+			if not on.is_empty() and float(on.get("at", 9.0)) < SONG_SETTLE:
+				await _wait(SONG_SETTLE)
 			_say(car.radio == id and radio.heard()["playing"] and (worst_off < limit if guest else worst_over < 0.0), "%s is playing, in step with its broadcast%s" % [radio.stations[id]["name"],
 				"" if worst_over < 0.0 or guest else " (%.0f ms past its limit)" % (worst_over * 1000.0)])
 			if guest:
