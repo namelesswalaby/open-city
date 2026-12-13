@@ -67327,7 +67327,20 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** Check the reported pistol and grenade launcher separately, including camera transitions and guest view.
 
+## Windows 267 (2026-12-12 21:03): Reservoir Terrace and its first hillside villa in Damhead
+*Written by Codex, on the PC.*
+
+**Changed.** One section, country_north_east. A 1,113 m residential loop joins the through road twice. The bank falls away from the first villa towards the reservoir. Offset the island to clear the street entrance, added a window seat by the hearth, trees and a graded driveway. Upper storey closed.
+
+**Verified.** Blender 1,440 triangles, 88,500 bytes. Load 389 without errors. One new way, one new cell and 33 changed corners. All existing ways, wet cells and water levels match. Both local host and connected guest walked five stops each way between the road and garden through the villa. The first scratch test ignored height and started below the road. Corrected the start and required floor contact at every stop. A route into the wall failed both ways. Five Direct3D views checked, three in pictures/windows267.
+
+**Limits.** R1, R3, B1, S1, D1 and P1 passed locally. R2 still fails at (41, -32) and (80, -48), the two earlier junctions. K1, S2, D2 and A1 owed. No player drive or resident routine tested.
+
+**Backlog.** Check access for residents before filling more lots. Audit every highway ramp for continuity, markings and terrain.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on road quality, walaby: "every highway ramp should be audited".
 
 - 2026-12-12, on the region sketch, walaby: "the red circles are where the highest elevation shoudl be." Damhead overlooks the region. Blue marks town extents. The western line is a proposed highway serving scattered rural homes and small clusters.
 

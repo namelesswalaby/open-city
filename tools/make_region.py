@@ -233,7 +233,8 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               # exit off the ring, the way to Stanehollow: tools/make_omni_mart.py writes the block, turned to the road.
               {"at": [22, 16], "block": "base:omni_mart_quarry_road"},
               # Upper Street, north of the lake road and west of the Damhead crossroads.
-              {"at": [78, -53], "block": "base:damhead_upper"}]
+              {"at": [78, -53], "block": "base:damhead_upper"},
+              {"at": [75, -61], "block": "base:damhead_terrace"}]
 # Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
 # map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
 # (base:home_plot, a garden square with nothing else on it) set on a square of open country beside
@@ -1535,6 +1536,12 @@ def build():
         for hx, hz, top, wide in HILLS:
             h += top * math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * wide * wide))
         h += damhead_ridge(x, z)
+        # The shoulder behind the east-shore lots. The two approaches climb
+        # its gentler ends. Ease the bank down towards the water at the toe.
+        if 7450 < x < 7950 and -6450 < z < -5650:
+            h += 16 * math.sin(math.pi * (x - 7450) / 500) ** 4 * math.sin(math.pi * (z + 6450) / 800) ** 2
+        if 7350 < x < 7550 and -6350 < z < -5750:
+            h -= 11 * math.sin(math.pi * (z + 6350) / 600) ** 2 * math.sin(math.pi * (x - 7350) / 200) ** 2
         d, name = river_near.nearest(p)
         if name is not None and h > BANK:
             h = BANK + (h - BANK) * smooth(RIVER_REACH, VALLEY[name], d)
@@ -1962,6 +1969,17 @@ def build():
     station(w, 0.0, A)
     station(w, c.length, B)
     street_bridges.add(CRESCENT["name"])        # it ends on street corners: one net with the circle, as the street bridges
+
+    # Damhead: a residential loop off the through road, following the east
+    # shore past the rear entrances. Two T junctions, no dead end for traffic.
+    terrace = [(7950.0, -6250.0), (7650.0, -6250.0)]
+    terrace += bend(terrace[-1], (-1, 0), (7550.0, -6150.0), (0, 1))[1:]
+    terrace.append((7550.0, -5950.0))
+    terrace += bend(terrace[-1], (0, 1), (7650.0, -5850.0), (1, 0))[1:]
+    terrace.append((7950.0, -5850.0))
+    terrace_way = way("damhead_terrace", Curve(terrace),
+                      {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
+    terrace_way["most"] = 25.0
 
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}

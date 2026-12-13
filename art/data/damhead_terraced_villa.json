@@ -1,0 +1,73 @@
+{
+  "model": "damhead_terraced_villa",
+  "file": "mods/base/models/damhead_terraced_villa.glb",
+  "bytes": 88500,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.26,
+  "triangles": 1440,
+  "size_m": [
+    11.44,
+    10.0,
+    8.1
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "dark",
+    "fabric",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "timber",
+    "trim"
+  ],
+  "notes": "Damhead terraced hillside villa: 11.0 x 9.0 m dressed stone and oiled cedar residence on a 1.50 m hillside foundation skirt, setback closed upper master storey with panoramic reservoir window and upper roof terrace, covered front loggia (+Z) with 2.20 x 2.35 m open slider and 1.50 m terrace exit, 1.44 x 2.30 m rear arrival door, stone hearth, and kitchen island. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_terraced_villa",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 948,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "timber",
+        "seam",
+        "glass",
+        "trim",
+        "roof",
+        "dark",
+        "counter",
+        "fabric",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}
