@@ -67976,6 +67976,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Full chase flight, then the north reservoir shore.
 
+## Windows 299 (2026-12-13 13:36): The ring chase lap falls behind on physics steps
+*Written by Codex, on the PC.*
+
+**Changed.** QA only on 5be0c455, before the next Damhead change. Full 16.89 km ring at 80 m/s, clear chase, D3D12 1152 by 648, 234 squares ready, none waiting.
+
+**Verified.** FAIL. 2799 of 6174 frames over 33 ms versus 39 of 12638 in Windows 291. Median 30.89 ms, p95 67.66, peak 134.18 at km 3.81. Km 13–14 missed 171 times, worst 108.10. Of 3895 spikes above 25 ms, 3672 included multiple physics steps versus 4 of 118 before. Mean physics scripts rose from 7.18 to 25.16 ms per frame, GPU from 5.17 to 7.39.
+
+**Limits.** First train entered at km 7.95 (91.93 ms frame, 57.1 before main) versus km 7.59 (106.89, 93.1). Timing, traffic and step counts differ. Neither the full regression nor that change can be attributed to one edit.
+
+**Backlog.** Compare equal work per physics step with a fixed train phase. Keep the chase limit at 33 ms.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
