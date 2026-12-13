@@ -67665,6 +67665,17 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 
 **Backlog.** Investigate that stretch against a chase-camera run. The separate 66-minute play report's 1,688 ms stationary pause remains unexplained.
 
+## Windows 282 (2026-12-13 09:19): Fuller pines on the west ridge of Damhead
+*Written by Codex, on the PC.*
+
+**Changed.** One 400 m square stand centred at (5750, -7150) gets taller, wider pines in four shades through a local map override. The rest of the country keeps its existing planting.
+
+**Verified.** Load exited 0 with 389 dumps. Scatter 24/24. Both rendered passes loaded all 16 cells and matched 878 positions in 16 batches. Walk, low and aerial pictures checked. Median draw calls went from 87/123/170 to 87/128/181. The canopy closes up from above, and a low camera right beside a trunk sees mostly branches.
+
+**Limits.** Static viewpoints, 120 frames each. Median ms before 87/99/107, after 90/28/95. Too variable for a performance claim. Northeast R2 still fails at (41, -32) and (80, -48), identical to the earlier audit. No roads changed.
+
+**Backlog.** Hold wider use pending a moving flight comparison. Both junctions remain open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68514,6 +68525,7 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 - (2026-12-13, to the PC's chat) "idle process should be the title screen music"
 - (2026-12-13, to the PC's chat) "can we get an overhaul on the cinematic camera?  some of the angles hang around so long the player can move out of view, and some of the views are obsucred by doors or helicopter parts"
 - (2026-12-13, to the PC's chat) "I was also thinkin, it might be helpful to have a test thats just flying in the helicopter following the ring road, could test several things at once potentially?"
+- (2026-12-13, to the PC's chat) "can we make the wilderness look more like woods without murdering the framerate"
 
 ## Questions for walaby
 

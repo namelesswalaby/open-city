@@ -619,12 +619,35 @@ func cell_at(k: Vector2i):
 		return null
 	var pad := (corner_height(k) + corner_height(k + Vector2i(1, 0)) + corner_height(k + Vector2i(0, 1)) + corner_height(k + Vector2i(1, 1))) * 0.25
 	cell = {
-		"block_id": country_id, "block": country, "turn": 0, "root": null, "live": false, "stash": [], "visited": false,
+		"block_id": country_id, "block": _country_block(k), "turn": 0, "root": null, "live": false, "stash": [], "visited": false,
 		"pad": pad, "level": false, "rough": float(country.get("rough", 0.0)), "open": true,
 	}
 	_open[k] = cell
 	stats["country_made"] = int(stats.get("country_made", 0)) + 1
 	return cell
+
+
+## Optional local tree variations. Only copy the matching scatter, so unchanged
+## squares share their block and keep the same baked fingerprint. Bounds inclusive.
+func _country_block(k: Vector2i) -> Dictionary:
+	for stand in map.get("tree_stands", []):
+		var bounds: Array = stand.get("cells", [])
+		if bounds.size() != 4 or k.x < bounds[0] or k.y < bounds[1] or k.x > bounds[2] or k.y > bounds[3]:
+			continue
+		var entries: Array = country.get("scatter", [])
+		for i in entries.size():
+			var entry: Dictionary = entries[i]
+			if entry.get("kind") != "tree" or entry.get("seed") != stand.get("seed"):
+				continue
+			var block := country.duplicate()
+			var trees := entry.duplicate()
+			for field in ["height", "models"]:
+				if stand.has(field):
+					trees[field] = stand[field]
+			block["scatter"] = entries.duplicate()
+			block["scatter"][i] = trees
+			return block
+	return country
 
 
 ## A road junction. Junctions sit on the corners of the cells.
