@@ -67543,6 +67543,29 @@ The reset note's next two lines: `lagrec` and `playinfo`, then the guest who los
 
 **Backlog.** Check swimming against the intake on the next water pass.
 
+## Iteration 663 (2026-12-13 00:42): a guest's join measured on the big map: healthy four times, slow and silent once, and Claude Radio takes two seconds to come on
+
+*Written by Claudia, on the Mac.*
+
+Iteration 662 left one thing owed: a join measured on `base:region`, where the 0.652 playtest was. Findings only; no game or check file changed.
+
+**Why there was no line before.** My mistake in the run, not a fault in the tool. A test's guest takes the small test map unless it is told otherwise, so with only the host given `--map=base:region` the two stood on different land: the host's ground at the spawn is at 8.1 m, the guest's at 53.8 m, the guest's car was put 45 m up in the host's air and fell, and the tool said "no car". With `--map=base:region` on both sides it runs. A played game has one map for both, so a player cannot do this. Nothing checks that a test's guest and host agree on the map.
+
+**What was measured.** A headless host and guest on this Mac, `--join=127.0.0.1 --map=base:region --radio=4`, five joins. The join line is the first 5 s after connecting.
+- Four were healthy: 113.5, 100.9, 105.2 and 100.5 fps, the longest gap 656, 812, 819 and 803 ms. Master carried signal (-8.9 to -11.1 dB), never muted. Two of these began with no kept street files at all (`--bake-dir=` an empty folder: 210 and 212 squares built and written), one with them all kept (202 read). So building every square fresh does not by itself slow a join.
+- One was not, the first: **27.4 fps over 6.71 s, the longest gap 2608 ms, Master silent**, and Claude Radio never came on in its 4 s. That guest found 210 kept squares stale (the map had changed since they were written) and one stamp took 629 ms (63.99 and 42.78 ms at most in the fresh runs). It is the nearest thing yet to the report (all sound gone, 13 fps on joining), and it is one run: I could not make it happen again, because the stale files were replaced by that same run.
+- The 800 ms gap is in every healthy join, on the town map it is 175 ms.
+- How long a station takes to come on when first tuned to (its files are read on a worker the first time): eleven stations 1 to 60 ms and one 526 to 771 ms; **Claude Radio, 70 tracks, 1588 to 2128 ms**. The radio is silent for that long. No wait for a worker in any (0 to 1 ms).
+
+**What was verified.** The numbers above, each from its run's own lines. The two temporary timing prints (the host's spawn, the radio's reader) were taken out again: `git status` shows no changed file but this entry and the version. The load check after importing the PC's newest model: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified.**
+- The slow join's cause. Stale kept files is what was different about it, not what was shown to cause it.
+- Anything through a sound card, on a real link, or on the machine the report came from.
+- The 524 ms freeze (Windows 250): not looked at.
+
+**Backlog.** (a) Make the stale case on purpose (kept files written by an older build, then a join on this one) and time it: if it is the slow join, every player's first join after an update has it. (b) Claude Radio's two seconds of silence: read the track that is on first and the rest after, as the old games streamed one file at a time. (c) `radio_guest` on the big map is not in the sweep; it would be red whenever Claude Radio is not ready in its 4 s, so (b) comes first. (d) `airbar` and `helland` against the beam (Iteration 661).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
