@@ -156,6 +156,8 @@ const CORNER_MOST := 150.0           # a corner point is never further than this
 const BEND_SHORT := 40.0             # a closed way's junction whose arm's first stretch is shorter than this (the circle) is not drawn from its record yet (_drawable)
 
 
+var _slips := {}                     # junction key -> through way at a slip junction
+
 func setup(c: Node, defs) -> void:
 	city = c
 	_shape_seg = seg
@@ -198,6 +200,9 @@ func setup(c: Node, defs) -> void:
 			keys.append(keys[0])
 			high.append(high[0])
 		w["keys"] = keys
+		for i in d.get("slip_junctions", []):
+			if int(i) >= 0 and int(i) < keys.size():
+				_slips[keys[int(i)]] = w["index"]
 		list.append(w)
 		var cut_spans: Array = []        # [first, last] place numbers of the run that lie in a cut
 		var cut_def = d.get("cut", false)
@@ -1402,8 +1407,11 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
 	var m0 := maxf(d0, span.x)
 	var m1 := minf(d1, span.y)
-	if median > 0.0 and look.has("median_color") and m1 > m0:
-		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), m0, m1)
+	# A slip opens the shoulder, leaving the median and the through lanes intact.
+	var inner0 := d0 if _slips.get(p["ends"][0], -1) == p["way"] else m0
+	var inner1 := d1 if _slips.get(p["ends"][1], -1) == p["way"] else m1
+	if median > 0.0 and look.has("median_color") and inner1 > inner0:
+		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), inner0, inner1)
 	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
 	var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
 	if not kerb.is_empty():
@@ -1453,14 +1461,15 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var period := float(dash[0]) + float(dash[1]) if dash.size() >= 2 else 2.0
 		var on := float(dash[0]) if dash.size() >= 2 else 2.0
 		var at_n := 0
+		var inside: bool = paint.get("at") in ["lanes", "inner"]
 		for c: float in paint_lines(p, paint):
 			at_n += 1
 			var s := floorf(d0 / period) * period
 			while s < d1:
 				var n_dash := roundi(s / period)
 				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
-					var from := maxf(s, m0)
-					var to := minf(s + on, m1)
+					var from := maxf(s, inner0 if inside else m0)
+					var to := minf(s + on, inner1 if inside else m1)
 					if to > from:
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
 						if keep_drawn:
@@ -2369,7 +2378,7 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			for m in 3:
 				var q: Vector2 = poly[tri[n + m]]
 				v.append(Vector3(q.x, _jy(q), q.y) - off)
-			_tri(mesh, v[0], v[1], v[2], col)
+			_tri(mesh, v[0], v[1], v[2], col, _slips.has(rec["key"]))
 		if keep_drawn:
 			drawn.append({"what": "paving", "own": own, "name": name, "poly": poly, "y": _jy(at)})
 	if not corner_pieces:
@@ -2720,12 +2729,14 @@ static func _meet(p: Vector2, u: Vector2, q: Vector2, v: Vector2) -> Vector2:
 	return p + u * ((q - p).cross(v) / den)
 
 
-func _tri(mesh: Dictionary, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+func _tri(mesh: Dictionary, a: Vector3, b: Vector3, c: Vector3, col: Color, face_up := false) -> void:
 	var normal := (b - a).cross(c - a).normalized()
 	var tri := PackedVector3Array([a, b, c])
 	if normal.y < 0.0:
 		tri = PackedVector3Array([a, c, b])
 		normal = -normal
+	if face_up:  # Clockwise from above, like _quad. The back face shades the slip black.
+		tri.reverse()
 	mesh["v"].append_array(tri)
 	for n in 3:
 		mesh["c"].append(col)

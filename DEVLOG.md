@@ -67872,6 +67872,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Systems follow-up on timer mismatch and intermittent drift. Recheck total arrival cost on the next flight.
 
+## Windows 294 (2026-12-13 12:54): Keep the ring lanes visible through the Lake Road slips
+*Written by Codex, on the PC.*
+
+**Changed.** Marked just the shared Lake Road mouth in the region generator. Shared ways drawing keeps the median surface and inner paint through that point and faces the slip paving up like the road. Shoulder lines still open. No way point moved.
+
+**Verified.** Ring passed with 1081 records and zero R3 faults. Aerial and road views show the lines continuing and both dark wedges gone. After correcting a parse error the cold load logged glass_pane3 breaking, 310 fixed and 77 roaming. Cached load exited cleanly with 311 fixed and 77 roaming, 389 dumps.
+
+**Limits.** The physical barrier still has a gap. No traffic or collision edits. Four ring checks owed (K1, S2, D2, A1). Cause of the broken pane unknown.
+
+**Backlog.** Review East–West separately before changing its paint.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

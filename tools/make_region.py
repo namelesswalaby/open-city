@@ -2589,6 +2589,9 @@ def build():
                 for p in road["run"]:
                     if tuple(p[:2]) in shifts:
                         p[:2] = shifts[tuple(p[:2])]
+            if road["name"] == "ring":
+                # The two Lake Road slips share a mouth. The main lanes continue.
+                road["slip_junctions"] = [road["run"].index(list(shifts[2278.6, -2505.7]))]
 
     # Leave out whatever cannot be reached from the circle.
     group = {}
