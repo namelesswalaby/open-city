@@ -24,6 +24,7 @@ const TRACE := false
 var main: Node
 var me: Node3D
 var failed := 0
+var road := OS.get_cmdline_user_args().has("--airseat-road")  # both copies, same runway and seat check
 
 
 func run(m: Node, which: String) -> void:
@@ -139,11 +140,12 @@ func _pilot() -> void:
 		_check("a guest joins", false)
 		return
 	var where: Vector3 = main.ground(Vector3(RUNWAY_EAST - 40.0, 0.8, RUNWAY_Z))
-	main.rpc_id(1, "request_spawn", "base:helicopter", Transform3D(Basis(Vector3.UP, -PI * 0.5), where))
+	var model := "base:sedan" if road else "base:helicopter"
+	main.rpc_id(1, "request_spawn", model, Transform3D(Basis(Vector3.UP, -PI * 0.5), where))
 	await _wait(3.0)
-	var craft: Node3D = main.find_entity("base:helicopter", where, 6.0)
+	var craft: Node3D = main.find_entity(model, where, 6.0)
 	if craft == null:
-		_check("a helicopter is spawned", false)
+		_check("%s is spawned" % model, false)
 		return
 	me.pending_vehicle = craft
 	craft.rpc_id(1, "request_enter")
@@ -157,6 +159,12 @@ func _pilot() -> void:
 		took += 0.5
 	_check("the guest is given a seat: %d" % craft.seat_of(guest), craft.seat_of(guest) >= 0)
 	if craft.seat_of(guest) < 0:
+		return
+	if road:
+		var start := craft.global_position
+		await _hover(6.0, 1.0)
+		_check("host drives the sedan with the guest aboard", craft.global_position.distance_to(start) > 5.0 and craft.seat_of(guest) >= 0)
+		await _hover(5.0, 0.0)
 		return
 	# Up, then hover while both tap every key. The guest starts its own once it sees it 12 m up.
 	var lost := false
@@ -226,9 +234,9 @@ func _ride() -> void:
 	while took < 60.0 and heli == null:
 		await _wait(0.5)
 		took += 0.5
-		heli = main.find_entity("base:helicopter", Vector3(near.x, main.ground(near).y + 0.8, near.z), 10.0)
+		heli = main.find_entity("base:sedan" if road else "base:helicopter", Vector3(near.x, main.ground(near).y + 0.8, near.z), 10.0)
 	if heli == null:
-		_check("the guest sees the helicopter", false)
+		_check("the guest sees the vehicle", false)
 		return
 	while took < 60.0 and heli.driver_id == 0:
 		await _wait(0.5)
@@ -248,7 +256,7 @@ func _ride() -> void:
 	var samples := 0
 	var last := heli.global_position
 	took = 0.0
-	while took < 30.0 and is_instance_valid(heli) and me.vehicle == heli and me.riding >= 0 and _height(heli) < 12.0:
+	while took < (6.0 if road else 30.0) and is_instance_valid(heli) and me.vehicle == heli and me.riding >= 0 and (road or _height(heli) < 12.0):
 		await get_tree().physics_frame
 		took += get_physics_process_delta_time()
 		if not is_instance_valid(heli) or me.vehicle != heli or me.riding < 0:
@@ -257,7 +265,9 @@ func _ride() -> void:
 			samples += 1
 			worst = maxf(worst, me.global_position.distance_to(heli.to_global(heli.seats[me.riding])))
 		last = heli.global_position
-	_check("the guest follows the same helicopter pose over %d moving ticks, worst seat gap %.3f m" % [samples, worst], samples >= 3 and worst <= 0.01)
+	_check("the guest follows the same vehicle pose over %d moving ticks, worst seat gap %.3f m" % [samples, worst], samples >= (60 if road else 3) and worst <= 0.01)
+	if road:
+		return
 	var bad: Array = await _tap_all(heli)
 	_check("the passenger taps every key in the air: still seated; out after %s" % str(bad), bad.is_empty())
 	took = 0.0

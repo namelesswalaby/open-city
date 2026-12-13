@@ -67305,6 +67305,17 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** Keep the loose-parts cap failure open. Check late reports over an internet connection.
 
+## Windows 265 (2026-12-12 20:14): apply the guest vehicle pose before the passenger step
+*Written by Codex, on the PC.*
+
+**Changed.** PC play fault in Mac vehicle setup. Extended the helicopter ordering fix to vehicles with passenger seats. Added roadseat using a host driving a sedan and a real guest.
+
+**Verified.** Load exited 0 with 389 DUMP lines. Reinstating the old order made the guest fail with a 0.691 m seat gap. The fix measured 0.000 m over 360 moving sedan steps, and 0.000 m over 189 helicopter steps. Stopping passed on both local processes (15 verdicts).
+
+**Limits.** These are two local processes. No remote play verdict.
+
+**Backlog.** Check visible motion over the internet. The seat can stay aligned while the whole vehicle jumps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on the region sketch, walaby: "the red circles are where the highest elevation shoudl be." Damhead overlooks the region. Blue marks town extents. The western line is a proposed highway serving scattered rural homes and small clusters.

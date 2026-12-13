@@ -907,8 +907,9 @@ func _wear_livery(liv: Dictionary) -> void:
 
 func _ready() -> void:
 	# The guest passenger's chase camera follows the seat in player._physics_process.
-	# Apply the remote helicopter pose first, like the train under a rider's feet.
-	if not multiplayer.is_server() and fly.has("rotor"):
+	# Apply the remote vehicle pose first, like the train under a rider's feet.
+	# NetBody skips the local driver's predicted body.
+	if not multiplayer.is_server() and not seats.is_empty():
 		get_node("NetBody").process_physics_priority = -100
 	# Swept, not stepped: a motorcycle at 20 m/s moves 0.33 m a step and went through a 0.22 m
 	# lamp post as if it were not there (pool P67, tools/crash_classes.gd P3). --vehicle-no-ccd: as before.
