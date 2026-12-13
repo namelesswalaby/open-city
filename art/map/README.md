@@ -10,6 +10,21 @@ motorways, the rivers, the towns and the districts are, in metres, x east and z 
 load it yet: `city.json` is still the game's map. This is its first stage: the ground, the
 rivers and the reservoir, and the roads. No blocks.
 
+## Reserved site — Walaby's Road Stop, Exit 204
+
+Hold the rectangle east of the north–south motorway, south of the interchange
+with `row_3_1`. The blue outline is rounded to whole 100 m cells. In metres
+the boundaries are **x 450–1450, z 5050–6250**. Cell centres are **x 5–14,
+z 51–62** inclusive in grid units. Leave the fields in place until construction.
+The region writer checks new block anchors. Review roads and overhangs by hand.
+
+The initial layout study uses the northwest 600 × 600 m (about 89 acres).
+Bring customers in from the north crossroad east of the ramp junction and
+deliveries from `col_1_2` to the east. Keep queues off the ramps. Plan for
+the store, 80 pumps, parking, car wash, drainage and a sign visible from the
+motorway. Keep the balance rural. Access routes and building footprints are
+proposals. No interchange, road or development has been added by this reservation.
+
 ## What is in region.json
 
 What `city.json` also has means what it means there: `name`, `spawn` (`[x, y, z]` in

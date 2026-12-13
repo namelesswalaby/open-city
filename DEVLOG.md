@@ -67718,6 +67718,17 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 
 **Backlog.** (a) The lengths could ship in each `station.json`, written by a tool, so that even the first tune reads one file. (b) `helland`: the old city's roofs (Iteration 665). (c) The lag recorder's join line saying how long the frame's file reads took (Iteration 664).
 
+## Windows 284 (2026-12-13 09:56): Reserve the south motorway site for Walaby's Road Stop
+*Written by Codex, on the PC.*
+
+**Changed.** The map notes hold the blue parcel southeast of the interchange for Exit 204. The region writer rejects competing block anchors there. The northwest 89 acres are a first layout study.
+
+**Verified.** Built the region in scratch and compared it byte for byte with the current map. Identical. Tried a block at each of 120 reserved centres and 48 surrounding centres. All 120 rejected and all 48 neighbours allowed. No current road, rail, river or canal centreline crosses the rectangle.
+
+**Limits.** Rounded the outline to the grid. The check covers block anchors only. No construction or playable changes, so no Godot run.
+
+**Backlog.** Check the store and forecourt together before grading land or connecting the two access roads.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68569,6 +68580,7 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 - (2026-12-13, to the PC's chat) "I was also thinkin, it might be helpful to have a test thats just flying in the helicopter following the ring road, could test several things at once potentially?"
 - (2026-12-13, to the PC's chat) "can we make the wilderness look more like woods without murdering the framerate"
 - (2026-12-13, to the PC's chat) "yeah see all these people in this city?  they were here before you and they will be here after you.  thats the vibe anyway even though they all go away when you turn it off"
+- (2026-12-13, to the PC's chat) "hell yeah buddy lets reserve that blue square for walaby's and get gemini working on it"
 
 ## Questions for walaby
 

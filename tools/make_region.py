@@ -3035,11 +3035,21 @@ def districts_record():
             "rows": ["".join(letter_at.get((i, j), ".") for i in range(i0, i1 + 1)) for j in range(j0, j1 + 1)]}
 
 
+def check_walabys_site(cells):
+    """Keep the Exit 204 parcel free of new block anchors until site placement (art/map/README.md)."""
+    for cell in cells:
+        x, z = cell["at"]
+        if 5 <= x <= 14 and 51 <= z <= 62:
+            raise ValueError(f"Cell ({x}, {z}) is reserved for Walaby's Road Stop at Exit 204")
+
+
 def write():
     global OUT
     if not RING_1968:
         OUT = ELLIPSE_OUT
     m, notes = build()
+    if RING_1968:
+        check_walabys_site(m["cells"])
     one = lambda v: json.dumps(v, separators=(",", ":"))
     lines = ["{"]
     for key, v in m.items():
