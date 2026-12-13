@@ -110,7 +110,7 @@ var entity_spawner: MultiplayerSpawner
 var start_menu: Control
 var spawn_menu: Control
 var hud: Control
-var crosshair: Label           # the + in the middle; core/player.gd tightens it while aiming down the sights
+var crosshair: Control         # the + in the middle; core/player.gd tightens it while aiming down the sights
 var status: Label
 var address: LineEdit
 var port_box: SpinBox
@@ -2643,6 +2643,15 @@ func _focus_first(panel: Control) -> void:
 
 # --- menus ---
 
+func _draw_crosshair() -> void:
+	var centre := crosshair.size * 0.5
+	for width in [4.0, 2.0]:
+		var ink := Color(0, 0, 0, 0.8) if width == 4.0 else Color.WHITE
+		for axis in [Vector2.RIGHT, Vector2.DOWN]:
+			var arm: Vector2 = axis * (6.0 if width == 4.0 else 5.0)
+			crosshair.draw_line(centre - arm, centre + arm, ink, width)
+
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -2669,12 +2678,14 @@ func _build_ui() -> void:
 	hud.theme = Ui.theme()
 	hud.hide()
 	layer.add_child(hud)
-	var cross := Label.new()
-	cross.text = "+"
-	cross.set_anchors_preset(Control.PRESET_CENTER)
-	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(cross)
-	crosshair = cross
+	# Centre the actual mark. A Label anchored at the centre grew right and down,
+	# and its font baseline moved the glyph away from the camera's centre.
+	crosshair = Control.new()
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(crosshair)
+	crosshair.size = Vector2(12, 12)
+	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	crosshair.draw.connect(_draw_crosshair)
 	frame = MarginContainer.new()
 	frame.name = "Frame"
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)

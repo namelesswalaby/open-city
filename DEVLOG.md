@@ -67316,6 +67316,17 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** Check visible motion over the internet. The seat can stay aligned while the whole vehicle jumps.
 
+## Windows 266 (2026-12-12 20:14): centre the HUD mark on the camera
+*Written by Codex, on the PC.*
+
+**Changed.** PC play fault in the Mac's HUD. Draw the plus around its centre independently of font metrics. Tightened hudfocus to check the transformed centre within pixel rounding.
+
+**Verified.** Load exited 0 with 389 DUMP lines. All 11 hudfocus verdicts passed. Recreating the old label failed the tolerance with a (4.5, 11) pixel offset. The control measured (0, 0). A Direct3D 12 capture at 1280 by 720 showed the bright mark spanning x 634 to 645 and y 354 to 365, centred on (640, 360).
+
+**Limits.** Only the shared HUD alignment was verified.
+
+**Backlog.** Check the reported pistol and grenade launcher separately, including camera transitions and guest view.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on the region sketch, walaby: "the red circles are where the highest elevation shoudl be." Damhead overlooks the region. Blue marks town extents. The western line is a proposed highway serving scattered rural homes and small clusters.

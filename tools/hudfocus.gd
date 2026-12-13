@@ -167,6 +167,9 @@ func _alone() -> void:
 	main.combat.health_mode = "relevant"          # (after core/combat.gd has read its file, on the first frames)
 	_rested()
 	await _wait(0.5)
+	var mark: Control = main.crosshair
+	var offset: Vector2 = mark.get_global_transform() * (mark.size * 0.5) - main.hud.get_global_rect().get_center()
+	_verdict(offset.length() <= 0.75, "crosshair centred within pixel rounding, offset %s" % offset)
 	_verdict(not me.armed() and not main.weapons_panel.visible and main.crosshair.visible,
 		"H1 on foot with the hands free (armed %s) the weapons row is not seen (visible %s, alpha %.2f), the crosshair is (%s)" % [me.armed(), main.weapons_panel.visible, main.weapons_panel.modulate.a, main.crosshair.visible])
 	await _fight_mode(me)
