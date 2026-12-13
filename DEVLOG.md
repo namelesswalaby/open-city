@@ -67861,6 +67861,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 - The five checks that went red together after f0d469e (`country`, `hours_doors`, `options`, `skylook`, `sounds`).
 - `helland` waits for the PC's roofs (Iteration 665).
 
+## Windows 293 (2026-12-13 12:48): Build the train stand-in only when the model is missing
+*Written by Codex, on the PC.*
+
+**Changed.** In shared core/trains.gd the normal car keeps its collision shapes but skips a throwaway visual mesh for every combination of ends. Cars without models still share a fallback.
+
+**Verified.** At the km 7.59 flight point the first three cars took 180.3 ms before (140.4 in box appends) and 27.7 after in isolated rendered probes. Same 545 nodes. Two model-less cars shared one surface with 61 shapes each. Load 389, six-car TRAINWALK passed.
+
+**Limits.** Nine riders still took 19.5 ms. No new full lap. Paired TRAINS red at 150 ms lag. Board fell 1.75 and 1.57 s before and after during a one-second game timer that actually took 1745 and 1572 ms. First guest run missed the 0.5 m limit at 0.659 m. Controlled runs over 9005 samples each passed speed at 0.272 and 0.368 m respectively. No tolerance changed.
+
+**Backlog.** Systems follow-up on timer mismatch and intermittent drift. Recheck total arrival cost on the next flight.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

@@ -1347,19 +1347,14 @@ func _make_car(car: Dictionary, open_neg := false, open_pos := false) -> Animata
 	var key := "%d/%s/%s/%s" % [car.hash(), open_neg, open_pos, break_cars]
 	var made: Dictionary = _car_parts.get(key, {})
 	if made.is_empty():
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var box := BoxMesh.new()
 		var boxes: Array = []
 		var plan := car.duplicate()
 		plan["_solid"] = break_cars
 		for p: Array in car_pieces(plan, open_neg, open_pos):
-			box.size = p[0]
-			st.append_from(box, 0, Transform3D(Basis(), p[1]))
 			var b := BoxShape3D.new()
 			b.size = p[0]
 			boxes.append([b, p[1]])
-		made = {"mesh": st.commit(), "boxes": boxes}
+		made = {"mesh": null, "boxes": boxes}
 		_car_parts[key] = made
 	for bp: Array in made["boxes"]:
 		var shape := CollisionShape3D.new()
@@ -1373,6 +1368,16 @@ func _make_car(car: Dictionary, open_neg := false, open_pos := false) -> Animata
 		body.add_child(model)
 		RideLights.dress(body, model, car, lines)      # its lamps lit, and on the under-land layer in the tunnel (the PC's P84)
 	else:
+		# Reading back a BoxMesh per solid stalls the first train. Only a
+		# missing model needs this stand-in, shared by cars with the same ends.
+		if made["mesh"] == null:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var box := BoxMesh.new()
+			for bp: Array in made["boxes"]:
+				box.size = bp[0].size
+				st.append_from(box, 0, Transform3D(Basis(), bp[1]))
+			made["mesh"] = st.commit()
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = made["mesh"]
 		mesh.material_override = _mat(str(car["color"]))
