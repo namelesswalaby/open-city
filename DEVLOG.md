@@ -67954,6 +67954,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 - The mini's remaining reds, the map's among them (`kerbs`, `lanes`, `lines`, `landsolid`: the PC's lane).
 - This machine's stale `.test/sweep/` misled me twice: `tools/sweep.py show` should say how old its result is.
 
+## Windows 297 (2026-12-13 13:21): Close the south ramp gap at the East–West interchange
+*Written by Codex, on the PC.*
+
+**Changed.** Marked the two feeder mouths and south ring mouth. Aligned the through edges at 131 and straightened the ramp approaches. The first aerial inspection found a slip touching the road at only one point despite a passing outline check.
+
+**Verified.** Load 389 clean. Five views including driver and close overhead. The gap is paved. Resolved a 23.8 degree bend caught by reading the map-wide report. Ring passed, 1081 junctions, zero outline faults.
+
+**Limits.** No guest drive. Four checks owed. Unrelated prison road spacing remains open.
+
+**Backlog.** Quarry Road’s single-sided slips.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

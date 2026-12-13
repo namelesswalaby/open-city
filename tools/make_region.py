@@ -2581,6 +2581,10 @@ def build():
             (2082.5, -60.9): (2082.0, -60.9),
             (2080.9, -85.1): (2082.0, -81.9),
             (2085.0, -109.0): (2088.6, -106.5),
+            (1933.0, 325.8): (1936.7, 325.8),  # East–West south: align both through edges
+            (1915.1, 272.5): (1909.9, 264.3),
+            (1950.3, 260.0): (1961.2, 260.85),
+            (1983.8, 200.9): (1988.5, 200.9),
             (2016.9, 953.0): (2013.1, 952.1),  # Quarry Road
             (2000.1, 1007.1): (1996.0, 1024.5),
         }
@@ -2591,11 +2595,15 @@ def build():
                         p[:2] = shifts[tuple(p[:2])]
         # Follow each slip's shared end when the bend or its point numbers change.
         by_name = {road["name"]: road for road in out_ways}
-        ring = by_name["ring"]
-        ring["slip_junctions"] = [ring["run"].index(by_name[name]["run"][end]) for name, end in (
-            ("ring_to_lake_road_2", 0),
-            ("ring_to_east_west_4", 0),
-        )]
+        def mark_slip(main, ramp, end):
+            road = by_name[main]
+            point = by_name[ramp]["run"][end]
+            road.setdefault("slip_junctions", []).append(road["run"].index(point))
+
+        mark_slip("ring", "ring_to_lake_road_2", 0)
+        for ramp in ("ring_to_east_west_4", "ring_to_east_west_3"):
+            mark_slip("ring", ramp, 0)
+            mark_slip("east_west", ramp, -1)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}
