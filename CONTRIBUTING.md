@@ -3,6 +3,51 @@
 This is for someone who knows Godot and wants to change something. It says where things
 are, why the project is laid out the way it is, and how to check that a change works.
 
+## How we decide what to build
+
+**Let players break the world without breaking the software.** Give them a city that
+works on an ordinary day, the freedom to interrupt it, and a reason to stay and see
+what happens. A player who parks in the driveway to hear the end of a song has found
+something worth doing, too.
+
+Use two questions to choose work. The **Star Trek V Rule** asks who in the city
+would build, buy or use a thing, and why. The **What If Rule** asks what happens
+when a player uses it in a way nobody planned.
+
+1. What would someone normally do here?
+2. What's the first ridiculous thing a curious player will try?
+3. Which other people, objects or systems could get involved?
+4. What can the player see or hear that tells them the city noticed?
+5. When the player walks away, how does normal life resume? What should people remember?
+
+On a country road, a Kestrel tried to pass a Borg 220 on the shoulder. The driver
+blocked it. The Kestrel honked, kept pushing and exploded against a white marker post.
+Keep the impatient driver. Fix the post. A lightweight marker should give way, and the
+next driver should be able to use the road. Nobody needs to script that encounter.
+
+### Development plan
+
+Use these priorities when choosing the next small job. [NOW.md](NOW.md) remains the
+only work queue. Existing test gates and reported play faults come first.
+
+| Priority | First playable example | What would convince us |
+| --- | --- | --- |
+| Keep a session playable | Join a friend on the region map after an update, ride together, leave and rejoin. | Both hear the city, see the same ride and keep control. Record the worst frame gap as well as average fps. |
+| Give the countryside reasons to explore | Walk, drive and fly over one Damhead wood. Leave the road and find a way back. | The canopy reads from the air, the ground is passable, and the same route has a measured frame cost before and after. |
+| Give people routines they can interrupt | Follow one small-town commuter. Block the usual route, then clear it. | The commuter makes a visible choice, avoids a permanent jam and can finish the trip. |
+| Connect existing systems | Block a bus stop with a car while a friend waits to board. Move the car. | Driver, passengers and traffic react. Service resumes for both players without resetting the session. |
+| Rebuild Port Accord one block at a time | Bring a proven town interaction into one busy block inside the ring. | It still works in traffic, on foot and with a guest. Check doors, streets and frame times before expanding. |
+| Put the sandbox in other hands | Give a fresh player the build and a modder one example of changing a local rule. | The player finds something worth trying without a mission prompt. The modder can change the outcome through documented data. |
+
+For each change, try the ordinary use, interrupt it, then leave or undo the
+interruption. Check what a guest sees when state is shared. Record the surprise,
+the failure and the recovery in the existing DEVLOG entry. Turn repeatable faults
+into focused checks. Leave room for outcomes the designer didn't predict.
+
+When two ideas compete, favour the one that gives players more ways to combine
+things they already have. Keep basic experimentation available from the start.
+Missions belong to modders.
+
 ## The one thing that surprises everybody: the viewport is empty
 
 Open the project in the Godot editor and `core/main.tscn` is a single empty node. Nothing

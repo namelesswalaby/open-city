@@ -37,6 +37,11 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   - **Keep motivated absurdity**: never be afraid to ask the question of a weird idea. If asking shows a funny, greedy or bureaucratic 2030 reason why it would exist (a city council buying PR posters for an AI court, a sleazy lawyer advertising next to it, an 80-pump travel centre spamming turnaround boards for kangaroo tacos), lean into it.
   - **No dead vehicle or prop shells**: a new specialty vehicle or prop must justify its polygons with a distinct role, silhouette or systemic interaction.
 
+- **The What If Rule** (walaby, 2026-12-13). **Let players break the world without breaking the software.**
+  Ask what someone normally does, what ridiculous thing a player will try, which other systems get involved,
+  how the world visibly responds and how it recovers without a restart. Keep surprising interactions.
+  Fix failures that take away the player's next choice. See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
+
 ## Rules the code keeps
 
 - No `class_name`. Scripts find each other with `const X := preload("res://core/x.gd")`.

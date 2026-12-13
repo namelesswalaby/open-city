@@ -67590,6 +67590,17 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 
 **Backlog.** (a) Claude Radio: play the track that is on without reading the other 69 first. It is the one fault here that repeats and that a player hears. (b) To catch the slow join in the act: have the lag recorder's join line say how long the frame's file reads took, so the next report carries its own cause. (c) `airbar` and `helland` against the beam (Iteration 661).
 
+## Windows 277 (2026-12-13 08:39): The What If Rule and a plan for unscripted play
+*Written by Codex, on the PC.*
+
+**Changed.** Put the What If Rule beside the Star Trek V rule. The contributor guide gives six priorities and a play example for each. The Kestrel incident shows the difference between a funny interaction and a broken prop.
+
+**Verified.** Checked the rule order and plan link in both sets of instructions, the six examples and the link to NOW.md.
+
+**Limits.** Design guidance only. No gameplay change or promise of a delivery date.
+
+**Backlog.** Use the existing queue and test gates. Record ordinary use, interruption and recovery when judging play.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68434,6 +68445,7 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 - (2026-12-11 13:42, to the PC's chat) **A police shootout downtown at 6 frames a second (his play of 0.631).** At (299, -589), WANTED 3 of 7: 5.8 to 6.3 fps for more than 30 s, even lying dead; 43 people near, 172 bodies awake, 9,595 draw calls; 14.5 to 15.8 ms of scripts a physics step, eight steps a frame; one 541.7 ms step in a Borg 220 at (380.5, -917.5); and a grey polygon about 15 m long shooting across the street from a damaged black Borg 220. "Queue one urgent demo-saver [bea] item immediately after 481 (ahead of 476/477) for tonight". Queued as item 483.
 - (2026-12-11 13:45, to the PC's chat) **Wrecks do not stay while the police come down heavy.** "part of the problem is that destroyed vehicles are staying around. while it would be nice to keep them around, when the police is coming down heavy on you there's no choice but to clean up destroyed vehicles after a few minutes. in fact I think gta removes them as soon as they are out of the players sight most of the time." Written into item 483's second piece.
 - (2026-12-11 18:36, to the PC's chat) **The Star Trek V rule: "What does God need with a starship?"** Before any asset, sign, vehicle, UI element or mechanic is added, ask what the in-world actor or the player needs it for: cut what nobody in the city has a motive to build, buy or use; keep the absurd where asking shows a funny, greedy or bureaucratic 2030 reason for it; no vehicle or prop that is a dead shell. In full in `CLAUDE.md`, "What the game is". (It is why the prison's and the Directorate's billboards came out in Windows 230.)
+- (2026-12-13, to the PC's chat) **The What If Rule.** "well ill tell you whenever I boot up an open world game I get bored with whatever path a game is trying to put me on and I try to break it.  so maybe that should be the focus and let everything else come from that" See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
 
 ## Questions for walaby
 
