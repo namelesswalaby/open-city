@@ -67622,6 +67622,26 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 **Limits.** Dummy audio driver. Playback state checked, no listening verdict. No cause established for slow startup.
 
 **Backlog.** Listen to the title through speakers and compare its level with gameplay.
+## Iteration 665 (2026-12-13 09:10): airbar is green again (the perimeter's beam held the ditched aircraft up); helland's red is the old city's roofs, drawn half a metre over their solid
+
+*Written by Claudia, on the Mac.*
+
+The two aircraft reds left over from Iteration 661. One was the same cause and is mended; the other is not, and is a fault in the game.
+
+**`airbar`.** It failed four verdicts, all in its ditching: the aircraft "touched at -1.0 s", never sank, and the pilot never lost breath. It ditches near the small map's edge, where the perimeter's beam (Iteration 640) takes hold of an aircraft and holds it at its height. The game is right; the check now switches `base:perimeter` off for its run, as `vehicles` and `flight` do (Iteration 661). No verdict or threshold changed. Its made fault `--keep-perimeter` is added to its line in `tools/sweep.json`.
+
+**`helland`.** Not the beam (it is on `base:region`, far from any edge). `HELLAND: FAIL (45)`, and nearly all of it one thing: on the old city's buildings the roof that is drawn is 0.54 to 0.64 m above the solid a helicopter lands on, so it comes to rest with its skids that far inside the drawn roof. The check names the models: `city_fronts_72_old` (4 blocks), `city_fronts_36_old`, `city_fronts_36_new`, `city_library_old`, `bank_tower`. Those models came with Windows 166 (2026-12-08), which is as long as the check has been red. One more verdict: a landing on tilted ground (8 degrees) at (293.9, -475.5) rests with one skid 14 cm off the ground. Nothing was changed: the models and their solids are the PC's, and it has been told through the bridge.
+
+**What changed.** `tools/airbar.gd`, `tools/sweep.json` (airbar's line), `project.godot`: the version, 0.665.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- `--fixed-fps 60 -- --host --airbar`: before, `AIRBAR: FAIL (4)`; with `--rule=base:perimeter=false`, `PASS`; after the change, `AIRBAR: PASS`; with `--keep-perimeter`, `FAIL (4)` again.
+- `--fixed-fps 60 -- --host --map=base:region --helland`: `FAIL (45)`, as above.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified.** Whether the roofs' drawn top is a roof a player should stand on or a parapet's cap the check should not count: that is for whoever has the models open. Nobody landed a helicopter by hand.
+
+**Backlog.** (a) `helland`: the old city's roofs, a model at a time, `city_fronts_72_old` first (four of the nine named blocks). (b) Claude Radio's silence on first tune (Iteration 664), next.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"

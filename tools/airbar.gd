@@ -49,6 +49,11 @@ func run(m: Node, which: String) -> void:
 	for rule in ["base:pedestrians", "base:police", "base:traffic"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)          # (the player is moved by hand between the parts)
+	# The perimeter's beam (Iteration 640) takes hold of an aircraft 15 m short of the map's edge and holds it at
+	# its height: this check ditches one in the water there, and it never came down (four verdicts red). The
+	# beam has a check of its own (tools/perimeter.gd; tools/vehicles.gd says more). --keep-perimeter: FAIL.
+	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+		Rules.set_value("base:perimeter", false)
 	if which == "pilot":
 		await _pilot()
 		return
