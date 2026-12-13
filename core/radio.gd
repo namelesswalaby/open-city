@@ -454,6 +454,7 @@ func _process(delta: float) -> void:
 ## second). A vehicle without them (every car as shipped) is played as before.
 const DUCK_ATTACK := 40.0
 const DUCK_RELEASE := 12.0
+var break_late := "--break-radio=late" in OS.get_cmdline_user_args()   # tests: a player starts 0.3 s behind its broadcast (tools/radio.gd must fail)
 var mix_old := false                # tests: leave the vehicle's trim and ducking out (tools/heli_mix.gd --helimix-break)
 var inside_trim_db := 0.0           # what is applied now, dB (tools/heli_mix.gd reads it)
 func _mix_inside(car: Node, delta: float) -> void:
@@ -504,7 +505,7 @@ func _play(player: Node, id: String, delta: float = 1.0 / 60.0) -> Dictionary:
 		f["move"] = false
 		f["zero"] = []
 		_level(player, f)
-		player.play(float(on["at"]))
+		player.play(maxf(0.0, float(on["at"]) - (0.3 if break_late else 0.0)))
 		f["hold"] = [player.get_playback_position(), now_ms]
 		stats["starts"] += 1
 	elif player.stream != on["stream"] or (absf(player.get_playback_position() - float(on["at"])) > SEEK_IF_OFF_BY and float(on["length"]) - float(on["at"]) > 0.5):
@@ -532,7 +533,7 @@ func _play(player: Node, id: String, delta: float = 1.0 / 60.0) -> Dictionary:
 					player.bus = bus_for(player, str(on["kind"]))
 					f["db"] = float(on["gain_db"])
 					_level(player, f)
-					player.play(float(on["at"]))
+					player.play(maxf(0.0, float(on["at"]) - (0.3 if break_late else 0.0)))
 					stats["starts"] += 1
 				else:
 					player.seek(float(on["at"]))

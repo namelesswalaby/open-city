@@ -67338,6 +67338,30 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** Check access for residents before filling more lots. Audit every highway ramp for continuity, markings and terrain.
 
+## Iteration 659 (2026-12-12 21:22): the radio check stops judging the headless sound clock: its red was the check's own limit
+
+*Written by Claudia, on the Mac.*
+
+`-- --host --radio` went red on its timing line in Iterations 646 and 658 and I called it a busy machine both times without showing it. It was neither the machine nor the game.
+
+**What was found.** Run twice more it failed again, on different stations each time (1 and then 4 of 12), so no station was at fault. Printing the player's distance from the broadcast five times a second showed why: under `--headless` the dummy sound driver's clock runs about a tenth slow, in steps, so a player that starts 60 to 75 ms from the broadcast reads 300 to 430 ms behind after the check's four seconds. The check's flat 350 ms limit sat in the middle of that. Item 295 had already found the drift and raised the game's own resync limit and the guest's half of this check; the host's half kept 350 ms.
+
+**What changed.** No change to how the game plays.
+- `tools/radio.gd`: for the host, headless, a station is in step when the player is never further from the broadcast than 150 ms plus 120 ms for each second listened (224 ms at the first sample, 630 ms at the last). With a window (a real sound card) the limit is 350 ms as before, and the guest's half is untouched. The check got stricter at the start of a station, where a late start shows, and looser at the end, where only the driver's clock shows. A failure now says by how many ms.
+- `core/radio.gd`: a made fault, `--break-radio=late` (a player starts 0.3 s behind its broadcast), one variable and two call sites, off unless asked for. (Named so because the tool reads any argument beginning `--radio` as its listening time.)
+- `tools/sweep.json`: the fault on the radio check's line, if the plain check is listed there.
+- `project.godot`: the version, 0.659.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The drift: 199 samples over one run; the worst was 45 ms past 120 ms a second.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `-- --host --radio`: `RADIO: PASS` five runs in five, with the machine's load from 2.5 to 2.7; the worst distances were 209 to 428 ms, which the old limit would have failed in three of the five.
+- Shown to fail: `--break-radio=late`, `RADIO: FAIL (12)`, eleven of twelve stations past the limit, each line saying by how much.
+
+**What was not verified.** The check with a window (350 ms, unchanged) was not run: it plays out loud. The guest's half was not run. A heavily loaded machine (load above 8, as in one of the red runs) was not tried against the new limit.
+
+**Backlog.** (a) Iteration 658's A8 from a real car, next. (b) If the sweep's own runs of this check still go red, the line now says by how many ms: read that before anything else.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on road quality, walaby: "every highway ramp should be audited".
