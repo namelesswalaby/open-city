@@ -37,6 +37,12 @@ func run(m: Node, which: String) -> void:
 	for rule in ["base:pedestrians", "base:police", "base:traffic"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
+	# The perimeter's beam (Iteration 640) draws an aircraft back inside at 14 m/s from 15 m short of the map's
+	# edge: on this small map the jet and the airliner reach it in their hands-off flight or their turn, and the
+	# check then measured the beam, not the aircraft (three verdicts red from Iteration 640). The beam has a
+	# check of its own (tools/perimeter.gd). --keep-perimeter leaves it on: the turns must FAIL.
+	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+		Rules.set_value("base:perimeter", false)
 	me = main.local_player()
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 12.0))
 	await _wait(3.0)               # the airport is built round the player

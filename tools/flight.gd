@@ -33,6 +33,11 @@ func run(m: Node) -> void:
 	if not guest:
 		for rule in ["base:pedestrians", "base:police", "base:traffic"]:
 			Rules.set_value(rule, 0)
+		# The perimeter's beam (Iteration 640) holds an aircraft 15 m short of the map's edge and draws it back in:
+		# this check flies level across the whole small map (tools/vehicles.gd has the same line and says more).
+		# The beam has a check of its own (tools/perimeter.gd). --keep-perimeter leaves it on: FAIL.
+		if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+			Rules.set_value("base:perimeter", false)
 	me = main.local_player()
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 8.0))
 	await _wait(3.0)               # the airport is built round the player

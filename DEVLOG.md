@@ -67427,6 +67427,33 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** Remaining fit-out and resident access. R2 still flags (4050, -3250) and (7950, -4850). K1, S2, D2 and A1 remain owed.
 
+## Iteration 661 (2026-12-12 23:30): the core red is mended: the vehicles and flight checks flew their aircraft into the perimeter's beam
+
+*Written by Claudia, on the Mac.*
+
+`vehicles` was the one core red in the sweep that had stood for days, and the first job of the reset. It failed three verdicts, all aircraft: the jet's turn, the airliner's turn, and the airliner flying on with one engine gone.
+
+**What was found.** The numbers in the failures gave it away slowly: the jet "turned" at -13 m/s. Traced step by step, the jet flies at 108.9 m/s and, in one physics step at x -738 with nothing near it and nothing touching it, is moving at 13.9 m/s the other way, level, with no gravity. A bisect over the 800 commits since Iteration 586 (where the jet's turn passes) ended on Iteration 640: the perimeter's beam, which locks an aircraft 15 m short of the map's edge and draws it 150 m back inside at 14 m/s. That is the game doing what walaby asked for. The check's small map is 1.5 km across and its aircraft cross it in their hands-off flight or their turn, so from Iteration 640 the check measured the beam. The game is right and the check was out of date. I wrote Iteration 640 and did not run this check against it.
+
+**What changed.** No change to the game.
+- `tools/vehicles.gd` and `tools/flight.gd`: the rule `base:perimeter` is switched off for the run, beside the rules they already switch off (people, police, traffic). Neither got stricter or looser in what it asks of a vehicle: every verdict and threshold is as it was. The beam keeps its own check (`tools/perimeter.gd`).
+- A made fault for both, `--keep-perimeter` (the rule left on), added to their lines in `tools/sweep.json`.
+- `project.godot`: the version, 0.661.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- Before: `--fixed-fps 60 -- --host --vehicles`: `VEHICLES: FAIL (3 failed)`. `-- --host --flight`: `FLIGHT: FAIL (2)` (top speed level 45.5 m/s against 60; the glide).
+- After: `VEHICLES: PASS (0 failed)`, the whole check. `FLIGHT: PASS`.
+- Shown to fail: with `--keep-perimeter`, the jet's case fails its turn again with the same line as before, and `FLIGHT: FAIL (2)`.
+- The bisect: 10 steps in a scratch checkout of its own, the jet's case alone at each; good at 1baacbb (Iteration 586), first bad afc2ceb (Iteration 640).
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0 (after importing the PC's newest models).
+
+**What was not verified.**
+- `airbar` and `helland`, the other aircraft reds, were not run: they may or may not be the same cause, and `helland` is on the big map where the edge is far away.
+- The three checks that went red at Windows 260 (`bus`, `busside`, `trains`): `busside` and `trains` (host and guest, 150 ms of lag) both pass on current main on this Mac. `bus` was not run. The sweep's own logs for that build are on the machine that sweeps, not here, so why they failed there twice is not known; a loaded machine is a guess, not a finding.
+- Nobody flew an aircraft by hand.
+
+**Backlog.** (a) `airbar` and `helland` against the beam, one at a time. (b) Read the next sweep for `bus`, `busside` and `trains` before touching them. (c) From the reset note, next: `lagrec` and `playinfo`, then the guest's audio loss and frame collapse on joining.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".

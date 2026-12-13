@@ -9,7 +9,7 @@
     {"name": "desktop", "args": ["--title=desktop"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break"]},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true},
 
-    {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
+    {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2", "--keep-perimeter"]},
     {"name": "airbar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--airbar"], "pass": "^AIRBAR: PASS", "secs": 400, "break": ["--airbar-break=seabed", "--airbar-break=at_once"]},
     {"name": "ferry", "args": ["--host", "--map=base:region", "--ferry"], "pass": "^FERRY: PASS", "fail": "FERRY FAIL|SCRIPT ERROR|Parse Error", "secs": 240, "break": ["--ferry-break=run", "--ferry-break=deck"]},
     {"name": "helland","godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland"], "pass": "^HELLAND: PASS", "secs": 900, "break": ["--helland-break=lid", "--helland-break=engine"]},
@@ -171,7 +171,7 @@
     {"name": "goreplaces", "args": ["--host", "--goreplaces"], "guest": ["--goreplaces"], "pass": "^GOREPLACES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--goreplaces-break"]},
     {"name": "clothes", "args": ["--host", "--map=base:region", "--clothes"], "pass": "^CLOTHES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--clothes-break=spawn", "--clothes-break=place"]},
     {"name": "blaze", "args": ["--host", "--blaze", "--blaze-mins=4"], "guest": ["--blaze=guest", "--blaze-mins=4"], "pass": "^BLAZE: PASS", "fail": "ERROR|Parse Error", "secs": 480, "weight": 3, "alone": true, "break": ["--blaze-break=fire", "--blaze-break=body", "--wrecks-kept"]},
-    {"name": "vehicles", "core": true, "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600, "break": ["--rule=base:vehicle_power=0.2"]},
+    {"name": "vehicles", "core": true, "godot": ["--fixed-fps", "60"], "args": ["--host", "--vehicles"], "pass": "^VEHICLES: PASS", "secs": 600, "break": ["--rule=base:vehicle_power=0.2", "--keep-perimeter"]},
     {"name": "cartable", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--cartable-break=same"]},
     {"name": "modcar", "godot": ["--fixed-fps", "60"], "args": ["--host", "--cartable=example_car:kestrel"], "pass": "^CARTABLE: PASS", "fail": "ERROR|Parse Error", "secs": 240, "break": ["--skip-mod=example_car", "--cartable-break=driver"]},
     {"name": "shells", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shells"], "pass": "^SHELLS: PASS", "break": ["--rule=base:damage=0"]},
