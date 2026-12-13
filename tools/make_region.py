@@ -2587,6 +2587,7 @@ def build():
             (1983.8, 200.9): (1988.5, 200.9),
             (2016.9, 953.0): (2013.1, 952.1),  # Quarry Road
             (2000.1, 1007.1): (1996.0, 1024.5),
+            (1678.0, 1425.8): (1682.0, 1441.3),  # Keep the exit nose inside the first ring stretch
         }
         for road in out_ways:
             if "ring" in road["name"] and road["kind"] in ("motorway", "ramp"):
@@ -2604,6 +2605,8 @@ def build():
         for ramp in ("ring_to_east_west_4", "ring_to_east_west_3"):
             mark_slip("ring", ramp, 0)
             mark_slip("east_west", ramp, -1)
+        mark_slip("ring", "quarry_road_to_ring_1", -1)
+        mark_slip("ring", "ring_to_quarry_road_1", 0)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}

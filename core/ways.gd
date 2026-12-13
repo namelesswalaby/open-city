@@ -1451,6 +1451,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					# (a few stations at a time, in later parts of the job: item 39, they were most of a circle stretch's time)
 					(job["kerb_todo"] as Array).append([sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off, kerb.get("grind", true) and kerb_grind_marks, 0])
 	# The paint.
+	var edge0 := _intact_shoulder(p["ends"][0], p["ends"][1]) if inner0 != m0 else 0.0
+	var edge1 := -_intact_shoulder(p["ends"][1], p["ends"][0]) if inner1 != m1 else 0.0
 	for paint in look.get("paint", []):
 		if not paint is Dictionary:
 			continue
@@ -1463,13 +1465,16 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var at_n := 0
 		var inside: bool = paint.get("at") in ["lanes", "inner"]
 		for c: float in paint_lines(p, paint):
+			var side := signf(c) if paint.get("at") == "outer" else 0.0
+			var start := inner0 if inside or (side != 0.0 and side == edge0) else m0
+			var finish := inner1 if inside or (side != 0.0 and side == edge1) else m1
 			at_n += 1
 			var s := floorf(d0 / period) * period
 			while s < d1:
 				var n_dash := roundi(s / period)
 				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
-					var from := maxf(s, inner0 if inside else m0)
-					var to := minf(s + on, inner1 if inside else m1)
+					var from := maxf(s, start)
+					var to := minf(s + on, finish)
 					if to > from:
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
 						if keep_drawn:
@@ -2225,6 +2230,18 @@ func drawn_span(a: Vector2i, b: Vector2i, len: float) -> Vector2:
 				else:
 					out.y = minf(out.y, len - d)
 	return out
+
+
+# Facing away from this junction, which shoulder can carry its stripe straight through?
+func _intact_shoulder(key: Vector2i, other: Vector2i) -> float:
+	if junctions == null:
+		return 0.0
+	var rec: Dictionary = junctions.records.get(key, {})
+	if not rec.get("through", false) or rec["gaps"].size() != 1:
+		return 0.0
+	var first: Dictionary = rec["arms"][rec["through_arms"][0]]
+	var gap := float(rec["gaps"][0]["side"])
+	return -gap if first["to"] == other else gap
 
 
 ## A through road's gaps on this stretch (N3): each [s (-1 or +1, the side as build() counts

@@ -67965,6 +67965,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Quarry Road’s single-sided slips.
 
+## Windows 298 (2026-12-13 13:30): Open only the joining shoulder at Quarry Road
+*Written by Codex, on the PC.*
+
+**Changed.** Enabled both Quarry Road ring mouths. Shared ways drawing preserves the stripe opposite a one-sided slip. Moved one departure point so the exit mouth fits inside the first stretch instead of cutting the next one too.
+
+**Verified.** First load had 311 fixed and 76 roaming (388 dumps), cached and final loads 389 clean. Ring passed, 1081 records and zero shape faults. Four D3D12 views including the exit nose. Median, lane lines and opposite shoulder continue through.
+
+**Limits.** Four checks owed and existing prison road spacing outside this section. No manual or guest drive. Barrier gaps remain.
+
+**Backlog.** Full chase flight, then the north reservoir shore.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
