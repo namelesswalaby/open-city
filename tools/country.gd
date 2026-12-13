@@ -180,15 +180,15 @@ func run(m: Node) -> void:
 	city.extra_anchors.clear()
 	city.refresh(false, false)
 	began = Time.get_ticks_msec()
-	while (city.loaded_count() > built_town or city.open_count() > open0 + 40 or _bodies() > bodies_town + 2) and Time.get_ticks_msec() - began < 20000:
+	while (city.loaded_count() > built_town or _open_loose() > open0 + 40 or _bodies() > bodies_town + 2) and Time.get_ticks_msec() - began < 20000:
 		await get_tree().create_timer(0.25).timeout
 	var kept = city._have(k_far)
 	var stash := (kept["stash"] as Array).size() if kept != null else -1
-	var open_left: int = city.open_count()
+	var open_left: int = _open_loose()
 	var mask_off := not _mask(k_far)
 	var gone_hit := _ray(far_place.x, far_place.z)
 	_verdict("gone again", city.loaded_count() == built_town and open_left <= open0 + 40 and mask_off and gone_hit.is_empty() and _bodies() <= bodies_town + 2,
-		"with nobody there: %d squares built (the town's %d), %d entries of country (%d at the start), %d bodies (%d at the start), nothing solid out there" % [
+		"with nobody there: %d squares built (the town's %d), %d entries of country not kept in memory (%d at the start), %d bodies (%d at the start), nothing solid out there" % [
 			city.loaded_count(), built_town, open_left, open0, _bodies(), bodies_town])
 	city.extra_anchors.append(far_place)
 	city.refresh(false, false)
@@ -405,3 +405,13 @@ func _a_lake() -> Vector2i:
 			if maxf(maxf(corner(i, j), corner(i + 1, j)), maxf(corner(i, j + 1), corner(i + 1, j + 1))) < -1.0:
 				return Vector2i(i, j)
 	return Vector2i(9999, 9999)
+
+
+## The entries of open country, less those whose square is kept in memory to be put back at once
+## (item 381's keep; item 416: the city holds a kept square's entry on purpose, so it is not a leak).
+func _open_loose() -> int:
+	var n: int = city.open_count()
+	for k: Vector2i in city._kept:
+		if city._open.has(k):
+			n -= 1
+	return n

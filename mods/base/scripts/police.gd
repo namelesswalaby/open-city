@@ -1785,6 +1785,7 @@ func _cue(value) -> void:
 	sound.stream = Mods.sound(Mods.dir_of("base").path_join(str(spec.get("sound", "sounds/lockon.wav"))))
 	sound.unit_size = float(spec.get("loudness", 18.0))
 	sound.max_distance = 200.0
+	sound.bus = "Effects"
 	if holder != null:
 		holder.add_child(light)
 		holder.add_child(sound)

@@ -514,6 +514,7 @@ func _show_beam(main: Node) -> Node3D:
 		hum.stream = Mods.sound(Mods.dir_of("base").path_join(str(beam.get("hum", "sounds/beam_hum.wav"))))
 	hum.unit_size = float(beam.get("loudness", 20.0))
 	hum.max_distance = float(beam.get("hum_reach", 300.0))
+	hum.bus = "Effects"                        # (never Master, which only the first slider turns down: tools/options.gd)
 	root.add_child(hum)
 	if hum.stream != null:
 		hum.finished.connect(hum.play)         # (again and again while held)

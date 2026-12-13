@@ -67905,6 +67905,55 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Complete the other mouths of this interchange before Quarry Road.
 
+## Iteration 668 (2026-12-13 13:10): three reds mended: two sounds had no mixer bus, the sounds check did not know eight new files or the title's music, and the country check counted squares kept in memory
+
+*Written by Claudia, on the Mac.*
+
+**What changed**
+
+- A correction first. Iteration 667 called nine core checks "not held by the last sweep", and I had named five checks
+  that "went red together". Both came from this machine's own `.test/sweep/`, which stopped on 2026-12-07; the real
+  sweep runs on the mini and its list is in `STATUS.md` (38 reds at Windows 260). I ran eight of its checks one at a
+  time on today's build: `trains`, `bus`, `hours_doors` and `skylook` pass; `options`, `sounds`, `country` and
+  `busside` failed.
+- `options` (a fault in the game): the perimeter beam's hum (`mods/base/scripts/perimeter.gd`) and the lock-on
+  sound (`mods/base/scripts/police.gd`) named no mixer bus, so they played on Master and no slider but the first
+  turned them down. Both are on `Effects` now.
+- `sounds` (the check): `tools/sounds.py` has a kind for the eight sound files added since (`armored_diesel`,
+  `inboard_v8`, `tiller_skiff`, `vtol_ducted`, `siren_containment` as vehicle loops, `beam_hum` a place loop,
+  `place_river_wharf` a place bed, `lockon` a signal), so their levels are judged, and it reads a station's track
+  named from outside its folder (`"station": "<mod>:<id>", "file": ...`): it had called the title's music missing
+  from `mods/base/ui/`, where it never was. Stricter by eight files judged, and one false fault gone.
+- `country` (the check): its "gone again" verdict wanted the entries of open country back to where they began once
+  nobody is out there. Since item 416 the city holds the entry of a square it keeps in memory, on purpose.
+  `tools/country.gd` counts the entries less those (`_open_loose`). Looser by the kept squares, which the keep's
+  own size bounds; the rest as before.
+
+**What was verified** (the Mac, headless)
+
+- `--options`: before `OPTIONS: FAIL (1)` naming both lines; after `OPTIONS: PASS`, "every sound player the scripts
+  make names a mixer bus (33 places in 21 scripts)".
+- `tools/sounds.py`: before `FAIL (263 files, 296 named, 9 faults)`; after `SOUNDS: PASS (263 files, 295 named, 0
+  faults)`: all eight files are inside their kind's level. With `--break=missing`: `FAIL (1 faults)`.
+- `--country`: before `FAIL: gone again` (769 entries, 294 at the start); with `--stream-keep_mb=0` and the old
+  check, PASS (297 of 296), which is what showed the kept squares hold them; after, `COUNTRY: PASS (15 verdicts)`,
+  294 of 294 not kept.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified**
+
+- `busside` is not mended. It failed 2 runs of 4 today, each time "jogger N was knocked down" 9 to 11 m from the
+  bus about 21 s in; the other two passed. At that distance it is not the bus that hit them. I do not know what
+  did, nor whether the check should blame the bus for it.
+- Nobody listened to the hum or the lock-on on their new bus.
+- The other reds on the mini's list were not run today.
+
+**Backlog**
+
+- `busside`: find what knocks the jogger down at 21 s.
+- The mini's remaining reds, the map's among them (`kerbs`, `lanes`, `lines`, `landsolid`: the PC's lane).
+- This machine's stale `.test/sweep/` misled me twice: `tools/sweep.py show` should say how old its result is.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

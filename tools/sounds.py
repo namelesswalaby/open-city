@@ -87,13 +87,14 @@ KINDS = {
     "loop: vehicle": ["engine.wav", "skid.wav", "horn.wav", "jet_engine.wav", "aero_engine.wav",
                       "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav", "siren_yelp.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
-                      "skateboard_grind.ogg"],
+                      "skateboard_grind.ogg", "armored_diesel.wav", "inboard_v8.wav", "tiller_skiff.wav",
+                      "vtol_ducted.wav", "siren_containment.wav"],
     "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav",
-                    "quarry_belt.wav", "quarry_crusher.wav", "quarry_winch.wav"],
+                    "quarry_belt.wav", "quarry_crusher.wav", "quarry_winch.wav", "beam_hum.wav"],
     "one-shot: voice": ["metro_arrive_open.wav", "metro_arrive_under.wav", "metro_closing_open.wav",
                         "metro_closing_under.wav", "metro_doors_open.wav", "metro_doors_under.wav"],
     "place: bed": ["place_mill.wav", "place_quarry.wav", "place_metro.wav", "place_pub.wav",
-                   "place_chapel.wav", "place_farm.wav"],
+                   "place_chapel.wav", "place_farm.wav", "place_river_wharf.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
                       "skateboard_land.ogg", "hurt.wav"],
@@ -101,7 +102,7 @@ KINDS = {
                        "metal", "stone", "water", "tiles") for n in (1, 2, 3)],
     "one-shot: gun": ["pistol.wav", "smg.wav", "shotgun.wav", "launcher.wav", "explosion.wav"],
     "one-shot: signal": ["train_brake.wav", "train_chime.wav", "heartbeat.wav",
-                         "home_hull_return.wav", "shop_bell.wav"],
+                         "home_hull_return.wav", "shop_bell.wav", "lockon.wav"],
     "weather: bed": ["rain_light.wav", "rain_heavy.wav", "rain_roof.wav", "rain_tin.wav", "wind.wav",
                      "tyres_wet.wav"],
     "weather: thunder": ["thunder_near.wav", "thunder_mid.wav", "thunder_far.wav"],
@@ -173,8 +174,15 @@ def references(broken):
             where = rel(p)
             with open(p, errors="ignore") as fh:
                 text = fh.read()
+            # a station's track named from outside its folder ("station": "<mod>:<id>", "file": "<name>", as
+            # the title's music is in mods/base/ui/desktop_icons.json): the file is the station's, not this folder's
+            on_air = {}
+            for mod, sid, name in re.findall(r'"station"\s*:\s*"(\w+):(\w+)"\s*,\s*"file"\s*:\s*"([^"\n]+)"', text):
+                on_air[name] = "mods/%s/radio/%s/%s" % (mod, sid, name)
             for m in pat.findall(text):
-                if m.startswith("res://"):
+                if m in on_air:
+                    add(on_air[m], where)
+                elif m.startswith("res://"):
                     add(m[len("res://"):], where)
                 elif f == "station.json":
                     add(os.path.normpath(os.path.join(os.path.dirname(where), m)).replace(os.sep, "/"), where)
