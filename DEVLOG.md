@@ -68029,7 +68029,7 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **What was not verified**
 
-- `together` is not green every run: 3 of 8 runs failed an older verdict. Two were "kept together" over its 3%
+- `together` is not green every run: 4 of 8 runs failed an older verdict (corrected: first written as 3). Three were "kept together" over its 3%
   (3.4%, 4.4% and once 11.5% of looks more than 2.5 m from the leader; 0.4 to 0.7% with the old behaviour). The
   falls had been hiding it: a straggler was floored, the party ended, and they were no longer counted. The tally
   says the far ones are walking, not sat, scared or stuck: about one follower a run stays 5 to 13 m behind for most
