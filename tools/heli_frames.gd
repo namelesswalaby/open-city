@@ -25,6 +25,10 @@ extends Node
 ## --heliframes-fault=stall makes one frame in the middle's 80 m/s run take 40 ms (a busy wait in a
 ## script): the check must FAIL (the proof that it can).
 ## --heliframes-legs=N flies only the first N legs (a quick look).
+## --heliframes-only=ring --map=base:region follows the closed motorway at 80 m/s
+## and 150 m above sea level. Each kilometre is a leg. The final CSV columns
+## give metres round, x, z and shot. --heliframes-fault=route must fail.
+## --heliframes-cine adds the cinematic view. Compare like camera modes.
 
 const FrameMarks := preload("res://tools/frame_marks.gd")
 const KIND := "base:helicopter"
@@ -81,6 +85,9 @@ var fault := ""
 var legs_max := 999
 var out := "flight"
 var only := ""                      # --heliframes-only=quarry: that place's legs alone (a look, not the check)
+var _lap_error := ""
+var _lap_camera := false
+var _lap_m := 0.0
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
 var _prev_city: Dictionary = {}
@@ -147,10 +154,18 @@ func run(m: Node) -> void:
 	print("HELI marks after %d of main's children; the root's other children: %s" % [_marks.size(), ", ".join(others)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/heliframes"))
 	_file = FileAccess.open("res://.test/heliframes/%s.csv" % out, FileAccess.WRITE)
-	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS))
+	var extra := ",distance_m,x,z,shot" if only == "ring" else ""
+	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS) + extra)
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
 		get_viewport().msaa_3d, main.sun.directional_shadow_max_distance, main.local_player().cam.far if main.local_player().cam else -1.0])
+	if only == "ring":
+		await _ring_lap()
+		logging = false
+		_file.close()
+		_report()
+		main.quit_quietly()
+		return
 	var place := ""
 	var n := 0
 	for l: Array in FLIGHT:
@@ -289,9 +304,9 @@ func _mark_all() -> void:
 
 
 ## The helicopter put at a place's start, the player in it, and the city round it built (not logged).
-func _arrive(place: String, height: float) -> bool:
+func _arrive(place: String, height: float, start: Array = []) -> bool:
 	logging = false
-	var p: Array = PLACES[place]
+	var p: Array = PLACES[place] if start.is_empty() else start
 	heading = p[1]
 	at = p[0]
 	at.y = city.height(at.x, at.z) + height
@@ -346,6 +361,62 @@ func _climb(place: String, height: float) -> void:
 		at.y = ground + move_toward(now, want, CLIMB * dt)
 		up = at.y - ground
 		craft.global_position = at
+
+
+func _ring_lap() -> void:
+	var route := Curve3D.new()
+	for way: Dictionary in main.map.get("ways", []):
+		if way.get("name") == "ring" and way.get("kind") == "motorway" and way.get("closed", false):
+			for point: Array in way["run"]:
+				route.add_point(Vector3(point[0], 150.0, point[1]))
+			break
+	if route.point_count < 3 or fault == "route":
+		_lap_error = "missing closed ring motorway"
+		return
+	var first := route.get_point_position(0)
+	route.add_point(first)
+	var length := route.get_baked_length()
+	var forward := (route.get_point_position(1) - first).normalized()
+	if not await _arrive("ring", first.y - city.height(first.x, first.z), [first, forward]):
+		_lap_error = "could not board"
+		return
+	var pilot: Node = main.local_player()
+	_lap_camera = OS.get_cmdline_user_args().has("--heliframes-cine")
+	if _lap_camera:
+		pilot.first_person = true
+		var view := InputEventAction.new()
+		view.action = "view"
+		view.pressed = true
+		pilot._unhandled_input(view)
+	speed = 80.0
+	var distance := 0.0
+	var peak := 0
+	var worst := 0.0
+	var spot := first
+	var cine = pilot.get("_cine")
+	while distance < length:
+		await get_tree().physics_frame
+		if not is_instance_valid(craft) or pilot.vehicle != craft or craft.wrecked:
+			_lap_error = "lost helicopter or pilot"
+			break
+		if _lap_camera and (not pilot.cine_on() or not cine.cam.current):
+			_lap_error = "cinematic camera dropped"
+			break
+		distance = minf(length, distance + speed * get_physics_process_delta_time())
+		at = route.sample_baked(distance)
+		heading = (route.sample_baked(fposmod(distance + 12.0, length)) - at).normalized()
+		up = at.y - city.height(at.x, at.z)
+		craft.global_transform = Transform3D(Basis.looking_at(-heading), at)
+		_lap_m = distance
+		leg = "km %02d" % floori(distance / 1000.0)
+		peak = maxi(peak, city._to_build.size())
+		if not _rows.is_empty() and _rows[-1][3] > worst:
+			worst = _rows[-1][3]
+			spot = at
+	if _lap_error.is_empty() and craft.global_position.distance_to(first) > 1.0:
+		_lap_error = "missed the finish"
+	print("LAP %.0f/%.0f m, peak queue %d, worst %.1f ms near %s, cuts %d" % [
+		distance, length, peak, worst, spot, cine.stats.cuts if _lap_camera and cine != null else 0])
 
 
 func _fly(place: String, name: String, v: float, height: float, secs: float) -> void:
@@ -486,13 +557,19 @@ func _process(_delta: float) -> void:
 		var s: Vector3 = PLACES[p][0]
 		if Vector2(at.x - s.x, at.z - s.z).length() < 2500.0:
 			place = p
+	var extra := ""
+	if only == "ring":
+		place = "ring"
+		var cine = main.local_player().get("_cine")
+		var shot: String = cine.shot.get("kind", "none") if _lap_camera and cine != null else "chase"
+		extra = ",%.1f,%.1f,%.1f,%s" % [_lap_m, at.x, at.z, shot]
 	var t := (Time.get_ticks_usec() - _t0) / 1000000.0 if _t0 != 0 else 0.0
 	if _t0 == 0:
 		_t0 = Time.get_ticks_usec()
 	_file.store_line("%.3f,%s,%s,%.0f,%.0f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%s,%d,%.2f,%d,%.2f,%.2f,%d,%.2f,%s,%s" % [
 		t, place, leg, speed, up, f["total"], f["physics_scripts"], f["physics_engine"], f["scripts"], f["tidying"], f["drawing"],
 		f["draw_setup"], f["draw_cpu"], f["draw_gpu"], f["shaders"], f["objects"], f["calls"], city._to_build.size(), ",".join(cols),
-		puts, far, nodes, city_ms, weather_ms, bake_pieces, bake_ms, subs.replace(",", ";"), " ".join(events).replace(",", ";")])
+		puts, far, nodes, city_ms, weather_ms, bake_pieces, bake_ms, subs.replace(",", ";"), " ".join(events).replace(",", ";")] + extra)
 	_rows.append([place, leg, up, float(f["total"])])
 	if float(f["total"]) > SPIKE_MS:
 		_spikes += 1
@@ -519,7 +596,9 @@ func _report() -> void:
 	for name in names.slice(0, 10):
 		print("HELI subtree %s: _process %.2f ms a frame (worst %.1f), physics %.2f ms a frame (worst %.1f)" % [name, _sub[name][0] / n, _sub[name][2], _sub[name][1] / n, _sub[name][3]])
 	var all: Array = by.get("all", [])
-	if all.size() < (600 if only == "" else 60):
+	if not _lap_error.is_empty():
+		print("HELIFRAMES: FAIL (", _lap_error, ")")
+	elif all.size() < (600 if only == "" else 60):
 		print("HELIFRAMES: FAIL (only %d frames logged)" % all.size())
 	elif _over > 0:
 		print("HELIFRAMES: FAIL (%d frames over %.0f ms in the flight, %d over %.0f ms; the SPIKE lines say what each held)" % [_over, LIMIT_MS, _spikes, SPIKE_MS])

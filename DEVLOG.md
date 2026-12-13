@@ -67654,6 +67654,17 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 
 **Backlog.** Check tight doorways with a guest.
 
+## Windows 281 (2026-12-13 09:15): A repeatable helicopter lap over the ring road
+*Written by Codex, on the PC.*
+
+**Changed.** Added an optional region route to heliframes and documented it in the testing catalogue. Follow the closed motorway at 80 m/s, altitude 150 m. The CSV adds distance, coordinates and camera shot. Check the seat, camera, finish and existing frame budget together.
+
+**Verified.** A deliberately missing route failed. The rendered clear-weather cinematic run finished 16,893 m with 83 cuts and a peak queue of 33 squares. D3D12 at 1280 by 720, 4,495 samples. Performance FAIL, 3,367 frames above 33 ms, median 49.73 ms, p95 84.02 ms. Worst 147.5 ms near (1582, 1463), including 91.68 ms scripts and 48.22 ms physics scripts. Km 9 to 10 averaged 67.9 ms.
+
+**Limits.** A scripted path with a seated pilot isolates streaming and rendering. It does not test manual flight physics, multiplayer or speaker output. Instrumented timings are for comparisons under the same conditions.
+
+**Backlog.** Investigate that stretch against a chase-camera run. The separate 66-minute play report's 1,688 ms stationary pause remains unexplained.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68502,6 +68513,7 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 - (2026-12-13, to the PC's chat) On the android band, "the robot band should not be polyester, they should be their own thing with the tracks we just discussed" and "how about The Andy's". On the country rotation, "also uneasy brew is on the wrong channel, it belongs on the country channel".
 - (2026-12-13, to the PC's chat) "idle process should be the title screen music"
 - (2026-12-13, to the PC's chat) "can we get an overhaul on the cinematic camera?  some of the angles hang around so long the player can move out of view, and some of the views are obsucred by doors or helicopter parts"
+- (2026-12-13, to the PC's chat) "I was also thinkin, it might be helpful to have a test thats just flying in the helicopter following the ring road, could test several things at once potentially?"
 
 ## Questions for walaby
 
