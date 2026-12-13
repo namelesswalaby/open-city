@@ -67601,6 +67601,17 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 
 **Backlog.** Use the existing queue and test gates. Record ordinary use, interruption and recovery when judging play.
 
+## Windows 278 (2026-12-13 08:41): The Andy's on Low Light and Uneasy Brew on Steel & Dust
+*Written by Codex, on the PC.*
+
+**Changed.** At walaby's request, the android band The Andy's plays Smoke Town (formerly Rounded Sub-Bass), Sodium Lights and Idle Process on Low Light. Polyester keeps Seven. Uneasy Brew moves to Steel & Dust with its existing gain. The original Claude Radio recordings and credits stay intact.
+
+**Verified.** Parsed the playlists and checked artist credits. FFprobe read all 15 files across Low Light (7 tracks, 26:17) and Steel & Dust (8 tracks, 27:08). Uneasy Brew appears once with its original Git blob and -1 dB adjustment.
+
+**Limits.** Metadata and file checks only. No live retune during play.
+
+**Backlog.** Check the credits on the HUD and the station change in the next listening pass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68446,6 +68457,7 @@ Iteration 663 had one slow, silent join on `base:region` (27.4 fps, a 2608 ms ga
 - (2026-12-11 13:45, to the PC's chat) **Wrecks do not stay while the police come down heavy.** "part of the problem is that destroyed vehicles are staying around. while it would be nice to keep them around, when the police is coming down heavy on you there's no choice but to clean up destroyed vehicles after a few minutes. in fact I think gta removes them as soon as they are out of the players sight most of the time." Written into item 483's second piece.
 - (2026-12-11 18:36, to the PC's chat) **The Star Trek V rule: "What does God need with a starship?"** Before any asset, sign, vehicle, UI element or mechanic is added, ask what the in-world actor or the player needs it for: cut what nobody in the city has a motive to build, buy or use; keep the absurd where asking shows a funny, greedy or bureaucratic 2030 reason for it; no vehicle or prop that is a dead shell. In full in `CLAUDE.md`, "What the game is". (It is why the prison's and the Directorate's billboards came out in Windows 230.)
 - (2026-12-13, to the PC's chat) **The What If Rule.** "well ill tell you whenever I boot up an open world game I get bored with whatever path a game is trying to put me on and I try to break it.  so maybe that should be the focus and let everything else come from that" See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
+- (2026-12-13, to the PC's chat) On the android band, "the robot band should not be polyester, they should be their own thing with the tracks we just discussed" and "how about The Andy's". On the country rotation, "also uneasy brew is on the wrong channel, it belongs on the country channel".
 
 ## Questions for walaby
 

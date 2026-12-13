@@ -55,7 +55,7 @@ the top holds for these three as well.
 
 # Low Light (100.7), and more for the other two
 
-A fourth station, made the same way: electronic, trip hop and a bossa nova (Rounded Sub-Bass,
+A fourth station, made the same way: electronic, trip hop and a bossa nova (Smoke Town,
 Uneasy Brew, Longing for Pistachios, Spy-film Tension, Spy Film Noir, Rio Afternoon),
 shuffled. Riff Machine gains That First Fall, Measured Rise and Neon Shadows (industrial);
 Steel & Dust gains Dus Counterline, Western Lead Guitar, Coffee Shop Country and Kangaroo,
@@ -84,6 +84,7 @@ mod's place can name any station the same way.
 # Current rotation
 
 The table below supersedes the earlier track lists. Times are for one full rotation.
+Uneasy Brew now plays on Steel & Dust. Smoke Town uses the original file rounded_sub_bass.mp3.
 
 | FM | Station | Tracks | Duration |
 |---|---|---:|---:|
@@ -91,10 +92,10 @@ The table below supersedes the earlier track lists. Times are for one full rotat
 | 90.7 | Small Hours | 3 | 9:20 |
 | 91.7 | namelesswalaby Radio | 3 | 14:54 |
 | 92.9 | Yard Echo | 4 | 14:56 |
-| 94.5 | Steel & Dust | 7 | 23:30 |
+| 94.5 | Steel & Dust | 8 | 27:08 |
 | 95.7 | Blue Current | 2 | 7:41 |
 | 98.3 | Riff Machine | 10 | 36:22 |
-| 100.7 | Low Light | 8 | 29:55 |
+| 100.7 | Low Light | 7 | 26:17 |
 | 101.9 | Breakline | 3 | 9:17 |
 | 105.9 | After Five | 9 | 30:47 |
 
@@ -107,7 +108,8 @@ checking that 107.3 is free.
 
 Claude wrote the original Claude Radio compositions. The new arrangements were
 made in Suno. The original programme remains intact on 103.5. In the game,
-Polyester plays Seven. STATIC plays Idle Process, Sodium Lights and
+Polyester plays math rock on Seven. The Andy's are an android band whose
+Low Light tracks are Smoke Town, Sodium Lights and Idle Process. STATIC plays
 Fries in the Bag (It's Over).
 Onomatopoeia plays Already Started, Five Is Plenty and Round Again (Not Really).
 Harbor Lights reworks Harbour Lights and Hallucinated Horns reworks Hallucinated

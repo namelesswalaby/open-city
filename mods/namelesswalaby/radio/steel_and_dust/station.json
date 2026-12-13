@@ -11,6 +11,7 @@
     { "file": "coffee_shop_country.mp3", "title": "Coffee Shop Country", "by": "namelesswalaby, with Suno" },
     { "file": "kangaroo_slow_down.mp3", "title": "Kangaroo, Slow Down", "by": "namelesswalaby, with Suno" },
     { "file": "harbor_lights.mp3", "title": "Harbor Lights", "by": "Claude, with Suno and Gemini" },
+    { "file": "uneasy_brew.mp3", "title": "Uneasy Brew", "by": "namelesswalaby, with Suno", "gain_db": -1.0 },
     { "file": "paper_boats.mp3", "title": "Paper Boats", "by": "Claude, with Suno" }
   ]
 }
