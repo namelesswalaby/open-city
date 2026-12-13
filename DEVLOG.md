@@ -67797,6 +67797,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Trace the km 13 frame spike.
 
+## Windows 291 (2026-12-13 11:23): Print helicopter spike reports after the flight
+*Written by Codex, on the PC.*
+
+**Changed.** A slow console write could trigger the next SPIKE and keep the benchmark reporting its own cost. Batch the lines after timing stops. CSV stays live. Same 25 ms reporting and 33 ms failure thresholds.
+
+**Verified.** All 162 script frames over 20 ms in the original km 13 followed a reportable frame. A timed probe alternating console output over 250 m stretches caught four writes above 40 ms there, followed by 82–109 ms script times. CSV writes under 0.2 ms. Load 389, exit 0. Clear D3D12 chase lap 16,894 m, 12,638 frames, all 118 SPIKE lines printed. Km 13 averaged 16.75 ms against 89.28 originally, 3 over budget against 163. Peak script time there 4.33 ms.
+
+**Limits.** Still FAIL, 39 frames over 33 ms. Different runs and ramp layouts. This removes measurement overhead, with no change to play. A crash before the report loses the buffered lines.
+
+**Backlog.** Worst 106.89 ms at 7,591 m as a train came into range, 93.1 ms before main in physics. Worst in km 13 now 49.41 ms including 31 ms drawing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

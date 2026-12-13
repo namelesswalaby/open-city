@@ -99,7 +99,7 @@ var _prev_step := 0
 var _prev_bake := [0, 0.0]
 var _t0 := 0
 var _rows: Array = []               # [place, leg, height, total ms]
-var _spikes := 0
+var _spike_lines := PackedStringArray()
 var _over := 0
 var _faulted := false
 var _prio: Array = []               # marks at priority 1 and 999999: what runs after every priority-0 node
@@ -572,9 +572,8 @@ func _process(_delta: float) -> void:
 		puts, far, nodes, city_ms, weather_ms, bake_pieces, bake_ms, subs.replace(",", ";"), " ".join(events).replace(",", ";")] + extra)
 	_rows.append([place, leg, up, float(f["total"])])
 	if float(f["total"]) > SPIKE_MS:
-		_spikes += 1
 		_over += 1 if float(f["total"]) > LIMIT_MS else 0
-		print("SPIKE %s %s (%.0f m/s, %.0f m up): %s; the city's own step %.1f ms, the weather keeper's %.1f ms; the idle bake %d pieces in %.1f ms; the city: %s, %d waiting, %d middle tiles put in, far view %.1f ms, %+d nodes; events: %s; by subtree (ms over 2): %s" % [
+		_spike_lines.append("SPIKE %s %s (%.0f m/s, %.0f m up): %s; the city's own step %.1f ms, the weather keeper's %.1f ms; the idle bake %d pieces in %.1f ms; the city: %s, %d waiting, %d middle tiles put in, far view %.1f ms, %+d nodes; events: %s; by subtree (ms over 2): %s" % [
 			place, leg, speed, up, marks.told(f), city_ms, weather_ms, bake_pieces, bake_ms, ", ".join(did) if not did.is_empty() else "nothing", city._to_build.size(), puts, far, nodes,
 			", ".join(events) if not events.is_empty() else "none", subs if subs != "" else "none"])
 	_snap()
@@ -582,6 +581,11 @@ func _process(_delta: float) -> void:
 
 
 func _report() -> void:
+	# Console writes can stall long enough to trigger another SPIKE on the next frame.
+	var spikes := _spike_lines.size()
+	for i in range(0, spikes, 64):
+		print("\n".join(_spike_lines.slice(i, i + 64)))
+	_spike_lines.clear()
 	var by: Dictionary = {}
 	for r: Array in _rows:
 		for key in ["all", "at " + r[0], "%.0f m up" % r[2] if r[1].begins_with("climb") == false else "climbs"]:
@@ -601,6 +605,6 @@ func _report() -> void:
 	elif all.size() < (600 if only == "" else 60):
 		print("HELIFRAMES: FAIL (only %d frames logged)" % all.size())
 	elif _over > 0:
-		print("HELIFRAMES: FAIL (%d frames over %.0f ms in the flight, %d over %.0f ms; the SPIKE lines say what each held)" % [_over, LIMIT_MS, _spikes, SPIKE_MS])
+		print("HELIFRAMES: FAIL (%d frames over %.0f ms in the flight, %d over %.0f ms; the SPIKE lines say what each held)" % [_over, LIMIT_MS, spikes, SPIKE_MS])
 	else:
-		print("HELIFRAMES: PASS (no frame over %.0f ms in %d frames of the flight; %d over %.0f ms)" % [LIMIT_MS, all.size(), _spikes, SPIKE_MS])
+		print("HELIFRAMES: PASS (no frame over %.0f ms in %d frames of the flight; %d over %.0f ms)" % [LIMIT_MS, all.size(), spikes, SPIKE_MS])
