@@ -1,0 +1,71 @@
+{
+  "model": "damhead_glass_courtyard_home",
+  "file": "mods/base/models/damhead_glass_courtyard_home.glb",
+  "bytes": 98940,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.4,
+  "triangles": 1668,
+  "size_m": [
+    12.48,
+    11.16,
+    5.01
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "timber",
+    "tin_green",
+    "trim"
+  ],
+  "notes": "Damhead glass courtyard home: 12.0 x 10.0 m modernist U-shaped stone and glass pavilion on a 1.50 m hillside skirt, wrapping a sheltered open-sky courtyard facing the reservoir (+Z) under a flat dark-zinc roof with cedar pergola, 1.50 x 2.35 m rear arrival door, 2.40 x 2.40 m courtyard slider, 1.44 x 2.35 m east studio slider, west hearth, and east kitchen run. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_glass_courtyard_home",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1032,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "glass",
+        "trim",
+        "timber",
+        "roof",
+        "seam",
+        "tin_green",
+        "counter",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

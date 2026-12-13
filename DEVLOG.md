@@ -67416,6 +67416,17 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** Drive from town and turn back at the west end. Northeast K1, S2, D2 and A1 remain owed.
 
+## Windows 271 (2026-12-12 23:04): Seven walk-in buildings join the villa on Damhead's reservoir road
+*Written by Codex, on the PC.*
+
+**Changed.** On the east bank, the [flats, courtyard house and duplex](pictures/windows271/terrace.png) share Reservoir Terrace with the villa. The next block adds an inn, [restaurant](pictures/windows271/dining.png), spa and realty office. Diners walk around to the lake side. Deliveries use the kitchen door. The [street](pictures/windows271/waterfront.png) and water are unchanged. One new cell in the regenerated region.
+
+**Verified.** Seven Blender builds, 10,968 triangles including collision, 657,940 GLB bytes. Model holes passed on 14 parts. Load 389, exit 0. The first flats site failed four grade samples and both walks. Moved it 10 m inward and adjusted spacing to keep floors off the block edge. Nine routes both ways with a grounded player-sized capsule on the host (18 passes), then the same plus the existing villa on a connected guest (20 passes). Captured 12 D3D12 views. The only northeast report change was B1 counting three squares instead of two, none under roads.
+
+**Limits.** Ground floors only. No staffing, bookings, sales or resident schedules added. No frame-time comparison. Both peers warned about the existing mega_mart paint limit.
+
+**Backlog.** Remaining fit-out and resident access. R2 still flags (4050, -3250) and (7950, -4850). K1, S2, D2 and A1 remain owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".

@@ -250,7 +250,8 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               {"at": [22, 16], "block": "base:omni_mart_quarry_road"},
               # Upper Street, north of the lake road and west of the Damhead crossroads.
               {"at": [78, -53], "block": "base:damhead_upper"},
-              {"at": [75, -61], "block": "base:damhead_terrace"}]
+              {"at": [75, -61], "block": "base:damhead_terrace"},
+              {"at": [75, -60], "block": "base:damhead_promenade"}]
 # Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
 # map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
 # (base:home_plot, a garden square with nothing else on it) set on a square of open country beside

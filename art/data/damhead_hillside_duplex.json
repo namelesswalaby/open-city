@@ -1,0 +1,71 @@
+{
+  "model": "damhead_hillside_duplex",
+  "file": "mods/base/models/damhead_hillside_duplex.glb",
+  "bytes": 103628,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.38,
+  "triangles": 1752,
+  "size_m": [
+    12.44,
+    10.55,
+    9.15
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "render",
+    "roof",
+    "seam",
+    "siding",
+    "timber",
+    "trim"
+  ],
+  "notes": "Damhead hillside duplex: 12.0 x 9.0 m twin-gable stone and lime-render duplex on a 1.50 m foundation skirt, two independent reservoir-facing residences separated by a stone party wall and shared chimney, 0.95 m front timber view deck with privacy screen, four open doors (two front 1.44 x 2.30 m, two rear 1.40 x 2.28 m), outer kitchen runs, and party-wall hearths. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_hillside_duplex",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1104,
+      "roles": [
+        "footing",
+        "floor",
+        "timber",
+        "siding",
+        "render",
+        "concrete",
+        "glass",
+        "trim",
+        "roof",
+        "seam",
+        "counter",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

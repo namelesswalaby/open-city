@@ -1,0 +1,73 @@
+{
+  "model": "damhead_fine_dining_terrace",
+  "file": "mods/base/models/damhead_fine_dining_terrace.glb",
+  "bytes": 94824,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.39,
+  "triangles": 1560,
+  "size_m": [
+    13.44,
+    10.68,
+    6.53
+  ],
+  "roles": [
+    "barrel",
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "trim"
+  ],
+  "notes": "Damhead fine dining terrace: 13.0 x 10.0 m stone, dark-steel and cedar pavilion on a 1.50 m hillside skirt with raised glazed clerestory roof monitor, 2.40 m-deep pergola reservoir-view terrace (+Z), 1.80 m terrace entry, 1.60 x 2.38 m host door, 2.40 x 2.40 m dining-to-terrace slider, 1.38 x 2.28 m rear kitchen service door, open show-kitchen pass, wine wall, and unbaked dining zones. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_fine_dining_terrace",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1044,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "glass",
+        "trim",
+        "steel",
+        "roof",
+        "timber",
+        "seam",
+        "counter",
+        "barrel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

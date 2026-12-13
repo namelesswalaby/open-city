@@ -1,0 +1,71 @@
+{
+  "model": "damhead_realty_office",
+  "file": "mods/base/models/damhead_realty_office.glb",
+  "bytes": 75064,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.52,
+  "triangles": 1212,
+  "size_m": [
+    8.16,
+    9.275,
+    5.75
+  ],
+  "roles": [
+    "concrete",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "siding",
+    "timber",
+    "tin_blue",
+    "tin_green",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Damhead realty office: 8.0 x 8.0 m dressed ashlar stone showroom on a 1.50 m skirt with raised parapet, central skylight roof lantern, 0.48 m projecting bronze showcase bay with blank backlit listing frames, 1.44 x 2.30 m front entrance, 1.36 x 2.28 m rear staff door, central reservoir contour-model table, agent consultation desk, and east plan chest. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_realty_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 816,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "concrete",
+        "roof",
+        "trim",
+        "glass",
+        "tin_yellow",
+        "lamp",
+        "timber",
+        "tin_blue",
+        "tin_green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

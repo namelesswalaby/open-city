@@ -1,0 +1,71 @@
+{
+  "model": "damhead_spa",
+  "file": "mods/base/models/damhead_spa.glb",
+  "bytes": 83356,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.6,
+  "triangles": 1368,
+  "size_m": [
+    12.44,
+    11.495,
+    6.405
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "siding",
+    "timber",
+    "tin_blue",
+    "tin_green",
+    "trim"
+  ],
+  "notes": "Damhead hillside thermal spa: 12.0 x 10.0 m pale limestone and vertical slatted-cedar pavilion on a 1.50 m skirt with soaring monopitch roof toward the reservoir (+Z), 1.44 x 2.30 m rear arrival door, reception/robe counter, walk-in cedar sauna room (1.34 x 2.25 m door), stone-coped thermal soaking basin, and 1.60 x 2.35 m reservoir terrace door. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_spa",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 900,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "timber",
+        "glass",
+        "trim",
+        "roof",
+        "counter",
+        "tin_green",
+        "concrete",
+        "tin_blue",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

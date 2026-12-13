@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
@@ -6,6 +6,10 @@
 
 [ext_resource type="PackedScene" path="res://mods/base/models/tree_pine.glb" id="pine"]
 [ext_resource type="PackedScene" path="res://mods/base/models/tree_oak.glb" id="oak"]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_penthouse_flats.glb" id="Flats"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_glass_courtyard_home.glb" id="Court"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex.glb" id="Duplex"]
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.65, 0.61, 0.55, 1)
@@ -23,7 +27,7 @@ size = Vector3(1.05, 0.18, 3.6)
 script = ExtResource("block")
 title = "Damhead, Reservoir Terrace"
 ground_color = Color(0.37, 0.43, 0.28, 1)
-more = {"pavement_ring": false, "roads": false, "paint": [{"pos": [36.25, 0, 3.2], "size": [6.5, 0, 3.6], "color": "#a69c8c"}, {"pos": [37.0, 0, 0.1], "size": [5.0, 0, 2.6], "color": "#938b80"}, {"pos": [21.6, 0, 3.4], "size": [6, 0, 1.6], "color": "#b7ab91"}, {"pos": [17.6, 0, 3.4], "size": [3.5, 0, 4.2], "color": "#a09685"}]}
+more = {"pavement_ring": false, "roads": false, "paint": [{"pos": [36.25, 0, 3.2], "size": [6.5, 0, 3.6], "color": "#a69c8c"}, {"pos": [37.0, 0, 0.1], "size": [5.0, 0, 2.6], "color": "#938b80"}, {"pos": [21.6, 0, 3.4], "size": [6, 0, 1.6], "color": "#b7ab91"}, {"pos": [17.6, 0, 3.4], "size": [3.5, 0, 4.2], "color": "#a09685"}, {"pos": [36, 0, -31], "size": [6, 0, 3.6], "color": "#ac9f89"}, {"pos": [22, 0, -31], "size": [4.2, 0, 3.4], "color": "#ac9f89"}, {"pos": [36, 0, -15], "size": [6, 0, 3.6], "color": "#ac9f89"}, {"pos": [22, 0, -15], "size": [4.2, 0, 5], "color": "#ac9f89"}, {"pos": [36, 0, 21], "size": [6, 0, 3.6], "color": "#ac9f89"}, {"pos": [36, 0, 27], "size": [6, 0, 3.6], "color": "#ac9f89"}, {"pos": [22, 0, 21], "size": [3.1, 0, 2.3], "color": "#ac9f89"}, {"pos": [22, 0, 27], "size": [3.1, 0, 2.3], "color": "#ac9f89"}]}
 
 [node name="Villa" type="Node3D" parent="."]
 position = Vector3(29, 0.095, 0)
@@ -71,52 +75,211 @@ rotation = Vector3(0, 0, 0.119)
 mesh = SubResource("apron")
 metadata/pad = false
 
-[node name="Oak0" parent="." instance=ExtResource("oak")]
-position = Vector3(37, -0.18, -7)
-rotation = Vector3(0, 0.00, 0)
+
+[node name="Flats" type="Node3D" parent="."]
+position = Vector3(29, 0.095, -31)
+rotation = Vector3(0, -1.5707963, 0)
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/walk_in = true
+
+[node name="Model" parent="Flats" instance=ExtResource("Flats")]
+
+[node name="Light0" type="OmniLight3D" parent="Flats"]
+position = Vector3(0.0, 3.08, 2.8)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="Light1" type="OmniLight3D" parent="Flats"]
+position = Vector3(0.0, 3.08, -2.4)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="FlatsDrive0" type="MeshInstance3D" parent="."]
+position = Vector3(43.5, -0.045, -31)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("drive")
 metadata/pad = false
 
-[node name="Pine1" parent="." instance=ExtResource("pine")]
-position = Vector3(33, -0.18, 10)
+[node name="FlatsLower0" type="MeshInstance3D" parent="."]
+position = Vector3(39.5, -0.065, -31)
+rotation = Vector3(0, 0, 0.291)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="FlatsUpper0" type="MeshInstance3D" parent="."]
+position = Vector3(40.5, -0.069, -31)
+rotation = Vector3(0, 0, 0.119)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="Court" type="Node3D" parent="."]
+position = Vector3(29, 0.095, -15)
+rotation = Vector3(0, -1.5707963, 0)
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/walk_in = true
+
+[node name="Model" parent="Court" instance=ExtResource("Court")]
+
+[node name="Light0" type="OmniLight3D" parent="Court"]
+position = Vector3(0.0, 2.98, -2.4)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="Light2" type="OmniLight3D" parent="Court"]
+position = Vector3(4.15, 2.98, 1.6)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="CourtDrive0" type="MeshInstance3D" parent="."]
+position = Vector3(43.5, -0.045, -15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("drive")
+metadata/pad = false
+
+[node name="CourtLower0" type="MeshInstance3D" parent="."]
+position = Vector3(39.5, -0.065, -15)
+rotation = Vector3(0, 0, 0.291)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="CourtUpper0" type="MeshInstance3D" parent="."]
+position = Vector3(40.5, -0.069, -15)
+rotation = Vector3(0, 0, 0.119)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="Duplex" type="Node3D" parent="."]
+position = Vector3(29, 0.095, 24)
+rotation = Vector3(0, -1.5707963, 0)
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/walk_in = true
+
+[node name="Model" parent="Duplex" instance=ExtResource("Duplex")]
+
+[node name="Light0" type="OmniLight3D" parent="Duplex"]
+position = Vector3(-3.0, 2.95, 1.6)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="Light2" type="OmniLight3D" parent="Duplex"]
+position = Vector3(3.0, 2.95, 1.6)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.1
+
+[node name="DuplexDrive0" type="MeshInstance3D" parent="."]
+position = Vector3(43.5, -0.045, 21)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("drive")
+metadata/pad = false
+
+[node name="DuplexLower0" type="MeshInstance3D" parent="."]
+position = Vector3(39.5, -0.065, 21)
+rotation = Vector3(0, 0, 0.291)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="DuplexUpper0" type="MeshInstance3D" parent="."]
+position = Vector3(40.5, -0.069, 21)
+rotation = Vector3(0, 0, 0.119)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="DuplexDrive1" type="MeshInstance3D" parent="."]
+position = Vector3(43.5, -0.045, 27)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("drive")
+metadata/pad = false
+
+[node name="DuplexLower1" type="MeshInstance3D" parent="."]
+position = Vector3(39.5, -0.065, 27)
+rotation = Vector3(0, 0, 0.291)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="DuplexUpper1" type="MeshInstance3D" parent="."]
+position = Vector3(40.5, -0.069, 27)
+rotation = Vector3(0, 0, 0.119)
+mesh = SubResource("apron")
+metadata/pad = false
+
+[node name="oak0" parent="." instance=ExtResource("oak")]
+position = Vector3(36, -0.18, -7.6)
+rotation = Vector3(0, 0.0, 0)
+metadata/pad = false
+
+[node name="pine1" parent="." instance=ExtResource("pine")]
+position = Vector3(35, -0.18, 11)
 rotation = Vector3(0, 0.71, 0)
 metadata/pad = false
 
-[node name="Pine2" parent="." instance=ExtResource("pine")]
-position = Vector3(28, -0.18, 12)
+[node name="pine2" parent="." instance=ExtResource("pine")]
+position = Vector3(28, -0.18, 13)
 rotation = Vector3(0, 1.42, 0)
 metadata/pad = false
 
-[node name="Oak3" parent="." instance=ExtResource("oak")]
+[node name="oak3" parent="." instance=ExtResource("oak")]
 position = Vector3(20, -0.18, 13)
 rotation = Vector3(0, 2.13, 0)
 metadata/pad = false
 
-[node name="Pine4" parent="." instance=ExtResource("pine")]
+[node name="pine4" parent="." instance=ExtResource("pine")]
 position = Vector3(15, -0.18, -12)
 rotation = Vector3(0, 2.84, 0)
 metadata/pad = false
 
-[node name="Pine5" parent="." instance=ExtResource("pine")]
+[node name="pine5" parent="." instance=ExtResource("pine")]
 position = Vector3(11, -0.18, -14)
 rotation = Vector3(0, 3.55, 0)
 metadata/pad = false
 
-[node name="Oak6" parent="." instance=ExtResource("oak")]
+[node name="oak6" parent="." instance=ExtResource("oak")]
 position = Vector3(-4, -0.18, 16)
 rotation = Vector3(0, 4.26, 0)
 metadata/pad = false
 
-[node name="Pine7" parent="." instance=ExtResource("pine")]
+[node name="pine7" parent="." instance=ExtResource("pine")]
 position = Vector3(-19, -0.18, -19)
 rotation = Vector3(0, 4.97, 0)
 metadata/pad = false
 
-[node name="Pine8" parent="." instance=ExtResource("pine")]
+[node name="pine8" parent="." instance=ExtResource("pine")]
 position = Vector3(-15, -0.18, 22)
 rotation = Vector3(0, 5.68, 0)
 metadata/pad = false
 
-[node name="Oak9" parent="." instance=ExtResource("oak")]
+[node name="oak9" parent="." instance=ExtResource("oak")]
 position = Vector3(-31, -0.18, -27)
 rotation = Vector3(0, 6.39, 0)
+metadata/pad = false
+
+[node name="pine10" parent="." instance=ExtResource("pine")]
+position = Vector3(37, -0.18, -41)
+rotation = Vector3(0, 7.1, 0)
+metadata/pad = false
+
+[node name="pine11" parent="." instance=ExtResource("pine")]
+position = Vector3(17, -0.18, -34)
+rotation = Vector3(0, 7.81, 0)
+metadata/pad = false
+
+[node name="oak12" parent="." instance=ExtResource("oak")]
+position = Vector3(24, -0.18, 38)
+rotation = Vector3(0, 8.52, 0)
+metadata/pad = false
+
+[node name="pine13" parent="." instance=ExtResource("pine")]
+position = Vector3(11, -0.18, 36)
+rotation = Vector3(0, 9.23, 0)
 metadata/pad = false

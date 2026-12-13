@@ -1,0 +1,72 @@
+{
+  "model": "damhead_penthouse_flats",
+  "file": "mods/base/models/damhead_penthouse_flats.glb",
+  "bytes": 93496,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.36,
+  "triangles": 1572,
+  "size_m": [
+    13.28,
+    11.59,
+    10.97
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Damhead penthouse flats: 13.0 x 10.0 m three-storey stone, glass and dark-zinc block on a 1.50 m hillside skirt, walkable concierge lobby with 1.70 x 2.40 m front entrance, 1.44 x 2.30 m rear resident door, concierge desk, brass mailboxes, closed twin-lift core, cantilevered 0.85 m second-storey balconies, and setback glazed penthouse crown. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_penthouse_flats",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1056,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "glass",
+        "trim",
+        "timber",
+        "roof",
+        "concrete",
+        "counter",
+        "tin_yellow",
+        "steel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}
