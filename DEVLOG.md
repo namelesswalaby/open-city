@@ -67283,7 +67283,20 @@ matches its audio files. Headless Godot found ten stations in the music mod,
 neither retired station, and nonzero audio halfway through each of the nineteen
 added or moved tracks. No multiplayer or vehicle synchronization test.
 
+## Windows 263 (2026-12-12 19:31): two summits above the north shore of Damhead reservoir
+*Written by Codex, on the PC.*
+
+**Changed.** First terrain pass in country_north_east. A saddle joins a western top at 231.8 m to an eastern one at 275.6 m. The new rise fades out before the reservoir rim and surrounding roads. The water stays at 30 m.
+
+**Verified.** Regenerated the region from make_region.py. Compared all 42,420 corner heights. Only 348 rose, within x 4950 to 7750 and z -7850 to -6750. All other map data matched. After a sandbox cache write failure, the normal load exited 0 without errors, 388 DUMP lines (311 fixed and 76 roaming, within item 482's gate). Haze passed all eight headless checks including 162,792 far edges. Took the section picture and three Direct3D 12 ridge views. See pictures/windows263.
+
+**Still open.** R1, R3, B1, S1, D1 and P1 passed here. The full section still fails R2 at the same two junctions (41, -32) and (80, -48). K1, S2, D2 and A1 are owed. No guest flight or drive tested.
+
+**Backlog.** The trees and ground haze obscure the panorama at the crest. Check distant visibility before siting overlooks. The town slopes and western highway remain separate work.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on the region sketch, walaby: "the red circles are where the highest elevation shoudl be." Damhead overlooks the region. Blue marks town extents. The western line is a proposed highway serving scattered rural homes and small clusters.
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.
 

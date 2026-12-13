@@ -827,6 +827,19 @@ def turned(d, angle):
     """d turned to the right by angle."""
     r = right_of(d)
     return (d[0] * math.cos(angle) + r[0] * math.sin(angle), d[1] * math.cos(angle) + r[1] * math.sin(angle))
+def damhead_ridge(x, z):
+    """A high back to the north shore. Stop short of the rim and the three country roads."""
+    if not (4850 < x < 7850 and -7950 < z < -6650):
+        return 0.0
+    # The crest bends inland at the saddle. The eastern spur faces Upper Street.
+    crest = -7300 + 95 * math.sin((x - 6000) / 300)
+    across = smooth(-7950, crest, z) * (1 - smooth(crest, -6650, z))
+    along = smooth(4850, 5650, x) * (1 - smooth(7090, 7850, x))
+    west = 64 * math.exp(-((x - 5630) / 365) ** 2)
+    east = 105 * math.exp(-((x - 6940) / 440) ** 2)
+    return (71 + west + east) * across * along
+
+
 def smooth(a, b, v):
     t = min(1.0, max(0.0, (v - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -1521,6 +1534,7 @@ def build():
         h = PLAIN + roll * (2.2 * math.sin(x / 830.0 + 1.3) * math.cos(z / 1110.0 - 0.4) + 1.6 * math.sin((x + z) / 1700.0) + 2.0)
         for hx, hz, top, wide in HILLS:
             h += top * math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * wide * wide))
+        h += damhead_ridge(x, z)
         d, name = river_near.nearest(p)
         if name is not None and h > BANK:
             h = BANK + (h - BANK) * smooth(RIVER_REACH, VALLEY[name], d)
