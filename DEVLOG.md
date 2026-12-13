@@ -67775,6 +67775,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** East–West and Quarry Road still fail R3.
 
+## Windows 289 (2026-12-13 11:09): Bring the East–West ramps into the ring before the bridge
+*Written by Codex, on the PC.*
+
+**Changed.** Eased the ring approach and both slips. Straightened the feeder's first 50 m after the aerial check showed a gap at its other end. Eight points changed, bridge untouched.
+
+**Verified.** Load 389, exit 0. R1 and R2 clear locally. R3 down to one outline fault in 1,081 records, at Quarry Road. Checked both ends from above in D3D12. The first picture run warned of one leaked object at exit, the final one exited cleanly.
+
+**Limits.** Dark join pavement and interrupted lane paint remain. No manual drive or guest.
+
+**Backlog.** Quarry Road at ring 144.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
