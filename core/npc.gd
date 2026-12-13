@@ -121,7 +121,11 @@ var _crowd: Dictionary = {}   # the data file's "crowd": how a fight seen, or a 
 var watching := 0.0           # seconds left standing to watch a fight (host only)
 var _watch_at := Vector3.ZERO
 var _call_in := -1.0          # seconds until their call to the police goes in (-1: no call; host only)
-var _call_about := 0          # the player the call is about
+var _call_started_us := 0
+var _call_about := 0:         # the player the call is about
+	set(value):
+		_call_about = value
+		_call_started_us = Time.get_ticks_usec()
 var called := false           # has called the police (host only; for tests)
 var reaction := ""            # how they last met a fight: "fled", "watched", "joined" (host only; for tests)
 ## Walked into by a player (item 214; mods/base/people/bumps.json, core/people.gd `bumps`). Host only.
@@ -210,6 +214,7 @@ var _help_friend := false        # host: helping one they know who was hurt (fri
 var _help_left := 0.0
 var friend_answer := ""          # host: how they last answered one they know being hurt (reactions.json "friend_hurt"; for checks)
 # A body found (docs/people.md Job 5; reactions.json "body_found"; tools/body_found.gd). Host only.
+var killed_at_us := 0
 var killed_by := 0               # host: the player who killed them (0: none, or a person: killed_by_who)
 var killed_by_who := 0           # host: the person who killed them
 var body_told := false           # host, a body: those near have been told it is lying there (once)
@@ -1060,7 +1065,7 @@ func _physics_process(delta: float) -> void:
 		_call_in -= delta
 		if _call_in < 0.0:
 			called = true
-			Hooks.emit("crowd_called", {"entity": self, "by": _call_about, "at": _watch_at})
+			Hooks.emit("crowd_called", {"entity": self, "by": _call_about, "at": _watch_at, "incident_us": _call_started_us})
 
 	# Moving much faster than our own pace means something hit or threw us.
 	var pace := run_pace() if scared > 0.0 or angry > 0.0 else walk_pace()
@@ -3226,6 +3231,7 @@ func _die(by: int, by_who: int = 0) -> void:
 	health = 0.0
 	_topple()
 	killed_by = by
+	killed_at_us = Time.get_ticks_usec()
 	killed_by_who = by_who
 	_quiet_since = Time.get_ticks_msec() / 1000.0
 	_found_end()
@@ -3363,7 +3369,7 @@ func _found_step(delta: float, flat: Vector3) -> bool:
 			if b.killed_by != 0:
 				_call_about = b.killed_by
 				_watch_at = b.global_position
-				Hooks.emit("crowd_called", {"entity": self, "by": b.killed_by, "at": b.global_position})
+				Hooks.emit("crowd_called", {"entity": self, "by": b.killed_by, "at": b.global_position, "incident_us": b.killed_at_us})
 	return true
 
 

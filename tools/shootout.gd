@@ -53,6 +53,7 @@ func run(m: Node) -> void:
 	await _part_s()
 	await _part_b()
 	await _part_c()
+	await _come_back()
 	_end()
 
 
@@ -273,6 +274,23 @@ func _part_c() -> void:
 		if n.process_physics_priority >= StepSystems.BASE - 10 and n.process_physics_priority < StepSystems.BASE + 20000:
 			banded += 1
 	_say(banded == 0, "every node has its own physics priority back after the look (%d left in a band)" % banded)
+
+
+func _come_back() -> void:
+	# Part B kept adding heat while dead. Let a witness finish calling after the click.
+	var incident := Time.get_ticks_usec()
+	cops._share_levels()
+	main.combat.ask_back.rpc_id(1)
+	for i in 120:
+		await get_tree().physics_frame
+		if not main.combat.is_dead(1):
+			break
+	_say(not main.combat.is_dead(1), "the player has come back")
+	_say(cops.level_of(1) == 0 and not Net.shared.get("heat", {}).has(1), "respawn clears both host and shared heat")
+	cops._called({"by": 1, "incident_us": incident})
+	_say(cops.level_of(1) == 0, "a late report from the previous life stays cleared")
+	cops._called({"by": 1, "incident_us": Time.get_ticks_usec()})
+	_say(cops.heat.has(1), "a new report still counts immediately")
 
 
 func _wait(s: float) -> void:

@@ -172,6 +172,7 @@ var _last_block: Dictionary = {}   # peer id -> when a roadblock was last put up
 var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold of them (host only)
 var _crime_at: Dictionary = {}
 var _last_crime: Dictionary = {}
+var _life_start_us := {}      # peer -> respawn time on the host, for delayed witness calls
 var _last_unit: Dictionary = {}    # peer id -> when a unit was last sent for them
 var _was_at: Dictionary = {}       # peer id -> where they were a step ago (their speed, as the host sees it)
 var moving: Dictionary = {}        # peer id -> their velocity on the flat, smoothed (as the host sees it; "ahead")
@@ -213,9 +214,14 @@ func _ready() -> void:
 		response.merge(files[id], true)
 	Hooks.on("player_left", func(info):
 		_forget(info.id)
+		_life_start_us.erase(info.id)
 		moving.erase(info.id)
 		_was_at.erase(info.id))
 	Hooks.on("player_killed", func(info): _forget(info.id))      # dying wipes the slate (the hold too: item 313)
+	Hooks.on("player_respawned", func(info):
+		_life_start_us[info.id] = Time.get_ticks_usec()
+		_forget(info.id)
+		_share_levels())
 	Hooks.on("npc_killed", func(info):
 		var who = info.get("entity")
 		if multiplayer.is_server() and who != null and who.has_meta("police_unit") and int(info.get("by", 0)) != 0:
@@ -300,6 +306,11 @@ var calls_ignored := OS.get_cmdline_user_args().has("--crowd-break=nocall")
 func _called(info: Dictionary) -> void:
 	var by := int(info.get("by", 0))
 	if not multiplayer.is_server() or by == 0 or calls_ignored or float(Rules.get_value("base:police", 1.0)) <= 0.0:
+		return
+	# A caller can finish dialling, or find a body, after the player comes back.
+	if _down(get_tree().current_scene, by):
+		return
+	if info.has("incident_us") and int(info.incident_us) < int(_life_start_us.get(by, 0)):
 		return
 	var least := float(response.get("called_heat", 1.0))
 	if least <= 0.0:

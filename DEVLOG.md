@@ -67294,6 +67294,17 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** The trees and ground haze obscure the panorama at the crest. Check distant visibility before siting overlooks. The town slopes and western highway remain separate work.
 
+## Windows 264 (2026-12-12 20:14): clear the wanted record at respawn and date delayed witness calls
+*Written by Codex, on the PC.*
+
+**Changed.** PC play fault in the Mac's police and witness scripts. The host clears the returning player's record again, shares it immediately and ignores calls from before their return. A body report uses the time of death.
+
+**Verified.** Load exited 0 with 389 DUMP lines and no errors. Click return cleared host and shared heat. Disabling the respawn hook broke both clearance checks. A second local client saw wanted text, lost it on automatic return and saw it again for a new report. The host ignored a call while dead and a stale report after return. The crowd check passed.
+
+**Limits.** The full shootout check remains red on loose parts (30 against 24), already listed in STATUS. Its respawn checks all passed. Guest test used loopback.
+
+**Backlog.** Keep the loose-parts cap failure open. Check late reports over an internet connection.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on the region sketch, walaby: "the red circles are where the highest elevation shoudl be." Damhead overlooks the region. Blue marks town extents. The western line is a proposed highway serving scattered rural homes and small clusters.
