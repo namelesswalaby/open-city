@@ -24,6 +24,14 @@ game's own music is on it, so that the rest of the dial is yours:
 - The example mod has the smallest station there can be, `mods/example/radio/open_frequency/`
   (Open Frequency, 88.1): one spoken notice and a `station.json`. Copy it to start your own.
 
+## What drivers see
+
+The driving HUD shows the station, track title and artist on separate lines.
+Put the artist credit in each track's `by` field. An empty credit hides the row.
+For a station badge, place a small square `logo.svg` beside `station.json`.
+It appears at 26 HUD pixels, so use simple shapes. Without a badge the name
+gets the space. Restart the game after changing the badge.
+
 ## The quickest way to make a station
 
 1. Make a folder here, for example `my_station/`.

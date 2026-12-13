@@ -31,7 +31,7 @@ extends Node
 ## For script mods and tests, through get_tree().current_scene.drive_hud:
 ##     drive_hud.panel       the HUD itself (a PanelContainer named "DrivingHud"), null when not driving
 ##     drive_hud.read        what it shows: {speed (in its units), units, speed_ms, needle (0..1),
-##                           gear ("" none), health (0..1), warn ("", "smoke", "fire"), hand, station, song, key}
+##                           gear ("" none), health (0..1), warn ("", "smoke", "fire"), hand, station, song, artist, key}
 ##     drive_hud.units()     "km/h" or "mph" as chosen now
 
 const Ui := preload("res://core/ui.gd")
@@ -65,6 +65,10 @@ var _warn: Label
 var _hand: Label
 var _radio: Label
 var _song: Label
+var _artist: Label
+var _badge: TextureRect
+var _badge_station := ""
+var _station_art := {}
 var _key_box: HBoxContainer
 var _key_for := ""                  # the markup the key box was drawn for
 var _rev := {}                      # the gearbox's state for the car shown (CarSound.rev)
@@ -212,19 +216,31 @@ func _make(car: Node) -> void:
 	_key_box = HBoxContainer.new()
 	_key_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_key_for = ""
-	_radio = Ui.label("", Ui.SMALL, _colour("dim"))
-	_radio.clip_text = true
-	_radio.custom_minimum_size.x = float(ns[0]) - 50.0
-	rrow.add_child(_key_box)
+	_badge_station = ""
+	_badge = TextureRect.new()
+	_badge.custom_minimum_size = Vector2(26, 26)
+	_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_badge.hide()
+	_radio = Ui.label("", Ui.SMALL, _colour("text"))
+	_radio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_radio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_key_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rrow.add_child(_badge)
 	rrow.add_child(_radio)
-	_song = Ui.label("", Ui.SMALL, _colour("dim"))
-	_song.clip_text = true
-	_song.custom_minimum_size.x = float(ns[0])
-	var radio_on: bool = _on("radio") and car.get("has_radio") != false and main.get("radio") != null and main.radio.enabled()
-	rrow.visible = radio_on
-	_song.visible = radio_on
-	stack.add_child(rrow)
-	stack.add_child(_song)
+	rrow.add_child(_key_box)
+	_song = Ui.label("", Ui.SIZE, _colour("text"))
+	_artist = Ui.label("", Ui.SMALL, _colour("text").lerp(_colour("dim"), 0.5))
+	var radio_rows := VBoxContainer.new()
+	radio_rows.add_theme_constant_override("separation", 2)
+	radio_rows.custom_minimum_size.x = maxf(float(ns[0]), 228.0)
+	for label: Label in [_radio, _song, _artist]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	radio_rows.add_child(rrow)
+	radio_rows.add_child(_song)
+	radio_rows.add_child(_artist)
+	radio_rows.visible = _on("radio") and car.get("has_radio") != false and main.get("radio") != null and main.radio.enabled()
+	stack.add_child(radio_rows)
 	Ui.hush(panel)
 	main.vehicle_band.add_child(panel)      # in the band above the bottom row, beside the flying instruments
 	stats["made"] += 1
@@ -286,16 +302,20 @@ func _refresh(car: Node, delta: float) -> void:
 	var hand: bool = maxf(float(car.get("in_hand")), 0.0 if multiplayer.is_server() else float(car.get("_want_hand"))) > 0.5
 	var station := ""
 	var song := ""
+	var artist := ""
+	var tuned := ""
 	if main.get("radio") != null:
 		var id: String = main.radio.station_of(car)
 		if id != "":
+			tuned = id
 			station = str(main.radio.stations[id].get("name", id))
 			var on: Dictionary = main.radio.what_is_on(id)
 			if not on.is_empty():
-				song = str(on["title"]) + ((", " + str(on["by"])) if str(on["by"]) != "" else "")
+				song = str(on["title"])
+				artist = str(on.get("by", "")).strip_edges()
 	var key := radio_key()
 	read = {"speed": shown, "units": u, "speed_ms": ms, "needle": clampf(ms / _top_ms, 0.0, 1.0), "gear": gear,
-		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "key": key}
+		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "artist": artist, "key": key}
 	# Put it on the screen.
 	_speed.text = "%d" % roundi(shown)
 	_unit.text = u
@@ -309,6 +329,13 @@ func _refresh(car: Node, delta: float) -> void:
 	_hand.add_theme_color_override("font_color", _colour("hand_on" if hand else "hand_off"))
 	_radio.text = station if station != "" else str(conf["words"]["radio_off"])
 	_song.text = song
+	_song.visible = not song.is_empty()
+	_artist.text = artist
+	_artist.visible = not artist.is_empty()
+	if tuned != _badge_station:
+		_badge_station = tuned
+		_badge.texture = _station_logo(tuned)
+		_badge.visible = _badge.texture != null
 	if key != _key_for:
 		_key_for = key
 		for c in _key_box.get_children():
@@ -337,3 +364,18 @@ func _bar_seen(health: float, warn: String, delta: float) -> void:
 	if _health_row != null:
 		_health_row.modulate.a = bar_shown
 		_health_row.visible = _on("health") and bar_shown > 0.0
+
+## Optional artwork beside station.json. Cache misses too, so changing songs
+## or vehicles never reopens an unchanged station's file.
+func _station_logo(id: String) -> Texture2D:
+	if id.is_empty():
+		return null
+	if not _station_art.has(id):
+		_station_art[id] = null
+		var dir := str(main.radio.stations[id].get("dir", ""))
+		var path := dir.path_join("logo.svg")
+		if not dir.is_empty() and FileAccess.file_exists(path):
+			var image := Image.new()
+			if image.load_svg_from_string(FileAccess.get_file_as_string(path)) == OK:
+				_station_art[id] = ImageTexture.create_from_image(image)
+	return _station_art[id]

@@ -67394,6 +67394,17 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** Check the outgoing far pieces and a climb through cloud. Prioritise outside the ring before tuning downtown.
 
+## Windows 269 (2026-12-12 22:10): Give radio artists their own line and Low Light its first badge
+*Written by Codex, on the PC.*
+
+**Change.** Driving HUD only. Show station, title and artist separately, wrapping long text and dropping empty lines. Optional logo.svg beside station.json is cached per station. Low Light is the trial. The HUD readout now returns the title in song and the credit in artist. Audio and playlists unchanged.
+
+**Verified.** Load 389, exit 0. Host drivehud passed all 14 verdicts, including keyboard and pad prompts. A headless helicopter HUD fixture checked 124 entries across 12 station files, presence and absence of artwork, the off state and long strings wrapping to two and three lines. No failures.
+
+**Limits.** No live guest or widescreen visual verdict. Only Low Light has a badge.
+
+**Backlog.** Judge the new width alongside the flying instruments and check readability in daylight before adding more station art.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on the flight report, walaby: "we're going to change the city map completely once we're done with the stuff outside the donut". Keep the data and defer city-specific tuning.
