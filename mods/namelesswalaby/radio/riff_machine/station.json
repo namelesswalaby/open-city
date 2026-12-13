@@ -1,7 +1,7 @@
 {
   "name": "Riff Machine",
   "dial": 98.3,
-  "about": "Metal, rock and industrial made by machine: songs generated with Suno from guitar riffs namelesswalaby wrote.",
+  "about": "Rock, metal, industrial, new wave and progressive rock featuring Polyester.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
@@ -12,6 +12,8 @@
     { "file": "came_up_wrong.mp3", "title": "Came Up Wrong", "by": "namelesswalaby, with Suno" },
     { "file": "that_first_fall.mp3", "title": "That First Fall", "by": "namelesswalaby, with Suno" },
     { "file": "measured_rise.mp3", "title": "Measured Rise", "by": "namelesswalaby, with Suno" },
-    { "file": "neon_shadows.mp3", "title": "Neon Shadows", "by": "namelesswalaby, with Suno" }
+    { "file": "neon_shadows.mp3", "title": "Neon Shadows", "by": "namelesswalaby, with Suno" },
+    { "file": "overpass.mp3", "title": "Overpass", "by": "Claude, with Suno" },
+    { "file": "seven.mp3", "title": "Seven", "by": "Polyester" }
   ]
 }

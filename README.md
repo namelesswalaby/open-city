@@ -47,14 +47,18 @@ on the in-game desktop, or choose **Multiplayer** inside **Open City.exe**.
 
 ### On the radio
 
-Tune in to **Bossa Azul** (89.9) for bossa nova, **Steel & Dust** (94.5) for country,
-**Riff Machine** (98.3) for heavy guitars or **Low Light** (100.7) for trip hop.
-**Yard Echo** (92.9) plays reggae and dub. Hear Onomatopoeia on **After Five** (105.9)
-for jazz fusion, or tune to **Breakline** (101.9) for jungle. The dial also includes
-**Small Hours** (90.7) for chamber music, **Blue Current** (95.7) for electric blues,
-**Brass Circuit** (97.5) for Afrobeat and **Pulse Width** (107.3) for chiptune.
 **namelesswalaby Radio** (91.7) plays the creator's own recordings. **Claude Radio** (103.5)
-mixes music with stories about making the game. Listen for *Laid-back Lounge* on the underground platforms.
+mixes original music with stories about making the game.
+
+- **Bossa Azul** (89.9) plays bossa nova and Latin jazz on the dial, in the pub and on metro platforms.
+- **Small Hours** (90.7) plays piano, chamber music and film scores.
+- **Yard Echo** (92.9) plays reggae, dub and rocksteady.
+- **Steel & Dust** (94.5) plays country, folk and Americana.
+- **Blue Current** (95.7) plays blues and roots.
+- **Riff Machine** (98.3) plays rock, metal and new wave. Listen for Polyester's *Seven*.
+- **Low Light** (100.7) plays trip hop, ambient and downtempo music, including STATIC.
+- **Breakline** (101.9) plays jungle, drum and bass and house.
+- **After Five** (105.9) plays jazz, funk, soul and Afrobeat. Listen for Onomatopoeia.
 
 ## Controls
 

@@ -67269,6 +67269,20 @@ Iteration 655's backlog: a car on 89.9 passing the pub plays the same song from 
 
 **Backlog.** (a) walaby to drive past the pub and stand on a platform with 89.9 on and off. (b) A check that sits in a real car for A8, if the tools/radio.gd car set-up is worth sharing.
 
+## Mac radio (2026-12-12 19:30): eighteen approved arrangements on nine genre stations
+
+After Five takes Hallucinated Horns from Brass Circuit. Pulse Width and its demo
+are kept off the dial together. The new tracks include Seven by Polyester,
+Sodium Lights and Idle Process by STATIC and Round Again by Onomatopoeia.
+The original Claude Radio and namelesswalaby Radio recordings are unchanged.
+The music mod README lists the new rotation times.
+
+**Verified.** All eighteen MP3s decoded in full with FFmpeg and matched the source
+durations. Sea Wall and Temperature Zero gain 1.5 dB at playback. Each manifest
+matches its audio files. Headless Godot found ten stations in the music mod,
+neither retired station, and nonzero audio halfway through each of the nineteen
+added or moved tracks. No multiplayer or vehicle synchronization test.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on preserving the build log after the radio team uses it, walaby: "realistically the devlog can prob be archived once the radio recordings are made from it". Keep source references available. No cutoff set yet.

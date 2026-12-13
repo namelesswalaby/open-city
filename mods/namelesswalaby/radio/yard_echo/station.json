@@ -1,11 +1,13 @@
 {
   "name": "Yard Echo",
   "dial": 92.9,
-  "about": "Reggae and dub.",
+  "about": "Reggae, dub and rocksteady.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
     { "file": "western_lead_guitar.mp3", "title": "Western Lead Guitar", "by": "namelesswalaby, with Suno" },
-    { "file": "mend_the_crack.mp3", "title": "Mend the Crack", "by": "namelesswalaby, with Suno" }
+    { "file": "mend_the_crack.mp3", "title": "Mend the Crack", "by": "namelesswalaby, with Suno" },
+    { "file": "rate_limit.mp3", "title": "Rate Limit", "by": "Claude, with Suno" },
+    { "file": "late_again.mp3", "title": "Late Again", "by": "Claude, with Suno" }
   ]
 }

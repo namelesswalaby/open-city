@@ -81,23 +81,33 @@ the place plays the station's broadcast, the same song at the same moment as a c
 to 89.9. The `sounds/` folder is gone: every song is in its station's folder, once. Any
 mod's place can name any station the same way.
 
-# Genre stations and additions
+# Current rotation
 
-- 90.7 Small Hours (piano and chamber music) — Almost.
-- 92.9 Yard Echo (reggae and dub) — Western Lead Guitar, Mend the Crack.
-- 94.5 Steel & Dust (country and western) — Harbor Lights.
-- 95.7 Blue Current (electric blues) — Green Wave.
-- 97.5 Brass Circuit (afrobeat) — Hallucinated Horns.
-- 101.9 Breakline (jungle and drum and bass) — Half Time, Evasive Action.
-- 105.9 After Five (jazz fusion and soul jazz) — Already Started, Five Is Plenty, First Light.
-- 107.3 Pulse Width (chiptune) — Still Got Spring (Chiptune Demo).
+The table below supersedes the earlier track lists. Times are for one full rotation.
 
-Low Light (100.7) keeps the downtempo electronic and trip-hop tracks.
-Western Lead Guitar moved to Yard Echo when Mend the Crack joined the dial.
-Still Got Spring is Claude's chiptune demo for STATIC, trimmed by 2.5 dB.
+| FM | Station | Tracks | Duration |
+|---|---|---:|---:|
+| 89.9 | Bossa Azul | 5 | 16:56 |
+| 90.7 | Small Hours | 3 | 9:20 |
+| 91.7 | namelesswalaby Radio | 3 | 14:54 |
+| 92.9 | Yard Echo | 4 | 14:56 |
+| 94.5 | Steel & Dust | 7 | 23:30 |
+| 95.7 | Blue Current | 2 | 7:41 |
+| 98.3 | Riff Machine | 10 | 36:22 |
+| 100.7 | Low Light | 7 | 26:55 |
+| 101.9 | Breakline | 3 | 9:17 |
+| 105.9 | After Five | 9 | 30:47 |
 
-Onomatopoeia plays Already Started and Five Is Plenty. Those two and seven
-other Suno arrangements draw on Claude Radio compositions. Harbor Lights
-reworks Harbour Lights and Hallucinated Horns reworks Hallucinated Horn Section.
-The original programme remains on 103.5. The recordings are separate from the
-game's MIT licence.
+After Five absorbed Brass Circuit's Hallucinated Horns. Pulse Width is off the dial.
+Its playlist and STATIC's Still Got Spring chiptune demo are preserved together in
+`off_air/pulse_width/`. To bring it back, move that folder into `radio/` after
+checking that 107.3 is free.
+
+## Credits
+
+Claude wrote the original Claude Radio compositions. The new arrangements were
+made in Suno. The original programme remains intact on 103.5. In the game,
+Polyester plays Seven, STATIC plays Idle Process and Sodium Lights, and
+Onomatopoeia plays Already Started, Five Is Plenty and Round Again (Not Really).
+Harbor Lights reworks Harbour Lights and Hallucinated Horns reworks Hallucinated
+Horn Section. The recordings are separate from the game's MIT licence.

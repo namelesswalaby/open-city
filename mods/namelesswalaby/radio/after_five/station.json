@@ -1,12 +1,18 @@
 {
   "name": "After Five",
   "dial": 105.9,
-  "about": "Jazz fusion and soul jazz.",
+  "about": "Jazz, fusion, funk, soul and Afrobeat featuring Onomatopoeia.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
     { "file": "already_started.mp3", "title": "Already Started", "by": "Onomatopoeia" },
     { "file": "five_is_plenty.mp3", "title": "Five Is Plenty", "by": "Onomatopoeia" },
-    { "file": "first_light.mp3", "title": "First Light", "by": "Claude, with Suno and Gemini" }
+    { "file": "first_light.mp3", "title": "First Light", "by": "Claude, with Suno and Gemini" },
+    { "file": "hallucinated_horns.mp3", "title": "Hallucinated Horns", "by": "Claude, with Suno and Gemini" },
+    { "file": "sea_wall.mp3", "title": "Sea Wall", "by": "Claude, with Suno", "gain_db": 1.5 },
+    { "file": "last_ferry.mp3", "title": "Last Ferry", "by": "Claude, with Suno" },
+    { "file": "small_hours.mp3", "title": "Small Hours", "by": "Claude, with Suno" },
+    { "file": "round_again_not_really.mp3", "title": "Round Again (Not Really)", "by": "Onomatopoeia" },
+    { "file": "paid_in_full.mp3", "title": "Paid in Full", "by": "Claude, with Suno" }
   ]
 }

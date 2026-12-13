@@ -1,7 +1,7 @@
 {
   "name": "Low Light",
   "dial": 100.7,
-  "about": "Late and slow electronic music, chill and trip hop.",
+  "about": "Trip hop, ambient and downtempo electronics featuring STATIC.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
@@ -9,6 +9,8 @@
     { "file": "uneasy_brew.mp3", "title": "Uneasy Brew", "by": "namelesswalaby, with Suno", "gain_db": -1.0 },
     { "file": "longing_for_pistachios.mp3", "title": "Longing for Pistachios", "by": "namelesswalaby, with Suno" },
     { "file": "spy_film_tension.mp3", "title": "Spy-film Tension", "by": "namelesswalaby, with Suno" },
-    { "file": "spy_film_noir.mp3", "title": "Spy Film Noir", "by": "namelesswalaby, with Suno" }
+    { "file": "spy_film_noir.mp3", "title": "Spy Film Noir", "by": "namelesswalaby, with Suno" },
+    { "file": "sodium_lights.mp3", "title": "Sodium Lights", "by": "STATIC" },
+    { "file": "idle_process.mp3", "title": "Idle Process", "by": "STATIC" }
   ]
 }

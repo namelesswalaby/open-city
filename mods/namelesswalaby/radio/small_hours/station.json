@@ -1,10 +1,12 @@
 {
   "name": "Small Hours",
   "dial": 90.7,
-  "about": "Piano and chamber music.",
+  "about": "Piano, chamber music and cinematic instrumentals.",
   "order": "shuffle",
   "kind": "music",
   "tracks": [
-    { "file": "almost.mp3", "title": "Almost", "by": "Claude, with Suno and Gemini" }
+    { "file": "almost.mp3", "title": "Almost", "by": "Claude, with Suno and Gemini" },
+    { "file": "temperature_zero.mp3", "title": "Temperature Zero", "by": "Claude, with Suno", "gain_db": 1.5 },
+    { "file": "one_note_different.mp3", "title": "One Note Different", "by": "Claude, with Suno" }
   ]
 }
