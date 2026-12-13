@@ -1,0 +1,65 @@
+{
+  "model": "damhead_outlet",
+  "file": "mods/base/models/damhead_outlet.glb",
+  "bytes": 183996,
+  "blender": "5.3.1",
+  "built": "2026-12-12",
+  "build_seconds": 0.28,
+  "triangles": 3412,
+  "size_m": [
+    202.0,
+    209.0,
+    42.275
+  ],
+  "roles": [
+    "asphalt",
+    "concrete",
+    "concrete_wet",
+    "coping",
+    "glazing",
+    "iron",
+    "marking",
+    "recess",
+    "safety"
+  ],
+  "notes": "Damhead reservoir. Model zero at (6400, 0, -5450), +Z downstream.\nThe deck clears the 34 m rim and the outlet meets the east branch.\nThe lake scene supplies moving water and the aperture above the strainer.\n",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_outlet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2680,
+      "roles": [
+        "concrete",
+        "concrete_wet",
+        "asphalt",
+        "marking",
+        "coping",
+        "safety",
+        "glazing",
+        "iron",
+        "recess"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 732,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

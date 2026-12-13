@@ -67405,7 +67405,20 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** Judge the new width alongside the flying instruments and check readability in daylight before adding more station art.
 
+## Windows 270 (2026-12-12 22:29): Damhead gets a crest road and a spillway into the river
+*Written by Codex, on the PC.*
+
+**Change.** A 1,187 m service road from town leads to a two-lane crest and west turnaround at (6400, -5450). Graded 19 dry corners. A small change in core/city.gd lets a water cell supply its own surface around the 32 m overflow. The grated intake and downstream chute use animated water. Existing river paths and lake levels stay put.
+
+**Verified.** Load exited 0 with 389 dumps. Model holes passed for two parts. All 242 deck probes hit within 0.36 m of grade. The opening measured 800.95 square metres. Six D3D12 views captured, including the [intake](pictures/windows270/dam_intake.png), [crest](pictures/windows270/dam_crest.png) and [chute](pictures/windows270/dam_chute.png).
+
+**Limits.** Visual flow only. No swimmable tunnel or NPC route across the crest. No manual drive, guest run or frame-time comparison. Northeast still fails R2 at the same two junctions (4050, -3250) and (7950, -4850). The map-wide spacing failure remains on prison_road.
+
+**Backlog.** Drive from town and turn back at the west end. Northeast K1, S2, D2 and A1 remain owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".
 
 - 2026-12-12, on the flight report, walaby: "we're going to change the city map completely once we're done with the stuff outside the donut". Keep the data and defer city-specific tuning.
 

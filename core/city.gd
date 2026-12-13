@@ -2952,8 +2952,13 @@ func _build_sea() -> void:
 		var level := float(waters[n].get("level", water_level))
 		var verts := PackedVector3Array()
 		var half := cell_size * 0.5
+		var outlet: Dictionary = waters[n].get("outlet", {})
 		for c in waters[n].get("cells", []):
 			var mid := Vector3(float(c[0]) * cell_size, level, float(c[1]) * cell_size)
+			# An outlet set supplies this cell's sheet around its opening. Keep it
+			# with the lake so the intake cannot disappear as the near blocks unload.
+			if outlet.get("cell") == c and _outlet_sheet(str(outlet.get("set", "")), mid, half, verts):
+				continue
 			var a := mid + Vector3(-half, 0, -half)
 			var b := mid + Vector3(half, 0, -half)
 			var d := mid + Vector3(half, 0, half)
@@ -2977,6 +2982,25 @@ func _build_sea() -> void:
 		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		still.set_meta("water", str(waters[n].get("name", "")))
 		add_child(still)
+
+
+func _outlet_sheet(id: String, mid: Vector3, half: float, verts: PackedVector3Array) -> bool:
+	if not id.is_valid_identifier():
+		return false
+	var path := str(map.get("mod_dir", Mods.dir_of("base"))).path_join("sets/" + id + ".tscn")
+	if not ResourceLoader.exists(path):
+		return false
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return false
+	var outlet := scene.instantiate()
+	if not outlet is Node3D or not outlet.has_method("sheet"):
+		outlet.free()
+		return false
+	outlet.position = mid
+	outlet.call("sheet", verts, half)
+	add_child(outlet)
+	return true
 
 
 ## How deep far square k's skirt hangs: far_skirt, or, where an earthwork reaches into the square

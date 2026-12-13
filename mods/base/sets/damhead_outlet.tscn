@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/spillway.gd" id="spill"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_outlet.glb" id="dam"]
+[ext_resource type="Shader" path="res://core/blocks/spillway.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="flow"]
+shader = ExtResource("water")
+
+[node name="DamheadOutlet" type="Node3D"]
+script = ExtResource("spill")
+intake = Vector2(0, -20)
+profile = PackedVector2Array(16, 0.02, 15.55, 0.69, 14, 0.73, 11, 0.18, 8.24, -1.87, 6.25, -4.5)
+chute = Array[Vector4]([Vector4(20, -24.3, 133.5, 6.93), Vector4(20, -24.8, 139, 7), Vector4(20, -26.55, 149, 8.1), Vector4(20, -29.84, 166, 9.4), Vector4(20, -30.15, 174, 9.9)])
+flow = SubResource("flow")
+
+[node name="Dam" parent="." instance=ExtResource("dam")]
+position = Vector3(0, -30, 50)

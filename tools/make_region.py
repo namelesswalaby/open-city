@@ -160,6 +160,22 @@ LINE_CUT_REACH = 15.0       # no block's square within this of an open stretch t
 SETBACK = 8.0               # ...measured to the square less this: its street's half and pavement, where no building stands
 LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
 RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
+# A bare working face, level road shoulders and a low tailrace into the outflow.
+# The first cut only excludes field dressing on land already below its height.
+DAM_WORKS = {
+    "name": "damhead_outlet", "face": 4.0, "bare": True,
+    "levels": [
+        {"how": "cut", "y": 40, "line": [[6250, -5470], [6550, -5470], [6500, -5320], [6300, -5320]]},
+        {"how": "set", "y": 34, "line": [[6260, -5462], [6540, -5462], [6540, -5439], [6260, -5439]]},
+        {"how": "set", "y": 34, "line": [[6280, -5468], [6318, -5468], [6318, -5432], [6280, -5432]]},
+        # Step the bank just inside the downstream concrete face, including at
+        # the crest where the road's level pad would bury the top of the ribs.
+        *[{"how": "cut", "y": y, "line": [[6318, z], [6482, z], [6482, -5357], [6318, -5357]]}
+          for z, y in [(-5445, 26), (-5428, 19), (-5411, 12), (-5393, 5), (-5375, 1)]],
+        {"how": "cut", "y": -2, "line": [[6409, -5368], [6431, -5368], [6435, -5310], [6405, -5310]]},
+        {"how": "set", "y": 1.35, "line": [[6431, -5379], [6465, -5379], [6465, -5338], [6431, -5338]]},
+    ],
+}
 HILLS = [                   # (x, z, height, width): the high ground the towns stand on
     (6500.0, -7000.0, 85.0, 2300.0),      # the hills the reservoir lies in
     (9000.0, -5800.0, 35.0, 1500.0),      # above the lake town
@@ -1981,6 +1997,13 @@ def build():
                       {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
     terrace_way["most"] = 25.0
 
+    # A maintenance road from the end of the village street to the
+    # concrete deck's east apron. The dam itself carries no through traffic.
+    access = Curve([(6488., -5450.), (6600., -5450.), (6750., -5435.), (6970., -5400.),
+                    (7200., -5320.), (7420., -5260.), (7560., -5250.), (7650., -5250.)])
+    drive = way("damhead_service", access, {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
+    drive["most"] = 30.0
+
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
     ramps = []
@@ -2275,6 +2298,12 @@ def build():
             H[k] = RESERVOIR["bed"]
         elif around:
             H[k] = max(H[k], RESERVOIR["rim"])
+    # Carry the crest past the lip of the outflow valley, then climb the
+    # east shoulder at most nine metres per hundred. Leave wet corners alone.
+    for i, y in enumerate([34, 42, 50, 59, 68, 77, 85], start=68):
+        for j in ([-54, -53] if i < 71 else [-54, -53, -52]):
+            H[i, j] = y
+    H[67, -53] = 18
     for k in H:
         H[k] = round(H[k], 1)
         assert H[k] > SEABED
@@ -2634,8 +2663,9 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []),
-        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells]}, hole_water],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS],
+        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
+                    "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
