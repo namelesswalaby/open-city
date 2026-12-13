@@ -67764,6 +67764,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Inspect Lake Road first. Isolate the km 13 pause. Keep the fuller stand local pending the northeast junction fixes and a less abrupt edge.
 
+## Windows 288 (2026-12-13 11:01): Straighten the Lake Road merge on the ring
+*Written by Codex, on the PC.*
+
+**Changed.** Moved the shared nose and two approach points. The first adjustment cleared R3 but left grass across the join in the aerial view. Both ramps now reach the straightened motorway.
+
+**Verified.** Load 389, exit 0. Only ring 77–78 and the two Lake Road slips changed. R1 and R2 clear here. R3 went from three outline faults to two in 1,081 records. D3D12 overhead checked.
+
+**Limits.** Darker pavement on the joins and a break in lane paint remain. No manual drive or guest.
+
+**Backlog.** East–West and Quarry Road still fail R3.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

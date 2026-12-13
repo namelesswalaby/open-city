@@ -2565,6 +2565,21 @@ def build():
             entry["cut"] = spans_
         out_ways.append(entry)
 
+    if RING_1968:
+        # Ease the ring through the slip noses. On the tighter bend the outer
+        # edge meets the motorway beyond the ramp's join and folds back (R3).
+        # Move shared ends together, leaving deck heights and indices intact.
+        shifts = {
+            (2278.6, -2505.7): (2273.1, -2503.9),  # Lake Road
+            (2291.1, -2450.5): (2295.0, -2439.1),
+            (2310.6, -2453.0): (2314.0, -2450.0),
+        }
+        for road in out_ways:
+            if "ring" in road["name"] and road["kind"] in ("motorway", "ramp"):
+                for p in road["run"]:
+                    if tuple(p[:2]) in shifts:
+                        p[:2] = shifts[tuple(p[:2])]
+
     # Leave out whatever cannot be reached from the circle.
     group = {}
     def find(k):
