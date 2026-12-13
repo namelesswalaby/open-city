@@ -67740,7 +67740,23 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 
 **Backlog.** Separate eight-degree slope failure reproduced with one skid 14 cm high.
 
+## Windows 286 (2026-12-13 10:35): Check the slope under both helicopter skids before landing
+*Written by Codex, on the PC.*
+
+**Changed.** Tightened the slope fixture in the shared landing tool. Each skid end must start over ground within 2.5 cm of the centre plane. The 5–12 degree site range, 5 cm landing limit and flight physics stay as they were.
+
+**Verified.** The old ground twisted 11.4 cm across the skids and failed by a 14 cm gap. Nearby control within 1 cm. Load 389 dumps, exit 0. Region HELLAND slope passed at (466.8, -504.9) within 2 cm, stopped in 5.1 s, full health.
+
+**Limits.** Headless host only. No full sweep or guest run. Existing mega mart paint warning.
+
+**Backlog.** Uneven terrain remains a separate flight case.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
+- 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
+- 2026-12-13, walaby on dependence: "MEGACORP LOOKS LIKE A BIG EVIL COMPANY BUT WITHOUT THEM EVERYONE WOULD DIE"
+- 2026-12-13, walaby on leaving room: "when I start ideas im intentionally vague on how stuff connects cuz I wanna see what sticks and what falls off"
+
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
 - 2026-12-13, walaby on vehicles: "can we get some car exhaust and maybe dirt that kicks up when youre offroad, and the truck engine sound should be deeper but louder on the outside of the cab, not the inside."

@@ -674,6 +674,15 @@ func _find_open(p: Vector3, reach: float, lo: float, hi: float) -> Vector3:
 						var h2 := _ray(space, Vector3(q.x + o.x, land + 60.0, q.z + o.z), 120.0, skip)
 						var l2: float = main.city.height(q.x + o.x, q.z + o.z)
 						clear = clear and not h2.is_empty() and absf(h2["position"].y - l2) < 0.6 and absf(rad_to_deg(acos(clampf(h2["normal"].y, -1.0, 1.0))) - t) < 3.0
+					# Equal inclinations can face different ways across a crease.
+					# For the slope trial, require one plane under both skids.
+					if clear and lo > 0.0:
+						var plane := Plane(hit["normal"], hit["position"])
+						for end in _skid_corners():
+							var foot := _ray(space, hit["position"] + end + Vector3.UP * 5.0, 10.0, skip)
+							if foot.is_empty() or absf(plane.distance_to(foot["position"])) > NEAR * 0.5:
+								clear = false
+								break
 					if clear:
 						return hit["position"]
 			z += 6.0
