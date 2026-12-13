@@ -644,6 +644,8 @@ func _country_block(k: Vector2i) -> Dictionary:
 			for field in ["height", "models"]:
 				if stand.has(field):
 					trees[field] = stand[field]
+			if float(stand.get("blend_m", 0.0)) > 0.0 and entry.has("height"):
+				trees["_blend"] = [bounds, stand["blend_m"], entry["height"]]
 			block["scatter"] = entries.duplicate()
 			block["scatter"][i] = trees
 			return block
@@ -1026,6 +1028,14 @@ func scatter_spots(k: Vector2i, s: Dictionary) -> Array:
 		var y := height(o.x + x, o.z + z)
 		if by_rule:
 			if ok and y > water_of(k) + 0.3 and keep < where_share(s, k, x, z):
+				if s.has("_blend") and tall[1] > tall[0]:
+					# Keep each pine's percentile and the same random sequence across the stand.
+					var blend: Array = s["_blend"]
+					var b: Array = blend[0]
+					var dx := minf((k.x - b[0] + 0.5) * cell_size + x, (b[2] - k.x + 0.5) * cell_size - x)
+					var dz := minf((k.y - b[1] + 0.5) * cell_size + z, (b[3] - k.y + 0.5) * cell_size - z)
+					var outside := remap(high, tall[0], tall[1], blend[2][0], blend[2][1])
+					high = lerpf(outside, high, smoothstep(0.0, blend[1], minf(dx, dz)))
 				spots.append([Vector3(x, y - o.y, z), high, turn])
 		elif ok and y > water_of(k) + 0.3:
 			spots.append([Vector3(x, y - o.y, z), rng.randf_range(tall[0], tall[1]), rng.randf() * TAU])

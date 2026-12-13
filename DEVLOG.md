@@ -67883,6 +67883,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Review East–West separately before changing its paint.
 
+## Windows 295 (2026-12-13 13:00): Taper the outer pines on Damhead ridge
+*Written by Codex, on the PC.*
+
+**Changed.** The west ridge stand blends back to country pine heights over its outer 75 m. Shared scatter uses the same height draw, so trees stay in place. Only tree_stands changed in the generated map.
+
+**Verified.** Load 389, exit 0. Scatter 24/24. Rendered flyover loaded all 16 cells. 507 heights changed, all 878 positions and turns matched, 16 batches. The shorter fringe softens the outline. One 360-frame pass, median 98 draw calls, peak 117.
+
+**Limits.** Slow capture (85.9 ms median, 110.8 p95), no paired performance claim. LAND table red on three bare earthwork cells (63–65, -54). The previous map against the same export shows the same empty colour string versus null discrepancy and all 21415 hedge lines agree. Northeast still fails R2 at (41, -32) and (80, -48), four checks owed.
+
+**Backlog.** Resolve the land comparison and the two road sites separately before expanding the stand.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

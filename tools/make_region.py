@@ -2697,7 +2697,7 @@ def build():
                         **json.loads(json.dumps(COUNTRY_RULES)), lands_within=lands_within()),
         # West shoulder of Damhead's ridge. Reuse the forest's exact planting pattern,
         # changing the crowns and vertical layers without adding collision bodies.
-        "tree_stands": [{"cells": [56, -73, 59, -70], "seed": 12, "height": [12, 22],
+        "tree_stands": [{"cells": [56, -73, 59, -70], "seed": 12, "height": [12, 22], "blend_m": 75,
                          "models": [{"model": "models/tree_pine.glb", "width": 1.55,
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
