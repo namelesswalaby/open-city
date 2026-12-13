@@ -67499,6 +67499,17 @@ The reset note's next two lines: `lagrec` and `playinfo`, then the guest who los
 
 **Backlog.** (a) A join line on `base:region`: let the radio tool, or the lag recorder alone, run as a guest there. (b) The next time the silence happens, the guest's "Copy lag report" has the join line and the mute state at its top (Windows 244): that file is the evidence needed. (c) `airbar` and `helland` against the beam (Iteration 661).
 
+## Windows 273 (2026-12-13 00:26): Roadside marker posts give way under a car
+*Written by Codex, on the PC.*
+
+**Changed.** White country delineators break at 0.5 m/s with a 1% slowdown. Road pieces use negative indices so they cannot share a broken-state key with a block prop. No change to driving or horns.
+
+**Verified.** Load 389, exit 0. On a test deck a Kestrel launched at 28 m/s broke the road post, retained 99% across impact with zero damage and left the block post at the same index intact.
+
+**Limits.** Host only. The scratch check reported two objects left on exit. The original passing manoeuvre was not replayed.
+
+**Backlog.** Check guest removal during a shared drive.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".

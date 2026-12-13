@@ -3,5 +3,6 @@
   "model": "models/marker_post.glb",
   "seen_to": 250,
   "share": 0,
+  "breaks": { "health": 5, "rammed": 0.5, "slows": 0.01, "bits": "#e1e0d7" },
   "solid": [ {"size": [0.14, 1.0, 0.1]} ]
 }

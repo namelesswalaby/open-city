@@ -2317,7 +2317,9 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 	var breakable: Array = []             # [key, id, its copy's number in the batch, where]
 	for n in things.size():
 		var t: Dictionary = things[n]
-		var key := "%d,%d,%d" % [k.x, k.y, n]
+		# The road and the block each number their copies from zero. Keep the
+		# block's saved keys and give road pieces their own negative indices.
+		var key := "%d,%d,%d" % [k.x, k.y, -1 - n if label == "WayThings" else n]
 		if broken_things.has(key):
 			continue                     # broken earlier this game
 		if not by_kind.has(t["id"]):
