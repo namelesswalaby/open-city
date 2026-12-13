@@ -67751,6 +67751,19 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 
 **Backlog.** Uneven terrain remains a separate flight case.
 
+## Windows 287 (2026-12-13 10:42): Chase lap, three ring ramp faults and Damhead flyovers
+*Written by Codex, on the PC.*
+
+**Changed.** QA only. Compared the ring chase camera with Windows 281 and the west ridge with its original planting. Kept the captures and frame logs local.
+
+**Verified.** Clear D3D12 chase lap 16,893 m, peak queue 35. FAIL 283 of 11,773 frames over 33 ms, median 16.67 ms, p95 24.47 ms. Km 9–10 averaged 16.75 ms against 67.93 cinematic. Km 13–14 had 163 misses, worst 257.47 ms at (-1968, 745), 225.6 ms outside the marks. Ring R2 passed. R3 failed with zero triangulated area at ring points 77 (Lake Road), 121 (East–West) and 144 (Quarry Road).
+
+Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both loaded 16 cells with 878 matching trees in 16 batches. Fuller crowns close gaps from above. Median ms by pass 25.7/26.8/26.8 before, 24.8/25.3/26.3 after. Final pass p95 34.7 to 35.4 ms, median calls 247 to 248.
+
+**Limits.** Different builds for the laps. Both report a 1152 by 648 viewport. No causal claim. Ridge cells held loaded, camera only. No guest, manual driving or junction pictures. Four section checks owed.
+
+**Backlog.** Inspect Lake Road first. Isolate the km 13 pause. Keep the fuller stand local pending the northeast junction fixes and a less abrupt edge.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
