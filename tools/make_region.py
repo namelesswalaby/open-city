@@ -160,6 +160,17 @@ LINE_CUT_REACH = 15.0       # no block's square within this of an open stretch t
 SETBACK = 8.0               # ...measured to the square less this: its street's half and pavement, where no building stands
 LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
 RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
+# The hotel rowing shed sits below the crest road, with a dry staff approach
+# and water under the lakeward end of the jetty. Leave the road profile alone.
+ROWING_BANK = {
+    "name": "damhead_rowing_bank", "face": 4.0, "bare": True,
+    "levels": [
+        {"how": "set", "y": 30.55, "line": [[6510, -5495], [6534, -5495], [6534, -5468], [6510, -5468]]},
+        {"how": "cut", "y": 27, "line": [[6516, -5514], [6532, -5514], [6532, -5491], [6516, -5491]]},
+    ],
+    "ramps": [{"width": 4, "run": [[6519.75, -5473, 30.55], [6519.75, -5458, 34]]}],
+}
+
 # A bare working face, level road shoulders and a low tailrace into the outflow.
 # The first cut only excludes field dressing on land already below its height.
 DAM_WORKS = {
@@ -251,7 +262,8 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               # Upper Street, north of the lake road and west of the Damhead crossroads.
               {"at": [78, -53], "block": "base:damhead_upper"},
               {"at": [75, -61], "block": "base:damhead_terrace"},
-              {"at": [75, -60], "block": "base:damhead_promenade"}]
+              {"at": [75, -60], "block": "base:damhead_promenade"},
+              {"at": [65, -55], "block": "base:damhead_boathouse"}]
 # Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
 # map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
 # (base:home_plot, a garden square with nothing else on it) set on a square of open country beside
@@ -2664,7 +2676,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
                     "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
         "rivers": out_rivers,

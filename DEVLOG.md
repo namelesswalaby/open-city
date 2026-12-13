@@ -67462,6 +67462,17 @@ audio without tags or artwork. It measures -15.0 LUFS and -3.8 dBTP with no trim
 FFmpeg decoded the full song. Headless Godot found all eight tracks and played
 nonzero audio at 15, 90 and 155 seconds. No multiplayer test.
 
+## Windows 272 (2026-12-12 23:43): A walk from the dam road through the rowing shed to the reservoir
+*Written by Codex, on the PC.*
+
+**Changed.** Placed the hotel's [boathouse](pictures/windows272/landing.png) at (6522, -5481). Graded the [path down from the road](pictures/windows272/shore.png) and added a 15.36 m timber landing aligned with the [launch bay](pictures/windows272/inside.png). One new block and bank in the generated map. Water levels and road geometry unchanged.
+
+**Verified.** Blender 4,160 triangles including collision, 236,228 bytes. Model holes passed. On 0.660 the host and a connected guest walked five stops each way from the road to the jetty. Nine floor samples 0.10 m above ground. Deck 0.65 m above water, depth 3.00 to 4.65 m at three outer points. The host picture showed a grass gap. Extended the path paint to the road and confirmed in the guest picture. The combined 0.661 load exited 0 with 389 dumps.
+
+**Limits.** Storage and landing only. No boats, rentals or staff routines added. No new northeast faults. The same two R2 junctions still fail, with K1, S2, D2 and A1 owed.
+
+**Backlog.** Upper Street outfitter, guesthouse and cottage.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".

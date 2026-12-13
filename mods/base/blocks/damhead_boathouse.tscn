@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_boathouse.glb" id="shed"]
+
+[node name="damhead_boathouse" type="Node3D"]
+script = ExtResource("block")
+title = "Damhead, Rowing Landing"
+ground_color = Color(0.37, 0.43, 0.28, 1)
+more = {"pavement_ring": false, "roads": false, "paint_reach": 46.0, "paint": [{"pos": [19.75, 0, 36], "size": [3.4, 0, 20], "color": "#ae9d82"}, {"pos": [19.75, 0, 25.5], "size": [5.2, 0, 2], "color": "#978771"}]}
+
+[node name="Boathouse" type="Node3D" parent="."]
+position = Vector3(22, 0, 19)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("stand")
+height = 30.65
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="Boathouse"]
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+
+[node name="Shed" parent="Boathouse/Lamps" instance=ExtResource("shed")]
+
+[node name="Launch" type="OmniLight3D" parent="Boathouse/Lamps"]
+position = Vector3(-2.25, 3.18, 2.6)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.2
+
+[node name="Repair" type="OmniLight3D" parent="Boathouse/Lamps"]
+position = Vector3(2.25, 3.18, -2.6)
+light_color = Color(1, 0.91, 0.78, 1)
+light_energy = 0.85
+omni_range = 5.2
