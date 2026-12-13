@@ -67643,6 +67643,17 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 
 **Backlog.** (a) `helland`: the old city's roofs, a model at a time, `city_fronts_72_old` first (four of the nine named blocks). (b) Claude Radio's silence on first tune (Iteration 664), next.
 
+## Windows 280 (2026-12-13 09:13): Keep cinematic shots clear of the ride
+*Written by Codex, on the PC.*
+
+**Changed.** Hold shots for 3 to 5 seconds, recheck framing during the shot and cut early on obstruction or distance. Size moving views to the vehicle, use a checked chase position or seat when boxed in and follow the occupied train carriage.
+
+**Verified.** Load 389 dumps, exit 0. Train cinecam passed with six cuts in 25 seconds. Cineidle passed 80 seconds each in the car and helicopter plus flight keys. All four exterior helicopter angles showed the craft in D3D12 at 13.8 to 52 m. Inserting a wall and forcing a distant view each caused an early cut.
+
+**Limits.** Host checks. Collision probes can miss purely visual trim. The helicopter lap held the camera but exceeded its performance budget.
+
+**Backlog.** Check tight doorways with a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68490,6 +68501,7 @@ The two aircraft reds left over from Iteration 661. One was the same cause and i
 - (2026-12-13, to the PC's chat) **The What If Rule.** "well ill tell you whenever I boot up an open world game I get bored with whatever path a game is trying to put me on and I try to break it.  so maybe that should be the focus and let everything else come from that" See the [development plan](CONTRIBUTING.md#how-we-decide-what-to-build).
 - (2026-12-13, to the PC's chat) On the android band, "the robot band should not be polyester, they should be their own thing with the tracks we just discussed" and "how about The Andy's". On the country rotation, "also uneasy brew is on the wrong channel, it belongs on the country channel".
 - (2026-12-13, to the PC's chat) "idle process should be the title screen music"
+- (2026-12-13, to the PC's chat) "can we get an overhaul on the cinematic camera?  some of the angles hang around so long the player can move out of view, and some of the views are obsucred by doors or helicopter parts"
 
 ## Questions for walaby
 

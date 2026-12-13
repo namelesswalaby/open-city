@@ -8,8 +8,7 @@ extends Node3D
 ##   trackside  still, low by the rails ahead of the train, which passes it
 ##   high       still, high and wide off to one side, the train crossing the city under it
 ##   alongside  moving with the car, level with its windows, a few metres out
-##   front      moving, at the lead car's front looking down the line (inside the car: always safe,
-##              the shot taken when no other may be)
+##   front      looking down the line on trains, looking back from ahead on other rides
 ##   platform   still, at the far end of the platform the train is coming into (station_within s)
 ##   portal     still, outside a tunnel's mouth (core/lines.gd, portals) within portal_within m
 ## On a train, which shots may be is the line's data: the lie where the camera would stand ("under"
@@ -27,7 +26,7 @@ extends Node3D
 const Aboard := preload("res://core/aboard.gd")
 const RULE := "base:cinema_camera"
 const KINDS := ["trackside", "high", "alongside", "front", "platform", "portal"]
-const DEFAULT := {"hold_min": 6.0, "hold_max": 10.0, "fov": 62.0, "trackside_ahead_s": 3.5, "trackside_side": 4.6,
+const DEFAULT := {"hold_min": 3.0, "hold_max": 5.0, "fov": 62.0, "trackside_ahead_s": 2.0, "trackside_side": 4.6,
 	"trackside_up": 0.7, "high_up": 42.0, "high_side": 55.0, "high_back": 25.0, "alongside_side": 6.5, "alongside_up": 2.2,
 	"front_up": 2.1, "platform_ahead": 38.0, "platform_side": 3.9, "platform_up": 1.7, "portal_back": 9.0, "portal_side": 2.5,
 	"portal_up": 3.2, "station_within": 14.0, "portal_within": 140.0,
@@ -43,6 +42,7 @@ var left := 0.0
 var rng := RandomNumberGenerator.new()
 var break_wall := false
 var stats := {"cuts": 0, "kinds": {}, "refused": {}}
+var _clearance := PhysicsShapeQueryParameters3D.new()
 
 
 func _ready() -> void:
@@ -52,6 +52,9 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.name = "Camera"
 	add_child(cam)
+	var ball := SphereShape3D.new()
+	ball.radius = 0.35
+	_clearance.shape = ball
 	rng.randomize()
 
 
@@ -127,16 +130,23 @@ func _step(delta: float) -> void:
 	if info.is_empty():
 		return
 	left -= delta
-	var c := conf()
 	var keep := not shot.is_empty() and left > 0.0
-	if keep and shot.has("local"):
-		var p: Vector3 = (info["xf"] as Transform3D) * (shot["local"] as Vector3)
-		keep = safe_at(p, info, true) == ""      # a moving shot is cut where it would go into a wall or the land
+	# A stationary viewpoint can lose the ride just as easily as a moving one.
+	if keep and not shot.has("seat") and shot.get("look") != "ahead":
+		keep = _framing(where(shot, info), info, true) == ""
 	if not keep:
+		var c := conf()
 		shot = pick(info, true, str(shot.get("kind", "")))
 		left = rng.randf_range(float(c["hold_min"]), float(c["hold_max"]))
+		if shot.has("seat"):
+			left = 0.5
 		stats["cuts"] += 1
 		stats["kinds"][shot["kind"]] = int(stats["kinds"].get(shot["kind"], 0)) + 1
+	# The train camera sits 70 cm behind a solid end panel. Clip past it.
+	cam.near = 1.1 if shot.get("look") == "ahead" else 0.05
+	if shot.has("seat"):
+		global_transform = player.cam.global_transform
+		return
 	var at := where(shot, info)
 	var target := look_of(shot, info)
 	if at.distance_to(target) > 0.05:
@@ -146,13 +156,26 @@ func _step(delta: float) -> void:
 
 
 static func where(s: Dictionary, info: Dictionary) -> Vector3:
+	if s.has("offset"):
+		# Stay level in a bank. A body-space offset can swing under the ground.
+		var f: Vector3 = info["fwd"]
+		var off: Vector3 = s["offset"]
+		return focus(info) + f.cross(Vector3.UP) * off.x + Vector3.UP * off.y + f * off.z
+	if s["kind"] == "alongside" and info.has("rider_xf"):
+		return (info["rider_xf"] as Transform3D) * (s["local"] as Vector3)
 	return (info["xf"] as Transform3D) * (s["local"] as Vector3) if s.has("local") else s["pos"]
 
 
 static func look_of(s: Dictionary, info: Dictionary) -> Vector3:
 	if str(s.get("look", "train")) == "ahead":
 		return where(s, info) + (info["fwd"] as Vector3) * 40.0
-	return (info["mid"] as Vector3) + Vector3.UP * 1.8
+	return focus(info)
+
+
+static func focus(info: Dictionary) -> Vector3:
+	if info.has("rider_xf"):
+		return (info["rider_xf"] as Transform3D).origin + Vector3.UP * 1.8
+	return (info["mid"] as Vector3) + Vector3.UP * float(info.get("aim_height", 1.8))
 
 
 ## What is being ridden, now: {xf (the lead car's or the body's transform), fwd (the way it goes),
@@ -163,18 +186,21 @@ func subject() -> Dictionary:
 	if car != "" and trains != null:
 		var st: Dictionary = trains.car_state(car)
 		if not st.is_empty():
-			return train_info(trains, str(st["line"]), int(st["n"]), trains.now())
+			var info := train_info(trains, str(st["line"]), int(st["n"]), trains.now())
+			info["rider_xf"] = trains.car_transform(info["line"], info["at"], int(st["k"]))
+			return info
 	var body: Node3D = Aboard.find(get_tree(), car) if car != "" else player.get("vehicle")
 	if body == null or not is_instance_valid(body):
 		return {}
-	var fwd := -body.global_basis.z
-	if body is RigidBody3D and (body as RigidBody3D).linear_velocity.length() > 1.0:
-		fwd = (body as RigidBody3D).linear_velocity.normalized() * (1.0 if (body as RigidBody3D).linear_velocity.dot(-body.global_basis.z) >= 0.0 else -1.0)
-		fwd = -body.global_basis.z if fwd.dot(-body.global_basis.z) >= 0.0 else body.global_basis.z
-	var aabb := Aboard.inside_of(body) if car != "" else AABB(Vector3(-1, 0, -2.5), Vector3(2, 1.6, 5))
+	var fwd := body.global_basis.z if car == "" else -body.global_basis.z
+	var size: Vector3 = Aboard.inside_of(body).size if car != "" else body.get("body_size")
+	var reach := maxf(size.z * 1.15, size.x * 1.5)
+	if car == "":
+		reach = maxf(reach, float(body.get("chase")))
 	return {"xf": body.global_transform, "fwd": Vector3(fwd.x, 0.0, fwd.z).normalized() if Vector2(fwd.x, fwd.z).length() > 0.01 else Vector3.FORWARD,
-		"dir": 1.0 if fwd.dot(-body.global_basis.z) >= 0.0 else -1.0, "mid": body.global_position, "length": maxf(aabb.size.z, 4.0),
-		"half_w": maxf(aabb.size.x / 2.0, 1.0), "train": false, "body": body, "speed": (body as RigidBody3D).linear_velocity.length() if body is RigidBody3D else 8.0}
+		"dir": 1.0, "mid": body.global_position, "length": maxf(size.z, 4.0),
+		"aim_height": clampf(size.y * 0.65 + 0.35, 0.7, 1.8), "reach": maxf(reach, 5.0),
+		"half_w": maxf(size.x / 2.0, 1.0), "train": false, "body": body, "speed": (body as RigidBody3D).linear_velocity.length() if body is RigidBody3D else 8.0}
 
 
 ## A train at a moment, from the clock alone (so the check rides a whole round without one).
@@ -195,7 +221,7 @@ static func train_info(trains: Node, line: String, n: int, t: float) -> Dictiona
 
 
 ## Picks the next shot: the kinds that may be here, by weight, not the one just shown; the first
-## that is safe; else the front (inside the car).
+## that is safe. Try a chase view before falling back to the existing seat camera.
 func pick(info: Dictionary, need_loaded: bool, last: String) -> Dictionary:
 	var c := conf()
 	var w: Dictionary = c["weights"]
@@ -219,10 +245,17 @@ func pick(info: Dictionary, need_loaded: bool, last: String) -> Dictionary:
 		bag.erase(chosen)
 	for k: String in order:
 		var s := shot_at(k, info, need_loaded)
-		if s.has("pos") or s.has("local"):
+		if not s.has("why"):
 			return s
 		stats["refused"][s.get("why", "?")] = int(stats["refused"].get(s.get("why", "?"), 0)) + 1
-	return shot_at("front", info, false)
+	if info["train"]:
+		return shot_at("front", info, false)
+	var reach := float(info["reach"])
+	for off: Vector3 in [Vector3(0, 0.35, -1.25), Vector3(0, 1.1, -0.6), Vector3(-1, 0.2, -0.4)]:
+		var follow := _vet({"kind": "follow", "offset": off * reach}, info, need_loaded)
+		if not follow.has("why"):
+			return follow
+	return {"kind": "seat", "seat": true}
 
 
 ## One kind of shot for this moment: {kind, pos | local, look} or {kind, why} when it may not be.
@@ -231,14 +264,19 @@ func shot_at(kind: String, info: Dictionary, need_loaded: bool) -> Dictionary:
 	var trains = main.get("trains") if main != null else null
 	var is_train: bool = info.get("train", false) and trains != null
 	var side := 1.0 if str(info.get("leg", "out")) == "out" else -1.0        # (the out track is right of the run's middle: stand on its outer side)
-	var xf: Transform3D = info["xf"]
+	var reach := float(info.get("reach", 0.0))
 	if kind in ["trackside", "high", "alongside"] and main != null and main.get("city") != null and not main.city.under_at((info["mid"] as Vector3) + Vector3.UP * 1.5).is_empty():
 		return {"kind": kind, "why": "the train is under the land"}
 	match kind:
 		"front":
+			if not is_train:
+				return _vet({"kind": kind, "offset": Vector3(0.45, 0.18, 1.15) * reach}, info, need_loaded)
 			var z := (float(info["length"]) / 2.0 - 0.7) * -float(info["dir"])
 			return {"kind": kind, "local": Vector3(0.0, float(c["front_up"]), z), "look": "ahead"}
 		"alongside":
+			if not is_train:
+				var dist := maxf(reach, float(info["half_w"]) + float(c["alongside_side"]))
+				return _vet({"kind": kind, "offset": Vector3(side * dist, float(c["alongside_up"]) - float(info["aim_height"]), -dist * 0.35)}, info, need_loaded)
 			var s := {"kind": kind, "local": Vector3(side * (float(info["half_w"]) + float(c["alongside_side"])), float(c["alongside_up"]), 0.0), "look": "train"}
 			return _vet(s, info, need_loaded)
 		"trackside":
@@ -246,12 +284,14 @@ func shot_at(kind: String, info: Dictionary, need_loaded: bool) -> Dictionary:
 			if is_train:
 				var x: float = clampf(float(info["front_x"]) + float(info["dir"]) * ahead, 0.0, float(trains.circuits[info["line"]]["length"]))
 				return _vet({"kind": kind, "pos": _beside(trains, info, x, side * float(c["trackside_side"]), float(c["trackside_up"])), "look": "train"}, info, need_loaded)
-			var p: Vector3 = (info["mid"] as Vector3) + (info["fwd"] as Vector3) * (ahead + float(info["length"]) / 2.0) + (info["fwd"] as Vector3).cross(Vector3.UP) * float(c["trackside_side"])
-			p.y = main.city.height(p.x, p.z) + float(c["trackside_up"]) if main.city != null else p.y
+			var p: Vector3 = (info["mid"] as Vector3) + (info["fwd"] as Vector3) * (minf(ahead, reach * 7.0) + float(info["length"]) / 2.0) + (info["fwd"] as Vector3).cross(Vector3.UP) * maxf(reach, float(c["trackside_side"]))
+			p.y = maxf(main.city.height(p.x, p.z), p.y) + float(c["trackside_up"]) if main.city != null else p.y
 			return _vet({"kind": kind, "pos": p, "look": "train"}, info, need_loaded)
 		"high":
 			var right := (info["fwd"] as Vector3).cross(Vector3.UP).normalized()
 			var p: Vector3 = (info["mid"] as Vector3) + right * side * float(c["high_side"]) - (info["fwd"] as Vector3) * float(c["high_back"]) + Vector3.UP * float(c["high_up"])
+			if not is_train:
+				p = focus(info) + (p - focus(info)).limit_length(reach * 4.0)
 			return _vet({"kind": kind, "pos": p, "look": "train"}, info, need_loaded)
 		"platform":
 			if not is_train:
@@ -265,14 +305,14 @@ func shot_at(kind: String, info: Dictionary, need_loaded: bool) -> Dictionary:
 			if not is_train:
 				return {"kind": kind, "why": "not a train"}
 			var best := {}
-			var reach := float(c["portal_within"])
+			var nearest := float(c["portal_within"])
 			var parts: Array = trains.lines._line(info["line"]).get("parts", [info["line"]])
 			for p: Dictionary in trains.lines.portals:
 				if not str(p["line"]) in parts and str(p["line"]) != str(info["line"]):
 					continue
 				var d: float = ((p["xf"] as Transform3D).origin - (info["mid"] as Vector3)).length()
-				if d < reach:
-					reach = d
+				if d < nearest:
+					nearest = d
 					best = p
 			if best.is_empty():
 				return {"kind": kind, "why": "no portal near"}
@@ -314,10 +354,25 @@ static func _stop_near(trains: Node, info: Dictionary, within: float) -> Diction
 
 
 func _vet(s: Dictionary, info: Dictionary, need_loaded: bool) -> Dictionary:
-	var why := safe_at(where(s, info), info, need_loaded)
+	var why := _framing(where(s, info), info, need_loaded)
 	if why != "":
 		return {"kind": s["kind"], "why": why}
 	return s
+
+
+## Reject a close pass through the vehicle's outline or a distant speck.
+func _framing(p: Vector3, info: Dictionary, need_loaded: bool) -> String:
+	var distance := p.distance_to(focus(info))
+	if info["train"]:
+		if info.has("rider_xf") and distance > 160.0:
+			return "carriage too distant"
+	else:
+		var reach := float(info["reach"])
+		if distance < reach * 0.95:
+			return "too close to the ride"
+		if distance > reach * 8.0:
+			return "ride too distant"
+	return safe_at(p, info, need_loaded)
 
 
 ## "" if a camera may stand here, else why not: under the land (outside a line's box), in a box
@@ -339,16 +394,10 @@ func safe_at(p: Vector3, info: Dictionary, need_loaded: bool) -> String:
 			return "still loading"
 		var space := get_world_3d().direct_space_state if is_inside_tree() else null
 		if space != null:
-			var ball := PhysicsShapeQueryParameters3D.new()
-			var shape := SphereShape3D.new()
-			shape.radius = 0.35
-			ball.shape = shape
-			ball.transform = Transform3D(Basis.IDENTITY, p)
-			ball.collide_with_areas = false
-			for hit: Dictionary in space.intersect_shape(ball, 4):
-				if not _is_ride(hit.get("collider"), info):
-					return "inside a solid"
-			var ray := PhysicsRayQueryParameters3D.create(p, (info["mid"] as Vector3) + Vector3.UP * 1.8)
+			_clearance.transform = Transform3D(Basis.IDENTITY, p)
+			if not space.intersect_shape(_clearance, 1).is_empty():
+				return "inside a solid"
+			var ray := PhysicsRayQueryParameters3D.create(p, focus(info))
 			var seen: Dictionary = space.intersect_ray(ray)
 			if not seen.is_empty() and not _is_ride(seen.get("collider"), info) and not (seen["collider"] is CharacterBody3D):
 				return "the train hidden"
