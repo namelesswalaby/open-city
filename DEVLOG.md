@@ -67383,7 +67383,20 @@ Iteration 658 silenced a place while the listener's own car plays its station, a
 
 **Backlog.** (a) walaby to drive past the pub with 89.9 on and off. (b) Whether the host's half of the radio check belongs in the sweep, now that it passes five runs in five: Claudia's to decide.
 
+## Windows 268 (2026-12-12 22:06): Fade distant scenery returning through flight fog
+*Written by Codex, on the PC.*
+
+**Change.** In flight the city keeps the normal square fade in partially transparent weather beyond the depth curve. When the weather keeper restores a distant batch already inside the visible range, it uses the same fade unless one is in progress. Ground streaming and the weather's switch budget stay unchanged.
+
+**Verified.** Before the change an isolated drizzle test restored a hidden middle tile instantly and skipped the square fade in thin weather. Afterward transparency stepped from 1 through 0.625 to its original 0.25, with fully obscured distant squares still skipping the fade. Load 389, exit 0. Headless helipopin toward Stanehollow at 150 m, 50 m/s, 650 m sight over 12 seconds passed. No incoming scenery pops counted. Two far pieces went out abruptly and 14 vehicle changes remained.
+
+**Limits.** No visual flight verdict or guest run. Flight log 0.659 had 25 helicopter hitches outside the ring, 19 with squares waiting, no slow seconds outside. All 25 helicopter slow seconds were inside. Queue depth alone does not establish cause.
+
+**Backlog.** Check the outgoing far pieces and a climb through cloud. Prioritise outside the ring before tuning downtown.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-12, on the flight report, walaby: "we're going to change the city map completely once we're done with the stuff outside the donut". Keep the data and defer city-specific tuning.
 
 - 2026-12-12, on road quality, walaby: "every highway ramp should be audited".
 

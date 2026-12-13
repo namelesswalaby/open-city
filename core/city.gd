@@ -2069,7 +2069,7 @@ func _build_step(k: Vector2i) -> bool:
 
 
 ## Item 315: a square just shown, where it can be seen (further than STREAM.square_fade_beyond
-## from every player, nearer than the haze's end), comes in see-through over the far level; the
+## from every player, outside opaque fog's cover), comes in see-through over the far level; the
 ## far level there is hidden once it is whole (core/square_fade.gd). False: show it at once.
 func _fade_square(k: Vector2i, root: Node3D) -> bool:
 	var secs := float(stream.get("square_fade", 0.0))
@@ -2077,6 +2077,10 @@ func _fade_square(k: Vector2i, root: Node3D) -> bool:
 		return false
 	var d := _distance_to_cell(k, _anchor_list().map(func(a): return a[0]))
 	var haze: float = float(main.haze.env.fog_depth_end) if main != null and main.get("haze") != null and main.haze.env != null else INF
+	# In thin weather the depth curve ends while scenery is still visible.
+	# Use the keeper's opaque limit in the air. Leave clear and ground streaming alone.
+	if is_finite(haze) and main.haze.weather_sight > 0.0 and main.haze.air > 0.0:
+		haze = main.haze.hide_beyond
 	if d <= float(stream.get("square_fade_beyond", LIVE_WITHIN)) or d >= haze:
 		return false
 	var f: Node = SquareFade.new()

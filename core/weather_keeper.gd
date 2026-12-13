@@ -30,6 +30,7 @@ extends Node
 ## Checked by `--weathers=light` (tools/weathers.gd).
 
 const Weather := preload("res://core/weather.gd")
+const SquareFade := preload("res://core/square_fade.gd")
 const WetLook := preload("res://core/wet_look.gd")
 
 const EVERY := 0.25        # seconds between workings of the record
@@ -289,6 +290,16 @@ func _hide(haze: Node) -> void:
 		var t: Array = todo[i]
 		var node: Node3D = t[1]
 		if t[2]:
+			# In flight a batch can wake after the camera has passed the fog line,
+			# or the cloud layer can lift. Ease those exposed pieces back in.
+			# Leave nearby ground, still-opaque pieces and existing fades alone.
+			if haze and haze.air > 0.0 and city != null and t[0] < limit:
+				var secs := float(city.stream.get("square_fade", 0.0))
+				if secs > 0.0 and t[0] > float(city.stream["square_fade_beyond"]) and not node.has_node("SquareFade"):
+					var fade := SquareFade.new()
+					fade.name = "SquareFade"
+					fade.secs = secs
+					node.add_child(fade)
 			node.visible = true
 			hidden.erase(node)
 		else:
