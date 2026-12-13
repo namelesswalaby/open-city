@@ -67510,7 +67510,20 @@ The reset note's next two lines: `lagrec` and `playinfo`, then the guest who los
 
 **Backlog.** Check guest removal during a shared drive.
 
+## Windows 274 (2026-12-13 00:27): Deeper pickup engines from the roadside
+*Written by Codex, on the PC.*
+
+**Changed.** Pickup and Borg 220 specify their exterior engine pitch and gain. The mixer checks the listener's vehicle, keeping the previous cab mix for both seats in any camera view.
+
+**Verified.** Load 389, exit 0. Headless voice check at fixed revs measured 0.86 times pitch and +3 dB outside both pickups. Passenger and driver matched. Sedan stayed at 1.0 and +0 dB.
+
+**Limits.** Measured playback settings on the host. No speaker or remote listening test.
+
+**Backlog.** Listen to a pass and compare with the cab in traffic.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-13, walaby on vehicles: "can we get some car exhaust and maybe dirt that kicks up when youre offroad, and the truck engine sound should be deeper but louder on the outside of the cab, not the inside."
+
 
 - 2026-12-12, walaby on Damhead: "there should be a spillway where the river continues".
 

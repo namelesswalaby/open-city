@@ -463,6 +463,14 @@ func _process(delta: float) -> void:
 		var nose: Vector3 = car.global_transform * Vector3(0, 0.7, long * 0.3)
 		var middle: Vector3 = car.global_transform * Vector3(0, 0.4, 0)
 		var pitch: float = float(car.get("sound_pitch")) if car.get("sound_pitch") != null else 1.0
+		# Use the listener's seat, including passengers, even in chase view.
+		var outside_db := 0.0
+		if car != mine and car.get("def_id") != null:
+			var vehicle: Dictionary = Mods.data("vehicles").get(car.def_id, {})
+			var exterior = vehicle.get("engine_outside")
+			if exterior is Dictionary:
+				pitch *= float(exterior.get("pitch", 1.0))
+				outside_db = float(exterior.get("gain_db", 0.0))
 		# Engine: the loop played faster or slower to follow the revs, louder under load.
 		var e: AudioStreamPlayer3D = v["engine"]
 		e.global_position = nose
@@ -471,7 +479,7 @@ func _process(delta: float) -> void:
 			var rpm: float = maxf(v["rpm"], idle)
 			e.unit_size = s["engine_reach"]
 			e.pitch_scale = clampf(rpm / float(s["engine_rpm"]) * pitch, 0.05, 4.0)
-			e.volume_db = float(s["engine_gain_db"]) + lerpf(-6.0, 0.0, v["load"]) + lerpf(-3.0, 0.0, clampf((rpm - idle) / maxf(1.0, float(s["redline_rpm"]) - idle), 0.0, 1.0))
+			e.volume_db = outside_db + float(s["engine_gain_db"]) + lerpf(-6.0, 0.0, v["load"]) + lerpf(-3.0, 0.0, clampf((rpm - idle) / maxf(1.0, float(s["redline_rpm"]) - idle), 0.0, 1.0))
 			if e.stream != s["engine"] or not e.playing:
 				e.stream = s["engine"]
 				e.play(randf() * s["engine"].get_length())      # two cars side by side do not start in step
