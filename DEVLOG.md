@@ -67786,6 +67786,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Quarry Road at ring 144.
 
+## Windows 290 (2026-12-13 11:13): Carry the Quarry Road slip onto a straight section of the ring
+*Written by Codex, on the PC.*
+
+**Changed.** Moved ring 144 and the slip end together, then shifted the next bend beyond the join. No other map changes.
+
+**Verified.** Load 389, exit 0. D3D12 aerial shows the slip meets the motorway. Ring section PASS. R3 now zero mouth, outline, arc or slot faults in 1,081 records.
+
+**Limits.** Same darker paving and lane paint break. No manual drive or guest. K1, S2, D2 and A1 still owed. Map-wide prison road spacing remains outside the section.
+
+**Backlog.** Trace the km 13 frame spike.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
