@@ -67894,6 +67894,17 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Resolve the land comparison and the two road sites separately before expanding the stand.
 
+## Windows 296 (2026-12-13 13:05): Carry the ring markings through the north East–West merge
+*Written by Codex, on the PC.*
+
+**Changed.** Follow named ramp ends for the Lake Road and East–West ring mouths. Added the treatment only at ring point 121. No road moved.
+
+**Verified.** Load 389 clean. Ring passed with 1081 records and zero shape faults. Aerial view shows both slip triangles matching the paving, the median and lane dashes running through.
+
+**Limits.** Four checks owed (K1, S2, D2, A1). The separate feeder view shows the same missing paint on East–West itself.
+
+**Backlog.** Complete the other mouths of this interchange before Quarry Road.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
