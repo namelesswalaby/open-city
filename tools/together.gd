@@ -11,8 +11,9 @@ extends Node
 ## (parties count within the Pedestrians rule).
 ##     -- --host --together=guest   with   -- --join=127.0.0.1 --together=guest   beside it
 ## The same, the host sending the guest where it has each member: the guest must have each within a
-## metre (TOGETHER guest: PASS). Made faults: --together-break=alone (nobody put out together) and
-## --together-break=apart (followers walk their own way): TOGETHER: FAIL.
+## metre (TOGETHER guest: PASS). Made faults: --together-break=alone (nobody put out together),
+## --together-break=apart (followers walk their own way) and --together-break=meant (a follower's own
+## hurry is taken for a blow): TOGETHER: FAIL.
 
 const People := preload("res://core/people.gd")
 const NEAR := 2.5
@@ -88,6 +89,7 @@ func run(m: Node, mode: String = "") -> void:
 	var far := 0
 	var worst := 0.0
 	var lanes := 0
+	var far_doing := {}             # what a follower far from the leader was doing, each look
 	var talks := 0
 	var faced := 0
 	var talk_looks := 0
@@ -112,6 +114,8 @@ func run(m: Node, mode: String = "") -> void:
 				worst = maxf(worst, d)
 				if d > NEAR:
 					far += 1
+					var doing := "sat" if f.seat != "" or f.sitting else "errand" if not f.errand.is_empty() else "down" if f.knocked > 0.0 else "scared" if f.scared > 0.0 else "angry" if f.angry > 0.0 else "watching" if f.watching > 0.0 else "aside" if f._aside_left > 0.0 else "leader ran" if lead.scared > 0.0 else "stuck" if f._party_stuck > 0.5 else "walking"
+					far_doing[doing] = int(far_doing.get(doing, 0)) + 1
 				var feet := Vector3.DOWN * 0.95
 				if city.in_lanes(f.global_position + feet) and not city.in_lanes(lead.global_position + feet):
 					lanes += 1
@@ -142,9 +146,35 @@ func run(m: Node, mode: String = "") -> void:
 					lost += 1
 	_say(followed > 0 and float(lost) / followed <= 0.1, "lost their leader over the 60 s (the party over for them): %d of %d (10%% at most)" % [lost, followed])
 	_say(looks >= 40, "%d looks at a follower beside a leader over 60 s (40 wanted); the leaders walked %.0f m in all" % [looks, moved])
-	_say(looks > 0 and float(far) / looks <= 0.03, "kept together: %d of %d looks more than %.1f m from the leader (3%% at most), the farthest %.1f m" % [far, looks, NEAR, worst])
+	_say(looks > 0 and float(far) / looks <= 0.03, "kept together: %d of %d looks more than %.1f m from the leader (3%% at most), the farthest %.1f m; far and: %s" % [far, looks, NEAR, worst, str(far_doing)])
 	_say(looks > 0 and float(lanes) / looks <= 0.02, "out of the lanes: %d of %d looks in them with the leader not (2%% at most)" % [lanes, looks])
 	_say(talk_looks > 0 and float(faced) / talk_looks >= 0.6, "they stop to talk: %d looks at a leader talking, %d of %d at a follower stood facing them in the talk pose (60%% wanted)" % [talks, faced, talk_looks])
+	# 2b. one who falls behind hurries to catch up and keeps their feet (Iteration 669: their own
+	# hurry, 2.2 times their pace, was taken for a blow and threw them down)
+	var late: Node3D = null
+	var late_lead: Node3D = null
+	for word in parties:
+		var lead2 = parties[word]["leader"]
+		for f in parties[word]["followers"]:
+			if late == null and is_instance_valid(lead2) and is_instance_valid(f) and not f.dead and f.party_leader == lead2 and f.knocked <= 0.0 and lead2.knocked <= 0.0 and lead2.scared <= 0.0 and f.seat == "":
+				late = f
+				late_lead = lead2
+	if late == null:
+		_say(false, "a follower left to put behind their leader")
+	else:
+		var back := Vector3(late_lead.linear_velocity.x, 0, late_lead.linear_velocity.z)
+		back = -back.normalized() if back.length() > 0.2 else Vector3(-sin(late_lead.rotation.y), 0, -cos(late_lead.rotation.y))
+		late.global_position = late_lead.global_position + back * 6.0
+		late.linear_velocity = Vector3.ZERO
+		var down := 0.0
+		var top_seen := 0.0
+		for i in 40:
+			await _wait(0.1)
+			if not is_instance_valid(late):
+				break
+			down = maxf(down, late.knocked)
+			top_seen = maxf(top_seen, Vector2(late.linear_velocity.x, late.linear_velocity.z).length())
+		_say(is_instance_valid(late) and down <= 0.0 and top_seen > late.walk_speed + 1.5, "one put 6 m behind their leader hurries (%.1f m/s seen, their walk %.1f) and keeps their feet (down for %.1f s)" % [top_seen, late.walk_speed if is_instance_valid(late) else 0.0, down])
 	# 3. a shot scatters a party, and nobody is stuck after
 	var hit: Array = []
 	var best := INF

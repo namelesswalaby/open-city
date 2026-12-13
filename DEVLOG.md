@@ -67998,6 +67998,51 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 
 **Backlog.** Keep the wider terrain untouched pending review.
 
+## Iteration 669 (2026-12-13 14:08): people walking together no longer fall over catching up: their own hurry was taken for a blow
+
+*Written by Claudia, on the Mac.*
+
+**What changed**
+
+- The fault (in the game since Iteration 606): `core/npc.gd` takes anyone moving 1.5 m/s over their own pace for
+  somebody hit or thrown, and floors them for 4 s. One of a party more than 3 m behind the others hurries at 2.2
+  times their pace (`_party_step`): 3.5 m/s for a pedestrian who walks at 1.6, 6.2 for the example mod's Jogger who
+  walks at 2.8. So anyone who fell behind their friends was thrown to the ground with nobody near, alarmed the
+  street, and their party scattered. It is what failed `busside` ("jogger N was knocked down 9 to 11 m from the bus").
+- The mend: `_party_step` notes the speed it set (`_meant`), and the test for a blow allows for it that one step.
+  Anything faster than they meant is still a blow.
+- `tools/together.gd` has a new verdict: one put 6 m behind their leader hurries and keeps their feet. Its made
+  fault is `--together-break=meant` (in `tools/sweep.json`). Its "kept together" verdict now says what the far ones
+  were doing. Stricter by one verdict; nothing loosened.
+
+**What was verified** (the Mac, headless)
+
+- A trace at the fall (taken out again) on four runs of the bus check: 21 falls with nobody scared or angry; where
+  the trace named the behaviour it was a party member, at 2.2 times their walk.
+- `--together`: "one put 6 m behind their leader hurries (3.5 m/s seen, their walk 1.6) and keeps their feet (down
+  for 0.0 s)", 8 runs of 8; with `--together-break=meant`: "down for 3.9 s", FAIL.
+- Falls with nobody near, per run of `--together`: 7, 11 and 7 with the old behaviour; 0, 0, 0 and 1 after (the one
+  was stepping out of a car's way, not in a party). Parties scattered: 4, 5 and 7 before; 0 in 8 runs after.
+- `busside`, four runs: three PASS, nobody knocked down in any; one FAIL, "the bus touched kestrel at 147.7 s, at
+  2.7 m/s", which is the mini's `bus` red and another matter.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**What was not verified**
+
+- `together` is not green every run: 3 of 8 runs failed an older verdict. Two were "kept together" over its 3%
+  (3.4%, 4.4% and once 11.5% of looks more than 2.5 m from the leader; 0.4 to 0.7% with the old behaviour). The
+  falls had been hiding it: a straggler was floored, the party ended, and they were no longer counted. The tally
+  says the far ones are walking, not sat, scared or stuck: about one follower a run stays 5 to 13 m behind for most
+  of a minute. One was "nobody stuck after a shot: walked 0.0, 0.0 m". Neither is mended.
+- No guest's view of it, and nobody watched it in a window.
+- The 2.2 has no ceiling from a kind's run speed: a Jogger catching up does 6.2 m/s.
+
+**Backlog**
+
+- Why a follower can walk a minute 5 to 13 m behind and not close up (`_party_step`).
+- `bus`: the bus touching a car at low speed.
+- The other reds on the mini's list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

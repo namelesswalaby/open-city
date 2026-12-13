@@ -140,6 +140,8 @@ var _file_look := 0.0
 var _party_stuck := 0.0
 var stats_lost := 0               # times they lost their leader and the party was over for them (for tests)
 var _party_far := 0.0             # seconds kept more than PARTY_LOST from their place: lost, the party over for them
+var _meant := 0.0                 # the speed they set themselves last step, when it is over their pace (a party member catching up): not a blow
+static var fault_meant := OS.get_cmdline_user_args().has("--together-break=meant")   # --together-break=meant: their own hurry is taken for a blow again (tools/together.gd must FAIL)
 var party_scattered := 0          # times a fright ended their party (for tests)
 const PARTY_SIDE := 0.8           # metres beside the leader
 const PARTY_FILE := 0.9           # metres behind, a place each, in file
@@ -1079,16 +1081,21 @@ func _physics_process(delta: float) -> void:
 	# Pressed by a player on foot (item 214): judged here, from where they are and how fast they
 	# go, the same for the host's body (which a person stops dead) and a guest's (which the
 	# network puts down on top of them, and which used to fling them over).
+	# Not what they meant to do themselves last step: one of a party hurrying to catch the others up
+	# goes at up to 2.2 times their pace (_party_step), and from Iteration 606 that was taken for a
+	# blow: anyone 3 m behind their friends was thrown to the ground with nobody near.
+	var fast := flat.length() > maxf(pace, _meant) + 1.5 or (fault_meant and flat.length() > pace + 1.5)
+	_meant = 0.0
 	var bumper: Node3D = _bumped_by()
-	if bumper != null and (flat.length() > pace + 1.5 or _pressing(bumper)):
+	if bumper != null and (fast or _pressing(bumper)):
 		# (someone already fighting this player keeps their feet: a charge is no way to win a fight)
 		if (bumper.foot_v.length() < float(_bumps().get("knocks_at", 6.5)) or (angry > 0.0 and foe == bumper.peer_id)) and not _break_of().contains(",fall,"):
-			if _aside_left <= 0.0 or flat.length() > pace + 1.5:
+			if _aside_left <= 0.0 or fast:
 				_nudge(bumper, flat, pace)
 		else:
 			_bump_down(bumper)
 			return
-	elif flat.length() > pace + 1.5:
+	elif fast:
 		_upright(false)
 		knocked = 4.0
 		var by := culprit()
@@ -1327,6 +1334,7 @@ func _party_step(delta: float, flat: Vector3, pace: float) -> bool:
 	else:
 		_party_stuck = 0.0
 	linear_velocity = Vector3(v.x, linear_velocity.y, v.z)
+	_meant = v.length()
 	var face := ahead if d < 1.5 and not stand else v
 	if face.length() > 0.05:
 		angular_velocity.y = wrapf(atan2(face.x, face.z) - rotation.y, -PI, PI) * 6.0
