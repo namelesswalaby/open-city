@@ -1,11 +1,11 @@
 {
   "model": "bank_tower",
   "file": "mods/base/models/bank_tower.glb",
-  "bytes": 1220740,
+  "bytes": 1222656,
   "blender": "5.3.1",
-  "built": "2026-12-09",
-  "build_seconds": 0.35,
-  "triangles": 22236,
+  "built": "2026-12-13",
+  "build_seconds": 1.33,
+  "triangles": 22272,
   "size_m": [
     61.0,
     38.5,
@@ -93,7 +93,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1788,
+      "triangles": 1824,
       "roles": [
         "floor_dark"
       ]

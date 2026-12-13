@@ -1,11 +1,11 @@
 {
   "model": "city_fronts_72_new",
   "file": "mods/base/models/city_fronts_72_new.glb",
-  "bytes": 298780,
+  "bytes": 304032,
   "blender": "5.3.1",
-  "built": "2026-12-08",
-  "build_seconds": 0.64,
-  "triangles": 5460,
+  "built": "2026-12-13",
+  "build_seconds": 17.55,
+  "triangles": 5556,
   "size_m": [
     72.3,
     14.8,
@@ -48,7 +48,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 468,
+      "triangles": 564,
       "roles": [
         "stone"
       ]

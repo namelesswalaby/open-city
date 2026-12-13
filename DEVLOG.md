@@ -67729,6 +67729,17 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 
 **Backlog.** Check the store and forecourt together before grading land or connecting the two access roads.
 
+## Windows 285 (2026-12-13 10:17): Helicopter skids rest on the old city roofs and bank plant room
+*Written by Codex, on the PC.*
+
+**Changed.** Gave the storefronts and library solid cornices and roof sheets, and the bank solid podium coping, roof cap and plant room. Rebuilt seven models. No changes to flight or test tolerances.
+
+**Verified.** The baseline reproduced 54 and 64 cm gaps and a missing six-metre plant room before stopping after the bank. Checked all 372 added collision triangles against visible faces. Original solids retained, visible triangles, normals and materials unchanged. Load 389 dumps, exit 0. OLDCITY and CIRCLE passed. Targeted region HELLAND passed nine roof scans and eight landings within 5 cm. Circle Monument had no suitable landing pad. Bank and Ditch Walk within 1 cm.
+
+**Limits.** Headless host only. The full sweep and guest landings were not repeated. Existing mega mart paint warning.
+
+**Backlog.** Separate eight-degree slope failure reproduced with one skid 14 cm high.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the spillway: "best to just put the mouth above water and then you dont have to animiate water on either side, yeah?"
 
@@ -68581,6 +68592,7 @@ Iteration 664's one fault that repeated: Claude Radio had nothing on for the who
 - (2026-12-13, to the PC's chat) "can we make the wilderness look more like woods without murdering the framerate"
 - (2026-12-13, to the PC's chat) "yeah see all these people in this city?  they were here before you and they will be here after you.  thats the vibe anyway even though they all go away when you turn it off"
 - (2026-12-13, to the PC's chat) "hell yeah buddy lets reserve that blue square for walaby's and get gemini working on it"
+- (2026-12-13, to the PC's chat) Proposed opening, not a spawn change yet. "what if there was a quarrantine area just past the gate on the northbound highway, you can't see it on the map but it's where you spawn in "congrats, you're clear from quarrantine" then you're released into the city.  no other mention of how or why it was necessary, its all implied everyone knows why and talking about the obvious situation in detail just makes everyone depressed"
 
 ## Questions for walaby
 

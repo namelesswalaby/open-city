@@ -114,10 +114,10 @@ def fronts(length, plan, wear):
         body = m["render"] if u % 2 == 0 else m["stone"]
         c.box((mid, (GROUND + top) / 2, -DEPTH / 2), (unit, top - GROUND, DEPTH), body, solid=True)
         c.box((mid, GROUND + 0.2, 0.05), (unit, 0.4, 0.2), m["stone"])                                  # the string course
-        c.box((mid, top + 0.25, -DEPTH / 2), (unit + 0.05, 0.5, DEPTH + 0.8), m["stone"])               # the cornice
+        c.box((mid, top + 0.25, -DEPTH / 2), (unit + 0.05, 0.5, DEPTH + 0.8), m["stone"], solid=True)   # the cornice
         c.box((mid, top + 0.95, -0.15), (unit, 0.9, 0.3), body, solid=True)                              # the parapet, front
         c.box((mid, top + 0.95, -DEPTH + 0.15), (unit, 0.9, 0.3), body, solid=True)                      # and back
-        c.box((mid, top + 0.52, -DEPTH / 2), (unit - 0.5, 0.04, DEPTH - 0.6), m["lead"])                # the flat roof
+        c.box((mid, top + 0.52, -DEPTH / 2), (unit - 0.5, 0.04, DEPTH - 0.6), m["lead"], solid=True)    # the flat roof
         c.box((ux0 + 0.3, (GROUND + top) / 2, 0.08), (0.6, top - GROUND, 0.16), m["stone"])              # a pilaster at its edge
         ups = [GROUND + 0.9 + FLOOR * f for f in range(floors - 1)]
         windows(c, m, ux0 + 0.6, ux1, 0.0, 1, ups)
@@ -173,8 +173,8 @@ for wear in WEARS:
     c.box((0, 2.75, -D / 2), (W, 5.5, D), m["stone"], solid=True)                             # the stone storey
     c.box((0, 5.5 + 4.25, -D / 2), (W, 8.5, D), m["brick"], solid=True)                      # two of brick
     c.box((0, 5.6, -D / 2), (W + 0.3, 0.3, D + 0.3), m["stone"])
-    c.box((0, 14.3, -D / 2), (W + 0.7, 0.6, D + 0.7), m["stone"])                              # the cornice
-    c.box((0, 14.62, -D / 2), (W - 0.5, 0.04, D - 0.5), m["lead"])
+    c.box((0, 14.3, -D / 2), (W + 0.7, 0.6, D + 0.7), m["stone"], solid=True)                  # the cornice
+    c.box((0, 14.62, -D / 2), (W - 0.5, 0.04, D - 0.5), m["lead"], solid=True)
     c.box((0, 15.2, -0.2), (W, 1.2, 0.4), m["brick"], solid=True)                              # the parapet
     for s in (-1, 1):                                                                          # stone quoins at the corners
         c.box((s * (W / 2 - 0.3), 10.0, -0.2), (0.7, 8.5, 0.5), m["stone"])

@@ -1,11 +1,11 @@
 {
   "model": "city_library_new",
   "file": "mods/base/models/city_library_new.glb",
-  "bytes": 118676,
+  "bytes": 120020,
   "blender": "5.3.1",
-  "built": "2026-12-08",
-  "build_seconds": 0.03,
-  "triangles": 2140,
+  "built": "2026-12-13",
+  "build_seconds": 0.39,
+  "triangles": 2164,
   "size_m": [
     36.7,
     20.7,
@@ -48,7 +48,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 140,
+      "triangles": 164,
       "roles": [
         "stone"
       ]

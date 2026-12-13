@@ -243,7 +243,7 @@ t.wall("z", PW + T / 2, PN + T, PS - T, ROOF, m["stone"], thick=T, bottom=HALL)
 t.wall("z", PE - T / 2, PN + T, PS - T, ROOF, m["stone"], thick=T, bottom=HALL)
 t.box((0, HALL_TOP + 0.15, (PN + PS) / 2), (PE - PW, 0.3, PS - PN), m["plaster"], solid=True)    # the ceiling
 t.box((0, ROOF - 0.15, (PN + PS) / 2), (PE - PW + 0.6, 0.3, PS - PN + 0.6), m["stone"], solid=True)
-t.box((0, ROOF + 0.3, (PN + PS) / 2), (PE - PW + 1.0, 0.3, PS - PN + 1.0), m["granite"])           # the coping
+t.box((0, ROOF + 0.3, (PN + PS) / 2), (PE - PW + 1.0, 0.3, PS - PN + 1.0), m["granite"], solid=True)  # the coping
 # the name in big letters on the podium's front, over the doors
 tubes(t, m["neon_word"], "OPEN CITY BANK", (0.0, HALL + 5.4, FRONT + 0.22), (1, 0), 0.5, tube=0.3)
 mark(t, m, (-26.0, HALL + 5.4, FRONT + 0.12), (0, 1), 1.6, lit=True)
@@ -387,10 +387,10 @@ for k in range(1, FLOORS):                                                      
             y = ROOF + FLOOR * k + FLOOR / 2
             t.box((u + 1.5, y, nz * 0.0 + (tz1 + 0.04 if nz > 0 else tz0 - 0.04)), (2.8, 2.4, 0.05), m["neon_window"])
 # the plant room on top, the mark lit front and back
-t.box(((tx0 + tx1) / 2, TOWER_TOP + 3.0, (tz0 + tz1) / 2), (tx1 - tx0 - 14.0, 6.0, tz1 - tz0 - 3.0), m["stone"])
+t.box(((tx0 + tx1) / 2, TOWER_TOP + 3.0, (tz0 + tz1) / 2), (tx1 - tx0 - 14.0, 6.0, tz1 - tz0 - 3.0), m["stone"], solid=True)
 for nz in (1, -1):
     mark(t, m, (0.0, TOWER_TOP + 3.0, (tz0 + tz1) / 2 + nz * ((tz1 - tz0 - 3.0) / 2 + 0.1)), (0, nz), 2.6, lit=True)
-t.box(((tx0 + tx1) / 2, TOWER_TOP + 0.15, (tz0 + tz1) / 2), (tx1 - tx0, 0.3, tz1 - tz0 + 0.4), m["granite"])
+t.box(((tx0 + tx1) / 2, TOWER_TOP + 0.15, (tz0 + tz1) / 2), (tx1 - tx0, 0.3, tz1 - tz0 + 0.4), m["granite"], solid=True)
 
 t.done("Open City Bank: a glass slab of 18 floors with stone ends (to 76 m, a plant room to 82 with the bank's mark lit) over a stone podium 60 x 30 m on a "
        "granite plinth, OPEN CITY BANK in big lit letters across its front. Walked in: steps to a revolving door and two side doors, the banking hall "
