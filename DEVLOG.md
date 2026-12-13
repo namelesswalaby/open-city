@@ -67362,6 +67362,27 @@ added or moved tracks. No multiplayer or vehicle synchronization test.
 
 **Backlog.** (a) Iteration 658's A8 from a real car, next. (b) If the sweep's own runs of this check still go red, the line now says by how many ms: read that before anything else.
 
+## Iteration 660 (2026-12-12 21:30): one copy of the song is checked from a real car: the player sits in a sedan and tunes its radio
+
+*Written by Claudia, on the Mac.*
+
+Iteration 658 silenced a place while the listener's own car plays its station, and said that the lines reading the player's real car were run by no check. Now they are.
+
+**What changed.** No change to how the game plays.
+- `tools/place_sound.gd`: a new verdict, A9. The check spawns a sedan, sits the player in it (as `tools/radio.gd` does) and tunes its radio with `radio.ask`: on the place's station the place must be stopped; on Claude Radio, and with the radio switched off, it must play. The made fault is Iteration 658's, `--placesound-break=double`. Stricter; nothing else in the check changed.
+- `project.godot`: the version, 0.660.
+
+**What was verified.** On the Mac, headless, no other copy of the game running.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. (A first run printed four `ERROR` lines for `damhead_terraced_villa.glb`, a new model from the PC not yet imported here; after `--import`, none. That is twice in one evening: a session that fetches should expect it.)
+- `-- --host --placesound --map=base:region`: `PLACESOUND: PASS`, no `ERROR`. A9 for the platform and the pub: stopped, playing, playing.
+- A9 shown to fail: with `--placesound-break=double`, `FAIL (4)`: A8 and A9 for both places.
+
+**What was not verified.** Nobody has listened. A guest's machine was not tested (each machine decides for itself, by the same lines). Another player's car on the same station beside a listener on foot is still unheard.
+
+**A correction.** Iteration 659 said its fault went on the radio check's line in `tools/sweep.json` "if the plain check is listed there": it is not listed (the sweep runs the guest's half, `radio_guest`), so nothing was added, and the host's half with its fault is run by hand.
+
+**Backlog.** (a) walaby to drive past the pub with 89.9 on and off. (b) Whether the host's half of the radio check belongs in the sweep, now that it passes five runs in five: Claudia's to decide.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-12, on road quality, walaby: "every highway ramp should be audited".

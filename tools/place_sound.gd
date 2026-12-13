@@ -21,6 +21,8 @@ extends Node
 ##               1 s of the broadcast
 ##   A8 one copy while the listener's own car plays the place's station the place is stopped, and it
 ##               plays again when the car is on another station
+##   A9 in a car the same with the player sitting in a real car whose radio is tuned: on the place's
+##               station the place is stopped; on another station, or switched off, it plays
 ## Made faults: --placesound-break=range (every bed at full however far off): A3 and A4 must FAIL;
 ## --placesound-break=station (a station's place half a track off its broadcast): A6 must FAIL;
 ## --placesound-break=stuck (a station's place never takes the next song): A7 must FAIL;
@@ -161,6 +163,34 @@ func run(m: Node) -> void:
 		_say(not same and other, "A8 one copy: %s: with the car on its station it is %s, with the car on another it is %s" % [p["id"],
 			"PLAYING" if same else "stopped", "playing" if other else "STOPPED"])
 	ps.own_station_test = null
+	# A9: the same from a real car: the player sits in a sedan and its radio is tuned, so the game's
+	# own reading of "my car's station" is what silences the place.
+	var me: Node3D = main.local_player()
+	var park: Vector3 = main.ground(Vector3(me.global_position.x + 4.0, 0.6, me.global_position.z))
+	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), park))
+	await get_tree().create_timer(1.0).timeout
+	var car: Node3D = main.find_entity("base:sedan", park, 3.0)
+	if car != null:
+		me.pending_vehicle = car
+		car.rpc_id(1, "request_enter")
+		await get_tree().create_timer(1.0).timeout
+	if car == null or me.vehicle != car:
+		_say(false, "A9 in a car: no car to sit in")
+	else:
+		for p: Dictionary in ps.places:
+			if p["station"] == "" or not spots.has(p["id"]):
+				continue
+			main.radio.ask(car, p["station"])
+			await _hear(spots[p["id"]])
+			var same: bool = (p["player"] as AudioStreamPlayer).playing
+			main.radio.ask(car, "base:claude_radio")
+			await _hear(spots[p["id"]])
+			var other: bool = (p["player"] as AudioStreamPlayer).playing
+			main.radio.ask(car, "")
+			await _hear(spots[p["id"]])
+			var off: bool = (p["player"] as AudioStreamPlayer).playing
+			_say(not same and other and off, "A9 in a car: %s: car on its station %s, on another %s, radio off %s" % [p["id"],
+				"PLAYING" if same else "stopped", "playing" if other else "STOPPED", "playing" if off else "STOPPED"])
 	ps.ear_override = null
 	print("PLACESOUND: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
