@@ -1,8 +1,8 @@
-Written 2026-12-14 11:18 by `tools/manage.py` from `origin/main` (4523311), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 11:21 by `tools/manage.py` from `origin/main` (4f2f02c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 11:18
+ROUNDS: 1 at 2026-12-14 11:21
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 11:18
 ## Who is doing what
 
 - **Mac** · Bea · (red) Leaving guest state — Mac multiplayer lane. Reproduce churn K on 4841646, where three ... · since 10:59
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3267 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6772 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3270 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6775 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -101,7 +101,7 @@ ROUNDS: 1 at 2026-12-14 11:18
 - The sweep: `walkabout` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
 - The sweep: `walknet_region` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKNET: PASS, 1 wanted; WALKNET: FAIL
 - The sweep: `waytraffic` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 16 h, `together` 16 h, `churn` 29 min, `dry` 29 min, `guestsees` 29 min, `homes_py` 29 min, `homes_selftest` 29 min, `homes_walk` 29 min, `keptback_stale` 29 min, `mod_docs` 29 min, `sounds` 29 min, `together_guest` 29 min, `trylist` 29 min, `walkabout` 29 min, `walknet_region` 29 min, `waytraffic` 29 min
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 16 h, `together` 16 h, `churn` 32 min, `dry` 32 min, `guestsees` 32 min, `homes_py` 32 min, `homes_selftest` 32 min, `homes_walk` 32 min, `keptback_stale` 32 min, `mod_docs` 32 min, `sounds` 32 min, `together_guest` 32 min, `trylist` 32 min, `walkabout` 32 min, `walknet_region` 32 min, `waytraffic` 32 min
 
 ## In hand
 
@@ -109,6 +109,7 @@ ROUNDS: 1 at 2026-12-14 11:18
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:20 · Iteration 674: a guest who leaves no longer keeps its hands entries (item 494) · the Mac (builder)
 - 10:57 · Iteration 673: guest check's shutter fixture finds the region's shop (item 493) · the Mac (builder, the sweep covers it)
 - 09:06 · Iteration 672: the bus holds for people at its flank, and warns them at a crawl (item 491) · the Mac (builder)
 - 08:30 · Iteration 671: the idle bake's slowest piece, 148 ms to 6 ms (item 490) · the Mac (builder)
@@ -135,38 +136,39 @@ ROUNDS: 1 at 2026-12-14 11:18
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $1.79
-- In all: $1.79, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $1.99
+- In all: $1.99, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 30.0% used (last reading 2026-12-14 10:57); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($1.79); rate 0.100% a dollar, a guess (roles.json).
+- Weekly, all models: about 30.0% used (last reading 2026-12-14 11:21); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($1.99); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Pace, all models: 30.0% of the week spent at 21.6% of it gone; at this pace the week ends at 30%.
 - Pace, Fable: 0.0% of the week spent at 21.6% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 10:57", "rate": 0.1, "share": 11.76, "source": "a guess (roles.json)", "spent": 0.04, "start_week": 29.96, "usd_today": 1.79, "week": 30.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 11:21", "rate": 0.1, "share": 11.76, "source": "a guess (roles.json)", "spent": 0.04, "start_week": 29.96, "usd_today": 1.99, "week": 30.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:16)
+## Process (today since 00:00, measured to the newest commit, 11:20)
 
-- **Mac**: 109 min idle with an item it may take in the queue, of 677 min watched (longest 103 min, from 09:09); 586 min idle in all
+- **Mac**: 109 min idle with an item it may take in the queue, of 681 min watched (longest 103 min, from 09:09); 586 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 6 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 7 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 
-Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
 - Mac, 08:31-09:06, builder: Bus contact with a pedestrian
 - Mac, 09:07-09:08, builder: Lead notification when a job lands
 - Mac, 10:51-10:57, builder: Guest shop shutter fixture
+- Mac, 10:59-11:21, builder: Leaving guest state
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $1.79 over 4 landed Iteration entries: $0.45 each, of which builders and architects $0.45 each
+- The Mac: $1.79 over 5 landed Iteration entries: $0.36 each, of which builders and architects $0.36 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
