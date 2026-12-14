@@ -1,8 +1,8 @@
-Written 2026-12-14 13:27 by `tools/manage.py` from `origin/main` (5969284), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 13:29 by `tools/manage.py` from `origin/main` (ec364cf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 13:27
+ROUNDS: 1 at 2026-12-14 13:29
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -56,15 +56,15 @@ ROUNDS: 1 at 2026-12-14 13:27
 
 ## Who is doing what
 
-- **Mac** · Bea · (red, the Mac's checking tools) `check_earth` knows only pits; Damhead's earthworks are not pits — ... · since 13:25
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3396 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6901 minutes: its watcher may be down)**
+- **Mac** · idle, nothing queued for it
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3398 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6903 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (red, the Mac's checking tools) `check_earth` knows only ...
+- **Mac**: busy · idle since 13:29 (its last session ended)
 
-**Next for the Mac:** [sonnet medium] (alongside) (reds) The next red, from ChatGPT's diagnoses — the  · [opus medium] (red, the Mac's checking tools) `check_earth` knows only pits; Dam
+**Next for the Mac:** [sonnet medium] (alongside) (reds) The next red, from ChatGPT's diagnoses — the 
 
 **Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — ` · [opus medium] (red, the PC's map lane) The rowing bank's staff ramp is 1 in 4.3 
 
@@ -82,6 +82,7 @@ ROUNDS: 1 at 2026-12-14 13:27
 
 ## Needs Claudia
 
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -104,10 +105,11 @@ ROUNDS: 1 at 2026-12-14 13:27
 
 ## In hand
 
-- Mac · item 507: (red, the Mac's checking tools) `check_earth` knows only pit · since 13:25
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:29 · Iteration 683 (2026-12-14 13:28): an earthwork beside a structure is "works", with rules o · the Mac (builder)
 - 13:22 · Iteration 682 (2026-12-14 13:22): what you carry is lost when you are caught or killed; th · the Mac (builder)
 - 13:15 · Iteration 681: a far train looks for obstacles on a beat (item 500) · the Mac (builder)
 - 12:56 · Iteration 680: a walker asks whether a player is near before it scans the vehicles (item 4 · the Mac (builder)
@@ -135,31 +137,31 @@ ROUNDS: 1 at 2026-12-14 13:27
 
 ## Cost today (list price)
 
-- Bea (opus, mac): $1.51
+- Bea (opus, mac): $2.56
 - Bea (sonnet, mac): $4.87
-- In all: $6.37, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $7.43, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 32.0% used (last reading 2026-12-14 13:23); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.2% ($6.37); rate 0.509% a dollar, measured from 14 readings.
+- Weekly, all models: about 33.0% used (last reading 2026-12-14 13:29); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 3.2% ($7.43); rate 0.483% a dollar, measured from 15 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 32.0% of the week spent at 22.9% of it gone; at this pace the week ends at 39%.
+- Pace, all models: 33.0% of the week spent at 22.9% of it gone; at this pace the week ends at 44%.
 - Pace, Fable: 0.0% of the week spent at 22.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:23", "rate": 0.509, "share": 11.78, "source": "measured from 14 readings", "spent": 2.19, "start_week": 29.81, "usd_today": 6.37, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:29", "rate": 0.4832, "share": 11.78, "source": "measured from 15 readings", "spent": 3.18, "start_week": 29.82, "usd_today": 7.43, "week": 33.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:26)
+## Process (today since 00:00, measured to the newest commit, 13:27)
 
-- **Mac**: 120 min idle with an item it may take in the queue, of 807 min watched (longest 103 min, from 09:09); 597 min idle in all
+- **Mac**: 120 min idle with an item it may take in the queue, of 808 min watched (longest 103 min, from 09:09); 597 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 20 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 110 min unclaimed, **110 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 111 min unclaimed, **111 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 34 min unclaimed, **24 min of them next for a free slot**
+- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 35 min unclaimed, **25 min of them next for a free slot**
 
-Sessions that ended without a landed entry (14 of 14 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (15 of 15 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -175,6 +177,7 @@ Sessions that ended without a landed entry (14 of 14 builder and architect sessi
 - Mac, 12:48-12:56, builder: (play fault: the host's step downtown) A walker scans every vehicle before ...
 - Mac, 12:57-13:15, builder: (play fault: the host's step downtown) Every train looks for obstacles every ...
 - Mac, 13:16-13:23, builder: (new: held by the stage lock until the reds above are done or walaby lifts it) ...
+- Mac, 13:25-13:29, builder: (red, the Mac's checking tools) `check_earth` knows only pits; Damhead's ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
