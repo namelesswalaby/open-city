@@ -33,6 +33,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Mac · item 497: (new: held by the stage lock until the reds above are done or walaby lifts it) What you carry is los ... · the files its item names · since 2026-12-14 13:16
 
 ## Queue for the Mac (Claudia), in order
 
