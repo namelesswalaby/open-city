@@ -20,7 +20,7 @@ Oxgate is modelled on Terre Haute, Indiana, with Battle Creek, Michigan, as a se
 
 **1990s onward · Selective reuse.** The Anson Hotel closed in 1997. The three-storey brick building on West Michigan Avenue survived and gained apartments and a grocery. That keeps an everyday errand under occupied windows while other blocks still have gaps. [Michigan Economic Development Corporation case study](https://www.michiganbusiness.org/reports-data/success-stories/anson-building-in-battle-creek/)
 
-The separate street catalogue belongs in `staging/gemini/oxgate_streets.md`.
+The [combined street catalogue and kit checklist](oxgate_research.md#street-comparison) compare five drives from each city.
 
 ## Where the cities agree and differ
 
