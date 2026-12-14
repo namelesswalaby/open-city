@@ -485,6 +485,24 @@ def main():
         for rail in town.get("rails", []):
             out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-width="5"/><polyline points="%s" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5"/>'
                        % ((" ".join(xy(*q) for q in rail),) * 2))
+        for j_ in det.get("junctions", []):               # marked crossings, then who gives way
+            for wk in j_["walks"]:
+                out.append('<polyline points="%s" fill="none" stroke="#fff" stroke-width="%.1f" stroke-dasharray="1.6 1.6"/>' % (" ".join(xy(*q) for q in wk), max(3 * S, 2.5)))
+        for j_ in det.get("junctions", []):
+            jx, jz = X(j_["at"][0]), Z(j_["at"][1])
+            if j_["control"] == "signal":
+                out.append('<circle cx="%.1f" cy="%.1f" r="5.5" fill="#222" stroke="#fff" stroke-width="1"/><circle cx="%.1f" cy="%.1f" r="2.2" fill="#3fbf4f"/>' % (jx, jz, jx, jz))
+            elif j_["control"] == "allway":
+                out.append('<rect x="%.1f" y="%.1f" width="8" height="8" fill="#c33b3b" stroke="#fff" stroke-width="1" transform="rotate(45 %.1f %.1f)"/>' % (jx - 4, jz - 4, jx, jz))
+            else:
+                for lg in j_["legs"]:
+                    if lg["street"] in j_["stopped"]:
+                        out.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="#c33b3b" stroke="#fff" stroke-width="0.7"/>'
+                                   % (X(lg["frm"][0] + lg["dir"][0] * 11 - lg["dir"][1] * 4), Z(lg["frm"][1] + lg["dir"][1] * 11 + lg["dir"][0] * 4)))
+        for xg in det.get("xings", []):                   # a railroad crossing's gates, one across each approach
+            for g_ in xg["gates"]:
+                out.append('<polyline points="%s" fill="none" stroke="#222" stroke-width="3.5"/><polyline points="%s" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>'
+                           % ((" ".join(xy(*q) for q in g_),) * 2))
         if town.get("subway"):
             sx_, sz_ = town["subway"]
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" stroke-width="2.5" stroke-dasharray="4 2"/>'
@@ -699,6 +717,15 @@ def main():
             yy += 16
         if town.get("subway"):
             out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 2"/><text x="%.1f" y="%d" font-size="10">The subway: Mill Street under the second railroad</text>' % (lx, yy - 9, COLOUR["road"], lx + 22, yy))
+            yy += 16
+        yy += 4
+    if town.get("detail") and town["detail"].get("junctions"):
+        for sym, words in (('<circle cx="8" cy="-4" r="5.5" fill="#222"/><circle cx="8" cy="-4" r="2.2" fill="#3fbf4f"/>', "Signals"),
+                           ('<rect x="4" y="-8" width="8" height="8" fill="#c33b3b" transform="rotate(45 8 -4)"/>', "An all-way stop"),
+                           ('<circle cx="8" cy="-4" r="2.6" fill="#c33b3b"/>', "A stop sign: this street gives way"),
+                           ('<line x1="0" y1="-4" x2="16" y2="-4" stroke="#999" stroke-width="5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="3" stroke-dasharray="1.6 1.6"/>', "A marked crossing, kerb ramps at each end"),
+                           ('<line x1="0" y1="-4" x2="16" y2="-4" stroke="#222" stroke-width="3.5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>', "Railroad gates and flashing lights")):
+            out.append('<g transform="translate(%.1f,%d)">%s</g><text x="%.1f" y="%d" font-size="10">%s</text>' % (lx, yy, sym, lx + 22, yy, words))
             yy += 16
         yy += 4
     if town.get("detail") and any(s_.get("carriage") for s_ in town["detail"]["streets"]):

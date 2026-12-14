@@ -19,6 +19,8 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plan_junctions as J                                  # noqa: E402  (who gives way, crossings, railroad gates)
 BOX = [-8360, 7440, -7180, 8340]
 
 # Right-of-way widths, metres (kerb line to kerb line plus the pavements).
@@ -67,6 +69,12 @@ def sidewalk_check(streets):
             "%d public streets, the narrowest pavement %.1f m%s" % (len(public), least, (": no section for %s" % none[:3]) if none else ""))
 
 
+# Street classes for junction control (tools/plan_junctions.py): A the mile roads; B the streets that carry traffic
+# through downtown (to the flats, the fire house, the north side, the university, the market); the rest are local.
+CLASSES = {"Main Street": "A", "Water Street": "A", "Second Street": "B", "Fourth Street": "B", "Mill Street": "B",
+           "Elm Street": "B", "Market Road": "B"}
+
+
 def street_list():
     """Every street, alley and road as {name, line, w, kind}."""
     s = [{"name": "Water Street", "line": [[-8050, 7300], [-8050, 8340]], "w": W_WATER, "kind": "existing"},
@@ -87,7 +95,9 @@ def street_list():
                 continue
             s.append({"name": "", "line": [[XS[xi] + 9, zc], [XS[xi + 1] - 9, zc]], "w": W_ALLEY, "kind": "alley"})
     # The team-track lane behind the freight row, along the second railroad's own land: the row's back doors and loading.
-    s.append({"name": "", "line": [[-8040, 7552], [-7459, 7552]], "w": W_ALLEY, "kind": "alley"})
+    # It stops either side of Market Road (bollards): nothing may join a street within 30 m of a railroad crossing.
+    s.append({"name": "", "line": [[-8040, 7552], [-7734, 7552]], "w": W_ALLEY, "kind": "alley"})
+    s.append({"name": "", "line": [[-7702, 7552], [-7459, 7552]], "w": W_ALLEY, "kind": "alley"})
     return s
 
 
@@ -387,7 +397,11 @@ def layout():
     green = rect(XS[g[0]] + 9, ZS[g[1] - 1] + W_MAIN / 2, XS[g[0] + 1] - 9, ZS[g[1]] - W_STREET / 2)
     buildings.append({"poly": rect(-7625, 7982, -7575, 8022), "use": "civic", "storeys": 3, "label": "courthouse"})
     park = rect(BANK + BANK_CLEAR, 7560, -8050 - W_WATER / 2, 8320)
-    return {"streets": street_list(), "buildings": buildings, "lots": lots, "green": green, "park": park}
+    streets = street_list()
+    junctions = J.find(streets, CLASSES)
+    xings = J.crossings(level_crossings(), streets, junctions)
+    return {"streets": streets, "buildings": buildings, "lots": lots, "green": green, "park": park,
+            "junctions": junctions, "xings": xings}
 
 
 # ---- the checks ----
@@ -475,6 +489,7 @@ def check(svg_path=None):
     print("  (crossings not in draft 6: %s)" % (", ".join(new) or "none"))
     # 9. The drawing: every number on the map and in the legend, in order.
     res("a pavement on both sides", *sidewalk_check(S))
+    J.check(res, L["junctions"], L["xings"], CLASSES)
     if svg_path and os.path.exists(svg_path):
         import re
         txt = open(svg_path, encoding="utf-8").read()

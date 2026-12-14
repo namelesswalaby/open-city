@@ -218,12 +218,34 @@ walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They 
 
 Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
 
+## Junctions and crossings (walaby, 2026-12-14: "Junctions and crossings"): downtown done, five drawings owed
+
+The rules are one file every drawing shares, `tools/plan_junctions.py`. A street has a class: **A**, a mile road (Main, Water Street, the highway); **B**, a street that carries traffic through a district; **C**, local. The control at a junction follows from the classes that meet there:
+
+| What meets | Control |
+|---|---|
+| A with A or B | signals |
+| B with B | an all-way stop |
+| A or B with a local street | the local street stops |
+| two local streets, four ways | an all-way stop downtown, where buildings hide the corner |
+| two local streets, a T | the street that ends stops |
+| junctions under 45 m apart | one junction with one control: signals if any would have them, else an all-way stop |
+
+Marked crossings are on every leg of a signal or an all-way stop and on each stopped leg elsewhere, two kerb ramps at every corner. A railroad crossing at grade has gates and flashing lights on both approaches; nothing joins the street within 30 m of the track, so a lorry (22.4 m) can stand clear; a signal within 61 m (the traffic manual's 200 ft, its section still to be checked against the document) is tied to the gates.
+
+**Downtown** (`plan_oxgate_downtown.svg`, redrawn): 48 junctions. **5 signals**: Main at Water Street (with Market Road, five ways), at Second, at Fourth (the fire house's street) and at Mill; and Water Street at Elm. **14 all-way stops**, two of them where Market Road's slant makes one junction out of three: First, Cherry and Market Road; Second, Elm and Market Road. Six ways each, a flashing red light over the middle. **29 two-way stops.** 127 marked crossings. Four level crossings with gates: Main and Elm over the first railroad, Water Street and Market Road over the second; Mill Street goes under.
+
+- **What it found**: the freight row's back lane crossed Market Road 15 m from the second railroad's crossing, so a lorry turning out of it would stand on the track. The lane now stops either side of Market Road.
+- **Downtown's B streets** are Second (to the flats), Fourth (the fire house), Mill (the north side), Elm (the university) and Market Road.
+- **Checked by script** (in `PLAN_DOWNTOWN`): every junction has a control; no two junctions are under 40 m apart unless made one; signals stand only where a mile road is, and never under 150 m apart on one road; every junction has a marked crossing; nothing joins a street within 30 m of a level crossing. Each was shown to fail: the three-in-one junctions left apart, a signal at Fifth 100 m from its neighbours, a junction with no crossing, one with no control, and the lane as it was.
+
+**Kept to scale** (walaby, the same evening: "remember its to scale ok, it has to have the vibe and give the feel"). Oxgate is a town at about half its models' size. A drawing shows what someone standing on the street would notice was missing (a pavement, a stop sign, the gates and bells at the tracks, a lamp), not everything a city engineer files. The list below is to be worked down by that test, not ticked off whole.
+
 ## What the detail drawings do not show yet
 
 walaby, 2026-12-14, on finding the pavements missing: "what else are we leaving out". The six drawings show streets, lots, buildings, parking, railroads and parks, and nothing else. An honest list of what a town plan has that they do not, none of it drawn or checked:
 
-- **At every junction**: who gives way (stop signs, signals away from the highway), marked crossings, kerb ramps at the corners.
-- **At every railroad crossing**: gates, lights and crossbucks; where the queue stands.
+- **Junctions and railroad crossings in five of the six drawings** (the works, the flats, the Victorian quarter, the university, the crossroads): downtown has them now.
 - **Along every street**: street lamps, street trees, fire hydrants, street-name signs, the poles and wires in the alleys, where parking is allowed, where the rain goes (drains; the flats are the lowest ground).
 - **Getting about without a car**: bus routes and stops (the game has a bus), a bus depot, bike routes, the footpaths through to schools and parks that the plan's own text promises.
 - **Buildings**: where each front door is; how tall each is, beyond a shade of colour; what each shop sells and who is in it at eight in the morning; houses' driveways, fences and back yards.
