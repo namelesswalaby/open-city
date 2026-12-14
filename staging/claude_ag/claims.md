@@ -13,3 +13,4 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - twocopy · since 2026-12-14 17:58
 - twocopy · left, too wide for one mend: the sweep runs the whole tools/test.ps1 and six independent checks fail (ambient life: a lone officer at (-19, 5, 132) survives switch-off, core/main.gd about line 4320; the light aircraft; car sounds; a driven car is heard; every gun is a model; a crash strips the nose in order). ChatGPT proved the ownership print changes nothing. Each wants its own item and its own diagnosis, officer first (a lifecycle trace of who owns that officer).
 - trylist · since 2026-12-14 18:05
+- trylist · done in Iteration 689
