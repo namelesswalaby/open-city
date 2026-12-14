@@ -75,4 +75,47 @@ Trial diff
      for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4 + zs)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4 - zs)), city.cell_of(xf * Vector3(-8.7, 0, -26.0 - zs)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
 ```
 
-Next — red_weathers_bolt.md.
+## Sweep update at c7717c3c
+
+## Sweep evidence · c7717c3c
+
+At 48416465 the recorded verdict was PASS. The next sweep covered idle bake work (b4ece29e) and bus behaviour (c7717c3c). Expected `^STATION: PASS`. First run 27 s, repeat 19 s.
+
+```text
+STATION stood: FAILED. scene res://mods/base/blocks/station_under.tscn; the node there, 12 solid shapes, NOT turned to the line; at (-50.0, 0.5, 30.0), drop 7.40 m, the land at the mouth 7.50 m over the rails
+STATION stood: FAILED. scene res://mods/base/blocks/station_under.tscn; the node there, 12 solid shapes, NOT turned to the line; at (-50.0, 0.5, 30.0), drop 7.40 m, the land at the mouth 7.50 m over the rails
+```
+
+Replay from a diagnostic clone with a 299 s process-group deadline. The times above are archived sweep times.
+
+```sh
+godot --headless --path "$PWD" -- --port=26861 --host --station --map=base:region
+```
+
+## Diagnosis
+
+Shown in the first log immediately before the orientation verdict at tools/station.gd:122 and again at line 145.
+
+```text
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+```
+
+Twelve shapes survived on the detached node. Its global transform cannot establish orientation. Lines 98–101 keep a reference across 30 physics frames without checking membership again. The signs and orientation share that invalid observation. Loss of streaming residency is likely, but which callback detached the node was not measured.
+
+The visitor placement tested above at cea1c010 already postdates this sweep. Keep that trial and add this untested guard to distinguish unloading from bad geometry. Do not convert an unload to a pass.
+
+## Builder proposal
+
+```diff
+--- a/tools/station.gd
++++ b/tools/station.gd
+@@
++    if not is_instance_valid(node) or not node.is_inside_tree():
++        push_error("STATION: FAIL detached before orientation check")
++        get_tree().quit(1)
++        return
+     if node != null:
+         ticket = node.get_meta("ticket", {})
+```
+
+Next item is `churn`.
