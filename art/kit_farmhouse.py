@@ -23,11 +23,12 @@ import oc_build as oc
 from oc_game import Build, bl, wall_pieces
 
 COLOURS = {
-    "clapboard": "#f0ede4",
-    "clap_line": "#dad4c6",
+    "siding": "#f0ede4",
+    "siding_line": "#dad4c6",
     "trim": "#faf9f5",
     "shutter": "#2a4a38",
-    "door": "#3b2c22",
+    "door": "#3b5244",
+    "timber": "#4a3322",
     "roof": "#3e4246",
     "roof_metal": "#6e777c",
     "brick": "#8b493a",
@@ -56,7 +57,7 @@ def build():
     shiny = ("glass", "roof_metal")
     m = {role: oc.mat(role, c, rough=0.35 if role in shiny else 0.88) for role, c in COLOURS.items()}
     b = Build("kit_farmhouse")
-    b.first = m["clapboard"]
+    b.first = m["siding"]
 
     # --- Brick foundation plinth (extends -0.50 m below grade so sloped lots never float) ---
     b.box((0.0, (FLOOR_Y - 0.50) / 2, 0.0), (WX + 0.16, FLOOR_Y + 0.50, WZ + 0.16), m["brick"], solid=True)
@@ -112,22 +113,23 @@ def build():
     # Front wall (+Z): central walk-in doorway + two flanking ground windows + three upper windows
     front_gf = [(0.0, DOOR_W, FLOOR_Y, FLOOR_Y + DOOR_H), (-3.05, 1.15, GF_SILL, GF_HEAD), (3.05, 1.15, GF_SILL, GF_HEAD)]
     front_uf = [(-3.05, 1.08, UF_SILL, UF_HEAD), (0.0, 1.08, UF_SILL, UF_HEAD), (3.05, 1.08, UF_SILL, UF_HEAD)]
-    b.wall("x", S - T / 2, W, E, FLOOR2_Y, m["clapboard"], gaps=front_gf, thick=T, bottom=FLOOR_Y)
-    b.wall("x", S - T / 2, W, E, EAVES, m["clapboard"], gaps=front_uf, thick=T, bottom=FLOOR2_Y)
+    b.wall("x", S - T / 2, W, E, FLOOR2_Y, m["siding"], gaps=front_gf, thick=T, bottom=FLOOR_Y)
+    b.wall("x", S - T / 2, W, E, EAVES, m["siding"], gaps=front_uf, thick=T, bottom=FLOOR2_Y)
     for x in (-3.05, 3.05):
         window("x", S - T / 2, 1, x, GF_SILL, GF_HEAD, 1.15, shutters=True)
     for x in (-3.05, 0.0, 3.05):
         window("x", S - T / 2, 1, x, UF_SILL, UF_HEAD, 1.08, shutters=True)
-    # Front doorway trim & transom bar (open doorway so player walks right inside)
+    # Front doorway trim, open-swung front door leaf (role `door`, swung inward clear of walkway)
     for sgn in (-1, 1):
         b.box((sgn * (DOOR_W / 2 + 0.07), FLOOR_Y + DOOR_H / 2, S + 0.02), (0.14, DOOR_H, 0.08), m["trim"])
     b.box((0.0, FLOOR_Y + DOOR_H + 0.09, S + 0.025), (DOOR_W + 0.34, 0.18, 0.10), m["trim"])
+    b.box((DOOR_W / 2 - 0.04, FLOOR_Y + DOOR_H / 2, S - T - 0.54), (0.06, DOOR_H - 0.04, 1.04), m["door"])
 
     # Back wall (-Z): kitchen doorway into rear ell + west ground window + two upper windows
     back_gf = [(2.60, 1.10, FLOOR_Y, FLOOR_Y + 2.20), (-2.60, 1.15, GF_SILL, GF_HEAD)]
     back_uf = [(-2.60, 1.08, UF_SILL, UF_HEAD), (2.60, 1.08, UF_SILL, UF_HEAD)]
-    b.wall("x", N + T / 2, W, E, FLOOR2_Y, m["clapboard"], gaps=back_gf, thick=T, bottom=FLOOR_Y)
-    b.wall("x", N + T / 2, W, E, EAVES, m["clapboard"], gaps=back_uf, thick=T, bottom=FLOOR2_Y)
+    b.wall("x", N + T / 2, W, E, FLOOR2_Y, m["siding"], gaps=back_gf, thick=T, bottom=FLOOR_Y)
+    b.wall("x", N + T / 2, W, E, EAVES, m["siding"], gaps=back_uf, thick=T, bottom=FLOOR2_Y)
     window("x", N + T / 2, -1, -2.60, GF_SILL, GF_HEAD, 1.15, shutters=True)
     for x in (-2.60, 2.60):
         window("x", N + T / 2, -1, x, UF_SILL, UF_HEAD, 1.08, shutters=True)
@@ -136,8 +138,8 @@ def build():
     side_gf = [(-1.65, 1.10, GF_SILL, GF_HEAD), (1.65, 1.10, GF_SILL, GF_HEAD)]
     side_uf = [(-1.65, 1.05, UF_SILL, UF_HEAD), (1.65, 1.05, UF_SILL, UF_HEAD)]
     for xx, out in ((W + T / 2, -1), (E - T / 2, 1)):
-        b.wall("z", xx, N + T, S - T, FLOOR2_Y, m["clapboard"], gaps=side_gf, thick=T, bottom=FLOOR_Y)
-        b.wall("z", xx, N + T, S - T, EAVES, m["clapboard"], gaps=side_uf, thick=T, bottom=FLOOR2_Y)
+        b.wall("z", xx, N + T, S - T, FLOOR2_Y, m["siding"], gaps=side_gf, thick=T, bottom=FLOOR_Y)
+        b.wall("z", xx, N + T, S - T, EAVES, m["siding"], gaps=side_uf, thick=T, bottom=FLOOR2_Y)
         for z in (-1.65, 1.65):
             window("z", xx, out, z, GF_SILL, GF_HEAD, 1.10, shutters=True)
             window("z", xx, out, z, UF_SILL, UF_HEAD, 1.05, shutters=True)
@@ -148,16 +150,16 @@ def build():
         f_gaps = front_gf if cy < FLOOR2_Y else front_uf
         for p0, p1, y0, y1 in wall_pieces(W + 0.16, E - 0.16, cy - 0.01, cy + 0.01, f_gaps):
             if y1 > y0:
-                b.box(((p0 + p1) / 2, cy, S + 0.008), (p1 - p0, 0.020, 0.012), m["clap_line"])
+                b.box(((p0 + p1) / 2, cy, S + 0.008), (p1 - p0, 0.020, 0.012), m["siding_line"])
         b_gaps = back_gf if cy < FLOOR2_Y else back_uf
         for p0, p1, y0, y1 in wall_pieces(W + 0.16, E - 0.16, cy - 0.01, cy + 0.01, b_gaps):
             if y1 > y0:
-                b.box(((p0 + p1) / 2, cy, N - 0.008), (p1 - p0, 0.020, 0.012), m["clap_line"])
+                b.box(((p0 + p1) / 2, cy, N - 0.008), (p1 - p0, 0.020, 0.012), m["siding_line"])
         s_gaps = side_gf if cy < FLOOR2_Y else side_uf
         for p0, p1, y0, y1 in wall_pieces(N + 0.16, S - 0.16, cy - 0.01, cy + 0.01, s_gaps):
             if y1 > y0:
-                b.box((W - 0.008, cy, (p0 + p1) / 2), (0.012, 0.020, p1 - p0), m["clap_line"])
-                b.box((E + 0.008, cy, (p0 + p1) / 2), (0.012, 0.020, p1 - p0), m["clap_line"])
+                b.box((W - 0.008, cy, (p0 + p1) / 2), (0.012, 0.020, p1 - p0), m["siding_line"])
+                b.box((E + 0.008, cy, (p0 + p1) / 2), (0.012, 0.020, p1 - p0), m["siding_line"])
     for sx in (W, E):
         for sz in (N, S):
             b.box((sx + (0.07 if sx == W else -0.07), (FLOOR_Y + EAVES) / 2, sz + (0.02 if sz == S else -0.02)),
@@ -178,10 +180,10 @@ def build():
     # Brick living-room hearth on the west wall
     b.box((W + T + 0.25, FLOOR_Y + 1.35, 0.0), (0.50, 2.70, 1.70), m["brick"], solid=True)
     b.box((W + T + 0.51, FLOOR_Y + 0.55, 0.0), (0.06, 0.90, 0.95), m["dark"])
-    b.box((W + T + 0.54, FLOOR_Y + 1.15, 0.0), (0.14, 0.12, 1.85), m["door"])
+    b.box((W + T + 0.54, FLOOR_Y + 1.15, 0.0), (0.14, 0.12, 1.85), m["timber"])
 
-    # --- Main pitched gable roof (recessed clapboard gable walls + 0.45 m overhanging roof planes) ---
-    b.gable((0.0, EAVES, 0.0), (WX, WZ), RISE, m["clapboard"], ridge="x", ends=m["clapboard"], solid=True)
+    # --- Main pitched gable roof (recessed siding gable walls + 0.45 m overhanging roof planes) ---
+    b.gable((0.0, EAVES, 0.0), (WX, WZ), RISE, m["siding"], ridge="x", ends=m["siding"], solid=True)
     # Two pitched roof planes overhanging 0.45 m at both gables and eaves
     ov_x, ov_z = 0.45, 0.48
     y_eave_tip = EAVES - RISE * (ov_z / (WZ / 2))
@@ -257,7 +259,7 @@ def build():
     ELL_TOP_S = 3.68
     ELL_DOOR_W, ELL_DOOR_H = 1.05, 2.15
     # North wall of ell (walk-in back doorway at x = 2.60)
-    b.wall("x", ELL_Z0 + T / 2, ELL_X0, ELL_X1, ELL_TOP_N, m["clapboard"],
+    b.wall("x", ELL_Z0 + T / 2, ELL_X0, ELL_X1, ELL_TOP_N, m["siding"],
            gaps=[(2.60, ELL_DOOR_W, FLOOR_Y, FLOOR_Y + ELL_DOOR_H)], thick=T, bottom=FLOOR_Y)
     # Back doorway casing + wooden steps down to grade
     for sgn in (-1, 1):
@@ -268,15 +270,15 @@ def build():
         sz = ELL_Z0 - 0.20 - k * 0.30
         b.box((2.60, sy / 2, sz), (1.35, sy + 0.08, 0.32), m["porch_deck"], solid=True)
     # West and East side walls of ell (sloping up to main back wall, with a side window on east)
-    b.wall("z", ELL_X0 + T / 2, ELL_Z0 + T, ELL_Z1, ELL_TOP_N, m["clapboard"], thick=T, bottom=FLOOR_Y)
-    b.wall("z", ELL_X1 - T / 2, ELL_Z0 + T, ELL_Z1, ELL_TOP_N, m["clapboard"],
+    b.wall("z", ELL_X0 + T / 2, ELL_Z0 + T, ELL_Z1, ELL_TOP_N, m["siding"], thick=T, bottom=FLOOR_Y)
+    b.wall("z", ELL_X1 - T / 2, ELL_Z0 + T, ELL_Z1, ELL_TOP_N, m["siding"],
            gaps=[(ell_cz, 0.95, GF_SILL, GF_HEAD)], thick=T, bottom=FLOOR_Y)
     window("z", ELL_X1 - T / 2, 1, ell_cz, GF_SILL, GF_HEAD, 0.95, shutters=False)
     # Triangular upper side cheeks closing the shed-roof slope
     for x0, x1 in ((ELL_X0, ELL_X0 + T), (ELL_X1 - T, ELL_X1)):
         b.slab(
             [(x0, ELL_Z0), (x1, ELL_Z0), (x1, ELL_Z1), (x0, ELL_Z1)],
-            ELL_TOP_N, ELL_TOP_S, m["clapboard"], solid=True,
+            ELL_TOP_N, ELL_TOP_S, m["siding"], solid=True,
             bottom_y=[ELL_TOP_N, ELL_TOP_N, ELL_TOP_N, ELL_TOP_N],
             top_y=[ELL_TOP_N + 0.02, ELL_TOP_N + 0.02, ELL_TOP_S, ELL_TOP_S],
         )
