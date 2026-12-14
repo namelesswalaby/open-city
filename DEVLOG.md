@@ -68303,6 +68303,8 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Not verified.** "built" is looser (0.02 to 0.05 m): a deck wrong by 2 to 5 cm is no longer red; that was one ring's camber. What makes the hull ride 3 cm high on a curve was not changed (it would be a change in how a deck's corners are cut, a `core/ways.gd` job, or the ring's shape in the map, which this red did not need). One run each way. The tree guard was not broken to see the real count rise above 0.
 
+**Correction (2026-12-14 17:36).** That commit also emptied `project.godot` by mistake (my version-bump script truncated the file before reading it); the game did not start from 80ff2dde until this commit restored it, with the version at 0.688. Nothing else in the file changed from Iteration 687's. Every commit's `project.godot` is now looked at in its diff before the push.
+
 **Backlog.** Unchanged.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
