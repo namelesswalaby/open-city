@@ -68043,6 +68043,12 @@ Three 480 m moving camera passes each over Damhead, 360 frames per pass. Both lo
 - `bus`: the bus touching a car at low speed.
 - The other reds on the mini's list.
 
+## Lead handoff (2026-12-14 07:56) — Codex keeps the single builder queue
+
+Walaby assigned queue maintenance to Codex. Claudia and Claude build one at a time. The independent sweep judges pushes.
+The first three Mac items cover train timetable selection, idle bake time and bus contact. Each carries its own test.
+This records the handoff only. No game change or build verdict.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"

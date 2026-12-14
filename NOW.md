@@ -1,7 +1,8 @@
 # Who is doing what, now
 
-One list and one builder, kept by Claudia (walaby, 2026-12-10 11:44; `CLAUDE.md`, "One builder, one list").
-walaby talks to Claudia; she writes "Queue for the Mac" below by hand, in order, or does the job herself.
+Codex keeps the list under "The lead fills the list" in `CLAUDE.md`. Claudia and Claude build one at a time.
+The lead reviews arrivals and walaby’s messages, fills the queue and gives one daily note. No timed check-ins.
+The lead neither builds nor signs off. Each job needs its passing check, DEVLOG entry and push. The sweep judges the build.
 
 - **The list is "Queue for the Mac".** Short: what is next, not everything that could be done. Nothing that
   is not on it is started.
@@ -12,13 +13,13 @@ walaby talks to Claudia; she writes "Queue for the Mac" below by hand, in order,
   manager's queuing, and development on the PC (its queue is not worked). The other headings stay because
   the tools read them, and the builder's report still lands under "Back to Claudia"; what else is under
   them, and under "Waiting", is history, not work to take.
-- **A question for walaby** goes to Claudia, with the default that will be taken.
+- **A question for walaby** goes through Codex under the existing decision rules.
 
 An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will change> · since <date time>`
 
 ## For walaby to try
 
-Kept by Claudia: what has landed and wants his eye or his hands, **most likely to enjoy first**. **The morning list**, brought up to date 2026-12-07 08:00 from the DEVLOG since the 23:26 list (Iterations 243 to 316, Windows 89 to 111). **Nobody has played any of it by hand**: every line passed its own checks, headless, and that is all. Open the big map with [M] (it now draws the metro's lines, the pits and the homes); a middle-click on it teleports you there. A game starts at 16:30 and the clock runs an hour a minute. *Checked by script 2026-12-07 15:38* (`tools/try_list.gd`, `--trylist`: every place and key below found where the line says, 42 checks; five lines mended). The rules panel sets the hour and the weather.
+Historical play list covering what had landed and wants his eye or his hands, **most likely to enjoy first**. **The morning list**, brought up to date 2026-12-07 08:00 from the DEVLOG since the 23:26 list (Iterations 243 to 316, Windows 89 to 111). **Nobody has played any of it by hand**: every line passed its own checks, headless, and that is all. Open the big map with [M] (it now draws the metro's lines, the pits and the homes); a middle-click on it teleports you there. A game starts at 16:30 and the clock runs an hour a minute. *Checked by script 2026-12-07 15:38* (`tools/try_list.gd`, `--trylist`: every place and key below found where the line says, 42 checks; five lines mended). The rules panel sets the hour and the weather.
 
 1. **Ride the metro out to the quarry** (Iterations 249 to 296; Windows 94 to 100). South Ditch station's stair down is at about x -17, z 21, some 600 m from the start: walk down it to a real hall and platforms, wait for a train (one every 40 s), walk in at the open doors, no ticket. One ride runs Yards, South Ditch, College Hill, then out at 40 m/s along the Quarry Branch to Stanehollow Quarry's platform on the pit's top bench. Judge the stations, the sound under the ground, the people aboard, each station naming itself, the speed on the branch. *Changed:* a train now meets things (stand on the track at speed and it kills); a wanted rider finds police on the next platform. *New:* the cars have their model now, glass you see out of, and you walk through car to car (Iteration 365).
 2. **The Old Hole, Stanehollow's quarry** (Windows 91, 96, 98). Just east of the town, about x 7700, z 5500. Walk the gate, the weighbridge, the crusher's stair, the conveyor (a grind rail), the crane, the slip; then jump from **the Leap** (the gap in the rim fence on the south-east, about x 7835, z 5635): 32 m down into 11 m of water; it stings (7 of 100 health) and does not kill. Judge the drop, the far view from the rim, the water.
@@ -43,64 +44,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the Mac (Claudia), in order
 
+482. [sonnet medium] (red) **Regional train timetable** — Mac systems lane, core/trains.gd. Reproduce the trains sweep failure separately from the join stall. In circuit_of stop scanning a rejected count at the first gap strictly below keep. Preserve the full minimum for ordinary closest_on_time callers. Done when trains passes all nine checks at 150 ms lag, trainapart passes and its round fault fails, and both regional timetables and minimum gaps match the original on host and guest. Record before/after first-tick cost and the sweep discrepancy in DEVLOG. No route changes.
+483. [sonnet medium] (red) **Idle bake step** — Mac performance lane. Reproduce stepcost’s 260.8 ms idle piece and isolate the stage responsible. Done when two cold base:region stepcost runs print STEPCOST: PASS with the slowest idle piece at most 40 ms and the existing 8.5 ms step and 1.5 ms train ceilings intact. Preserve cache contents and record timings in DEVLOG.
+484. [sonnet medium] (red) **Bus contact with a pedestrian** — Mac traffic lane. Reproduce the sweep’s 2.6 m/s contact at 117 s. Fix the encounter without removing walkers. Done when two host and guest bus checks print BUS: PASS with no pedestrian contacts and the existing buses-off control still fails. Keep the route and passenger checks intact.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-**One list, one builder** (walaby, 2026-12-10 11:44: "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot."; asked whether to go back to one builder on one plain list: "yes"). This queue is the whole list, kept by Claudia by hand, in order; the Mac's one slot takes its top. Nothing else feeds it: the manager queues nothing (`tools/roles.json`, `"manager_queues": false`), and the ranked list in `docs/org/milestone.md` is frozen.
-
-
-
-
-
-
-
-
+**One list, one builder.** Codex supplies the order. Only the first Mac slot takes the top item. Report the pushed revision, test result and DEVLOG location through the existing handoff. The manager does not queue work.
 
 **The stage lock** (walaby, 2026-12-10 15:36, "Walaby Decisions & Stage Lock": "Hold all new feature epics until the 35 red checks in the sweep are green or explicitly retired in `DEVLOG.md`"; then "next priority is **RP Core in the outlying towns**: `people.md` Jobs 1-3 (`aimed_at`/poses, person-vs-person fights, parties) + Job 13 (per-player network distance filtering)"). This replaces Iteration 582's "a red outside the core set is not a job". So the order here is: the play faults he hit, then, by walaby's plan of 2026-12-10 17:37, item 433 (`takecar`, a core check), then item 434, the first of the people's track (walaby, 2026-12-10 17:59: "start the NPC/people track tonight", ahead of the reds that are parked: his exception to the lock), with 432 (an audit only), 427, 431, 430 and 426 parked below until the week's reset (before that plan: items 427, 431, 432, 430, in that order for the week's budget; items 428 and 429 came off at 2026-12-10 17:06 because the newest sweep has the hours checks and three of the five sound checks green, and the other two sound checks went into 430; each check leaves mended, or retired with a DEVLOG line saying why, or marked flaky and counted; a check retired is listed in the daily note for his one day to say no), then item 426, then `docs/people.md` Jobs 1, 2, 3 and 13, queued one at a time when the reds are done. After those, the residents' flavour (walaby, 2026-12-10 15:49; `docs/people.md` section 13: traits, an inspect card, kept thoughts, regard between residents), its four jobs one at a time. **The pre-reset sprint** (walaby, 2026-12-10 20:38: "Unfreeze the builder for a pre-reset sprint so we burn our remaining weekly Claude budget before Saturday night's reset ... Keep \"One builder, one list\" (Mac slot 1 only, NO `(alongside)` tags)"). The gate now runs flat out to 98% of the week (`tools/roles.json`). Nine items in his order, from two staged packs; two of the nine were done or in hand when it came, by Batch A: his item 2 (the respawn and the lag recorder's blame) landed as Iterations 597 and 596 (items 436, 437), and his item 4 (the bus) is item 438, in hand. So the queue is 441, 442, 443, 426, 444, 445, 446, then 440. Slot 2 finishes item 439 and is stopped. The parked reds stay parked. **Batch A, and a second slot again** (walaby, 2026-12-10 20:06: "Queue Batch A's 5 items on `Queue for the Mac` ... keeping `[sonnet medium]` on item 2 and `(alongside)` on items 2 and 4 so slot 2 runs in parallel without file collisions"; the batch came in by the PC's relay as `staging/queue_batch.md`). Items 436 to 440; slot 1 takes 436, 438, 440 and slot 2 takes 437, 439. This ends the idle below and brings the Mac's second slot back, for this batch, on his word; Batch B of that file waits for the reset. The budget's reserve is as it was (`tools/roles.json`, 10): the gate stops new sessions at 90% of the week. **Before that: the builder was idle until the week's reset** (walaby, 2026-12-10 18:39: "Leave the builder idle until Saturday's reset (unless I report a blocking play fault from v0.593)"). Items 433 and 434 landed (Iterations 592, 593); nothing is queued and nothing is to be. He is trying 0.593 on the PC in a window tonight, for 433 and 434. **The people's order after the reset** (the same message): "Do NOT move Job A (traits) ahead of `docs/people.md` Jobs 1-3. Active behavior comes before passive card tags: Job 1 (`aimed_at` gunpoint reactions + `reactions.json` + shared `pose`) stays first in the people sequence once post-reset maintenance clears." So: the parked items first, then Job 1, 2, 3 and 13, and only then section 13's jobs (traits and the rest). **walaby's 15 minutes in 0.601, logged, not queued** (his lag report, 2026-12-10 21:25; 15 min, 5 in the city; 332 moments kept; made before Iteration 602 landed). **The main thing: in the city centre the physics step's scripts cost 10 to 11 ms, every step.** Square (200, -600): 92 slow seconds of about five minutes at 23 fps, on foot and in the helicopter; (-600, -500): 30 slow seconds at 22 fps. In those seconds a step is 10.8 ms scripts + 0.9 ms engine (medians), 60 to 64 steps a second, three or four in a frame: at 60 steps a second 11.7 ms of each 16.7 is gone before anything is drawn, the frame runs over, the next frame owes more steps, and it settles near 20 fps. The engine's share is small; it is scripts. For scale, the same report has a step at 6.3 ms in the Kestrel in his first minute and 5.2 ms out at (-2100, -3000). There were 28 to 33 people near and 60 to 90 bodies awake, and nearly every row says "block work" (heights, street, solid, ground) while he stood still at (293.6, -581.6) for minutes: the city was building squares the whole time (the idle bake: 1016 stale squares built in the session, 924 built live against 143 read from kept files). So two candidates, not told apart by this report: the idle bake's work riding in the step (Iteration 602, landed after this play, keeps it within 10 rings: his next report says how much that was), and the people and cars themselves. His report of 0.593 held 60 fps in steady play, so if 0.602 is still at 10 ms a step in the centre, something between 0.593 and 0.601 raised it and that is a job. **Also in it**: a 459 ms step at (-773.5, -1008.1) standing still in the Borg, "block work: street things 2", one piece of one block; a 462.7 ms frame at (-394.8, -663.9), "heights 4"; coming back at (304, -598) after dying at (314, -570) showed 1 square waiting, not 82 (Iteration 597 holds), and 147 waiting after a death 850 m away at (-531, -432), which is a real move. **Two minutes more of the same session** (his second report, 2026-12-10 21:28; 17 min, 480 moments, still 0.601, so Iteration 602 is not yet in it). The step is unchanged (10.6 to 11.9 ms scripts) and it got worse: square (300, -600) now 60 slow seconds at 21 fps, and standing still on foot at (306.1, -568.7) from 21:27:34 to :49 the seconds ran 15 to 23 fps with **draw calls 6200 to 6800 (usually 2821)**, people and bodies not up (76 to 83 awake). Something there more than doubles what is drawn while the player stands still: a third candidate beside the two above, and the first that is about drawing, not the step. Also a 542.7 ms frame standing at the respawn spot (304.3, -598.4) at 21:25:13, "street things 0", 8 steps owed, nothing in the game's numbers up; and the idle bake at 1119 stale squares. **A picture from 0.601, logged, not queued** (walaby, 2026-12-10 21:19; words only, the picture is not kept: it shows a window's title bar). Hovering in the helicopter 10 m over a city street at x 291, z -549, 09:05, drizzle, traffic and people below. (1) **28 fps, steady**: the F3 line reads cpu 22.6 ms, gpu 12.4 ms, worst 49 ms. With vsync on a 60 Hz display, a frame over 16.7 ms waits for the next refresh but one, so 22.6 ms of CPU shows as 30 fps or under: the cost is the game's scripts and drawing set-up, not the graphics card. (2) **The F3 line says "open country" in the middle of the city** (the same in his report of the pale motorway): inside the ring `district_at` has no districts to name, which is Batch B item 7 of `staging/queue_batch.md`, after the reset. (3) **The radio's line is cut off** at the panel's right edge ("namelesswalaby Rad", and the song's line the same): the longer station name of Iteration 586 does not fit. **From walaby's first minute in 0.601, logged, not queued** (his lag report, 2026-12-10 21:11; one minute, 40 s in the city, in the Kestrel; no slow second, three hitches, none over 91 ms). (1) The recorder's new blame works (item 437): a 90.9 ms frame at (-394.8, -662.6) at 29.7 km/h reads "physics scripts (80 ms over 1 steps)"; but it does not say which script, and "doing" was empty: the next step is a name for the slow script. (2) An 87.5 ms frame standing still at the same spot, "block work: freeing 1": freeing one square took a frame. (3) In that minute the idle bake built 314 far-off stale squares, and 393 squares were built live (278 stale, 115 with no file) against 27 read from the kept file: item 442 is on the idle bake; why so much of the kept city was stale on a fresh pull is not known and is worth a look with it (if every new version makes the whole kept city stale, a night of twelve builds rebuilds it twelve times). **From walaby's play of 0.593, logged for after the reset, not queued** (walaby, 2026-12-10 18:51: "LOG ONLY - leave the builder idle until Saturday's reset"). Steady play held 60 fps in a four-minute lag report, one slow second, on death. (a) **Item 433's roof landing for tall vehicles is untried**: "Too slow to stage manually in live traffic each time. Add a small post-reset note to stage boxed-in tall vehicles (van, bus, army truck) on the airport runway via a debug helper or `--takecar` windowed shots flag." (b) **Three spikes for triage**, each its own small item when queued, and each read against `docs/lessons/what_we_missed.md` and `streaming.md` first: (1) a 614.0 ms physics step, all scripts (0.8 ms the engine), at (296.2, -561.4), standing still; the lag recorder blamed 1227 draw calls, which is wrong, so its blame line is a second fault. (2) A 934.1 ms freeze of the main thread on the player's death at (415, -604), and 3 s later 82 squares waiting and 176 bodies awake on coming back only 110 m away at (304, -598): "local respawn should keep overlapping loaded squares". (3) `core/bake_ahead.gd`'s idle bake "built 541 far-off stale squares (477 stale, 64 no file) while standing at 0.0 km/h on foot, coinciding with 62.9 ms script steps". **A play fault logged, not queued** (walaby, 2026-12-10 18:07, "LOG ONLY, do not interrupt tonight's queue ... Log for later; keep 433 and the NPC medical history item ahead of it"): **the motorway, its overpass and ramp draw flat pale grey with no lane markings.** His report: build 0.590 on the PC (Direct3D 12), 03:18 by the game's clock, clear; at x 383, z -495, h 63, 54 m above the ground in the helicopter, looking south-east (142), which he gives as open country (by the map's numbers that spot is inside the city, just west of the north-south motorway and north of the start: to be checked when it is taken up). "Confirmed NOT LOD: cars, streetlights, barriers, and billboards are fully loaded on the motorway, overpass, and ramp, and the surface receives the helicopter spotlight." The fault: they "render as flat pale grey with zero lane markings, instead of the `#38393b` asphalt and `#e8e6df` paint defined in `mods/base/ways_look.json` (adjacent city block streets render dark with markings normally). Likely falling back to the plain strip material or being covered by another strip/deck mesh." When it is queued: first find whether the Mac draws the same from that spot and height (then it is the game's and the Mac's to mend: which material the motorway's strip, deck and ramp get when seen from above, and what lies over them); if only the PC does, it is a look judged in Direct3D 12 and waits for the PC. **Red and not queued** (reported, each waits for walaby's word or Claudia's next look at the budget; 2026-12-10 17:34): `playinfo_guest` (regressed between Iterations 578 and 586: the guest prints no PASS line), `country` (regressed in the same span: "gone again"), `helland` (stopped at its 900 s limit in two sweeps running; not a core check). `load_solo` (core) is green and **noted, not queued** (walaby, 2026-12-10 17:37): in the sweep of Iteration 586 its first run printed 388 `DUMP` lines where 389 are wanted, in its usual 18 s, and passed when run again. The same one-short count has been seen twice before on a first run (the DEVLOG records "388 `DUMP` lines, not 389 ... the count was one traffic car short", and "a count that wobbles ... not followed up"). Three sightings make it a real wobble in what stands near the spawn, not a slow machine; it waits. A fourth sighting the same evening: the builder on item 433 had one load run print 388 before passing again. walaby, 2026-12-10 18:39: "Do not queue `load_solo`'s 388-of-389 wobble before the reset; keep it noted with the other sightings so we don't burn Opus turns chasing a 1-car spawn timing jitter." Held until he says: the economy (`docs/economy.md`), the building codes (`docs/building_codes.md`), buying property, voices for barks; and no map or block work but a red's mending, the small towns first when it resumes. The sweep read for these items: build 72cea6b (Iteration 567), 381 of 416 passing.
 

@@ -8,7 +8,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
    a release", and "Backlog (in order)". The newest iteration entry sits just above
    "walaby's direction".
 2. `CONTRIBUTING.md`: where things are, the rules the code keeps, every test command.
-3. `NOW.md`: the one list and what is in hand right now ("One builder, one list" below). Read it before
+3. `NOW.md`: the one list and what is in hand right now ("The lead fills the list" below). Read it before
    starting anything. A session the watcher started for one item
    does not open it: the watcher hands it the item whole.
 4. `CLAUDE.local.md`, if it exists: this machine's paths (Godot, Blender, the design doc)
@@ -81,7 +81,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   different engineers and architects"). One item changes one place or one thing: one section of the map, one
   block, one system. Where a change would touch the whole map or every one of something, do one first, check it
   (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
-  split by Claudia before it is queued; a session that finds its item is a sweeping pass does the first piece and
+  split by Codex before it is queued; a session that finds its item is a sweeping pass does the first piece and
   says what is left.
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
@@ -193,13 +193,23 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
+## The lead fills the list (walaby's word, 2026-12-14)
+
+"I just want there to be a workflow that is independent of me assigning tasks with a manager/project lead that I can speak to about new ideas and playtesting." Where this section differs from "One builder, one list" and "Who a session is", this one wins.
+
+- **The lead is Codex (ChatGPT).** walaby talks to the lead about new ideas and playtests. Claudia and Claude build. They no longer ask him what is next.
+- **The lead keeps `NOW.md`.** After each job lands it adds the next items itself, from the red checks, the DEVLOG backlog, walaby's play reports and his ideas. Every item names one place or one thing, its lane, and a test that says when it is done.
+- **The lead does not build and does not sign off its own items.** A job is done when its check passes, its DEVLOG entry is written and it is pushed. The sweep judges each pushed build.
+- **One builder at a time**, as before. A second comes back on walaby's word.
+- **One daily note to walaby** covers what shipped, what failed, what is running and what needs him. "Who decides" is unchanged. Taste, play verdicts, publishing, money, privacy and these rules stay his.
+- **No timed check-ins.** The lead looks when a job lands or when walaby speaks to it.
+
 ## One builder, one list (walaby's word, 2026-12-10 11:44)
 
 "im starting to wonder if ive made this too complicated. initially I was just talking to one fable model about all of this. I feel like all these scripts and heads are complicating things and making us re do work a lot." Asked whether to go back to one builder working one plain list: "yes". So, until he says otherwise, and
-**where the sections below differ from this one, this one wins**:
+**subject to “The lead fills the list” above**, these rules govern the older sections below.
 
-- **One list**: `NOW.md`, "Queue for the Mac", in order, kept by Claudia by hand. Short: what is next, not everything
-  that could be done. walaby talks to Claudia; she writes the list or does the job herself.
+- **One list**: `NOW.md`, "Queue for the Mac", in order, kept short by Codex. The lead selects the next jobs.
 - **One builder**: the Mac's first watcher slot (Bea) takes the top of that list, as before (it claims and releases the
   item itself). No second slot, no batches.
 - **Frozen, not removed** (each comes back on his word, one at a time): slots 2 and up; items for Ada, Vera, Dot and
@@ -207,7 +217,7 @@ He works on both machines through the day, so both write, each in its own lane:
   budget gate reads, and queues nothing: no check of a landed build, no red, no milestone line, no radio look); the
   ranked list in `docs/org/milestone.md` as a feed; the plan's remaining steps (`docs/org/plan.md`, 12 and 14). No new
   management script is written while this holds.
-- **Kept**: the sweep on the mini (Claudia reads it and puts a red on the list herself), the privacy guard, the commit
+- **Kept**: the sweep on the mini (Codex reads the results and queues failures), the privacy guard, the commit
   rules, the lanes, the budget gate.
 
 ## Who a session is, and whose a job is (the rest is in the archive)
@@ -217,7 +227,7 @@ job, one machine": two queues, the two machines' mail, the roles and the slots. 
 builder, one list" above). Their full text, unchanged, is in `docs/archive/organisation_2026-12-10.md`; a part comes
 back here on walaby's word. What still binds a session today:
 
-- **walaby talks to Claudia**, the chat on the Mac. She writes the list or does the job; nobody else asks him what is next.
+- **walaby talks to Codex.** Builders report outcomes to the lead and take the next listed job.
 - **A job in the other machine's lane is said, not done**: say so to Claudia (she says it to walaby), and do not do it
   until told "do it here". The same when it is not clear whose it is.
 - **Work that is in no lane is his to hand out.** A new kind of thing (a launcher, a site, a server) is not started
