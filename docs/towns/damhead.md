@@ -1,6 +1,6 @@
 # Damhead: the town's plan
 
-**Status: draft, not signed off.** walaby, 2026-12-14: "I want to have everything spelled out before it gets built." Nothing below is built until he signs this page off. Written by Claude on the PC from what the repository already holds; every open question is marked **Q**.
+**Status: draft. The layout of draft 3 (where each thing goes, and the lake's shape) is agreed** (walaby, 2026-12-14: "yeah thats more like it"); **the details (sizes, widths, junctions) are not yet drawn or signed off.** walaby, 2026-12-14: "I want to have everything spelled out before it gets built." Nothing below is built until he signs this page off. Written by Claude on the PC from what the repository already holds; every open question is marked **Q**.
 
 ## 1. Why it exists
 
