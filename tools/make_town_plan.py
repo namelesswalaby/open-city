@@ -20,29 +20,39 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # One entry a town. "box": west, north, east, south in metres (z grows to the south). "proposed": the plan's
 # numbered items: {"n", "what", "kind", ...shape}. Shapes: "rect": [x0, z0, x1, z1]; "circle": [x, z, r];
-# "line": [[x, z], ...]; "poly": [[x, z], ...] (a closed area). Kinds colour them: civic, retail, homes, lake, park, road, trail.
+# "line": [[x, z], ...]; "poly": [[x, z], ...] (a closed area); "circles", "polys": several of a kind;
+# "decor": "subdivision" draws streets and ponds inside its rect, as an illustration. Kinds colour them: civic, retail, homes, lake, park, road, trail.
 TOWNS = {
     "damhead": {
-        "title": "Damhead: plan, draft 1 (not signed off)",
-        "box": [6200, -6550, 8650, -4600],
+        "title": "Damhead: plan, draft 2 (not signed off): a Midwest lake suburb",
+        "box": [5100, -6800, 9650, -4600],
         "proposed": [
-            {"n": 1, "kind": "civic", "what": "Courthouse square: the county courthouse on a 100 m square, streets on all four sides",
-             "rect": [7800, -5300, 7900, -5200]},
-            {"n": 2, "kind": "retail", "what": "Upper Street: brick and limestone storefronts facing the square on all four sides",
-             "rect": [7700, -5400, 8000, -5100], "hollow": True},
-            {"n": 3, "kind": "road", "what": "Lake Road arrives at a single-lane roundabout (US roundabout guide)",
-             "circle": [7950, -4850, 22]},
-            {"n": 4, "kind": "homes", "what": "Lake homes with docks and boat lifts on the south shore, between the water and the dam road",
-             "poly": [[6700, -5500], [7100, -5500], [7100, -5600], [7300, -5600], [7300, -5700], [7400, -5700], [7400, -5600],
-                      [7300, -5500], [7100, -5400], [6700, -5400]]},
-            {"n": 5, "kind": "lake", "what": "Marina, lakeside restaurant and public beach (the Promenade's block today)",
+            {"n": 1, "kind": "road", "what": "A roundabout at every crossing of the mile roads, and where Lake Road arrives",
+             "circles": [[7950, -4850, 22], [7950, -6450, 22], [9550, -4850, 22], [9550, -6450, 22]]},
+            {"n": 2, "kind": "civic", "what": "City centre: mid-rise shops and flats round a plaza and green, a performing arts hall, "
+                                              "parking garages; the old courthouse kept on its green as the county's seat",
+             "rect": [7650, -5450, 7930, -5050]},
+            {"n": 3, "kind": "trail", "what": "Rail-trail through the centre, on the old car line's bed, from the farmland to the marina",
+             "line": [[7850, -4600], [7850, -5450], [7700, -5800], [7560, -5950]]},
+            {"n": 4, "kind": "homes", "what": "Lake homes all the way round the reservoir: private docks and boat lifts, little public shore",
+             "shore": True},
+            {"n": 5, "kind": "lake", "what": "Coves reaching into the land, each lined with homes (needs water drawn finer than 100 m)",
+             "polys": [[[6850, -5420], [6910, -5420], [6930, -5200], [6880, -5150], [6840, -5250]],
+                       [[7180, -5520], [7240, -5520], [7290, -5330], [7230, -5290], [7190, -5380]],
+                       [[7660, -5700], [7660, -5640], [7880, -5610], [7900, -5660], [7760, -5700]]]},
+            {"n": 6, "kind": "lake", "what": "Marina, lakeside restaurant and the one public beach (the Promenade's block today; the start)",
              "rect": [7400, -6150, 7650, -5900]},
-            {"n": 6, "kind": "homes", "what": "New subdivision on former farmland, cul-de-sacs off one collector road",
-             "rect": [8050, -5600, 8550, -5100]},
-            {"n": 7, "kind": "park", "what": "Church and churchyard, the old town's edge above the water",
-             "rect": [7600, -5500, 7700, -5400]},
-            {"n": 8, "kind": "trail", "what": "Rail-trail for walkers and bikes, on the old car line's bed into the square",
-             "line": [[7850, -4650], [7850, -5100]]},
+            {"n": 7, "kind": "homes", "what": "Subdivisions filling the mile square: winding streets, cul-de-sacs, retention ponds, "
+                                             "a stone entrance sign on each",
+             "rect": [8050, -6350, 9450, -5100], "decor": "subdivision"},
+            {"n": 8, "kind": "retail", "what": "Lifestyle shopping centre and strip malls on the mile road, by the roundabout",
+             "rect": [8000, -5040, 8500, -4880]},
+            {"n": 9, "kind": "retail", "what": "Office park beside the arterial",
+             "rect": [9000, -5050, 9450, -4880]},
+            {"n": 10, "kind": "park", "what": "Golf course and country club on the lake's south side",
+             "rect": [6500, -5300, 7300, -4900]},
+            {"n": 11, "kind": "civic", "what": "A megachurch and its car park on the mile road",
+             "rect": [8100, -6430, 8400, -6250]},
         ],
     },
 }
@@ -119,7 +129,34 @@ def main():
     # PROPOSED.
     for p in town["proposed"]:
         col = COLOUR[p["kind"]]
-        if "rect" in p:
+        if p.get("decor") == "subdivision":
+            x0, z0, x1, z1 = p["rect"]
+            import math
+            for k in range(6):                      # winding streets with a cul-de-sac at the end
+                zz = z0 + (k + 0.5) * (z1 - z0) / 6
+                pts = [(x0 + i * (x1 - x0) / 20, zz + 35 * math.sin(i * 0.9 + k)) for i in range(17)]
+                out.append('<polyline points="%s" fill="none" stroke="#a88a2a" stroke-width="1.2"/>' % " ".join(xy(*q) for q in pts))
+                out.append('<circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="#a88a2a"/>' % (X(pts[-1][0]), Z(pts[-1][1])))
+            for (px, pz) in [(8350, -5900), (8900, -5600), (9200, -6150), (8600, -5300)]:   # retention ponds
+                out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#a9cfe0" stroke="#2f8fb5"/>' % (X(px), Z(pz), 40 * S, 25 * S))
+        if p.get("shore"):                          # every land square beside the water, but the dam's and the marina's
+            Wc = set(tuple(c) for wat in m.get("waters", []) for c in wat.get("cells", []))
+            skip = set(tuple(c) for wat in m.get("waters", []) for c in [wat.get("outlet", {}).get("cell")] if c)
+            for (cx, cz) in sorted(set((c[0] + dx, c[1] + dz) for c in Wc for dx in (-1, 0, 1) for dz in (-1, 0, 1)) - Wc - skip):
+                x, z = cx * cell, cz * cell
+                if w0 <= x < e0 and n0 <= z < s0 and not (7400 <= x < 7650 and -6150 <= z < -5900):
+                    out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.45" stroke="%s" stroke-width="0.5"/>' % (X(x), Z(z), cell * S, cell * S, col, col))
+            lx, lz = X(6000), Z(-5420)
+        elif "circles" in p:
+            for (x, z, r) in p["circles"]:
+                out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="3"/>' % (X(x), Z(z), max(r * S, 6), col))
+            x, z, r = p["circles"][0]
+            lx, lz = X(x) + 10, Z(z) - 8
+        elif "polys" in p:
+            for poly in p["polys"]:
+                out.append('<polygon points="%s" fill="#a9cfe0" stroke="%s" stroke-width="1.5" stroke-dasharray="4 2"/>' % (" ".join(xy(*q) for q in poly), col))
+            lx, lz = X(p["polys"][0][0][0]) - 14, Z(p["polys"][0][0][1]) + 30
+        elif "rect" in p:
             x0, z0, x1, z1 = p["rect"]
             fill = "none" if p.get("hollow") else col
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, fill, col))

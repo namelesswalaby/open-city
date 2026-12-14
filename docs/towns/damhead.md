@@ -48,18 +48,21 @@ Each building has a sheet in `staging/gemini/` (who works there, who lives there
 
 **Q4.** Upper Street has only the bakery. The lore gives it a church, a post office and stone houses. Are they in the plan?
 
-**The drawing: `art/map/plan_damhead.svg`, draft 1** (`python tools/make_town_plan.py damhead`; what stands today is read from the map, the proposal is written in that tool). Its numbered items:
+**The drawing: `art/map/plan_damhead.svg`, draft 2** (`python tools/make_town_plan.py damhead`; what stands today is read from the map, the proposal is written in that tool). Draft 1 laid Damhead out as an old county-seat town; walaby: "doesnt look much like carmel or geist or fishers to me", and "it should wrap around the reservoir too". Draft 2, a Midwest lake suburb:
 
-1. Courthouse square: the county courthouse on a 100 m square, streets on all four sides.
-2. Upper Street: brick and limestone storefronts facing the square on all four sides.
-3. Lake Road arrives at a single-lane roundabout (US roundabout guide).
-4. Lake homes with docks and boat lifts on the south shore, between the water and the dam road.
-5. Marina, lakeside restaurant and public beach (the Promenade's block today; the spawn).
-6. A new subdivision on former farmland: cul-de-sacs off one collector road.
-7. The church and churchyard, the old town's edge above the water.
-8. A rail-trail for walkers and bikes on the old car line's bed into the square.
+1. A roundabout at every crossing of the mile roads, and where Lake Road arrives.
+2. City centre: mid-rise shops and flats round a plaza and green, a performing arts hall, parking garages; the old courthouse kept on its green as the county's seat.
+3. Rail-trail through the centre on the old car line's bed, from the farmland to the marina.
+4. Lake homes all the way round the reservoir: private docks and boat lifts, little public shore.
+5. Coves reaching into the land, each lined with homes. The map draws water in 100 m squares today, so coves need the map tool to draw water finer: a change of its own.
+6. Marina, lakeside restaurant and the one public beach (the Promenade's block today; where players start).
+7. Subdivisions filling the mile square to the east: winding streets, cul-de-sacs, retention ponds, a stone entrance sign on each.
+8. A lifestyle shopping centre and strip malls on the mile road, by the roundabout.
+9. An office park beside the arterial.
+10. A golf course and country club on the lake's south side.
+11. A megachurch and its car park on the mile road.
 
-Draft 1 is placement only: sizes of each building, the streets' widths and the junctions are drawn in draft 2, once walaby has said yes or no to where each thing goes.
+Draft 2 is placement only: sizes of each building, the streets' widths and the junctions are drawn in draft 2, once walaby has said yes or no to where each thing goes.
 
 ## 5. Its people
 
