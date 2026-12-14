@@ -102,12 +102,13 @@ TOWNS = {
              "line": [[7300, -4550], [7620, -4880], [7990, -5000], [8010, -5300], [8010, -5545], [8100, -5560], [8750, -5560]]},
             {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus in the middle of the campus, so every building is about as near; the track runs down the campus's median road, under each roundabout in a shallow cutting",
              "circles": [[7800, -4945, 14], [8300, -5560, 14]]},
-            {"n": 17, "kind": "trail", "what": "A greenway for walkers and bikes from the courthouse green to the campus, crossing the "
-                                              "mile road at a marked crossing, then on its own path beside the median road (the track in "
-                                              "the median, the greenway 40 m north of it), and on into the neighbourhoods",
-             "line": [[7880, -5280], [7940, -5420], [8060, -5605], [8560, -5605], [8700, -5720]]},
+            {"n": 17, "kind": "trail", "what": "The greenway loop for walkers and bikes: from the courthouse green to the campus (on its own "
+                                              "path 40 m north of the track), past the medical offices and the barn, through the shopping "
+                                              "centre on its walking street, across the mile road at a marked crossing into the City Centre "
+                                              "plaza, and back up the trail to the green",
+             "line": [[7880, -5280], [7940, -5420], [8060, -5605], [8560, -5605], [8650, -5500], [8640, -5210], [8600, -5130], [8500, -4980], [8000, -4980], [7940, -4990], [7860, -5020], [7850, -5150], [7860, -5260], [7880, -5280]]},
         ],
-        "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450]],
+        "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450], [7950, -4985]],
     },
     "damhead": {
         "title": "Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir",

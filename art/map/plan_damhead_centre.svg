@@ -73,6 +73,7 @@
 <line x1="391.6" y1="880.0" x2="408.4" y2="880.0" stroke="#c33b3b" stroke-width="3"/>
 <line x1="355.6" y1="454.0" x2="372.4" y2="454.0" stroke="#c33b3b" stroke-width="3"/>
 <line x1="451.6" y1="520.0" x2="468.4" y2="520.0" stroke="#c33b3b" stroke-width="3"/>
+<line x1="451.6" y1="799.0" x2="468.4" y2="799.0" stroke="#c33b3b" stroke-width="3"/>
 <circle cx="214.0" cy="171.4" r="5" fill="#000"/><text x="221.0" y="174.4" font-size="9">spawn</text>
 <rect x="310.0" y="712.0" width="144.0" height="138.0" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
 <circle cx="314.0" cy="722.0" r="9" fill="#8e5a9b"/><text x="314.0" y="726.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
@@ -110,7 +111,7 @@
 <circle cx="370.0" cy="823.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="670.0" cy="454.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="380.0" cy="811.0" r="9" fill="#1f3d7a"/><text x="380.0" y="815.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
-<polyline points="418.0,622.0 454.0,538.0 526.0,427.0 826.0,427.0 910.0,358.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<polyline points="418.0,622.0 454.0,538.0 526.0,427.0 826.0,427.0 880.0,490.0 874.0,664.0 850.0,712.0 790.0,802.0 490.0,802.0 454.0,796.0 406.0,778.0 400.0,700.0 406.0,634.0 418.0,622.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="424.0" cy="622.0" r="9" fill="#7a7a2a"/><text x="424.0" y="626.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
 </g>
 <rect x="40" y="40" width="900.0" height="1020.0" fill="none" stroke="#222"/>
@@ -181,15 +182,16 @@
 <text x="982.0" y="773" font-size="10">median road, under each roundabout in a shallow </text>
 <text x="982.0" y="786" font-size="10">cutting </text>
 <circle cx="968.0" cy="804" r="8" fill="#7a7a2a"/><text x="968.0" y="808" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
-<text x="982.0" y="808" font-size="10">A greenway for walkers and bikes from the </text>
-<text x="982.0" y="821" font-size="10">courthouse green to the campus, crossing the </text>
-<text x="982.0" y="834" font-size="10">mile road at a marked crossing, then on its own </text>
-<text x="982.0" y="847" font-size="10">path beside the median road (the track in the </text>
-<text x="982.0" y="860" font-size="10">median, the greenway 40 m north of it), and on </text>
-<text x="982.0" y="873" font-size="10">into the neighbourhoods </text>
-<text x="960.0" y="905" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(960.0,923)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="926" font-size="10">road (grey)</text>
-<g transform="translate(960.0,941)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="944" font-size="10">block standing today (dashed)</text>
-<g transform="translate(960.0,959)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="962" font-size="10">reservoir, 100 m squares</text>
-<g transform="translate(960.0,977)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="980" font-size="10">earthwork (dam, rowing bank)</text>
+<text x="982.0" y="808" font-size="10">The greenway loop for walkers and bikes: from </text>
+<text x="982.0" y="821" font-size="10">the courthouse green to the campus (on its own </text>
+<text x="982.0" y="834" font-size="10">path 40 m north of the track), past the medical </text>
+<text x="982.0" y="847" font-size="10">offices and the barn, through the shopping </text>
+<text x="982.0" y="860" font-size="10">centre on its walking street, across the mile </text>
+<text x="982.0" y="873" font-size="10">road at a marked crossing into the City Centre </text>
+<text x="982.0" y="886" font-size="10">plaza, and back up the trail to the green </text>
+<text x="960.0" y="918" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(960.0,936)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="939" font-size="10">road (grey)</text>
+<g transform="translate(960.0,954)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="957" font-size="10">block standing today (dashed)</text>
+<g transform="translate(960.0,972)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="975" font-size="10">reservoir, 100 m squares</text>
+<g transform="translate(960.0,990)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="993" font-size="10">earthwork (dam, rowing bank)</text>
 </svg>
