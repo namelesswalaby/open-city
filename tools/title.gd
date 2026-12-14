@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 9}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
 
 
 func run(m: String) -> void:
@@ -108,7 +108,13 @@ func _check_orbit() -> void:
 func _check_tour() -> void:
 	var main: Node = get_tree().current_scene
 	var desk = main.start_menu
+	var world_hour := float(Rules.get_value("base:time_of_day", 13.0))
 	desk._start_view()
+	desk._tick()
+	var local := Time.get_time_dict_from_system()
+	var expected := float(local.hour) + float(local.minute) / 60.0
+	_say(is_equal_approx(main.title_hour, expected) and (DisplayServer.get_name() == "headless" or is_equal_approx(main.night_look._hour, expected))
+			and float(Rules.get_value("base:time_of_day", 13.0)) == world_hour, "local lighting at %s leaves world time unchanged" % desk.clock.text)
 	var motion := true
 	var supported := true
 	var samples := 0
@@ -163,6 +169,7 @@ func _check_tour() -> void:
 	var mid_fade: bool = desk._fade.color.a > 0
 	main._host_solo()
 	await _wait(1.0)
+	_say(main.title_hour < 0.0 and (DisplayServer.get_name() == "headless" or is_equal_approx(main.night_look._hour, fposmod(float(Rules.get_value("base:time_of_day", 13.0)), 24.0))), "play restores world lighting")
 	_say(mid_fade and main.in_game and desk.camera == null and desk._cast.is_empty() and main.city.extra_anchors.is_empty(), "solo during fade clears title streaming")
 
 

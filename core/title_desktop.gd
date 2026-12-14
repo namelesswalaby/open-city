@@ -104,6 +104,7 @@ func _start_view() -> void:
 	main.add_child(camera)
 	_dolly()
 	camera.make_current()
+	_tick()
 	background.hide()
 
 
@@ -234,6 +235,8 @@ func _stop_view() -> void:
 			camera.clear_current()
 		camera.queue_free()
 		camera = null
+		main.title_hour = -1.0
+		main.apply_light(float(Rules.get_value("base:time_of_day", 13.0)))
 		# A joining player may already have received a different host rule.
 		main._apply_rule("base:view_distance", Rules.get_value("base:view_distance", 800.0))
 
@@ -407,6 +410,11 @@ func _process(delta: float) -> void:
 func _tick() -> void:
 	var time := Time.get_time_dict_from_system()
 	clock.text = "%02d:%02d" % [time.hour, time.minute]
+	if camera != null and not main.in_game:
+		var hour := float(time.hour) + float(time.minute) / 60.0
+		if main.title_hour != hour:
+			main.title_hour = hour
+			main.apply_light(hour, false)
 	if main.status.text.is_empty() or main.status.text.begins_with("City squares"):
 		var built: int = main.city._up.size()
 		var waiting: int = main.city._to_build.size()

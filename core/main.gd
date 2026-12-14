@@ -108,6 +108,7 @@ var player_spawner: MultiplayerSpawner
 var entity_spawner: MultiplayerSpawner
 
 var start_menu: Control
+var title_hour := -1.0  # Local lighting only, never part of the world clock or network rules.
 var spawn_menu: Control
 var hud: Control
 var crosshair: Control         # the + in the middle; core/player.gd tightens it while aiming down the sights
@@ -5659,6 +5660,9 @@ func _apply_rule(id: String, value) -> void:
 ## look (night_look) is still given the hour's light: what it does with cloud and rain is the PC's.
 ## Clear multiplies everything by 1 and adds nothing (W6).
 func apply_light(hour: float, lamps_too := true) -> void:
+	# Weather updates also come through here with the world hour.
+	if not in_game and title_hour >= 0.0:
+		hour = title_hour
 	var lamps_were := Daylight.lamps
 	var curve := Daylight.curve(Mods.rules.get("base:time_of_day", {}))
 	var w: Dictionary = weather_keeper.seen if weather_keeper else {}
