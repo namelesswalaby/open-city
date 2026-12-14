@@ -30,7 +30,7 @@ walaby, 2026-12-14: "Yes, draft 6". Draft 5's town redrawn at the south-west sit
 - **Downtown is bigger**: it now runs from Water Street to the first railroad, 780 m, where draft 5's was 490.
 - **The warehouse row of draft 5 is gone** (it lay between a county road and an interstate that are here one road); its yards stand by the highway bridge north of town.
 
-Checked by script on the drawing's own numbers: the first railroad 20 m clear of every building and of the old village; everything 20 m or more back from the river's bank; no park or school across a mile road; no farmstead in a house grid; nothing but the body of houses over the old village; all 40 numbers on the map and in the legend, in order.
+Checked by script on the drawing's own numbers: the first railroad 20 m clear of every building and of the old village; everything 20 m or more back from the river's bank; no park or school across a mile road; no farmstead in a house grid; nothing but the body of houses over the old village; all 40 numbers on the map and in the legend, in order (42 since the services and the dump were added).
 
 **The stopped-train trace** (asked for by ChatGPT's review; done by Claude on draft 6, by reasoning from the drawing, not yet driven in the game). The two railroads cut the town into four parts:
 
@@ -90,6 +90,8 @@ Numbered as in the drawing:
 38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom Road's over its western; the viaduct's span and the students' footbridge over the first railroad
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town
+41. The town's services, each in its district's detail drawing (added 2026-12-14, after the placement was agreed): the police station downtown, a block from the green; the flats' grocery and laundromat on Bottom Road; the town's water tower by the mall; the power substation at the viaduct's foot
+42. The town dump, on the bottomland across the river, reached by Bottom Road's bridge (added the same day)
 
 ## Detail drawing 1: downtown (item 6), signed off (walaby, 2026-12-14: "Looks right")
 
@@ -253,6 +255,22 @@ Nothing joins a street within 30 m of any crossing (the nearest is Sixth Street,
 
 **Kept to scale** (walaby, the same evening: "remember its to scale ok, it has to have the vibe and give the feel"). Oxgate is a town at about half its models' size. A drawing shows what someone standing on the street would notice was missing (a pavement, a stop sign, the gates and bells at the tracks, a lamp), not everything a city engineer files. The list below is to be worked down by that test, not ticked off whole.
 
+## The police station and the town's services (walaby, 2026-12-14: "Police and town services")
+
+Oxgate had three fire houses and a county jail, and no police station; nowhere in the flats to buy a week's food; no water tower but the company's. Placed now, each in the drawing where it stands, each a place a player can go:
+
+| What | Where | Why there | Its check |
+|---|---|---|---|
+| **The police station** (the city's) | downtown: the whole block between Fifth and Mill, Court and Walnut, a block from the green, 158 m from Mill's signal on Main | beside the county's building and the fire house; the game already has this block built (`mods/base/blocks/police_station.tscn`), and it fills exactly one of the map's squares | one station, inside one square, within 200 m of a signal on Main, and the block scene exists |
+| **A grocery, a laundromat on its end** | the flats: on Bottom Road between First and Second, at Second Street's signal | a mile road and a signal for the delivery lorry, and the middle of the flats' length | the furthest house is 733 m away (800 allowed); its lot is at a signalled corner and at least the store's size |
+| **The town's water tower** (the kit's) | the crossroads: the corner of the mall's far lot | the town's name on its tank, read from the highway; the city bought a corner of a lot nobody parks in | one tower, wholly inside the mall's lot, within 500 m of the highway |
+| **The power substation** | at the viaduct's foot, west of Sixth Street | between the two works it feeds, its lines along the railroad; 130 m from the nearest house | a fenced yard on Viaduct Street at ground level, 30 m or more from any house, 20 m from the track |
+| **The town dump** | the bottomland across the river, by Bottom Road's bridge (the plan's item 42, on the main drawing only) | out of town, downwind, on a mile road | none yet: the west bank has no detail drawing |
+
+Downtown's parking falls from 23% to 21% of the built land with the police station's block, still inside the check's 20 to 30%. Each new check was shown to fail: no police station, the grocery at the flats' far end, the tower in the highway, the substation among the houses.
+
+**Left out on purpose, by the scale test**: a sewage works, a water works building and the city's garage. A player would not miss them; any can be added as a place if a story wants one. **Still owed here**: a grocery for the north side, when that district is drawn.
+
 ## What the detail drawings do not show yet
 
 walaby, 2026-12-14, on finding the pavements missing: "what else are we leaving out". The six drawings show streets, lots, buildings, parking, railroads and parks, and nothing else. An honest list of what a town plan has that they do not, none of it drawn or checked:
@@ -261,7 +279,6 @@ walaby, 2026-12-14, on finding the pavements missing: "what else are we leaving 
 - **Getting about without a car**: bus routes and stops (the game has a bus), a bus depot, bike routes, the footpaths through to schools and parks that the plan's own text promises.
 - **Buildings**: where each front door is; how tall each is, beyond a shade of colour; what each shop sells and who is in it at eight in the morning; houses' driveways, fences and back yards.
 - **The land**: heights. The levee, the river's banks, the subway's dip, the viaduct's embankments, whether the flats flood.
-- **What a town cannot run without, and no drawing has**: a police station (only the county's jail is drawn); the water works and a town water tower; a sewage works; a power station or substation; the town dump; the city's garage and salt shed; a grocery store within reach of the flats and the north side; a laundromat; a cemetery nearer than item 31.
 - **Whether the numbers add up**: homes against jobs at the two works, school places against houses, parking at the hospital and the arena.
 - **Districts not drawn at all**: the north side and the old village, the second shopping corner, the rail yards, the grain elevator, the east side, the south side, the main drag beyond its first blocks, the north door's yards, the fairgrounds, the second college, the west bank, the riverside park's bandshell and boat ramp.
 
