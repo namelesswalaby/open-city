@@ -62,3 +62,18 @@ walaby: "what if we got it to watch the videos on a bunch of different engineeri
 3. **Write `staging/chatgpt/street_design.md`**: one rule a lesson, in your own words, each with the video's title, its channel, its link and the minute it comes from, and one line on how it applies to Damhead. Where a rule can be measured (a width, a radius, a distance, a count), write it as a check that could fail on the map. No long quotes: at most a short phrase from a video, in quotation marks.
 4. **Also say where the lessons disagree with the place being copied**: for instance, a video against car-centred suburbs, when Damhead is to feel like one. List those as "keep on purpose" or "change", with your reason, for walaby to decide.
 5. **At the end, one line on what it cost**: how much of your usage allowance the five videos took, if you can see it, so walaby can decide whether to do more.
+
+## Stage four: research for Oxgate (walaby, 2026-12-14; do this next, then go back to stage two)
+
+walaby is planning Oxgate first, before Damhead, modelled on a Wabash river city in Indiana: Terre Haute. Asked what to research: "how it got built and maybe some videos of dashcam drive thrus for reference". **Never write in any file why this city was chosen or anything about walaby's connection to it**: say only that Oxgate is modelled on it.
+
+**Finish the stage-two report you are on, then do this, then carry on with stage two.**
+
+1. **How it got built**, from history sources you can read (local histories, the county's historical society, encyclopedias): in order, each era that left a mark you could still see on a map: the river crossing and the first town grid, the canal, the national road, the railroads and their yards, coal and industry, the college campuses, the postwar suburbs and highway strip, the decline and what replaced it. For each era: what was built, where relative to the river and the older parts, its street pattern, its typical buildings, and what of it survives today.
+2. **Five dashcam drive-throughs** on YouTube (drive or walk videos of the city's streets, with no talking needed). Choose five that between them show: the old downtown, an older residential grid, the main commercial strip, a college area, and the edge where town meets farmland. Watch them from their links (if you cannot, say so and use what you can); do not download them.
+3. **Write `staging/chatgpt/oxgate_research.md`**:
+   - **The eras**, as above, each in a few lines, with sources.
+   - **A street catalogue from the videos**: each kind of street you saw (downtown main street, residential grid street, commercial strip, college street, county road at the edge), with what you can judge from the picture: lanes, parking, sidewalks or not, how far buildings sit back, what the buildings are, what is on the corners, trees, poles and wires, signs. Each with the video's title, link and the minute.
+   - **Ten things that would make Oxgate feel like that city to someone who lived there**: specific, visible, buildable (for example, the kind of building on a corner, a way the grid meets the river, what the strip looks like at night). Original names only in anything meant for the game.
+   - No long quotes: at most a short phrase, in quotation marks.
+4. **At the end, one line on what it cost** of your usage allowance, if you can see it.
