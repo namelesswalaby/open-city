@@ -1,10 +1,11 @@
-Written 2026-12-14 14:18 by `tools/manage.py` from `origin/main` (ded6132), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 14:22 by `tools/manage.py` from `origin/main` (9922ccc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 14:18
-- **Mac idle 48 min with nothing queued for it** (645 min idle today; the milestone's ranked list has no line it may take) · since 13:30 · Claudia's · fallback: said to walaby under Needs walaby · at 15:30
-- **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
+ROUNDS: 3 at 2026-12-14 14:22
+- **Mac idle 52 min with nothing queued for it** (649 min idle today; the milestone's ranked list has no line it may take) · since 13:30 · Claudia's · fallback: said to walaby under Needs walaby · at 15:30
+- **3 checks went red at the sweep** (cost_tour, fare_gates, station) · since Iteration 672 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **39 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 672 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
 
@@ -58,12 +59,12 @@ ROUNDS: 2 at 2026-12-14 14:18
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3447 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6952 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3451 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6956 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 48 min** · idle since 13:29 (its last session ended)
+- **Mac**: **idle 52 min** · idle since 13:29 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
@@ -73,7 +74,7 @@ ROUNDS: 2 at 2026-12-14 14:18
 
 **NOW.md's size:** 92 KB at the last look (2026-12-14 11:15); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Iteration 670 (4841646), 423 of 465 passing, 154 min; **went red: `churn`, `dry`, `guestsees`, `homes_py`, `homes_selftest`, `homes_walk`, `keptback_stale`, `mod_docs`, `sounds`, `together_guest`, `trylist`, `walkabout`, `walknet_region`, `waytraffic`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `contributing`, `crowd_cap`, `firsthints`, `goreplaces`, `helland`, `junctionsolid`, `kerbs`, `land`, `landsolid`, `lanes`, `lines`, `lockdown`, `padmap`, `places`, `robots`, `shootout`, `sound_files`, `squarejoins`, `station_lanes`, `tighten`, `together`, `twocopy`, `ways_region`, `weathers_grip`; flaky (failed once, passed again): `farlights`, `folk`, `popin`, `portlessons_sound`, `sluice`, `station`, `weathers_bolt`; now sweeping c7717c3.
+**The sweep:** at Iteration 672 (c7717c3), 422 of 465 passing, 210 min; **went red: `cost_tour`, `fare_gates`, `station`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `churn`, `contributing`, `crowd_cap`, `dry`, `firsthints`, `goreplaces`, `guestsees`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `keptback_stale`, `kerbs`, `land`, `landsolid`, `lanes`, `lines`, `lockdown`, `mod_docs`, `padmap`, `places`, `robots`, `shootout`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `tighten`, `together_guest`, `trylist`, `twocopy`, `walkabout`, `walknet_region`, `ways_region`, `weathers_grip`; flaky (failed once, passed again): `aboardleave`, `body_found`, `bus`, `cinecam`, `helimix`, `hours_drunk`, `lagrec`, `meets`, `perimeter`, `playinfo`, `playinfo_guest`, `policeguns`, `portlessons_sound`, `quarry_station`, `radio_guest`; now sweeping cee3902.
 
 **Where it runs:** this Mac (the mini cannot be reached).
 
@@ -85,25 +86,14 @@ ROUNDS: 2 at 2026-12-14 14:18
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 48 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 52 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 
 ## Needs attention
 
-- The sweep: `churn` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^CHURN: PASS, 1 wanted; CHURN: FAIL (2) (12 guests in 333 s)
-- The sweep: `dry` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^DRY: PASS, 1 wanted; DRY: FAIL (1)
-- The sweep: `guestsees` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^GUESTSEES: PASS, 1 wanted; GUESTSEES: FAIL (9 of 10 things the same on the guest within 1 s)
-- The sweep: `homes_py` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^HOMES: PASS, 1 wanted; HOMES: FAIL (2 of 14) (mods/base/maps/region.json)
-- The sweep: `homes_selftest` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. over its 30 s
-- The sweep: `homes_walk` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^HOMES: PASS, 1 wanted; HOMES: FAIL (1 of 8) (mods/base/maps/region.json)
-- The sweep: `keptback_stale` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. a line it must not print: KEPTBACK: FAIL: only 1 of the spawn's files could be made stale
-- The sweep: `mod_docs` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^MOD_DOCS: PASS, 1 wanted; MOD_DOCS: FAIL (1)
-- The sweep: `sounds` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^SOUNDS: PASS, 1 wanted; SOUNDS: FAIL (264 files, 296 named, 3 faults)
-- The sweep: `together_guest` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. a line it must not print: TOGETHER FAIL: kept together: 60 of 1370 looks more than 2.5 m from the leader (3% at most), the farthest 20.0 m; far and: { ...
-- The sweep: `trylist` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. exit code 1
-- The sweep: `walkabout` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- The sweep: `walknet_region` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKNET: PASS, 1 wanted; WALKNET: FAIL
-- The sweep: `waytraffic` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `weathers_grip` 3 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 19 h, `together` 19 h, `churn` 3 h, `dry` 3 h, `guestsees` 3 h, `homes_py` 3 h, `homes_selftest` 3 h, `homes_walk` 3 h, `keptback_stale` 3 h, `mod_docs` 3 h, `sounds` 3 h, `together_guest` 3 h, `trylist` 3 h, `walkabout` 3 h, `walknet_region` 3 h, `waytraffic` 3 h
+- The sweep: `cost_tour` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. a line it must not print: COST_TOUR: FAIL (slower than the build before: pickup 18.81 -> 21.87 ms a frame, +16% against build 48416465)
+- The sweep: `fare_gates` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. 0 lines match ^FARE_GATES: PASS, 1 wanted; FARE_GATES: FAIL (megacorp_tower_north stairs)
+- The sweep: `station` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. 0 lines match ^STATION: PASS, 1 wanted; STATION: FAIL: stood; signs
+- Reds and their age (43; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `weathers_grip` 3 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 19 h, `churn` 3 h, `dry` 3 h, `guestsees` 3 h, `homes_py` 3 h, `homes_selftest` 3 h, `homes_walk` 3 h, `keptback_stale` 3 h, `mod_docs` 3 h, `sounds` 3 h, `together_guest` 3 h, `trylist` 3 h, `walkabout` 3 h, `walknet_region` 3 h, `cost_tour` 2 min, `fare_gates` 2 min, `station` 2 min
 
 ## In hand
 
@@ -149,13 +139,13 @@ ROUNDS: 2 at 2026-12-14 14:18
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:29", "rate": 0.4832, "share": 11.78, "source": "measured from 15 readings", "spent": 3.18, "start_week": 29.82, "usd_today": 7.43, "week": 33.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:15)
+## Process (today since 00:00, measured to the newest commit, 14:21)
 
-- **Mac**: 120 min idle with an item it may take in the queue, of 856 min watched (longest 103 min, from 09:09); 643 min idle in all
+- **Mac**: 120 min idle with an item it may take in the queue, of 862 min watched (longest 103 min, from 09:09); 649 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 20 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 158 min unclaimed, **159 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 164 min unclaimed, **165 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
 
