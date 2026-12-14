@@ -48,12 +48,12 @@ The arcology is called **The Branches**: "oh, we live at the branches. we just c
   the Branches for it. It is not held at the tower.
 
 Open, for walaby: what each ring is for; how tall; whether a player can become a resident through the
-office (the homes system already gives a player one home at a time); how the rings are laid out so
-that nothing is far from anyone (below). Claude's
+office (the homes system already gives a player one home at a time). Claude's
 note: Downtime, the cabinet that plays "Idle Process" on the radio, could be a retired maintenance unit from
 the ground level.
 
-Claude's suggestion for the layout, not decided: every ring carries the same everyday things (a clinic, a
+The layout (Claude's suggestion; walaby, 2026-12-14: "yeah that makes logistical sense and appealing for me
+to live there"): every ring carries the same everyday things (a clinic, a
 grocer, a school room, somewhere to sit), so none of them is ever more than a ring away; what a ring is
 "for" is its character, what it is known for. The things there is only one of (the hospital, the great
 hall) sit at the middle of the tower's height, beside a core of fast lifts, so the furthest home is half
