@@ -1,8 +1,8 @@
-Written 2026-12-14 11:33 by `tools/manage.py` from `origin/main` (af1a832), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 11:38 by `tools/manage.py` from `origin/main` (365c6f2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 11:33
+ROUNDS: 1 at 2026-12-14 11:38
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 11:33
 ## Who is doing what
 
 - **Mac** · Bea · (red) Built squares after disconnect — Mac streaming lane. Churn M measured 0.75 extra built ... · since 11:22
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3282 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6787 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3287 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6792 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -66,7 +66,7 @@ ROUNDS: 1 at 2026-12-14 11:33
 
 **Next for the Mac:** [sonnet medium] (red) Built squares after disconnect — Mac streaming lane. Churn · [sonnet medium] (by hand) The finishing session adds the next item — Mac tooling · [sonnet medium] (play fault: the host's step downtown) The fly-bys ask about the · [sonnet medium] (play fault: the host's step downtown) A walker scans every vehi
 
-**Next for the PC:** [opus medium] (by hand) A pinned build for Friday, and a fresh zip — PC lane, ho · [sonnet medium] (by hand) A one-page card for joining — PC lane: `docs/join_card
+**Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) A one-page card for joining — PC lane: `docs/join_card
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -100,15 +100,15 @@ ROUNDS: 1 at 2026-12-14 11:33
 - The sweep: `walkabout` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
 - The sweep: `walknet_region` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKNET: PASS, 1 wanted; WALKNET: FAIL
 - The sweep: `waytraffic` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 17 h, `together` 17 h, `churn` 44 min, `dry` 44 min, `guestsees` 44 min, `homes_py` 44 min, `homes_selftest` 44 min, `homes_walk` 44 min, `keptback_stale` 44 min, `mod_docs` 44 min, `sounds` 44 min, `together_guest` 44 min, `trylist` 44 min, `walkabout` 44 min, `walknet_region` 44 min, `waytraffic` 44 min
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 17 h, `together` 17 h, `churn` 49 min, `dry` 49 min, `guestsees` 49 min, `homes_py` 49 min, `homes_selftest` 49 min, `homes_walk` 49 min, `keptback_stale` 49 min, `mod_docs` 49 min, `sounds` 49 min, `together_guest` 49 min, `trylist` 49 min, `walkabout` 49 min, `walknet_region` 49 min, `waytraffic` 49 min
 
 ## In hand
 
-- PC · item 501: a pinned build for Friday, and a fresh zip (dry run) · since 11:31
 - Mac · item 495: (red) Built squares after disconnect — Mac streaming lane. C · since 11:22
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:36 · Windows 301 (2026-12-14 11:36): a pinned copy that stays at its commit, and a fresh zip (i · the PC (builder, the sweep covers it)
 - 11:20 · Iteration 674: a guest who leaves no longer keeps its hands entries (item 494) · the Mac (builder)
 - 10:57 · Iteration 673: guest check's shutter fixture finds the region's shop (item 493) · the Mac (builder, the sweep covers it)
 - 09:06 · Iteration 672: the bus holds for people at its flank, and warns them at a crawl (item 491) · the Mac (builder)
@@ -148,9 +148,9 @@ ROUNDS: 1 at 2026-12-14 11:33
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 11:21", "rate": 0.1, "share": 11.76, "source": "a guess (roles.json)", "spent": 0.04, "start_week": 29.96, "usd_today": 1.99, "week": 30.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:31)
+## Process (today since 00:00, measured to the newest commit, 11:36)
 
-- **Mac**: 110 min idle with an item it may take in the queue, of 692 min watched (longest 103 min, from 09:09); 587 min idle in all
+- **Mac**: 110 min idle with an item it may take in the queue, of 697 min watched (longest 103 min, from 09:09); 587 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 8 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -168,7 +168,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $1.99 over 5 landed Iteration entries: $0.40 each, of which builders and architects $0.40 each
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
