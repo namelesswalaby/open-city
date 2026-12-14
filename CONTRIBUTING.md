@@ -203,6 +203,31 @@ replaces the base game's of the same name with another shape (`"start": "fog"` f
 added to `weather/states.json` that no chain's `then` says what follows. A refused mod is not the
 host's, so a guest is never told it lacks one.
 
+### Plan construction before modeling
+
+Start each new build or substantial site redesign with a scaled plan for walaby to
+review. A small annotated sketch is enough for simple work. For a larger site,
+show its position on the map, dimensions, entrances, paths, road connections,
+parking and deliveries where relevant. Trace a visitor’s route from arrival
+through the building and back out. Mark assumptions and any turns or grades
+that still need testing. Reuse the map data and local drawing code, and keep
+the editable plan with the project. Include the plan in handoffs to builders.
+
+Use real-world references for US street design. Record the relevant section
+or figure on the plan and flag deliberate gameplay adjustments.
+
+- Check approach signs, markings, crossings and signals against the
+  [FHWA MUTCD](https://mutcd.fhwa.dot.gov/kno_11th_Editionr1.htm), especially
+  Parts 2, 3, 4 and 9. Distinguish public approaches from parking aisles.
+  At a roundabout, put yield control on entry and give circulating traffic
+  priority (§2B.10). Check the driver’s view before each decision point.
+- Use the [Guide for Roundabouts](https://www.nationalacademies.org/publications/27069)
+  for layout. Trace the largest expected vehicle through each turn, including
+  the path of its rear wheels. Test the same maneuvers in the game.
+- Use the [US Access Board guidelines](https://www.access-board.gov/prowag/technical.html)
+  for pedestrian routes. Check clear width, slopes, surfaces, curb transitions
+  and crossings. Walk the full route across driveways and block boundaries.
+
 ### Change or add a block
 
 **A block is a scene, or a data file.** The project is moving its blocks from data files
