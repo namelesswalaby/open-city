@@ -1,0 +1,87 @@
+{
+  "model": "kit_gas_station",
+  "file": "mods/base/models/kit_gas_station.glb",
+  "bytes": 150988,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.09,
+  "triangles": 2532,
+  "size_m": [
+    18.0,
+    17.0,
+    6.1
+  ],
+  "roles": [
+    "bollard",
+    "brand_amber",
+    "brand_teal",
+    "brick",
+    "concrete",
+    "concrete_pad",
+    "counter",
+    "dark",
+    "frame",
+    "glass",
+    "goods_a",
+    "goods_b",
+    "goods_c",
+    "ice_blue",
+    "lamp_canopy",
+    "roof",
+    "shelf",
+    "steel",
+    "tile",
+    "wall"
+  ],
+  "notes": "Midwest kit gas station (~18.0 x 17.0 m forecourt, 5.65 m canopy): rear convenience store (14.4 x 6.2 m, buff brick wainscoting, wide storefront glass, walk-in 2.0 x 2.25 m doorway, tiled interior with counter, snack aisles and rear coolers, outdoor ice chest and air/vac) plus a tall 14.0 x 6.4 m drive-through fuel canopy (4.60 m clear height, `lamp_canopy` soffit lights, four columns on two pump islands, four fuel dispensers and yellow bollards). Original off-white/teal/amber livery. Front faces +Z; zero on ground at forecourt centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_gas_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1812,
+      "roles": [
+        "concrete_pad",
+        "concrete",
+        "tile",
+        "wall",
+        "glass",
+        "frame",
+        "brick",
+        "roof",
+        "brand_teal",
+        "brand_amber",
+        "steel",
+        "dark",
+        "counter",
+        "shelf",
+        "goods_a",
+        "goods_b",
+        "goods_c",
+        "ice_blue",
+        "lamp_canopy",
+        "bollard"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 720,
+      "roles": [
+        "wall"
+      ]
+    }
+  ]
+}
