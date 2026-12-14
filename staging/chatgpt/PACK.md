@@ -42,3 +42,11 @@ Go on without being asked: the reds of the newest sweep, one file each (`red_<na
 When the reds are done: the flaky ones (`farlights`, `folk`, `popin`, `portlessons_sound`, `sluice`, `station`, `weathers_bolt`), each with why it wobbles.
 
 At the end of each file write one line: which item is next.
+
+## Stage two: prove your fixes (from 2026-12-14, after the 52 reports)
+
+Twenty-two of your reports say their fix was not run, or its cause is unproven. A builder cannot trust a diff that has not been shown to work. So, in your own clone, never pushed except your files:
+
+1. **For each report whose fix is unmeasured**, in the sweep's order: apply your diff in your clone only, run the check, and show it passes; then take the diff out again (or break the thing the check guards) and show it fails. Add a section to the same file, `## Proved`, with both outputs and the commit you ran on. If it does not pass, say so, find the real cause, and write the new diff. Then put your clone back as it was.
+2. **Skip a red that is in hand or queued** in `NOW.md` under "In hand" or as its own numbered item; `land` (item 503) is already queued.
+3. **When every report is proved or refuted**, measure the host's step downtown, as the review of 2026-12-13 asked: the `still` check's ms a step at the tip, then the same with each of the three slow spots the review named (`core/flybys.gd`, the vehicle scan in `core/npc.gd`, the train obstacle check in `core/trains.gd`) made cheap in your clone. One file, `step_cost.md`: the before and after for each, in ms a step. Items 498 to 500 build those three, so your numbers are what they are judged against.
