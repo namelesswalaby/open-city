@@ -65,7 +65,7 @@ walaby: "what if we got it to watch the videos on a bunch of different engineeri
 
 ## Stage four: research for Oxgate (walaby, 2026-12-14; do this next, then go back to stage two)
 
-Oxgate is planned next, before Damhead, modelled on a Wabash river city in Indiana: Terre Haute. walaby asked for research on "how it got built and maybe some videos of dashcam drive thrus for reference". In every file, say only that Oxgate is modelled on it; nothing about why it was chosen or who chose it.
+Oxgate is planned next, before Damhead, modelled on a Wabash river city in Indiana: Terre Haute. walaby asked for research on "how it got built and maybe some videos of dashcam drive thrus for reference". In every file, say only that Oxgate is modelled on it; nothing about why it was chosen or who chose it. A second reference city, added by walaby the same day "because its kinda similar to terre huate in many ways": **Battle Creek, Michigan**. Research it the same way (its eras, and drive-throughs where they help), and say where the two cities agree and differ. Real company and brand names are fine in research; nothing of them goes into the game.
 
 **Finish the stage-two report you are on, then do this, then carry on with stage two.**
 
