@@ -52,6 +52,14 @@ Real places and people are references for how such a town works; none of their n
 
 **The five street rules every detail drawing must pass** (ChatGPT's, from the same videos): a roundabout makes a driver turn at its island, with all of Lake Road's five arms kept and the largest vehicle traced; shops face the mile road and share one turn-in, deliveries round the corner; the car street ends but the footpath goes on (a public path from each court to the school, past the pond); front doors on the green, garages from the side, no car park between the green and a shop door; every trail crossing works from both sides, with a place to wait.
 
+### The centre (draft 4: `art/map/plan_damhead_centre.svg`, `python tools/make_town_plan.py damhead_centre`)
+
+Drawn round the 8:30 walk. South to north along the rail-trail: the **City Centre** (the arts hall, a fountain plaza with the outdoor screen and lawn seating, flats over underground parking, the municipal offices), **Upper Street** round the courthouse green and its concert lawn (shops, galleries, the bakery, the ice cream shop, the church), **Midtown** (converted industrial buildings, breweries, apartments, outdoor dining), then the **marina** and the sunset overlook facing west across the water. East of the mile road: the **civic campus** with a roundabout at each end and a raised crossing between, the **lifestyle centre** with its parallel access street and one shared turn-in, the **cornfield** across from it, the **old farmhouse** among the new houses, and a **barn beside the medical offices**.
+
+**The 8:30 walk, as drawn: 1.1 km, about 14 minutes** at walking pace (1.35 m/s): flat in the City Centre, past the concert on the green, ice cream on Upper Street, up the trail through Midtown, to the overlook at sunset. It crosses three roads, each marked with a waiting place.
+
+Draft 4 places the centre's parts and traces the walk. Still to draw (draft 5): the streets inside the centre with their widths, each roundabout to the US guide, the blocks' buildings and heights.
+
 ## 3. How you arrive
 
 - **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).

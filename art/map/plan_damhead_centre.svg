@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1130" font-family="sans-serif">
+<rect width="100%" height="100%" fill="#f4f1e8"/>
+<clipPath id="frame"><rect x="40" y="40" width="900.0" height="1020.0"/></clipPath><g clip-path="url(#frame)">
+<line x1="10.0" y1="40" x2="10.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="70.0" y1="40" x2="70.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="130.0" y1="40" x2="130.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="190.0" y1="40" x2="190.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="250.0" y1="40" x2="250.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="310.0" y1="40" x2="310.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="370.0" y1="40" x2="370.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="430.0" y1="40" x2="430.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="490.0" y1="40" x2="490.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="550.0" y1="40" x2="550.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="610.0" y1="40" x2="610.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="670.0" y1="40" x2="670.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="730.0" y1="40" x2="730.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="790.0" y1="40" x2="790.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="850.0" y1="40" x2="850.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="910.0" y1="40" x2="910.0" y2="1060.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="10.0" x2="940.0" y2="10.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="70.0" x2="940.0" y2="70.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="130.0" x2="940.0" y2="130.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="190.0" x2="940.0" y2="190.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="250.0" x2="940.0" y2="250.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="310.0" x2="940.0" y2="310.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="370.0" x2="940.0" y2="370.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="430.0" x2="940.0" y2="430.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="490.0" x2="940.0" y2="490.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="550.0" x2="940.0" y2="550.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="610.0" x2="940.0" y2="610.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="670.0" x2="940.0" y2="670.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="730.0" x2="940.0" y2="730.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="790.0" x2="940.0" y2="790.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="850.0" x2="940.0" y2="850.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="910.0" x2="940.0" y2="910.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="970.0" x2="940.0" y2="970.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<line x1="40" y1="1030.0" x2="940.0" y2="1030.0" stroke="#e2ddcd" stroke-width="0.6"/>
+<rect x="10.0" y="10.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="70.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="70.0" y="70.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="130.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="70.0" y="130.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="130.0" y="130.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="190.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="70.0" y="190.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="130.0" y="190.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="250.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="70.0" y="250.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="130.0" y="250.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="310.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="70.0" y="310.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="10.0" y="370.0" width="60.5" height="60.5" fill="#a9cfe0"/>
+<rect x="370.0" y="610.0" width="60.0" height="60.0" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="372.0" y="607.0" font-size="9" fill="#333">damhead_upper</text>
+<rect x="190.0" y="130.0" width="60.0" height="60.0" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="192.0" y="127.0" font-size="9" fill="#333">damhead_terrace</text>
+<rect x="190.0" y="190.0" width="60.0" height="60.0" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="192.0" y="187.0" font-size="9" fill="#333">damhead_promenade</text>
+<polyline points="460.0,880.0 520.0,880.0 580.0,880.0 640.0,880.0 700.0,880.0 760.0,880.0 820.0,880.0 880.0,880.0 940.0,880.0 1000.0,880.0 1060.0,880.0 1120.0,880.0 1180.0,880.0 1240.0,880.0 1300.0,880.0 1360.0,880.0 1420.0,880.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<text x="943.0" y="877.0" font-size="8" fill="#444">row_-3_2</text>
+<polyline points="460.0,-2000.0 460.0,-1940.0 460.0,-1880.0 460.0,-1820.0 460.0,-1760.0 460.0,-1700.0 460.0,-1640.0 460.0,-1580.0 460.0,-1520.0 460.0,-1460.0 460.0,-1400.0 460.0,-1340.0 460.0,-1280.0 460.0,-1220.0 460.0,-1160.0 460.0,-1100.0 460.0,-1040.0 460.0,-980.0 460.0,-920.0 460.0,-860.0 460.0,-800.0 460.0,-740.0 460.0,-680.0 460.0,-620.0 460.0,-560.0 460.0,-500.0 460.0,-440.0 460.0,-380.0 460.0,-320.0 460.0,-260.0 460.0,-200.0 460.0,-140.0 460.0,-80.0 460.0,-20.0 460.0,40.0 460.0,100.0 460.0,160.0 460.0,220.0 460.0,280.0 460.0,340.0 460.0,400.0 460.0,460.0 460.0,520.0 460.0,580.0 460.0,640.0 460.0,700.0 460.0,760.0 460.0,820.0 460.0,880.0 460.0,940.0 460.0,1000.0 460.0,1060.0 460.0,1120.0 460.0,1180.0 460.0,1240.0 460.0,1300.0 460.0,1360.0 460.0,1420.0 460.0,1480.0 460.0,1540.0 460.0,1600.0 460.0,1660.0 460.0,1720.0 460.0,1780.0 460.0,1840.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<polyline points="280.0,640.0 340.0,640.0 400.0,640.0 460.0,640.0 520.0,640.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<text x="403.0" y="637.0" font-size="8" fill="#444">lake_town_street_ew</text>
+<polyline points="400.0,520.0 400.0,580.0 400.0,640.0 400.0,700.0 400.0,760.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<text x="403.0" y="637.0" font-size="8" fill="#444">lake_town_street_ns</text>
+<polyline points="280.0,640.0 316.0,688.0 352.0,736.0 388.0,784.0 424.0,832.0 460.0,880.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<text x="391.0" y="781.0" font-size="8" fill="#444">lake_town_link</text>
+<polyline points="-3136.4,2641.4 -3080.4,2605.7 -3036.5,2577.7 -2986.5,2545.8 -2936.5,2514.0 -2886.6,2482.1 -2836.6,2450.3 -2786.7,2418.5 -2726.2,2379.9 -2686.8,2354.7 -2636.8,2322.9 -2586.9,2291.1 -2536.9,2259.2 -2487.0,2227.4 -2437.0,2195.5 -2387.1,2163.6 -2337.1,2131.8 -2287.2,2100.0 -2237.2,2068.1 -2187.3,2036.3 -2137.3,2004.4 -2087.3,1972.5 -2037.4,1940.7 -1987.4,1908.9 -1937.5,1877.0 -1879.4,1840.0 -1837.5,1813.3 -1787.6,1781.5 -1737.6,1749.6 -1687.7,1717.8 -1637.7,1685.9 -1587.7,1654.1 -1548.3,1635.2 -1505.4,1626.4 -1460.0,1622.8 -1390.5,1617.2 -1333.0,1612.7 -1275.6,1608.0 -1218.2,1603.5 -1160.8,1598.9 -1103.3,1594.2 -1045.9,1589.7 -988.5,1585.1 -931.0,1580.5 -873.6,1575.9 -816.1,1571.3 -758.7,1566.7 -701.3,1562.1 -643.9,1557.5 -586.4,1552.9 -529.0,1548.3 -471.6,1543.7 -414.1,1539.2 -388.1,3791.9 -373.1,3792.4 -358.2,3792.9 -332.5,3792.9 -306.7,3792.9 -281.0,3792.9 -255.3,3792.9 -229.6,3792.9 -214.6,3792.4 -199.7,3792.0 -184.4,1520.7 -127.0,1516.2 -79.6,1505.8 -36.7,1483.2 -1.4,1450.0 34.1,1406.1 69.6,1362.3 105.0,1318.5 140.6,1274.6 176.1,1230.8 211.5,1186.9 247.1,1143.1 282.5,1099.2 318.0,1055.4 353.5,1011.5 389.0,967.7 424.5,923.9 460.0,880.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<polyline points="460.0,40.0 445.1,40.0 430.3,40.0 415.4,40.0 400.6,40.0 385.7,40.0 370.9,40.0 356.0,40.0 341.1,40.0 326.3,40.0 311.4,40.0 296.6,40.0 281.7,40.0 267.0,41.4 253.1,46.4 240.8,54.7 230.8,65.7 223.9,78.8 220.4,93.2 220.0,108.0 220.0,122.9 220.0,137.7 220.0,152.6 220.0,167.4 220.0,182.3 220.0,197.1 220.0,212.0 220.4,226.8 223.9,241.2 230.8,254.3 240.8,265.3 253.1,273.6 267.0,278.6 281.7,280.0 296.6,280.0 311.4,280.0 326.3,280.0 341.1,280.0 356.0,280.0 370.9,280.0 385.7,280.0 400.6,280.0 415.4,280.0 430.3,280.0 445.1,280.0 460.0,280.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<text x="223.0" y="164.4" font-size="8" fill="#444">damhead_terrace</text>
+<polyline points="-417.2,520.0 -399.4,520.0 -381.6,520.0 -363.7,520.0 -346.0,520.4 -328.3,522.2 -310.5,524.0 -292.8,525.7 -275.1,527.5 -257.4,529.4 -239.8,532.2 -222.2,535.0 -204.6,537.8 -187.0,540.6 -169.4,543.4 -151.8,546.2 -134.2,549.0 -117.1,553.8 -100.3,559.6 -83.5,565.5 -66.7,571.3 -49.9,577.2 -33.0,583.0 -16.2,588.9 0.6,594.8 17.6,600.0 34.8,604.8 51.9,609.5 69.2,614.1 86.3,618.8 103.5,623.5 120.7,628.2 137.9,632.9 155.5,635.0 173.3,636.2 191.0,637.5 208.8,638.8 226.5,640.0 244.4,640.0 262.2,640.0 280.0,640.0" fill="none" stroke="#555" stroke-width="2.2"/>
+<line x1="391.6" y1="640.0" x2="408.4" y2="640.0" stroke="#c33b3b" stroke-width="3"/>
+<line x1="391.6" y1="880.0" x2="408.4" y2="880.0" stroke="#c33b3b" stroke-width="3"/>
+<line x1="355.6" y1="454.0" x2="372.4" y2="454.0" stroke="#c33b3b" stroke-width="3"/>
+<circle cx="214.0" cy="171.4" r="5" fill="#000"/><text x="221.0" y="174.4" font-size="9">spawn</text>
+<rect x="310.0" y="712.0" width="144.0" height="138.0" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
+<circle cx="314.0" cy="722.0" r="9" fill="#8e5a9b"/><text x="314.0" y="726.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="310.0" y="550.0" width="144.0" height="150.0" fill="#c0703a" fill-opacity="0.35" stroke="#c0703a" stroke-width="2"/>
+<circle cx="314.0" cy="560.0" r="9" fill="#c0703a"/><text x="314.0" y="564.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<rect x="370.0" y="610.0" width="48.0" height="48.0" fill="#4f9a4f" fill-opacity="0.35" stroke="#4f9a4f" stroke-width="2"/>
+<circle cx="374.0" cy="620.0" r="9" fill="#4f9a4f"/><text x="374.0" y="624.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<rect x="274.0" y="322.0" width="156.0" height="216.0" fill="#c0703a" fill-opacity="0.35" stroke="#c0703a" stroke-width="2"/>
+<circle cx="278.0" cy="332.0" r="9" fill="#c0703a"/><text x="278.0" y="336.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<polyline points="400.0,1060.0 400.0,538.0 346.0,370.0 250.0,250.0 226.0,214.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="406.0" cy="1060.0" r="9" fill="#7a7a2a"/><text x="406.0" y="1064.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<rect x="130.0" y="100.0" width="150.0" height="150.0" fill="#2f8fb5" fill-opacity="0.35" stroke="#2f8fb5" stroke-width="2"/>
+<circle cx="134.0" cy="110.0" r="9" fill="#2f8fb5"/><text x="134.0" y="114.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<rect x="520.0" y="370.0" width="300.0" height="168.0" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
+<circle cx="524.0" cy="380.0" r="9" fill="#8e5a9b"/><text x="524.0" y="384.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<circle cx="508.0" cy="454.0" r="9.6" fill="none" stroke="#c33b3b" stroke-width="3"/>
+<circle cx="832.0" cy="454.0" r="9.6" fill="none" stroke="#c33b3b" stroke-width="3"/>
+<circle cx="460.0" cy="880.0" r="13.2" fill="none" stroke="#c33b3b" stroke-width="3"/>
+<circle cx="460.0" cy="-80.0" r="13.2" fill="none" stroke="#c33b3b" stroke-width="3"/>
+<circle cx="518.0" cy="442.0" r="9" fill="#c33b3b"/><text x="518.0" y="446.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<rect x="490.0" y="766.0" width="300.0" height="90.0" fill="#c0703a" fill-opacity="0.35" stroke="#c0703a" stroke-width="2"/>
+<circle cx="494.0" cy="776.0" r="9" fill="#c0703a"/><text x="494.0" y="780.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<polyline points="490.0,862.0 790.0,862.0" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="496.0" cy="862.0" r="9" fill="#c33b3b"/><text x="496.0" y="866.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<rect x="490.0" y="898.0" width="300.0" height="132.0" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
+<circle cx="494.0" cy="908.0" r="9" fill="#9a7b3a"/><text x="494.0" y="912.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<rect x="580.0" y="160.0" width="48.0" height="48.0" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
+<circle cx="584.0" cy="170.0" r="9" fill="#9a7b3a"/><text x="584.0" y="174.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<rect x="838.0" y="670.0" width="72.0" height="60.0" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
+<circle cx="842.0" cy="680.0" r="9" fill="#9a7b3a"/><text x="842.0" y="684.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<polyline points="346.0,790.0 394.0,712.0 394.0,658.0 418.0,634.0 406.0,592.0 400.0,538.0 346.0,370.0 250.0,250.0 202.0,190.0" fill="none" stroke="#d0306a" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="352.0" cy="790.0" r="9" fill="#d0306a"/><text x="352.0" y="794.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">14</text>
+</g>
+<rect x="40" y="40" width="900.0" height="1020.0" fill="none" stroke="#222"/>
+<text x="40" y="24" font-size="16" font-weight="bold">Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk</text>
+<text x="920.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
+<line x1="40" y1="1078.0" x2="340.0" y2="1078.0" stroke="#222" stroke-width="3"/><text x="40" y="1090.0" font-size="10">500 m</text>
+<text x="960.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/damhead.md)</text>
+<circle cx="968.0" cy="62" r="8" fill="#8e5a9b"/><text x="968.0" y="66" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<text x="982.0" y="66" font-size="10">City Centre: the performing arts hall, a </text>
+<text x="982.0" y="79" font-size="10">fountain plaza with an oversized outdoor screen </text>
+<text x="982.0" y="92" font-size="10">and lawn seating, luxury flats over underground </text>
+<text x="982.0" y="105" font-size="10">parking, the municipal offices </text>
+<circle cx="968.0" cy="123" r="8" fill="#c0703a"/><text x="968.0" y="127" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<text x="982.0" y="127" font-size="10">Upper Street: the courthouse on its green, </text>
+<text x="982.0" y="140" font-size="10">limestone shops, galleries, the bakery, the ice </text>
+<text x="982.0" y="153" font-size="10">cream shop, the church; front doors on the </text>
+<text x="982.0" y="166" font-size="10">green, garages from the side </text>
+<circle cx="968.0" cy="184" r="8" fill="#4f9a4f"/><text x="968.0" y="188" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<text x="982.0" y="188" font-size="10">The courthouse green and its concert lawn </text>
+<circle cx="968.0" cy="206" r="8" fill="#c0703a"/><text x="968.0" y="210" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<text x="982.0" y="210" font-size="10">Midtown: converted industrial buildings along </text>
+<text x="982.0" y="223" font-size="10">the trail, breweries, expensive apartments, </text>
+<text x="982.0" y="236" font-size="10">public art, outdoor dining </text>
+<circle cx="968.0" cy="254" r="8" fill="#7a7a2a"/><text x="968.0" y="258" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<text x="982.0" y="258" font-size="10">The rail-trail from the farmland through all </text>
+<text x="982.0" y="271" font-size="10">three downtowns to the marina, a waiting place </text>
+<text x="982.0" y="284" font-size="10">at every road crossing (red ticks) </text>
+<circle cx="968.0" cy="302" r="8" fill="#2f8fb5"/><text x="968.0" y="306" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<text x="982.0" y="306" font-size="10">The marina, the lakeside restaurant, the public </text>
+<text x="982.0" y="319" font-size="10">beach and the sunset overlook, facing west </text>
+<text x="982.0" y="332" font-size="10">across the water </text>
+<circle cx="968.0" cy="350" r="8" fill="#8e5a9b"/><text x="968.0" y="354" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<text x="982.0" y="354" font-size="10">Civic campus: schools, a library and athletic </text>
+<text x="982.0" y="367" font-size="10">fields on a landscaped median road, a roundabout </text>
+<text x="982.0" y="380" font-size="10">at each end and a raised crossing between </text>
+<circle cx="968.0" cy="398" r="8" fill="#c33b3b"/><text x="968.0" y="402" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<text x="982.0" y="402" font-size="10">The campus's paired roundabouts, and the </text>
+<text x="982.0" y="415" font-size="10">mile-road roundabouts </text>
+<circle cx="968.0" cy="433" r="8" fill="#c0703a"/><text x="968.0" y="437" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<text x="982.0" y="437" font-size="10">Lifestyle shopping centre on the mile road, with </text>
+<text x="982.0" y="450" font-size="10">a parallel access street in front for its shops </text>
+<text x="982.0" y="463" font-size="10">and parking; one shared turn-in </text>
+<circle cx="968.0" cy="481" r="8" fill="#c33b3b"/><text x="968.0" y="485" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<text x="982.0" y="485" font-size="10">The parallel access street (a design to reuse </text>
+<text x="982.0" y="498" font-size="10">across the map) </text>
+<circle cx="968.0" cy="516" r="8" fill="#9a7b3a"/><text x="968.0" y="520" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<text x="982.0" y="520" font-size="10">A cornfield straight across the road from the </text>
+<text x="982.0" y="533" font-size="10">shopping centre </text>
+<circle cx="968.0" cy="551" r="8" fill="#9a7b3a"/><text x="968.0" y="555" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<text x="982.0" y="555" font-size="10">The old farmhouse kept among the new houses, its </text>
+<text x="982.0" y="568" font-size="10">tree line on the old property line </text>
+<circle cx="968.0" cy="586" r="8" fill="#9a7b3a"/><text x="968.0" y="590" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="982.0" y="590" font-size="10">A surviving barn beside a medical office complex </text>
+<circle cx="968.0" cy="608" r="8" fill="#d0306a"/><text x="968.0" y="612" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">14</text>
+<text x="982.0" y="612" font-size="10">The 8:30 walk, about 1.1 km, 14 minutes: from a </text>
+<text x="982.0" y="625" font-size="10">flat in the City Centre, past the concert on the </text>
+<text x="982.0" y="638" font-size="10">green, ice cream on Upper Street, up the trail </text>
+<text x="982.0" y="651" font-size="10">through Midtown, to the overlook at sunset </text>
+<text x="960.0" y="683" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(960.0,701)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="704" font-size="10">road (grey)</text>
+<g transform="translate(960.0,719)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="722" font-size="10">block standing today (dashed)</text>
+<g transform="translate(960.0,737)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="740" font-size="10">reservoir, 100 m squares</text>
+<g transform="translate(960.0,755)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="758" font-size="10">earthwork (dam, rowing bank)</text>
+</svg>

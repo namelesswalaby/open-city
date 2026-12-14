@@ -55,6 +55,51 @@ AREA = {
 }
 TOWNS = {
     "damhead_area": AREA,
+    "damhead_centre": {
+        "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",
+        "box": [7250, -6250, 8750, -4550],
+        "scale": 0.6,
+        "lake": None,
+        "proposed": [
+            {"n": 1, "kind": "civic", "what": "City Centre: the performing arts hall, a fountain plaza with an oversized outdoor screen and "
+                                              "lawn seating, luxury flats over underground parking, the municipal offices",
+             "rect": [7700, -5130, 7940, -4900]},
+            {"n": 2, "kind": "retail", "what": "Upper Street: the courthouse on its green, limestone shops, galleries, the bakery, "
+                                              "the ice cream shop, the church; front doors on the green, garages from the side",
+             "rect": [7700, -5400, 7940, -5150]},
+            {"n": 3, "kind": "park", "what": "The courthouse green and its concert lawn", "rect": [7800, -5300, 7880, -5220]},
+            {"n": 4, "kind": "retail", "what": "Midtown: converted industrial buildings along the trail, breweries, expensive "
+                                              "apartments, public art, outdoor dining",
+             "rect": [7640, -5780, 7900, -5420]},
+            {"n": 5, "kind": "trail", "what": "The rail-trail from the farmland through all three downtowns to the marina, "
+                                             "a waiting place at every road crossing (red ticks)",
+             "line": [[7850, -4550], [7850, -5420], [7760, -5700], [7600, -5900], [7560, -5960]]},
+            {"n": 6, "kind": "lake", "what": "The marina, the lakeside restaurant, the public beach and the sunset overlook, "
+                                            "facing west across the water",
+             "rect": [7400, -6150, 7650, -5900]},
+            {"n": 7, "kind": "civic", "what": "Civic campus: schools, a library and athletic fields on a landscaped median road, "
+                                             "a roundabout at each end and a raised crossing between",
+             "rect": [8050, -5700, 8550, -5420]},
+            {"n": 8, "kind": "road", "what": "The campus's paired roundabouts, and the mile-road roundabouts",
+             "circles": [[8030, -5560, 16], [8570, -5560, 16], [7950, -4850, 22], [7950, -6450, 22]]},
+            {"n": 9, "kind": "retail", "what": "Lifestyle shopping centre on the mile road, with a parallel access street in front "
+                                              "for its shops and parking; one shared turn-in",
+             "rect": [8000, -5040, 8500, -4890]},
+            {"n": 10, "kind": "road", "what": "The parallel access street (a design to reuse across the map)",
+             "line": [[8000, -4880], [8500, -4880]]},
+            {"n": 11, "kind": "farm", "what": "A cornfield straight across the road from the shopping centre",
+             "rect": [8000, -4820, 8500, -4600]},
+            {"n": 12, "kind": "farm", "what": "The old farmhouse kept among the new houses, its tree line on the old property line",
+             "rect": [8150, -6050, 8230, -5970]},
+            {"n": 13, "kind": "farm", "what": "A surviving barn beside a medical office complex", "rect": [8580, -5200, 8700, -5100]},
+            {"n": 14, "kind": "walk", "what": "The 8:30 walk, about 1.1 km, 14 minutes: from a flat in the City Centre, past the "
+                                             "concert on the green, ice cream on Upper Street, up the trail through Midtown, "
+                                             "to the overlook at sunset",
+             "line": [[7760, -5000], [7840, -5130], [7840, -5220], [7880, -5260], [7860, -5330], [7850, -5420],
+                      [7760, -5700], [7600, -5900], [7520, -6000]]},
+        ],
+        "marks": [[7850, -5250], [7850, -4850], [7790, -5560]],
+    },
     "damhead": {
         "title": "Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir",
         "box": [5100, -6800, 9650, -4600],
@@ -91,7 +136,7 @@ TOWNS = {
 }
 
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
-          "road": "#c33b3b", "trail": "#7a7a2a"}
+          "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a"}
 
 
 def main():
@@ -191,6 +236,8 @@ def main():
             cx, cz, rx, rz = d["ellipse"]
             out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-dasharray="10 6"/>' % (X(cx), Z(cz), rx * S, rz * S))
             out.append('<text x="%.1f" y="%.1f" font-size="15" font-weight="bold" fill="#2e7d4f" text-anchor="middle">%s</text>' % (X(cx), Z(cz - rz) + 22, d["name"]))
+    for (mx, mz) in town.get("marks", []):
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c33b3b" stroke-width="3"/>' % (X(mx - 14), Z(mz), X(mx + 14), Z(mz)))
     if town.get("auto_roundabouts"):
         cols = [w["run"] for w in m.get("ways", []) if w["name"].startswith("col_") and w.get("run")]
         rows = [w["run"] for w in m.get("ways", []) if w["name"].startswith("row_") and w.get("run")]
@@ -270,7 +317,9 @@ def main():
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (" ".join(xy(*q) for q in p["poly"]), col, col))
             lx, lz = X(p["poly"][0][0]) + 4, Z(p["poly"][0][1]) + 14
         else:
-            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="3" stroke-dasharray="8 4"/>' % (" ".join(xy(*q) for q in p["line"]), col))
+            dash = "2 5" if p["kind"] == "walk" else "8 4"
+            wdt = 4 if p["kind"] == "walk" else 3
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%s" stroke-linecap="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, wdt, dash))
             lx, lz = X(p["line"][0][0]) + 6, Z(p["line"][0][1]) + 4
         out.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx, lz - 4, col, lx, lz, p["n"]))
     out.append('</g>')
