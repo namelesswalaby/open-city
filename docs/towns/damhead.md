@@ -64,6 +64,16 @@ Drawn round the 8:30 walk. South to north along the rail-trail: the **City Centr
 
 Draft 4 places the centre's parts and traces the walk. Still to draw (draft 5): the streets inside the centre with their widths, each roundabout to the US guide, the blocks' buildings and heights.
 
+
+**Checked against the design rules** (walaby, 2026-12-14: "lets take a moment and just look it over with our design rules"; then "yes" to the five fixes):
+
+1. **Fire access.** About 80 homes behind one entrance breaks the International Fire Code (Appendix D, D107.1: two separate access roads past 30 homes). Fixed: a 6 m emergency lane, bollarded, from the street round the park to the shopping centre's access street, a path day to day.
+2. **The train no longer runs through the City Centre at street level.** It runs in a cutting from the centre's edge to past the campus, covered under every street and the green, open between. No road, path or person crosses it at track level.
+3. **The old diagonal road is kept as the Avenue**: a boulevard with shop fronts on both sides from the mile road, its last stretch bent to end at the courthouse green, as the old Midwest capitals ran diagonal avenues into their centres.
+4. **The downtown station moved to the middle**: Upper Street station, under the green, its entrance on the green with lifts and stairs. Upper Street is 80 m from it, the City Centre 280 m, Midtown 350 m (was about 700), the marina 830 m (was over 1 km).
+5. **The trail and greenway cross the train on flat bridges**, because the track is in a cutting: no ramps to climb, so the crossings meet the Access Board's slopes as a matter of course.
+
+Still open from that review: One Note Different in the drawing itself (the statues, the beige rules, the Christmas market; and the old courthouse, now that the Stewardship's Ledger judges, kept as a wedding venue and museum that still flies the county flag); the What If rule (where bollards stop cars, a car meeting a train in the cutting); and keeping building counts sensible this near the spawn, where the host is already slow.
 ## 3. How you arrive
 
 - **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).

@@ -106,11 +106,12 @@
 <circle cx="842.0" cy="680.0" r="9" fill="#9a7b3a"/><text x="842.0" y="684.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
 <polyline points="346.0,790.0 394.0,712.0 394.0,658.0 418.0,634.0 406.0,592.0 400.0,538.0 346.0,370.0 250.0,250.0 202.0,190.0" fill="none" stroke="#d0306a" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
 <circle cx="352.0" cy="790.0" r="9" fill="#d0306a"/><text x="352.0" y="794.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">14</text>
-<polyline points="70.0,1060.0 262.0,862.0 484.0,790.0 496.0,610.0 496.0,463.0 550.0,454.0 940.0,454.0" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<polyline points="280.0,814.0 346.0,730.0 430.0,622.0 496.0,592.0 496.0,463.0 550.0,454.0 940.0,454.0" fill="none" stroke="#1f3d7a" stroke-opacity="0.18" stroke-width="18.0" stroke-linejoin="round"/>
+<polyline points="70.0,1060.0 250.0,850.0 346.0,730.0 430.0,622.0 496.0,592.0 496.0,463.0 550.0,454.0 940.0,454.0" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
 <circle cx="76.0" cy="1060.0" r="9" fill="#1f3d7a"/><text x="76.0" y="1064.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">15</text>
-<circle cx="370.0" cy="823.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
+<circle cx="430.0" cy="622.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="670.0" cy="454.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
-<circle cx="380.0" cy="811.0" r="9" fill="#1f3d7a"/><text x="380.0" y="815.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
+<circle cx="440.0" cy="610.0" r="9" fill="#1f3d7a"/><text x="440.0" y="614.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
 <polyline points="418.0,622.0 454.0,538.0 526.0,427.0 826.0,427.0 880.0,490.0 874.0,664.0 850.0,712.0 790.0,802.0 490.0,802.0 454.0,796.0 406.0,778.0 400.0,700.0 406.0,634.0 418.0,622.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="424.0" cy="622.0" r="9" fill="#7a7a2a"/><text x="424.0" y="626.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
 <rect x="526.0" y="550.0" width="324.0" height="204.0" fill="#d6b23a" fill-opacity="0.35" stroke="#d6b23a" stroke-width="2"/>
@@ -122,6 +123,11 @@
 <rect x="595.0" y="583.0" width="174.0" height="138.0" fill="none" stroke="#666" stroke-width="2" rx="6"/>
 <rect x="610.0" y="598.0" width="144.0" height="108.0" fill="#4f9a4f" fill-opacity="0.35" stroke="#4f9a4f" stroke-width="2"/>
 <circle cx="614.0" cy="608.0" r="9" fill="#4f9a4f"/><text x="614.0" y="612.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
+<polyline points="460.0,880.0 373.0,661.0" fill="none" stroke="#c33b3b" stroke-opacity="0.35" stroke-width="21.6"/>
+<polyline points="460.0,880.0 373.0,661.0" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="466.0" cy="880.0" r="9" fill="#c33b3b"/><text x="466.0" y="884.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">22</text>
+<polyline points="682.0,706.0 682.0,862.0" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="688.0" cy="706.0" r="9" fill="#c33b3b"/><text x="688.0" y="710.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">23</text>
 <polyline points="832.0,463.0 832.0,538.0 772.0,583.0" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="838.0" cy="463.0" r="9" fill="#c33b3b"/><text x="838.0" y="467.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">20</text>
 <rect x="775.0" y="598.0" width="51.0" height="42.0" fill="#c33b3b" fill-opacity="0.35" stroke="#c33b3b" stroke-width="2"/>
@@ -184,44 +190,59 @@
 <text x="982.0" y="638" font-size="10">green, ice cream on Upper Street, up the trail </text>
 <text x="982.0" y="651" font-size="10">through Midtown, to the overlook at sunset </text>
 <circle cx="968.0" cy="669" r="8" fill="#1f3d7a"/><text x="968.0" y="673" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">15</text>
-<text x="982.0" y="673" font-size="10">The Lake Line from the city: a station in the </text>
-<text x="982.0" y="686" font-size="10">City Centre, then on to a station at the civic </text>
-<text x="982.0" y="699" font-size="10">campus (walaby, 2026-12-14: "the train should go </text>
-<text x="982.0" y="712" font-size="10">there") </text>
-<circle cx="968.0" cy="730" r="8" fill="#1f3d7a"/><text x="968.0" y="734" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
-<text x="982.0" y="734" font-size="10">Stations: Damhead Centre, and Civic Campus in </text>
-<text x="982.0" y="747" font-size="10">the middle of the campus, so every building is </text>
-<text x="982.0" y="760" font-size="10">about as near; the track runs down the campus's </text>
-<text x="982.0" y="773" font-size="10">median road, under each roundabout in a shallow </text>
-<text x="982.0" y="786" font-size="10">cutting </text>
-<circle cx="968.0" cy="804" r="8" fill="#7a7a2a"/><text x="968.0" y="808" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
-<text x="982.0" y="808" font-size="10">The greenway loop for walkers and bikes: from </text>
-<text x="982.0" y="821" font-size="10">the courthouse green to the campus (on its own </text>
-<text x="982.0" y="834" font-size="10">path 40 m north of the track), past the medical </text>
-<text x="982.0" y="847" font-size="10">offices and the barn, through the shopping </text>
-<text x="982.0" y="860" font-size="10">centre on its walking street, across the mile </text>
-<text x="982.0" y="873" font-size="10">road at a marked crossing into the City Centre </text>
-<text x="982.0" y="886" font-size="10">plaza, and back up the trail to the green </text>
-<circle cx="968.0" cy="904" r="8" fill="#d6b23a"/><text x="968.0" y="908" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
-<text x="982.0" y="908" font-size="10">Single-family homes inside the loop, facing the </text>
-<text x="982.0" y="921" font-size="10">park across a street that circles it; a planted </text>
-<text x="982.0" y="934" font-size="10">buffer between them and the track on the west </text>
-<circle cx="968.0" cy="952" r="8" fill="#4f9a4f"/><text x="968.0" y="956" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
-<text x="982.0" y="956" font-size="10">A park in the middle: a lawn, a playground, a </text>
-<text x="982.0" y="969" font-size="10">pond; paths from it out to the greenway on every </text>
-<text x="982.0" y="982" font-size="10">side </text>
-<circle cx="968.0" cy="1000" r="8" fill="#c33b3b"/><text x="968.0" y="1004" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">20</text>
-<text x="982.0" y="1004" font-size="10">The neighbourhood's one car entrance: a fourth </text>
-<text x="982.0" y="1017" font-size="10">arm off the campus's east roundabout, south to </text>
-<text x="982.0" y="1030" font-size="10">the street round the park (no level crossing of </text>
-<text x="982.0" y="1043" font-size="10">the track) </text>
-<circle cx="968.0" cy="1061" r="8" fill="#c33b3b"/><text x="968.0" y="1065" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">21</text>
-<text x="982.0" y="1065" font-size="10">Park parking: a small lot at the park's east end </text>
-<text x="982.0" y="1078" font-size="10">by the entrance, and parallel parking along the </text>
-<text x="982.0" y="1091" font-size="10">park side of the street round it </text>
-<text x="960.0" y="1123" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(960.0,1141)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="1144" font-size="10">road (grey)</text>
-<g transform="translate(960.0,1159)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="1162" font-size="10">block standing today (dashed)</text>
-<g transform="translate(960.0,1177)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="1180" font-size="10">reservoir, 100 m squares</text>
-<g transform="translate(960.0,1195)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="1198" font-size="10">earthwork (dam, rowing bank)</text>
+<text x="982.0" y="673" font-size="10">The Lake Line from the city, in a cutting from </text>
+<text x="982.0" y="686" font-size="10">the edge of the City Centre to past the campus: </text>
+<text x="982.0" y="699" font-size="10">under every street and the green (covered </text>
+<text x="982.0" y="712" font-size="10">there), open between; so no road, path or person </text>
+<text x="982.0" y="725" font-size="10">crosses it at track level, and paths cross it on </text>
+<text x="982.0" y="738" font-size="10">flat bridges </text>
+<circle cx="968.0" cy="756" r="8" fill="#1f3d7a"/><text x="968.0" y="760" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
+<text x="982.0" y="760" font-size="10">Stations: Upper Street, under the courthouse </text>
+<text x="982.0" y="773" font-size="10">green (its entrance on the green, lifts and </text>
+<text x="982.0" y="786" font-size="10">stairs), central to all three downtowns; and </text>
+<text x="982.0" y="799" font-size="10">Civic Campus in the middle of the campus </text>
+<circle cx="968.0" cy="817" r="8" fill="#7a7a2a"/><text x="968.0" y="821" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
+<text x="982.0" y="821" font-size="10">The greenway loop for walkers and bikes: from </text>
+<text x="982.0" y="834" font-size="10">the courthouse green to the campus (on its own </text>
+<text x="982.0" y="847" font-size="10">path 40 m north of the track), past the medical </text>
+<text x="982.0" y="860" font-size="10">offices and the barn, through the shopping </text>
+<text x="982.0" y="873" font-size="10">centre on its walking street, across the mile </text>
+<text x="982.0" y="886" font-size="10">road at a marked crossing into the City Centre </text>
+<text x="982.0" y="899" font-size="10">plaza, and back up the trail to the green </text>
+<circle cx="968.0" cy="917" r="8" fill="#d6b23a"/><text x="968.0" y="921" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
+<text x="982.0" y="921" font-size="10">Single-family homes inside the loop, facing the </text>
+<text x="982.0" y="934" font-size="10">park across a street that circles it; a planted </text>
+<text x="982.0" y="947" font-size="10">buffer between them and the track on the west </text>
+<circle cx="968.0" cy="965" r="8" fill="#4f9a4f"/><text x="968.0" y="969" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
+<text x="982.0" y="969" font-size="10">A park in the middle: a lawn, a playground, a </text>
+<text x="982.0" y="982" font-size="10">pond; paths from it out to the greenway on every </text>
+<text x="982.0" y="995" font-size="10">side </text>
+<circle cx="968.0" cy="1013" r="8" fill="#c33b3b"/><text x="968.0" y="1017" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">22</text>
+<text x="982.0" y="1017" font-size="10">The old diagonal road kept as the Avenue, its </text>
+<text x="982.0" y="1030" font-size="10">last stretch bent to end at the green: a </text>
+<text x="982.0" y="1043" font-size="10">boulevard with shop fronts on both sides from </text>
+<text x="982.0" y="1056" font-size="10">the mile road to the courthouse green, as the </text>
+<text x="982.0" y="1069" font-size="10">old Midwest capitals ran diagonals into their </text>
+<text x="982.0" y="1082" font-size="10">centres </text>
+<circle cx="968.0" cy="1100" r="8" fill="#c33b3b"/><text x="968.0" y="1104" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">23</text>
+<text x="982.0" y="1104" font-size="10">Fire access, the neighbourhood's second way in </text>
+<text x="982.0" y="1117" font-size="10">(International Fire Code, D107.1: two access </text>
+<text x="982.0" y="1130" font-size="10">roads past 30 homes): a 6 m emergency lane, </text>
+<text x="982.0" y="1143" font-size="10">bollarded, from the street round the park to the </text>
+<text x="982.0" y="1156" font-size="10">shopping centre's access street, used day to day </text>
+<text x="982.0" y="1169" font-size="10">as a path </text>
+<circle cx="968.0" cy="1187" r="8" fill="#c33b3b"/><text x="968.0" y="1191" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">20</text>
+<text x="982.0" y="1191" font-size="10">The neighbourhood's one car entrance: a fourth </text>
+<text x="982.0" y="1204" font-size="10">arm off the campus's east roundabout, south to </text>
+<text x="982.0" y="1217" font-size="10">the street round the park (no level crossing of </text>
+<text x="982.0" y="1230" font-size="10">the track) </text>
+<circle cx="968.0" cy="1248" r="8" fill="#c33b3b"/><text x="968.0" y="1252" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">21</text>
+<text x="982.0" y="1252" font-size="10">Park parking: a small lot at the park's east end </text>
+<text x="982.0" y="1265" font-size="10">by the entrance, and parallel parking along the </text>
+<text x="982.0" y="1278" font-size="10">park side of the street round it </text>
+<text x="960.0" y="1310" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(960.0,1328)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="1331" font-size="10">road (grey)</text>
+<g transform="translate(960.0,1346)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="1349" font-size="10">block standing today (dashed)</text>
+<g transform="translate(960.0,1364)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="1367" font-size="10">reservoir, 100 m squares</text>
+<g transform="translate(960.0,1382)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="1385" font-size="10">earthwork (dam, rowing bank)</text>
 </svg>

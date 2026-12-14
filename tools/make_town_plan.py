@@ -97,11 +97,14 @@ TOWNS = {
                                              "to the overlook at sunset",
              "line": [[7760, -5000], [7840, -5130], [7840, -5220], [7880, -5260], [7860, -5330], [7850, -5420],
                       [7760, -5700], [7600, -5900], [7520, -6000]]},
-            {"n": 15, "kind": "rail", "what": "The Lake Line from the city: a station in the City Centre, then on to a station at "
-                                             "the civic campus (walaby, 2026-12-14: \"the train should go there\")",
-             "line": [[7300, -4550], [7620, -4880], [7990, -5000], [8010, -5300], [8010, -5545], [8100, -5560], [8750, -5560]]},
-            {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus in the middle of the campus, so every building is about as near; the track runs down the campus's median road, under each roundabout in a shallow cutting",
-             "circles": [[7800, -4945, 14], [8300, -5560, 14]]},
+            {"n": 15, "kind": "rail", "what": "The Lake Line from the city, in a cutting from the edge of the City Centre to past the "
+                                             "campus: under every street and the green (covered there), open between; so no road, "
+                                             "path or person crosses it at track level, and paths cross it on flat bridges",
+             "line": [[7300, -4550], [7600, -4900], [7760, -5100], [7900, -5280], [8010, -5330], [8010, -5545], [8100, -5560], [8750, -5560]],
+             "cutting": [[7650, -4960], [7760, -5100], [7900, -5280], [8010, -5330], [8010, -5545], [8100, -5560], [8750, -5560]]},
+            {"n": 16, "kind": "rail", "what": "Stations: Upper Street, under the courthouse green (its entrance on the green, lifts "
+                                             "and stairs), central to all three downtowns; and Civic Campus in the middle of the campus",
+             "circles": [[7900, -5280, 14], [8300, -5560, 14]]},
             {"n": 17, "kind": "trail", "what": "The greenway loop for walkers and bikes: from the courthouse green to the campus (on its own "
                                               "path 40 m north of the track), past the medical offices and the barn, through the shopping "
                                               "centre on its walking street, across the mile road at a marked crossing into the City Centre "
@@ -114,6 +117,14 @@ TOWNS = {
                                              "on every side",
              "rect": [8200, -5320, 8440, -5140], "paths": [[[8320, -5320], [8320, -5605]], [[8440, -5230], [8640, -5230]],
                                                           [[8320, -5140], [8320, -4980]], [[8200, -5230], [8060, -5230]]]},
+            {"n": 22, "kind": "road", "what": "The old diagonal road kept as the Avenue, its last stretch bent to end at the green: a "
+                                             "boulevard with shop fronts on both sides from the mile road to the courthouse green, as the old Midwest capitals ran diagonals "
+                                             "into their centres",
+             "line": [[7950, -4850], [7805, -5215]], "wide": True},
+            {"n": 23, "kind": "road", "what": "Fire access, the neighbourhood's second way in (International Fire Code, D107.1: two "
+                                             "access roads past 30 homes): a 6 m emergency lane, bollarded, from the street round "
+                                             "the park to the shopping centre's access street, used day to day as a path",
+             "line": [[8320, -5140], [8320, -4880]]},
             {"n": 20, "kind": "road", "what": "The neighbourhood's one car entrance: a fourth arm off the campus's east roundabout, "
                                              "south to the street round the park (no level crossing of the track)",
              "line": [[8570, -5545], [8570, -5420], [8470, -5345]]},
@@ -345,6 +356,10 @@ def main():
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (" ".join(xy(*q) for q in p["poly"]), col, col))
             lx, lz = X(p["poly"][0][0]) + 4, Z(p["poly"][0][1]) + 14
         else:
+            if p.get("cutting"):
+                out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-opacity="0.18" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in p["cutting"]), 30 * S))
+            if p.get("wide"):
+                out.append('<polyline points="%s" fill="none" stroke="%s" stroke-opacity="0.35" stroke-width="%.1f"/>' % (" ".join(xy(*q) for q in p["line"]), col, 36 * S))
             dash = "2 5" if p["kind"] == "walk" else ("none" if p["kind"] == "rail" else "8 4")
             wdt = 4 if p["kind"] == "walk" else 3
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%s" stroke-linecap="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, wdt, dash))
