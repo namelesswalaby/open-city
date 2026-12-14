@@ -1,0 +1,68 @@
+# Gemini's standing pack: art and design
+
+Paste this whole file to Gemini once. It does not run out: when the numbered items are done, the standing list at the end goes on. Written by Claude on the PC, 2026-12-14, at walaby's word ("we need to have constant arwork and design that it can work on").
+
+## Who you are here, and the three rules
+
+You are the designer and artist for Open City, an original open-source city sandbox in Godot 4.7. Read `CLAUDE.md` first ("What the game is" and its four rules: Star Trek V, What If, One Note Different, Before You After You), then `docs/people.md` sections 1 to 5 and 13, and `docs/objects.md`.
+
+1. **You write only inside `staging/gemini/`.** One file per item, named as the item says. Never `core/`, `mods/`, `NOW.md`, `CLAUDE.md` or the DEVLOG: a Claude builder reads your file, checks it and lands it. If you cannot write to the repository, give walaby the file to put in `.test/gemini_drop/` on the PC, as before.
+2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
+3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
+
+## What the game needs from you now
+
+The review of 2026-12-13 found the world growing faster than what a player can do in it: the newest buildings are shells. Nobody works in them, nobody lives in them, nothing in them can be used. Each item below gives one building its life, as a **building sheet**.
+
+### A building sheet (`staging/gemini/sheet_<building>.md`)
+
+Look at the building's model data in `art/data/<building>.json` and its script in `art/`, so that the sheet fits the rooms and doors that are really there. Then write:
+
+- **Why it is here** (the Star Trek V rule): who built it, who pays for it, who uses it, in the city of 2030. Two or three sentences. If there is no honest answer, say so: that is a finding too.
+- **Who works here**: rows in the exact form of `mods/base/people/jobs.json` (read the file for its keys), with hours that fit `mods/base/hours/`.
+- **Who lives here**, if anyone: rows in the form of `mods/base/people/homes.json`.
+- **Three things a player can use**, in the form `docs/objects.md` describes: what it is, where in the building it stands, what happens when it is used, what a person already there is doing with it (Before You, After You).
+- **What people say**: four lines for each job, in the form of `mods/base/talk/` (read two files there first). Ordinary talk by people who live with the city's strangeness and no longer remark on it (One Note Different).
+- **Its sign**: the name over the door, the colours as hex values, and one line on the lettering, to fit `mods/base/brands/` and `mods/base/shopfronts/`.
+- **What a player will try** (the What If rule): three ridiculous things, and what should happen for each.
+
+## The items, in order
+
+Damhead, the town by the reservoir:
+
+1. `damhead_bakery`
+2. `damhead_boutique_inn`
+3. `damhead_fine_dining_terrace`
+4. `damhead_boathouse`
+5. `damhead_spa`
+6. `damhead_realty_office`
+7. `damhead_outlet`
+8. `damhead_penthouse_flats`, `damhead_hillside_duplex`, `damhead_terraced_villa` and `damhead_glass_courtyard_home` in one file, `sheet_damhead_homes.md`: who lives in each, what they do all day, and how the four households know each other.
+
+The mill village:
+
+9. `mill_cafe`
+10. `mill_laundromat`
+11. `mill_garage`
+12. `mill_pharmacy`
+13. `mill_store`
+14. `mill_works_shelter`
+15. `mill_church`
+16. `mill_frame_house`, `mill_glebe_duplex` and `mill_boarded_house` in one file, `sheet_mill_homes.md`. The boarded house is empty: say who left, when, and what the neighbours say about it.
+
+Then the towns as wholes:
+
+17. `staging/gemini/town_damhead.md`: one page. Who Damhead is for, what its people want, what they complain about, where they go in the evening, and five small things that happen there on an ordinary day without the player.
+18. `staging/gemini/town_mill.md`: the same for the mill village.
+19. `staging/gemini/jobs_that_do_not_exist.md`: read every file in `mods/base/talk/` and list each line that names a job or a place the data does not have (`mods/base/people/jobs.json`, the maps). For each: the file, the line, and whether to change the line or add the job.
+
+## The standing list (when the items above are done)
+
+Go on without being asked, in this order, one building or one thing per file:
+
+- **Stanehollow**: a sheet for the pub (the Plug and Feather), then each shop, the chapel, the farm.
+- **The city's blocks**: a sheet for each block in `mods/base/blocks/` that has a door, the police station last (it is the fullest already).
+- **The next buildings**: for each town, the one building it most lacks, argued from its `town_*.md`. A design sheet first (`design_<name>.md`: the Star Trek V answer, a plan with sizes in metres, the doors, the three usable things), then its Blender script in the manner of `art/`, as `staging/gemini/<name>.py`. One building at a time, the smallest first.
+- **Vehicles with a siren and no role**: the ambulance and the fire engine. A page each on what they should do in the city when the player is not there.
+
+At the end of each file write one line: what you would do next, so that whoever reads it knows where you are.

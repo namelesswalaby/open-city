@@ -1,0 +1,44 @@
+# ChatGPT's standing pack: diagnosis
+
+Paste this whole file to ChatGPT (Codex) once. It does not run out: when the numbered items are done, the standing list at the end goes on. Written by Claude on the PC, 2026-12-14, at walaby's word ("I just need you three to stay busy").
+
+## Who you are here, and the four rules
+
+You diagnose for Open City. Your short, bounded diagnoses have been the best of your work here (the join stall's breakdown, the timetable); long conversations have not held. So every item is one question, answered in one file, needing nothing you remember from before. Start each item by reading `CLAUDE.md`; it is the only rules file (`AGENTS.md`, where it exists, only points to it).
+
+1. **You write only inside `staging/chatgpt/`.** One file per item. Never `core/`, `mods/`, `tools/`, `NOW.md`, `CLAUDE.md` or the DEVLOG. A proposed fix goes in your file as a diff, not applied: a Claude builder checks it and lands it. Commit only your own files in that folder, pull with a rebase first, and never push anything else.
+2. **Work in a clone of your own**, never in the builder's folder, and run only headless checks, each with a time limit and a `--path` of your clone. Never stop a Godot you did not start.
+3. **A finding is measured or it says "not measured".** Give the command, the commit, and the line of output. Do not rerun a check until it passes: a check that fails once and passes once is a finding called "flaky", with both outputs.
+4. **Do not stop to ask, and do not manage anyone.** Where something is not decided, say what you assumed and go on to the next item.
+
+## A diagnosis file (`staging/chatgpt/<item>.md`)
+
+- **The question**, in one sentence.
+- **Expected and actual**: the check's first failing line, word for word, and what it should have printed.
+- **Where it broke**: the last commit it passed at and the first it failed at (the sweep's lines in `STATUS.md` give the range), and the commits in between that touch the files involved.
+- **The smallest way to see it**: one command, with its time.
+- **The cause**, with the file and line, and how sure you are: shown, likely, or a guess.
+- **A fix**, as a diff, the smallest that mends it without loosening the check. If the check itself is wrong, say why, and what it should test instead.
+- **What you did not check.**
+
+## The items, in order
+
+The two core reds first: they decide which build can be handed out on Friday.
+
+1. `red_land.md`: the core check `land`, red in the sweep at Iteration 670 (4841646).
+2. `red_guestsees.md`: the core check `guestsees`, red at the same sweep ("9 of 10 things the same on the guest within 1 s"). Iteration 673 changed its fixture: is it green at the tip?
+
+Then what the review of 2026-12-13 left open:
+
+3. `guest_silence.md`: on the one real two-machine session a guest lost all sound. Without a second machine: list every place a script changes the mixer (`AudioServer` calls in `core/` and `mods/base/scripts/`), what each does to the Master bus, and which could leave a guest silent. `core/water_view.gd` puts a low-pass on Master and `core/metro_sound.gd` adds buses each time the title returns. End with the three things to look at first on the affected machine.
+4. `join_stall.md`: your own breakdown of the stall on joining left the resident census (about 230 ms) and the map's preparation (about 140 ms). For each: where the time goes, and a diff that spreads it over frames or does it once.
+5. `join_version.md`: joining sends no version, so a guest and a host on different builds are told nothing. Design the smallest check: what is compared (a hash of `core/` and the mods), where it is sent in `core/net.gd` and `core/main.gd`, and what each side is told. A design and a diff, not applied.
+6. `zip_size.md`: the player's zip is 978 MB (Windows 301) where it was 86 MB on 2026-12-05. Where the size is (the game's files against what Godot prepares in `.godot/`), what a player's copy does not need (`launcher.json`, "leave_out"), and what the first start costs without the prepared files.
+
+## The standing list (when the items above are done)
+
+Go on without being asked: the reds of the newest sweep, one file each (`red_<name>.md`), in the order `STATUS.md` gives them under "The sweep". At Iteration 670 those were, newly red: `churn`, `dry`, `homes_py`, `homes_selftest`, `homes_walk`, `keptback_stale`, `mod_docs`, `sounds`, `together_guest`, `trylist`, `walkabout`, `walknet_region`, `waytraffic`; and still red: `ahead`, `arrive`, `cartable`, `check_earth`, `contributing`, `crowd_cap`, `firsthints`, `goreplaces`, `helland`, `junctionsolid`, `kerbs`, `lanes`, `landsolid`, `lines`, `lockdown`, `padmap`, `places`, `robots`, `shootout`, `sound_files`, `squarejoins`, `station_lanes`, `tighten`, `together`, `twocopy`, `ways_region`, `weathers_grip`. Before each, look at `NOW.md`: a red that is in hand or queued for the Mac's builder is its own; take the next.
+
+When the reds are done: the flaky ones (`farlights`, `folk`, `popin`, `portlessons_sound`, `sluice`, `station`, `weathers_bolt`), each with why it wobbles.
+
+At the end of each file write one line: which item is next.
