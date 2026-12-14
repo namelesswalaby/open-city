@@ -1,8 +1,8 @@
-Written 2026-12-14 12:48 by `tools/manage.py` from `origin/main` (6067875), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 12:49 by `tools/manage.py` from `origin/main` (68104d9), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 12:48
+ROUNDS: 1 at 2026-12-14 12:49
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -56,15 +56,15 @@ ROUNDS: 1 at 2026-12-14 12:48
 
 ## Who is doing what
 
-- **Mac** · Bea · (play fault: the host's step downtown) The fly-bys ask about the weather and their hold every step ... · since 12:35
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3357 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6862 minutes: its watcher may be down)**
+- **Mac** · Bea · (play fault: the host's step downtown) A walker scans every vehicle before asking whether a player ... · since 12:48
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3358 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6863 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (play fault: the host's step downtown) The fly-bys ask ...
+- **Mac**: busy · in hand: (play fault: the host's step downtown) A walker scans every ...
 
-**Next for the Mac:** [sonnet medium] (play fault: the host's step downtown) The fly-bys ask about the · [sonnet medium] (play fault: the host's step downtown) A walker scans every vehi · [sonnet medium] (play fault: the host's step downtown) Every train looks for obs · [opus medium] (new: held by the stage lock until the reds above are done or wala
+**Next for the Mac:** [sonnet medium] (play fault: the host's step downtown) A walker scans every vehi · [sonnet medium] (play fault: the host's step downtown) Every train looks for obs · [opus medium] (new: held by the stage lock until the reds above are done or wala
 
 **Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — `
 
@@ -100,14 +100,15 @@ ROUNDS: 1 at 2026-12-14 12:48
 - The sweep: `walkabout` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
 - The sweep: `walknet_region` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WALKNET: PASS, 1 wanted; WALKNET: FAIL
 - The sweep: `waytraffic` went red at Iteration 670 (4841646), failing twice; it last passed at 4329f53, so the cause is in 4329f53..4841646. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 18 h, `together` 18 h, `churn` 1 h, `dry` 1 h, `guestsees` 1 h, `homes_py` 1 h, `homes_selftest` 1 h, `homes_walk` 1 h, `keptback_stale` 1 h, `mod_docs` 1 h, `sounds` 1 h, `together_guest` 1 h, `trylist` 1 h, `walkabout` 1 h, `walknet_region` 1 h, `waytraffic` 1 h
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 18 h, `together` 18 h, `churn` 2 h, `dry` 2 h, `guestsees` 2 h, `homes_py` 2 h, `homes_selftest` 2 h, `homes_walk` 2 h, `keptback_stale` 2 h, `mod_docs` 2 h, `sounds` 2 h, `together_guest` 2 h, `trylist` 2 h, `walkabout` 2 h, `walknet_region` 2 h, `waytraffic` 2 h
 
 ## In hand
 
-- Mac · item 498: (play fault: the host's step downtown) The fly-bys ask about · since 12:35
+- Mac · item 499: (play fault: the host's step downtown) A walker scans every  · since 12:48
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 12:47 · Iteration 679: the fly-bys keep the weather's answer for half a second (item 498) · the Mac (builder)
 - 12:34 · Iteration 678: check_earth stops blaming a bridge and a fill's buried rim (item 504) · the Mac (builder, the sweep covers it)
 - 12:31 · Iteration 677: land agrees on no colour (item 503) · the Mac (builder, the sweep covers it)
 - 12:27 · Iteration 676: the finishing session adds the next item (item 496) · the Mac (builder, the sweep covers it)
@@ -128,7 +129,6 @@ ROUNDS: 1 at 2026-12-14 12:48
 - 13:05 · Windows 296 (2026-12-13 13:05): Carry the ring markings through the north East–West merge · the PC (builder)
 - 13:00 · Windows 295 (2026-12-13 13:00): Taper the outer pines on Damhead ridge · the PC (builder)
 - 12:54 · Windows 294 (2026-12-13 12:54): Keep the ring lanes visible through the Lake Road slips · the PC (builder)
-- 12:48 · Windows 293 (2026-12-13 12:48): Build the train stand-in only when the model is missing · the PC (builder)
 
 ## Failed or stalled
 
@@ -150,14 +150,14 @@ ROUNDS: 1 at 2026-12-14 12:48
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:47", "rate": 0.693, "share": 11.79, "source": "measured from 11 readings", "spent": 2.26, "start_week": 29.74, "usd_today": 4.18, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:47)
+## Process (today since 00:00, measured to the newest commit, 12:48)
 
-- **Mac**: 115 min idle with an item it may take in the queue, of 768 min watched (longest 103 min, from 09:09); 592 min idle in all
+- **Mac**: 116 min idle with an item it may take in the queue, of 769 min watched (longest 103 min, from 09:09); 593 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 70 min unclaimed, **71 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 72 min unclaimed, **72 min of them next for a free slot**
 
 Sessions that ended without a landed entry (11 of 11 builder and architect sessions on the Mac):
 
@@ -175,7 +175,7 @@ Sessions that ended without a landed entry (11 of 11 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $4.18 over 9 landed Iteration entries: $0.46 each, of which builders and architects $0.46 each
+- The Mac: $4.18 over 10 landed Iteration entries: $0.42 each, of which builders and architects $0.42 each
 - The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
