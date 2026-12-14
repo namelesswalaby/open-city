@@ -226,6 +226,7 @@ def check(svg_path=None):
     res("the highway's level crossing", town()["marks"] == cross and D.seg_dist([HWY_X, BOX[1]], [HWY_X, BOX[3]], RAIL2[0], RAIL2[2]) < 1,
         "the second railroad at z %d, as draft 6 marks it" % cross[0][1])
     res("a pavement on both sides", *D.sidewalk_check(S))
+    D.J.check(res, L["junctions"], L["xings"], CLASSES)
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -260,6 +261,15 @@ def town():
         "uses": [("tavern", "a strip or main-drag business"), ("shops", "the mall; Main's shops"), ("flats", "flats, the nursing home"),
                  ("civic", "the hospital"), ("fire", "its emergency wing"), ("office", "medical offices"), ("parking", "parking and forecourts")],
     }
+
+
+# Street classes for junction control (tools/plan_junctions.py): A the two mile roads; B the hospital's street and the mall's drive.
+CLASSES = {"The highway": "A", "Main Street": "A", "Station Street": "B", "Mall Drive": "B"}
+_layout_plain = layout
+
+
+def layout():
+    return D.J.add(_layout_plain(), CLASSES, [[HWY_X, RAIL2[1][1], "The highway"]])
 
 
 if __name__ == "__main__":
