@@ -40,11 +40,9 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 482: (red) Regional train timetable — Mac systems lane, core/trains.gd. Reproduce the trains sweep failur ... · the files its item names · since 2026-12-14 07:57
 
 ## Queue for the Mac (Claudia), in order
 
-482. [sonnet medium] (red) **Regional train timetable** — Mac systems lane, core/trains.gd. Reproduce the trains sweep failure separately from the join stall. In circuit_of stop scanning a rejected count at the first gap strictly below keep. Preserve the full minimum for ordinary closest_on_time callers. Done when trains passes all nine checks at 150 ms lag, trainapart passes and its round fault fails, and both regional timetables and minimum gaps match the original on host and guest. Record before/after first-tick cost and the sweep discrepancy in DEVLOG. No route changes.
 490. [sonnet medium] (red) **Idle bake step** — Mac performance lane. Reproduce stepcost’s 260.8 ms idle piece and isolate the stage responsible. Done when two cold base:region stepcost runs print STEPCOST: PASS with the slowest idle piece at most 40 ms and the existing 8.5 ms step and 1.5 ms train ceilings intact. Preserve cache contents and record timings in DEVLOG.
 491. [sonnet medium] (red) **Bus contact with a pedestrian** — Mac traffic lane. Reproduce the sweep’s 2.6 m/s contact at 117 s. Fix the encounter without removing walkers. Done when two host and guest bus checks print BUS: PASS with no pedestrian contacts and the existing buses-off control still fails. Keep the route and passenger checks intact.
 
