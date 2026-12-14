@@ -23,6 +23,27 @@ northwest of the parcel. Recheck sightlines from the road and the roof toward
 downtown before settling on a height. This is a planning hold only. Revisit
 with walaby before developing or reassigning the site.
 
+### The Branches (walaby, 2026-12-14: the design for this site, not yet built)
+
+The arcology is called **The Branches**: "oh, we live at the branches. we just came down for the festival".
+
+- **The ground round it**: a ring road with five roundabouts on it, one road leaving each, like branches from
+  a trunk (his picture: a ring of mini roundabouts). To the US roundabout guidance the five would be compact
+  single-lane roundabouts, about 30 to 40 m across, since an arcology's traffic is neither slow nor light.
+  Each road has to lead somewhere: Lake Road, the Lake Line's station, a freight yard, a festival ground.
+- **Ground level** (his words: "a lot of the ground level stuff is AI maintaining the mechanical systems of
+  it all"): machines, not people. Plant, pumps, power and the systems that keep the tower alive, tended by
+  machines.
+- **The station level**: "there should be shops and like tourist stuff and an office where you can inquire
+  about living there". The public part of the tower.
+- **Above it**: "the rest of the tower is for residents only with each ring of the tower designated a
+  purpose". The forest and pond on the roof stay from the hold above.
+
+Open, for walaby: what each ring is for; how tall; whether a player can become a resident through the
+office (the homes system already gives a player one home at a time); where the festival is held. Claude's
+note: Downtime, the cabinet that plays "Idle Process" on the radio, could be a retired maintenance unit from
+the ground level.
+
 ## Walaby's Road Stop, Exit 204
 
 The reserved parcel east of the motorway covers x 450–1450, z 5050–6250.
