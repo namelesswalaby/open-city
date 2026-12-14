@@ -113,6 +113,10 @@ TOWNS = {
              "rects": [[1050, 7000, 1250, 7150], [2150, 7000, 2350, 7150], [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800]]},
             {"n": 26, "kind": "civic", "what": "Schools, one for each quarter of the east side, each beside its park",
              "rects": [[1270, 7000, 1400, 7150], [1970, 7000, 2130, 7150], [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800]]},
+            {"n": 28, "kind": "retail", "what": "The main drag off the interstate: the road east from the exit lined with businesses, "
+                                               "gas stations, fast food, a hotel, car dealers, a bank, a grocery; the houses start a block "
+                                               "behind it on both sides",
+             "rect": [650, 7880, 2700, 8020]},
             {"n": 27, "kind": "civic", "what": "The hospital, close to the interstate's exit so ambulances and visitors get in fast, "
                                              "its helipad on the roof, medical offices round it (Beepis's name on one wing)",
              "rect": [650, 7600, 950, 7850]},

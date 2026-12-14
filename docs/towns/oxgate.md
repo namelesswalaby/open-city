@@ -49,6 +49,7 @@ Laid out as the model city grew, each era where it would have been built, on the
 25. **Neighbourhood parks**, one in each quarter of the east side: a ballfield, a playground, a shelter house.
 26. **Schools**, one beside each park, so no house is far from either.
 27. **The hospital**, close to the interstate's exit so ambulances and visitors get in fast, its helipad on the roof, medical offices round it, Beepis's name on one wing.
+28. **The main drag off the interstate** (walaby: "like the main drag off of the highway, that would probably be businesses"): the road east from the exit lined with gas stations, fast food, a hotel, car dealers, a bank and a grocery, the houses starting a block behind it on both sides.
 22. **Apartment complexes** between the strip and the interstate, by the mall.
 23. **The south side**: ranch houses on curving streets, grown out from the first subdivisions.
 24. **Farmsteads** on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between.
