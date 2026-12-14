@@ -37,6 +37,21 @@ walaby, 2026-12-14: "remember, you have a lot more area to work with than what y
 
 The detail drawings (roads' widths, junctions, lots, buildings) follow one district at a time, Damhead's centre first.
 
+### What Damhead is designed round (walaby, 2026-12-14, after ChatGPT's five videos)
+
+"The biggest thing I took away is that Carmel essentially built a new downtown without sacrificing its original downtown. I think that's exactly what Damhead needs." His six points, from the videos cited in `staging/chatgpt/street_design.md` and his own reading of them:
+
+1. **Three downtown districts, one walk apart, all on the rail-trail to the marina**: *Upper Street*, the historic courthouse, limestone buildings, independent shops, galleries, the bakery and the church; *Midtown*, converted industrial buildings, breweries, expensive apartments, public art and outdoor dining along the trail; *City Centre*, the performing arts hall, ornamental fountains, underground parking, luxury flats and the municipal offices. "You could experience several generations of development in a single walk."
+2. **Roundabouts in pairs round a civic campus**: schools, a library, athletic fields and a landscaped median, a roundabout at each end and a raised crossing between, so every driver meets a roundabout before the busy part.
+3. **The farmland still shows**: an original farmhouse among expensive subdivisions, drainage ditches turning into landscaped boulevards, a surviving barn beside a medical office complex, mature tree lines on old property lines, "a cornfield directly across from a luxury shopping centre".
+4. **Parallel access roads**: a little street beside the main road for businesses, parking and house entrances, the main road kept for through traffic (as he described for the Omni Mart). To become a road design used throughout Open City.
+5. **A suburb with a cultural inferiority complex**: bronze statues of ordinary people doing ordinary things, an absurdly expensive concert hall, immaculate roundabouts with commissioned art, a municipal obsession with architectural consistency, a European-style Christmas market, a plaza with an oversized outdoor screen and lawn seating.
+6. **The test of the whole town**: "Can I leave my apartment at 8:30 on a summer evening, walk past a concert on the green, get ice cream, watch people cycling down the trail, and end up overlooking the reservoir at sunset? That's the experience I'd design Damhead around. The wealth should be apparent in how much money the municipality spends making an ordinary Tuesday evening pleasant."
+
+Real places and people are references for how such a town works; none of their names, buildings or likenesses go into the game.
+
+**The five street rules every detail drawing must pass** (ChatGPT's, from the same videos): a roundabout makes a driver turn at its island, with all of Lake Road's five arms kept and the largest vehicle traced; shops face the mile road and share one turn-in, deliveries round the corner; the car street ends but the footpath goes on (a public path from each court to the school, past the pond); front doors on the green, garages from the side, no car park between the green and a shop door; every trail crossing works from both sides, with a place to wait.
+
 ## 3. How you arrive
 
 - **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).
