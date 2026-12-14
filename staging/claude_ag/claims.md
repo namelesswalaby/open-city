@@ -15,3 +15,4 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - trylist · since 2026-12-14 18:05
 - trylist · done in Iteration 689
 - together_guest · since 2026-12-14 18:36
+- together_guest · left, a real follow-the-leader fault, not the check: 60 to 102 of 1370 to 2135 looks are over 2.5 m from the leader (3 percent allowed), mostly walking (88 of 102), farthest 20 to 22 m, plus 2 of 16 walkers losing their leader in one run. ChatGPT refuted both candidates (avoidance single file; progress-toward-slot in the stuck timer of core/npc.gd about 1329, 6.8 percent still). Needs an NPC session that traces why a walking party member falls behind. Probably related to walkabout (same cluster of NPC stalls since the start moved).
