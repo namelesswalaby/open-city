@@ -68169,6 +68169,16 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Iteration 678 (2026-12-14 12:34): `check_earth` stops blaming a bridge and a fill's buried rim (item 504)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/check_earth.py` only (ChatGPT's diagnosis, `staging/chatgpt/red_check_earth.md`: its cause proved, its diff not used, as it was only a print). The red began with Iteration 620's `ditch_line_south_west_fill`, not with the start moving to Damhead. Two rules misread it: E2 counted `south_bridge`, whose deck is 7.2 to 8.5 m over a fill topped at 6.3, as a road beside the fill (a way whose places all stand 0.5 m or more over a level's height now passes it by; a place with no height rides the land and does not count); E3 called the fill's rim "falling to -0.7 m", though a fill is `max(land, y)` and its rim simply ends where the land is higher (a fill now fails E3 only when it raises nothing). Both looser, on purpose.
+
+**Verified.** The fill's five verdicts are all PASS. With `OVERPASS` set to 99 its E2 fails again, as it did in the sweep.
+
+**Not verified / left.** `check_earth` is still red: `damhead_outlet` (E1, E2, E3) and `damhead_rowing_bank` (E1 to E4) fail on their own, in the PC's map lane (the Damhead blocks), unrelated to this fill. Item 504 stays: `ahead` and `arrive` are frame-time flakes needing long runs, and `cartable` is next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

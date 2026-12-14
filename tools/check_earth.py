@@ -45,6 +45,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OVERPASS = 0.5 # a way this far over a level's height is a bridge over it, not a road beside it
 APART = 60.0          # metres from any line to any way that is not the earthwork's own
 STEEPEST = 1.0 / 8.0  # a ramp's rise for each metre along, at most
 OVER = 1.2            # metres of water over a wet level, at least
@@ -275,9 +276,14 @@ def main():
             if w["name"] in own:
                 continue
             run = [p[:2] for p in w["run"]] + ([w["run"][0][:2]] if w.get("closed") else [])
+            zs = [p[2] if len(p) > 2 else None for p in w["run"]] + ([w["run"][0][2] if len(w["run"][0]) > 2 else None] if w.get("closed") else [])
             for lv in levels:
                 line = lv.get("line", [])
-                for a, b in zip(run, run[1:]):
+                top = float(lv.get("y", 0.0))
+                for (a, b), za, zb in zip(zip(run, run[1:]), zs, zs[1:]):
+                    have = [z for z in (za, zb) if z is not None]       # a place with no height rides the land
+                    if have and min(have) >= top + OVERPASS:      # a bridge deck well over the level passes it by
+                        continue
                     for c, d in edges(line):
                         g = segs_dist(a, b, c, d)
                         if g < nearest[0]:
@@ -314,7 +320,9 @@ def main():
                 hs = [-h for h in hs]
             lo, hi = min(hs), max(hs)
             said.append("level %d (%s to %.1f) %.1f to %.1f m" % (n, how, y, lo, hi))
-            if how in ("cut", "fill") and lo <= 0.0:
+            if how == "fill" and hi > 0.0:
+                pass            # a fill's rim may run out where the land is already above it (Iteration 678: the Ditch Line's fill ends on higher land); it only has to raise some land
+            elif how in ("cut", "fill") and lo <= 0.0:
                 bad.append("level %d's face falls to %.1f m" % (n, lo))
         verdict("E3 faces", not bad, "%s: %s%s" % (tag, "; ".join(said), ("; " + "; ".join(bad)) if bad else ""))
         # E4
