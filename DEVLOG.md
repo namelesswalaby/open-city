@@ -68200,6 +68200,17 @@ Queue maintenance only. No build verdict.
 **Not verified:** the other people checks were not rerun; the sweep does that. The ms are single runs, with the machine's own noise in them.
 **Backlog:** unchanged.
 
+## Iteration 681 (2026-12-14 13:14): a far train looks for obstacles on a beat (item 500)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `core/trains.gd` `_meet`: the sweep ahead of a running train (`_ahead`) now runs every step only for a train within `near_look` (150 m) of a player; any other train looks every `far_beat` (0.15 s, 4.5 m of a 30 m/s train, inside the 10 m it sweeps and the 6 m it stops short). Holds, door waits, the gap to the train ahead and the roof check stay every step. `meet_stats` counts `looks_near`, `looks_far`, `looks_far_skipped`. New check `train_beat` (`tools/train_beat.gd`, `--trainbeat`, in `tools/sweep.json`): the player kept on a running train gets a look every step; the player 20 km away gets looks on the beat (at most 40% of steps) and none every step. Made fault `--trainbeat-break` (every train taken as near) fails it.
+
+**Verified.** `load` PASS; `train_beat` PASS, and FAIL with the fault; `train_apart` and `station` PASS unchanged; `stepcost` PASS, the trains' band at downtown 1.27 ms before and 1.12 ms after; `still` PASS, physics 6.7 ms a step before and 6.7 after (the saving is in the trains' band, under the run-to-run noise of the whole step).
+
+**Not verified.** A heavy thing dropped in front of a far train in play (the beat is shorter than the stop-short distance by design; `meets` is unchanged). The `still` figure is not moved by this: the player there stands where few trains run.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

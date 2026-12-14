@@ -993,6 +993,10 @@ func _ready() -> void:
 			var ta_tool: Node = load("res://tools/train_apart.gd").new()
 			add_child(ta_tool)
 			ta_tool.run(self)
+		elif arg == "--trainbeat":       # check: a train near a player looks for obstacles every step, a far one on a beat (tools/train_beat.gd; item 500), then quit
+			var tb_tool: Node = load("res://tools/train_beat.gd").new()
+			add_child(tb_tool)
+			tb_tool.run(self)
 		elif arg == "--traintrack":      # check: every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (tools/train_track.gd; item 223), then quit
 			var tt_tool: Node = load("res://tools/train_track.gd").new()
 			add_child(tt_tool)

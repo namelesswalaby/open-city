@@ -73,6 +73,10 @@ var break_platform := false        # made fault (--metropolice-break=platform): 
 var break_doorway := false         # made fault (--metropolice-break=doorway): door_way never leads anybody to a doorway, as before item 225 (its "aboard" must FAIL)
 var boarded := 0                # host, for tests: loose people taken into a car's space (item 225)
 var _board_shape := BoxShape3D.new()
+var break_beat := false           # item 500 made fault (--trainbeat-break): every train looks every step, near or far (tools/train_beat.gd must FAIL)
+var near_look := 150.0            # item 500: metres from a player within which a train looks for obstacles every step
+var far_beat := 0.15              # item 500: seconds between a far train's looks
+var _looked: Dictionary = {}
 var break_walk := false            # item 464: _clear_between walks every metre, as before (tools/step_cost.gd's same-answer look compares the two)
 var break_skip := false            # made fault (--stepcost-break=skip): _skip_apart starts the walk two metres late (the same-answer look must FAIL)
 var break_round := false           # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
@@ -94,7 +98,8 @@ var station_cards: Array = []
 var meets: Dictionary = {}
 ## The host's counts (the check reads them).
 var meet_stats := {"struck": 0, "killed": 0, "knocked": 0, "thrown": 0, "ploughs": 0, "shoved": 0, "cleared": 0,
-	"door_holds": 0, "door_moved": 0, "apart_holds": 0, "longest_hold": 0.0}
+	"door_holds": 0, "door_moved": 0, "apart_holds": 0, "longest_hold": 0.0,
+	"looks_near": 0, "looks_far": 0, "looks_far_skipped": 0}
 var _struck: Dictionary = {}        # body instance id -> the clock when a train last struck it (one blow a pass)
 
 # --- the clock ---
@@ -129,6 +134,8 @@ func _ready() -> void:
 			break_police = true
 		elif arg == "--trainapart-break=round":
 			break_round = true
+		elif arg == "--trainbeat-break":
+			break_beat = true
 		elif arg == "--stepcost-break=walk":
 			break_walk = true
 		elif arg == "--stepcost-break=skip":
@@ -744,6 +751,8 @@ func _meet(line: String, n: int, at: Dictionary) -> bool:
 		return false
 	var dir := signf(float(at["v"]))
 	var heavy := false
+	if not _look_now(line, n, at, t):
+		return false
 	for f: Array in _ahead(line, at, c, dir, form):
 		var body: Node3D = f[0]
 		if _is_heavy(body, form):
@@ -754,6 +763,29 @@ func _meet(line: String, n: int, at: Dictionary) -> bool:
 		meet_stats["ploughs"] += 1
 		return _stop(line, n, "plough", t, dir)
 	return false
+
+
+## Item 500: does this train look for what is in its way this step? One near a player every step; the others
+## on a beat (`far_beat`, 0.15 s: 4.5 m of a 30 m/s train, inside the 10 m it sweeps and the 6 m it stops short).
+func _look_now(line: String, n: int, at: Dictionary, t: float) -> bool:
+	var key := "%s/%d" % [line, n]
+	var near := break_beat
+	if not near and main.get("players") != null:
+		var place: Vector3 = lines.place_at(line, at["x"])
+		for p: Node in main.players.get_children():
+			if p is Node3D and (p as Node3D).global_position.distance_to(place) < near_look:
+				near = true
+				break
+	if not near:
+		var last := float(_looked.get(key, -INF))
+		if t - last < far_beat and t >= last:
+			meet_stats["looks_far_skipped"] += 1
+			return false
+		meet_stats["looks_far"] += 1
+	else:
+		meet_stats["looks_near"] += 1
+	_looked[key] = t
+	return true
 
 
 func _stop(line: String, n: int, why: String, t: float, dir: float) -> bool:
