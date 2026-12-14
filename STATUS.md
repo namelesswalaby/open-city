@@ -1,8 +1,8 @@
-Written 2026-12-14 08:03 by `tools/manage.py` from `origin/main` (cdc8b25), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 08:11 by `tools/manage.py` from `origin/main` (86dc7a6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 08:03
+ROUNDS: 1 at 2026-12-14 08:11
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, bus, cartable ...) · since Iteration 669 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,14 +57,14 @@ ROUNDS: 1 at 2026-12-14 08:03
 ## Who is doing what
 
 - **Mac** · Bea · (red) Regional train timetable — Mac systems lane, core/trains.gd. Reproduce the trains sweep ... · since 07:57
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3072 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6577 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3080 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6585 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (red) Regional train timetable — Mac systems lane, ...
 
-**Next for the Mac:** [sonnet medium] (red) Regional train timetable — Mac systems lane, core/trains.g · [sonnet medium] (red) Idle bake step — Mac performance lane. Reproduce stepcost’ · [sonnet medium] (red) Bus contact with a pedestrian — Mac traffic lane. Reproduc
+**Next for the Mac:** [sonnet medium] (red) Regional train timetable — Mac systems lane, core/trains.g · [sonnet medium] (red) Idle bake step — Mac performance lane. Reproduce stepcost’ · [sonnet medium] (red) Bus contact with a pedestrian — Mac traffic lane. Reproduc · [sonnet medium] (by hand) Lead notification when a job lands — Mac tooling lane.
 
 **Next for the PC:** its queue is empty
 
@@ -127,7 +127,6 @@ ROUNDS: 1 at 2026-12-14 08:03
 - 09:05 · Windows 279 (2026-12-13 09:04): Idle Process opens the city desktop · the PC (builder)
 - 08:41 · Windows 278 (2026-12-13 08:41): The Andy's on Low Light and Uneasy Brew on Steel & Dust · the PC (builder)
 - 08:40 · Windows 277 (2026-12-13 08:39): The What If Rule and a plan for unscripted play · the PC (builder, nothing to test)
-- 08:09 · Iteration 664 (2026-12-13 08:09): the slow join chased: not stale kept files, not the stam · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -143,17 +142,17 @@ ROUNDS: 1 at 2026-12-14 08:03
 
 - Weekly, all models: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 0.0% of the week spent at 19.7% of it gone; at this pace the week ends at 0%.
-- Pace, Fable: 0.0% of the week spent at 19.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 0.0% of the week spent at 19.8% of it gone; at this pace the week ends at 0%.
+- Pace, Fable: 0.0% of the week spent at 19.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "", "rate": 0.1, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:02)
+## Process (today since 00:00, measured to the newest commit, 08:10)
 
-- **Mac**: 1 min idle with an item it may take in the queue, of 483 min watched (longest 1 min, from 07:57); 478 min idle in all
+- **Mac**: 1 min idle with an item it may take in the queue, of 491 min watched (longest 1 min, from 07:57); 478 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 3 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - None.
 
