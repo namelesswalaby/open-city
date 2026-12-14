@@ -73,7 +73,7 @@ TOWNS = {
              "line": [[-1380, 7550], [-1340, 7100], [-1300, 6600]]},
             {"n": 4, "kind": "rail", "what": "1850s · The railroad, a branch from the nearest line, cutting the grid on a diagonal; "
                                             "the union station at the north edge of downtown; the yards to the north-east",
-             "line": [[900, 5400], [200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700], [-1480, 10400]]},
+             "line": [[900, 5400], [200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700], [-1480, 10400]], "label_at": [-500, 6950]},
             {"n": 5, "kind": "rail", "what": "The union station and the rail yards",
              "circles": [[-870, 7470, 30]], "rect": [-650, 6950, -150, 7250]},
             {"n": 6, "kind": "farm", "what": "Grain processing at the north end (the food plant of the second model city): silos taller "
@@ -425,7 +425,8 @@ def main():
             dash = "2 5" if p["kind"] == "walk" else ("none" if p["kind"] == "rail" else "8 4")
             wdt = 4 if p["kind"] == "walk" else 3
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%s" stroke-linecap="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, wdt, dash))
-            lx, lz = X(p["line"][0][0]) + 6, Z(p["line"][0][1]) + 4
+            q = p.get("label_at") or p["line"][len(p["line"]) // 2]   # a line's number sits on the line, inside the frame
+            lx, lz = X(q[0]) + 8, Z(q[1]) + 4
         out.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx, lz - 4, col, lx, lz, p["n"]))
     out.append('</g>')
     # Frame, north arrow, scale bar, title, legend.

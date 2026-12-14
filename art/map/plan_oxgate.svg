@@ -198,11 +198,11 @@
 <circle cx="604.5" cy="458.5" r="9" fill="#8e5a9b"/><text x="604.5" y="462.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
 <polyline points="258.5,524.5 579.6,524.5 686.0,524.5 733.5,511.2 866.5,524.5" fill="none" stroke="#c33b3b" stroke-opacity="0.35" stroke-width="6.8"/>
 <polyline points="258.5,524.5 579.6,524.5 686.0,524.5 733.5,511.2 866.5,524.5" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
-<circle cx="264.5" cy="524.5" r="9" fill="#c33b3b"/><text x="264.5" y="528.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="694.0" cy="524.5" r="9" fill="#c33b3b"/><text x="694.0" y="528.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
 <polyline points="613.8,448.5 621.4,363.0 629.0,268.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
-<circle cx="619.8" cy="448.5" r="9" fill="#7a7a2a"/><text x="619.8" y="452.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="629.4" cy="363.0" r="9" fill="#7a7a2a"/><text x="629.4" y="367.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
 <polyline points="1047.0,40.0 914.0,192.0 781.0,334.5 714.5,429.5 686.0,458.0 629.0,610.0 610.0,857.0 594.8,990.0" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
-<circle cx="1053.0" cy="40.0" r="9" fill="#1f3d7a"/><text x="1053.0" y="44.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="789.0" cy="334.5" r="9" fill="#1f3d7a"/><text x="789.0" y="338.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
 <rect x="752.5" y="334.5" width="95.0" height="57.0" fill="#1f3d7a" fill-opacity="0.3" stroke="#1f3d7a" stroke-width="2"/>
 <circle cx="710.7" cy="433.3" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="720.7" cy="421.3" r="9" fill="#1f3d7a"/><text x="720.7" y="425.3" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
