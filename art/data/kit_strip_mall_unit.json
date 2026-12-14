@@ -1,0 +1,85 @@
+{
+  "model": "kit_strip_mall_unit",
+  "file": "mods/base/models/kit_strip_mall_unit.glb",
+  "bytes": 72572,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.08,
+  "triangles": 1104,
+  "size_m": [
+    6.0,
+    14.18,
+    5.43
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "canopy",
+    "canopy_rib",
+    "concrete",
+    "concrete_dark",
+    "counter",
+    "dark",
+    "door_rear",
+    "drywall",
+    "frame",
+    "glass",
+    "lamp_shop",
+    "roof",
+    "sign_panel",
+    "steel",
+    "stucco",
+    "stucco_trim",
+    "tile"
+  ],
+  "notes": "Midwest kit modular single-bay strip-mall retail unit (exact 6.00 m tiling pitch along X with zero side overhangs so copies repeat seamlessly every 6.0 m; 14.1 m deep including rear stoop and 2.2 m covered front walkway; 4.90 m front parapet). Tan-red brick, stepped EIFS stucco sign band, standing-seam dark-bronze mansard canopy, walk-in front doorway (1.15 x 2.20 m), display window, rear steel alley door, tiled walkable interior with rear counter and ceiling troffers, and rooftop HVAC. Front faces +Z; zero on ground at shell centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_strip_mall_unit",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 768,
+      "roles": [
+        "concrete",
+        "tile",
+        "concrete_dark",
+        "brick",
+        "stucco",
+        "drywall",
+        "brick_dark",
+        "door_rear",
+        "steel",
+        "canopy",
+        "glass",
+        "frame",
+        "sign_panel",
+        "stucco_trim",
+        "canopy_rib",
+        "lamp_shop",
+        "roof",
+        "counter",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 336,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
