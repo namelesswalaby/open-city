@@ -10,6 +10,15 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## NOW, before anything else below (walaby, 2026-12-14, afternoon)
+
+The towns are being re-planned (Oxgate first, then Damhead), so **stop writing sheets, and build nothing for a particular town** until its plan in `docs/towns/` is signed off. Instead:
+
+1. **Build Downtime for real**: move your script to `art/downtime.py`, run `python3 art/build.py downtime`, look at the pictures it makes, mend and build again until it matches your design sheet.
+2. **Then the Midwest kit**, one model at a time, each a new `art/kit_<name>.py`, built and judged from its own pictures as described below. Buildings every town in a Midwest county needs, whatever its plan says:
+   a farmhouse (two storeys, white clapboard, a porch), a red gambrel barn, a grain elevator with its bins, a water tower, a gas station with its canopy, a strip-mall unit (one shop wide, made to repeat), a corner tavern in brick, a white country church with a steeple, and three houses: a ranch, a bungalow, an American foursquare.
+   Real sizes in metres; doors a person fits through; the Midwest look (read "The setting" below). One commit a model, one line in `staging/gemini/models.md`.
+
 ## From now on: Blender models, not sheets (walaby, 2026-12-14)
 
 walaby: "yeah switch gemini to blender, I thoguht thats what it was doing." You are on Sherry, which has Blender (`/Applications/Blender.app`). Your main work is now **models**: write the Blender script, build it, look at its picture, mend it, and only then hand it on.
