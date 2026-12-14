@@ -34,6 +34,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 511: (red, went red at Iteration 672) `cost_tour` is red — the lane of the files its diagnosis names. COS ... · the files its item names · since 2026-12-14 15:41
+- Mac · item 509: (red, went red at Iteration 672) `fare_gates` is red — the lane of the files its diagnosis names. FA ... · the files its item names · since 2026-12-14 15:41
 
 ## Queue for the Mac (Claudia), in order
 
