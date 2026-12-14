@@ -7,6 +7,7 @@
   "tracks": [
     { "file": "half_time.mp3", "title": "Half Time", "by": "Claude, with Suno and Gemini" },
     { "file": "evasive_action.mp3", "title": "Evasive Action", "by": "Claude, with Suno and Gemini" },
-    { "file": "last_call.mp3", "title": "Last Call", "by": "Claude, with Suno" }
+    { "file": "last_call.mp3", "title": "Last Call", "by": "Claude, with Suno" },
+    { "file": "pistachios_jungle.mp3", "title": "Longing for Pistachios (Breakline Jungle Mix)", "by": "STATIC" }
   ]
 }
