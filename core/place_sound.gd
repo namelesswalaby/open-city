@@ -12,6 +12,8 @@ extends Node
 ##                  holding one of them), or {"stations": "metro"} (every station of a line of that
 ##                  kind under the land: the middle of its rail at the station; an open one, on
 ##                  the surface, has no hall and is left out)
+##   "offsets"      optional block id -> list of [east, south] offsets in metres from the square centre
+##   "falloff_m"    optional distance past full level for an extra 6 dB reduction, doubling with distance
 ##   "sound"        the loop, from the mod's root ("sounds/place_mill.wav"); a recording of the same
 ##                  name replaces the stand-in (tools/make_place_sounds.py makes those)
 ##   "gain_db"      its level at full
@@ -75,6 +77,8 @@ func _make() -> bool:
 			"reach": float(c.get("reach", 90.0)), "ease": maxf(0.01, float(c.get("ease_s", 0.5))),
 			"anchors": [], "amp": 0.0, "target_db": SILENT, "d": INF,
 			"station": str(c.get("station", "")), "trim": 0.0, "on": {}}
+		p["offsets"] = c.get("offsets", {})
+		p["falloff_m"] = float(c.get("falloff_m", 0.0))
 		if at.has("stations"):
 			p["kind"] = "stations"
 			p["ids"] = [str(at["stations"])]
@@ -113,7 +117,7 @@ func _stream(id: String, rel: String) -> AudioStream:
 	return s
 
 
-## Every square of the map holding one of a place's blocks, by its middle.
+## Block-centred unless the place specifies sound sources within the block.
 func _blocks() -> void:
 	var city = main.city
 	var cs: float = city.cell_size
@@ -122,8 +126,10 @@ func _blocks() -> void:
 			continue
 		var anchors: Array = []
 		for k: Vector2i in city.cells:
-			if str(city.cells[k].get("block_id", "")) in p["ids"]:
-				anchors.append(Vector3(k.x * cs, 0.0, k.y * cs))
+			var id := str(city.cells[k].get("block_id", ""))
+			if id in p["ids"]:
+				for offset in p["offsets"].get(id, [[0, 0]]):
+					anchors.append(Vector3(k.x * cs + offset[0], 0.0, k.y * cs + offset[1]))
 		p["anchors"] = anchors
 
 
@@ -179,7 +185,11 @@ func level_at(p: Dictionary, at: Vector3, under: bool) -> float:
 	if d <= p["full"]:
 		return p["gain_db"]
 	var t: float = (d - p["full"]) / maxf(0.01, p["reach"] - p["full"])
-	return maxf(SILENT, p["gain_db"] + linear_to_db(cos(t * PI * 0.5)))
+	var gain := cos(t * PI * 0.5)
+	var falloff := float(p.get("falloff_m", 0.0))
+	if falloff > 0.0:
+		gain /= 1.0 + (d - p["full"]) / falloff
+	return maxf(SILENT, p["gain_db"] + linear_to_db(gain))
 
 
 func _process(delta: float) -> void:

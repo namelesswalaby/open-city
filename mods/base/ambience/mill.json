@@ -3,7 +3,9 @@
   "at": {"blocks": ["base:mill_falls", "base:mill"]},
   "sound": "sounds/place_mill.wav",
   "gain_db": -6.0,
-  "full_within": 45.0,
+  "offsets": {"base:mill_falls": [[0.28, 60.94], [16.39, 40.53], [32.49, 20.11]]},
+  "full_within": 3.0,
+  "falloff_m": 14.0,
   "reach": 120.0,
   "where": "above"
 }

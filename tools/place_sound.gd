@@ -66,6 +66,19 @@ func run(m: Node) -> void:
 			continue
 		var a: Vector3 = p["anchors"][0]
 		spots[p["id"]] = _ear(p, a)
+	# Follow the normal to MillFalls' crest, starting at its middle 3D emitter.
+	for p: Dictionary in ps.places:
+		if p["id"] != "base:mill" or main.map_id != "base:region":
+			continue
+		var last := INF
+		for metres in [3, 15, 40, 80, 125]:
+			var at: Vector3 = Vector3(-6383.61, 0, -6659.47) + Vector3(0.7852, 0, 0.6193) * metres
+			await _hear(_ear(p, at))
+			var reading := _state(p)
+			var level := float(reading.volume_db) if reading.playing else -80.0
+			_say(absf(reading.d - metres) < 0.1 and level < last - 3.0 and reading.playing == (metres < 120),
+					"Mill crest at %d m, %.1f dB" % [metres, level])
+			last = level
 	# A2, and A4's second half
 	for p: Dictionary in ps.places:
 		if not spots.has(p["id"]):
