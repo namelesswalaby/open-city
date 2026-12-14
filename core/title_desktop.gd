@@ -17,9 +17,8 @@ var clock := Label.new()
 var background := TextureRect.new()
 var _elapsed := 0.0
 var camera: Camera3D
-var _angle := 0.7
 var _centre := Vector3.ZERO
-var _orbit_data: Dictionary
+var _camera_data: Dictionary
 var _views: Array = []
 var _view_index := 0
 var _view_time := 0.0
@@ -79,8 +78,8 @@ func _start_view() -> void:
 	if main.in_game or not visible or camera != null:
 		return
 	_start_music()
-	_orbit_data = config.get("wallpaper_camera", {})
-	if _orbit_data.get("mode") != "spawn_orbit" or not main.map.has("spawn"):
+	_camera_data = config.get("wallpaper_camera", {})
+	if _camera_data.get("mode") not in ["spawn_orbit", "dolly"] or not main.map.has("spawn"):
 		background.texture = _picture(Mods.dir_of("base").path_join("ui/desktop_wallpaper.png"))
 		return
 	var at: Array = main.map.spawn
@@ -88,30 +87,37 @@ func _start_view() -> void:
 	camera = Camera3D.new()
 	camera.name = "DesktopCamera"
 	if main.map_id == "base:region":
-		_views = _orbit_data.get("views", [])
+		_views = _camera_data.get("views", [])
 		_view_index = 0
 		_view_time = 0.0
 		_next_view = -1
 		_fading_in = false
 		_fade.color.a = 0.0
-	var reach := minf(main.city.shell_within, float(_orbit_data.get("view_limit_m", main.city.shell_within)))
+	var reach := minf(main.city.shell_within, float(_camera_data.get("view_limit_m", main.city.shell_within)))
 	main.city.set_view_distance(reach)
 	if main.haze:
 		main.haze.set_view(main.city.shell_within)
-	camera.fov = clampf(_orbit_data.get("fov", 62.0), 1.0, 179.0)
+	camera.fov = clampf(_camera_data.get("fov", 62.0), 1.0, 179.0)
 	main.add_child(camera)
-	_orbit(0.0)
+	_dolly()
 	camera.make_current()
 	background.hide()
 
 
-func _orbit(delta: float) -> void:
-	_angle = fmod(_angle + delta * TAU / maxf(1, _orbit_data.get("period_s", 55.0)), TAU)
+# Translate eye and aim together so facades slide past without camera rotation.
+func _dolly() -> void:
 	var view: Dictionary = _views[_view_index] if not _views.is_empty() else {}
-	var r := maxf(1, view.get("radius_m", _orbit_data.get("radius_m", 42.0)))
-	var height := float(view.get("height_m", _orbit_data.get("height_m", 18.0)))
-	camera.position = _centre + Vector3(r * sin(_angle), height, r * cos(_angle))
-	camera.look_at(_centre + Vector3.UP * float(view.get("look_height_m", _orbit_data.get("look_height_m", 4.5))))
+	var duration := maxf(1.0, _camera_data.get("hold_s", 20.0))
+	var progress := clampf(_view_time / duration, 0.0, 1.0)
+	if _views.size() < 2:
+		progress = pingpong(_view_time / duration, 1.0)
+	var offset: Array = view.get("eye", [28, 14, 28])
+	var eye := Vector3(offset[0], offset[1], offset[2])
+	var lateral := Vector3(eye.z, 0, -eye.x).normalized()
+	var travel := float(view.get("travel_m", 32.0))
+	var focus := _centre + lateral * travel * (smoothstep(0.0, 1.0, progress) - 0.5)
+	camera.position = focus + eye
+	camera.look_at(focus + Vector3.UP * float(view.get("look_height_m", 4.5)))
 
 
 func _view_target(index: int) -> Vector3:
@@ -135,10 +141,10 @@ func _stream_views(indices: Array) -> void:
 
 
 func _tour(delta: float) -> void:
+	_view_time += delta
 	if _views.size() < 2:
 		return
-	_view_time += delta
-	var interval := float(_orbit_data.get("hold_s", 35.0))
+	var interval := float(_camera_data.get("hold_s", 20.0))
 	if _fading_in:
 		_fade.color.a = move_toward(_fade.color.a, 0.0, delta / 0.8)
 		_fading_in = _fade.color.a > 0.0
@@ -146,7 +152,7 @@ func _tour(delta: float) -> void:
 	if _next_view < 0 and _view_time >= interval - 6.0:
 		_next_view = (_view_index + 1) % _views.size()
 		_stream_views([0, _view_index, _next_view])
-	if _next_view < 0 or _view_time < interval:
+	if _next_view < 0 or _view_time < interval - 0.8:
 		return
 	var target := _view_target(_next_view)
 	for offset in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
@@ -157,7 +163,6 @@ func _tour(delta: float) -> void:
 		_view_index = _next_view
 		_next_view = -1
 		_centre = target
-		_angle = 0.7
 		_view_time = 0.0
 		_fading_in = true
 		_stream_views([0, _view_index] if _view_index != 0 else [])
@@ -338,7 +343,7 @@ func _process(delta: float) -> void:
 		_trim_music()
 	if camera != null:
 		_tour(delta)
-		_orbit(delta)
+		_dolly()
 	_elapsed += delta
 	if _elapsed > 0.5:
 		_elapsed = 0.0

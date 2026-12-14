@@ -5,20 +5,16 @@
   "start_label": "Start",
   "title_music": {"station": "namelesswalaby:low_light", "file": "idle_process.mp3"},
   "wallpaper_camera": {
-    "mode": "spawn_orbit",
-    "radius_m": 42.0,
+    "mode": "dolly",
     "view_limit_m": 300.0,
-    "height_m": 18.0,
-    "look_height_m": 4.5,
-    "period_s": 55.0,
-    "fov": 62.0,
-    "hold_s": 35.0,
+    "fov": 54.0,
+    "hold_s": 20.0,
     "views": [
-      {"name": "Damhead reservoir"},
-      {"name": "Downtown", "xz": [-250, -450], "radius_m": 135, "height_m": 93, "look_height_m": 15},
-      {"name": "Quarry Road", "xz": [2200, 1600], "radius_m": 78, "height_m": 32},
-      {"name": "Motorway interchange", "xz": [400, 164], "radius_m": 145, "height_m": 110},
-      {"name": "Waterfront", "xz": [6500, -5500], "radius_m": 80, "height_m": 36}
+      {"name": "Damhead inn", "eye": [20, 7, 5], "travel_m": 29, "look_height_m": 3},
+      {"name": "Downtown", "xz": [-250, -450], "eye": [91, 83, 102], "travel_m": 85, "look_height_m": 15},
+      {"name": "Quarry Road", "xz": [2229, 1564], "eye": [24, 9, -34], "travel_m": 32, "look_height_m": 3},
+      {"name": "Motorway interchange", "xz": [400, 164], "eye": [72, 82, 85], "travel_m": 95},
+      {"name": "Waterfront", "xz": [6522, -5481], "eye": [24, 12, 35], "travel_m": 35, "look_height_m": 2}
     ]
   },
   "icons": [

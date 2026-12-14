@@ -88,13 +88,14 @@ func _check_orbit() -> void:
 	if "--title-break=orbit" in OS.get_cmdline_user_args():
 		desk.background.show()
 	_say(cam != null and cam.current and not desk.background.visible, "live camera replaces still wallpaper")
-	var eye := cam.position
-	desk._orbit(desk.config.wallpaper_camera.period_s / 4.0)
-	var radius := float(desk.config.wallpaper_camera.radius_m)
-	var a := Vector2(eye.x - main.map.spawn[0], eye.z - main.map.spawn[2])
-	var b := Vector2(cam.position.x - main.map.spawn[0], cam.position.z - main.map.spawn[2])
-	_say(is_equal_approx(a.length(), radius) and is_equal_approx(b.length(), radius)
-			and absf(a.normalized().dot(b.normalized())) < 0.001, "quarter turn around spawn at %.1f m" % radius)
+	desk._view_time = 0.0
+	desk._dolly()
+	var start := cam.transform
+	desk._view_time = desk._camera_data.hold_s / 2.0
+	desk._dolly()
+	var shift := cam.position - start.origin
+	_say(shift.length() > 1.0 and absf(shift.dot(start.basis.z)) < 0.01
+			and cam.basis.is_equal_approx(start.basis), "title dollies sideways with a fixed heading")
 	var after := Vector2i(city._up.size(), city._to_build.size())
 	_say(before == after and anchors == city._anchor_list(), "same anchors, squares built/waiting %s -> %s" % [before, after])
 	main._host_solo()
@@ -113,7 +114,13 @@ func _check_tour() -> void:
 			await get_tree().process_frame
 		_say(desk._view_index == index and main.city.ground_ready(desk._centre), "tour stop %d at %s" % [index, desk._centre])
 		await _picture("tour_%d" % index)
-		desk._view_time = desk._orbit_data.hold_s
+		desk._view_time = desk._camera_data.hold_s * 0.5
+		await get_tree().process_frame
+		await _picture("dolly_mid_%d" % index)
+		desk._view_time = desk._camera_data.hold_s - 1.0
+		await get_tree().process_frame
+		await _picture("dolly_end_%d" % index)
+		desk._view_time = desk._camera_data.hold_s
 	var until := Time.get_ticks_msec() + 10000
 	while desk._fade.color.a == 0 and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
