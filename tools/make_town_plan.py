@@ -103,8 +103,9 @@ TOWNS = {
             {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus in the middle of the campus, so every building is about as near; the track runs down the campus's median road, under each roundabout in a shallow cutting",
              "circles": [[7800, -4945, 14], [8300, -5560, 14]]},
             {"n": 17, "kind": "trail", "what": "A greenway for walkers and bikes from the courthouse green to the campus, crossing the "
-                                              "mile road at a marked crossing, and on into the neighbourhoods (not a rail-trail)",
-             "line": [[7880, -5280], [7940, -5420], [8050, -5560], [8550, -5560], [8700, -5700]]},
+                                              "mile road at a marked crossing, then on its own path beside the median road (the track in "
+                                              "the median, the greenway 40 m north of it), and on into the neighbourhoods",
+             "line": [[7880, -5280], [7940, -5420], [8060, -5605], [8560, -5605], [8700, -5720]]},
         ],
         "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450]],
     },
