@@ -33,13 +33,11 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 508: The Planetary Directorate is renamed the Stewardship; its AI is the Ledger (walaby, 2026-12-14: the ... · the files its item names · since 2026-12-14 14:37
 
 ## Queue for the Mac (Claudia), in order
 
 
 
-508. [sonnet medium] **The Planetary Directorate is renamed the Stewardship; its AI is the Ledger** (walaby, 2026-12-14: the planetary police "have the AI that watches everything and everyone" and handle the courts; asked to name them, he chose the Stewardship and the Ledger: "yeah sounds good") — Mac systems lane: every name a player can see (`mods/base/police/response.json`, `mods/base/npcs/planetary_*.json`, barks, HUD lines, lore). Its officers are Stewards; the trial by machine is a hearing "before the Ledger". Ids and file names may stay as they are, so mods and saves keep working. Done when no player-visible text says "Planetary Directorate", the wanted ladder's checks pass unchanged, and a check prints the rung-seven name as "the Stewardship".
 
 **The order** is the list's: reds first, then play faults walaby has reported (they are not features and do not wait), then new work. **The stage lock** (walaby, 2026-12-10 15:36) holds new features until the sweep's reds are mended or retired; its exceptions, the parked items and the play reports logged under it are in `docs/archive/now_2026-12-14.md`.
 
