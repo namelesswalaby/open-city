@@ -35,4 +35,39 @@ Shown. Lines 228–235 project a point 5,431 m behind the house onto its local f
 
 Door collision and injected fault unmeasured.
 
+## Proved
+
+Tested at `eaf8f664` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Confirmed.** The common fixture from homes_py passes the isolated H7 walk. The injected doorway obstruction still fails it. Apply the shared fixture once.
+
+**candidate · PASS · 0.57 s**
+
+```text
+$ python3 tools/check_homes.py --only=H7
+HOMES: PASS (mods/base/maps/region.json)
+```
+
+**negative control · FAIL · 0.54 s**
+
+```text
+$ python3 tools/check_homes.py --only=H7 --break=doorway
+  FAIL  H7 base:house: every room (16) is walked to from the front door, 0.9 m wide for a carried body: not ['Bedroom1']
+HOMES: FAIL (1 of 8) (mods/base/maps/region.json)
+```
+
+Trial diff
+
+```diff
+--- a/tools/check_homes.py
++++ b/tools/check_homes.py
+@@ -385,2 +385,6 @@
+     defs = load_defs(ROOT)
++    if os.path.abspath(path) == os.path.abspath(MAP):
++        if m.get("spawn") != [7540.0, 1.0, -6031.0] or m.get("spawn_yaw") != 90.0:
++            raise SystemExit("Unexpected Damhead start")
++        m = dict(m, spawn=[293.95, 1.0, -587.5], spawn_yaw=180.0)
+     if "--break=spawn" in sys.argv:
+```
+
 Next — red_keptback_stale.md.
