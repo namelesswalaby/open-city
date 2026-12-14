@@ -45,7 +45,10 @@ Laid out as the model city grew, each era where it would have been built, on the
 
 19. **The Victorian quarter** south-east of downtown: the old money's big brick and frame houses with turrets and deep porches, brick streets, half of them flats and student rentals now.
 20. **The north end**: small bungalows and narrow houses for the mills' and the yards' workers, a corner bar and a church every few blocks.
-21. **The east side** beyond the interstate: newer subdivisions, each with one entrance off a mile road, a loop street, cul-de-sacs and a pond; apartment complexes near the exit.
+21. **The east side** beyond the interstate: rows of single-family houses on a plain street grid (walaby, 2026-12-14: "why dont we just make the east side of the interstate rows of single family homes in a grid shape with parks and schools and maybe a hospital closer to the interstate? much of the residental areas of terre haute and battle creek are like this").
+25. **Neighbourhood parks**, one in each quarter of the east side: a ballfield, a playground, a shelter house.
+26. **Schools**, one beside each park, so no house is far from either.
+27. **The hospital**, close to the interstate's exit so ambulances and visitors get in fast, its helipad on the roof, medical offices round it, Beepis's name on one wing.
 22. **Apartment complexes** between the strip and the interstate, by the mall.
 23. **The south side**: ranch houses on curving streets, grown out from the first subdivisions.
 24. **Farmsteads** on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between.

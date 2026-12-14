@@ -64,7 +64,7 @@ TOWNS = {
         "proposed": [
             {"n": 1, "kind": "civic", "what": "1816 · The river market: the first street grid on the high east bank, the courthouse "
                                               "square two blocks from the water",
-             "rect": [-1450, 7550, -900, 8250], "decor": "grid"},
+             "rect": [-1450, 7550, -900, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
             {"n": 2, "kind": "road", "what": "1830s · The national road: the mile road crosses the river here on the old bridge (the "
                                             "map has a gap in it today), runs through the market grid as the main street, and "
                                             "bends where it meets the newer grid",
@@ -105,10 +105,17 @@ TOWNS = {
             {"n": 20, "kind": "homes", "what": "The north end: small bungalows and narrow houses for the mills' and the yards' workers, "
                                              "corner bars and a church on every few blocks",
              "rect": [-1450, 6000, -250, 6560]},
-            {"n": 21, "kind": "homes", "what": "The east side beyond the interstate: newer subdivisions, each with one entrance, a loop "
-                                             "street, cul-de-sacs and a pond; apartment complexes near the exit",
-             "neighbourhoods": [[1000, 7300], [1700, 7300], [2300, 7300], [1000, 8600], [1700, 8600], [2300, 8600],
-                                [1000, 9150], [1700, 9150]], "at": [800, 7100]},
+            {"n": 21, "kind": "homes", "what": "The east side beyond the interstate: rows of single-family houses on a plain street grid, "
+                                             "like most of both model cities' neighbourhoods (walaby, 2026-12-14); a school and a park "
+                                             "every few blocks, so no house is far from either",
+             "rect": [650, 6550, 2700, 9450], "decor": "grid"},
+            {"n": 25, "kind": "park", "what": "Neighbourhood parks: a ballfield, a playground, a shelter house",
+             "rects": [[1050, 7000, 1250, 7150], [2150, 7000, 2350, 7150], [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800]]},
+            {"n": 26, "kind": "civic", "what": "Schools, one for each quarter of the east side, each beside its park",
+             "rects": [[1270, 7000, 1400, 7150], [1970, 7000, 2130, 7150], [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800]]},
+            {"n": 27, "kind": "civic", "what": "The hospital, close to the interstate's exit so ambulances and visitors get in fast, "
+                                             "its helipad on the roof, medical offices round it (Beepis's name on one wing)",
+             "rect": [650, 7600, 950, 7850]},
             {"n": 22, "kind": "homes", "what": "Apartment complexes between the strip and the interstate, by the mall",
              "rect": [120, 8700, 330, 9300]},
             {"n": 23, "kind": "homes", "what": "The south side: ranch houses on curving streets, grown out from the first subdivisions",
@@ -399,7 +406,8 @@ def main():
                 out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.7"/>' % (X(gx), Z(z0), X(gx), Z(z1)))
             for gz in range(int(z0) + 100, int(z1), 100):
                 out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.7"/>' % (X(x0), Z(gz), X(x1), Z(gz)))
-            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#4f9a4f" fill-opacity="0.8"/>' % (X(-1200), Z(7900), 100 * S, 100 * S))
+            for (gx2, gz2) in p.get("greens", []):
+                out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#4f9a4f" fill-opacity="0.8"/>' % (X(gx2), Z(gz2), 100 * S, 100 * S))
         if p.get("decor") == "centre":
             x0, z0, x1, z1 = p["rect"]
             for gx in range(int(x0) + 70, int(x1), 70):
@@ -420,6 +428,10 @@ def main():
         if "circles" in p and "rect" in p:
             x0, z0, x1, z1 = p["rect"]
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.3" stroke="%s" stroke-width="2"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, col, col))
+        for (x0, z0, x1, z1) in p.get("rects", []):
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.55" stroke="%s" stroke-width="1.5"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, col, col))
+        if "rects" in p:
+            lx, lz = X(p["rects"][0][0]) + 2, Z(p["rects"][0][1]) - 4
         if "neighbourhoods" in p:
             for (cx, cz) in p["neighbourhoods"]:
                 r = 170
@@ -467,7 +479,7 @@ def main():
         elif "poly" in p:
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (" ".join(xy(*q) for q in p["poly"]), col, col))
             lx, lz = X(p["poly"][0][0]) + 4, Z(p["poly"][0][1]) + 14
-        else:
+        elif "line" in p:
             if p.get("cutting"):
                 out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-opacity="0.18" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in p["cutting"]), 30 * S))
             if p.get("wide"):
