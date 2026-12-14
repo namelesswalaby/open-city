@@ -34,4 +34,39 @@ Shown. tools/walk_net.gd:52–64 finds 36 points across terrace (75, −61) and 
 
 Planning sketch only at lines 280–281. Terrain and site approval unknown. A comment cannot pass the check. Require walkable edges across both seams.
 
+## Proved
+
+Tested at `c5b7c05a` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Positive and negative results observed.** The temporary third frontage connects the group with the original threshold and exclusion list. It is a topology experiment only. The repeated promenade is a stand-in, not a development proposal.
+
+**candidate · PASS · 22.32 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --walknet --map=base:region
+WALKNET group of 3 blocks, 54 points, about (7542, -6002), square (75, -60): base:damhead_terrace, base:damhead_promenade
+WALKNET biggest group 321 blocks; 0 small groups
+WALKNET: PASS
+BAKE HASHES: 25 model and scene files read for the stamps in 3.0 ms (most 0.3 ms, damhead_glass_courtyard_home.glb)
+```
+
+**original · FAIL · 21.78 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --walknet --map=base:region
+WALKNET group of 2 blocks, 36 points, about (7542, -6050), square (75, -61): base:damhead_terrace, base:damhead_promenade SMALL (nearest other 6549.3 m, (7541, -5966) to (1841, -2741); motorway true, lanes true)
+WALKNET biggest group 321 blocks; 1 small groups
+WALKNET: FAIL
+BAKE HASHES: 25 model and scene files read for the stamps in 2.7 ms (most 0.2 ms, damhead_boutique_inn.glb)
+```
+
+Trial diff
+
+```diff
+--- a/mods/base/maps/region.json
++++ b/mods/base/maps/region.json
+@@ cells, immediately after the promenade @@
++{"at":[75,-59],"block":"base:damhead_promenade"}
+```
+
 Next — red_waytraffic.md.
