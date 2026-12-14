@@ -1,0 +1,66 @@
+{
+  "model": "kit_water_tower",
+  "file": "mods/base/models/kit_water_tower.glb",
+  "bytes": 229036,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 4104,
+  "size_m": [
+    10.457,
+    11.85,
+    29.39
+  ],
+  "roles": [
+    "beacon",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "door",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "tank",
+    "tank_shade"
+  ],
+  "notes": "Midwest kit municipal steel water tower (~11.6 x 11.6 m base piers, 28.9 m peak height): six battered steel legs on poured-concrete footings with three strut rings and diagonal X-bracing, central insulated riser from a ground-level concrete valve house (door on +Z), pale sky-blue steel drum with blank navy stripe band, wrap-around balcony catwalk and guardrail, leg-to-roof climbing ladder, conical steel roof and red aviation beacon. Zero on ground at leg-ring centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3342,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "door",
+        "steel_dark",
+        "tank_shade",
+        "steel",
+        "tank",
+        "stripe",
+        "beacon"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 762,
+      "roles": [
+        "tank"
+      ]
+    }
+  ]
+}
