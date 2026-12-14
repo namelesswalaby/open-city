@@ -1,8 +1,8 @@
-Written 2026-12-14 12:52 by `tools/manage.py` from `origin/main` (1860977), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 12:56 by `tools/manage.py` from `origin/main` (14a3248), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 12:52
+ROUNDS: 1 at 2026-12-14 12:56
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,16 +57,16 @@ ROUNDS: 1 at 2026-12-14 12:52
 ## Who is doing what
 
 - **Mac** · Bea · (play fault: the host's step downtown) A walker scans every vehicle before asking whether a player ... · since 12:48
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3361 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6866 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3365 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6870 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (play fault: the host's step downtown) A walker scans every ...
 
-**Next for the Mac:** [sonnet medium] (play fault: the host's step downtown) A walker scans every vehi · [sonnet medium] (play fault: the host's step downtown) Every train looks for obs · [opus medium] (new: held by the stage lock until the reds above are done or wala
+**Next for the Mac:** [sonnet medium] (play fault: the host's step downtown) A walker scans every vehi · [sonnet medium] (play fault: the host's step downtown) Every train looks for obs · [sonnet medium] (reds) The next red, from ChatGPT's diagnoses — the lane of the  · [opus medium] (new: held by the stage lock until the reds above are done or wala
 
-**Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — `
+**Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — ` · [opus medium] (red, the PC's map lane) `check_earth` at Damhead: the outlet and 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -108,6 +108,7 @@ ROUNDS: 1 at 2026-12-14 12:52
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 12:56 · Iteration 680: a walker asks whether a player is near before it scans the vehicles (item 4 · the Mac (builder)
 - 12:47 · Iteration 679: the fly-bys keep the weather's answer for half a second (item 498) · the Mac (builder)
 - 12:34 · Iteration 678: check_earth stops blaming a bridge and a fill's buried rim (item 504) · the Mac (builder, the sweep covers it)
 - 12:31 · Iteration 677: land agrees on no colour (item 503) · the Mac (builder, the sweep covers it)
@@ -128,7 +129,6 @@ ROUNDS: 1 at 2026-12-14 12:52
 - 13:11 · Iteration 668 (2026-12-13 13:10): three reds mended: two sounds had no mixer bus, the soun · the Mac (builder)
 - 13:05 · Windows 296 (2026-12-13 13:05): Carry the ring markings through the north East–West merge · the PC (builder)
 - 13:00 · Windows 295 (2026-12-13 13:00): Taper the outer pines on Damhead ridge · the PC (builder)
-- 12:54 · Windows 294 (2026-12-13 12:54): Keep the ring lanes visible through the Lake Road slips · the PC (builder)
 
 ## Failed or stalled
 
@@ -137,29 +137,29 @@ ROUNDS: 1 at 2026-12-14 12:52
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $4.18
-- In all: $4.18, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $4.47
+- In all: $4.47, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 32.0% used (last reading 2026-12-14 12:47); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.3% ($4.18); rate 0.693% a dollar, measured from 11 readings.
+- Weekly, all models: about 32.0% used (last reading 2026-12-14 12:56); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.2% ($4.47); rate 0.664% a dollar, measured from 12 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 32.0% of the week spent at 22.5% of it gone; at this pace the week ends at 40%.
-- Pace, Fable: 0.0% of the week spent at 22.5% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 32.0% of the week spent at 22.6% of it gone; at this pace the week ends at 40%.
+- Pace, Fable: 0.0% of the week spent at 22.6% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:47", "rate": 0.693, "share": 11.79, "source": "measured from 11 readings", "spent": 2.26, "start_week": 29.74, "usd_today": 4.18, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:56", "rate": 0.664, "share": 11.79, "source": "measured from 12 readings", "spent": 2.25, "start_week": 29.75, "usd_today": 4.47, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:51)
+## Process (today since 00:00, measured to the newest commit, 12:52)
 
-- **Mac**: 116 min idle with an item it may take in the queue, of 772 min watched (longest 103 min, from 09:09); 593 min idle in all
+- **Mac**: 116 min idle with an item it may take in the queue, of 773 min watched (longest 103 min, from 09:09); 593 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 74 min unclaimed, **75 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 75 min unclaimed, **76 min of them next for a free slot**
 
-Sessions that ended without a landed entry (11 of 11 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (12 of 12 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -172,6 +172,7 @@ Sessions that ended without a landed entry (11 of 11 builder and architect sessi
 - Mac, 12:29-12:31, builder: `land`: the check's two halves write "no colour" differently
 - Mac, 12:32-12:34, builder: Land ChatGPT's diagnoses, one red at a time
 - Mac, 12:35-12:47, builder: (play fault: the host's step downtown) The fly-bys ask about the weather and ...
+- Mac, 12:48-12:56, builder: (play fault: the host's step downtown) A walker scans every vehicle before ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
