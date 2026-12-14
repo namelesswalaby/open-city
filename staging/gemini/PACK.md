@@ -10,14 +10,26 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## NOW, before anything else below (walaby, 2026-12-14, afternoon)
+## NOW, before anything else below (walaby, 2026-12-14, evening)
 
-The towns are being re-planned (Oxgate first, then Damhead), so **stop writing sheets, and build nothing for a particular town** until its plan in `docs/towns/` is signed off. Instead:
+Downtime, the eleven Midwest kit models, the two catalogue houses, the garage and the shed are built: thank you. **Three of Oxgate's detail drawings are now signed off** (`docs/towns/oxgate.md`: downtown, the cereal works, the glass works and river flats), so you may build for them. Still nothing for a district whose drawing is not signed off (the Victorian quarter is drawn but not yet agreed), and still no sheets.
 
-1. **Build Downtime for real**: move your script to `art/downtime.py`, run `python3 art/build.py downtime`, look at the pictures it makes, mend and build again until it matches your design sheet.
-2. **Then the Midwest kit**, one model at a time, each a new `art/kit_<name>.py`, built and judged from its own pictures as described below. Buildings every town in a Midwest county needs, whatever its plan says:
-   a farmhouse (two storeys, white clapboard, a porch), a red gambrel barn, a grain elevator with its bins, a water tower, a gas station with its canopy, a strip-mall unit (one shop wide, made to repeat), a corner tavern in brick, a white country church with a steeple, and three houses: a ranch, a bungalow, an American foursquare.
-   Real sizes in metres; doors a person fits through; the Midwest look (read "The setting" below). One commit a model, one line in `staging/gemini/models.md`.
+Build these in order, one model a commit, each a new `art/<name>.py`, judged from its own pictures, one line in `staging/gemini/models.md`. Sizes are the footprints in the signed-off drawings (width on the street by depth, in metres); a door a person walks through; a ground floor you can walk into. Pieces named `kit_` are made to repeat in any town; pieces named `oxgate_` stand once.
+
+1. `kit_shopfront_narrow`: 7.5 by 30, two storeys of brick, a shop below and a flat above, a back door on the alley. **Both side walls blank and flat, the model exactly 7.50 m wide**, so copies stand wall to wall along Main Street as your strip-mall unit does.
+2. `kit_shopfront_wide`: 12 by 30, three storeys, the same rules, exactly 12.00 m wide.
+3. `kit_shopfront_corner`: 15 by 30, four storeys, for a block's end: one side wall blank, the other a street front with windows, the door on the corner.
+4. `kit_flatiron`: a wedge-shaped corner building for where Market Road cuts the grid on a slant: three storeys of brick, a right-angled triangle in plan, 25 m on one street and 30 m on the other, the door at the sharp end.
+5. `oxgate_courthouse`: 50 by 36, three storeys of limestone and a clock tower, a door on each of its four sides, for the middle of the green.
+6. `oxgate_bank_tower`: 24 by 35, ten storeys, the tallest thing downtown; a banking hall you can walk into, the floors above it shut.
+7. `oxgate_movie_palace`: 32 by 35, four storeys, a marquee over the pavement (blank: the game writes on it), a lobby you can walk into.
+8. `oxgate_union_station`: 85 by 40, its door on the street side, platforms' side open, a waiting room with benches.
+9. `kit_mill_bay`: one bay of a brick mill, 20 by 40, six storeys, tall arched windows, made to repeat end to end at exactly 20.00 m (both end walls blank). A second look of the same bay with broken panes and boarded doors is a later model, not this one.
+10. `kit_smokestack`: a round brick stack, 10 m across at the base, 60 m tall, a blank band near the top.
+11. `kit_conveyor_bridge`: an enclosed steel conveyor gallery, 44 m long, 3 m wide, its underside 5 m above the ground, a leg at each end, for crossing a street between two works buildings.
+12. `kit_school_small`: 54 by 37, two storeys of brick, the flats' school: a door on the street, a door to the yard behind.
+
+For the shop fronts and the school, the game paints `trim` and `door` as it does for the houses; brick, stone and glass keep their own colour. Nothing else below this line has changed.
 
 ## Kit houses are painted by the game (walaby, 2026-12-14)
 

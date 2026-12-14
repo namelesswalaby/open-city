@@ -359,7 +359,8 @@ TOWNS = {
 
 USE_COLOUR = {"shops": "#b0553a", "office": "#6b4a8a", "civic": "#8e5a9b", "church": "#5b6fae", "hotel": "#c0703a",
               "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a", "mill": "#9a4a2a",
-              "silo": "#b8b0a0", "dark": "#4a4a4a", "house": "#c9a02a", "tavern": "#c0703a"}
+              "silo": "#b8b0a0", "dark": "#4a4a4a", "house": "#c9a02a", "tavern": "#c0703a",
+              "mansion": "#8a3b2a", "rental": "#c98a6a", "carriage": "#6a6258"}
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
           "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 
