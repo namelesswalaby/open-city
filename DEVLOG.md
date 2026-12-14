@@ -68233,6 +68233,20 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Studio (2026-12-13 owner decision) — Record the December 12 town marks once
+
+The town boxes and settled roles are in `tools/map_sections.json` under
+`town_extents`. Walaby confirmed tracing the blue marks on the annotated copy
+and excluding the later rectangle south of the mill. The original colour key
+is in the December 12 direction below. This is a planning index. Section checks
+retain their original squares, state and priority. CONTRIBUTING now records
+the one-section, one-job rule and the evidence required before a plan.
+
+Verified the five boxes against the region bounds, existing town anchors and
+section ownership. Damhead's two boxes count shared squares once. Section
+self-test passes. The unchanged map's ways check already failed on point
+spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

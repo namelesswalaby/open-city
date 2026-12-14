@@ -205,6 +205,22 @@ host's, so a guest is never told it lacks one.
 
 ### Plan construction before modeling
 
+For town work, use `town_extents` in [the section register](tools/map_sections.json)
+as the sole sketch record. Study 02 is closed. Do not start another footprint
+study or set targets by area. The register's `sections` assign check ownership.
+Read the actual map at the stated revision before drawing a plan.
+
+1. Name one section. Read `mods/base/maps/region.json` for the affected squares,
+   including sparse cells, grid, ways, crossings, heights, water, stations and
+   spawn where relevant. Answer every map question the data can settle.
+   Distinguish current assets from the owner's decisions.
+2. Put only decisions that need walaby under a separate heading. Each question
+   is one sentence with two or three choices, a recommendation, default and date.
+3. End with one job, exact squares and a pass/fail test. Resolve uncertainties
+   from evidence or make the missing measurement the job. No deferred checklist.
+   Every commit includes its own `DEVLOG.md` entry.
+
+
 Start each new build or substantial site redesign with a scaled plan for walaby to
 review. A small annotated sketch is enough for simple work. For a larger site,
 show its position on the map, dimensions, entrances, paths, road connections,

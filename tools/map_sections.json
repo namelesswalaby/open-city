@@ -11,6 +11,26 @@
   "order": "the start (where every game begins), then the city's centre, then the rest of the city's districts, then the towns and the works, then the country, then the roads of their own (walaby's order, item 353)",
   "carry_ways": ["base:avenue_square", "base:circle_green", "base:circle_monument", "base:old_pit_track",
                  "base:ferry_coldacre", "base:ferry_yards", "base:ferry_meet"],
+  "town_extents": {
+    "_source": "Walaby's 2026-12-12 blue marks, traced from the annotated 732 by 786 copy with the later Tolvermill rectangle excluded by owner direction. Red marks are terrain. Approximate stroke centres at the four extremes of each mark were rounded to the nearest square using (366, 402) as origin and 3.3 pixels per square.",
+    "_use": "Planning limits only. Use the inclusive squares convention above. Take the union within a town. A box around a circle includes corners. These limits give no permission to build, fill land, or change the ordering or ownership of sections.",
+    "tolvermill": {
+      "role": "Mill village with a nearby workers' neighbourhood and a fairground across the covered bridge. Mill grounds are for walking only.",
+      "squares": [[-72, -77, -56, -64]]
+    },
+    "damhead": {
+      "role": "Wealthy quarter and resort.",
+      "squares": [[41, -54, 84, -30], [75, -81, 99, -31]]
+    },
+    "oxgate": {
+      "role": "Farming community.",
+      "squares": [[-81, 59, -58, 78]]
+    },
+    "stanehollow": {
+      "role": "Quarry town. The two-station layout is scrapped, even where the map still shows both.",
+      "squares": [[55, 38, 83, 64]]
+    }
+  },
   "sections": [
     {"name": "start", "title": "The start: the family house and its neighbourhood", "kind": "city",
      "about": "The house plot at [3, -6] (cottage_spawn, where every game begins), the Plat's east edge road and the two columns inside it, the east bridge's west end; the north-south motorway beside it is its own section.",
@@ -81,20 +101,20 @@
        {"name": "air_river", "from": [-900, 300, 300], "at": [-1000, 5, -300]},
        {"name": "air_east", "from": [1200, 300, 600], "at": [1200, 8, 100]}]},
     {"name": "stanehollow", "title": "Stanehollow, the quarry town, and the Old Hole", "kind": "town",
-     "about": "TOWN_PLANS quarry_town and its pit's top (the crusher, the gate, the yard, the benches inside the rim), its station road and the quarry branch's two stations.",
+     "about": "TOWN_PLANS quarry_town and its pit's top (the crusher, the gate, the yard, the benches inside the rim), and the existing rail assets covered by this check. See town_extents for the design decision.",
      "squares": [[68, 49, 79, 57]], "districts": ["base:quarry_town"], "state": "open", "done": {},
      "views": [
        {"name": "air", "from": [7150, 200, 5800], "at": [7200, 58, 5400]},
        {"name": "cross", "from": [7080, 1.7, 5450], "at": [7150, 2.2, 5450], "ground": true},
        {"name": "station", "from": [7150, 1.7, 5150], "at": [7168, 2.2, 5010], "ground": true}]},
-    {"name": "oxgate", "title": "Oxgate, the market town", "kind": "town",
+    {"name": "oxgate", "title": "Oxgate, the farming community", "kind": "town",
      "about": "TOWN_PLANS farm_town: the Street's rows, the sale yard, the paddocks, and its link road's town end.",
      "squares": [[-71, 65, -66, 70]], "districts": ["base:farm_town"], "state": "done", "done": {"377": "0.533"},
      "views": [
        {"name": "air", "from": [-6850, 160, 7100], "at": [-6850, 20, 6750]},
        {"name": "street", "from": [-6980, 1.7, 6750], "at": [-6850, 2.2, 6750], "ground": true}]},
     {"name": "mill", "title": "The mill falls", "kind": "town",
-     "about": "The grist mill, its dam and falls and the covered bridge on the Wend (base:mill_falls at [-64, -67]); the mill village's houses are not on this map yet.",
+     "about": "The grist mill, its dam and falls and the covered bridge on the Wend (base:mill_falls at [-64, -67]); the mill village is the anchor.",
      "squares": [[-66, -69, -62, -65]], "districts": ["base:mill_town"], "state": "open", "done": {},
      "views": [
        {"name": "air", "from": [-6250, 120, -6550], "at": [-6400, 20, -6700]}]},
