@@ -114,6 +114,12 @@ TOWNS = {
                                              "on every side",
              "rect": [8200, -5320, 8440, -5140], "paths": [[[8320, -5320], [8320, -5605]], [[8440, -5230], [8640, -5230]],
                                                           [[8320, -5140], [8320, -4980]], [[8200, -5230], [8060, -5230]]]},
+            {"n": 20, "kind": "road", "what": "The neighbourhood's one car entrance: a fourth arm off the campus's east roundabout, "
+                                             "south to the street round the park (no level crossing of the track)",
+             "line": [[8570, -5545], [8570, -5420], [8470, -5345]]},
+            {"n": 21, "kind": "road", "what": "Park parking: a small lot at the park's east end by the entrance, and parallel parking "
+                                             "along the park side of the street round it",
+             "rect": [8475, -5320, 8560, -5250]},
         ],
         "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450], [7950, -4985]],
     },
