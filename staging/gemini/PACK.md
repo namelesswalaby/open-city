@@ -72,6 +72,10 @@ Then the towns as wholes:
 18. `staging/gemini/town_mill.md`: the same for the mill village.
 19. `staging/gemini/jobs_that_do_not_exist.md`: read every file in `mods/base/talk/` and list each line that names a job or a place the data does not have (`mods/base/people/jobs.json`, the maps). For each: the file, the line, and whether to change the line or add the job.
 
+20. **Downtime, the machine that made "Idle Process"** (walaby, 2026-12-14: "it should just be a computer inside of a steel housing about 5ft tall that also produces a light show when it plays music"). Claude Radio's song "Idle Process" is credited to Downtime, a computer that writes music in its spare cycles. Two files:
+    - `design_downtime.md`: the Star Trek V answer (who built it, who keeps it running, why it is allowed to make music, in the city of 2030); where it stands in the world (there is no radio station building yet: propose one place and say why); what it looks like (a steel cabinet about 1.5 m tall, its panels, its vents, its lights); the light show, as data: which lights, their colours as hex values, and how they follow the music (beat, level, the bass and the treble apart); what a player can do with it (the What If rule); and what people nearby say about it (One Note Different).
+    - `downtime.py`: its Blender script in the manner of `art/` (read two scripts there first), the lights as separate named parts so the game can drive them.
+
 ## The standing list (when the items above are done)
 
 Go on without being asked, in this order, one building or one thing per file:

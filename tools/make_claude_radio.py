@@ -901,7 +901,7 @@ SONGS = [
         "fx": {"keys": {"room": 0.2}, "lead": {"room": 0.25, "echo": (1.0, 0.2, 0.1)}, "solo": {"room": 0.2}, "drums": {"room": 0.12}, "bass": {"room": 0.05}},
     },
     {   # No drums. Slow chords in D, a bell with a long echo.
-        "file": "idle_process", "title": "Idle Process", "seed": 108, "bpm": 66,
+        "file": "idle_process", "title": "Idle Process", "by": "Downtime", "seed": 108, "bpm": 66,
         "form": [("intro", 4, "pad sub"), ("A", 8, "pad sub arp lead"), ("B", 8, "pad sub arp lead shimmer"), ("A", 8, "pad sub arp lead shimmer"),
                  ("B", 8, "pad sub arp lead shimmer"), ("out", 4, "pad sub arp")],
         "chords": {"intro": "Dmaj9 | Dmaj9 | Gmaj9 | Gmaj9", "A": "Dmaj9 | Dmaj9 | Bm9 | Bm9 | Gmaj9 | Gmaj9 | Asus2 | A",
@@ -1614,7 +1614,7 @@ def write_station():
         if os.path.exists(os.path.join(out, "host_%02d.ogg" % (i + 1))):
             listed.append({"file": "host_%02d.ogg" % (i + 1), "title": "Claude, between songs", "by": "Claude Radio"})
         if os.path.exists(os.path.join(out, song["file"] + ".ogg")):
-            listed.append({"file": song["file"] + ".ogg", "title": song["title"], "by": "Claude"})
+            listed.append({"file": song["file"] + ".ogg", "title": song["title"], "by": song.get("by", "Claude")})   # a song may have an artist of its own (Downtime, walaby 2026-12-14)
     songs = sum(1 for item in listed if not item["file"].startswith("host_"))
     about = ("A programme that goes round: %d pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. " % songs +
              WHO["credit"])
