@@ -99,9 +99,9 @@ TOWNS = {
                       [7760, -5700], [7600, -5900], [7520, -6000]]},
             {"n": 15, "kind": "rail", "what": "The Lake Line from the city: a station in the City Centre, then on to a station at "
                                              "the civic campus (walaby, 2026-12-14: \"the train should go there\")",
-             "line": [[7300, -4550], [7620, -4880], [7990, -5000], [8010, -5300], [8000, -5650], [8080, -5760], [8750, -5760]]},
-            {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus beside the schools and the library",
-             "circles": [[7800, -4945, 14], [8300, -5760, 14]]},
+             "line": [[7300, -4550], [7620, -4880], [7990, -5000], [8010, -5300], [8010, -5545], [8100, -5560], [8750, -5560]]},
+            {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus in the middle of the campus, so every building is about as near; the track runs down the campus's median road, under each roundabout in a shallow cutting",
+             "circles": [[7800, -4945, 14], [8300, -5560, 14]]},
             {"n": 17, "kind": "trail", "what": "A greenway for walkers and bikes from the courthouse green to the campus, crossing the "
                                               "mile road at a marked crossing, and on into the neighbourhoods (not a rail-trail)",
              "line": [[7880, -5280], [7940, -5420], [8050, -5560], [8550, -5560], [8700, -5700]]},
