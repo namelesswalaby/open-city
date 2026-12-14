@@ -68307,6 +68307,18 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** Unchanged.
 
+## Iteration 689 (2026-12-14 18:12): trylist's first fact is the start's distance to South Ditch, now 9.7 km (red `trylist`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/try_list.gd`, fact 1: the check compared the start's distance to South Ditch's stair with the play list's "some 600 m". The start moved to Damhead (7f5d1f08), so the same line is 9681.68 m, and the check has failed since (ChatGPT's diagnosis, `staging/chatgpt/red_trylist.md`, proved by a trial). The expected value is now 9700 m, the same 100 m either way, and its label says "straight-line distance" (it never measured a walk: it takes the two points' distance).
+
+**Verified.** Before: `trylist` FAIL (1 of 42), 9681.68 against 600. After: `load` PASS and `trylist` PASS (42 checks). It can still fail: with 9000 m in its place `trylist` FAIL (1 of 42), restored.
+
+**Not verified.** `NOW.md`'s play list (item 1, "Ride the metro out to the quarry") still says South Ditch's stair is "some 600 m from the start": a builder's rule here is to leave `NOW.md` alone, so that line is now wrong for a player starting at Damhead and is for the builder who owns the list to put right. The walk itself (what a player's route from Damhead to South Ditch is) was not measured. One run each way.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
