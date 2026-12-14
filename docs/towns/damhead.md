@@ -4,6 +4,9 @@
 
 ## 1. Why it exists
 
+**The direction** (walaby, 2026-12-14): the lore below was written before the map became a tribute to the Midwest. "we can keep some of those elements around the reservoir and make it nicer than Geist potentially, but I want that area to reflect hamilton county". So Damhead becomes a wealthy Midwest lake-and-suburb town: lake homes with docks on the reservoir, a marina, roundabouts, a historic courthouse square, farmland turning into subdivisions. Kept from below: the reservoir and its dam, and some of its story. Original names only.
+
+
 From the lore (`mods/base/lore/city.json`, `streets.json`):
 
 - **Upper Street** (1795–1830): the old stone village of hill farmers and fullers, named for a small mill dam. The church (1822), a baker, a post office. The churchyard wall runs straight into the lake.
@@ -13,7 +16,7 @@ From the lore (`mods/base/lore/city.json`, `streets.json`):
 
 What keeps it alive in 2030 (Gemini's sheets): weekenders and the well-off from the city, "forty minutes outside the Collar", buying calm and no street cameras; the old families priced out above the water.
 
-**Q1.** The buildings standing now don't match the lore. The Promenade block holds a stone inn, a glass-and-cedar restaurant (2022), a spa (2025) and an estate agent; the lore promises white-board hotels with verandas. Which is Damhead: the 1930s resort the lore describes, the new money of the buildings, or the old resort being bought up and replaced (both, side by side)?
+**Q1 (answered: the Midwest direction above; what of the lore stays is still open).** The buildings standing now don't match the lore. The Promenade block holds a stone inn, a glass-and-cedar restaurant (2022), a spa (2025) and an estate agent; the lore promises white-board hotels with verandas. Which is Damhead: the 1930s resort the lore describes, the new money of the buildings, or the old resort being bought up and replaced (both, side by side)?
 
 **Q2.** The Camp is in the lore and not built. Is it in the plan?
 

@@ -10,6 +10,15 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## The setting: the American Midwest (walaby, read this first)
+
+The map is a tribute to the American Midwest (walaby; DEVLOG: the city after Indianapolis and Lansing, the mill village after a covered-bridge mill town in Indiana with "an operating grist mill and waterfall"). Damhead and its reservoir are to reflect a wealthy suburban county north of a Midwest capital: lake homes with docks, a marina, roundabouts, a courthouse-square town, farmland turning into subdivisions (walaby, 2026-12-14: "make it nicer than Geist ... I want that area to reflect hamilton county").
+
+- **People talk like Midwesterners**, not English people: no "love", "lad", "pence", "pounds", "high street", "chapel", "manse", "pub". Diner, gas station, county fair, church, tavern, grain elevator.
+- **Money**: dollars when a price must be said, but prefer "twice what it costs in town".
+- **Original names only**: the character of these places, never a real town's, business's or person's name.
+- The Damhead sheets written so far (items 1 to 8) were in an English voice: when the pack is done, go back and rewrite their talk lines and signs in this voice.
+
 ## Which block each building stands in
 
 Use these as the `at` key, never a name you have made up. The scene files in `mods/base/blocks/` say which models each block places: before an item, open them and check.
