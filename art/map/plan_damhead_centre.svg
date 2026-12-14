@@ -113,6 +113,15 @@
 <circle cx="380.0" cy="811.0" r="9" fill="#1f3d7a"/><text x="380.0" y="815.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
 <polyline points="418.0,622.0 454.0,538.0 526.0,427.0 826.0,427.0 880.0,490.0 874.0,664.0 850.0,712.0 790.0,802.0 490.0,802.0 454.0,796.0 406.0,778.0 400.0,700.0 406.0,634.0 418.0,622.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="424.0" cy="622.0" r="9" fill="#7a7a2a"/><text x="424.0" y="626.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
+<rect x="526.0" y="550.0" width="324.0" height="204.0" fill="#d6b23a" fill-opacity="0.35" stroke="#d6b23a" stroke-width="2"/>
+<circle cx="530.0" cy="560.0" r="9" fill="#d6b23a"/><text x="530.0" y="564.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
+<polyline points="682.0,598.0 682.0,427.0" fill="none" stroke="#7a7a2a" stroke-width="2" stroke-dasharray="3 3"/>
+<polyline points="754.0,652.0 874.0,652.0" fill="none" stroke="#7a7a2a" stroke-width="2" stroke-dasharray="3 3"/>
+<polyline points="682.0,706.0 682.0,802.0" fill="none" stroke="#7a7a2a" stroke-width="2" stroke-dasharray="3 3"/>
+<polyline points="610.0,652.0 526.0,652.0" fill="none" stroke="#7a7a2a" stroke-width="2" stroke-dasharray="3 3"/>
+<rect x="595.0" y="583.0" width="174.0" height="138.0" fill="none" stroke="#666" stroke-width="2" rx="6"/>
+<rect x="610.0" y="598.0" width="144.0" height="108.0" fill="#4f9a4f" fill-opacity="0.35" stroke="#4f9a4f" stroke-width="2"/>
+<circle cx="614.0" cy="608.0" r="9" fill="#4f9a4f"/><text x="614.0" y="612.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
 </g>
 <rect x="40" y="40" width="900.0" height="1020.0" fill="none" stroke="#222"/>
 <text x="40" y="24" font-size="16" font-weight="bold">Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk</text>
@@ -189,9 +198,17 @@
 <text x="982.0" y="860" font-size="10">centre on its walking street, across the mile </text>
 <text x="982.0" y="873" font-size="10">road at a marked crossing into the City Centre </text>
 <text x="982.0" y="886" font-size="10">plaza, and back up the trail to the green </text>
-<text x="960.0" y="918" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(960.0,936)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="939" font-size="10">road (grey)</text>
-<g transform="translate(960.0,954)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="957" font-size="10">block standing today (dashed)</text>
-<g transform="translate(960.0,972)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="975" font-size="10">reservoir, 100 m squares</text>
-<g transform="translate(960.0,990)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="993" font-size="10">earthwork (dam, rowing bank)</text>
+<circle cx="968.0" cy="904" r="8" fill="#d6b23a"/><text x="968.0" y="908" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
+<text x="982.0" y="908" font-size="10">Single-family homes inside the loop, facing the </text>
+<text x="982.0" y="921" font-size="10">park across a street that circles it; a planted </text>
+<text x="982.0" y="934" font-size="10">buffer between them and the track on the west </text>
+<circle cx="968.0" cy="952" r="8" fill="#4f9a4f"/><text x="968.0" y="956" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
+<text x="982.0" y="956" font-size="10">A park in the middle: a lawn, a playground, a </text>
+<text x="982.0" y="969" font-size="10">pond; paths from it out to the greenway on every </text>
+<text x="982.0" y="982" font-size="10">side </text>
+<text x="960.0" y="1014" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(960.0,1032)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="1035" font-size="10">road (grey)</text>
+<g transform="translate(960.0,1050)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="1053" font-size="10">block standing today (dashed)</text>
+<g transform="translate(960.0,1068)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="1071" font-size="10">reservoir, 100 m squares</text>
+<g transform="translate(960.0,1086)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="1089" font-size="10">earthwork (dam, rowing bank)</text>
 </svg>

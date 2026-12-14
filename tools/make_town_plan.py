@@ -107,6 +107,13 @@ TOWNS = {
                                               "centre on its walking street, across the mile road at a marked crossing into the City Centre "
                                               "plaza, and back up the trail to the green",
              "line": [[7880, -5280], [7940, -5420], [8060, -5605], [8560, -5605], [8650, -5500], [8640, -5210], [8600, -5130], [8500, -4980], [8000, -4980], [7940, -4990], [7860, -5020], [7850, -5150], [7860, -5260], [7880, -5280]]},
+            {"n": 18, "kind": "homes", "what": "Single-family homes inside the loop, facing the park across a street that circles it; "
+                                             "a planted buffer between them and the track on the west",
+             "rect": [8060, -5400, 8600, -5060]},
+            {"n": 19, "kind": "park", "what": "A park in the middle: a lawn, a playground, a pond; paths from it out to the greenway "
+                                             "on every side",
+             "rect": [8200, -5320, 8440, -5140], "paths": [[[8320, -5320], [8320, -5605]], [[8440, -5230], [8640, -5230]],
+                                                          [[8320, -5140], [8320, -4980]], [[8200, -5230], [8060, -5230]]]},
         ],
         "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450], [7950, -4985]],
     },
@@ -265,6 +272,11 @@ def main():
     # PROPOSED.
     for p in town["proposed"]:
         col = COLOUR[p["kind"]]
+        for path in p.get("paths", []):
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="3 3"/>' % (" ".join(xy(*q) for q in path), COLOUR["trail"]))
+        if p["n"] == 19:                                   # the street round the park
+            x0, z0, x1, z1 = p["rect"]
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#666" stroke-width="2" rx="6"/>' % (X(x0 - 25), Z(z0 - 25), (x1 - x0 + 50) * S, (z1 - z0 + 50) * S))
         if p.get("decor") == "centre":
             x0, z0, x1, z1 = p["rect"]
             for gx in range(int(x0) + 70, int(x1), 70):
