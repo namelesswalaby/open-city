@@ -20,6 +20,22 @@
 
 ---
 
+## How he sounds (walaby, 2026-12-14)
+
+"downtime is like aphex twins selected ambient works meets kraftwerks the man machine". Learned from, never copied: no
+melody, sound or sample of theirs. In practice, for anything written or remixed as Downtime:
+
+- **From the ambient side**: warm, slightly detuned analogue-style pads; tape hiss and a little wow; one short
+  melodic loop repeated until it feels like weather; soft, dull drum-machine pulses, or none at all (Idle Process
+  has none); long reverbs, slow filter movement; nothing hurries.
+- **From the machine side**: step-sequenced bass and arpeggios with exact, unswung timing; clean square and
+  pulse-wave leads; a cool, tidy, precise mix; the feeling of a machine running a routine rather than a player
+  performing. No voice, unless it is clearly a machine's, and only if walaby asks for one.
+- **Together**: a patient machine dreaming in its spare cycles. Sparse, in the sense of
+  "atmosphere first, leads rare": a melody says itself a few times and leaves the loop to breathe.
+
+---
+
 ## Where it stands in the world
 
 Port Accord has no standalone radio station building yet, so Downtime belongs at **`base:ditch_walk`** — the only block on `region.json` whose civic lore already holds a broadcast mast: **Moot Television (1928)** (*"In the car company's head office, sold when the cars stopped; studios since 1958, a mast on the roof"*, `mods/base/lore/city.md`).
