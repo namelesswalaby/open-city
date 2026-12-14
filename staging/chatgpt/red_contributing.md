@@ -40,4 +40,46 @@ Shown. tools/check_contributing.py:58–61 reads three documents together. Fifte
 
 Proposed hunk only. No edited build or negative control was run.
 
+## Proved
+
+Tested at `0ca06139` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Positive and negative results observed.** The added catalog entries satisfy the reference scan. The unchanged catalog reproduces the missing entries.
+
+**candidate · PASS · 6.36 s**
+
+```text
+$ python3 tools/check_contributing.py
+CONTRIBUTING: PASS
+```
+
+**original · FAIL · 6.49 s**
+
+```text
+$ python3 tools/check_contributing.py
+R1 tools/aboard_leave.gd is not named in CONTRIBUTING.md
+R1 tools/barks.gd is not named in CONTRIBUTING.md
+R1 tools/court.gd is not named in CONTRIBUTING.md
+R1 tools/hudbars.gd is not named in CONTRIBUTING.md
+R2 the sweep's check stepcost (--stepcost) is not named in CONTRIBUTING.md
+R2 the sweep's check shootout (--shootout) is not named in CONTRIBUTING.md
+CONTRIBUTING: FAIL (29)
+```
+
+Trial diff
+
+```diff
+--- a/docs/testing_catalog.md
++++ b/docs/testing_catalog.md
+@@ -1,2 +1,9 @@
+ # Testing catalog
++
++Session checks
++* tools/aboard_leave.gd --aboardleave, tools/barks.gd --barks (also guest), tools/traits.gd --traits (also guest)
++* tools/court.gd --court, tools/hudbars.gd --hudbars, tools/kept.gd --kept
++* tools/lockdown.gd --lockdown, tools/perimeter.gd --perimeter, tools/rungseven.gd --rungseven
++* tools/shootout.gd --shootout, tools/spike.gd --spike, tools/step_cost.gd --stepcost
++* Supporting tools include tools/step_systems.gd, tools/make_beam_sound.py and tools/make_lockon_sound.py.
+```
+
 Next — red_crowd_cap.md.
