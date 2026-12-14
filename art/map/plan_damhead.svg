@@ -483,7 +483,7 @@
 <line x1="1476.0" y1="245.6" x2="1476.0" y2="288.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1476.0" cy="288.0" r="4" fill="none" stroke="#a88a2a"/>
 <line x1="1524.0" y1="245.6" x2="1524.0" y2="288.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1524.0" cy="288.0" r="4" fill="none" stroke="#a88a2a"/>
 <ellipse cx="1500.0" cy="324.0" rx="18.0" ry="10.0" fill="#a9cfe0" stroke="#2f8fb5"/>
-<line x1="1500.0" y1="354.4" x2="1500.0" y2="180.0" stroke="#a88a2a" stroke-width="1.4"/>
+<line x1="1500.0" y1="245.6" x2="1500.0" y2="180.0" stroke="#a88a2a" stroke-width="1.4"/>
 <rect x="1632.0" y="245.6" width="136.0" height="108.8" rx="20.0" fill="#d6b23a" fill-opacity="0.3" stroke="#a88a2a" stroke-width="1.4"/>
 <line x1="1676.0" y1="245.6" x2="1676.0" y2="288.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1676.0" cy="288.0" r="4" fill="none" stroke="#a88a2a"/>
 <line x1="1724.0" y1="245.6" x2="1724.0" y2="288.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1724.0" cy="288.0" r="4" fill="none" stroke="#a88a2a"/>
@@ -498,7 +498,7 @@
 <line x1="1476.0" y1="445.6" x2="1476.0" y2="488.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1476.0" cy="488.0" r="4" fill="none" stroke="#a88a2a"/>
 <line x1="1524.0" y1="445.6" x2="1524.0" y2="488.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1524.0" cy="488.0" r="4" fill="none" stroke="#a88a2a"/>
 <ellipse cx="1500.0" cy="524.0" rx="18.0" ry="10.0" fill="#a9cfe0" stroke="#2f8fb5"/>
-<line x1="1500.0" y1="554.4" x2="1500.0" y2="180.0" stroke="#a88a2a" stroke-width="1.4"/>
+<line x1="1432.0" y1="500.0" x2="1180.0" y2="500.0" stroke="#a88a2a" stroke-width="1.4"/>
 <rect x="1632.0" y="445.6" width="136.0" height="108.8" rx="20.0" fill="#d6b23a" fill-opacity="0.3" stroke="#a88a2a" stroke-width="1.4"/>
 <line x1="1676.0" y1="445.6" x2="1676.0" y2="488.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1676.0" cy="488.0" r="4" fill="none" stroke="#a88a2a"/>
 <line x1="1724.0" y1="445.6" x2="1724.0" y2="488.0" stroke="#a88a2a" stroke-width="1.2"/><circle cx="1724.0" cy="488.0" r="4" fill="none" stroke="#a88a2a"/>

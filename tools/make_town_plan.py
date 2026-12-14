@@ -56,7 +56,8 @@ AREA = {
 TOWNS = {
     "damhead_area": AREA,
     "oxgate": {
-        "title": "Oxgate on the river, draft 1 (not signed off): laid out as the model city grew, era by era",
+        "title": "Oxgate on the river, draft 2 (not signed off): laid out as the model city grew, era by era",
+        "mile_x": [-3250, -1650, -50, 1550, 3150], "mile_z": [6350, 7950, 9550],
         "box": [-4400, 5400, 2800, 10400],
         "scale": 0.19,
         "lake": None,
@@ -98,6 +99,23 @@ TOWNS = {
                                              "was shaped), the same company's soda side: furnaces and a bottling hall by the river and the rail south of downtown, a "
                                              "warehouse of empty bottles, a loading dock for trucks",
              "rect": [-1500, 8300, -1150, 8750]},
+            {"n": 19, "kind": "homes", "what": "The Victorian quarter south-east of downtown: the old money's big brick and frame houses "
+                                             "with turrets and deep porches, brick streets, now half of them flats and student rentals",
+             "rect": [-900, 8000, -280, 8280]},
+            {"n": 20, "kind": "homes", "what": "The north end: small bungalows and narrow houses for the mills' and the yards' workers, "
+                                             "corner bars and a church on every few blocks",
+             "rect": [-1450, 6000, -250, 6560]},
+            {"n": 21, "kind": "homes", "what": "The east side beyond the interstate: newer subdivisions, each with one entrance, a loop "
+                                             "street, cul-de-sacs and a pond; apartment complexes near the exit",
+             "neighbourhoods": [[1000, 7300], [1700, 7300], [2300, 7300], [1000, 8600], [1700, 8600], [2300, 8600],
+                                [1000, 9150], [1700, 9150]], "at": [800, 7100]},
+            {"n": 22, "kind": "homes", "what": "Apartment complexes between the strip and the interstate, by the mall",
+             "rect": [120, 8700, 330, 9300]},
+            {"n": 23, "kind": "homes", "what": "The south side: ranch houses on curving streets, grown out from the first subdivisions",
+             "rect": [-1100, 9300, -250, 9900]},
+            {"n": 24, "kind": "farm", "what": "Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every "
+                                             "half mile, the fields between",
+             "circles": [[-3250, 6900, 18], [-3250, 8700, 18], [-2400, 6350, 18], [-50, 5700, 18], [1550, 6000, 18], [-2400, 9550, 18]]},
             {"n": 18, "kind": "civic", "what": "Beepis's head offices on the main street, its free museum and factory tour, and its name "
                                              "on the park, the ballfield and the hospital wing",
              "rect": [-1150, 7900, -1000, 8000]},
@@ -409,9 +427,12 @@ def main():
                 for (dx, dz) in [(-60, 0), (60, 0)]:                       # cul-de-sacs off the loop
                     out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.2"/><circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="#a88a2a"/>' % (X(cx + dx), Z(cz - r * 0.8), X(cx + dx), Z(cz - 30), X(cx + dx), Z(cz - 30)))
                 out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#a9cfe0" stroke="#2f8fb5"/>' % (X(cx), Z(cz + 60), 45 * S, 25 * S))
-                ex = 7950 if cx < 8500 else (9550 if cx > 9000 else None)    # the entrance, off the nearer mile road
+                roads_x, roads_z = town.get("mile_x", [7950, 9550]), town.get("mile_z", [-4850, -6450])
+                nx = min(roads_x, key=lambda v: abs(v - cx))
+                nz = min(roads_z, key=lambda v: abs(v - cz))
+                ex = nx if abs(nx - cx) <= abs(nz - cz) else None             # the entrance, off the nearer mile road
                 if ex is None:
-                    out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx), Z(cz + r * 0.8), X(cx), Z(-4850 if cz > -5650 else -6450)))
+                    out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx), Z(cz + (r * 0.8 if nz > cz else -r * 0.8)), X(cx), Z(nz)))
                 else:
                     out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx - r if ex < cx else cx + r), Z(cz), X(ex), Z(cz)))
             lx, lz = X(p["at"][0]), Z(p["at"][1])

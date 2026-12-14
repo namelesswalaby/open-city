@@ -41,6 +41,17 @@ Laid out as the model city grew, each era where it would have been built, on the
 17. **The glass and bottling works**, after the first model city, where a famous soda bottle was shaped: furnaces and a bottling hall by the river and the rail south of downtown.
 18. **The company's offices** on the main street, its free museum and factory tour, its name on the park, the ballfield and the hospital wing.
 
+**Where people live** (draft 2; walaby, 2026-12-14: "this is a good start. but we need some residences"), every era of the town's growth:
+
+19. **The Victorian quarter** south-east of downtown: the old money's big brick and frame houses with turrets and deep porches, brick streets, half of them flats and student rentals now.
+20. **The north end**: small bungalows and narrow houses for the mills' and the yards' workers, a corner bar and a church every few blocks.
+21. **The east side** beyond the interstate: newer subdivisions, each with one entrance off a mile road, a loop street, cul-de-sacs and a pond; apartment complexes near the exit.
+22. **Apartment complexes** between the strip and the interstate, by the mall.
+23. **The south side**: ranch houses on curving streets, grown out from the first subdivisions.
+24. **Farmsteads** on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between.
+
+With the older neighbourhoods north of downtown (10), the company houses by the works (7), the postwar subdivisions (12) and the village on the west bank (14), every kind of house the model cities have is placed.
+
 **One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity, can we call it Beepis"). Beepis makes the cereal and the soda, and bottles it in its own glass: one company owns the town, the grain elevator (6) that feeds its mills, the workers' houses (7) by its fence, the offices on the main street (18), and its name on the park, the ballfield and the hospital wing.
 
 ChatGPT's research details (the missing storefront left as a car park, the grocer between narrow brick shops, the scale house's gravel turn-in, the lodging house over the shops) go into the detail drawings of each district.
