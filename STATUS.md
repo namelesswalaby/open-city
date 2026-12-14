@@ -1,8 +1,8 @@
-Written 2026-12-14 12:46 by `tools/manage.py` from `origin/main` (f240a5c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 12:48 by `tools/manage.py` from `origin/main` (6067875), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 12:46
+ROUNDS: 1 at 2026-12-14 12:48
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 12:46
 ## Who is doing what
 
 - **Mac** · Bea · (play fault: the host's step downtown) The fly-bys ask about the weather and their hold every step ... · since 12:35
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3355 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6860 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3357 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6862 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -137,29 +137,29 @@ ROUNDS: 1 at 2026-12-14 12:46
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $3.89
-- In all: $3.89, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $4.18
+- In all: $4.18, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 32.0% used (last reading 2026-12-14 12:34); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.3% ($3.89); rate 0.711% a dollar, measured from 10 readings.
+- Weekly, all models: about 32.0% used (last reading 2026-12-14 12:47); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.3% ($4.18); rate 0.693% a dollar, measured from 11 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Pace, all models: 32.0% of the week spent at 22.5% of it gone; at this pace the week ends at 40%.
 - Pace, Fable: 0.0% of the week spent at 22.5% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:34", "rate": 0.7105, "share": 11.79, "source": "measured from 10 readings", "spent": 2.26, "start_week": 29.74, "usd_today": 3.89, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:47", "rate": 0.693, "share": 11.79, "source": "measured from 11 readings", "spent": 2.26, "start_week": 29.74, "usd_today": 4.18, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:45)
+## Process (today since 00:00, measured to the newest commit, 12:47)
 
-- **Mac**: 115 min idle with an item it may take in the queue, of 766 min watched (longest 103 min, from 09:09); 592 min idle in all
+- **Mac**: 115 min idle with an item it may take in the queue, of 768 min watched (longest 103 min, from 09:09); 592 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 68 min unclaimed, **69 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 70 min unclaimed, **71 min of them next for a free slot**
 
-Sessions that ended without a landed entry (10 of 10 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (11 of 11 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -171,10 +171,11 @@ Sessions that ended without a landed entry (10 of 10 builder and architect sessi
 - Mac, 12:25-12:27, builder: The finishing session adds the next item
 - Mac, 12:29-12:31, builder: `land`: the check's two halves write "no colour" differently
 - Mac, 12:32-12:34, builder: Land ChatGPT's diagnoses, one red at a time
+- Mac, 12:35-12:47, builder: (play fault: the host's step downtown) The fly-bys ask about the weather and ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $3.89 over 9 landed Iteration entries: $0.43 each, of which builders and architects $0.43 each
+- The Mac: $4.18 over 9 landed Iteration entries: $0.46 each, of which builders and architects $0.46 each
 - The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
