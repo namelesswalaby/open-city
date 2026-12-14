@@ -48,9 +48,10 @@ The arcology is called **The Branches**: "oh, we live at the branches. we just c
   the Branches for it. It is not held at the tower.
 
 Open, for walaby: what each ring is for; how tall; whether a player can become a resident through the
-office (the homes system already gives a player one home at a time). Claude's
-note: Downtime, the cabinet that plays "Idle Process" on the radio, could be a retired maintenance unit from
-the ground level.
+office (the homes system already gives a player one home at a time). Downtime,
+the cabinet that plays "Idle Process" on the radio, was the first AI to help manage the Branches' construction
+(walaby, 2026-12-14); it was retired when the builders moved to several smaller systems, because its compute
+was far more than the job needed (`staging/gemini/design_downtime.md`).
 
 The layout (Claude's suggestion; walaby, 2026-12-14: "yeah that makes logistical sense and appealing for me
 to live there"): every ring carries the same everyday things (a clinic, a

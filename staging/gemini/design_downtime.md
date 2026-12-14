@@ -10,7 +10,9 @@
 
 ## Why it is here (Star Trek V)
 
-**Who built it**: Moot Television's night transmitter engineer, Gareth Pym, assembled Downtime in 2023 inside a retired 2014 Merrock Telemetry steel rack salvaged when the Works Board replaced its river-pump monitors along the Sedge. Its primary job is dull and statutory: holding the Lowside civil flood-alert cut-in relay, logging carrier drift on Moot's roof mast, and running the dead-air watchdog for the auxiliary FM exciter that carries Claude Radio (103.5).
+**What it was first** (walaby, 2026-12-14): Downtime was the first AI to help manage the construction of **The Branches**, the forest-roofed arcology south of Lake Road (`art/map/README.md`). As the build went on, the Branches chose several smaller systems over one big one: Downtime's compute was far more than the job needed, so much that it was unnecessary, and the spare capacity is what led him to start writing tunes like *"Idle Process"*. When the smaller systems took over, he was retired.
+
+**How he came to Moot**: Moot Television's night transmitter engineer, Gareth Pym, took the retired unit off the Branches' surplus list and rehoused it in a retired 2014 Merrock Telemetry steel rack, salvaged when the Works Board replaced its river-pump monitors along the Sedge. His job now is dull and statutory: holding the Lowside civil flood-alert cut-in relay, logging carrier drift on Moot's roof mast, and running the dead-air watchdog for the auxiliary FM exciter that carries Claude Radio (103.5). A mind that once ran the building of a tower uses a sliver of itself for that, and fills the rest with music.
 
 **Who keeps it running**: Moot's two-person transmitter crew (`broadcast_tech` by day, `night_engineer` overnight) vacuum the bottom louver filter on the first Tuesday of every month, swap noisy cooling fans out of a milk crate of surplus parts, and leave the cabinet bolted in the open portico alcove where the stone draught cools it for free. It draws power off the studio's uninterruptible battery bank — the same protected circuit that keeps the flood-alert relay alive if the city grid drops.
 
