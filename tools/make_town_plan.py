@@ -357,12 +357,18 @@ TOWNS = {
     },
 }
 
+USE_COLOUR = {"shops": "#b0553a", "office": "#6b4a8a", "civic": "#8e5a9b", "church": "#5b6fae", "hotel": "#c0703a",
+              "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a"}
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
           "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 
 
 def main():
     name = (sys.argv[1:] or ["damhead"])[0]
+    if name == "oxgate_downtown":                  # a detail drawing: its layout is built by its own file
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plan_oxgate_downtown
+        TOWNS[name] = plan_oxgate_downtown.town()
     town = TOWNS[name]
     m = json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))
     cell = float(m["cell_size"])
@@ -442,6 +448,33 @@ def main():
     if town.get("new_river"):
         shown["river"] = True
         out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in town["new_river"]["run"]), town["new_river"]["w"] * S))
+    # PROPOSED, a detail drawing: the riverside park, streets and alleys at their widths, the green, parking, buildings.
+    det = town.get("detail")
+    if det:
+        out.append('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+                   '<line x1="0" y1="0" x2="0" y2="6" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs>')
+        out.append('<polygon points="%s" fill="%s" fill-opacity="0.45"/>' % (" ".join(xy(*q) for q in det["park"]), COLOUR["park"]))
+        for s_ in sorted(det["streets"], key=lambda t: t["kind"] != "alley"):
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="butt"/>'
+                       % (" ".join(xy(*q) for q in s_["line"]), "#e6e1d3" if s_["kind"] == "alley" else "#cdc7b8", s_["w"] * S))
+        out.append('<polygon points="%s" fill="%s" fill-opacity="0.75"/>' % (" ".join(xy(*q) for q in det["green"]), COLOUR["park"]))
+        for l_ in det["lots"]:
+            out.append('<polygon points="%s" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>' % " ".join(xy(*q) for q in l_["poly"]))
+        for b_ in det["buildings"]:
+            op = min(0.35 + 0.13 * b_["storeys"], 1.0)
+            out.append('<polygon points="%s" fill="%s" fill-opacity="%.2f" stroke="#3a2e26" stroke-width="0.5"/>'
+                       % (" ".join(xy(*q) for q in b_["poly"]), USE_COLOUR[b_["use"]], op))
+        for rail in town.get("rails", []):
+            out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-width="5"/><polyline points="%s" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5"/>'
+                       % ((" ".join(xy(*q) for q in rail),) * 2))
+        if town.get("subway"):
+            sx_, sz_ = town["subway"]
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" stroke-width="2.5" stroke-dasharray="4 2"/>'
+                       % (X(sx_ - 12), Z(sz_ - 16), 24 * S, 32 * S, COLOUR["road"]))
+        for (nx_, nz_, nm) in town.get("names", []):
+            vert = any(abs(s_["line"][0][0] - nx_) < 1 and s_["line"][0][0] == s_["line"][-1][0] for s_ in det["streets"] if s_["name"] == nm)
+            out.append('<text x="%.1f" y="%.1f" font-size="10" fill="#3b3b3b" font-style="italic"%s>%s</text>'
+                       % (X(nx_) + (3 if vert else 4), Z(nz_) - (0 if vert else -3.5), ' transform="rotate(-90 %.1f %.1f)"' % (X(nx_) + 3, Z(nz_)) if vert else "", nm))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
         if isinstance(c, dict) and "at" in c:
@@ -500,9 +533,10 @@ def main():
     # PROPOSED.
     for p in town["proposed"]:
         col = COLOUR[p["kind"]]
+        lx = lz = None
         for path in p.get("paths", []):
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="3 3"/>' % (" ".join(xy(*q) for q in path), COLOUR["trail"]))
-        if p["n"] == 19:                                   # the street round the park
+        if p["n"] == 19 and "rect" in p:                   # the street round the park (Damhead centre)
             x0, z0, x1, z1 = p["rect"]
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#666" stroke-width="2" rx="6"/>' % (X(x0 - 25), Z(z0 - 25), (x1 - x0 + 50) * S, (z1 - z0 + 50) * S))
         if p.get("decor") == "grid":
@@ -598,6 +632,8 @@ def main():
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%s" stroke-linecap="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, wdt, dash))
             q = p.get("label_at") or p["line"][len(p["line"]) // 2]   # a line's number sits on the line, inside the frame
             lx, lz = X(q[0]) + 8, Z(q[1]) + 4
+        if "label" in p:                                  # a detail drawing's number sits on its building
+            lx, lz = X(p["label"][0]), Z(p["label"][1]) + 4
         out.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx, lz - 4, col, lx, lz, p["n"]))
     for (nx2, nz2, words) in town.get("notes", []):
         out.append('<text x="%.1f" y="%.1f" font-size="12" font-weight="bold" stroke="#f4f1e8" stroke-width="4" paint-order="stroke" fill="#222">%s</text>' % (X(nx2), Z(nz2), words))
@@ -636,6 +672,14 @@ def main():
                 row = ""
             row += wd + " "
         out.append('<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 8, yy, row))
+        yy += 20
+    if town.get("uses"):
+        for (u, words) in town["uses"]:
+            sw = ('<rect x="%.1f" y="%d" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/>' % (lx, yy - 9)) if u == "parking" else \
+                 ('<rect x="%.1f" y="%d" width="16" height="10" fill="%s" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/>' % (lx, yy - 9, USE_COLOUR[u]))
+            out.append(sw + '<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 22, yy, words))
+            yy += 16
+        out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 2"/><text x="%.1f" y="%d" font-size="10">The subway: Mill Street under the second railroad</text>' % (lx, yy - 9, COLOUR["road"], lx + 22, yy))
         yy += 20
     if town.get("marks"):
         out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c33b3b" stroke-width="4"/><text x="%.1f" y="%d" font-size="10">A level crossing: a train here stops the street</text>' % (lx, yy - 4, lx + 16, yy - 4, lx + 22, yy))

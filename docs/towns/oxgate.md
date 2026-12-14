@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, are not begun, and nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown is the first, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -90,6 +90,30 @@ Numbered as in the drawing:
 38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; and the viaduct's span over the first railroad
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town
+
+## Detail drawing 1: downtown (item 6), not signed off
+
+`art/map/plan_oxgate_downtown.svg`, drawn by `python tools/make_town_plan.py oxgate_downtown` from the layout in `tools/plan_oxgate_downtown.py`; `python tools/plan_oxgate_downtown.py` runs its checks. The drawing has its own numbers, 1 to 24, which refer back to the plan's.
+
+- **The grid is the map's own.** Streets run on the edges of the map's 100 m squares, so every downtown block is one square. From the river: Water Street (the mile road already there), First to Fifth Streets, Mill Street; from the north: Depot, Elm, Cherry, Main (the national road, already there), Court, Walnut, Poplar. Main is 24 m from building to building, the others 18 m.
+- **An alley down the middle of every block**, 6.2 m wide (a fire lane's 20 ft, IFC 503.2.1): deliveries, bins, the back stairs to the flats. Lots front the streets either side, about 38 m deep; shops leave an 8 m yard on the alley, Main's run back to it.
+- **Main Street** is an unbroken wall of two- to four-storey fronts from Water Street to the tracks, shops below, flats above, 7.5 to 18 m wide each.
+- **The courthouse green** is the block south of Main between Fourth and Fifth. Shops face it on all four sides: Main's on the north, Court Street's on the south, and on Fourth and Fifth the corner lots are turned so their doors open on the green. The bank (ten storeys) and Beepis's head offices stand on Main at its two north corners.
+- **Market Road stays.** The map already has a road (`farm_town_link`) from the old village straight to the corner of Water and Main, and draft 6 did not draw it. It is kept as the farmers' road from the landing to the market, older than the grid, so it cuts the north-west blocks on a slant and their corners are wedge-shaped buildings. North of downtown it runs through the cereal works (item 10): **the works' detail drawing has to give it a way through or a bridge**.
+- **Civic buildings**: city hall and the post office each on a block of their own with a lawn; the library on the Market Road block; the county building and jail across Court Street from the courthouse; the fire house on Walnut at Fourth; churches on back-street corners; the movie palace on Main; the newspaper and the hotel east of Mill Street by the station.
+- **The freight row** between the second railroad and Depot Street: the old cereal warehouse (flats now), a brewery, the farm co-op's store off Market Road, the freight house; a team-track lane behind them along the railroad's land. The union station's door is at the end of Depot Street, the hotel's facing it.
+- **Parking**: 23% of the built land, whole blocks and back halves on Elm, Cherry, Court and Walnut; none on Main and none facing the green.
+
+**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off):
+
+- Mill Street (36) and the subway (17) move 50 m west, to x -7450, the square's edge, so Mill Street is one of downtown's streets. It ends at Walnut, where the first railroad comes too near.
+- The green moves 50 m west and south: draft 6 drew it across Main. It is now a whole block south of Main.
+- Two more level crossings: Elm Street over the first railroad, to the university; and Market Road over the second, which is on the map already. Neither cuts a part of town off, because each part still has the ways out the stopped-train trace found.
+- Beepis's offices (13) are on Main between Fifth and Mill, facing the green's north-east corner, not by the tracks.
+
+**Checked by script** (`PLAN_DOWNTOWN: PASS`): Water Street, Main and Market Road lie where `region.json` has them; none of the map's blocks stand there today; no building or lot is in a street, alley or road, and none overlaps another; every building is 20 m clear of both railroads' centre lines; everything, the riverside park included, is 20 m back from the river's bank; every building has a street front, not an alley; every building's corners are within 45.7 m (150 ft, IFC 503.1.1) of a street or alley kerb; parking is 20 to 30% of the built land, none of it on Main or facing the green; every street crossing a railroad at grade is marked, and Mill Street goes under; all 24 numbers are on the map and in the legend, in order. Each check was shown to fail once, when the rule it guards was broken: the first run caught alleys through whole blocks, lots with no street to front, the station, the newspaper and two warehouses too far from a fire lane, and parking at 19%.
+
+**Not covered**: the 150 ft rule is measured in a straight line, where the code measures along the way a firefighter walks; building heights are only the drawing's shading; the riverside park's bandshell and boat ramp are not drawn yet; nothing here has been driven or walked in the game.
 
 ## How the plan got here: drafts 1 to 5, at the old river site
 
