@@ -38,4 +38,49 @@ No. tools/sound_files.py:47,61,202 separates unused files, maker attribution and
 
 Diagnostic only. No invented attribution or deletion. Resolve sources from original imports, then regenerate credits and verify every reference.
 
+## Proved
+
+Tested at `969cbad0` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Refuted as a sufficient fix.** The candidate failed. Reporting missing makers cannot supply absent credits. Keep the inventory failing until each source has verifiable attribution. Do not invent a maker or silently remove the orphan.
+
+**candidate · FAIL · 0.42 s**
+
+```text
+$ python3 tools/sound_files.py
+  FAULT F2 orphan: mods/base/sounds/siren_containment.wav is named by no data file or script (give it a use, delete it, or put it in KEPT with why)
+  FAULT F3 no maker: mods/base/sounds/armored_diesel.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no maker: mods/base/sounds/inboard_v8.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no maker: mods/base/sounds/place_river_wharf.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+Maker needed F3 no maker: mods/base/sounds/tiller_skiff.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+Maker needed F3 no maker: mods/base/sounds/vtol_ducted.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+SOUND_FILES: FAIL
+```
+
+**original · FAIL · 0.39 s**
+
+```text
+$ python3 tools/sound_files.py
+  FAULT F2 orphan: mods/base/sounds/siren_containment.wav is named by no data file or script (give it a use, delete it, or put it in KEPT with why)
+  FAULT F3 no maker: mods/base/sounds/armored_diesel.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no maker: mods/base/sounds/inboard_v8.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no maker: mods/base/sounds/place_river_wharf.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no maker: mods/base/sounds/vtol_ducted.wav; no tools/make_*.py names it (add it to MAKERS, or credit its maker)
+  FAULT F3 no credit: mods/base/sounds/beam_hum.wav has no line in docs/credits.md (run python3 tools/sound_files.py --write)
+SOUND_FILES: FAIL
+```
+
+Trial diff
+
+```diff
+--- a/tools/sound_files.py
++++ b/tools/sound_files.py
+@@ -206,2 +206,5 @@
+           % (len(disk), named, len(have_by), len(KEPT), len(notes), len(faults)))
++    for issue in faults:
++        if "no maker" in str(issue):
++            print("Maker needed", issue)
+     print("SOUND_FILES: %s" % ("FAIL" if faults else "PASS"))
+```
+
 Next — red_squarejoins.md.
