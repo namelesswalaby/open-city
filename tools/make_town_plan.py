@@ -358,17 +358,19 @@ TOWNS = {
 }
 
 USE_COLOUR = {"shops": "#b0553a", "office": "#6b4a8a", "civic": "#8e5a9b", "church": "#5b6fae", "hotel": "#c0703a",
-              "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a"}
+              "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a", "mill": "#9a4a2a",
+              "silo": "#b8b0a0", "dark": "#4a4a4a"}
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
           "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 
 
 def main():
     name = (sys.argv[1:] or ["damhead"])[0]
-    if name == "oxgate_downtown":                  # a detail drawing: its layout is built by its own file
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import plan_oxgate_downtown
-        TOWNS[name] = plan_oxgate_downtown.town()
+    here = os.path.dirname(os.path.abspath(__file__))
+    if name not in TOWNS and os.path.exists(os.path.join(here, "plan_%s.py" % name)):   # a detail drawing: its layout is its own file
+        import importlib
+        sys.path.insert(0, here)
+        TOWNS[name] = importlib.import_module("plan_%s" % name).town()
     town = TOWNS[name]
     m = json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))
     cell = float(m["cell_size"])
@@ -453,17 +455,22 @@ def main():
     if det:
         out.append('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
                    '<line x1="0" y1="0" x2="0" y2="6" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs>')
-        out.append('<polygon points="%s" fill="%s" fill-opacity="0.45"/>' % (" ".join(xy(*q) for q in det["park"]), COLOUR["park"]))
-        for s_ in sorted(det["streets"], key=lambda t: t["kind"] != "alley"):
+        if det.get("park"):
+            out.append('<polygon points="%s" fill="%s" fill-opacity="0.45"/>' % (" ".join(xy(*q) for q in det["park"]), COLOUR["park"]))
+        for s_ in sorted(det["streets"], key=lambda t: t["kind"] not in ("alley", "works")):
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="butt"/>'
-                       % (" ".join(xy(*q) for q in s_["line"]), "#e6e1d3" if s_["kind"] == "alley" else "#cdc7b8", s_["w"] * S))
-        out.append('<polygon points="%s" fill="%s" fill-opacity="0.75"/>' % (" ".join(xy(*q) for q in det["green"]), COLOUR["park"]))
+                       % (" ".join(xy(*q) for q in s_["line"]), "#e6e1d3" if s_["kind"] in ("alley", "works") else "#cdc7b8", s_["w"] * S))
+        if det.get("green"):
+            out.append('<polygon points="%s" fill="%s" fill-opacity="0.75"/>' % (" ".join(xy(*q) for q in det["green"]), COLOUR["park"]))
         for l_ in det["lots"]:
             out.append('<polygon points="%s" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>' % " ".join(xy(*q) for q in l_["poly"]))
         for b_ in det["buildings"]:
             op = min(0.35 + 0.13 * b_["storeys"], 1.0)
             out.append('<polygon points="%s" fill="%s" fill-opacity="%.2f" stroke="#3a2e26" stroke-width="0.5"/>'
                        % (" ".join(xy(*q) for q in b_["poly"]), USE_COLOUR[b_["use"]], op))
+        for cv in det.get("conveyors", []):              # conveyor bridges and pipes over a road
+            out.append('<polyline points="%s" fill="none" stroke="#3a2e26" stroke-width="4"/><polyline points="%s" fill="none" stroke="#e8c070" stroke-width="2"/>'
+                       % ((" ".join(xy(*q) for q in cv),) * 2))
         for rail in town.get("rails", []):
             out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-width="5"/><polyline points="%s" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5"/>'
                        % ((" ".join(xy(*q) for q in rail),) * 2))

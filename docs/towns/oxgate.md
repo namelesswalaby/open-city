@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works are the second, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -114,6 +114,21 @@ Numbered as in the drawing:
 **Checked by script** (`PLAN_DOWNTOWN: PASS`): Water Street, Main and Market Road lie where `region.json` has them; none of the map's blocks stand there today; no building or lot is in a street, alley or road, and none overlaps another; every building is 20 m clear of both railroads' centre lines; everything, the riverside park included, is 20 m back from the river's bank; every building has a street front, not an alley; every building's corners are within 45.7 m (150 ft, IFC 503.1.1) of a street or alley kerb; parking is 20 to 30% of the built land, none of it on Main or facing the green; every street crossing a railroad at grade is marked, and Mill Street goes under; all 24 numbers are on the map and in the legend, in order. Each check was shown to fail once, when the rule it guards was broken: the first run caught alleys through whole blocks, lots with no street to front, the station, the newspaper and two warehouses too far from a fire lane, and parking at 19%.
 
 **Not covered**: the 150 ft rule is measured in a straight line, where the code measures along the way a firefighter walks; building heights are only the drawing's shading; the riverside park's bandshell and boat ramp are not drawn yet; nothing here has been driven or walked in the game.
+
+## Detail drawing 2: the cereal works (items 10 and 11), not signed off
+
+`art/map/plan_oxgate_works.svg`, drawn by `python tools/make_town_plan.py oxgate_works` from `tools/plan_oxgate_works.py`; `python tools/plan_oxgate_works.py` runs its checks. Its numbers, 1 to 20, are its own.
+
+- **Where**: from Water Street to Mill Street's far side, from Oat Street (a new street on a square's edge, z 7050, the north side's houses across it) to the second railroad.
+- **Two public roads run through and stay public.** Mill Street (36), from the north side to the subway and downtown. Market Road, the diagonal already on the map that downtown's drawing found crossing the works: the works grew up on both sides of the farmers' road, and Mill Street and Market Road meet at the works' gate. The works cross them by a conveyor bridge over Market Road (mills to packing) and a steam pipe over Mill Street (from the boiler house).
+- **Grain in by rail, cereal out by truck.** A siding leaves the second railroad west of the Market Road crossing and runs into a receiving shed by Water Street, beside the grain bins. The mills (six storeys), the ovens' hall along the railroad, and the packaging hall in the wedge between Market Road and Mill Street follow in that order. The finished-goods warehouse's docks open on a truck court whose gate is on Water Street, the mile road, so no lorry needs a side street or the subway.
+- **The old mill wing (11)** is two rows of long mills along Oat Street, dark, with the works' lane between them.
+- **Beyond Mill Street**: the boiler house and the smokestack, the water tower, the church that would not sell (older than the works), a used car lot across from the gate, and staff parking on both sides of Market Road.
+- **The works' own roads**, gated: the yard road from Water Street to the gate, the lane between the old mills, a cross road through the plant, and one behind the church. All are 6.2 m, a fire lane's 20 ft.
+
+**Checked by script** (`PLAN_WORKS: PASS`): Water Street and Market Road lie where `region.json` has them; none of the map's blocks stand there today; no building or lot is in a public road or a works road, and none overlaps another; every building is 20 m clear of both railroads' main lines (the first's leg north of the station included), the receiving shed alone standing over the siding; the siding crosses no road; everything is 20 m back from the bank; every building's corners are within 45.7 m of a road or works road; the truck court opens on Water Street and the warehouse's docks on the court; the level crossings are Water Street's and Market Road's over the second railroad, at the same points as in downtown's drawing; all 20 numbers are on the map and in the legend. Each check was shown to fail once: the first run caught the receiving shed 13 m from the main line, the truck court in a works road, and the ovens, the bins and the boiler house too far from a fire lane; a test run with the siding through the bins, the truck court moved off Water Street, and Mill Street crossing the railroad at grade failed the other three.
+
+**Not covered**: the conveyor bridge's and the subway's clearance over the road (4.3 m for a lorry) is a number for the block, not checked here; the smokestack and water tower are drawn only as small footprints; the draft 6 drawing is not changed by this one (the works stay inside draft 6's rectangle, apart from Oat Street).
 
 ## How the plan got here: drafts 1 to 5, at the old river site
 
