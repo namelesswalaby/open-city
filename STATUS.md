@@ -1,9 +1,9 @@
-Written 2026-12-14 10:01 by `tools/manage.py` from `origin/main` (a214a8d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 10:11 by `tools/manage.py` from `origin/main` (0085bdd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 10:01
-- **Mac idle 52 min with an item it may take** (Lead notification when a job lands) · since 09:09 · Claudia's · fallback: said to walaby under Needs walaby · at 11:09
+ROUNDS: 2 at 2026-12-14 10:11
+- **Mac idle 62 min with an item it may take** (Lead notification when a job lands) · since 09:09 · Claudia's · fallback: said to walaby under Needs walaby · at 11:09
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, bus, cartable ...) · since Iteration 669 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -58,12 +58,12 @@ ROUNDS: 2 at 2026-12-14 10:01
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3190 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6695 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3200 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6705 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 52 min** · idle since 09:08 (its last session ended)
+- **Mac**: **idle 62 min** · idle since 09:08 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (by hand) Lead notification when a job lands — Mac tooling lane.
 
@@ -136,19 +136,19 @@ ROUNDS: 2 at 2026-12-14 10:01
 
 - Weekly, all models: about 30.0% used (last reading 2026-12-14 09:08); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($1.48); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 30.0% of the week spent at 20.9% of it gone; at this pace the week ends at 30%.
-- Pace, Fable: 0.0% of the week spent at 20.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 30.0% of the week spent at 21.0% of it gone; at this pace the week ends at 30%.
+- Pace, Fable: 0.0% of the week spent at 21.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 09:08", "rate": 0.1, "share": 11.76, "source": "a guess (roles.json)", "spent": 0.04, "start_week": 29.96, "usd_today": 1.48, "week": 30.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:51)
+## Process (today since 00:00, measured to the newest commit, 10:01)
 
-- **Mac**: 47 min idle with an item it may take in the queue, of 592 min watched (longest 43 min, from 09:09); 524 min idle in all
+- **Mac**: 57 min idle with an item it may take in the queue, of 602 min watched (longest 53 min, from 09:09); 534 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 4 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 492. Lead notification when a job lands (slot 1): queued 08:10, still waiting, 100 min unclaimed, **44 min of them next for a free slot**
+- Mac 492. Lead notification when a job lands (slot 1): queued 08:10, still waiting, 110 min unclaimed, **54 min of them next for a free slot**
 
 Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
 
