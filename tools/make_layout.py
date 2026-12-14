@@ -769,6 +769,11 @@ def svg():
     for d in DISTRICTS:
         x, y = [float(v) for v in xy(d["at"]).split(",")]
         out.append('<circle cx="%.1f" cy="%.1f" r="2" fill="#2C2C2A"/>' % (x, y))
+    # Future site only. Keep this overlay out of the playable region and transit data.
+    x, y = map(float, xy((4250, -2950)).split(","))
+    out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#A5D6A7" stroke="#14573B" stroke-dasharray="3 1"/>' % (x, y, 400 * s, 400 * s))
+    out.append(line([(4650, -2550), (5050, -2150)], "#14573B", 1))
+    out.append('<text x="%s" y="%s" font-size="9" fill="#14573B">Forest arcology (hold)</text>' % tuple(xy((5100, -1950)).split(",")))
     x, y = [float(v) for v in xy(TOWNS[0]["at"]).split(",")]
     out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-dasharray="5 4"/>' % (x, y, SIGHT * s))
     out.append(line([[EDGE[0] + 400, EDGE[3] - 400], [EDGE[0] + 2400, EDGE[3] - 400]], "#2C2C2A", 2))

@@ -68,6 +68,9 @@
 <circle cx="188.0" cy="232.0" r="2" fill="#2C2C2A"/>
 <circle cx="242.5" cy="202.5" r="2" fill="#2C2C2A"/>
 <circle cx="262.5" cy="297.5" r="2" fill="#2C2C2A"/>
+<rect x="356.2" y="186.2" width="10.0" height="10.0" fill="#A5D6A7" stroke="#14573B" stroke-dasharray="3 1"/>
+<polyline points="366.2,196.2 376.2,206.2" fill="none" stroke="#14573B" stroke-width="1" />
+<text x="377.5" y="211.2" font-size="9" fill="#14573B">Forest arcology (hold)</text>
 <circle cx="92.0" cy="95.0" r="87.5" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-dasharray="5 4"/>
 <polyline points="10.0,510.0 60.0,510.0" fill="none" stroke="#2C2C2A" stroke-width="2" />
 <text x="12" y="504" fill="#2C2C2A">2 km; the dashed circle is a pilot's sight; purple: metro; brown: the old highway</text>

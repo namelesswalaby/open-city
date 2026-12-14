@@ -10,6 +10,19 @@ motorways, the rivers, the towns and the districts are, in metres, x east and z 
 load it yet: `city.json` is still the game's map. This is its first stage: the ground, the
 rivers and the reservoir, and the roads. No blocks.
 
+## Forest arcology — future site hold
+
+Keep the 16 cells **x 43–46, z −29 to −26** open for a future vertical
+neighborhood with a forest and pond on its roof. The dashed green square on
+[the planning map](layout.svg) covers **x 4250–4650, z −2950 to −2550 m**,
+centered at **(4450, −2750)**. Leave the countryside as it is for now.
+
+The site sits south of Lake Road on the approach to Damhead. The country
+road to the north leaves room for access, and the proposed Lake Line passes
+northwest of the parcel. Recheck sightlines from the road and the roof toward
+downtown before settling on a height. This is a planning hold only. Revisit
+with walaby before developing or reassigning the site.
+
 ## Walaby's Road Stop, Exit 204
 
 The reserved parcel east of the motorway covers x 450–1450, z 5050–6250.
