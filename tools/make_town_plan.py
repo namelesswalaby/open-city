@@ -76,19 +76,31 @@ TOWNS = {
              "line": [[900, 5400], [200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700], [-1480, 10400]], "label_at": [-500, 6950]},
             {"n": 5, "kind": "rail", "what": "The union station and the rail yards",
              "circles": [[-870, 7470, 30]], "rect": [-650, 6950, -150, 7250]},
-            {"n": 6, "kind": "farm", "what": "Grain processing at the north end (the food plant of the second model city): silos taller "
-                                             "than anything in town, a scale house, a staff gate apart from the trucks' gate",
+            {"n": 6, "kind": "farm", "what": "The grain elevator that feeds the cereal works: silos taller than anything in town but "
+                                             "the smokestack, a scale house, a staff gate apart from the trucks' gate",
              "rect": [-150, 6650, 350, 6950]},
-            {"n": 7, "kind": "homes", "what": "The workers' houses, small and alike, facing the plant's long fence across one street",
+            {"n": 7, "kind": "homes", "what": "The company's workers' houses, small and alike, facing the works' long fence across one street",
              "rect": [-700, 6600, -200, 6900]},
             {"n": 8, "kind": "civic", "what": "1870 · The university, touching the old grid on its north-east side: brick halls, "
                                              "short streets, walks under old trees",
              "rect": [-850, 7550, -300, 7880]},
             {"n": 9, "kind": "retail", "what": "1900s · The second shopping corner, where several roads meet north of the centre: small "
                                               "shops in a ring, from the streetcar days",
-             "circles": [[-1150, 7150, 45]]},
+             "circles": [[-1100, 6800, 45]]},
             {"n": 10, "kind": "homes", "what": "The older neighbourhoods: porch houses on the grid, lawns, alleys, trees",
-             "rect": [-1450, 6650, -750, 7500]},
+             "rect": [-1450, 6600, -750, 7000]},
+            {"n": 16, "kind": "farm", "what": "THE CEREAL WORKS (after the second model city's cereal makers): the town's giant, on "
+                                             "the river and the rail just north of downtown; long brick mills, a water tower with the "
+                                             "company's name, a smokestack seen from everywhere, sidings into every building. On "
+                                             "baking days the whole downtown smells of toasted grain",
+             "rect": [-1480, 7050, -900, 7500]},
+            {"n": 17, "kind": "farm", "what": "THE GLASS AND BOTTLING WORKS (after the first model city, where a famous soda bottle was "
+                                             "shaped): furnaces and a bottling hall by the river and the rail south of downtown, a "
+                                             "warehouse of empty bottles, a loading dock for trucks",
+             "rect": [-1500, 8300, -1150, 8750]},
+            {"n": 18, "kind": "civic", "what": "The company's offices on the main street, its free museum and factory tour, and its name "
+                                             "on the park, the ballfield and the hospital wing",
+             "rect": [-1150, 7900, -1000, 8000]},
             {"n": 11, "kind": "retail", "what": "Postwar · The strip, on the north-south mile road: two lanes each way and a turn lane, "
                                                "tall signs, a driveway for every business; the mall at its south end",
              "rect": [-200, 7300, 100, 9400]},

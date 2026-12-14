@@ -37,6 +37,11 @@ Laid out as the model city grew, each era where it would have been built, on the
 13. **The interstate's interchange**: gas, motels and fast food at the exit.
 14. **The west bank**: bottomland fields and a levee, a small village where the bridge lands.
 15. **The old coke works' site**, cleared and fenced, waiting.
+16. **The cereal works**, the town's giant (walaby, 2026-12-14: "wheres the big industry tho, battle creek had cereal and terre haute was doing coca cola"): on the river and the rail just north of downtown, long brick mills, a water tower with the company's name, a smokestack seen from everywhere, sidings into every building. On baking days the whole downtown smells of toasted grain: people stopped noticing generations ago.
+17. **The glass and bottling works**, after the first model city, where a famous soda bottle was shaped: furnaces and a bottling hall by the river and the rail south of downtown.
+18. **The company's offices** on the main street, its free museum and factory tour, its name on the park, the ballfield and the hospital wing.
+
+The grain elevator (6) now feeds the cereal works, and the workers' houses (7) are the company's. The two companies need original names.
 
 ChatGPT's research details (the missing storefront left as a car park, the grocer between narrow brick shops, the scale house's gravel turn-in, the lodging house over the shops) go into the detail drawings of each district.
 
