@@ -213,7 +213,7 @@
 <line x1="247.0" y1="60.0" x2="263.0" y2="60.0" stroke="#fff" stroke-width="7"/><line x1="247.0" y1="60.0" x2="263.0" y2="60.0" stroke="#c33b3b" stroke-width="4"/>
 </g>
 <rect x="40" y="40" width="740.0" height="1025.0" fill="none" stroke="#222"/>
-<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's crossroads, detail drawing 6 (not signed off): the strip, the mall and the hospital</text>
+<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's crossroads, detail drawing 6 (signed off by walaby, 2026-12-14): the strip, the mall and the hospital</text>
 <text x="760.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="1083.0" x2="540.0" y2="1083.0" stroke="#222" stroke-width="3"/><text x="40" y="1095.0" font-size="10">500 m</text>
 <text x="800.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/oxgate.md)</text>
