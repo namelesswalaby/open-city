@@ -22,34 +22,47 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # numbered items: {"n", "what", "kind", ...shape}. Shapes: "rect": [x0, z0, x1, z1]; "circle": [x, z, r];
 # "line": [[x, z], ...]; "poly": [[x, z], ...] (a closed area); "circles", "polys": several of a kind;
 # "decor": "subdivision" draws streets and ponds inside its rect, as an illustration. Kinds colour them: civic, retail, homes, lake, park, road, trail.
+# Damhead's lake: a dammed creek valley, long and winding, with fingers up its side valleys (walaby, 2026-12-14:
+# Geist, not a round pond). Each arm is a centre line and a width in metres; the dam stays where it is.
+DAMHEAD_LAKE = [
+    {"w": 320, "run": [[6400, -5500], [6300, -5720], [6420, -5940], [6760, -6060], [7080, -5960], [7380, -6040],
+                       [7540, -6240], [7640, -6500], [7820, -6760], [7900, -6900]]},
+    {"w": 170, "run": [[6300, -5720], [6050, -5640], [5800, -5700], [5550, -5620]]},       # west finger
+    {"w": 150, "run": [[6420, -5940], [6380, -6200], [6460, -6420], [6400, -6650]]},       # north finger
+    {"w": 140, "run": [[7080, -5960], [7120, -5760], [7060, -5600]]},                      # south cove, toward the centre
+    {"w": 130, "run": [[7540, -6240], [7300, -6380], [7100, -6560]]},                      # north-west finger
+    {"w": 110, "run": [[6760, -6060], [6820, -6300], [6760, -6480]]},                      # a small cove
+]
+
 TOWNS = {
     "damhead": {
-        "title": "Damhead: plan, draft 2 (not signed off): a Midwest lake suburb",
+        "title": "Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir",
         "box": [5100, -6800, 9650, -4600],
+        "lake": DAMHEAD_LAKE,
         "proposed": [
-            {"n": 1, "kind": "road", "what": "A roundabout at every crossing of the mile roads, and where Lake Road arrives",
+            {"n": 1, "kind": "lake", "what": "The reservoir redrawn as a long, winding valley lake with fingers up the side valleys; "
+                                            "the dam stays (today's square-edged water is the dotted outline)",
+             "at": [6900, -6080]},
+            {"n": 2, "kind": "homes", "what": "Lake lots all along the shore, every finger and cove: private docks and boat lifts",
+             "at": [5700, -5560]},
+            {"n": 3, "kind": "road", "what": "A roundabout at every crossing of the mile roads, and where Lake Road arrives",
              "circles": [[7950, -4850, 22], [7950, -6450, 22], [9550, -4850, 22], [9550, -6450, 22]]},
-            {"n": 2, "kind": "civic", "what": "City centre: mid-rise shops and flats round a plaza and green, a performing arts hall, "
+            {"n": 4, "kind": "civic", "what": "City centre: mid-rise shops and flats round a plaza and green, a performing arts hall, "
                                               "parking garages; the old courthouse kept on its green as the county's seat",
-             "rect": [7650, -5450, 7930, -5050]},
-            {"n": 3, "kind": "trail", "what": "Rail-trail through the centre, on the old car line's bed, from the farmland to the marina",
+             "rect": [7650, -5450, 7930, -5050], "decor": "centre"},
+            {"n": 5, "kind": "trail", "what": "Rail-trail through the centre, on the old car line's bed, from the farmland to the marina",
              "line": [[7850, -4600], [7850, -5450], [7700, -5800], [7560, -5950]]},
-            {"n": 4, "kind": "homes", "what": "Lake homes all the way round the reservoir: private docks and boat lifts, little public shore",
-             "shore": True},
-            {"n": 5, "kind": "lake", "what": "Coves reaching into the land, each lined with homes (needs water drawn finer than 100 m)",
-             "polys": [[[6850, -5420], [6910, -5420], [6930, -5200], [6880, -5150], [6840, -5250]],
-                       [[7180, -5520], [7240, -5520], [7290, -5330], [7230, -5290], [7190, -5380]],
-                       [[7660, -5700], [7660, -5640], [7880, -5610], [7900, -5660], [7760, -5700]]]},
-            {"n": 6, "kind": "lake", "what": "Marina, lakeside restaurant and the one public beach (the Promenade's block today; the start)",
+            {"n": 6, "kind": "lake", "what": "Marina, lakeside restaurant and the one public beach (where players start)",
              "rect": [7400, -6150, 7650, -5900]},
-            {"n": 7, "kind": "homes", "what": "Subdivisions filling the mile square: winding streets, cul-de-sacs, retention ponds, "
-                                             "a stone entrance sign on each",
-             "rect": [8050, -6350, 9450, -5100], "decor": "subdivision"},
+            {"n": 7, "kind": "homes", "what": "Neighbourhoods filling the mile square, each with one entrance off the mile road, "
+                                             "a loop street, cul-de-sacs and a retention pond",
+             "neighbourhoods": [[8250, -6150], [8750, -6150], [9250, -6150], [8250, -5650], [8750, -5650], [9250, -5650],
+                                [8250, -5200], [8750, -5250]], "at": [8050, -6300]},
             {"n": 8, "kind": "retail", "what": "Lifestyle shopping centre and strip malls on the mile road, by the roundabout",
              "rect": [8000, -5040, 8500, -4880]},
             {"n": 9, "kind": "retail", "what": "Office park beside the arterial",
              "rect": [9000, -5050, 9450, -4880]},
-            {"n": 10, "kind": "park", "what": "Golf course and country club on the lake's south side",
+            {"n": 10, "kind": "park", "what": "Golf course and country club below the dam",
              "rect": [6500, -5300, 7300, -4900]},
             {"n": 11, "kind": "civic", "what": "A megachurch and its car park on the mile road",
              "rect": [8100, -6430, 8400, -6250]},
@@ -93,12 +106,35 @@ def main():
     while gz <= s0:
         out.append('<line x1="%d" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e2ddcd" stroke-width="0.6"/>' % (PAD, Z(gz), PAD + W, Z(gz)))
         gz += cell
-    # EXISTING: water.
+    # PROPOSED lake first (lake lots as a wider band beneath it), then EXISTING water: filled squares, or with a
+    # proposed lake only their dotted outline.
+    lake = town.get("lake")
+    if lake:
+        for arm in lake:
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-opacity="0.55" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round"/>'
+                       % (" ".join(xy(*q) for q in arm["run"]), COLOUR["homes"], (arm["w"] + 140) * S))
+        for arm in lake:
+            out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round"/>'
+                       % (" ".join(xy(*q) for q in arm["run"]), arm["w"] * S))
+            for i in range(0, len(arm["run"]) - 1):            # docks: short ticks out from the shore
+                (ax, az), (bx, bz) = arm["run"][i], arm["run"][i + 1]
+                L = max(((bx - ax) ** 2 + (bz - az) ** 2) ** 0.5, 1.0)
+                nx, nz = -(bz - az) / L, (bx - ax) / L
+                k = 0
+                while k * 70 < L:
+                    px, pz = ax + (bx - ax) * k * 70 / L, az + (bz - az) * k * 70 / L
+                    for sgn in (1, -1):
+                        e = arm["w"] / 2
+                        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#6b5a2a" stroke-width="0.8"/>' % (X(px + sgn * nx * (e - 2)), Z(pz + sgn * nz * (e - 2)), X(px + sgn * nx * (e - 22)), Z(pz + sgn * nz * (e - 22))))
+                    k += 1
     for wat in m.get("waters", []):
         for c in wat.get("cells", []):
             x, z = c[0] * cell, c[1] * cell
             if w0 - cell <= x <= e0 and n0 - cell <= z <= s0:
-                out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#a9cfe0"/>' % (X(x), Z(z), cell * S + 0.5, cell * S + 0.5))
+                if lake:
+                    out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#5a8fa8" stroke-width="0.6" stroke-dasharray="2 3"/>' % (X(x), Z(z), cell * S, cell * S))
+                else:
+                    out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#a9cfe0"/>' % (X(x), Z(z), cell * S + 0.5, cell * S + 0.5))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
         if isinstance(c, dict) and "at" in c:
@@ -129,6 +165,13 @@ def main():
     # PROPOSED.
     for p in town["proposed"]:
         col = COLOUR[p["kind"]]
+        if p.get("decor") == "centre":
+            x0, z0, x1, z1 = p["rect"]
+            for gx in range(int(x0) + 70, int(x1), 70):
+                out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.8"/>' % (X(gx), Z(z0), X(gx), Z(z1)))
+            for gz in range(int(z0) + 80, int(z1), 80):
+                out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.8"/>' % (X(x0), Z(gz), X(x1), Z(gz)))
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#4f9a4f" fill-opacity="0.7"/>' % (X(7790), Z(-5300), 80 * S, 80 * S))
         if p.get("decor") == "subdivision":
             x0, z0, x1, z1 = p["rect"]
             import math
@@ -139,7 +182,22 @@ def main():
                 out.append('<circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="#a88a2a"/>' % (X(pts[-1][0]), Z(pts[-1][1])))
             for (px, pz) in [(8350, -5900), (8900, -5600), (9200, -6150), (8600, -5300)]:   # retention ponds
                 out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#a9cfe0" stroke="#2f8fb5"/>' % (X(px), Z(pz), 40 * S, 25 * S))
-        if p.get("shore"):                          # every land square beside the water, but the dam's and the marina's
+        if "neighbourhoods" in p:
+            for (cx, cz) in p["neighbourhoods"]:
+                r = 170
+                out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s" fill-opacity="0.3" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx - r), Z(cz - r * 0.8), 2 * r * S, 1.6 * r * S, 50 * S, col))
+                for (dx, dz) in [(-60, 0), (60, 0)]:                       # cul-de-sacs off the loop
+                    out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.2"/><circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="#a88a2a"/>' % (X(cx + dx), Z(cz - r * 0.8), X(cx + dx), Z(cz - 30), X(cx + dx), Z(cz - 30)))
+                out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#a9cfe0" stroke="#2f8fb5"/>' % (X(cx), Z(cz + 60), 45 * S, 25 * S))
+                ex = 7950 if cx < 8500 else (9550 if cx > 9000 else None)    # the entrance, off the nearer mile road
+                if ex is None:
+                    out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx), Z(cz + r * 0.8), X(cx), Z(-4850 if cz > -5650 else -6450)))
+                else:
+                    out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#a88a2a" stroke-width="1.4"/>' % (X(cx - r if ex < cx else cx + r), Z(cz), X(ex), Z(cz)))
+            lx, lz = X(p["at"][0]), Z(p["at"][1])
+        elif "at" in p and len(p) <= 5 and not any(k in p for k in ("rect", "circles", "line", "poly", "polys")):
+            lx, lz = X(p["at"][0]), Z(p["at"][1]) + 4
+        elif p.get("shore"):                          # every land square beside the water, but the dam's and the marina's
             Wc = set(tuple(c) for wat in m.get("waters", []) for c in wat.get("cells", []))
             skip = set(tuple(c) for wat in m.get("waters", []) for c in [wat.get("outlet", {}).get("cell")] if c)
             for (cx, cz) in sorted(set((c[0] + dx, c[1] + dz) for c in Wc for dx in (-1, 0, 1) for dz in (-1, 0, 1)) - Wc - skip):
