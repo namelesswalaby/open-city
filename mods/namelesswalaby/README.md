@@ -109,7 +109,9 @@ checking that 107.3 is free.
 Claude wrote the original Claude Radio compositions. The new arrangements were
 made in Suno. The original programme remains intact on 103.5. In the game,
 Polyester plays math rock on Seven. The Andy's are an android band whose
-Low Light tracks are Smoke Town, Sodium Lights and Idle Process. STATIC plays
+Low Light tracks are Smoke Town and Sodium Lights. Downtime, a computer in a
+steel cabinet that makes music and a light show in its spare cycles, plays Idle
+Process here and on 103.5. STATIC plays
 Fries in the Bag (It's Over).
 Onomatopoeia plays Already Started, Five Is Plenty and Round Again (Not Really).
 Harbor Lights reworks Harbour Lights and Hallucinated Horns reworks Hallucinated
