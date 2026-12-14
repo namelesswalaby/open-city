@@ -4,7 +4,7 @@
 
 ## 1. Why it exists
 
-**The direction** (walaby, 2026-12-14): the lore below was written before the map became a tribute to the Midwest. "we can keep some of those elements around the reservoir and make it nicer than Geist potentially, but I want that area to reflect hamilton county". So Damhead becomes a wealthy Midwest lake-and-suburb town: lake homes with docks on the reservoir, a marina, roundabouts, a historic courthouse square, farmland turning into subdivisions. Kept from below: the reservoir and its dam, and some of its story. Original names only.
+**The direction** (walaby, 2026-12-14): the lore below was written before the map became a tribute to the Midwest. "we can keep some of those elements around the reservoir and make it nicer than Geist potentially, but I want that area to reflect hamilton county". So Damhead becomes a wealthy Midwest lake-and-suburb town: lake homes with docks on the reservoir, a marina, roundabouts, a historic courthouse square, farmland turning into subdivisions. Kept from below (walaby, 2026-12-14: "good worldbuilding"): the dam of 1913 and the town it drowned, whose mill chimney shows in a dry summer; and Upper Street, the old part above the water line, as the historic heart, in brick and limestone with its church, the newer money grown round it. Dropped: the English parts (the fullers, the board-hut camp, the white-board resort). Original names only.
 
 
 From the lore (`mods/base/lore/city.json`, `streets.json`):
