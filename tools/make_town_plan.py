@@ -229,6 +229,14 @@ def main():
     if name == "damhead_area":
         town["lake"] = DAMHEAD_LAKE
     S = town.get("scale", 0.4)                     # pixels a metre
+    placed = []                                    # where labels already stand, so none is drawn on top of another
+
+    def free(px, pz, room=40):
+        if any(abs(px - a) < room and abs(pz - b) < 12 for a, b in placed):
+            return False
+        placed.append((px, pz))
+        return True
+    shown = {"road": False, "block": False, "water": False, "earth": False, "river": False, "spawn": False}
     W, H = (e0 - w0) * S, (s0 - n0) * S
     PAD = 40
     LEG = 360                                      # the legend's width, to the right
@@ -279,6 +287,7 @@ def main():
         for c in wat.get("cells", []):
             x, z = c[0] * cell, c[1] * cell
             if w0 - cell <= x <= e0 and n0 - cell <= z <= s0:
+                shown["water"] = True
                 if lake:
                     out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#5a8fa8" stroke-width="0.6" stroke-dasharray="2 3"/>' % (X(x), Z(z), cell * S, cell * S))
                 else:
@@ -287,6 +296,7 @@ def main():
     for riv in m.get("rivers", []):
         run = riv.get("run") or []
         if any(w0 - 500 <= q[0] <= e0 + 500 and n0 - 500 <= q[-1] <= s0 + 500 for q in run):
+            shown["river"] = True
             out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(q[0], q[-1]) for q in run), riv.get("width", 40) * S))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
@@ -294,11 +304,14 @@ def main():
             x, z = c["at"][0] * cell, c["at"][1] * cell
             if w0 <= x <= e0 and n0 <= z <= s0:
                 out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>' % (X(x), Z(z), cell * S, cell * S))
-                out.append('<text x="%.1f" y="%.1f" font-size="9" fill="#333">%s</text>' % (X(x) + 2, Z(z) - 3, c["block"].split(":")[-1]))
+                shown["block"] = True
+                if free(X(x), Z(z), 70):
+                    out.append('<text x="%.1f" y="%.1f" font-size="9" fill="#333">%s</text>' % (X(x) + 2, Z(z) - 3, c["block"].split(":")[-1]))
     # EXISTING: earthworks (the dam, the rowing bank).
     for ew in m.get("earthworks", []):
         line = ew["levels"][0]["line"]
         if any(w0 <= p[0] <= e0 and n0 <= p[1] <= s0 for p in line):
+            shown["earth"] = True
             out.append('<polygon points="%s" fill="#b9a98a" fill-opacity="0.5" stroke="#7d6c4c"/>' % " ".join(xy(*p) for p in line))
             p = line[0]
             out.append('<text x="%.1f" y="%.1f" font-size="9" fill="#5b4c30">%s</text>' % (X(p[0]), Z(p[1]) - 4, ew["name"]))
@@ -311,7 +324,9 @@ def main():
         out.append('<polyline points="%s" fill="none" stroke="#555" stroke-width="%.1f"/>' % (" ".join(xy(p[0], p[-1]) for p in run), width))
         mid = run[len(run) // 2]
         if w0 <= mid[0] <= e0 and n0 <= mid[-1] <= s0:
-            out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[-1]) - 3, way["name"]))
+            if way.get("kind") not in ("ramp",) and "service" not in way["name"] and "_to_" not in way["name"] and free(X(mid[0]), Z(mid[-1])):
+                out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[-1]) - 3, way["name"]))
+        shown["road"] = True
     # PROPOSED: districts (dashed outlines, named) and a roundabout at every mile-road crossing.
     for d in town.get("districts", []):
         if "rect" in d:
@@ -337,7 +352,9 @@ def main():
                     out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/>' % (X(cx), Z(rz), COLOUR["road"]))
     # EXISTING: the spawn.
     sx, _, sz = m["spawn"]
-    out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="#000"/><text x="%.1f" y="%.1f" font-size="9">spawn</text>' % (X(sx), Z(sz), X(sx) + 7, Z(sz) + 3))
+    if w0 <= sx <= e0 and n0 <= sz <= s0:
+        shown["spawn"] = True
+        out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="#000"/><text x="%.1f" y="%.1f" font-size="9">spawn</text>' % (X(sx), Z(sz), X(sx) + 7, Z(sz) + 3))
     # PROPOSED.
     for p in town["proposed"]:
         col = COLOUR[p["kind"]]
@@ -467,10 +484,14 @@ def main():
         yy += 20
     yy += 10
     out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Existing (from region.json)</text>' % (lx, yy))
-    for txt, sw in [("road (grey)", '<line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/>'),
-                    ("block standing today (dashed)", '<rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/>'),
-                    ("reservoir, 100 m squares", '<rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/>'),
-                    ("earthwork (dam, rowing bank)", '<rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/>')]:
+    for key, txt, sw in [("road", "road (grey)", '<line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/>'),
+                    ("block", "block standing today (dashed)", '<rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/>'),
+                    ("water", "standing water, 100 m squares" if not town.get("lake") else "today's water (dotted squares)", '<rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/>'),
+                    ("river", "river, at its width", '<line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/>'),
+                    ("earth", "earthwork", '<rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/>'),
+                    ("spawn", "where players start", '<circle cx="9" cy="-1" r="4" fill="#000"/>')]:
+        if not shown[key]:
+            continue
         yy += 18
         out.append('<g transform="translate(%.1f,%d)">%s</g><text x="%.1f" y="%d" font-size="10">%s</text>' % (lx, yy, sw, lx + 26, yy + 3, txt))
     out.append("</svg>")
