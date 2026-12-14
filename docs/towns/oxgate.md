@@ -41,7 +41,7 @@ Laid out as the model city grew, each era where it would have been built, on the
 17. **The glass and bottling works**, after the first model city, where a famous soda bottle was shaped: furnaces and a bottling hall by the river and the rail south of downtown.
 18. **The company's offices** on the main street, its free museum and factory tour, its name on the park, the ballfield and the hospital wing.
 
-**One company: Bepis** (walaby, 2026-12-14: "lets make them the same company for simplicity, can we call it Bepis"). Bepis makes the cereal and the soda, and bottles it in its own glass: one company owns the town, the grain elevator (6) that feeds its mills, the workers' houses (7) by its fence, the offices on the main street (18), and its name on the park, the ballfield and the hospital wing.
+**One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity, can we call it Beepis"). Beepis makes the cereal and the soda, and bottles it in its own glass: one company owns the town, the grain elevator (6) that feeds its mills, the workers' houses (7) by its fence, the offices on the main street (18), and its name on the park, the ballfield and the hospital wing.
 
 ChatGPT's research details (the missing storefront left as a car park, the grocer between narrow brick shops, the scale house's gravel turn-in, the lodging house over the shops) go into the detail drawings of each district.
 
