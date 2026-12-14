@@ -28,17 +28,11 @@ No river, canal or railway centreline crosses the box. Keep the approach, change
 
 **Reuse · The old centre gains residents.** The 1914 hotel at Sixth and Cherry became apartments with commercial space below. That keeps the original corner height and window pattern even after the hotel trade has gone. [2015 renovation account](https://www.dailyherald.com/20151006/news/historic-building-undergoes-renovation-gets-new-life/)
 
-## Five street references
+## Where Battle Creek fits
 
-I watched selected passages directly on YouTube without downloading video. Lane counts describe visible pavement. Setbacks are visual estimates. Hidden utility runs and exact rights of way cannot be inferred from these shots.
+Both cities turned farm trade into manufacturing, gained institutions larger than an ordinary block and saw shopping spread to the highway. Terre Haute gives Oxgate a market street with a bend and a mix of small lots. Battle Creek adds a close relationship between food processing and the houses of the people who work there. Use one employer to explain the scale change beside the sale yard. Keep the four paddocks and route deliveries away from the public entrance.
 
-| Street and footage | What to draw from the picture |
-|---|---|
-| Downtown · [Driving Around Downtown Terre Haute, Indiana in 4k Video · 1:37](https://www.youtube.com/watch?v=ABbkw_0Azt0&t=97s) | Roughly one moving lane each way between two rows of parallel parking. Upper storeys sit on the sidewalk line. Projecting shop signs, awnings and a little fenced seating on the left. A more open corner with a hydrant and a lamp opposite. Few trees and no prominent wire bundle. At [9:45](https://www.youtube.com/watch?v=ABbkw_0Azt0&t=585s) the next kind of block has blank brick service walls and cars parked nose-in. |
-| Older grid · [Driving Through Small-City America 🚗 — Terre Haute, Indiana [4K GoPro] · 1:20](https://www.youtube.com/watch?v=GGZ8PXzuAaU&t=80s) | Two-way street with a double centre line, a stop line at a small cross street and occasional curb parking. Low gabled houses stand a short lawn behind the walks. A raised yard has a low retaining wall. At [2:13](https://www.youtube.com/watch?v=GGZ8PXzuAaU&t=133s) porches, long tree lawns, fallen leaves, a fence and utility lines dominate the street. |
-| Commercial strip · [Exploring Terre Haute’s Main Artery 🏙️ — US-41 Drive in Town [GoPro 4K] · 5:58](https://www.youtube.com/watch?v=OEK_SqxcAcI&t=358s) | Two lanes each way and a central turning strip. Restaurant lots step up from the road. Driveway aprons cut the narrow grass verge. Parking is on the lots. Tall price and tenant signs, poles and wires compete for attention. Sparse trees. At [5:18](https://www.youtube.com/watch?v=OEK_SqxcAcI&t=318s) a shop still stands close to the walk. |
-| Campus · [Driving Around Indiana State University Campus in 4k Video · 1:41](https://www.youtube.com/watch?v=PmQ7rUFv0_Y&t=101s) | Narrow unstriped approach ends at a stop and striped crossing. Clear curbs give way to brick posts, broad paths and mature trees. A long brick hall sits behind lawn on the left and a small building closes the view. Parking signs, a rack and a hydrant replace retail signs. No conspicuous overhead cables. |
-| Farm edge · [US-41 Scenic Drive 🚗 — Terre Haute to Clinton, Indiana [GoPro 4K] · 12:59](https://www.youtube.com/watch?v=waVKWDuEU2A&t=779s) | Two-way undivided segment with a yellow centre, pale shoulder and no visible sidewalk or parked row. Harvested ground reaches the verge opposite scattered houses. Wood poles, wires and small signs continue past the last lawn. [14:50](https://www.youtube.com/watch?v=waVKWDuEU2A&t=890s) shows the white edge line beside a field. This is a corridor reference outside the core. The footage does not establish county ownership or the municipal limit. |
+The [Battle Creek history and comparison](battle_creek_research.md) includes the sources and ten further details. The separate street catalogue belongs in `staging/gemini/oxgate_streets.md`.
 
 ## Ten details for Oxgate
 
@@ -53,6 +47,6 @@ I watched selected passages directly on YouTube without downloading video. Lane 
 9. Light one freestanding price board and the diner canopy at night. Leave the neighbouring paddock dark.
 10. Keep the sale yard visible from the houses. Beyond its last fence, continue the same road with poles, ditch and fields.
 
-Next reference is the [Battle Creek comparison](battle_creek_research.md), especially the walk between a worker's porch and the plant gate.
+Next item is the remaining intermittent checks in the sweep.
 
-Usage cost for these five videos was not visible. No allowance estimate is available.
+Usage cost was not visible. No allowance estimate is available.
