@@ -1,8 +1,8 @@
-Written 2026-12-14 12:38 by `tools/manage.py` from `origin/main` (5d82d63), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 12:42 by `tools/manage.py` from `origin/main` (0e0829a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 12:38
+ROUNDS: 1 at 2026-12-14 12:42
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 12:38
 ## Who is doing what
 
 - **Mac** · Bea · (play fault: the host's step downtown) The fly-bys ask about the weather and their hold every step ... · since 12:35
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3347 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6852 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3351 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6856 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -144,20 +144,20 @@ ROUNDS: 1 at 2026-12-14 12:38
 
 - Weekly, all models: about 32.0% used (last reading 2026-12-14 12:34); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.3% ($3.89); rate 0.711% a dollar, measured from 10 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 32.0% of the week spent at 22.4% of it gone; at this pace the week ends at 40%.
-- Pace, Fable: 0.0% of the week spent at 22.4% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 32.0% of the week spent at 22.5% of it gone; at this pace the week ends at 40%.
+- Pace, Fable: 0.0% of the week spent at 22.5% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:34", "rate": 0.7105, "share": 11.79, "source": "measured from 10 readings", "spent": 2.26, "start_week": 29.74, "usd_today": 3.89, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:37)
+## Process (today since 00:00, measured to the newest commit, 12:40)
 
-- **Mac**: 115 min idle with an item it may take in the queue, of 758 min watched (longest 103 min, from 09:09); 592 min idle in all
+- **Mac**: 115 min idle with an item it may take in the queue, of 761 min watched (longest 103 min, from 09:09); 592 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 60 min unclaimed, **61 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 63 min unclaimed, **64 min of them next for a free slot**
 
 Sessions that ended without a landed entry (10 of 10 builder and architect sessions on the Mac):
 
