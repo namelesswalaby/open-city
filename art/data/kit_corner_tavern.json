@@ -1,0 +1,83 @@
+{
+  "model": "kit_corner_tavern",
+  "file": "mods/base/models/kit_corner_tavern.glb",
+  "bytes": 239868,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.08,
+  "triangles": 4176,
+  "size_m": [
+    13.415,
+    11.415,
+    10.47
+  ],
+  "roles": [
+    "awning",
+    "bar_wood",
+    "bottle",
+    "brass",
+    "brick",
+    "brick_dark",
+    "cornice",
+    "floor",
+    "glass",
+    "iron",
+    "lamp_sign",
+    "limestone",
+    "plaster",
+    "roof",
+    "sign_body",
+    "transom",
+    "trim",
+    "trim_cream"
+  ],
+  "notes": "Midwest kit two-storey red-brick corner tavern (12.0 x 10.0 m, parapet 8.15 m, SE corner pediment 8.85 m): Indiana limestone plinth, belt course and window hoods, bracketed pressed-tin cornice, recessed south-east corner entrance with cast-iron column and open walk-in doorway (1.35 x 2.35 m), wide dark-green timber windows with amber transoms and canvas awnings along both street fronts, glowing vertical corner blade sign (`lamp_sign`), rear alley service door, and walkable bar room (L-shaped bar, brass rail, taps, bottle backbar, window booths). Front faces +Z/+X; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_corner_tavern",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3032,
+      "roles": [
+        "limestone",
+        "floor",
+        "brick",
+        "glass",
+        "transom",
+        "trim",
+        "awning",
+        "iron",
+        "brick_dark",
+        "plaster",
+        "trim_cream",
+        "roof",
+        "cornice",
+        "sign_body",
+        "lamp_sign",
+        "brass",
+        "bar_wood",
+        "bottle"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1144,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
