@@ -35,4 +35,41 @@ Two of 18 lost the leader. Of 194 far samples, 155 were walking and just one cla
 
 Hypothesis. Direction and obstacle contacts unmeasured. Preserve five-second loss and both local and guest checks.
 
+## Proved
+
+Tested at `62117c58` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Unproved.** Both runs passed. Directional progress alone does not establish group cohesion. Capture the leader path and the slot distance at each first divergence instead of increasing lost time or the distance gate.
+
+**candidate · PASS · 124.44 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --together
+TOGETHER ok: lost their leader over the 60 s (the party over for them): 0 of 17 (10% at most)
+TOGETHER ok: kept together: 24 of 2441 looks more than 2.5 m from the leader (3% at most), the farthest 9.6 m; far and: { "walking": 16, "aside": 8 }
+TOGETHER: PASS
+```
+
+**original · PASS · 124.89 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --together
+TOGETHER ok: lost their leader over the 60 s (the party over for them): 0 of 23 (10% at most)
+TOGETHER ok: kept together: 60 of 3490 looks more than 2.5 m from the leader (3% at most), the farthest 10.9 m; far and: { "walking": 52, "aside": 8 }
+TOGETHER: PASS
+```
+
+Trial diff
+
+```diff
+--- a/core/npc.gd
++++ b/core/npc.gd
+@@ -1328,3 +1328,4 @@
+         # Fallen behind: round what is in the way, as a walker does (a lamp post, a bench, a car).
+-        _party_stuck = _party_stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
++        var progress := flat.dot(to.normalized())
++        _party_stuck = _party_stuck + delta if progress < walk_speed * 0.3 else 0.0
+         var way := v.normalized()
+```
+
 Next — red_twocopy.md.
