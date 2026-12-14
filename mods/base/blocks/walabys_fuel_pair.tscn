@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/walabys_canopy.glb" id="canopy"]
+[ext_resource type="PackedScene" path="res://mods/base/models/walabys_pump.glb" id="pump"]
+
+[node name="WalabysFuel" type="Node3D"]
+script = ExtResource("block")
+title = "Walaby's Road Stop"
+ground_color = Color(0.341, 0.337, 0.353, 1)
+more = {"pavement_ring": false, "roads": false}
+
+[node name="Bay0" type="Node3D" parent="."]
+position = Vector3(-30, 0, 0)
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/pad = false
+
+[node name="Canopy" parent="Bay0" instance=ExtResource("canopy")]
+
+[node name="Pump0" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(-8.4, 0.18, -2.4)
+
+[node name="Pump1" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(-8.4, 0.18, 2.4)
+
+[node name="Pump2" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(-2.8, 0.18, -2.4)
+
+[node name="Pump3" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(-2.8, 0.18, 2.4)
+
+[node name="Pump4" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(2.8, 0.18, -2.4)
+
+[node name="Pump5" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(2.8, 0.18, 2.4)
+
+[node name="Pump6" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(8.4, 0.18, -2.4)
+
+[node name="Pump7" parent="Bay0" instance=ExtResource("pump")]
+position = Vector3(8.4, 0.18, 2.4)
+
+[node name="Light0" type="OmniLight3D" parent="Bay0"]
+position = Vector3(0, 4, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 15
+
+[node name="Bay1" type="Node3D" parent="."]
+position = Vector3(30, 0, 0)
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/pad = false
+
+[node name="Canopy" parent="Bay1" instance=ExtResource("canopy")]
+
+[node name="Pump0" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(-8.4, 0.18, -2.4)
+
+[node name="Pump1" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(-8.4, 0.18, 2.4)
+
+[node name="Pump2" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(-2.8, 0.18, -2.4)
+
+[node name="Pump3" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(-2.8, 0.18, 2.4)
+
+[node name="Pump4" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(2.8, 0.18, -2.4)
+
+[node name="Pump5" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(2.8, 0.18, 2.4)
+
+[node name="Pump6" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(8.4, 0.18, -2.4)
+
+[node name="Pump7" parent="Bay1" instance=ExtResource("pump")]
+position = Vector3(8.4, 0.18, 2.4)
+
+[node name="Light0" type="OmniLight3D" parent="Bay1"]
+position = Vector3(0, 4, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 15

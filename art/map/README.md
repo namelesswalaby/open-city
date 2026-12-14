@@ -10,20 +10,17 @@ motorways, the rivers, the towns and the districts are, in metres, x east and z 
 load it yet: `city.json` is still the game's map. This is its first stage: the ground, the
 rivers and the reservoir, and the roads. No blocks.
 
-## Reserved site — Walaby's Road Stop, Exit 204
+## Walaby's Road Stop, Exit 204
 
-Hold the rectangle east of the north–south motorway, south of the interchange
-with `row_3_1`. The blue outline is rounded to whole 100 m cells. In metres
-the boundaries are **x 450–1450, z 5050–6250**. Cell centres are **x 5–14,
-z 51–62** inclusive in grid units. Leave the fields in place until construction.
-The region writer checks new block anchors. Review roads and overhangs by hand.
+The reserved parcel east of the motorway covers x 450–1450, z 5050–6250.
+The first phase uses cells x 6–10, z 52–56. Keep the rest rural. The region
+writer rejects unrelated block anchors and duplicate placements here.
 
-The initial layout study uses the northwest 600 × 600 m (about 89 acres).
-Bring customers in from the north crossroad east of the ramp junction and
-deliveries from `col_1_2` to the east. Keep queues off the ramps. Plan for
-the store, 80 pumps, parking, car wash, drainage and a sign visible from the
-motorway. Keep the balance rural. Access routes and building footprints are
-proposals. No interchange, road or development has been added by this reservation.
+Turn south from `row_3_1` at x 765 for the forecourt. The store at (800, 5500)
+faces north. Enter at (818, 5464) and exit at (782, 5464). Deliveries use
+the rear drive from `col_1_2` at z 5600. The ten canopies and 80 pumps are
+scenery. The eight side lots have 68 spaces each with eight more out front.
+The car wash, drainage and motorway pylon remain proposals.
 
 ## What is in region.json
 

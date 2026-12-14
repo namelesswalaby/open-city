@@ -1,0 +1,144 @@
+{
+  "model": "walabys_canopy",
+  "file": "mods/base/models/walabys_canopy.glb",
+  "bytes": 67216,
+  "blender": "5.3.0",
+  "built": "2026-12-13",
+  "build_seconds": 0.02,
+  "triangles": 1116,
+  "size_m": [
+    24.05,
+    14.05,
+    6.3
+  ],
+  "roles": [
+    "ceiling",
+    "concrete",
+    "cream",
+    "gold",
+    "hazard",
+    "lamp",
+    "maroon",
+    "steel"
+  ],
+  "notes": "Walaby's modular 24 m x 14 m x 6.3 m highway forecourt canopy covering 4 islands / 8 pump markers (tile 10 bays for 80 pumps). Maroon & gold fascia, under-canopy lamps, solid-colonly.",
+  "markers": [
+    {
+      "name": "pump_0",
+      "hangs_from": null,
+      "at_m": [
+        -8.4,
+        -2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_1",
+      "hangs_from": null,
+      "at_m": [
+        -8.4,
+        2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_2",
+      "hangs_from": null,
+      "at_m": [
+        -2.8,
+        -2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_3",
+      "hangs_from": null,
+      "at_m": [
+        -2.8,
+        2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_4",
+      "hangs_from": null,
+      "at_m": [
+        2.8,
+        -2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_5",
+      "hangs_from": null,
+      "at_m": [
+        2.8,
+        2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_6",
+      "hangs_from": null,
+      "at_m": [
+        8.4,
+        -2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_7",
+      "hangs_from": null,
+      "at_m": [
+        8.4,
+        2.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "walabys_canopy",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 816,
+      "roles": [
+        "concrete",
+        "hazard",
+        "steel",
+        "maroon",
+        "ceiling",
+        "gold",
+        "cream",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

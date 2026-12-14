@@ -1,0 +1,9 @@
+{
+ "name": "Walaby's Road Stop",
+ "roads": false,
+ "pavement_ring": false,
+ "ground_color": "#57565a",
+ "paint_reach": 50,
+ "far_paint": true,
+ "paint": []
+}

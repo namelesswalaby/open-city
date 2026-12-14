@@ -1,0 +1,178 @@
+{
+  "model": "walabys_store",
+  "file": "mods/base/models/walabys_store.glb",
+  "bytes": 222876,
+  "blender": "5.3.0",
+  "built": "2026-12-13",
+  "build_seconds": 0.18,
+  "triangles": 3888,
+  "size_m": [
+    96.5,
+    76.115,
+    16.45
+  ],
+  "roles": [
+    "charcoal",
+    "concrete",
+    "cream",
+    "dock_floor",
+    "floor_tile",
+    "glass",
+    "gold",
+    "lamp",
+    "maroon",
+    "oak",
+    "roof_slate",
+    "stainless",
+    "steel",
+    "stucco",
+    "terracotta"
+  ],
+  "notes": "Walaby's Road Stop flagship walk-in store (96 x 76 m, +Y up, +Z front). Gold-on-maroon roadside architecture with clerestory gable spine, twin front porticoes, and central landmark lantern. Accessible entrance/exit, 6 tills, jerky bar, kangaroo taco counter, restroom wing, and separate rear loading docks. No posters, cars, or people.",
+  "markers": [
+    {
+      "name": "entrance_door",
+      "hangs_from": null,
+      "at_m": [
+        -18.0,
+        -36.0,
+        0.04
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "exit_door",
+      "hangs_from": null,
+      "at_m": [
+        18.0,
+        -36.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "tills_bank",
+      "hangs_from": null,
+      "at_m": [
+        2.0,
+        -28.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "jerky_counter",
+      "hangs_from": null,
+      "at_m": [
+        -3.0,
+        -8.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "taco_counter",
+      "hangs_from": null,
+      "at_m": [
+        24.0,
+        -7.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "restroom_entry",
+      "hangs_from": null,
+      "at_m": [
+        -32.0,
+        14.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "service_pass_door",
+      "hangs_from": null,
+      "at_m": [
+        4.0,
+        14.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "rear_dock_west",
+      "hangs_from": null,
+      "at_m": [
+        16.0,
+        36.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "rear_dock_east",
+      "hangs_from": null,
+      "at_m": [
+        32.0,
+        36.0,
+        0.04
+      ],
+      "turn_deg": 180.0
+    },
+    {
+      "name": "staff_east_door",
+      "hangs_from": null,
+      "at_m": [
+        48.0,
+        26.0,
+        0.04
+      ],
+      "turn_deg": -90.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "walabys_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2460,
+      "roles": [
+        "floor_tile",
+        "concrete",
+        "dock_floor",
+        "maroon",
+        "stucco",
+        "glass",
+        "gold",
+        "cream",
+        "roof_slate",
+        "lamp",
+        "steel",
+        "charcoal",
+        "stainless",
+        "oak",
+        "terracotta"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1428,
+      "roles": [
+        "floor_tile"
+      ]
+    }
+  ]
+}

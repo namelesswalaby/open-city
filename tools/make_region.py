@@ -251,6 +251,22 @@ TOWN_PLANS = {
                   "-68,66": 3, "-68,69": 3},                                 # east of it: face west
     },
 }
+# Exit 204. Two fuel rows north of the walk-in store, parking on either side.
+WALABYS_CELLS = []
+if RING_1968:
+    for z in range(52, 57):
+        for x in range(6, 11):
+            kind = "apron"
+            if (x, z) == (8, 55):
+                kind = "store"
+            elif x in (6, 10) and z in (52, 53, 54, 55):
+                kind = "parking"
+            elif z <= 53 and x in (7, 8, 9):
+                kind = "fuel" if x == 8 else "fuel_pair"
+            elif z == 54 and x == 8:
+                kind = "crossing"
+            WALABYS_CELLS.append({"at": [x, z], "block": "base:walabys_" + kind})
+
 HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               # The Wend ferry's landings (item 242), on squares of open water: tools/make_ferry.py writes the blocks
               # and the route, and holds these squares in its LANDINGS (change both together).
@@ -2022,6 +2038,12 @@ def build():
     drive = way("damhead_service", access, {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
     drive["most"] = 30.0
 
+    if RING_1968:
+        for name, run in [("walabys_entry", [(765., 4750.), (765., 5170.)]),
+                          ("walabys_service", [(1550., 5600.), (1030., 5600.)])]:
+            drive = way(name, Curve(run), {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
+            drive["most"] = 30.0
+
     # Where they cross.
     curves = {w["name"]: w["curve"] for w in ways if w["level"] < 9}
     ramps = []
@@ -2689,6 +2711,11 @@ def build():
         parts = int(math.ceil(c.length / STEP))
         out_rivers.append({"name": r["name"], "width": r["width"], "run": [[round(v, 1) for v in c.at(c.length * n / parts)] for n in range(parts + 1)]})
     hole, hole_water, hole_notes = old_hole(H, land)
+    # Shared grade across the forecourt and both door thresholds.
+    if RING_1968:
+        for x in range(6, 12):
+            for z in range(52, 58):
+                H[x, z] = 16.0
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
@@ -2736,7 +2763,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -3084,10 +3111,13 @@ def districts_record():
 
 
 def check_walabys_site(cells):
-    """Keep the Exit 204 parcel free of new block anchors until site placement (art/map/README.md)."""
+    """Protect the unused parcel and reject duplicate anchors on the site."""
+    expected = {tuple(c["at"]): c["block"] for c in WALABYS_CELLS}
     for cell in cells:
         x, z = cell["at"]
         if 5 <= x <= 14 and 51 <= z <= 62:
+            if expected.pop((x, z), None) == cell["block"]:
+                continue
             raise ValueError(f"Cell ({x}, {z}) is reserved for Walaby's Road Stop at Exit 204")
 
 

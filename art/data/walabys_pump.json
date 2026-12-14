@@ -1,0 +1,75 @@
+{
+  "model": "walabys_pump",
+  "file": "mods/base/models/walabys_pump.glb",
+  "bytes": 19280,
+  "blender": "5.3.0",
+  "built": "2026-12-13",
+  "build_seconds": 0.09,
+  "triangles": 240,
+  "size_m": [
+    1.0,
+    0.648,
+    2.23
+  ],
+  "roles": [
+    "cream",
+    "diesel",
+    "gold",
+    "maroon",
+    "screen",
+    "trim"
+  ],
+  "notes": "Walaby's double-sided highway fuel dispenser (2.23 m tall): breakable cabinet, maroon/gold valance header, and hanging fuel hose.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "cabinet",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "trim",
+        "cream",
+        "maroon",
+        "screen",
+        "gold",
+        "diesel"
+      ]
+    },
+    {
+      "name": "header",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.0,
+        0.0,
+        1.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "trim",
+        "maroon",
+        "gold"
+      ]
+    },
+    {
+      "name": "hose_r",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.0,
+        0.27,
+        1.32
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "trim"
+      ]
+    }
+  ]
+}
