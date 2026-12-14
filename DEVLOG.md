@@ -68049,6 +68049,13 @@ Walaby assigned queue maintenance to Codex. Claudia and Claude build one at a ti
 The first three Mac items cover train timetable selection, idle bake time and bus contact. Each carries its own test.
 This records the handoff only. No game change or build verdict.
 
+## Lead queue (2026-12-14 08:10) — Preserve the active claim and require a verified landing notice
+
+The current Mac timetable claim retains 482 until release. The earlier December 11 item 482 was a different job.
+The two unclaimed items move from 483 and 484 to 490 and 491 to avoid reusing historical numbers.
+Item 492 asks the builder to verify delivery to the existing lead chat after actual completed work.
+This is a queue change only. No notification service was installed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
