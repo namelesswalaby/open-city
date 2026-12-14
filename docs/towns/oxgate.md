@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown is the first, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -91,7 +91,7 @@ Numbered as in the drawing:
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town
 
-## Detail drawing 1: downtown (item 6), not signed off
+## Detail drawing 1: downtown (item 6), signed off (walaby, 2026-12-14: "Looks right")
 
 `art/map/plan_oxgate_downtown.svg`, drawn by `python tools/make_town_plan.py oxgate_downtown` from the layout in `tools/plan_oxgate_downtown.py`; `python tools/plan_oxgate_downtown.py` runs its checks. The drawing has its own numbers, 1 to 24, which refer back to the plan's.
 
@@ -104,7 +104,7 @@ Numbered as in the drawing:
 - **The freight row** between the second railroad and Depot Street: the old cereal warehouse (flats now), a brewery, the farm co-op's store off Market Road, the freight house; a team-track lane behind them along the railroad's land. The union station's door is at the end of Depot Street, the hotel's facing it.
 - **Parking**: 23% of the built land, whole blocks and back halves on Elm, Cherry, Court and Walnut; none on Main and none facing the green.
 
-**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off):
+**What it changes from draft 6** (carried into `plan_oxgate.svg` when it was signed off):
 
 - Mill Street (36) and the subway (17) move 50 m west, to x -7450, the square's edge, so Mill Street is one of downtown's streets. It ends at Walnut, where the first railroad comes too near.
 - The green moves 50 m west and south: draft 6 drew it across Main. It is now a whole block south of Main.

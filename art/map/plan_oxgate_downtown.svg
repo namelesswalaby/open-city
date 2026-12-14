@@ -499,7 +499,7 @@
 <line x1="1080.4" y1="350.0" x2="1096.4" y2="350.0" stroke="#fff" stroke-width="7"/><line x1="1080.4" y1="350.0" x2="1096.4" y2="350.0" stroke="#c33b3b" stroke-width="4"/>
 </g>
 <rect x="40" y="40" width="1180.0" height="900.0" fill="none" stroke="#222"/>
-<text x="40" y="24" font-size="16" font-weight="bold">Oxgate downtown, detail drawing 1 (not signed off): the 1816 grid from Water Street to the first railroad</text>
+<text x="40" y="24" font-size="16" font-weight="bold">Oxgate downtown, detail drawing 1 (signed off by walaby, 2026-12-14): the 1816 grid from Water Street to the first railroad</text>
 <text x="1200.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="958.0" x2="540.0" y2="958.0" stroke="#222" stroke-width="3"/><text x="40" y="970.0" font-size="10">500 m</text>
 <text x="1240.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/oxgate.md)</text>

@@ -495,7 +495,7 @@ def town():
             p["label"] = ITEM_AT[n]
         proposed.append(p)
     return {
-        "title": "Oxgate downtown, detail drawing 1 (not signed off): the 1816 grid from Water Street to the first railroad",
+        "title": "Oxgate downtown, detail drawing 1 (signed off by walaby, 2026-12-14): the 1816 grid from Water Street to the first railroad",
         "box": BOX, "scale": 1.0, "lake": None, "plain": True,
         "new_river": {"w": RIVER_W, "run": [[-8230, 7300], [-8230, 8340]]},
         "detail": L, "proposed": proposed,

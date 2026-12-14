@@ -127,7 +127,7 @@ TOWNS = {
             {"n": 6, "kind": "civic", "what": "1816 · Downtown: the first street grid, from Water Street on the bank to the first railroad; "
                                               "the courthouse on its green; brick blocks of shops with flats above, their doors on the "
                                               "green, and one block in four now a parking lot, kept to the back streets",
-             "rect": [-8030, 7650, -7250, 8250], "decor": "grid", "greens": [[-7600, 7900]]},
+             "rect": [-8030, 7650, -7250, 8250], "decor": "grid", "greens": [[-7650, 7950]]},
             {"n": 7, "kind": "park", "what": "The riverside park, between the water and Water Street: a levee walk the length of downtown, "
                                             "a bandshell, a boat ramp",
              "rect": [-8115, 7600, -8065, 8300]},
@@ -150,7 +150,7 @@ TOWNS = {
                                              "gate on the south",
              "poly": [[-8030, 8330], [-7500, 8330], [-7670, 8750], [-8030, 8750]]},
             {"n": 13, "kind": "civic", "what": "Beepis's head offices on the main street by the green, its free museum and factory tour",
-             "rect": [-7490, 7860, -7400, 7940]},
+             "rect": [-7541, 7903, -7499, 7938]},
             {"n": 14, "kind": "rail", "what": "1850s · The first railroad: from the capital over the river on its own bridge, on a diagonal "
                                              "through the east side and across the highway, round the old village, then through downtown "
                                              "at street level: a train stops traffic at every red tick",
@@ -164,7 +164,7 @@ TOWNS = {
              "circles": [[-7270, 7540, 30]], "rect": [-7050, 7150, -6550, 7480]},
             {"n": 17, "kind": "road", "what": "The subway: Mill Street (36) dips under the second railroad here, so no train on it cuts the "
                                              "north side off from downtown",
-             "circles": [[-7400, 7540, 22]]},
+             "circles": [[-7450, 7540, 22]]},
             {"n": 18, "kind": "farm", "what": "The Beepis grain elevator, on the highway and the railroad at the north of the east side: "
                                              "trucks turn in off the highway, stop at a small sampling booth, then the scale, unload "
                                              "under cover and leave by their own way; the staff walk in from the street behind",
@@ -224,7 +224,7 @@ TOWNS = {
              "line": [[-8050, 5650], [-8050, 8790], [-6480, 8790]], "label_at": [-7000, 8790]},
             {"n": 36, "kind": "road", "what": "Mill Street: the public street through the Beepis works from the north side to downtown, "
                                              "under the second railroad by the subway (17)",
-             "line": [[-7400, 7020], [-7400, 7660]], "label_at": [-7400, 7300]},
+             "line": [[-7450, 7020], [-7450, 8150]], "label_at": [-7450, 7300]},
             {"n": 37, "kind": "civic", "what": "Three fire houses, one in each part of town the railroads divide (downtown, the university "
                                              "side, the east side north of the tracks), so no stopped train stands between an engine "
                                              "and a fire",
@@ -241,7 +241,7 @@ TOWNS = {
                                              "free-flowing down to the bridge at the town's north door, then signals through town",
              "line": [[-6450, 4950], [-6450, 10400]], "band": 40, "label_at": [-6450, 5450]},
         ],
-        "marks": [[-7358, 7950], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
+        "marks": [[-7358, 7950], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
     },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",
