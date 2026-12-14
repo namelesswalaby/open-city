@@ -488,7 +488,7 @@ def main():
     lx = PAD + W + 20
     out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Proposed (docs/towns/%s.md)</text>' % (lx, PAD + 4, name.split("_")[0]))
     yy = PAD + 26
-    for p in town["proposed"]:
+    for p in sorted(town["proposed"], key=lambda q: q["n"]):      # the legend in number order
         out.append('<circle cx="%.1f" cy="%d" r="8" fill="%s"/><text x="%.1f" y="%d" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx + 8, yy - 4, COLOUR[p["kind"]], lx + 8, yy, p["n"]))
         words, row = p["what"].split(), ""
         for wd in words:
