@@ -1,0 +1,70 @@
+{
+  "model": "kit_grain_elevator",
+  "file": "mods/base/models/kit_grain_elevator.glb",
+  "bytes": 301236,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.09,
+  "triangles": 5824,
+  "size_m": [
+    26.8,
+    15.875,
+    23.7
+  ],
+  "roles": [
+    "asphalt",
+    "concrete",
+    "concrete_dark",
+    "coop_green",
+    "dark",
+    "galv",
+    "galv_rib",
+    "glass",
+    "roof",
+    "rust",
+    "steel",
+    "trim"
+  ],
+  "notes": "Midwest kit country grain elevator (~26.8 x 14.3 x 23.2 m): central slip-form concrete workhouse and 22.8 m headhouse cupola, twin 16.4 m concrete silos on the west, two 13.0 m corrugated galvanized steel grain bins on the east linked by an overhead catwalk truss and angled distributor spouts, open drive-through truck dump shed (4.4 m clearance along X) with floor grate, and walk-in south scale-house office (1.10 x 2.15 m doorway). Front faces +Z; zero on ground at apron centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_grain_elevator",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4412,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "roof",
+        "galv",
+        "steel",
+        "glass",
+        "coop_green",
+        "trim",
+        "galv_rib",
+        "dark",
+        "asphalt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1412,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
