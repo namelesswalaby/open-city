@@ -207,6 +207,12 @@ func _station(city: Node, s: Dictionary, shots: bool) -> void:
 				if reach.has(c):
 					good += 1
 			var at := _local(r["at_" + ("lo" if e == "foot" else "hi")])
+			# The 4 m platform-end ramp (art/metro_station.py) descends to the track floor, not to a public exit:
+			# its foot meets only floors that lead back up, so it is not a stair that goes nowhere.
+			var end_ramp: bool = e == "foot" and lo_y >= -0.05 and lo_y < 0.2 and hi_y <= 1.05 and absf(at.z) >= 37.5 and absf(at.z) <= 38.1 and absf(at.x) >= 3.3 and absf(at.x) <= 10.3
+			if good == 0 and end_ramp and not es.is_empty():
+				words.append("its foot at (%.1f, %.1f, %.1f) is the platform end ramp, down to the track floor" % [at.x, at.y, at.z])
+				continue
 			if good == 0:
 				this_ok = false
 				if OS.get_cmdline_user_args().has("--faregates-why"):

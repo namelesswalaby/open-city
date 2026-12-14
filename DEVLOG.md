@@ -68269,6 +68269,18 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** Unchanged.
 
+## Iteration 686 (2026-12-14 15:47): fare_gates no longer calls the platform-end ramp a stair to nowhere (item 509)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/fare_gates.gd`: a slope whose foot is at the track floor (0 to 0.2 m), tops out under 1.05 m and sits at the platform end (|z| 37.5 to 38.1, |x| 3.3 to 10.3) is the 4 m end ramp of `art/metro_station.py`. It goes down to the track, not to a public exit, so its foot is no longer asked for an onward public route. ChatGPT diagnosed it (`staging/chatgpt/red_fare_gates.md`). The failing stair moved between stations from run to run, so the check was flaky, not a regression.
+
+**Verified.** Before the change, two runs back to back gave PASS then FAIL (south_ditch stairs). After: 3 of 3 PASS. `--break=fare_gates` (deadend, shut) still gives FAIL on the stairs, serves and gates of three stations. Load check PASS.
+
+**Not verified.** The rule is keyed to the hall's coordinates, so a station with a differently placed ramp is not covered. A damaged ramp landing was not tried.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
