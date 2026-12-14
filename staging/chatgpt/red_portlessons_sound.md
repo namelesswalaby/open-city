@@ -36,4 +36,37 @@ Zero seeks and two changes. tools/port_lessons.gd:486–501 treats a broadcast i
 
 Diagnostic only. No proof of audible discontinuity. Preserve the injected five-second jump failure.
 
+## Proved
+
+Tested at `05b8ae20` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Probe only.** Passing the instrumented run does not establish a repair. The trace compares stream swaps with the broadcast index and player position. A deliberately displaced clock checks jump sensitivity. No playback or mix edits are proposed.
+
+**candidate · PASS · 46.47 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --portlessons=sound
+PORTLESSONS ok: R1 the radio (example:open_frequency) played 20 s straight on: 0 moves back onto the broadcast, its place in the track off the clock by at most 0.08 s, 0 new tracks
+PORTLESSONS SOUND: PASS
+```
+
+**negative control · FAIL · 46.48 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --portlessons=sound --portlessons-break=radio
+PORTLESSONS FAIL: R1 the radio (example:open_frequency) played 20 s straight on: 1 moves back onto the broadcast, its place in the track off the clock by at most 30.55 s, 2 new tracks
+PORTLESSONS SOUND: FAIL (1)
+```
+
+Trial diff
+
+```diff
+--- a/tools/port_lessons.gd
++++ b/tools/port_lessons.gd
+@@ -488,2 +488,3 @@
+         if new_track or pos < last_pos - 5.0:
++            print("R1 indices ", last_on.get("index"), " -> ", on.get("index"), " stream swapped ", p.stream != last_stream, " positions ", last_pos, " -> ", pos)
+             changes += 1
+```
+
 Next — red_sluice.md.
