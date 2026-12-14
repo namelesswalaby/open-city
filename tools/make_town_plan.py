@@ -89,16 +89,16 @@ TOWNS = {
              "circles": [[-1100, 6800, 45]]},
             {"n": 10, "kind": "homes", "what": "The older neighbourhoods: porch houses on the grid, lawns, alleys, trees",
              "rect": [-1450, 6600, -750, 7000]},
-            {"n": 16, "kind": "farm", "what": "THE CEREAL WORKS (after the second model city's cereal makers): the town's giant, on "
+            {"n": 16, "kind": "farm", "what": "BEPIS, the cereal works (after the second model city's cereal makers): the town's giant, on "
                                              "the river and the rail just north of downtown; long brick mills, a water tower with the "
                                              "company's name, a smokestack seen from everywhere, sidings into every building. On "
                                              "baking days the whole downtown smells of toasted grain",
              "rect": [-1480, 7050, -900, 7500]},
-            {"n": 17, "kind": "farm", "what": "THE GLASS AND BOTTLING WORKS (after the first model city, where a famous soda bottle was "
-                                             "shaped): furnaces and a bottling hall by the river and the rail south of downtown, a "
+            {"n": 17, "kind": "farm", "what": "BEPIS, the glass and bottling works (after the first model city, where a famous soda bottle "
+                                             "was shaped), the same company's soda side: furnaces and a bottling hall by the river and the rail south of downtown, a "
                                              "warehouse of empty bottles, a loading dock for trucks",
              "rect": [-1500, 8300, -1150, 8750]},
-            {"n": 18, "kind": "civic", "what": "The company's offices on the main street, its free museum and factory tour, and its name "
+            {"n": 18, "kind": "civic", "what": "Bepis's head offices on the main street, its free museum and factory tour, and its name "
                                              "on the park, the ballfield and the hospital wing",
              "rect": [-1150, 7900, -1000, 8000]},
             {"n": 11, "kind": "retail", "what": "Postwar · The strip, on the north-south mile road: two lanes each way and a turn lane, "
