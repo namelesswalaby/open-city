@@ -1,0 +1,80 @@
+{
+  "model": "kit_ranch_house",
+  "file": "mods/base/models/kit_ranch_house.glb",
+  "bytes": 149476,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.15,
+  "triangles": 2544,
+  "size_m": [
+    18.4,
+    12.68,
+    6.34
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "garage_door",
+    "glass",
+    "iron",
+    "plaster",
+    "roof",
+    "shrub",
+    "shutter",
+    "siding",
+    "siding_line",
+    "soil",
+    "trim"
+  ],
+  "notes": "Midwest kit single-storey mid-century brick-and-siding Ranch house (17.4 x 12.6 m overall including rear patio, eaves 2.95 m, ridge 4.80 m): 11.4 x 8.2 m living wing with buff brick veneer, built-in brick flower planter beneath a 2.85 m picture window, slate-teal shutters, recessed front entry stoop with wrought-iron column and open walk-in doorway (1.12 x 2.15 m), projecting 6.0 x 7.4 m attached two-car garage, open rear patio doorway (1.80 x 2.15 m), squat brick chimney, and walkable interior. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_ranch_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1740,
+      "roles": [
+        "concrete",
+        "floor",
+        "siding",
+        "glass",
+        "trim",
+        "shutter",
+        "brick",
+        "soil",
+        "shrub",
+        "garage_door",
+        "siding_line",
+        "iron",
+        "roof",
+        "dark",
+        "plaster",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
