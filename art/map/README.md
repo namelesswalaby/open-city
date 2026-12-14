@@ -30,7 +30,10 @@ The arcology is called **The Branches**: "oh, we live at the branches. we just c
 - **The ground round it**: a ring road with five roundabouts on it, one road leaving each, like branches from
   a trunk (his picture: a ring of mini roundabouts). To the US roundabout guidance the five would be compact
   single-lane roundabouts, about 30 to 40 m across, since an arcology's traffic is neither slow nor light.
-  Each road has to lead somewhere: Lake Road, the Lake Line's station, a freight yard, a festival ground.
+  The ring road is for commuters. Each road has to lead somewhere: Lake Road, a freight yard, the
+  country roads.
+- **The train goes through it** (walaby, 2026-12-14: "we need a train track goin thru and a station there as
+  well"): the Lake Line runs through the tower with a station inside it, at the station level.
 - **Ground level** (his words: "a lot of the ground level stuff is AI maintaining the mechanical systems of
   it all"): machines, not people. Plant, pumps, power and the systems that keep the tower alive, tended by
   machines.
@@ -38,11 +41,23 @@ The arcology is called **The Branches**: "oh, we live at the branches. we just c
   about living there". The public part of the tower.
 - **Above it**: "the rest of the tower is for residents only with each ring of the tower designated a
   purpose". The forest and pond on the roof stay from the hold above.
+- **Nothing is further from some homes than others** (walaby: "the whole idea as I understand it of an
+  arcology is that everything is not too far away ... we should not design it so the hospital is closer to
+  some things than others"). Each ring is at least 50 ft (15 m) tall, an atrium on every level.
+- **The festival is the mill village's** (Tolvermill's, when the corn is in): the residents come down from
+  the Branches for it. It is not held at the tower.
 
 Open, for walaby: what each ring is for; how tall; whether a player can become a resident through the
-office (the homes system already gives a player one home at a time); where the festival is held. Claude's
+office (the homes system already gives a player one home at a time); how the rings are laid out so
+that nothing is far from anyone (below). Claude's
 note: Downtime, the cabinet that plays "Idle Process" on the radio, could be a retired maintenance unit from
 the ground level.
+
+Claude's suggestion for the layout, not decided: every ring carries the same everyday things (a clinic, a
+grocer, a school room, somewhere to sit), so none of them is ever more than a ring away; what a ring is
+"for" is its character, what it is known for. The things there is only one of (the hospital, the great
+hall) sit at the middle of the tower's height, beside a core of fast lifts, so the furthest home is half
+the tower away, not all of it.
 
 ## Walaby's Road Stop, Exit 204
 
