@@ -117,7 +117,7 @@ TOWNS = {
              "rect": [-8030, 5650, -6500, 9950], "decor": "grid"},
             {"n": 3, "kind": "homes", "what": "The river flats, south-west: the poorest houses, on the low ground between the first "
                                              "railroad and Water Street",
-             "poly": [[-8030, 8830], [-7690, 8830], [-7860, 9950], [-8030, 9950]]},
+             "poly": [[-8030, 8760], [-7655, 8760], [-7850, 9950], [-8030, 9950]]},
             {"n": 4, "kind": "homes", "what": "The east side, across the highway, the newer half of town: rows of single-family houses on a "
                                              "plain grid, out to the next mile road",
              "rect": [-6400, 5650, -3250, 9950], "decor": "grid"},
@@ -221,7 +221,7 @@ TOWNS = {
                                              "town, and from its south end a street goes east over the first railroad on a viaduct to "
                                              "the highway. With a train stopped across Main, this is the way from the west bank and "
                                              "downtown to the hospital",
-             "line": [[-8050, 5650], [-8050, 8790], [-6480, 8790]], "label_at": [-7000, 8790]},
+             "line": [[-8050, 5650], [-8050, 8750], [-6480, 8750]], "label_at": [-7000, 8750]},
             {"n": 36, "kind": "road", "what": "Mill Street: the public street through the Beepis works from the north side to downtown, "
                                              "under the second railroad by the subway (17)",
              "line": [[-7450, 7020], [-7450, 8150]], "label_at": [-7450, 7300]},
@@ -230,10 +230,10 @@ TOWNS = {
                                              "and a fire",
              "rects": [[-6730, 7780, -6650, 7860], [-7710, 8120, -7640, 8190], [-5000, 6500, -4920, 6580]]},
             {"n": 38, "kind": "rail", "what": "Bridges: the national road's and the second railroad's over the river; the highway's, "
-                                             "Water Street's, the next mile road's and the first railroad's over its northern reach; and "
-                                             "the viaduct's span over the first railroad",
+                                             "Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom "
+                                             "Road's over its western; and the viaduct's span over the first railroad",
              "circles": [[-8230, 7950, 16], [-8230, 7500, 16], [-6450, 5162, 16], [-8050, 5354, 16], [-4850, 5296, 16],
-                         [-4721, 5293, 16], [-7646, 8790, 16]]},
+                         [-4721, 5293, 16], [-7630, 8750, 16], [-8230, 9550, 16]]},
             {"n": 39, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard, the paddocks): the market "
                                              "the north side grew round",
              "rect": [-7050, 6550, -6650, 6950], "hollow": True},
@@ -241,7 +241,7 @@ TOWNS = {
                                              "free-flowing down to the bridge at the town's north door, then signals through town",
              "line": [[-6450, 4950], [-6450, 10400]], "band": 40, "label_at": [-6450, 5450]},
         ],
-        "marks": [[-7358, 7950], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
+        "marks": [[-7358, 7950], [-7767.2, 9550], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
     },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",

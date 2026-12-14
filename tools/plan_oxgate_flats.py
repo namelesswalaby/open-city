@@ -324,7 +324,7 @@ def town():
             p.update({"rect": [-7430, 8350, -7300, 8620], "hollow": True})
         proposed.append(p)
     return {
-        "title": "Oxgate's glass works, viaduct and river flats, detail drawing 3 (not signed off)",
+        "title": "Oxgate's glass works, viaduct and river flats, detail drawing 3 (signed off by walaby, 2026-12-14)",
         "box": BOX, "scale": 0.7, "lake": None, "plain": True,
         "new_river": {"w": D.RIVER_W, "run": [[-8230, 8240], [-8230, 9950], [-8236, 9990]]},
         "detail": L, "proposed": proposed, "rails": [RAIL, SPUR],

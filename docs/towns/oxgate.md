@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats are the third, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -87,7 +87,7 @@ Numbered as in the drawing:
 35. Water Street and the viaduct: the mile road already on the bank runs the length of the town, and from its south end a street goes east over the first railroad on a viaduct to the highway. With a train stopped across Main, this is the way from the west bank and downtown to the hospital
 36. Mill Street: the public street through the Beepis works from the north side to downtown, under the second railroad by the subway (17)
 37. Three fire houses, one in each part of town the railroads divide (downtown, the university side, the east side north of the tracks), so no stopped train stands between an engine and a fire
-38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; and the viaduct's span over the first railroad
+38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom Road's over its western; and the viaduct's span over the first railroad
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town
 
@@ -130,7 +130,7 @@ Numbered as in the drawing:
 
 **Not covered**: the conveyor bridge's and the subway's clearance over the road (4.3 m for a lorry) is a number for the block, not checked here; the smokestack and water tower are drawn only as small footprints; the draft 6 drawing is not changed by this one (the works stay inside draft 6's rectangle, apart from Oat Street).
 
-## Detail drawing 3: the glass works, the viaduct and the river flats (items 12, 35 and 3), not signed off
+## Detail drawing 3: the glass works, the viaduct and the river flats (items 12, 35 and 3), signed off (walaby, 2026-12-14: "Looks right")
 
 `art/map/plan_oxgate_flats.svg`, drawn by `python tools/make_town_plan.py oxgate_flats` from `tools/plan_oxgate_flats.py`; `python tools/plan_oxgate_flats.py` runs its checks. Its numbers, 1 to 20, are its own.
 
@@ -142,7 +142,7 @@ Numbered as in the drawing:
 - **The lowest ground is left open**: a park and ballfield on Water Street, and a smaller one south of Bottom Road, so every house is within 400 m of one.
 - **East of Second Street the blocks run to the railroad's fence**, the back yards on the track; Third Street runs only where there is room for it.
 
-**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off):
+**What it changes from draft 6** (carried into `plan_oxgate.svg` when it was signed off):
 
 - The viaduct's street moves 40 m north, from z 8790 to z 8750, a square's edge, and has a name.
 - **Bottom Road** (`row_6_1`, z 9550) is a mile road already on the map that draft 6 did not draw: it crosses the first railroad at grade (x -7767) and needs a bridge over the river's west reach. One more level crossing and one more bridge. The stopped-train trace holds: it is another way between parts C and D, and no part depends on it.
