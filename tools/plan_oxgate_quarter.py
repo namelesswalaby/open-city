@@ -105,6 +105,8 @@ def layout():
     put(R(-7405, 8259, -7305, 8341), "yard", 0, "lumberyard")
     put(R(-7280, 8722, -7262, 8739), "tavern", 1, "gas")                    # the filling station at the viaduct's foot
     put(R(-7320, 8700, -7285, 8741), "yard", 0, "forecourt")
+    put(R(-7430, 8690, -7385, 8741), "yard", 0, "substation")              # the substation's fenced yard
+    put(R(-7382, 8725, -7370, 8741), "works", 1, "switchhouse")            # its switch house, door on Viaduct Street
     v = F.viaduct()
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": parks,
             "bridges": [{"line": [[BOX[0], 8750], [v["east_foot"], 8750]], "w": D.W_STREET}]}
@@ -134,6 +136,8 @@ ITEMS = [
                  "clear", None),
     (15, "road", "College Avenue, north across Main to the university (19)", None),
     (16, "dark", "Alleys down every block: the carriage houses, the bins, the back gates", None),
+    (17, "works", "The power substation: a fenced yard of transformers humming at the viaduct's foot, the lines from it "
+                  "to both works along the railroad", "switchhouse"),
 ]
 ITEM_AT = {4: [-7100, 8200], 6: [-7000, 7950], 10: [-7350, 8500], 12: [-7420, 8750], 14: [-7400, 8110], 15: [-7150, 8000],
            16: [-7000, 8500]}
@@ -217,6 +221,11 @@ def check(svg_path=None):
         "%d m2 of parking across Walnut Street from a %d m2 arena" % (D.area(lot["poly"]), D.area(arena["poly"])))
     res("a pavement on both sides", *D.sidewalk_check(S))
     D.J.check(res, L["junctions"], L["xings"], CLASSES)
+    sub = [l for l in P if l["label"] == "substation"]
+    home = min(D.poly_line_dist(b["poly"], sub[0]["poly"] + [sub[0]["poly"][0]]) for b in B if b["use"] in ("mansion", "rental", "house")) if sub else 0
+    ground = sub and min(q[0] for q in sub[0]["poly"]) > v["east_foot"] and abs(max(q[1] for q in sub[0]["poly"]) - (8750 - D.W_STREET / 2)) < 0.1
+    res("the substation", len(sub) == 1 and home >= 30 and ground and D.poly_line_dist(sub[0]["poly"], F.RAIL) >= 20,
+        "on Viaduct Street at ground level, %d m from the nearest house, %d m from the track" % (home, D.poly_line_dist(sub[0]["poly"], F.RAIL) if sub else 0))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]

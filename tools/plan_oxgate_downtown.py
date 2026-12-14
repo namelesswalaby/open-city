@@ -106,7 +106,7 @@ def street_list():
 # Each half-block is "shops" (the default: shops with flats above), "parking", or a list of explicit lots
 # (width, use, storeys, label) laid from the west, the rest filled with shops. Uses colour the drawing.
 GREEN = (4, 4)                                              # the courthouse square
-NO_ALLEY = {GREEN, (5, 2), (3, 2), (6, 1), (6, 2)}         # the square, and whole blocks one building holds
+NO_ALLEY = {GREEN, (5, 2), (3, 2), (6, 1), (6, 2), (5, 5)}         # the square, and whole blocks one building holds
 HALF = {
     # row 1, Depot to Elm: the river warehouses on Water Street, a farm supply off Market Road, the hotel by the station
     (0, 1, "N"): [(40, "works", 4, "river"), (42, "works", 3, "")],
@@ -136,7 +136,7 @@ HALF = {
     (3, 5, "S"): [(30, "shops", 2, ""), (22, "church", 2, ""), (30, "fire", 2, "fire")],
     (4, 5, "N"): [(82, "civic", 3, "county")],
     (4, 5, "S"): "parking",
-    (5, 5, "N"): "parking", (5, 5, "S"): "parking",
+    (5, 5, "*"): [(82, "police", 2, "police")],             # the city police: mods/base/blocks/police_station.tscn, one square
     # row 6, Walnut to Poplar: the edge of downtown, older and lower
     (0, 6, "N"): [(28, "church", 2, "church")],
     (2, 6, "N"): "parking", (2, 6, "S"): "parking",
@@ -181,6 +181,8 @@ ITEMS = [
                  "the second (15) along the north edge, crossed by Water Street, Market Road and, under it, Mill Street", None),
     (23, "civic", "The newspaper, its press hall behind", "paper"),
     (24, "dark", "Alleys down every block, for deliveries, bins and back stairs to the flats; no front door opens on one", None),
+    (25, "road", "The police station: the city's, a whole block on Court Street a block from the green, its yard of patrol "
+                 "cars behind; the block the game already has built (police_station)", "police"),
 ]
 ITEM_AT = {2: [-7860, 7950], 3: [-7650, 8030], 4: [-8185, 7950], 5: [-8090, 7700], 6: [-7860, 7725], 16: [-8010, 7600],
            18: [-7450, 7480], 19: [-7600, 7700], 22: [-7340, 7850], 24: [-7800, 8100]}
@@ -490,6 +492,11 @@ def check(svg_path=None):
     # 9. The drawing: every number on the map and in the legend, in order.
     res("a pavement on both sides", *sidewalk_check(S))
     J.check(res, L["junctions"], L["xings"], CLASSES)
+    pol = [b for b in B if b["use"] == "police"]
+    sig = min((math.hypot(centroid(pol[0]["poly"])[0] - j["at"][0], centroid(pol[0]["poly"])[1] - j["at"][1]) for j in L["junctions"] if j["control"] == "signal"), default=1e9) if pol else 1e9
+    square = pol and max(q[0] for q in pol[0]["poly"]) - min(q[0] for q in pol[0]["poly"]) <= 82.1 and max(q[1] for q in pol[0]["poly"]) - min(q[1] for q in pol[0]["poly"]) <= 82.1
+    res("one police station", len(pol) == 1 and square and sig <= 200 and os.path.exists(os.path.join(ROOT, "mods", "base", "blocks", "police_station.tscn")),
+        "%d, inside one of the map's squares, %d m from a signal on Main; the block scene exists" % (len(pol), sig))
     if svg_path and os.path.exists(svg_path):
         import re
         txt = open(svg_path, encoding="utf-8").read()
@@ -537,7 +544,7 @@ def town():
         if lab and lab in by_label:
             p["label"] = centroid(by_label[lab][0])
         else:
-            p["label"] = ITEM_AT[n]
+            p["label"] = ITEM_AT.get(n, [BOX[0] + 30, BOX[1] + 30])     # a numbered building that is missing: its check will say so
         proposed.append(p)
     return {
         "title": "Oxgate downtown, detail drawing 1 (signed off by walaby, 2026-12-14): the 1816 grid from Water Street to the first railroad",
@@ -551,7 +558,7 @@ def town():
                  [[-8040 if z != 7650 else -7600, z, nm] for z, nm in zip(ZS, ZNAMES)],
         "uses": [("shops", "shops with flats above (darker: taller)"), ("office", "offices, the bank"), ("civic", "civic"),
                  ("church", "church"), ("hotel", "hotel"), ("theatre", "theatre"), ("works", "warehouses and works"),
-                 ("fire", "fire house"), ("station", "station"), ("parking", "parking lot")],
+                 ("fire", "fire house"), ("police", "police station"), ("station", "station"), ("parking", "parking lot")],
     }
 
 

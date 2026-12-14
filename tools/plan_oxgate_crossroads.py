@@ -29,6 +29,7 @@ CORNER_CLEAR = 60                                           # no driveway on the
 ROWS = list(range(7550, 8450, 100))                         # each strip row runs from this street to the next
 SHOP_WIDTHS = (7.5, 12.0, 15.0)
 SPACE_M2, MALL_RATIO = 30.0, 4.5                            # a parking space with its aisle; spaces per 100 m2 of shops
+TOWER = [-5985, 8415]                                       # the town's water tower (art/kit_water_tower.py), its legs' middle
 ER_DOOR = [-6125, 7659]                                     # the ambulance entrance, on Station Street's kerb
 
 # The strip: for each row, (west side, east side): (name, width, depth, forecourt) of the building on its pad.
@@ -136,6 +137,7 @@ def layout():
     for x, w, name in ((-6330, 12, "fast food"), (-6270, 26, "tire centre"), (-6120, 14, "restaurant"), (-6060, 30, "furniture")):   # Main's south side
         put(R(x, 7980, x + w, 8000), "tavern", 1, "drag", name)
     put(R(-6341, 7962, -5959, 8041), "parking", 0, "dragpark")
+    put([[TOWER[0] + 6 * __import__("math").cos(k * 0.7854 + 0.3927), TOWER[1] + 6 * __import__("math").sin(k * 0.7854 + 0.3927)] for k in range(8)], "tower", 9, "tower")
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": [],
             "conveyors": [[[x, z], [x + (-12 if side == "west" else 12), z]] for x, z, side in driveways()]}
 
@@ -164,6 +166,8 @@ ITEMS = [
     (13, "retail", "Main's shops west of Twelfth Street, at the kit shop fronts' widths", "shops"),
     (14, "rail", "The second railroad (15) across the highway at grade (red tick): the one place a train stops the "
                  "highway, 190 m north of the hospital's signal", None),
+    (15, "civic", "The town's water tower, in the corner of the mall's far lot: the town's name on its tank, read from "
+                  "the highway", "tower"),
 ]
 ITEM_AT = {1: [-6450, 7950], 2: [-6450, 8400], 4: [-6410, 7800], 11: [-6150, 8390], 14: [-6520, 7470]}
 
@@ -227,6 +231,9 @@ def check(svg_path=None):
         "the second railroad at z %d, as draft 6 marks it" % cross[0][1])
     res("a pavement on both sides", *D.sidewalk_check(S))
     D.J.check(res, L["junctions"], L["xings"], CLASSES)
+    tw = [b for b in B if b["use"] == "tower"]
+    in_lot = tw and any(all(D.inside(q, l["poly"]) for q in tw[0]["poly"]) for l in P if l["label"] == "mallpark")
+    res("the town's water tower", len(tw) == 1 and in_lot and abs(TOWER[0] - HWY_X) <= 500, "in the mall's lot, %d m from the highway" % abs(TOWER[0] - HWY_X))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -259,7 +266,7 @@ def town():
                   [-6050, 7640, "Sixteenth Street"], [-6660, 7650, "Station Street"], [-6660, 7950, "Main Street"], [-6340, 8250, "Mall Drive"],
                   [-6240, 7850, "University Avenue"], [-6240, 8050, "Court Street"], [-6450, 7545, "The highway"]],
         "uses": [("tavern", "a strip or main-drag business"), ("shops", "the mall; Main's shops"), ("flats", "flats, the nursing home"),
-                 ("civic", "the hospital"), ("fire", "its emergency wing"), ("office", "medical offices"), ("parking", "parking and forecourts")],
+                 ("civic", "the hospital"), ("fire", "its emergency wing"), ("office", "medical offices"), ("tower", "the town's water tower"), ("parking", "parking and forecourts")],
     }
 
 

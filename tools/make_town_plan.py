@@ -240,6 +240,13 @@ TOWNS = {
             {"n": 40, "kind": "road", "what": "The highway: the mile road with its own exit on the east-west interstate, made four lanes; "
                                              "free-flowing down to the bridge at the town's north door, then signals through town",
              "line": [[-6450, 4950], [-6450, 10400]], "band": 40, "label_at": [-6450, 5450]},
+            {"n": 41, "kind": "civic", "what": "The town's services (each in its district's detail drawing): the police station downtown, "
+                                              "a block from the green; the flats' grocery and laundromat on Bottom Road; the town's "
+                                              "water tower by the mall; the power substation at the viaduct's foot",
+             "rects": [[-7541, 8059, -7459, 8141], [-7941, 9503, -7859, 9541], [-6005, 8395, -5965, 8435], [-7430, 8690, -7370, 8741]]},
+            {"n": 42, "kind": "dark", "what": "The town dump, on the bottomland across the river, reached by Bottom Road's bridge: gulls, "
+                                             "a bulldozer, a man in a hut who weighs the loads",
+             "rect": [-8700, 9250, -8520, 9420]},
         ],
         "marks": [[-7358, 7950], [-7767.2, 9550], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
     },
@@ -360,7 +367,8 @@ TOWNS = {
 USE_COLOUR = {"shops": "#b0553a", "office": "#6b4a8a", "civic": "#8e5a9b", "church": "#5b6fae", "hotel": "#c0703a",
               "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a", "mill": "#9a4a2a",
               "silo": "#b8b0a0", "dark": "#4a4a4a", "house": "#c9a02a", "tavern": "#c0703a",
-              "mansion": "#8a3b2a", "rental": "#c98a6a", "carriage": "#6a6258", "flats": "#b89a4a"}
+              "mansion": "#8a3b2a", "rental": "#c98a6a", "carriage": "#6a6258", "flats": "#b89a4a",
+              "police": "#2f4f8f", "grocery": "#3f8f6a", "tower": "#5aa0c8"}
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
           "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 

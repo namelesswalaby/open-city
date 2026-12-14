@@ -100,6 +100,7 @@ def street_list():
 
 # Whole blocks of the flats that are not houses: (column, the street on its north side).
 WHOLE = {(0, 9050): "park", (0, 9150): "school", (0, 9650): "park"}
+GROCERY = (1, 9450, "S")                                    # First to Second, fronting Bottom Road at Second Street's signal
 CORNERS = {(1, 8850, "N"): "tavern", (1, 9250, "S"): "church", (0, 8950, "N"): "store", (1, 9450, "S"): "tavern",
            (0, 9750, "N"): "church", (1, 9650, "N"): "store", (2, 8950, "N"): "tavern"}
 
@@ -153,6 +154,11 @@ def layout():
                 parks.append(R(x0, zc + 12, x1, zs - 9))                 # its yard
                 continue
             for side in ("N", "S"):
+                if (j, zn, side) == GROCERY:                             # the flats' grocery, a laundromat on its end, its lot
+                    put(R(x0 + 2, zs - 9 - 4 - 30, x0 + 36, zs - 9 - 4), "grocery", 1, "grocery")
+                    put(R(x0 + 36, zs - 9 - 4 - 14.2, x0 + 42, zs - 9 - 4), "tavern", 1, "laundromat")
+                    put(R(x0 + 46, zc + 3.1, x1, zs - 9), "parking", 0, "grocerylot")
+                    continue
                 if side == "N" and zn == V_Z and j == 2:
                     continue                                             # beside the ramp: the works' staff parking's place
                 n = max(1, int((x1 - x0) // 10))
@@ -208,6 +214,8 @@ ITEMS = [
                  "the first railroad at grade (red tick). Draft 6 drew neither its crossing nor its bridge", None),
     (19, "road", "Water Street (35), the mile road on the bank, the levee beyond it", None),
     (20, "dark", "Where Third Street stops, the railroad's fence closes the blocks: back yards to the track", None),
+    (21, "retail", "The flats' grocery, a laundromat on its end, on Bottom Road at Second Street's signal: the one "
+                   "place in the flats to buy a week's food", "grocery"),
 ]
 ITEM_AT = {1: [-7950, 8380], 8: [-7850, 8300], 9: [-7740, 8750], 10: [-7560, 8620], 11: [-7390, 8480], 12: [-7900, 9000],
            13: [-7900, 9300], 14: [-8000, 9100], 18: [-8200, 9550], 19: [-8050, 8900], 20: [-7800, 9400]}
@@ -303,6 +311,12 @@ def check(svg_path=None):
     res("a park within 400 m of every house", houses and not lonely, "%d houses, %d further" % (len(houses), len(lonely)))
     res("a pavement on both sides", *D.sidewalk_check(S))
     D.J.check(res, L["junctions"], L["xings"], CLASSES)
+    gro = [b for b in B if b["use"] == "grocery"]
+    glot = [l for l in P if l["label"] == "grocerylot"]
+    reach = max(D.poly_line_dist(h["poly"], gro[0]["poly"] + [gro[0]["poly"][0]]) for h in B if h["use"] == "house") if gro else 1e9
+    gsig = any(j["control"] == "signal" and D.poly_line_dist(glot[0]["poly"], [j["at"], j["at"]]) < 30 for j in L["junctions"]) if glot else False
+    res("a grocery in reach", len(gro) == 1 and reach <= 800 and gsig and D.area(glot[0]["poly"]) >= D.area(gro[0]["poly"]),
+        "the furthest house %d m from it; its lot (%d m2) at a signalled corner" % (reach, D.area(glot[0]["poly"]) if glot else 0))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -334,7 +348,7 @@ def town():
         "marks": [[x, z] for x, z, _ in crossings()],
         "names": [[-8040, z, nm] for z, nm in ZNAMES.items()] + [[-7850, 8640, "Second Street"], [-7950, 9930, "First Street"],
                                                                  [-8050, 9930, "Water Street"], [-7750, 9240, "Third Street"]],
-        "uses": [("house", "kit houses: shotgun (narrow) and cottage"), ("tavern", "corner tavern or store"), ("church", "church"),
+        "uses": [("house", "kit houses: shotgun (narrow) and cottage"), ("tavern", "corner tavern, store or laundromat"), ("grocery", "grocery"), ("church", "church"),
                  ("civic", "school"), ("mill", "the furnace hall"), ("works", "works buildings"), ("silo", "batch bins and receiving"),
                  ("parking", "parking, truck court, cullet yard, empty lots")],
     }

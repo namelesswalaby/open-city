@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1502" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1579" font-family="sans-serif">
 <rect width="100%" height="100%" fill="#f4f1e8"/>
 <clipPath id="frame"><rect x="40" y="40" width="1180.0" height="900.0"/></clipPath><g clip-path="url(#frame)">
 <line x1="0.0" y1="40" x2="0.0" y2="940.0" stroke="#e2ddcd" stroke-width="0.6"/>
@@ -53,7 +53,6 @@
 <polyline points="559.0,700.0 641.0,700.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
 <polyline points="659.0,700.0 741.0,700.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
 <polyline points="759.0,700.0 841.0,700.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
-<polyline points="859.0,700.0 941.0,700.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
 <polyline points="359.0,800.0 441.0,800.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
 <polyline points="459.0,800.0 541.0,800.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
 <polyline points="559.0,800.0 641.0,800.0" fill="none" stroke="#e6e1d3" stroke-width="6.2" stroke-linecap="butt"/>
@@ -106,8 +105,6 @@
 <polygon points="541.0,659.0 541.0,696.9 459.0,696.9 459.0,659.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="541.0,703.1 541.0,741.0 459.0,741.0 459.0,703.1" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="841.0,703.1 841.0,741.0 759.0,741.0 759.0,703.1" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
-<polygon points="941.0,659.0 941.0,696.9 859.0,696.9 859.0,659.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
-<polygon points="941.0,703.1 941.0,741.0 859.0,741.0 859.0,703.1" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="641.0,759.0 641.0,796.9 559.0,796.9 559.0,759.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="641.0,803.1 641.0,841.0 559.0,841.0 559.0,803.1" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="941.0,759.0 941.0,796.9 859.0,796.9 859.0,759.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
@@ -402,6 +399,7 @@
 <polygon points="711.0,711.1 711.0,741.0 689.0,741.0 689.0,711.1" fill="#5b6fae" fill-opacity="0.61" stroke="#3a2e26" stroke-width="0.5"/>
 <polygon points="741.0,711.1 741.0,741.0 711.0,741.0 711.0,711.1" fill="#c33b3b" fill-opacity="0.61" stroke="#3a2e26" stroke-width="0.5"/>
 <polygon points="841.0,659.0 841.0,696.9 759.0,696.9 759.0,659.0" fill="#8e5a9b" fill-opacity="0.74" stroke="#3a2e26" stroke-width="0.5"/>
+<polygon points="941.0,659.0 941.0,741.0 859.0,741.0 859.0,659.0" fill="#2f4f8f" fill-opacity="0.61" stroke="#3a2e26" stroke-width="0.5"/>
 <polygon points="388.0,759.0 388.0,788.9 360.0,788.9 360.0,759.0" fill="#5b6fae" fill-opacity="0.61" stroke="#3a2e26" stroke-width="0.5"/>
 <polygon points="398.0,759.0 398.0,788.9 388.0,788.9 388.0,759.0" fill="#b0553a" fill-opacity="0.48" stroke="#3a2e26" stroke-width="0.5"/>
 <polygon points="410.0,759.0 410.0,788.9 398.0,788.9 398.0,759.0" fill="#b0553a" fill-opacity="0.74" stroke="#3a2e26" stroke-width="0.5"/>
@@ -710,6 +708,7 @@
 <circle cx="1060.0" cy="450.0" r="9" fill="#1f3d7a"/><text x="1060.0" y="454.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">22</text>
 <circle cx="979.0" cy="400.0" r="9" fill="#8e5a9b"/><text x="979.0" y="404.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">23</text>
 <circle cx="600.0" cy="700.0" r="9" fill="#4a4a4a"/><text x="600.0" y="704.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">24</text>
+<circle cx="900.0" cy="700.0" r="9" fill="#c33b3b"/><text x="900.0" y="704.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">25</text>
 <line x1="342.0" y1="116.0" x2="358.0" y2="116.0" stroke="#fff" stroke-width="7"/><line x1="342.0" y1="116.0" x2="358.0" y2="116.0" stroke="#c33b3b" stroke-width="4"/>
 <line x1="1034.0" y1="550.0" x2="1050.0" y2="550.0" stroke="#fff" stroke-width="7"/><line x1="1034.0" y1="550.0" x2="1050.0" y2="550.0" stroke="#c33b3b" stroke-width="4"/>
 <line x1="683.7" y1="140.0" x2="699.7" y2="140.0" stroke="#fff" stroke-width="7"/><line x1="683.7" y1="140.0" x2="699.7" y2="140.0" stroke="#c33b3b" stroke-width="4"/>
@@ -808,25 +807,31 @@
 <text x="1262.0" y="1066" font-size="10">Alleys down every block, for deliveries, bins </text>
 <text x="1262.0" y="1079" font-size="10">and back stairs to the flats; no front door </text>
 <text x="1262.0" y="1092" font-size="10">opens on one </text>
-<rect x="1240.0" y="1105" width="16" height="10" fill="#b0553a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1114" font-size="10">shops with flats above (darker: taller)</text>
-<rect x="1240.0" y="1121" width="16" height="10" fill="#6b4a8a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1130" font-size="10">offices, the bank</text>
-<rect x="1240.0" y="1137" width="16" height="10" fill="#8e5a9b" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1146" font-size="10">civic</text>
-<rect x="1240.0" y="1153" width="16" height="10" fill="#5b6fae" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1162" font-size="10">church</text>
-<rect x="1240.0" y="1169" width="16" height="10" fill="#c0703a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1178" font-size="10">hotel</text>
-<rect x="1240.0" y="1185" width="16" height="10" fill="#d0306a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1194" font-size="10">theatre</text>
-<rect x="1240.0" y="1201" width="16" height="10" fill="#8a7460" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1210" font-size="10">warehouses and works</text>
-<rect x="1240.0" y="1217" width="16" height="10" fill="#c33b3b" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1226" font-size="10">fire house</text>
-<rect x="1240.0" y="1233" width="16" height="10" fill="#1f3d7a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1242" font-size="10">station</text>
-<rect x="1240.0" y="1249" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/><text x="1262.0" y="1258" font-size="10">parking lot</text>
-<rect x="1240.0" y="1265" width="16" height="10" fill="none" stroke="#c33b3b" stroke-width="2" stroke-dasharray="4 2"/><text x="1262.0" y="1274" font-size="10">The subway: Mill Street under the second railroad</text>
-<g transform="translate(1240.0,1294)"><circle cx="8" cy="-4" r="5.5" fill="#222"/><circle cx="8" cy="-4" r="2.2" fill="#3fbf4f"/></g><text x="1262.0" y="1294" font-size="10">Signals</text>
-<g transform="translate(1240.0,1310)"><rect x="4" y="-8" width="8" height="8" fill="#c33b3b" transform="rotate(45 8 -4)"/></g><text x="1262.0" y="1310" font-size="10">An all-way stop</text>
-<g transform="translate(1240.0,1326)"><circle cx="8" cy="-4" r="2.6" fill="#c33b3b"/></g><text x="1262.0" y="1326" font-size="10">A stop sign: this street gives way</text>
-<g transform="translate(1240.0,1342)"><line x1="0" y1="-4" x2="16" y2="-4" stroke="#999" stroke-width="5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="3" stroke-dasharray="1.6 1.6"/></g><text x="1262.0" y="1342" font-size="10">A marked crossing, kerb ramps at each end</text>
-<g transform="translate(1240.0,1358)"><line x1="0" y1="-4" x2="16" y2="-4" stroke="#222" stroke-width="3.5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></g><text x="1262.0" y="1358" font-size="10">Railroad gates and flashing lights</text>
-<rect x="1240.0" y="1369" width="16" height="10" fill="#cdc7b8"/><rect x="1240.0" y="1371" width="16" height="5" fill="#a9a294"/><text x="1262.0" y="1378" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>
-<line x1="1240.0" y1="1392" x2="1256.0" y2="1392" stroke="#c33b3b" stroke-width="4"/><text x="1262.0" y="1396" font-size="10">A level crossing: a train here stops the street</text>
-<text x="1240.0" y="1426" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(1240.0,1444)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="1266.0" y="1447" font-size="10">road (grey)</text>
-<g transform="translate(1240.0,1462)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="1266.0" y="1465" font-size="10">the river's proposed course, 180 m wide</text>
+<circle cx="1248.0" cy="1110" r="8" fill="#c33b3b"/><text x="1248.0" y="1114" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">25</text>
+<text x="1262.0" y="1114" font-size="10">The police station: the city's, a whole block on </text>
+<text x="1262.0" y="1127" font-size="10">Court Street a block from the green, its yard of </text>
+<text x="1262.0" y="1140" font-size="10">patrol cars behind; the block the game already </text>
+<text x="1262.0" y="1153" font-size="10">has built (police_station) </text>
+<rect x="1240.0" y="1166" width="16" height="10" fill="#b0553a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1175" font-size="10">shops with flats above (darker: taller)</text>
+<rect x="1240.0" y="1182" width="16" height="10" fill="#6b4a8a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1191" font-size="10">offices, the bank</text>
+<rect x="1240.0" y="1198" width="16" height="10" fill="#8e5a9b" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1207" font-size="10">civic</text>
+<rect x="1240.0" y="1214" width="16" height="10" fill="#5b6fae" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1223" font-size="10">church</text>
+<rect x="1240.0" y="1230" width="16" height="10" fill="#c0703a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1239" font-size="10">hotel</text>
+<rect x="1240.0" y="1246" width="16" height="10" fill="#d0306a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1255" font-size="10">theatre</text>
+<rect x="1240.0" y="1262" width="16" height="10" fill="#8a7460" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1271" font-size="10">warehouses and works</text>
+<rect x="1240.0" y="1278" width="16" height="10" fill="#c33b3b" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1287" font-size="10">fire house</text>
+<rect x="1240.0" y="1294" width="16" height="10" fill="#2f4f8f" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1303" font-size="10">police station</text>
+<rect x="1240.0" y="1310" width="16" height="10" fill="#1f3d7a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="1319" font-size="10">station</text>
+<rect x="1240.0" y="1326" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/><text x="1262.0" y="1335" font-size="10">parking lot</text>
+<rect x="1240.0" y="1342" width="16" height="10" fill="none" stroke="#c33b3b" stroke-width="2" stroke-dasharray="4 2"/><text x="1262.0" y="1351" font-size="10">The subway: Mill Street under the second railroad</text>
+<g transform="translate(1240.0,1371)"><circle cx="8" cy="-4" r="5.5" fill="#222"/><circle cx="8" cy="-4" r="2.2" fill="#3fbf4f"/></g><text x="1262.0" y="1371" font-size="10">Signals</text>
+<g transform="translate(1240.0,1387)"><rect x="4" y="-8" width="8" height="8" fill="#c33b3b" transform="rotate(45 8 -4)"/></g><text x="1262.0" y="1387" font-size="10">An all-way stop</text>
+<g transform="translate(1240.0,1403)"><circle cx="8" cy="-4" r="2.6" fill="#c33b3b"/></g><text x="1262.0" y="1403" font-size="10">A stop sign: this street gives way</text>
+<g transform="translate(1240.0,1419)"><line x1="0" y1="-4" x2="16" y2="-4" stroke="#999" stroke-width="5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="3" stroke-dasharray="1.6 1.6"/></g><text x="1262.0" y="1419" font-size="10">A marked crossing, kerb ramps at each end</text>
+<g transform="translate(1240.0,1435)"><line x1="0" y1="-4" x2="16" y2="-4" stroke="#222" stroke-width="3.5"/><line x1="0" y1="-4" x2="16" y2="-4" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></g><text x="1262.0" y="1435" font-size="10">Railroad gates and flashing lights</text>
+<rect x="1240.0" y="1446" width="16" height="10" fill="#cdc7b8"/><rect x="1240.0" y="1448" width="16" height="5" fill="#a9a294"/><text x="1262.0" y="1455" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>
+<line x1="1240.0" y1="1469" x2="1256.0" y2="1469" stroke="#c33b3b" stroke-width="4"/><text x="1262.0" y="1473" font-size="10">A level crossing: a train here stops the street</text>
+<text x="1240.0" y="1503" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(1240.0,1521)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="1266.0" y="1524" font-size="10">road (grey)</text>
+<g transform="translate(1240.0,1539)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="1266.0" y="1542" font-size="10">the river's proposed course, 180 m wide</text>
 </svg>
