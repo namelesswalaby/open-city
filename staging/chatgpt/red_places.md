@@ -38,4 +38,38 @@ Shown. Both are fragments of song titles at line 11 of riff_machine and steel_an
 
 Constrain this branch to radio station data when plumbing the source path. Injected advert not run.
 
+## Proved
+
+Tested at `045d7030` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Positive and negative results observed.** The scope is narrower than my original proposal. Only title metadata in station track records is skipped. The injected prose advert still fails the geography test.
+
+**candidate · PASS · 0.1 s**
+
+```text
+$ python3 tools/check_places.py
+PLACES: PASS
+```
+
+**negative control · FAIL · 0.09 s**
+
+```text
+$ python3 tools/check_places.py --break
+PLACES: FAIL (2)
+```
+
+Trial diff
+
+```diff
+--- a/tools/check_places.py
++++ b/tools/check_places.py
+@@ -122,2 +122,6 @@
+                     continue
++                if "/radio/" in rel and rel.endswith("/station.json") and isinstance(data, dict):
++                    for track in data.get("tracks", []):
++                        if isinstance(track, dict) and "file" in track:
++                            track.pop("title", None)
+                 if "/radio/" in rel:     # the station's own notes: "about" is for modders
+```
+
 Next — red_robots.md.
