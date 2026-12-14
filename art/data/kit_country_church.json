@@ -1,0 +1,80 @@
+{
+  "model": "kit_country_church",
+  "file": "mods/base/models/kit_country_church.glb",
+  "bytes": 323172,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.09,
+  "triangles": 5776,
+  "size_m": [
+    10.96,
+    21.43,
+    21.04
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "carpet",
+    "clap_line",
+    "clapboard",
+    "dark",
+    "glass_amber",
+    "glass_blue",
+    "glass_dark",
+    "iron",
+    "pew",
+    "plaster",
+    "roof",
+    "stone",
+    "stone_light",
+    "trim",
+    "wood_floor"
+  ],
+  "notes": "Midwest kit white clapboard country church (10.0 x 16.0 m nave plus 3.8 x 2.8 m front bell tower; eaves 4.90 m, ridge 8.40 m, belfry 13.1 m, octagonal spire and brass cross to 20.6 m). Fieldstone foundation (-0.50 .. +0.60 m), open walk-in double front entrance (1.80 x 2.50 m) with stone steps and iron rails, hanging bronze bell in open belfry, eight stained-glass lancet windows, roadside notice board, and walkable sanctuary with crimson aisle, 12 oak pews, chancel platform, altar and pulpit. Front faces +Z; zero on ground at nave centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_country_church",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4524,
+      "roles": [
+        "stone",
+        "stone_light",
+        "wood_floor",
+        "carpet",
+        "clapboard",
+        "glass_blue",
+        "glass_amber",
+        "trim",
+        "pew",
+        "clap_line",
+        "roof",
+        "dark",
+        "iron",
+        "bronze",
+        "brass",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1252,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
