@@ -260,6 +260,8 @@ func setup(m: Node) -> void:
 		_last_hurt.erase(info.id)        # (the same, found by churn again: item 409)
 		_bled_by.erase(info.id)
 		_caps_sent.erase(info.id)
+		hands_auto.erase(info.id)        # (item 494: churn K found these kept for a guest who had left)
+		hands_chosen.erase(info.id)
 		_share())
 	Net.shared_changed.connect(func(key, value):
 		if key == "health" and not multiplayer.is_server():

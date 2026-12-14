@@ -68106,6 +68106,17 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Iteration 674 (2026-12-14 11:20): a guest who leaves no longer keeps its hands entries (item 494)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `churn` K found `Combat.hands_auto` and `hands_chosen` keyed by four departed peers. The `player_left` hook in `core/combat.gd` now erases both, with the other per-peer tables.
+
+**Verified.** `python3 tools/check.py load churn`: load PASS, churn PASS (12 guests in 301 s, K clean). Before the change churn was red on K, with four `hands_auto` ids. The made fault (`--break=churn`) still fails (L, "its body is still there"). K's own fault was not isolated separately.
+
+**Not verified.** Item 495 (M) was not looked at: M passed in both runs.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
