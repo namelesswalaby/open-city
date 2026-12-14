@@ -57,8 +57,8 @@ TOWNS = {
     "damhead_area": AREA,
     "oxgate": {
         "title": "Oxgate on the river, draft 1 (not signed off): laid out as the model city grew, era by era",
-        "box": [-3400, 6200, 1700, 9700],
-        "scale": 0.25,
+        "box": [-4400, 5400, 2800, 10400],
+        "scale": 0.19,
         "lake": None,
         "proposed": [
             {"n": 1, "kind": "civic", "what": "1816 · The river market: the first street grid on the high east bank, the courthouse "
@@ -73,7 +73,7 @@ TOWNS = {
              "line": [[-1380, 7550], [-1340, 7100], [-1300, 6600]]},
             {"n": 4, "kind": "rail", "what": "1850s · The railroad, a branch from the nearest line, cutting the grid on a diagonal; "
                                             "the union station at the north edge of downtown; the yards to the north-east",
-             "line": [[200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700]]},
+             "line": [[900, 5400], [200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700], [-1480, 10400]]},
             {"n": 5, "kind": "rail", "what": "The union station and the rail yards",
              "circles": [[-870, 7470, 30]], "rect": [-650, 6950, -150, 7250]},
             {"n": 6, "kind": "farm", "what": "Grain processing at the north end (the food plant of the second model city): silos taller "
