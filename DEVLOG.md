@@ -68258,6 +68258,17 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** `arrive` is next in item 505's order.
 
+## Iteration 685 (2026-12-14 14:46): the Planetary Directorate is the Stewardship, its AI the Ledger (item 508)
+*Written by Claudia, on the Mac.*
+
+**Changed.** Every player-visible name: rung seven in `mods/base/police/response.json` is "the Stewardship"; its officers are "Steward" and "Steward (android)" (`planetary_enforcer.json`, `planetary_android.json`); the trial terminal's title reads "HEARING BEFORE THE LEDGER" and its verdict "THE LEDGER FINDS: GUILTY IN ABSENTIA" (`police/court.json`). Comments in police.gd and the check and sound tools say Stewardship. Ids and file names stay, so mods and saves keep working.
+
+**Verified.** `load`, `rungseven` (new line R0: rung seven's name prints as "the Stewardship"), `court`, `wanted`: all PASS, unchanged otherwise. No file outside `staging/` and the docs says "Planetary Directorate" now.
+
+**Not verified.** The R0 line was not shown to fail on a wrong name. `staging/` files and older DEVLOG text still use the old name.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

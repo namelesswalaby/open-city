@@ -630,7 +630,7 @@ func _physics_process(delta: float) -> void:
 				stats["armour_calls"] += 1
 		in_sight = in_sight or bool(seen.get(peer, false))
 		lost[peer] = not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE
-		# Item 484: from "never_cools_from" (the Planetary Directorate, rung seven) the heat never falls and
+		# Item 484: from "never_cools_from" (the Stewardship, rung seven) the heat never falls and
 		# nobody is "out of sight": it ends only on the player's death.
 		if lost[peer] and level_of(peer) >= int(response.get("never_cools_from", 99)) and not break_top.contains("cool"):
 			lost[peer] = false
@@ -1550,7 +1550,7 @@ func _now() -> float:
 
 
 # --- Item 485: rung seven's force. Round the wanted player only, first the clear-out, then the squad. ---
-# A ladder row's "clear_out" and "squad" (mods/base/police/response.json, the Planetary Directorate's):
+# A ladder row's "clear_out" and "squad" (mods/base/police/response.json, the Stewardship's):
 #     "clear_out": {"within": 150, "bolt_within": 60, "bolt_secs": 8}
 #         nobody on foot and no traffic is put down within `within` metres of the wanted player
 #         (ambient.gd asks cleared()); the street's people within bolt_within run from them for

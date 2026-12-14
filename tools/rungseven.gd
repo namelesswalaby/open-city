@@ -1,5 +1,5 @@
 extends Node
-## Check: rung seven, the Planetary Directorate, has no arrest and never cools (item 484;
+## Check: rung seven, the Stewardship, has no arrest and never cools (item 484;
 ## mods/base/scripts/police.gd, "no_arrest_from" and "never_cools_from" in mods/base/police/response.json).
 ##     host:  -- --host --rungseven --port=N
 ##     guest: -- --join=127.0.0.1 --rungseven --port=N      (started within 30 s of the host)
@@ -45,6 +45,8 @@ func _host() -> void:
 	var steps: Array = r["level_at"]
 	_say(int(r.get("no_arrest_from", 0)) == steps.size() and int(r.get("never_cools_from", 0)) == steps.size(),
 		"the police's settings say from which rung: no_arrest_from %s, never_cools_from %s (rungs %d)" % [r.get("no_arrest_from"), r.get("never_cools_from"), steps.size()])
+	var seven_name := str((r.get("ladder", []) as Array)[steps.size() - 1].get("name", "")) if r.has("ladder") and (r["ladder"] as Array).size() >= steps.size() else ""
+	_say(seven_name == "the Stewardship", "R0 rung seven is named \"%s\" (item 508: the Stewardship)" % seven_name)
 	r["reinforce_every"] = 100000.0
 	r["shoot_level"] = 99            # (the officer beside them holds fire: a death would end it early)
 	r["shoot_armed_level"] = 99

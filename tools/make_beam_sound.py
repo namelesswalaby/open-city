@@ -1,4 +1,4 @@
-"""Writes the stand-in for the Planetary Directorate's tractor beam hum: mods/base/sounds/beam_hum.wav.
+"""Writes the stand-in for the Stewardship's tractor beam hum: mods/base/sounds/beam_hum.wav.
 
 A synthetic stand-in, made for the game (item 487, mods/base/scripts/perimeter.gd `_show_beam`): while a
 boat or an aircraft that crossed the map's edge is held by the beam and drawn back inside, this plays at

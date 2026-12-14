@@ -1,4 +1,4 @@
-"""Writes the stand-in for the Planetary Directorate's lock-on cue: mods/base/sounds/lockon.wav.
+"""Writes the stand-in for the Stewardship's lock-on cue: mods/base/sounds/lockon.wav.
 
 A synthetic stand-in, made for the game (item 485, mods/base/scripts/police.gd `_cue`): an android of
 rung seven's squad that first has a clear line to its quarry gives this cue at itself, on every

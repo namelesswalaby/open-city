@@ -1,6 +1,6 @@
 extends Node
 ## Check: rung seven's force, the clear-out and then the android squad (item 485;
-## mods/base/scripts/police.gd `_contain`, the Planetary Directorate's "clear_out" and "squad" in
+## mods/base/scripts/police.gd `_contain`, the Stewardship's "clear_out" and "squad" in
 ## mods/base/police/response.json; ambient.gd `_cleared`).
 ##     host:  -- --host --lockdown --port=N
 ##     guest: -- --join=127.0.0.1 --lockdown --port=N      (started within 30 s of the host)

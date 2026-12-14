@@ -3,13 +3,13 @@
   "court": {
     "on": true,
     "rungs": [1, 6],
-    "title": "UNIFIED CIVIC JUDICIAL TERMINAL  //  AUTOMATED TRIBUNAL 7",
+    "title": "UNIFIED CIVIC JUDICIAL TERMINAL  //  HEARING BEFORE THE LEDGER",
     "case": "CASE %s  //  DEFENDANT NOT PRESENT  //  PROCEEDING IN ABSENTIA",
     "agency": "ARRESTING AGENCY: %s",
     "charges_head": "CHARGES (WITNESSED):",
     "charge": "  %-34s x%d",
     "none": "  NO WITNESSED OFFENCE ON RECORD: RESISTING ARREST",
-    "verdict": "VERDICT: GUILTY IN ABSENTIA",
+    "verdict": "THE LEDGER FINDS: GUILTY IN ABSENTIA",
     "sentence": "SENTENCE: %d MONTHS, SERVED BY REMAND",
     "remand": "DEFENDANT REMANDED TO THE NEAREST POLICE STATION.  NEXT CASE.",
     "months_each": {

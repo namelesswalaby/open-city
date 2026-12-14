@@ -90,7 +90,7 @@ func _host() -> void:
 	var table: Array = []
 	_clear()
 	cops._last_unit.clear()
-	for level in range(1, mini(steps.size(), 6) + 1):      # (rungs 1 to 6; seven, the Planetary Directorate, is not a ladder of units: item 479)
+	for level in range(1, mini(steps.size(), 6) + 1):      # (rungs 1 to 6; seven, the Stewardship, is not a ladder of units: item 479)
 		var began := _now()
 		var sent_n := int(cops.stats["units_spawned"]) + int(cops.stats.get("adopted", 0))
 		var dism_was := int(cops.stats["dismounts"])

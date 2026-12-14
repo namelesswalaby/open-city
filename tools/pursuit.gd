@@ -52,7 +52,7 @@ func run(m: Node) -> void:
 	# --- a pursuit at each level, standing still ---
 	var steps: Array = cops.response["level_at"]
 	var table: Array = []
-	for level in range(1, 7):      # (rungs 1 to 6: seven, the Planetary Directorate, is tools/lockdown.gd's; item 479)
+	for level in range(1, 7):      # (rungs 1 to 6: seven, the Stewardship, is tools/lockdown.gd's; item 479)
 		_clear()
 		cops._last_unit.clear()
 		var shots_was := int(cops.stats["shots"])      # (police.gd counts an officer's shot on foot there too: P66 found them counted twice)
