@@ -102,10 +102,27 @@ func run(m: Node) -> void:
 			on_map = int(c.get("turn", 0)) == 0
 	_say(on_map, "M2 the map holds %s on square %s, unturned" % [BLOCK_ID, str(SQUARE)])
 	var run: Array = []
+	var access: Array = []
 	for way in map.get("ways", []):
 		if str(way.get("name", "")) == ROAD:
 			run = way["run"]
+		if way.get("name") == "omni_mart_access" and way.get("lanes") == 2:
+			access = way["run"]
 	var middle := Vector2(SQUARE.x * 100.0, SQUARE.y * 100.0)
+	var connected := access.size() == 2 and run.has(access[0])
+	if connected:
+		var start := Vector2(access[0][0], access[0][1])
+		var end := Vector2(access[1][0], access[1][1])
+		var local_end := st.affine_inverse() * Vector3(end.x - middle.x, 0, end.y - middle.y)
+		connected = local_end.x > 10 and local_end.x < 15 and local_end.z > 1 and local_end.z < 6
+		var previous: float = main.city.height(start.x, start.y)
+		var steps := ceili(start.distance_to(end))
+		for n in range(1, steps + 1):
+			var point := start.lerp(end, float(n) / steps)
+			var h: float = main.city.height(point.x, point.y)
+			connected = connected and absf(h - previous) < 0.15
+			previous = h
+	_say(connected, "M2 a two-lane drive joins Quarry Road to the clear side of the forecourt without a step")
 	var near := Vector2.INF
 	var crosses := false
 	for i in run.size() - 1:

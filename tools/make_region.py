@@ -2038,7 +2038,28 @@ def build():
     drive = way("damhead_service", access, {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
     drive["most"] = 30.0
 
+    def project(c, p):
+        """How far along c is the point of it nearest p."""
+        best = (1e18, 0.0)
+        for n in range(len(c.p) - 1):
+            a, b = c.p[n], c.p[n + 1]
+            ab = sub(b, a)
+            L = dot(ab, ab)
+            t = 0.0 if L == 0 else min(1.0, max(0.0, dot(sub(p, a), ab) / L))
+            q = add(a, mul(ab, t))
+            d = dist(p, q)
+            if d < best[0]:
+                best = (d, c.s[n] + t * (c.s[n + 1] - c.s[n]))
+        return best[1]
+
     if RING_1968:
+        # Meet Quarry Road at right angles. At the canopy's west end the lane
+        # clears both the pump island and parked car (tools/make_omni_mart.py).
+        quarry = next(w["curve"] for w in ways if w["name"] == "quarry_road")
+        apron = (2221.4, 1554.7)  # 11.8 m across and 3.4 m forward in the station frame
+        junction = quarry.at(project(quarry, apron))
+        way("omni_mart_access", Curve([junction, apron]),
+            {"kind": "country", "lanes": 2, "speed": 6, "rank": 1}, 4)
         for name, run in [("walabys_entry", [(765., 4750.), (765., 5170.)]),
                           ("walabys_service", [(1550., 5600.), (1030., 5600.)])]:
             drive = way(name, Curve(run), {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
@@ -2172,19 +2193,6 @@ def build():
     # The two bridges and their half diamonds (BRIDGES). Each bridge's places are set here, not
     # by the deck rule below: its deck is set for a street (BRIDGES' numbers), and its heights
     # are filled in once the land is known.
-    def project(c, p):
-        """How far along c is the point of it nearest p."""
-        best = (1e18, 0.0)
-        for n in range(len(c.p) - 1):
-            a, b = c.p[n], c.p[n + 1]
-            ab = sub(b, a)
-            L = dot(ab, ab)
-            t = 0.0 if L == 0 else min(1.0, max(0.0, dot(sub(p, a), ab) / L))
-            q = add(a, mul(ab, t))
-            d = dist(p, q)
-            if d < best[0]:
-                best = (d, c.s[n] + t * (c.s[n + 1] - c.s[n]))
-        return best[1]
     made_bridges = []
     for spec in BRIDGES:
         A = ((spec["from"][0] - 0.5) * CELL, (spec["from"][1] - 0.5) * CELL)
