@@ -1,0 +1,462 @@
+{
+  "model": "downtime",
+  "file": "mods/base/models/downtime.glb",
+  "bytes": 140232,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 2312,
+  "size_m": [
+    0.738,
+    0.723,
+    1.59
+  ],
+  "roles": [
+    "cable",
+    "card",
+    "conduit",
+    "copper",
+    "glass_smoke",
+    "lamp_amber",
+    "lamp_cream",
+    "lamp_green",
+    "lamp_ice",
+    "lamp_meter_high",
+    "lamp_meter_low",
+    "lamp_meter_mid",
+    "lamp_red",
+    "lamp_teal",
+    "lamp_vent",
+    "panel_dark",
+    "steel_body",
+    "steel_frame",
+    "trim"
+  ],
+  "notes": "Downtime, the 1.52 m bolted steel rack that runs Moot Television's flood-alert relay and writes Claude Radio's Idle Process in its spare cycles (staging/gemini/design_downtime.md). Front faces -Y here (+Z in the game); feet rest on Z = 0. 24 individually named light Parts parented to `cabinet` (light_status_power, light_status_tx, light_beat_crown, light_bass_1..4, light_mid_1..4, light_treble_1..4, light_level_1..8, light_vent_glow) so the game can drive beat, RMS level, bass, mid and treble apart. Solid collider: `solid-colonly`.",
+  "markers": [
+    {
+      "name": "monitor_speaker",
+      "hangs_from": "cabinet",
+      "at_m": [
+        -0.19,
+        -0.32,
+        0.73
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "volume_knob",
+      "hangs_from": "cabinet",
+      "at_m": [
+        -0.05,
+        -0.33,
+        0.74
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "flood_relay_toggle",
+      "hangs_from": "cabinet",
+      "at_m": [
+        0.06,
+        -0.33,
+        0.74
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "lamp_test_button",
+      "hangs_from": "cabinet",
+      "at_m": [
+        0.15,
+        -0.32,
+        0.74
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "log_card",
+      "hangs_from": "cabinet",
+      "at_m": [
+        -0.36,
+        -0.05,
+        0.65
+      ],
+      "turn_deg": -90.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "cabinet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1900,
+      "roles": [
+        "steel_frame",
+        "conduit",
+        "steel_body",
+        "trim",
+        "panel_dark",
+        "glass_smoke",
+        "copper",
+        "card",
+        "cable"
+      ]
+    },
+    {
+      "name": "light_status_power",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.255,
+        -0.312,
+        1.405
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "lamp_green"
+      ]
+    },
+    {
+      "name": "light_status_tx",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.205,
+        -0.312,
+        1.405
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "lamp_red"
+      ]
+    },
+    {
+      "name": "light_beat_crown",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.015,
+        -0.306,
+        1.405
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_cream"
+      ]
+    },
+    {
+      "name": "light_bass_1",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.212,
+        -0.304,
+        0.935
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_amber"
+      ]
+    },
+    {
+      "name": "light_bass_2",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.212,
+        -0.304,
+        1.045
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_amber"
+      ]
+    },
+    {
+      "name": "light_bass_3",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.212,
+        -0.304,
+        1.155
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_amber"
+      ]
+    },
+    {
+      "name": "light_bass_4",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.212,
+        -0.304,
+        1.265
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_amber"
+      ]
+    },
+    {
+      "name": "light_mid_1",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.055,
+        -0.304,
+        0.935
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_teal"
+      ]
+    },
+    {
+      "name": "light_mid_2",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.055,
+        -0.304,
+        1.045
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_teal"
+      ]
+    },
+    {
+      "name": "light_mid_3",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.055,
+        -0.304,
+        1.155
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_teal"
+      ]
+    },
+    {
+      "name": "light_mid_4",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        -0.055,
+        -0.304,
+        1.265
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_teal"
+      ]
+    },
+    {
+      "name": "light_level_1",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        0.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_low"
+      ]
+    },
+    {
+      "name": "light_level_2",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        0.957
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_low"
+      ]
+    },
+    {
+      "name": "light_level_3",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.014
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_low"
+      ]
+    },
+    {
+      "name": "light_level_4",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.071
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_low"
+      ]
+    },
+    {
+      "name": "light_level_5",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.128
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_mid"
+      ]
+    },
+    {
+      "name": "light_level_6",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.185
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_mid"
+      ]
+    },
+    {
+      "name": "light_level_7",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.242
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_high"
+      ]
+    },
+    {
+      "name": "light_level_8",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.082,
+        -0.304,
+        1.299
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_meter_high"
+      ]
+    },
+    {
+      "name": "light_treble_1",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.218,
+        -0.306,
+        0.935
+      ],
+      "lean_deg": 0.0,
+      "triangles": 28,
+      "roles": [
+        "lamp_ice"
+      ]
+    },
+    {
+      "name": "light_treble_2",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.218,
+        -0.306,
+        1.045
+      ],
+      "lean_deg": 0.0,
+      "triangles": 28,
+      "roles": [
+        "lamp_ice"
+      ]
+    },
+    {
+      "name": "light_treble_3",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.218,
+        -0.306,
+        1.155
+      ],
+      "lean_deg": 0.0,
+      "triangles": 28,
+      "roles": [
+        "lamp_ice"
+      ]
+    },
+    {
+      "name": "light_treble_4",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.218,
+        -0.306,
+        1.265
+      ],
+      "lean_deg": 0.0,
+      "triangles": 28,
+      "roles": [
+        "lamp_ice"
+      ]
+    },
+    {
+      "name": "light_vent_glow",
+      "hangs_from": "cabinet",
+      "joint_m": [
+        0.0,
+        -0.274,
+        0.35
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "lamp_vent"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_frame"
+      ]
+    }
+  ]
+}

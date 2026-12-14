@@ -4,8 +4,8 @@ A bolted five-foot industrial computer cabinet (0.68 m wide, 0.62 m deep, 1.52 m
 housed in a salvaged Merrock Telemetry steel rack: flood-alert relay and FM carrier
 watchdog by charter, spare-cycle music synthesizer for Claude Radio (103.5) by night.
 
-Once promoted to art/downtime.py, run with:
-    python art/build.py downtime
+Run with:
+    python3 art/build.py downtime
 Writes mods/base/models/downtime.glb and art/data/downtime.json.
 
 Conventions (art/lib/oc_build.py):
@@ -48,7 +48,7 @@ FRONT_Y = -D / 2.0
 def build():
     oc.reset()
     m = {
-        "steel_body": oc.mat("steel_body", "#4f5962", rough=0.65),
+        "steel_body": oc.mat("steel_body", "#606c76", rough=0.65),
         "steel_frame": oc.mat("steel_frame", "#2b3138", rough=0.55),
         "panel_dark": oc.mat("panel_dark", "#15181c", rough=0.80),
         "trim": oc.mat("trim", "#9ca3a8", rough=0.35),
@@ -200,8 +200,11 @@ def build():
     # Top galvanized roof-mast conduit stub rising slightly at rear of hood
     cab.disc((0.0, back_y - 0.11, H + 0.03), 0.042, 0.08, m["conduit"], axis="z", sides=10)
     cab.disc((0.0, back_y - 0.11, H - 0.005), 0.062, 0.02, m["steel_frame"], axis="z", sides=10)
-    # Rear steel junction box + two thick rubber umbilical cables dropping into the plinth
+    # Rear steel junction box, asset tag plate, and two thick rubber umbilical cables
     cab.box((0.0, back_y + 0.022, 0.42), (0.24, 0.05, 0.28), m["steel_frame"])
+    cab.box((0.0, back_y + 0.004, 1.18), (0.18, 0.008, 0.09), m["trim"])
+    cab.box((0.0, back_y + 0.008, 1.195), (0.13, 0.004, 0.012), m["panel_dark"])
+    cab.box((0.0, back_y + 0.008, 1.168), (0.10, 0.004, 0.010), m["panel_dark"])
     for cx in (-0.055, 0.055):
         cab.beam((cx, back_y + 0.030, 0.30), (cx, back_y + 0.065, 0.14), 0.024, 0.024, m["cable"])
         cab.beam((cx, back_y + 0.065, 0.14), (cx, back_y - 0.010, 0.045), 0.024, 0.024, m["cable"])
@@ -254,7 +257,7 @@ def build():
 
     # --- Solid collider (one clean hull covering the bolted steel cabinet) ---
     solid = oc.Part("solid-colonly")
-    solid.box((0.0, 0.0, H / 2.0), (W + 0.02, D + 0.02, H), m["steel_frame"])
+    solid.box((0.0, 0.0, BODY_TOP / 2.0), (W - 0.01, D - 0.01, BODY_TOP), m["steel_frame"])
     parts.append(solid)
 
     # --- Interaction markers (exact positions on the front deck and side) ---
@@ -274,6 +277,8 @@ def build():
         "Solid collider: `solid-colonly`."
     )
     record = oc.export("downtime", parts, notes=notes)
+    solid.obj.hide_render = True
+    solid.obj.hide_viewport = True
     oc.preview("downtime", record["size_m"], shots=(("front", 28, 12), ("back", 208, 14)))
 
 
