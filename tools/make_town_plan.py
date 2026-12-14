@@ -68,17 +68,17 @@ TOWNS = {
             {"n": 2, "kind": "dark", "what": "The river's present course south of the capital, given up (nothing is built on it)",
              "line": [[-1000, 3900], [-1148, 5215], [-1392, 6869], [-1665, 8519], [-2000, 10400]], "label_at": [-1500, 9300]},
             {"n": 3, "kind": "lake", "what": "The river's new course, 180 m wide: it leaves the capital as now, bends west across the "
-                                            "country, then turns south past Oxgate and off the map",
-             "line": [[-1000, 3900], [-1700, 4700], [-3000, 5150], [-4800, 5300], [-6600, 5350], [-7500, 5700], [-7850, 6500],
-                      [-7968, 7950], [-8100, 9000], [-8400, 10400]], "band": 180, "label_at": [-4800, 5300]},
+                                            "country, round the north of Oxgate, then south along its west side and off the map",
+             "line": [[-1000, 3900], [-1700, 4700], [-3000, 5150], [-4800, 5300], [-6600, 5150], [-7700, 5150], [-8130, 5400], [-8230, 5800],
+                      [-8230, 9950], [-8300, 10400]], "band": 180, "label_at": [-4800, 5300]},
             {"n": 4, "kind": "homes", "what": "Oxgate, draft 5's town moved 6.4 km west on the same mile roads: houses from the river to "
                                              "the highway, and the east side straight across it; farmland from the town to the map's edge",
-             "rects": [[-7460, 5650, -6500, 9950], [-6400, 5650, -3250, 9950]]},
+             "rects": [[-8030, 5650, -6500, 9950], [-6400, 5650, -3250, 9950]]},
             {"n": 5, "kind": "civic", "what": "Downtown on the river's east bank, where the national road (a mile road already there) "
                                              "crosses it",
-             "rect": [-7740, 7650, -7250, 8250]},
+             "rect": [-8030, 7650, -7250, 8250]},
             {"n": 6, "kind": "farm", "what": "The two Beepis works, on the river and the rail north and south of downtown",
-             "rects": [[-7660, 7050, -7250, 7520], [-7840, 8330, -7500, 8750]]},
+             "rects": [[-8030, 7050, -7290, 7520], [-8030, 8330, -7500, 8750]]},
             {"n": 7, "kind": "road", "what": "The highway: the mile road already there (col_-4_2), which has its own exit on the east-west "
                                             "interstate, made four lanes. Free-flowing from the exit to the town's edge, then signals "
                                             "and the strip through town, crossing the national road by downtown",
@@ -86,14 +86,14 @@ TOWNS = {
             {"n": 8, "kind": "road", "what": "The national road east to the capital's interstate: the mile road, its 3.2 km gap filled",
              "line": [[-3250, 7950], [342, 7950]], "label_at": [-1500, 7950]},
             {"n": 9, "kind": "rail", "what": "The first railroad: out of the capital, on a diagonal through town, off the map to the south",
-             "line": [[-2300, 2600], [-4500, 5000], [-6420, 6600], [-7250, 7450], [-7358, 7950], [-7450, 8300], [-7650, 8800],
+             "line": [[-2300, 2600], [-4350, 5000], [-6000, 6300], [-6450, 6700], [-6600, 7050], [-7250, 7450], [-7358, 7950], [-7450, 8300], [-7650, 8800],
                       [-7900, 10400]], "label_at": [-4500, 5000]},
             {"n": 10, "kind": "rail", "what": "The second railroad, east to west, crossing the first at the station",
-             "line": [[-10000, 7250], [-8300, 7480], [-7270, 7540], [-6450, 7450], [-3250, 7300], [342, 7200]], "label_at": [-4700, 7350]},
+             "line": [[-10000, 7250], [-8500, 7450], [-7270, 7540], [-6450, 7450], [-3250, 7300], [342, 7200]], "label_at": [-4700, 7350]},
             {"n": 11, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard): the north side's oldest corner",
              "rect": [-7050, 6550, -6650, 6950]},
             {"n": 12, "kind": "farm", "what": "The west bank: bottomland behind a levee, the village where the bridge lands",
-             "rect": [-9000, 7700, -8250, 8250]},
+             "rect": [-9150, 7700, -8450, 8250]},
             {"n": 13, "kind": "retail", "what": "Room left where Oxgate stood: a university town on the prairie beside the capital (walaby's "
                                                "idea, not planned)",
              "rect": [-1500, 6400, 150, 8300], "hollow": True},
@@ -102,133 +102,145 @@ TOWNS = {
                   [-9900, 9300, "downtown 7.5 km from the ring"], [-9900, 9650, "(4.6 km today)"], [-900, 5450, "today's site"]],
     },
     "oxgate": {
-        "title": "Oxgate on the river, draft 5 (not signed off): draft 4 put right after its review",
-        "box": [-4400, 5200, 3900, 10400],
-        "scale": 0.17,
+        "title": "Oxgate in the south-west corner, draft 6 (not signed off): the town in the river's bend, the highway its strip",
+        "box": [-10000, 4950, -2400, 10400],
+        "scale": 0.19,
         "lake": None,
-        "river_width": 180,
+        "new_river": {"w": 180, "run": [[-2400, 4942], [-3000, 5150], [-4800, 5300], [-6600, 5150], [-7700, 5150], [-8130, 5400], [-8230, 5800], [-8230, 9950], [-8300, 10400]]},
         "proposed": [
-            {"n": 1, "kind": "lake", "what": "The river, three times as wide as the map has it today (180 m), as wide as the model city's",
-             "at": [-1425, 6900]},
-            {"n": 2, "kind": "homes", "what": "The body of the town: one unbroken grid of single-family houses from the river to the county "
-                                             "road and from the north edge to the south, the oldest porch houses nearest downtown, small "
-                                             "workers' bungalows to the north, a corner bar and a church every few blocks. Every block "
-                                             "not marked otherwise is houses",
-             "rect": [-1060, 5650, -80, 9950], "decor": "grid",
-             "areas": [[[-1215, 8830], [-1060, 8830], [-1060, 9950], [-1400, 9950]]]},
+            {"n": 1, "kind": "lake", "what": "The river on its new course, 180 m wide: in from the north-east, round the town's north side, "
+                                            "then south along its west side and off the map",
+             "at": [-8230, 6900]},
+            {"n": 2, "kind": "homes", "what": "The body of the town: one unbroken grid of single-family houses from Water Street to the "
+                                             "highway, the oldest porch houses nearest downtown, small workers' bungalows to the north, a "
+                                             "corner bar and a church every few blocks. Every block not marked otherwise is houses",
+             "rect": [-8030, 5650, -6500, 9950], "decor": "grid"},
             {"n": 3, "kind": "homes", "what": "The river flats, south-west: the poorest houses, on the low ground between the first "
-                                             "railroad and the levee",
-             "poly": [[-1580, 8830], [-1275, 8830], [-1455, 9950], [-1790, 9950]]},
-            {"n": 4, "kind": "homes", "what": "The east side beyond the interstate, the newer half of town: rows of single-family houses "
-                                             "on a plain grid, out to the next mile road",
-             "rect": [650, 5650, 3150, 9950], "decor": "grid"},
-            {"n": 5, "kind": "works", "what": "Interstate row, the land between the county road and the interstate's reserve: warehouses, "
-                                             "a truck stop, self-storage, a lumber yard, a scrapyard; apartment complexes behind the mall",
-             "rects": [[-20, 5650, 270, 7560], [-20, 8340, 270, 8790], [-20, 9460, 270, 9950]]},
-            {"n": 6, "kind": "civic", "what": "1816 · Downtown: the first street grid on the high east bank, the courthouse on its green; "
-                                              "brick blocks of shops with flats above, their doors on the green, and one block in four now "
-                                              "a parking lot, kept to the back streets",
-             "rect": [-1340, 7650, -850, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
-            {"n": 7, "kind": "park", "what": "The riverside park, on dry land between the levee and downtown: a continuous walk from the "
-                                            "canal trail to the bridge and on south, a bandshell, a boat ramp",
-             "poly": [[-1395, 7600], [-1345, 7600], [-1345, 8300], [-1505, 8300]]},
-            {"n": 8, "kind": "road", "what": "1830s · The national road: over the river on the old bridge (the map has a gap there today), "
-                                            "through downtown as the main street, a bend, then east to the interstate's exit",
-             "line": [[-3250, 7950], [-1700, 7950], [-1000, 7950], [-750, 7890], [-50, 7950], [400, 7950]], "wide": True,
-             "label_at": [-3000, 7950]},
-            {"n": 9, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the east bank is a trail into the "
-                                             "riverside park, a dry dock's site marked",
-             "line": [[-1395, 7600], [-1300, 7050], [-1220, 6500], [-1150, 6020]]},
-            {"n": 10, "kind": "farm", "what": "BEEPIS, the cereal works: the town's giant on the river and the rail just north of downtown; "
-                                             "long brick mills, a water tower with the company's name, a smokestack seen from everywhere. "
-                                             "A public street runs through it (36): a church, a car lot, a hydrant, the skyline behind",
-             "poly": [[-1260, 7050], [-850, 7050], [-850, 7520], [-1340, 7520]]},
+                                             "railroad and Water Street",
+             "poly": [[-8030, 8830], [-7690, 8830], [-7860, 9950], [-8030, 9950]]},
+            {"n": 4, "kind": "homes", "what": "The east side, across the highway, the newer half of town: rows of single-family houses on a "
+                                             "plain grid, out to the next mile road",
+             "rect": [-6400, 5650, -3250, 9950], "decor": "grid"},
+            {"n": 5, "kind": "works", "what": "By the highway bridge at the town's north door: warehouses, a truck stop, self-storage, a "
+                                             "lumber yard, a scrapyard",
+             "rects": [[-6750, 5300, -6500, 5630], [-6400, 5300, -6150, 5630]]},
+            {"n": 6, "kind": "civic", "what": "1816 · Downtown: the first street grid, from Water Street on the bank to the first railroad; "
+                                              "the courthouse on its green; brick blocks of shops with flats above, their doors on the "
+                                              "green, and one block in four now a parking lot, kept to the back streets",
+             "rect": [-8030, 7650, -7250, 8250], "decor": "grid", "greens": [[-7600, 7900]]},
+            {"n": 7, "kind": "park", "what": "The riverside park, between the water and Water Street: a levee walk the length of downtown, "
+                                            "a bandshell, a boat ramp",
+             "rect": [-8115, 7600, -8065, 8300]},
+            {"n": 8, "kind": "road", "what": "1830s · The national road (the mile road already there): over the river on the old bridge, "
+                                            "through downtown as the main street, a bend, across the highway, and east to the capital",
+             "line": [[-9650, 7950], [-8230, 7950], [-7400, 7950], [-7150, 7890], [-6450, 7950], [-2400, 7950]], "wide": True,
+             "label_at": [-9450, 7950]},
+            {"n": 9, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the bank is a trail from the north side "
+                                             "into the riverside park, a dry dock's site marked",
+             "line": [[-8100, 7600], [-8100, 5800]]},
+            {"n": 10, "kind": "farm", "what": "BEEPIS, the cereal works: the town's giant, from Water Street to the railroad just north of "
+                                             "downtown; long brick mills, a water tower with the company's name, a smokestack seen from "
+                                             "everywhere. A public street runs through it (36): a church, a car lot, a hydrant, the "
+                                             "skyline behind",
+             "rect": [-8030, 7050, -7290, 7520]},
             {"n": 11, "kind": "dark", "what": "The old mill wing of the Beepis works, dark since the layoffs: broken panes, a faded sign",
-             "poly": [[-1260, 7050], [-850, 7050], [-850, 7230], [-1290, 7230]]},
-            {"n": 12, "kind": "farm", "what": "BEEPIS, the glass and bottling works south of downtown, between River Road and the first "
+             "rect": [-8030, 7050, -7290, 7230]},
+            {"n": 12, "kind": "farm", "what": "BEEPIS, the glass and bottling works south of downtown, between Water Street and the first "
                                              "railroad: furnaces, a bottling hall, a warehouse of empty bottles, sidings, the trucks' "
                                              "gate on the south",
-             "poly": [[-1440, 8330], [-1100, 8330], [-1260, 8750], [-1510, 8750]]},
+             "poly": [[-8030, 8330], [-7500, 8330], [-7670, 8750], [-8030, 8750]]},
             {"n": 13, "kind": "civic", "what": "Beepis's head offices on the main street by the green, its free museum and factory tour",
-             "rect": [-1090, 7860, -1000, 7940]},
-            {"n": 14, "kind": "rail", "what": "1850s · The first railroad: in from the north beside the interstate, clear of the Road Stop, "
-                                             "over the interstate on a bridge, then on a diagonal through the grid and through downtown "
+             "rect": [-7490, 7860, -7400, 7940]},
+            {"n": 14, "kind": "rail", "what": "1850s · The first railroad: from the capital over the river on its own bridge, on a diagonal "
+                                             "through the east side and across the highway, round the old village, then through downtown "
                                              "at street level: a train stops traffic at every red tick",
-             "line": [[450, 5200], [450, 5700], [330, 6050], [150, 6230], [40, 6350], [-20, 6600], [-500, 6950], [-850, 7450],
-                      [-870, 7540], [-900, 7700], [-958, 7950], [-1050, 8300], [-1250, 8800], [-1500, 10400]], "label_at": [-250, 6770]},
-            {"n": 15, "kind": "rail", "what": "The second railroad, east to west over its own river bridge, between the works and downtown, "
-                                             "and over the interstate on a bridge; the two lines cross on the flat at the station",
-             "line": [[-4400, 7250], [-1900, 7480], [-1380, 7540], [-870, 7540], [-300, 7500], [-50, 7460], [335, 7397], [1550, 7294],
-                      [3150, 7169], [3900, 7110]], "label_at": [-2600, 7415]},
+             "line": [[-4350, 5000], [-6000, 6300], [-6450, 6700], [-6600, 7050], [-7250, 7450], [-7270, 7540], [-7300, 7700],
+                      [-7358, 7950], [-7450, 8300], [-7650, 8800], [-7900, 10400]], "label_at": [-5500, 5870]},
+            {"n": 15, "kind": "rail", "what": "The second railroad, east to west over its own river bridge, between the works and downtown; "
+                                             "the two lines cross on the flat at the station",
+             "line": [[-10000, 7250], [-8500, 7450], [-8230, 7500], [-7780, 7540], [-7270, 7540], [-6700, 7500], [-6450, 7460],
+                      [-4850, 7294], [-3250, 7169], [-2400, 7100]], "label_at": [-9300, 7340]},
             {"n": 16, "kind": "rail", "what": "The union station where the two lines cross, and the rail yards",
-             "circles": [[-870, 7540, 30]], "rect": [-650, 7150, -150, 7480]},
+             "circles": [[-7270, 7540, 30]], "rect": [-7050, 7150, -6550, 7480]},
             {"n": 17, "kind": "road", "what": "The subway: Mill Street (36) dips under the second railroad here, so no train on it cuts the "
                                              "north side off from downtown",
-             "circles": [[-1000, 7540, 22]]},
-            {"n": 18, "kind": "farm", "what": "The Beepis grain elevator, between the county road and the interstate's reserve: trucks turn "
-                                             "in off the county road, stop at a small sampling booth, then the scale, unload under cover "
-                                             "and leave by their own way; the staff walk in from the west, clear of the trucks",
-             "rect": [20, 6650, 270, 6950]},
-            {"n": 19, "kind": "civic", "what": "1870 · The university, touching downtown on its east side: brick halls, short streets, walks "
+             "circles": [[-7400, 7540, 22]]},
+            {"n": 18, "kind": "farm", "what": "The Beepis grain elevator, on the highway and the railroad at the north of the east side: "
+                                             "trucks turn in off the highway, stop at a small sampling booth, then the scale, unload "
+                                             "under cover and leave by their own way; the staff walk in from the street behind",
+             "rect": [-6390, 6090, -6150, 6320]},
+            {"n": 19, "kind": "civic", "what": "1870 · The university, between downtown and the highway: brick halls, short streets, walks "
                                               "under old trees",
-             "rect": [-800, 7570, -350, 7860]},
-            {"n": 20, "kind": "retail", "what": "1900s · The second shopping corner, a ring of small shops where the grid's streets and a "
-                                               "diagonal from the station meet, from the streetcar days",
-             "circles": [[-700, 6500, 45]], "line": [[-860, 7440], [-700, 6500]]},
+             "rect": [-7200, 7570, -6750, 7860]},
+            {"n": 20, "kind": "retail", "what": "1900s · The second shopping corner, a ring of small shops beside the old village, where the "
+                                               "grid's streets and a diagonal from the station meet, from the streetcar days",
+             "circles": [[-7120, 6480, 45]]},
             {"n": 21, "kind": "homes", "what": "The Victorian quarter: the old money's big brick and frame houses with turrets and deep "
                                              "porches on brick streets, half of them flats and student rentals now",
-             "rect": [-800, 8040, -500, 8310]},
-            {"n": 22, "kind": "retail", "what": "Postwar · The strip, along the national road from the campus toward the interstate: tall "
-                                               "signs and uneven forecourts, shared entrances near the ramps; and the mall by the exit",
-             "rects": [[-330, 7880, 0, 8020], [-480, 8040, -80, 8320]]},
+             "rect": [-7200, 8040, -6900, 8310]},
+            {"n": 22, "kind": "retail", "what": "Postwar · The strip, on the highway through town: tall signs and uneven forecourts on both "
+                                               "sides, apartments behind; and the mall at the crossroads",
+             "rects": [[-6530, 6800, -6370, 7800], [-6530, 8100, -6370, 9300], [-6350, 8040, -5950, 8320]]},
             {"n": 23, "kind": "dark", "what": "The old coke works' site by the tracks, cleared and fenced, waiting",
-             "rect": [-1030, 8350, -890, 8620]},
+             "rect": [-7430, 8350, -7290, 8620]},
             {"n": 24, "kind": "civic", "what": "The downtown arena, Beepis's name over the door",
-             "rect": [-950, 8100, -830, 8210]},
+             "rect": [-7350, 8100, -7230, 8210]},
             {"n": 25, "kind": "park", "what": "Parks: one in every neighbourhood (a ballfield, a playground, a shelter house), and the big "
                                              "city park on the east side with its pond; none of them across a mile road",
-             "rects": [[-900, 6200, -760, 6330], [-700, 8900, -540, 9050], [1050, 7000, 1250, 7150], [2150, 7000, 2350, 7150],
-                       [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800], [1620, 7400, 2020, 7800], [-1000, 5800, -860, 5930],
-                       [-600, 9300, -460, 9430], [2750, 6130, 2950, 6280], [2750, 9300, 2950, 9450], [1180, 5850, 1360, 6000]]},
+             "rects": [[-7300, 6200, -7160, 6330], [-7100, 8900, -6940, 9050], [-5350, 7000, -5150, 7150], [-4250, 7000, -4050, 7150],
+                       [-5350, 8650, -5150, 8800], [-4250, 8650, -4050, 8800], [-4780, 7400, -4380, 7800], [-7400, 5800, -7260, 5930],
+                       [-7000, 9300, -6860, 9430], [-3650, 6130, -3450, 6280], [-3650, 9300, -3450, 9450], [-5220, 5850, -5040, 6000]]},
             {"n": 26, "kind": "civic", "what": "Schools, one beside each neighbourhood park, a footpath through to each from the streets "
                                              "behind",
-             "rects": [[-740, 6200, -640, 6330], [-520, 8900, -420, 9050], [1270, 7000, 1400, 7150], [1970, 7000, 2130, 7150],
-                       [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800], [-840, 5800, -740, 5930], [-440, 9300, -340, 9430],
-                       [2600, 6130, 2730, 6280], [2600, 9300, 2730, 9450], [1380, 5850, 1500, 6000]]},
-            {"n": 27, "kind": "civic", "what": "The hospital, by the interstate's exit, its emergency entrance off the cross street on its "
-                                             "east side, clear of the shops' queue; medical offices round it, Beepis's name on one wing",
-             "rect": [650, 7600, 950, 7850]},
-            {"n": 28, "kind": "retail", "what": "The main drag east of the interstate: the busiest businesses at the exit and at each mile "
-                                               "road (gas, fast food, a hotel, car dealers), quieter stretches between (a bank, a grocery, "
-                                               "a corner shop), the houses a block behind",
-             "rect": [700, 7880, 3150, 8020]},
-            {"n": 29, "kind": "road", "what": "The interstate's interchange (on the map already)",
-             "circles": [[342, 7950, 60]]},
-            {"n": 30, "kind": "farm", "what": "The west bank: bottomland fields behind a levee, a small village where the bridge lands",
-             "rect": [-2600, 7700, -1850, 8250]},
+             "rects": [[-7140, 6200, -7070, 6330], [-6920, 8900, -6820, 9050], [-5130, 7000, -5000, 7150], [-4430, 7000, -4270, 7150],
+                       [-5130, 8650, -5000, 8800], [-4430, 8650, -4270, 8800], [-7240, 5800, -7140, 5930], [-6840, 9300, -6740, 9430],
+                       [-3800, 6130, -3670, 6280], [-3800, 9300, -3670, 9450], [-5020, 5850, -4900, 6000]]},
+            {"n": 27, "kind": "civic", "what": "The hospital, at the crossroads on the east side, its emergency entrance off the cross street "
+                                             "behind it, clear of the shops' queue; medical offices round it, Beepis's name on one wing",
+             "rect": [-6350, 7600, -6050, 7850]},
+            {"n": 28, "kind": "retail", "what": "The main drag, the national road east of the highway: the busiest businesses at the "
+                                               "crossroads and at each mile road (gas, fast food, a hotel, car dealers), quieter stretches "
+                                               "between (a bank, a grocery, a corner shop), the houses a block behind",
+             "rect": [-5930, 7880, -3250, 8020]},
+            {"n": 29, "kind": "road", "what": "The crossroads: the highway and the national road meet at signals, the busiest corner in town",
+             "circles": [[-6450, 7950, 45]]},
+            {"n": 30, "kind": "farm", "what": "The west bank: bottomland fields behind a levee, a small village where the bridge lands, "
+                                             "farmland beyond it to the map's edge",
+             "rect": [-9150, 7700, -8450, 8250]},
             {"n": 31, "kind": "park", "what": "The old cemetery on the road out of town",
-             "rect": [2150, 8040, 2600, 8350]},
-            {"n": 32, "kind": "farm", "what": "The county fairgrounds: a grandstand, a dirt track, livestock barns",
-             "rect": [0, 8800, 270, 9450]},
+             "rect": [-4250, 8040, -3800, 8350]},
+            {"n": 32, "kind": "farm", "what": "The county fairgrounds, on the highway at the south edge: a grandstand, a dirt track, "
+                                             "livestock barns",
+             "rect": [-6400, 9980, -5950, 10380]},
             {"n": 33, "kind": "civic", "what": "The second college, small and technical, out the national road past the last houses",
-             "rect": [3250, 7620, 3800, 7900]},
+             "rect": [-3150, 7620, -2600, 7900]},
             {"n": 34, "kind": "farm", "what": "Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every "
                                              "half mile, the fields between",
-             "circles": [[-3250, 6900, 18], [-3250, 8700, 18], [-2400, 6350, 18], [2400, 5350, 18], [3550, 6600, 18], [-2400, 9550, 18]]},
-            {"n": 35, "kind": "road", "what": "River Road and the viaduct: a public street from the bridge down the river side of the glass "
-                                             "works to the flats, then east over the first railroad on a viaduct to the county road. With "
-                                             "a train stopped across Main, this is the way from the west bank and downtown to the hospital",
-             "line": [[-1410, 7960], [-1480, 8300], [-1555, 8790], [-1250, 8790], [-80, 8790]], "label_at": [-700, 8790]},
+             "circles": [[-9650, 6900, 18], [-9650, 8700, 18], [-8900, 6350, 18], [-2800, 6350, 18], [-2800, 9550, 18], [-8900, 9550, 18]]},
+            {"n": 35, "kind": "road", "what": "Water Street and the viaduct: the mile road already on the bank runs the length of the "
+                                             "town, and from its south end a street goes east over the first railroad on a viaduct to "
+                                             "the highway. With a train stopped across Main, this is the way from the west bank and "
+                                             "downtown to the hospital",
+             "line": [[-8050, 5650], [-8050, 8790], [-6480, 8790]], "label_at": [-7000, 8790]},
             {"n": 36, "kind": "road", "what": "Mill Street: the public street through the Beepis works from the north side to downtown, "
                                              "under the second railroad by the subway (17)",
-             "line": [[-1000, 7020], [-1000, 7660]], "label_at": [-1000, 7300]},
+             "line": [[-7400, 7020], [-7400, 7660]], "label_at": [-7400, 7300]},
             {"n": 37, "kind": "civic", "what": "Two fire houses, one each side of the first railroad, so no stopped train stands between an "
                                              "engine and a fire",
-             "rects": [[-330, 7780, -250, 7860], [-1310, 8120, -1240, 8190]]},
-            {"n": 38, "kind": "rail", "what": "Railroad bridges over the interstate, and the viaduct's span over the first railroad",
-             "circles": [[330, 6050, 16], [335, 7397, 16], [-1250, 8790, 16]]},
+             "rects": [[-6730, 7780, -6650, 7860], [-7710, 8120, -7640, 8190]]},
+            {"n": 38, "kind": "rail", "what": "Bridges: the national road's and the second railroad's over the river; the highway's, "
+                                             "Water Street's, the next mile road's and the first railroad's over its northern reach; and "
+                                             "the viaduct's span over the first railroad",
+             "circles": [[-8230, 7950, 16], [-8230, 7500, 16], [-6450, 5162, 16], [-8050, 5354, 16], [-4850, 5296, 16],
+                         [-4721, 5293, 16], [-7646, 8790, 16]]},
+            {"n": 39, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard, the paddocks): the market "
+                                             "the north side grew round",
+             "rect": [-7050, 6550, -6650, 6950], "hollow": True},
+            {"n": 40, "kind": "road", "what": "The highway: the mile road with its own exit on the east-west interstate, made four lanes; "
+                                             "free-flowing down to the bridge at the town's north door, then signals through town",
+             "line": [[-6450, 4950], [-6450, 10400]], "band": 40, "label_at": [-6450, 5450]},
         ],
-        "marks": [[-958, 7950], [-50, 7460], [-50, 6622], [40, 6350], [1550, 7294], [3150, 7169]],
+        "marks": [[-7358, 7950], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
     },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",
@@ -426,6 +438,9 @@ def main():
         if any(w0 - 500 <= q[0] <= e0 + 500 and n0 - 500 <= q[1] <= s0 + 500 for q in run):
             shown["river"] = True
             out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(q[0], q[1]) for q in run), town.get("river_width", riv.get("width", 40)) * S))
+    if town.get("new_river"):
+        shown["river"] = True
+        out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in town["new_river"]["run"]), town["new_river"]["w"] * S))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
         if isinstance(c, dict) and "at" in c:
@@ -632,7 +647,7 @@ def main():
     for key, txt, sw in [("road", "road (grey)", '<line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/>'),
                     ("block", "block standing today (dashed)", '<rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/>'),
                     ("water", "standing water, 100 m squares" if not town.get("lake") else "today's water (dotted squares)", '<rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/>'),
-                    ("river", "river, at its width" if not town.get("river_width") else "river, at the proposed %d m" % town["river_width"], '<line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/>'),
+                    ("river", "the river's proposed course, %d m wide" % town["new_river"]["w"] if town.get("new_river") else ("river, at its width" if not town.get("river_width") else "river, at the proposed %d m" % town["river_width"]), '<line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/>'),
                     ("earth", "earthwork", '<rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/>'),
                     ("spawn", "where players start", '<circle cx="9" cy="-1" r="4" fill="#000"/>')]:
         if not shown[key]:

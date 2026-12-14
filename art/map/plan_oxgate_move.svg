@@ -508,30 +508,30 @@
 <circle cx="598.3" cy="660.7" r="9" fill="#4a4a4a"/><text x="598.3" y="664.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
 <polyline points="598.0,542.2 588.8,623.7 573.7,726.3 556.8,828.6 536.0,945.2" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="575.0" cy="877.0" r="9" fill="#4a4a4a"/><text x="575.0" y="881.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-<polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,632.1 195.0,653.8 173.3,703.4 166.0,793.3 157.8,858.4 139.2,945.2" fill="none" stroke="#2f8fb5" stroke-opacity="0.8" stroke-width="11.2" stroke-linejoin="round"/>
-<polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,632.1 195.0,653.8 173.3,703.4 166.0,793.3 157.8,858.4 139.2,945.2" fill="none" stroke="#2f8fb5" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,619.7 182.6,619.7 155.9,635.2 149.7,660.0 149.7,917.3 145.4,945.2" fill="none" stroke="#2f8fb5" stroke-opacity="0.8" stroke-width="11.2" stroke-linejoin="round"/>
+<polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,619.7 182.6,619.7 155.9,635.2 149.7,660.0 149.7,917.3 145.4,945.2" fill="none" stroke="#2f8fb5" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="370.4" cy="629.0" r="9" fill="#2f8fb5"/><text x="370.4" y="633.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-<rect x="197.5" y="650.7" width="59.5" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
+<rect x="162.1" y="650.7" width="94.9" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
 <rect x="263.2" y="650.7" width="195.3" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
-<circle cx="199.5" cy="642.7" r="9" fill="#d6b23a"/><text x="199.5" y="646.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-<rect x="180.1" y="774.7" width="30.4" height="37.2" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
-<circle cx="184.1" cy="784.7" r="9" fill="#8e5a9b"/><text x="184.1" y="788.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
-<rect x="185.1" y="737.5" width="25.4" height="29.1" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
-<rect x="173.9" y="816.9" width="21.1" height="26.0" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
-<circle cx="187.1" cy="729.5" r="9" fill="#9a7b3a"/><text x="187.1" y="733.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="164.1" cy="642.7" r="9" fill="#d6b23a"/><text x="164.1" y="646.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<rect x="162.1" y="774.7" width="48.4" height="37.2" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
+<circle cx="166.1" cy="784.7" r="9" fill="#8e5a9b"/><text x="166.1" y="788.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<rect x="162.1" y="737.5" width="45.9" height="29.1" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
+<rect x="162.1" y="816.9" width="32.9" height="26.0" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
+<circle cx="164.1" cy="729.5" r="9" fill="#9a7b3a"/><text x="164.1" y="733.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
 <polyline points="260.1,329.2 260.1,945.2" fill="none" stroke="#c33b3b" stroke-opacity="0.8" stroke-width="4.0" stroke-linejoin="round"/>
 <polyline points="260.1,329.2 260.1,945.2" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="268.1" cy="486.4" r="9" fill="#c33b3b"/><text x="268.1" y="490.4" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
 <polyline points="458.5,793.3 681.2,793.3" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="575.0" cy="793.3" r="9" fill="#c33b3b"/><text x="575.0" y="797.3" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
-<polyline points="517.4,461.6 381.0,610.4 262.0,709.6 210.5,762.3 203.8,793.3 198.1,815.0 185.7,846.0 170.2,945.2" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<polyline points="517.4,461.6 390.3,610.4 288.0,691.0 260.1,715.8 250.8,737.5 210.5,762.3 203.8,793.3 198.1,815.0 185.7,846.0 170.2,945.2" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
 <circle cx="389.0" cy="610.4" r="9" fill="#1f3d7a"/><text x="389.0" y="614.4" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
-<polyline points="40.0,749.9 145.4,764.2 209.3,767.9 260.1,762.3 458.5,753.0 681.2,746.8" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<polyline points="40.0,749.9 133.0,762.3 209.3,767.9 260.1,762.3 458.5,753.0 681.2,746.8" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
 <circle cx="376.6" cy="756.1" r="9" fill="#1f3d7a"/><text x="376.6" y="760.1" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
 <rect x="222.9" y="706.5" width="24.8" height="24.8" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
 <circle cx="226.9" cy="716.5" r="9" fill="#9a7b3a"/><text x="226.9" y="720.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
-<rect x="102.0" y="777.8" width="46.5" height="34.1" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
-<circle cx="106.0" cy="787.8" r="9" fill="#9a7b3a"/><text x="106.0" y="791.8" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<rect x="92.7" y="777.8" width="43.4" height="34.1" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
+<circle cx="96.7" cy="787.8" r="9" fill="#9a7b3a"/><text x="96.7" y="791.8" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
 <rect x="567.0" y="697.2" width="102.3" height="117.8" fill="none" fill-opacity="0.35" stroke="#c0703a" stroke-width="3" stroke-dasharray="9 5"/>
 <circle cx="571.0" cy="707.2" r="9" fill="#c0703a"/><text x="571.0" y="711.2" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
 <text x="604.2" y="319.0" font-size="12" font-weight="bold" stroke="#f4f1e8" stroke-width="4" paint-order="stroke" fill="#222">the capital</text>
@@ -555,8 +555,8 @@
 <circle cx="948.4" cy="132" r="8" fill="#2f8fb5"/><text x="948.4" y="136" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
 <text x="962.4" y="136" font-size="10">The river's new course, 180 m wide: it leaves </text>
 <text x="962.4" y="149" font-size="10">the capital as now, bends west across the </text>
-<text x="962.4" y="162" font-size="10">country, then turns south past Oxgate and off </text>
-<text x="962.4" y="175" font-size="10">the map </text>
+<text x="962.4" y="162" font-size="10">country, round the north of Oxgate, then south </text>
+<text x="962.4" y="175" font-size="10">along its west side and off the map </text>
 <circle cx="948.4" cy="193" r="8" fill="#d6b23a"/><text x="948.4" y="197" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
 <text x="962.4" y="197" font-size="10">Oxgate, draft 5's town moved 6.4 km west on the </text>
 <text x="962.4" y="210" font-size="10">same mile roads: houses from the river to the </text>
