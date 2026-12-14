@@ -18,6 +18,28 @@ walaby, 2026-12-14: "yeah move it to the river". Oxgate's town extent of 2026-12
 
 **The old site gets a town of its own** (walaby, 2026-12-14: "we gotta put another town where oxgate used to be, maybe it could be like a champaign illinois idk"). Not decided, an idea to plan after Oxgate: a university town on flat prairie, modelled on Champaign-Urbana: a big state university with its quad and its research farms running straight into the corn, a flat street grid, a campus-town strip of cheap food and bars, two towns grown into one. The farmland, sale yard and grocer already on that site would fit it as the edge where the university's farms meet the town. It needs a name of its own.
 
+## The plan, draft 1 (`art/map/plan_oxgate.svg`, `python tools/make_town_plan.py oxgate`)
+
+Laid out as the model city grew, each era where it would have been built, on the east bank of the main river. What the map already gives fits it closely: the mile road `row_5` stops on both banks of the river at z 7950 with no bridge between, which is exactly where the old national road would cross; the north-south mile road at x -50 is where the strip goes; and the interstate passes east of town with an interchange already at that mile road. Numbered as in the drawing:
+
+1. **1816 · The river market**: the first grid on the high east bank, the courthouse square two blocks from the water.
+2. **1830s · The national road**: the mile road crosses the river on the old bridge (filling today's gap), runs through the market grid as the main street, and bends where it meets the newer grid.
+3. **1849 · The canal**, long filled in: its line along the east bank north of the courthouse is now a trail, with a dry dock's site marked.
+4. **1850s · The railroad**, a branch from the nearest line, cutting the grid on a diagonal.
+5. **The union station** at downtown's north edge and **the rail yards** north-east.
+6. **Grain processing** at the north end, from the second model city: silos taller than anything in town, a scale house, the staff gate apart from the trucks'.
+7. **The workers' houses**, small and alike, facing the plant's long fence.
+8. **1870 · The university**, touching the old grid on its north-east side.
+9. **1900s · The second shopping corner**, a ring of small shops where several roads meet, from the streetcar days.
+10. **The older neighbourhoods**: porch houses on the grid, lawns, alleys, trees.
+11. **Postwar · The strip** on the north-south mile road: two lanes each way and a turn lane, tall signs, a driveway for every business; the mall at its south end.
+12. **Postwar subdivisions**, south of the town.
+13. **The interstate's interchange**: gas, motels and fast food at the exit.
+14. **The west bank**: bottomland fields and a levee, a small village where the bridge lands.
+15. **The old coke works' site**, cleared and fenced, waiting.
+
+ChatGPT's research details (the missing storefront left as a car park, the grocer between narrow brick shops, the scale house's gravel turn-in, the lodging house over the shops) go into the detail drawings of each district.
+
 ## Open, for walaby
 
 1. The site: the east bank at about x -1500, z 7700, or another reach of the river.

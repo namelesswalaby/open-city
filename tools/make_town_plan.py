@@ -55,6 +55,53 @@ AREA = {
 }
 TOWNS = {
     "damhead_area": AREA,
+    "oxgate": {
+        "title": "Oxgate on the river, draft 1 (not signed off): laid out as the model city grew, era by era",
+        "box": [-3400, 6200, 1700, 9700],
+        "scale": 0.25,
+        "lake": None,
+        "proposed": [
+            {"n": 1, "kind": "civic", "what": "1816 · The river market: the first street grid on the high east bank, the courthouse "
+                                              "square two blocks from the water",
+             "rect": [-1450, 7550, -900, 8250], "decor": "grid"},
+            {"n": 2, "kind": "road", "what": "1830s · The national road: the mile road crosses the river here on the old bridge (the "
+                                            "map has a gap in it today), runs through the market grid as the main street, and "
+                                            "bends where it meets the newer grid",
+             "line": [[-3250, 7950], [-1560, 7950], [-1000, 7950], [-750, 7880], [-50, 7950]], "wide": True},
+            {"n": 3, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the east bank north of the "
+                                             "courthouse is now a trail, a dry dock's site marked",
+             "line": [[-1380, 7550], [-1340, 7100], [-1300, 6600]]},
+            {"n": 4, "kind": "rail", "what": "1850s · The railroad, a branch from the nearest line, cutting the grid on a diagonal; "
+                                            "the union station at the north edge of downtown; the yards to the north-east",
+             "line": [[200, 6200], [-500, 6950], [-850, 7450], [-1000, 7600], [-1300, 8400], [-1400, 9700]]},
+            {"n": 5, "kind": "rail", "what": "The union station and the rail yards",
+             "circles": [[-870, 7470, 30]], "rect": [-650, 6950, -150, 7250]},
+            {"n": 6, "kind": "farm", "what": "Grain processing at the north end (the food plant of the second model city): silos taller "
+                                             "than anything in town, a scale house, a staff gate apart from the trucks' gate",
+             "rect": [-150, 6650, 350, 6950]},
+            {"n": 7, "kind": "homes", "what": "The workers' houses, small and alike, facing the plant's long fence across one street",
+             "rect": [-700, 6600, -200, 6900]},
+            {"n": 8, "kind": "civic", "what": "1870 · The university, touching the old grid on its north-east side: brick halls, "
+                                             "short streets, walks under old trees",
+             "rect": [-850, 7550, -300, 7880]},
+            {"n": 9, "kind": "retail", "what": "1900s · The second shopping corner, where several roads meet north of the centre: small "
+                                              "shops in a ring, from the streetcar days",
+             "circles": [[-1150, 7150, 45]]},
+            {"n": 10, "kind": "homes", "what": "The older neighbourhoods: porch houses on the grid, lawns, alleys, trees",
+             "rect": [-1450, 6650, -750, 7500]},
+            {"n": 11, "kind": "retail", "what": "Postwar · The strip, on the north-south mile road: two lanes each way and a turn lane, "
+                                               "tall signs, a driveway for every business; the mall at its south end",
+             "rect": [-200, 7300, 100, 9400]},
+            {"n": 12, "kind": "homes", "what": "Postwar subdivisions, east of the strip and south of the town",
+             "rect": [-700, 8300, -250, 9300]},
+            {"n": 13, "kind": "road", "what": "The interstate's interchange (on the map already): gas, motels and fast food at the exit",
+             "circles": [[400, 7950, 60]]},
+            {"n": 14, "kind": "farm", "what": "The west bank: bottomland fields and a levee, a small village where the bridge lands",
+             "rect": [-2600, 7700, -1650, 8250]},
+            {"n": 15, "kind": "civic", "what": "The coke works' site south-east of the centre, cleared and fenced, waiting",
+             "rect": [-900, 8350, -750, 8650]},
+        ],
+    },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",
         "box": [7250, -6250, 8750, -4550],
@@ -236,6 +283,11 @@ def main():
                     out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#5a8fa8" stroke-width="0.6" stroke-dasharray="2 3"/>' % (X(x), Z(z), cell * S, cell * S))
                 else:
                     out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#a9cfe0"/>' % (X(x), Z(z), cell * S + 0.5, cell * S + 0.5))
+    # EXISTING: rivers, at their width.
+    for riv in m.get("rivers", []):
+        run = riv.get("run") or []
+        if any(w0 - 500 <= q[0] <= e0 + 500 and n0 - 500 <= q[-1] <= s0 + 500 for q in run):
+            out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(q[0], q[-1]) for q in run), riv.get("width", 40) * S))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
         if isinstance(c, dict) and "at" in c:
@@ -294,6 +346,13 @@ def main():
         if p["n"] == 19:                                   # the street round the park
             x0, z0, x1, z1 = p["rect"]
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#666" stroke-width="2" rx="6"/>' % (X(x0 - 25), Z(z0 - 25), (x1 - x0 + 50) * S, (z1 - z0 + 50) * S))
+        if p.get("decor") == "grid":
+            x0, z0, x1, z1 = p["rect"]
+            for gx in range(int(x0) + 100, int(x1), 100):
+                out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.7"/>' % (X(gx), Z(z0), X(gx), Z(z1)))
+            for gz in range(int(z0) + 100, int(z1), 100):
+                out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#7a4a88" stroke-width="0.7"/>' % (X(x0), Z(gz), X(x1), Z(gz)))
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#4f9a4f" fill-opacity="0.8"/>' % (X(-1200), Z(7900), 100 * S, 100 * S))
         if p.get("decor") == "centre":
             x0, z0, x1, z1 = p["rect"]
             for gx in range(int(x0) + 70, int(x1), 70):
@@ -311,6 +370,9 @@ def main():
                 out.append('<circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="#a88a2a"/>' % (X(pts[-1][0]), Z(pts[-1][1])))
             for (px, pz) in [(8350, -5900), (8900, -5600), (9200, -6150), (8600, -5300)]:   # retention ponds
                 out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#a9cfe0" stroke="#2f8fb5"/>' % (X(px), Z(pz), 40 * S, 25 * S))
+        if "circles" in p and "rect" in p:
+            x0, z0, x1, z1 = p["rect"]
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.3" stroke="%s" stroke-width="2"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, col, col))
         if "neighbourhoods" in p:
             for (cx, cz) in p["neighbourhoods"]:
                 r = 170
@@ -373,7 +435,7 @@ def main():
     bar = 500
     out.append('<line x1="%d" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#222" stroke-width="3"/><text x="%d" y="%.1f" font-size="10">%d m</text>' % (PAD, PAD + H + 18, PAD + bar * S, PAD + H + 18, PAD, PAD + H + 30, bar))
     lx = PAD + W + 20
-    out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Proposed (docs/towns/damhead.md)</text>' % (lx, PAD + 4))
+    out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Proposed (docs/towns/%s.md)</text>' % (lx, PAD + 4, name.split("_")[0]))
     yy = PAD + 26
     for p in town["proposed"]:
         out.append('<circle cx="%.1f" cy="%d" r="8" fill="%s"/><text x="%.1f" y="%d" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx + 8, yy - 4, COLOUR[p["kind"]], lx + 8, yy, p["n"]))
