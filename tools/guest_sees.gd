@@ -252,7 +252,7 @@ func _host() -> void:
 	# a shut shop's shutter broken
 	var shop := _shop_near(spawn)
 	if shop.is_empty():
-		_verdict("shutter", false, "no shop with a door within 1500 m of the spawn")
+		_verdict("shutter", false, "no registered shop with a door on this map (the fixture is missing)")
 	else:
 		await _stand(me, guest, shop["aside"])
 		var t := 0.0
@@ -386,12 +386,12 @@ func _running_train() -> Array:
 	return []
 
 
-## The nearest shop with a door to the spawn: {key, aside}. (As tools/hours.gd finds one.)
+## The nearest registered shop with a door to the spawn, wherever on the map it stands: {key, aside}. (As tools/hours.gd finds one.)
 func _shop_near(spawn: Vector3) -> Dictionary:
 	var keeper: Node = main.hours_keeper
 	var cs: float = main.city.cell_size
 	var best := {}
-	var best_d := 1500.0
+	var best_d := INF
 	var sp := Vector2(spawn.x, spawn.z)
 	for k: Vector2i in main.city.cells:
 		var cell: Dictionary = main.city.cells[k]

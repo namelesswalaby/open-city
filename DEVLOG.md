@@ -68095,6 +68095,17 @@ The sweep of 4841646 passed 423 of 465 checks, including trains. It predates the
 Item 492 remains blocked on a local receiver. Queue 493 for the missing shutter fixture, 494 for stale guest IDs and 495 for built squares after disconnect. Each has a separate acceptance test.
 Queue maintenance only. No build verdict.
 
+## Iteration 673 (2026-12-14 10:57): guest check's shutter fixture finds the region's shop (item 493)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/guest_sees.gd` looked for a registered shop within 1500 m of the spawn; the region map's only registered shop (`base:stanehollow_shops`, a scene block) is about 11 km away, so the shutter thing always failed. The search now takes the nearest registered shop with a door anywhere on the map, and the existing `_stand` puts host and guest beside it. The spawn, map and player movement are untouched. With no shop registered the thing still FAILs ("the fixture is missing"), so a missing fixture cannot pass.
+
+**Verified.** `guestsees`: PASS, 10 of 10 within 1 s; shutter was a real transition (host and guest `solid=true drawn=true` to `solid=false drawn=false`, seen after 0.11 s). `--break` (`late`): FAIL, 0 of 10.
+
+**Not verified.** The missing-fixture path was not run; it is the unchanged `shop.is_empty()` branch. Only one passing run was made, not two.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
