@@ -1,16 +1,17 @@
-Written 2026-12-12 23:43 by `tools/manage.py` from `origin/main` (82359dd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-13 23:45 by `tools/manage.py` from `origin/main` (43d7a6b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-12 23:43
-- **Mac idle 1589 min with nothing queued for it** (1423 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
-- **37 reds in the Mac's lane** (more than 5: ahead, airbar, arrive, bus ...) · since Windows 260 · Claudia's · fallback: the Mac's first slot takes reds only · at once
+ROUNDS: 3 at 2026-12-13 23:45
+- **Mac idle 3031 min with nothing queued for it** (1425 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · at 23:14
+- **1 check went red at the sweep** (stepcost) · since Iteration 669 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **32 reds in the Mac's lane** (more than 5: ahead, arrive, bus, cartable ...) · since Iteration 669 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
-## The daily note (2026-12-12 19:00; drafted by `tools/manage.py` at 2026-12-12 19:04, kept until tomorrow's)
+## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
 
 ### What landed
 
-- 46 items in the 24 hours to 19:00: 18 from the Mac, 28 from the PC.
+- 51 items in the 24 hours to 19:00: 13 from the Mac, 38 from the PC.
 
 ### To play (`NOW.md`, "For walaby to try")
 
@@ -18,11 +19,11 @@ ROUNDS: 2 at 2026-12-12 23:43
 
 ### The budget's pace
 
-- 93.0% of the week spent at 97.0% of it gone; at this pace the week ends at 96%.
+- 0.0% of the week spent at 14.7% of it gone; at this pace the week ends at 0%.
 
 ### Reds
 
-- 37 in the Mac's lane: ahead, airbar, arrive, cartable, check_earth, churn, contributing, country and 29 more
+- 32 in the Mac's lane: ahead, arrive, bus, cartable, check_earth, contributing, crowd_cap, firsthints and 24 more
 - 1 in the PC's lane: tighten
 
 ### Say no by tomorrow if you disagree
@@ -58,12 +59,12 @@ ROUNDS: 2 at 2026-12-12 23:43
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 1132 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 4637 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 2574 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6079 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 1589 min** · idle since 21:13 (its last session ended)
+- **Mac**: **idle 3031 min** · idle since 21:13 (its last session ended)
 
 **Next for the Mac:** its queue is empty
 
@@ -71,77 +72,73 @@ ROUNDS: 2 at 2026-12-12 23:43
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 89 KB at the last look (2026-12-12 22:54); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 89 KB at the last look (2026-12-13 23:14); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 260 (dd5d644), 426 of 464 passing, 187 min; **went red: `bus`, `busside`, `trains`**; also red: `ahead`, `airbar`, `arrive`, `cartable`, `check_earth`, `contributing`, `country`, `crowd_cap`, `firsthints`, `flight`, `goreplaces`, `helland`, `jshape`, `junctionsolid`, `kerbs`, `landsolid`, `lanes`, `lines`, `lockdown`, `options`, `padmap`, `places`, `quarry_station`, `robots`, `shootout`, `sound_files`, `sounds`, `squarejoins`, `station_lanes`, `tighten`, `twocopy`, `vehicles`, `walkabout_rain`, `ways_region`, `weathers_grip`; flaky (failed once, passed again): `alive_crowd`, `controlfeel_camera`, `errands`, `footways`, `metropeople`, `playinfo_guest`, `slopes`, `together`, `weathers_people`; now sweeping 5b25b27.
+**The sweep:** at Iteration 669 (4329f53), 432 of 465 passing, 160 min; **went red: `bus`, `stepcost`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `contributing`, `crowd_cap`, `firsthints`, `goreplaces`, `helland`, `junctionsolid`, `kerbs`, `land`, `landsolid`, `lanes`, `lines`, `lockdown`, `padmap`, `places`, `playinfo_guest`, `quarry_station`, `robots`, `shootout`, `sound_files`, `squarejoins`, `station_lanes`, `tighten`, `together`, `trains`, `twocopy`, `ways_region`, `weathers_grip`; flaky (failed once, passed again): `carfire`, `netinterest`.
 
-**Where it runs:** the Mac mini; the mini has 13 GB free (the sweep stops below 8).
+**Where it runs:** this Mac (the mini cannot be reached).
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 1589 min with nothing queued for it** (1423 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · 
+- Settled by no one in 2 h (the Rounds): **Mac idle 3031 min with nothing queued for it** (1425 min idle today; the milestone's ranked list has no line it may take) · since 21:14 · Claudia's · fallback: said to walaby under Needs walaby · 
 
 ## Needs Claudia
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 1589 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 3031 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 - 3 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
 ## Needs attention
 
-- The sweep: `bus` went red at Windows 260 (dd5d644), failing twice; it last passed at 06827a3, so the cause is in 06827a3..dd5d644. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched runabout (VehicleBody3D) at 236.7 s, at 2.6 m/s)
-- The sweep: `busside` went red at Windows 260 (dd5d644), failing twice; it last passed at 06827a3, so the cause is in 06827a3..dd5d644. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (nobody got off)
-- The sweep: `trains` went red at Windows 260 (dd5d644), failing twice; it last passed at 06827a3, so the cause is in 06827a3..dd5d644. 0 lines match ^TRAINS: PASS, 1 wanted; TRAINS: FAIL (board)
-- Reds and their age (38; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 2 days, `crowd_cap` 2 days, `helland` 2 days, `jshape` 2 days, `junctionsolid` 2 days, `kerbs` 2 days, `landsolid` 2 days, `lanes` 2 days, `lines` 2 days, `squarejoins` 2 days, `station_lanes` 2 days, `twocopy` 2 days, `ways_region` 2 days, `country` 2 days, `goreplaces` 44 h, `quarry_station` 44 h, `ahead` 33 h, `check_earth` 33 h, `sound_files` 33 h, `sounds` 33 h, `weathers_grip` 33 h, `cartable` 30 h, `contributing` 30 h, `robots` 30 h, `tighten` 30 h, `airbar` 24 h, `flight` 24 h, `lockdown` 24 h, `options` 24 h, `shootout` 24 h, `vehicles` 24 h, `firsthints` 21 h, `padmap` 21 h, `places` 21 h, `walkabout_rain` 5 h, `bus` 1 h, `busside` 1 h, `trains` 1 h
+- The sweep: `bus` went red at Iteration 669 (4329f53), failing twice; it last passed at 212704a, so the cause is in 212704a..4329f53. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched pedestrian37 (RigidBody3D) at 117.0 s, at 2.6 m/s)
+- The sweep: `stepcost` went red at Iteration 669 (4329f53), failing twice; it last passed at 212704a, so the cause is in 212704a..4329f53. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 260.8 ms, over 40)
+- Reds and their age (33; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 3 days, `crowd_cap` 3 days, `helland` 3 days, `junctionsolid` 3 days, `kerbs` 3 days, `landsolid` 3 days, `lanes` 3 days, `lines` 3 days, `squarejoins` 3 days, `station_lanes` 3 days, `twocopy` 3 days, `ways_region` 3 days, `goreplaces` 2 days, `quarry_station` 2 days, `ahead` 2 days, `check_earth` 2 days, `sound_files` 2 days, `weathers_grip` 2 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 45 h, `padmap` 45 h, `places` 45 h, `bus` 25 h, `trains` 25 h, `land` 5 h, `playinfo_guest` 5 h, `stepcost` 5 h, `together` 5 h
 
 ## In hand
 
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (64 h)
+- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia · since 07:41 (88 h)
+- **FLAG** PC 2's claim (hold: development moved off the PC (wala) has had no push touching its files for over 2 hours (since 13:39)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
-- 23:30 · Iteration 661 (2026-12-12 23:30): the core red is mended: the vehicles and flight checks f · the Mac (builder, the sweep covers it)
-- 23:05 · Windows 271 (2026-12-12 23:04): Seven walk-in buildings join the villa on Damhead's reserv · the PC (builder)
-- 22:29 · Windows 270 (2026-12-12 22:29): Damhead gets a crest road and a spillway into the river · the PC (builder)
-- 22:10 · Windows 269 (2026-12-12 22:10): Give radio artists their own line and Low Light its first  · the PC (builder)
-- 22:07 · Windows 268 (2026-12-12 22:06): Fade distant scenery returning through flight fog · the PC (builder)
-- 21:30 · Iteration 660 (2026-12-12 21:30): one copy of the song is checked from a real car: the pla · the Mac (builder, the sweep covers it)
-- 21:22 · Iteration 659 (2026-12-12 21:22): the radio check stops judging the headless sound clock:  · the Mac (builder)
-- 21:03 · Windows 267 (2026-12-12 21:03): Reservoir Terrace and its first hillside villa in Damhead · the PC (builder)
-- 20:26 · Windows 266 (2026-12-12 20:14): centre the HUD mark on the camera · the PC (builder)
-- 20:26 · Windows 265 (2026-12-12 20:14): apply the guest vehicle pose before the passenger step · the PC (builder)
-- 20:23 · Windows 264 (2026-12-12 20:14): clear the wanted record at respawn and date delayed witnes · the PC (builder)
-- 19:33 · Windows 263 (2026-12-12 19:31): two summits above the north shore of Damhead reservoir · the PC (builder)
-- 19:03 · Iteration 658 (2026-12-12 19:03): one copy of the song: a place that plays a station is si · the Mac (builder)
-- 18:55 · Iteration 657 (2026-12-12 18:55): a station's place is checked through a song's end: the p · the Mac (builder)
-- 18:50 · Windows 262 (2026-12-12 18:50): the first bakery on Damhead Upper Street · the PC (builder)
-- 18:42 · Windows 261 (2026-12-12 18:42): a walk-in pharmacy next to the Tolvermill laundromat · the PC (builder)
-- 18:35 · Windows 260 (2026-12-12 18:35): a covered waiting place beside Tolvermill Green · the PC (builder)
-- 18:32 · Windows 259 (2026-12-12 18:32): a detached garage beside the mill yard in Tolvermill · the PC (builder)
-- 16:53 · Windows 258 (2026-12-12 16:53): hand the current sweep diagnosis to Claudia · the PC (builder, nothing to test)
-- 15:19 · Windows 257 (2026-12-12 15:19): refresh the GitHub introduction and play instructions · the PC (builder, nothing to test)
-- 15:06 · Windows 256 (2026-12-12 15:06): a walk-in laundromat on Main Street in Tolvermill · the PC (builder)
-- 14:47 · Windows 255 (2026-12-12 14:47): ignore disconnects on the outgoing scene · the PC (builder)
-- 14:46 · Windows 254 (2026-12-12 14:45): limit the live title camera to 300 metres · the PC (builder)
-- 13:02 · Windows 253 (2026-12-12 13:02): retire Smoove Off Radio from 96.9 · the PC (builder)
-- 12:00 · Windows 252 (2026-12-12 11:59): footpaths and planting on Tolvermill's Main Street · the PC (builder)
-- 11:43 · Iteration 656 (2026-12-12 11:43): Western Lead Guitar is a reggae track: off Steel & Dust, · the Mac (builder)
-- 11:05 · Windows 251 (2026-12-12 11:05): four buildings on Tolvermill's Main Street · the PC (builder)
-- 10:16 · Iteration 655 (2026-12-12 10:16): a place can play a radio station: the metro's platforms  · the Mac (builder)
-- 09:59 · Windows 250 (2026-12-12 09:59): share the stopped vehicle scan across traffic drivers · the PC (builder)
-- 09:59 · Windows 249 (2026-12-12 09:59): keep the five test drivers in the wreck scenario · the PC (builder, the sweep covers it)
-- 09:28 · Windows 248 (2026-12-12 09:28): check the final sedan wheels in Direct3D · the PC (builder, nothing to test)
-- 03:41 · Windows 247 (2026-12-12 03:41): Pistachio Blues is the planned title for STATIC's hit · the PC (builder, nothing to test)
-- 03:38 · Windows 246 (2026-12-12 03:38): STATIC, the South Ditch duo on Low Light · the PC (builder, nothing to test)
-- 03:23 · Windows 245 (2026-12-12 03:23): restyle the traffic sedan and its police variant · the PC (builder)
-- 03:19 · Iteration 654 (2026-12-12 03:19): Bossa Azul, 89.9: a station for walaby's bossa nova, two · the Mac (builder)
-- 03:15 · Iteration 653 (2026-12-12 03:14): Low Light, 100.7, a fourth station of walaby's Suno tune · the Mac (builder)
-- 01:08 · Windows 244 (2026-12-12 01:08): measure guest frame gaps and the main mix at connection · the PC (builder)
-- 23:51 · Windows 243 (2026-12-11 23:51): check a guest driver's radio through the main mix · the PC (builder, the sweep covers it)
-- 23:49 · Windows 242 (2026-12-11 23:49): offer Sit from the edge of street and park benches · the PC (builder)
-- 23:46 · Windows 241 (2026-12-11 23:45): update the guest helicopter before its passenger · the PC (builder)
-- 23:45 · Windows 240 (2026-12-11 23:44): quiet the repeating crowd loop at Stanehollow pub · the PC (builder)
+- 14:08 · Iteration 669: the entry's count put right (4 of 8 runs of together failed an older verdic · the Mac (builder, nothing to test)
+- 14:08 · Iteration 669 (2026-12-13 14:08): people walking together no longer fall over catching up: · the Mac (builder)
+- 13:39 · Windows 300 (2026-12-13 13:39): Two steep spurs above Damhead reservoir · the PC (builder)
+- 13:36 · Windows 299 (2026-12-13 13:36): The ring chase lap falls behind on physics steps · the PC (builder, nothing to test)
+- 13:30 · Windows 298 (2026-12-13 13:30): Open only the joining shoulder at Quarry Road · the PC (builder)
+- 13:22 · Windows 297 (2026-12-13 13:21): Close the south ramp gap at the East–West interchange · the PC (builder)
+- 13:11 · Iteration 668 (2026-12-13 13:10): three reds mended: two sounds had no mixer bus, the soun · the Mac (builder)
+- 13:05 · Windows 296 (2026-12-13 13:05): Carry the ring markings through the north East–West merge · the PC (builder)
+- 13:00 · Windows 295 (2026-12-13 13:00): Taper the outer pines on Damhead ridge · the PC (builder)
+- 12:54 · Windows 294 (2026-12-13 12:54): Keep the ring lanes visible through the Lake Road slips · the PC (builder)
+- 12:48 · Windows 293 (2026-12-13 12:48): Build the train stand-in only when the model is missing · the PC (builder)
+- 12:26 · Iteration 667 (2026-12-13 12:25): the nine core checks the last sweep did not hold are gre · the Mac (builder)
+- 11:46 · Windows 292 (2026-12-13 11:46): Keep stacked radio boosts from clipping the title music · the PC (builder)
+- 11:23 · Windows 291 (2026-12-13 11:23): Print helicopter spike reports after the flight · the PC (builder, the sweep covers it)
+- 11:13 · Windows 290 (2026-12-13 11:13): Carry the Quarry Road slip onto a straight section of the  · the PC (builder)
+- 11:09 · Windows 289 (2026-12-13 11:09): Bring the East–West ramps into the ring before the bridge · the PC (builder)
+- 11:02 · Windows 288 (2026-12-13 11:01): Straighten the Lake Road merge on the ring · the PC (builder)
+- 10:42 · Windows 287 (2026-12-13 10:42): Chase lap, three ring ramp faults and Damhead flyovers · the PC (builder, nothing to test)
+- 10:35 · Windows 286 (2026-12-13 10:35): Check the slope under both helicopter skids before landing · the PC (builder, the sweep covers it)
+- 10:17 · Windows 285 (2026-12-13 10:17): Helicopter skids rest on the old city roofs and bank plant · the PC (builder)
+- 09:56 · Windows 284 (2026-12-13 09:56): Reserve the south motorway site for Walaby's Road Stop · the PC (builder, the sweep covers it)
+- 09:31 · Iteration 666 (2026-12-13 09:31): a station comes on at once: its tracks' lengths are kept · the Mac (builder)
+- 09:30 · Windows 283 (2026-12-13 09:30): One Note Different and Before You, After You guide the dev · the PC (builder, nothing to test)
+- 09:19 · Windows 282 (2026-12-13 09:19): Fuller pines on the west ridge of Damhead · the PC (builder)
+- 09:15 · Windows 281 (2026-12-13 09:15): A repeatable helicopter lap over the ring road · the PC (builder, the sweep covers it)
+- 09:14 · Windows 280 (2026-12-13 09:13): Keep cinematic shots clear of the ride · the PC (builder)
+- 09:10 · Iteration 665 (2026-12-13 09:10): airbar is green again (the perimeter's beam held the dit · the Mac (builder, the sweep covers it)
+- 09:05 · Windows 279 (2026-12-13 09:04): Idle Process opens the city desktop · the PC (builder)
+- 08:41 · Windows 278 (2026-12-13 08:41): The Andy's on Low Light and Uneasy Brew on Steel & Dust · the PC (builder)
+- 08:40 · Windows 277 (2026-12-13 08:39): The What If Rule and a plan for unscripted play · the PC (builder, nothing to test)
+- 08:09 · Iteration 664 (2026-12-13 08:09): the slow join chased: not stale kept files, not the stam · the Mac (builder, the sweep covers it)
+- 00:42 · Iteration 663 (2026-12-13 00:42): a guest's join measured on the big map: healthy four tim · the Mac (builder, the sweep covers it)
+- 00:32 · Windows 276 (2026-12-13 00:32): Damhead overflow stays dry at normal lake level · the PC (builder)
+- 00:30 · Windows 275 (2026-12-13 00:30): Exhaust at idle and dust under each rear tyre · the PC (builder)
+- 00:27 · Windows 274 (2026-12-13 00:27): Deeper pickup engines from the roadside · the PC (builder)
+- 00:26 · Windows 273 (2026-12-13 00:26): Roadside marker posts give way under a car · the PC (builder)
+- 00:00 · Iteration 662 (2026-12-13 00:00): the reset's second look: lagrec and playinfo need nothin · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -155,17 +152,17 @@ ROUNDS: 2 at 2026-12-12 23:43
 
 ## The plan's budget
 
-- Weekly, all models: about 0.0% used (last reading none); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.100% a dollar, a guess (roles.json).
-- Weekly, Fable: about 0.0% used (last reading none); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 0.0% of the week spent at 0.4% of it gone; at this pace the week ends at 0%.
-- Pace, Fable: 0.0% of the week spent at 0.4% of it gone; at this pace the week ends at 0%.
+- Weekly, all models: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.100% a dollar, a guess (roles.json).
+- Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
+- Pace, all models: 0.0% of the week spent at 14.7% of it gone; at this pace the week ends at 0%.
+- Pace, Fable: 0.0% of the week spent at 14.7% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 7.96, "last_reading": "", "rate": 0.1, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-12", "fable": {"days": 7.96, "last_reading": "", "rate": 0.25, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "", "rate": 0.1, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-13", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:41)
+## Process (today since 00:00, measured to the newest commit, 21:30)
 
-- **Mac**: 0 min idle with an item it may take in the queue, of 1422 min watched; 1422 min idle in all
+- **Mac**: 0 min idle with an item it may take in the queue, of 1291 min watched; 1291 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 0 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
