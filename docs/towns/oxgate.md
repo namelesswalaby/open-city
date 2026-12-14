@@ -65,6 +65,10 @@ Numbered as in the drawing:
 
 **One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity", then "lets call it beepis because thats funnier"). Beepis makes the cereal and the soda and bottles it in its own glass, and its name is on the arena, a hospital wing and the park.
 
+## How the house grids are built (walaby, 2026-12-14)
+
+"I dont have a problem with some repeating houses because kit homes were and are still a thing", so long as they differ in colour. So a neighbourhood is a few kit-house models repeated (`art/kit_*.py`: bungalow, ranch, foursquare, farmhouse, and more to come), each copy given its own siding and roof colour from a list in a data file, some with a garage or a shed behind; the choice comes from the house's place, so the host and every guest see the same house on the same corner. The game already colours each copy of a repeated model this way for trees and boulders (`core/blocks/dress.gd`); doing it for a house's siding and roof alone is a builder's item, not yet queued. The kit's houses already name their siding, roof and trim apart, and Gemini's pack now holds every house to those names.
+
 ## Open, for walaby
 
 1. Does draft 4 feel like the place, and a town that size.

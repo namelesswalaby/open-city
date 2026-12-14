@@ -19,6 +19,14 @@ The towns are being re-planned (Oxgate first, then Damhead), so **stop writing s
    a farmhouse (two storeys, white clapboard, a porch), a red gambrel barn, a grain elevator with its bins, a water tower, a gas station with its canopy, a strip-mall unit (one shop wide, made to repeat), a corner tavern in brick, a white country church with a steeple, and three houses: a ranch, a bungalow, an American foursquare.
    Real sizes in metres; doors a person fits through; the Midwest look (read "The setting" below). One commit a model, one line in `staging/gemini/models.md`.
 
+## Kit houses are painted by the game (walaby, 2026-12-14)
+
+Oxgate's plan has whole grids of houses, built from a few repeated models: "I dont have a problem with some repeating houses because kit homes were and are still a thing", as long as they can be different colours. The game will give each copy its own siding and roof colour, so every house model must name those parts the same way:
+
+- **The wall cladding is role `siding`** (its shadow lines `siding_line`), whatever it is made of; **the roof is `roof`; the woodwork is `trim`; the front door is `door`.** Your bungalow and ranch already do this. `kit_farmhouse` calls its walls `clapboard` and `clap_line`: change those two names to `siding` and `siding_line` (the one time you may edit a model already built), and build it again.
+- Nothing that should keep its own colour (brick, glass, concrete, the porch floor) may use those four names.
+- After `kit_foursquare`, add two more catalogue houses in the same way, the kind sold by mail order a century ago: `kit_gable_cottage` (one and a half storeys, a front gable, a small porch) and `kit_shotgun_house` (one room wide, three deep). Then a detached one-car garage and a garden shed, `kit_garage` and `kit_shed`, as models of their own, so two copies of one house can differ by what stands behind them.
+
 ## From now on: Blender models, not sheets (walaby, 2026-12-14)
 
 walaby: "yeah switch gemini to blender, I thoguht thats what it was doing." You are on Sherry, which has Blender (`/Applications/Blender.app`). Your main work is now **models**: write the Blender script, build it, look at its picture, mend it, and only then hand it on.
