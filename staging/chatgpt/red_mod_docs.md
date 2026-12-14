@@ -35,4 +35,37 @@ Shown. core/place_sound.gd:80–81 reads both. The fallback at 131 uses a single
 
 Proposed hunk only. No edited build or negative control was run.
 
+## Proved
+
+Tested at `46ff0ca0` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Confirmed.** Documenting the two keys restores the table check. Removing the rows reproduces both missing names.
+
+**candidate · PASS · 0.11 s**
+
+```text
+$ python3 tools/mod_docs.py
+MOD_DOCS: PASS
+```
+
+**original · FAIL · 0.1 s**
+
+```text
+$ python3 tools/mod_docs.py
+  FAIL D1 every key read is in a table (11 read, 11 rows): missing ['falloff_m', 'offsets']
+MOD_DOCS: FAIL (1)
+```
+
+Trial diff
+
+```diff
+--- a/mods/base/ambience/README.md
++++ b/mods/base/ambience/README.md
+@@ -13,2 +13,4 @@
+ |---|---|---|---|
++| `offsets` | metres | {} | Block ID to [east, south] pairs from square centre. One centered source by default. |
++| `falloff_m` | metres | 0 | Distance beyond full level for another 6 dB reduction. Zero disables extra attenuation. |
+ | `title` | text | the file's name | what logs and checks call it |
+```
+
 Next — red_sounds.md.
