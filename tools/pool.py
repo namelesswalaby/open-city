@@ -332,6 +332,17 @@ def queue_line(text, machine, item):
     return ""
 
 
+def queue_count(text, machine):
+    """Item 496: how many numbered items this machine's queue holds (the one in hand included)."""
+    queue, sec, n = QUEUES[machine][1], "", 0
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            sec = l
+        elif sec.startswith(queue) and ITEM.match(l):
+            n += 1
+    return n
+
+
 def item_label(line):
     m = ITEM.match(line)
     return "item %s" % m.group(1) if m else "pool %s" % line.split(".")[0]
@@ -411,6 +422,8 @@ def selftest():
     new2, _ = take(back, "mac", 3, pool_lines(back)[0], "2026-12-06 22:05")
     back2, why2 = give_back(new2, "mac", 3, pool_lines(back)[0], "2026-12-06 22:30")
     check("a line that fails twice is not put back", back2 is not None and "First pool job" not in "".join(pool_lines(back2)) and "twice" in why2)
+    q2 = base % ("1. [bea] **A**\n2. [bea] **B**\n", "9. [bea] **PC**\n", "")
+    check("qleft counts only this machine's numbered items", queue_count(q2, "mac") == 2 and queue_count(q2, "pc") == 1)
     check("count: all, the Mac's, the PC's", count(t) == (3, 2, 1))
     # the real race: two slots, two clones of one origin, both read P1 before either has pushed
     with tempfile.TemporaryDirectory() as tmp:
@@ -551,6 +564,9 @@ def main(argv):
         line = queue_line(read_now(argv, flags + ("--item",)), machine, opt(argv, "--item", ""))
         print(line)
         return 0 if line else 3
+    if cmd == "qleft":   # item 496: items in this machine's queue
+        print(queue_count(read_now(argv, flags), machine))
+        return 0
     if cmd == "count":
         print("%d %d %d" % count(read_now(argv, flags)))
         return 0

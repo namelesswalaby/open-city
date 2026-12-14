@@ -247,6 +247,15 @@ compose() {
   local turnline=""
   TURNS=$(python3 "$ROOTDIR/tools/watch_role.py" turns "$ROLE")
   [ "${TURNS:-0}" -gt 0 ] 2>/dev/null && turnline=" You also have $TURNS turns (one turn is one reply of yours with its tool calls) and are stopped at the last of them (item 196: a long session pays for its whole context again on every turn): when about 20 are left, start nothing new, commit and push what works, and put what is left as one line for Claudia, alone on the last line of your final message."
+  # Item 496: the session that lands a job keeps the list full. Said only when this queue would hold fewer
+  # than two items once the session's own is taken out (the queue still holds it now, hence "le 2").
+  local fill=""
+  if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ]; then
+    local QN; QN=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qleft --machine "$MACHINE" - 2>/dev/null)
+    if [ "${QN:-9}" -le 2 ] 2>/dev/null; then
+      fill=" Your queue will hold fewer than two items after yours: before you end, append ONE new item to the end of '## $QUEUE' by editing NOW.md on its own in a last small commit (the one time you may open it; read only that section), numbered after the highest there, taken from the newest sweep's reds (core first; python3 tools/sweep.py show --core), else the DEVLOG's 'Backlog (in order)'. One place or thing, its lane, the cheapest model that can do it, and a done-when test. Do not touch your own item's line or claim: the watcher takes those out."
+    fi
+  fi
   PROMPT="$intro Read only as much of CLAUDE.md, CONTRIBUTING.md (testing: docs/testing_catalog.md; watcher: docs/watcher_ops.md) and the DEVLOG's last sections as that item needs. Radio rounds are not part of this unless the item says so. Stop after the one item and say what is left; do not take the next. You have $MINUTES minutes in all and are stopped at the end of them, losing what is not committed: give every tool run a time limit of a few minutes, and once two thirds of your time is gone start nothing new: commit and push what is proven, and write what is not into the DEVLOG's entry.$turnline$beside The item: $TEXT$tail"
 }
 

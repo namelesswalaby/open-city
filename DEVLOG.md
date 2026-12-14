@@ -68146,6 +68146,17 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** If the outside nodes keep failing M, a fade-out for severed pieces left by a guest that has gone is the next place to look.
 
+## Iteration 676 (2026-12-14 12:27): the finishing session adds the next item (item 496)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/watch.sh` `compose` now tells a builder session that its queue will hold fewer than two items once its own is taken out, and asks it to append one item to the end of its queue in NOW.md (from the newest sweep's reds, core first, else the DEVLOG's backlog; one place, its lane, a done-when test), in a last small commit, leaving its own line and claim to the watcher. With three or more items in the queue (its own included) the prompt carries nothing extra. The count is `tools/pool.py qleft` (a new subcommand of the existing script, no new script), which counts the numbered lines of the machine's queue; its selftest has a check for it.
+
+**Verified.** `python3 tools/pool.py selftest`: POOL: PASS, with the new qleft check. The rule itself was already in CLAUDE.md under "How the work runs".
+
+**Not verified.** The watcher's dry run (`tools/watch.sh --dry-run --fixture=F`) with a queue of one, two and three items was not run: this session's tool list refused running `tools/watch.sh`. So the prompt text and the threshold (`qleft` <= 2, the session's own item still in the queue) are checked only by reading. Owed to the next session that may run the watcher.
+
+**Backlog.** Run the dry run on fixtures with two and three queue items and look for "fewer than two" in the prompt line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
