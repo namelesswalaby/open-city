@@ -1,8 +1,8 @@
-Written 2026-12-14 13:24 by `tools/manage.py` from `origin/main` (4fa4ddf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 13:27 by `tools/manage.py` from `origin/main` (5969284), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 13:24
+ROUNDS: 1 at 2026-12-14 13:27
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -56,15 +56,15 @@ ROUNDS: 1 at 2026-12-14 13:24
 
 ## Who is doing what
 
-- **Mac** · Bea · (new: held by the stage lock until the reds above are done or walaby lifts it) What you carry is ... · since 13:16
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3393 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6898 minutes: its watcher may be down)**
+- **Mac** · Bea · (red, the Mac's checking tools) `check_earth` knows only pits; Damhead's earthworks are not pits — ... · since 13:25
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3396 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6901 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (new: held by the stage lock until the reds above are done ...
+- **Mac**: busy · in hand: (red, the Mac's checking tools) `check_earth` knows only ...
 
-**Next for the Mac:** [sonnet medium] (alongside) (reds) The next red, from ChatGPT's diagnoses — the  · [opus medium] (red, the Mac's checking tools) `check_earth` knows only pits; Dam · [opus medium] (new: held by the stage lock until the reds above are done or wala
+**Next for the Mac:** [sonnet medium] (alongside) (reds) The next red, from ChatGPT's diagnoses — the  · [opus medium] (red, the Mac's checking tools) `check_earth` knows only pits; Dam
 
 **Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — ` · [opus medium] (red, the PC's map lane) The rowing bank's staff ramp is 1 in 4.3 
 
@@ -104,7 +104,7 @@ ROUNDS: 1 at 2026-12-14 13:24
 
 ## In hand
 
-- Mac · item 497: (new: held by the stage lock until the reds above are done o · since 13:16
+- Mac · item 507: (red, the Mac's checking tools) `check_earth` knows only pit · since 13:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -149,15 +149,15 @@ ROUNDS: 1 at 2026-12-14 13:24
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:23", "rate": 0.509, "share": 11.78, "source": "measured from 14 readings", "spent": 2.19, "start_week": 29.81, "usd_today": 6.37, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:22)
+## Process (today since 00:00, measured to the newest commit, 13:26)
 
-- **Mac**: 118 min idle with an item it may take in the queue, of 803 min watched (longest 103 min, from 09:09); 595 min idle in all
+- **Mac**: 120 min idle with an item it may take in the queue, of 807 min watched (longest 103 min, from 09:09); 597 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 20 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 106 min unclaimed, **106 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 110 min unclaimed, **110 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 30 min unclaimed, **20 min of them next for a free slot**
+- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 34 min unclaimed, **24 min of them next for a free slot**
 
 Sessions that ended without a landed entry (14 of 14 builder and architect sessions on the Mac):
 
@@ -178,7 +178,7 @@ Sessions that ended without a landed entry (14 of 14 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $4.87 over 13 landed Iteration entries: $0.37 each, of which builders and architects $0.37 each
+- The Mac: $6.37 over 13 landed Iteration entries: $0.49 each, of which builders and architects $0.49 each
 - The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
