@@ -7,3 +7,4 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - ways_region · since 2026-12-14 16:34
 - ways_region · done in Iteration 688
 - walknet_region · since 2026-12-14 17:26
+- walknet_region · left, needs a map change: the check is right. Damhead terrace (75, -61) and promenade (75, -60) form a walking group of 2 blocks, 36 points, 6549 m from the main group; since 7f5d1f08 moved the start to Damhead and 247f6670, 507d89c7 changed the forecourt. ChatGPT proved a third frontage at (75, -59) in region.json connects it (PASS, 22 s). Only a region.json / make_region.py change mends it (a real pedestrian frontage that joins the group to the town), so it is not mine; it is for the map lane.
