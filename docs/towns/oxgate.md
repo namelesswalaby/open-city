@@ -255,7 +255,7 @@ Nothing joins a street within 30 m of any crossing (the nearest is Sixth Street,
 
 **Kept to scale** (walaby, the same evening: "remember its to scale ok, it has to have the vibe and give the feel"). Oxgate is a town at about half its models' size. A drawing shows what someone standing on the street would notice was missing (a pavement, a stop sign, the gates and bells at the tracks, a lamp), not everything a city engineer files. The list below is to be worked down by that test, not ticked off whole.
 
-## The police station and the town's services (walaby, 2026-12-14: "Police and town services")
+## The police station and the town's services (walaby, 2026-12-14: "Police and town services"; shown the five sites: "They feel right")
 
 Oxgate had three fire houses and a county jail, and no police station; nowhere in the flats to buy a week's food; no water tower but the company's. Placed now, each in the drawing where it stands, each a place a player can go:
 
