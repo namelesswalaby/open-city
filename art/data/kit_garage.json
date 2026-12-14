@@ -1,0 +1,71 @@
+{
+  "model": "kit_garage",
+  "file": "mods/base/models/kit_garage.glb",
+  "bytes": 103484,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 1740,
+  "size_m": [
+    4.92,
+    7.33,
+    4.795
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "siding_line",
+    "trim",
+    "workbench"
+  ],
+  "notes": "Midwest kit detached one-car backyard garage (4.2 x 6.4 m footprint, eaves 2.75 m, front-gable ridge 4.20 m along Z): concrete slab floor (-0.40 .. +0.08 m) with front apron, wide open drive-in doorway (2.72 x 2.25 m) with stowed overhead sectional `door` panel inside, exterior gooseneck lamp, open west side doorway (1.00 x 2.10 m) with swung-in `door` leaf, two 6-pane windows, and rear workbench. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_garage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1476,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "siding",
+        "trim",
+        "iron",
+        "lamp",
+        "glass",
+        "door",
+        "siding_line",
+        "roof",
+        "dark",
+        "workbench"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
