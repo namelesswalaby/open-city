@@ -1,8 +1,8 @@
-Written 2026-12-14 13:55 by `tools/manage.py` from `origin/main` (b57f1b2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 13:58 by `tools/manage.py` from `origin/main` (cee3902), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 13:55
+ROUNDS: 1 at 2026-12-14 13:58
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,15 +57,14 @@ ROUNDS: 1 at 2026-12-14 13:55
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **Mac 2** · Bea · (reds) The next red, from ChatGPT's diagnoses — the lane of the files each names. ... · since 13:41 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3424 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6929 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3427 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6932 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 25 min** · idle since 13:29 (its last session ended)
+- **Mac**: **idle 28 min** · idle since 13:29 (its last session ended)
 
-**Next for the Mac:** [sonnet medium] (alongside) (reds) The next red, from ChatGPT's diagnoses — the 
+**Next for the Mac:** its queue is empty
 
 **Next for the PC:** [sonnet medium] (by hand) The pinned build for Friday — PC lane: `tools/pack.ps1 · [sonnet medium] (by hand) The card for joining is written, and not yet tried — ` · [opus medium] (red, the PC's map lane) The rowing bank's staff ramp is 1 in 4.3 
 
@@ -85,7 +84,7 @@ ROUNDS: 1 at 2026-12-14 13:55
 
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 25 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 28 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 
 ## Needs attention
 
@@ -107,10 +106,11 @@ ROUNDS: 1 at 2026-12-14 13:55
 
 ## In hand
 
-- Mac 2 · item 505: (reds) The next red, from ChatGPT's diagnoses — the lane of  · since 13:41
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:57 · Iteration 684: ahead's A7 cost red is machine noise, not a fault to mend (item 505) · the Mac (builder, the sweep covers it)
 - 13:29 · Iteration 683 (2026-12-14 13:28): an earthwork beside a structure is "works", with rules o · the Mac (builder)
 - 13:22 · Iteration 682 (2026-12-14 13:22): what you carry is lost when you are caught or killed; th · the Mac (builder)
 - 13:15 · Iteration 681: a far train looks for obstacles on a beat (item 500) · the Mac (builder)
@@ -150,15 +150,15 @@ ROUNDS: 1 at 2026-12-14 13:55
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:29", "rate": 0.4832, "share": 11.78, "source": "measured from 15 readings", "spent": 3.18, "start_week": 29.82, "usd_today": 7.43, "week": 33.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:54)
+## Process (today since 00:00, measured to the newest commit, 13:57)
 
-- **Mac**: 120 min idle with an item it may take in the queue, of 835 min watched (longest 103 min, from 09:09); 622 min idle in all
+- **Mac**: 120 min idle with an item it may take in the queue, of 838 min watched (longest 103 min, from 09:09); 625 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 20 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 137 min unclaimed, **138 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 141 min unclaimed, **141 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 62 min unclaimed, **39 min of them next for a free slot**
+- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 65 min unclaimed, **39 min of them next for a free slot**
 
 Sessions that ended without a landed entry (15 of 15 builder and architect sessions on the Mac):
 
@@ -180,7 +180,7 @@ Sessions that ended without a landed entry (15 of 15 builder and architect sessi
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $7.43 over 14 landed Iteration entries: $0.53 each, of which builders and architects $0.53 each
+- The Mac: $7.43 over 15 landed Iteration entries: $0.50 each, of which builders and architects $0.50 each
 - The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
