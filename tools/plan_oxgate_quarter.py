@@ -238,7 +238,7 @@ def town():
             p.update({"rect": [-7440, 8359, -7259, 8641], "hollow": True})
         proposed.append(p)
     return {
-        "title": "Oxgate's Victorian quarter and the arena, detail drawing 4 (not signed off)",
+        "title": "Oxgate's Victorian quarter and the arena, detail drawing 4 (signed off by walaby, 2026-12-14)",
         "box": BOX, "scale": 1.2, "lake": None, "plain": True,
         "detail": L, "proposed": proposed, "rails": [F.RAIL],
         "marks": [[x, z] for x, z, _ in crossings()],

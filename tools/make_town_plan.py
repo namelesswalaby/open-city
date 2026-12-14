@@ -132,8 +132,8 @@ TOWNS = {
                                             "a bandshell, a boat ramp",
              "rect": [-8115, 7600, -8065, 8300]},
             {"n": 8, "kind": "road", "what": "1830s · The national road (the mile road already there): over the river on the old bridge, "
-                                            "through downtown as the main street, a bend, across the highway, and east to the capital",
-             "line": [[-9650, 7950], [-8230, 7950], [-7400, 7950], [-7150, 7890], [-6450, 7950], [-2400, 7950]], "wide": True,
+                                            "through downtown as the main street, straight across the highway, and east to the capital",
+             "line": [[-9650, 7950], [-8230, 7950], [-6450, 7950], [-2400, 7950]], "wide": True,
              "label_at": [-9450, 7950]},
             {"n": 9, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the bank is a trail from the north side "
                                              "into the riverside park, a dry dock's site marked",
@@ -177,14 +177,14 @@ TOWNS = {
              "circles": [[-7120, 6480, 45]]},
             {"n": 21, "kind": "homes", "what": "The Victorian quarter: the old money's big brick and frame houses with turrets and deep "
                                              "porches on brick streets, half of them flats and student rentals now",
-             "rect": [-7200, 8040, -6900, 8310]},
+             "rect": [-7241, 7962, -6959, 8341]},
             {"n": 22, "kind": "retail", "what": "Postwar · The strip, on the highway through town: tall signs and uneven forecourts on both "
                                                "sides, apartments behind; and the mall at the crossroads",
              "rects": [[-6530, 6800, -6370, 7800], [-6530, 8100, -6370, 9300], [-6350, 8040, -5950, 8320]]},
             {"n": 23, "kind": "dark", "what": "The old coke works' site by the tracks, cleared and fenced, waiting",
-             "rect": [-7430, 8350, -7290, 8620]},
+             "rect": [-7440, 8359, -7259, 8641]},
             {"n": 24, "kind": "civic", "what": "The downtown arena, Beepis's name over the door",
-             "rect": [-7350, 8100, -7230, 8210]},
+             "rect": [-7350, 8062, -7262, 8138]},
             {"n": 25, "kind": "park", "what": "Parks: one in every neighbourhood (a ballfield, a playground, a shelter house), and the big "
                                              "city park on the east side with its pond; none of them across a mile road",
              "rects": [[-7300, 6200, -7160, 6330], [-7100, 8900, -6940, 9050], [-5350, 7000, -5150, 7150], [-4250, 7000, -4050, 7150],

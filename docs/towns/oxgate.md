@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena are the fourth, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -57,7 +57,7 @@ Numbered as in the drawing:
 5. By the highway bridge at the town's north door: warehouses, a truck stop, self-storage, a lumber yard, a scrapyard
 6. 1816 · Downtown: the first street grid, from Water Street on the bank to the first railroad; the courthouse on its green; brick blocks of shops with flats above, their doors on the green, and one block in four now a parking lot, kept to the back streets
 7. The riverside park, between the water and Water Street: a levee walk the length of downtown, a bandshell, a boat ramp
-8. 1830s · The national road (the mile road already there): over the river on the old bridge, through downtown as the main street, a bend, across the highway, and east to the capital
+8. 1830s · The national road (the mile road already there): over the river on the old bridge, through downtown as the main street, straight across the highway, and east to the capital
 9. 1849 · The canal, filled in long ago: its line along the bank is a trail from the north side into the riverside park, a dry dock's site marked
 10. **Beepis**, the cereal works: the town's giant, from Water Street to the railroad just north of downtown; long brick mills, a water tower with the company's name, a smokestack seen from everywhere. A public street runs through it (36): a church, a car lot, a hydrant, the skyline behind
 11. The old mill wing of the Beepis works, dark since the layoffs: broken panes, a faded sign
@@ -152,7 +152,7 @@ Numbered as in the drawing:
 
 **Not covered**: the flats' flood level against the levee's height (the land's heights are not drawn yet); the 400 m is a straight line, not a walk; the viaduct's east ramp lands outside this drawing, in the Victorian quarter's.
 
-## Detail drawing 4: the Victorian quarter and the arena (items 21 and 24), not signed off
+## Detail drawing 4: the Victorian quarter and the arena (items 21 and 24), signed off (walaby, 2026-12-14: "Looks right")
 
 `art/map/plan_oxgate_quarter.svg`, drawn by `python tools/make_town_plan.py oxgate_quarter` from `tools/plan_oxgate_quarter.py`; `python tools/plan_oxgate_quarter.py` runs its checks. Its numbers, 1 to 16, are its own. It covers the ground east of the first railroad from Main Street down to Viaduct Street, out to Eighth Street.
 
@@ -163,11 +163,11 @@ Numbered as in the drawing:
 - **Between Sixth Street and the tracks**: a short row of shops on Main by the crossing, the arena with its plaza toward Main and its parking across Walnut Street, a lumber and coal yard, the old coke works' site (23), and a filling station at the viaduct's foot.
 - **The viaduct's east ramp** comes to ground 201 m west of Sixth Street, so every street from Sixth east meets Viaduct Street on the level.
 
-**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off): the quarter is four blocks by three on the grid, larger than draft 6's rectangle and a block further east of the tracks; the arena sits a little north, between Court and Walnut Streets; and **Main Street is straight here**, as the map's road is: draft 6 drew a bend east of the crossing that the map does not have.
+**What it changes from draft 6** (carried into `plan_oxgate.svg` when it was signed off): the quarter is four blocks by three on the grid, larger than draft 6's rectangle and a block further east of the tracks; the arena sits a little north, between Court and Walnut Streets; and **Main Street is straight here**, as the map's road is: draft 6 drew a bend east of the crossing that the map does not have.
 
 **Checked by script** (`PLAN_QUARTER: PASS`): Main Street lies where `region.json` has it; none of the map's blocks stand there today; nothing is in a street or alley, on another building or in the park; every building is 20 m clear of the first railroad; every house, shop and church has a street front; every building's corners are within 45.7 m of a street or alley; the quarter has at least 80 big houses, a carriage house for each, and 40 to 60% of them flats; big houses face the park; the park is within 600 m of every house; the viaduct's ramp ends before Sixth Street, at the place the flats' drawing puts it; Main's is the only level crossing, at the same point as in downtown's drawing; the arena's parking is beside it and larger than it; all 16 numbers are on the map and in the legend. This layout passed on its first run, so each check was broken once to prove it: houses run back over the alleys, the arena moved toward the track, Court Street cut short, every flat turned back into one house, a house put in the park, the ramp made gentler so it overran Sixth Street, and the arena's parking shrunk all failed as they should.
 
-**Not covered**: the big houses are one footprint; their models (turrets, porches) are not made, and are Gemini's to build once this is signed off; whether the arena's parking is enough for its seats is not worked out.
+**Not covered**: the big houses are one footprint; their models (turrets, porches) are not made yet: they are in Gemini's pack now; whether the arena's parking is enough for its seats is not worked out.
 
 ## How the plan got here: drafts 1 to 5, at the old river site
 

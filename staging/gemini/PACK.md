@@ -12,7 +12,7 @@ You are the designer and artist for Open City, an original open-source city sand
 
 ## NOW, before anything else below (walaby, 2026-12-14, evening)
 
-Downtime, the eleven Midwest kit models, the two catalogue houses, the garage and the shed are built: thank you. **Three of Oxgate's detail drawings are now signed off** (`docs/towns/oxgate.md`: downtown, the cereal works, the glass works and river flats), so you may build for them. Still nothing for a district whose drawing is not signed off (the Victorian quarter is drawn but not yet agreed), and still no sheets.
+Downtime, the eleven Midwest kit models, the two catalogue houses, the garage and the shed are built: thank you. **Four of Oxgate's detail drawings are now signed off** (`docs/towns/oxgate.md`: downtown, the cereal works, the glass works and river flats, the Victorian quarter), so you may build for them. Still nothing for a district whose drawing is not signed off, and still no sheets.
 
 Build these in order, one model a commit, each a new `art/<name>.py`, judged from its own pictures, one line in `staging/gemini/models.md`. Sizes are the footprints in the signed-off drawings (width on the street by depth, in metres); a door a person walks through; a ground floor you can walk into. Pieces named `kit_` are made to repeat in any town; pieces named `oxgate_` stand once.
 
@@ -28,6 +28,9 @@ Build these in order, one model a commit, each a new `art/<name>.py`, judged fro
 10. `kit_smokestack`: a round brick stack, 10 m across at the base, 60 m tall, a blank band near the top.
 11. `kit_conveyor_bridge`: an enclosed steel conveyor gallery, 44 m long, 3 m wide, its underside 5 m above the ground, a leg at each end, for crossing a street between two works buildings.
 12. `kit_school_small`: 54 by 37, two storeys of brick, the flats' school: a door on the street, a door to the yard behind.
+13. `kit_victorian_frame`: the Victorian quarter's big frame house, 12 by 17, two and a half storeys, a round corner turret, a deep wrap-round porch, a bay window; `siding`, `roof`, `trim` and `door` named as the kit houses' are, so the game paints each copy.
+14. `kit_victorian_brick`: the same size, in brick, flat-fronted with tall narrow windows, a bracketed cornice and a small porch: a different house, so a street of them is not one model. Its brick keeps its own colour; `roof`, `trim` and `door` are painted.
+15. `kit_carriage_house`: 7 by 8, a storey and a half, wide doors on the alley and a loft door above: it stands behind every house in the quarter.
 
 For the shop fronts and the school, the game paints `trim` and `door` as it does for the houses; brick, stone and glass keep their own colour. Nothing else below this line has changed.
 
