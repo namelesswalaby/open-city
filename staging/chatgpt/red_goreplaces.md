@@ -39,4 +39,49 @@ Shown. Standing, running and stairs match at zero distance. Water reports limp f
 
 Diagnostic only. Snapshot order versus water-specific divergence unresolved.
 
+## Proved
+
+Tested at `78ab2176` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Refuted as a sufficient fix.** The candidate failed. Timing the reply does not synchronize the two observations. The guest looks up by name then falls back to proximity. Compare stable IDs and capture simulation ticks at both ends before changing the tolerance.
+
+**candidate · FAIL · 63.92 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --goreplaces ; guest after 3 s: godot --headless --path "$PWD" -- --port=26861 --join=127.0.0.1 --goreplaces
+GOREPLACES report age ms 253
+GOREPLACES report age ms 254
+GOREPLACES report age ms 258
+GOREPLACES report age ms 249
+GOREPLACES guest saw water: lost [] (host []), shown [], parts hidden true, limp false, ragdoll shown false, 2.35 m from the host's place
+GOREPLACES FAIL guest: sees each body as the host has it, parts off and loose (3 of 4)
+GOREPLACES: FAIL (1)
+```
+
+**negative control · FAIL · 64.72 s**
+
+```text
+$ godot --headless --path "$PWD" -- --port=26861 --host --goreplaces --goreplaces-break ; guest after 3 s: godot --headless --path "$PWD" -- --port=26861 --join=127.0.0.1 --goreplaces
+GOREPLACES FAIL standing: a shotgun from 2 m takes a part ([])
+GOREPLACES FAIL running: a shotgun from 2 m takes a part ([])
+GOREPLACES FAIL running: the body goes on 27.6 m past the hit (under 8)
+GOREPLACES FAIL guest: sees each body as the host has it, parts off and loose (3 of 4)
+GOREPLACES: FAIL (4)
+```
+
+Trial diff
+
+```diff
+--- a/tools/goreplaces.gd
++++ b/tools/goreplaces.gd
+@@ -265,2 +265,3 @@
+     _guest_report = null
++    var asked_at := Time.get_ticks_msec()
+     _look.rpc_id(multiplayer.get_peers()[0], list)
+@@ -270,2 +271,3 @@
+         t += 0.25
++    print("GOREPLACES report age ms ", Time.get_ticks_msec() - asked_at)
+     _guest_asked += list.size()
+```
+
 Next — red_helland.md.
