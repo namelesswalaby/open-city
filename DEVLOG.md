@@ -68191,6 +68191,15 @@ Queue maintenance only. No build verdict.
 
 **Not verified.** The host's step downtown in a played game on a loaded machine.
 
+## Iteration 680 (2026-12-14 12:55): a walker asks whether a player is near before it scans the vehicles (item 499)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `_bumped_by` in `core/npc.gd` scanned every vehicle first, for every walker every physics step, and only then looked for a player pressed against it. It now looks for the player first and scans the vehicles (`_car_close`) only when one is touching. A walker's answer is the same.
+**Verified:** `bumps` PASS with a new verdict that no walker scanned the vehicles with no player near (`idle_car_scans` is 0). With `--bumps-break=scanfirst`, the old order, it FAILs with 13732 idle scans. `still` PASS: physics step 8.1 ms before, 6.6 ms after (`--map=base:region`, Mac; one run each).
+**Not verified:** the other people checks were not rerun; the sweep does that. The ms are single runs, with the machine's own noise in them.
+**Backlog:** unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

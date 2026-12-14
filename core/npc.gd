@@ -2474,6 +2474,17 @@ func _bumps() -> Dictionary:
 	return People.bumps
 
 
+## Vehicle scans made with no player near enough to matter (item 499; must stay 0: tools/bumps.gd).
+static var idle_car_scans := 0
+
+## A moving vehicle within 6 m: the likelier cause of a push.
+func _car_close() -> bool:
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v is RigidBody3D and v.linear_velocity.length() > 2.0 and v.global_position.distance_to(global_position) < 6.0:
+			return true
+	return false
+
+
 ## The player on foot pressed against this person just now, or null: the nearest one touching
 ## them (within a body's width), unless a moving vehicle or a throw is the likelier cause.
 func _bumped_by() -> Node3D:
@@ -2482,8 +2493,10 @@ func _bumped_by() -> Node3D:
 	var players = get_tree().current_scene.get("players")
 	if players == null:
 		return null
-	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v is RigidBody3D and v.linear_velocity.length() > 2.0 and v.global_position.distance_to(global_position) < 6.0:
+	var scanned := false
+	if _break_of().contains(",scanfirst,"):         # (the made fault, item 499: the vehicles first, as before)
+		scanned = true
+		if _car_close():
 			return null
 	var best: Node3D = null
 	var nearest := 1.25
@@ -2497,6 +2510,11 @@ func _bumped_by() -> Node3D:
 		if flat_d < nearest:
 			nearest = flat_d
 			best = p
+	if best == null:
+		idle_car_scans += 1 if scanned else 0
+		return null
+	if not scanned and _car_close():       # (only now, with a player pressed against them, does a car matter)
+		return null
 	return best
 
 

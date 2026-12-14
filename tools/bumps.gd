@@ -19,6 +19,7 @@ extends Node
 
 const FLOOR := 300.0
 const KIND := "base:pedestrian"
+const NpcScript := preload("res://core/npc.gd")
 
 var main: Node
 var me: Node3D
@@ -102,6 +103,7 @@ func run(m: Node, mode: String = "") -> void:
 		waited += 0.2
 	await _wait(0.3)
 	_say(middling.shoves == 1 and middling.angry <= 0.0 and middling.strikes == 0, "the shove: %d given, and then let go (anger %.1f s, %d blows thrown)" % [middling.shoves, middling.angry, middling.strikes])
+	_say(NpcScript.idle_car_scans == 0, "no walker scanned the vehicles with no player near (%d idle scans)" % NpcScript.idle_car_scans)
 	_clear([timid, hot, pal, stranger, cop, middling, calm])
 	stage.queue_free()
 	print("BUMPS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
