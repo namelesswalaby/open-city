@@ -99,6 +99,8 @@ func title_step(usec: int) -> bool:
 						Baked.write_index(city)
 					stage = "idle"
 					return false
+				if main.in_game and not Baked.warm(city, every[at], 6000):
+					return true               # (item 490: its model files are hashed a chunk a frame)
 				Baked.expected(city, every[at])
 				stats["stamped"] += 1
 				at += 1

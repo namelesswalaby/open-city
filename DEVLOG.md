@@ -68068,6 +68068,17 @@ This is a queue change only. No notification service was installed.
 
 **Backlog.** The next sweep run decides whether `trains` is green; if still red, the join stall is the cause to chase.
 
+## Iteration 671 (2026-12-14 08:29): the idle bake's slowest piece, 148 ms to 6 ms (item 490)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The slow idle piece was the `title` stamp step: a stamp's first look at a model or scene file read the whole file for its md5 (`Baked._model_md5`; 421 to 453 files, 6.3 s in all cold, the biggest alone 886 ms). New `Baked.warm(city, k, usec)` finds the files a square's stamp needs (the stamp worked out in a collect mode that records paths and reads nothing) and hashes them 512 KB at a time with `HashingContext` (the same md5, so every stamp and every kept cache file is unchanged). `bake_ahead.gd` calls it in play before `expected`, 6 ms a frame.
+
+**Verified.** Cold `stepcost` (base:region) before: FAIL, idle piece 148 ms at title (and the stamps did not run out in the tour). After, twice: PASS, idle piece 6.7 and 6.2 ms, downtown median 6.74 and 7.08 ms (ceiling 8.5), trains 1.26 and 1.37 ms (ceiling 1.5). Stamps ran out (5591 of 5591), model hashing 1.0 s in all (most 42.8 ms in one file). `load` PASS.
+
+**Not verified.** An in-between run with 81.8 ms came from a busy machine (the sweep was running six copies); the 512 KB chunk is the thing to cut if it comes back. The existing `--stepcost-break` faults were not rerun. A fresh clone needed `godot --headless --path . --import` first (the check's parse error on the boathouse model was that, not this change).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"

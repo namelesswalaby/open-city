@@ -271,7 +271,70 @@ static func fed_part() -> String:
 	return _sha([FORM, rows])
 
 
+static var _deferring := false        # item 490: collecting the files a stamp needs hashed (warm), none read
+static var _want: Dictionary = {}     # the files collected
+static var _slice_path := ""          # the file being hashed a chunk at a time
+static var _slice_file: FileAccess = null
+static var _slice_ctx: HashingContext = null
+static var _slice_ms := 0.0
+
+
+## Item 490: the idle bake's slowest piece was a stamp reading a whole model file for its hash
+## (up to 886 ms for one). Called before expected() in play: finds the files square k's stamp
+## needs hashed and hashes them 512 KB at a time inside usec. True when k's stamp is now cheap.
+## The hash is the same md5, so the stamps and the kept cache are unchanged.
+static func warm(city: Node, k: Vector2i, usec: int) -> bool:
+	if _seen.has(k) or _world == "":
+		return true
+	if _index == null:
+		_open_index(city)
+	if _trusted and _index.stamps.has(k):
+		return true
+	var began := Time.get_ticks_usec()
+	while true:
+		if _slice_file == null:
+			if _want.is_empty():
+				_deferring = true
+				inputs_of(city, k)
+				_deferring = false
+				if _want.is_empty():
+					return true
+			var p: String = _want.keys()[0]
+			_want.erase(p)
+			if _md5.has(p):
+				continue
+			if not FileAccess.file_exists(p):
+				_md5[p] = "-"
+				continue
+			_slice_path = p
+			_slice_file = FileAccess.open(p, FileAccess.READ)
+			_slice_ms = 0.0
+			if _slice_file == null:
+				_md5[p] = "-"
+				continue
+			_slice_ctx = HashingContext.new()
+			_slice_ctx.start(HashingContext.HASH_MD5)
+		var a := Time.get_ticks_usec()
+		_slice_ctx.update(_slice_file.get_buffer(524288))
+		_slice_ms += (Time.get_ticks_usec() - a) / 1000.0
+		if _slice_file.eof_reached():
+			_md5[_slice_path] = _slice_ctx.finish().hex_encode()
+			_slice_file = null
+			_slice_ctx = null
+			_hash_ms[0] += 1
+			_hash_ms[1] += _slice_ms
+			if _slice_ms > float(_hash_ms[2]):
+				_hash_ms[2] = _slice_ms
+				_hash_ms[3] = _slice_path
+		if Time.get_ticks_usec() - began >= usec:
+			return false
+	return true
+
+
 static func _model_md5(path: String) -> String:
+	if _deferring and not _md5.has(path):
+		_want[path] = true
+		return "-"
 	if not _md5.has(path):
 		var a := Time.get_ticks_usec()
 		_md5[path] = FileAccess.get_md5(path) if FileAccess.file_exists(path) else "-"
