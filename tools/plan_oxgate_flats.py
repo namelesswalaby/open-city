@@ -302,6 +302,7 @@ def check(svg_path=None):
     lonely = [h for h in houses if min(D.poly_line_dist(h["poly"], p + [p[0]]) for p in L["parks"]) > 400]
     res("a park within 400 m of every house", houses and not lonely, "%d houses, %d further" % (len(houses), len(lonely)))
     res("a pavement on both sides", *D.sidewalk_check(S))
+    D.J.check(res, L["junctions"], L["xings"], CLASSES)
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -337,6 +338,15 @@ def town():
                  ("civic", "school"), ("mill", "the furnace hall"), ("works", "works buildings"), ("silo", "batch bins and receiving"),
                  ("parking", "parking, truck court, cullet yard, empty lots")],
     }
+
+
+# Street classes for junction control (tools/plan_junctions.py): A the two mile roads; B the way over the tracks and the street through the works.
+CLASSES = {"Water Street": "A", "Bottom Road": "A", "Viaduct Street": "B", "Second Street": "B"}
+_layout_plain = layout
+
+
+def layout():
+    return D.J.add(_layout_plain(), CLASSES, crossings())
 
 
 if __name__ == "__main__":
