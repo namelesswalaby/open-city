@@ -1,8 +1,8 @@
-Written 2026-12-14 13:13 by `tools/manage.py` from `origin/main` (5761a2f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 13:15 by `tools/manage.py` from `origin/main` (78ab217), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 13:13
+ROUNDS: 1 at 2026-12-14 13:15
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 670 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 13:13
 ## Who is doing what
 
 - **Mac** · Bea · (play fault: the host's step downtown) Every train looks for obstacles every step, wherever it is — ... · since 12:57
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3382 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6887 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3384 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6889 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -108,6 +108,7 @@ ROUNDS: 1 at 2026-12-14 13:13
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 13:15 · Iteration 681: a far train looks for obstacles on a beat (item 500) · the Mac (builder)
 - 12:56 · Iteration 680: a walker asks whether a player is near before it scans the vehicles (item 4 · the Mac (builder)
 - 12:47 · Iteration 679: the fly-bys keep the weather's answer for half a second (item 498) · the Mac (builder)
 - 12:34 · Iteration 678: check_earth stops blaming a bridge and a fill's buried rim (item 504) · the Mac (builder, the sweep covers it)
@@ -134,29 +135,30 @@ ROUNDS: 1 at 2026-12-14 13:13
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $4.47
-- In all: $4.47, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $4.87
+- In all: $4.87, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 32.0% used (last reading 2026-12-14 12:56); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.2% ($4.47); rate 0.664% a dollar, measured from 12 readings.
+- Weekly, all models: about 32.0% used (last reading 2026-12-14 13:15); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 2.2% ($4.87); rate 0.623% a dollar, measured from 13 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Pace, all models: 32.0% of the week spent at 22.8% of it gone; at this pace the week ends at 40%.
 - Pace, Fable: 0.0% of the week spent at 22.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 12:56", "rate": 0.664, "share": 11.79, "source": "measured from 12 readings", "spent": 2.25, "start_week": 29.75, "usd_today": 4.47, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:15", "rate": 0.6232, "share": 11.79, "source": "measured from 13 readings", "spent": 2.23, "start_week": 29.77, "usd_today": 4.87, "week": 32.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 13:12)
+## Process (today since 00:00, measured to the newest commit, 13:14)
 
-- **Mac**: 117 min idle with an item it may take in the queue, of 793 min watched (longest 103 min, from 09:09); 594 min idle in all
+- **Mac**: 117 min idle with an item it may take in the queue, of 795 min watched (longest 103 min, from 09:09); 594 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 96 min unclaimed, **96 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 97 min unclaimed, **98 min of them next for a free slot**
+- Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, still waiting, 22 min unclaimed, **12 min of them next for a free slot**
 
-Sessions that ended without a landed entry (12 of 12 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (13 of 13 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -170,6 +172,7 @@ Sessions that ended without a landed entry (12 of 12 builder and architect sessi
 - Mac, 12:32-12:34, builder: Land ChatGPT's diagnoses, one red at a time
 - Mac, 12:35-12:47, builder: (play fault: the host's step downtown) The fly-bys ask about the weather and ...
 - Mac, 12:48-12:56, builder: (play fault: the host's step downtown) A walker scans every vehicle before ...
+- Mac, 12:57-13:15, builder: (play fault: the host's step downtown) Every train looks for obstacles every ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
