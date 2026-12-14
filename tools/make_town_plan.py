@@ -10,7 +10,8 @@ data: the zones and roads the town's plan (docs/towns/<town>.md) asks for, each 
 plan's text refers to. Nothing here changes the game: the map is built from tools/make_region.py, and a
 proposal reaches it only after walaby signs the plan off.
 
-x is east, z is south (as in the map); the drawing has north up, a scale bar and a 100 m grid.
+x is east, z is south (as in the map: a way's point is [x, z] or, on a bridge or ramp, [x, z, height]; a square
+is centred on its coordinates); the drawing has north up, a scale bar and a 100 m grid.
 """
 import json
 import os
@@ -56,7 +57,7 @@ AREA = {
 TOWNS = {
     "damhead_area": AREA,
     "oxgate": {
-        "title": "Oxgate on the river, draft 4 (not signed off): every block filled, out to the next mile roads",
+        "title": "Oxgate on the river, draft 5 (not signed off): draft 4 put right after its review",
         "box": [-4400, 5200, 3900, 10400],
         "scale": 0.17,
         "lake": None,
@@ -68,101 +69,121 @@ TOWNS = {
                                              "road and from the north edge to the south, the oldest porch houses nearest downtown, small "
                                              "workers' bungalows to the north, a corner bar and a church every few blocks. Every block "
                                              "not marked otherwise is houses",
-             "rect": [-1100, 5650, -80, 9950], "decor": "grid"},
-            {"n": 3, "kind": "homes", "what": "The river flats, south-west: the poorest houses, between the tracks and the levee",
-             "rect": [-1500, 8790, -1120, 9950], "decor": "grid"},
+             "rect": [-1060, 5650, -80, 9950], "decor": "grid",
+             "areas": [[[-1215, 8830], [-1060, 8830], [-1060, 9950], [-1400, 9950]]]},
+            {"n": 3, "kind": "homes", "what": "The river flats, south-west: the poorest houses, on the low ground between the first "
+                                             "railroad and the levee",
+             "poly": [[-1580, 8830], [-1275, 8830], [-1455, 9950], [-1790, 9950]]},
             {"n": 4, "kind": "homes", "what": "The east side beyond the interstate, the newer half of town: rows of single-family houses "
                                              "on a plain grid, out to the next mile road",
              "rect": [650, 5650, 3150, 9950], "decor": "grid"},
-            {"n": 5, "kind": "works", "what": "Interstate row, the strip of land between the county road and the interstate: warehouses, a "
-                                             "truck stop, self-storage, a lumber yard, a scrapyard; apartment complexes behind the mall",
-             "rects": [[-20, 5650, 400, 7560], [-20, 8340, 400, 8790], [-20, 9460, 400, 9950]]},
+            {"n": 5, "kind": "works", "what": "Interstate row, the land between the county road and the interstate's reserve: warehouses, "
+                                             "a truck stop, self-storage, a lumber yard, a scrapyard; apartment complexes behind the mall",
+             "rects": [[-20, 5650, 270, 7560], [-20, 8340, 270, 8790], [-20, 9460, 270, 9950]]},
             {"n": 6, "kind": "civic", "what": "1816 · Downtown: the first street grid on the high east bank, the courthouse on its green; "
-                                              "brick blocks of shops with flats above, and one block in four now a parking lot",
-             "rect": [-1400, 7650, -850, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
-            {"n": 7, "kind": "park", "what": "The riverside park between downtown and the water: a levee walk, a bandshell, a boat ramp",
-             "poly": [[-1450, 7600], [-1395, 7600], [-1505, 8300], [-1565, 8300]]},
+                                              "brick blocks of shops with flats above, their doors on the green, and one block in four now "
+                                              "a parking lot, kept to the back streets",
+             "rect": [-1340, 7650, -850, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
+            {"n": 7, "kind": "park", "what": "The riverside park, on dry land between the levee and downtown: a continuous walk from the "
+                                            "canal trail to the bridge and on south, a bandshell, a boat ramp",
+             "poly": [[-1395, 7600], [-1345, 7600], [-1345, 8300], [-1505, 8300]]},
             {"n": 8, "kind": "road", "what": "1830s · The national road: over the river on the old bridge (the map has a gap there today), "
                                             "through downtown as the main street, a bend, then east to the interstate's exit",
              "line": [[-3250, 7950], [-1700, 7950], [-1000, 7950], [-750, 7890], [-50, 7950], [400, 7950]], "wide": True,
              "label_at": [-3000, 7950]},
-            {"n": 9, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the east bank is a trail, a dry dock's "
-                                             "site marked",
-             "line": [[-1390, 7600], [-1310, 7050], [-1215, 6500], [-1140, 6020]]},
+            {"n": 9, "kind": "trail", "what": "1849 · The canal, filled in long ago: its line along the east bank is a trail into the "
+                                             "riverside park, a dry dock's site marked",
+             "line": [[-1395, 7600], [-1300, 7050], [-1220, 6500], [-1150, 6020]]},
             {"n": 10, "kind": "farm", "what": "BEEPIS, the cereal works: the town's giant on the river and the rail just north of downtown; "
                                              "long brick mills, a water tower with the company's name, a smokestack seen from everywhere. "
-                                             "An ordinary street runs in front of it: a church, a car lot, a hydrant, the skyline behind",
-             "poly": [[-1300, 7050], [-850, 7050], [-850, 7520], [-1377, 7520]]},
+                                             "A public street runs through it (36): a church, a car lot, a hydrant, the skyline behind",
+             "poly": [[-1260, 7050], [-850, 7050], [-850, 7520], [-1340, 7520]]},
             {"n": 11, "kind": "dark", "what": "The old mill wing of the Beepis works, dark since the layoffs: broken panes, a faded sign",
-             "poly": [[-1300, 7050], [-850, 7050], [-850, 7230], [-1330, 7230]]},
-            {"n": 12, "kind": "farm", "what": "BEEPIS, the glass and bottling works south of downtown: furnaces, a bottling hall, a warehouse "
-                                             "of empty bottles, sidings off the railroad",
-             "poly": [[-1510, 8330], [-1150, 8330], [-1150, 8750], [-1579, 8750]]},
+             "poly": [[-1260, 7050], [-850, 7050], [-850, 7230], [-1290, 7230]]},
+            {"n": 12, "kind": "farm", "what": "BEEPIS, the glass and bottling works south of downtown, between River Road and the first "
+                                             "railroad: furnaces, a bottling hall, a warehouse of empty bottles, sidings, the trucks' "
+                                             "gate on the south",
+             "poly": [[-1440, 8330], [-1100, 8330], [-1260, 8750], [-1510, 8750]]},
             {"n": 13, "kind": "civic", "what": "Beepis's head offices on the main street by the green, its free museum and factory tour",
-             "rect": [-1080, 7860, -960, 7940]},
-            {"n": 14, "kind": "rail", "what": "1850s · The first railroad, cutting the grid on a diagonal and running through downtown at "
-                                             "street level: trains stop traffic at every red tick",
-             "line": [[900, 5400], [420, 5900], [60, 6500], [-500, 6950], [-850, 7450], [-900, 7700], [-960, 7950], [-1050, 8300],
-                      [-1250, 8800], [-1500, 10400]], "label_at": [-250, 6750]},
-            {"n": 15, "kind": "rail", "what": "The second railroad, east to west over its own river bridge, between the works and downtown; "
-                                             "the two lines cross on the flat at the station",
-             "line": [[-4400, 7250], [-1900, 7480], [-1380, 7540], [-870, 7540], [-300, 7500], [-50, 7460], [440, 7380], [3400, 7150]],
-             "label_at": [-2600, 7415]},
+             "rect": [-1090, 7860, -1000, 7940]},
+            {"n": 14, "kind": "rail", "what": "1850s · The first railroad: in from the north beside the interstate, clear of the Road Stop, "
+                                             "over the interstate on a bridge, then on a diagonal through the grid and through downtown "
+                                             "at street level: a train stops traffic at every red tick",
+             "line": [[450, 5200], [450, 5700], [330, 6050], [150, 6230], [40, 6350], [-20, 6600], [-500, 6950], [-850, 7450],
+                      [-870, 7540], [-900, 7700], [-958, 7950], [-1050, 8300], [-1250, 8800], [-1500, 10400]], "label_at": [-250, 6770]},
+            {"n": 15, "kind": "rail", "what": "The second railroad, east to west over its own river bridge, between the works and downtown, "
+                                             "and over the interstate on a bridge; the two lines cross on the flat at the station",
+             "line": [[-4400, 7250], [-1900, 7480], [-1380, 7540], [-870, 7540], [-300, 7500], [-50, 7460], [335, 7397], [1550, 7294],
+                      [3150, 7169], [3900, 7110]], "label_at": [-2600, 7415]},
             {"n": 16, "kind": "rail", "what": "The union station where the two lines cross, and the rail yards",
              "circles": [[-870, 7540, 30]], "rect": [-650, 7150, -150, 7480]},
-            {"n": 17, "kind": "road", "what": "The subway: the one street that dips under the tracks, so a stopped train never cuts the "
+            {"n": 17, "kind": "road", "what": "The subway: Mill Street (36) dips under the second railroad here, so no train on it cuts the "
                                              "north side off from downtown",
              "circles": [[-1000, 7540, 22]]},
-            {"n": 18, "kind": "farm", "what": "The Beepis grain elevator, between the county road and the interstate: trucks stop at a small "
-                                             "sampling booth, then the scale, unload under cover and leave by their own way; the staff "
-                                             "walk in from the west, clear of the trucks",
-             "rect": [20, 6650, 380, 6950]},
+            {"n": 18, "kind": "farm", "what": "The Beepis grain elevator, between the county road and the interstate's reserve: trucks turn "
+                                             "in off the county road, stop at a small sampling booth, then the scale, unload under cover "
+                                             "and leave by their own way; the staff walk in from the west, clear of the trucks",
+             "rect": [20, 6650, 270, 6950]},
             {"n": 19, "kind": "civic", "what": "1870 · The university, touching downtown on its east side: brick halls, short streets, walks "
                                               "under old trees",
-             "rect": [-830, 7570, -350, 7860]},
-            {"n": 20, "kind": "retail", "what": "1900s · The second shopping corner, a ring of small shops where several streets meet, from "
-                                               "the streetcar days",
-             "circles": [[-700, 6500, 45]]},
+             "rect": [-800, 7570, -350, 7860]},
+            {"n": 20, "kind": "retail", "what": "1900s · The second shopping corner, a ring of small shops where the grid's streets and a "
+                                               "diagonal from the station meet, from the streetcar days",
+             "circles": [[-700, 6500, 45]], "line": [[-860, 7440], [-700, 6500]]},
             {"n": 21, "kind": "homes", "what": "The Victorian quarter: the old money's big brick and frame houses with turrets and deep "
                                              "porches on brick streets, half of them flats and student rentals now",
-             "rect": [-880, 8040, -500, 8310]},
-            {"n": 22, "kind": "retail", "what": "Postwar · The strip, along the national road from the campus out to the interstate: tall "
-                                               "signs, a driveway for every business, apartments behind; and the mall by the exit",
-             "rects": [[-330, 7880, 80, 8020], [-480, 8040, -80, 8320]]},
+             "rect": [-800, 8040, -500, 8310]},
+            {"n": 22, "kind": "retail", "what": "Postwar · The strip, along the national road from the campus toward the interstate: tall "
+                                               "signs and uneven forecourts, shared entrances near the ramps; and the mall by the exit",
+             "rects": [[-330, 7880, 0, 8020], [-480, 8040, -80, 8320]]},
             {"n": 23, "kind": "dark", "what": "The old coke works' site by the tracks, cleared and fenced, waiting",
-             "rect": [-1090, 8350, -930, 8620]},
+             "rect": [-1030, 8350, -890, 8620]},
             {"n": 24, "kind": "civic", "what": "The downtown arena, Beepis's name over the door",
-             "rect": [-1050, 8100, -930, 8210]},
+             "rect": [-950, 8100, -830, 8210]},
             {"n": 25, "kind": "park", "what": "Parks: one in every neighbourhood (a ballfield, a playground, a shelter house), and the big "
-                                             "city park on the east side with its pond",
+                                             "city park on the east side with its pond; none of them across a mile road",
              "rects": [[-900, 6200, -760, 6330], [-700, 8900, -540, 9050], [1050, 7000, 1250, 7150], [2150, 7000, 2350, 7150],
-                       [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800], [1500, 7400, 1900, 7800], [-1000, 5800, -860, 5930],
-                       [-600, 9500, -460, 9630], [2750, 6200, 2950, 6350], [2750, 9300, 2950, 9450], [1300, 5850, 1500, 6000]]},
-            {"n": 26, "kind": "civic", "what": "Schools, one beside each neighbourhood park",
+                       [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800], [1620, 7400, 2020, 7800], [-1000, 5800, -860, 5930],
+                       [-600, 9300, -460, 9430], [2750, 6130, 2950, 6280], [2750, 9300, 2950, 9450], [1180, 5850, 1360, 6000]]},
+            {"n": 26, "kind": "civic", "what": "Schools, one beside each neighbourhood park, a footpath through to each from the streets "
+                                             "behind",
              "rects": [[-740, 6200, -640, 6330], [-520, 8900, -420, 9050], [1270, 7000, 1400, 7150], [1970, 7000, 2130, 7150],
-                       [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800], [-840, 5800, -740, 5930], [-440, 9500, -340, 9630],
-                       [2600, 6200, 2730, 6350], [2600, 9300, 2730, 9450], [1520, 5850, 1650, 6000]]},
-            {"n": 27, "kind": "civic", "what": "The hospital, by the interstate's exit so ambulances and visitors get in fast, medical "
-                                             "offices round it, Beepis's name on one wing",
+                       [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800], [-840, 5800, -740, 5930], [-440, 9300, -340, 9430],
+                       [2600, 6130, 2730, 6280], [2600, 9300, 2730, 9450], [1380, 5850, 1500, 6000]]},
+            {"n": 27, "kind": "civic", "what": "The hospital, by the interstate's exit, its emergency entrance off the cross street on its "
+                                             "east side, clear of the shops' queue; medical offices round it, Beepis's name on one wing",
              "rect": [650, 7600, 950, 7850]},
-            {"n": 28, "kind": "retail", "what": "The main drag east of the interstate: gas stations, fast food, a hotel, car dealers, a bank, "
-                                               "a grocery; the houses start a block behind it",
-             "rect": [650, 7880, 3150, 8020]},
+            {"n": 28, "kind": "retail", "what": "The main drag east of the interstate: the busiest businesses at the exit and at each mile "
+                                               "road (gas, fast food, a hotel, car dealers), quieter stretches between (a bank, a grocery, "
+                                               "a corner shop), the houses a block behind",
+             "rect": [700, 7880, 3150, 8020]},
             {"n": 29, "kind": "road", "what": "The interstate's interchange (on the map already)",
-             "circles": [[400, 7950, 60]]},
+             "circles": [[342, 7950, 60]]},
             {"n": 30, "kind": "farm", "what": "The west bank: bottomland fields behind a levee, a small village where the bridge lands",
              "rect": [-2600, 7700, -1850, 8250]},
             {"n": 31, "kind": "park", "what": "The old cemetery on the road out of town",
              "rect": [2150, 8040, 2600, 8350]},
             {"n": 32, "kind": "farm", "what": "The county fairgrounds: a grandstand, a dirt track, livestock barns",
-             "rect": [0, 8800, 380, 9450]},
+             "rect": [0, 8800, 270, 9450]},
             {"n": 33, "kind": "civic", "what": "The second college, small and technical, out the national road past the last houses",
              "rect": [3250, 7620, 3800, 7900]},
             {"n": 34, "kind": "farm", "what": "Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every "
                                              "half mile, the fields between",
-             "circles": [[-3250, 6900, 18], [-3250, 8700, 18], [-2400, 6350, 18], [-50, 5700, 18], [1550, 6000, 18], [-2400, 9550, 18]]},
+             "circles": [[-3250, 6900, 18], [-3250, 8700, 18], [-2400, 6350, 18], [2400, 5350, 18], [3550, 6600, 18], [-2400, 9550, 18]]},
+            {"n": 35, "kind": "road", "what": "River Road and the viaduct: a public street from the bridge down the river side of the glass "
+                                             "works to the flats, then east over the first railroad on a viaduct to the county road. With "
+                                             "a train stopped across Main, this is the way from the west bank and downtown to the hospital",
+             "line": [[-1410, 7960], [-1480, 8300], [-1555, 8790], [-1250, 8790], [-80, 8790]], "label_at": [-700, 8790]},
+            {"n": 36, "kind": "road", "what": "Mill Street: the public street through the Beepis works from the north side to downtown, "
+                                             "under the second railroad by the subway (17)",
+             "line": [[-1000, 7020], [-1000, 7660]], "label_at": [-1000, 7300]},
+            {"n": 37, "kind": "civic", "what": "Two fire houses, one each side of the first railroad, so no stopped train stands between an "
+                                             "engine and a fire",
+             "rects": [[-330, 7780, -250, 7860], [-1310, 8120, -1240, 8190]]},
+            {"n": 38, "kind": "rail", "what": "Railroad bridges over the interstate, and the viaduct's span over the first railroad",
+             "circles": [[330, 6050, 16], [335, 7397, 16], [-1250, 8790, 16]]},
         ],
-        "marks": [[-960, 7950], [-50, 7460], [150, 6350], [-1150, 8550]],
+        "marks": [[-958, 7950], [-50, 7460], [-50, 6622], [40, 6350], [1550, 7294], [3150, 7169]],
     },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",
@@ -347,7 +368,7 @@ def main():
                     k += 1
     for wat in m.get("waters", []):
         for c in wat.get("cells", []):
-            x, z = c[0] * cell, c[1] * cell
+            x, z = c[0] * cell - cell / 2, c[1] * cell - cell / 2      # a square is centred on its coordinates
             if w0 - cell <= x <= e0 and n0 - cell <= z <= s0:
                 shown["water"] = True
                 if lake:
@@ -357,13 +378,13 @@ def main():
     # EXISTING: rivers, at their width.
     for riv in m.get("rivers", []):
         run = riv.get("run") or []
-        if any(w0 - 500 <= q[0] <= e0 + 500 and n0 - 500 <= q[-1] <= s0 + 500 for q in run):
+        if any(w0 - 500 <= q[0] <= e0 + 500 and n0 - 500 <= q[1] <= s0 + 500 for q in run):
             shown["river"] = True
-            out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(q[0], q[-1]) for q in run), town.get("river_width", riv.get("width", 40)) * S))
+            out.append('<polyline points="%s" fill="none" stroke="#a9cfe0" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(q[0], q[1]) for q in run), town.get("river_width", riv.get("width", 40)) * S))
     # EXISTING: blocks standing today.
     for c in m.get("cells", []):
         if isinstance(c, dict) and "at" in c:
-            x, z = c["at"][0] * cell, c["at"][1] * cell
+            x, z = c["at"][0] * cell - cell / 2, c["at"][1] * cell - cell / 2
             if w0 <= x <= e0 and n0 <= z <= s0:
                 out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>' % (X(x), Z(z), cell * S, cell * S))
                 shown["block"] = True
@@ -380,14 +401,14 @@ def main():
     # EXISTING: roads.
     for way in m.get("ways", []):
         run = way.get("run") or []
-        if not any(w0 <= p[0] <= e0 and n0 <= p[-1] <= s0 for p in run):
+        if not any(w0 <= p[0] <= e0 and n0 <= p[1] <= s0 for p in run):
             continue
         width = 3.2 if way.get("lanes", 2) > 2 else 2.2
-        out.append('<polyline points="%s" fill="none" stroke="#555" stroke-width="%.1f"/>' % (" ".join(xy(p[0], p[-1]) for p in run), width))
+        out.append('<polyline points="%s" fill="none" stroke="#555" stroke-width="%.1f"/>' % (" ".join(xy(p[0], p[1]) for p in run), width))
         mid = run[len(run) // 2]
-        if w0 <= mid[0] <= e0 and n0 <= mid[-1] <= s0:
-            if way.get("kind") not in ("ramp",) and "service" not in way["name"] and "_to_" not in way["name"] and free(X(mid[0]), Z(mid[-1])):
-                out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[-1]) - 3, way["name"]))
+        if w0 <= mid[0] <= e0 and n0 <= mid[1] <= s0:
+            if way.get("kind") not in ("ramp",) and "service" not in way["name"] and "_to_" not in way["name"] and free(X(mid[0]), Z(mid[1])):
+                out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[1]) - 3, way["name"]))
         shown["road"] = True
     # PROPOSED: districts (dashed outlines, named) and a roundabout at every mile-road crossing.
     for d in town.get("districts", []):
@@ -399,16 +420,14 @@ def main():
             cx, cz, rx, rz = d["ellipse"]
             out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-dasharray="10 6"/>' % (X(cx), Z(cz), rx * S, rz * S))
             out.append('<text x="%.1f" y="%.1f" font-size="15" font-weight="bold" fill="#2e7d4f" text-anchor="middle">%s</text>' % (X(cx), Z(cz - rz) + 22, d["name"]))
-    for (mx, mz) in town.get("marks", []):
-        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c33b3b" stroke-width="3"/>' % (X(mx - 14), Z(mz), X(mx + 14), Z(mz)))
     if town.get("auto_roundabouts"):
         cols = [w["run"] for w in m.get("ways", []) if w["name"].startswith("col_") and w.get("run")]
         rows = [w["run"] for w in m.get("ways", []) if w["name"].startswith("row_") and w.get("run")]
         for c in cols:
             cx = c[0][0]
-            czs = sorted(p[-1] for p in (c[0], c[-1]))
+            czs = sorted(p[1] for p in (c[0], c[-1]))
             for r in rows:
-                rz = r[0][-1]
+                rz = r[0][1]
                 rxs = sorted(p[0] for p in (r[0], r[-1]))
                 if rxs[0] <= cx <= rxs[1] and czs[0] <= rz <= czs[1] and w0 <= cx <= e0 and n0 <= rz <= s0:
                     out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/>' % (X(cx), Z(rz), COLOUR["road"]))
@@ -457,6 +476,8 @@ def main():
             out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.55" stroke="%s" stroke-width="1.5"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, col, col))
         if "rects" in p:
             lx, lz = X(p["rects"][0][0]) + 2, Z(p["rects"][0][1]) - 4
+        for area in p.get("areas", []):
+            out.append('<polygon points="%s" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="1.5"/>' % (" ".join(xy(*q) for q in area), col, col))
         if "neighbourhoods" in p:
             for (cx, cz) in p["neighbourhoods"]:
                 r = 170
@@ -479,7 +500,7 @@ def main():
             Wc = set(tuple(c) for wat in m.get("waters", []) for c in wat.get("cells", []))
             skip = set(tuple(c) for wat in m.get("waters", []) for c in [wat.get("outlet", {}).get("cell")] if c)
             for (cx, cz) in sorted(set((c[0] + dx, c[1] + dz) for c in Wc for dx in (-1, 0, 1) for dz in (-1, 0, 1)) - Wc - skip):
-                x, z = cx * cell, cz * cell
+                x, z = cx * cell - cell / 2, cz * cell - cell / 2
                 if w0 <= x < e0 and n0 <= z < s0 and not (7400 <= x < 7650 and -6150 <= z < -5900):
                     out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.45" stroke="%s" stroke-width="0.5"/>' % (X(x), Z(z), cell * S, cell * S, col, col))
             lx, lz = X(6000), Z(-5420)
@@ -515,6 +536,8 @@ def main():
             q = p.get("label_at") or p["line"][len(p["line"]) // 2]   # a line's number sits on the line, inside the frame
             lx, lz = X(q[0]) + 8, Z(q[1]) + 4
         out.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx, lz - 4, col, lx, lz, p["n"]))
+    for (mx, mz) in town.get("marks", []):               # level crossings: drawn last, so nothing hides them
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#fff" stroke-width="7"/><line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c33b3b" stroke-width="4"/>' % ((X(mx) - 8, Z(mz), X(mx) + 8, Z(mz)) * 2))
     out.append('</g>')
     # Frame, north arrow, scale bar, title, legend.
     out.append('<rect x="%d" y="%d" width="%.1f" height="%.1f" fill="none" stroke="#222"/>' % (PAD, PAD, W, H))
@@ -548,6 +571,9 @@ def main():
                 row = ""
             row += wd + " "
         out.append('<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 8, yy, row))
+        yy += 20
+    if town.get("marks"):
+        out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c33b3b" stroke-width="4"/><text x="%.1f" y="%d" font-size="10">A level crossing: a train here stops the street</text>' % (lx, yy - 4, lx + 16, yy - 4, lx + 22, yy))
         yy += 20
     if town.get("auto_roundabouts"):
         out.append('<circle cx="%.1f" cy="%d" r="5" fill="none" stroke="%s" stroke-width="2"/><text x="%.1f" y="%d" font-size="10">A roundabout at every crossing of the mile roads</text>' % (lx + 6, yy - 4, COLOUR["road"], lx + 18, yy))
