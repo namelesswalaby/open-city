@@ -39,4 +39,51 @@ Shown. mods/base/vehicles/spi_car.json:2 explicitly describes an unmarked Borg 2
 
 Unrounded parity and repeated lap variation not measured.
 
+## Proved
+
+Tested at `89184a29` in the diagnostic clone. Each trial had a 300 s ceiling. Temporary edits were restored.
+
+**Refuted as a sufficient fix.** The candidate failed. Raw figure equality is a stronger requirement than matching the five displayed figures. Compare the underlying data fields and retain the 6% guard on unrelated models.
+
+Untested follow-up sketch
+
+```diff
+--- a/tools/cartable.gd
++++ b/tools/cartable.gd
+@@
++    for k in ["engine_force", "brake", "grip", "mass", "wheel_radius"]:
++        _verdict("Borg family " + k, Mods.defs["base:borg_220"].get(k) == Mods.defs["base:spi_car"].get(k))
+```
+
+**candidate · FAIL · 125.79 s**
+
+```text
+$ godot --headless --fixed-fps 60 --path "$PWD" -- --port=26861 --host --cartable
+CARTABLE FAIL: SPI shares Borg figures
+CARTABLE ok: C2 no two cars feel the same (within 6% on top speed, 0 to 20, braking, grip and lap): none
+CARTABLE: FAIL (1): SPI
+```
+
+**negative control · FAIL · 124.46 s**
+
+```text
+$ godot --headless --fixed-fps 60 --path "$PWD" -- --port=26861 --host --cartable --cartable-break=same
+CARTABLE FAIL: SPI shares Borg figures
+CARTABLE FAIL: C2 no two cars feel the same (within 6% on top speed, 0 to 20, braking, grip and lap): sedan and van
+CARTABLE: FAIL (2): SPI, C2
+```
+
+Trial diff
+
+```diff
+--- a/tools/cartable.gd
++++ b/tools/cartable.gd
+@@ -467,2 +467,5 @@
+                 alike = alike and absf(x - y) <= SAME * maxf(absf(x), absf(y))
++            if [a["car"], b["car"]].has("spi_car") and [a["car"], b["car"]].has("borg_220"):
++                _verdict("SPI shares Borg figures", keys.all(func(k): return is_equal_approx(a[k], b[k])))
++                continue
+             if alike:
+```
+
 Next — red_check_earth.md.
