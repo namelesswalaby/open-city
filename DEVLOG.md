@@ -68107,6 +68107,7 @@ Queue maintenance only. No build verdict.
 **Backlog.** Unchanged.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
 - 2026-12-14, walaby on prison: "because of our setting we don't need a prison.  anyone who is found guilty of capital crimes would just be exiled to the wilderness" (said to Codex that morning and kept only in its own notes until now; nothing is built or removed by this line)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)

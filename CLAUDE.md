@@ -141,6 +141,8 @@ every clone). So:
 
 He works on both machines through the day, so both write, each in its own lane:
 
+- **Three machines, three names** (walaby, 2026-12-14: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark."). **Paul** is the Windows PC, **Sherry** the Mac Studio, **Mark** the M2 Mac mini. These are the project's names for them, not the machines' own, which stay private. **Mark is the team's**: unattended work runs there (walaby, the same day: "that m2 mini is for y'all to take over"). **Sherry** may be used through the day; he says when he needs her, and work there stops. **Paul** is his too: work there is what he asks its chat for, or what needs its graphics card. Where the sections below say "the Mac", they mean whichever of Sherry and Mark the job runs on; "the PC" is Paul.
+
 - **The Mac: systems, implementation and testing.** Game logic in `core/`, data and rules
   in `mods/base/`, the tests and tools in `tools/`, the build loop. Its DEVLOG entries are
   headed `## Iteration N (...)`.
