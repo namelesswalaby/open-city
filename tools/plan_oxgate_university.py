@@ -218,6 +218,7 @@ def check(svg_path=None):
     fb = any(D.seg_dist(FOOTBRIDGE[0], FOOTBRIDGE[1], a, b) == 0 for a, b in zip(RAIL1, RAIL1[1:]))
     st = D.poly_line_dist(D.STATION, [FOOTBRIDGE[0], FOOTBRIDGE[0]]) < 12
     res("the footbridge reaches the station", fb and st, "over the first railroad, from the station's forecourt to Station Street")
+    res("a pavement on both sides", *D.sidewalk_check(S))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -230,6 +231,7 @@ def check(svg_path=None):
 
 def town():
     L = layout()
+    D.dress(L["streets"])
     by = {}
     for b in L["buildings"] + L["lots"]:
         if b["label"]:

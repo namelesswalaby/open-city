@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). The university, the fifth, is signed off (walaby, 2026-12-14: "Looks right"). The crossroads is the sixth, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). The university, the fifth, is signed off (walaby, 2026-12-14: "Looks right"). The crossroads, the sixth, is signed off (walaby, 2026-12-14: "looks good"). **What the six drawings still leave out is listed under "What the detail drawings do not show yet"**, after walaby asked about sidewalks. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -187,7 +187,7 @@ Numbered as in the drawing:
 
 **Not covered**: the footbridge's height and stairs (7 m clear of the rails, and a ramp or lift for a wheelchair) are for its own model; the stadium's size against a real field is not worked out; the rail yards north of the second railroad (16) are another drawing.
 
-## Detail drawing 6: the crossroads (items 29, 22 and 27), not signed off
+## Detail drawing 6: the crossroads (items 29, 22 and 27), signed off (walaby, 2026-12-14: "looks good")
 
 `art/map/plan_oxgate_crossroads.svg`, drawn by `python tools/make_town_plan.py oxgate_crossroads` from `tools/plan_oxgate_crossroads.py`; `python tools/plan_oxgate_crossroads.py` runs its checks. Its numbers, 1 to 14, are its own. It covers Eleventh to Seventeenth Street, from the second railroad down to Maple Street.
 
@@ -199,11 +199,38 @@ Numbered as in the drawing:
 - **The main drag's first blocks** on both sides of Main east of the highway: a hotel, a bank, restaurants, a tire centre, a furniture store, their parking to the road.
 - **The second railroad crosses the highway at grade** 190 m north of Station Street's signal, as draft 6 marks it: the one place a train stops the highway.
 
-**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off): the hospital's and the mall's rectangles move onto the grid, and the mall's takes in its parking, down to Maple Street. Nothing else moves.
+**What it changes from draft 6** (carried into `plan_oxgate.svg` when it was signed off): the hospital's and the mall's rectangles move onto the grid, and the mall's takes in its parking, down to Maple Street. Nothing else moves.
 
 **Checked by script** (`PLAN_CROSSROADS: PASS`): the highway and Main lie where `region.json` has them; none of the map's blocks stand there today; nothing is in a road, a drive or an alley, and nothing overlaps; every building is 20 m clear of the second railroad; every building's corners are within 45.7 m of a road or fire lane; the highway's signals are at least 300 m apart and Main's is one of them; no driveway is within 60 m of a signal or 45 m of a side street; all eighteen pads open on a back street and every business stands on its pad; forecourts are at least 14 m and of at least six different depths; the emergency door is on Station Street, on the emergency wing, at least 100 m from the highway, which has a signal there; the mall's parking meets 4.5 spaces per 100 m² of shops; Main's shops are the kit's widths; the level crossing is where draft 6 marks it; all 14 numbers are on the map and in the legend. The first run caught Main's shops running 10 cm into their alley. The rest was broken on purpose to prove the checks: a fourth signal 100 m from the crossroads, a driveway 50 m from a signal, the ambulance door at the highway's corner, a mall needing three times the parking, a 5 m forecourt, a shed too deep for its pad, the track moved onto the north row, and a row's pads removed all failed as they should.
 
 **Not covered**: the signals' timing and the queue at the crossroads are for the game's traffic, not a drawing; the hospital's own parking against its beds is not worked out; the 4.5 spaces is a planner's rule of thumb, not a code; the map's highway is two lanes today, and widening it to four is a change to the map, a section at a time.
+
+## Pavements: every street's cross-section (walaby, 2026-12-14)
+
+walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They were not drawn: each street was only a width from building to building. Now every public street in all six drawings has a cross-section, drawn (the roadway dark, a pavement each side light) and checked (`a pavement on both sides`, in each drawing's checks: every public street has a section that fills its width, and no pavement is under 1.5 m, room for two wheelchairs to pass).
+
+| Street | Building to building | Roadway | Pavement, each side | Verge, each side |
+|---|---|---|---|---|
+| The highway | 40 m | 27 m: four 3.5 m lanes, a 5 m median, two 4 m shoulders | 2.5 m | 4 m |
+| Main Street | 24 m | 12 m: two 3.5 m lanes, parking both sides | 4 m | 2 m, trees and lamps |
+| Water Street | 20 m | 11 m | 2.5 m | 2 m |
+| Every other street, Market Road, Viaduct Street | 18 m | 11 m: two 3 m lanes, parking both sides | 2 m | 1.5 m tree lawn |
+
+Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
+
+## What the detail drawings do not show yet
+
+walaby, 2026-12-14, on finding the pavements missing: "what else are we leaving out". The six drawings show streets, lots, buildings, parking, railroads and parks, and nothing else. An honest list of what a town plan has that they do not, none of it drawn or checked:
+
+- **At every junction**: who gives way (stop signs, signals away from the highway), marked crossings, kerb ramps at the corners.
+- **At every railroad crossing**: gates, lights and crossbucks; where the queue stands.
+- **Along every street**: street lamps, street trees, fire hydrants, street-name signs, the poles and wires in the alleys, where parking is allowed, where the rain goes (drains; the flats are the lowest ground).
+- **Getting about without a car**: bus routes and stops (the game has a bus), a bus depot, bike routes, the footpaths through to schools and parks that the plan's own text promises.
+- **Buildings**: where each front door is; how tall each is, beyond a shade of colour; what each shop sells and who is in it at eight in the morning; houses' driveways, fences and back yards.
+- **The land**: heights. The levee, the river's banks, the subway's dip, the viaduct's embankments, whether the flats flood.
+- **What a town cannot run without, and no drawing has**: a police station (only the county's jail is drawn); the water works and a town water tower; a sewage works; a power station or substation; the town dump; the city's garage and salt shed; a grocery store within reach of the flats and the north side; a laundromat; a cemetery nearer than item 31.
+- **Whether the numbers add up**: homes against jobs at the two works, school places against houses, parking at the hospital and the arena.
+- **Districts not drawn at all**: the north side and the old village, the second shopping corner, the rail yards, the grain elevator, the east side, the south side, the main drag beyond its first blocks, the north door's yards, the fairgrounds, the second college, the west bank, the riverside park's bandshell and boat ramp.
 
 ## How the plan got here: drafts 1 to 5, at the old river site
 

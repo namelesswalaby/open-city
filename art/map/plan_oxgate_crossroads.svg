@@ -54,6 +54,28 @@
 <polyline points="275.0,1050.0 755.0,1050.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
 <polyline points="235.0,850.0 405.0,850.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
 <polyline points="555.0,650.0 555.0,770.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
+<polyline points="255.0,40.0 255.0,1065.0" fill="none" stroke="#a9a294" stroke-width="27.0" stroke-linecap="butt"/>
+<polyline points="40.0,550.0 780.0,550.0" fill="none" stroke="#a9a294" stroke-width="12.0" stroke-linecap="butt"/>
+<polyline points="40.0,250.0 755.0,250.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="55.0,150.0 55.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="155.0,150.0 155.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="355.0,150.0 355.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="755.0,150.0 755.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="655.0,150.0 655.0,550.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,150.0 235.0,150.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,350.0 235.0,350.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,450.0 235.0,450.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,650.0 235.0,650.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,750.0 235.0,750.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,850.0 235.0,850.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,950.0 235.0,950.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="40.0,1050.0 235.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="275.0,150.0 755.0,150.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="275.0,450.0 755.0,450.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="275.0,650.0 755.0,650.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="275.0,1050.0 755.0,1050.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="235.0,850.0 405.0,850.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="555.0,650.0 555.0,770.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
 <polygon points="164.0,159.0 235.0,159.0 235.0,241.0 164.0,241.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="275.0,159.0 346.0,159.0 346.0,241.0 275.0,241.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="164.0,259.0 235.0,259.0 235.0,341.0 164.0,341.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
@@ -255,7 +277,8 @@
 <rect x="800.0" y="754" width="16" height="10" fill="#c33b3b" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="822.0" y="763" font-size="10">its emergency wing</text>
 <rect x="800.0" y="770" width="16" height="10" fill="#6b4a8a" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="822.0" y="779" font-size="10">medical offices</text>
 <rect x="800.0" y="786" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/><text x="822.0" y="795" font-size="10">parking and forecourts</text>
-<line x1="800.0" y1="811" x2="816.0" y2="811" stroke="#c33b3b" stroke-width="4"/><text x="822.0" y="815" font-size="10">A level crossing: a train here stops the street</text>
-<text x="800.0" y="845" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(800.0,863)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="826.0" y="866" font-size="10">road (grey)</text>
+<rect x="800.0" y="806" width="16" height="10" fill="#cdc7b8"/><rect x="800.0" y="808" width="16" height="5" fill="#a9a294"/><text x="822.0" y="815" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>
+<line x1="800.0" y1="829" x2="816.0" y2="829" stroke="#c33b3b" stroke-width="4"/><text x="822.0" y="833" font-size="10">A level crossing: a train here stops the street</text>
+<text x="800.0" y="863" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(800.0,881)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="826.0" y="884" font-size="10">road (grey)</text>
 </svg>

@@ -93,6 +93,28 @@
 <polyline points="257.0,1097.0 413.5,1097.0" fill="none" stroke="#cdc7b8" stroke-width="12.6" stroke-linecap="butt"/>
 <polyline points="257.0,1167.0 402.6,1167.0" fill="none" stroke="#cdc7b8" stroke-width="12.6" stroke-linecap="butt"/>
 <polyline points="257.0,1237.0 397.0,1237.0" fill="none" stroke="#cdc7b8" stroke-width="12.6" stroke-linecap="butt"/>
+<polyline points="257.0,40.0 257.0,1265.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="40.0,957.0 782.0,957.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,47.0 607.0,47.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,397.0 782.0,397.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="397.0,47.0 397.0,1237.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="327.0,397.0 327.0,1237.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="467.0,467.0 467.0,747.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="327.0,47.0 327.0,96.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="467.0,47.0 467.0,96.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="537.0,47.0 537.0,96.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="607.0,47.0 607.0,96.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,467.0 511.9,467.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,537.0 501.0,537.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,607.0 490.1,607.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,677.0 479.1,677.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,747.0 468.2,747.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,817.0 457.2,817.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,887.0 446.3,887.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,1027.0 424.4,1027.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,1097.0 413.5,1097.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,1167.0 402.6,1167.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
+<polyline points="257.0,1237.0 397.0,1237.0" fill="none" stroke="#a9a294" stroke-width="7.7" stroke-linecap="butt"/>
 <polyline points="425.7,397.0 676.3,397.0" fill="none" stroke="#3a2e26" stroke-width="15.6"/><polyline points="425.7,397.0 676.3,397.0" fill="none" stroke="#b9b2a2" stroke-width="12.6"/>
 <polygon points="271.0,390.7 271.0,327.0 383.7,327.0 383.7,390.7" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="509.0,318.6 509.0,251.4 532.1,251.4 532.1,318.6" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
@@ -710,8 +732,9 @@
 <rect x="802.0" y="980" width="16" height="10" fill="#8a7460" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="824.0" y="989" font-size="10">works buildings</text>
 <rect x="802.0" y="996" width="16" height="10" fill="#b8b0a0" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="824.0" y="1005" font-size="10">batch bins and receiving</text>
 <rect x="802.0" y="1012" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/><text x="824.0" y="1021" font-size="10">parking, truck court, cullet yard, empty lots</text>
-<line x1="802.0" y1="1037" x2="818.0" y2="1037" stroke="#c33b3b" stroke-width="4"/><text x="824.0" y="1041" font-size="10">A level crossing: a train here stops the street</text>
-<text x="802.0" y="1071" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(802.0,1089)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="828.0" y="1092" font-size="10">road (grey)</text>
-<g transform="translate(802.0,1107)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="828.0" y="1110" font-size="10">the river's proposed course, 180 m wide</text>
+<rect x="802.0" y="1032" width="16" height="10" fill="#cdc7b8"/><rect x="802.0" y="1034" width="16" height="5" fill="#a9a294"/><text x="824.0" y="1041" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>
+<line x1="802.0" y1="1055" x2="818.0" y2="1055" stroke="#c33b3b" stroke-width="4"/><text x="824.0" y="1059" font-size="10">A level crossing: a train here stops the street</text>
+<text x="802.0" y="1089" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(802.0,1107)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="828.0" y="1110" font-size="10">road (grey)</text>
+<g transform="translate(802.0,1125)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="828.0" y="1128" font-size="10">the river's proposed course, 180 m wide</text>
 </svg>

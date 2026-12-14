@@ -203,6 +203,7 @@ def check(svg_path=None):
     res("level crossings as downtown's", names == ["Market Road", "Water Street"] and
         all(any(abs(c[0] - d[0]) < 1 and abs(c[1] - d[1]) < 1 for d in D.level_crossings()) for c in cr),
         "%s over the second railroad, the same points as the downtown drawing" % " and ".join(names))
+    res("a pavement on both sides", *D.sidewalk_check(S))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -215,6 +216,7 @@ def check(svg_path=None):
 
 def town():
     L = layout()
+    D.dress(L["streets"])
     by = {}
     for b in L["buildings"] + L["lots"]:
         if b["label"]:

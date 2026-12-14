@@ -180,7 +180,7 @@ TOWNS = {
              "rect": [-7241, 7962, -6959, 8341]},
             {"n": 22, "kind": "retail", "what": "Postwar · The strip, on the highway through town: tall signs and uneven forecourts on both "
                                                "sides, apartments behind; and the mall at the crossroads",
-             "rects": [[-6530, 6800, -6370, 7800], [-6530, 8100, -6370, 9300], [-6350, 8040, -5950, 8320]]},
+             "rects": [[-6530, 6800, -6370, 7800], [-6530, 8100, -6370, 9300], [-6341, 8059, -5959, 8441]]},
             {"n": 23, "kind": "dark", "what": "The old coke works' site by the tracks, cleared and fenced, waiting",
              "rect": [-7440, 8359, -7259, 8641]},
             {"n": 24, "kind": "civic", "what": "The downtown arena, Beepis's name over the door",
@@ -197,7 +197,7 @@ TOWNS = {
                        [-3800, 6130, -3670, 6280], [-3800, 9300, -3670, 9450], [-5020, 5850, -4900, 6000]]},
             {"n": 27, "kind": "civic", "what": "The hospital, at the crossroads on the east side, its emergency entrance off the cross street "
                                              "behind it, clear of the shops' queue; medical offices round it, Beepis's name on one wing",
-             "rect": [-6350, 7600, -6050, 7850]},
+             "rect": [-6341, 7659, -6059, 7841]},
             {"n": 28, "kind": "retail", "what": "The main drag, the national road east of the highway: the busiest businesses at the "
                                                "crossroads and at each mile road (gas, fast food, a hotel, car dealers), quieter stretches "
                                                "between (a bank, a grocery, a corner shop), the houses a block behind",
@@ -463,6 +463,10 @@ def main():
         for s_ in sorted(det["streets"], key=lambda t: t["kind"] not in ("alley", "works")):
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="butt"/>'
                        % (" ".join(xy(*q) for q in s_["line"]), "#e6e1d3" if s_["kind"] in ("alley", "works") else "#cdc7b8", s_["w"] * S))
+        for s_ in det["streets"]:                         # the roadway: what is left each side is pavement and verge
+            if s_.get("carriage"):
+                out.append('<polyline points="%s" fill="none" stroke="#a9a294" stroke-width="%.1f" stroke-linecap="butt"/>'
+                           % (" ".join(xy(*q) for q in s_["line"]), s_["carriage"] * S))
         if det.get("green"):
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.75"/>' % (" ".join(xy(*q) for q in det["green"]), COLOUR["park"]))
         for br in det.get("bridges", []):                 # a viaduct's ramps and deck, cased
@@ -697,6 +701,9 @@ def main():
             out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 2"/><text x="%.1f" y="%d" font-size="10">The subway: Mill Street under the second railroad</text>' % (lx, yy - 9, COLOUR["road"], lx + 22, yy))
             yy += 16
         yy += 4
+    if town.get("detail") and any(s_.get("carriage") for s_ in town["detail"]["streets"]):
+        out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="#cdc7b8"/><rect x="%.1f" y="%d" width="16" height="5" fill="#a9a294"/><text x="%.1f" y="%d" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>' % (lx, yy - 9, lx, yy - 6.5, lx + 22, yy))
+        yy += 18
     if town.get("marks"):
         out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c33b3b" stroke-width="4"/><text x="%.1f" y="%d" font-size="10">A level crossing: a train here stops the street</text>' % (lx, yy - 4, lx + 16, yy - 4, lx + 22, yy))
         yy += 20

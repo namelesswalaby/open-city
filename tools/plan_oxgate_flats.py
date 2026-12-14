@@ -301,6 +301,7 @@ def check(svg_path=None):
     houses = [b for b in B if b["use"] == "house"]
     lonely = [h for h in houses if min(D.poly_line_dist(h["poly"], p + [p[0]]) for p in L["parks"]) > 400]
     res("a park within 400 m of every house", houses and not lonely, "%d houses, %d further" % (len(houses), len(lonely)))
+    res("a pavement on both sides", *D.sidewalk_check(S))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -313,6 +314,7 @@ def check(svg_path=None):
 
 def town():
     L = layout()
+    D.dress(L["streets"])
     by = {}
     for b in L["buildings"] + L["lots"]:
         if b["label"]:

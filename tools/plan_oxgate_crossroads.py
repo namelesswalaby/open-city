@@ -225,6 +225,7 @@ def check(svg_path=None):
     cross = [[HWY_X, RAIL2[1][1]]]
     res("the highway's level crossing", town()["marks"] == cross and D.seg_dist([HWY_X, BOX[1]], [HWY_X, BOX[3]], RAIL2[0], RAIL2[2]) < 1,
         "the second railroad at z %d, as draft 6 marks it" % cross[0][1])
+    res("a pavement on both sides", *D.sidewalk_check(S))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -237,6 +238,7 @@ def check(svg_path=None):
 
 def town():
     L = layout()
+    D.dress(L["streets"])
     by = {}
     for b in L["buildings"] + L["lots"]:
         if b["label"]:
@@ -248,7 +250,7 @@ def town():
             p["circles"] = [[HWY_X, z, 16] for z in SIGNALS]
         proposed.append(p)
     return {
-        "title": "Oxgate's crossroads, detail drawing 6 (not signed off): the strip, the mall and the hospital",
+        "title": "Oxgate's crossroads, detail drawing 6 (signed off by walaby, 2026-12-14): the strip, the mall and the hospital",
         "box": BOX, "scale": 1.0, "lake": None, "plain": True,
         "detail": L, "proposed": proposed, "rails": [RAIL2],
         "marks": [[HWY_X, RAIL2[1][1]]],

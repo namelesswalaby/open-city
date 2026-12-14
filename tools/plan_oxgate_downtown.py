@@ -39,6 +39,34 @@ RAIL2 = [[-8500, 7450], [-8230, 7500], [-7780, 7540], [-7270, 7540], [-6700, 750
 MARKET = [[-7425, 7200], [-7737.5, 7575], [-8050, 7950]]  # farm_town_link's last stretch, as it is on the map
 
 
+# A street's cross-section by its width, building line to building line: (roadway, pavement each side, verge each
+# side), metres. The roadway holds the lanes and the parked cars; the verge is the tree lawn or, on Main, the
+# pavement's furnishing strip. WALK_MIN is the least clear pavement: 1.5 m (5 ft), room for two wheelchairs to pass.
+SECTIONS = {40: (27.0, 2.5, 4.0),       # the highway: four 3.5 m lanes, a 5 m median, two 4 m shoulders
+            24: (12.0, 4.0, 2.0),       # Main: two 3.5 m lanes, parking both sides
+            20: (11.0, 2.5, 2.0),       # Water Street
+            18: (11.0, 2.0, 1.5)}       # every other street: two 3 m lanes, parking both sides
+WALK_MIN = 1.5
+
+
+def dress(streets):
+    """Give every public street its roadway width, for the drawing."""
+    for s in streets:
+        if s["kind"] in ("street", "existing") and s["w"] in SECTIONS:
+            s["carriage"] = SECTIONS[s["w"]][0]
+    return streets
+
+
+def sidewalk_check(streets):
+    """(good, why): every public street has a cross-section that fills its width, with a pavement on both sides."""
+    public = [s for s in streets if s["kind"] in ("street", "existing")]
+    none = sorted(set(s["name"] or "unnamed" for s in public if s["w"] not in SECTIONS))
+    wrong = [w for w, (road, walk, verge) in SECTIONS.items() if abs(road + 2 * walk + 2 * verge - w) > 0.01 or walk < WALK_MIN]
+    least = min(SECTIONS[s["w"]][1] for s in public if s["w"] in SECTIONS) if public else 0
+    return (not none and not wrong and bool(public),
+            "%d public streets, the narrowest pavement %.1f m%s" % (len(public), least, (": no section for %s" % none[:3]) if none else ""))
+
+
 def street_list():
     """Every street, alley and road as {name, line, w, kind}."""
     s = [{"name": "Water Street", "line": [[-8050, 7300], [-8050, 8340]], "w": W_WATER, "kind": "existing"},
@@ -446,6 +474,7 @@ def check(svg_path=None):
     new = [mk_[2] for mk_ in marks if not any(abs(mk_[0] - d[0]) < 2 and abs(mk_[1] - d[1]) < 2 for d in draft6)]
     print("  (crossings not in draft 6: %s)" % (", ".join(new) or "none"))
     # 9. The drawing: every number on the map and in the legend, in order.
+    res("a pavement on both sides", *sidewalk_check(S))
     if svg_path and os.path.exists(svg_path):
         import re
         txt = open(svg_path, encoding="utf-8").read()
@@ -482,6 +511,7 @@ def level_crossings():
 def town():
     """The drawing's entry for tools/make_town_plan.py."""
     L = layout()
+    dress(L["streets"])
     by_label = {}
     for b in L["buildings"]:
         if b["label"]:

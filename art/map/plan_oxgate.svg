@@ -363,7 +363,7 @@
 <circle cx="568.2" cy="622.3" r="9" fill="#d6b23a"/><text x="568.2" y="626.3" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">21</text>
 <rect x="699.3" y="391.5" width="30.4" height="190.0" fill="#c0703a" fill-opacity="0.55" stroke="#c0703a" stroke-width="1.5"/>
 <rect x="699.3" y="638.5" width="30.4" height="228.0" fill="#c0703a" fill-opacity="0.55" stroke="#c0703a" stroke-width="1.5"/>
-<rect x="733.5" y="627.1" width="76.0" height="53.2" fill="#c0703a" fill-opacity="0.55" stroke="#c0703a" stroke-width="1.5"/>
+<rect x="735.2" y="630.7" width="72.6" height="72.6" fill="#c0703a" fill-opacity="0.55" stroke="#c0703a" stroke-width="1.5"/>
 <circle cx="701.3" cy="383.5" r="9" fill="#c0703a"/><text x="701.3" y="387.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">22</text>
 <rect x="526.4" y="687.7" width="34.4" height="53.6" fill="#4a4a4a" fill-opacity="0.35" stroke="#4a4a4a" stroke-width="2"/>
 <circle cx="530.4" cy="697.7" r="9" fill="#4a4a4a"/><text x="530.4" y="701.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">23</text>
@@ -394,8 +394,8 @@
 <rect x="1218.0" y="866.5" width="24.7" height="28.5" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
 <rect x="986.2" y="211.0" width="22.8" height="28.5" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
 <circle cx="585.4" cy="269.5" r="9" fill="#8e5a9b"/><text x="585.4" y="273.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">26</text>
-<rect x="733.5" y="543.5" width="57.0" height="47.5" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
-<circle cx="737.5" cy="553.5" r="9" fill="#8e5a9b"/><text x="737.5" y="557.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">27</text>
+<rect x="735.2" y="554.7" width="53.6" height="34.6" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
+<circle cx="739.2" cy="564.7" r="9" fill="#8e5a9b"/><text x="739.2" y="568.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">27</text>
 <rect x="813.3" y="596.7" width="509.2" height="26.6" fill="#c0703a" fill-opacity="0.35" stroke="#c0703a" stroke-width="2"/>
 <circle cx="817.3" cy="606.7" r="9" fill="#c0703a"/><text x="817.3" y="610.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">28</text>
 <circle cx="714.5" cy="610.0" r="8.6" fill="none" stroke="#c33b3b" stroke-width="3"/>

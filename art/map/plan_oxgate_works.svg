@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1144" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1162" font-family="sans-serif">
 <rect width="100%" height="100%" fill="#f4f1e8"/>
 <clipPath id="frame"><rect x="40" y="40" width="1180.0" height="720.0"/></clipPath><g clip-path="url(#frame)">
 <line x1="0.0" y1="40" x2="0.0" y2="760.0" stroke="#e2ddcd" stroke-width="0.6"/>
@@ -34,6 +34,11 @@
 <polyline points="950.0,40.0 950.0,760.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
 <polyline points="350.0,190.0 1220.0,190.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
 <polyline points="350.0,790.0 1070.0,790.0" fill="none" stroke="#cdc7b8" stroke-width="18.0" stroke-linecap="butt"/>
+<polyline points="350.0,40.0 350.0,760.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="1225.0,40.0 662.5,715.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="950.0,40.0 950.0,760.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="350.0,190.0 1220.0,190.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
+<polyline points="350.0,790.0 1070.0,790.0" fill="none" stroke="#a9a294" stroke-width="11.0" stroke-linecap="butt"/>
 <polygon points="410.0,383.1 410.0,531.5 360.0,531.5 360.0,383.1" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="1008.0,440.0 1008.0,505.0 959.0,505.0 959.0,440.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
 <polygon points="1100.0,389.0 1100.0,505.0 1020.0,505.0 1020.0,389.0" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>
@@ -177,8 +182,9 @@
 <rect x="1240.0" y="977" width="16" height="10" fill="#5b6fae" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/><text x="1262.0" y="986" font-size="10">church</text>
 <rect x="1240.0" y="993" width="16" height="10" fill="url(#hatch)" stroke="#9a9a9a"/><text x="1262.0" y="1002" font-size="10">parking, truck court, car lot</text>
 <rect x="1240.0" y="1009" width="16" height="10" fill="none" stroke="#c33b3b" stroke-width="2" stroke-dasharray="4 2"/><text x="1262.0" y="1018" font-size="10">The subway: Mill Street under the second railroad</text>
-<line x1="1240.0" y1="1034" x2="1256.0" y2="1034" stroke="#c33b3b" stroke-width="4"/><text x="1262.0" y="1038" font-size="10">A level crossing: a train here stops the street</text>
-<text x="1240.0" y="1068" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(1240.0,1086)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="1266.0" y="1089" font-size="10">road (grey)</text>
-<g transform="translate(1240.0,1104)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="1266.0" y="1107" font-size="10">the river's proposed course, 180 m wide</text>
+<rect x="1240.0" y="1029" width="16" height="10" fill="#cdc7b8"/><rect x="1240.0" y="1031" width="16" height="5" fill="#a9a294"/><text x="1262.0" y="1038" font-size="10">A street: the roadway (dark), a pavement each side (light)</text>
+<line x1="1240.0" y1="1052" x2="1256.0" y2="1052" stroke="#c33b3b" stroke-width="4"/><text x="1262.0" y="1056" font-size="10">A level crossing: a train here stops the street</text>
+<text x="1240.0" y="1086" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(1240.0,1104)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="1266.0" y="1107" font-size="10">road (grey)</text>
+<g transform="translate(1240.0,1122)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="1266.0" y="1125" font-size="10">the river's proposed course, 180 m wide</text>
 </svg>
