@@ -1,3 +1,4 @@
 # Gemini's Blender models log
 
 - `downtime` (`mods/base/models/downtime.glb`, `0.74 × 0.72 × 1.59 m`, 2312 tris, 26 parts): Downtime, the bolted five-foot steel flood-relay and Claude Radio music cabinet with 24 individually named light parts (pass 1 hid `solid-colonly` from preview renders so the collider stopped occluding the front bays; pass 2 brightened `steel_body` to `#606c76` and added the rear asset plate). Next: `art/kit_farmhouse.py`.
+- `kit_farmhouse` (`mods/base/models/kit_farmhouse.glb`, `10.9 × 14.6 × 11.1 m`, 8676 tris): Midwest kit two-storey white clapboard farmhouse with full standing-seam front porch, green shutters, brick foundation/chimney, rear mudroom ell, and walk-in front/back doorways (pass 2 broke clapboard lines cleanly at openings, added recessed gables with overhanging roof planes and attic vents, and lowered the rear ell shed roof clear of the upper back window). Next: `art/kit_gambrel_barn.py`.

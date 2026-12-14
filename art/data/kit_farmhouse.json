@@ -1,0 +1,75 @@
+{
+  "model": "kit_farmhouse",
+  "file": "mods/base/models/kit_farmhouse.glb",
+  "bytes": 479768,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.11,
+  "triangles": 8676,
+  "size_m": [
+    10.94,
+    14.57,
+    11.15
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "clap_line",
+    "clapboard",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "porch_deck",
+    "roof",
+    "roof_metal",
+    "shutter",
+    "trim"
+  ],
+  "notes": "Midwest kit two-storey white clapboard farmhouse (10.0 x 7.6 m main shell, eaves 5.95 m, gable ridge 9.10 m, full 2.4 m front porch with steps, 4.4 x 2.6 m rear mudroom ell). Walk-in front (1.15 x 2.25 m) and back (1.05 x 2.15 m) doorways; raised on a 0.45 m brick foundation (-0.50 m below grade). Front faces +Z; zero on ground at main shell centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_farmhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7260,
+      "roles": [
+        "brick",
+        "floor",
+        "clapboard",
+        "glass",
+        "trim",
+        "shutter",
+        "dark",
+        "clap_line",
+        "plaster",
+        "door",
+        "roof",
+        "brick_dark",
+        "porch_deck",
+        "roof_metal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1416,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
