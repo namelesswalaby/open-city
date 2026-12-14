@@ -294,7 +294,8 @@ func circuit_of(line: Dictionary) -> Dictionary:
 	c["asked_n"] = c["n"]
 	var keep := float(form.get("keep_apart", 80.0))
 	circuits[str(line["name"])] = c          # (train_at reads the table from here)
-	while int(c["n"]) > 1 and closest_on_time(str(line["name"]), c) < keep:
+	# (item 482: the scan stops at the first gap below `keep`: a rejected count needs no minimum.)
+	while int(c["n"]) > 1 and closest_on_time(str(line["name"]), c, keep) < keep:
 		c["n"] = int(c["n"]) - 1
 		c["headway"] = t / float(c["n"])
 	return c
@@ -304,7 +305,9 @@ func circuit_of(line: Dictionary) -> Dictionary:
 ## train on time (looked at every 0.5 s; the trains are alike, so a train against the one and the two
 ## ahead of it is all of them): round the circuit, and on the track it will be on (item 206: at each
 ## end the train coming in crosses onto the track the one going out is still on).
-func closest_on_time(name: String, c: Dictionary) -> float:
+## `stop_below`: give up at the first gap strictly below it (the value returned is then that gap, not the
+## minimum); the default scans the whole circuit and returns the true minimum.
+func closest_on_time(name: String, c: Dictionary, stop_below: float = -INF) -> float:
 	if int(c["n"]) < 2:
 		return INF
 	var span := float(c["a1"]) - float(c["a0"])
@@ -321,6 +324,8 @@ func closest_on_time(name: String, c: Dictionary) -> float:
 			worst = minf(worst, _clear_between(c, follow, lead, keep))
 			if int(c["n"]) > 2:
 				worst = minf(worst, _clear_between(c, train_at(name, 2, t, 0.0), lead, keep))
+		if worst < stop_below:
+			return worst
 		t += 0.5
 	return worst
 
@@ -602,7 +607,9 @@ func _physics_process(delta: float) -> void:
 			return
 		lines = ways.lines
 		for name: String in lines.rides:          # (a ride: one line, or lines that carry on from each other, L10)
+			var t0 := Time.get_ticks_usec()
 			circuits[name] = circuit_of(lines.rides[name])
+			print("TRAINS circuit ", name, " n=", circuits[name]["n"], " built in ", (Time.get_ticks_usec() - t0) / 1000, " ms")
 			_make_boards(name)
 	if not multiplayer.is_server() and not clock_known():
 		return

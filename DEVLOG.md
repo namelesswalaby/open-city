@@ -68056,6 +68056,18 @@ The two unclaimed items move from 483 and 484 to 490 and 491 to avoid reusing hi
 Item 492 asks the builder to verify delivery to the existing lead chat after actual completed work.
 This is a queue change only. No notification service was installed.
 
+## Iteration 670 (2026-12-14 08:13): the regional timetable's rejected counts stop at the first gap under the minimum (item 482)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `circuit_of` (`core/trains.gd`) tries fewer trains until the closest pair on time is at least `keep_apart`. It scanned the whole circuit for every rejected count to get a minimum it then only compared with `keep`. `closest_on_time` now takes an optional `stop_below`, and `circuit_of` passes `keep`: the scan returns at the first gap strictly below it. The default (`-INF`) scans everything and returns the true minimum, so other callers are unchanged. No route changes. The first tick also prints `TRAINS circuit <name> n=N built in X ms`.
+
+**Verified.** Cost to build the region's `ditch_line` circuit, one run each on this Mac: 316 ms before, 83 ms after. Counts are the same: `ditch_line` n=15, `megacorp_wendwater` n=1 (host and guest run the same function on the same map). `trains` PASS at 150 ms lag; `train_apart` PASS, and `--break=train_apart` (the round fault) FAILS as it should.
+
+**Not verified.** The sweep's `trains` red did not reproduce here: it passed before and after the change. So the discrepancy (a slow machine's first tick overrunning the 150 ms lag budget, apart from the join stall) is only reduced by the cost cut above, not shown mended on the sweep machine. The `load` check fails on this Mac before and after my change, on an unimported `damhead_boathouse.glb` (stale import cache), not this item.
+
+**Backlog.** The next sweep run decides whether `trains` is green; if still red, the join stall is the cause to chase.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
