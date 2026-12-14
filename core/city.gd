@@ -237,6 +237,7 @@ var fault_supply := false       # tools/ahead.gd --ahead-fault=supply: the feed 
 var _supply_clock := -1.0
 var _supply_busy := false
 var _work_loads := 0
+var trim_until := 0.0            # (item 495) seconds on the clock until which refresh() takes down squares past the discs' reach, not past the keep margin: set when a guest leaves
 var reach_cap := 0.0             # the self-correcting cap on every anchor's reach (0 = not set yet: the view)
 var _movers: Dictionary = {}     # an anchor's key -> {"at", "vel", "t"}: where it was, its smoothed speed (see _anchor_list)
 var _waiting_since: Dictionary = {}   # a square inside half its anchor's reach, still waiting -> when it began to wait
@@ -1294,6 +1295,10 @@ func reset_reach() -> void:
 
 ## A player was put somewhere (player.teleport, item 436): their speed on the map starts
 ## again from 0 there, so the jump is not read as speed and the disc not centred past them.
+func note_guest_left() -> void:
+	trim_until = Time.get_ticks_msec() / 1000.0 + 2.0
+
+
 func note_teleport(who: Node3D) -> void:
 	if who == null or fault_teleport_lead:
 		return
@@ -1403,6 +1408,7 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 	var wanted: Array = []           # far shells waiting to be built: [order, cell]
 	var waking: Array = []           # built blocks waiting to be brought to life: [distance, cell]
 	var now := Time.get_ticks_msec() / 1000.0
+	var trim_band: bool = now < trim_until
 	var late_now := {}
 	# Which squares to look at: those within reach of a disc, and those with something
 	# standing on them (which may have been left behind). Never the whole map: it may be
@@ -1474,8 +1480,8 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 				if bake_ahead != null and bake_ahead.mine == k and bake_ahead.stage == "idle" and bake_ahead.can_idle(shells):
 					continue
 				_drop_build(k)
-		elif past > SHELL_KEEP:
-			_unload(k)
+		elif past > (0.0 if trim_band else SHELL_KEEP):
+			_unload(k)               # (item 495: for a moment after a guest leaves, the keep margin is not kept: what only its disc built goes, not left half a SHELL_KEEP round the others)
 		var dl := d if grounded.size() == anchors.size() else _distance_to_cell(k, grounded)
 		if cell["root"] != null:
 			if host and not cell["live"] and (dl <= LIVE_WITHIN or (cell.has("waking") and dl <= SLEEP_BEYOND)):

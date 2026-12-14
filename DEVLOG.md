@@ -68135,6 +68135,16 @@ Queue maintenance only. No build verdict.
 - Joining still sends no version: a pinned guest and an unpinned host on different builds are told nothing (the review's finding 1, second half). Pinning everyone is the answer for Friday; a check at the join is a Mac item, not queued.
 
 **Backlog.** Item 501 stays for the real candidate: one command once walaby names the commit. Item 502, the card for joining, is next on the PC.
+## Iteration 675 (2026-12-14 12:24): squares only a guest's disc built go when it leaves (item 495)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `churn` M read 0.75 extra built squares per departure. Isolated squares (five in one run: (-5,-10), (-6,-6), (-5,-2), (11,-2), (-4,0)) appeared in the readings and stayed. A guest's disc builds squares near the host's; once it leaves, the ones past the host's reach but inside the `SHELL_KEEP` margin were kept for good, because the margin counts them as the host's. Whether they land inside M's readings depends on the guests' spawn spots and timing, so the measure swung between 0.00 and 0.83. `City.note_guest_left()` (called from `main._on_peer_disconnected`) now makes `refresh()` take down squares past the discs' reach, not past the margin, for 2 s after a guest goes. The margin is untouched at all other times, and active players' squares are never past their own reach, so they are kept. `tools/churn.gd` prints a "squares since the last reading" line (said only, not judged; the check itself is unchanged).
+
+**Verified.** `load` PASS. `churn` (12 guests, 300 s, K passing, M unchanged): after the change PASS three times in a row (M 0.00 squares each time; outside nodes 2.85 and 7.60 on two of them, the third not noted). Before it, M failed once on both (0.83 squares, 18.26 outside nodes) and once on outside nodes only (11.45, squares 0.00). No `--break` was made for the margin; the runs before the fix are the evidence. A theory that rule 3 had cut the discs was tried and dropped: the cap read 800 of 800 at every reading.
+
+**Not verified.** The outside-node figure is mostly gore bodies (`@RigidBody3D` +45 to +93 between readings, from the kill-type leavers) and swings from about 2 to 18 on this machine run to run; this item does not change it and 7.6 in the last run is close to the limit of 10. `churn` S (stall under 250 ms around a join or leave) failed on 2 of the first 4 runs here (1047 ms, 394 ms): a slow machine with 12 game copies, not touched. Not tried: a guest standing in the host's margin while another leaves.
+
+**Backlog.** If the outside nodes keep failing M, a fade-out for severed pieces left by a guest that has gone is the next place to look.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"

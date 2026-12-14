@@ -2039,6 +2039,7 @@ func _on_peer_disconnected(id: int) -> void:
 		p.queue_free()
 	world_save.left(id)
 	_spawned_left(id)
+	city.note_guest_left()          # (item 495: the squares only its disc built go, not kept in the margin)
 	Hooks.emit("player_left", {"id": id})
 	if Net.hole("left"):          # (tools/churn.gd --churn-break=left: the leaver's things not let go, the check must FAIL)
 		return

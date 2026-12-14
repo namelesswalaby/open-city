@@ -69,6 +69,7 @@ var said: Dictionary = {}             # "n/step" -> report
 var left_at: Dictionary = {}          # peer -> ticks ms when the host saw it go
 var gone: Array = []
 var slots: Array = []                 # bake slots in use
+var _last_keys := {}
 var samples: Array = []               # [leavers, nodes, objects, resources, static MB, nodes outside the built squares, built squares]
 var joined_secs: Array = []
 var gone_secs: Dictionary = {"clean": [], "kill": [], "door": []}
@@ -611,6 +612,22 @@ func _sample(leavers: int) -> void:
 	row.append(row[1] - _count(main.world))     # (World holds the built squares and nothing else: its children are all Cell*; the squares' roots alone leave out some of their nodes)
 	row.append(built)
 	samples.append(row)
+	var keys_now := {}
+	for k in main.city.cells:
+		var rt = main.city.cells[k].get("root")
+		if rt != null and is_instance_valid(rt):
+			keys_now[k] = true
+	var added: Array = []
+	for k in keys_now:
+		if not _last_keys.has(k):
+			added.append(k)
+	var removed: Array = []
+	for k in _last_keys:
+		if not keys_now.has(k):
+			removed.append(k)
+	if not _last_keys.is_empty():
+		print("CHURN MEM squares since the last reading: +%d %s, -%d %s; anchors %s" % [added.size(), added.slice(0, 12), removed.size(), removed.slice(0, 12), main.city._anchor_list().map(func(a): return a[0])])
+	_last_keys = keys_now
 	var parts := _parts()
 	var grew: Array = []
 	for k in parts:
