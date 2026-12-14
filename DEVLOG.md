@@ -68211,6 +68211,17 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Iteration 682 (2026-12-14 13:22): what you carry is lost when you are caught or killed; the bank keeps the rest (item 497)
+*Written by Claudia, on the Mac.*
+
+**What changed.** New `core/purse_loss.gd` (the node "PurseLoss" on every machine; the host decides). With the Money rule on, `player_killed` now calls `bank.died("peer N")`, which `core/bank.gd` had documented and nothing called: money.json's `death.drops` (0.25) of the purse lies as a bundle of cash where the player's feet were, and any living player who comes within `dropped.reach` (1.6 m) after `dropped.settle` (1 s) picks it all up. `player_busted` calls the new `bank.busted()`: bank.json's `arrest.takes` (1.0, all of it) goes to `arrest.to` ("police"). The account is touched by neither. The player is told in one line each time (bank.json `words`: "You died: $30 of your purse lies where you fell. The bank still holds your $80.", "Arrested: ...", "Picked up ..."). The host shares the piles (`Net.shared["cash_lying"]`, drawn on every machine as a small box of bank.json's `dropped.size` and `colour`) and every player's purse and account (`Net.shared["purses"]`). `mods/base/economy/README.md` lists the new keys. Nothing in the wanted ladder or the court changed.
+
+**Verified.** `load` PASS (fixed=311). New check `purseloss` (`tools/purse_loss.gd`, `--purseloss`, host and guest, in `tools/sweep.json`) PASS: the guest banks 80 of 200 and is killed: account 80, purse 120 to 90, a pile of 30 where they fell; the host walks over it, its purse 50 to 80, the pile gone; the guest is arrested: account 80, purse 90 to 0, the police 0 to 90; with the Money rule off a death and an arrest move nothing and lay nothing. On the guest: told once on dying and once on the arrest, the pile drawn and then taken away, its shared purse and account the host's. With `--purseloss-break=calls` (the calls taken out) it FAILs four ways. `bank` and `court` PASS unchanged. The first run found `main.ground()` putting the pile on a roof 6.6 m above the player at the spawn: it now lies where their feet were.
+
+**Not verified.** The look of the bundle (a plain green box; a Blender model is the PC's if wanted). Piles are not kept in the world file: their money is (as `cash:died_N` stores), so after a reload a pile's cash is counted but not on the ground. A death in a car or in water lays the pile where the body was, which may be under water. No HUD line shows the purse yet: it is shared for one to read.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

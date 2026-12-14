@@ -57,6 +57,15 @@ The trade names are those of `hours/shops.json`, which says when each opens and 
 | `alarm` | record | {} | the silent alarm |
 | `alarm.level` | stars | 4 | the wanted level the silent alarm calls the police at (a hold-up, a drill, a blast) |
 | `alarm.silent` | yes/no | true | the alarm rings at the police, not in the hall |
+| `arrest` | record | {} | what an arrest costs (core/purse_loss.gd; the bank account is kept) |
+| `arrest.takes` | share | 1.0 | the share of the purse the police take on an arrest |
+| `arrest.to` | text | "police" | the store it goes to |
+| `dropped` | record | {} | cash lying where a player died, picked up by anybody who walks over it |
+| `dropped.reach` | metres | 1.6 | how near a player must come to pick it up |
+| `dropped.settle` | seconds | 1.0 | how long it lies before it can be picked up |
+| `dropped.size` | metres [x, y, z] | [0.32, 0.08, 0.2] | the bundle's size |
+| `dropped.colour` | colour | "#3f8f46" | the bundle's colour |
+| `words` | record | {} | the line on the player's screen: `died` and `busted` ({lost}, {account}), `picked` ({amount}) |
 | `vans` | list | [] | the armoured vans, one record each |
 | `id` | text | "" | a van's name |
 | `stops` | list of trades | [] | the trades whose tills it collects on its round |
