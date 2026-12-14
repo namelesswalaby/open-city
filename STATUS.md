@@ -1,8 +1,8 @@
-Written 2026-12-14 14:45 by `tools/manage.py` from `origin/main` (efbe163), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 14:49 by `tools/manage.py` from `origin/main` (51389fc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 14:45
+ROUNDS: 1 at 2026-12-14 14:49
 - **39 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Iteration 672 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -57,8 +57,8 @@ ROUNDS: 1 at 2026-12-14 14:45
 ## Who is doing what
 
 - **Mac** · Bea · The Planetary Directorate is renamed the Stewardship; its AI is the Ledger (walaby, 2026-12-14: the ... · since 14:37
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3474 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6979 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3478 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6983 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -89,7 +89,7 @@ ROUNDS: 1 at 2026-12-14 14:45
 - The sweep: `cost_tour` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. a line it must not print: COST_TOUR: FAIL (slower than the build before: pickup 18.81 -> 21.87 ms a frame, +16% against build 48416465)
 - The sweep: `fare_gates` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. 0 lines match ^FARE_GATES: PASS, 1 wanted; FARE_GATES: FAIL (megacorp_tower_north stairs)
 - The sweep: `station` went red at Iteration 672 (c7717c3), failing twice; it last passed at 4841646, so the cause is in 4841646..c7717c3. 0 lines match ^STATION: PASS, 1 wanted; STATION: FAIL: stood; signs
-- Reds and their age (43; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `weathers_grip` 3 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 20 h, `churn` 3 h, `dry` 3 h, `guestsees` 3 h, `homes_py` 3 h, `homes_selftest` 3 h, `homes_walk` 3 h, `keptback_stale` 3 h, `mod_docs` 3 h, `sounds` 3 h, `together_guest` 3 h, `trylist` 3 h, `walkabout` 3 h, `walknet_region` 3 h, `cost_tour` 25 min, `fare_gates` 25 min, `station` 25 min
+- Reds and their age (43; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `weathers_grip` 3 days, `cartable` 2 days, `contributing` 2 days, `robots` 2 days, `tighten` 2 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `land` 20 h, `churn` 4 h, `dry` 4 h, `guestsees` 4 h, `homes_py` 4 h, `homes_selftest` 4 h, `homes_walk` 4 h, `keptback_stale` 4 h, `mod_docs` 4 h, `sounds` 4 h, `together_guest` 4 h, `trylist` 4 h, `walkabout` 4 h, `walknet_region` 4 h, `cost_tour` 29 min, `fare_gates` 29 min, `station` 29 min
 
 ## In hand
 
@@ -97,6 +97,7 @@ ROUNDS: 1 at 2026-12-14 14:45
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:47 · Iteration 685: the Planetary Directorate is the Stewardship, its AI the Ledger (item 508) · the Mac (builder)
 - 13:57 · Iteration 684: ahead's A7 cost red is machine noise, not a fault to mend (item 505) · the Mac (builder, the sweep covers it)
 - 13:29 · Iteration 683 (2026-12-14 13:28): an earthwork beside a structure is "works", with rules o · the Mac (builder)
 - 13:22 · Iteration 682 (2026-12-14 13:22): what you carry is lost when you are caught or killed; th · the Mac (builder)
@@ -122,30 +123,30 @@ ROUNDS: 1 at 2026-12-14 14:45
 ## Cost today (list price)
 
 - Bea (opus, mac): $2.56
-- Bea (sonnet, mac): $4.87
-- In all: $7.43, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $5.08
+- In all: $7.65, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 33.0% used (last reading 2026-12-14 13:29); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 3.2% ($7.43); rate 0.483% a dollar, measured from 15 readings.
+- Weekly, all models: about 33.0% used (last reading 2026-12-14 14:47); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 3.2% ($7.65); rate 0.465% a dollar, measured from 16 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Pace, all models: 33.0% of the week spent at 23.7% of it gone; at this pace the week ends at 43%.
 - Pace, Fable: 0.0% of the week spent at 23.7% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 13:29", "rate": 0.4832, "share": 11.78, "source": "measured from 15 readings", "spent": 3.18, "start_week": 29.82, "usd_today": 7.43, "week": 33.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 14:47", "rate": 0.4654, "share": 11.78, "source": "measured from 16 readings", "spent": 3.17, "start_week": 29.83, "usd_today": 7.65, "week": 33.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:44)
+## Process (today since 00:00, measured to the newest commit, 14:47)
 
-- **Mac**: 121 min idle with an item it may take in the queue, of 885 min watched (longest 103 min, from 09:09); 665 min idle in all
+- **Mac**: 121 min idle with an item it may take in the queue, of 888 min watched (longest 103 min, from 09:09); 665 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 20 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 21 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 187 min unclaimed, **188 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 190 min unclaimed, **191 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
 
-Sessions that ended without a landed entry (15 of 15 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (16 of 16 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -162,10 +163,11 @@ Sessions that ended without a landed entry (15 of 15 builder and architect sessi
 - Mac, 12:57-13:15, builder: (play fault: the host's step downtown) Every train looks for obstacles every ...
 - Mac, 13:16-13:23, builder: (new: held by the stage lock until the reds above are done or walaby lifts it) ...
 - Mac, 13:25-13:29, builder: (red, the Mac's checking tools) `check_earth` knows only pits; Damhead's ...
+- Mac, 14:37-14:47, builder: The Planetary Directorate is renamed the Stewardship; its AI is the Ledger
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $7.43 over 15 landed Iteration entries: $0.50 each, of which builders and architects $0.50 each
+- The Mac: $7.65 over 16 landed Iteration entries: $0.48 each, of which builders and architects $0.48 each
 - The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
