@@ -69,4 +69,37 @@ Trial diff
              changes += 1
 ```
 
-Next — red_sluice.md.
+## Sweep update at c7717c3c
+
+## Flaky · c7717c3c
+
+At 48416465 the recorded verdict was PASS. The next sweep covered idle bake work (b4ece29e) and bus behaviour (c7717c3c). Expected `^PORTLESSONS SOUND: PASS`. First run 48 s, repeat 50 s. Neither run isolates a particular commit.
+
+```text
+PORTLESSONS FAIL: R1 the radio (example:open_frequency) played 20 s straight on: 0 moves back onto the broadcast, its place in the track off the clock by at most 30.35 s, 2 new tracks
+PORTLESSONS SOUND: PASS
+```
+
+Replay from a diagnostic clone with a 299 s process-group deadline. The times above are archived sweep times.
+
+```sh
+godot --headless --path "$PWD" -- --port=26861 --host --portlessons=sound
+```
+
+## Diagnosis
+
+R1 recorded zero seeks and two transitions. tools/port_lessons.gd:486–501 feeds two different measures into worst. During a change it uses absolute playback position above 1.5 s. Otherwise it measures deviation from elapsed time. The 30.35 s maximum therefore cannot identify drift by itself. Capture the index, playback and broadcast positions on each transition. Keep the original 0.3 s criterion. The paired output did not capture which branch set the maximum.
+
+Proposed diagnostic only. Source anchor verified at 94ef9943. The diagnostic has not been run. The paired outputs are from the archived sweep logs and their again directory.
+
+## Builder proposal
+
+```diff
+--- a/tools/port_lessons.gd
++++ b/tools/port_lessons.gd
+@@ 488 @@
+         if new_track or pos < last_pos - 5.0:
++            print("R1 change ", last_on.get("index"), " to ", on.get("index"), " playback ", pos, " expected ", on.get("at"))
+```
+
+Next item is `quarry_station`.
