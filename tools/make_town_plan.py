@@ -411,6 +411,8 @@ def main():
         yy += 18
         out.append('<g transform="translate(%.1f,%d)">%s</g><text x="%.1f" y="%d" font-size="10">%s</text>' % (lx, yy, sw, lx + 26, yy + 3, txt))
     out.append("</svg>")
+    tall = max(H + 2 * PAD + 30, yy + 40)               # the page grows to fit the legend
+    out[0] = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" font-family="sans-serif">' % (W + 2 * PAD + LEG, tall)
     path = os.path.join(ROOT, "art", "map", "plan_%s.svg" % name)
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("PLAN: wrote %s (%d proposed items)" % (os.path.relpath(path, ROOT), len(town["proposed"])))

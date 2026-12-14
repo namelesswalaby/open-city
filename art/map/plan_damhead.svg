@@ -471,7 +471,7 @@
 <rect x="1116.0" y="640.0" width="32.0" height="32.0" fill="#4f9a4f" fill-opacity="0.7"/>
 <rect x="1060.0" y="580.0" width="112.0" height="160.0" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
 <circle cx="1064.0" cy="590.0" r="9" fill="#8e5a9b"/><text x="1064.0" y="594.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-<polyline points="1140.0,920.0 1140.0,580.0 1080.0,440.0 1024.0,380.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4"/>
+<polyline points="1140.0,920.0 1140.0,580.0 1080.0,440.0 1024.0,380.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="1146.0" cy="920.0" r="9" fill="#7a7a2a"/><text x="1146.0" y="924.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
 <rect x="960.0" y="300.0" width="100.0" height="100.0" fill="#2f8fb5" fill-opacity="0.35" stroke="#2f8fb5" stroke-width="2"/>
 <circle cx="964.0" cy="310.0" r="9" fill="#2f8fb5"/><text x="964.0" y="314.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
