@@ -57,7 +57,7 @@ AREA = {
 TOWNS = {
     "damhead_area": AREA,
     "oxgate_move": {
-        "title": "Oxgate moved to the south-west corner: what it would look like (a sketch for walaby, nothing decided)",
+        "title": "Oxgate in the south-west corner (walaby agreed the move, 2026-12-14; the town's own plan is still to redraw)",
         "box": [-10000, -4200, 4200, 10400],
         "scale": 0.062,
         "lake": None,
@@ -71,24 +71,25 @@ TOWNS = {
                                             "country, then turns south past Oxgate and off the map",
              "line": [[-1000, 3900], [-1700, 4700], [-3000, 5150], [-4800, 5300], [-6600, 5350], [-7500, 5700], [-7850, 6500],
                       [-7968, 7950], [-8100, 9000], [-8400, 10400]], "band": 180, "label_at": [-4800, 5300]},
-            {"n": 4, "kind": "homes", "what": "Oxgate, draft 5's town moved 6.4 km west on the same mile roads: the body of houses between "
-                                             "the river and the highway, the east side beyond it",
-             "rects": [[-7460, 5650, -6480, 9950], [-5750, 5650, -3250, 9950]]},
+            {"n": 4, "kind": "homes", "what": "Oxgate, draft 5's town moved 6.4 km west on the same mile roads: houses from the river to "
+                                             "the highway, and the east side straight across it; farmland from the town to the map's edge",
+             "rects": [[-7460, 5650, -6500, 9950], [-6400, 5650, -3250, 9950]]},
             {"n": 5, "kind": "civic", "what": "Downtown on the river's east bank, where the national road (a mile road already there) "
                                              "crosses it",
              "rect": [-7740, 7650, -7250, 8250]},
             {"n": 6, "kind": "farm", "what": "The two Beepis works, on the river and the rail north and south of downtown",
              "rects": [[-7660, 7050, -7250, 7520], [-7840, 8330, -7500, 8750]]},
-            {"n": 7, "kind": "road", "what": "A new four-lane state highway in the interstate's place: south from the east-west interstate, "
-                                            "through Oxgate, off the map. The strip, the hospital and the main drag hang off it as before",
-             "line": [[-6058, 370], [-6058, 10400]], "band": 60, "label_at": [-6058, 3000]},
+            {"n": 7, "kind": "road", "what": "The highway: the mile road already there (col_-4_2), which has its own exit on the east-west "
+                                            "interstate, made four lanes. Free-flowing from the exit to the town's edge, then signals "
+                                            "and the strip through town, crossing the national road by downtown",
+             "line": [[-6450, 465], [-6450, 10400]], "band": 60, "label_at": [-6450, 3000]},
             {"n": 8, "kind": "road", "what": "The national road east to the capital's interstate: the mile road, its 3.2 km gap filled",
              "line": [[-3250, 7950], [342, 7950]], "label_at": [-1500, 7950]},
             {"n": 9, "kind": "rail", "what": "The first railroad: out of the capital, on a diagonal through town, off the map to the south",
              "line": [[-2300, 2600], [-4500, 5000], [-6420, 6600], [-7250, 7450], [-7358, 7950], [-7450, 8300], [-7650, 8800],
                       [-7900, 10400]], "label_at": [-4500, 5000]},
             {"n": 10, "kind": "rail", "what": "The second railroad, east to west, crossing the first at the station",
-             "line": [[-10000, 7250], [-8300, 7480], [-7270, 7540], [-6058, 7400], [-3250, 7300], [342, 7200]], "label_at": [-4700, 7350]},
+             "line": [[-10000, 7250], [-8300, 7480], [-7270, 7540], [-6450, 7450], [-3250, 7300], [342, 7200]], "label_at": [-4700, 7350]},
             {"n": 11, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard): the north side's oldest corner",
              "rect": [-7050, 6550, -6650, 6950]},
             {"n": 12, "kind": "farm", "what": "The west bank: bottomland behind a levee, the village where the bridge lands",

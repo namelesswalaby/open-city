@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 5 drawn, not signed off.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: the move to the south-west corner agreed; draft 5 (below) is of the old site and is to be redrawn there as draft 6. Not signed off.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -84,17 +84,22 @@ Numbered as in the drawing:
 
 **One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity", then "lets call it beepis because thats funnier"). Beepis makes the cereal and the soda and bottles it in its own glass, and its name is on the arena, a hospital wing and the park.
 
-## Moving it further from the capital (a sketch, nothing decided)
+## It moves to the south-west corner (walaby agreed, 2026-12-14)
 
-walaby, 2026-12-14, told Oxgate's north edge is 2.2 km from the capital's ring: "Move it further"; then, shown the choices, "show me what that would look like". It cannot go further along its river: the town ends 450 m from the map's south edge, and the river's other reaches are taken or nearer the capital. The sketch is `art/map/plan_oxgate_move.svg` (`python tools/make_town_plan.py oxgate_move`): draft 5's town moved 6.4 km west on the same mile roads into the south-west corner, with
+Told Oxgate's north edge is 2.2 km from the capital's ring: "Move it further". It cannot go further along its river (the town ends 450 m from the map's south edge), so Claude sketched draft 5's town moved 6.4 km west on the same mile roads into the south-west corner, the river bent to reach it. walaby: "its funny cuz yesterday I was thinking of bending the river this way, should have just done it then. yeah I think the changes youve made are better, that way the farmland is against the barrier. also you don't need that red highway, you just need the road right to the left of it that already has its own highway exit. make that the four lane interstate."
 
-- the river's course below the capital bent west and then south past the town (nothing is built on the reach given up), 180 m wide;
-- a new four-lane state highway south from the east-west interstate through the town, in the interstate's place;
-- the national road (a mile road already there) east to the capital's interstate, its 3.2 km gap filled;
-- the old village already on the map as the north side's oldest corner;
-- room left at today's site for the university town on the prairie.
+The sketch is `art/map/plan_oxgate_move.svg` (`python tools/make_town_plan.py oxgate_move`):
 
-What it buys: the nearest corner 3.1 km from the ring where it is 2.2 km today, and downtown 7.5 km out where it is 4.6. What it costs: a new river course and its land heights, about 10 km of new highway, and every bridge where the new river crosses a mile road. Without the east side beyond the highway the nearest corner would be 4.8 km out.
+- **The river** below the capital bends west across the country, then south past the town and off the map, 180 m wide. Nothing is built on the reach it gives up.
+- **The highway** is the mile road already there, `col_-4_2` (x -6450), which has its own exit on the east-west interstate, made four lanes: free-flowing from the exit to the town's edge, then signals and the strip through town (a true interstate could carry no driveways), crossing the national road by downtown. It takes the place of both the county road and the interstate of draft 5, so the warehouse row between them goes and the houses reach the highway on both sides.
+- **The national road** (the mile road at z 7950, already there through the town) runs east to the capital's interstate, its 3.2 km gap filled.
+- **The old village** already on the map is the north side's oldest corner.
+- **Farmland** lies between the town and the map's edge on the west and south.
+- **Room is left at the old river site** for the university town on the prairie.
+
+The nearest corner is 3.1 km from the ring where it was 2.2, and downtown 7.5 km out where it was 4.6.
+
+**Owed next**: the town's own plan (draft 6) redrawn at the new site with the highway as its strip; and before any building, the map's change, the river's new course and its land heights, a section at a time, with a bridge wherever it crosses a mile road. The draft 5 drawing and its numbered list below are of the old river site.
 
 ## How the house grids are built (walaby, 2026-12-14)
 

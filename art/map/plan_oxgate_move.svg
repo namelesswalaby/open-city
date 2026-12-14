@@ -511,22 +511,22 @@
 <polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,632.1 195.0,653.8 173.3,703.4 166.0,793.3 157.8,858.4 139.2,945.2" fill="none" stroke="#2f8fb5" stroke-opacity="0.8" stroke-width="11.2" stroke-linejoin="round"/>
 <polyline points="598.0,542.2 554.6,591.8 474.0,619.7 362.4,629.0 250.8,632.1 195.0,653.8 173.3,703.4 166.0,793.3 157.8,858.4 139.2,945.2" fill="none" stroke="#2f8fb5" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="370.4" cy="629.0" r="9" fill="#2f8fb5"/><text x="370.4" y="633.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-<rect x="197.5" y="650.7" width="60.8" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
-<rect x="303.5" y="650.7" width="155.0" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
+<rect x="197.5" y="650.7" width="59.5" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
+<rect x="263.2" y="650.7" width="195.3" height="266.6" fill="#d6b23a" fill-opacity="0.55" stroke="#d6b23a" stroke-width="1.5"/>
 <circle cx="199.5" cy="642.7" r="9" fill="#d6b23a"/><text x="199.5" y="646.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
 <rect x="180.1" y="774.7" width="30.4" height="37.2" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
 <circle cx="184.1" cy="784.7" r="9" fill="#8e5a9b"/><text x="184.1" y="788.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
 <rect x="185.1" y="737.5" width="25.4" height="29.1" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
 <rect x="173.9" y="816.9" width="21.1" height="26.0" fill="#9a7b3a" fill-opacity="0.55" stroke="#9a7b3a" stroke-width="1.5"/>
 <circle cx="187.1" cy="729.5" r="9" fill="#9a7b3a"/><text x="187.1" y="733.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
-<polyline points="284.4,323.3 284.4,945.2" fill="none" stroke="#c33b3b" stroke-opacity="0.8" stroke-width="4.0" stroke-linejoin="round"/>
-<polyline points="284.4,323.3 284.4,945.2" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
-<circle cx="292.4" cy="486.4" r="9" fill="#c33b3b"/><text x="292.4" y="490.4" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<polyline points="260.1,329.2 260.1,945.2" fill="none" stroke="#c33b3b" stroke-opacity="0.8" stroke-width="4.0" stroke-linejoin="round"/>
+<polyline points="260.1,329.2 260.1,945.2" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="268.1" cy="486.4" r="9" fill="#c33b3b"/><text x="268.1" y="490.4" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
 <polyline points="458.5,793.3 681.2,793.3" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="575.0" cy="793.3" r="9" fill="#c33b3b"/><text x="575.0" y="797.3" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
 <polyline points="517.4,461.6 381.0,610.4 262.0,709.6 210.5,762.3 203.8,793.3 198.1,815.0 185.7,846.0 170.2,945.2" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
 <circle cx="389.0" cy="610.4" r="9" fill="#1f3d7a"/><text x="389.0" y="614.4" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
-<polyline points="40.0,749.9 145.4,764.2 209.3,767.9 284.4,759.2 458.5,753.0 681.2,746.8" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<polyline points="40.0,749.9 145.4,764.2 209.3,767.9 260.1,762.3 458.5,753.0 681.2,746.8" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
 <circle cx="376.6" cy="756.1" r="9" fill="#1f3d7a"/><text x="376.6" y="760.1" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
 <rect x="222.9" y="706.5" width="24.8" height="24.8" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
 <circle cx="226.9" cy="716.5" r="9" fill="#9a7b3a"/><text x="226.9" y="720.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
@@ -542,7 +542,7 @@
 <text x="604.2" y="638.3" font-size="12" font-weight="bold" stroke="#f4f1e8" stroke-width="4" paint-order="stroke" fill="#222">today's site</text>
 </g>
 <rect x="40" y="40" width="880.4" height="905.2" fill="none" stroke="#222"/>
-<text x="40" y="24" font-size="16" font-weight="bold">Oxgate moved to the south-west corner: what it would look like (a sketch for walaby, nothing decided)</text>
+<text x="40" y="24" font-size="16" font-weight="bold">Oxgate in the south-west corner (walaby agreed the move, 2026-12-14; the town's own plan is still to redraw)</text>
 <text x="900.4" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="963.2" x2="71.0" y2="963.2" stroke="#222" stroke-width="3"/><text x="40" y="975.2" font-size="10">500 m</text>
 <text x="940.4" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/oxgate.md)</text>
@@ -559,43 +559,45 @@
 <text x="962.4" y="175" font-size="10">the map </text>
 <circle cx="948.4" cy="193" r="8" fill="#d6b23a"/><text x="948.4" y="197" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
 <text x="962.4" y="197" font-size="10">Oxgate, draft 5's town moved 6.4 km west on the </text>
-<text x="962.4" y="210" font-size="10">same mile roads: the body of houses between the </text>
-<text x="962.4" y="223" font-size="10">river and the highway, the east side beyond it </text>
-<circle cx="948.4" cy="241" r="8" fill="#8e5a9b"/><text x="948.4" y="245" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
-<text x="962.4" y="245" font-size="10">Downtown on the river's east bank, where the </text>
-<text x="962.4" y="258" font-size="10">national road (a mile road already there) </text>
-<text x="962.4" y="271" font-size="10">crosses it </text>
-<circle cx="948.4" cy="289" r="8" fill="#9a7b3a"/><text x="948.4" y="293" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
-<text x="962.4" y="293" font-size="10">The two Beepis works, on the river and the rail </text>
-<text x="962.4" y="306" font-size="10">north and south of downtown </text>
-<circle cx="948.4" cy="324" r="8" fill="#c33b3b"/><text x="948.4" y="328" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
-<text x="962.4" y="328" font-size="10">A new four-lane state highway in the </text>
-<text x="962.4" y="341" font-size="10">interstate's place: south from the east-west </text>
-<text x="962.4" y="354" font-size="10">interstate, through Oxgate, off the map. The </text>
-<text x="962.4" y="367" font-size="10">strip, the hospital and the main drag hang off </text>
-<text x="962.4" y="380" font-size="10">it as before </text>
-<circle cx="948.4" cy="398" r="8" fill="#c33b3b"/><text x="948.4" y="402" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
-<text x="962.4" y="402" font-size="10">The national road east to the capital's </text>
-<text x="962.4" y="415" font-size="10">interstate: the mile road, its 3.2 km gap filled </text>
-<circle cx="948.4" cy="433" r="8" fill="#1f3d7a"/><text x="948.4" y="437" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
-<text x="962.4" y="437" font-size="10">The first railroad: out of the capital, on a </text>
-<text x="962.4" y="450" font-size="10">diagonal through town, off the map to the south </text>
-<circle cx="948.4" cy="468" r="8" fill="#1f3d7a"/><text x="948.4" y="472" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
-<text x="962.4" y="472" font-size="10">The second railroad, east to west, crossing the </text>
-<text x="962.4" y="485" font-size="10">first at the station </text>
-<circle cx="948.4" cy="503" r="8" fill="#9a7b3a"/><text x="948.4" y="507" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
-<text x="962.4" y="507" font-size="10">The old village already on the map (the grocer, </text>
-<text x="962.4" y="520" font-size="10">the sale yard): the north side's oldest corner </text>
-<circle cx="948.4" cy="538" r="8" fill="#9a7b3a"/><text x="948.4" y="542" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
-<text x="962.4" y="542" font-size="10">The west bank: bottomland behind a levee, the </text>
-<text x="962.4" y="555" font-size="10">village where the bridge lands </text>
-<circle cx="948.4" cy="573" r="8" fill="#c0703a"/><text x="948.4" y="577" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
-<text x="962.4" y="577" font-size="10">Room left where Oxgate stood: a university town </text>
-<text x="962.4" y="590" font-size="10">on the prairie beside the capital (walaby's </text>
-<text x="962.4" y="603" font-size="10">idea, not planned) </text>
-<text x="940.4" y="635" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(940.4,653)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="966.4" y="656" font-size="10">road (grey)</text>
-<g transform="translate(940.4,671)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="966.4" y="674" font-size="10">block standing today (dashed)</text>
-<g transform="translate(940.4,689)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="966.4" y="692" font-size="10">river, at its width</text>
-<g transform="translate(940.4,707)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="966.4" y="710" font-size="10">earthwork</text>
+<text x="962.4" y="210" font-size="10">same mile roads: houses from the river to the </text>
+<text x="962.4" y="223" font-size="10">highway, and the east side straight across it; </text>
+<text x="962.4" y="236" font-size="10">farmland from the town to the map's edge </text>
+<circle cx="948.4" cy="254" r="8" fill="#8e5a9b"/><text x="948.4" y="258" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+<text x="962.4" y="258" font-size="10">Downtown on the river's east bank, where the </text>
+<text x="962.4" y="271" font-size="10">national road (a mile road already there) </text>
+<text x="962.4" y="284" font-size="10">crosses it </text>
+<circle cx="948.4" cy="302" r="8" fill="#9a7b3a"/><text x="948.4" y="306" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+<text x="962.4" y="306" font-size="10">The two Beepis works, on the river and the rail </text>
+<text x="962.4" y="319" font-size="10">north and south of downtown </text>
+<circle cx="948.4" cy="337" r="8" fill="#c33b3b"/><text x="948.4" y="341" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+<text x="962.4" y="341" font-size="10">The highway: the mile road already there </text>
+<text x="962.4" y="354" font-size="10">(col_-4_2), which has its own exit on the </text>
+<text x="962.4" y="367" font-size="10">east-west interstate, made four lanes. </text>
+<text x="962.4" y="380" font-size="10">Free-flowing from the exit to the town's edge, </text>
+<text x="962.4" y="393" font-size="10">then signals and the strip through town, </text>
+<text x="962.4" y="406" font-size="10">crossing the national road by downtown </text>
+<circle cx="948.4" cy="424" r="8" fill="#c33b3b"/><text x="948.4" y="428" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+<text x="962.4" y="428" font-size="10">The national road east to the capital's </text>
+<text x="962.4" y="441" font-size="10">interstate: the mile road, its 3.2 km gap filled </text>
+<circle cx="948.4" cy="459" r="8" fill="#1f3d7a"/><text x="948.4" y="463" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+<text x="962.4" y="463" font-size="10">The first railroad: out of the capital, on a </text>
+<text x="962.4" y="476" font-size="10">diagonal through town, off the map to the south </text>
+<circle cx="948.4" cy="494" r="8" fill="#1f3d7a"/><text x="948.4" y="498" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+<text x="962.4" y="498" font-size="10">The second railroad, east to west, crossing the </text>
+<text x="962.4" y="511" font-size="10">first at the station </text>
+<circle cx="948.4" cy="529" r="8" fill="#9a7b3a"/><text x="948.4" y="533" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+<text x="962.4" y="533" font-size="10">The old village already on the map (the grocer, </text>
+<text x="962.4" y="546" font-size="10">the sale yard): the north side's oldest corner </text>
+<circle cx="948.4" cy="564" r="8" fill="#9a7b3a"/><text x="948.4" y="568" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+<text x="962.4" y="568" font-size="10">The west bank: bottomland behind a levee, the </text>
+<text x="962.4" y="581" font-size="10">village where the bridge lands </text>
+<circle cx="948.4" cy="599" r="8" fill="#c0703a"/><text x="948.4" y="603" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+<text x="962.4" y="603" font-size="10">Room left where Oxgate stood: a university town </text>
+<text x="962.4" y="616" font-size="10">on the prairie beside the capital (walaby's </text>
+<text x="962.4" y="629" font-size="10">idea, not planned) </text>
+<text x="940.4" y="661" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(940.4,679)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="966.4" y="682" font-size="10">road (grey)</text>
+<g transform="translate(940.4,697)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="966.4" y="700" font-size="10">block standing today (dashed)</text>
+<g transform="translate(940.4,715)"><line x1="0" y1="0" x2="18" y2="0" stroke="#a9cfe0" stroke-width="5"/></g><text x="966.4" y="718" font-size="10">river, at its width</text>
+<g transform="translate(940.4,733)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="966.4" y="736" font-size="10">earthwork</text>
 </svg>
