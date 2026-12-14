@@ -218,7 +218,7 @@ walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They 
 
 Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
 
-## Junctions and crossings (walaby, 2026-12-14: "Junctions and crossings"): downtown done, five drawings owed
+## Junctions and crossings (walaby, 2026-12-14: "Junctions and crossings"): in all six drawings
 
 The rules are one file every drawing shares, `tools/plan_junctions.py`. A street has a class: **A**, a mile road (Main, Water Street, the highway); **B**, a street that carries traffic through a district; **C**, local. The control at a junction follows from the classes that meet there:
 
@@ -239,13 +239,24 @@ Marked crossings are on every leg of a signal or an all-way stop and on each sto
 - **Downtown's B streets** are Second (to the flats), Fourth (the fire house), Mill (the north side), Elm (the university) and Market Road.
 - **Checked by script** (in `PLAN_DOWNTOWN`): every junction has a control; no two junctions are under 40 m apart unless made one; signals stand only where a mile road is, and never under 150 m apart on one road; every junction has a marked crossing; nothing joins a street within 30 m of a level crossing. Each was shown to fail: the three-in-one junctions left apart, a signal at Fifth 100 m from its neighbours, a junction with no crossing, one with no control, and the lane as it was.
 
+**The other five** (walaby, shown downtown: "Yes, do the rest"), each redrawn and checked by the same rules, away from downtown a local street's four-way junction being a two-way stop:
+
+| Drawing | Junctions | Signals | All-way stops | Level crossings, with gates |
+|---|---|---|---|---|
+| The cereal works | 4 | none | Mill Street and Market Road, at the works' gate | Water Street and Market Road over the second railroad |
+| The glass works and flats | 46 | Water Street at Viaduct Street and at Bottom Road; Second Street at Bottom Road | Second Street and Viaduct Street, where the works' lorries turn | Bottom Road over the first railroad |
+| The Victorian quarter | 36 | Main at College Avenue | College Avenue and Viaduct Street | Main over the first railroad |
+| The university | 17 | Main at College Avenue | none | Main and Elm over the first railroad |
+| The crossroads | 46 | the highway at Station Street, Main and Mall Drive, as its own drawing set them | none | the highway over the second railroad |
+
+Nothing joins a street within 30 m of any crossing (the nearest is Sixth Street, 61 m from Elm's), and no signal is within 61 m of one, so none needs tying to the gates. At Elm and Sixth it is Sixth Street that stops, so a car coming off the crossing is never held on the tracks. These five passed on their first run; the rules' checks were proved on downtown.
+
 **Kept to scale** (walaby, the same evening: "remember its to scale ok, it has to have the vibe and give the feel"). Oxgate is a town at about half its models' size. A drawing shows what someone standing on the street would notice was missing (a pavement, a stop sign, the gates and bells at the tracks, a lamp), not everything a city engineer files. The list below is to be worked down by that test, not ticked off whole.
 
 ## What the detail drawings do not show yet
 
 walaby, 2026-12-14, on finding the pavements missing: "what else are we leaving out". The six drawings show streets, lots, buildings, parking, railroads and parks, and nothing else. An honest list of what a town plan has that they do not, none of it drawn or checked:
 
-- **Junctions and railroad crossings in five of the six drawings** (the works, the flats, the Victorian quarter, the university, the crossroads): downtown has them now.
 - **Along every street**: street lamps, street trees, fire hydrants, street-name signs, the poles and wires in the alleys, where parking is allowed, where the rain goes (drains; the flats are the lowest ground).
 - **Getting about without a car**: bus routes and stops (the game has a bus), a bus depot, bike routes, the footpaths through to schools and parks that the plan's own text promises.
 - **Buildings**: where each front door is; how tall each is, beyond a shade of colour; what each shop sells and who is in it at eight in the morning; houses' driveways, fences and back yards.
