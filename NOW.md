@@ -40,12 +40,10 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 493: (red) Guest shop shutter fixture — Mac testing lane, tools/guest_sees.gd. Sweep 4841646 found no sho ... · the files its item names · since 2026-12-14 10:51
 
 ## Queue for the Mac (Claudia), in order
 
 
-493. [sonnet medium] (red) **Guest shop shutter fixture** — Mac testing lane, tools/guest_sees.gd. Sweep 4841646 found no shop door within 1500 m of spawn. Select a real registered shop with a working shutter deterministically and put the test players where it is loaded. No changes to the spawn, map or normal player movement. Done when two region host and guest runs demonstrate all ten changes within one second including a real shutter transition, the late control still fails and a missing fixture cannot pass.
 494. [sonnet medium] (red) **Leaving guest state** — Mac multiplayer lane. Reproduce churn K on 4841646, where three departed peer IDs survived. Clear stale per-peer entries when a guest disconnects without disturbing connected players. Done when the 12-guest 300-second region churn check K finds zero stale IDs and its made-fault control remains detectable. Report M independently for item 495.
 495. [sonnet medium] (red) **Built squares after disconnect** — Mac streaming lane. Churn M measured 0.75 extra built squares per departure. Reproduce with 12 guests over 300 seconds, isolate the source and preserve active players’ terrain. Done when the unchanged M check measures under 0.5 extra squares and under 10 extra outside nodes per departure on two runs with K still passing. Record results and any unrelated failures.
 
