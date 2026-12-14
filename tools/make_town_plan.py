@@ -34,9 +34,9 @@ DAMHEAD_LAKE = [
     {"w": 110, "run": [[6760, -6060], [6820, -6300], [6760, -6480]]},                      # a small cove
 ]
 
-# The whole area round Damhead, as walaby drew it (2026-12-14; read off his picture, the reservoir and the town's
-# crossroads fixing its scale, until his boundaries' commit reaches GitHub): Damhead to the east, the Foothills
-# between the city and the lake, the High estates on the hills round it.
+# The whole area round Damhead (walaby, 2026-12-14, with his picture of it). Damhead and the Foothills are his
+# 2026-12-12 town extents, exactly (tools/map_sections.json, "town_extents", "damhead": its two boxes of squares,
+# the eastern one Damhead's own, the western the Foothills); the High estates' oval is read off his picture.
 AREA = {
     "title": "The Damhead area, draft 4 (not signed off): three districts round the reservoir",
     "box": [800, -8800, 10300, -2700],
@@ -44,9 +44,9 @@ AREA = {
     "lake": None,
     "auto_roundabouts": True,
     "districts": [
-        {"name": "Damhead", "rect": [7500, -7900, 9950, -2900], "what": "The county seat: the city centre on the rail-trail, "
+        {"name": "Damhead", "rect": [7500, -8100, 10000, -3000], "what": "The county seat: the city centre on the rail-trail, "
          "the marina, neighbourhoods in every mile square, shopping and offices on the mile roads"},
-        {"name": "Foothills", "rect": [4150, -5250, 8450, -2900], "what": "Between the city and the lake, below the dam: "
+        {"name": "Foothills", "rect": [4100, -5400, 8500, -2900], "what": "Between the city and the lake, below the dam: "
          "older subdivisions, the golf course and country club, schools and a sports park"},
         {"name": "High estates", "ellipse": [5000, -6750, 4200, 1900], "what": "The hills round the lake: big lots and "
          "estates on winding lanes, horse farms, a private club; few through roads"},

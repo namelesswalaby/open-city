@@ -22,16 +22,16 @@ What keeps it alive in 2030 (Gemini's sheets): weekenders and the well-off from 
 
 ## 2. Its boundary
 
-Walaby's approved blue marks of 2026-12-12 are in commit `de3a7d55`, not yet on GitHub (being pushed from Sherry). Until then this section is empty.
+walaby's approved blue marks of 2026-12-12 are recorded in `tools/map_sections.json` under `town_extents` (commit `3ecc12d5`): Damhead is the union of squares [41, -54, 84, -30] and [75, -81, 99, -31], "wealthy quarter and resort".
 
 Built today: four squares on the map (`mods/base/maps/region.json`, `cells`): `damhead_upper` (78, -53), `damhead_promenade` (75, -60), `damhead_terrace` (75, -61), `damhead_boathouse` (65, -55); the dam (`damhead_outlet`) and the rowing bank are earthworks beside the reservoir. Every player starts here (`spawn`: 7540, -6031).
 
 ### The whole area (draft 4: `art/map/plan_damhead_area.svg`, `python tools/make_town_plan.py damhead_area`)
 
-walaby, 2026-12-14: "remember, you have a lot more area to work with than what your drafts are zoomed in on", with his picture of the three districts. Read off that picture (its scale fixed by the reservoir and the town's crossroads) until his boundaries' commit, `de3a7d55`, reaches GitHub; then the exact lines replace these.
+walaby, 2026-12-14: "remember, you have a lot more area to work with than what your drafts are zoomed in on", with his picture of the three districts. Damhead and the Foothills are his town extents of 2026-12-12, exactly as recorded (`tools/map_sections.json`, `town_extents`, `damhead`: squares [75, -81, 99, -31] and [41, -54, 84, -30]); the High estates' oval is read off his picture.
 
-- **Damhead** (about x 7500 to 9950, z -7900 to -2900): the county seat. The city centre on the rail-trail, the marina, neighbourhoods in every mile square, shopping and offices on the mile roads.
-- **Foothills** (about x 4150 to 8450, z -5250 to -2900): between the city and the lake, below the dam. Older subdivisions, the golf course and country club, schools and a sports park.
+- **Damhead** (squares 75..99, -81..-31: x 7500 to 10000, z -8100 to -3000): the county seat. The city centre on the rail-trail, the marina, neighbourhoods in every mile square, shopping and offices on the mile roads.
+- **Foothills** (squares 41..84, -54..-30: x 4100 to 8500, z -5400 to -2900): between the city and the lake, below the dam. Older subdivisions, the golf course and country club, schools and a sports park.
 - **High estates** (an oval about 8.4 by 3.8 km round the lake): the hills round the water. Big lots and estates on winding lanes, horse farms, a private club; few through roads.
 - **A roundabout at every crossing of the mile roads** across all three.
 

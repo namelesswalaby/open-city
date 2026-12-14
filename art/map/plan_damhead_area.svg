@@ -564,10 +564,10 @@
 <polyline points="-6.7,907.7 -2.6,896.0 3.7,885.4 12.2,876.5 22.6,869.9 34.3,866.0 46.6,864.9" fill="none" stroke="#555" stroke-width="2.2"/>
 <polyline points="54.0,152.5 46.0,149.9 39.0,145.4 33.2,139.3 28.8,132.2 25.6,124.5 23.1,116.4 21.2,108.3 19.6,100.0" fill="none" stroke="#555" stroke-width="2.2"/>
 <polyline points="16.3,205.0 18.5,196.7 20.9,188.4 23.8,180.4 27.5,172.6 32.4,165.5 38.5,159.5 45.8,155.1 54.0,152.5" fill="none" stroke="#555" stroke-width="2.2"/>
-<rect x="1045.0" y="175.0" width="367.5" height="750.0" fill="none" stroke="#b5402a" stroke-width="2.5" stroke-dasharray="10 6"/>
-<text x="1051.0" y="917.0" font-size="15" font-weight="bold" fill="#b5402a">Damhead</text>
-<rect x="542.5" y="572.5" width="645.0" height="352.5" fill="none" stroke="#b5402a" stroke-width="2.5" stroke-dasharray="10 6"/>
-<text x="548.5" y="917.0" font-size="15" font-weight="bold" fill="#b5402a">Foothills</text>
+<rect x="1045.0" y="145.0" width="375.0" height="765.0" fill="none" stroke="#b5402a" stroke-width="2.5" stroke-dasharray="10 6"/>
+<text x="1051.0" y="902.0" font-size="15" font-weight="bold" fill="#b5402a">Damhead</text>
+<rect x="535.0" y="550.0" width="660.0" height="375.0" fill="none" stroke="#b5402a" stroke-width="2.5" stroke-dasharray="10 6"/>
+<text x="541.0" y="917.0" font-size="15" font-weight="bold" fill="#b5402a">Foothills</text>
 <ellipse cx="670.0" cy="347.5" rx="630.0" ry="285.0" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-dasharray="10 6"/>
 <text x="670.0" y="84.5" font-size="15" font-weight="bold" fill="#2e7d4f" text-anchor="middle">High estates</text>
 <circle cx="152.5" cy="152.5" r="5" fill="none" stroke="#c33b3b" stroke-width="2"/>
