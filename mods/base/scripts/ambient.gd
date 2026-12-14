@@ -1266,6 +1266,20 @@ func _drive(main: Node, delta: float) -> void:
 				# (one in front of it steps to its right, the near verge of its own side; one already
 				# beside its line is left to walk on: sent "away from the car" they could cross its nose)
 				person.step_aside(_right((v.global_basis.z * Vector3(1, 0, 1)).normalized()), float(sense["aside_secs"]))
+		# A long body (the bus) setting off or crawling with somebody already alongside it, inside the
+		# length _walker_ahead has passed: it holds still until they are by, at most FLANK_HOLD s a time
+		# (item 491: a person at the bus's flank was touched at 1 to 3 m/s).
+		if speed < 4.0 and v.get("body_size") is Vector3 and v.body_size.z > 8.0 and city.lane_guard:
+			var now := Time.get_ticks_msec()
+			if _flank_person(v) != null:
+				if not c.has("flank_from"):
+					c["flank_from"] = now
+				if now - int(c["flank_from"]) < int(FLANK_HOLD * 1000.0):
+					want = 0.0
+					stats["flank_holds"] = int(stats.get("flank_holds", 0)) + 1
+				c["flank_seen"] = now
+			elif c.has("flank_from") and now - int(c.get("flank_seen", now)) > 2000:
+				c.erase("flank_from")
 		if stop_for < INF and not c.get("stopping", false):
 			c["stop_from"] = "%.1f m from the line at %.1f m/s on %s" % [stop_for, speed, shows]
 		c["stopping"] = stop_for < INF
@@ -2070,6 +2084,26 @@ func _walker_ahead(v: Node3D, speed: float) -> Array:
 				if best.is_empty() or gap < float(best[1]):
 					best = [w[0], gap, side >= half_w + float(sense["margin"])]
 	return best
+
+
+const FLANK_HOLD := 5.0           # seconds a long vehicle waits for people alongside it before going on
+## Somebody on foot within half a metre of a long vehicle's body (anywhere along it), or null.
+func _flank_person(v: Node3D) -> Node:
+	if not _walkers_built:
+		_build_walkers()
+	var inv: Transform3D = v.global_transform.affine_inverse()
+	var hl: float = v.body_size.z * 0.5 + 0.5
+	var hw: float = v.body_size.x * 0.5 + 0.5
+	var o: Vector3 = v.global_position
+	var lo := Vector2i(floori((o.x - hl) / WALKER_CELL), floori((o.z - hl) / WALKER_CELL))
+	var hi := Vector2i(floori((o.x + hl) / WALKER_CELL), floori((o.z + hl) / WALKER_CELL))
+	for gx in range(lo.x, hi.x + 1):
+		for gz in range(lo.y, hi.y + 1):
+			for w: Array in _walkers_grid.get(Vector2i(gx, gz), []):
+				var l: Vector3 = inv * w[1]
+				if absf(l.y) < 2.0 and absf(l.x) < hw and absf(l.z) < hl:
+					return w[0]
+	return null
 
 
 ## The people on foot a car may slow for, by WALKER_CELL squares: [node, position], once a step (item 265).

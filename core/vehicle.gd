@@ -2031,7 +2031,7 @@ func _physics_process(delta: float) -> void:
 		var sea_city = get_tree().current_scene.get("city")
 		if sea_city != null:
 			sea_city.pass_seabed(self)           # (item 354: through the seabed's slab in a sealed volume under it)
-	if _age % 6 == 3 and (not autopilot or fly.has("rotor")):      # (traffic is left out; a police helicopter's rotor is not)
+	if _age % 6 == 3 and (not autopilot or fly.has("rotor") or body_size.z > LONG_BODY):      # (traffic is left out; a police helicopter's rotor is not, nor is a bus: 12 m of side sweeping a pavement at a walking pace, item 491)
 		warn_walkers(linear_velocity)
 	if not bike.is_empty():
 		_balance()
@@ -3421,6 +3421,7 @@ var dodge_wide := -1.0            # "dodge_wide": metres either side of its line
 var sent_aside := 0               # host, for tests: walkers this vehicle has sent out of its way
 var washed := 0                   # host, for tests: and from under its rotor
 
+const LONG_BODY := 8.0            # metres: a body this long (the bus) warns people at a walking pace
 func warn_walkers(vel: Vector3) -> void:
 	if wrecked and vel.length() < 1.0:
 		return
@@ -3429,7 +3430,10 @@ func warn_walkers(vel: Vector3) -> void:
 		return
 	var speed := vel.length()
 	var rotor := fly.has("rotor") and (driver_id != 0 or autopilot) and not wrecked and not flooded and not has_lost("rotor")
-	if speed < float(conf.get("from", 5.0)) and not rotor:
+	var from_speed := float(conf.get("from", 5.0))
+	if body_size.z > LONG_BODY:
+		from_speed = minf(from_speed, 1.0)         # (a bus's long flank meets people at a crawl, item 491)
+	if speed < from_speed and not rotor:
 		return
 	var dir := vel / speed if speed > 0.01 else Vector3.ZERO
 	var reach := speed * float(conf.get("look_secs", 1.6)) + body_size.z * 0.5
@@ -3445,7 +3449,7 @@ func warn_walkers(vel: Vector3) -> void:
 		var r: Vector3 = n.global_position - global_position
 		if r.length() > far:
 			continue
-		if dir != Vector3.ZERO and speed >= float(conf.get("from", 5.0)):
+		if dir != Vector3.ZERO and speed >= from_speed:
 			var along: float = r.dot(dir)
 			if along > -body_size.z * 0.25 and along < reach:
 				var off: Vector3 = r - dir * along               # from its line to them

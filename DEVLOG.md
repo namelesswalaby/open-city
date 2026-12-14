@@ -68079,6 +68079,16 @@ This is a queue change only. No notification service was installed.
 
 **Backlog.** Unchanged.
 
+## Iteration 672 (2026-12-14 09:05): the bus holds for people at its flank, and warns them at a crawl (item 491)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The `bus` check failed one run in three with "the bus touched pedestrianN at 2.5 m/s": a person already alongside the bus's front corner (inside the length `_walker_ahead` has passed), the bus setting off or crawling. Two fixes, walkers kept: (1) `mods/base/scripts/ambient.gd`: a vehicle over 8 m long going under 4 m/s holds still while anyone on foot is within half a metre of its body, for at most 5 s a time (`_flank_person`, `FLANK_HOLD`); (2) `core/vehicle.gd`: `warn_walkers` now runs for such a long vehicle on autopilot too, from 1 m/s instead of 5, so people at its side dodge.
+
+**Verified.** Reproduced first (pedestrian44 at 160 s, 2.5 m/s). After: `bus` PASS three times (once after a different run failed on joggers brushing the bus as it set off, which the flank hold covers), `busside` PASS, `buscrowd` PASS, `dodge`, `traffic`, `alive_traffic`, load PASS; `bus --break=bus` (buses off) still FAIL. Route and passenger parts of the checks were unchanged and pass.
+
+**Not verified.** `busdoor`, `busroad`, and a windowed look at a bus waiting for people. A person who stands at the bus's flank for good delays it 5 s, then it goes on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
