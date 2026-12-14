@@ -68089,6 +68089,12 @@ This is a queue change only. No notification service was installed.
 
 **Not verified.** `busdoor`, `busroad`, and a windowed look at a bus waiting for people. A person who stands at the bus's flank for good delays it 5 s, then it goes on.
 
+## Lead queue (2026-12-14 10:50) — Separate the delivery blocker from guest regressions
+
+The sweep of 4841646 passed 423 of 465 checks, including trains. It predates the idle bake and bus changes.
+Item 492 remains blocked on a local receiver. Queue 493 for the missing shutter fixture, 494 for stale guest IDs and 495 for built squares after disconnect. Each has a separate acceptance test.
+Queue maintenance only. No build verdict.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
