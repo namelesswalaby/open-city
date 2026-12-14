@@ -485,16 +485,9 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
-    # The spawn: in the garden of the home by the start, cottage_spawn (HOME_PLOTS, at [3, -6], its
-    # middle at x 300 z -600, its door to +Z), on the path 12.5 m in front of the house's middle, 6.5 m
-    # out from its front wall, facing the street (the PC's item 314; walaby, 2026-12-08: "set this as the
-    # spawn in location"; moved with the family house's front door, item 316, which is 0.55 m west of the
-    # middle). It was (-200, -559), by the town's middle, until then. spawn_yaw is the way a new
-    # player faces, in degrees (0 faces -Z, as a body stands by default; 180 faces +Z, the gate).
-    # Item 336 (Vera's homelife FAIL on Windows 181): 5.5 m west of the path, on the lawn in front of the
-    # living room, clear of the path and the drive, so a body joining never stands in the way up the path.
-    "spawn": (293.95, -587.5),
-    "spawn_yaw": 180.0,
+    # Reservoir Promenade, facing west towards the Damhead inn from its approach.
+    "spawn": (7540.0, -6031.0),
+    "spawn_yaw": 90.0,
     # Where the houseboat's berth is looked for from: the spawn as it was before item 314, so that
     # moving the spawn does not move the boat.
     "houseboat_from": (-200.0, -559.0),

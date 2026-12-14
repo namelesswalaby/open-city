@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 6}
 
 
 func run(m: String) -> void:
@@ -23,6 +23,8 @@ func run(m: String) -> void:
 	await _wait(1.0)
 	if mode == "desktop":
 		await _desktop()
+	elif mode == "tour":
+		await _check_tour()
 	elif mode == "orbit":
 		await _check_orbit()
 	elif mode == "guest":
@@ -99,6 +101,26 @@ func _check_orbit() -> void:
 	await _wait(1.0)
 	_say(main.in_game and desk.camera == null and not is_instance_valid(cam), "solo releases the title camera")
 	_say(city.shell_within == play_view and (not main.haze or main.haze.view == play_view), "play restores the selected view distance")
+
+
+func _check_tour() -> void:
+	var main: Node = get_tree().current_scene
+	var desk = main.start_menu
+	desk._start_view()
+	for index in range(5):
+		var limit := Time.get_ticks_msec() + 30000
+		while (desk._view_index != index or desk._fading_in or not main.city.ground_ready(desk._centre)) and Time.get_ticks_msec() < limit:
+			await get_tree().process_frame
+		_say(desk._view_index == index and main.city.ground_ready(desk._centre), "tour stop %d at %s" % [index, desk._centre])
+		await _picture("tour_%d" % index)
+		desk._view_time = desk._orbit_data.hold_s
+	var until := Time.get_ticks_msec() + 10000
+	while desk._fade.color.a == 0 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	var mid_fade: bool = desk._fade.color.a > 0
+	main._host_solo()
+	await _wait(1.0)
+	_say(mid_fade and main.in_game and desk.camera == null and main.city.extra_anchors.is_empty(), "solo during fade clears title streaming")
 
 
 func _desktop() -> void:

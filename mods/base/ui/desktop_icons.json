@@ -12,7 +12,14 @@
     "look_height_m": 4.5,
     "period_s": 55.0,
     "fov": 62.0,
-    "_note": "Stays within the spawn square's already-loaded shell so BakeAhead is never starved and Single Player drops in seamlessly."
+    "hold_s": 35.0,
+    "views": [
+      {"name": "Damhead reservoir"},
+      {"name": "Downtown", "xz": [-250, -450], "radius_m": 135, "height_m": 93, "look_height_m": 15},
+      {"name": "Quarry Road", "xz": [2200, 1600], "radius_m": 78, "height_m": 32},
+      {"name": "Motorway interchange", "xz": [400, 164], "radius_m": 145, "height_m": 110},
+      {"name": "Waterfront", "xz": [6500, -5500], "radius_m": 80, "height_m": 36}
+    ]
   },
   "icons": [
     {"id": "game", "label": "Open City.exe", "icon": "ui/icons/single_player.png", "order": 10},

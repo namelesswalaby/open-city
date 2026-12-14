@@ -20,6 +20,13 @@ var camera: Camera3D
 var _angle := 0.7
 var _centre := Vector3.ZERO
 var _orbit_data: Dictionary
+var _views: Array = []
+var _view_index := 0
+var _view_time := 0.0
+var _next_view := -1
+var _fade := ColorRect.new()
+var _fading_in := false
+var _tour_anchors: Array = []
 var _music_load: Thread
 var _music: AudioStreamPlayer
 
@@ -67,7 +74,7 @@ func _exit_tree() -> void:
 		_music_load.wait_to_finish()
 
 
-# Keep the spawn anchor. The orbit needs fewer detailed blocks than driving does.
+# Keep the spawn loaded while the desktop visits other parts of the region.
 func _start_view() -> void:
 	if main.in_game or not visible or camera != null:
 		return
@@ -80,6 +87,13 @@ func _start_view() -> void:
 	_centre = main.city.ground(Vector3(at[0], 0, at[2]))
 	camera = Camera3D.new()
 	camera.name = "DesktopCamera"
+	if main.map_id == "base:region":
+		_views = _orbit_data.get("views", [])
+		_view_index = 0
+		_view_time = 0.0
+		_next_view = -1
+		_fading_in = false
+		_fade.color.a = 0.0
 	var reach := minf(main.city.shell_within, float(_orbit_data.get("view_limit_m", main.city.shell_within)))
 	main.city.set_view_distance(reach)
 	if main.haze:
@@ -93,12 +107,65 @@ func _start_view() -> void:
 
 func _orbit(delta: float) -> void:
 	_angle = fmod(_angle + delta * TAU / maxf(1, _orbit_data.get("period_s", 55.0)), TAU)
-	var r := maxf(1, _orbit_data.get("radius_m", 42.0))
-	camera.position = _centre + Vector3(r * sin(_angle), _orbit_data.get("height_m", 18.0), r * cos(_angle))
-	camera.look_at(_centre + Vector3.UP * float(_orbit_data.get("look_height_m", 4.5)))
+	var view: Dictionary = _views[_view_index] if not _views.is_empty() else {}
+	var r := maxf(1, view.get("radius_m", _orbit_data.get("radius_m", 42.0)))
+	var height := float(view.get("height_m", _orbit_data.get("height_m", 18.0)))
+	camera.position = _centre + Vector3(r * sin(_angle), height, r * cos(_angle))
+	camera.look_at(_centre + Vector3.UP * float(view.get("look_height_m", _orbit_data.get("look_height_m", 4.5))))
+
+
+func _view_target(index: int) -> Vector3:
+	var point: Array = _views[index].get("xz", [main.map.spawn[0], main.map.spawn[2]])
+	return main.city.ground(Vector3(point[0], 0, point[1]))
+
+
+func _clear_tour_anchors() -> void:
+	for point in _tour_anchors:
+		main.city.extra_anchors.erase(point)
+	_tour_anchors.clear()
+
+
+func _stream_views(indices: Array) -> void:
+	_clear_tour_anchors()
+	for index in indices:
+		var point := _view_target(index)
+		if not main.city.extra_anchors.has(point):
+			main.city.extra_anchors.append(point)
+			_tour_anchors.append(point)
+
+
+func _tour(delta: float) -> void:
+	if _views.size() < 2:
+		return
+	_view_time += delta
+	var interval := float(_orbit_data.get("hold_s", 35.0))
+	if _fading_in:
+		_fade.color.a = move_toward(_fade.color.a, 0.0, delta / 0.8)
+		_fading_in = _fade.color.a > 0.0
+		return
+	if _next_view < 0 and _view_time >= interval - 6.0:
+		_next_view = (_view_index + 1) % _views.size()
+		_stream_views([0, _view_index, _next_view])
+	if _next_view < 0 or _view_time < interval:
+		return
+	var target := _view_target(_next_view)
+	for offset in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		if not main.city.ground_ready(target + offset * 85.0):
+			return
+	_fade.color.a = move_toward(_fade.color.a, 1.0, delta / 0.8)
+	if _fade.color.a >= 1.0:
+		_view_index = _next_view
+		_next_view = -1
+		_centre = target
+		_angle = 0.7
+		_view_time = 0.0
+		_fading_in = true
+		_stream_views([0, _view_index] if _view_index != 0 else [])
 
 
 func _stop_view() -> void:
+	_clear_tour_anchors()
+	_fade.color.a = 0.0
 	if _music != null:
 		_music.stop()
 		_music.queue_free()
@@ -133,6 +200,10 @@ func setup(m: Node) -> void:
 	background.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(background)
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_fade)
+	_fade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(area)
 	area.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	area.add_child(column)
@@ -266,6 +337,7 @@ func _process(delta: float) -> void:
 	if _music != null:
 		_trim_music()
 	if camera != null:
+		_tour(delta)
 		_orbit(delta)
 	_elapsed += delta
 	if _elapsed > 0.5:
