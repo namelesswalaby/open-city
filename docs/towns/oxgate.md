@@ -1,0 +1,25 @@
+# Oxgate: the town's plan
+
+**Status: started, nothing drawn or signed off.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+
+## Why Oxgate comes before Damhead
+
+walaby, 2026-12-14: "maybe we should start with oxhead ... I am able to reflect on things better there then we can take those design lessons and move forward." Damhead's plan (`docs/towns/damhead.md`) is kept as it stands and picked up again after Oxgate.
+
+## What it is modelled on
+
+Two Midwest cities: **Terre Haute, Indiana**, and **Battle Creek, Michigan** ("its kinda similar to terre huate in many ways"). The research is ChatGPT's: `staging/chatgpt/oxgate_research.md` (how each city got built, era by era, and ten details for Oxgate) and `staging/chatgpt/battle_creek_research.md`. Real places are references for how such a town works; none of their names, buildings or businesses go into the game.
+
+## It moves to the river
+
+walaby, 2026-12-14: "yeah move it to the river". Oxgate's town extent of 2026-12-12 (`tools/map_sections.json`, `town_extents`, `oxgate`: squares [-81, 59, -58, 78], a farming community) has no river and no railway, and a river city without its river is not the place it is modelled on. So the town goes to the river.
+
+**The site, proposed** (to be drawn and agreed before the extents change): the main river's nearest reach to the old site runs north to south about x -1500, z 7300 to 8050, 60 m wide, on empty land outside the ring, about 5.5 km east of the old extent. The town on its **east bank**, as the model city stands on the east bank of a river flowing south. Country roads pass about 1.4 km off on every side (`row_4_1`, `row_5_2`, `col_-1_2`, `col_0_2`). The nearest rail line is about 7.7 km away (the Ditch Line and the Wendwater line): **a railroad has to come to it**, as the railroads made the model city.
+
+What happens to the old farming-community site (the farmland, the sale yard and the grocer already on the map there) is open: it could stay as Oxgate's farm country, or become a hamlet of its own.
+
+## Open, for walaby
+
+1. The site: the east bank at about x -1500, z 7700, or another reach of the river.
+2. The railroad: a branch from the nearest line, or a new line through the town.
+3. The old site: Oxgate's farmland, or a hamlet with a name of its own.
