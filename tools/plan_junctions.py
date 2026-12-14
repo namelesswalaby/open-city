@@ -190,3 +190,10 @@ def check(res, junctions, xings, classes):
         % (len(xings), ", ".join("%s %d m" % (x["street"], x["nearest"]) for x in xings) or "none", (": TOO NEAR %s" % short) if short else ""))
     tied = [(x["street"], x["preempt"]) for x in xings if x["preempt"]]
     print("  (signals tied to a crossing's gates: %s)" % (", ".join("%s at %s" % (s, "/".join(w)) for s, w in tied) or "none within %d m" % PREEMPT))
+
+
+def add(L, classes, marks, local="twoway"):
+    """Put a drawing's junctions and level crossings into its layout."""
+    L["junctions"] = find(L["streets"], classes, local)
+    L["xings"] = crossings(marks, L["streets"], L["junctions"])
+    return L

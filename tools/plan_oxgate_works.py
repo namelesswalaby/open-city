@@ -204,6 +204,7 @@ def check(svg_path=None):
         all(any(abs(c[0] - d[0]) < 1 and abs(c[1] - d[1]) < 1 for d in D.level_crossings()) for c in cr),
         "%s over the second railroad, the same points as the downtown drawing" % " and ".join(names))
     res("a pavement on both sides", *D.sidewalk_check(S))
+    D.J.check(res, L["junctions"], L["xings"], CLASSES)
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -240,6 +241,15 @@ def town():
         "uses": [("mill", "mills, the water tower"), ("works", "works buildings"), ("silo", "grain bins and receiving"),
                  ("dark", "dark since the layoffs; the smokestack"), ("church", "church"), ("parking", "parking, truck court, car lot")],
     }
+
+
+# Street classes for junction control (tools/plan_junctions.py): A the mile road; B the two public roads through the works.
+CLASSES = {"Water Street": "A", "Market Road": "B", "Mill Street": "B"}
+_layout_plain = layout
+
+
+def layout():
+    return D.J.add(_layout_plain(), CLASSES, crossings())
 
 
 if __name__ == "__main__":
