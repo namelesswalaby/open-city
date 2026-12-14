@@ -68157,6 +68157,18 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Run the dry run on fixtures with two and three queue items and look for "fewer than two" in the prompt line.
 
+## Iteration 677 (2026-12-14 12:31): `land` agrees on "no colour" (item 503)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/check_scatter.py` line 167: a bare earthwork with no colour now returns `None` instead of "", as the game's half reads it (ChatGPT's diagnosis, `staging/chatgpt/red_land.md`). Three squares (63..65, -54), under the outlet's bare polygon, differed only by that. No other comparison changed.
+
+**Verified.** `python3 tools/check.py land`: PASS (51 s). The same run with the fix taken out failed first, so the check can fail.
+
+**Not verified.** The rest of the sweep; version left at 0.676 (tooling only).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

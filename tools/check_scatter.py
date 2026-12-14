@@ -164,7 +164,7 @@ def land(i, j):
     """(name, plot, colour) of square (i, j). plot is ("joined", gu, gv) or ("plot", pu, pv)."""
     for poly, colour in BARE:
         if inside((i * CELL, j * CELL), poly):
-            return ("earthwork", None, colour)
+            return ("earthwork", None, colour or None)
     if mean_height(i, j) < water_of.get((i, j), WATER) + 0.3:
         return ("water", None, None)
     for e in LANDS:
