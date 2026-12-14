@@ -26,9 +26,9 @@ The [combined street catalogue and kit checklist](oxgate_research.md#street-comp
 
 | Feature | Terre Haute | Battle Creek | Oxgate decision for review |
 |---|---|---|---|
-| Arrival | A long commercial axis bends into a river grid. | Converging routes change character at the core. | Keep the diagonal link. Let the first continuous shopfronts signal arrival. |
+| Arrival | A long commercial axis bends into a river grid. | Converging routes change character at the core. | Keep the bend on the east approach. Let the first continuous shopfronts signal arrival. |
 | Work | Coal, manufacturing and several freight yards spread demand across town. | A food plant and its neighbourhood read as one district. | Concentrate farm processing at one end of town. Use separate staff and delivery entrances. |
-| Civic scale | A downtown campus touches the ordinary street grid. | Large institutions and a community college stand out from houses. | One modest farm extension hall can serve both purposes. Avoid a second university district. |
+| Civic scale | A downtown campus touches the ordinary street grid. | Large institutions and a community college stand out from houses. | Let the university meet the old grid. Give its extension hall a street entrance. |
 | Decline | Parking gaps interrupt brick blocks. | Individual old buildings find new uses beside underused lots. | Leave one gap and reuse one corner. Do not make the whole centre derelict. |
 | Edge | A continuous retail strip gives way to fields. | Highway signs reach beyond the buildings. | Use the eastern road for a short strip. Let the last sign face open ground. |
 
@@ -45,8 +45,8 @@ The [combined street catalogue and kit checklist](oxgate_research.md#street-comp
 9. Use a single direction sign where visitors choose between the market, public parking and receiving yard.
 10. Leave an older loading bay bricked in beside a newer metal addition. The plant can look busy and old at once.
 
-## One proposed drawing test
+## River site
 
-Use the existing [−70, 66, −67, 69] core as the subject of a paper study. Show the grocer at (−69, 67), sale yard at (−68, 69) and all four corner paddocks. Draw a walk from the grocer to a candidate staff gate at the edge of the study and a delivery approach from the town link. Pass only if the walk avoids the truck queue, every existing named block remains and the gate is reachable without a new railway or river. No factory parcel is assigned by this exercise.
+The [north-end drawing test](oxgate_street_evidence.md) supersedes the old farm-site exercise. It checks the workers’ houses, elevator and proposed railway together.
 
 Usage cost was not visible. No allowance estimate is available.

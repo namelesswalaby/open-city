@@ -24,12 +24,8 @@ The [Willard Library 1947 flood view](https://history.willardlibrary.org/items/9
 
 **Borrow the short distance between the two scales.** A person on a porch could look across a narrow road at the side of a long shed. Put the busy end of that shed around the corner. The quiet side can have a staff door, an old fence and a worn walk.
 
-## What this changes for Oxgate
+## Application to the river draft
 
-I checked the [region](../../mods/base/maps/region.json) at `97ebbae2`. The southwest country link meets the **west end** of the market street at X −7050, Z 6750. The main crossroads is 200 m farther east at X −6850. Those are two separate moments on arrival. The sixteen named squares in [−70, 66, −67, 69] already include the grocer (−69, 67), sale yard (−68, 69) and four corner paddocks.
-
-Use Terre Haute on the way **in** and Battle Creek on the turn **south**. At the bend, the player should see along the fronts toward the grocer. At the crossroads, looking south past the last small frontage should reveal the high roof of the yard. Give the existing sale yard the visual weight of the employer before considering a separate processing plant. Keep all four paddocks and the intervening rows. The rail corridors in the references supply no reason to add rail here.
-
-**One drawing test for review** · On a single sheet of [−70, 66, −67, 69], mark the two sightlines from the western approach and the crossroads. Pass if the first reaches the grocer frontage, the second shows the yard roof beyond a retained small frontage, and all sixteen named squares keep their uses. This is a proposed test. The aerials cannot establish in-game visibility.
+Use the bend on the national road for the Terre Haute comparison and the north-end housing beside the proposed railway for Battle Creek. The [street study](oxgate_street_evidence.md) supersedes the previous application to the old farm site. The [river draft](../../docs/towns/oxgate.md) includes a separate cereal works, a grain elevator and a proposed railway.
 
 Usage allowance was unavailable.

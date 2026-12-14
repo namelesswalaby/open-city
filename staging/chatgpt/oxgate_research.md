@@ -1,12 +1,6 @@
 # Oxgate | How the market street grew
 
-Oxgate is modelled on Terre Haute, Indiana. **Start with the block where a person can buy groceries and see the sale yard down the street.** Give that street two different ends. At one, small brick businesses share walls. At the other, the pavement carries on past the last porch into working fields.
-
-## What fits the map
-
-At `691dd200` the [town register](../../tools/map_sections.json) gives Oxgate the inclusive box [−81, 59, −58, 78]. The [region](../../mods/base/maps/region.json) has sixteen named blocks in [−70, 66, −67, 69], including the grocer at (−69, 67), sale yard at (−68, 69) and four corner paddocks. The two town streets cross at X −6850, Z 6750. The diagonal link comes from the southwest. The north–south through road at X −6450 is four 100 m squares east of the crossing.
-
-No river, canal or railway centreline crosses the box. Keep the approach, change in street angle and long industrial lots from the reference. Do not invent a river, an abandoned railway or a passenger station to explain them. This is reference material for review only.
+Oxgate is modelled on Terre Haute, Indiana, with Battle Creek as a second reference. The [river draft](../../docs/towns/oxgate.md) replaces the farm-site application. See the [four additional drives and north-end drawing test](oxgate_street_evidence.md). The river, proposed rail and university belong in this study.
 
 ## How the city accumulated
 
@@ -30,7 +24,7 @@ No river, canal or railway centreline crosses the box. Keep the approach, change
 
 ## Where Battle Creek fits
 
-Both cities turned farm trade into manufacturing, gained institutions larger than an ordinary block and saw shopping spread to the highway. Terre Haute gives Oxgate a market street with a bend and a mix of small lots. Battle Creek adds a close relationship between food processing and the houses of the people who work there. Use one employer to explain the scale change beside the sale yard. Keep the four paddocks and route deliveries away from the public entrance.
+Both cities turned farm trade into manufacturing, gained institutions larger than an ordinary block and saw shopping spread to the highway. Terre Haute gives Oxgate a market street with a bend and a mix of small lots. Battle Creek adds a close relationship between food processing and the houses of the people who work there. Use one employer to explain the change in scale behind the houses. Route deliveries away from the public entrance.
 
 The [Battle Creek history and comparison](battle_creek_research.md) includes the sources and ten further details.
 
@@ -76,7 +70,7 @@ Check existing assets first. These are types to cover, not a placement or produc
 
 | Family | Pieces to look for | What the street view has to show |
 |---|---|---|
-| Existing market | Grocer, auction shed, stock pens, paddock shelter | Front door to the public street, separate yard access, fences that meet their gates |
+| River market | Grocer, market hall, produce stand, warehouse | Front door to the public street, separate yard access, fences that meet their gates |
 | Older shops | Narrow two-storey brick bay, corner variant, three-storey former hotel | Party walls join without gaps. Upper flats have their own door. An exposed end wall can border a missing bay. |
 | Residential | Gabled porch house, bungalow, duplex, detached garage | At least two lots can share a house plan without matching porches, roof colour or outbuildings. Include front steps and a low retaining wall. |
 | Processing | Grain bins, conveyor, receiving shed, scale house, small office | A distant silhouette above the roofs and a recognizable staff entrance at walking height. A vehicle can reach the scale without driving through the staff gate. |
@@ -87,7 +81,7 @@ Check existing assets first. These are types to cover, not a placement or produc
 
 ## Ten details for Oxgate
 
-1. Let the southwest link arrive obliquely at the market street. Fit a shallow triangular forecourt into the leftover corner.
+1. Let the east road arrive obliquely at the market street. Fit a shallow triangular forecourt into the leftover corner.
 2. Frame the grocer with two narrow brick shopfronts. Put a flat over one and an exterior stair in the alley.
 3. Keep one missing storefront as a six-car lot. Show the old roof pitch on its neighbour's exposed wall.
 4. Give a corner café a hanging sign and a short fenced terrace. Keep the opposite corner open for a produce stand.
@@ -95,9 +89,7 @@ Check existing assets first. These are types to cover, not a placement or produc
 6. Let one short residential block rise behind a knee-high retaining wall. Break it with steps at each porch.
 7. End a side street at a modest agricultural teaching hall with brick gateposts, a crosswalk and a bicycle rack.
 8. Put a tyre shop and a low diner on the eastern through road. Let the older business stand near the walk and the newer one sit behind cars.
-9. Light one freestanding price board and the diner canopy at night. Leave the neighbouring paddock dark.
-10. Keep the sale yard visible from the houses. Beyond its last fence, continue the same road with poles, ditch and fields.
-
-Next item is the remaining intermittent checks in the sweep.
+9. Light one freestanding price board and the diner canopy at night. Leave the back lot dark.
+10. Let the elevator rise above the houses. Keep the truck entrance away from the porches.
 
 Usage cost was not visible. No allowance estimate is available.
