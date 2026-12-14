@@ -38,6 +38,8 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 
 
+508. [sonnet medium] **The Planetary Directorate is renamed the Stewardship; its AI is the Ledger** (walaby, 2026-12-14: the planetary police "have the AI that watches everything and everyone" and handle the courts; asked to name them, he chose the Stewardship and the Ledger: "yeah sounds good") — Mac systems lane: every name a player can see (`mods/base/police/response.json`, `mods/base/npcs/planetary_*.json`, barks, HUD lines, lore). Its officers are Stewards; the trial by machine is a hearing "before the Ledger". Ids and file names may stay as they are, so mods and saves keep working. Done when no player-visible text says "Planetary Directorate", the wanted ladder's checks pass unchanged, and a check prints the rung-seven name as "the Stewardship".
+
 **The order** is the list's: reds first, then play faults walaby has reported (they are not features and do not wait), then new work. **The stage lock** (walaby, 2026-12-10 15:36) holds new features until the sweep's reds are mended or retired; its exceptions, the parked items and the play reports logged under it are in `docs/archive/now_2026-12-14.md`.
 
 ## Queue for the PC (Claude), in order
