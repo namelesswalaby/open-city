@@ -1,8 +1,8 @@
-Written 2026-12-14 08:30 by `tools/manage.py` from `origin/main` (5fd5c5b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 08:32 by `tools/manage.py` from `origin/main` (bbad6a6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-14 08:30
+ROUNDS: 1 at 2026-12-14 08:32
 - **32 reds in the Mac's lane** (more than 5: ahead, arrive, bus, cartable ...) · since Iteration 669 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-13 19:00; drafted by `tools/manage.py` at 2026-12-13 23:45, kept until tomorrow's)
@@ -56,13 +56,13 @@ ROUNDS: 1 at 2026-12-14 08:30
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3099 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6604 minutes: its watcher may be down)**
+- **Mac** · Bea · (red) Bus contact with a pedestrian — Mac traffic lane. Reproduce the sweep’s 2.6 m/s contact at ... · since 08:31
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3101 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 6606 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · idle since 08:30 (its last session ended)
+- **Mac**: busy · in hand: (red) Bus contact with a pedestrian — Mac traffic lane. ...
 
 **Next for the Mac:** [sonnet medium] (red) Bus contact with a pedestrian — Mac traffic lane. Reproduc · [sonnet medium] (by hand) Lead notification when a job lands — Mac tooling lane.
 
@@ -93,7 +93,7 @@ ROUNDS: 1 at 2026-12-14 08:30
 
 ## In hand
 
-- Nothing in hand.
+- Mac · item 491: (red) Bus contact with a pedestrian — Mac traffic lane. Repr · since 08:31
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -150,9 +150,9 @@ ROUNDS: 1 at 2026-12-14 08:30
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 08:30", "rate": 0.1, "share": 11.76, "source": "a guess (roles.json)", "spent": 0.04, "start_week": 29.96, "usd_today": 0.72, "week": 30.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:28)
+## Process (today since 00:00, measured to the newest commit, 08:31)
 
-- **Mac**: 2 min idle with an item it may take in the queue, of 509 min watched (longest 1 min, from 07:57); 479 min idle in all
+- **Mac**: 3 min idle with an item it may take in the queue, of 512 min watched (longest 1 min, from 07:57); 480 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 4 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -165,7 +165,7 @@ Sessions that ended without a landed entry (2 of 2 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.37 over 1 landed Iteration entries: $0.37 each, of which builders and architects $0.37 each
+- The Mac: $0.72 over 2 landed Iteration entries: $0.36 each, of which builders and architects $0.36 each
 - The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
