@@ -227,7 +227,7 @@ def town():
             p["line"] = [[-8100, 6900], [-8100, 7620]]
         proposed.append(p)
     return {
-        "title": "Oxgate's cereal works, detail drawing 2 (not signed off): Beepis between the bank and Mill Street",
+        "title": "Oxgate's cereal works, detail drawing 2 (signed off by walaby, 2026-12-14): Beepis between the bank and Mill Street",
         "box": BOX, "scale": 1.0, "lake": None, "plain": True,
         "new_river": {"w": D.RIVER_W, "run": [[-8230, 6900], [-8230, 7620]]},
         "detail": L, "proposed": proposed,

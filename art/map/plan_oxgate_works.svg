@@ -94,7 +94,7 @@
 <line x1="683.7" y1="680.0" x2="699.7" y2="680.0" stroke="#fff" stroke-width="7"/><line x1="683.7" y1="680.0" x2="699.7" y2="680.0" stroke="#c33b3b" stroke-width="4"/>
 </g>
 <rect x="40" y="40" width="1180.0" height="720.0" fill="none" stroke="#222"/>
-<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's cereal works, detail drawing 2 (not signed off): Beepis between the bank and Mill Street</text>
+<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's cereal works, detail drawing 2 (signed off by walaby, 2026-12-14): Beepis between the bank and Mill Street</text>
 <text x="1200.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="778.0" x2="540.0" y2="778.0" stroke="#222" stroke-width="3"/><text x="40" y="790.0" font-size="10">500 m</text>
 <text x="1240.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/oxgate.md)</text>

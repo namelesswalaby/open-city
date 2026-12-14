@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works are the second, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -115,7 +115,7 @@ Numbered as in the drawing:
 
 **Not covered**: the 150 ft rule is measured in a straight line, where the code measures along the way a firefighter walks; building heights are only the drawing's shading; the riverside park's bandshell and boat ramp are not drawn yet; nothing here has been driven or walked in the game.
 
-## Detail drawing 2: the cereal works (items 10 and 11), not signed off
+## Detail drawing 2: the cereal works (items 10 and 11), signed off (walaby, 2026-12-14: "Looks right")
 
 `art/map/plan_oxgate_works.svg`, drawn by `python tools/make_town_plan.py oxgate_works` from `tools/plan_oxgate_works.py`; `python tools/plan_oxgate_works.py` runs its checks. Its numbers, 1 to 20, are its own.
 
