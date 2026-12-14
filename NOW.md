@@ -40,11 +40,9 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 491: (red) Bus contact with a pedestrian — Mac traffic lane. Reproduce the sweep’s 2.6 m/s contact at 117 ... · the files its item names · since 2026-12-14 08:31
 
 ## Queue for the Mac (Claudia), in order
 
-491. [sonnet medium] (red) **Bus contact with a pedestrian** — Mac traffic lane. Reproduce the sweep’s 2.6 m/s contact at 117 s. Fix the encounter without removing walkers. Done when two host and guest bus checks print BUS: PASS with no pedestrian contacts and the existing buses-off control still fails. Keep the route and passenger checks intact.
 
 492. [sonnet medium] (by hand) **Lead notification when a job lands** — Mac tooling lane. Use the existing successful queue completion event, including recovered finishes. Require a real pushed work revision with a DEVLOG entry and passed job check. Send only a fixed notice plus validated item number and revision to the existing lead chat via a local account-owned receiver. Keep identifiers and credentials out of Git. Never execute text from a commit or switch user identities. No new polling loop, extra builder, remote access, paid service or changes to account permissions. Fail closed without blocking the builder. Persist undelivered events and deduplicate by work revision. Done when one test landing wakes the idle lead chat once, the lead verifies the revision against origin and acknowledges it, and replay, claim, status, no-work and failed-push fixtures cause zero extra turns. A successful queue command without acknowledgment is insufficient. If the account boundary prevents testing, report the exact blocker and leave the item open.
 
