@@ -1,0 +1,73 @@
+{
+  "model": "kit_shed",
+  "file": "mods/base/models/kit_shed.glb",
+  "bytes": 87700,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 1440,
+  "size_m": [
+    3.56,
+    4.73,
+    3.66
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "roof",
+    "shelf",
+    "shrub",
+    "siding",
+    "siding_line",
+    "soil",
+    "trim",
+    "wood_floor"
+  ],
+  "notes": "Midwest kit backyard garden shed (3.0 x 3.8 m footprint, eaves 2.18 m, front-gable ridge 3.20 m along Z): concrete block skirt (-0.30 .. +0.16 m), plank floor, sloped wooden front mower ramp, wide open walk-in front doorway (1.36 x 1.94 m) flanked by two swung-open Z-braced double `door` leaves on iron strap hinges, 4-pane east window with planter box, and rear interior shelves. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1200,
+      "roles": [
+        "concrete",
+        "wood_floor",
+        "siding",
+        "glass",
+        "trim",
+        "soil",
+        "shrub",
+        "siding_line",
+        "door",
+        "iron",
+        "roof",
+        "dark",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
