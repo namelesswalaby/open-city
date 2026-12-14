@@ -39,6 +39,11 @@ const CLEAR := 5.0           # a crossing without a meeting must be at least thi
 const CORNER_DECK := 707.1068     # the avenue's bank top, this far along it, is on the corner [8, 8] (item 12)
 const DECK_GROUP := 600.0    # on another map, decks within this of a group's first are built and looked at together ("built")
 const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
+# How far a deck's top may be from the way's own height at any of the three rays across it. The slab is the
+# hull of its two end cross-sections, so on a curved, wide way (the ring, 25 m) its outer edge rides a few cm
+# off the centre line's height (3.5 cm at 12.5 m across, ring at (-1695.7, 932.1); the middle and the far edge
+# are within 3 mm). A real fault (a deck a step high or low, a missing slab) is metres or at least 10 cm.
+const DECK_OFF_MAX := 0.05
 const SEAM_NUDGE := 0.02     # a deck ray that misses is cast again this far before and after it along the way ("built")
 
 
@@ -879,7 +884,7 @@ func _any_map(ways: RefCounted) -> void:
 					ground_off = absf(hit["position"].y - c.y)
 					ground_where = "%s at %s: %.2f against %.2f" % [w["name"], p.round(), hit["position"].y, c.y]
 	city.extra_anchors.clear()
-	_verdict("built", deck_missed.is_empty() and deck_unbuilt.is_empty() and deck_rays > 0 and deck_off < 0.02 and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
+	_verdict("built", deck_missed.is_empty() and deck_unbuilt.is_empty() and deck_rays > 0 and deck_off < DECK_OFF_MAX and ground_missed == 0 and ground_off < Ways.LIFT - 0.02,
 		"%d decks, %d rays down along and across them, %d decks missed somewhere%s, %d rays came down on the edge two slabs share and met the deck %.0f cm before and after (said, not failed), %d with squares not built in %.0f s%s, at most %.3f m from their height%s; %d stretches on the land built, %d rays down onto them, %d slipped through an edge of the ground's triangles and met it 2 cm aside, %d missed the ground%s, which is at most %.3f m from the road's slope (%s; the strip lies %.2f m above)" % [
 			deck_ids.size(), deck_rays, deck_missed.size(), (" (" + ", ".join(deck_missed.slice(0, 6)) + "; the first rays that missed: " + "; ".join(deck_miss_where) + ")") if not deck_missed.is_empty() else "", deck_seams, SEAM_NUDGE * 100.0,
 			deck_unbuilt.size(), DECK_WAIT, (" (" + ", ".join(deck_unbuilt.slice(0, 6)) + ")") if not deck_unbuilt.is_empty() else "", deck_off, (" (" + deck_off_where + ")") if deck_off_where != "" else "",
@@ -1047,6 +1052,10 @@ func _trees_off_ways(ways: RefCounted) -> void:
 			var o: Vector3 = city.origin(k)
 			var loose: Dictionary = s.duplicate()
 			loose["anywhere"] = true
+			# ("anywhere" does not lift the rules "lands" and "where": scatter_spots would still return nothing
+			# for a scatter that has them, and the control would count 0 unguarded trees whatever it guards.)
+			loose.erase("lands")
+			loose.erase("where")
 			for pass_ in 2:
 				for spot in city.scatter_spots(k, s if pass_ == 0 else loose):
 					var p := Vector2(o.x + spot[0].x, o.z + spot[0].z)

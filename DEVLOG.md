@@ -68293,6 +68293,18 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** Unchanged.
 
+## Iteration 688 (2026-12-14 17:24): ways_region's two reds were the check's, not the road's: a deck edge's few cm, and a tree control that counted nothing (red `ways_region`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/ways.gd` only; no map file, no `core/`. (1) "built": a deck's top may now be 0.05 m (`DECK_OFF_MAX`) from the way's height at the three rays across it, not 0.02. A debug print on the worst rays showed the ring's slab (a hull of its two end cross-sections) is within 3 mm of the centre line in the middle and on the far edge, and 3 to 3.5 cm high on one outer edge, 12.5 m across, on a curved 25 m way; no deck is missing (0 missed) and the seams are as before. (2) "trees off the ways": the positive control's loose copy of each scatter set `"anywhere"`, but `scatter_spots` (`core/square.gd`) still applies a scatter's `"lands"` and `"where"` rules when it has them, so the control found 0 trees and the verdict failed on `unguarded > 0`, whatever the guard did. The loose copy now drops `lands` and `where` too, which is what ChatGPT's candidate in `staging/chatgpt/red_ways_region.md` did for this half; its "Proved" section showed that half alone was not enough, and the deck half is the other.
+
+**Verified.** Before: `ways_region` FAIL (built, and trees off the ways with "nothing kept clear 0 would be"). After: `load` PASS, `ways_region` PASS (11 verdicts), the control now finds 83534 trees with nothing kept clear, against 0 before, and the real count of trees inside a way's reach is still 0 of 95841. Deck half can still fail: with the deck collider lifted 0.10 m in `core/ways.gd` (a trial, restored) "built" FAILS (a deck missed under its rays at (-9646.5, 28.40, 550.0)). The tree half failed in its old form (0 found), which is the proof the control is live.
+
+**Not verified.** "built" is looser (0.02 to 0.05 m): a deck wrong by 2 to 5 cm is no longer red; that was one ring's camber. What makes the hull ride 3 cm high on a curve was not changed (it would be a change in how a deck's corners are cut, a `core/ways.gd` job, or the ring's shape in the map, which this red did not need). One run each way. The tree guard was not broken to see the real count rise above 0.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
