@@ -359,7 +359,7 @@ TOWNS = {
 
 USE_COLOUR = {"shops": "#b0553a", "office": "#6b4a8a", "civic": "#8e5a9b", "church": "#5b6fae", "hotel": "#c0703a",
               "theatre": "#d0306a", "works": "#8a7460", "fire": "#c33b3b", "station": "#1f3d7a", "mill": "#9a4a2a",
-              "silo": "#b8b0a0", "dark": "#4a4a4a"}
+              "silo": "#b8b0a0", "dark": "#4a4a4a", "house": "#c9a02a", "tavern": "#c0703a"}
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
           "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 
@@ -457,11 +457,17 @@ def main():
                    '<line x1="0" y1="0" x2="0" y2="6" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs>')
         if det.get("park"):
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.45"/>' % (" ".join(xy(*q) for q in det["park"]), COLOUR["park"]))
+        for pk in det.get("parks", []):
+            out.append('<polygon points="%s" fill="%s" fill-opacity="0.6"/>' % (" ".join(xy(*q) for q in pk), COLOUR["park"]))
         for s_ in sorted(det["streets"], key=lambda t: t["kind"] not in ("alley", "works")):
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="butt"/>'
                        % (" ".join(xy(*q) for q in s_["line"]), "#e6e1d3" if s_["kind"] in ("alley", "works") else "#cdc7b8", s_["w"] * S))
         if det.get("green"):
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.75"/>' % (" ".join(xy(*q) for q in det["green"]), COLOUR["park"]))
+        for br in det.get("bridges", []):                 # a viaduct's ramps and deck, cased
+            pts = " ".join(xy(*q) for q in br["line"])
+            out.append('<polyline points="%s" fill="none" stroke="#3a2e26" stroke-width="%.1f"/><polyline points="%s" fill="none" stroke="#b9b2a2" stroke-width="%.1f"/>'
+                       % (pts, br["w"] * S + 3, pts, br["w"] * S))
         for l_ in det["lots"]:
             out.append('<polygon points="%s" fill="url(#hatch)" stroke="#9a9a9a" stroke-width="0.6"/>' % " ".join(xy(*q) for q in l_["poly"]))
         for b_ in det["buildings"]:
@@ -686,8 +692,10 @@ def main():
                  ('<rect x="%.1f" y="%d" width="16" height="10" fill="%s" fill-opacity="0.75" stroke="#3a2e26" stroke-width="0.5"/>' % (lx, yy - 9, USE_COLOUR[u]))
             out.append(sw + '<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 22, yy, words))
             yy += 16
-        out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 2"/><text x="%.1f" y="%d" font-size="10">The subway: Mill Street under the second railroad</text>' % (lx, yy - 9, COLOUR["road"], lx + 22, yy))
-        yy += 20
+        if town.get("subway"):
+            out.append('<rect x="%.1f" y="%d" width="16" height="10" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 2"/><text x="%.1f" y="%d" font-size="10">The subway: Mill Street under the second railroad</text>' % (lx, yy - 9, COLOUR["road"], lx + 22, yy))
+            yy += 16
+        yy += 4
     if town.get("marks"):
         out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c33b3b" stroke-width="4"/><text x="%.1f" y="%d" font-size="10">A level crossing: a train here stops the street</text>' % (lx, yy - 4, lx + 16, yy - 4, lx + 22, yy))
         yy += 20

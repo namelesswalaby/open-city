@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats are the third, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -129,6 +129,28 @@ Numbered as in the drawing:
 **Checked by script** (`PLAN_WORKS: PASS`): Water Street and Market Road lie where `region.json` has them; none of the map's blocks stand there today; no building or lot is in a public road or a works road, and none overlaps another; every building is 20 m clear of both railroads' main lines (the first's leg north of the station included), the receiving shed alone standing over the siding; the siding crosses no road; everything is 20 m back from the bank; every building's corners are within 45.7 m of a road or works road; the truck court opens on Water Street and the warehouse's docks on the court; the level crossings are Water Street's and Market Road's over the second railroad, at the same points as in downtown's drawing; all 20 numbers are on the map and in the legend. Each check was shown to fail once: the first run caught the receiving shed 13 m from the main line, the truck court in a works road, and the ovens, the bins and the boiler house too far from a fire lane; a test run with the siding through the bins, the truck court moved off Water Street, and Mill Street crossing the railroad at grade failed the other three.
 
 **Not covered**: the conveyor bridge's and the subway's clearance over the road (4.3 m for a lorry) is a number for the block, not checked here; the smokestack and water tower are drawn only as small footprints; the draft 6 drawing is not changed by this one (the works stay inside draft 6's rectangle, apart from Oat Street).
+
+## Detail drawing 3: the glass works, the viaduct and the river flats (items 12, 35 and 3), not signed off
+
+`art/map/plan_oxgate_flats.svg`, drawn by `python tools/make_town_plan.py oxgate_flats` from `tools/plan_oxgate_flats.py`; `python tools/plan_oxgate_flats.py` runs its checks. Its numbers, 1 to 20, are its own.
+
+- **The glass and bottling works** fill the ground from downtown's fence to Viaduct Street, between Water Street and the first railroad. Bottles are made at the east end (batch bins on a siding off the first railroad, the furnace hall, the forming hall), filled in the bottling hall, and carried by a conveyor bridge over Second Street to the full-goods warehouse on the west. The cullet yard holds broken glass to melt again.
+- **Second Street stays public through the works**, from downtown to the flats. Downtown's other streets end at the works' fence, as its drawing has them.
+- **The lorries leave by the viaduct.** The truck court's gate is on Viaduct Street, on the level, west of the ramp: east over the viaduct to the highway, never into downtown.
+- **Viaduct Street** runs level from Water Street to Second Street, then climbs at 1 in 20 and crosses the first railroad 7.0 m clear of the rails (8.2 m to the road), coming down east of the old coke works' site. No street meets it on the ramp; First and Second Streets meet it on the level.
+- **The river flats**: 414 kit houses on 10 m lots, shotgun houses (5.2 by 17.3 m) and gable cottages (8.1 by 15.4 m), 5 m back from the pavement, an alley behind every row; 53 lots empty. The streets are the company's, named for the trade: Kiln, Sand, Flint, Lime, Ash, Cullet, Bottle, Soda, Potash, Furnace. Corner taverns and stores, two small churches, a school with its yard.
+- **The lowest ground is left open**: a park and ballfield on Water Street, and a smaller one south of Bottom Road, so every house is within 400 m of one.
+- **East of Second Street the blocks run to the railroad's fence**, the back yards on the track; Third Street runs only where there is room for it.
+
+**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off):
+
+- The viaduct's street moves 40 m north, from z 8790 to z 8750, a square's edge, and has a name.
+- **Bottom Road** (`row_6_1`, z 9550) is a mile road already on the map that draft 6 did not draw: it crosses the first railroad at grade (x -7767) and needs a bridge over the river's west reach. One more level crossing and one more bridge. The stopped-train trace holds: it is another way between parts C and D, and no part depends on it.
+- The flats run from Water Street to the railroad for their whole length, a little wider than draft 6's wedge.
+
+**Checked by script** (`PLAN_FLATS: PASS`): Water Street and Bottom Road lie where `region.json` has them; none of the map's blocks stand there today; nothing is in a road, an alley or a works road, and nothing overlaps; every building is 20 m clear of the first railroad; the siding crosses no road and nothing but the receiving shed stands on it; everything is 20 m back from the bank; every house, tavern and church has its front on a public street at ground level, never an alley, a works road or the ramp; every building's corners are within 45.7 m of a road at ground level; the viaduct is 7.0 m clear over the rails with ramps no steeper than 1 in 20 and no street meeting a ramp; the truck court's gate is on Viaduct Street on the level and the warehouse's docks are on the court; Bottom Road's is the only level crossing, and it is marked; a park lies within 400 m of every house; all 20 numbers are on the map and in the legend. Each check was shown to fail once: the first run caught houses standing in Third Street, 65 houses with no street reaching them, and the batch bins too far from a fire lane; test runs with the viaduct a metre low, a park removed, the siding through the forming hall, the truck court up on the ramp and the blocks run 12 m nearer the track failed the rest.
+
+**Not covered**: the flats' flood level against the levee's height (the land's heights are not drawn yet); the 400 m is a straight line, not a walk; the viaduct's east ramp lands outside this drawing, in the Victorian quarter's.
 
 ## How the plan got here: drafts 1 to 5, at the old river site
 
