@@ -68247,6 +68247,17 @@ section ownership. Damhead's two boxes count shared squares once. Section
 self-test passes. The unchanged map's ways check already failed on point
 spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
+## Iteration 684 (2026-12-14 13:58): `ahead`'s A7 cost red is machine noise, not a fault to mend (item 505)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Nothing in the game or the check. `ahead` (red at Iteration 670: one frame of 13.5 ms, "heights", base:bungalows) was run once in full, 14 minutes, on the second slot with the first slot working beside it. It failed five A7 cost verdicts, each a handful of frames at most (1 to 5 of about 1800) of 12.1 to 23.2 ms, each on a different piece: heights (base:shops), solid (open country), things: a few (base:bungalows), heights (base:walled_field), putting back (base:warehouses). All A2 ahead, supply and reach verdicts were ok. ChatGPT's own run of the unchanged code, beside other work, failed on "ground" at 30 ms and 18 ms. A cause in one piece would fail that piece each time; these move, so the machine is taking the frame, not the loader. The check is marked `alone` in `tools/sweep.json` for this reason, and neither slot here is alone.
+
+**Verified.** The run above only. ChatGPT's timing probe changes nothing: its trial timed out at its 300 s ceiling, and the run's worker waits of 16 to 38 ms came on a loaded machine.
+
+**Not verified.** Whether `ahead` is green on a quiet machine: only the mini's sweep with nothing beside it can say. The check is not loosened and not retired (a 12 ms frame is the bar, and a retire is for the say-no day). If the sweep fails the same piece twice, that piece is a new red; if a different piece each time, `ahead` wants a quiet slot, not code.
+
+**Backlog.** `arrive` is next in item 505's order.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
