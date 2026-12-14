@@ -48,7 +48,18 @@ Each building has a sheet in `staging/gemini/` (who works there, who lives there
 
 **Q4.** Upper Street has only the bakery. The lore gives it a church, a post office and stone houses. Are they in the plan?
 
-A scaled drawing of the whole town, to the planning rule in `CONTRIBUTING.md` ("Plan construction before modeling"), is owed once Q1 to Q4 are answered.
+**The drawing: `art/map/plan_damhead.svg`, draft 1** (`python tools/make_town_plan.py damhead`; what stands today is read from the map, the proposal is written in that tool). Its numbered items:
+
+1. Courthouse square: the county courthouse on a 100 m square, streets on all four sides.
+2. Upper Street: brick and limestone storefronts facing the square on all four sides.
+3. Lake Road arrives at a single-lane roundabout (US roundabout guide).
+4. Lake homes with docks and boat lifts on the south shore, between the water and the dam road.
+5. Marina, lakeside restaurant and public beach (the Promenade's block today; the spawn).
+6. A new subdivision on former farmland: cul-de-sacs off one collector road.
+7. The church and churchyard, the old town's edge above the water.
+8. A rail-trail for walkers and bikes on the old car line's bed into the square.
+
+Draft 1 is placement only: sizes of each building, the streets' widths and the junctions are drawn in draft 2, once walaby has said yes or no to where each thing goes.
 
 ## 5. Its people
 
