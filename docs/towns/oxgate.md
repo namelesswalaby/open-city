@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: started, nothing drawn or signed off.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 3 drawn, not signed off.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -18,50 +18,55 @@ walaby, 2026-12-14: "yeah move it to the river". Oxgate's town extent of 2026-12
 
 **The old site gets a town of its own** (walaby, 2026-12-14: "we gotta put another town where oxgate used to be, maybe it could be like a champaign illinois idk"). Not decided, an idea to plan after Oxgate: a university town on flat prairie, modelled on Champaign-Urbana: a big state university with its quad and its research farms running straight into the corn, a flat street grid, a campus-town strip of cheap food and bars, two towns grown into one. The farmland, sale yard and grocer already on that site would fit it as the edge where the university's farms meet the town. It needs a name of its own.
 
-## The plan, draft 1 (`art/map/plan_oxgate.svg`, `python tools/make_town_plan.py oxgate`)
+## The plan, draft 3 (`art/map/plan_oxgate.svg`, `python tools/make_town_plan.py oxgate`)
 
-Laid out as the model city grew, each era where it would have been built, on the east bank of the main river. What the map already gives fits it closely: the mile road `row_5` stops on both banks of the river at z 7950 with no bridge between, which is exactly where the old national road would cross; the north-south mile road at x -50 is where the strip goes; and the interstate passes east of town with an interchange already at that mile road. Numbered as in the drawing:
+Drafts 1 and 2 laid the eras out but did not feel like either model city (walaby, 2026-12-14: "does this feel representative of a town the size of battle creek or terre haute?"). What draft 3 changes: the river is **Wabash-wide** (his word: "wabash wide"; 180 m where the map has 60); the body of the town, grids of single-family houses, fills the land between the river and the interstate, with his east side beyond it as the newer half; the strip runs along the national road out to the interstate's exit, the mall there; there are **two railroads** crossing on the flat at the station, at street level through town, with one underpass so a stopped train never cuts a neighbourhood off (ChatGPT's Decatur study, `staging/chatgpt/decatur_research.md`); the grain elevator sits between the county road and the interstate with its own truck loop (the same study caught draft 2's elevator drawn across the road); the everyday landmarks are placed; and the town shows its losses: a dark wing of the Beepis works, the coke works' cleared site, a downtown where one block in four is a parking lot. A small airport lies further east, off the drawing.
 
-1. **1816 · The river market**: the first grid on the high east bank, the courthouse square three or four blocks from the water.
-2. **1830s · The national road**: the mile road crosses the river on the old bridge (filling today's gap), runs through the market grid as the main street, and bends where it meets the newer grid.
-3. **1849 · The canal**, long filled in: its line along the east bank north of the courthouse is now a trail, with a dry dock's site marked.
-4. **1850s · The railroad**, a branch from the nearest line, cutting the grid on a diagonal.
-5. **The union station** at downtown's north edge and **the rail yards** north-east.
-6. **Grain processing** at the north end, from the second model city: silos taller than anything in town, a scale house, the staff gate apart from the trucks'.
-7. **The workers' houses**, small and alike, facing the grain elevator's long fence.
-8. **1870 · The university**, touching the old grid on its north-east side.
-9. **1900s · The second shopping corner**, a ring of small shops where several roads meet, from the streetcar days.
-10. **The older neighbourhoods**: porch houses on the grid, lawns, alleys, trees.
-11. **Postwar · The strip** on the north-south mile road: two lanes each way and a turn lane, tall signs, a driveway for every business; the mall at its south end.
-12. **Postwar subdivisions**, south of downtown and west of the strip.
-13. **The interstate's interchange**: gas, motels and fast food at the exit.
-14. **The west bank**: bottomland fields and a levee, a small village where the bridge lands.
-15. **The old coke works' site**, cleared and fenced, waiting.
-16. **The cereal works**, the town's giant (walaby, 2026-12-14: "wheres the big industry tho, battle creek had cereal and terre haute was doing coca cola"): on the river and the rail just north of downtown, long brick mills, a water tower with the company's name, a smokestack seen from everywhere, sidings into every building. On baking days the whole downtown smells of toasted grain: people stopped noticing generations ago.
-17. **The glass and bottling works**, after the first model city, where a famous soda bottle was shaped: furnaces and a bottling hall by the river and the rail south of downtown.
-18. **The company's offices** on the main street, its free museum and factory tour, its name on the park, the ballfield and the hospital wing.
+The map fits the model: the mile road stops on both banks of the river with no bridge between, where the national road would cross; and the interstate has an interchange on that road already.
 
-**Where people live** (draft 2; walaby, 2026-12-14: "this is a good start. but we need some residences"), every era of the town's growth:
+Numbered as in the drawing:
 
-19. **The Victorian quarter** south-east of downtown: the old money's big brick and frame houses with turrets and deep porches, brick streets, half of them flats and student rentals now.
-20. **The north end**: small bungalows and narrow houses for the mills' and the yards' workers, a corner bar and a church every few blocks.
-21. **The east side** beyond the interstate: rows of single-family houses on a plain street grid (walaby, 2026-12-14: "why dont we just make the east side of the interstate rows of single family homes in a grid shape with parks and schools and maybe a hospital closer to the interstate? much of the residental areas of terre haute and battle creek are like this").
-25. **Neighbourhood parks**, one in each quarter of the east side: a ballfield, a playground, a shelter house.
-26. **Schools**, one beside each park, so no house is far from either.
-27. **The hospital**, close to the interstate's exit so ambulances and visitors get in fast, its helipad on the roof, medical offices round it, Beepis's name on one wing.
-28. **The main drag off the interstate** (walaby: "like the main drag off of the highway, that would probably be businesses"): the road east from the exit lined with gas stations, fast food, a hotel, car dealers, a bank and a grocery, the houses starting a block behind it on both sides.
-22. **Apartment complexes** between the strip and the interstate, by the mall.
-23. **The south side**: ranch houses on curving streets, grown out from the first subdivisions.
-24. **Farmsteads** on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between.
+1. The river, three times as wide as the map has it today (180 m), as wide as the model city's
+2. The north side: single-family houses on a street grid from the river to the county road, the oldest porch houses nearest downtown, small workers' bungalows further north, a corner bar and a church every few blocks; its last row faces the Beepis fence
+3. The south side: the same grid of single-family houses south of downtown
+4. The east side beyond the interstate, the newer half of town: rows of single-family houses on a plain grid
+5. The far south: ranch houses on curving streets, the last houses before the fields
+6. 1816 · Downtown: the first street grid on the high east bank, the courthouse on its green; brick blocks of shops with flats above, and one block in four now a parking lot
+7. The riverside park between downtown and the water: a levee walk, a bandshell, a boat ramp
+8. 1830s · The national road: over the river on the old bridge (the map has a gap there today), through downtown as the main street, a bend, then east to the interstate's exit
+9. 1849 · The canal, filled in long ago: its line along the east bank is a trail, a dry dock's site marked
+10. **Beepis**, the cereal works: the town's giant on the river and the rail just north of downtown; long brick mills, a water tower with the company's name, a smokestack seen from everywhere. An ordinary street runs in front of it: a church, a car lot, a hydrant, the skyline behind
+11. The old mill wing of the Beepis works, dark since the layoffs: broken panes, a faded sign
+12. **Beepis**, the glass and bottling works south of downtown: furnaces, a bottling hall, a warehouse of empty bottles, sidings off the railroad
+13. Beepis's head offices on the main street by the green, its free museum and factory tour
+14. 1850s · The first railroad, cutting the grid on a diagonal and running through downtown at street level: trains stop traffic at every red tick
+15. The second railroad, east to west over its own river bridge, between the works and downtown; the two lines cross on the flat at the station
+16. The union station where the two lines cross, and the rail yards
+17. The subway: the one street that dips under the tracks, so a stopped train never cuts the north side off from downtown
+18. The Beepis grain elevator, between the county road and the interstate: trucks stop at a small sampling booth, then the scale, unload under cover and leave by their own way; the staff walk in from the west, clear of the trucks
+19. 1870 · The university, touching downtown on its east side: brick halls, short streets, walks under old trees
+20. 1900s · The second shopping corner, a ring of small shops where several streets meet, from the streetcar days
+21. The Victorian quarter: the old money's big brick and frame houses with turrets and deep porches on brick streets, half of them flats and student rentals now
+22. Postwar · The strip, along the national road from the campus out to the interstate: tall signs, a driveway for every business, apartments behind; and the mall by the exit
+23. The old coke works' site by the tracks, cleared and fenced, waiting
+24. The downtown arena, Beepis's name over the door
+25. Parks: one in every neighbourhood (a ballfield, a playground, a shelter house), and the big city park on the east side with its pond
+26. Schools, one beside each neighbourhood park
+27. The hospital, by the interstate's exit so ambulances and visitors get in fast, medical offices round it, Beepis's name on one wing
+28. The main drag east of the interstate: gas stations, fast food, a hotel, car dealers, a bank, a grocery; the houses start a block behind it
+29. The interstate's interchange (on the map already)
+30. The west bank: bottomland fields behind a levee, a small village where the bridge lands
+31. The old cemetery on the road out of town
+32. The county fairgrounds: a grandstand, a dirt track, livestock barns
+33. The second college, small and technical, out the national road past the last houses
+34. Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between
 
-With the older neighbourhoods north of downtown (10), the company houses by the works (7), the postwar subdivisions (12) and the village on the west bank (14), every kind of house the model cities have is placed.
+**One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity", then "lets call it beepis because thats funnier"). Beepis makes the cereal and the soda and bottles it in its own glass, and its name is on the arena, a hospital wing and the park.
 
-**One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity, can we call it Beepis"). Beepis makes the cereal and the soda, and bottles it in its own glass: one company owns the town, the grain elevator (6) that feeds its mills, the workers' houses (7) by its fence, the offices on the main street (18), and its name on the park, the ballfield and the hospital wing.
-
-ChatGPT's research details (the missing storefront left as a car park, the grocer between narrow brick shops, the scale house's gravel turn-in, the lodging house over the shops) go into the detail drawings of each district.
+The built area is about 4 km across, roughly 40% of the model cities' width: compressed as the whole map is.
 
 ## Open, for walaby
 
-1. The site: the east bank at about x -1500, z 7700, or another reach of the river.
-2. The railroad: a branch from the nearest line, or a new line through the town.
+1. Does draft 3 feel like the place.
+2. Where the two railroads go beyond the drawing: which of the map's lines they join.
 3. The old site: a university town on the prairie, as walaby suggested, with a name of its own.
