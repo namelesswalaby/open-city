@@ -1,0 +1,71 @@
+{
+  "model": "kit_shotgun_house",
+  "file": "mods/base/models/kit_shotgun_house.glb",
+  "bytes": 231828,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 4128,
+  "size_m": [
+    5.16,
+    17.34,
+    6.745
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "porch_deck",
+    "roof",
+    "siding",
+    "siding_line",
+    "trim"
+  ],
+  "notes": "Midwest kit single-storey shotgun house (4.4 x 12.6 m shell, one room wide by three 4.2 m rooms deep, plus 1.85 m covered front porch under the continuous front-gable roof; eaves 3.25 m, ridge 5.10 m). Straight-through aligned doorways at x = +0.95 m from open front entry (1.04 x 2.15 m) through both interior partitions out the open back kitchen doorway (1.02 x 2.12 m), with swung-in painted `door` leaves, brick foundation skirt, and stove chimney. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Front faces +Z; zero on ground at main shell centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shotgun_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3312,
+      "roles": [
+        "brick",
+        "floor",
+        "siding",
+        "glass",
+        "trim",
+        "door",
+        "brick_dark",
+        "porch_deck",
+        "siding_line",
+        "roof",
+        "dark",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 816,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
