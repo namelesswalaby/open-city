@@ -68281,6 +68281,18 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** Unchanged.
 
+## Iteration 687 (2026-12-14 16:06): weathers_grip's R4 finds a place that is open to the sky (red `weathers_grip`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/weathers_grip.gd`, `_metro_box()`: R4 asks `Weather.open_at()` a metre over the floor of the metro's box (must be 0) and 2 m over its roof (must be 1). The tests' town has no line, so the check lends it base:region's, which lie over the town's own buildings: the first stretch's middle at (-271.9, 94.4) had a solid within 40 m above, so the second question answered 0 and R4 failed, though `open_at` was right. The check now walks the stretches (middle, then 0.25, 0.75, 0.1, 0.9 and the ends) and takes the first place where a plain physics ray, not `open_at`, finds nothing in the 40 m above the roof; it fell on (-267.9, 91.5). ChatGPT's diagnosis (`staging/chatgpt/red_weathers_grip.md`) proposed raising the point to the terrain; its "Proved" section showed that is not enough, and this follows it: pick the place independently. Nothing in `core/` changed.
+
+**Verified.** Before: `weathers_grip` FAIL at R4 (in 0.0, above 0.0), reproduced here. After: `load` PASS, `weathers_grip` PASS (9 verdicts). R4 can still fail: with `Weather.open_at` made to return 1.0 always (a trial edit, restored), R4 reads in 1.0 and FAILS. If no open place is found the first stretch's middle is used and the check fails as before. Its other verdicts (R2, R3, G1, G2) were not touched, and `--break=weathers_grip` still fails G1 and G2 (R4 is not in that switch).
+
+**Not verified.** One run each way, not a series. The check still tests the lent region lines over the test town, not the metro under its own city. Whether the old failure appeared with the region's squares changing under it (c765d624) was not traced; the cause here is the fixture's place.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

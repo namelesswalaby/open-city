@@ -262,8 +262,27 @@ func _metro_box() -> Dictionary:
 		whose = "base:region's, lent"
 	if (lines._under as Array).is_empty():
 		return {}
+	# The lent lines are base:region's laid over the test town, so a stretch's middle may lie under one
+	# of the town's buildings or the land: then "on the land straight above it" is not open and the
+	# check says nothing. Take the first place along the stretches whose 40 m above the roof holds no
+	# solid by a plain ray (not Weather.open_at, which is what is under test); the first stretch's
+	# middle is tried first.
 	var u: Array = lines._under[0]
 	var mid: Vector3 = (u[1] + u[2]) * 0.5
+	var space: PhysicsDirectSpaceState3D = main.get_viewport().find_world_3d().direct_space_state
+	var found := false
+	for cand: Array in lines._under:
+		for t in [0.5, 0.25, 0.75, 0.1, 0.9, 0.0, 1.0]:
+			var m: Vector3 = (cand[1] as Vector3).lerp(cand[2], t)
+			var roof := Vector3(m.x, m.y + float(cand[4]) + 2.0, m.z)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(roof + Vector3.UP * 0.3, roof + Vector3.UP * 40.0))
+			if hit.is_empty() or hit["collider"] is RigidBody3D or hit["collider"] is CharacterBody3D:
+				u = cand
+				mid = m
+				found = true
+				break
+		if found:
+			break
 	var p := Vector3(mid.x, mid.y + 1.0, mid.z)
 	var top := Vector3(p.x, mid.y + float(u[4]) + 2.0, p.z)
 	city.ways.lines = lines
