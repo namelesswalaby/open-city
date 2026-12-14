@@ -84,6 +84,18 @@ Numbered as in the drawing:
 
 **One company: Beepis** (walaby, 2026-12-14: "lets make them the same company for simplicity", then "lets call it beepis because thats funnier"). Beepis makes the cereal and the soda and bottles it in its own glass, and its name is on the arena, a hospital wing and the park.
 
+## Moving it further from the capital (a sketch, nothing decided)
+
+walaby, 2026-12-14, told Oxgate's north edge is 2.2 km from the capital's ring: "Move it further"; then, shown the choices, "show me what that would look like". It cannot go further along its river: the town ends 450 m from the map's south edge, and the river's other reaches are taken or nearer the capital. The sketch is `art/map/plan_oxgate_move.svg` (`python tools/make_town_plan.py oxgate_move`): draft 5's town moved 6.4 km west on the same mile roads into the south-west corner, with
+
+- the river's course below the capital bent west and then south past the town (nothing is built on the reach given up), 180 m wide;
+- a new four-lane state highway south from the east-west interstate through the town, in the interstate's place;
+- the national road (a mile road already there) east to the capital's interstate, its 3.2 km gap filled;
+- the old village already on the map as the north side's oldest corner;
+- room left at today's site for the university town on the prairie.
+
+What it buys: the nearest corner 3.1 km from the ring where it is 2.2 km today, and downtown 7.5 km out where it is 4.6. What it costs: a new river course and its land heights, about 10 km of new highway, and every bridge where the new river crosses a mile road. Without the east side beyond the highway the nearest corner would be 4.8 km out.
+
 ## How the house grids are built (walaby, 2026-12-14)
 
 "I dont have a problem with some repeating houses because kit homes were and are still a thing", so long as they differ in colour. So a neighbourhood is a few kit-house models repeated (`art/kit_*.py`: bungalow, ranch, foursquare, farmhouse, and more to come), each copy given its own siding and roof colour from a list in a data file, some with a garage or a shed behind; the choice comes from the house's place, so the host and every guest see the same house on the same corner. The game already colours each copy of a repeated model this way for trees and boulders (`core/blocks/dress.gd`); doing it for a house's siding and roof alone is a builder's item, not yet queued. The kit's houses already name their siding, roof and trim apart, and Gemini's pack now holds every house to those names.

@@ -56,6 +56,50 @@ AREA = {
 }
 TOWNS = {
     "damhead_area": AREA,
+    "oxgate_move": {
+        "title": "Oxgate moved to the south-west corner: what it would look like (a sketch for walaby, nothing decided)",
+        "box": [-10000, -4200, 4200, 10400],
+        "scale": 0.062,
+        "lake": None,
+        "plain": True,
+        "proposed": [
+            {"n": 1, "kind": "dark", "what": "Oxgate's site in draft 5, given up: its north edge 2.2 km from the capital's ring",
+             "rect": [-1060, 5650, 3150, 9950], "hollow": True},
+            {"n": 2, "kind": "dark", "what": "The river's present course south of the capital, given up (nothing is built on it)",
+             "line": [[-1000, 3900], [-1148, 5215], [-1392, 6869], [-1665, 8519], [-2000, 10400]], "label_at": [-1500, 9300]},
+            {"n": 3, "kind": "lake", "what": "The river's new course, 180 m wide: it leaves the capital as now, bends west across the "
+                                            "country, then turns south past Oxgate and off the map",
+             "line": [[-1000, 3900], [-1700, 4700], [-3000, 5150], [-4800, 5300], [-6600, 5350], [-7500, 5700], [-7850, 6500],
+                      [-7968, 7950], [-8100, 9000], [-8400, 10400]], "band": 180, "label_at": [-4800, 5300]},
+            {"n": 4, "kind": "homes", "what": "Oxgate, draft 5's town moved 6.4 km west on the same mile roads: the body of houses between "
+                                             "the river and the highway, the east side beyond it",
+             "rects": [[-7460, 5650, -6480, 9950], [-5750, 5650, -3250, 9950]]},
+            {"n": 5, "kind": "civic", "what": "Downtown on the river's east bank, where the national road (a mile road already there) "
+                                             "crosses it",
+             "rect": [-7740, 7650, -7250, 8250]},
+            {"n": 6, "kind": "farm", "what": "The two Beepis works, on the river and the rail north and south of downtown",
+             "rects": [[-7660, 7050, -7250, 7520], [-7840, 8330, -7500, 8750]]},
+            {"n": 7, "kind": "road", "what": "A new four-lane state highway in the interstate's place: south from the east-west interstate, "
+                                            "through Oxgate, off the map. The strip, the hospital and the main drag hang off it as before",
+             "line": [[-6058, 370], [-6058, 10400]], "band": 60, "label_at": [-6058, 3000]},
+            {"n": 8, "kind": "road", "what": "The national road east to the capital's interstate: the mile road, its 3.2 km gap filled",
+             "line": [[-3250, 7950], [342, 7950]], "label_at": [-1500, 7950]},
+            {"n": 9, "kind": "rail", "what": "The first railroad: out of the capital, on a diagonal through town, off the map to the south",
+             "line": [[-2300, 2600], [-4500, 5000], [-6420, 6600], [-7250, 7450], [-7358, 7950], [-7450, 8300], [-7650, 8800],
+                      [-7900, 10400]], "label_at": [-4500, 5000]},
+            {"n": 10, "kind": "rail", "what": "The second railroad, east to west, crossing the first at the station",
+             "line": [[-10000, 7250], [-8300, 7480], [-7270, 7540], [-6058, 7400], [-3250, 7300], [342, 7200]], "label_at": [-4700, 7350]},
+            {"n": 11, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard): the north side's oldest corner",
+             "rect": [-7050, 6550, -6650, 6950]},
+            {"n": 12, "kind": "farm", "what": "The west bank: bottomland behind a levee, the village where the bridge lands",
+             "rect": [-9000, 7700, -8250, 8250]},
+            {"n": 13, "kind": "retail", "what": "Room left where Oxgate stood: a university town on the prairie beside the capital (walaby's "
+                                               "idea, not planned)",
+             "rect": [-1500, 6400, 150, 8300], "hollow": True},
+        ],
+        "notes": [[-900, 300, "the capital"], [-350, 4700, "2.2 km of fields today"], [-4300, 4550, "3.1 km to its nearest corner"],
+                  [-9900, 9300, "downtown 7.5 km from the ring"], [-9900, 9650, "(4.6 km today)"], [-900, 5450, "today's site"]],
+    },
     "oxgate": {
         "title": "Oxgate on the river, draft 5 (not signed off): draft 4 put right after its review",
         "box": [-4400, 5200, 3900, 10400],
@@ -388,7 +432,7 @@ def main():
             if w0 <= x <= e0 and n0 <= z <= s0:
                 out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="4 2"/>' % (X(x), Z(z), cell * S, cell * S))
                 shown["block"] = True
-                if free(X(x), Z(z), 70):
+                if not town.get("plain") and free(X(x), Z(z), 70):
                     out.append('<text x="%.1f" y="%.1f" font-size="9" fill="#333">%s</text>' % (X(x) + 2, Z(z) - 3, c["block"].split(":")[-1]))
     # EXISTING: earthworks (the dam, the rowing bank).
     for ew in m.get("earthworks", []):
@@ -407,7 +451,7 @@ def main():
         out.append('<polyline points="%s" fill="none" stroke="#555" stroke-width="%.1f"/>' % (" ".join(xy(p[0], p[1]) for p in run), width))
         mid = run[len(run) // 2]
         if w0 <= mid[0] <= e0 and n0 <= mid[1] <= s0:
-            if way.get("kind") not in ("ramp",) and "service" not in way["name"] and "_to_" not in way["name"] and free(X(mid[0]), Z(mid[1])):
+            if not town.get("plain") and way.get("kind") not in ("ramp",) and "service" not in way["name"] and "_to_" not in way["name"] and free(X(mid[0]), Z(mid[1])):
                 out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[1]) - 3, way["name"]))
         shown["road"] = True
     # PROPOSED: districts (dashed outlines, named) and a roundabout at every mile-road crossing.
@@ -516,7 +560,7 @@ def main():
         elif "rect" in p:
             x0, z0, x1, z1 = p["rect"]
             fill = "none" if p.get("hollow") else col
-            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, fill, col))
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="%s"%s/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S, fill, col, "3" if p.get("hollow") else "2", ' stroke-dasharray="9 5"' if p.get("hollow") else ""))
             lx, lz = X(x0) + 4, Z(z0) + 14
         elif "circle" in p:
             x, z, r = p["circle"]
@@ -528,6 +572,8 @@ def main():
         elif "line" in p:
             if p.get("cutting"):
                 out.append('<polyline points="%s" fill="none" stroke="#1f3d7a" stroke-opacity="0.18" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in p["cutting"]), 30 * S))
+            if p.get("band"):
+                out.append('<polyline points="%s" fill="none" stroke="%s" stroke-opacity="0.8" stroke-width="%.1f" stroke-linejoin="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, max(p["band"] * S, 4)))
             if p.get("wide"):
                 out.append('<polyline points="%s" fill="none" stroke="%s" stroke-opacity="0.35" stroke-width="%.1f"/>' % (" ".join(xy(*q) for q in p["line"]), col, 36 * S))
             dash = "2 5" if p["kind"] == "walk" else ("none" if p["kind"] == "rail" else "8 4")
@@ -536,6 +582,8 @@ def main():
             q = p.get("label_at") or p["line"][len(p["line"]) // 2]   # a line's number sits on the line, inside the frame
             lx, lz = X(q[0]) + 8, Z(q[1]) + 4
         out.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx, lz - 4, col, lx, lz, p["n"]))
+    for (nx2, nz2, words) in town.get("notes", []):
+        out.append('<text x="%.1f" y="%.1f" font-size="12" font-weight="bold" stroke="#f4f1e8" stroke-width="4" paint-order="stroke" fill="#222">%s</text>' % (X(nx2), Z(nz2), words))
     for (mx, mz) in town.get("marks", []):               # level crossings: drawn last, so nothing hides them
         out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#fff" stroke-width="7"/><line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c33b3b" stroke-width="4"/>' % ((X(mx) - 8, Z(mz), X(mx) + 8, Z(mz)) * 2))
     out.append('</g>')
