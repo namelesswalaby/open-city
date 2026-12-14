@@ -56,25 +56,27 @@ AREA = {
 TOWNS = {
     "damhead_area": AREA,
     "oxgate": {
-        "title": "Oxgate on the river, draft 3 (not signed off): a river and rail city, its body between the river and the interstate",
-        "box": [-4400, 5400, 3400, 10400],
-        "scale": 0.18,
+        "title": "Oxgate on the river, draft 4 (not signed off): every block filled, out to the next mile roads",
+        "box": [-4400, 5200, 3900, 10400],
+        "scale": 0.17,
         "lake": None,
         "river_width": 180,
         "proposed": [
             {"n": 1, "kind": "lake", "what": "The river, three times as wide as the map has it today (180 m), as wide as the model city's",
              "at": [-1425, 6900]},
-            {"n": 2, "kind": "homes", "what": "The north side: single-family houses on a street grid from the river to the county road, the "
-                                             "oldest porch houses nearest downtown, small workers' bungalows further north, a corner bar "
-                                             "and a church every few blocks; its last row faces the Beepis fence",
-             "rect": [-1120, 6020, -120, 7020], "decor": "grid"},
-            {"n": 3, "kind": "homes", "what": "The south side: the same grid of single-family houses south of downtown",
-             "rect": [-1100, 8330, -120, 9480], "decor": "grid"},
+            {"n": 2, "kind": "homes", "what": "The body of the town: one unbroken grid of single-family houses from the river to the county "
+                                             "road and from the north edge to the south, the oldest porch houses nearest downtown, small "
+                                             "workers' bungalows to the north, a corner bar and a church every few blocks. Every block "
+                                             "not marked otherwise is houses",
+             "rect": [-1100, 5650, -80, 9950], "decor": "grid"},
+            {"n": 3, "kind": "homes", "what": "The river flats, south-west: the poorest houses, between the tracks and the levee",
+             "rect": [-1500, 8790, -1120, 9950], "decor": "grid"},
             {"n": 4, "kind": "homes", "what": "The east side beyond the interstate, the newer half of town: rows of single-family houses "
-                                             "on a plain grid",
-             "rect": [650, 6550, 2700, 9450], "decor": "grid"},
-            {"n": 5, "kind": "homes", "what": "The far south: ranch houses on curving streets, the last houses before the fields",
-             "rect": [-1250, 9520, -120, 9950]},
+                                             "on a plain grid, out to the next mile road",
+             "rect": [650, 5650, 3150, 9950], "decor": "grid"},
+            {"n": 5, "kind": "works", "what": "Interstate row, the strip of land between the county road and the interstate: warehouses, a "
+                                             "truck stop, self-storage, a lumber yard, a scrapyard; apartment complexes behind the mall",
+             "rects": [[-20, 5650, 400, 7560], [-20, 8340, 400, 8790], [-20, 9460, 400, 9950]]},
             {"n": 6, "kind": "civic", "what": "1816 · Downtown: the first street grid on the high east bank, the courthouse on its green; "
                                               "brick blocks of shops with flats above, and one block in four now a parking lot",
              "rect": [-1400, 7650, -850, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
@@ -134,16 +136,18 @@ TOWNS = {
             {"n": 25, "kind": "park", "what": "Parks: one in every neighbourhood (a ballfield, a playground, a shelter house), and the big "
                                              "city park on the east side with its pond",
              "rects": [[-900, 6200, -760, 6330], [-700, 8900, -540, 9050], [1050, 7000, 1250, 7150], [2150, 7000, 2350, 7150],
-                       [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800], [1500, 7400, 1900, 7800]]},
+                       [1050, 8650, 1250, 8800], [2150, 8650, 2350, 8800], [1500, 7400, 1900, 7800], [-1000, 5800, -860, 5930],
+                       [-600, 9500, -460, 9630], [2750, 6200, 2950, 6350], [2750, 9300, 2950, 9450], [1300, 5850, 1500, 6000]]},
             {"n": 26, "kind": "civic", "what": "Schools, one beside each neighbourhood park",
              "rects": [[-740, 6200, -640, 6330], [-520, 8900, -420, 9050], [1270, 7000, 1400, 7150], [1970, 7000, 2130, 7150],
-                       [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800]]},
+                       [1270, 8650, 1400, 8800], [1970, 8650, 2130, 8800], [-840, 5800, -740, 5930], [-440, 9500, -340, 9630],
+                       [2600, 6200, 2730, 6350], [2600, 9300, 2730, 9450], [1520, 5850, 1650, 6000]]},
             {"n": 27, "kind": "civic", "what": "The hospital, by the interstate's exit so ambulances and visitors get in fast, medical "
                                              "offices round it, Beepis's name on one wing",
              "rect": [650, 7600, 950, 7850]},
             {"n": 28, "kind": "retail", "what": "The main drag east of the interstate: gas stations, fast food, a hotel, car dealers, a bank, "
                                                "a grocery; the houses start a block behind it",
-             "rect": [650, 7880, 2700, 8020]},
+             "rect": [650, 7880, 3150, 8020]},
             {"n": 29, "kind": "road", "what": "The interstate's interchange (on the map already)",
              "circles": [[400, 7950, 60]]},
             {"n": 30, "kind": "farm", "what": "The west bank: bottomland fields behind a levee, a small village where the bridge lands",
@@ -153,7 +157,7 @@ TOWNS = {
             {"n": 32, "kind": "farm", "what": "The county fairgrounds: a grandstand, a dirt track, livestock barns",
              "rect": [0, 8800, 380, 9450]},
             {"n": 33, "kind": "civic", "what": "The second college, small and technical, out the national road past the last houses",
-             "rect": [2800, 7650, 3300, 7900]},
+             "rect": [3250, 7620, 3800, 7900]},
             {"n": 34, "kind": "farm", "what": "Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every "
                                              "half mile, the fields between",
              "circles": [[-3250, 6900, 18], [-3250, 8700, 18], [-2400, 6350, 18], [-50, 5700, 18], [1550, 6000, 18], [-2400, 9550, 18]]},
@@ -275,7 +279,7 @@ TOWNS = {
 }
 
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
-          "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a"}
+          "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a", "dark": "#4a4a4a", "works": "#8a7460"}
 
 
 def main():
