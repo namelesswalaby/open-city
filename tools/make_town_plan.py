@@ -97,8 +97,16 @@ TOWNS = {
                                              "to the overlook at sunset",
              "line": [[7760, -5000], [7840, -5130], [7840, -5220], [7880, -5260], [7860, -5330], [7850, -5420],
                       [7760, -5700], [7600, -5900], [7520, -6000]]},
+            {"n": 15, "kind": "rail", "what": "The Lake Line from the city: a station in the City Centre, then on to a station at "
+                                             "the civic campus (walaby, 2026-12-14: \"the train should go there\")",
+             "line": [[7300, -4550], [7620, -4880], [7990, -5000], [8010, -5300], [8000, -5650], [8080, -5760], [8750, -5760]]},
+            {"n": 16, "kind": "rail", "what": "Stations: Damhead Centre, and Civic Campus beside the schools and the library",
+             "circles": [[7800, -4945, 14], [8300, -5760, 14]]},
+            {"n": 17, "kind": "trail", "what": "A greenway for walkers and bikes from the courthouse green to the campus, crossing the "
+                                              "mile road at a marked crossing, and on into the neighbourhoods (not a rail-trail)",
+             "line": [[7880, -5280], [7940, -5420], [8050, -5560], [8550, -5560], [8700, -5700]]},
         ],
-        "marks": [[7850, -5250], [7850, -4850], [7790, -5560]],
+        "marks": [[7850, -5250], [7850, -4850], [7790, -5560], [7950, -5450]],
     },
     "damhead": {
         "title": "Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir",
@@ -136,7 +144,7 @@ TOWNS = {
 }
 
 COLOUR = {"civic": "#8e5a9b", "retail": "#c0703a", "homes": "#d6b23a", "lake": "#2f8fb5", "park": "#4f9a4f",
-          "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a"}
+          "road": "#c33b3b", "trail": "#7a7a2a", "walk": "#d0306a", "farm": "#9a7b3a", "rail": "#1f3d7a"}
 
 
 def main():
@@ -317,7 +325,7 @@ def main():
             out.append('<polygon points="%s" fill="%s" fill-opacity="0.35" stroke="%s" stroke-width="2"/>' % (" ".join(xy(*q) for q in p["poly"]), col, col))
             lx, lz = X(p["poly"][0][0]) + 4, Z(p["poly"][0][1]) + 14
         else:
-            dash = "2 5" if p["kind"] == "walk" else "8 4"
+            dash = "2 5" if p["kind"] == "walk" else ("none" if p["kind"] == "rail" else "8 4")
             wdt = 4 if p["kind"] == "walk" else 3
             out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%s" stroke-linecap="round"/>' % (" ".join(xy(*q) for q in p["line"]), col, wdt, dash))
             lx, lz = X(p["line"][0][0]) + 6, Z(p["line"][0][1]) + 4

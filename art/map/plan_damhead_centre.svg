@@ -72,6 +72,7 @@
 <line x1="391.6" y1="640.0" x2="408.4" y2="640.0" stroke="#c33b3b" stroke-width="3"/>
 <line x1="391.6" y1="880.0" x2="408.4" y2="880.0" stroke="#c33b3b" stroke-width="3"/>
 <line x1="355.6" y1="454.0" x2="372.4" y2="454.0" stroke="#c33b3b" stroke-width="3"/>
+<line x1="451.6" y1="520.0" x2="468.4" y2="520.0" stroke="#c33b3b" stroke-width="3"/>
 <circle cx="214.0" cy="171.4" r="5" fill="#000"/><text x="221.0" y="174.4" font-size="9">spawn</text>
 <rect x="310.0" y="712.0" width="144.0" height="138.0" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
 <circle cx="314.0" cy="722.0" r="9" fill="#8e5a9b"/><text x="314.0" y="726.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
@@ -104,6 +105,13 @@
 <circle cx="842.0" cy="680.0" r="9" fill="#9a7b3a"/><text x="842.0" y="684.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
 <polyline points="346.0,790.0 394.0,712.0 394.0,658.0 418.0,634.0 406.0,592.0 400.0,538.0 346.0,370.0 250.0,250.0 202.0,190.0" fill="none" stroke="#d0306a" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>
 <circle cx="352.0" cy="790.0" r="9" fill="#d0306a"/><text x="352.0" y="794.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">14</text>
+<polyline points="70.0,1060.0 262.0,862.0 484.0,790.0 496.0,610.0 490.0,400.0 538.0,334.0 940.0,334.0" fill="none" stroke="#1f3d7a" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="76.0" cy="1060.0" r="9" fill="#1f3d7a"/><text x="76.0" y="1064.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">15</text>
+<circle cx="370.0" cy="823.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
+<circle cx="670.0" cy="334.0" r="8.4" fill="none" stroke="#1f3d7a" stroke-width="3"/>
+<circle cx="380.0" cy="811.0" r="9" fill="#1f3d7a"/><text x="380.0" y="815.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
+<polyline points="418.0,622.0 454.0,538.0 520.0,454.0 820.0,454.0 910.0,370.0" fill="none" stroke="#7a7a2a" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
+<circle cx="424.0" cy="622.0" r="9" fill="#7a7a2a"/><text x="424.0" y="626.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
 </g>
 <rect x="40" y="40" width="900.0" height="1020.0" fill="none" stroke="#222"/>
 <text x="40" y="24" font-size="16" font-weight="bold">Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk</text>
@@ -161,9 +169,22 @@
 <text x="982.0" y="625" font-size="10">flat in the City Centre, past the concert on the </text>
 <text x="982.0" y="638" font-size="10">green, ice cream on Upper Street, up the trail </text>
 <text x="982.0" y="651" font-size="10">through Midtown, to the overlook at sunset </text>
-<text x="960.0" y="683" font-size="13" font-weight="bold">Existing (from region.json)</text>
-<g transform="translate(960.0,701)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="704" font-size="10">road (grey)</text>
-<g transform="translate(960.0,719)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="722" font-size="10">block standing today (dashed)</text>
-<g transform="translate(960.0,737)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="740" font-size="10">reservoir, 100 m squares</text>
-<g transform="translate(960.0,755)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="758" font-size="10">earthwork (dam, rowing bank)</text>
+<circle cx="968.0" cy="669" r="8" fill="#1f3d7a"/><text x="968.0" y="673" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">15</text>
+<text x="982.0" y="673" font-size="10">The Lake Line from the city: a station in the </text>
+<text x="982.0" y="686" font-size="10">City Centre, then on to a station at the civic </text>
+<text x="982.0" y="699" font-size="10">campus (walaby, 2026-12-14: "the train should go </text>
+<text x="982.0" y="712" font-size="10">there") </text>
+<circle cx="968.0" cy="730" r="8" fill="#1f3d7a"/><text x="968.0" y="734" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
+<text x="982.0" y="734" font-size="10">Stations: Damhead Centre, and Civic Campus </text>
+<text x="982.0" y="747" font-size="10">beside the schools and the library </text>
+<circle cx="968.0" cy="765" r="8" fill="#7a7a2a"/><text x="968.0" y="769" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
+<text x="982.0" y="769" font-size="10">A greenway for walkers and bikes from the </text>
+<text x="982.0" y="782" font-size="10">courthouse green to the campus, crossing the </text>
+<text x="982.0" y="795" font-size="10">mile road at a marked crossing, and on into the </text>
+<text x="982.0" y="808" font-size="10">neighbourhoods (not a rail-trail) </text>
+<text x="960.0" y="840" font-size="13" font-weight="bold">Existing (from region.json)</text>
+<g transform="translate(960.0,858)"><line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/></g><text x="986.0" y="861" font-size="10">road (grey)</text>
+<g transform="translate(960.0,876)"><rect x="0" y="-6" width="18" height="10" fill="none" stroke="#333" stroke-dasharray="4 2"/></g><text x="986.0" y="879" font-size="10">block standing today (dashed)</text>
+<g transform="translate(960.0,894)"><rect x="0" y="-6" width="18" height="10" fill="#a9cfe0"/></g><text x="986.0" y="897" font-size="10">reservoir, 100 m squares</text>
+<g transform="translate(960.0,912)"><rect x="0" y="-6" width="18" height="10" fill="#b9a98a"/></g><text x="986.0" y="915" font-size="10">earthwork (dam, rowing bank)</text>
 </svg>
