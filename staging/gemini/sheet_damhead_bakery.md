@@ -1,6 +1,6 @@
 # Building Sheet: `damhead_bakery`
 
-*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 1. Saved as Gemini gave it; not yet checked against the code.*
+*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 1. Saved as Gemini gave it. **Checked by Claude:** `base:damhead_upper` is right: the bakery stands in `mods/base/blocks/damhead_upper.tscn`.*
 
 ## Chosen
 - **Block & trade keys**: Damhead's scene blocks are not yet listed in `mods/base/people/jobs.json` or `mods/base/hours/shops.json`. Chosen block id `base:damhead_upper` (matching Upper Street's placement above the 1913 waterline) with `only_near: true` so Damhead residents staff their own bakehouse rather than commuting from Port Accord, and mapped to `shops.json` trade `"baker"` (`open: [5, 13]`, `sign: "#ffd080"`).

@@ -1,6 +1,6 @@
 # Building Sheet: `damhead_fine_dining_terrace`
 
-*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 3. Saved as Gemini gave it; not yet checked against the code.*
+*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 3. Saved as Gemini gave it. **Checked by Claude:** it stands in block `base:damhead_promenade` (`mods/base/blocks/damhead_promenade.tscn`), not `base:damhead_terrace`; read every `at` below as `base:damhead_promenade`.*
 
 ## Chosen
 - **Hours & trade**: Added trade `"dining"` in `mods/base/hours/shops.json` (`open: [12, 23]`, `sign: "#f7edd2"`) on block `base:damhead_terrace`, matching lunch-through-late-dinner reservoir service while leaving early mornings (`05:00–12:00`) exclusively to `damhead_bakery` uphill.

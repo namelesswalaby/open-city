@@ -1,6 +1,6 @@
 # Building Sheet: `damhead_boutique_inn`
 
-*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 2. Saved as Gemini gave it; not yet checked against the code.*
+*By Gemini, 2026-12-14, from `staging/gemini/PACK.md` item 2. Saved as Gemini gave it. **Checked by Claude:** it stands in block `base:damhead_promenade` (`mods/base/blocks/damhead_promenade.tscn`), not `base:damhead_terrace`; read every `at` below as `base:damhead_promenade`.*
 
 ## Chosen
 - **Block & trade keys**: Chosen block id `base:damhead_terrace` (from `damhead_terrace.tscn`) and added trade `"inn"` in `mods/base/hours/shops.json` (`open: [7, 23]`, `sign: "#f6ecd2"`) so the portico lobby and fireside lounge bar welcome morning arrivals and evening drinkers, while shuttering from `23:00` to `07:00` instead of staying open 24/7 like a motorway petrol station.

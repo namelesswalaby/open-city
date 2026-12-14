@@ -10,6 +10,22 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## Which block each building stands in
+
+Use these as the `at` key, never a name you have made up. The scene files in `mods/base/blocks/` say which models each block places: before an item, open them and check.
+
+- `base:damhead_upper`: `damhead_bakery`
+- `base:damhead_promenade`: `damhead_boutique_inn`, `damhead_fine_dining_terrace`, `damhead_realty_office`, `damhead_spa`
+- `base:damhead_terrace`: `damhead_penthouse_flats`, `damhead_hillside_duplex`, `damhead_terraced_villa`, `damhead_glass_courtyard_home` (one block: its homes row is one number)
+- `base:damhead_boathouse`: `damhead_boathouse`
+- The mill village and Stanehollow: look them up the same way (`grep -l <model> mods/base/blocks/*.tscn`).
+
+**Money:** the game has not settled on a currency. Do not write prices in pounds, pence or dollars: say "twice what it costs in town", or leave the price out.
+
+## How to hand files over
+
+Give each sheet whole, as many as fit in one reply, and go on in the next reply without waiting to be told "next". If you can save files, save them into `staging/gemini/` yourself: that costs no one any tokens to copy.
+
 ## What the game needs from you now
 
 The review of 2026-12-13 found the world growing faster than what a player can do in it: the newest buildings are shells. Nobody works in them, nobody lives in them, nothing in them can be used. Each item below gives one building its life, as a **building sheet**.
