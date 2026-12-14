@@ -16,10 +16,10 @@ walaby, 2026-12-14: "yeah move it to the river". Oxgate's town extent of 2026-12
 
 **The site, proposed** (to be drawn and agreed before the extents change): the main river's nearest reach to the old site runs north to south about x -1500, z 7300 to 8050, 60 m wide, on empty land outside the ring, about 5.5 km east of the old extent. The town on its **east bank**, as the model city stands on the east bank of a river flowing south. Country roads pass about 1.4 km off on every side (`row_4_1`, `row_5_2`, `col_-1_2`, `col_0_2`). The nearest rail line is about 7.7 km away (the Ditch Line and the Wendwater line): **a railroad has to come to it**, as the railroads made the model city.
 
-What happens to the old farming-community site (the farmland, the sale yard and the grocer already on the map there) is open: it could stay as Oxgate's farm country, or become a hamlet of its own.
+**The old site gets a town of its own** (walaby, 2026-12-14: "we gotta put another town where oxgate used to be, maybe it could be like a champaign illinois idk"). Not decided, an idea to plan after Oxgate: a university town on flat prairie, modelled on Champaign-Urbana: a big state university with its quad and its research farms running straight into the corn, a flat street grid, a campus-town strip of cheap food and bars, two towns grown into one. The farmland, sale yard and grocer already on that site would fit it as the edge where the university's farms meet the town. It needs a name of its own.
 
 ## Open, for walaby
 
 1. The site: the east bank at about x -1500, z 7700, or another reach of the river.
 2. The railroad: a branch from the nearest line, or a new line through the town.
-3. The old site: Oxgate's farmland, or a hamlet with a name of its own.
+3. The old site: a university town on the prairie, as walaby suggested, with a name of its own.
