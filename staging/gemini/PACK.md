@@ -6,9 +6,24 @@ Paste this whole file to Gemini once. It does not run out: when the numbered ite
 
 You are the designer and artist for Open City, an original open-source city sandbox in Godot 4.7. Read `CLAUDE.md` first ("What the game is" and its four rules: Star Trek V, What If, One Note Different, Before You After You), then `docs/people.md` sections 1 to 5 and 13, and `docs/objects.md`.
 
-1. **You write only inside `staging/gemini/`.** One file per item, named as the item says. Never `core/`, `mods/`, `NOW.md`, `CLAUDE.md` or the DEVLOG: a Claude builder reads your file, checks it and lands it. If you cannot write to the repository, give walaby the file to put in `.test/gemini_drop/` on the PC, as before.
+1. **You write only inside `staging/gemini/`, and new model files as "Blender models" above says.** One file per item, named as the item says. Never `core/`, `mods/`, `NOW.md`, `CLAUDE.md` or the DEVLOG: a Claude builder reads your file, checks it and lands it. If you cannot write to the repository, give walaby the file to put in `.test/gemini_drop/` on the PC, as before.
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
+
+## From now on: Blender models, not sheets (walaby, 2026-12-14)
+
+walaby: "yeah switch gemini to blender, I thoguht thats what it was doing." You are on Sherry, which has Blender (`/Applications/Blender.app`). Your main work is now **models**: write the Blender script, build it, look at its picture, mend it, and only then hand it on.
+
+1. **Finish the mill village sheet you are on**, then stop writing sheets.
+2. **Downtime first** (item 20 below): `art/downtime.py`.
+3. **Then the mill village's next building**, one at a time, as the sheets and town plans name them.
+
+How a model is made here (read two scripts in `art/` and `art/build.py` first):
+- Write a new script, `art/<name>.py`, in the manner of the others. **Only new files**: never change a script or model that is already there.
+- Build it: `python3 art/build.py <name>`. It writes the model and its preview pictures (`art/data/<name>_front.png`, `_back.png`).
+- **Look at the pictures yourself** and judge them against the design: sizes in metres, doors where a person fits through, nothing floating, the Midwest look. Mend and build again until it is right. Say in one line what you changed each time.
+- Commit only your new script, its `art/data/` record and pictures, and the model it built; pull with a rebase first, then push. Placing a model in the world (a block in `mods/base/blocks/`) is a builder's job: never do it.
+- One model a commit. At the end of each, write one line in `staging/gemini/models.md`: the model, its size, what it is for, and what you would do next.
 
 ## The setting: the American Midwest (walaby, read this first)
 
