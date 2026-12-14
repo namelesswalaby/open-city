@@ -25,6 +25,8 @@ var _view_time := 0.0
 var _next_view := -1
 var _fade := ColorRect.new()
 var _fading_in := false
+const Figure := preload("res://core/figure.gd")
+var _cast: Array = []
 var _tour_anchors: Array = []
 var _music_load: Thread
 var _music: AudioStreamPlayer
@@ -91,8 +93,9 @@ func _start_view() -> void:
 		_view_index = 0
 		_view_time = 0.0
 		_next_view = -1
-		_fading_in = false
-		_fade.color.a = 0.0
+		_fading_in = _views.size() > 1
+		_fade.color.a = 1.0 if _fading_in else 0.0
+		_stage_view()
 	var reach := minf(main.city.shell_within, float(_camera_data.get("view_limit_m", main.city.shell_within)))
 	main.city.set_view_distance(reach)
 	if main.haze:
@@ -104,7 +107,7 @@ func _start_view() -> void:
 	background.hide()
 
 
-# Translate eye and aim together so facades slide past without camera rotation.
+# A bowed track, with a fixed heading. Keep travelling right through both fades.
 func _dolly() -> void:
 	var view: Dictionary = _views[_view_index] if not _views.is_empty() else {}
 	var duration := maxf(1.0, _camera_data.get("hold_s", 20.0))
@@ -115,9 +118,57 @@ func _dolly() -> void:
 	var eye := Vector3(offset[0], offset[1], offset[2])
 	var lateral := Vector3(eye.z, 0, -eye.x).normalized()
 	var travel := float(view.get("travel_m", 32.0))
-	var focus := _centre + lateral * travel * (smoothstep(0.0, 1.0, progress) - 0.5)
-	camera.position = focus + eye
-	camera.look_at(focus + Vector3.UP * float(view.get("look_height_m", 4.5)))
+	var u := progress * 2.0 - 1.0
+	var bow := float(view.get("curve_m", 0.0)) * u * u
+	var radial := Vector3(eye.x, 0, eye.z).normalized()
+	camera.position = _centre + eye + lateral * (travel * u * 0.5) + radial * bow
+	camera.look_at(camera.position - eye + Vector3.UP * float(view.get("look_height_m", 4.5)))
+	_move_cast()
+
+
+# Only visual figures. No gameplay bodies, audio, networking or AI in the menu.
+func _clear_cast() -> void:
+	for actor in _cast:
+		actor.body.hide()
+		actor.body.queue_free()
+	_cast.clear()
+
+
+func _stage_view() -> void:
+	_clear_cast()
+	if _views.is_empty():
+		return
+	for path: Dictionary in _views[_view_index].get("cast", []):
+		var body := Figure.new()
+		var kind: String = path.get("kind", "person")
+		var tint := Color.from_string(path.color, Color.WHITE)
+		var colors := {"shirt": tint, "trousers": Color("33445a"), "hair": Color("372723"),
+				"paint": tint, "roof": tint.darkened(0.12), "glass": Color("8fb4c878")}
+		if not body.build("base:" + kind, colors, {"pick": 11 + _cast.size() * 37}):
+			body.free()
+			continue
+		var velocity := Vector3(path.velocity[0], 0, path.velocity[1])
+		body.rotation.y = atan2(velocity.x, velocity.z)
+		main.add_child(body)
+		var radius := float(Mods.data("vehicles").get("base:" + kind, {}).get("wheel_radius", 0.0))
+		if radius > 0:
+			body.set_process(false)
+		_cast.append({"body": body, "path": path, "velocity": velocity, "radius": radius})
+
+
+func _move_cast() -> void:
+	for actor in _cast:
+		var body: Node3D = actor.body
+		var path: Dictionary = actor.path
+		var dt := _view_time - float(path.get("at", 10.0))
+		var velocity: Vector3 = actor.velocity
+		var pos := Vector3(path.xz[0], 0, path.xz[1]) + velocity * dt
+		body.position = main.city.ground(pos)
+		if actor.radius > 0:
+			var figure = actor.body
+			for wheel in figure.def.get("wheels", {}):
+				if figure.parts.has(wheel):
+					figure.parts[wheel].rotation.x = velocity.length() * dt / actor.radius
 
 
 func _view_target(index: int) -> Vector3:
@@ -154,21 +205,24 @@ func _tour(delta: float) -> void:
 		_stream_views([0, _view_index, _next_view])
 	if _next_view < 0 or _view_time < interval - 0.8:
 		return
+	_fade.color.a = clampf(1.0 - (interval - _view_time) / 0.8, 0.0, 1.0)
+	if _fade.color.a < 1.0:
+		return
 	var target := _view_target(_next_view)
 	for offset in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 		if not main.city.ground_ready(target + offset * 85.0):
 			return
-	_fade.color.a = move_toward(_fade.color.a, 1.0, delta / 0.8)
-	if _fade.color.a >= 1.0:
-		_view_index = _next_view
-		_next_view = -1
-		_centre = target
-		_view_time = 0.0
-		_fading_in = true
-		_stream_views([0, _view_index] if _view_index != 0 else [])
+	_view_index = _next_view
+	_next_view = -1
+	_centre = target
+	_stage_view()
+	_view_time = 0.0
+	_fading_in = true
+	_stream_views([0, _view_index] if _view_index != 0 else [])
 
 
 func _stop_view() -> void:
+	_clear_cast()
 	_clear_tour_anchors()
 	_fade.color.a = 0.0
 	if _music != null:

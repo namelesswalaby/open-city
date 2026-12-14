@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 6}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 9}
 
 
 func run(m: String) -> void:
@@ -94,8 +94,9 @@ func _check_orbit() -> void:
 	desk._view_time = desk._camera_data.hold_s / 2.0
 	desk._dolly()
 	var shift := cam.position - start.origin
-	_say(shift.length() > 1.0 and absf(shift.dot(start.basis.z)) < 0.01
-			and cam.basis.is_equal_approx(start.basis), "title dollies sideways with a fixed heading")
+	var curved: bool = not desk._views.is_empty() and desk._views[0].get("curve_m", 0.0) != 0.0
+	_say(shift.length() > 1.0 and (not curved or absf(shift.dot(start.basis.z)) > 0.5)
+			and cam.basis.is_equal_approx(start.basis), "title follows a bowed track with a fixed heading")
 	var after := Vector2i(city._up.size(), city._to_build.size())
 	_say(before == after and anchors == city._anchor_list(), "same anchors, squares built/waiting %s -> %s" % [before, after])
 	main._host_solo()
@@ -108,26 +109,61 @@ func _check_tour() -> void:
 	var main: Node = get_tree().current_scene
 	var desk = main.start_menu
 	desk._start_view()
-	for index in range(5):
+	var motion := true
+	var supported := true
+	var samples := 0
+	for index in range(6):
 		var limit := Time.get_ticks_msec() + 30000
 		while (desk._view_index != index or desk._fading_in or not main.city.ground_ready(desk._centre)) and Time.get_ticks_msec() < limit:
 			await get_tree().process_frame
 		_say(desk._view_index == index and main.city.ground_ready(desk._centre), "tour stop %d at %s" % [index, desk._centre])
 		await _picture("tour_%d" % index)
+		await get_tree().physics_frame
+		var space = desk.camera.get_world_3d().direct_space_state
+		for actor in desk._cast:
+			if actor.radius > 0:
+				continue
+			for step in range(41):
+				var path: Dictionary = actor.path
+				var pos: Vector3 = main.city.ground(Vector3(path.xz[0], 0, path.xz[1]) + actor.velocity * (step * 0.5 - path.at))
+				var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos - Vector3.UP * 0.3))
+				if hit.is_empty() or absf(hit.position.y - pos.y) > 0.15:
+					print("TITLE missing footing ",pos," ",hit.get("position"))
+					supported = false
+				samples += 1
 		desk._view_time = desk._camera_data.hold_s * 0.5
 		await get_tree().process_frame
 		await _picture("dolly_mid_%d" % index)
 		desk._view_time = desk._camera_data.hold_s - 1.0
 		await get_tree().process_frame
 		await _picture("dolly_end_%d" % index)
+		# Sample fixed steps so processing order and rendering stalls cannot mask movement.
+		desk._view_time = desk._camera_data.hold_s - 0.5
+		desk._tour(0.05)
+		desk._dolly()
+		var before: Vector3 = desk.camera.position
+		var alpha: float = desk._fade.color.a
+		desk._tour(0.05)
+		desk._dolly()
+		motion = motion and alpha > 0 and desk._fade.color.a > alpha and before.distance_to(desk.camera.position) > 0.0001
 		desk._view_time = desk._camera_data.hold_s
+		if index < 5:
+			var deadline := Time.get_ticks_msec() + 30000
+			while desk._view_index == index and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+			before = desk.camera.position
+			desk._tour(0.05)
+			desk._dolly()
+			motion = motion and desk._fading_in and desk._fade.color.a < 1 and before.distance_to(desk.camera.position) > 0.0001
+	_say(motion, "camera keeps moving throughout the fades")
+	_say(supported and samples > 0, "footing along pedestrian routes (%d samples)" % samples)
 	var until := Time.get_ticks_msec() + 10000
 	while desk._fade.color.a == 0 and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	var mid_fade: bool = desk._fade.color.a > 0
 	main._host_solo()
 	await _wait(1.0)
-	_say(mid_fade and main.in_game and desk.camera == null and main.city.extra_anchors.is_empty(), "solo during fade clears title streaming")
+	_say(mid_fade and main.in_game and desk.camera == null and desk._cast.is_empty() and main.city.extra_anchors.is_empty(), "solo during fade clears title streaming")
 
 
 func _desktop() -> void:
