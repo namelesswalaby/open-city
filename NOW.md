@@ -33,7 +33,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 501: a pinned build for Friday, and a fresh zip (dry run) · `tools/pack.ps1`, `.test/build/` · since 2026-12-14 11:31
 - Mac · item 495: (red) Built squares after disconnect — Mac streaming lane. Churn M measured 0.75 extra built squares ... · the files its item names · since 2026-12-14 11:22
 
 ## Queue for the Mac (Claudia), in order
@@ -50,7 +49,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## Queue for the PC (Claude), in order
 
-501. [opus medium] (by hand) **A pinned build for Friday, and a fresh zip** — PC lane, how players get the game: `tools/pack.ps1`, nothing in `core/`. The review of 2026-12-13, finding 1: every player's copy updates itself to the tip of `main` at each start, and the only zip is from 2026-12-05 (v0.109). Pack the candidate commit to a new folder so the copy does not follow `main` (the review's two ways: a zip with no `install.json`, or a `playtest` branch only walaby moves; the default is the zip with no `install.json`, because it needs nothing new on GitHub). Done when a push to `main` leaves a started pinned copy unchanged on this PC (no update box, no new `update.log` line), the zip is in `.test/build/` with its commit in its name, and the DEVLOG says which commit it is. Which commit is the candidate is walaby's to say; until he does, pack the newest whose core checks are green, as a dry run.
+501. [sonnet medium] (by hand) **The pinned build for Friday** — PC lane: `tools/pack.ps1 -Pinned -Zip -Commit <sha> -Out .test\pinned\OpenCity`. The dry run is done (Windows 301: Iteration 674 packed, a plain start writes no `update.log`, the zip is `.test/build/OpenCity-windows-4f2f02c.zip`, 978 MB). What is left: walaby names the candidate commit; pack it, start it once, and say its commit and the zip's name in the DEVLOG. Open with it: the zip is ten times the old one's size, and whether Godot's prepared files should ship in it.
 502. [sonnet medium] (by hand) **A one-page card for joining** — PC lane: `docs/join_card.md`. What a relative who has never seen the game needs: unzip, start, the host's address, the port to open (UDP 24565), what "Could not connect" means, how to copy a lag report. Done when walaby has read it and one person has joined from it alone.
 
 ## Pool

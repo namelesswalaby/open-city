@@ -68117,6 +68117,25 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Windows 301 (2026-12-14 11:36): a pinned copy that stays at its commit, and a fresh zip (item 501, a dry run)
+*Written by Claude, on the PC.*
+
+**Changed.** One file, `tools/pack.ps1`, in the PC's lane (how players get the game). A new switch, `-Pinned`, makes a player's copy with no `install.json`: `core/updater.gd` only acts on a copy that says where it came from, so a pinned copy asks GitHub nothing and fetches nothing. Its commit is written to `pinned.txt` for people to read, its `README.txt` says it does not update itself, and with `-Zip` the zip carries the commit in its name. Nothing in `core/` or `mods/` changed. This answers finding 1 of the review of 2026-12-13: every player's copy followed the tip of `main` at each start, and the only zip was from 2026-12-05 (v0.109).
+
+**Verified.**
+- `tools/pack.ps1 -Pinned -Zip -Commit 4f2f02c2` with an `-Out` of its own (`.test/pinned/OpenCity`): `RESULT: PASS`, seven `PACK ok` lines. Godot's program keeps its signature; started in its own folder with no path it loads the game, 389 objects listed, 0 errors, exit 0. The copy is 5825 files, 1,116 MB; the zip, `.test/build/OpenCity-windows-4f2f02c.zip`, is 978 MB. It is Iteration 674, version 0.674.
+- A plain start of the pinned copy (a window, no switches, 25 s, stopped by its process id): no `update.log` was written. `main` had moved on past 4f2f02c by then, so a copy that followed `main` would have had something to fetch.
+- The check can fail: the same copy given an `install.json` for the same commit, with GitHub's addresses pointed at a closed local port so that nothing could be fetched, wrote `update.log` on a plain start ("started: ... version 0.674, commit 4f2f02c", then "offline"). The mark and the log were taken out again afterwards.
+- No other copy of the game was running before either start.
+
+**Not verified.**
+- **This is not Friday's candidate.** No build has every core check green in the newest sweep: at Iteration 670 (4841646) `guestsees` and `land` were red among the 38. Iteration 674 was packed as the newest game commit, to prove the pinning. Which commit is handed out is walaby's to say.
+- Nobody has played the pinned copy, and it has not been started on a second machine: that is the join rehearsal, first on his list to try.
+- The zip is 978 MB where the one of 2026-12-05 was 86 MB: 562 MB of the game's files and 381 MB of what Godot prepared. What a relative's connection makes of that, and whether the prepared files should ship, is not decided. `STATUS.md`, `README.md` and `docs/` also ride in a player's copy: `launcher.json`'s "leave_out" does not name them.
+- Joining still sends no version: a pinned guest and an unpinned host on different builds are told nothing (the review's finding 1, second half). Pinning everyone is the answer for Friday; a check at the join is a Mac item, not queued.
+
+**Backlog.** Item 501 stays for the real candidate: one command once walaby names the commit. Item 502, the card for joining, is next on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

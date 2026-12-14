@@ -10,7 +10,11 @@
 # What a player's copy leaves out is listed in launcher.json ("leave_out").
 # Godot's program is the official one, not Steam's: fetch Godot_v<version>_win64.exe.zip from
 # Godot's releases on GitHub once and unpack it into .test/godot_official/, or pass -Godot.
-# Usage:  powershell -File tools/pack.ps1 [-Zip] [-NoCheck] [-Commit <sha>] [-Out <folder>]
+# -Pinned makes a copy that stays at its commit (item 501, for a playtest: every player on one
+# build): no install.json, so core/updater.gd asks nobody and fetches nothing, and the zip
+# carries the commit in its name (OpenCity-windows-<sha7>.zip). Give it an -Out of its own:
+# the default folder is wiped by every run, and its update.log with it.
+# Usage:  powershell -File tools/pack.ps1 [-Zip] [-Pinned] [-NoCheck] [-Commit <sha>] [-Out <folder>]
 param(
     [string]$Godot = "",
     [string]$Commit = "HEAD",
@@ -18,6 +22,7 @@ param(
     [string]$Repo = "namelesswalaby/open-city",
     [string]$Branch = "main",
     [switch]$Zip,        # also write OpenCity-windows.zip beside the folder
+    [switch]$Pinned,     # a copy that never updates itself: no install.json
     [switch]$NoCheck
 )
 $ErrorActionPreference = 'Stop'
@@ -62,7 +67,13 @@ $sig = Get-AuthenticodeSignature (Join-Path $Out "OpenCity.exe")
 Say ($sig.Status -eq 'Valid') ("OpenCity.exe is Godot's own program and its signature holds: {0}, signed by {1}" -f $sig.Status, ($sig.SignerCertificate.Subject -replace ',.*$', ''))
 
 # 3. Where this copy came from: what the game reads to know there is a newer one.
-(@{ repo = $Repo; branch = $Branch; commit = $sha } | ConvertTo-Json) | Set-Content (Join-Path $Out "install.json") -Encoding ascii
+#    A pinned copy says nothing, so the updater leaves it alone; its commit goes in pinned.txt, for people to read.
+if ($Pinned) {
+    "This copy is pinned to commit $sha and does not update itself." | Set-Content (Join-Path $Out "pinned.txt") -Encoding ascii
+    Say (-not (Test-Path (Join-Path $Out "install.json"))) "pinned: no install.json, so the game looks for no newer version"
+} else {
+    (@{ repo = $Repo; branch = $Branch; commit = $sha } | ConvertTo-Json) | Set-Content (Join-Path $Out "install.json") -Encoding ascii
+}
 
 # 4. Godot looks at every model, picture and sound once.
 $r = Run @('--headless', '--path', "`"$Out`"", '--import') 600 (Join-Path $logs "import.log") $Out
@@ -86,9 +97,10 @@ An open-source, open-world crime sandbox. Early and unfinished.
 Start OpenCity.exe. It is the Godot engine's own program (signed by Godot's makers), and
 the game is the folder of plain files beside it. Keep them together.
 
-At the title screen the game looks for a newer version and, if there is one, fetches the
+$(if ($Pinned) { "This copy is pinned to one version (commit $($sha.Substring(0, 7))) so that everyone in a
+session plays the same build. It does not update itself: a newer one comes as a new zip." } else { "At the title screen the game looks for a newer version and, if there is one, fetches the
 files that changed and starts again. Nothing to install and no launcher. What it did is
-written to update.log.
+written to update.log." })
 
 Choose "Host a game". A second copy, on this machine or another, can "Join a game" at the
 host's address (port 24565).
@@ -112,7 +124,7 @@ if (-not $NoCheck) {
 $all = @(Get-ChildItem $Out -Recurse -File)
 "PACK note: the copy is {0} files, {1:n0} MB, in {2}" -f $all.Count, (($all | Measure-Object Length -Sum).Sum / 1MB), $Out
 if ($Zip) {
-    $zipPath = Join-Path (Split-Path -Parent $Out) "OpenCity-windows.zip"
+    $zipPath = Join-Path (Split-Path -Parent $Out) $(if ($Pinned) { "OpenCity-windows-$($sha.Substring(0, 7)).zip" } else { "OpenCity-windows.zip" })
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     & $tar -a -c -f $zipPath -C (Split-Path -Parent $Out) (Split-Path -Leaf $Out)
     "PACK note: zipped to {0}, {1:n0} MB" -f $zipPath, ((Get-Item $zipPath).Length / 1MB)
