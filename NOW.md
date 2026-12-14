@@ -50,7 +50,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## Queue for the PC (Claude), in order
 
 501. [sonnet medium] (by hand) **The pinned build for Friday** — PC lane: `tools/pack.ps1 -Pinned -Zip -Commit <sha> -Out .test\pinned\OpenCity`. The dry run is done (Windows 301: Iteration 674 packed, a plain start writes no `update.log`, the zip is `.test/build/OpenCity-windows-4f2f02c.zip`, 978 MB). What is left: walaby names the candidate commit; pack it, start it once, and say its commit and the zip's name in the DEVLOG. Open with it: the zip is ten times the old one's size, and whether Godot's prepared files should ship in it.
-502. [sonnet medium] (by hand) **A one-page card for joining** — PC lane: `docs/join_card.md`. What a relative who has never seen the game needs: unzip, start, the host's address, the port to open (UDP 24565), what "Could not connect" means, how to copy a lag report. Done when walaby has read it and one person has joined from it alone.
+502. [sonnet medium] (by hand) **The card for joining is written, and not yet tried** — `docs/join_card.md` (Claude on the PC, 2026-12-14). Left: walaby reads it, and one person joins from it alone at the rehearsal; what they stumble on is mended in the card.
 
 ## Pool
 
