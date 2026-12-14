@@ -33,6 +33,12 @@ var stats := {"spawned": 0, "refused": 0, "held_s": 0.0, "failed": 0}
 var _next_id := 1
 var _share_t := 0.0
 var _was_held := false
+var keep_secs := 0.5             # how long the weather's wind and the hold are kept before they are asked for again (tools/flybys.gd: 0 = every step)
+var weather_asks := 0            # how many times they were asked for (tools/flybys.gd: at most three a second)
+var _ask_t := 0.0
+var _wind_kept := Vector3.ZERO
+var _why_kept := ""
+var _hold_seen := ""
 var _seen: Dictionary = {}       # a guest's: id -> {node, at, h, v, wind, t}
 
 
@@ -89,10 +95,17 @@ func _physics_process(delta: float) -> void:
 		_guest_step(delta)
 		return
 	var began := Time.get_ticks_usec()
-	var wind := wind_now()
+	_ask_t -= delta
+	if _ask_t <= 0.0 or hold_test != _hold_seen:
+		_hold_seen = hold_test
+		_ask_t = keep_secs
+		weather_asks += 1
+		_wind_kept = wind_now()
+		_why_kept = held_why()
+	var wind := _wind_kept
 	for f in flying.duplicate():
 		_fly_one(f, delta, wind)
-	var why := held_why()
+	var why := _why_kept
 	if break_mode == "timer":
 		why = ""                 # (made fault: the timer runs down indoors, as the old game's did)
 	if why != "":

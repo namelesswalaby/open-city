@@ -19,6 +19,7 @@ extends Node
 ##     ... --flybys-break=fixed   a fixed height lower than the hills: F1 must FAIL
 ##     ... --flybys-break=late    the first look only after 700 m: F1 must FAIL
 ##     ... --flybys-break=spawn   a fixed low start, unchecked: F1 must FAIL
+##     ... --flybys-break=nokeep  the answers not kept: F4 must FAIL
 ##     ... --flybys-break=timer   the timer runs down indoors: F2 must FAIL
 ## Ends FLYBYS: PASS or FLYBYS: FAIL (n).
 
@@ -52,12 +53,15 @@ func run(m: Node) -> void:
 	fb.visuals = false
 	fb.wind_override = 1.0
 	fb.break_mode = brk
+	if brk == "nokeep":
+		fb.keep_secs = 0.0
 	fb.rng.seed = 300
 	await get_tree().physics_frame
 	_wings()
 	_flights()
 	await _timer()
 	await _frames()
+	await _asks()
 	print("FLYBYS: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	main.quit_quietly()
 
@@ -265,6 +269,18 @@ func _timer() -> void:
 	main._keep_world(d)
 	_check("the world's file carries it (\"flybys\" %s)" % str(d.get("flybys")), d.get("flybys") is Dictionary)
 	fb.due = 1.0e9
+
+
+# --- F4: the weather is asked for at most three times a second ---
+
+func _asks() -> void:
+	fb.clear()
+	fb.wind_override = -1.0
+	fb.weather_asks = 0
+	await _wait(4.0)
+	var per_s: float = fb.weather_asks / 4.0
+	fb.wind_override = 1.0
+	_check("the weather and the hold are asked for %.1f times a second (at most 3)" % per_s, per_s <= 3.0)
 
 
 # --- F3 ---

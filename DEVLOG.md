@@ -68179,6 +68179,18 @@ Queue maintenance only. No build verdict.
 
 **Not verified / left.** `check_earth` is still red: `damhead_outlet` (E1, E2, E3) and `damhead_rowing_bank` (E1 to E4) fail on their own, in the PC's map lane (the Damhead blocks), unrelated to this fill. Item 504 stays: `ahead` and `arrive` are frame-time flakes needing long runs, and `cartable` is next.
 
+## Iteration 679 (2026-12-14 12:46): the fly-bys keep the weather's answer for half a second (item 498)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `core/flybys.gd` asked for the wind (`Weather.now()`) and the hold (`Weather.open_at`, the player, the zone) on every physics step. It now asks both together once every `keep_secs` (0.5 s) and uses the kept answers between. A changed `hold_test` forces a fresh ask, so the tool's door test still sees its hold at once. `tools/flybys.gd` has a new verdict F4, and `--flybys-break=nokeep` sets `keep_secs` to 0.
+
+**Verified.** `load` passes. `flybys` passes with its old verdicts unchanged and the new one: the weather is asked for 2.0 times a second (limit 3). With the keeping taken out (`nokeep`, run alone) it asks 60.2 times a second and F4 fails. The first version of the cache failed the old "on leaving the door" verdict (the hold was stale); the `hold_test` rule above mends it.
+
+**The `still` check's ms a step.** Before: 7.2 ms; after: 9.5 ms (ST3, headless, one run each). That is run-to-run noise, not a rise: the fly-bys are off in a headless `still` (`due` is 1e9), and the difference runs the wrong way for the change. The 0.45 ms the review measured is the cost of the asks in a game that plays; this check does not isolate it. The saving is shown by the count of asks (60 a second down to 2), not by `still`.
+
+**Not verified.** The host's step downtown in a played game on a loaded machine.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

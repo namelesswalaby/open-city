@@ -66,7 +66,7 @@
     {"name": "hudbars", "args": ["--host", "--hudbars"], "pass": "^HUDBARS: PASS", "fail": "HUDBARS: FAIL|ERROR|Parse Error", "secs": 150, "break": ["--hudbars-break"]},
     {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},
     {"name": "helipops", "args": ["--host", "--helipops"], "pass": "^HELIPOPS: PASS", "fail": "HELIPOPS FAIL|ERROR|Parse Error", "secs": 150, "break": ["--helipops-break=seam"]},
-    {"name": "flybys", "args": ["--host", "--map=base:region", "--flybys"], "pass": "^FLYBYS: PASS", "fail": "FLYBYS FAIL|ERROR|Parse Error", "secs": 400, "break": ["--flybys-break=spawn"]},
+    {"name": "flybys", "args": ["--host", "--map=base:region", "--flybys"], "pass": "^FLYBYS: PASS", "fail": "FLYBYS FAIL|ERROR|Parse Error", "secs": 400, "break": ["--flybys-break=spawn", "--flybys-break=nokeep"]},
     {"name": "helistill", "args": ["--host", "--helistill"], "pass": "^HELISTILL: PASS", "fail": "HELISTILL FAIL|ERROR|Parse Error", "secs": 120, "break": ["--helistill-break"]},
     {"name": "helikeys", "args": ["--host", "--helikeys"], "pass": "^HELIKEYS: PASS", "fail": "HELIKEYS FAIL|ERROR|Parse Error", "secs": 180, "break": ["--helikeys-break"]},
     {"name": "hudfocus", "args": ["--host", "--hudfocus"], "pass": "^HUDFOCUS: PASS", "break": ["--hudfocus-break", "--hudfocus-break=fight"]},
