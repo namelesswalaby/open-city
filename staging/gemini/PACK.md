@@ -10,15 +10,6 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## FIRST: research for Oxgate, the streets (walaby, 2026-12-14; before Downtime and the kit below)
-
-Oxgate is planned next, modelled on two Midwest cities: Terre Haute, Indiana, and Battle Creek, Michigan. In every file say only that Oxgate is modelled on them; nothing about why they were chosen or who chose them. ChatGPT is researching their history (`staging/chatgpt/oxgate_research.md`); you take what the streets look like, because you can watch YouTube directly.
-
-1. **Watch dashcam or walking drive-throughs on YouTube**, about five for each city, that between them show: the old downtown, an older residential grid, the main commercial strip, a college area, and the edge where town meets farmland. Watch them from their links; do not download them. **If you cannot watch a video here** (only read its page or transcript), say so in the first line of your file, and mark in the catalogue what you saw and what you only read.
-2. **Write `staging/gemini/oxgate_streets.md`**: a catalogue of each kind of street you saw, with what you can judge from the picture: lanes, parking, sidewalks or not, how far buildings sit back, what the buildings are, what is on the corners, trees, poles and wires, signs, what it looks like at night if a video shows it. Each with the video's title, link and the minute. Say where the two cities look alike and where they differ.
-3. **End with the buildings the catalogue shows a town like that needs**, so the Midwest kit below can be checked against them.
-4. No long quotes: at most a short phrase, in quotation marks. One line at the end on what it cost of your usage, if you can see it.
-
 ## NOW, before anything else below (walaby, 2026-12-14, afternoon)
 
 The towns are being re-planned (Oxgate first, then Damhead), so **stop writing sheets, and build nothing for a particular town** until its plan in `docs/towns/` is signed off. Instead:
