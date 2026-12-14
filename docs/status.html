@@ -14,10 +14,10 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 .Yes{color:var(--yes)}.No{color:var(--no)}.Cant{color:var(--tell)}details{margin:.6em 0}summary{cursor:pointer;font-weight:600;font-size:1.05em}a{color:inherit}
 </style></head>
 <body><main>
-<!-- written 2026-12-14 08:14 -->
-<p class="top">Written 2026-12-14 08:14 by <code>tools/manage.py</code> from <code>origin/main</code> (6ac4d84), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
+<!-- written 2026-12-14 08:17 -->
+<p class="top">Written 2026-12-14 08:17 by <code>tools/manage.py</code> from <code>origin/main</code> (d463e21), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.</p>
 <h1>The Rounds</h1>
-<p>ROUNDS: 1 at 2026-12-14 08:14</p>
+<p>ROUNDS: 1 at 2026-12-14 08:17</p>
 <ul>
 <li><b>32 reds in the Mac's lane</b> (more than 5: ahead, arrive, bus, cartable ...) · since Iteration 669 · Claudia's · fallback: the Mac's first slot takes reds only · at once</li>
 </ul>
@@ -70,16 +70,16 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </section>
 <section><h2>Who is doing what</h2>
 <ul>
-<li><b>Mac</b> · Bea · (red) Regional train timetable — Mac systems lane, core/trains.gd. Reproduce the trains sweep ... · since 07:57</li>
-<li><b>PC</b> · idle: nothing queued since 21:10 <b>(no heartbeat for 3083 minutes: its watcher may be down)</b></li>
-<li><b>PC 2</b> · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... <b>(no heartbeat for 6588 minutes: its watcher may be down)</b></li>
+<li><b>Mac</b> · Bea · (red) Idle bake step — Mac performance lane. Reproduce stepcost’s 260.8 ms idle piece and isolate ... · since 08:15</li>
+<li><b>PC</b> · idle: nothing queued since 21:10 <b>(no heartbeat for 3086 minutes: its watcher may be down)</b></li>
+<li><b>PC 2</b> · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... <b>(no heartbeat for 6591 minutes: its watcher may be down)</b></li>
 </ul>
 </section>
 <details><summary>Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of <code>docs/org/milestone.md</code>'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)</summary>
 <ul>
-<li><b>Mac</b>: busy · in hand: (red) Regional train timetable — Mac systems lane, ...</li>
+<li><b>Mac</b>: busy · in hand: (red) Idle bake step — Mac performance lane. Reproduce ...</li>
 </ul>
-<p><b>Next for the Mac:</b> [sonnet medium] (red) Regional train timetable — Mac systems lane, core/trains.g · [sonnet medium] (red) Idle bake step — Mac performance lane. Reproduce stepcost’ · [sonnet medium] (red) Bus contact with a pedestrian — Mac traffic lane. Reproduc · [sonnet medium] (by hand) Lead notification when a job lands — Mac tooling lane.</p>
+<p><b>Next for the Mac:</b> [sonnet medium] (red) Idle bake step — Mac performance lane. Reproduce stepcost’ · [sonnet medium] (red) Bus contact with a pedestrian — Mac traffic lane. Reproduc · [sonnet medium] (by hand) Lead notification when a job lands — Mac tooling lane.</p>
 <p><b>Next for the PC:</b> its queue is empty</p>
 <p><b>The pool</b> (work any idle slot may take, <code>tools/pool.py</code>): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).</p>
 <p><b>NOW.md's size:</b> 89 KB at the last look (2026-12-14 05:15); over 250 KB the inbox lines older than 8 hours go to <code>docs/archive/</code> (<code>tools/trim_inbox.py</code>), looked at every 6 hours.</p>
@@ -106,7 +106,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </section>
 <details><summary>In hand</summary>
 <ul>
-<li>Mac · item 482: (red) Regional train timetable — Mac systems lane, core/trai · since 07:57</li>
+<li>Mac · item 490: (red) Idle bake step — Mac performance lane. Reproduce stepc · since 08:15</li>
 </ul>
 </details>
 <details><summary>Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)</summary>
@@ -165,9 +165,9 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 <li>Resets 2026-12-19 22:59. <code>python3 tools/manage.py gate &lt;role&gt;</code> holds a session when its share for today is spent; walaby's <code>!</code> items, mail and the verifier always go.</li>
 </ul>
 </details>
-<details><summary>Process (today since 00:00, measured to the newest commit, 08:11)</summary>
+<details><summary>Process (today since 00:00, measured to the newest commit, 08:15)</summary>
 <ul>
-<li><b>Mac</b>: 1 min idle with an item it may take in the queue, of 492 min watched (longest 1 min, from 07:57); 478 min idle in all</li>
+<li><b>Mac</b>: 2 min idle with an item it may take in the queue, of 496 min watched (longest 1 min, from 07:57); 479 min idle in all</li>
 </ul>
 <p>Items unclaimed over 10 minutes after they were queued: 3 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):</p>
 <ul>
@@ -179,7 +179,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);bord
 </ul>
 <p>Cost per landed item (list price, sessions only; chats are not counted):</p>
 <ul>
-<li>The Mac: $0.00 over 0 landed Iteration entries</li>
+<li>The Mac: $0.37 over 1 landed Iteration entries: $0.37 each, of which builders and architects $0.37 each</li>
 <li>The PC: $0.00 over 0 landed Windows entries</li>
 </ul>
 </details>
