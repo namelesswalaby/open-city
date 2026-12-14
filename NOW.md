@@ -33,12 +33,10 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 505: (reds) The next red, from ChatGPT's diagnoses — the lane of the files each names. `staging/chatgpt/r ... · the files its item names · since 2026-12-14 13:41
 
 ## Queue for the Mac (Claudia), in order
 
 
-505. [sonnet medium] (alongside) (reds) **The next red, from ChatGPT's diagnoses** — the lane of the files each names. `staging/chatgpt/red_*.md` holds a diagnosis for each red of the sweep at Iteration 670, most now with a "Proved" section from ChatGPT's stage two (trust those more; check a "guess" before its diff). Take the next red in the sweep's order that is not done or in hand (`land` and `check_earth`'s fill are done: Iterations 677, 678; `ahead` and `arrive` are next by Iteration 678's note), mend it or retire it with a DEVLOG line, and show its check can still fail. One red a session. **The watcher takes this item out when its session lands: that session writes it back at the bottom of this queue, still marked `(alongside)` so the second builder keeps it, with the red it did added to the "done" list above, until no red is left.**
 
 **The order** is the list's: reds first, then play faults walaby has reported (they are not features and do not wait), then new work. **The stage lock** (walaby, 2026-12-10 15:36) holds new features until the sweep's reds are mended or retired; its exceptions, the parked items and the play reports logged under it are in `docs/archive/now_2026-12-14.md`.
 
