@@ -1,0 +1,65 @@
+# Damhead: the town's plan
+
+**Status: draft, not signed off.** walaby, 2026-12-14: "I want to have everything spelled out before it gets built." Nothing below is built until he signs this page off. Written by Claude on the PC from what the repository already holds; every open question is marked **Q**.
+
+## 1. Why it exists
+
+From the lore (`mods/base/lore/city.json`, `streets.json`):
+
+- **Upper Street** (1795–1830): the old stone village of hill farmers and fullers, named for a small mill dam. The church (1822), a baker, a post office. The churchyard wall runs straight into the lake.
+- **Lower Street**: drowned in 1913 when the Works Board's great dam filled the valley. In a dry summer the fulling mill's chimney shows.
+- **The Camp** (1908–1913): board huts in ranks for the six hundred men who built the dam; a canteen, a pay office, a bait shop, ice from a hatch. The huts were sold where they stood.
+- **The Promenade** (1927–1940): the car line reached the lake and the camp became a resort: white-board hotels with verandas, boat sheds, a boardwalk; ices, postcards, boats by the hour.
+
+What keeps it alive in 2030 (Gemini's sheets): weekenders and the well-off from the city, "forty minutes outside the Collar", buying calm and no street cameras; the old families priced out above the water.
+
+**Q1.** The buildings standing now don't match the lore. The Promenade block holds a stone inn, a glass-and-cedar restaurant (2022), a spa (2025) and an estate agent; the lore promises white-board hotels with verandas. Which is Damhead: the 1930s resort the lore describes, the new money of the buildings, or the old resort being bought up and replaced (both, side by side)?
+
+**Q2.** The Camp is in the lore and not built. Is it in the plan?
+
+## 2. Its boundary
+
+Walaby's approved blue marks of 2026-12-12 are in commit `de3a7d55`, not yet on GitHub (being pushed from Sherry). Until then this section is empty.
+
+Built today: four squares on the map (`mods/base/maps/region.json`, `cells`): `damhead_upper` (78, -53), `damhead_promenade` (75, -60), `damhead_terrace` (75, -61), `damhead_boathouse` (65, -55); the dam (`damhead_outlet`) and the rowing bank are earthworks beside the reservoir. Every player starts here (`spawn`: 7540, -6031).
+
+## 3. How you arrive
+
+- **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).
+- The town's own streets: `lake_town_street_ew`, `lake_town_street_ns`, `lake_town_link`, `damhead_terrace`, `damhead_service` (the dam road).
+- **The train:** none today. The proposed Lake Line passes the Branches' site to the west.
+
+**Q3.** Does Damhead get a station, as the car line of 1927 would have left one?
+
+## 4. Streets and blocks
+
+Each building has a sheet in `staging/gemini/` (who works there, who lives there, three things to use, its sign):
+
+| Block | Buildings |
+|---|---|
+| `damhead_upper` | bakery (Orme's Bakehouse) |
+| `damhead_promenade` | boutique inn (the Weir & Dormer), terrace restaurant (Spillway), spa (Headwater Thermal), estate agent (Vane & Kettle) |
+| `damhead_terrace` | penthouse flats (Watermark Court), hillside duplex, terraced villa, glass courtyard home |
+| `damhead_boathouse` | the boathouse |
+| the dam | outlet, gauge house, turbine hall |
+
+**Q4.** Upper Street has only the bakery. The lore gives it a church, a post office and stone houses. Are they in the plan?
+
+A scaled drawing of the whole town, to the planning rule in `CONTRIBUTING.md` ("Plan construction before modeling"), is owed once Q1 to Q4 are answered.
+
+## 5. Its people
+
+From the sheets: 21 residents in the terrace homes and about 20 working jobs (bakers, inn staff, chef and waiters, spa attendants, estate agent and surveyor, boatmen, water engineers, a dam watchman, a concierge). None of it is in the game yet: the rows are in the sheets, waiting to be landed one building at a time.
+
+## 6. What a player does there
+
+From the sheets, three usable things in each building (crates, benches, armchairs, a service bell, loungers, the contour model, the skiff at the landing). The big draws: the dam crest and its 34 m face, the reservoir and the boathouse landing, the bell-mouth overflow.
+
+**Q5.** What is Damhead *for*, to a player? A quiet start before the city; a place to come back to; the rich part of the country to rob?
+
+## 7. What's checked when it's built
+
+- The map checks over Damhead's section (`tools/check_section.py`), once Damhead has a section in `tools/map_sections.json` (it has none today).
+- `check_earth` for the dam and the rowing bank (the bank's staff ramp is 1 in 4.3 today: item 506).
+- The roundabout to the US guide, its largest vehicle traced (`CONTRIBUTING.md`).
+- Pictures of the town by day and by night, judged by walaby on the PC.
