@@ -1,0 +1,71 @@
+{
+  "model": "kit_gambrel_barn",
+  "file": "mods/base/models/kit_gambrel_barn.glb",
+  "bytes": 249016,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.12,
+  "triangles": 4428,
+  "size_m": [
+    13.081,
+    18.29,
+    12.68
+  ],
+  "roles": [
+    "barn_dark",
+    "barn_red",
+    "concrete",
+    "floor",
+    "glass",
+    "hay",
+    "hay_dark",
+    "iron",
+    "roof",
+    "roof_rib",
+    "timber",
+    "trim"
+  ],
+  "notes": "Midwest kit red gambrel barn (12.0 x 16.0 m footprint, eaves 4.60 m, knuckle 7.70 m, ridge 9.50 m along Z, two ridge cupolas, projecting front hay-fork hood). Open drive-through front (4.2 x 3.8 m) and rear (3.8 x 3.6 m) doorways with slid-back white X-braced doors on iron rails, plus a walk-in west personnel door (1.15 x 2.20 m). Inside: concrete drive aisle, timber posts, side lofts at 4.10 m, stacked hay. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_gambrel_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3684,
+      "roles": [
+        "concrete",
+        "floor",
+        "barn_red",
+        "glass",
+        "trim",
+        "barn_dark",
+        "iron",
+        "roof",
+        "roof_rib",
+        "timber",
+        "hay",
+        "hay_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 744,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
