@@ -354,9 +354,9 @@
 <circle cx="534.5" cy="520.1" r="9" fill="#c33b3b"/><text x="534.5" y="524.1" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
 <rect x="725.9" y="256.6" width="45.6" height="43.7" fill="#9a7b3a" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="2"/>
 <circle cx="729.9" cy="266.6" r="9" fill="#9a7b3a"/><text x="729.9" y="270.6" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
-<rect x="567.2" y="533.0" width="95.0" height="64.6" fill="none" stroke="#666" stroke-width="2" rx="6"/>
-<rect x="572.0" y="537.8" width="85.5" height="55.1" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
-<circle cx="576.0" cy="547.8" r="9" fill="#8e5a9b"/><text x="576.0" y="551.8" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
+<rect x="557.8" y="531.2" width="104.5" height="64.6" fill="none" stroke="#666" stroke-width="2" rx="6"/>
+<rect x="562.5" y="535.9" width="95.0" height="55.1" fill="#8e5a9b" fill-opacity="0.35" stroke="#8e5a9b" stroke-width="2"/>
+<circle cx="566.5" cy="545.9" r="9" fill="#8e5a9b"/><text x="566.5" y="549.9" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
 <circle cx="587.2" cy="330.7" r="8.6" fill="none" stroke="#c0703a" stroke-width="3"/>
 <circle cx="597.2" cy="318.7" r="9" fill="#c0703a"/><text x="597.2" y="322.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">20</text>
 <rect x="564.2" y="612.3" width="53.6" height="72.0" fill="#d6b23a" fill-opacity="0.35" stroke="#d6b23a" stroke-width="2"/>
@@ -419,10 +419,10 @@
 <circle cx="618.0" cy="762.0" r="9" fill="#c33b3b"/><text x="618.0" y="766.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">35</text>
 <polyline points="524.5,433.3 524.5,648.0" fill="none" stroke="#c33b3b" stroke-width="3" stroke-dasharray="8 4" stroke-linecap="round"/>
 <circle cx="532.5" cy="486.5" r="9" fill="#c33b3b"/><text x="532.5" y="490.5" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">36</text>
-<rect x="661.3" y="577.7" width="15.2" height="15.2" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
+<rect x="659.2" y="583.0" width="7.8" height="6.3" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
 <rect x="475.1" y="642.3" width="13.3" height="13.3" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
 <rect x="990.0" y="334.5" width="15.2" height="15.2" fill="#8e5a9b" fill-opacity="0.55" stroke="#8e5a9b" stroke-width="1.5"/>
-<circle cx="663.3" cy="569.7" r="9" fill="#8e5a9b"/><text x="663.3" y="573.7" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">37</text>
+<circle cx="661.2" cy="575.0" r="9" fill="#8e5a9b"/><text x="661.2" y="579.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">37</text>
 <circle cx="376.3" cy="610.0" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="376.3" cy="524.5" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="714.5" cy="80.3" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
@@ -431,6 +431,7 @@
 <circle cx="1043.0" cy="105.2" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="490.3" cy="762.0" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="376.3" cy="914.0" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
+<circle cx="554.9" cy="553.0" r="6.0" fill="none" stroke="#1f3d7a" stroke-width="3"/>
 <circle cx="386.3" cy="598.0" r="9" fill="#1f3d7a"/><text x="386.3" y="602.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">38</text>
 <rect x="600.5" y="344.0" width="76.0" height="76.0" fill="none" fill-opacity="0.35" stroke="#9a7b3a" stroke-width="3" stroke-dasharray="9 5"/>
 <circle cx="604.5" cy="354.0" r="9" fill="#9a7b3a"/><text x="604.5" y="358.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">39</text>
@@ -631,8 +632,8 @@
 <text x="1526.0" y="2167" font-size="10">railroad's over the river; the highway's, Water </text>
 <text x="1526.0" y="2180" font-size="10">Street's, the next mile road's and the first </text>
 <text x="1526.0" y="2193" font-size="10">railroad's over its northern reach; Bottom </text>
-<text x="1526.0" y="2206" font-size="10">Road's over its western; and the viaduct's span </text>
-<text x="1526.0" y="2219" font-size="10">over the first railroad </text>
+<text x="1526.0" y="2206" font-size="10">Road's over its western; the viaduct's span and </text>
+<text x="1526.0" y="2219" font-size="10">the students' footbridge over the first railroad </text>
 <circle cx="1512.0" cy="2237" r="8" fill="#9a7b3a"/><text x="1512.0" y="2241" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">39</text>
 <text x="1526.0" y="2241" font-size="10">The old village already on the map (the grocer, </text>
 <text x="1526.0" y="2254" font-size="10">the sale yard, the paddocks): the market the </text>

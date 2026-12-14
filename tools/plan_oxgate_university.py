@@ -237,7 +237,7 @@ def town():
     proposed = [{"n": n, "kind": kind, "what": what, "label": D.centroid(by[lab]) if lab in by else ITEM_AT[n]} for n, kind, what, lab in ITEMS]
     L["buildings"].append({"poly": D.STATION, "use": "station", "storeys": 2, "label": ""})      # for the eye: downtown's drawing has it
     return {
-        "title": "Oxgate's university, detail drawing 5 (not signed off)",
+        "title": "Oxgate's university, detail drawing 5 (signed off by walaby, 2026-12-14)",
         "box": BOX, "scale": 1.4, "lake": None, "plain": True,
         "detail": L, "proposed": proposed, "rails": [RAIL1, RAIL2],
         "marks": [[x, z] for x, z, _ in crossings()],

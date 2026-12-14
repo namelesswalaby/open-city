@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). The university is the fifth, not yet signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). The university, the fifth, is signed off (walaby, 2026-12-14: "Looks right"). Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -87,7 +87,7 @@ Numbered as in the drawing:
 35. Water Street and the viaduct: the mile road already on the bank runs the length of the town, and from its south end a street goes east over the first railroad on a viaduct to the highway. With a train stopped across Main, this is the way from the west bank and downtown to the hospital
 36. Mill Street: the public street through the Beepis works from the north side to downtown, under the second railroad by the subway (17)
 37. Three fire houses, one in each part of town the railroads divide (downtown, the university side, the east side north of the tracks), so no stopped train stands between an engine and a fire
-38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom Road's over its western; and the viaduct's span over the first railroad
+38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom Road's over its western; the viaduct's span and the students' footbridge over the first railroad
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town
 
@@ -169,7 +169,7 @@ Numbered as in the drawing:
 
 **Not covered**: the big houses are one footprint; their models (turrets, porches) are not made yet: they are in Gemini's pack now; whether the arena's parking is enough for its seats is not worked out.
 
-## Detail drawing 5: the university (item 19), not signed off
+## Detail drawing 5: the university (item 19), signed off (walaby, 2026-12-14: "Looks right")
 
 `art/map/plan_oxgate_university.svg`, drawn by `python tools/make_town_plan.py oxgate_university` from `tools/plan_oxgate_university.py`; `python tools/plan_oxgate_university.py` runs its checks. Its numbers, 1 to 16, are its own. It covers the ground between the first railroad and Eleventh Street, from the second railroad down to Main.
 
@@ -181,7 +181,7 @@ Numbered as in the drawing:
 - **Campus town**: 48 shops on Main's north side, each 7.5, 12 or 15 m wide, the widths of the three kit shop fronts in Gemini's pack. Behind them on University Avenue, and east of Tenth Street, 56 kit houses let to students.
 - **The fire house (37)** is on University Avenue at Tenth.
 
-**What it changes from draft 6** (to be carried into `plan_oxgate.svg` when this drawing is signed off): the campus's rectangle moves onto the grid (50 m further west, to Sixth Street); the fire house moves from Eleventh Street's side to the corner of Tenth; the footbridge is new. No new level crossing.
+**What it changes from draft 6** (carried into `plan_oxgate.svg` when it was signed off): the campus's rectangle moves onto the grid (50 m further west, to Sixth Street); the fire house moves from Eleventh Street's side to the corner of Tenth; the footbridge is new. No new level crossing.
 
 **Checked by script** (`PLAN_UNIVERSITY: PASS`): Main Street lies where `region.json` has it; none of the map's blocks stand there today; nothing is in a street, alley or walk, on another building or on the quad or the field; every building is 20 m clear of both railroads; every house, shop and the fire house has a street front; every building's corners are within 45.7 m of a street, alley or walk; no public street crosses the campus; Old Main is centred on College Avenue's line with nothing between it and the avenue's end; the quad is at least a tenth of the campus (14%); every shop is one of the kit's three widths; the level crossings are Main's and Elm's, at the same points as in downtown's drawing; the footbridge crosses the first railroad and starts at the station; all 16 numbers are on the map and in the legend. The first run caught Main's crossing counted twice where the track bends on it. The layout otherwise passed, so each check was broken once to prove it: a street through the campus, Old Main moved off the avenue, the quad removed, the heating plant on the track, a shop width the kit lacks, Station Street over the track at grade and a footbridge that stops short all failed as they should.
 

@@ -200,7 +200,7 @@
 <line x1="127.8" y1="418.0" x2="143.8" y2="418.0" stroke="#fff" stroke-width="7"/><line x1="127.8" y1="418.0" x2="143.8" y2="418.0" stroke="#c33b3b" stroke-width="4"/>
 </g>
 <rect x="40" y="40" width="1036.0" height="693.0" fill="none" stroke="#222"/>
-<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's university, detail drawing 5 (not signed off)</text>
+<text x="40" y="24" font-size="16" font-weight="bold">Oxgate's university, detail drawing 5 (signed off by walaby, 2026-12-14)</text>
 <text x="1056.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="751.0" x2="740.0" y2="751.0" stroke="#222" stroke-width="3"/><text x="40" y="763.0" font-size="10">500 m</text>
 <text x="1096.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/oxgate.md)</text>

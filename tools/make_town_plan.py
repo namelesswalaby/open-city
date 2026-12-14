@@ -171,7 +171,7 @@ TOWNS = {
              "rect": [-6390, 6090, -6150, 6320]},
             {"n": 19, "kind": "civic", "what": "1870 · The university, between downtown and the highway: brick halls, short streets, walks "
                                               "under old trees",
-             "rect": [-7200, 7570, -6750, 7860]},
+             "rect": [-7250, 7560, -6750, 7850]},
             {"n": 20, "kind": "retail", "what": "1900s · The second shopping corner, a ring of small shops beside the old village, where the "
                                                "grid's streets and a diagonal from the station meet, from the streetcar days",
              "circles": [[-7120, 6480, 45]]},
@@ -228,12 +228,12 @@ TOWNS = {
             {"n": 37, "kind": "civic", "what": "Three fire houses, one in each part of town the railroads divide (downtown, the university "
                                              "side, the east side north of the tracks), so no stopped train stands between an engine "
                                              "and a fire",
-             "rects": [[-6730, 7780, -6650, 7860], [-7710, 8120, -7640, 8190], [-5000, 6500, -4920, 6580]]},
+             "rects": [[-6741, 7808, -6700, 7841], [-7710, 8120, -7640, 8190], [-5000, 6500, -4920, 6580]]},
             {"n": 38, "kind": "rail", "what": "Bridges: the national road's and the second railroad's over the river; the highway's, "
                                              "Water Street's, the next mile road's and the first railroad's over its northern reach; Bottom "
-                                             "Road's over its western; and the viaduct's span over the first railroad",
+                                             "Road's over its western; the viaduct's span and the students' footbridge over the first railroad",
              "circles": [[-8230, 7950, 16], [-8230, 7500, 16], [-6450, 5162, 16], [-8050, 5354, 16], [-4850, 5296, 16],
-                         [-4721, 5293, 16], [-7630, 8750, 16], [-8230, 9550, 16]]},
+                         [-4721, 5293, 16], [-7630, 8750, 16], [-8230, 9550, 16], [-7290, 7650, 10]]},
             {"n": 39, "kind": "farm", "what": "The old village already on the map (the grocer, the sale yard, the paddocks): the market "
                                              "the north side grew round",
              "rect": [-7050, 6550, -6650, 6950], "hollow": True},
