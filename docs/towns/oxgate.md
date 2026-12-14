@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**Status: draft 6 drawn at the south-west site, not signed off. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
+**Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, are not begun, and nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
 ## Why Oxgate comes before Damhead
 
@@ -32,7 +32,21 @@ walaby, 2026-12-14: "Yes, draft 6". Draft 5's town redrawn at the south-west sit
 
 Checked by script on the drawing's own numbers: the first railroad 20 m clear of every building and of the old village; everything 20 m or more back from the river's bank; no park or school across a mile road; no farmstead in a house grid; nothing but the body of houses over the old village; all 40 numbers on the map and in the legend, in order.
 
-**Still owed before any detail drawing**: the stopped-train trace (every neighbourhood's trip to the green, the hospital and a fire house, with a train of the intended length stopped in the worst place on each line); and ChatGPT's MUTCD and Access Board section numbers checked against the documents.
+**The stopped-train trace** (asked for by ChatGPT's review; done by Claude on draft 6, by reasoning from the drawing, not yet driven in the game). The two railroads cut the town into four parts:
+
+| Part | What is in it | Ways out that no train can block |
+|---|---|---|
+| **A**, north of the second line, north-west of the first | the north side, the old village, the cereal works, the land north of the tracks on the east side | Mill Street's subway under the second line, into C |
+| **B**, north of the second line, south-east of the first | the east side between the two lines, the grain elevator | none: only level crossings (the highway and two mile roads over each line) |
+| **C**, south of the second line, west of the first | downtown and the green, the glass works, the flats, the west bank by the bridge | the subway into A; the viaduct over the first line, into D |
+| **D**, south of the second line, east of the first | the university, the Victorian quarter, the south side, the strip, the hospital, most of the east side | the viaduct into C |
+
+- **A train stopped on the first line**, anywhere: A reaches the hospital by the subway, downtown and the viaduct, with no level crossing; the west bank and downtown reach it by Water Street and the viaduct; B crosses the second line, which is clear.
+- **A train stopped on the second line**: A still has the subway; B crosses the first line into A and goes round by the subway and the viaduct, or uses whichever of its three crossings of the second line the train has left open (they are 1.6 km apart, so only a train longer than that shuts two at once).
+- **Fire**: with a fire house in B, C and D (item 37, the third added by this trace), and the subway carrying C's engines into A, no single stopped train stands between an engine and any part of town.
+- **What it does not cover**: both lines blocked at once leaves B with level crossings only (it has its own fire house, but its way to the hospital is shut until one train moves); and the viaduct is the one way between C and D that cannot be blocked, so it must take a fire engine and a truck.
+
+**Still owed**: ChatGPT's MUTCD and Access Board section numbers checked against the documents before any becomes a check; and this trace driven in the game once the streets exist.
 
 Numbered as in the drawing:
 
@@ -72,7 +86,7 @@ Numbered as in the drawing:
 34. Farmsteads on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between
 35. Water Street and the viaduct: the mile road already on the bank runs the length of the town, and from its south end a street goes east over the first railroad on a viaduct to the highway. With a train stopped across Main, this is the way from the west bank and downtown to the hospital
 36. Mill Street: the public street through the Beepis works from the north side to downtown, under the second railroad by the subway (17)
-37. Two fire houses, one each side of the first railroad, so no stopped train stands between an engine and a fire
+37. Three fire houses, one in each part of town the railroads divide (downtown, the university side, the east side north of the tracks), so no stopped train stands between an engine and a fire
 38. Bridges: the national road's and the second railroad's over the river; the highway's, Water Street's, the next mile road's and the first railroad's over its northern reach; and the viaduct's span over the first railroad
 39. The old village already on the map (the grocer, the sale yard, the paddocks): the market the north side grew round
 40. The highway: the mile road with its own exit on the east-west interstate, made four lanes; free-flowing down to the bridge at the town's north door, then signals through town

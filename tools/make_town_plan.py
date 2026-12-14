@@ -102,7 +102,7 @@ TOWNS = {
                   [-9900, 9300, "downtown 7.5 km from the ring"], [-9900, 9650, "(4.6 km today)"], [-900, 5450, "today's site"]],
     },
     "oxgate": {
-        "title": "Oxgate in the south-west corner, draft 6 (not signed off): the town in the river's bend, the highway its strip",
+        "title": "Oxgate in the south-west corner, draft 6 (placement agreed by walaby, 2026-12-14): the town in the river's bend, the highway its strip",
         "box": [-10000, 4950, -2400, 10400],
         "scale": 0.19,
         "lake": None,
@@ -225,9 +225,10 @@ TOWNS = {
             {"n": 36, "kind": "road", "what": "Mill Street: the public street through the Beepis works from the north side to downtown, "
                                              "under the second railroad by the subway (17)",
              "line": [[-7400, 7020], [-7400, 7660]], "label_at": [-7400, 7300]},
-            {"n": 37, "kind": "civic", "what": "Two fire houses, one each side of the first railroad, so no stopped train stands between an "
-                                             "engine and a fire",
-             "rects": [[-6730, 7780, -6650, 7860], [-7710, 8120, -7640, 8190]]},
+            {"n": 37, "kind": "civic", "what": "Three fire houses, one in each part of town the railroads divide (downtown, the university "
+                                             "side, the east side north of the tracks), so no stopped train stands between an engine "
+                                             "and a fire",
+             "rects": [[-6730, 7780, -6650, 7860], [-7710, 8120, -7640, 8190], [-5000, 6500, -4920, 6580]]},
             {"n": 38, "kind": "rail", "what": "Bridges: the national road's and the second railroad's over the river; the highway's, "
                                              "Water Street's, the next mile road's and the first railroad's over its northern reach; and "
                                              "the viaduct's span over the first railroad",
