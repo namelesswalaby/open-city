@@ -34,7 +34,27 @@ DAMHEAD_LAKE = [
     {"w": 110, "run": [[6760, -6060], [6820, -6300], [6760, -6480]]},                      # a small cove
 ]
 
+# The whole area round Damhead, as walaby drew it (2026-12-14; read off his picture, the reservoir and the town's
+# crossroads fixing its scale, until his boundaries' commit reaches GitHub): Damhead to the east, the Foothills
+# between the city and the lake, the High estates on the hills round it.
+AREA = {
+    "title": "The Damhead area, draft 4 (not signed off): three districts round the reservoir",
+    "box": [800, -8800, 10300, -2700],
+    "scale": 0.15,
+    "lake": None,
+    "auto_roundabouts": True,
+    "districts": [
+        {"name": "Damhead", "rect": [7500, -7900, 9950, -2900], "what": "The county seat: the city centre on the rail-trail, "
+         "the marina, neighbourhoods in every mile square, shopping and offices on the mile roads"},
+        {"name": "Foothills", "rect": [4150, -5250, 8450, -2900], "what": "Between the city and the lake, below the dam: "
+         "older subdivisions, the golf course and country club, schools and a sports park"},
+        {"name": "High estates", "ellipse": [5000, -6750, 4200, 1900], "what": "The hills round the lake: big lots and "
+         "estates on winding lanes, horse farms, a private club; few through roads"},
+    ],
+    "proposed": [],
+}
 TOWNS = {
+    "damhead_area": AREA,
     "damhead": {
         "title": "Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir",
         "box": [5100, -6800, 9650, -4600],
@@ -80,7 +100,9 @@ def main():
     m = json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))
     cell = float(m["cell_size"])
     w0, n0, e0, s0 = town["box"]
-    S = 0.4                                        # pixels a metre
+    if name == "damhead_area":
+        town["lake"] = DAMHEAD_LAKE
+    S = town.get("scale", 0.4)                     # pixels a metre
     W, H = (e0 - w0) * S, (s0 - n0) * S
     PAD = 40
     LEG = 360                                      # the legend's width, to the right
@@ -159,6 +181,27 @@ def main():
         mid = run[len(run) // 2]
         if w0 <= mid[0] <= e0 and n0 <= mid[-1] <= s0:
             out.append('<text x="%.1f" y="%.1f" font-size="8" fill="#444">%s</text>' % (X(mid[0]) + 3, Z(mid[-1]) - 3, way["name"]))
+    # PROPOSED: districts (dashed outlines, named) and a roundabout at every mile-road crossing.
+    for d in town.get("districts", []):
+        if "rect" in d:
+            x0, z0, x1, z1 = d["rect"]
+            out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#b5402a" stroke-width="2.5" stroke-dasharray="10 6"/>' % (X(x0), Z(z0), (x1 - x0) * S, (z1 - z0) * S))
+            out.append('<text x="%.1f" y="%.1f" font-size="15" font-weight="bold" fill="#b5402a">%s</text>' % (X(x0) + 6, Z(z1) - 8, d["name"]))
+        else:
+            cx, cz, rx, rz = d["ellipse"]
+            out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-dasharray="10 6"/>' % (X(cx), Z(cz), rx * S, rz * S))
+            out.append('<text x="%.1f" y="%.1f" font-size="15" font-weight="bold" fill="#2e7d4f" text-anchor="middle">%s</text>' % (X(cx), Z(cz - rz) + 22, d["name"]))
+    if town.get("auto_roundabouts"):
+        cols = [w["run"] for w in m.get("ways", []) if w["name"].startswith("col_") and w.get("run")]
+        rows = [w["run"] for w in m.get("ways", []) if w["name"].startswith("row_") and w.get("run")]
+        for c in cols:
+            cx = c[0][0]
+            czs = sorted(p[-1] for p in (c[0], c[-1]))
+            for r in rows:
+                rz = r[0][-1]
+                rxs = sorted(p[0] for p in (r[0], r[-1]))
+                if rxs[0] <= cx <= rxs[1] and czs[0] <= rz <= czs[1] and w0 <= cx <= e0 and n0 <= rz <= s0:
+                    out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="none" stroke="%s" stroke-width="2"/>' % (X(cx), Z(rz), COLOUR["road"]))
     # EXISTING: the spawn.
     sx, _, sz = m["spawn"]
     out.append('<circle cx="%.1f" cy="%.1f" r="5" fill="#000"/><text x="%.1f" y="%.1f" font-size="9">spawn</text>' % (X(sx), Z(sz), X(sx) + 7, Z(sz) + 3))
@@ -238,7 +281,7 @@ def main():
     bar = 500
     out.append('<line x1="%d" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#222" stroke-width="3"/><text x="%d" y="%.1f" font-size="10">%d m</text>' % (PAD, PAD + H + 18, PAD + bar * S, PAD + H + 18, PAD, PAD + H + 30, bar))
     lx = PAD + W + 20
-    out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Proposed (numbered in docs/towns/%s.md)</text>' % (lx, PAD + 4, name))
+    out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Proposed (docs/towns/damhead.md)</text>' % (lx, PAD + 4))
     yy = PAD + 26
     for p in town["proposed"]:
         out.append('<circle cx="%.1f" cy="%d" r="8" fill="%s"/><text x="%.1f" y="%d" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">%d</text>' % (lx + 8, yy - 4, COLOUR[p["kind"]], lx + 8, yy, p["n"]))
@@ -251,6 +294,22 @@ def main():
             row += wd + " "
         out.append('<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 22, yy, row))
         yy += 22
+    for d in town.get("districts", []):
+        colr = "#2e7d4f" if "ellipse" in d else "#b5402a"
+        out.append('<text x="%.1f" y="%d" font-size="11" font-weight="bold" fill="%s">%s</text>' % (lx, yy, colr, d["name"]))
+        yy += 14
+        words, row = d["what"].split(), ""
+        for wd in words:
+            if len(row) + len(wd) > 52:
+                out.append('<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 8, yy, row))
+                yy += 13
+                row = ""
+            row += wd + " "
+        out.append('<text x="%.1f" y="%d" font-size="10">%s</text>' % (lx + 8, yy, row))
+        yy += 20
+    if town.get("auto_roundabouts"):
+        out.append('<circle cx="%.1f" cy="%d" r="5" fill="none" stroke="%s" stroke-width="2"/><text x="%.1f" y="%d" font-size="10">A roundabout at every crossing of the mile roads</text>' % (lx + 6, yy - 4, COLOUR["road"], lx + 18, yy))
+        yy += 20
     yy += 10
     out.append('<text x="%.1f" y="%d" font-size="13" font-weight="bold">Existing (from region.json)</text>' % (lx, yy))
     for txt, sw in [("road (grey)", '<line x1="0" y1="0" x2="18" y2="0" stroke="#555" stroke-width="2.5"/>'),

@@ -26,6 +26,17 @@ Walaby's approved blue marks of 2026-12-12 are in commit `de3a7d55`, not yet on 
 
 Built today: four squares on the map (`mods/base/maps/region.json`, `cells`): `damhead_upper` (78, -53), `damhead_promenade` (75, -60), `damhead_terrace` (75, -61), `damhead_boathouse` (65, -55); the dam (`damhead_outlet`) and the rowing bank are earthworks beside the reservoir. Every player starts here (`spawn`: 7540, -6031).
 
+### The whole area (draft 4: `art/map/plan_damhead_area.svg`, `python tools/make_town_plan.py damhead_area`)
+
+walaby, 2026-12-14: "remember, you have a lot more area to work with than what your drafts are zoomed in on", with his picture of the three districts. Read off that picture (its scale fixed by the reservoir and the town's crossroads) until his boundaries' commit, `de3a7d55`, reaches GitHub; then the exact lines replace these.
+
+- **Damhead** (about x 7500 to 9950, z -7900 to -2900): the county seat. The city centre on the rail-trail, the marina, neighbourhoods in every mile square, shopping and offices on the mile roads.
+- **Foothills** (about x 4150 to 8450, z -5250 to -2900): between the city and the lake, below the dam. Older subdivisions, the golf course and country club, schools and a sports park.
+- **High estates** (an oval about 8.4 by 3.8 km round the lake): the hills round the water. Big lots and estates on winding lanes, horse farms, a private club; few through roads.
+- **A roundabout at every crossing of the mile roads** across all three.
+
+The detail drawings (roads' widths, junctions, lots, buildings) follow one district at a time, Damhead's centre first.
+
 ## 3. How you arrive
 
 - **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).

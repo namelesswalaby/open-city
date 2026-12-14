@@ -529,7 +529,7 @@
 <text x="40" y="24" font-size="16" font-weight="bold">Damhead: plan, draft 3 (not signed off): a Midwest lake suburb on a winding reservoir</text>
 <text x="1840.0" y="58" font-size="12" text-anchor="middle">N ↑</text>
 <line x1="40" y1="938.0" x2="240.0" y2="938.0" stroke="#222" stroke-width="3"/><text x="40" y="950.0" font-size="10">500 m</text>
-<text x="1880.0" y="44" font-size="13" font-weight="bold">Proposed (numbered in docs/towns/damhead.md)</text>
+<text x="1880.0" y="44" font-size="13" font-weight="bold">Proposed (docs/towns/damhead.md)</text>
 <circle cx="1888.0" cy="62" r="8" fill="#2f8fb5"/><text x="1888.0" y="66" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
 <text x="1902.0" y="66" font-size="10">The reservoir redrawn as a long, winding valley </text>
 <text x="1902.0" y="79" font-size="10">lake with fingers up the side valleys; the dam </text>
