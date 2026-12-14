@@ -26,6 +26,18 @@ Verdicts:
              station's y to 0.05 m, 5 m or more from every deeper level's line and from every ramp;
              its mouth is within 15 m of the first line and nearer the run's first place.
 
+An earthwork with "kind": "works" (beside a structure: Damhead's dam outlet and rowing bank, item 507)
+is not a pit, and keeps rules of its own; the pit rules above are never loosened for the pits:
+  E1 lines   every level's line is closed and does not cross itself; its levels may lie side by side
+             (a dam's steps, a road's pads): nothing is held to nest.
+  E2 apart   its own ways ("ways") are on the map and allowed across it (they are what it is built
+             for); every other way keeps 60 m off, as for a pit.
+  E3 faces   judged only where a level meets open land (a place on its line more than face + 2 m
+             outside every other level of it): the step the level makes there (a cut's land above it,
+             a fill's land below it, a set's either way) is no taller than the face is wide, 1 in 1.
+             A cut or fill that does nothing there (its land already past it) is no step at all.
+  E4 and E5 as for a pit.
+
 The land here is the map's corner heights between corners as the game shapes them (level within
 7 m of a corner's lines, eased between: core/square.gd _land_of and _ramp_of); the game adds its
 roll (up to the country's "rough") and shapes the faces by smoothstep (core/earthworks.gd): those
@@ -36,8 +48,10 @@ first line moved 40 m towards the way in's road, so a road comes within 60 m), l
 ramp moved 30 m east, so the way in crosses the face off it), steep (the first ramp's top 6 m
 higher), shallow (a water 0.5 m over the first level), nest (the third level's line pushed out
 over the second's at one place, still inside the first), sump (the last water stands 0.5 m over the
-last level), bench (the station's run moved 30 m into the pit). A break is made in the first
-earthwork, or in the one named by --on=NAME.
+last level), bench (the station's run moved 30 m into the pit), cliff (the first level made a set
+6 m over its height: a works' face meets open land as a cliff), twist (the first level's last two
+places swapped, so its line crosses itself). A break is made in the first
+earthwork, or in the one named by --on=NAME (just after a --break, for that break alone).
 """
 import json
 import math
@@ -209,27 +223,36 @@ def broken(m, how, on=None):
         for p in st["run"]:
             p[0] += (c[0] - mid[0]) * 30.0 / g
             p[1] += (c[1] - mid[1]) * 30.0 / g
+    elif how == "cliff":
+        lv["how"] = "set"
+        lv["y"] = float(lv["y"]) + 6.0
+    elif how == "twist":
+        lv["line"][-1], lv["line"][-2] = lv["line"][-2], lv["line"][-1]
     else:
         sys.exit("check_earth: no break called %s" % how)
 
 
 def main():
     path = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
-    breaks, on = [], None
-    for a in sys.argv[1:]:
+    breaks, on, last = [], None, ""
+    for a in sys.argv[1:]:     # an --on just after a --break names that break's earthwork (the sweep runs every break at once); any other --on, the rest's
         if a.startswith("--on="):
-            on = a.split("=", 1)[1]
+            if last.startswith("--break="):
+                breaks[-1][1] = a.split("=", 1)[1]
+            else:
+                on = a.split("=", 1)[1]
         if a.startswith("--map="):
             path = a.split("=", 1)[1]
         elif a.startswith("--break="):
-            breaks.append(a.split("=", 1)[1])
+            breaks.append([a.split("=", 1)[1], None])
+        last = a
     m = json.load(open(path, encoding="utf-8"))
     works = m.get("earthworks", [])
     if not works:
         print("CHECK_EARTH: FAIL (%s has no earthworks)" % os.path.basename(path))
         return 1
-    for b in breaks:
-        broken(m, b, on)
+    for b, b_on in breaks:
+        broken(m, b, b_on or on)
     land = Land(m)
     ways = m.get("ways", [])
     by_name = {w["name"]: w for w in ways}
@@ -243,6 +266,7 @@ def main():
         tag = e.get("name", "?")
         face = float(e.get("face", 3.0))
         levels = e.get("levels", [])
+        is_works = e.get("kind", "pit") == "works"
         # E1
         bad = []
         for n, lv in enumerate(levels):
@@ -259,13 +283,13 @@ def main():
                         continue
                     if cross(es[i][0], es[i][1], es[j][0], es[j][1]):
                         bad.append("level %d crosses itself at its places %d and %d" % (n, i, j))
-            for k in (sorted({0, n - 1}) if n > 0 else []):
+            for k in (sorted({0, n - 1}) if n > 0 and not is_works else []):
                 if len(levels[k].get("line", [])) < 3:
                     continue
                 out = [p for p in line if signed(p, levels[k]["line"]) < -0.5]
                 if out:
                     bad.append("level %d has %d of %d places outside level %d's line" % (n, len(out), len(line), k))
-        verdict("E1 lines", not bad and len(levels) > 0, "%s: %d levels, %s" % (tag, len(levels), "; ".join(bad) or "each closed, none crossing itself, nested"))
+        verdict("E1 lines", not bad and len(levels) > 0, "%s: %d levels, %s" % (tag, len(levels), "; ".join(bad) or ("each closed, none crossing itself" + (" (works: side by side allowed)" if is_works else ", nested"))))
         # E2
         own = list(e.get("ways", []))
         bad, nearest = [], (1e9, "")
@@ -292,7 +316,7 @@ def main():
             bad.append("%s is %.1f m from a line (60 wanted)" % (nearest[1], nearest[0]))
         ramps = e.get("ramps", [])
         off = []
-        for name in own:
+        for name in ([] if is_works else own):
             w = by_name.get(name)
             if w is None:
                 continue
@@ -308,10 +332,24 @@ def main():
         if off:
             bad.append("%d places of its own ways on a face off every ramp, the first %s at (%.0f, %.0f)" % (len(off), off[0][0], off[0][1][0], off[0][1][1]))
         verdict("E2 apart", not bad, "%s: the nearest other way %s %.1f m off; its own ways %s; %s" % (
-            tag, nearest[1] or "(none)", nearest[0], ", ".join(own) or "(none)", "; ".join(bad) or "each crosses a face only on a ramp"))
+            tag, nearest[1] or "(none)", nearest[0], ", ".join(own) or "(none)", "; ".join(bad) or ("allowed across it (works)" if is_works else "each crosses a face only on a ramp")))
         # E3
         bad, said = [], []
-        for n, lv in enumerate(levels):
+        for n, lv in enumerate(levels if is_works else []):
+            if len(lv.get("line", [])) < 3:
+                continue
+            y, how = float(lv["y"]), lv.get("how", "cut")
+            others = [o["line"] for k, o in enumerate(levels) if k != n and len(o.get("line", [])) >= 3]
+            open_land = [p for p in along(lv["line"], SAMPLE, True) if all(signed(p, o) < -(face + EDGE) for o in others)]
+            steps = []
+            for p in open_land:
+                h = shaped(land, e, p, n) - y
+                steps.append(max(0.0, h) if how == "cut" else (max(0.0, -h) if how == "fill" else abs(h)))
+            tall = max(steps) if steps else 0.0
+            said.append("level %d (%s to %.1f) %d places on open land, its step there at most %.1f m" % (n, how, y, len(open_land), tall))
+            if tall > face:
+                bad.append("level %d stands %.1f m off open land over a %.1f m face" % (n, tall, face))
+        for n, lv in enumerate([] if is_works else levels):
             if len(lv.get("line", [])) < 3:
                 continue
             y, how = float(lv["y"]), lv.get("how", "cut")

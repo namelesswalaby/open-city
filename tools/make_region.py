@@ -163,7 +163,7 @@ RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
 # The hotel rowing shed sits below the crest road, with a dry staff approach
 # and water under the lakeward end of the jetty. Leave the road profile alone.
 ROWING_BANK = {
-    "name": "damhead_rowing_bank", "face": 4.0, "bare": True,
+    "name": "damhead_rowing_bank", "kind": "works", "ways": ["damhead_service"], "face": 4.0, "bare": True,
     "levels": [
         {"how": "set", "y": 30.55, "line": [[6510, -5495], [6534, -5495], [6534, -5468], [6510, -5468]]},
         {"how": "cut", "y": 27, "line": [[6516, -5514], [6532, -5514], [6532, -5491], [6516, -5491]]},
@@ -174,7 +174,7 @@ ROWING_BANK = {
 # A bare working face, level road shoulders and a low tailrace into the outflow.
 # The first cut only excludes field dressing on land already below its height.
 DAM_WORKS = {
-    "name": "damhead_outlet", "face": 4.0, "bare": True,
+    "name": "damhead_outlet", "kind": "works", "ways": ["damhead_service"], "face": 4.0, "bare": True,
     "levels": [
         {"how": "cut", "y": 40, "line": [[6250, -5470], [6550, -5470], [6500, -5320], [6300, -5320]]},
         {"how": "set", "y": 34, "line": [[6260, -5462], [6540, -5462], [6540, -5439], [6260, -5439]]},

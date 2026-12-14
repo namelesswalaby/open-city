@@ -68222,6 +68222,17 @@ Queue maintenance only. No build verdict.
 
 **Backlog.** Unchanged.
 
+## Iteration 683 (2026-12-14 13:28): an earthwork beside a structure is "works", with rules of its own (item 507)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/check_earth.py` knew only pits. An earthwork in the map may now say `"kind": "works"` (with no kind it is still a pit), and a works has rules of its own. E1: every line closed and not crossing itself, with its levels free to lie side by side (the dam's steps, the road pads). E2: its own `ways` are on the map and allowed across it; every other way still keeps 60 m off. E3: faces are judged only where a level meets open land (a place on its line more than face + 2 m outside every other level), and the step a level makes there (a cut's land above it, a fill's below, a set's either way) is no taller than the face is wide. E4 and E5 are the pit's. The pit rules are untouched. In the map, `tools/make_region.py` now gives `damhead_outlet` and `damhead_rowing_bank` (Windows 272) `"kind": "works", "ways": ["damhead_service"]`, and it wrote `region.json` again (only those two earthworks changed; the game reads neither key). This is a small change in the PC's lane (the map's generator), made because the item asked for the kind to be in the map. Two new breaks: `cliff` (the first level made a set 6 m over its height) and `twist` (its line made to cross itself). An `--on=NAME` just after a `--break` now names that break's earthwork alone. The sweep runs every break in one command and the last `--on` used to steer them all, so adding a break on another earthwork threw the quarry's `bench` onto the old pit.
+
+**Verified.** `check_earth`: the old pit, the quarry and the Ditch Line fill pass every verdict as before. The outlet passes E1 to E5 (10 levels; in E3, level 0 meets open land at 340 places and makes no step). The rowing bank passes E1, E2, E3 (its pad's step 2.4 m over a 4 m face) and E5. The one red left is the rowing bank's E4, its ramp at 1 in 4.3: item 506's. Breaks made in a works still fail: `twist` and `open` on the outlet fail E1, `near` on the outlet fails E2 (40 m), `cliff` on the rowing bank fails E3 (8.2 m). The new ones are added to the sweep's breaks for `check_earth`, and the whole `--break=check_earth` run fails each pit and works verdict it aims at. `nest` on the quarry still fails E1. `load` PASS (fixed=311).
+
+**Not verified.** Whether the works' E3 bound (1 in 1 at open land) is right for faces the PC builds next: it is the steepest step this check lets a works stand off open land, and the in-game `earth` check judges the shaped faces. `check_earth` stays red until item 506 eases the rowing bank's ramp.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
