@@ -219,6 +219,7 @@ def check(svg_path=None):
     st = D.poly_line_dist(D.STATION, [FOOTBRIDGE[0], FOOTBRIDGE[0]]) < 12
     res("the footbridge reaches the station", fb and st, "over the first railroad, from the station's forecourt to Station Street")
     res("a pavement on both sides", *D.sidewalk_check(S))
+    D.J.check(res, L["junctions"], L["xings"], CLASSES)
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -249,6 +250,15 @@ def town():
                  ("works", "heating plant"), ("shops", "shops"), ("rental", "kit houses, let to students"), ("fire", "fire house"),
                  ("station", "the union station (downtown's drawing)"), ("parking", "parking, the coal yard")],
     }
+
+
+# Street classes for junction control (tools/plan_junctions.py): A the mile road; B the avenue, the way in from downtown, the street to the hospital.
+CLASSES = {"Main Street": "A", "College Avenue": "B", "Elm Street": "B", "Station Street": "B"}
+_layout_plain = layout
+
+
+def layout():
+    return D.J.add(_layout_plain(), CLASSES, crossings())
 
 
 if __name__ == "__main__":
