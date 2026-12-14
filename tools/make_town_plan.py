@@ -63,7 +63,7 @@ TOWNS = {
         "lake": None,
         "proposed": [
             {"n": 1, "kind": "civic", "what": "1816 · The river market: the first street grid on the high east bank, the courthouse "
-                                              "square two blocks from the water",
+                                              "square three or four blocks from the water",
              "rect": [-1450, 7550, -900, 8250], "decor": "grid", "greens": [[-1200, 7900]]},
             {"n": 2, "kind": "road", "what": "1830s · The national road: the mile road crosses the river here on the old bridge (the "
                                             "map has a gap in it today), runs through the market grid as the main street, and "
@@ -80,7 +80,7 @@ TOWNS = {
             {"n": 6, "kind": "farm", "what": "The grain elevator that feeds the cereal works: silos taller than anything in town but "
                                              "the smokestack, a scale house, a staff gate apart from the trucks' gate",
              "rect": [-150, 6650, 350, 6950]},
-            {"n": 7, "kind": "homes", "what": "The company's workers' houses, small and alike, facing the works' long fence across one street",
+            {"n": 7, "kind": "homes", "what": "The company's workers' houses, small and alike, facing the grain elevator's long fence across one street",
              "rect": [-700, 6600, -200, 6900]},
             {"n": 8, "kind": "civic", "what": "1870 · The university, touching the old grid on its north-east side: brick halls, "
                                              "short streets, walks under old trees",
@@ -133,7 +133,7 @@ TOWNS = {
             {"n": 11, "kind": "retail", "what": "Postwar · The strip, on the north-south mile road: two lanes each way and a turn lane, "
                                                "tall signs, a driveway for every business; the mall at its south end",
              "rect": [-200, 7300, 100, 9400]},
-            {"n": 12, "kind": "homes", "what": "Postwar subdivisions, east of the strip and south of the town",
+            {"n": 12, "kind": "homes", "what": "Postwar subdivisions, south of downtown and west of the strip",
              "rect": [-700, 8300, -250, 9300]},
             {"n": 13, "kind": "road", "what": "The interstate's interchange (on the map already): gas, motels and fast food at the exit",
              "circles": [[400, 7950, 60]]},
