@@ -179,7 +179,7 @@ He works on both machines through the day, so both write, each in its own lane:
     The map's **checking tools** (`tools/map_sections.json`, `tools/check_section.py`) are the Mac's (walaby,
     2026-12-09: "Yes, do both", to the checks on the Mac and the PC's second slot on map sections); what is
     in a section, and its look, stay the PC's. The PC runs two slots on two sections that do not meet.
-- **Development is off the PC for now** (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something"). The Mac takes the PC's queue; a job that needs the PC's graphics card (judging a look in Direct3D 12, the Windows build) waits for it and says so. Its two slots are held in `NOW.md` until he says the PC is back.
+- **The PC is back** (walaby, 2026-12-14 08:02, asked whether the PC is back so the lead can queue work for it: "Yes, PC is back"): it builds what the lead queues for it, one job at a time. What follows is how it stood from 2026-12-10 until then. **Development was off the PC** (walaby, 2026-12-10 07:41: "move development off the pc for now unless you need the gpu for something"). The Mac takes the PC's queue; a job that needs the PC's graphics card (judging a look in Direct3D 12, the Windows build) waits for it and says so. Its two slots are held in `NOW.md` until he says the PC is back.
 - **Stay in your lane's files.** When a change needs a file from the other lane, keep it
   small, say so in the DEVLOG entry, and push it at once.
 - **Before each commit, fetch.** If the other machine has pushed, `git pull --rebase`.

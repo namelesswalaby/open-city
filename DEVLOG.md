@@ -68050,6 +68050,7 @@ The first three Mac items cover train timetable selection, idle bake time and bu
 This records the handoff only. No game change or build verdict.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the PC: "Yes, PC is back" (08:02, asked whether the PC is back so the lead can queue work for it; the hold of 2026-12-10 07:41 ends)
 - 2026-12-13, walaby on the region: "THIS ENVIRONMENT IS A PRODUCT OF WHATEVER RESOURCES THE PLANETARY GOVERNMENT COULD FIND AND FORCE INTO A SINGLE AREA, THATS WHY WE HAVE KANGAROOS IN THE MIDWEST"
 - 2026-12-13, walaby on STATIC: "SHES LONGING FOR PISTACHIOS BECAUSE YOU CANT GET THEM ANYMORE"
 - 2026-12-13, walaby on dependence: "MEGACORP LOOKS LIKE A BIG EVIL COMPANY BUT WITHOUT THEM EVERYONE WOULD DIE"

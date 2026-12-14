@@ -10,7 +10,7 @@ The lead neither builds nor signs off. Each job needs its passing check, DEVLOG 
   committed alone as "NOW: ..."), gives the session the item's text, and takes the item and the claim out
   once its work is pushed. That session does not open this file.
 - **Frozen, each until walaby says otherwise**: slots 2 and up, items for Ada, Vera, Dot and Sam, the
-  manager's queuing, and development on the PC (its queue is not worked). The other headings stay because
+  manager's queuing, and the PC's second slot (the PC is back: walaby, 2026-12-14 08:02, asked whether the PC is back so the lead can queue work for it: "Yes, PC is back"; its first slot builds what Codex queues for it). The other headings stay because
   the tools read them, and the builder's report still lands under "Back to Claudia"; what else is under
   them, and under "Waiting", is history, not work to take.
 - **A question for walaby** goes through Codex under the existing decision rules.
@@ -40,7 +40,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC 2 · hold: development moved off the PC (walaby, 2026-12-10 07:41) (Claudia) · since 2026-12-10 07:41 · until: walaby says the PC is back, or a job needs its graphics card
 - Mac · item 482: (red) Regional train timetable — Mac systems lane, core/trains.gd. Reproduce the trains sweep failur ... · the files its item names · since 2026-12-14 07:57
 
 ## Queue for the Mac (Claudia), in order
