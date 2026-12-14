@@ -1,0 +1,75 @@
+{
+  "model": "kit_foursquare",
+  "file": "mods/base/models/kit_foursquare.glb",
+  "bytes": 390220,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 7020,
+  "size_m": [
+    10.65,
+    15.72,
+    10.6
+  ],
+  "roles": [
+    "brick",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "limestone_dark",
+    "plaster",
+    "porch_deck",
+    "roof",
+    "roof_dark",
+    "siding",
+    "siding_line",
+    "trim"
+  ],
+  "notes": "Midwest kit American Foursquare two-and-a-half-storey house (9.2 x 9.2 m square plan plus 2.5 m full-width covered front porch; raised limestone basement to 0.70 m, eaves 6.45 m, pyramidal hipped roof peak 9.55 m): muted slate-blue clapboard siding, crisp white trim and storey belt band, centred hipped front attic dormer, projecting east dining bay window, full-width hipped front porch with offset steps, red-brick chimney, open walk-in front (1.15 x 2.25 m) and rear (1.05 x 2.15 m) doorways, and walkable four-room cross-plan ground floor with hearth. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_foursquare",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5676,
+      "roles": [
+        "limestone",
+        "limestone_dark",
+        "floor",
+        "glass",
+        "trim",
+        "siding",
+        "porch_deck",
+        "roof",
+        "siding_line",
+        "roof_dark",
+        "brick",
+        "plaster",
+        "dark",
+        "door"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1344,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
