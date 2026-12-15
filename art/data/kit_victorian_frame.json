@@ -1,0 +1,77 @@
+{
+  "model": "kit_victorian_frame",
+  "file": "mods/base/models/kit_victorian_frame.glb",
+  "bytes": 688772,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.18,
+  "triangles": 12574,
+  "size_m": [
+    12.1,
+    17.6,
+    13.55
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "porch_deck",
+    "roof",
+    "siding",
+    "siding_line",
+    "stone",
+    "stone_cap",
+    "timber",
+    "trim"
+  ],
+  "notes": "Midwest kit 2.5-storey Queen Anne Victorian frame house (12.0 x 17.0 m footprint; main ridge 10.75 m, turret finial 13.10 m). Clapboard `siding` with `siding_line` courses broken cleanly at openings, rusticated stone foundation, round SE corner turret with steep conical `roof` spire, deep wrap-around front and east porch with turned `trim` columns and spindle railings, projecting two-storey west bay window, steep cross-gabled `roof`, corbelled brick chimney, open walk-in front (1.20 x 2.30 m) and rear (1.05 x 2.20 m) doorways with swung-in `door` leaves, and walkable parlor interior. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_victorian_frame",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 10932,
+      "roles": [
+        "stone",
+        "stone_cap",
+        "floor",
+        "siding",
+        "siding_line",
+        "glass",
+        "trim",
+        "door",
+        "roof",
+        "brass",
+        "porch_deck",
+        "brick",
+        "plaster",
+        "timber",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1642,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
