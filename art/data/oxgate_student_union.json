@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_student_union",
+  "file": "mods/base/models/oxgate_student_union.glb",
+  "bytes": 495588,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 8928,
+  "size_m": [
+    72.4,
+    78.4,
+    19.125
+  ],
+  "roles": [
+    "brick",
+    "bronze",
+    "copper",
+    "door",
+    "glass",
+    "lamp_warm",
+    "leather",
+    "limestone",
+    "limestone_light",
+    "menu_board",
+    "oak",
+    "plaster",
+    "roof",
+    "rug",
+    "sign_panel",
+    "slate",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Oxgate University Student Union (`oxgate_student_union`, exact 72.00 x 78.00 m `union` footprint from `tools/plan_oxgate_university.py`; two storeys, cornice 10.60 m, hipped slate roof 14.80 m, copper lantern 18.60 m). Collegiate red brick and Indiana limestone matching `oxgate_old_main`, with blank carved stone `sign_panel` boards (11.00 x 0.95 m) above North & South porticos. Four walk-aligned recessed entrances with 2 broad internal steps (no exterior projection): open 3.20 x 2.80 m double doors on South (University Ave) and North (Elm walk), open 2.80 x 2.65 m double doors on West (Seventh walk) and East (Eighth walk). Walkable ground-floor terrazzo cross-concourses open into a central Student Commons Lounge (seating clusters, study tables, fireplace hearth) and an East-side Campus Lunch Counter with 10 stools and blank menu boards; upper storey is a closed shell. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_student_union",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6996,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "terrazzo",
+        "brick",
+        "glass",
+        "door",
+        "sign_panel",
+        "lamp_warm",
+        "bronze",
+        "plaster",
+        "roof",
+        "slate",
+        "copper",
+        "rug",
+        "leather",
+        "oak",
+        "steel",
+        "menu_board"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1932,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
