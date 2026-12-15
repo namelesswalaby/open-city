@@ -1,0 +1,80 @@
+{
+  "model": "kit_shopfront_corner",
+  "file": "mods/base/models/kit_shopfront_corner.glb",
+  "bytes": 606880,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.15,
+  "triangles": 11016,
+  "size_m": [
+    15.62,
+    31.62,
+    17.71
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "limestone",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "tile",
+    "transom",
+    "trim"
+  ],
+  "notes": "Midwest kit four-storey Main Street brick corner commercial block (15.00 x 30.00 m lot; cornice 16.30 m, SE corner crest 17.26 m). West party wall (-X, x = -7.50) completely blank and flat for wall-to-wall tiling; South (+Z) and East (+X) street fronts feature retail display windows, blank sign bands, limestone belt courses and keystoned lintels, bracketed `trim` cornice, and an open recessed SE corner entrance under a cast-iron corner column (2.10 x 2.44 m walk-in doorway with swung-in `door` leaves). Rear alley open delivery door (1.60 x 2.30 m) and walkable columned retail interior. Game-painted roles: `trim`, `door`. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_corner",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7452,
+      "roles": [
+        "concrete",
+        "floor",
+        "tile",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "transom",
+        "limestone",
+        "iron",
+        "door",
+        "sign_panel",
+        "roof",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3564,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
