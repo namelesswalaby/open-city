@@ -50,10 +50,10 @@ SUPER = {
                   "builds": [("Hotel", "drag", 0, "kit_road_hotel", 13.4), ("Restaurant", "drag", 1, "kit_family_restaurant", 6.7),
                              ("Bank", "drag", 2, "kit_branch_bank", 6.7), ("Florist", "drag", 3, "kit_florist_uniforms", 5.8)],
                   "fills": [("Shops", "unit", -6106.0, 7, 7921.0, "s")],
-                  "lots": [("dragpark", (7932.9,), 0)], "drive": False},
+                  "lots": [("dragpark", (7932.9,), 0)], "drive": False, "green": {"back": 7891.0}},
     "dealer": {"cols": (-60,), "rows": (79,), "title": "Oxgate Motors on Main",
                "builds": [("Showroom", "drag", 4, "kit_large_showroom", 7.4)],
-               "lots": [("dragpark", (7932.9,), 1)], "drive": False, "stock": True},
+               "lots": [("dragpark", (7932.9,), 1)], "drive": False, "stock": True, "green": {"back": 7877.0, "islands": False}},
     "mainsouth": {"cols": (-63, -62, -61, -60), "rows": (80,), "title": "Main Street South",
                   "builds": [("DriveIn", "drag", 5, "kit_drive_in_cafe", 5.7, "n"), ("TireCentre", "drag", 6, "kit_tire_centre", 6.8, "n"),
                              ("Restaurant", "drag", 7, "kit_family_restaurant", 6.7, "n"), ("Furniture", "drag", 8, "kit_furniture_store", 7.2, "n")],
@@ -113,6 +113,7 @@ STALL, STALL_W = 5.4, 2.7
 GRASS = "Color(0.36, 0.42, 0.27, 1)"
 ISLAND_EVERY, BACK_TREES, BACK_GAP = 12, 7, 6.0
 ASPHALT_MOST = 0.55         # a green superblock's asphalt, as a share of its ground (Main's south side was 78%)
+STOCK_ASPHALT_MOST = 0.65   # (a dealer's lot is its stock in rows: no islands, grass only behind the showroom)
 TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"],
          "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0]}
 ISLAND_TREES = dict(TREES, height=[5.0, 7.0])
@@ -189,8 +190,8 @@ def plan(sb):
         r = rect(lab, lot[2] if len(lot) > 2 else 0)
         # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
         # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
-        if back is not None:
-            r = (r[0], r[1], r[2], min(r[3], back))
+        if back is not None:                                # (the grass is on the side of the lot the line is nearer)
+            r = (r[0], r[1], r[2], min(r[3], back)) if back > (r[1] + r[3]) / 2 else (r[0], max(r[1], back), r[2], r[3])
         paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
         for zc in (rows if rows is not None else ((r[1] + r[3]) / 2,)):   # double rows of bays across it ((): none)
             n = int((r[2] - r[0] - 2.0) // STALL_W)
@@ -213,7 +214,7 @@ def greens(sb):
     out = []
     for lot in S["lots"]:
         r = rect(lot[0], lot[2] if len(lot) > 2 else 0)
-        for zc in (lot[1] or ()):
+        for zc in (lot[1] or ()) if S["green"].get("islands", True) else ():
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
             for i in range(ISLAND_EVERY // 2, n - 1, ISLAND_EVERY):
@@ -237,9 +238,12 @@ def scatter(sb, i, j):
         if square_of(cx, cz) == (i, j):
             out.append(dict(ISLAND_TREES, kind="tree", count=1, area=[round(cx - mx - 0.4, 2), round(cz - mz - 2.5, 2), round(cx - mx + 0.4, 2), round(cz - mz + 2.5, 2)],
                             gap=1.0, seed=n + 1, clear=[], anywhere=True))   # (anywhere: a scatter keeps off painted ground, and an island is painted)
-    if back - mz < 34.0:
-        out.append(dict(TREES, kind="tree", count=BACK_TREES, area=[-46.0, round(back - mz + 4.0, 2), 46.0, 36.5], gap=BACK_GAP,
-                        seed=100 + (i * 7 + j) % 50, clear=[]))
+    rows = SUPER[sb]["rows"]
+    south = back > (min(rows) + max(rows)) / 2 * CELL       # the grass lies south of the line, or north of it
+    z0, z1 = (back - mz + 4.0, 36.5) if south else (-36.5, back - mz - 4.0)
+    if z1 - z0 > 6.0:
+        out.append(dict(TREES, kind="tree", count=max(2, round(BACK_TREES * (z1 - z0) / 24.5)), area=[-46.0, round(z0, 2), 46.0, round(z1, 2)],
+                        gap=BACK_GAP, seed=100 + (i * 7 + j) % 50, clear=[]))
     return out
 
 
@@ -347,9 +351,10 @@ def check():
                 - sum((a[2] - a[0]) * (a[3] - a[1]) for a in islands)
             share = black / ((sx1 - sx0) * (sz1 - sz0))
             on_island = [c[:2] for c in cars for a in islands if a[0] < c[0] < a[2] and a[1] < c[1] < a[3]]
-            good = good and share <= ASPHALT_MOST and not on_island and len(islands) >= 2 * len(S["cols"])
+            good = good and share <= (STOCK_ASPHALT_MOST if S.get("stock") else ASPHALT_MOST) and not on_island \
+                and (len(islands) >= 2 * len(S["cols"]) or not S["green"].get("islands", True))
             print("  %s: green: asphalt %.0f%% of the block (at most %.0f%%), %d planted islands, cars on one: %s"
-                  % (S["title"], share * 100, ASPHALT_MOST * 100, len(islands), on_island or "none"))
+                  % (S["title"], share * 100, (STOCK_ASPHALT_MOST if S.get("stock") else ASPHALT_MOST) * 100, len(islands), on_island or "none"))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
         good = good and not heavy

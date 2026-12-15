@@ -70435,6 +70435,28 @@ Item 553, point 3 (walaby, of Oxgate from above: "looking like it was built by a
 - In a window by walaby; a guest; the cost (18 more trees a square at most; not measured).
 - Main's north side, the strip's pads, the hospital's and the mall's lots are still asphalt kerb to kerb: each its own piece. The ragged edge (point 1) is not begun.
 
+## Windows 375 (2026-12-15 13:36): Main Street's north side and the dealer's lot: islands, and grass behind
+
+*Written by Claude, on the PC.*
+
+Item 553, point 3, the second piece (the first: Windows 374, Main's south side).
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: `mainnorth` says `"green": {"back": 7891.0}` (8 m behind its deepest building) and `dealer` `{"back": 7877.0, "islands": False}` (a dealer's lot is its stock in rows: grass only behind the showroom). The grass lies on the side of the lot its line is nearer, north here; the trees behind are counted by the strip's depth (7 in 24.5 m). The dealer is held to 65% asphalt (`STOCK_ASPHALT_MOST`).
+- `mods/base/blocks/oxgate_mainnorth_a1` to `c1.tscn`, `oxgate_dealer_a1.tscn` rewritten; Main's south side came out the same, byte for byte.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`: Main Street North asphalt 43% (was 78%), 8 islands, no car on one; the dealer 48% (was 78%); every square at 40 painted rectangles or under. `PLAN_CROSSROADS: PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. No other copy running.
+- Pictures (`pictures/windows375/`): both sides of Main straight down, and the north side's back land from University Avenue.
+
+**Not verified**
+
+- In a window by walaby; the cost of the trees; a guest.
+- Seen in the picture, not mended: the grass behind is a straight band, block after block. Still asphalt kerb to kerb: the clinic, the medical offices, the hospital, the mall, the strip's pads and centers. The ragged edge is not begun.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
