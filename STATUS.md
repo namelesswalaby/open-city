@@ -1,11 +1,12 @@
-Written 2026-12-15 14:42 by `tools/manage.py` from `origin/main` (8ef5a79), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 14:52 by `tools/manage.py` from `origin/main` (1e59988), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 14:42
-- **Mac idle 383 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+ROUNDS: 4 at 2026-12-15 14:52
+- **Mac idle 393 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
 - **3 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **40 reds in the Mac's lane** (more than 5: ahead, arrive, boatdam, contributing ...) · since Windows 335 · Claudia's · fallback: the Mac's first slot takes reds only · at once
+- **7 checks went red at the sweep** (busside, gates_words, offers, quarry_crusher) · since Windows 368 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **27 reds in the Mac's lane** (more than 5: ahead, arrive, busside, contributing ...) · since Windows 368 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-14 19:00; drafted by `tools/manage.py` at 2026-12-14 19:09, kept until tomorrow's)
 
@@ -65,12 +66,12 @@ ROUNDS: 3 at 2026-12-15 14:42
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4911 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8416 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4921 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8426 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 383 min** · idle since 08:18 (its last session ended)
+- **Mac**: **idle 393 min** · idle since 08:18 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `ahead`, one slow loading step — Mark. Use `staging/chatgp · [sonnet medium] (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 33
 
@@ -80,13 +81,13 @@ ROUNDS: 3 at 2026-12-15 14:42
 
 **NOW.md's size:** 34 KB at the last look (2026-12-15 11:33); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 335 (cb1f1b2), 423 of 467 passing, 250 min; **went red: `crashclasses`, `files`, `homelife`, `hours_doors`, `looklessons`, `metropeople`, `perimeter`, `playinfo_guest`, `popin`, `quarrydrive`, `scenery_shots`, `shove`, `sounds`, `together`, `walkabout_rain`**; also red: `ahead`, `arrive`, `boatdam`, `contributing`, `crowd_cap`, `flybys`, `goreplaces`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `howto`, `junctionsolid`, `keptback_stale`, `kerbstep_plot`, `landsolid`, `lanes`, `lines`, `lockdown`, `oxgate`, `padplay`, `quarry_station`, `shootout`, `sound_files`, `tighten`, `together_guest`, `trylist`, `walkabout`, `walknet_region`; flaky (failed once, passed again): `buscrowd`, `busside`, `churn`, `cost_tour`, `crowd_fight`, `errands`, `handbrake`, `harm`, `helimix`, `hudbars`, `lagrec`, `metropolice`, `mill_church`, `netinterest`, `playinfo`, `portlessons_sound`, `runabout_frames`, `sit`, `stanehollow_pub`, `station`, `stepcost`, `stopping`, `trackclear`, `traffic`, `trainwalk`, `wanted`; now sweeping ccfb848.
+**The sweep:** at Windows 368 (ccfb848), 435 of 466 passing, 235 min; **went red: `busside`, `gates_words`, `offers`, `quarry_crusher`, `stepcost`, `talk`, `twocopy`**; also red: `ahead`, `arrive`, `contributing`, `crowd_cap`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `kerbstep_plot`, `landsolid`, `lanes`, `lines`, `lockdown`, `oxgate`, `playinfo_guest`, `popin`, `shootout`, `sound_files`, `tighten`, `trylist`, `walkabout_rain`, `walknet_region`; flaky (failed once, passed again): `meets`, `metro_voice`, `mood`, `portlessons_sound`, `radio_guest`, `roadwalk`, `roam`, `skate`, `train_apart`, `weathers_people`; now sweeping 12c32bd.
 
 **Where it runs:** this Mac (the mini cannot be reached).
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 383 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+- Settled by no one in 2 h (the Rounds): **Mac idle 393 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
 
 ## Needs Claudia
 
@@ -101,22 +102,14 @@ ROUNDS: 3 at 2026-12-15 14:42
 
 ## Needs attention
 
-- The sweep: `crashclasses` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 420 s
-- The sweep: `files` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 480 s
-- The sweep: `homelife` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. 0 lines match ^HOMELIFE: PASS, 1 wanted; HOMELIFE: FAIL (1)
-- The sweep: `hours_doors` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `looklessons` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 120 s
-- The sweep: `metropeople` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `perimeter` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `playinfo_guest` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 240 s
-- The sweep: `popin` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `quarrydrive` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `scenery_shots` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 120 s
-- The sweep: `shove` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. 0 lines match ^SHOVE: PASS, 1 wanted; SHOVE: FAIL (1)
-- The sweep: `sounds` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 300 s
-- The sweep: `together` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. over its 200 s
-- The sweep: `walkabout_rain` went red at Windows 335 (cb1f1b2), failing twice; it last passed at e0b6c4b, so the cause is in e0b6c4b..cb1f1b2. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (44; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `goreplaces` 4 days, `ahead` 4 days, `sound_files` 4 days, `contributing` 3 days, `tighten` 3 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 27 h, `homes_selftest` 27 h, `homes_walk` 27 h, `keptback_stale` 27 h, `walknet_region` 27 h, `walkabout` 18 h, `oxgate` 15 h, `flybys` 12 h, `kerbstep_plot` 12 h, `quarry_station` 12 h, `together_guest` 12 h, `trylist` 12 h, `boatdam` 10 h, `howto` 10 h, `padplay` 10 h, `crashclasses` 3 h, `files` 3 h, `homelife` 3 h, `hours_doors` 3 h, `looklessons` 3 h, `metropeople` 3 h, `perimeter` 3 h, `playinfo_guest` 3 h, `popin` 3 h, `quarrydrive` 3 h, `scenery_shots` 3 h, `shove` 3 h, `sounds` 3 h, `together` 3 h, `walkabout_rain` 3 h
+- The sweep: `busside` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. 0 lines match ^BUS: PASS, 1 wanted; BUS: FAIL (the bus touched borg_221 (VehicleBody3D) at 119.1 s, at 0.5 m/s)
+- The sweep: `gates_words` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. a line it must not print: GATES WORDS: FAIL (1)
+- The sweep: `offers` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. 0 lines match ^OFFERS: PASS, 1 wanted; OFFERS: FAIL (2)
+- The sweep: `quarry_crusher` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. 0 lines match ^QUARRY: PASS, 1 wanted; QUARRY: FAIL (1)
+- The sweep: `stepcost` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. a line it must not print: STEPCOST: FAIL (the idle bake's stamps did not run out in the tour: its slowest piece is not tested)
+- The sweep: `talk` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. 0 lines match ^TALK: PASS, 1 wanted; TALK: FAIL (4)
+- The sweep: `twocopy` went red at Windows 368 (ccfb848), failing twice; it last passed at cb1f1b2, so the cause is in cb1f1b2..ccfb848. 0 lines match ^RESULT: PASS, 1 wanted; RESULT: FAIL
+- Reds and their age (31; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `ahead` 4 days, `sound_files` 4 days, `contributing` 3 days, `tighten` 3 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 28 h, `homes_selftest` 28 h, `homes_walk` 28 h, `walknet_region` 28 h, `oxgate` 15 h, `flybys` 13 h, `kerbstep_plot` 13 h, `trylist` 13 h, `playinfo_guest` 4 h, `popin` 4 h, `walkabout_rain` 4 h, `busside` 3 min, `gates_words` 3 min, `offers` 3 min, `quarry_crusher` 3 min, `stepcost` 3 min, `talk` 3 min, `twocopy` 3 min
 
 ## In hand
 
@@ -124,6 +117,7 @@ ROUNDS: 3 at 2026-12-15 14:42
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 14:41 · Windows 378: Oxgate from above after the lots were greened, the view of Windows 373 · the PC (builder)
 - 14:39 · Windows 378: the strip's new rule shown to fail · the PC (builder, nothing to test)
 - 14:39 · Windows 378 (2026-12-15 14:39): The strip's sixteen centers have a planted strip along the · the PC (builder)
 - 14:35 · Windows 377: the mall's asphalt before, measured (the entry's first figure was not) · the PC (builder, nothing to test)
@@ -229,7 +223,6 @@ ROUNDS: 3 at 2026-12-15 14:42
 - 17:25 · Iteration 688 (2026-12-14 17:24): ways_region: deck edge tolerance and a live tree control · the Mac (builder, the sweep covers it)
 - 16:08 · Iteration 687 (2026-12-14 16:06): weathers_grip R4 finds a place that is open to the sky · the Mac (builder, the sweep covers it)
 - 15:48 · Iteration 686: fare_gates no longer calls the platform-end ramp a stair to nowhere (item 5 · the Mac (builder, the sweep covers it)
-- 14:47 · Iteration 685: the Planetary Directorate is the Stewardship, its AI the Ledger (item 508) · the Mac (builder)
 
 ## Failed or stalled
 
@@ -246,24 +239,24 @@ ROUNDS: 3 at 2026-12-15 14:42
 
 - Weekly, all models: about 46.0% used (last reading 2026-12-15 08:18); today's share 11.5% (5.0 days to the reset, 0% kept back), spent 3.0% ($1.88); rate 1.740% a dollar, measured from 29 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 20.2% (5.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 46.0% of the week spent at 37.9% of it gone; at this pace the week ends at 73%.
-- Pace, Fable: 0.0% of the week spent at 37.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 46.0% of the week spent at 38.0% of it gone; at this pace the week ends at 73%.
+- Pace, Fable: 0.0% of the week spent at 38.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 08:18", "rate": 1.7399, "share": 11.5, "source": "measured from 29 readings", "spent": 3.0, "start_week": 29.35, "usd_today": 1.88, "week": 46.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:39)
+## Process (today since 00:00, measured to the newest commit, 14:42)
 
-- **Mac**: 816 min idle with an item it may take in the queue, of 880 min watched (longest 402 min, from 00:00); 816 min idle in all
+- **Mac**: 819 min idle with an item it may take in the queue, of 883 min watched (longest 402 min, from 00:00); 819 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 26 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 512. `arrive` is red (slot 1): queued 23:56, taken 06:59, 422 min unclaimed, **419 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 882 min unclaimed, **397 min of them next for a free slot**
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 882 min unclaimed, **381 min of them next for a free slot**
-- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 360 min unclaimed, **361 min of them next for a free slot**
-- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 460 min unclaimed, **57 min of them next for a free slot**
-- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 403 min unclaimed, **42 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 885 min unclaimed, **397 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 885 min unclaimed, **384 min of them next for a free slot**
+- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 363 min unclaimed, **364 min of them next for a free slot**
+- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 463 min unclaimed, **57 min of them next for a free slot**
+- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 406 min unclaimed, **42 min of them next for a free slot**
 
 Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
@@ -276,7 +269,7 @@ Sessions that ended without a landed entry (5 of 5 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $1.88 over 8 landed Iteration entries: $0.23 each, of which builders and architects $0.19 each
-- The PC: $0.00 over 56 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 57 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
