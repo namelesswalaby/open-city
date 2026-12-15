@@ -68806,6 +68806,18 @@ Walaby clarified what he meant on 5 December by the feel of the people in RimWor
 
 **Next.** Check the latest sweep and claims before starting each repair. Keep population scaling for later. No change to the stage lock.
 
+## Iteration 701 (2026-12-14 23:21): firsthints expects the health bar hidden at full health, and tests it when hurt (red `firsthints`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/first_hints.gd`, the health verdict. Iteration 650 (4767dd6a) hides the HUD's health bar at full health with free hands, and `tools/first_minutes.gd` already requires exactly that; this check still asked for the bar to be visible and inside the screen at every text size, so it failed ("seen false, on the screen false" at small and normal sizes). It now runs the four text sizes twice: at full health the bar must be hidden and its number read 100; after 20 damage the bar must be visible and inside the screen at each size and read 80. The player is healed after. This is ChatGPT's expanded test (`staging/chatgpt/red_firsthints.md`, proved by its trial); the change in what is asked is the opposite of looser: the bounds test, which the old check ran only for a healthy player, is now run for the hurt one, where the bar is on the screen.
+
+**Verified.** Before: `firsthints` FAIL (the health verdict). After: `load` PASS and `firsthints` PASS. It can still fail: with the sweep's break switches (`--break=firsthints`, which is `--putdown-break` and `--healthbar-break` together) it gives FAIL (2): the health verdict (the bar never found: "seen false, reads '-'" in all eight rows) and the doorway putdown.
+
+**Not verified.** Not looked at on a screen: the check reads the bar's visibility, its box and its number, not how it looks. The 20 damage is one number; whether the bar shows at every smaller hurt than that (the idle-hide threshold in `core/combat.gd`) is the game's own rule and is not tested here.
+
+**Backlog.** Unchanged.
+
 ## Windows 309 (2026-12-14 23:23): The rowing shed's staff way up the bank is a switchback at 1 in 12
 
 *Written by Claude, on the PC.*
@@ -68833,6 +68845,7 @@ Item 506, a red in the PC's map lane: `check_earth` E4 failed on `damhead_rowing
 
 **Backlog**: unchanged.
 
+<<<<<<< HEAD
 ## Playtest notes (2026-12-14 23:24) — Kiln Street yards, missing stairs and a question about The Branches
 *Written by ChatGPT in Codex.*
 
@@ -68864,6 +68877,8 @@ Item 515: `BUILT` raised to 3 in `tools/make_oxgate_flats.py`, nothing else chan
 **Not verified**
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+=======
+>>>>>>> b0a9bcbf (Iteration 701 (2026-12-14 23:21): firsthints expects the health bar hidden at full health and tests it when hurt)
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"

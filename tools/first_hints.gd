@@ -69,24 +69,29 @@ func _health_part() -> void:
 	var combat: Node = main.combat
 	var rows: Array = []
 	var ok := true
-	for size in ["small", "normal", "large", "larger"]:
-		Options.set_text_size(size, false)
-		await _wait(0.6)
-		var bar = combat.get("_health_bar")
-		var seen := false
-		var inside := false
-		var words := "-"
-		if bar != null and is_instance_valid(bar):
-			var group := bar.get_parent() as Control
-			seen = group.visible and group.modulate.a > 0.9 and main.vitals_panel.visible and main.vitals_panel.modulate.a > 0.9 and group.is_visible_in_tree()
-			var screen: Rect2 = get_viewport().get_visible_rect()
-			inside = screen.encloses(group.get_global_rect())
-			words = str(combat._health_label.text)
-		var good: bool = seen and inside and words == str(int(ceil(combat.health_of(me.peer_id))))
-		ok = ok and good
-		rows.append("%s: seen %s, on the screen %s, reads '%s'" % [size, seen, inside, words])
+	# A bar is hidden at full health with free hands (Iteration 650) and shown, inside the screen, when hurt.
+	for injured in [false, true]:
+		if injured:
+			combat.damage(me, 20.0)
+		for size in ["small", "normal", "large", "larger"]:
+			Options.set_text_size(size, false)
+			await _wait(0.6)
+			var bar = combat.get("_health_bar")
+			var seen := false
+			var inside := false
+			var words := "-"
+			if bar != null and is_instance_valid(bar):
+				var group := bar.get_parent() as Control
+				seen = group.visible and group.modulate.a > 0.9 and main.vitals_panel.visible and main.vitals_panel.modulate.a > 0.9 and group.is_visible_in_tree()
+				var screen: Rect2 = get_viewport().get_visible_rect()
+				inside = screen.encloses(group.get_global_rect())
+				words = str(combat._health_label.text)
+			var good: bool = ((seen and inside) if injured else not seen) and words == str(int(ceil(combat.health_of(me.peer_id))))
+			ok = ok and good
+			rows.append("%s: seen %s, on the screen %s, reads '%s'" % [size, seen, inside, words])
+	combat.heal(me.peer_id)
 	Options.set_text_size("normal", false)
-	_say(ok and not me.armed(), "health: full health, free hands, the bar is on the HUD at every text size (%s)" % "; ".join(rows))
+	_say(ok and not me.armed(), "health: hidden at full health and visible inside the screen when hurt at every text size (%s)" % "; ".join(rows))
 
 
 # --- the hints, once each, with their keys ---
