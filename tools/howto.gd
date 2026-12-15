@@ -131,7 +131,7 @@ func _help_covers() -> void:
 		for row in pair[1].get("rows", []):
 			words += str(row.get("what", "")).to_lower() + "\n"
 	var untold: Array = []
-	for topic in ["who is that", "home", "door", "bed", "chest", "berth", "houseboat", "metro", "ticket", "lever", "report a bug", "aim down the sights", "gauges"]:
+	for topic in ["lock a person", "home", "door", "bed", "chest", "berth", "houseboat", "metro", "ticket", "lever", "report a bug", "aim down the sights", "gauges"]:
 		if not words.contains(topic):
 			untold.append(topic)
 	# Up, it has the screen to itself; put away, what it hid is back as it was.
@@ -144,7 +144,7 @@ func _help_covers() -> void:
 	_say(hid and back and main.help.columns >= 3, "the list hides the overlay's parts while it is up (%s) and gives them back as they were when put away (%s); %d columns" % [hid, back, main.help.columns])
 	_say(missing.is_empty() and found == ["help_test_unlisted"] and clean and untold.is_empty(),
 		"every action in the input map has a line in the list of every control (%d actions; without one: %s); an action made with no line is found (%s); the list tells of %s (untold: %s)"
-			% [InputMap.get_actions().size(), missing, found, "who is that, homes, the metro, the mill's lever, bug reports, the sights, the gauges", untold])
+			% [InputMap.get_actions().size(), missing, found, "locking a person, homes, the metro, the mill's lever, bug reports, the sights, the gauges", untold])
 
 
 ## A mod that moves a control moves the card's line.

@@ -92,7 +92,7 @@ func setup(m: Node) -> void:
 func _input(event: InputEvent) -> void:
 	if fault == "key" or main == null or main.get("in_game") != true or event.is_echo():
 		return
-	if (following or pinned != null or _down_at >= 0.0) and event.is_action_pressed("ui_cancel"):
+	if (following or pinned != null or _down_at >= 0.0) and not Net.ui_open and event.is_action_pressed("ui_cancel"):
 		unpin("esc")
 		get_viewport().set_input_as_handled()
 		return

@@ -69470,6 +69470,27 @@ Two older reds that touch the map, run at the tip (cb1f1b28) to see whether the 
 
 **Next.** Look for the first actual claim and result from each slot. Keep the failed checks open until their evidence lands. Preserve any local work from the stopped run.
 
+## Windows 337 (2026-12-15 06:59): B and Esc close the options again while the person card follows; `howto` reads the card's new words
+
+*Written by Claude, on the PC.*
+
+walaby, this morning, on the reds handed to Mark: "how about you do what I asked". So the PC mends them itself. `padplay` and `howto` (Windows 335's diagnosis) went red with the person card's tap (9795c6f1).
+
+**What changed**
+
+- `core/person_card.gd`, `_input`: the card takes `ui_cancel` only while no menu is open (`and not Net.ui_open`). Before, after a tap of I or L3 the card followed, and the first B or Esc put the card away behind the options instead of closing them.
+- `tools/howto.gd`: the topic it wants in the list of every control is "lock a person", the line's words since 9795c6f1 ("Inspect or close · Hold to lock a person"), where it was "who is that".
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `PADPLAY: PASS (9 steps, 30 verdicts, 0 failed, 116 s)`; P1 "B closes them (open false, the mouse free false)". Its break, `--padplay-break=nopad`, still fails: `PADPLAY: FAIL (9 steps, 24 verdicts, 22 failed)`.
+- `howto` with a guest: `HOWTO: PASS` on both. Before the change it failed on this topic alone (Windows 335), which shows the topic can fail.
+
+**Not verified**
+
+- Esc on a keyboard in a window, and the person card's own check (`tools/card.gd`); a tap of I still opens and closes the card in `padplay`'s steps, but nobody has tried it by hand.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
