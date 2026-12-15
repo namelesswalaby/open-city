@@ -11,6 +11,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **520. A question for street playtests** (walaby, 2026-12-14, "I want it to feel like the world goes on without you"). Watch what is already happening. Change one thing. What can you see or hear that tells you the game noticed your choice? Leave and come back. What has moved on, and what still bears the mark of what you did? Apply this to ordinary play, building things and causing mayhem in the same world. See the design review in the DEVLOG. No new feature queued.
+
 - **First, before Friday: one real join from a second machine** (the review of 2026-12-13, finding 3: the only real two-machine session lost all sound and ran at 13 fps, and it has not been tried again). From the pinned zip (PC item 501): five minutes alone on the guest machine, then join, then [Esc], options, Copy lag report on both machines. Claude writes the one-page card (item 502).
 
 Historical play list covering what had landed and wants his eye or his hands, **most likely to enjoy first**. **The morning list**, brought up to date 2026-12-07 08:00 from the DEVLOG since the 23:26 list (Iterations 243 to 316, Windows 89 to 111). **Nobody has played any of it by hand**: every line passed its own checks, headless, and that is all. Open the big map with [M] (it now draws the metro's lines, the pits and the homes); a middle-click on it teleports you there. A game starts at 16:30 and the clock runs an hour a minute. *Checked by script 2026-12-07 15:38* (`tools/try_list.gd`, `--trylist`: every place and key below found where the line says, 42 checks; five lines mended). The rules panel sets the hour and the weather.
@@ -102,6 +104,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.
 
 ## Waiting
+
+- **519. Oxgate at 7:55 a.m. is paused at walaby's request.** Discuss how the same rules could give many residents a life of their own before building more. An unfinished local experiment follows a commuter caught by a freight on Main. No change to the game or its stage lock.
 
 - **Parked on 2026-12-10 until the week's reset of 2026-12-12, and not yet taken up again**: items 432, 427, 431 and 430 (reds), 435 (the HUD and the person card) and 467 (`Frame Test.exe`). Their text is in `docs/archive/now_2026-12-14.md`. Each is read against the newest sweep before it is queued again, one at a time: several of their reds have since been mended.
 - Item 492 (a notice to the lead's chat when a job lands) is dropped (walaby, 2026-12-14 11:09).

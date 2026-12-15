@@ -68597,7 +68597,21 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 **Backlog.** Unchanged.
 
+## Design review (2026-12-14 21:26) — Does the street carry on and notice what you did?
+*Written by ChatGPT in Codex.*
+
+**What changed.** Item 520 records a playtest question in `NOW.md`. The review compared the original sandbox brief, `docs/people.md`, `docs/economy.md` and `docs/objects.md` with the implementation. Residents can have a place to be by the clock and remember selected events without walking every journey off screen. The economy likewise uses the hour for the town and keeps exact changes made by players.
+
+**Checked in the files.** At `af99e19a` the two Kiln Street blocks had 26 houses marked walk-in. Neither block had a resident allocation in the base people or district data, or a player home in the region's homes list. Passers-by can still appear. Another example is shelter. `core/seats.gd` searches loose props for seats and checks overhead cover in rain. `core/weather.gd` skips rigid bodies when checking cover, including a frozen prop. Ordinary sitting and the bus waiting preference default to zero in `mods/base/people/sitting.json`.
+
+**Not verified in play.** A roof built by a player over a bench is an example to discuss. It has not been tried with a host and guest. The earlier headless crowd comparison failed the CPU budget at 300 in both runs. It cannot establish the share of a rendered frame spent on simulation.
+
+**Backlog.** The morning experiment (519) stays paused. The game, its queues of builder jobs and the stage lock are unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.
+- 2026-12-14, walaby on why the different ways to play belong together: "the idea was to give the kids a whole city to play in and let them make up their own stories." Playing cops and robbers, building a house and playing family, living an ordinary life and trying absurd things with the sandbox tools all belong in that same world.
+- 2026-12-14, walaby on the sandbox and where the processing time should go: "just to be clear, the idea was to have a sandbox for people to play in whether thats gta, garrys mod, or the sims.  and we wanted to do it with ps2 era graphics because we were assuming the majority of the processing power would be in the simulation." Measure that assumption against play. He paused the morning experiment (519) to discuss what can be done for the whole crowd and asked for a review of both designs (520) before more building.
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
 - 2026-12-14, walaby on prison: "because of our setting we don't need a prison.  anyone who is found guilty of capital crimes would just be exiled to the wilderness" (said to Codex that morning and kept only in its own notes until now; nothing is built or removed by this line)
