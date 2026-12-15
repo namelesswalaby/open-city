@@ -1,0 +1,82 @@
+{
+  "model": "kit_showroom",
+  "file": "mods/base/models/kit_showroom.glb",
+  "bytes": 125272,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.18,
+  "triangles": 2100,
+  "size_m": [
+    34.16,
+    20.72,
+    8.65
+  ],
+  "roles": [
+    "accent",
+    "aluminum",
+    "chair",
+    "charcoal",
+    "cladding",
+    "concrete",
+    "dark",
+    "desk",
+    "desk_top",
+    "door",
+    "glass",
+    "lamp_show",
+    "pad",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Midwest kit modern glass-front auto dealership showroom (`kit_showroom`, exact 34.00 x 20.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 7.10 m, central portal arch 8.20 m; no forecourt/lot). Clear vehicle showroom entrance on +Z at x = -11.50 (4.20 x 3.40 m open portal; Borg 220 clears mirrors by 0.735 m/side and roof by 1.50 m) onto a 33.3 x 13.5 m open terrazzo display floor, plus central 2.40 x 2.55 m pedestrian double entrance, full-height 4.70 m showroom curtain glass, blank `sign_panel` (22.0 x 1.30 m), reception podium, 4 rear sales desks, glazed finance office, and open 1.60 x 2.30 m rear service door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_showroom",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1344,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "pad",
+        "cladding",
+        "glass",
+        "charcoal",
+        "aluminum",
+        "accent",
+        "door",
+        "sign_panel",
+        "roof",
+        "steel",
+        "desk",
+        "desk_top",
+        "plaster",
+        "chair",
+        "lamp_show"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 756,
+      "roles": [
+        "cladding"
+      ]
+    }
+  ]
+}
