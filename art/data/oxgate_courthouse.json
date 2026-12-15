@@ -1,0 +1,76 @@
+{
+  "model": "oxgate_courthouse",
+  "file": "mods/base/models/oxgate_courthouse.glb",
+  "bytes": 1288800,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.19,
+  "triangles": 23612,
+  "size_m": [
+    50.12,
+    36.12,
+    40.35
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "clock_face",
+    "copper",
+    "dark",
+    "door",
+    "glass",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "marble",
+    "marble_dark",
+    "oak",
+    "plaster",
+    "slate"
+  ],
+  "notes": "Oxgate County Courthouse (exact 50.00 x 36.00 m overall footprint including four classical columned porticos and 6-step walkable limestone stairs; cornice 15.80 m, clock tower finial 39.85 m). Three storeys of Indiana limestone on a rusticated plinth, hipped dark-slate roof, central four-faced clock tower with open belfry, hanging brass bell, and verdigris copper dome. Open walk-in double doorways (2.80 x 3.20 m) on all four sides (+Z, -Z, +X, -X) leading straight through a marble-paved cross-hall and central rotunda with county clerk counters and benches. Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_courthouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 16964,
+      "roles": [
+        "limestone_dark",
+        "marble",
+        "marble_dark",
+        "brass",
+        "limestone",
+        "glass",
+        "limestone_light",
+        "bronze",
+        "door",
+        "clock_face",
+        "slate",
+        "copper",
+        "plaster",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6648,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
