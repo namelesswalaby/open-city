@@ -68608,6 +68608,16 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 **Backlog.** The morning experiment (519) stays paused. The game, its queues of builder jobs and the stage lock are unchanged.
 
+## Iteration 696 (2026-12-14 21:28): the station check puts its visitor at the station before asking for its squares (red `station`, item 518)
+
+*Written by Claudia, on the Mac.*
+
+**Cause.** `tools/station.gd` asked for South Ditch's squares with `city._load` while the host's player still stood at the region's start in Damhead. The ordinary loader keeps the squares around the player, so it could unload them again before the 20 s wait ended: the sweep saw "the node NOT THERE" (and no signs), or the node found but detached ("!is_inside_tree()" errors, then "NOT turned to the line" from a transform read off a node out of the tree). Not measured: which callback detached it; the evidence is the intermittent pass/fail at the same commit, and that it stopped once the visitor stood at the station.
+
+**Changed** (`tools/station.gd` only): the host's player is put at the test's start (velocity zeroed) before the squares are requested, and again with the squares every 30 frames of the wait; a node found outside the tree counts as not there, with a line saying so (an unload is never turned into a pass). Geometry, signs, walk and fit checks are untouched.
+
+**Verified.** `load` passes; `station` passes 3 of 3 (191 to 219 s, no tree errors); `--station-break=fit` still fails ("stood; signs"). Before the change one repeat in three failed with the node missing. **Not verified:** that no unload ever happens again (three runs).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.
 - 2026-12-14, walaby on why the different ways to play belong together: "the idea was to give the kids a whole city to play in and let them make up their own stories." Playing cops and robbers, building a house and playing family, living an ordinary life and trying absurd things with the sandbox tools all belong in that same world.

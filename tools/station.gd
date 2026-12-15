@@ -86,18 +86,32 @@ func run(m: Node) -> void:
 	zs = float(sr.get("z0", 8.0)) - 8.0
 	var drop := float(s["drop"])
 	var start: Vector3 = xf * Vector3(8.7, drop + 0.4, 26.0 + zs)
-	for c: Vector2i in [k, city.cell_of(xf * Vector3(8.7, 0, 14.4 + zs)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4 - zs)), city.cell_of(xf * Vector3(-8.7, 0, -26.0 - zs)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]:
-		if not city.is_loaded(c):
-			city._load(c)
+	# the visitor stands at the test's start before the cells are asked for, so the loader keeps the
+	# square around it and does not evict this one while the player is still at the region's start
+	var visitor := main.local_player() as Node3D
+	if visitor != null:
+		visitor.global_position = start
+		visitor.set("velocity", Vector3.ZERO)
+	var cells: Array = [k, city.cell_of(xf * Vector3(8.7, 0, 14.4 + zs)), city.cell_of(start), city.cell_of(xf * Vector3(-8.7, 0, -14.4 - zs)), city.cell_of(xf * Vector3(-8.7, 0, -26.0 - zs)), city.cell_of(xf * Vector3(0, 0, -40)), city.cell_of(xf * Vector3(0, 0, 40))]
 	var node: Node3D = null
 	var waited := 0
 	while waited < 1200 and node == null:          # (a square is built over several frames: up to 20 s)
+		if waited % 30 == 0:
+			if visitor != null:                    # keep the visitor at the start and the squares asked for
+				visitor.global_position = start
+				visitor.set("velocity", Vector3.ZERO)
+			for c: Vector2i in cells:
+				if not city.is_loaded(c):
+					city._load(c)
 		await get_tree().physics_frame
 		waited += 1
 		if waited % 30 == 0:
 			node = _find_station(get_tree().root, "Station_" + NAME)
 	for i in 30:
 		await get_tree().physics_frame
+	if node != null and not node.is_inside_tree():
+		print("STATION: the node left the tree before the checks (its square was unloaded); counted as not there")
+		node = null
 	if node != null:
 		ticket = node.get_meta("ticket", {})
 	if not ticket.is_empty() and OS.get_cmdline_user_args().has("--station-break=gates"):
