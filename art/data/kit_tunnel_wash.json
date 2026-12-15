@@ -1,0 +1,85 @@
+{
+  "model": "kit_tunnel_wash",
+  "file": "mods/base/models/kit_tunnel_wash.glb",
+  "bytes": 153348,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 2652,
+  "size_m": [
+    10.13,
+    26.37,
+    6.42
+  ],
+  "roles": [
+    "aluminum",
+    "block",
+    "blue",
+    "brick",
+    "brush",
+    "concrete",
+    "concrete_wet",
+    "counter",
+    "curtain_a",
+    "curtain_b",
+    "dark",
+    "door",
+    "glass",
+    "lamp_wash",
+    "rail",
+    "roof",
+    "sign_panel",
+    "steel",
+    "tile",
+    "yellow"
+  ],
+  "notes": "Midwest kit drive-through tunnel car wash (`kit_tunnel_wash`, exact 10.00 x 26.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 5.85 m; no forecourt/drive). Wide open drive-through ends (+Z entry, -Z exit) 4.20 m wide x 3.40 m tall centred at x = +1.55 (clears Borg 220 2.73 m mirrors by 0.735 m/side, 1.98 m collision width by 1.11 m/side, 1.90 m cab roof by 1.50 m). Non-solid floor conveyor guide rails (2.36 m clear), outboard side brushes (3.36 m clear), overhead spray arches, high suspended mitter curtains (y >= 2.55 m, 0.65 m clear above Borg 220), and exit blowers. Walk-in West attendant office (open 1.15 x 2.20 m front door) with viewing windows into the tunnel; blank `sign_panel` (8.80 x 1.10 m) over entry. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_tunnel_wash",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2004,
+      "roles": [
+        "concrete",
+        "concrete_wet",
+        "tile",
+        "block",
+        "blue",
+        "yellow",
+        "door",
+        "glass",
+        "aluminum",
+        "sign_panel",
+        "roof",
+        "steel",
+        "counter",
+        "lamp_wash",
+        "rail",
+        "curtain_a",
+        "curtain_b",
+        "brush"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "block"
+      ]
+    }
+  ]
+}
