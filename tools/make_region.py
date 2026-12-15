@@ -2188,7 +2188,7 @@ def build():
     # can use an access road from the robot factories exit"): from the robot works' junction, where its
     # north-west ramp leaves col_-4_2, west between the works' south fence and the motorway to the
     # prison's forecourt, where it ends. tools/make_prison.py holds its line (ROAD) and checks it.
-    if make_prison.ROAD:
+    if make_prison.ROAD and make_prison.cells():
         col = [w for w in ways if w["name"] == make_prison.ROAD["from"]][0]
         start = min(col["hard"].values(), key=lambda q: dist(q, tuple(make_prison.ROAD["run"][0])))
         assert dist(start, tuple(make_prison.ROAD["run"][0])) < 1.0, ("the prison's road no longer starts on a place of", make_prison.ROAD["from"], start)

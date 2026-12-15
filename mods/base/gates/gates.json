@@ -25,14 +25,6 @@
       "why": "Parts in, robots out. Lorries only at this gate.",
       "changes": "Have a lorry and a booking and you're through. People go in at the main gate, with a pass."
     },
-    "prison": {
-      "name": "Wyrlstone State Prison, gatehouse", "block": "base:prison_b3", "at": "Buildings/Gatehouse1", "guard": "base:officer",
-      "title": "Officer {last}",
-      "why": "Wyrlstone State Prison. Nobody past the gatehouse outside visiting hours.",
-      "changes": "Visiting's two till four, every afternoon. Come back then. Or get yourself convicted, and they'll find you a room with no visiting at all.",
-      "hours": [14, 16],
-      "in_hours": "Visiting's on, two till four. Weapons stay with me at the gate: you get every one back on your way out, I'll write you a ticket."
-    },
     "quarry": {
       "name": "Stanehollow pit, the gateway", "block": "base:quarry_gate", "at": "Road/Gates", "guard": "base:pedestrian",
       "title": "{first}, on the gate",

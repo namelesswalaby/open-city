@@ -193,8 +193,15 @@ def middle():
     return [sum(i for i, _ in inside) * 100.0 / len(inside), sum(j for _, j in inside) * 100.0 / len(inside)]
 
 
+# Off the map (walaby, 2026-12-14, item 521: there is no prison; the sentence is exile beyond the
+# perimeter). The tool, its models and its check stay, so the site can come back on his word.
+ON_MAP = False
+
+
 def cells():
     """The map's "cells" for the prison (tools/make_region.py): each square whose scene is written."""
+    if not ON_MAP:
+        return []
     return [{"at": [i, j], "block": "base:" + name_of(i, j)} for i, j, _ in squares()
             if os.path.exists(os.path.join(BLOCKS, name_of(i, j) + ".tscn"))]
 

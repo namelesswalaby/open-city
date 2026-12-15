@@ -69556,6 +69556,33 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 **Not verified.** `together` is red in this checkout with and without the change (FAIL 1 with, 3 without: "kept together", farthest 21.8 m), and `load` fails here on missing model imports (this checkout's import cache is stale), so neither is a verdict on the change. A party that falls behind its leader is its own item.
 
+## Windows 339 (2026-12-15 07:17): The prison is off the map: there is no prison, the sentence is exile
+
+*Written by Claude, on the PC.*
+
+walaby, this morning: "we decided the setting was so serious that a prison was unnecssary because anyone who is in trouble for capital crimes would be exiled" (item 521, 2026-12-14: "there is no prison. The sentence is exile beyond the perimeter"). The decision was written down as a setting note only, and Wyrlstone State Prison (the PC's item 331) still stood on the region map; this PC was grading its car park for `landsolid` when he said it. That grading was dropped, not committed.
+
+**What changed**
+
+- `tools/make_prison.py`: `ON_MAP = False`, with his reason; `cells()` gives none while it is off. The tool, its models (`art/prison.py`, `art/data/prison_*.json`) and its scenes' writer stay, so the site can come back on his word.
+- The twenty scenes `mods/base/blocks/prison_*.tscn` deleted (`python tools/make_prison.py` writes them again).
+- `tools/make_region.py`: the prison's road is made only with the prison. `region.json` rebuilt: the 20 cells, the road and the place name "Wyrlstone State Prison" are gone; the land there is open country.
+- `mods/base/gates/gates.json`: the prison gatehouse's officer taken out.
+- `tools/sweep.json`: the `prison` check retired, because the prison it checks is not on the map. It can come back with `ON_MAP`.
+- Left as they are: the old city's lore of "North Gaol" (1880) and the street Gaol Side beside it (`mods/base/lore/`), which are history from before exile; `NO_JUNCTIONS`'s crossing at col_-5_1, which has no junction for the robot works' own reason too.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `CHECK_EARTH: PASS (26 verdicts, 5 earthworks)`; `SECTION mrmc: PASS (4 owed)`; `WAYS: PASS (11 verdicts)`; `SQJOINS: PASS`.
+- `landsolid` went from 9 places and 704 m2 to `FAIL (5 places, 240 m2 not solid)`: the prison's car park, berms and apron are gone, and `mrmc_i4`'s car park (176 m2) is the biggest left.
+- One picture from above the site, looked at (`pictures/windows339/site_above.png`): open grass between the motorway and the country roads, nothing standing.
+
+**Not verified**
+
+- The site is a plain green field with no trees or fields scattered on it, unlike the land round it; nobody has walked or driven it.
+- Other places that may speak of a prison: the person card, robots' talk and the perimeter's lines were not searched for the word.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
