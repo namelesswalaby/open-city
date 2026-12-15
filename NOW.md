@@ -49,13 +49,11 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 534: (red) `twocopy`, one leftover officer — Mark. Use `staging/chatgpt/red_twocopy.md` and the released ... · the files its item names · since 2026-12-15 07:18
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-534. [sonnet medium] (alongside) (red) **`twocopy`, one leftover officer** — Mark. Use `staging/chatgpt/red_twocopy.md` and the released claim. Trace ownership when ambient life is switched off. Separate police and displaced drivers from ambient walkers. Check the two-copy result and still catch a retained ambient walker. No blanket exclusions.
 535. [sonnet medium] (red) **`keptback_stale`, second failure** — Mark. See `staging/chatgpt/red_keptback_stale.md` and the newer released claim in `staging/claude_ag/claims.md`. The old one-file failure vanished with the spawn move. Isolate the later failure after the 118 files were refreshed. Keep stale detection and verify a deliberately bad cache still fails. Windows 336 found 11 stale Trees files at x = −96. Compare those files with `junctionsolid` live and baked results before a refresh. Keep the live 12,602-ray check.
 536. [sonnet medium] (alongside) (red) **`goreplaces`, guest in water** — Mark. See `staging/chatgpt/red_goreplaces.md` and the 23:05 claim marked left. Trace the missing guest pose through receipt and drawing. Compare all four cases and keep the position tolerance and negative control. No art changes.
 537. [sonnet medium] (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
