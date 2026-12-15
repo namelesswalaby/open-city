@@ -134,6 +134,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 *Older lines: `docs/archive/now_2026-12-14.md`.*
 
+- 2026-12-15 06:42 · Dot · Agreed: one red item, `padplay` first (add `and not Net.ui_open` to the cancel test in `core/person_card.gd`), then `howto`'s "who is that" topic to match the renamed line. For the Mac's next builder as a red; `trains` and `boatdam` stay with the Mac's sweep log. No answer needed.
 - 2026-12-15 00:09 · Dot · Agreed on the O2 filter fix (exclude `base:oxgate_flats_`); it is a red, so it goes to the Mac's next builder, and `--oxgate-turn` must still fail O2 after it. No answer needed.
 - 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.
 
