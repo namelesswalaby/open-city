@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_nursing_home",
+  "file": "mods/base/models/oxgate_nursing_home.glb",
+  "bytes": 426372,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.12,
+  "triangles": 7668,
+  "size_m": [
+    72.6,
+    46.6,
+    11.68
+  ],
+  "roles": [
+    "brick",
+    "carpet",
+    "concrete",
+    "door",
+    "foliage",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "roof",
+    "shutter",
+    "siding",
+    "sign_panel",
+    "sofa",
+    "trim",
+    "wood",
+    "wood_floor"
+  ],
+  "notes": "Oxgate Medical Campus Residential Nursing Home (`oxgate_nursing_home`, exact 72.00 x 46.00 m `nursing` footprint east of Sixteenth Street in `tools/plan_oxgate_crossroads.py`; two storeys, eaves 7.80 m, hipped shingle roofs 11.20 m; level 4 cm wheelchair floor; no lot). Warm rose-tan brick & cream trim H-plan with flanking 18 x 46 m resident wings framing sheltered South (University Ave) and North (parking) arrival verandas with blank `sign_panel` tablets (5.20 x 0.64 m). Open 2.60 x 2.50 m level double doors on both +Z and -Z open straight into a sunlit walkable 35 x 33 m Community Day Room with oak floors, brick fireplace, upright piano, conversation sofas, 4 card/activity tables, nurse welcome desk, and a clear 10 m wheelchair-friendly promenade; 2nd storey & resident wings are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_nursing_home",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6444,
+      "roles": [
+        "concrete",
+        "wood_floor",
+        "brick",
+        "glass",
+        "trim",
+        "shutter",
+        "plaster",
+        "door",
+        "roof",
+        "siding",
+        "sign_panel",
+        "lamp_warm",
+        "wood",
+        "carpet",
+        "sofa"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1224,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
