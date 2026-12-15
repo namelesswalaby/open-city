@@ -37,3 +37,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - padmap · since 2026-12-14 21:01
 - padmap · done in Iteration 695
 - mod_docs · since 2026-12-14 21:14
+- mod_docs · done in Iteration 697
+- lockdown · since 2026-12-14 21:36
