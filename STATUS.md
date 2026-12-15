@@ -1,8 +1,8 @@
-Written 2026-12-14 21:51 by `tools/manage.py` from `origin/main` (5c421ee), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 21:53 by `tools/manage.py` from `origin/main` (9573d96), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 21:51
+ROUNDS: 2 at 2026-12-14 21:53
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -59,13 +59,13 @@ ROUNDS: 2 at 2026-12-14 21:51
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) `arrive` is red — Mac. Measure alone. Compare the worst frame with the streaming and physics ... · since 21:29
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3900 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7405 minutes: its watcher may be down)**
+- **Mac** · idle, nothing queued for it
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3902 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7407 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (red) `arrive` is red — Mac. Measure alone. Compare the ...
+- **Mac**: busy · idle since 21:52 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep
 
@@ -101,7 +101,7 @@ ROUNDS: 2 at 2026-12-14 21:51
 
 ## In hand
 
-- Mac · item 512: (red) `arrive` is red — Mac. Measure alone. Compare the wors · since 21:29
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -150,32 +150,32 @@ ROUNDS: 2 at 2026-12-14 21:51
 ## Cost today (list price)
 
 - Bea (opus, mac): $2.56
-- Bea (sonnet, mac): $5.98
+- Bea (sonnet, mac): $6.20
 - Dot (sonnet, mac): $0.10
-- In all: $8.64, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $8.86, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 43.0% used (last reading 2026-12-14 21:29); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 13.3% ($8.64); rate 0.955% a dollar, measured from 20 readings.
+- Weekly, all models: about 43.0% used (last reading 2026-12-14 21:52); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 13.4% ($8.86); rate 1.112% a dollar, measured from 21 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
 - Pace, all models: 43.0% of the week spent at 27.9% of it gone; at this pace the week ends at 78%.
 - Pace, Fable: 0.0% of the week spent at 27.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 21:29", "rate": 0.9546, "share": 11.81, "source": "measured from 20 readings", "spent": 13.35, "start_week": 29.65, "usd_today": 8.64, "week": 43.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 21:52", "rate": 1.1123, "share": 11.82, "source": "measured from 21 readings", "spent": 13.41, "start_week": 29.59, "usd_today": 8.86, "week": 43.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:50)
+## Process (today since 00:00, measured to the newest commit, 21:52)
 
-- **Mac**: 129 min idle with an item it may take in the queue, of 1311 min watched (longest 103 min, from 09:09); 1003 min idle in all
+- **Mac**: 129 min idle with an item it may take in the queue, of 1313 min watched (longest 103 min, from 09:09); 1003 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 614 min unclaimed, **614 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 616 min unclaimed, **616 min of them next for a free slot**
 - Mac 511. `cost_tour` is red (slot 2): queued 15:40, taken 20:33, 292 min unclaimed, **290 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
 
-Sessions that ended without a landed entry (19 of 19 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
 
 - Mac, 07:57-08:14, builder: Regional train timetable
 - Mac, 08:15-08:30, builder: Idle bake step
@@ -196,10 +196,11 @@ Sessions that ended without a landed entry (19 of 19 builder and architect sessi
 - Mac, 15:42-15:48, builder: `fare_gates` is red
 - Mac, 15:49-15:53, builder: `station` is red
 - Mac, 20:34-21:29, builder: South Ditch disappears during the core `station` check
+- Mac, 21:30-21:52, builder: `arrive` is red
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $8.64 over 28 landed Iteration entries: $0.31 each, of which builders and architects $0.31 each
+- The Mac: $8.86 over 28 landed Iteration entries: $0.32 each, of which builders and architects $0.31 each
 - The PC: $0.00 over 8 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
