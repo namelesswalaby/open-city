@@ -70095,6 +70095,29 @@ walaby this morning, looking at the pictures of the new Oxgate blocks: what pops
 - Still no backstop, bases or playground; the trees' places are the game's draw inside their areas, not chosen one by one.
 - Next: bays and parked cars on the strip's lots, then a sign and a name for each business.
 
+## Windows 360 (2026-12-15 08:22): Bays and parked cars on the strip's forecourts
+
+*Written by Claude, on the PC.*
+
+The second of the details walaby agreed were missing ("you pretty much nailed it"): the strip's pads were bare asphalt edge to edge.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `bays()`. Each forecourt gets two rows of bays square to the highway, one against the building's front and one across a 7 m aisle, painted as the old city's car dealer has them (white lines 0.12 by 5.4 m every 2.7 m), each row the front's width and a little, at most 32 m, so a block stays under the game's 40 painted rectangles (25 at most here). A quarter of the bays hold a parked car (sedans and pickups, the old dealer's colours; `core/blocks/spawn.gd`); the car dealer's and the used-car lot's are four-fifths full of stock. The two gas stations and the car wash have none: their forecourts are pumps and a queue.
+- The check: every bay line inside its forecourt and lot, every car on a row of bays, at most 40 painted rectangles, and bays on every pad but those three. With the rows let run 60 m it fails (the motel's pad would need 47).
+- All eighteen strip scenes rewritten; the map unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows360/`): from above, the first three rows with their bays and cars, the dealer's lot full; the dealer's stock from the highway's pavement; the tire shop's bays with a few cars.
+
+**Not verified, and what it leaves out**
+
+- At a distance the thin bay lines break into dashes. The rest of the pad is still plain asphalt (no kerb islands, no lot lights); no driveways cut; a parked car is a car anyone can take.
+- Next: a sign and a name for each business.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

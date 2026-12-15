@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_medical_supply.glb" id="kit_medical_supply"]
 
 [node name="oxgate_strip_1e" type="Node3D"]
@@ -24,3 +25,200 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.0, 0, 0.0)
 metadata/pad = "medical_supply"
 metadata/height = 6.4
 metadata/walk_in = true
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Bay1" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -14.85)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay2" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -12.15)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay3" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -9.45)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay4" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -6.75)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay5" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -4.05)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay6" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, -1.35)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay7" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 1.35)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay8" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 4.05)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay9" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 6.75)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay10" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 9.45)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay11" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 12.15)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay12" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 14.85)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay13" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -14.85)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay14" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -12.15)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay15" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -9.45)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay16" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -6.75)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay17" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -4.05)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay18" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, -1.35)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay19" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 1.35)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay20" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 4.05)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay21" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 6.75)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay22" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 9.45)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay23" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 12.15)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Bay24" type="Node3D" parent="Bays"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 14.85)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.2, 0.3, -2.7)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.2, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.2, 0.3, 5.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.2, 0.3, 8.1)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car5" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.6, 0.3, -13.5)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car6" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -29.6, 0.3, 10.8)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car7" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.6, 0.3, 13.5)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)

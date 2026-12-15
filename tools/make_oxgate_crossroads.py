@@ -37,6 +37,18 @@ MODELS = {"tire shop": ("kit_tire_shop", 24.0, 18.0, 6.8), "medical supply": ("k
 # six of Gemini's 6 m bays, each a 6 by 11 m shop with a 2.2 m covered walk in front: its front 7.7 m before its zero;
 # the drawing's 14.2 m depth takes a metre of stoop at the back doors, so its zero is 0.6 m behind the middle.)
 BAY = 6.0
+# The forecourt's parking (walaby, 2026-12-15, to bays and cars on the lots: "you pretty much nailed it"): two rows of
+# bays square to the highway, one against the building's front and one across a 7 m aisle, painted as the old city's
+# car dealer has them (white lines 0.12 by 5.4 m every 2.7 m, core/blocks/paint.gd), each row at most ROW_MOST long so a
+# block keeps under the game's 40 painted rectangles. Some bays hold a parked car (core/blocks/spawn.gd); a dealer's
+# lot is full of its stock. A gas station's forecourt is its pumps and a car wash's its queue: no bays there.
+STALL, STALL_W, AISLE, ROW_MOST = 5.4, 2.7, 7.0, 32.0
+LINE = "Color(0.9, 0.9, 0.88, 1)"
+NO_BAYS = ("gas station", "car wash")
+STOCK = ("car dealer", "used cars")
+CARS = ["base:sedan", "base:sedan", "base:pickup"]
+COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.1, 0.1, 0.11, 1)",
+           "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
 # (A fifth number: how far the model's zero lies behind its footprint's middle. The gas station's zero is its forecourt's
 # middle, its pad running from 8.2 m behind it to 8.8 m in front: art/kit_gas_station.py.)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
@@ -80,12 +92,33 @@ def plan(row, side):
     return (name, model, x, 0.0, face), front, pad
 
 
+def bays(row, side):
+    """The forecourt's bay lines [(x, z)] (each 0.12 by STALL, along x) and its parked cars [(x, z, kind, colour)]."""
+    import random
+    name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
+    if name in NO_BAYS:
+        return [], []
+    (_, _, _, _, _), front, _pad = plan(row, side)
+    sgn = 1 if side == "west" else -1                       # the forecourt lies this way of the front, along x
+    n = int(min(w + 6.0, ROW_MOST) // STALL_W)              # stalls a row: the front's width and a little, at most ROW_MOST
+    z0 = -n * STALL_W / 2
+    rows = [front + sgn * (0.5 + STALL / 2), front + sgn * (0.5 + STALL + AISLE + STALL / 2)]
+    rows = [r for r in rows if abs(r) + STALL / 2 <= LOT]   # (a row that would leave the lot is left out)
+    lines = [(r, z0 + i * STALL_W) for r in rows for i in range(n + 1)]
+    rnd = random.Random(row * 2 + (0 if side == "west" else 1))
+    stalls = [(r, z0 + (i + 0.5) * STALL_W) for r in rows for i in range(n)]
+    full = 0.8 if name in STOCK else 0.25
+    cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < full]
+    return lines, cars
+
+
 def write(row, side):
     nm = block_name(row, side)
     (name, model, x, z, face), front, pad = plan(row, side)
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
+           '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]',
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]), '',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -100,6 +133,18 @@ def write(row, side):
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
                 'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
                 'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+    lines, cars = bays(row, side)
+    if lines:
+        out += ['[node name="Bays" type="Node3D" parent="."]', '']
+    for i, (bx, bz) in enumerate(lines):
+        out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
+                'script = ExtResource("paint")', 'size = Vector2(%s, 0.12)' % STALL, 'color = %s' % LINE, '']
+    if cars:
+        out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
+    for i, (cx, cz, kind, colour) in enumerate(cars):
+        out += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (i + 1),
+                'transform = ' + (FACE_E if (i + row // 100) % 2 else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
+                'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
@@ -126,7 +171,16 @@ def check():
         edge = (C.HWY_X - sgn * C.W_HWY / 2) - square(row, side)[0] * CELL
         forecourt = sgn * (edge - front)
         paved = pad[0] <= min(x0, x1) and pad[1] >= max(x0, x1) and (pad[1] >= LOT if side == "west" else pad[0] <= -LOT)
-        good = inside and facing and sized and abs(forecourt - fore) < 0.01 and paved
+        lines, cars = bays(row, side)
+        bx0 = min(front, LOT if side == "west" else -LOT)
+        bx1 = max(front, LOT if side == "west" else -LOT)
+        in_fore = all(bx0 <= bx - STALL / 2 and bx + STALL / 2 <= bx1 and abs(bz) <= LOT for bx, bz in lines)
+        parked = all(any(abs(cx - bx) < 0.01 for bx, _ in lines) for cx, _, _, _ in cars)
+        painted = 1 + len(lines) <= 40
+        if name not in NO_BAYS:
+            print("  %s: %d bay lines in %d rows in the forecourt%s, %d cars parked in them; %d of 40 painted rectangles"
+                  % (block_name(row, side), len(lines), len(set(x for x, _ in lines)), "" if in_fore else " (OUTSIDE IT)", len(cars), 1 + len(lines)))
+        good = inside and facing and sized and abs(forecourt - fore) < 0.01 and paved and in_fore and parked and painted and (bool(lines) or name in NO_BAYS)
         ok = ok and good
         print("  %s: the %s, %.0f by %.0f m, %s, %s the highway, a %.0f m forecourt in the drawing (%.0f wanted) and %.0f m to the kerb today; the pad %s"
               % (block_name(row, side), name, w, d, "in its lot" if inside else "OUTSIDE ITS LOT", "facing" if facing else "NOT FACING",
