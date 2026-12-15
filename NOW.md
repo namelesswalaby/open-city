@@ -4,6 +4,7 @@
 
 - walaby talks to Claude, the chat on the PC. Claude writes what he says here as items.
 - The Mac's watcher takes the top of "Queue for the Mac"; its session does not open this file. The session that lands a job adds the next when fewer than two are left: reds first, then the backlog.
+- **Who is who**, by one name each, with its machine and app: `docs/org/who.md`. The three agents on Sherry (Gemini, ChatGPT, Claude-AG) are set going again by the same three words from walaby: "pull and carry on".
 - The headings below stay as they are because the tools read them.
 
 An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will change> · since <date time>`

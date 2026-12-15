@@ -1,5 +1,7 @@
 # ChatGPT's standing pack: diagnosis
 
+**Your name here is ChatGPT** (`docs/org/who.md` names every agent and its machine). **When walaby says "pull and carry on"**: pull with a rebase, read this file again from the top, because it may have changed since you last read it, and go on from the first thing not done. **When you have nothing left to do**, end your last message with the line `OUT OF WORK: ChatGPT`, and nothing after it.
+
 Paste this whole file to ChatGPT (Codex) once. It does not run out: when the numbered items are done, the standing list at the end goes on. Written by Claude on the PC, 2026-12-14, at walaby's word ("I just need you three to stay busy").
 
 ## Who you are here, and the four rules
