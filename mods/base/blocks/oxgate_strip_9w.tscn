@@ -133,28 +133,28 @@ color = Color(0.9, 0.9, 0.88, 1)
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.2, 0.3, -8.1)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.75, 0.08, 0.1, 1)
-
-[node name="Car2" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0.3, -5.4)
-script = ExtResource("spawn")
-thing = "base:pickup"
-use_color = true
-color = Color(0.15, 0.2, 0.38, 1)
-
-[node name="Car3" type="Node3D" parent="Vehicles"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.2, 0.3, -2.7)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
 
-[node name="Car4" type="Node3D" parent="Vehicles"]
+[node name="Car2" type="Node3D" parent="Vehicles"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.1, 0.1, 0.11, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0.3, -8.1)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, 8.1)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
@@ -168,50 +168,50 @@ use_color = true
 color = Color(0.62, 0.5, 0.3, 1)
 
 [node name="Car6" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0.3, 5.4)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, 5.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car7" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.2, 0.3, 5.4)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.1, 0.1, 0.11, 1)
 
-[node name="Car7" type="Node3D" parent="Vehicles"]
+[node name="Car8" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0.3, -5.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car9" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0.3, 2.7)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.1, 0.1, 0.11, 1)
+
+[node name="Car10" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.1, 0.1, 0.11, 1)
+
+[node name="Car11" type="Node3D" parent="Vehicles"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.2, 0.3, 8.1)
 script = ExtResource("spawn")
 thing = "base:pickup"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
 
-[node name="Car8" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, -8.1)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.88, 0.86, 0.8, 1)
-
-[node name="Car9" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0.3, 0.0)
-script = ExtResource("spawn")
-thing = "base:pickup"
-use_color = true
-color = Color(0.1, 0.1, 0.11, 1)
-
-[node name="Car10" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, 2.7)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.1, 0.1, 0.11, 1)
-
-[node name="Car11" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0.3, 5.4)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.15, 0.2, 0.38, 1)
-
 [node name="Car12" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.3, 8.1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0.3, -8.1)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
-color = Color(0.1, 0.1, 0.11, 1)
+color = Color(0.75, 0.08, 0.1, 1)

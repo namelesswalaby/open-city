@@ -47,6 +47,11 @@ STALL, STALL_W, AISLE, ROW_MOST = 5.4, 2.7, 7.0, 32.0
 LINE = "Color(0.9, 0.9, 0.88, 1)"
 NO_BAYS = ("gas station", "car wash")
 STOCK = ("car dealer", "used cars")
+# Parked cars cost a frame whether anyone drives them or not: each is a car with its own script every physics step.
+# walaby's lag report of 2026-12-15 at the crossroads: 343 cars' scripts in reach, 11 fps, with every lot a quarter
+# to four-fifths full (Windows 370). docs/lessons/what_we_missed.md, row 5: "few cars, near". So a pad parks a few,
+# a lot of stock a few more; the bays stay painted, most of them empty, as a weekday afternoon's lot is.
+CARS_MOST, STOCK_MOST = 6, 12
 CARS = ["base:sedan", "base:sedan", "base:pickup"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.1, 0.1, 0.11, 1)",
            "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
@@ -206,7 +211,8 @@ def bays(row, side):
         rnd = random.Random(row * 2 + (0 if side == "west" else 1))
         stalls = [(dx + sgn_ * STALL / 2, z0 + (i + 0.5) * STALL_W) for sgn_ in (-1, 1) for i in range(n)]
         cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < 0.35]
-        return lines, cars
+        rnd.shuffle(cars)
+        return lines, cars[:CARS_MOST]
     name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
     if name in NO_BAYS:
         return [], []
@@ -221,7 +227,8 @@ def bays(row, side):
     stalls = [(r, z0 + (i + 0.5) * STALL_W) for r in rows for i in range(n)]
     full = 0.8 if name in STOCK else 0.25
     cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < full]
-    return lines, cars
+    rnd.shuffle(cars)
+    return lines, cars[:STOCK_MOST if name in STOCK else CARS_MOST]
 
 
 def write_center(row, side):

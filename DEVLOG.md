@@ -70321,6 +70321,29 @@ walaby: "Yes, the mall"; asked how to get its building (there is no model of a 2
 
 - The mall: a slab until Gemini's model is in (its brief is in `staging/gemini/PACK.md`). The site is spacious until it stands. The water tower carries no name.
 
+## Windows 370 (2026-12-15 12:16): Oxgate's crossroads parks fewer cars: 278 in reach cost a frame of 65 ms, 72 cost 48, as downtown does
+
+*Written by Claude, on the PC.*
+
+walaby's lag report from play (0.709): 77.8 s slow at the crossroads, (-6400, 7900), 11 fps in its slow seconds, "cars near 83 (usually 17.9)", 343 `vehicle.gd` nodes in the physics scripts, 17 ms of scripts a physics step and four steps a frame, draw calls 7,000 to 16,000. The cause was this machine's work of the day: Windows 360 to 369 parked about 900 cars on the strip's, Main Street's, the hospital quarter's and the mall's lots, each a quarter to four-fifths full, and every parked car is a car running its script each physics step. `docs/lessons/what_we_missed.md`, row 5, "few cars, near, and cheap when far", was not read before the lots were filled.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py` and `tools/make_oxgate_hospital.py`: at most 6 parked cars a square, 12 on a dealer's or the used-car lot's stock, chosen at random from the bays that would have had one; the bays stay painted. 270 parked cars over the crossroads' 59 squares, from about 900. 47 scenes rewritten.
+- `tools/cost_tour.gd`: a fifth moment, **crossroads**, on foot where the report put the worst of it (-6340, 7960), its `cars=` every car in reach, parked ones too; `--cost-tour-only=crossroads` runs it alone, `--cost-tour-at=x,z` takes it anywhere to compare. `tools/cost_tour.py` records it with the other four (not judged until it has a few builds' numbers).
+
+**Verified** (headless on this machine; its frames are slower than a window's, so these compare, they are not the game's fps)
+
+- Before: `COSTTOUR: crossroads ... physics_ms=55.46 cost_p50=64.70 ... cars=278 draws=1950 draw_shadow=282`.
+- After: `physics_ms=39.95 cost_p50=48.13 ... cars=72 draws=1999 draw_shadow=282`.
+- The same moment downtown in the old city (`--cost-tour-at=-200,-559`): `physics_ms=51.92 cost_p50=48.07 ... cars=46`. The crossroads now costs a median frame what downtown does.
+- `OXGATE_STRIP: PASS`; `OXGATE_HOSPITAL: PASS`. No other copy of the game running; the load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified, and what it leaves out**
+
+- Not measured in a window, nor by walaby's play. The report's other parts are not mended here: people near were 30 (usually 6), draw calls up to 16,000 in a window (the headless census counts 2,281 from the player's eye, under the sweep's ceiling of 4,000; what drew the rest in a window is not known).
+- Downtown (walaby, the same afternoon: "downtown there wouldnt be a lot of lot parking, it would be street parking and a parking garage"): written into item 552, Gemini's pack (a parking garage's model) and ChatGPT's planning brief.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

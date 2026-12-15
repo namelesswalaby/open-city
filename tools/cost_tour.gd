@@ -41,6 +41,10 @@ const START_SECS := 60.0
 const HOVER_AT := Vector2(-120.0, -1050.0)
 const HOVER_UP := 95.0
 const PICKUP_AT := Vector2(-220.0, -245.0)
+## The fifth moment (Windows 370): on foot at Oxgate's crossroads, Main Street at Thirteenth, where walaby's lag report of
+## 2026-12-15 put 343 cars' scripts in reach and 11 fps (the strip, Main Street and the hospital's lots packed with
+## parked cars). cars= here counts every car in reach, parked ones too (vehicle.gd's), not only the traffic.
+const CROSS_AT := Vector2(-6340.0, 7960.0)
 const PICKUP_KMH := 6.0
 const TRAFFIC := 20
 const GONE_MOST := 130.0         # item 373: metres; the old games removed an unseen car at about 25 m and a seen one at 90
@@ -58,6 +62,7 @@ var _frames: Array = []          # [frame ms, process ms, physics ms]
 var _hold := SECS
 var _only := ""
 var _ghosts := -1.0              # --cost-tour-ghosts=M: reach.json's physics_from set to M for the pickup (item 373's far cars without physics)
+var _cross_at := CROSS_AT
 var _traffic := TRAFFIC          # --cost-tour-traffic=N: the traffic rule for the pickup (item 373: 0, to see what the cars cost)
 var _counter: Node = preload("res://tools/draws.gd").new()      # (never in the tree: only its _census())
 var _cam: Camera3D
@@ -76,6 +81,8 @@ func run(m: Node) -> void:
 			_ghosts = float(a.get_slice("=", 1))
 		elif a.begins_with("--cost-tour-traffic="):
 			_traffic = int(a.get_slice("=", 1))
+		elif a.begins_with("--cost-tour-at="):        # the crossroads moment taken elsewhere, x,z: to compare a place with it
+			_cross_at = Vector2(float(a.get_slice("=", 1).get_slice(",", 0)), float(a.get_slice("=", 1).get_slice(",", 1)))
 		elif a.begins_with("--cost-tour-hold="):
 			_hold = float(a.get_slice("=", 1))
 	while not main.in_game or main.local_player() == null:
@@ -85,6 +92,12 @@ func run(m: Node) -> void:
 	city = main.city
 	me = main.local_player()
 	print("COSTTOUR: map %s, version %s, fault %s, hold %.0f s" % [main.map_id, ProjectSettings.get_setting("application/config/version"), city.cost_tour_fault, _hold])
+	if _only == "crossroads":
+		await _crossroads()
+		print("COSTTOUR: DONE")
+		_counter.free()
+		main.quit_quietly()
+		return
 	if _only == "pickup":
 		await _pickup()
 		print("COSTTOUR: DONE")
@@ -96,6 +109,7 @@ func run(m: Node) -> void:
 	await _station()
 	await _pickup()
 	await _hover()
+	await _crossroads()
 	print("COSTTOUR: DONE")
 	_counter.free()
 	main.quit_quietly()
@@ -226,6 +240,23 @@ func _station() -> void:
 	waited += (Time.get_ticks_msec() - t1) / 1000.0
 	print("COSTTOUR: station at %s, %.1f m under the ground, a train in: %s" % [str(spot.snapped(Vector3.ONE * 0.1)), main.ground(spot).y - spot.y, trains.next_at(LINE, STATION, "out") == 0.0])
 	await _sample("station", _hold, waited, hold)
+
+
+func _crossroads() -> void:
+	var at: Vector3 = main.ground(Vector3(_cross_at.x, 0.0, _cross_at.y)) + Vector3.UP * 1.0
+	_put(at)
+	var keep := func(): _put(at)
+	var waited := await _settle(keep)
+	await _sample("crossroads", _hold, waited, keep, _vehicles_near(at, 250.0))
+
+
+## Every car within `reach`, the parked ones too (a vehicle body: core/vehicle.gd's, which runs its script each step).
+func _vehicles_near(at: Vector3, reach: float) -> int:
+	var n := 0
+	for e in main.entities.get_children():
+		if e is RigidBody3D and e.has_method("_physics_process") and e.get("autopilot") != null and (e as Node3D).global_position.distance_to(at) < reach:
+			n += 1
+	return n
 
 
 func _cars_near(at: Vector3) -> int:

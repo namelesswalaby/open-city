@@ -96,6 +96,7 @@ def _mall_paint():
 FILLS = {"unit": ("kit_strip_mall_unit", 6.0, 13.2, 7.7, 5.4), "grocery": ("kit_grocery", 34.0, 30.0, 15.0, 7.2)}
 FACE = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"}
 ASPHALT, LINE = "Color(0.24, 0.24, 0.25, 1)", "Color(0.9, 0.9, 0.88, 1)"
+CARS_MOST, STOCK_MOST = 6, 12    # parked cars a square (tools/make_oxgate_crossroads.py says why)
 # The pavement along a superblock's streets. A square here paints its lot to its edge ("paint_reach": 50, so no green
 # verge band shows where two of its squares meet), which also covers the band the ground keeps for the pavement
 # (core/square.gd: from LOT, 39 m, to the street's kerb, 43 m). So each square paints that band itself on every side
@@ -193,7 +194,11 @@ def write_square(sb, i, j, builds, paint, lines, cars):
     mine = lambda x, z: square_of(x, z) == (i, j)
     here_b = [b for b in builds if mine(b[2], b[3])]
     here_l = [l for l in lines if mine(l[0], l[1])]
+    # (at most CARS_MOST parked a square, STOCK_MOST on a dealer's lot: each parked car runs its own script every physics
+    # step, and the packed lots put 343 in reach at the crossroads, 11 fps; walaby's lag report, Windows 370)
     here_c = [c for c in cars if mine(c[0], c[1])]
+    random.Random(nm).shuffle(here_c)
+    here_c = here_c[:STOCK_MOST if SUPER[sb].get("stock") else CARS_MOST]
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
