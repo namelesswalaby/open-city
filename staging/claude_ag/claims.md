@@ -47,3 +47,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - landsolid · since 2026-12-14 22:35
 - landsolid · left, in the map's lane (blocks, CLAUDE.md: the PC's): 9 places, 704 m2 not solid over 937 squares, by block base:prison_b1 73 m2 of 292 at (-7961, 35) (a car park model, CarPark2/pharma_car_park, drawn 0.63 m over the Ground with its pad off), base:mrmc_i4 44, base:prison_b4 30, base:prison_b3 12, station yards 7, base:megacorp_tower 6, base:quarry_crusher 2, base:quarry_bench 2. ChatGPT's trial of a pad on one car park changed nothing (the same 292 m2), and the same car park model is behind the squarejoins red, so it wants one pad or footprint decision for the shared model, made in a block scene, not in a check or a script. Not mine; it should be done jointly with squarejoins.
 - kerbs · since 2026-12-14 22:42
+- kerbs · done in Iteration 699
+- keptback_stale · since 2026-12-14 22:38
