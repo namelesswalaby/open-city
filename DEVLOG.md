@@ -69502,6 +69502,26 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 **Next.** Record the first obstruction or tightest clearance on each route in the art handoff. Leave the placed block and its approach for the PC.
 
+## Windows 338 (2026-12-15 07:05): A walker no longer picks a seat behind a wall (`kerbstep_plot`)
+
+*Written by Claude, on the PC.*
+
+`kerbstep_plot` had been red since Iteration 700 (Windows 336): a walker at (202, -567.5) pushed into the north wall of `shop_s4` for 70 s. Living Street switched seating on (`sits` 0.12 to 0.65, 30c96141), and `core/seats.gd` `choose_for` takes the nearest free seat within 6 m by straight-line distance; the shop's sixteen chairs stand 4 m inside its wall, so a walker on the pavement chose one, pushed at the wall until `walk_most` (10 s) ran out, and chose the next chair.
+
+**What changed**
+
+- `core/seats.gd`: `walled()`, a ray at waist height (1 m over the feet, to 0.9 m over the seat, the world's layer only, the person and the seat's own loose thing left out); `choose_for` passes over a seat with a wall between. The give-up after `walk_most` stays for anything else in the way.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `kerbstep_plot` as the sweep runs it: `KERBSTEP: PASS`; at the tip before the change `KERBSTEP: FAIL (1 of 6)`, "14 twitches seen among the walkers in 70 s".
+- `sitpeople` with a guest: `SITPEOPLE: PASS`. `sit` with a guest: `SIT: PASS`, `SIT guest: done`.
+
+**Not verified**
+
+- A café's chairs behind a low wall or a planter taller than 1 m: those are now passed over too. Nobody has watched people choose seats by eye since.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

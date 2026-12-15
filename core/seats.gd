@@ -678,11 +678,30 @@ func choose_for(npc: Node) -> String:
 			continue
 		if Figure.number_for(int(npc.person), "sit " + seat) % 1000 >= int(clampf(sits, 0.0, 1.0) * 1000.0):
 			continue
+		if walled(npc, feet, at, seat):
+			continue
 		var d := Vector2(at.x - feet.x, at.z - feet.z).length()
 		if d < best_d:
 			best = seat
 			best_d = d
 	return best
+
+
+## Host: a wall between a person and a seat, at waist height (a chair inside a shop, seen from the
+## pavement outside its window). Such a seat is not for now: walking at it only pushes them into the
+## wall until "walk_most" runs out, and a shop's next chair draws them in again (kerbstep_plot's
+## twitch at shop_s4, Windows 338). The seat's own loose thing is not a wall.
+func walled(npc: Node, feet: Vector3, at: Vector3, seat: String) -> bool:
+	var body := npc as CollisionObject3D
+	if body == null or not body.is_inside_tree():
+		return false
+	var ex: Array[RID] = [body.get_rid()]
+	var e := _thing(seat)
+	if e is CollisionObject3D:
+		ex.append((e as CollisionObject3D).get_rid())
+	var from := feet + Vector3.UP * 1.0
+	var q := PhysicsRayQueryParameters3D.create(from, Vector3(at.x, maxf(at.y + 0.9, from.y), at.z), 1, ex)
+	return not body.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## Host, every half second for someone seated: why they would get up now, or "" (the hours over;
