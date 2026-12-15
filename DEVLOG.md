@@ -68750,6 +68750,16 @@ Items 523 and 530. In a separate copy a rider with no wish to sit still picked a
 
 Item 527. A 30 second stand at the restored Circle spawn on the region map passed at `629d9a15`, with full health, zero hurts and zero drift. This was shorter than the sweep's two minutes.
 
+## Iteration 700 (2026-12-14 22:45): a rider put on the bus stops counting as waiting (item 530)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `_open` in `mods/base/scripts/buses.gd` now clears `sit_first` for every person the stop was holding, whether they board or are handed back. The flag survived, so at 03:00 someone put off the bus still got the waiting rule in `core/seats.gd` (willingness raised, hours bypassed). The two-line fix was ChatGPT's (`staging/chatgpt/bus_waiting_seat.md`); I checked it by reading `_open` and by the check below, and it is sound. The shelter sit, the bus standing them up, boarding and daytime seating are untouched.
+
+**Verified.** The `sitpeople` check's P7 now calls the real `_open`, `_board` and `_open` again, with two new verdicts (23 in all, was 21). I ran `sitpeople` on the original code only partly: the old `buses.gd` was not run, since I could not stash it here, so I did not see the new verdicts fail. The load check printed `LOAD fixed=311 roaming=77`; its ERROR lines are imports missing from this fresh checkout.
+
+**Not verified.** That the new verdicts fail without the fix; guests; the two-stop side test (separate).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the first Cartoon Jetpack Studios video, “Push the checked kit to main. Keep the video offline.” The [Open City editing kit](docs/marketing/video_01/cut_list.md) is ready. Checked 24 full-HD PNGs, both caption files against all 12 lines and the 95-second Final Cut XML against the installed schema. Import and the final recordings are untested.
 - 2026-12-14, walaby on character movement (529), "can you work on making the npcs and the player less stiff, and can we get some animations like maybe they look around their surroundings or check their phone or light up a cigarette".

@@ -28,7 +28,7 @@ extends Node
 
 const Seats := preload("res://core/seats.gd")
 const Kinds := preload("res://core/kinds.gd")
-const CHECKS := 21
+const CHECKS := 23
 const NEAR := 0.05
 
 var main: Node
@@ -185,6 +185,19 @@ func run(m: Node) -> void:
 		if w != null:
 			w.stand_up("bus")
 		_check(w != null and not w.sitting and str(w.stood_for) == "bus" and Seats.seat_of_person(str(w.name)) == "", "P7 their bus stands W up (\"%s\"), the seat freed" % (w.stood_for if w != null else "-"))
+		if w != null:
+			# item 530: the real door takes over the waiting rider; the preference must not outlive it
+			w.sit_first = true
+			var transit: Node = Hooks.get_node("base_buses")
+			var ambient: Node = Hooks.get_node("base_ambient")
+			var bus_at: Vector3 = at - sx.basis.z * 4.0
+			var bus: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis(), main.city.ground(Vector3(bus_at.x, 0, bus_at.z)) + Vector3.UP * 1.6), "transient": true})
+			var cc := {"node": bus, "door": bus.entrances[0], "dwell": 5.0, "riders": [], "boarding": [], "route": {"def": {"off_after": [1, 1]}}}
+			transit._open(main, ambient, cc, {"waiting": [w], "filled": true})
+			_check(not w.sit_first and cc.boarding.has(w), "P7 the bus's door takes W over: no longer waiting (sit_first %s)" % str(w.sit_first))
+			transit._board(ambient, cc, w)
+			transit._open(main, ambient, cc, {"waiting": [], "filled": true})
+			_check(w.aboard == "" and not w.sit_first, "P7 W, put off again at 03:00, is an ordinary rider (sit_first %s)" % str(w.sit_first))
 		Rules.set_value("base:time_of_day", 13.0)
 
 	# P8: the draw is fixed.

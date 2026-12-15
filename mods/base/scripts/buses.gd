@@ -538,6 +538,8 @@ func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
 	var door_at: Vector3 = v.to_global(c["door"])
 	var coming: Array = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n) and not n.dead and not n.limp and n.aboard == "")
 	for n in s["waiting"]:
+		if is_instance_valid(n):
+			n.sit_first = false             # (no longer waiting, whether it boards or is handed back: item 530, it kept the shelter's seat rule at 03:00 after getting off)
 		if is_instance_valid(n) and not coming.has(n):
 			_hand_back(ambient, n)          # (hurt or frightened off: not coming, but still out)
 	# (not those it has just put off: item 438, the walkers by the door they were added to, called on again in
