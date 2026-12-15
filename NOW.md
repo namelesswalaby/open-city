@@ -50,6 +50,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 533: (red) `walkabout`, one blocked walker — Mac 2. The earlier run hit 80 turns. Inspect any saved work ... · the files its item names · since 2026-12-15 06:59
+- Mac · item 547: (red) `oxgate` O2, village count — Mac. Windows 329 and the 00:09 answer. In `tools/oxgate.gd` restr ... · the files its item names · since 2026-12-15 07:00
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
