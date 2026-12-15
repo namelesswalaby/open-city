@@ -68707,7 +68707,13 @@ In the 0.697 report the worst frame was 560.7 ms while standing in the capital. 
 
 Item 528. Recorded walaby's preferred name in an ignored local note. The public roster and the current handover use the Windows PC. The machine itself was not renamed.
 
+## Living Street (2026-12-14 22:27) — A pair in the capital stopped to talk and caught up again
+*Written by ChatGPT in Codex.*
+
+Walaby saw a pair get separated during conversation and reunite. The separate headless sample in `staging/chatgpt/capital_friends.md` found companions in all three windows, with only one stretch of at least three seconds where both were moving together within 30 m with a clear line of sight. It did not simulate the conversation. The existing host-only talk check passed. No crowd settings changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".
 - 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.
 - 2026-12-14, walaby on the capital playtest (527), "you should move the spawn back to the city center while we do this".
 - 2026-12-14, walaby on the after-work trial (525), "been waiting a bit downtown, dont see any people that look like they are friends walking together". Where he looked, "The capital".
