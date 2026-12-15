@@ -1,0 +1,83 @@
+{
+  "model": "kit_road_hotel",
+  "file": "mods/base/models/kit_road_hotel.glb",
+  "bytes": 250032,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.16,
+  "triangles": 4404,
+  "size_m": [
+    60.56,
+    14.57,
+    13.37
+  ],
+  "roles": [
+    "ac",
+    "brass",
+    "brick",
+    "bronze",
+    "concrete",
+    "dark",
+    "elevator",
+    "glass",
+    "lamp_hotel",
+    "limestone",
+    "marble",
+    "navy",
+    "plaster",
+    "roof",
+    "rug",
+    "sign_panel",
+    "stucco",
+    "tile",
+    "wood"
+  ],
+  "notes": "Midwest kit three-storey highway interior-corridor hotel (`kit_road_hotel`, exact 60.00 x 14.00 m Crossroads Main north footprint from `tools/plan_oxgate_crossroads.py`, eaves 10.20 m, hipped roof 12.60 m, entry crest 13.40 m; no forecourt/lot). Central 2.60 m recessed sheltered entrance loggia (+Z) with 4 brick/limestone piers and open 2.40 x 2.50 m glass double doors beneath blank `sign_panel` bands (11.4 x 1.15 m crown, 8.6 x 0.54 m portico). Walkable 24.0 x 10.7 m lobby with mahogany/marble reception desk, West luggage holding space (brass bellman's cart, luggage bench, shut elevators), East lounge & breakfast sideboard, and open 1.60 x 2.25 m rear exit (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_road_hotel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3948,
+      "roles": [
+        "concrete",
+        "tile",
+        "rug",
+        "brick",
+        "glass",
+        "limestone",
+        "ac",
+        "bronze",
+        "lamp_hotel",
+        "stucco",
+        "roof",
+        "navy",
+        "sign_panel",
+        "wood",
+        "marble",
+        "brass",
+        "elevator"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "stucco"
+      ]
+    }
+  ]
+}
