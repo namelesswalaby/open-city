@@ -1,0 +1,96 @@
+{
+  "model": "kit_shoe_outlet",
+  "file": "mods/base/models/kit_shoe_outlet.glb",
+  "bytes": 110700,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.16,
+  "triangles": 1776,
+  "size_m": [
+    30.1,
+    20.75,
+    7.75
+  ],
+  "roles": [
+    "aluminum",
+    "bench_wood",
+    "block",
+    "box_a",
+    "box_b",
+    "box_c",
+    "box_d",
+    "bronze",
+    "carpet",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "glass",
+    "lamp_shop",
+    "orange",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "steel",
+    "stucco",
+    "teal",
+    "wood_floor"
+  ],
+  "notes": "Midwest kit standalone roadside shoe outlet (`kit_shoe_outlet`, exact 30.00 x 20.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 6.20 m, raised entry arch 7.30 m; no forecourt). Two broad 11.20 x 2.89 m display windows with interior display risers flanking an open 2.40 x 2.45 m central double entrance (+Z) beneath a blank `sign_panel` (22.0 x 1.25 m). Walkable carpeted showroom with central wood promenade aisle, 6 stocked shoe-box racks, 4 padded fitting benches, front-West checkout counter, open 2.20 x 2.35 m rear stock-room double doorway, stock room shelving, and open 1.60 x 2.25 m rear delivery door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shoe_outlet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1212,
+      "roles": [
+        "concrete",
+        "carpet",
+        "wood_floor",
+        "stucco",
+        "block",
+        "glass",
+        "bronze",
+        "bench_wood",
+        "door",
+        "steel",
+        "orange",
+        "teal",
+        "sign_panel",
+        "roof",
+        "aluminum",
+        "plaster",
+        "shelf",
+        "box_a",
+        "box_b",
+        "box_c",
+        "box_d",
+        "counter",
+        "counter_top",
+        "lamp_shop"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "stucco"
+      ]
+    }
+  ]
+}
