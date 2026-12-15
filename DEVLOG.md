@@ -68738,7 +68738,13 @@ Item 523. `staging/chatgpt/street_walk_and_cost.md` records the failed dry and w
 
 **Backlog.** Unchanged.
 
+## People (2026-12-14 22:36) — Loosen the player and the people on the pavement
+*Written by ChatGPT in Codex.*
+
+Item 529. Walaby reported rigid movement in both characters he controls and people he meets. They share a figure with a separate head, torso and arms. Start with the visible response at rest, in a walk and when talking. He suggested several possible gestures. This records the request. No animation shipped in this entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on character movement (529), "can you work on making the npcs and the player less stiff, and can we get some animations like maybe they look around their surroundings or check their phone or light up a cigarette".
 - 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".
 - 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.
 - 2026-12-14, walaby on the capital playtest (527), "you should move the spawn back to the city center while we do this".

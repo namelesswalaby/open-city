@@ -12,6 +12,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **529. Stiff people** (walaby, 2026-12-14) — The player and pedestrians look too rigid. Start with natural head turns, shoulders following a step and the give and take of existing conversation poses. Preserve feet, camera, player input and other actions. Walaby also suggested checking a phone or lighting a cigarette. These are ideas for idle gestures, not a request to make the player smoke. No new gameplay system.
+
 - **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.
 
 - **525. After work, Living Street 0.2** (2026-12-14) — Walaby found a pair in the capital. They talked to him, got separated and caught up. Preserve that sequence when checking companions. [One downtown sample](staging/chatgpt/capital_friends.md) shows why it took a while to spot them. No crowd change requested. Which lines were heard and the rain comparison remain unconfirmed.
