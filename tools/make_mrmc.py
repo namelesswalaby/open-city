@@ -111,6 +111,16 @@ def name_of(i, j):
     return "mrmc_%s%d" % ("abcdefghij"[i - I0], j - J0 + 1)
 
 
+GRADED = [(-66, 3)]   # i4, the south car park: its ground graded level (item 543, Windows 340)
+
+
+def graded():
+    """The squares graded level (tools/make_region.py sets their four corners to their mean). In i4
+    the land falls to a dip at the south-east corner (15.8 m against 16.5 to 17.0), and the 90 m
+    car park, longer than a level square's 68 m flat (core/square.gd PAD), stood 0.68 m over it."""
+    return [k for k in GRADED if any(tuple(c["at"]) == k for c in cells())]
+
+
 def middle():
     """The site's middle in metres [x, z]."""
     return [(I0 + (len(PLAN[0]) - 1) / 2) * 100.0, (J0 + (len(PLAN) - 1) / 2) * 100.0]

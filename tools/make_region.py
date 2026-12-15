@@ -2386,6 +2386,13 @@ def build():
         for j in ([-54, -53] if i < 71 else [-54, -53, -52]):
             H[i, j] = y
     H[67, -53] = 18
+    # Works yards graded level, as a real one is (item 543): each square's four corners at their mean,
+    # so its pad keeps its height and the ground past the pad meets it (tools/make_mrmc.py graded).
+    for i, j in make_mrmc.graded():
+        four = [(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)]
+        y = sum(H[k] for k in four) / 4.0
+        for k in four:
+            H[k] = y
     for k in H:
         H[k] = round(H[k], 1)
         assert H[k] > SEABED

@@ -69609,6 +69609,28 @@ walaby, this morning: "we decided the setting was so serious that a prison was u
 
 **Not verified / left:** whether the 40 to 65 ms physics step after a block's colliders go in is the cause. It needs a timer per physics step (the last-step monitor `tools/arrive.gd` reads is stale). Next piece: time each `physics_frame` step to the next `process_frame` in `_watch`, and try the strips again with a `solid` piece that returns `more` after each strip, so one goes in per frame.
 
+## Windows 340 (2026-12-15 07:25): The robot works' south car park stands on graded ground (item 543)
+
+*Written by Claude, on the PC.*
+
+Item 543's last big place. Windows 333 found why the works' car parks float: the shared car park is 90 m long and a `level` square is flat only 34 m out from its middle. Its recommended way out was grading the site, and walaby's word this morning was to do what he asked, not hand it on. The prison's car park went with the prison (Windows 339); this is the robot works' south one, `mrmc_i4`.
+
+**What changed**
+
+- `tools/make_mrmc.py`: `GRADED = [(-66, 3)]` and `graded()`, the square whose ground is graded level, with why: its south-east corner dipped to 15.8 m against 16.5 to 17.0 m for the other three, and the car park's far end stood 0.68 m over it.
+- `tools/make_region.py`: before the heights are rounded, each graded square's four corners are set to their mean, so its pad keeps its height (16.5 m) and the land past the pad meets it. `region.json` rebuilt: two rows of heights changed, nothing else.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `landsolid`: `mrmc_i4` gone from the list; `FAIL (4 places, 64 m2 not solid)`, from 5 places and 240 m2 after Windows 339 and 9 places and 704 m2 last night. Left: the station yards' far stair (28 m2), the Megacorp tower's station stair (20 m2), the quarry's loading bank and conveyor foot (8 m2 each).
+- `MRMC: PASS (38 squares)`; `SECTION mrmc: PASS (4 owed)`; `CHECK_EARTH: PASS (26 verdicts)`; `WAYS: PASS (11 verdicts)`; `SQJOINS: PASS`.
+- One picture from the grass south-east of the works (`pictures/windows340/car_park_corner.png`): the car park behind the fence, its corner down on the ground; from about 50 m, so it shows no gap but cannot show a few centimetres.
+
+**Not verified**
+
+- Nobody has driven onto the car park's far end; the four squares round the graded corner moved by up to 0.7 m at that corner and were not looked at.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
