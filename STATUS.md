@@ -1,8 +1,8 @@
-Written 2026-12-14 21:30 by `tools/manage.py` from `origin/main` (ca914a6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 21:33 by `tools/manage.py` from `origin/main` (25f0725), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 21:30
+ROUNDS: 2 at 2026-12-14 21:33
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -58,13 +58,13 @@ ROUNDS: 2 at 2026-12-14 21:30
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) `arrive` is red — Mac. Measure alone. Compare the worst frame with the st · since 21:30
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3879 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7384 minutes: its watcher may be down)**
+- **Mac** · Bea · (red) `arrive` is red — Mac. Measure alone. Compare the worst frame with the streaming and physics ... · since 21:29
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3882 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7387 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in a session (builder) since 21:30
+- **Mac**: busy · in hand: (red) `arrive` is red — Mac. Measure alone. Compare the ...
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep
 
@@ -100,7 +100,7 @@ ROUNDS: 2 at 2026-12-14 21:30
 
 ## In hand
 
-- Nothing in hand.
+- Mac · item 512: (red) `arrive` is red — Mac. Measure alone. Compare the wors · since 21:29
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -162,13 +162,13 @@ ROUNDS: 2 at 2026-12-14 21:30
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 21:29", "rate": 0.9546, "share": 11.81, "source": "measured from 20 readings", "spent": 13.35, "start_week": 29.65, "usd_today": 8.64, "week": 43.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:29)
+## Process (today since 00:00, measured to the newest commit, 21:32)
 
-- **Mac**: 128 min idle with an item it may take in the queue, of 1290 min watched (longest 103 min, from 09:09); 1002 min idle in all
+- **Mac**: 129 min idle with an item it may take in the queue, of 1293 min watched (longest 103 min, from 09:09); 1003 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 592 min unclaimed, **593 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 595 min unclaimed, **596 min of them next for a free slot**
 - Mac 511. `cost_tour` is red (slot 2): queued 15:40, taken 20:33, 292 min unclaimed, **290 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
