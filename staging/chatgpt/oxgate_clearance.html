@@ -58,6 +58,49 @@ code{overflow-wrap:anywhere}
 <p id="note"></p>
 </section>
 </main>
+<section id="lots" style="background:#fffef9;border:1px solid #bdc9c2;margin-bottom:1.6rem">
+<small>02 &nbsp; / &nbsp; KILN STREET &nbsp; · &nbsp; MEASURED FROM THE TWO BLOCK SCENES</small>
+<h2>There’s room behind both houses.</h2>
+<p>These lengths include the steps and roof edges. They show where each model begins and ends along the lot. The gap between models is a depth measurement. An alley turn, walking out of the truck and reaching the back door still need a real playtest.</p>
+<div style="overflow-x:auto">
+<svg viewBox="0 0 1000 245" style="width:100%;min-width:655px;height:auto;display:block" role="img" aria-label="The shotgun house leaves 6.27 metres to the garage. The gable cottage leaves 7.65 metres. Both have a 6.2 metre alley behind the lot.">
+<g font-size="16" font-weight="600" fill="#16373a">
+<text x="24" y="24">Pavement</text><text x="814" y="24" text-anchor="end">35.90 m to alley</text><text x="898" y="24" text-anchor="middle">6.20 m alley</text>
+<path d="M24 35H814M24 29V41M814 29V41" stroke="#16373a"/>
+<rect x="813.8" y="54" width="136.4" height="141" fill="#d3d8d3"/>
+<path d="M882 55V195" stroke="white" stroke-width="3" stroke-dasharray="12 8"/>
+<text x="24" y="68">Shotgun house · 7 garage lots</text>
+<text x="24" y="148">Gable cottage · 4 garage lots</text>
+<rect x="24.00" y="77" width="89.32" height="38" fill="#e6e4d8"/><text x="68.66" y="102" text-anchor="middle" fill="#16373a">4.06 m</text><rect x="113.32" y="77" width="381.48" height="38" fill="#1e5253"/><text x="304.06" y="102" text-anchor="middle" fill="#fffef9">House  17.34 m</text><rect x="494.80" y="77" width="137.94" height="38" fill="#c4e7ce"/><text x="563.77" y="102" text-anchor="middle" fill="#16373a">Gap  6.27 m</text><rect x="632.74" y="77" width="161.26" height="38" fill="#754332"/><text x="713.37" y="102" text-anchor="middle" fill="#fffef9">Garage  7.33 m</text><rect x="794.00" y="77" width="19.80" height="38" fill="#e6e4d8"/>
+<rect x="24.00" y="157" width="100.98" height="38" fill="#e6e4d8"/><text x="74.49" y="182" text-anchor="middle" fill="#16373a">4.59 m</text><rect x="124.98" y="157" width="339.46" height="38" fill="#1e5253"/><text x="294.71" y="182" text-anchor="middle" fill="#fffef9">House  15.43 m</text><rect x="464.44" y="157" width="168.30" height="38" fill="#c4e7ce"/><text x="548.59" y="182" text-anchor="middle" fill="#16373a">Gap  7.65 m</text><rect x="632.74" y="157" width="161.26" height="38" fill="#754332"/><text x="713.37" y="182" text-anchor="middle" fill="#fffef9">Garage  7.33 m</text><rect x="794.00" y="157" width="19.80" height="38" fill="#e6e4d8"/>
+<text x="24" y="227" font-weight="400">Front steps to pavement</text><text x="813.8" y="227" text-anchor="end" font-weight="400">0.90 m from the garage lip to the alley</text></g>
+</svg></div>
+<label for="extension">Try a deeper garage · Keep the door facing the alley</label>
+<input id="extension" type="range" min="0" max="250" step="5" value="0">
+<output id="fit" for="extension" aria-live="polite">With today’s bench the visible Borg needs 0.98 m more depth.</output>
+<p>Moving only the back wall and bench toward the house changes the space available to park. This arithmetic assumes the bench moves with the wall and keeps the doorway fixed. The original 2.72 m opening is still narrower than the 2.73 m mirror span. The outer wall stands 1.45 m back from the alley. These are separate constraints.</p>
+<script>
+{
+ const slider=document.getElementById("extension"), line=document.getElementById("fit");
+ function fit(){
+  const extra=Number(slider.value);
+  const spare=extra-98;
+  line.textContent="Add "+(extra/100).toFixed(2)+" m  ·  "+(Math.abs(spare)/100).toFixed(2)+" m "+(spare<0?"short of the visible truck length":"left over along the truck")+"  ·  Shortest remaining yard gap "+((627-extra)/100).toFixed(2)+" m";
+ }
+ slider.oninput=fit;
+ fit();
+}
+</script>
+<h2>The ceiling blocks the way upstairs.</h2>
+<p>Eight gable cottages have attic windows. The imported collision surface covers the whole 6.76 × 9.96 m interior at 3.59 m above grade. There’s no hole for a stair. The other 18 houses are single-storey shotgun houses with gable vents. The standing player is 1.80 m tall. Clear height from the ground floor to the ceiling is 2.86 m in the cottage and 2.50 m in the shotgun house.</p>
+<p>The 9.75 m lots leave about 82 cm on each side of the cottage at the eaves. At the walls the gap to each side boundary is 1.275 m. That difference matters for a side path. The porch decks are 5.00 m from the pavement on the shotgun and 5.60 m on the cottage. The diagram starts at the bottom step instead.</p>
+<details><summary>Measurements and limits</summary>
+<p>At <code>9fa02287</code> the two Kiln Street scenes use unit scale and a turn of 0 or 180 degrees. The models import at 1.0. Each row divides 78 m into eight lots. A half block less half the alley gives 39 − 3.10 = 35.90 m. The house centres are 25.85 or 26.30 m from the alley centre. Their rear edges extend 8.25 and 7.32 m. The garage centre is 7.75 m from the alley centre and the roof extends 3.58 m toward the house. Subtract these distances to reproduce the two gaps. Main wall to main wall the distances are 8.60 and 10.15 m.</p>
+<p>Read the visible and solid vertices from each GLB. On the collision triangles covering the main interior, test the slab at 10 cm intervals offset 5 cm from the walls. All samples hit. The cottage gave 6,800 of 6,800, the shotgun 4,880 of 4,880. The foursquare, farmhouse and both Victorian designs also have uninterrupted main slabs where stairs would need an opening. Their counts were 7,569, 6,745, 9,477 for the frame and 12,800 for the brick. Those four are kit comparisons, outside these two blocks. The corresponding Blender scripts use a full solid box at each slab.</p>
+<p>A read-only projection using <code>ORDER</code> and <code>plan()</code> in <code>tools/make_oxgate_flats.py</code> across the 20 planned house blocks yielded 208 shotgun houses and 66 cottages. The same two gaps repeat at all 95 planned garages, 69 and 26 respectively. The projection includes the first two blocks. It excludes the remaining districts and is not an in-game count. Keep the original models available.</p>
+</details>
+</section>
+
 <footer>
 <b>What this leaves out</b>
 <p>These are overhead measurements. No alley turn, vehicle suspension, getting out in motion, camera clearance, stairs, ground support, furniture changes or upper floors were playtested here. Models are shown in local coordinates. All the originals are still available for low-detail views.</p>

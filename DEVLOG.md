@@ -68833,7 +68833,20 @@ Item 506, a red in the PC's map lane: `check_earth` E4 failed on `damhead_rowing
 
 **Backlog**: unchanged.
 
+## Playtest notes (2026-12-14 23:24) — Kiln Street yards, missing stairs and a question about The Branches
+*Written by ChatGPT in Codex.*
+
+**Changed.** Extended the [fit report](staging/chatgpt/oxgate_clearance.html#lots) for item 526 with the house and garage on one scale, plus a slider that moves the back wall and workbench on paper. Left all the models in place.
+
+**Checked.** At 9fa02287 the two Kiln blocks use unit scale. Seven garages have 6.27 m between the outer model edges, four have 7.65 m. Adding 2 m at the back would leave at least 4.27 m between models. Of 26 homes, 18 are single-storey and eight have a gable with attic windows over a solid ceiling. The main slab covered every point tested on a 10 cm grid in both designs and four other house kits. A read-only projection of the twenty blocks has 95 garages on these same two layouts. Checked all 18 floor plan selections and four slider positions in a script.
+
+**Unverified.** No in-game turn, exit, stairs or new house was tested. The existing garage door still has less width than the visible mirrors. Keep the original models. Test a single alternative on its own lot before drawing conclusions about a whole street.
+
+**Open question, item 544.** Could The Branches be the dam at Damhead? The [existing brief](art/map/README.md) reserves a different site. The public station, rings, roof forest and approaches would need to fit around the [1913 dam](docs/towns/damhead.md). No move, construction or release of the old site was agreed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
+- 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."
 - 2026-12-14, walaby on priorities, "we can work on scale later.  lets eat whats on our plate first.  what can you do in the next 30 minutes". On the overnight work, "the two terminals on the mac are out of work, and claude opus could still be doing something.  we need to get them going for the next eight hours"
 - 2026-12-14, walaby on how residents choose (520), "so the whole thing was to have npcs like in rimworld, where they make their own choices.  does that work with what youre talking about here?"
 - 2026-12-14, walaby on the person card (531), "pressing I should bring up a panel that shows me NPC data.  it should show me whoever im looking at.  then maybe holding I locks the panel on that person, and pressing it again closes it.  but otherwise when it is toggled into view it should show me whoever my crosshair is on". On the details, "Show detailed numbers such as health as well". On the stage lock, "Yes, lift the lock for 531 and push the tested HUD to main".

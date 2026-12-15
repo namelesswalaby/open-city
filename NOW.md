@@ -123,7 +123,9 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
-- **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. Both house types have a clear route on plan. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
+- **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
+
+- **544. Could The Branches be the dam?** (walaby, 2026-12-14). An idea to discuss. Keep the [current site reservation](art/map/README.md) and the [Damhead plan](docs/towns/damhead.md) intact. No build queued.
 
 - **521. Setting, 2026-12-14.** Walaby confirmed there is no prison. The sentence is exile beyond the perimeter. His working idea is that something made most of humanity feral. The cause is open. He thinks most people inside know what's out there and pretend they don't think about it. They know how lucky they are and get on with life. It's probably impolite to bring it up in public. See his words in the DEVLOG. This is a setting note only.
 
