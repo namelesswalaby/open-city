@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_old_main",
+  "file": "mods/base/models/oxgate_old_main.glb",
+  "bytes": 858776,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 15642,
+  "size_m": [
+    70.86,
+    60.86,
+    45.0
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "clock_face",
+    "copper",
+    "dark",
+    "door",
+    "glass",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "terrazzo",
+    "terrazzo_dark"
+  ],
+  "notes": "Oxgate University Old Main (exact 70.00 x 60.00 m H-plan footprint; eaves 17.64 m, roofs 22.80 m, central collegiate clock/bell tower spire 44.50 m). Four storeys of collegiate red brick on a raised Indiana-limestone basement with flanking academic wings, steep slate roofs, wide 14 m flight of 8 walkable limestone front steps facing down the campus avenue (+Z), carved blank stone tablet, open walk-in front portal (3.40 x 3.40 m, swung-in oak `door` leaves), walkable oak-and-terrazzo Memorial Hall with limestone piers and archive cases, and an open rear courtyard door (2.60 x 2.80 m) down 8 steps. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_old_main",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 14394,
+      "roles": [
+        "limestone_dark",
+        "limestone_light",
+        "brick",
+        "slate",
+        "limestone",
+        "glass",
+        "bronze",
+        "brick_dark",
+        "terrazzo",
+        "terrazzo_dark",
+        "brass",
+        "door",
+        "clock_face",
+        "sign_panel",
+        "copper",
+        "plaster",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1248,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
