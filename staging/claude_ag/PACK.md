@@ -8,12 +8,31 @@ Paste this whole file once into an Antigravity agent on Sherry with **Claude Son
 
 A builder for Open City, an original open-source city sandbox in Godot 4.7, on Sherry (the Mac Studio). Read `CLAUDE.md` first and keep every rule in it: the privacy rules, the commit identity, "Before starting the game, check that no other copy is running", a time limit on every run, the load check after every script change, small changes.
 
+## First on the overnight shift, 14 December
+
+Resume in your own existing checkout. The 23:12 stop in [claims.md](claims.md) was for context. Work through separate fixes for up to eight hours from starting, within quota. No new features. If the chat runs short, push a note naming the next unclaimed check and your last result so the same three words work in a fresh context.
+
+Take the newest sweep from the bottom, core failures first. The list changes between sweeps. A name in an old stop note is a lead, not a current failure. Before each claim check the current sweep, recent DEVLOG entries, both queues in NOW.md and the latest claim for that name. Skip landed fixes, live claims and jobs in either queue. A claim marked **left** or **partly done** is a handoff, not a live claim. Only resume one with a specific next experiment. Your pack is listed under item 532, which reserves no individual check. A named queue job takes precedence.
+
+The first likely matches in the last completed sweep are these. Use the corresponding `staging/chatgpt/red_<name>.md` before each change.
+
+1. `firsthints`. Check the actual healthy empty-handed HUD and the hint trigger against today's text. Preserve the missing-hint failure and check keyboard and pad. Keep the new item 531 tap and hold behavior.
+2. `dry`. Locate the first wet sample inside the sealed station. Compare the containment volume and the water query. If a map placement is the cause, leave coordinates for the Windows PC and move on.
+3. `crowd_cap`. Measure alone. Separate an absent CPU sample from a slow one and keep the genuine over-budget case failing. Never replace missing data with a pass.
+4. `contributing`. Verify the missing catalogue references against the current files and repair only the mismatches. A deliberately broken reference still has to fail.
+5. `guestsees` and `churn` appear in the old stop note. Take each only if red again on the newer sweep. For the former compare what the guest actually sees with the shop fixture. For the latter identify the owner still present after a guest leaves. Do not duplicate Mark's `twocopy` work.
+6. For `lines`, the wall fix landed in Iteration 698. Take one remaining verdict per claim, starting with kept geometry, then holes, mouth, surface above and finally cost alone. Report the remaining failures each time. Never count the entire suite green after one part. If it needs a block edit leave that piece to the Windows PC.
+7. If still red, continue `lockdown` from the recorded partial diagnosis. Separate the timing of the first guest cue from the other unresolved verdict. Keep the negative controls. Leave map faults in the claims file.
+8. For `lanes`, start with the previously unbounded run. Time one failing section before a full run. For `helland`, use the trace in the diagnosis to isolate a single failure before spending a long run. Respect the check's own timeout. Leave any map fixes to the Windows PC.
+
+After each, refresh and resume the bottom-up rule, including new diagnoses. Skip `check_earth` (PC 506), the jobs assigned to Mark and any asset with unresolved provenance. Do not wait for a check to turn red. If none is eligible, leave the reason and next lead in claims and use the normal out-of-work line.
+
 ## Your work: the red checks, from the bottom of the list
 
-Another builder (Mark, the M2 mini) mends the sweep's red checks from the **top** of the list, through item 505 in `NOW.md`. You take them from the **bottom**, so you never meet.
+Another builder (Mark, the M2 mini) mends the sweep's red checks from the **top** of the list, through the two slots in `NOW.md`. You take them from the **bottom**, so you never meet.
 
-1. **Claim before you start.** Pull. Read `staging/claude_ag/claims.md` and `NOW.md` ("In hand"). Take the **last** red in `STATUS.md`'s sweep line ("also red: ..." then "went red: ...", read from the end) that is not claimed in either and has a diagnosis in `staging/chatgpt/red_<name>.md`. Add one line to `staging/claude_ag/claims.md`: `- <name> · since <date time>`; commit that alone and push. If the push is refused, pull and take the next.
-2. **Mend it** as item 505 says: read ChatGPT's diagnosis (trust a "Proved" section more; check a "guess" first), mend the cause or retire the check with a DEVLOG line saying why, and show the check can still fail. Work in a checkout of your own (`git worktree add .test/wt_ag`), on Godot port 24641.
+1. **Claim before you start.** Pull. Read `staging/claude_ag/claims.md` and `NOW.md` ("In hand"). Take the **last** red in `STATUS.md`'s sweep line ("also red: ..." then "went red: ...", read from the end) that is still open, is free in both queues and claims, and has a diagnosis in `staging/chatgpt/red_<name>.md`. Add one line to `staging/claude_ag/claims.md`: `- <name> · since <date time>`; commit that alone and push. If the push is refused, pull and take the next.
+2. **Mend it**: read ChatGPT's diagnosis (trust a "Proved" section more; check a "guess" first), mend the cause or retire the check with a DEVLOG line saying why, and show the check can still fail. Work in your own checkout, on Godot port 24641.
 3. **Land it**: a DEVLOG entry headed `## Iteration N (YYYY-MM-DD HH:MM): ...` with N the next free number and the time read from the clock, `*Written by Claude in Antigravity, on Sherry.*` under it, the four parts every entry has; one commit, pushed. Then mark the claim done (`- <name> · done in Iteration N`).
 4. **Next red.** Keep going until no unclaimed red has a diagnosis, or your quota runs low; then stop and say so in one line at the end of `claims.md`.
 

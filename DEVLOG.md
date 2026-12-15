@@ -68795,7 +68795,19 @@ Item 531. Walaby specified the new controls, asked for numerical details and lif
 
 Walaby clarified what he meant on 5 December by the feel of the people in RimWorld. Each resident makes their own choices. Added that question to the street playtest in item 520. The existing [people design](docs/people.md) gives residents things they want to do and keeps work off the unseen population. How a person weighs competing wants is still open. This note changes no game code and opens no new work under the stage lock.
 
+## Overnight work (2026-12-14 23:18) — Stock the terminals and both builder slots
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 532. Gemini's first thirty Oxgate models are listed through the arena. The next pack covers 37 possible fits, starting with an alternative garage. Keep the old models and check for reuse first. Claude-AG has a continuation from its 23:12 note. Its red checks are separate from Mark's named jobs. Items 533 to 538 fill out Mark's two queues. Claude on the Windows PC has 506 and 539 to 543 ahead of the drawing widths in 516, whose measurements are ready. Keep Fable paused and leave the by-hand build and release alone.
+
+**Checked.** Compared the packs with the claims, the model list, the signed plans, the most recent completed sweep and subsequent fixes. Checked the queue with two slots. Six slot assignments are new, three of them alongside. Item 506 now carries the exact red marker the checker expects.
+
+**Outstanding.** These are assignments. There is no confirmation yet of a live terminal, remaining quota or eight hours of continuous execution. The last status showed the Mac idle despite available work. No game code, model or map changed in this entry.
+
+**Next.** Check the latest sweep and claims before starting each repair. Keep population scaling for later. No change to the stage lock.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on priorities, "we can work on scale later.  lets eat whats on our plate first.  what can you do in the next 30 minutes". On the overnight work, "the two terminals on the mac are out of work, and claude opus could still be doing something.  we need to get them going for the next eight hours"
 - 2026-12-14, walaby on how residents choose (520), "so the whole thing was to have npcs like in rimworld, where they make their own choices.  does that work with what youre talking about here?"
 - 2026-12-14, walaby on the person card (531), "pressing I should bring up a panel that shows me NPC data.  it should show me whoever im looking at.  then maybe holding I locks the panel on that person, and pressing it again closes it.  but otherwise when it is toggled into view it should show me whoever my crosshair is on". On the details, "Show detailed numbers such as health as well". On the stage lock, "Yes, lift the lock for 531 and push the tested HUD to main".
 - 2026-12-14, walaby on the person card (531), "can we also rework the hud a bit, right now I have to press I to get stats on someone and its minimal and it doesnt change to a different npc when you move on."

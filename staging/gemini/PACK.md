@@ -12,6 +12,66 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## Overnight, 14 December, take this first (item 532)
+
+The thirty models below are recorded through `oxgate_arena`. Start here on **pull and carry on**. Work down this list for up to eight hours from starting, within quota. Use your existing checkout. On a context restart read the latest lines of `models.md` and Git first and resume at the first unfinished piece. Do not repeat the thirty, start sheets, or place anything in the game. The older second-machine suggestion is inactive. Keep a short line in `models.md` for any blocked piece with the reason and move to the next independent one. Leave the next name when you stop.
+
+**What this delivers.** Reusable models for the signed drawings in [Oxgate](../../docs/towns/oxgate.md). It leaves placement, collisions in play, the land, pavement connections, street furniture and checking a whole block to the Windows PC. Keep the original small houses and garages, even when making an alternative. No edits to existing art or map files.
+
+**Each piece.** Use the Blender instructions below. One original model per commit. Check for an existing usable fit first, including `art/motel.py`, `art/car_dealer.py`, the two gas stations and the existing shop units. If one fits, record its measurements and reuse it instead of making a duplicate. Dimensions are metres at the walls, frontage × depth on the strip and x × z on the campus. Check the source rectangle before you start. Report any projection beyond it, door clearance, triangles, and what the player can actually enter. Look at both previews and a street-height view through the entrance. Keep signs blank, the silhouette recognisable from the street, doors openable in principle, and floors and aisles clear. Keep the detail where someone could get close. Skip an unclear footprint and record why. No changes to the plans. Only the files in the existing Blender handoff below.
+
+### 1. The flats, before the highway
+
+- `kit_garage_clear`. A separate alternative for the single garage in the [fit measurements](../chatgpt/oxgate_clearance.html). Read `art/kit_garage.py` and `art/borg220.py`. Keep the exterior footprint and alley entrance if possible. Recess or move the bench so the full car collision length fits between the opening and back wall with room left to walk out. Show the measured clear rectangle, door opening and residual side and end gaps. Put the car in a temporary preview only. Say if a longer footprint is necessary. Never overwrite `kit_garage`.
+- `kit_laundromat_front`. The laundromat at the end of the Bottom Road grocery in drawing 3. Use the grocery's end bay as the limit, with a visible row of machines and an aisle. A removable interior insert only if it fits the current shell. Leave the grocery and its lot alone.
+
+### 2. Crossroads, drawing 6
+
+Use `tools/plan_oxgate_crossroads.py` (`STRIP`, then `drag`). Start with the diner. One storey unless specified. On auto premises measure a vehicle bay with a Borg 220. Do not model the forecourt, road or drive as part of the building.
+
+| New script stem | Footprint | What somebody on the street can see or enter |
+| --- | --- | --- |
+| `kit_roadside_diner` | 9 × 18 | corner booths, counter and a clear route between |
+| `kit_tunnel_wash` | 10 × 26 | open ends, rails and suspended curtains clear of the car |
+| `kit_tire_shop` | 24 × 18 | two service bays and a side counter |
+| `kit_muffler_shop` | 22 × 16 | shallow brick workshop, open bays, small waiting space |
+| `kit_drive_in_cafe` | 12 × 20 | low roof, pickup window and order counter, repeated three times |
+| `kit_motor_court` | 60 × 12 | two storeys, outside gallery, stairs, a room and office |
+| `kit_medical_supply` | 30 × 16 | broad level entrance, displays and stock door |
+| `kit_roadside_pharmacy` | 30 × 24 | glazed corner, checkout and back counter |
+| `kit_showroom` | 34 × 20 | clear car entrance, glass front and desks |
+| `kit_branch_bank` | 20 × 18 | public lobby, tellers, side window |
+| `kit_drugstore` | 30 × 22 | older frontage, low shelves and counter |
+| `kit_shoe_outlet` | 30 × 20 | broad display window, fitting benches, stock room door |
+| `kit_used_car_office` | 14 × 10 | glass office overlooking the lot, covered stoop |
+| `kit_road_hotel` | 60 × 14 | three storeys, sheltered door, lobby and luggage space |
+| `kit_family_restaurant` | 14 × 20 | host stand, tables and room to pass |
+| `kit_florist_uniforms` | 30 × 22 | two independent doors, flowers and clothing rails |
+| `kit_large_showroom` | 60 × 35 | display floor, service entrance and customer waiting room |
+| `kit_tire_centre` | 26 × 20 | deeper service floor than the small shop, distinct entrance |
+| `kit_furniture_store` | 30 × 20 | showroom groups visible through the glass and a rear delivery door |
+
+### 3. University, drawing 5
+
+Take each row from `tools/plan_oxgate_university.py`. Keep the doors on the walks and the quad clear. These are separate models. Make the first public room usable in each, and leave the upper storeys as shells where the design does not need them.
+
+- `oxgate_student_union` on `union`, 72 × 78, two storeys. Doors to the walks, a lounge and lunch counter.
+- `oxgate_campus_library` on `library`, 72 × 78, three. Reading room and checkout. Different from the small town library.
+- `kit_lecture_hall` on `lecture`, 72 × 32, three. One repeatable hall with a raked floor and aisle.
+- `oxgate_science_hall` on `science`, 72 × 78, three. Long windows and public demonstration hall.
+- `oxgate_dining_hall` on `dining`, 72 × 34, two. Cafeteria and service entrance.
+- `oxgate_campus_chapel` on `chapel`, 36 × 55, two. Centre aisle and small tower.
+- `oxgate_president_house` on `president`, 36 × 55, two. Former house used as offices, reception under the porch.
+- `oxgate_heating_plant` on `heating`, 59 × 39, two. Brick hall and doors to the coal yard.
+- `oxgate_fieldhouse` on `fieldhouse`, 90 × 39, two. Clear court and changing room entrance.
+- `oxgate_grandstand` on `grandstand`, 179 × 11. Repeated structural bays, stairs and a sightline to the field.
+
+### 4. If time remains
+
+Use the same checks for the medical blocks of drawing 6 in `tools/plan_oxgate_crossroads.py`. Build one at a time. `kit_medical_offices` (80 × 36, two storeys, waiting room), `oxgate_clinic` (72 × 36, three, reception), `oxgate_nursing_home` (72 × 46, two, day room), `oxgate_emergency` (50 × 62, two, clear Station Street entrance and drive-through canopy), `oxgate_hospital_wing` (70 × 33, four, a blank name panel), `oxgate_hospital` (160 × 68, five, main public lobby and visitor doors). Keep them separate and within their rectangles. Do not assume the buildings connect.
+
+Then compare the measured usable openings in this batch with the game's player and car sizes. If any new piece fails, give it a specific correction and fresh previews before handoff. Leave a short list of openings and lots that still need a builder's decision in `models.md`. No new district or speculative models after that.
+
 ## NOW, before anything else below (walaby, 2026-12-14, evening)
 
 Downtime, the eleven Midwest kit models, the two catalogue houses, the garage and the shed are built: thank you. **Five of Oxgate's detail drawings are now signed off** (`docs/towns/oxgate.md`: downtown, the cereal works, the glass works and river flats, the Victorian quarter, the university), so you may build for them. Still nothing for a district whose drawing is not signed off, and still no sheets.
