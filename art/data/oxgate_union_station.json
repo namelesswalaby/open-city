@@ -1,0 +1,89 @@
+{
+  "model": "oxgate_union_station",
+  "file": "mods/base/models/oxgate_union_station.glb",
+  "bytes": 459084,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.12,
+  "triangles": 8214,
+  "size_m": [
+    85.6,
+    43.3,
+    30.25
+  ],
+  "roles": [
+    "board",
+    "brass",
+    "brick",
+    "brick_dark",
+    "clock_face",
+    "concrete",
+    "copper",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "safety",
+    "sign_panel",
+    "skylight",
+    "slate",
+    "steel",
+    "terrazzo",
+    "terrazzo_dark"
+  ],
+  "notes": "Oxgate Union Station (85.00 x 40.00 m footprint; headhouse ridge 17.60 m, clock tower finial 29.80 m). 1900s Midwest red-brick and Indiana-limestone passenger depot with three street-side open walk-in doors (3.20 x 3.40 m) beneath an iron-and-glass porte-cochere canopy and blank stone sign frieze, a vaulted terrazzo waiting room furnished with 12 back-to-back oak waiting benches, brass-grilled ticket counter, and departures board, three 4.60 m open concourse archways, and a completely open platforms side (-Z) sheltered by an 83.6 m steel-truss train shed canopy with skylight monitor. Street front faces +Z; open platforms face -Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_union_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6054,
+      "roles": [
+        "concrete",
+        "safety",
+        "terrazzo",
+        "terrazzo_dark",
+        "brick",
+        "limestone",
+        "limestone_light",
+        "door",
+        "glass",
+        "iron",
+        "sign_panel",
+        "slate",
+        "plaster",
+        "oak",
+        "steel",
+        "brass",
+        "skylight",
+        "clock_face",
+        "copper",
+        "board"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2160,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
