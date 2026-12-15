@@ -1,0 +1,68 @@
+{
+  "model": "kit_smokestack",
+  "file": "mods/base/models/kit_smokestack.glb",
+  "bytes": 141872,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.12,
+  "triangles": 2614,
+  "size_m": [
+    10.0,
+    10.13,
+    60.88
+  ],
+  "roles": [
+    "beacon",
+    "brick",
+    "brick_dark",
+    "brick_trim",
+    "concrete",
+    "dark",
+    "iron",
+    "limestone",
+    "sign_panel",
+    "soot",
+    "steel"
+  ],
+  "notes": "Midwest kit 60 m tall radial-brick industrial smokestack (10.00 m base diameter, 60.38 m to aviation beacons). Concrete foundation pad, dark-brick pedestal base with cast-iron cleanout door (+Z) and boiler-flue breeching collar (-Z), 24-sided tapering radial-brick shaft with steel compression hoops, caged steel climbing ladder (-X), 9.0 m tall BLANK painted sign band near the top (`sign_panel`, y = 44.5 .. 53.5 m), corbelled brick crown with iron cap ring, recessed dark flue bore, and four red aviation beacons. Zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_smokestack",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2498,
+      "roles": [
+        "concrete",
+        "brick_dark",
+        "limestone",
+        "brick_trim",
+        "iron",
+        "soot",
+        "brick",
+        "sign_panel",
+        "beacon",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 116,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
