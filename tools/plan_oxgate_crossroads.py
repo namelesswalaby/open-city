@@ -154,6 +154,15 @@ def layout():
     for x, w, name in ((-6330, 12, "fast food"), (-6270, 26, "tire centre"), (-6120, 14, "restaurant"), (-6060, 30, "furniture")):   # Main's south side
         put(R(x, 7980, x + w, 8000), "tavern", 1, "drag", name)
     put(R(-6339, D.MAIN_S, -5961, 8039), "parking", 0, "dragpark")
+    # Main's two sides packed (walaby, 2026-12-15; Windows 367): the rented shops and the grocery between the businesses
+    # above, on their front line, as tools/make_oxgate_hospital.py builds them.
+    import make_oxgate_hospital as H                        # (here, not at the top: it reads this file)
+    for sb in ("mainnorth", "mainsouth"):
+        for nm, kind, x0, count, front, face in H.SUPER[sb].get("fills", []):
+            _, w, d, _, _ = H.FILLS[kind]
+            sgn = 1 if face == "n" else -1
+            put(R(x0, min(front, front + sgn * d), x0 + count * w, max(front, front + sgn * d)), "tavern", 1, "drag",
+                "grocery" if kind == "grocery" else "shops")
     put([[TOWER[0] + 6 * __import__("math").cos(k * 0.7854 + 0.3927), TOWER[1] + 6 * __import__("math").sin(k * 0.7854 + 0.3927)] for k in range(8)], "tower", 9, "tower")
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": [],
             "conveyors": [[[x, z], [x + (-12 if side == "west" else 12), z]] for x, z, side in driveways()]}
@@ -205,7 +214,8 @@ def check(svg_path=None):
     # (the strip's own pads and the hospital's squares, built from this drawing by tools/make_oxgate_crossroads.py and
     # make_oxgate_hospital.py, are not "standing there before it",
     # as the flats' drawing leaves out its blocks: Windows 362)
-    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith(("base:oxgate_strip_", "base:oxgate_hospital_", "base:oxgate_medical_", "base:oxgate_clinic_"))
+    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith(("base:oxgate_strip_", "base:oxgate_hospital_", "base:oxgate_medical_", "base:oxgate_clinic_",
+                                                                                    "base:oxgate_mainnorth_", "base:oxgate_mainsouth_", "base:oxgate_dealer_"))
              and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
     res("no block standing there today", not cells, "%d of the map's blocks inside the drawing" % len(cells))
     bad = [(t["name"] or t["label"], s["name"] or s["kind"]) for t in B + P for s in S for a, b in zip(s["line"], s["line"][1:])

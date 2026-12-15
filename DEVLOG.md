@@ -70253,6 +70253,29 @@ The rest of walaby's "The hospital": drawing 6's item 9, "medical offices across
 - Nobody has walked into them; nobody works there or is treated there; no ambulance stands at the hospital. Their sign bands are blank.
 - What is left of drawing 6: Main Street's north and south sides, the mall and its car parks, the water tower, the flats and shops west of Twelfth Street, the highway's widening, its signals and the back street.
 
+## Windows 367 (2026-12-15 10:07): Main Street's two sides east of the crossroads, packed: a hotel, a bank, a grocery and forty rented shops
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether Main Street or the mall came next: "Main Street". Drawing 6 lines Main east of the crossroads with a drag: its businesses 18 m back behind a car park. The drawing's south side had four small buildings along 378 m of car park, the spaciousness walaby turned down on the strip ("the lots are too spacious. commercial space irl packs in as many stores as they can on a lot"), so both sides were packed the same way.
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py` (it now holds the crossroads' superblocks, not only the hospital's): three more. **Main Street North** (squares x -63 to -61, z 79): Gemini's `kit_road_hotel` (three storeys), `kit_family_restaurant`, `kit_branch_bank` and `kit_florist_uniforms` where the drawing puts them, facing Main, and seven rented shops filling its empty east end. **Oxgate Motors on Main** (x -60, z 79): `kit_large_showroom`, its lot four-fifths full of stock. **Main Street South** (x -63 to -60, z 80): the drawing's drive-in, tire centre, family restaurant and furniture store, turned to face Main, and between them on the same front line 38 rented shops and `kit_grocery` as the anchor; 43 buildings where the drawing had 4. Each car park has a double row of bays along Main before the shops (283 cars parked over the three). New: "fills" (rented bays and an anchor along a front line) and buildings turned to face north. Its check now also keeps every building off a car park's bays and the aisle before them: the south side's shops pushed 10 m forward fail it.
+- The map's own streets: Sixteenth Street on to Main, Seventeenth on to Court Street, and Court Street (z 8050) east of the highway. `region.json` rebuilt (cells and roads).
+- `tools/plan_oxgate_crossroads.py`: the new squares left out of "no block standing there today"; the drawing takes the rented shops and the grocery from the same table, so it and the map agree. `art/map/plan_oxgate_crossroads.svg` redrawn.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS` (the three earlier superblocks' scenes unchanged); `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. `WAYS: PASS (11 verdicts)`.
+- Four pictures, looked at (`pictures/windows367/`): Main from above, both sides packed between the crossroads and the hospital; the south side's shops and grocery from Main's pavement; the hotel over its car park; Oxgate Motors' stock.
+
+**Not verified, and what it leaves out**
+
+- The rented shops are empty and nameless; the grocery and the hotel unnamed; no tall sign on Main. The drawing's north side keeps its gaps between the hotel, the restaurant, the bank and the florist (the bank's drive-up lane is in one).
+- Left of drawing 6: the mall and its car parks, the water tower, the flats and shops west of Twelfth Street, the highway's widening and signals.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

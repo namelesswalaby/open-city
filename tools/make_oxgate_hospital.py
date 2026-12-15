@@ -40,7 +40,29 @@ SUPER = {
     "clinic": {"cols": (-60,), "rows": (77, 78), "title": "Oxgate Outpatient Clinic and Prairie View Home",
                "builds": [("Clinic", "medical", 3, "oxgate_clinic", 14.9), ("NursingHome", "nursing", 0, "oxgate_nursing_home", 11.7)],
                "lots": [("clinicpark", (7724.0, 7766.0))], "drive": False},
+    # Main Street's two sides between the crossroads and the hospital's quarter (drawing 6: a drag, its businesses 18 m
+    # back behind a car park along Main). Packed as walaby asked of the strip ("the lots are too spacious ... an anchor
+    # store and make money renting the rest of it"): the drawing's businesses where it puts them, the gaps between them
+    # rented bays (6 m kit shops) on the same front line, the south side's longest gap a grocery as its anchor.
+    "mainnorth": {"cols": (-63, -62, -61), "rows": (79,), "title": "Main Street North",
+                  "builds": [("Hotel", "drag", 0, "kit_road_hotel", 13.4), ("Restaurant", "drag", 1, "kit_family_restaurant", 6.7),
+                             ("Bank", "drag", 2, "kit_branch_bank", 6.7), ("Florist", "drag", 3, "kit_florist_uniforms", 5.8)],
+                  "fills": [("Shops", "unit", -6106.0, 7, 7921.0, "s")],
+                  "lots": [("dragpark", (7932.9,), 0)], "drive": False},
+    "dealer": {"cols": (-60,), "rows": (79,), "title": "Oxgate Motors on Main",
+               "builds": [("Showroom", "drag", 4, "kit_large_showroom", 7.4)],
+               "lots": [("dragpark", (7932.9,), 1)], "drive": False, "stock": True},
+    "mainsouth": {"cols": (-63, -62, -61, -60), "rows": (80,), "title": "Main Street South",
+                  "builds": [("DriveIn", "drag", 5, "kit_drive_in_cafe", 5.7, "n"), ("TireCentre", "drag", 6, "kit_tire_centre", 6.8, "n"),
+                             ("Restaurant", "drag", 7, "kit_family_restaurant", 6.7, "n"), ("Furniture", "drag", 8, "kit_furniture_store", 7.2, "n")],
+                  "fills": [("ShopsA", "unit", -6316.0, 7, 7980.0, "n"), ("ShopsB", "unit", -6242.0, 7, 7980.0, "n"),
+                            ("Grocery", "grocery", -6198.0, 1, 7980.0, "n"), ("ShopsC", "unit", -6162.0, 6, 7980.0, "n"),
+                            ("ShopsD", "unit", -6104.0, 7, 7980.0, "n"), ("ShopsE", "unit", -6028.0, 11, 7980.0, "n")],
+                  "lots": [("dragpark", (7968.1,), 2)], "drive": False},
 }
+# A fill's model: its file, its width along the front, its depth, how far its zero is behind its front, its height.
+FILLS = {"unit": ("kit_strip_mall_unit", 6.0, 13.2, 7.7, 5.4), "grocery": ("kit_grocery", 34.0, 30.0, 15.0, 7.2)}
+FACE = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"}
 ASPHALT, LINE = "Color(0.24, 0.24, 0.25, 1)", "Color(0.9, 0.9, 0.88, 1)"
 STALL, STALL_W = 5.4, 2.7
 CARS = ["base:sedan", "base:sedan", "base:pickup"]
@@ -49,7 +71,8 @@ COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88
 # The map's own streets round the superblock, as runs of the grid's corners (corner (i, j) is at ((i - 0.5) * 100,
 # (j - 0.5) * 100)): Station Street (z 7650), University Avenue (z 7850), Sixteenth Street (x -6050).
 # Rail Street (z 7550), Station Street (z 7650), University Avenue (z 7850), Sixteenth (x -6050) and Seventeenth (x -5950).
-ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 79]], [[-59, 77], [-59, 79]]]
+ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 80]], [[-59, 77], [-59, 81]],
+         [[-63, 81], [-59, 81]]]                            # (and Court Street, z 8050, south of Main's south side)
 
 
 def rect(label, n=0):
@@ -67,7 +90,7 @@ def square_of(x, z):
 
 
 def name_of(sb, i, j):
-    return "oxgate_%s_%s%d" % (sb, "abc"[SUPER[sb]["cols"].index(i)], SUPER[sb]["rows"].index(j) + 1)
+    return "oxgate_%s_%s%d" % (sb, "abcd"[SUPER[sb]["cols"].index(i)], SUPER[sb]["rows"].index(j) + 1)
 
 
 def drive():
@@ -89,12 +112,21 @@ def plan(sb):
     """Everything in the superblock, in world metres: buildings [(name, (model, height), x, z, rect)], paint [(name,
     rect, colour)], bay lines [(x, z, length along z)] and cars [(x, z, kind, colour)]."""
     S = SUPER[sb]
-    builds = [(nm, (model, h), (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r) for nm, lab, n, model, h in S["builds"] for r in [rect(lab, n)]]
+    builds = [(b[0], (b[3], b[4]), (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r, b[5] if len(b) > 5 else "s")
+              for b in S["builds"] for r in [rect(b[1], b[2])]]
+    for nm, kind, x0, count, front, face in S.get("fills", []):     # rented bays (or an anchor) on the front line
+        model, w, d, back, h = FILLS[kind]
+        sgn = 1 if face == "n" else -1                      # facing north the building lies south of its front
+        for k in range(count):
+            x = x0 + (k + 0.5) * w
+            r = (x - w / 2, min(front, front + sgn * d), x + w / 2, max(front, front + sgn * d))
+            builds.append(("%s%d" % (nm, k + 1) if count > 1 else nm, (model, h), x, front + sgn * back, r, face))
     paint = [("Drive", drive(), ASPHALT), ("Apron", apron(), ASPHALT)] if S["drive"] else []
     lines, cars = [], []
     rnd = random.Random(sb)
-    for lab, rows in S["lots"]:
-        r = rect(lab)
+    for lot in S["lots"]:
+        lab, rows = lot[0], lot[1]
+        r = rect(lab, lot[2] if len(lot) > 2 else 0)
         paint.append((lab.title() + "Lot", r, ASPHALT))
         for zc in (rows or ((r[1] + r[3]) / 2,)):           # double rows of bays across it, their lines shared
             n = int((r[2] - r[0] - 2.0) // STALL_W)
@@ -102,7 +134,7 @@ def plan(sb):
             lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)]
             for i in range(n):
                 for s in (-1, 1):
-                    if rnd.random() < 0.45:
+                    if rnd.random() < (0.8 if S.get("stock") else 0.45):
                         cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
     return builds, paint, lines, cars
 
@@ -119,7 +151,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
-    out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (b[1][0], b[1][0]) for b in here_b]
+    out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b))]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = {"roads": false, "paint_reach": 50}',
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
@@ -140,9 +172,9 @@ def write_square(sb, i, j, builds, paint, lines, cars):
                 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round(x - mx, 2), round(z - mz, 2)),
                 'script = ExtResource("paint")', 'size = Vector2(0.12, %s)' % length, 'color = %s' % LINE, '']
     out += ['[node name="Buildings" type="Node3D" parent="."]', '']
-    for lab, model, x, z, r in here_b:
+    for lab, model, x, z, r, face in here_b:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
-                'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round(x - mx, 2), round(z - mz, 2)),
+                'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
     if here_c:
         out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
@@ -179,12 +211,16 @@ def check():
         rects = [(b[0], b[4]) for b in builds]
         outside = [n for n, r in rects if r[0] < sx0 or r[1] < sz0 or r[2] > sx1 or r[3] > sz1]
         over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
-        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and hit(r, p[1])]
+        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and not p[0].endswith("Lot") and hit(r, p[1])]
+        # a car park's bays: no building on them, nor in the aisle before them
+        on_bays = [n for n, r in rects for zc in sorted({l[1] for l in lines})
+                   if hit(r, (min(l[0] for l in lines), zc - STALL - 6.5, max(l[0] for l in lines), zc + STALL + 6.5))] if lines else []
+        on_paint += [(n, "bays") for n in on_bays]
         good = not outside and not over and not on_paint
         if S["drive"]:
             er, ap, dv = rect("emergency"), apron(), drive()
             door = abs(ap[1] - C.ER_DOOR[1]) < 0.01 and abs(ap[3] - er[1]) < 0.01 and er[0] < C.ER_DOOR[0] < er[2]
-            reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in (rect(lab) for lab, _ in S["lots"]))
+            reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in (rect(lot[0]) for lot in S["lots"]))
             good = good and door and reached
             print("  %s: the emergency door on Station Street's kerb, its apron to the canopy: %s; both car parks on the drive: %s" % (S["title"], door, reached))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
