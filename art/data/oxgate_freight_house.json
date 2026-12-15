@@ -1,0 +1,80 @@
+{
+  "model": "oxgate_freight_house",
+  "file": "mods/base/models/oxgate_freight_house.glb",
+  "bytes": 221100,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 3864,
+  "size_m": [
+    60.6,
+    15.5,
+    9.7
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "crate",
+    "crate_dark",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "limestone",
+    "platform",
+    "roof",
+    "roof_rib",
+    "sign_panel",
+    "timber",
+    "timber_dark",
+    "trim"
+  ],
+  "notes": "Oxgate Railroad Freight House (60.00 x 15.00 m overall footprint; wide overhanging gable roof 60.5 x 15.5 m, ridge 7.83 m). Single-storey red-brick freight depot (56.0 x 10.2 m) flanked along BOTH long sides (+Z truck side and -Z railcar side) by 2.40 m wide boxcar-height loading platforms (1.08 m high) with timber rub-rails, walkable end stairs and a hand-truck ramp, and wide overhanging eaves supported by heavy diagonal timber brackets. Six sliding freight door bays per side (three wide open on each side for straight-through walking), east freight agent's office with blank sign board (`sign_panel`), and walkable plank interior with crates. Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_freight_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2748,
+      "roles": [
+        "concrete",
+        "timber_dark",
+        "platform",
+        "timber",
+        "brick",
+        "limestone",
+        "iron",
+        "door",
+        "glass",
+        "trim",
+        "sign_panel",
+        "roof",
+        "roof_rib",
+        "brick_dark",
+        "crate",
+        "crate_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1116,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
