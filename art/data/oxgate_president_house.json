@@ -1,0 +1,77 @@
+{
+  "model": "oxgate_president_house",
+  "file": "mods/base/models/oxgate_president_house.glb",
+  "bytes": 360984,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 6468,
+  "size_m": [
+    36.56,
+    55.17,
+    16.63
+  ],
+  "roles": [
+    "brick",
+    "chair",
+    "door",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "mahogany",
+    "oak_floor",
+    "plaster",
+    "roof",
+    "rug",
+    "shutter",
+    "sign_panel",
+    "slate",
+    "trim"
+  ],
+  "notes": "Oxgate University President's House & Administrative Offices (`oxgate_president_house`, exact 36.00 x 55.00 m `president` footprint from `tools/plan_oxgate_university.py`; two storeys, eaves 8.80 m, hipped slate roof 13.80 m, brick chimneys 16.18 m). Historic Georgian-Revival heritage brick mansion with white columned 4.50 m deep front portico porch (recessed inside the South University Ave footprint), hunter-green window shutters, blank `sign_panel` (5.40 x 0.65 m) on porch frieze, and a 2-storey rear garden office wing facing the Quad. Open 2.20 x 2.55 m South reception doors & open 2.00 x 2.45 m North Quad exit with 3 broad internal limestone steps. Walkable ground floor includes an oak-floored Reception Hall with mahogany reception desk, oriental rug, visitor seating, and straight corridor to the Quad; 2nd storey is a closed shell. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_president_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5676,
+      "roles": [
+        "limestone",
+        "oak_floor",
+        "rug",
+        "brick",
+        "glass",
+        "trim",
+        "door",
+        "shutter",
+        "sign_panel",
+        "lamp_warm",
+        "plaster",
+        "roof",
+        "slate",
+        "mahogany",
+        "chair"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 792,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
