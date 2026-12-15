@@ -35,3 +35,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - places · since 2026-12-14 20:57
 - places · done in Iteration 694
 - padmap · since 2026-12-14 21:01
+- padmap · done in Iteration 695
+- mod_docs · since 2026-12-14 21:14
