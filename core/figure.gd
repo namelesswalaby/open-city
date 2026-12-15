@@ -50,12 +50,14 @@ extends Node3D
 ##     else:
 ##         f.free()
 
+const PersonMotion := preload("res://core/person_motion.gd")
 const Look := preload("res://core/look.gd")
 const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
 const Aboard := preload("res://core/aboard.gd")      # (what carries the body: stride() measures the walk in its space)
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
+var motion: PersonMotion
 var parts: Dictionary = {}       # part name -> Node3D
 var roles: Dictionary = {}       # role name -> ShaderMaterial (one per role, shared by its parts)
 static var shared_poses: Dictionary = {}   # poses any person may take (mods/base/people/poses.json, set by core/people.gd): a figure's own "poses" win
@@ -139,6 +141,8 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		parts[str(n.name)] = n
 		_rest[str(n.name)] = n.rotation
 		_rest_at[str(n.name)] = n.position
+	if def.has("motion"):
+		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
 	var near: Dictionary = def.get("near", {})
 	for part_name in near:
 		var g := parts.get(part_name) as GeometryInstance3D
@@ -204,6 +208,9 @@ func _process(delta: float) -> void:
 ## One frame of the limbs: the walk, the pose, a flinch, the aim, then the feet put on what is under
 ## them. Called from _process; a check calls it itself, since a headless machine draws no limbs.
 func animate(delta: float) -> void:
+	if motion != null:
+		motion.clear(limp)
+	var flinching := _flinch_t >= 0.0
 	if limp:
 		if _model != null:
 			_model.position.y = 0.0                      # lying loose: physics has the limbs
@@ -290,6 +297,8 @@ func animate(delta: float) -> void:
 	# What is in the hand points the way the figure faces, tipped to the aim, whatever the arm does.
 	if is_instance_valid(held) and held.is_inside_tree() and not held_follows:
 		held.global_basis = global_basis.orthonormalized() * tipped
+	if motion != null:
+		motion.draw(self, delta, flinching)
 	plant(delta)
 
 

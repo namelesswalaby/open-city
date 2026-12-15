@@ -68760,7 +68760,16 @@ Item 527. A 30 second stand at the restored Circle spawn on the region map passe
 
 **Not verified.** That the new verdicts fail without the fix; guests; the two-stop side test (separate).
 
+## People (2026-12-14 22:49) — A glance down the street and a nod when someone answers
+*Written by ChatGPT in Codex.*
+
+Item 529, walaby's report of stiff movement. The player and nearby pedestrians now turn their heads, breathe, shift their shoulders and put a little twist into their stride. The timing and strength vary with the person's existing appearance number. Conversation has nods and hand movements. The person who presses Talk sees a reply and a nod. During existing seated and leaning waits a pedestrian can check a small phone. Actual held objects and other actions take priority. The player never automatically takes out a phone. No cigarette, new task, population change or new network message.
+
+This is a change to the visible figure and the base game's figure and talk files at walaby's request. No replacement models. The extra turns fade out by 32 m. In a separate copy the headless load, paired motion check and paired talk passed. Suppressing the idle turns made the check fail. The added motion pass alone took 19–21 microseconds per nearby figure on the paired run, 3–4 at 48 m. Rendering, clipping and the look in motion need a playtest. The first test harness had a parse error, corrected before these results. See `staging/chatgpt/street_motion.md` for exact figures, code, instructions and limits.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the stage lock for the tested player and pedestrian animation pass, "Yes, lift the lock for 529 only and push the tested animations to main".
+- 2026-12-14, walaby on character motion (529), "anything you can do to make them look less computer generated without spending too much more processing power on em would be great too". On keeping the record, "we're still logging it comprehensively right".
 - 2026-12-14, walaby on the first Cartoon Jetpack Studios video, “Push the checked kit to main. Keep the video offline.” The [Open City editing kit](docs/marketing/video_01/cut_list.md) is ready. Checked 24 full-HD PNGs, both caption files against all 12 lines and the 95-second Final Cut XML against the installed schema. Import and the final recordings are untested.
 - 2026-12-14, walaby on character movement (529), "can you work on making the npcs and the player less stiff, and can we get some animations like maybe they look around their surroundings or check their phone or light up a cigarette".
 - 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".

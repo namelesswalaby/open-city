@@ -1,0 +1,203 @@
+extends RefCounted
+## Small turns over the person's existing walk and shared poses. Drawing only. Keep the
+## hips, feet, camera and the hand used by actual held things under their usual owners.
+const JOINTS := ["torso", "head", "upper_arm_l", "forearm_l", "upper_arm_r", "forearm_r"]
+var bones: Array[Node3D] = []
+var base: Array[Vector3] = []
+var offset: float
+var style: float
+var near_sq: float
+var check_every: float
+var pace: float
+var applied := false
+var checking := 0.0
+var listener: Node3D
+var speaking := false
+var reply_at := -10000
+var phone: MeshInstance3D
+static var case_mesh: BoxMesh
+static var screen_mesh: BoxMesh
+
+
+func _init(parts: Dictionary, config: Dictionary, variant: int) -> void:
+	for part in JOINTS:
+		if not parts.has(part):
+			bones.clear()
+			return
+		bones.append(parts[part])
+		base.append(Vector3.ZERO)
+	offset = (variant % 10007) * 0.009
+	style = float((variant >> 14) % 997) / 997.0
+	near_sq = pow(float(config.get("near", 30.0)), 2.0)
+	pace = 0.84 + 0.34 * float((variant >> 7) % 1031) / 1031.0
+	check_every = float(config.get("check_phone", 0.0)) * (0.87 + 0.41 * style)
+
+
+## Undo only our last pass, before Figure writes this frame's walk, flinch or action.
+func clear(loose: bool) -> void:
+	if applied:
+		if not loose:
+			for i in bones.size():
+				if is_instance_valid(bones[i]):
+					bones[i].rotation = base[i]
+		applied = false
+	if loose:
+		_hide_phone()
+
+
+func _hide_phone() -> void:
+	checking = 0.0
+	if is_instance_valid(phone):
+		phone.visible = false
+
+
+func attend(other: Node3D, answering: bool) -> void:
+	listener = other
+	speaking = answering
+	reply_at = Time.get_ticks_msec()
+
+
+func _pulse(t: float, rise: float, hold: float, fall: float) -> float:
+	return smoothstep(0.0, rise, t) * (1.0 - smoothstep(rise + hold, rise + hold + fall, t))
+
+
+func draw(f: Node3D, delta: float, flinching: bool) -> void:
+	var pose: String = f.pose
+	if bones.is_empty() or not f.is_inside_tree() or flinching or f.under != "" or is_instance_valid(f.held) or not f.lost.is_empty() or f.pulped or (pose != "" and pose != "talk" and pose != "sit" and pose != "lean" and pose != "phone"):
+		_hide_phone()
+		return
+	var camera := f.get_viewport().get_camera_3d()
+	var distance := camera.global_position.distance_squared_to(f.global_position) if camera != null else 0.0
+	if distance >= near_sq or f.global_basis.y.normalized().y < 0.95:
+		_hide_phone()
+		return
+	# The host clock is already shared for trains. No timers, world queries or new messages.
+	var main := f.get_tree().current_scene
+	var clock: Node = main.get("trains") if main != null else null
+	var now := float(clock.now()) if clock != null and clock.clock_known() else Time.get_ticks_msec() * 0.001
+	var weight := 1.0 - smoothstep(0.64 * near_sq, near_sq, distance)
+	sample(f, delta, now, weight)
+
+
+func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
+	for i in bones.size():
+		if not is_instance_valid(bones[i]):
+			_hide_phone()
+			return
+		base[i] = bones[i].rotation
+	applied = true
+	var pose: String = f.pose
+	var t := now + offset
+	var step := smoothstep(0.08, 1.45, float(f.speed))
+	var run := smoothstep(2.0, 4.8, float(f.speed))
+	var stride := sin(float(f._phase)) * step
+	var breath := sin(t * (1.35 + style * 0.48))
+	var shift := sin(t * 0.83 + 0.6 * sin(t * 0.49))
+	# Look, hold, let the shoulders catch up. The return glance is shorter.
+	var cycle := 10.8 + 4.2 * style
+	var beat := fposmod(t, cycle)
+	var look_time := 0.85 + 0.34 * sin(1.71 * floorf(t / cycle) + offset)
+	var side := 1.0 if sin(floorf(t / cycle) * 2.19 + offset) > 0.0 else -1.0
+	var glance := side * (_pulse(beat, 0.38 * pace, look_time, 0.64 * pace) - 0.68 * _pulse(beat - 5.7, 0.28, 0.40, 0.52))
+	var notice := glance * (1.0 - 0.54 * step) * (1.0 - run)
+	var pitch := 0.012 * breath
+	var yaw := -stride * (0.085 + 0.045 * style)
+	var roll := 0.018 * shift * (1.0 - step) + 0.02 * step * cos(float(f._phase))
+	var head := Vector3(0.018 * shift, -0.72 * yaw, -0.50 * roll)
+	var l := base[2]
+	var le := base[3]
+	var r := base[4]
+	var re := base[5]
+	var elapsed := (Time.get_ticks_msec() - reply_at) * 0.001
+	var replying := elapsed < 3.6 and is_instance_valid(listener) and listener.is_inside_tree() and pose != "phone"
+	if replying:
+		var look := f.to_local(listener.global_position)
+		var face := clampf(atan2(look.x, look.z), -0.8, 0.8) if look.x * look.x + look.z * look.z > 0.04 else 0.0
+		var focus := _pulse(elapsed, 0.22, 2.88, 0.5) * (1.0 - run)
+		var nod := _pulse(elapsed - (0.18 if speaking else 0.93), 0.18, 0.035, 0.28)
+		head = Vector3(nod * 0.12, face * focus, 0.035 * shift * focus)
+		if speaking:
+			var beat_hand := _pulse(elapsed - 0.22, 0.34, 0.55, 0.55) * (1.0 - step)
+			r = r.lerp(Vector3(-0.53, 0.28, -0.13), beat_hand)
+			re = re.lerp(Vector3(-1.12, 0.0, 0.0), beat_hand)
+	elif pose == "talk":
+		# One quick nod, a pause, then an open-hand beat. Different phases for each listener.
+		var phrase := fposmod(t * pace, 4.7 + style)
+		var nod := _pulse(phrase, 0.17, 0.03, 0.24) + 0.48 * _pulse(phrase - 0.54, 0.14, 0.01, 0.22)
+		var say := _pulse(phrase - 1.7, 0.30, 0.16, 0.42)
+		head += Vector3(0.135 * nod, 0.08 * shift, -0.055 * say * (1.0 if style > 0.5 else -1.0))
+		r += Vector3(-0.26 * say, 0.16 * say, -0.10 * say)
+		re.x += 0.35 * say + 0.15 * shift
+		yaw += 0.065 * say
+	elif pose == "phone":
+		head += Vector3(0.065 + 0.025 * breath, -0.08, 0.09)
+	else:
+		yaw += 0.11 * notice
+		head += Vector3(0.06 * absf(notice), 0.51 * notice, 0.048 * notice)
+		if pose == "sit":
+			pitch += 0.09 + 0.035 * shift
+			l.x -= 0.22
+			r.x -= 0.19
+			le.x -= 0.99 + 0.08 * shift
+			re.x -= 1.08 - 0.05 * shift
+		elif pose == "":
+			pitch += 0.012 * step + 0.11 * run
+			var rest := 1.0 - step
+			l.z += 0.052 + 0.02 * shift
+			r.z -= 0.052 - 0.02 * shift
+			le.x -= (0.17 + 0.07 * style) * rest + 0.36 * run
+			re.x -= (0.22 - 0.05 * style) * rest + 0.36 * run
+			l.x += 0.055 * rest - 0.075 * stride * style
+			r.x += 0.042 * rest + 0.075 * stride * (1.0 - style)
+	# Only people already sitting or leaning during an errand check a screen. The player
+	# keeps control of both hands. The handset is a visual, never an inventory item.
+	if not replying and check_every > 6.0 and (pose == "sit" or pose == "lean") and f.get_parent().is_in_group("npcs") and step < 0.12:
+		var window := _pulse(fposmod(t, check_every), 0.65, 3.0, 0.62)
+		checking = move_toward(checking, window, delta * 2.4)
+	else:
+		checking = 0.0
+	var check := checking * weight
+	if check > 0.01:
+		r = r.lerp(Vector3(-0.74, 0.30, 0.04), checking)
+		re = re.lerp(Vector3(-1.46 + 0.035 * shift, 0.09, 0.0), checking)
+		head = head.lerp(Vector3(0.49 + 0.022 * breath, -0.22, 0.025), checking)
+		yaw *= 1.0 - checking
+	if check > 0.44:
+		if not is_instance_valid(phone):
+			_make_phone(f.hand())
+		phone.visible = true
+	elif is_instance_valid(phone):
+		phone.visible = false
+	bones[0].rotation = base[0] + Vector3(pitch, yaw, roll) * weight
+	bones[1].rotation = base[1] + head * weight
+	bones[2].rotation = base[2].lerp(l, weight)
+	bones[3].rotation = base[3].lerp(le, weight)
+	bones[4].rotation = base[4].lerp(r, weight)
+	bones[5].rotation = base[5].lerp(re, weight)
+
+
+## Shared geometry, made only for an actual gesture, with no lights, shadows or physics.
+func _make_phone(palm: Vector3) -> void:
+	if case_mesh == null:
+		case_mesh = _box(Vector3(0.083, 0.16, 0.014), Color("202833"))
+		screen_mesh = _box(Vector3(0.072, 0.136, 0.002), Color("77b6cb"))
+	phone = MeshInstance3D.new()
+	phone.mesh = case_mesh
+	phone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	phone.position = palm + Vector3(0.015, -0.070, -0.030)
+	phone.rotation.x = 2.62
+	var screen := MeshInstance3D.new()
+	screen.mesh = screen_mesh
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	screen.position.z = -0.008
+	phone.add_child(screen)
+	bones[5].add_child(phone)
+
+
+func _box(size: Vector3, color: Color) -> BoxMesh:
+	var box := BoxMesh.new()
+	box.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	box.material = mat
+	return box

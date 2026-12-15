@@ -222,6 +222,16 @@ func said(path: NodePath, answer: Dictionary) -> void:
 	_box_name.text = str(answer.get("name", ""))
 	_box_text.text = str(answer.get("text", ""))
 	_box.show()
+	# The answer already goes to the person asking. Acknowledge them on that screen
+	# without changing either character's path, or sending a second network message.
+	var person := get_node_or_null(path) as Node3D
+	var main := get_tree().current_scene
+	var me: Node3D = main.local_player() if main != null and main.has_method("local_player") else null
+	if person != null and me != null and not bool(answer.get("declined", false)):
+		for body in [person, me]:
+			var fig: Node = body.get("figure")
+			if is_instance_valid(fig) and fig.get("motion") != null:
+				fig.motion.attend(me if body == person else person, body == person)
 
 
 ## What `body` says to `peer`, worked out here (the host).
