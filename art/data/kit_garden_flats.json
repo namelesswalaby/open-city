@@ -1,0 +1,76 @@
+{
+  "model": "kit_garden_flats",
+  "file": "mods/base/models/kit_garden_flats.glb",
+  "bytes": 647860,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.11,
+  "triangles": 11844,
+  "size_m": [
+    72.84,
+    14.08,
+    13.72
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "roof",
+    "shutter",
+    "terrazzo",
+    "trim"
+  ],
+  "notes": "Midwest kit three-storey red-brick walk-up garden apartment block (72.00 x 14.00 m overall footprint including front and rear stoops; eaves 9.54 m, hipped roof ridge 12.10 m). Four walk-up stair entries spaced at exact 18.00 m intervals (x = -27, -9, +9, +27 m) with 3-step stoops, Colonial-Revival white `trim` pediment hoods, open walk-in front and rear doors (1.25 x 2.25 m, swung-in `door` leaves), stacked stairwell windows, shuttered apartment windows, and four walkable straight-through terrazzo stair halls with mailbox banks and interior stairs. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_garden_flats",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 10536,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "brick",
+        "terrazzo",
+        "plaster",
+        "door",
+        "concrete",
+        "trim",
+        "roof",
+        "brass",
+        "oak",
+        "glass",
+        "shutter",
+        "brick_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1308,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
