@@ -1,0 +1,66 @@
+{
+  "model": "kit_bandstand",
+  "file": "mods/base/models/kit_bandstand.glb",
+  "bytes": 198468,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.08,
+  "triangles": 3596,
+  "size_m": [
+    9.302,
+    10.091,
+    8.25
+  ],
+  "roles": [
+    "brass",
+    "dark",
+    "deck",
+    "lamp",
+    "roof",
+    "roof_dark",
+    "stone",
+    "stone_cap",
+    "trim",
+    "trim_shadow"
+  ],
+  "notes": "Midwest kit octagonal park bandstand gazebo (8.00 m across flat-to-flat, 9.8 m roof eave span, brass finial 7.85 m). Raised 0.90 m limestone base drum and stained-oak stage floor reached by five walkable front steps (+Z) with newel posts, eight slim white turned posts and Victorian spindle balustrade closing 7 of 8 sides, central hanging brass globe lamp, and a sweeping bell-cast eight-sided verdigris roof aligned cleanly to the posts. Front stairs face +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bandstand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2962,
+      "roles": [
+        "stone",
+        "stone_cap",
+        "deck",
+        "trim",
+        "trim_shadow",
+        "brass",
+        "lamp",
+        "roof",
+        "roof_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 634,
+      "roles": [
+        "trim"
+      ]
+    }
+  ]
+}
