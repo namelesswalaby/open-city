@@ -1,9 +1,9 @@
-Written 2026-12-14 22:55 by `tools/manage.py` from `origin/main` (356ae96), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 22:57 by `tools/manage.py` from `origin/main` (f5d4711), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-14 22:55
-- **Mac idle 62 min with an item it may take** (`arrive` is red) · since 21:53 · Claudia's · fallback: said to walaby under Needs walaby · at 23:53
+ROUNDS: 3 at 2026-12-14 22:57
+- **Mac idle 64 min with an item it may take** (`arrive` is red) · since 21:53 · Claudia's · fallback: said to walaby under Needs walaby · at 23:53
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -50,7 +50,7 @@ ROUNDS: 3 at 2026-12-14 22:55
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
-- **531. The person card stays on the wrong pedestrian** (walaby, 2026-12-14) — On pressing I he sees too little and the card stays with the previous person. Rework the existing card to follow whoever is in view, clear stale replies and give useful detail without crowding the screen. Check the keyboard, pad, guest and cost. See also 435 and 440.
+- **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Show numbers including health. Clear stale replies. Test switching without a second tap, empty space, the lock, keyboard, pad and guest before the normal update. Supersedes item 440's tap to pin.
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
 - **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.
 - **525. After work, Living Street 0.2** (2026-12-14) — Walaby found a pair in the capital. They talked to him, got separated and caught up. Preserve that sequence when checking companions. [One downtown sample](staging/chatgpt/capital_friends.md) shows why it took a while to spot them. No crowd change requested. Which lines were heard and the rain comparison remain unconfirmed.
@@ -65,12 +65,12 @@ ROUNDS: 3 at 2026-12-14 22:55
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3964 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7469 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3966 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7471 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 62 min** · idle since 21:52 (its last session ended)
+- **Mac**: **idle 64 min** · idle since 21:52 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep
 
@@ -167,22 +167,22 @@ ROUNDS: 3 at 2026-12-14 22:55
 
 - Weekly, all models: about 43.0% used (last reading 2026-12-14 21:52); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 13.4% ($8.86); rate 1.112% a dollar, measured from 21 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 43.0% of the week spent at 28.5% of it gone; at this pace the week ends at 77%.
-- Pace, Fable: 0.0% of the week spent at 28.5% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 43.0% of the week spent at 28.6% of it gone; at this pace the week ends at 77%.
+- Pace, Fable: 0.0% of the week spent at 28.6% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 21:52", "rate": 1.1123, "share": 11.82, "source": "measured from 21 readings", "spent": 13.41, "start_week": 29.59, "usd_today": 8.86, "week": 43.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:54)
+## Process (today since 00:00, measured to the newest commit, 22:55)
 
-- **Mac**: 191 min idle with an item it may take in the queue, of 1375 min watched (longest 103 min, from 09:09); 1065 min idle in all
+- **Mac**: 192 min idle with an item it may take in the queue, of 1376 min watched (longest 103 min, from 09:09); 1066 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 678 min unclaimed, **678 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 679 min unclaimed, **679 min of them next for a free slot**
 - Mac 511. `cost_tour` is red (slot 2): queued 15:40, taken 20:33, 292 min unclaimed, **290 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
-- Mac 512. `arrive` is red (slot 1): queued 15:40, still waiting, 433 min unclaimed, **62 min of them next for a free slot**
+- Mac 512. `arrive` is red (slot 1): queued 15:40, still waiting, 435 min unclaimed, **63 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
 
 Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
