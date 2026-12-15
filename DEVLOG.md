@@ -69836,6 +69836,30 @@ Item 517's fourth block (walaby: "yeah go ahead"): the drawing's "smaller one so
 - No benches round it; nobody plays there: nothing in the game puts on a concert.
 - With this, the flats' four blocks that are not houses all stand. Left of item 517: the lots east of Second Street that the railroad cuts, which need a design.
 
+## Windows 349 (2026-12-15 07:56): Oxgate's highway strip begins: the tire shop at Rail Street
+
+*Written by Claude, on the PC.*
+
+walaby this morning, after the flats' last four blocks: "Yes, start Crossroads". Detail drawing 6 (`tools/plan_oxgate_crossroads.py`, signed off) lines the highway (col_-4_2, x -6450) with a strip from Rail Street to Maple Street: nine rows, one business each side, each on its own pad, its forecourt to the highway. The rows are the game's squares (west of the highway square -65, east -64), so each pad is a block. The squares were open country.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`, new: it reads the drawing's `STRIP` and writes one pad a block, `BUILT` raising them one at a time as the flats' tool does. Each business is Gemini's model for it (`staging/gemini/models.md`), turned to face the highway, its front the drawing's forecourt back from the drawing's highway edge (the highway at its planned 40 m; it is two lanes on the map, so each forecourt is 9 m deeper until it is widened); the pad's asphalt from 6 m behind the building to the highway. Its check: the building in its lot, facing the highway, the drawing's size and forecourt, the pad from behind it to the highway. With the model's depth set 2 m off the drawing's it fails.
+- The first pad, `mods/base/blocks/oxgate_strip_1w.tscn`: `kit_tire_shop` (24 by 18 m, two bays and a walk-in reception) on the west side between Rail and Station Streets.
+- `tools/make_region.py` takes the strip's cells; `region.json` rebuilt, its cell at [-65, 76] the one line changed.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (1 of 2 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows349/`): from above, the pad and the shop beside the highway with the game's side streets round it; from the highway, the shop's front square on, its two bays and reception facing the forecourt.
+
+**Not verified, and what it leaves out**
+
+- No driveway is cut in the kerb: a car crosses the pavement to reach the forecourt. The drawing's shared driveways (`driveways()`), its back street and the highway's widening to four lanes are not on the map.
+- The sign band is blank; no cars stand in the bays.
+- Nobody has driven in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on checking interactions, “part of the test should be seeing how it works with the other sytem”.
 - 2026-12-15, walaby redirecting the main chat (544), “how about instead you work on the branches” and “Show me the revised dam design before any build”.

@@ -65,6 +65,8 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 ## Queue for the PC (Claude), in order
 
+550. [opus medium] (walaby, 2026-12-15: "Yes, start Crossroads") **Oxgate's highway strip, a pad at a time** — PC map lane. `tools/make_oxgate_crossroads.py`, one pad a block, `BUILT` one higher each, Gemini's model for each business. Built: the tire shop (Windows 349). Next: the medical supply across the highway, then row by row south. Each: `OXGATE_STRIP`, `PLAN_CROSSROADS`, the load check, a picture.
+
 **Overnight, 14 December.** Claude in the desktop app on the Windows PC, Opus medium, up to eight hours from starting within available quota. Pull between jobs. Take the red map jobs first. Compare each with the latest sweep, DEVLOG and `staging/claude_ag/claims.md` before editing. The old map claims marked left are handoffs. If resolved, record the evidence and move on. One place at a time. State what is missing before any picture is offered for approval. Keep the live checkout clean between jobs. If a game is open, respect the running-copy rule and use the time for the offline checks or 516. Skip manual jobs, release work and Fable. If blocked, leave the evidence and take the next independent job. Keep 515's stop rule within 515.
 
 548. [sonnet medium] (red) **`tighten`, north approach to Walaby’s** — PC map lane. See `staging/chatgpt/walabys_working_stop.md`, Godot result at (768, 5158). Check the proposed z 5150 join against the existing hardstanding at x 765. Change only this road if driving, ground contact and the turn remain continuous. Require zero `walabys_entry` overlaps with the deliberate block failure intact. Log the remaining faults separately.
