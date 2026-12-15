@@ -1,0 +1,87 @@
+{
+  "model": "oxgate_hospital",
+  "file": "mods/base/models/oxgate_hospital.glb",
+  "bytes": 488832,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.14,
+  "triangles": 8808,
+  "size_m": [
+    160.38,
+    68.38,
+    26.05
+  ],
+  "roles": [
+    "carpet",
+    "chair",
+    "cobalt",
+    "concrete",
+    "door",
+    "foliage",
+    "glass",
+    "heli_mark",
+    "heli_pad",
+    "lamp_cool",
+    "lamp_warm",
+    "mullion",
+    "plaster",
+    "precast",
+    "precast_dark",
+    "roof",
+    "sign_panel",
+    "steel",
+    "terrazzo",
+    "walnut"
+  ],
+  "notes": "Oxgate Medical Campus Main Regional Hospital (`oxgate_hospital`, exact 160.00 x 68.00 m `hospital` footprint from `tools/plan_oxgate_crossroads.py`; two-storey 9.40 m podium + five-storey 22.80 m central inpatient tower + rooftop mechanical penthouse & marked 18 m helipad at 24.40 m; level 4 cm floor). Pale limestone precast & cobalt accent bands with continuous 5-storey ribbon windows and two blank `sign_panel` boards (32.00 x 1.85 m crowning tower frieze, 18.00 x 1.05 m South visitor canopy). Sheltered 7.50 m deep x 4.40 m tall drive-under South Visitor Porte-Cochere strictly inside 160 x 68 m (6.60 m clear lane, verified with Borg 220). Open level entrances: twin 3.20 x 2.75 m South visitor portals (-6.0, +6.0), open 2.80 x 2.65 m North (Station St) and open 2.60 x 2.55 m East (Hospital Wing) doors. Walkable 52 x 58 m Grand Public Lobby with 12 m walnut Visitor Desk, West Gift Shop/Cafe, 4 lounge islands, planters, and 6-car shut elevator bank; upper 4 storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_hospital",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7824,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "precast",
+        "glass",
+        "mullion",
+        "door",
+        "cobalt",
+        "sign_panel",
+        "lamp_warm",
+        "plaster",
+        "roof",
+        "precast_dark",
+        "steel",
+        "heli_pad",
+        "heli_mark",
+        "walnut",
+        "carpet",
+        "chair",
+        "foliage",
+        "lamp_cool"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 984,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
