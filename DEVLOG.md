@@ -69708,6 +69708,28 @@ Found while reading `landsolid`'s place at the quarry's siding (item 543). `art/
 
 - Nobody has walked up the steps.
 
+## Windows 344 (2026-12-15 07:38): The quarry siding gets level ground under it; `landsolid` is down to one place
+
+*Written by Claude, on the PC.*
+
+Item 543's place at the quarry's siding (`quarry_crusher`, 8 m2, "0.54 m under") was the track's north end, 27 m from the loading bank's middle: the bank and its 60 m of track were written with `pad = false`, so the land kept its fall under them and the sleepers stood 0.54 m over it.
+
+**What changed**
+
+- `tools/make_quarry_works.py`: the loading bank is written with a pad (the level patch the quarry's buildings get). `quarry_crusher.tscn` rewritten by it: its one line `metadata/pad = false` gone.
+
+**Verified**
+
+- The only other copy running was a teammate's in another folder. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `landsolid`: `FAIL (1 places, 8 m2 not solid)`, from 2 places and 16 m2. Through this morning: 9 places and 704 m2 to 1 and 8.
+- `QUARRY_GROUND: PASS`; `SECTION stanehollow: PASS (4 owed)`.
+- One picture at the ground south-east of the siding (`pictures/windows344/siding_north.png`): the crusher, the wagons and the bank on level ground; from there the track's end is too small to show a few centimetres.
+
+**Not verified**
+
+- The wagons were not driven along the siding.
+- **The last place, left as it is**: `quarry_bench`'s conveyor foot, `quarry_roller_003` (a return idler, a 0.2 m drum 1.3 m up, `art/data/belt_roller.json`: "No solid shape: it turns"). `landsolid` reads its top as a floor. A person walks through it at head height; giving every idler a solid that turns with it is a choice about the machines, not a ground fault, so it waits.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.

@@ -50,7 +50,6 @@ metadata/height = 17.0
 
 [node name="LoadingBank" parent="Siding" instance=ExtResource("bank")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, 0.0)
-metadata/pad = false
 
 [node name="Wagon1" parent="Siding" instance=ExtResource("wagon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, 0.0)

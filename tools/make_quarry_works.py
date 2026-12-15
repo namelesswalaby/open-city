@@ -291,7 +291,7 @@ def main():
           [("crusher", "quarry_crusher"), ("bank", "loading_bank"), ("wagon", "stone_wagon"), ("fence", "quarry_fence"),
            ("jaw", "crusher_jaw"), ("flywheel", "crusher_flywheel"), ("roller", "belt_roller")],
           [("Crusher", "crusher", ID, CRUSHER, 17.0)],
-          [("Siding", "LoadingBank", "bank", ID, CRUSHER, False)]
+          [("Siding", "LoadingBank", "bank", ID, CRUSHER, True)]      # a pad under it: the land falls 0.54 m at the track's north end (landsolid, Windows 344)
           + [("Siding", "Wagon%d" % (i + 1), "wagon", ID, at, False) for i, at in enumerate(WAGONS)]
           + [("Fence", n, r, xf, at, False) for n, r, xf, at in west_fence()],
           CRUSHER_THINGS,
