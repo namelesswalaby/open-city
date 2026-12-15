@@ -1,0 +1,75 @@
+{
+  "model": "oxgate_implement_dealer",
+  "file": "mods/base/models/oxgate_implement_dealer.glb",
+  "bytes": 78352,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 1260,
+  "size_m": [
+    33.42,
+    25.42,
+    8.425
+  ],
+  "roles": [
+    "ag_green",
+    "ag_yellow",
+    "concrete",
+    "concrete_light",
+    "door",
+    "glass",
+    "lamp_cool",
+    "lamp_warm",
+    "plaster",
+    "sign_panel",
+    "steel_cream",
+    "steel_dark",
+    "steel_roof",
+    "wood_oak"
+  ],
+  "notes": "Midwest Edge Landmark: Oxgate Farm Implement Dealer (`oxgate_implement_dealer`, 30.00 x 20.00 m steel agricultural equipment shed; overall 33.12 x 25.12 x 8.18 m including front-East concrete gravel-yard display kerb and roof-edge steel truss sign frame; zero on ground at shed middle, foundations to -0.25 m for gravel at any angle; no machinery). Two tall open service doors (x = -9.0 & -1.5, each 4.80 x 4.60 m, Borg 220 & tractor clear at 0.00 and +/-0.10 m, both exits OK), glazed SE showroom corner (open 2.20 x 2.50 m door, parts counter, 1.40 x 2.30 m shop passage), and an elevated 14.80 x 1.32 m blank `sign_panel` on open steel roof-edge struts. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_implement_dealer",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "concrete",
+        "concrete_light",
+        "steel_cream",
+        "ag_green",
+        "door",
+        "ag_yellow",
+        "glass",
+        "steel_roof",
+        "steel_dark",
+        "sign_panel",
+        "plaster",
+        "wood_oak",
+        "lamp_cool",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "steel_cream"
+      ]
+    }
+  ]
+}
