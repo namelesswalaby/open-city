@@ -12,6 +12,8 @@ walaby, 2026-12-14, after being told "tell Gemini to read its pack" with no word
 
 Antigravity is not on Paul (walaby, 2026-12-14), so there is no second Gemini there.
 
+**The chat walaby talks to** was Claude until the evening of 2026-12-14, when he moved it to ChatGPT (6.3 Astra): "ok im gonna move the main chat over to 6.3 astra". The handover is in `NOW.md` under "Back to Claudia". Whether that chat also writes his decisions into the repository, as Claude did, is his to say; until he does, the table above stands as written.
+
 ## How word gets to each one
 
 Nobody is woken and nothing relays (`CLAUDE.md`, "How the work runs": no lead that has to be woken, no bridge between chats, no timers). So:
