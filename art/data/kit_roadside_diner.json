@@ -1,0 +1,86 @@
+{
+  "model": "kit_roadside_diner",
+  "file": "mods/base/models/kit_roadside_diner.glb",
+  "bytes": 190852,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.21,
+  "triangles": 3276,
+  "size_m": [
+    9.13,
+    18.14,
+    5.175
+  ],
+  "roles": [
+    "booth_red",
+    "chrome",
+    "concrete",
+    "counter_base",
+    "counter_top",
+    "dark",
+    "door",
+    "enamel",
+    "glass",
+    "lamp_diner",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "stripe",
+    "table_top",
+    "teal",
+    "tile",
+    "tile_accent"
+  ],
+  "notes": "Midwest kit streamlined highway roadside diner (`kit_roadside_diner`, exact 9.00 x 18.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 4.55 m, monitor 5.10 m; zero forecourt/road geometry). Brushed stainless & cream enamel with crimson/teal stripes, recessed front porch inside footprint with open 1.50 x 2.30 m front door, blank sign fascia (`sign_panel`, 7.60 x 0.84 m), wrap-around corner dining windows, walkable tiled dining room with 4 West window booths, front-East corner booth, East Formica lunch counter with 8 chrome stools, pie case & coffee urns, a 2.70+ m clear main aisle straight through to the rear service corridor and open 1.15 x 2.15 m rear door. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_roadside_diner",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1992,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_accent",
+        "enamel",
+        "glass",
+        "chrome",
+        "door",
+        "steel",
+        "steel_dark",
+        "stripe",
+        "teal",
+        "lamp_diner",
+        "sign_panel",
+        "roof",
+        "table_top",
+        "booth_red",
+        "counter_base",
+        "counter_top",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1284,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
