@@ -68779,6 +68779,17 @@ Item 529. The existing `--host --ridestride --seed=17` ran with the animation fi
 
 Item 531. Walaby specified the new controls, asked for numerical details and lifted the stage lock for this change. The card starts off. A tap enables following the crosshair, a hold locks a person, and another tap closes it. Keep the host's account of what the player saw. No change shipped in this note.
 
+## Person card (2026-12-14 23:05) — Follow the crosshair and hold to lock
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 531, with walaby's stage-lock exception. Tap I or click the left stick to follow the crosshair. Hold for 0.35 s to lock the person in view. Another tap or Escape closes either mode. Empty space leaves a short prompt. The card gives current and maximum health, a health bar, speed, activity and distance alongside the name, job, medical record and personally witnessed events. The host supplies the numbers about the person. Private character scores stay hidden. The hints and controls explain both gestures.
+
+**Checked.** [Playtest steps, commands and results](staging/chatgpt/person_card_switch.md). The load check counted 311 fixed and 77 roaming. The host alone and a local host and guest passed the card checks, including numeric details, a switch without another tap on the host, holding to lock and closing. The guest got the card in 0.05 s. Disabling the binding deliberately failed three verdicts. Text size passed. A separate check hid a wrong person's reply, showed a health change to 47, cleared the details on sky and picked the walker back up. With 61 NPCs, 300 lookups averaged 21.05 microseconds in one stationary view. This excludes drawing and the network.
+
+**Still to try.** All checks were headless on one machine. Check the screen in the capital with people crossing and at larger text sizes. A physical controller and play across two machines remain untested.
+
+**Backlog.** The guest logged a transform error at `core/radio.gd:535` after reporting its card results. Check the outside car radio when a guest leaves. This change leaves radio code alone. The other locked work stays parked.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the person card (531), "pressing I should bring up a panel that shows me NPC data.  it should show me whoever im looking at.  then maybe holding I locks the panel on that person, and pressing it again closes it.  but otherwise when it is toggled into view it should show me whoever my crosshair is on". On the details, "Show detailed numbers such as health as well". On the stage lock, "Yes, lift the lock for 531 and push the tested HUD to main".
 - 2026-12-14, walaby on the person card (531), "can we also rework the hud a bit, right now I have to press I to get stats on someone and its minimal and it doesnt change to a different npc when you move on."

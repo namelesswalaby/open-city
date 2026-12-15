@@ -30,7 +30,7 @@ extends Node
 ## person's name, what they do, and the deeds that player was there to see, newest first.
 ## Their character is never in it. Their medical history is (item 434: wounds, scars, parts lost,
 ## times downed; core/body_health.gd, kept in the cast record as "history" and put back with them),
-## as "medical" lines. core/person_card.gd shows it while a button is held.
+## as "medical" lines. core/person_card.gd follows the crosshair or stays on a locked person.
 ##
 ## The words are data: mods/base/people/deeds.json.
 ## Events (host): person_remembered {who}, person_moved_in {who, cell, slot, after}.
@@ -586,6 +586,32 @@ func told(path: NodePath, card: Dictionary) -> void:
 	Hooks.emit("person_card", {"path": path, "card": card})
 
 
+## The state the player can see, in words. Ask only for the person being inspected.
+func _activity(body: Node, pace: float) -> String:
+	if body.dead:
+		return ""
+	if body.get("downed"):
+		return "Down"
+	if body.get("limp"):
+		return "On the ground"
+	if body.get("sitting"):
+		return "Sitting"
+	if body.get("aboard"):
+		return "Riding"
+	if body.get("pose") == "talk":
+		return "Talking"
+	if body.get("pose") == "phone":
+		return "On a call"
+	if body.get("pose") == "lean":
+		return "Leaning"
+	if body.get("sheltered") and float(body.get("sheltered")) > 0.0 and pace < 0.25:
+		return "Sheltering"
+	var doing := "Standing" if pace < 0.25 else ("Running" if pace >= 2.5 else "Walking")
+	if body.get("party") and body.has_method("_party_near") and body._party_near() != null:
+		doing += " together"
+	return doing
+
+
 ## What `peer` is told about somebody: their name, what they do, and what that player was
 ## there to see, newest first. Nothing of their character.
 func card_for(body: Node, peer: int) -> Dictionary:
@@ -594,6 +620,13 @@ func card_for(body: Node, peer: int) -> Dictionary:
 	var def: Dictionary = Mods.defs.get(str(body.get("def_id")), {}) if body.get("def_id") != null else {}
 	var d := People.describe(who, str(def.get("job", "")))
 	var card := {"who": who, "name": d["name"], "job": d["job"], "dead": bool(body.dead), "lines": []}
+	var velocity: Vector3 = body.linear_velocity if body is RigidBody3D else Vector3.ZERO
+	var pace := Vector2(velocity.x, velocity.z).length()
+	card["speed"] = snappedf(pace, 0.1)
+	card["activity"] = _activity(body, pace)
+	if body.get("full_health") != null and body.get("health") != null:
+		card["health"] = maxi(0, ceili(float(body.health)))
+		card["full_health"] = ceili(float(body.full_health))
 	var b: Variant = body.get("body")
 	card["medical"] = BodyHealth.history_lines(b.get("history") if b is Dictionary else cast.get(who, {}).get("history"))
 	if cast.has(who):

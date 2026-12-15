@@ -3,6 +3,6 @@
   "order": 25,
   "times": 3,
   "seconds": 6,
-  "text": "[I]  hold: who is that",
-  "pad": "{l3}  hold: who is that"
+  "text": "[I]  Tap to inspect or close · Hold to lock",
+  "pad": "{l3}  Tap to inspect or close · Hold to lock"
 }

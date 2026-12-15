@@ -188,7 +188,7 @@
       { "what": "move", "keys": "[W] [A] [S] [D]", "pad": "{ls}", "actions": ["move_fwd", "move_left", "move_back", "move_right"] },
       { "what": "look", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
       { "what": "run", "keys": "[Shift]", "pad": "{x}", "actions": ["sprint"] },
-      { "what": "who is that: hold, looking at someone", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
+      { "what": "Inspect or close · Hold to lock a person", "keys": "[I]", "pad": "{l3}", "actions": ["who"] },
       { "what": "talk to someone near you, facing them (again, or walk off, to stop)", "keys": "[T]", "actions": ["talk"] },
       { "what": "jump, climb", "keys": "[Space]", "pad": "{a}", "actions": ["jump"] },
       { "what": "crouch, dive", "keys": "[Ctrl]", "pad": "{b}", "actions": ["crouch"] },

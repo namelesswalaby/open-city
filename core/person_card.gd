@@ -1,22 +1,9 @@
 extends Control
-## Who is that? While this machine's player, on foot, holds the "who" control, the person
-## in the middle of the view has a card beside the crosshair: their name, what they do,
-## and what this player has been there to see them do or have done to them. Nothing of
-## their character: that is for the player to make out. With the control let go there is
-## nothing on the screen at all.
-##
-## The card is the host's answer (mods/base/scripts/people.gd, ask_about and told): this
-## only picks who is being looked at, asks, and draws what comes back.
-##
-## For script mods and tools, through get_tree().current_scene.person_card:
-##     person_card.target    who is being looked at (their body), or null
-##     person_card.card      the card that is up ({} when none is): {name, job, dead, lines, medical}
-##     person_card.hold      true: as if the control were held (a tool has no fingers)
-## With the control not held, somebody in the middle of the view raises the hint flag
-## "looking_at_person" (core/hints.gd; mods/base/hints/who.json says which control shows who
-## they are). A card with nothing seen says so, in people's "unseen" words. Their medical history
-## (item 434: wounds, scars, parts lost, times downed, in body.json's "history" words) is under their
-## job, in the warning colour, and absent when nothing has happened to them.
+## Who is that? Tap to follow the person under the crosshair. A hold locks that
+## person until another tap, Esc, loss, distance, entering a vehicle or death.
+## Only the host supplies health, activity and personally witnessed history.
+## The client measures distance and rejects an answer for a previous occupant.
+## Scripts may set hold to inspect temporarily without changing the input mode.
 
 const Ui := preload("res://core/ui.gd")
 const Hints := preload("res://core/hints.gd")
@@ -29,7 +16,8 @@ const ASK_EVERY := 1.0           # seconds between questions about the same pers
 const OFFSET := Vector2(36, 26)  # from the middle of the screen to the card's corner
 const LOOK_EVERY := 0.25         # seconds between looks for the hint while the control is not held
 const PIN_FAR := 45.0            # a pinned card lets go of somebody this far away
-const TAP := 0.3                 # a press let go within this many seconds is a tap
+const TAP := 0.35                # seconds down to lock the person in view
+const TRACK_EVERY := 0.075      # limit crowd and line-of-sight scans while following
 const UNSEEN := "You have not seen them do anything."      # (if the people script's words have no "unseen")
 
 var main: Node
@@ -37,7 +25,16 @@ var target: Node3D
 var card: Dictionary = {}
 var hold := false
 var fault := ""                  # tools/card.gd --card-break only: "key" hears no key or button, "wide" looks 40 degrees aside
-var pinned: Node3D               # a tap on the control pins the card to the person looked at (item 440)
+var following := false
+var pinned: Node3D
+var _locked_press := false
+var _state: Label
+var _distance: Label
+var _activity: Label
+var _numbers: Label
+var _health: Ui.Bar
+var _empty: PanelContainer
+var _range_at := -INF
 var unpinned_why := ""           # why the last pin let go: tap, esc, far, vehicle, dead, gone (for tools)
 var _down_at := -1.0             # when the control went down, seconds; -1 while it is up
 var _look_left := 0.0
@@ -55,7 +52,7 @@ func setup(m: Node) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	main.hud.add_child(self)
-	_panel = Ui.panel(12, 8)
+	_panel = Ui.panel(14, 10, Color(0.045, 0.06, 0.085, 0.88))
 	_panel.name = "Card"
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
@@ -63,10 +60,28 @@ func setup(m: Node) -> void:
 	rows.add_theme_constant_override("separation", 1)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(rows)
-	_name = Ui.label("", Ui.SIZE, Ui.TEXT)
+	var title := HBoxContainer.new()
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(title)
+	_state = Ui.label("", Ui.SMALL, Ui.GOLD)
+	_state.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_child(_state)
+	_distance = Ui.label("", Ui.SMALL, Ui.TEXT)
+	title.add_child(_distance)
+	_name = Ui.label("", Ui.BIG, Ui.TEXT)
 	rows.add_child(_name)
 	_job = Ui.label("", Ui.SMALL, Ui.DIM)
 	rows.add_child(_job)
+	_activity = Ui.label("", Ui.SIZE, Ui.TEXT)
+	rows.add_child(_activity)
+	_health = Ui.Bar.new().setup(222, 5, Color(0.48, 0.85, 0.68))
+	rows.add_child(_health)
+	_numbers = Ui.label("", Ui.SMALL, Ui.TEXT)
+	rows.add_child(_numbers)
+	_empty = Ui.panel(10, 6)
+	_empty.add_child(Ui.label("Inspecting · Look at a person", Ui.SMALL, Ui.TEXT))
+	add_child(_empty)
+	_empty.hide()
 	_lines = VBoxContainer.new()
 	_lines.add_theme_constant_override("separation", 0)
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -75,92 +90,124 @@ func setup(m: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if fault == "key" or main == null or main.get("in_game") != true:
+	if fault == "key" or main == null or main.get("in_game") != true or event.is_echo():
 		return
-	if pinned != null and event.is_action_pressed("ui_cancel") and not event.is_echo():
-		unpin("esc")                 # the card closes before the options open
+	if (following or pinned != null or _down_at >= 0.0) and event.is_action_pressed("ui_cancel"):
+		unpin("esc")
 		get_viewport().set_input_as_handled()
 		return
-	if not InputMap.has_action("who") or event.is_echo():
+	if not InputMap.has_action("who"):
 		return
-	if event.is_action_pressed("who"):
-		_down_at = Time.get_ticks_msec() / 1000.0
+	if event.is_action_pressed("who") and _down_at < 0.0 and not Net.ui_open:
+		_down_at = Time.get_ticks_msec() * 0.001
+		_locked_press = false
 	elif event.is_action_released("who") and _down_at >= 0.0:
-		var was := Time.get_ticks_msec() / 1000.0 - _down_at
+		if not _locked_press:
+			if Time.get_ticks_msec() * 0.001 - _down_at >= TAP:
+				_lock()
+			else:
+				tap()
 		_down_at = -1.0
-		if was <= TAP:
-			tap()
 
 
-## A tap: pin the card to the person looked at (switching from another), or let go when it is nobody.
 func tap() -> void:
+	if following or pinned != null:
+		unpin("tap")
+	else:
+		following = true
+		_look_left = 0.0
+		unpinned_why = ""
+
+
+func _lock() -> void:
+	_locked_press = true
 	var me: Node3D = main.local_player()
 	if me == null or me.get("vehicle") != null or bool(me.get("dead")):
 		return
-	var hit: Node3D = _looked_at(me)
-	if hit == null or is_same(hit, pinned):
-		unpin("tap")
-		return
-	pinned = hit
-	unpinned_why = ""
+	following = true
+	if pinned == null:
+		pinned = _looked_at(me)
 	_look_left = 0.0
+	unpinned_why = ""
 
 
 func unpin(why: String) -> void:
-	if pinned != null:
-		unpinned_why = why
+	unpinned_why = why
 	pinned = null
+	following = false
+	_down_at = -1.0
+	_look_left = 0.0
+	_put_away()
+	_empty.hide()
 
 
 func _physics_process(delta: float) -> void:
 	var me: Node3D = main.local_player() if main != null and main.get("in_game") == true else null
-	var held: bool = hold or pinned != null or (fault != "key" and InputMap.has_action("who") and Input.is_action_pressed("who"))
-	if pinned != null:
-		if not is_instance_valid(pinned):
-			unpin("gone")
-		elif me != null and me.global_position.distance_to(pinned.global_position) > PIN_FAR:
-			unpin("far")
 	if me == null or me.get("vehicle") != null or bool(me.get("dead")):
-		if pinned != null:
+		if following or _down_at >= 0.0:
 			unpin("vehicle" if me != null and me.get("vehicle") != null else "dead")
 		Hints.flags["looking_at_person"] = false
 		_put_away()
 		return
-	if not held:
+	if pinned != null:
+		if not is_instance_valid(pinned) or pinned.is_queued_for_deletion():
+			unpin("gone")
+		elif me.global_position.distance_to(pinned.global_position) > PIN_FAR:
+			unpin("far")
+	var now := Time.get_ticks_msec() * 0.001
+	if _down_at >= 0.0 and not _locked_press and now - _down_at >= TAP:
+		_lock()
+	_look_left -= delta
+	if not following and not hold:
 		_put_away()
-		# Somebody in the middle of the view: the hint that says how to see who they are.
-		_look_left -= delta
+		_empty.hide()
 		if _look_left <= 0.0:
 			_look_left = LOOK_EVERY
 			Hints.flags["looking_at_person"] = _looked_at(me) != null
 		return
-	target = pinned if pinned != null else _looked_at(me)
-	if target == null:
+	Hints.flags["looking_at_person"] = false
+	if pinned != null:
+		target = pinned
+	elif _look_left <= 0.0 or (target != null and not is_instance_valid(target)):
+		_look_left = TRACK_EVERY
+		target = _looked_at(me)
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		_put_away()
+		_empty.visible = following
+		_place(_empty)
 		return
+	_empty.hide()
 	var people: Node = Hooks.get_node_or_null("base_people")
 	if people == null:
 		_put_away()
 		return
-	var now := Time.get_ticks_msec() / 1000.0
 	if not is_same(target, _asked) or now - _asked_at >= ASK_EVERY:
 		_asked = target
 		_asked_at = now
 		people.ask_about.rpc_id(1, target.get_path())
 	var answer: Dictionary = people.answers.get(str(target.get_path()), {})
-	if answer.is_empty():
+	if answer.is_empty() or int(answer.get("who", -1)) != int(target.get("person")):
 		_panel.hide()
 		card = {}
 		return
 	if answer != card:
+		var history_changed: bool = card.is_empty() or card.get("dead") != answer.get("dead") or card.get("lines") != answer.get("lines") or card.get("medical") != answer.get("medical")
 		card = answer
-		_show()
+		_show(history_changed)
+		_range_at = -INF
+	if now - _range_at >= 0.1:
+		_distance.text = "%.1f m" % me.global_position.distance_to(target.global_position)
+		_range_at = now
+	_state.text = "LOCKED" if pinned != null else "FOLLOWING"
 	_panel.show()
-	_panel.reset_size()
-	# Beside the crosshair; pulled back onto the screen if it would run off it.
-	var room: Vector2 = size - _panel.size - Vector2(Ui.MARGIN, Ui.MARGIN)
-	var at: Vector2 = size * 0.5 + OFFSET
-	_panel.position = Vector2(minf(at.x, room.x), minf(at.y, room.y))
+	_place(_panel)
+
+
+func _place(panel: PanelContainer) -> void:
+	panel.reset_size()
+	var room := size - panel.size - Vector2.ONE * Ui.MARGIN
+	var at := size * 0.5 + OFFSET
+	panel.position = at.min(room).max(Vector2.ZERO)
 
 
 func _put_away() -> void:
@@ -171,11 +218,21 @@ func _put_away() -> void:
 	card = {}
 
 
-func _show() -> void:
+func _show(history_changed: bool = true) -> void:
 	_name.text = str(card.get("name", ""))
 	var job := str(card.get("job", ""))
 	_job.text = job
 	_job.visible = job != ""
+	_activity.text = str(card.get("activity", ""))
+	_activity.visible = _activity.text != ""
+	var hp := int(card.get("health", 0))
+	var full := int(card.get("full_health", 0))
+	_health.visible = full > 0
+	_health.value = clampf(float(hp) / maxf(1.0, full), 0.0, 1.0)
+	_health.colour = Ui.WARN if _health.value < 0.3 else Color(0.48, 0.85, 0.68)
+	_numbers.text = ("Health %d / %d     " % [hp, full] if full > 0 else "") + "Speed %.1f m/s" % float(card.get("speed", 0.0))
+	if not history_changed:
+		return
 	for old in _lines.get_children():
 		_lines.remove_child(old)
 		old.queue_free()
@@ -203,6 +260,8 @@ func _looked_at(me: Node3D) -> Node3D:
 	var best: Node3D = null
 	var best_off := INF
 	for body in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(body) or body.is_queued_for_deletion() or not body.get("person"):
+			continue
 		var to: Vector3 = body.global_position - from
 		var d := to.length()
 		if d > FAR or d < 0.2:

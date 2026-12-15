@@ -4,15 +4,14 @@ extends Node
 ##     -- --join=127.0.0.1 --card --port=24611          (beside it: the guest's half)
 ##     -- --host --card --card-alone                    (the host's checks only)
 ##     -- --solo --card --card-alone                    (single player: no network at all)
-## Needs a window: a headless copy makes no camera for its player (core/player.gd), and the
-## card is picked through the camera.
+## Headless builds ask the player for the same camera used in a window.
 ## On the real map, with the town's own walkers (the ambient script's), not a stage: one
 ## walker is stopped where they stand, the player is put DIST metres from them along their
 ## pavement and turns the crosshair onto them, as a player would. Then:
-##   not held      no card
+##   initially     no card
 ##   the key       the "who" action's own key (read from the bindings, pressed as an input
 ##                 event, not `hold`): the card comes up with that person's name and job,
-##                 and goes when the key is let go
+##                 and goes on the next tap
 ##   the pad       the same with the action's pad button
 ##   empty         nobody saw them do anything: the card says so, in words (people's
 ##                 "unseen", mods/base/people/deeds.json), rather than standing blank
@@ -52,6 +51,8 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	me = main.local_player()
 	view = main.person_card
+	if me.cam == null:
+		me.make_view()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--card-break="):
 			view.fault = arg.get_slice("=", 1)
@@ -59,7 +60,7 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	people = Hooks.get_node_or_null("base_people")
 	if get_viewport().get_camera_3d() == null:
-		_say(false, "no camera: this tool needs a window (a headless copy makes none)")
+		_say(false, "no camera: the player could not make a view")
 		_end()
 		return
 	if people == null:
@@ -99,23 +100,23 @@ func run(m: Node) -> void:
 	var by_key: Dictionary = await _press(_event(true), body)
 	# The pad's button.
 	var by_pad: Dictionary = await _press(_event(false), body)
-	_say(not unheld and by_key["up"] and by_key["name"] == expect["name"] and by_key["job"] == expect["job"] and not by_key["after"],
-		"the key [%s]: no card before it (%s); held, %s's card in %.2f s (%s, %s), gone when let go (%s)" % [key_name, unheld, expect["name"], by_key["took"], by_key["name"], by_key["job"], by_key["after"]])
-	_say(by_pad["up"] and by_pad["name"] == expect["name"] and not by_pad["after"],
-		"the pad's button {%s}: held, the card in %.2f s (%s), gone when let go (%s)" % [_pad_name(), by_pad["took"], by_pad["name"], by_pad["after"]])
+	_say(not unheld and by_key["up"] and by_key["name"] == expect["name"] and by_key["job"] == expect["job"] and by_key["stats"] and not by_key["after"],
+		"the key [%s]: no card before it (%s); on, %s's card in %.2f s (%s, %s), gone on second tap (%s)" % [key_name, unheld, expect["name"], by_key["took"], by_key["name"], by_key["job"], by_key["after"]])
+	_say(by_pad["up"] and by_pad["name"] == expect["name"] and by_pad["stats"] and not by_pad["after"],
+		"the pad's button {%s}: on, the card in %.2f s (%s), gone on second tap (%s)" % [_pad_name(), by_pad["took"], by_pad["name"], by_pad["after"]])
 	var unseen_words := str(people.words.get("unseen", ""))
 	_say(expect["lines"].is_empty() and unseen_words != "" and by_key["text"].contains(unseen_words),
 		"nobody saw them do anything, and the card says so (\"%s\"; the card read: %s)" % [unseen_words, by_key["text"]])
 	_say(flag_on and hint_ok,
 		"looking at somebody raises the hint's flag (%s), and the hint names the key the bindings give, [%s] and {%s} (%s / %s)" % [flag_on, key_name, _pad_name(), hint_def.get("text", "no hint file"), hint_def.get("pad", "")])
 
-	# To the side: SIDE degrees off them, the key held: not their card.
+	# To the side: SIDE degrees off them, inspection active: not their card.
 	me.rotation.y += deg_to_rad(SIDE)
 	await _wait(0.2)
 	var side_off := _off(body)
 	var aside: Dictionary = await _press(_event(true), body)
 	_say(not is_same(aside["target"], body) and aside["name"] != expect["name"],
-		"the crosshair %.0f degrees off them, the key held: not their card (looked at: %s, card: '%s')" % [side_off, aside["target"].name if aside["target"] != null else "nobody", aside["name"]])
+		"the crosshair %.0f degrees off them, inspection active: not their card (looked at: %s, card: '%s')" % [side_off, aside["target"].name if aside["target"] != null else "nobody", aside["name"]])
 	await _aim_at(body)
 
 	# The how-to-play card has a row for it, its key read from the bindings.
@@ -162,9 +163,9 @@ func _guest_part(body: Node3D) -> void:
 	var expect: Dictionary = people.card_for(body, guest_peer)
 	if "--card-pin" in OS.get_cmdline_user_args():
 		_say(bool(guest_report.get("pin_up")) and bool(guest_report.get("pin_stays")) and bool(guest_report.get("pin_tap_off")) and bool(guest_report.get("pin_esc")),
-			"guest: a tap pinned %s's card (%s, stays %s), a tap on nobody let go (%s), Esc let go (%s)" % [expect["name"], guest_report.get("pin_up"), guest_report.get("pin_stays"), guest_report.get("pin_tap_off"), guest_report.get("pin_esc")])
-	_say(not guest_report.is_empty() and bool(guest_report.get("up")) and guest_report.get("name") == expect["name"] and guest_report.get("job") == expect["job"] and not bool(guest_report.get("after")),
-		"guest: put %.1f m from %s and holding the key, its own card came up in %.2f s (%s, %s) and went when let go (%s)" % [float(guest_report.get("dist", -1)), expect["name"], float(guest_report.get("took", -1)), guest_report.get("name", "no report after %.0f s" % waited), guest_report.get("job", ""), guest_report.get("after", "?")])
+			"guest: a hold locked %s's card (%s, stays %s), a tap on nobody let go (%s), Esc let go (%s)" % [expect["name"], guest_report.get("pin_up"), guest_report.get("pin_stays"), guest_report.get("pin_tap_off"), guest_report.get("pin_esc")])
+	_say(not guest_report.is_empty() and bool(guest_report.get("up")) and guest_report.get("name") == expect["name"] and guest_report.get("job") == expect["job"] and guest_report.get("stats", false) and not bool(guest_report.get("after")),
+		"guest: put %.1f m from %s and tapping the key, its own card came up in %.2f s (%s, %s) and closed on a second tap (%s)" % [float(guest_report.get("dist", -1)), expect["name"], float(guest_report.get("took", -1)), guest_report.get("name", "no report after %.0f s" % waited), guest_report.get("job", ""), guest_report.get("after", "?")])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -179,7 +180,7 @@ func _go_there(path: NodePath) -> void:
 		var pick: Dictionary = await _stand_by_walker(me, [body])
 		if pick.get("body") != null:
 			var r: Dictionary = await _press(_event(true), body)
-			out = {"up": r["up"], "name": r["name"], "job": r["job"], "after": r["after"], "took": r["took"], "dist": _cam_dist(body)}
+			out = {"up": r["up"], "name": r["name"], "job": r["job"], "stats": r["stats"], "after": r["after"], "took": r["took"], "dist": _cam_dist(body)}
 			if "--card-pin" in OS.get_cmdline_user_args():
 				out.merge(await _guest_pin(body))
 		else:
@@ -298,15 +299,13 @@ func _event(key: bool) -> InputEvent:
 	return null
 
 
-## Hold the control by its input event; what was on the screen; let go.
+## Tap the real input binding, read the active card, then tap again to close.
 func _press(e: InputEvent, body: Node3D) -> Dictionary:
-	var out := {"up": false, "name": "", "job": "", "text": "", "after": false, "took": -1.0, "target": null}
+	var out := {"up": false, "name": "", "job": "", "text": "", "after": false, "took": -1.0, "target": null, "stats": false}
 	if e == null:
 		out["name"] = "(the action has no such binding)"
 		return out
-	var down: InputEvent = e.duplicate()
-	down.pressed = true
-	Input.parse_input_event(down)
+	await _press_for(e, false)
 	var waited := 0.0
 	while waited < 2.5 and not view._panel.visible:
 		await get_tree().physics_frame
@@ -322,24 +321,36 @@ func _press(e: InputEvent, body: Node3D) -> Dictionary:
 		if label.is_visible_in_tree():
 			words.append(label.text)
 	out["text"] = " | ".join(words)
-	var up_ev: InputEvent = e.duplicate()
-	up_ev.pressed = false
-	Input.parse_input_event(up_ev)
+	out["stats"] = view.pinned == null and view.following and view.card.get("full_health", 0) > 0 and view.card.has("health") and view.card.has("speed") and view._numbers.text.contains("Health ") and view._numbers.text.contains("m/s")
+	await _press_for(e, false)
 	await _wait(0.3)
-	out["after"] = view._panel.visible
+	out["after"] = view._panel.visible or view.following
 	return out
 
 
-## A tap: the control down and up inside the card's tap time, by its real input event.
-func _tap() -> void:
-	var e: InputEvent = _event(true)
+func _press_for(e: InputEvent, long_press: bool) -> void:
 	var down: InputEvent = e.duplicate()
 	down.pressed = true
 	Input.parse_input_event(down)
-	await _wait(0.08)
+	if long_press:
+		var until := Time.get_ticks_msec() + 520
+		while Time.get_ticks_msec() < until:
+			await get_tree().physics_frame
+	else:
+		await get_tree().physics_frame
 	var up: InputEvent = e.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)
+	await get_tree().physics_frame
+
+
+func _tap() -> void:
+	await _press_for(_event(true), false)
+	await _wait(0.6)
+
+
+func _lock() -> void:
+	await _press_for(_event(true), true)
 	await _wait(0.6)
 
 
@@ -360,12 +371,12 @@ func _pin_ok(who: Node3D) -> bool:
 	return view.pinned != null and is_same(view.pinned, who) and view._panel.visible and str(view.card.get("name", "")) != ""
 
 
-## Item 440: a tap pins the card, a tap on another switches, a tap on nobody, Esc, 45 m, a vehicle and death let go.
+## Item 531. Follow across two people without a second tap. Hold to lock through a turn.
 func _pin_part(body: Node3D, expect: Dictionary) -> void:
 	await _aim_at(body)
 	await _tap()
-	await _wait(0.8)                # (the key is up now: only a pin keeps the card)
-	_say(_pin_ok(body) and str(view.card.get("name")) == expect["name"], "a tap pinned %s's card, and it stays with the key let go (pinned %s, card up %s)" % [expect["name"], view.pinned != null, view._panel.visible])
+	await _wait(0.8)
+	_say(view.following and view.pinned == null and is_same(view.target, body) and view._panel.visible and str(view.card.get("name")) == expect["name"], "a tap follows %s's card, and it stays with the key let go (pinned %s, card up %s)" % [expect["name"], view.pinned != null, view._panel.visible])
 	var other: Node3D = null
 	var amb: Node = Hooks.get_node_or_null("base_ambient")
 	for w in amb.walkers:
@@ -382,26 +393,29 @@ func _pin_part(body: Node3D, expect: Dictionary) -> void:
 		ahead.y = 0.0
 		other.global_position = main.ground(Vector3(me.global_position.x, 0.0, me.global_position.z) + ahead.normalized().rotated(Vector3.UP, deg_to_rad(50.0)) * 8.0) + Vector3.UP * 0.05      # (well aside of the first: straight ahead, the look can still land on the one behind)
 		await _aim_at(other)
-		await _tap()
-		switched = view.pinned != null and is_same(view.pinned, other)
-	_say(switched, "a tap on somebody else switched the pin to them (%s)" % [view.pinned.name if view.pinned != null else "nobody"])
+		await _wait(0.8)
+		switched = view.pinned == null and is_same(view.target, other) and view.card.get("who") == other.person
+		await _lock()
+		await _aim_at(body)
+		switched = switched and _pin_ok(other) and view.card.get("who") == other.person
+	_say(switched, "crosshair switched without a tap, then holding locked that person (%s)" % [view.pinned.name if view.pinned != null else "nobody"])
 	if other != null:
 		other.global_position += Vector3(0, 0, 300)
 		await _wait(0.2)
 	await _aim_at(body)             # (sending the other one away let the pin go, as "far": pin again first)
-	await _tap()
+	await _lock()
 	var again0 := _pin_ok(body)
 	me.rotation.y += deg_to_rad(SIDE * 2.0)
 	await _wait(0.3)
 	await _tap()
 	_say(again0 and view.pinned == null and view.unpinned_why == "tap" and not view._panel.visible, "a tap on nobody let go (pinned before %s, still pinned %s, why '%s', card up %s)" % [again0, view.pinned != null, view.unpinned_why, view._panel.visible])
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	var again := _pin_ok(body)
 	await _esc()
 	_say(again and view.pinned == null and view.unpinned_why == "esc" and not view._panel.visible, "pinned again, Esc let go (pinned before: %s, after: %s, why '%s')" % [again, view.pinned != null, view.unpinned_why])
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	var home: Vector3 = body.global_position
 	body.global_position = home + Vector3(0, 0, 60)
 	await _wait(0.4)
@@ -409,7 +423,7 @@ func _pin_part(body: Node3D, expect: Dictionary) -> void:
 	body.global_position = home
 	_say(far_ok, "the person 60 m off: the pin let go (why '%s')" % view.unpinned_why)
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	var again2 := _pin_ok(body)
 	var stood: Vector3 = me.global_position      # (the player's `dead` is worked out from its health: die for real)
 	main.combat.damage(me, 100000.0)
@@ -425,7 +439,7 @@ func _pin_part(body: Node3D, expect: Dictionary) -> void:
 	me.velocity = Vector3.ZERO
 	await _wait(1.0)
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	var again3 := _pin_ok(body)
 	var spot: Vector3 = main.ground(me.global_position + Vector3(2.5, 0.6, 0))
 	var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), spot), "transient": true})
@@ -439,20 +453,20 @@ func _pin_part(body: Node3D, expect: Dictionary) -> void:
 	_say(again3 and in_car and view.pinned == null and view.unpinned_why == "vehicle", "getting into a vehicle let go of the pin (pinned before %s, in the car %s, why '%s')" % [again3, in_car, view.unpinned_why])
 
 
-## The guest's half: a tap pins, a tap on nobody lets go, Esc lets go.
+## The guest's half: a hold locks, a tap on nobody lets go, Esc lets go.
 func _guest_pin(body: Node3D) -> Dictionary:
 	var out := {}
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	await _wait(0.8)
 	out["pin_up"] = _pin_ok(body)
-	out["pin_stays"] = view._panel.visible
 	me.rotation.y += deg_to_rad(SIDE * 2.0)
 	await _wait(0.3)
+	out["pin_stays"] = _pin_ok(body)
 	await _tap()
 	out["pin_tap_off"] = view.pinned == null and not view._panel.visible
 	await _aim_at(body)
-	await _tap()
+	await _lock()
 	await _esc()
 	out["pin_esc"] = view.pinned == null and not view._panel.visible and view.unpinned_why == "esc"
 	return out
