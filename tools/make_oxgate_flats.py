@@ -33,6 +33,9 @@ GROCERY = ("kit_grocery", 15.0, 7.2)           # the flats' grocery (item 517): 
 LAUNDROMAT = ("kit_laundromat_front", 7.1, 6.0)  # the laundromat on its east end, 6 by 14.2 m, its west wall against the grocery's
 SHOP_BACK = 4.0             # the drawing's: the two shop fronts 4 m back from the pavement, a concrete forecourt between
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
+SCHOOL = ("kit_school_small", 18.5, 14.8)   # the flats' school (item 517): 54 by 37 m, its street door at the front's middle, its yard door behind
+SCHOOL_BACK = 10.0          # the drawing's: its front 10 m back from Lime Street's pavement
+YARD = (44.0, 18.0, 13.0)   # the blacktop behind it: across, deep, and how far south of the block's middle it begins
 CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
@@ -51,8 +54,9 @@ ORDER = [(1, 8850), (0, 8850),                              # Kiln Street: Windo
          (0, 8750), (1, 8750), (0, 8950), (1, 8950),        # round them: Viaduct Street, Sand Street
          (1, 9050), (1, 9150), (0, 9250), (1, 9250), (0, 9350), (1, 9350), (0, 9450),   # south to Bottom Road
          (0, 9550), (1, 9550), (1, 9650), (0, 9750), (1, 9750), (0, 9850), (1, 9850),   # south of Bottom Road
-         (1, 9450)]                                         # the grocery's block (item 517): houses north, the grocery on Bottom Road
-BUILT = 21
+         (1, 9450),                                         # the grocery's block (item 517): houses north, the grocery on Bottom Road
+         (0, 9150)]                                         # the school's (item 517): the whole block, no alley
+BUILT = 22
 
 
 def block_name(col, north):
@@ -81,6 +85,8 @@ def plan(name):
     """Everything that stands in the block: [(node, model, x, z, faces, pad, height)], and its empty lots."""
     b = BLOCKS[name]
     pieces, empty = [], []
+    if F.WHOLE.get((b["col"], b["north"])) == "school":     # the whole block: the school facing Lime Street, its yard behind
+        return [("School", SCHOOL, 0.0, -(LOT - SCHOOL_BACK - SCHOOL[1]), FACE_N, "school", True)], []
     w = 2 * LOT / LOTS
     for side, sgn in (("N", -1), ("S", 1)):                 # the north row fronts Kiln Street, the south row Sand Street
         row = lots(b["col"], b["north"], side)
@@ -131,6 +137,12 @@ def paving(name):
         elif model is GARAGE:                               # from the garage's door to the alley's edge, and a little onto it
             edge = ALLEY / 2 + 1.0
             out.append(("Apron" + node[6:], x, sgn * (edge + ALLEY / 2 - 0.6) / 2, APRON[0], edge - ALLEY / 2 + 0.6))
+        elif model is SCHOOL:                               # a walk from Lime Street to its door, the yard, and a path from its yard door to it
+            front = LOT - SCHOOL_BACK                      # its front, north of the middle
+            south = 2 * SCHOOL[1] - front                   # its yard door's wall, south of the middle
+            out.append(("SchoolWalk", x, -(front + LOT) / 2, 3.0, SCHOOL_BACK))
+            out.append(("Yard", 0.0, YARD[2] + YARD[1] / 2, YARD[0], YARD[1], ASPHALT))
+            out.append(("YardPath", x, (south + YARD[2]) / 2, 3.0, YARD[2] - south))
         elif model is GROCERY:                              # the forecourt along both shop fronts, and the grocery's car park east of them
             out.append(("Forecourt", -17.0, sgn * (LOT - SHOP_BACK / 2), 40.0, SHOP_BACK))
             out.append(("CarPark", 23.0, sgn * (LOT + ALLEY / 2) / 2, 32.0, LOT - ALLEY / 2, ASPHALT))
@@ -150,9 +162,11 @@ def write(name):
             'metadata/_about = "One block of Oxgate\'s river flats (docs/towns/oxgate.md, detail drawing 3): kit shotgun houses and cottages on '
             'eight 9.75 m lots a row, porches to the street, an alley down the middle with garages and sheds on it, a corner tavern. '
             'Written by tools/make_oxgate_flats.py: do not edit by hand."', '',
-            '[node name="Alley" type="Node3D" parent="."]', 'script = ExtResource("paint")',
-            'size = Vector2(%s, %s)' % (2 * LOT, ALLEY), 'color = Color(0.5, 0.47, 0.4, 1)', '',
-            '[node name="Buildings" type="Node3D" parent="."]', '']
+            ]
+    if not F.WHOLE.get((b["col"], b["north"])):           # a whole block (the school's) has no alley
+        out += ['[node name="Alley" type="Node3D" parent="."]', 'script = ExtResource("paint")',
+                'size = Vector2(%s, %s)' % (2 * LOT, ALLEY), 'color = Color(0.5, 0.47, 0.4, 1)', '']
+    out += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for node, model, x, z, face, pad, walk in pieces:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (node, model[0]),
                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = "%s"' % pad, 'metadata/height = %s' % model[2]]
@@ -180,7 +194,7 @@ def check():
     ok = True
     foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4), "kit_country_church": (11.0, 21.4),
             "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7),
-            "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2)}
+            "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2), "kit_school_small": (54.0, 37.0)}
     for name in BLOCKS:
         pieces, empty = plan(name)
         rects = []
@@ -189,8 +203,9 @@ def check():
             rects.append((node, x - fw / 2, z - fd / 2, x + fw / 2, z + fd / 2, walk))
         out = [r[0] for r in rects if min(r[1], r[2]) < -LOT - 0.01 or max(r[3], r[4]) > LOT + 0.01]
         hit = [(a[0], b[0]) for i, a in enumerate(rects) for b in rects[i + 1:] if a[1] < b[3] - 0.05 and b[1] < a[3] - 0.05 and a[2] < b[4] - 0.05 and b[2] < a[4] - 0.05]
-        alley = [r[0] for r in rects if r[2] < ALLEY / 2 - 0.01 and r[4] > -ALLEY / 2 + 0.01]
-        front = [r[0] for r in rects if r[5] and LOT - max(abs(r[2]), abs(r[4])) > SETBACK + 0.6]
+        whole = F.WHOLE.get((BLOCKS[name]["col"], BLOCKS[name]["north"]))
+        alley = [r[0] for r in rects if r[2] < ALLEY / 2 - 0.01 and r[4] > -ALLEY / 2 + 0.01] if not whole else []
+        front = [r[0] for r in rects if r[5] and LOT - max(abs(r[2]), abs(r[4])) > (SCHOOL_BACK if r[0] == "School" else SETBACK) + 0.6]
         houses = sum(1 for r in rects if r[5])
         pave = paving(name)
         walks = [q for q in pave if q[0].startswith("Walk")]
@@ -212,7 +227,19 @@ def check():
         if shops:
             print("  %s: the grocery and its laundromat, %s; the car park %.0f by %.0f m, %s" % (name, "to the street" if not [r for r in shops if r[0] in front] else "off it",
                   lot[0][3] if lot else 0, lot[0][4] if lot else 0, "clear of the shops and the alley" if grocer else "WRONG"))
-        good = not out and not hit and not alley and not front and houses >= (6 if shops else 10) and paved and grocer
+        school = True
+        if whole == "school":                               # the school to Lime Street, its walk from the pavement to its door, its yard behind it, in the lot
+            sw = [q for q in pave if q[0] == "SchoolWalk"]
+            yd = [q for q in pave if q[0] == "Yard"]
+            yp = [q for q in pave if q[0] == "YardPath"]
+            r = [q for q in rects if q[0] == "School"]
+            school = (len(r) == 1 and len(sw) == 1 and len(yd) == 1 and len(yp) == 1
+                      and abs(sw[0][2] - sw[0][4] / 2 + LOT) < 0.01 and abs(sw[0][2] + sw[0][4] / 2 - r[0][2]) < 0.01
+                      and abs(yp[0][2] - yp[0][4] / 2 - r[0][4]) < 0.01 and abs(yp[0][2] + yp[0][4] / 2 - (yd[0][2] - yd[0][4] / 2)) < 0.01
+                      and yd[0][2] + yd[0][4] / 2 <= LOT and r[0][4] < yd[0][2] - yd[0][4] / 2)
+            print("  %s: the school %s Lime Street, its walk %s, its yard %.0f by %.0f m behind it %s" % (name, "facing" if r else "NOT ON", "from the pavement to its door" if school else "WRONG",
+                  yd[0][3] if yd else 0, yd[0][4] if yd else 0, "and joined to its yard door" if school else "WRONG"))
+        good = not out and not hit and not alley and not front and houses >= (0 if whole else 6 if shops else 10) and paved and grocer and school
         ok = ok and good
         taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))
         print("  %s: %d houses, %d corner buildings, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"

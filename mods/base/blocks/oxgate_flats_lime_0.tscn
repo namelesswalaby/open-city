@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_school_small.glb" id="kit_school_small"]
+
+[node name="oxgate_flats_lime_0" type="Node3D"]
+script = ExtResource("block")
+title = "Lime Street at Water Street, the flats, Oxgate"
+ground_color = Color(0.36, 0.4, 0.26, 1)
+street_fill = 0.3
+metadata/_about = "One block of Oxgate's river flats (docs/towns/oxgate.md, detail drawing 3): kit shotgun houses and cottages on eight 9.75 m lots a row, porches to the street, an alley down the middle with garages and sheds on it, a corner tavern. Written by tools/make_oxgate_flats.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="School" parent="Buildings" instance=ExtResource("kit_school_small")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -10.5)
+metadata/pad = "school"
+metadata/height = 14.8
+metadata/walk_in = true
+
+[node name="Paving" type="Node3D" parent="."]
+
+[node name="SchoolWalk" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -34.0)
+script = ExtResource("paint")
+size = Vector2(3.0, 10.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Yard" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 22.0)
+script = ExtResource("paint")
+size = Vector2(44.0, 18.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="YardPath" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 10.5)
+script = ExtResource("paint")
+size = Vector2(3.0, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)

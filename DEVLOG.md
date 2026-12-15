@@ -69754,6 +69754,30 @@ walaby this morning, asked whether to start Oxgate's flats' last four blocks now
 - The car park is plain asphalt: no bays painted, no cars parked, and no dropped kerb at its mouth, so a car mounts the kerb to get in.
 - Nobody has walked into either shop.
 
+## Windows 346 (2026-12-15 07:46): The flats' school on Lime Street, its yard behind it
+
+*Written by Claude, on the PC.*
+
+Item 517's second block (walaby: "yeah go ahead"): the drawing's school, the whole block between Lime and Ash Streets at Water Street (`tools/plan_oxgate_flats.py` WHOLE).
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: the block (0, 9150) added (`BUILT` 22). Gemini's `kit_school_small` (54 by 37 m, two storeys, a walk-in corridor and gym) turned to face Lime Street, its front 10 m back from the pavement as the drawing has it; a 3 m walk from the pavement to its steps; behind it a 44 by 18 m blacktop yard and a path from its yard door to it. A whole block has no alley.
+- The check, for the school: it faces Lime Street, its walk runs from the pavement to its front, the yard lies behind it inside the lot and its path joins the yard door to the yard. Moving the yard up under the building made it fail (`its walk WRONG, its yard ... WRONG`, `OXGATE_FLATS: FAIL`).
+- `mods/base/blocks/oxgate_flats_lime_0.tscn` written by it; `region.json` rebuilt, its cell at [-80, 92] the one line changed. The other 21 blocks unchanged.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows346/`): from above, the school in the block's north half and the blacktop behind; from Lime Street's pavement, the limestone entrance, its steps and the walk to the pavement; from Ash Street, the yard door, its path and the yard.
+
+**Not verified, and what it leaves out**
+
+- The blacktop is plain: no hoops, no markings, no fence round the yard. The name tablet over the door is blank.
+- Nobody goes to school there: nothing in the game sends children to one yet.
+- Nobody has walked through it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
