@@ -11,7 +11,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
-- **525. After work, Living Street 0.2** (2026-12-14) — ChatGPT, game data, medium. A second street playtest on the normal update. At 18:00, look for people walking together and use T with a few passers-by in clear weather and rain. Check the conditions and companions curve, leave population limits alone, and compare with lunchtime. No new mechanic.
+- **525. After work, Living Street 0.2** (2026-12-14) — ChatGPT, game data, medium. Walaby waited downtown and saw nobody who looked like friends walking together. Still open. Count pairs a player can actually see on the street with the normal settings, at lunchtime and after work. Keep the population limit. The forced companion check alone cannot settle this. Also check T in clear weather and rain.
 
 - **522 and 524. Living Street** (2026-12-14) — [Street playtest](staging/chatgpt/living_street.md). The regular launcher update delivered the seating settings. Walkers bumped a player-placed bench into the road. Walaby saw them sit there and confirmed they got up when asked to try rain. Where they went next and what the traffic did are open.
 
@@ -102,6 +102,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-14 15:44 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.11265269999999997 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 511. [sonnet medium] (alongside) (red, went red at Iteration 672) **`cost_tour` is red** — the lane of the f · its note: (ask] Mac 2's checkout `.test/wt_mac2` has no `.godot` import cache, so every check that loads the blocks fails there. May the watcher run `godot --headless --path . --import` once in it? Default: item 511 waits for that, and then I rerun `cost_tour` against the station's 13.94 ms baseline.
 
 ## Back to Claude
+
+- **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — Walaby can barely park a Borg 220. Measure the Blender kit against the truck and a player, including the workbench, getting out and walking through the houses. Keep every model and source as a candidate for low-detail use. ChatGPT measures in staging. Any changes to buildings or their placement stay with the PC. No redraw agreed.
 
 - **521. Setting, 2026-12-14.** Walaby confirmed there is no prison. The sentence is exile beyond the perimeter. His working idea is that something made most of humanity feral. The cause is open. He thinks most people inside know what's out there and pretend they don't think about it. They know how lucky they are and get on with life. It's probably impolite to bring it up in public. See his words in the DEVLOG. This is a setting note only.
 
