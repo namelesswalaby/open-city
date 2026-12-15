@@ -31,3 +31,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - shootout · since 2026-12-14 20:33
 - shootout · done in Iteration 691 (marked alone, not proved green: only a quiet slot says)
 - robots · since 2026-12-14 20:40
+- robots · done in Iteration 693
+- places · since 2026-12-14 20:57
