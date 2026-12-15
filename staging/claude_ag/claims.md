@@ -25,3 +25,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - squarejoins · since 2026-12-14 20:08
 - squarejoins · left, in the map's lane (blocks, CLAUDE.md: the PC's): a 0.18 m step at (-6650.0, 144.6) between base:mrmc_h2's ground (17.50) and the car park model in base:mrmc_i2 (CarPark1, 17.69), which reaches the west seam. ChatGPT proved a 1 m shift of CarPark1 in mods/base/blocks/mrmc_i2.tscn (x -30 to -29) clears the seam (PASS, 69 s) but warns the new interior edge must be checked (see landsolid). It is a block scene edit, not a script, so not mine.
 - sounds · since 2026-12-14 20:13
+- sounds · done in Iteration 690
+- sound_files · since 2026-12-14 20:26
