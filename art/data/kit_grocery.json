@@ -1,0 +1,93 @@
+{
+  "model": "kit_grocery",
+  "file": "mods/base/models/kit_grocery.glb",
+  "bytes": 127540,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 2112,
+  "size_m": [
+    34.18,
+    31.06,
+    7.16
+  ],
+  "roles": [
+    "aluminum",
+    "amber",
+    "block",
+    "brick",
+    "brick_dark",
+    "checkout",
+    "concrete",
+    "cooler",
+    "dark",
+    "door",
+    "glass",
+    "green",
+    "hvac",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "stock_blue",
+    "stock_gold",
+    "stock_green",
+    "stock_red",
+    "tile",
+    "tile_stripe"
+  ],
+  "notes": "Midwest kit single-storey neighbourhood grocery store (34.00 x 30.00 m footprint including 2.00 m covered front walkway; flat roof 4.85 m, front sign parapet 6.55 m). Full-width plate-glass storefront under a hunter-green/amber canopy and prominent BLANK cream sign band (`sign_panel`, 29.2 x 1.44 m), two wide open walk-in entrances (2.60 x 2.50 m), rear open delivery doorway (2.20 x 2.50 m) plus closed truck dock bay, rooftop HVAC units, and walkable supermarket interior with 4 checkout lanes, 5 stocked shelving aisles (4.2 m clear walkways), produce bins, and rear refrigerated coolers. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_grocery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1500,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_stripe",
+        "block",
+        "brick",
+        "aluminum",
+        "door",
+        "hvac",
+        "dark",
+        "amber",
+        "glass",
+        "green",
+        "sign_panel",
+        "plaster",
+        "roof",
+        "checkout",
+        "shelf",
+        "stock_red",
+        "stock_blue",
+        "stock_gold",
+        "stock_green",
+        "brick_dark",
+        "cooler"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
