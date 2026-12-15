@@ -11,6 +11,19 @@ changes between sessions. See [release readiness](docs/release_readiness.md) for
 
 ![Tolvermill's covered bridge, weir and red mill](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
 
+## Being built right now: Oxgate
+
+Oxgate is a new town going up in the map's south-west corner: a Midwest river town with a
+courthouse square, a cereal works with a public street running through it, and blocks of kit
+houses on streets named for the glass trade. It is being planned in the open, district by
+district, and each drawing is checked by a script before anything is built.
+
+| The first blocks in the game | Downtown, as planned |
+|---|---|
+| ![Two blocks of kit houses where Kiln Street meets Water Street](pictures/windows305/kiln_street_at_water_street.png) | ![The plan of Oxgate's downtown: its street grid, courthouse green and railroad crossings](art/map/plan_oxgate_downtown.svg) |
+
+Read [the town's plan](docs/towns/oxgate.md), or follow each change in the [build log](DEVLOG.md).
+
 ## Play on Windows
 
 1. Extract the [launcher ZIP](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip) into its own folder.
