@@ -69990,6 +69990,26 @@ Item 551's fifth row, between Main Street and Court Street, south of the crossro
 
 - The crossroads has no signals (the drawing's three on the highway are not on the map); the pumps are the model's; no driveways cut; blank signs.
 
+## Windows 355 (2026-12-15 08:07): The strip's Court Street row: a second drive-in and the diner
+
+*Written by Claude, on the PC.*
+
+Item 551's sixth row, between Court and Walnut Streets.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 12, the diner's model added. `oxgate_strip_6w.tscn`: a second `kit_drive_in_cafe` facing east, the drawing's 28 m forecourt. `oxgate_strip_6e.tscn`: Gemini's `kit_roadside_diner` (9 by 18 m, streamlined, walk-in) facing west, its narrow end to the highway, 15 m. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (12 of 12 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=76` (15 cars this run, 16 before; in its range), no `ERROR`, exit 0.
+- Pictures, looked at (`pictures/windows355/`): from above, six rows; the diner's end square on from the highway; the drive-in's front.
+
+**Not verified, and what it leaves out**
+
+- No driveways cut, no drive-through lane, blank signs; nobody eats there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
