@@ -69872,6 +69872,26 @@ walaby this morning, after the flats' last four blocks: "Yes, start Crossroads".
 
 **Next.** Wait for walaby.
 
+## Windows 350 (2026-12-15 07:58): The strip's medical supply, across the highway from the tire shop
+
+*Written by Claude, on the PC.*
+
+Item 551's second pad: the drawing's east side of the first row, between Rail and Station Streets.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 2. `mods/base/blocks/oxgate_strip_1e.tscn` written by it: Gemini's `kit_medical_supply` (30 by 16 m, a walk-in showroom) facing west to the highway, the drawing's 16 m forecourt before it (25 m to today's kerb). `region.json` rebuilt, its cell at [-64, 76] the one line changed; the tire shop's scene rewritten byte for byte as it was.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (2 of 2 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Two pictures, looked at (`pictures/windows350/`): from above, both pads either side of the highway; from the highway's west pavement, the showroom's glass front square on across its forecourt.
+
+**Not verified, and what it leaves out**
+
+- As the tire shop: no driveway cut in the kerb, a blank sign band, nobody has driven in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

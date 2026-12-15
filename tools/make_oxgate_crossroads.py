@@ -29,7 +29,7 @@ ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 BEHIND = 6.0                # the pad's asphalt reaches this far behind the building (a way round it to its back door)
 # The pads in the order they are built: (the row's north street, z; the side of the highway). BUILT says how many stand.
 ORDER = [(7550, "west"), (7550, "east")]
-BUILT = 1
+BUILT = 2
 
 FACE_E = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, 0, %s)"      # the kit's +Z front turned to face east (+x)
 FACE_W = "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, 0, %s)"      # and west (-x)
