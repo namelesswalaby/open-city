@@ -1,0 +1,88 @@
+{
+  "model": "kit_drive_in_cafe",
+  "file": "mods/base/models/kit_drive_in_cafe.glb",
+  "bytes": 149072,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 2496,
+  "size_m": [
+    13.03,
+    20.44,
+    5.74
+  ],
+  "roles": [
+    "accent",
+    "aluminum",
+    "brick",
+    "bronze",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "glass",
+    "lamp_cafe",
+    "plaster",
+    "roof",
+    "roof_flat",
+    "seat",
+    "sign_panel",
+    "steel",
+    "stucco",
+    "table",
+    "tile",
+    "tile_path"
+  ],
+  "notes": "Midwest kit low-roofed drive-in / fast-food cafe (`kit_drive_in_cafe`, exact 12.00 x 20.00 m Crossroads footprint repeated 3x in `tools/plan_oxgate_crossroads.py`; no forecourt/drive). Wall box 12.00 x 19.00 m plus 1.00 m front canopy overhang under a low terracotta mansard roof (eaves 3.30 m, crown 4.55 m; 0.70 m West drive-thru window rain hood at y = 2.95 m, 1.05 m clear above Borg 220). Open 1.80 x 2.30 m front entrance (+Z), blank `sign_panel` (9.20 x 0.85 m), West drive-thru pickup & pay windows, walkable quarry-tile dining room with 6 window tables, wide 4.40+ m clear central route to the 7.40 m order counter & blank menu board, and open 1.15 x 2.15 m rear staff door. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_drive_in_cafe",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1524,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_path",
+        "brick",
+        "glass",
+        "bronze",
+        "aluminum",
+        "roof",
+        "lamp_cafe",
+        "door",
+        "steel",
+        "stucco",
+        "roof_flat",
+        "accent",
+        "sign_panel",
+        "table",
+        "seat",
+        "counter",
+        "counter_top",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 972,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
