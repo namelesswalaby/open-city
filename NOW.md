@@ -45,13 +45,11 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 530: A passenger still counts as waiting after getting off — Mac. Reproduce [the shelter and seat failure ... · the files its item names · since 2026-12-14 22:41
 
 ## Queue for the Mac (Claudia), in order
 
 512. [sonnet medium] (red) **`arrive` is red** — Mac. Measure alone. Compare the worst frame with the streaming and physics markers before changing budgets. Read ChatGPT's diagnosis if there is one (`staging/chatgpt/red_arrive.md`; trust a "Proved" section more, check a "guess" first). Mend the cause, or retire the check with a DEVLOG line saying why; show the check can still fail. Skip it if `staging/claude_ag/claims.md` claims it. Done when the check passes at the tip (or is retired) and the DEVLOG says so.
 511. [sonnet medium] (red) **Verify the `cost_tour` regression against the latest sweep** — Mac. Iteration 687 no longer lists it among the reds. Check the recorded verdict and baseline first. If already green with a valid comparison, report the evidence and close without changes. Otherwise read `staging/chatgpt/red_cost_tour.md`, compare station 13.94 to 16.18 ms and the earlier pickup regression with STALL and LINK, and measure alone with real cost history. Done when the comparison passes, the negative control still fails and any change is recorded in the DEVLOG.
-530. [sonnet medium] (alongside) **A passenger still counts as waiting after getting off** — Mac. Reproduce [the shelter and seat failure](staging/chatgpt/bus_waiting_seat.md). Independently check the two-line trial in `mods/base/scripts/buses.gd` and land it if sound. Preserve a real shelter sit, boarding, alighting and ordinary daytime seating. Add the failing case to the existing seat check. Separate from the two-stop side test.
 
 **When fewer than two items are left here**, the session that lands a job adds the next reds from `STATUS.md`'s sweep line, from the top, skipping any done, in hand, or claimed in `staging/claude_ag/claims.md`; untagged for the first builder, `(alongside)` for the second.
 
