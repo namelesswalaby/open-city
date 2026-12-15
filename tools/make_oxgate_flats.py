@@ -33,11 +33,29 @@ TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
 SHED = ("kit_shed", 2.35, 3.7)
 # One block: the drawing's column (1: First to Second) and the street on its north side (z, metres), and its square.
-BLOCKS = {
-    "oxgate_flats_kiln_1": {"col": 1, "north": 8850, "square": [-79, 89], "title": "Kiln Street, the flats, Oxgate"},
-    # the block west of it, between Water Street (the mile road, col_-5_1) and First Street: its west street is Water Street
-    "oxgate_flats_kiln_0": {"col": 0, "north": 8850, "square": [-80, 89], "title": "Kiln Street at Water Street, the flats, Oxgate"},
-}
+# Every block of the flats that is houses only, in the order they are to be built (walaby, 2026-12-14: "Yes, keep
+# going"): (the drawing's column, the street on its north side). BUILT says how many of them stand on the map.
+# To build the next block, add one to BUILT and run this script: nothing else changes. Each has been run through
+# this script's check and the drawing's ahead of time (Windows 307). Not in the list, because they need a model or a
+# design not made yet: the two parks (0, 9050) and (0, 9650), the school (0, 9150), the grocery's block (1, 9450),
+# and everything east of Second Street, where the railroad cuts the lots.
+STREETS = {8750: "Viaduct Street", 8850: "Kiln Street", 8950: "Sand Street", 9050: "Flint Street", 9150: "Lime Street",
+           9250: "Ash Street", 9350: "Cullet Street", 9450: "Bottle Street", 9550: "Bottom Road", 9650: "Soda Street",
+           9750: "Potash Street", 9850: "Furnace Street"}
+ORDER = [(1, 8850), (0, 8850),                              # Kiln Street: Windows 302 and 305
+         (0, 8750), (1, 8750), (0, 8950), (1, 8950),        # round them: Viaduct Street, Sand Street
+         (1, 9050), (1, 9150), (0, 9250), (1, 9250), (0, 9350), (1, 9350), (0, 9450),   # south to Bottom Road
+         (0, 9550), (1, 9550), (1, 9650), (0, 9750), (1, 9750), (0, 9850), (1, 9850)]   # south of Bottom Road
+BUILT = 2
+
+
+def block_name(col, north):
+    return "oxgate_flats_%s_%d" % (STREETS[north].split()[0].lower(), col)
+
+
+BLOCKS = {block_name(c, n): {"col": c, "north": n, "square": [-80 + c, n // 100 + 1],
+                             "title": "%s%s, the flats, Oxgate" % (STREETS[n], " at Water Street" if c == 0 else "")}
+          for c, n in ORDER[:BUILT]}
 CHURCH = ("kit_country_church", 10.7, 21.0)
 
 FACE_S = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)"       # the kit's models face +Z, south
@@ -176,7 +194,19 @@ def check():
     return ok
 
 
+def last_view():
+    """A view of the newest block for the picture tool, written where a builder's one --shots run reads it."""
+    import json
+    name = list(BLOCKS)[-1]
+    cx, cz = BLOCKS[name]["square"][0] * 100, BLOCKS[name]["square"][1] * 100
+    path = os.path.join(HERE, "..", ".test", "oxgate_flats_last_view.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump([{"name": "b_" + name, "from": [cx - 95, 105, cz + 115], "at": [cx, 29, cz], "hour": 15.0, "settle": 8.0}], open(path, "w"))
+    print("OXGATE_FLATS: %d of %d blocks built; the newest is %s (its view: .test/oxgate_flats_last_view.json)" % (BUILT, len(ORDER), name))
+
+
 if __name__ == "__main__":
     for n in BLOCKS:
         write(n)
+    last_view()
     sys.exit(0 if check() else 1)

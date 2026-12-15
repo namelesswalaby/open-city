@@ -68468,6 +68468,32 @@ walaby, as the next four blocks were begun: "we also may need to alter the plan.
 
 **Backlog**: item 515; ChatGPT's stage five; each kit house its own colour (the Mac's lane).
 
+## Windows 307 (2026-12-14 19:40): The week to Saturday's reset: every flats block dry-run and put in order, the packs stocked, Fable stood down
+
+*Written by Claude, on the PC.*
+
+walaby, with Fable at 76% of its week's limit on day two, ChatGPT's limit whole, Gemini's at 89% and Antigravity's Claude at 80%: "I think if we spent the last 25% of fable to figure out how to get thru til sunday it would be well spent."
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: all twenty of the flats' house-only blocks are in the script in the order they are to be built (`ORDER`), with one number, `BUILT`, saying how many stand. Building the next block is adding 1 to it. The script also writes the newest block's view for the picture tool. The two scenes and the map come out unchanged.
+- `NOW.md`: a paragraph on who does what this week; item 515 rewritten as six steps a cheaper model follows for each block, with a rule to stop and say so if any fails; 516 (the mile roads' widths, waiting on ChatGPT's measurement); 517 (the four blocks that are not houses, waiting on models and a design).
+- `staging/chatgpt/PACK.md`, stage five, four more: the plan's code figures against the documents, a review of the six drawings, homes against jobs, and a running check of each flats block as it lands, so the builder does not sign off its own.
+- `staging/gemini/PACK.md`: twelve more models (thirty in all) from the signed-off drawings, and a rule for a second Gemini builder taking the list from the bottom.
+- `mods/base/models/downtime.glb.import`: made by Windows 302's import run and left out of its commit.
+
+**Verified**
+
+- **The eighteen blocks not yet built, in a dry run**: each added in memory and run through the script's own check (nothing outside the lot, overlapping, in the alley or off the street; a walk for every house, an apron for every garage; 15 to 19 rectangles of the 40) and against the drawing (the same number of houses on the same block): all eighteen pass. Four have a corner building: two stores, two churches.
+- With `BUILT` at 2: `OXGATE_FLATS: PASS`, `PLAN_FLATS: PASS`, both scenes and `region.json` byte for byte as they were.
+
+**Not verified**
+
+- The dry run built no scene and started no game: a block's land, its streets' joins and how it looks are seen only when it is built. The church's model has never stood in the game.
+- Whether a cheaper model follows item 515 as written: its first block will show.
+
+**Backlog**: items 515 to 517; ChatGPT's stage five; Gemini's thirty models; each kit house its own colour (the Mac's lane, waiting on walaby's word to lift the stage lock for it).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
@@ -69350,6 +69376,7 @@ walaby, as the next four blocks were begun: "we also may need to alter the plan.
 - 2026-12-14, night, **Oxgate gets a police station and the services a player would notice**: asked which gap next, "Police and town services". Placed, each in its district's drawing and each with a check: the city's police station downtown on the block the game already has built (`police_station.tscn`), a block from the green; a grocery and laundromat in the flats on Bottom Road; the town's water tower in the corner of the mall's lot; a power substation at the viaduct's foot; and the town dump across the river on the plan's main drawing. Left out on purpose, by his scale test ("it has to have the vibe and give the feel"): a sewage works, a water works, the city's garage. Shown the five sites: "They feel right".
 - 2026-12-14, night, **The first of the new Oxgate goes onto the map**: "should we start placing some of this on the map"; offered one block of the flats, with the stage lock named as his to lift, "Yes, one flats block". Windows 302 is that block. The lock is lifted for this piece only.
 - 2026-12-14, evening, **A block has its concrete**: shown the first block in a window, "yeah looks good except lets not forget to do some concrete or paving stones between the steps and the sidewalks and the alley and the garages." Every block built from the kit houses has a walk from each porch to the pavement and an apron at each garage (Windows 304).
+- 2026-12-14, evening, **Fable stands down for the week**: "we also may need to alter the plan. somehow I received a limit reset on chatgpt and youre already at 75% of fable for the week"; then, "I think if we spent the last 25% of fable to figure out how to get thru til sunday it would be well spent." So the week to Saturday's reset is set out in `NOW.md` (Windows 307): the flats' blocks to Sonnet, one number a block; the reading, measuring and checking to ChatGPT; the models to Gemini; Fable one session about Thursday.
 
 ## Questions for walaby
 

@@ -34,6 +34,20 @@ Build these in order, one model a commit, each a new `art/<name>.py`, judged fro
 16. `oxgate_old_main`: the university's first building, 70 by 60, four storeys of brick with a central tower and a wide flight of steps to its front door, which faces down an avenue; a hall inside the door you can walk into.
 17. `kit_dormitory`: 72 by 30, four storeys of plain brick, a door at each end and one in the middle; it stands four times on the campus.
 18. `oxgate_footbridge`: a steel footbridge over a railroad, 85 m long and 4 m wide, its deck 7 m above the ground, stairs and a ramp a wheelchair can use (1 in 12, with landings) at each end.
+19. `kit_grocery`: a neighbourhood grocery, 34 by 30, one storey, a glass front under a blank sign band, a flat roof, a delivery door at the back; aisles you can walk.
+20. `kit_park_shelter`: an open-sided park shelter house, 12 by 8, a pitched roof on posts over a concrete floor, four picnic tables.
+21. `kit_bandstand`: an eight-sided bandstand, 8 m across, a raised floor with steps, a roof on slim posts.
+22. `kit_fire_house`: 30 by 22, two storeys of brick, two engine bays with their doors open, a hose tower.
+23. `kit_warehouse_bay`: one bay of a brick warehouse, 20 by 40, four storeys, loading doors at street level; exactly 20.00 m, both end walls blank, to repeat.
+24. `kit_garden_flats`: a block of walk-up flats, 72 by 14, three storeys, a stair door every 18 m.
+25. `oxgate_freight_house`: a railroad freight house, 60 by 15, one storey, a loading platform along both long sides under wide eaves.
+26. `oxgate_hotel`: the hotel by the station, 40 by 30, eight storeys, a canopy over its door, a lobby you can walk into.
+27. `oxgate_city_hall`: 54 by 54, three storeys of stone, steps and columns to its door, a council room inside.
+28. `oxgate_post_office`: 54 by 54, two storeys, a broad flight of steps, a hall of counters inside.
+29. `oxgate_library`: a small town library of a century ago, 30 by 35, one tall storey on a raised basement, steps to its door, a reading room.
+30. `oxgate_arena`: 88 by 76, an indoor arena, a blank band over its doors for a name, a concourse you can walk into; the hall inside can be an empty floor.
+
+**If a second Gemini builds on another machine** (walaby may start one on the PC): it takes this list from the bottom, 30 upward, while you take it from the top, and each looks at `staging/gemini/models.md` and the newest commits before starting a model, so no model is built twice.
 
 For the shop fronts and the school, the game paints `trim` and `door` as it does for the houses; brick, stone and glass keep their own colour. Nothing else below this line has changed.
 
