@@ -69349,6 +69349,20 @@ Item 541, a red in the PC's map lane (`staging/chatgpt/red_squarejoins.md`): `sq
 
 - The load check was not rerun for this change: it moves one piece in a works square far from the start. Nobody has driven into the car park.
 
+## Windows 332 (2026-12-15 00:24): Damhead's two walking blocks: still a patch, and no approved block yet to join them
+
+*Written by Claude, on the PC.*
+
+Item 542, a red in the PC's map lane (`staging/chatgpt/red_walknet_region.md`; the claim left in `staging/claude_ag/claims.md`).
+
+**What was found.** At the tip, with new arrivals starting in the city centre again (item 527, `spawn` -200, 1, -559), `--host --walknet --map=base:region` still prints `WALKNET: FAIL`: one small group, `damhead_terrace` (75, -61) and `damhead_promenade` (75, -60), 2 blocks and 36 points, the nearest other walking group 6549.3 m away. The check covers every square on the map, not just those round the start, so moving the start back did not hide it, and the fault is real: people put on those two blocks have nowhere else to walk. A mend needs a third block with a pavement, joined to them. Damhead's own drawings are at draft 4 (`docs/towns/damhead.md`, "The centre"), which places the town's parts but no buildings; its blocks come in draft 5. Nothing approved stands at (75, -59), and the item says to keep the approved layout, so nothing was built. ChatGPT's trial passed by putting a second copy of the promenade there, which it calls a stand-in, not a proposal.
+
+**What changed.** Nothing in the game. `NOW.md`: item 542 says it is blocked on Damhead's draft 5.
+
+**Verified.** The run above, headless, exit 0, no other copy of the game running. Also, for item 541 (Windows 331), the load check rerun afterwards: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Whether the draft 5 block at (75, -59) will carry a pavement that joins the promenade's: it is not drawn yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
