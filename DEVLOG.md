@@ -68450,6 +68450,24 @@ Item 515's first piece. walaby, asked after the concrete went in whether to buil
 - What the game gives a mile road through town (Main, Water Street, the highway), against the drawings' widths.
 - Each kit house its own colour (the Mac's lane; asked under "Back to Claudia").
 
+## Windows 306 (2026-12-14 19:32): The flats' tool takes its corner buildings from the drawing; the rest of the flats handed to a cheaper model
+
+*Written by Claude, on the PC.*
+
+walaby, as the next four blocks were begun: "we also may need to alter the plan. somehow I received a limit reset on chatgpt and youre already at 75% of fable for the week." So the block-building stops here on this model and is re-planned.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: which corner of a block holds a tavern, a store or a church is read from the drawing (`tools/plan_oxgate_flats.py`, `CORNERS`), no longer written a second time in the block's own line; the kit's church is known to it. `BLOCKS` is one line a block. No scene and no map file changed.
+- `NOW.md`, item 515: the next four blocks written out as data a cheaper model can add from the list alone, one a commit, with every check named.
+- `staging/chatgpt/PACK.md`, stage five: four questions the map work needs read or measured (what the game builds for a mile road through a town; whether cars turn into Kiln Street; the drawings' junction rules against the game's; a brief for each district not yet drawn).
+
+**Verified**: `OXGATE_FLATS: PASS`; both scenes rewritten byte for byte the same (`git status` shows neither changed); `PLAN_FLATS: PASS`.
+
+**Not verified**: the church's placement, which no block built so far uses. No load check owed: nothing the game reads changed.
+
+**Backlog**: item 515; ChatGPT's stage five; each kit house its own colour (the Mac's lane).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

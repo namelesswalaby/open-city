@@ -17,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plan_oxgate_downtown as D                            # noqa: E402  (the lot's own choice of house: rng)
+import plan_oxgate_flats as F                               # noqa: E402  (which corners hold a tavern, a store or a church)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 LOT = 39.0                  # the lot's edge from the block's middle (core/square.gd LOT; the kerb is at 43)
@@ -32,10 +33,12 @@ TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
 SHED = ("kit_shed", 2.35, 3.7)
 # One block: the drawing's column (1: First to Second) and the street on its north side (z, metres), and its square.
-BLOCKS = {"oxgate_flats_kiln_1": {"col": 1, "north": 8850, "square": [-79, 89], "title": "Kiln Street, the flats, Oxgate",
-                                  "tavern": "N"},
-          # the block west of it, between Water Street (the mile road, col_-5_1) and First Street: its west street is Water Street
-          "oxgate_flats_kiln_0": {"col": 0, "north": 8850, "square": [-80, 89], "title": "Kiln Street at Water Street, the flats, Oxgate"}}
+BLOCKS = {
+    "oxgate_flats_kiln_1": {"col": 1, "north": 8850, "square": [-79, 89], "title": "Kiln Street, the flats, Oxgate"},
+    # the block west of it, between Water Street (the mile road, col_-5_1) and First Street: its west street is Water Street
+    "oxgate_flats_kiln_0": {"col": 0, "north": 8850, "square": [-80, 89], "title": "Kiln Street at Water Street, the flats, Oxgate"},
+}
+CHURCH = ("kit_country_church", 10.7, 21.0)
 
 FACE_S = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)"       # the kit's models face +Z, south
 FACE_N = "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, 0, %s)"     # turned to face north
@@ -59,8 +62,12 @@ def plan(name):
         row = lots(b["col"], b["north"], side)
         face = FACE_N if sgn < 0 else FACE_S
         start = 0
-        if b.get("tavern") == side:                         # the corner tavern at the row's west end, brick to the lot's edge
-            pieces.append(("Tavern", TAVERN, -LOT + 6.9, sgn * (LOT - TAVERN[1] - 0.3), face, "tavern", True))
+        corner = F.CORNERS.get((b["col"], b["north"], side))    # the drawing's corner buildings, at the row's west end, on two lots
+        if corner in ("tavern", "store"):                   # the kit's brick corner building, to the lot's edge
+            pieces.append(("Tavern" if corner == "tavern" else "Store", TAVERN, -LOT + 6.9, sgn * (LOT - TAVERN[1] - 0.3), face, corner, True))
+            start = 2
+        elif corner == "church":                            # the kit's church, back from the pavement like the houses
+            pieces.append(("Church", CHURCH, -LOT + w, sgn * (LOT - SETBACK - CHURCH[1]), face, "church", True))
             start = 2
         for k in range(start, LOTS):
             x = -LOT + (k + 0.5) * w
@@ -136,7 +143,7 @@ def cells():
 def check():
     """Nothing overlaps, nothing leaves the lot, every house fronts its street, the alley is clear."""
     ok = True
-    foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4),
+    foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4), "kit_country_church": (11.0, 21.4),
             "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7)}
     for name in BLOCKS:
         pieces, empty = plan(name)
@@ -162,8 +169,8 @@ def check():
               % (name, len(walks), want_w, len(aprons), want_a, len(pave) + 1, short or "none"))
         good = not out and not hit and not alley and not front and houses >= 10 and paved
         ok = ok and good
-        taverns = sum(1 for q in pieces if q[1] is TAVERN)
-        print("  %s: %d houses, %d tavern, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
+        taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))
+        print("  %s: %d houses, %d corner buildings, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
               % (name, houses - taverns, taverns, len(rects) - houses, len(empty), out or "none", hit or "none", alley or "none", front or "none"))
     print("OXGATE_FLATS: %s" % ("PASS" if ok else "FAIL"))
     return ok
