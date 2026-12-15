@@ -69730,6 +69730,30 @@ Item 543's place at the quarry's siding (`quarry_crusher`, 8 m2, "0.54 m under")
 - The wagons were not driven along the siding.
 - **The last place, left as it is**: `quarry_bench`'s conveyor foot, `quarry_roller_003` (a return idler, a 0.2 m drum 1.3 m up, `art/data/belt_roller.json`: "No solid shape: it turns"). `landsolid` reads its top as a floor. A person walks through it at head height; giving every idler a solid that turns with it is a choice about the machines, not a ground fault, so it waits.
 
+## Windows 345 (2026-12-15 07:43): The flats' grocery, a laundromat on its end, on Bottom Road
+
+*Written by Claude, on the PC.*
+
+walaby this morning, asked whether to start Oxgate's flats' last four blocks now that Gemini's models for them are made: "yeah go ahead". Item 517 was queued for Fable on Thursday; this takes it here, one block at a time. The first is the drawing's grocery block (`tools/plan_oxgate_flats.py` GROCERY, First to Second Street, Bottle Street to Bottom Road): "the one place in the flats to buy a week's food".
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: the block (1, 9450) added to `ORDER` (`BUILT` 21). Its Bottom Road row, as the drawing has it: Gemini's `kit_grocery` (34 by 30 m, walk-in, four tills and five aisles) and `kit_laundromat_front` (6 by 14.2 m, walk-in, washers and dryers) on its east end, their fronts 4 m back from the pavement with a concrete forecourt along both; the grocery's car park east of them, 32 by 36 m of asphalt, from the alley to the pavement. Its north row is houses as every other block's.
+- The check, for this block: the two shops to the street, side by side and not overlapping, a car park no smaller than the store, clear of the shops and the alley, and at least six houses on the other row.
+- `mods/base/blocks/oxgate_flats_bottle_1.tscn` written by it: 7 houses, 4 outbuildings, 1 empty lot, the two shops. `region.json` rebuilt: its cell at [-79, 95], the one line changed. The other twenty blocks were rewritten byte for byte as they were.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`. The new check failed once on its first run, the grocery's 34.2 m overall size (its sign) against the laundromat by 0.1 m; the walls are 34 m and meet.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Two pictures, looked at (`pictures/windows345/`): from above, the store, the laundromat and the car park on Bottom Road and the houses behind; from Bottom Road's far pavement, the two shop fronts behind their forecourt, a walker passing.
+
+**Not verified, and what it leaves out**
+
+- Both sign bands are blank: the grocer's name (the country towns' grocer is Steve's Food n Stuff, Windows 214) is not on it yet.
+- The car park is plain asphalt: no bays painted, no cars parked, and no dropped kerb at its mouth, so a car mounts the kerb to get in.
+- Nobody has walked into either shop.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.

@@ -29,6 +29,10 @@ SHOTGUN = ("kit_shotgun_house", 8.15, 6.7)
 COTTAGE = ("kit_gable_cottage", 7.7, 8.6)
 STEPS = {"kit_shotgun_house": 0.95, "kit_gable_cottage": 1.60}      # how far east of a house's middle its front steps are (the kit's DOOR_X)
 WALK, APRON = (1.2, "Color(0.72, 0.7, 0.66, 1)"), (3.2, 1.6)         # a front walk's width and its concrete; a garage apron, across and deep
+GROCERY = ("kit_grocery", 15.0, 7.2)           # the flats' grocery (item 517): 34 by 30 m, its canopy's front 15 m from its middle
+LAUNDROMAT = ("kit_laundromat_front", 7.1, 6.0)  # the laundromat on its east end, 6 by 14.2 m, its west wall against the grocery's
+SHOP_BACK = 4.0             # the drawing's: the two shop fronts 4 m back from the pavement, a concrete forecourt between
+ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
@@ -46,8 +50,9 @@ STREETS = {8750: "Viaduct Street", 8850: "Kiln Street", 8950: "Sand Street", 905
 ORDER = [(1, 8850), (0, 8850),                              # Kiln Street: Windows 302 and 305
          (0, 8750), (1, 8750), (0, 8950), (1, 8950),        # round them: Viaduct Street, Sand Street
          (1, 9050), (1, 9150), (0, 9250), (1, 9250), (0, 9350), (1, 9350), (0, 9450),   # south to Bottom Road
-         (0, 9550), (1, 9550), (1, 9650), (0, 9750), (1, 9750), (0, 9850), (1, 9850)]   # south of Bottom Road
-BUILT = 20
+         (0, 9550), (1, 9550), (1, 9650), (0, 9750), (1, 9750), (0, 9850), (1, 9850),   # south of Bottom Road
+         (1, 9450)]                                         # the grocery's block (item 517): houses north, the grocery on Bottom Road
+BUILT = 21
 
 
 def block_name(col, north):
@@ -81,6 +86,11 @@ def plan(name):
         row = lots(b["col"], b["north"], side)
         face = FACE_N if sgn < 0 else FACE_S
         start = 0
+        if (b["col"], b["north"], side) == F.GROCERY:      # the drawing's grocery, a laundromat on its east end; its car park east of them
+            front = LOT - SHOP_BACK
+            pieces.append(("Grocery", GROCERY, -20.0, sgn * (front - GROCERY[1]), face, "grocery", True))
+            pieces.append(("Laundromat", LAUNDROMAT, 0.0, sgn * (front - LAUNDROMAT[1]), face, "laundromat", True))
+            continue
         corner = F.CORNERS.get((b["col"], b["north"], side))    # the drawing's corner buildings, at the row's west end, on two lots
         if corner in ("tavern", "store"):                   # the kit's brick corner building, to the lot's edge
             pieces.append(("Tavern" if corner == "tavern" else "Store", TAVERN, -LOT + 6.9, sgn * (LOT - TAVERN[1] - 0.3), face, corner, True))
@@ -121,6 +131,9 @@ def paving(name):
         elif model is GARAGE:                               # from the garage's door to the alley's edge, and a little onto it
             edge = ALLEY / 2 + 1.0
             out.append(("Apron" + node[6:], x, sgn * (edge + ALLEY / 2 - 0.6) / 2, APRON[0], edge - ALLEY / 2 + 0.6))
+        elif model is GROCERY:                              # the forecourt along both shop fronts, and the grocery's car park east of them
+            out.append(("Forecourt", -17.0, sgn * (LOT - SHOP_BACK / 2), 40.0, SHOP_BACK))
+            out.append(("CarPark", 23.0, sgn * (LOT + ALLEY / 2) / 2, 32.0, LOT - ALLEY / 2, ASPHALT))
     return out
 
 
@@ -147,9 +160,9 @@ def write(name):
             out.append('metadata/walk_in = true')
         out.append('')
     out += ['[node name="Paving" type="Node3D" parent="."]', '']
-    for node, x, z, across, along in paving(name):
+    for node, x, z, across, along, *colour in paving(name):
         out += ['[node name="%s" type="Node3D" parent="Paving"]' % node, 'transform = ' + FACE_S % (round(x, 2), round(z, 2)),
-                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(across, 2), round(along, 2)), 'color = %s' % WALK[1], '']
+                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(across, 2), round(along, 2)), 'color = %s' % (colour[0] if colour else WALK[1]), '']
     path = os.path.join(OUT, name + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("OXGATE_FLATS: wrote %s (%d pieces: %d houses, %d outbuildings; %d empty lots)"
@@ -166,7 +179,8 @@ def check():
     """Nothing overlaps, nothing leaves the lot, every house fronts its street, the alley is clear."""
     ok = True
     foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4), "kit_country_church": (11.0, 21.4),
-            "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7)}
+            "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7),
+            "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2)}
     for name in BLOCKS:
         pieces, empty = plan(name)
         rects = []
@@ -190,7 +204,15 @@ def check():
         churches = sum(1 for q in pieces if q[1] is CHURCH)
         print("  %s: %d front walks for %d houses and %d churches, %d aprons for %d garages, %d rectangles of 40; not reaching %s"
               % (name, len(walks), want_w - churches, churches, len(aprons), want_a, len(pave) + 1, short or "none"))
-        good = not out and not hit and not alley and not front and houses >= 10 and paved
+        shops = [r for r in rects if r[0] in ("Grocery", "Laundromat")]
+        lot = [q for q in pave if q[0] == "CarPark"]
+        # the grocery's block: the shops to the street, and a car park no smaller than the store, clear of them and the alley
+        grocer = not shops or (len(shops) == 2 and len(lot) == 1 and lot[0][3] * lot[0][4] >= 34.0 * 30.0
+                               and all(lot[0][1] - lot[0][3] / 2 >= r[3] + 2.0 for r in shops) and abs(lot[0][2]) - lot[0][4] / 2 >= ALLEY / 2 - 0.01)
+        if shops:
+            print("  %s: the grocery and its laundromat, %s; the car park %.0f by %.0f m, %s" % (name, "to the street" if not [r for r in shops if r[0] in front] else "off it",
+                  lot[0][3] if lot else 0, lot[0][4] if lot else 0, "clear of the shops and the alley" if grocer else "WRONG"))
+        good = not out and not hit and not alley and not front and houses >= (6 if shops else 10) and paved and grocer
         ok = ok and good
         taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))
         print("  %s: %d houses, %d corner buildings, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
