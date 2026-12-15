@@ -69414,6 +69414,31 @@ Item 546, found while building item 515 (Windows 318, 325): every house in the f
 
 **Next.** Test the service sites against the terrain, drive the two joins and check a guest beside an off-centre neighbour. Keep the current exit choices until a closer point clears both vehicles.
 
+## Windows 335 (2026-12-15 06:40): Why `padplay` and `howto` went red: the person card's new tap; `trains` and `boatdam` pass on the PC
+
+*Written by Claude, on the PC.*
+
+The sweep at Windows 334 (e0b6c4b) put four checks red, each failing twice, last green at 1f4c58d: `boatdam`, `howto`, `padplay` and `trains` (core). None is the PC's lane to mend; this is the diagnosis, handed to Mark under "Back to Claudia". No file of the game changed.
+
+**What was found**
+
+- **`padplay` (P1 options: "B closes them (open true, the mouse free true)")** comes from the person card's new tap (9795c6f1, item 531). `tools/pad_play.gd` taps L3 first to tell the game a pad is in hand; since 9795c6f1 a tap sets `following`, and `core/person_card.gd`'s `_input` then takes every `ui_cancel` while it follows, so B puts the card away and the options stay open. It is a fault in play too, not only in the check: tap I (or L3), open the options, and the first B or Esc closes the card behind the menu, not the menu. Proposed, one line: the cancel test there reads `if (following or pinned != null or _down_at >= 0.0) and not Net.ui_open and event.is_action_pressed("ui_cancel"):`.
+- **`howto` ("untold: [\"who is that\"]")** is the same commit's rename: the line for `who` in `mods/base/controls/default.json` and `howto.json` now reads "Inspect or close · Hold to lock a person", and `tools/howto.gd` line 134 still looks for the topic "who is that". Either the check's topic follows the new words (say "inspect"), or the line says "who is that" again; which words a player reads is the main chat's to say.
+- **`trains` and `boatdam`** do not go red on the PC at 2214a812 (nothing in `core/` has changed since e0b6c4b). Their failing verdicts are not in the sweep's report beyond `TRAINS: FAIL (board)` and `BOATDAM: FAIL (1)`; the Mac's sweep log has them.
+
+**Verified**
+
+- The one running copy was a teammate's headless check in another folder (`.test/roadstop545-*`); mine ran beside it on their own ports.
+- `padplay` at the tip: `PADPLAY: FAIL (9 steps, 30 verdicts, 1 failed, 116 s)`, P1 as above. With the one line put in for the run and taken out after (`core/person_card.gd` is as committed): `PADPLAY: PASS (9 steps, 30 verdicts, 0 failed, 112 s)`, P1 "B closes them (open false, the mouse free false)".
+- `howto` with a guest: host `HOWTO: FAIL (1)` (the "who is that" topic only), guest `HOWTO: PASS`.
+- `trains` with a guest at `--lag=150`: `TRAINS: PASS`; board "the next train out in 22.55 s, a second later 21.56 s (it fell 1.00 s)"; guest 9005 looks, 27 clock answers, round trip 168 ms.
+- `boatdam`: `BOATDAM: PASS`, D1 to D6 ok.
+
+**Not verified**
+
+- The one-line fix with keyboard Esc in a window, and with a pad in hand by a person; the person card's own check (`tools/card.gd`) with the line in.
+- Why `trains` and `boatdam` failed on the Mac: one run each here, no log of the Mac's failing lines.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
