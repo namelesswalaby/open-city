@@ -69147,7 +69147,42 @@ Item 515: `BUILT` raised to 14 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Planning notes (2026-12-14 23:55) — Road Stop 005 first, Oxgate second, The Branches held for review
+*Written by ChatGPT in Codex.*
+
+**Changed.** Recovered the Road Stop 005 layout and 005b access review. [Item 545](staging/chatgpt/walabys_working_stop.md) records how placement differs, six hours of checks and twelve more in reserve. [Item 544](staging/chatgpt/branches_dam_review.md) compares a continuous hillside at Damhead with the existing reservation. Planning only.
+
+**Checked.** The store source, marker file and model match the delivery byte for byte. The game moved the store 50 m east and 25 m south. Both layouts allow 552 cars on paper, with eight front spaces in the game against 240 in the drawing. Counted 80 distinct pump positions. Each of two road ends overlaps the checked area by 13 m. In a static reproduction, trimming 12 m still failed at three points per road. Both 13 m and 20 m removed those point overlaps. A two-ring roof would stand 50.07 m above the lake before trees. The route via the proposed station adds 335.40 m over the route via the reserved site in straight segments.
+
+**Unverified.** No runtime, guest, turning, grade, building or performance verdict. Fuel, meals and services remain unbuilt. The original sketch's wash, prominent sign and drainage are missing. No site, road, model, gameplay, release or permission changed.
+
+**Next.** Confirm both road faults in the current game before proposing a repair. Use the existing stop, then measure Oxgate one lot at a time. Preserve the original models. The Branches awaits review.
+
+## Windows 323 (2026-12-14 23:56): The flats' block 15 of 20, on Bottom Road
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 15 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_bottom_1.tscn`, written by the script: 14 kit houses, 2 garages and 9 outbuildings in all on its alley, 2 empty lots, a walk from every porch and an apron at every garage (17 rectangles of the 40 a block may have).
+- Its cell in the map, square [-79, 96]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the block east of block 14 across First Street, south of Bottom Road, houses on both rows, its alley down the middle; nothing stands in a street.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
+- 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
+- 2026-12-14, walaby on The Branches (544), “I really hate that stilts look.  it should look like a superstructure that fuses to the terrain.  this work you did is really great.  is this something you could finish building by morning?”
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
 - 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."
 - 2026-12-14, walaby on priorities, "we can work on scale later.  lets eat whats on our plate first.  what can you do in the next 30 minutes". On the overnight work, "the two terminals on the mac are out of work, and claude opus could still be doing something.  we need to get them going for the next eight hours"
