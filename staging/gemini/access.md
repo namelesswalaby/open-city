@@ -66,10 +66,71 @@ Every auto premise was swept along its full drive path (`0.25 m` slices) centere
 - **Service Bay 1 (`x = +21.00` drive-through) & Bay 2 (`x = +26.40`)**: Tightest at `z = +17.50` (`4.200 × 3.600 m` solid, `3.240 m` visual rolled door -> `+0.735 m` mirror centered, `+0.635 m` at `±0.10 m`). Between `4.80 m` lift posts (`z = +4.50`, `±2.26 m` clear): **BOTH exit probes OK centered (`+0.01 m`)**; at `±0.10 m` directly abreast of `z = +4.50`, far-side OK and near-side clips post by `0.09 m` (`walk_past_solid = 1.170–1.370 m > 0.70 m`).
 - **Verdict**: **PASS**.
 
+### `oxgate_heating_plant` (North Coal Yard & South Equipment Bays)
+- **North Coal Yard Bay W (`x = -12.00, z = -19.50`) & Bay E (`x = +12.00, z = -19.50`, `floor_y = 0.06`)**: Tightest at North wall (`z = -19.50`, `4.400 m` wide solid & visual mirror-height -> `+1.210 m` solid / `+0.835 m` mirror centered, `+0.735 m` near side at `±0.10 m`; `4.20 m` solid / `3.79 m` visual rolled shutter overhead). Parked inside at `z = -14.50`: **BOTH exit probes OK at `0.00 m`, `-0.10 m`, and `+0.10 m`**, `walk_past_solid = 1.91–7.01 m` (`> 0.70 m`), zero body hits.
+- **South Station Street Equipment Bay (`x = +18.00, z = +19.50`, `floor_y = 0.06`)**: Tightest at South wall (`z = +19.00..+19.50`, `4.200 m` wide solid & visual mirror-height -> `+1.110 m` solid / `+0.735 m` mirror centered, `+0.635 m` near side at `±0.10 m`; `4.00 m` solid / `3.59 m` visual rolled shutter overhead). Parked inside at `z = +14.50`: **BOTH exit probes OK at `0.00 m` and `±0.10 m`**, `walk_past_solid = 7.01 m`.
+- **Verdict**: **PASS**.
+
 ### Medical drive-through canopies (bonus verification)
 - **`oxgate_emergency` (North `-Z` Station Street ambulance canopy, E–W lane `z = -30.24..-23.00`)**: `7.24 m` clear solid & mirror-height lane width (`+2.25 m`/side beyond Borg mirrors), `4.36 m` solid / `4.29 m` visual overhead (`+2.29 m` above Borg roof). **BOTH exit probes OK at `0.00 m` and `±0.10 m`**. **PASS**.
 - **`oxgate_hospital` (South `+Z` Visitor Porte-Cochère, E–W lane `z = +26.50..+33.18`)**: `6.68 m` clear solid & mirror-height lane width (`+1.97 m`/side beyond Borg mirrors), `4.36 m` solid / `4.29 m` visual overhead. **BOTH exit probes OK at `0.00 m` and `±0.10 m`**. **PASS**.
 
 ---
 
-Next unfinished route: **Group 2 — Can someone actually get upstairs? (`kit_motor_court`, `kit_road_hotel`, `oxgate_grandstand`, and multi-storey University/Medical buildings)**.
+## 2. Can someone actually get upstairs? (Public upper floors vs. closed upper shells)
+
+Checked directly against exported `solid-colonly` and visual meshes for a `0.70 m` wide (`0.35 m` radius) × `1.80 m` tall player: solid tread continuity, uniform risers, true cutouts in overhead slabs, vertical headroom (filtering only overhead geometry `>= y_floor + 0.55 m`), tightest lateral width, and first clear step onto the upper landing.
+
+### `kit_motor_court` (Promised public 2nd-floor gallery at `y = 3.20 m`)
+- **West 16-step flight (`x = -20.82..-15.98`, `z = +4.70..+5.86`; nominal `-21.0..-16.2`)**:
+  - **Tread solids**: All **16 solid treads** present (`0.34 m` deep with `0.04 m` overlap, `0.30 m` pitch, uniform **`0.194 m` risers** from `y = 0.10 m` ground gallery to `y = 3.200 m`).
+  - **Overhead slab cutout**: The `3.20 m` gallery slab is cleanly cut out across `x = -20.80..-16.00, z = +4.68..+6.00` (solid slab only occupies `z = +3.60..+4.68` behind the stair).
+  - **Headroom & tightest gap**: Tightest headroom along the route is **`2.94 m`** on the ground gallery approach (`x = -21.75, y = 0.10 -> soffit y = 3.04 m`); along the flight itself headroom is **`3.10–6.01 m`** up to the upper roof overhang (`y = 6.30 m`). Tightest lateral width is **`1.05 m`** (`z = +4.72..+5.77`, `> 0.70 m`) at the top landing transition (`x = -16.00`), opening to `2.26 m` along the upper gallery (`x >= -15.40`).
+  - **First clear step onto `3.20 m` gallery**: Step 16 (`x = -16.32..-15.98, y = 3.200`) meets the upper gallery slab flush at `x = -16.00` with **zero collision hits** (`first_block = None`).
+- **East 16-step flight (`x = +29.22..+24.38`, `z = +4.70..+5.86`; nominal `+24.8..+29.6`)**:
+  - Exact mirror image: all **16 solid treads** (`0.194 m` uniform risers), clean `3.20 m` slab cutout across `x = +24.40..+29.20, z = +4.68..+6.00`, **`2.94 m`** ground-approach headroom / **`3.10–6.01 m`** stair headroom, **`1.05 m`** tightest width at top landing (`x = +24.40`, `z = +4.72..+5.77`), flush step onto the `3.20 m` gallery with **zero collision hits** (`2.26 m` gallery width for `x <= +23.80`).
+- **Verdict**: **PASS (both 16-step flights reach the `3.20 m` gallery cleanly)**.
+
+### `kit_road_hotel` (Intentionally closed upper & side guest wings + public ground lobby)
+- **Upper-floor distinction**: The 2nd and 3rd floors and both outer guest-room wings (`x = -30.0..-12.0` and `x = +12.0..+30.0`) are **intentionally closed shells**. Verified unbroken solid ceiling slab at `y = 3.80 m` over West wing, Center lobby, and East wing, bounded by solid full-height partition walls at `x = ±12.00` (`z = -7.0..+7.0`), with no misleading or blocked staircase.
+- **Public ground lobby route**: South street (`+Z`) -> sheltered loggia (`z = +7.00`, `6.12 m` solid / `6.02 m` visual wide × `3.72 m` solid / `3.60 m` visual tall, `+0.08 m` threshold) -> glazed double lobby doors (`z = +4.00`, **`2.40 m` solid / `2.24 m` visual wide × `2.50 m` tall**) -> open central lobby (`14.90–22.82 m` clear width, `3.72 m` solid / `3.60 m` visual ceiling) straight to solid reception desk front (`z = -2.50`, `1.06 m` counter height) and West/East lounge seating (`x = -10.20..+10.82`) -> back. **Zero obstructions**.
+- **Verdict**: **PASS (closed upper shell clearly separated; public lobby clear)**.
+
+### `oxgate_grandstand` (Promised public top promenade at `y = 5.46 m` & 10 seating tiers)
+- **Route A — Station Street (`+Z`) arcade portals -> 24-step rear stairs -> top promenade (`y = 5.46 m`)**:
+  - **Tread solids & cutout**: All 7 rear flights (e.g. bay midpoint `x = +16.78`, climbing East `x = +18.72..+24.82` at `z = +4.45`) have **24 solid treads** (`0.28 m` deep, `0.265 m` pitch, uniform **`0.225 m` risers**) ascending directly through clean **`6.40 × 1.26 m` solid cutouts** (`x = ax+1.80..ax+8.20, z = +3.82..+5.08`) in the `5.46 m` top promenade slab.
+  - **Headroom & tightest gap**: Tightest headroom along the entire route is **`3.20 m`** under the Station Street brick arcade portal (`y = 0.06 -> 3.26 m`); at the top step of the rear stair headroom is **`4.37 m`** (`y = 5.46 -> 9.83 m` cantilever roof underside). Tightest lateral width is **`0.99 m`** (`z = +3.82..+4.81`, `> 0.70 m`). Flush first step onto the `5.46 m` promenade (`x = ax+8.20`, `first_block = None`).
+  - **Route A Verdict**: **PASS**.
+- **Route B — FLAG / BLOCKED: North (`-Z`) stadium field -> 8 field-side stair aisles -> 10 seating tiers -> top promenade**:
+  - **First blocked point (`z = -5.48..-5.20, y = 0.06..0.90`)**: The front field-edge solid concrete safety curb (`x = -89.20..+89.20`, `0.84 m` tall above the `0.06 m` slab) runs **continuously across all 8 field-side stair aisles** with zero cutouts, blocking direct walk-on entry from the field side (`-Z`).
+  - **Second blocked condition (`z = -4.00..+3.05`)**: Along all 10 seating tiers, the continuous full-length solid concrete tier slabs (`z = tz - 0.45..tz + 0.45`, full height `y = ty`) completely swallow the 3 intermediate `0.18 m` aisle stair treads (`st = 0, 1` sit buried inside the solid tier slab), leaving **raw `0.54 m` vertical tier steps** (`0.60 -> 1.14 -> 1.68 -> ... -> 5.46 m`) on the aisle surface! Visitors entering from the Station Street top promenade (`y = 5.46 m`) can step down across the tiers, but climbing back up from row 0 requires `0.54 m` step-ups (above normal player step height).
+  - **Route B Verdict**: **BLOCKED (builder fix needed in a future asset pass: gap the `0.84 m` front curb at each aisle and split/recess the tier slabs at the 8 aisles so the `0.18 m` treads are exposed)**.
+
+### Stepped / raked public interiors (non-upper-storey level changes)
+- **`kit_lecture_hall` (ground-floor raked auditorium + closed 2F/3F)**: South portal (`z = +16.0`) -> lobby (`y = 0.36`) -> NE auditorium door (`x = +6.0, z = +10.5`, `2.40 m` solid width) -> 8 raked tiers (`0.18 m` risers up to `y = 1.80 m`) -> 7 steps down to East walk door (`x = +36.0`). Tightest headroom **`2.37 m`** (`x = +33.75, y = 0.54 -> 2.91 m`), tightest width **`2.40 m` solid / `2.20 m` visual**, `first_block = None`. Upper 2F/3F classrooms are intentionally closed (`solid` ceiling at `y = 5.23 m`). **PASS**.
+- **`oxgate_science_hall` (ground-floor stepped demo hall + closed 2F/3F)**: South portal (`z = +38.0`) -> atrium (`y = 0.36`) -> 5 entry steps (`0.18 m` risers up to `y = 1.26 m` rear gallery) -> 6 stepped demo tiers down (`0.18 m` risers) to demo bench apron (`y = 0.36 m`). Tightest headroom **`2.80 m`**, `first_block = None`. Upper 2F/3F labs are intentionally closed (`solid` ceiling at `y = 5.22 m` above demo hall). **PASS**.
+- **`oxgate_campus_chapel` (raised 3-step chancel)**: South portal (`z = +25.75`, 3 entry steps `0.18 -> 0.36 -> 0.54 m`) -> nave centre aisle (`y = 0.54 m`) -> 3 chancel steps (`0.18 m` risers at `z = -13.75, -15.25, -16.50` -> `0.72, 0.90, 1.08 m`). Open timber ceiling (`> 9.39 m` headroom), zero obstructions. **PASS**.
+
+### Intentionally closed upper shells (all remaining multi-storey buildings)
+Every remaining multi-storey University and Medical building was verified in `solid-colonly` to have an **unbroken solid ceiling slab** over its ground-floor public hall with no misleading or blocked open staircase promising an accessible upper floor:
+
+| Building | Nominal 2F / roof | Verified `solid-colonly` ceiling underside | Status |
+| --- | --- | --- | --- |
+| `oxgate_student_union` | `5.40 m` | `5.23 m` (unbroken) | Closed upper shell (2F/3F) |
+| `oxgate_campus_library` | `6.20 m` | `6.02 m` (unbroken) | Closed upper shell (2F/3F) |
+| `kit_lecture_hall` | `5.40 m` | `5.23 m` (unbroken) | Closed upper shell (2F/3F) |
+| `oxgate_science_hall` | `5.40 m` | `5.22 m` (unbroken) | Closed upper shell (2F/3F) |
+| `oxgate_dining_hall` | `5.40 m` | `5.23 m` (unbroken) | Closed upper shell (2F) |
+| `oxgate_president_house` | `4.60 m` | `4.45 m` (unbroken) | Closed upper shell (2F) |
+| `kit_medical_offices` | `4.30 m` | `4.15 m` (unbroken) | Closed upper shell (2F) |
+| `oxgate_clinic` | `4.40 m` | `4.24 m` (unbroken) | Closed upper shell (2F/3F) |
+| `oxgate_nursing_home` | `4.00 m` | `3.85 m` (unbroken) | Closed upper shell (2F) |
+| `oxgate_emergency` | `4.50 m` | `4.35 m` (unbroken) | Closed upper shell (2F) |
+| `oxgate_hospital_wing` | `4.60 m` | `4.43 m` (unbroken) | Closed upper shell (2F–4F) |
+| `oxgate_hospital` | `4.80 m` | `4.63 m` (unbroken) | Closed upper shell (2F–5F) |
+
+*(Single-storey double-height halls `oxgate_heating_plant` (`11.35 m` boiler hall) and `oxgate_fieldhouse` (`9.9 m` gym / `3.8 m` changing room ceiling) have no upper floor.)*
+
+---
+
+Next unfinished route: **Group 3 — Walk in from the street: Flats & Crossroads (`kit_laundromat_front`, `kit_roadside_diner`, and all 18 remaining Crossroads premises in `PACK.md` order)**.
