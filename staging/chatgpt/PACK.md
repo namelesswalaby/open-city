@@ -23,6 +23,12 @@ You diagnose for Open City. Your short, bounded diagnoses have been the best of 
 - **A fix**, as a diff, the smallest that mends it without loosening the check. If the check itself is wrong, say why, and what it should test instead.
 - **What you did not check.**
 
+## Current priority from walaby, 14 December
+
+After current red claims, take [item 545, Road Stop 005](walabys_working_stop.md#six-hours-of-work-under-the-current-lock) first, then Oxgate 526 and stage five below. The two access ends have static measurements. Start by checking for a newer result and avoid duplicating a claimed fix. The six hours and reserve are estimates. Research and diagnosis only. Keep the arcology out of the build until walaby reviews [544](branches_dam_review.md).
+
+Before describing a location, trace the decision in the DEVLOG, any town and map notes, superseded drawings, the generator and placed data, and any linked design handoffs. For Exit 204 the original drawing is in Road Stop 005 and the separate access review is 005b. A copy of the store reached main with different parking and access. If the originals are unavailable, use the [comparison](walabys_working_stop.md) and state what remains unconfirmed. Say what is missing first.
+
 ## The items, in order
 
 The two core reds first: they decide which build can be handed out on Friday.

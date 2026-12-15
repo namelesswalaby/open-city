@@ -50,7 +50,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
-- PC · 515, the flats' blocks one a commit: 7 of 20 stand; paused after block 7 while walaby plays (no game launches), resumes at block 8 · `tools/make_oxgate_flats.py`, `region.json`, the flats' scenes · since 2026-12-14 23:25
+- PC · item 515, one flats block per commit. Work resumed at block 8 in Windows 316. See the latest Windows entry for the count · `tools/make_oxgate_flats.py`, `region.json`, the flats' scenes · since 2026-12-14 23:25
 - Mac 2 · item 533: (red) `walkabout` in dry weather and rain — Mark. Read `staging/chatgpt/red_walkabout.md`, `street_w ... · the files its item names · since 2026-12-14 23:18
 
 ## Queue for the Mac (Claudia), in order
@@ -126,7 +126,9 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
 
-- **544. Could The Branches be the dam?** (walaby, 2026-12-14). An idea to discuss. Keep the [current site reservation](art/map/README.md) and the [Damhead plan](docs/towns/damhead.md) intact. No build queued.
+- **545. Walaby’s Road Stop first, then Oxgate** (2026-12-14, ChatGPT high, research). [Road Stop 005 compared with Exit 204 and the six-hour list](staging/chatgpt/walabys_working_stop.md). The goal is usable pumps, food and services. First check both reported approach overlaps and the walk from a parked Borg to each door. Record coordinates and any guest or driving tests still owed. Then 526 and the outstanding Oxgate measurements. Stage lock unchanged. No placement or gameplay work authorized by this plan.
+
+- **544. The Branches at Damhead** (2026-12-14, ChatGPT high, [siting study](staging/chatgpt/branches_dam_review.md)). Walaby wants a superstructure merging into the banks, with no stilts. Compare the section, train and existing site before review. **No build before walaby reviews the plan.** Keep both the [16-cell reservation](art/map/README.md) and [Damhead](docs/towns/damhead.md) intact.
 
 - **521. Setting, 2026-12-14.** Walaby confirmed there is no prison. The sentence is exile beyond the perimeter. His working idea is that something made most of humanity feral. The cause is open. He thinks most people inside know what's out there and pretend they don't think about it. They know how lucky they are and get on with life. It's probably impolite to bring it up in public. See his words in the DEVLOG. This is a setting note only.
 

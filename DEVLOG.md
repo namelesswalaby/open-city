@@ -69150,7 +69150,7 @@ Item 515: `BUILT` raised to 14 in `tools/make_oxgate_flats.py`, nothing else cha
 ## Planning notes (2026-12-14 23:55) — Road Stop 005 first, Oxgate second, The Branches held for review
 *Written by ChatGPT in Codex.*
 
-**Changed.** Recovered the Road Stop 005 layout and 005b access review. [Item 545](staging/chatgpt/walabys_working_stop.md) records how placement differs, six hours of checks and twelve more in reserve. [Item 544](staging/chatgpt/branches_dam_review.md) compares a continuous hillside at Damhead with the existing reservation. Planning only.
+**Changed.** Recovered the Road Stop 005 layout and 005b access review. [Item 545](staging/chatgpt/walabys_working_stop.md) records how placement differs, six hours of checks and twelve more in reserve. [Item 544](staging/chatgpt/branches_dam_review.md) compares a continuous hillside at Damhead with the existing reservation. Updated the stale play-session hold in the status line after Windows 316 recorded the restart. The PC’s assignment is unchanged.
 
 **Checked.** The store source, marker file and model match the delivery byte for byte. The game moved the store 50 m east and 25 m south. Both layouts allow 552 cars on paper, with eight front spaces in the game against 240 in the drawing. Counted 80 distinct pump positions. Each of two road ends overlaps the checked area by 13 m. In a static reproduction, trimming 12 m still failed at three points per road. Both 13 m and 20 m removed those point overlaps. A two-ring roof would stand 50.07 m above the lake before trees. The route via the proposed station adds 335.40 m over the route via the reserved site in straight segments.
 
