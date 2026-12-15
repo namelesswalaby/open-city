@@ -70533,6 +70533,8 @@ Item 553, point 3, the fifth piece: the highway strip's centers (`tools/make_oxg
 - A driveway is asphalt left in the verge, not yet a kerb cut in the pavement. The ragged edge (point 1) is not begun; Gemini is drawing it (`staging/gemini/PACK.md`).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-15 17:44 · Item 554. After the street trial, walaby asked for sitting to be fixed and the new human skeleton and distance optimization rolled out. He authorized Codex to implement, test and push this item to main. No release or change to the rest of the queue. The checks and play review are pending.
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
 - 2026-12-15, walaby on checking interactions, “part of the test should be seeing how it works with the other sytem”.

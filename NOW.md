@@ -50,6 +50,10 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
+- Mac · 554. Human figures · Codex, person rig and seat animation, near and distant meshes and checks · since 2026-12-15 17:44
+
+**554. Active assignment** (walaby, 2026-12-15, Codex exception for this item). Fix the seated pose and transitions and put human players and NPCs on the tested 19-control rig with simpler walking meshes past 15 m. Keep existing identities, wardrobe and seat ownership. Exclude robots, non-human models, personal references and population changes. Done when the game shows a seated and standing player and pedestrian, changes detail both ways and passes load and motion checks. Leave the independent sweep and play verdict open.
+
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
