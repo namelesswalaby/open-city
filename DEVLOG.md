@@ -68806,6 +68806,33 @@ Walaby clarified what he meant on 5 December by the feel of the people in RimWor
 
 **Next.** Check the latest sweep and claims before starting each repair. Keep population scaling for later. No change to the stage lock.
 
+## Windows 309 (2026-12-14 23:23): The rowing shed's staff way up the bank is a switchback at 1 in 12
+
+*Written by Claude, on the PC.*
+
+Item 506, a red in the PC's map lane: `check_earth` E4 failed on `damhead_rowing_bank` (Windows 272), whose ramp climbed from the shed's pad (30.55 m) to the crest road's shoulder (34 m) in 15 m, 1 in 4.3, where the rule is 1 in 8.
+
+**What changed**
+
+- `tools/make_region.py`: the ramp's run is now written by `rowing_switchback()`, a switchback along the bank: from the shed's rear staff door north 2.5 m, west 23.75 m, a turning landing 5 m across the bank, east 23.75 m, then level 11.5 m onto the road's shoulder. Six runs of 0.575 m, each 6.9 m long (1 in 12), with a 1.525 m landing between runs. It is built as an exit discharge ramp is: IBC 1012.2 (1 in 12 for a means of egress), 1012.4 (no run rising more than 0.76 m), 1012.6 (landings). The ramp is 3 m wide, where it was 4. The shed, the pad, the road and its profile are untouched; the bank, which rises evenly along its whole length, has room west of the shed, clear of the dam's outlet square to the west.
+- `mods/base/maps/region.json`, written again: one line changed, the earthworks', and in it only this ramp's run and width.
+- `mods/base/blocks/damhead_boathouse.tscn`: the path's paint follows the two legs, the turn and the link to the road (five strips, 2.2 m wide), where it was one strip straight up the bank. The door's apron is as it was.
+
+**Why a switchback, not steps.** Steps would need a model of their own and leave the bank under them at 1 in 4; the switchback is the earthwork's own data, follows the code for a ramp, and reads as a path from the road ([the picture from above the road](pictures/windows309/switchback.png); [from the turn, looking back to the door](pictures/windows309/from_the_turn.png)).
+
+**Verified**
+
+- `python tools/check_earth.py`: `damhead_rowing_bank` E4 PASS, "the steepest 1 in 12.0"; `CHECK_EARTH: PASS (26 verdicts, 5 earthworks)` (it was FAIL on this line alone).
+- `python tools/check_section.py country_north_east --quick` (the shed's square [65, -55] lies in that section, not inside Damhead's planning limits): PASS, 4 owed (K1, S2, D2, A1). The full run's R2 was not rerun; it failed before on the same two junctions, neither near the shed.
+- The land sampled every 3 m round the bank with the map's own arithmetic: the lower leg cuts at most 1.7 m into the bank at its start, the upper leg stands at most 0.7 m over it at its end.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. Four pictures with a window; two kept.
+
+**Not verified**
+
+- Nobody has walked it, host or guest: the picture shows the way, not that the feet keep to it. The ground between the two legs, beside the door, is steep (3.45 m over about 5 m at the shed's end); it draws as a grass bank, not a wall, and there is no retaining wall or handrail, which IBC 1012.8 and 1012.10 would ask for on a real one.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on priorities, "we can work on scale later.  lets eat whats on our plate first.  what can you do in the next 30 minutes". On the overnight work, "the two terminals on the mac are out of work, and claude opus could still be doing something.  we need to get them going for the next eight hours"
 - 2026-12-14, walaby on how residents choose (520), "so the whole thing was to have npcs like in rimworld, where they make their own choices.  does that work with what youre talking about here?"

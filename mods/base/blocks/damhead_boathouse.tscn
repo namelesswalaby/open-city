@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "Damhead, Rowing Landing"
 ground_color = Color(0.37, 0.43, 0.28, 1)
-more = {"pavement_ring": false, "roads": false, "paint_reach": 46.0, "paint": [{"pos": [19.75, 0, 36], "size": [3.4, 0, 20], "color": "#ae9d82"}, {"pos": [19.75, 0, 25.5], "size": [5.2, 0, 2], "color": "#978771"}]}
+more = {"pavement_ring": false, "roads": false, "paint_reach": 46.0, "paint": [{"pos": [19.75, 0, 27.55], "size": [2.2, 0, 4.1], "color": "#ae9d82"}, {"pos": [7.875, 0, 28.5], "size": [25.95, 0, 2.2], "color": "#ae9d82"}, {"pos": [-4.0, 0, 31.0], "size": [2.2, 0, 7.2], "color": "#ae9d82"}, {"pos": [7.875, 0, 33.5], "size": [25.95, 0, 2.2], "color": "#ae9d82"}, {"pos": [19.75, 0, 38.95], "size": [2.2, 0, 13.1], "color": "#ae9d82"}, {"pos": [19.75, 0, 25.5], "size": [5.2, 0, 2], "color": "#978771"}]}
 
 [node name="Boathouse" type="Node3D" parent="."]
 position = Vector3(22, 0, 19)

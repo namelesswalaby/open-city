@@ -169,8 +169,39 @@ ROWING_BANK = {
         {"how": "set", "y": 30.55, "line": [[6510, -5495], [6534, -5495], [6534, -5468], [6510, -5468]]},
         {"how": "cut", "y": 27, "line": [[6516, -5514], [6532, -5514], [6532, -5491], [6516, -5491]]},
     ],
-    "ramps": [{"width": 4, "run": [[6519.75, -5473, 30.55], [6519.75, -5458, 34]]}],
+    "ramps": [{"width": 3, "run": None}],       # filled in below: rowing_switchback()
 }
+
+
+def rowing_switchback():
+    """The staff way up from the shed's rear door (6519.75, -5474.5, floor 30.55) to the crest road's
+    shoulder (34 m), item 506. The bank between them is 14 m deep and rises 3.45 m, and the shed and the
+    road stay where they are, so the way is a switchback along the bank, west and back, built as an exit
+    discharge ramp is (IBC 1012): 1 in 12 at most (1012.2), no run rising more than 0.76 m (1012.4), a
+    landing of 1.525 m between runs and at the turn (1012.6). Six runs of 0.575 m, each 6.9 m long, three
+    to a leg; the legs 5 m apart. Not drawn: the handrails and edge protection 1012.8 and 1012.10 ask for."""
+    x0, z_door, z_low, z_high, z_road = 6519.75, -5474.0, -5471.5, -5466.5, -5455.0
+    y, top, runs, per_leg, land = 30.55, 34.0, 6, 3, 1.525
+    rise = (top - y) / runs
+    run = rise * 12.0
+    pts = [[x0, z_door, y], [x0, z_low, y]]
+    x, step = x0, -1.0
+    for leg, z in enumerate([z_low, z_high]):
+        if leg:
+            pts.append([round(x, 3), z, round(y, 3)])     # the turn: a landing across the bank
+        for n in range(per_leg):
+            x += step * run
+            y += rise
+            pts.append([round(x, 3), z, round(y, 3)])
+            if n < per_leg - 1:
+                x += step * land
+                pts.append([round(x, 3), z, round(y, 3)])
+        step = -step
+    pts.append([x0, z_road, top])                # on to the road's shoulder, level
+    return pts
+
+
+ROWING_BANK["ramps"][0]["run"] = rowing_switchback()
 
 # A bare working face, level road shoulders and a low tailrace into the outflow.
 # The first cut only excludes field dressing on land already below its height.
