@@ -164,6 +164,14 @@ func run(m: Node) -> void:
 ## 2. with squares kept in memory (STREAM.keep_mb), away and back: the tally says how many came
 ## back from memory.
 func _tally_checks(home: Vector3, away: Vector3) -> void:
+	# The idle bake first works through what the title left (its stamps, a chunk a frame); the 40 s of
+	# standing still are timed from when it reaches "idle", for at most 150 s, so a busy machine's slow
+	# stamps are not read as the idle bake building nothing.
+	var w0 := Time.get_ticks_msec()
+	while city.bake_ahead != null and city.bake_ahead.stage != "idle" and Time.get_ticks_msec() - w0 < 150000:
+		await get_tree().process_frame
+		_put(home)
+	print("KEPTBACK: the idle bake's stage %s after %d ms" % [str(city.bake_ahead.stage) if city.bake_ahead != null else "none", Time.get_ticks_msec() - w0])
 	var live0 := _sum(city.bake_stats.get("live", {}))
 	var idle0 := _sum(city.bake_stats.get("idle_live", {})) + int(city.bake_stats.get("idle_read", 0))
 	var baked0 := int(city.bake_ahead.stats["idle_baked"]) if city.bake_ahead != null else 0

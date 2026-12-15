@@ -69859,6 +69859,14 @@ walaby this morning, after the flats' last four blocks: "Yes, start Crossroads".
 - No driveway is cut in the kerb: a car crosses the pavement to reach the forecourt. The drawing's shared driveways (`driveways()`), its back street and the highway's widening to four lanes are not on the map.
 - The sign band is blank; no cars stand in the bays.
 - Nobody has driven in.
+## Iteration 708 (2026-12-15 07:57): `keptback_stale`, the idle bake's 40 s are timed from when it is idle (red `keptback_stale`, item 535)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/kept_back.gd` (`_tally_checks`) now waits, for at most 150 s, until `bake_ahead.stage` is `idle` before it times the 40 s of standing still. The earlier one-file failure had already gone with the spawn move: the stale pass makes 118 files stale and re-keeps 118. The later failure ("the idle bake finished only 0 squares in 40 s") was the idle bake still working through the title's stamps stage on a loaded machine (log: `2429 pieces, 0 squares baked, stage stamps`), so it had not yet begun building far squares. Stale detection and the live threshold are unchanged.
+
+**Verified.** `keptback_stale` PASS (stage idle after 115 s; then 57 squares finished far off in 40 s, built live for the player +0). `--break=keptback_stale` (the idle tally made the loader's) still FAILS. The load check was not clean in this checkout: it stopped on a missing import of `kit_bandstand.glb` (a PC map commit pulled just before, not imported here); my change touches only a test script.
+
+**Not verified.** Windows 336's 11 stale Trees files at x = -96 against `junctionsolid` were not compared (that check was not touched). The wait is a limit, not a speed fix: if the stamps stage takes over 150 s the check still fails, correctly.
 
 ## Main chat (2026-12-15 07:56) — Leave open design choices to walaby and preserve a stop across sessions
 
