@@ -1,0 +1,79 @@
+{
+  "model": "kit_warehouse_bay",
+  "file": "mods/base/models/kit_warehouse_bay.glb",
+  "bytes": 281864,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.09,
+  "triangles": 5016,
+  "size_m": [
+    20.0,
+    43.32,
+    17.61
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "brick_trim",
+    "concrete",
+    "crate",
+    "crate_dark",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "hazard",
+    "limestone",
+    "roof",
+    "shutter",
+    "steel",
+    "steel_dark",
+    "timber"
+  ],
+  "notes": "Midwest kit four-storey brick industrial warehouse bay (EXACT 20.00 m repeat width along X by 40.00 m deep along Z; roof 16.00 m, limestone-coped parapet 17.00 m). Both end walls (-X, +X) completely blank and flat with flush half-pilasters so copies tile wall-to-wall. Street level (+Z) features two open 3.20 x 3.20 m freight loading bays with stowed shutters and yellow bumper guards plus one closed roll-up bay under a continuous 20.00 m steel loading canopy; rear (-Z) mirrors with an open center bay. Walkable concrete warehouse floor with heavy-timber posts and stacked shipping crates. Zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_warehouse_bay",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4500,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "steel",
+        "hazard",
+        "shutter",
+        "steel_dark",
+        "glass",
+        "limestone",
+        "brick_trim",
+        "roof",
+        "timber",
+        "crate",
+        "crate_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
