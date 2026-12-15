@@ -68667,7 +68667,17 @@ Items 522 and 523 record the order. Try the existing seating behaviour in an opt
 
 **Still open.** How traffic and the person leaving a displaced bench respond. No change to game files. Item 523 continues.
 
+## Living Street (2026-12-14 22:07) — The walk home from work
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 525. For the next street playtest I chose 18:00. Living Street 0.2 raises the chance of seeking company for a new walk from one third to 0.55 at that hour. It still takes room in the same pedestrian count and somebody the walker knows. Fourteen lines for people and shopkeepers use the existing T conversation, time, weather and personality conditions. No new script or mechanic. Walaby confirmed the occupants of the loose bench stood up in the earlier test.
+
+**Checked.** The data parses. The curve matches the old one outside 16:00 to 20:00 at each quarter hour. At 13:00 it is still 0.25. All 14 identifiers are distinct from the existing ones and their conditions use known names. The time exclusions, a dry line excluded in rain and a rain line excluded in clear weather passed a data check.
+
+**Owed.** The game is open for the playtest, so only data checks ran. Load, talk, group behaviour and the guest are owed when the game closes. Changing the hour does not change the people already put out. A companion waits beside a seated leader. They have no rule to take the adjoining seat. No change to the pedestrian cap or individual walks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on getting up from the bench, "oh yeah they got up". On a second playtest, "you did it pretty fast, you can do more before I go to bed".
 - 2026-12-14, walaby in the street, "ok people react when they see my gun now, what else do you want me to test". After the update, "ok its there now". On the bench, "they pushed it into the road lol" and "they bumped it as they walked.  now they are sitting on it".
 - 2026-12-14, walaby choosing the normal launcher update for the two Living Street files (524), "Yes, put the trial on main now". On pushing, "im sorry thats not clear, nah you can push to main youre in charge right now.  tahts just claude trying to hold power when he doesnt have usage". On how the behaviour belongs in the game, "I still dont understand why youre treating it like its not part of the core game but ok ill check it out".
 - 2026-12-14, walaby on Living Street and the overnight diagnoses (items 522 and 523), with the machine name omitted for privacy: "alright make it so. let me know when the living street mod is ready for me to try on [the PC] and then carry on with the overnight stuff"

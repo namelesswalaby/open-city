@@ -1,0 +1,18 @@
+{
+  "lines": [
+    { "id": "street_long_way", "hours": [16.5, 20], "weather": ["clear", "overcast"], "weight": 2, "text": "I take the long way home when it's nice. Adds about one song." },
+    { "id": "street_ball", "hours": [17, 19], "weather": ["clear", "overcast"], "weight": 2, "text": "My kid's pitching tonight. I have to stand way back or I make him nervous." },
+    { "id": "street_swap", "hours": [16.5, 19.5], "weight": 2, "text": "I traded shifts so I could have supper with my wife. She did the same thing." },
+    { "id": "street_cake", "hours": [17, 20], "trait": "discreet", "weight": 2, "text": "If you see my brother, you didn't see me. I'm picking up his cake." },
+    { "id": "street_cereal", "hours": [16, 20], "trait": "gossip", "weight": 2, "text": "My cousin gets free cereal at Beepis. You ought to see the top of his fridge." },
+    { "id": "street_chair", "hours": [17, 20], "mood": ["warm"], "weight": 2, "text": "We've got half the block coming over and six chairs. It'll work out." },
+    { "id": "street_stoop", "hours": [17, 20], "trait": "nosy", "weight": 2, "text": "Somebody's moving in across from me. Third piano they've carried up there." },
+    { "id": "street_home", "hours": [16.5, 20], "trait": "keeps_to_self", "weight": 2, "text": "I get about twenty minutes to myself between work and home. This is it." },
+    { "id": "street_laundry", "hours": [16.5, 20], "weather": ["rain", "storm", "drizzle"], "weight": 3, "text": "I just remembered the sheets on the line." },
+    { "id": "street_umbrella", "hours": [16.5, 20], "weather": ["rain", "storm"], "weight": 3, "text": "All three of my umbrellas are at work. They're having a lovely evening." },
+    { "id": "street_little_league", "hours": [17, 19], "weather": ["rain", "storm"], "weight": 2, "text": "They called the game off. Kids are out there sliding in the mud anyway." },
+    { "id": "street_bus", "hours": [16.5, 20], "weather": ["rain", "storm", "drizzle"], "weight": 2, "text": "If I walk, the bus'll pass me. If I wait, it won't come." },
+    { "id": "street_keeper", "role": "keeper", "hours": [16.5, 20], "weather": ["rain", "storm", "drizzle"], "weight": 3, "text": "Come on in till it lets up. I haven't mopped yet." },
+    { "id": "street_keeper_dinner", "role": "keeper", "hours": [17, 20], "weather": ["clear", "overcast"], "weight": 3, "text": "If you smell onions, that's my dinner in the back." }
+  ]
+}

@@ -1,6 +1,10 @@
 # Living Street · a five-minute street playtest
 
-Close Open City, launch it as usual and let it update. On the in-game desktop, open **Open City.exe → Mod Manager** and look for **Living Street 0.1**. Return to **Single player**. The normal update includes this trial. You can skip the separate zip.
+Close Open City, launch it as usual and let it update. On the in-game desktop, open **Open City.exe → Mod Manager** and look for **Living Street 0.2**. Return to **Single player**. The normal update includes this trial. You can skip the separate zip.
+
+## Meet the after-work crowd
+
+Set **Q → World → Time of day** to **18**. Walk a block or two so new people have a chance to arrive. Compare with 13:00. Look for pairs and trios, and for friends who stop to face each other. Face someone nearby and press **T**. Try a few people in fair weather, then in rain. Their replies are drawn from the whole town's conversation, so each person has a chance to surprise you.
 
 ## Make a place people might stop
 
@@ -14,4 +18,4 @@ Close Open City, launch it as usual and let it update. On the in-game desktop, o
 
 Does the spot feel different because you put something there? If someone freezes, notice whether they were walking up to the seat, sitting down or leaving. Bus stops are experimental too. For multiplayer, everyone needs the same mods.
 
-The trial holds only [the mod description](../../mods/living_street/mod.json) and [two seating settings](../../mods/living_street/people/living_street.json). It uses the game's existing movement and poses. It changes no saves, maps or animations itself.
+The [current game data](../../mods/living_street/) adjusts the chance of a seat, the after-work mix of groups and the lines available in conversation. It uses the existing movement and poses. The original zip is the older 0.1 seating trial.
