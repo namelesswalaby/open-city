@@ -215,4 +215,17 @@ All 37 new Oxgate models were preserved untouched in this pass. Built-GLB probin
 
 ---
 
-Next unfinished route: **None — all Item 532 access checks (Groups 1–4) are complete.**
+## 5. Late-Morning 15 December Additions (`oxgate_mall` & Item 552)
+
+### `oxgate_mall` (`240.0 × 110.0 m`, projections `W/E +0.22 m, N/S +0.24 m`)
+- **Pedestrian routes (`0.70 × 1.80 m` player)**:
+  - **South (`+Z` Maple St) -> Food Court -> North (`-Z` Court St)**: `4.80 m` solid / `4.52 m` visual wide × `3.20 m` tall at recessed entry vestibules `(0.0, ±52.4)`, `+0.04 m` level step, clear around central planter `(0.0, 0.0)` via `x = ±4.5`. `block_fwd = None`, `block_ret = None`. **PASS**.
+  - **West (`-X` Anchor) -> West Dept Store -> Concourse -> Food Court -> East Concourse -> East Anchor (`+X`)**: `4.20 m` solid / `3.92 m` visual wide × `3.20 m` tall at anchor vestibules `(±117.2, 0.0)` and `10.00 × 4.60 m` anchor-to-mall portals `(±70.0, 0.0)`. `block_fwd = None`, `block_ret = None`. **PASS**.
+  - **Ground-floor inline shops (20 shops, `8/10/12 m` fronts)**: Open `3.20 × 2.80 m` storefronts straight to rear checkout counters and shelving (`block_fwd = None`, `block_ret = None`). Upper 2nd floor & mezzanine are cleanly closed shells. **PASS**.
+- **Ring-Road Lorry Service Docks (`x = ±56.0, z = ±55.0`, away from entrance middles — Borg 220)**:
+  - Drive-in bay (`bay_cx = -58.2 / +53.8, floor_y = 0.04`): `4.60 m` wide solid & mirror-height (`+1.31 m` solid / `+0.93 m` mirror centered; `+0.83 m` near side at `±0.10 m`), `4.20 m` solid / `3.90 m` visual rolled shutter overhead; protective yellow bollards stand outside jambs (`±2.58 m`).
+  - Parked inside dock (`z = ±49.5`): `body_hits = 0`, **BOTH `exit_L` and `exit_R` = OK at `0.00 m`, `-0.10 m`, and `+0.10 m`**, `walk_past_solid = 3.01–3.73 m` (`> 0.70 m`). **PASS**.
+
+---
+
+Next unfinished item: **`art/oxgate_center_tower.py`** (item 552, 14-storey downtown corner mixed-use tower on 2-storey podium).
