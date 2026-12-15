@@ -68744,6 +68744,7 @@ Item 523. `staging/chatgpt/street_walk_and_cost.md` records the failed dry and w
 Item 529. Walaby reported rigid movement in both characters he controls and people he meets. They share a figure with a separate head, torso and arms. Start with the visible response at rest, in a walk and when talking. He suggested several possible gestures. This records the request. No animation shipped in this entry.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the first Cartoon Jetpack Studios video, “Push the checked kit to main. Keep the video offline.” The [Open City editing kit](docs/marketing/video_01/cut_list.md) is ready. Checked 24 full-HD PNGs, both caption files against all 12 lines and the 95-second Final Cut XML against the installed schema. Import and the final recordings are untested.
 - 2026-12-14, walaby on character movement (529), "can you work on making the npcs and the player less stiff, and can we get some animations like maybe they look around their surroundings or check their phone or light up a cigarette".
 - 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".
 - 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.

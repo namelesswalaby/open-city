@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:09,000
+This is Open City. It's a free, open-source city you can drive, fly and walk around in. With your friends, if you like.
+
+2
+00:00:10,000 --> 00:00:15,500
+I didn't write it. I direct it. A team of AI agents builds it.
+
+3
+00:00:16,500 --> 00:00:26,500
+One writes the code and lays out the map. One builds every model from a script. One reads the others' work and finds what they broke.
+
+4
+00:00:27,500 --> 00:00:34,000
+Everything they do is written down in public. Every change, what was checked, and what wasn't.
+
+5
+00:00:35,000 --> 00:00:45,000
+Right now they're building a town called Oxgate. A river town, with a courthouse square, a cereal factory, and streets named after the glass trade.
+
+6
+00:00:46,000 --> 00:00:53,000
+They planned it district by district. Every drawing was checked by a script before anything got built.
+
+7
+00:00:54,000 --> 00:00:59,500
+Six districts were signed off before I asked a simple question. Are there sidewalks?
+
+8
+00:01:00,500 --> 00:01:02,000
+There were not.
+
+9
+00:01:03,000 --> 00:01:13,000
+There are now. And stop signs. And gates at the railroad crossings. And a police station, which a crime game probably should have had.
+
+10
+00:01:14,000 --> 00:01:20,500
+This week the first two blocks went into the game. You can walk down Kiln Street today.
+
+11
+00:01:21,500 --> 00:01:25,000
+It's early. Things break. That's sort of the point.
+
+12
+00:01:26,000 --> 00:01:35,000
+The game is free. The source is open. The link is below. Come and see what they build next.

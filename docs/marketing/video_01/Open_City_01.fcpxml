@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="FFVideoFormat1080p60" frameDuration="1/60s" width="1920" height="1080" colorSpace="1-1-1 (Rec. 709)"/>
+    <format id="r2" name="FFVideoFormatRateUndefined" width="1920" height="1080" colorSpace="1-13-1"/>
+    <asset id="r3" name="02_title.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./02_title.png"/>
+    </asset>
+    <asset id="r4" name="03a_code.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./03a_code.png"/>
+    </asset>
+    <asset id="r5" name="03b_model.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./03b_model.png"/>
+    </asset>
+    <asset id="r6" name="03c_failed_check.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./03c_failed_check.png"/>
+    </asset>
+    <asset id="r7" name="04_devlog.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./04_devlog.png"/>
+    </asset>
+    <asset id="r8" name="05_town_plan.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./05_town_plan.png"/>
+    </asset>
+    <asset id="r9" name="06a_downtown.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06a_downtown.png"/>
+    </asset>
+    <asset id="r10" name="06b_works.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06b_works.png"/>
+    </asset>
+    <asset id="r11" name="06c_flats.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06c_flats.png"/>
+    </asset>
+    <asset id="r12" name="06d_quarter.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06d_quarter.png"/>
+    </asset>
+    <asset id="r13" name="06e_university.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06e_university.png"/>
+    </asset>
+    <asset id="r14" name="06f_crossroads.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06f_crossroads.png"/>
+    </asset>
+    <asset id="r15" name="06g_pass.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./06g_pass.png"/>
+    </asset>
+    <asset id="r16" name="07a_downtown_wide.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./07a_downtown_wide.png"/>
+    </asset>
+    <asset id="r17" name="07b_downtown_before.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./07b_downtown_before.png"/>
+    </asset>
+    <asset id="r18" name="09a_downtown_after.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./09a_downtown_after.png"/>
+    </asset>
+    <asset id="r19" name="09b_sidewalks.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./09b_sidewalks.png"/>
+    </asset>
+    <asset id="r20" name="09c_stop_signs.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./09c_stop_signs.png"/>
+    </asset>
+    <asset id="r21" name="09d_railroad_gates.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./09d_railroad_gates.png"/>
+    </asset>
+    <asset id="r22" name="09e_police_block.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./09e_police_block.png"/>
+    </asset>
+    <asset id="r23" name="10_kiln_street.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./10_kiln_street.png"/>
+    </asset>
+    <asset id="r24" name="12_end.png" start="0s" duration="0s" hasVideo="1" videoSources="1" format="r2">
+      <media-rep kind="original-media" src="./12_end.png"/>
+    </asset>
+  </resources>
+  <project name="Open City 01 — The sidewalks">
+    <sequence format="r1" duration="95s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+      <spine>
+        <gap name="REPLACE A1 — Night flight" offset="0s" start="0s" duration="330/60s">
+          <marker start="0s" duration="1/60s" value="VO 01 — This is Open City." note="This is Open City. It's a free, open-source city you can drive, fly and walk around in. With your friends, if you like."/>
+        </gap>
+        <gap name="REPLACE A2 — Ring road" offset="330/60s" start="0s" duration="270/60s">
+        </gap>
+        <asset-clip ref="r3" name="02  Open City" offset="10s" start="0s" duration="3s">
+          <marker start="0s" duration="1/60s" value="VO 02 — I didn't write it. I direct it." note="I didn't write it. I direct it. A team of AI agents builds it."/>
+        </asset-clip>
+        <gap name="REPLACE B — Agent at work" offset="13s" start="0s" duration="210/60s">
+        </gap>
+        <asset-clip ref="r4" name="03a  Placing the houses" offset="990/60s" start="0s" duration="210/60s">
+          <marker start="0s" duration="1/60s" value="VO 03 — One writes the code" note="One writes the code and lays out the map. One builds every model from a script. One reads the others' work and finds what they broke."/>
+        </asset-clip>
+        <asset-clip ref="r5" name="03b  Gable cottage" offset="20s" start="0s" duration="165/60s">
+        </asset-clip>
+        <asset-clip ref="r6" name="03c  Nobody got off" offset="1365/60s" start="0s" duration="285/60s">
+        </asset-clip>
+        <asset-clip ref="r7" name="04  What was checked" offset="1650/60s" start="0s" duration="450/60s">
+          <adjust-crop mode="pan">
+            <pan-rect left="5.9259259" top="0" right="5.9259259" bottom="6.6666667"/>
+            <pan-rect left="5.9259259" top="6.6666667" right="5.9259259" bottom="0"/>
+          </adjust-crop>
+          <marker start="0s" duration="1/60s" value="VO 04 — Everything they do" note="Everything they do is written down in public. Every change, what was checked, and what wasn't."/>
+        </asset-clip>
+        <asset-clip ref="r8" name="05  Oxgate" offset="35s" start="0s" duration="11s">
+          <adjust-crop mode="pan">
+            <pan-rect left="0" top="0" right="0" bottom="0"/>
+            <pan-rect left="4.6296296" top="3.7037037" right="8.7037037" bottom="3.7962963"/>
+          </adjust-crop>
+          <marker start="0s" duration="1/60s" value="VO 05 — Right now they're building" note="Right now they're building a town called Oxgate. A river town, with a courthouse square, a cereal factory, and streets named after the glass trade."/>
+        </asset-clip>
+        <asset-clip ref="r9" name="06a  Downtown" offset="46s" start="0s" duration="1s">
+          <marker start="0s" duration="1/60s" value="VO 06 — They planned it district by district." note="They planned it district by district. Every drawing was checked by a script before anything got built."/>
+        </asset-clip>
+        <asset-clip ref="r10" name="06b  Cereal works" offset="47s" start="0s" duration="1s">
+        </asset-clip>
+        <asset-clip ref="r11" name="06c  River flats" offset="48s" start="0s" duration="1s">
+        </asset-clip>
+        <asset-clip ref="r12" name="06d  Victorian quarter" offset="49s" start="0s" duration="1s">
+        </asset-clip>
+        <asset-clip ref="r13" name="06e  University" offset="50s" start="0s" duration="1s">
+        </asset-clip>
+        <asset-clip ref="r14" name="06f  Crossroads" offset="51s" start="0s" duration="1s">
+        </asset-clip>
+        <asset-clip ref="r15" name="06g  All six passed" offset="52s" start="0s" duration="2s">
+        </asset-clip>
+        <asset-clip ref="r16" name="07a  The original grid" offset="54s" start="0s" duration="4s">
+          <adjust-crop mode="pan">
+            <pan-rect left="0" top="0" right="0" bottom="0"/>
+            <pan-rect left="20.3703704" top="15.5555556" right="7.7777778" bottom="0.2777778"/>
+          </adjust-crop>
+          <marker start="0s" duration="1/60s" value="VO 07 — Six districts were signed off" note="Six districts were signed off before I asked a simple question. Are there sidewalks?"/>
+        </asset-clip>
+        <asset-clip ref="r17" name="07b  Are there sidewalks?" offset="58s" start="0s" duration="5s">
+          <marker start="150/60s" duration="1/60s" value="VO 08 — There were not." note="There were not."/>
+        </asset-clip>
+        <asset-clip ref="r18" name="09a  There are now" offset="63s" start="0s" duration="45/60s">
+          <marker start="0s" duration="1/60s" value="VO 09 — There are now." note="There are now. And stop signs. And gates at the railroad crossings. And a police station, which a crime game probably should have had."/>
+        </asset-clip>
+        <asset-clip ref="r19" name="09b  Both sides of Fifth" offset="3825/60s" start="0s" duration="75/60s">
+        </asset-clip>
+        <asset-clip ref="r20" name="09c  Stop signs" offset="65s" start="0s" duration="75/60s">
+        </asset-clip>
+        <asset-clip ref="r21" name="09d  Main Street gates" offset="3975/60s" start="0s" duration="135/60s">
+        </asset-clip>
+        <asset-clip ref="r22" name="09e  Block 25" offset="4110/60s" start="0s" duration="330/60s">
+          <adjust-crop mode="pan">
+            <pan-rect left="0" top="0" right="0" bottom="0"/>
+            <pan-rect left="5.9259259" top="4.537037" right="7.4074074" bottom="2.962963"/>
+          </adjust-crop>
+        </asset-clip>
+        <asset-clip ref="r23" name="10  Kiln Street meets Water Street" offset="74s" start="0s" duration="165/60s">
+          <adjust-crop mode="pan">
+            <pan-rect left="0" top="0" right="0" bottom="0"/>
+            <pan-rect left="7.4074074" top="6.0185185" right="7.4074074" bottom="2.3148148"/>
+          </adjust-crop>
+          <marker start="0s" duration="1/60s" value="VO 10 — This week the first two blocks" note="This week the first two blocks went into the game. You can walk down Kiln Street today."/>
+        </asset-clip>
+        <gap name="REPLACE C — Walk to the corner tavern" offset="4605/60s" start="0s" duration="285/60s">
+        </gap>
+        <gap name="REPLACE A3 — The outtake" offset="4890/60s" start="0s" duration="270/60s">
+          <marker start="0s" duration="1/60s" value="VO 11 — It's early. Things break." note="It's early. Things break. That's sort of the point."/>
+        </gap>
+        <asset-clip ref="r24" name="12  Free and open source" offset="86s" start="0s" duration="9s">
+          <marker start="0s" duration="1/60s" value="VO 12 — The game is free. The source is open." note="The game is free. The source is open. The link is below. Come and see what they build next."/>
+        </asset-clip>
+      </spine>
+    </sequence>
+  </project>
+</fcpxml>

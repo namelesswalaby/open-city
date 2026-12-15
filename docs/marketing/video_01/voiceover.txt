@@ -1,0 +1,23 @@
+This is Open City. It's a free, open-source city you can drive, fly and walk around in. With your friends, if you like.
+
+I didn't write it. I direct it. A team of AI agents builds it.
+
+One writes the code and lays out the map. One builds every model from a script. One reads the others' work and finds what they broke.
+
+Everything they do is written down in public. Every change, what was checked, and what wasn't.
+
+Right now they're building a town called Oxgate. A river town, with a courthouse square, a cereal factory, and streets named after the glass trade.
+
+They planned it district by district. Every drawing was checked by a script before anything got built.
+
+Six districts were signed off before I asked a simple question. Are there sidewalks?
+
+There were not.
+
+There are now. And stop signs. And gates at the railroad crossings. And a police station, which a crime game probably should have had.
+
+This week the first two blocks went into the game. You can walk down Kiln Street today.
+
+It's early. Things break. That's sort of the point.
+
+The game is free. The source is open. The link is below. Come and see what they build next.

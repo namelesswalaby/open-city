@@ -1,0 +1,10 @@
+# Keep local previews, recordings and editing libraries out of the public kit.
+*.mp4
+*.mov
+*.m4v
+*.wav
+*.aif
+*.aiff
+*.m4a
+*.mp3
+*.fcpbundle/
