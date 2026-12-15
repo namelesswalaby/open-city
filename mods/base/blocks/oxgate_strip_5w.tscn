@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_drugstore.glb" id="kit_drugstore"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_muffler_shop.glb" id="kit_muffler_shop"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit.glb" id="kit_strip_mall_unit"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_5w.glb" id="oxgate_pylon_5w"]
 
 [node name="oxgate_strip_5w" type="Node3D"]
 script = ExtResource("block")
@@ -82,6 +83,11 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.8, 0, 13.0)
 metadata/pad = "outmufflershop"
 metadata/height = 6.3
 metadata/walk_in = true
+
+[node name="Sign" parent="Buildings" instance=ExtResource("oxgate_pylon_5w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0, -1.0)
+metadata/pad = false
+metadata/height = 8.0
 
 [node name="Bays" type="Node3D" parent="."]
 

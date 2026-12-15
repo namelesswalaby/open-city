@@ -70186,6 +70186,28 @@ walaby: "Yes, go on" (redraw drawing 6 to the centers, then the signs).
 
 - Signs and names, next. No driveways cut; the highway is still two lanes.
 
+## Windows 364 (2026-12-15 09:07): A tall sign for every pad on the strip, with its center's name and its anchor's
+
+*Written by Claude, on the PC.*
+
+The last of the three details walaby agreed were missing: "a pylon sign and a name for each business". Drawing 6's item 3 calls for them too.
+
+**What changed**
+
+- `art/lib/strokes.py`, new: the game's own stroke alphabet (core/shopfront.gd `GLYPHS`, A to Z, the digits, & ' . -), shared with the art scripts, so a sign built in Blender reads as one the game paints.
+- `art/oxgate_pylons.py`, new: one model a pad, `mods/base/models/oxgate_pylon_<pad>.glb`. Two steel posts 8 m tall on a plinth, a lit cabinet with the center's name, a white panel under it with the anchor's name (the town's own chains: Hollis Drug, Bell Pharmacy, Prairie Medical, Shoe Barn, Oxgate Furniture, Tri-County Tire), and on every third center a green "SPACE AVAILABLE" (the landlord advertising the bays he has not let). The car lots: Oxgate Motors, "NEW AND USED"; Oak Street Auto, "WE FINANCE"; the Wayfarer: "VACANCY". Lettered on both faces, square across the highway, so a driver reads it either way. It reads the names from `tools/make_oxgate_crossroads.py`, so a renamed center renames its sign when the script is run again. 4,400 to 11,900 triangles each, the strokes most of it.
+- `tools/make_oxgate_crossroads.py`: each pad's sign on the planted strip, its plinth 0.3 m inside the highway's planned edge, between a center's two outparcels or at the south end of a car lot's forecourt; checked to stand in the lot, short of the edge and clear of every building (moved onto the tire shop, it fails: `ON ['OutTireShop']`). All eighteen scenes rewritten.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The models imported; the load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures, looked at (`pictures/windows364/`): from the highway, Station Square's and Rail Street Plaza's signs over their outparcels; close to Rail Street Plaza's; the strip at dusk. A first build let the posts hide the panels' ends; the panels now stand in front of the posts with the words between them.
+
+**Not verified, and what it leaves out**
+
+- The cabinets do not light up at night (the dusk picture): the "lamp_sign" colour is not by itself a light in a block's model. The buildings' own sign bands are still blank; the strip mall bays have no tenants' names.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

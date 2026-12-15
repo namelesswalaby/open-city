@@ -1,0 +1,62 @@
+{
+  "model": "oxgate_pylon_5w",
+  "file": "mods/base/models/oxgate_pylon_5w.glb",
+  "bytes": 417800,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.04,
+  "triangles": 7632,
+  "size_m": [
+    6.0,
+    0.9,
+    8.0
+  ],
+  "roles": [
+    "cabinet",
+    "concrete",
+    "lamp_sign",
+    "letter",
+    "letter_dark",
+    "letter_let",
+    "panel",
+    "steel"
+  ],
+  "notes": "Oxgate's highway strip: the tall sign of oxgate_pylon_5w, CROSSROADS CENTER on its lit cabinet and HOLLIS DRUG under it; two posts 8 m tall on a plinth, lettered on both faces (+Z and -Z). Zero on the ground under its middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_pylon_5w",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7572,
+      "roles": [
+        "concrete",
+        "steel",
+        "cabinet",
+        "lamp_sign",
+        "letter",
+        "panel",
+        "letter_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

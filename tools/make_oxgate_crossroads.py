@@ -178,6 +178,23 @@ def center(row, side):
     return out, (m * (dx + DOUBLE / 2), z0, z1)
 
 
+PYLON_W, PYLON_D = 5.8, 0.9 # a pad's tall sign (art/oxgate_pylons.py): its plinth, square across the highway
+PYLON_IN = 0.3              # its plinth's end this far inside the highway's planned edge
+
+
+def pylon_at(row, side):
+    """Where the pad's tall sign stands (x, z) in its own metres: on the planted strip, between a center's two
+    outparcels, or at the south end of a car lot's forecourt; square across the highway, read both ways."""
+    m = 1 if side == "west" else -1
+    x = HWY_EDGE - PYLON_IN - PYLON_W / 2
+    c = center(row, side)
+    if c is None:
+        return m * x, 30.0
+    outs = sorted([b for b in c[0] if b[0].startswith("Out")], key=lambda b: b[3])
+    z = (outs[0][3] + outs[0][7] / 2 + outs[1][3] - outs[1][7] / 2) / 2 if len(outs) > 1 else 30.0
+    return m * x, z
+
+
 def bays(row, side):
     """The forecourt's bay lines [(x, z)] (each 0.12 by STALL, along x) and its parked cars [(x, z, kind, colour)]."""
     import random
@@ -212,7 +229,7 @@ def write_center(row, side):
     spec = CENTERS[(row, side)]
     builds, _ = center(row, side)
     lines, cars = bays(row, side)
-    models = sorted(set(b[1][0] for b in builds))
+    models = sorted(set(b[1][0] for b in builds) | {pylon_model(row, side)})
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
@@ -231,6 +248,7 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, k + 1 if units > 1 else "", model[0]),
                     'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % label.lower(),
                     'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+    out += sign_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for i, (bx, bz) in enumerate(lines):
         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
@@ -244,6 +262,27 @@ def write_center(row, side):
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
           ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
+
+
+def pylon_model(row, side):
+    return "oxgate_pylon_" + block_name(row, side)[len("oxgate_strip_"):]
+
+
+def sign_nodes(row, side):
+    """The pad's tall sign, as nodes of its scene (under Buildings, which the lines before have opened)."""
+    px, pz = pylon_at(row, side)
+    return ['[node name="Sign" parent="Buildings" instance=ExtResource("%s")]' % pylon_model(row, side),
+            'transform = ' + FACE_S % (round(px, 2), round(pz, 2)), 'metadata/pad = false', 'metadata/height = 8.0', '']
+
+
+def sign_ok(row, side, rects):
+    """The sign in the lot, short of the highway's planned edge, clear of every building: (ok, why)."""
+    px, pz = pylon_at(row, side)
+    s = (px - PYLON_W / 2, pz - PYLON_D / 2, px + PYLON_W / 2, pz + PYLON_D / 2)
+    edge = HWY_EDGE if side == "west" else -HWY_EDGE
+    inside = -LOT <= min(s[0], s[1]) and max(s[2], s[3]) <= LOT and (s[2] <= edge if side == "west" else s[0] >= edge)
+    hit = [r[0] for r in rects if s[0] < r[3] - 0.05 and r[1] < s[2] - 0.05 and s[1] < r[4] - 0.05 and r[2] < s[3] - 0.05]
+    return inside and not hit, "the sign at (%.1f, %.1f)%s%s" % (px, pz, "" if inside else " OUTSIDE THE LOT OR OVER THE HIGHWAY", (" ON %s" % hit) if hit else "")
 
 
 def check_center(row, side):
@@ -264,10 +303,12 @@ def check_center(row, side):
     outs = [r for r in rects if r[0].startswith("Out")]
     near = [r[0] for r in outs if (r[3] > edge - SETBACK_OUT + 0.01 if side == "west" else r[1] < edge + SETBACK_OUT - 0.01)]
     least = min((edge - r[3]) if side == "west" else (r[1] - edge) for r in outs) if outs else 0.0
-    ok = not inside and not hit and not blocked and painted <= 40 and not near
+    signed, why = sign_ok(row, side, rects)
+    ok = not inside and not hit and not blocked and painted <= 40 and not near and signed
     print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; outparcels %.1f m back from the highway's planned edge at least%s; %d of 40 painted rectangles"
           % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds), 2 * (len(lines) - 1), len(cars),
              inside or "none", hit or "none", blocked or "none", least, (" (TOO NEAR: %s)" % near) if near else "", painted))
+    print("  %s: %s" % (block_name(row, side), why))
     return ok
 
 
@@ -280,7 +321,8 @@ def write(row, side):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]',
-           '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]), '',
+           '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]),
+           '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side)), '',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
            'metadata/_about = "A pad of Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): the %s on its own lot, its forecourt '
@@ -294,6 +336,7 @@ def write(row, side):
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
                 'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
                 'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+    out += sign_nodes(row, side)
     lines, cars = bays(row, side)
     if lines:
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
@@ -344,7 +387,9 @@ def check():
         if name not in NO_BAYS:
             print("  %s: %d bay lines in %d rows in the forecourt%s, %d cars parked in them; %d of 40 painted rectangles"
                   % (block_name(row, side), len(lines), len(set(x for x, _ in lines)), "" if in_fore else " (OUTSIDE IT)", len(cars), 1 + len(lines)))
-        good = inside and facing and sized and abs(forecourt - fore) < 0.01 and paved and in_fore and parked and painted and (bool(lines) or name in NO_BAYS)
+        signed, why = sign_ok(row, side, [(name, x0, -w / 2, x1, w / 2)])
+        print("  %s: %s" % (block_name(row, side), why))
+        good = inside and facing and sized and abs(forecourt - fore) < 0.01 and paved and in_fore and parked and painted and (bool(lines) or name in NO_BAYS) and signed
         ok = ok and good
         print("  %s: the %s, %.0f by %.0f m, %s, %s the highway, a %.0f m forecourt in the drawing (%.0f wanted) and %.0f m to the kerb today; the pad %s"
               % (block_name(row, side), name, w, d, "in its lot" if inside else "OUTSIDE ITS LOT", "facing" if facing else "NOT FACING",
