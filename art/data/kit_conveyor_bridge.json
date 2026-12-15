@@ -1,0 +1,65 @@
+{
+  "model": "kit_conveyor_bridge",
+  "file": "mods/base/models/kit_conveyor_bridge.glb",
+  "bytes": 190992,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 3390,
+  "size_m": [
+    44.24,
+    4.1,
+    9.72
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "galv",
+    "galv_rib",
+    "glass",
+    "hazard",
+    "roof",
+    "steel",
+    "steel_dark"
+  ],
+  "notes": "Midwest kit enclosed steel industrial conveyor gallery bridge (44.00 m long along X by 3.00 m wide along Z; underside strictly 5.00 m above ground across the 39.6 m clear street span). One X-braced steel support leg bent on concrete pedestals at each end (x = +-20.60 m), riveted exterior steel Warren side trusses, corrugated galvanized steel enclosure with 11 industrial inspection windows per side, yellow clearance hazard fascia bands, pitched roof with rotary vents, and flanged end connection collars. Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_conveyor_bridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3234,
+      "roles": [
+        "galv",
+        "steel_dark",
+        "roof",
+        "galv_rib",
+        "steel",
+        "hazard",
+        "glass",
+        "dark",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
