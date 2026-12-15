@@ -240,6 +240,15 @@ All 37 new Oxgate models were preserved untouched in this pass. Built-GLB probin
   - **South (`+Z`) 6 porch steps -> deep front porch -> kept front oak door `(0.0, +11.0)` -> Common Room & 40-box Mailboxes -> Rear oak door `(0.0, -11.0)` -> 6 rear yard steps -> car park yard**: Front door `2.40 m` wide × `2.80 m` tall; tightest at rear door **`2.20 m` solid / `1.96 m` visual wide × `2.60 m` tall**; **`max_riser = 0.18 m`** across all 6 front & 6 rear limestone steps; `block_fwd = None`, `block_ret = None`. **PASS**.
   - Upper storeys (`2F/3F`) & flanking apartment wings (`~40 flats`) are cleanly closed shells; exterior galvanized fire stairs stand at both wings' North (`-Z`) ends (`x = ±27.0, z = -20.0..-21.95`).
 
+### `oxgate_parking_garage` (`76.0 × 38.0 m`, zero projection beyond `78 × 40 m` max lot)
+- **Borg 220 vehicle checks (`0.00 m`, `-0.10 m`, `+0.10 m`)**:
+  - **East Side Street (`+X`) Entrance (`z = -12.0`) & Exit (`z = -2.0`) flanking pay booth**: `4.40 m` wide solid & mirror clear (`+1.21 m` solid / `+0.83 m` mirror centered, `+0.73 m` near side at `±0.10 m`), `3.12 m` overhead headroom. **PASS**.
+  - **Three interior concrete speed ramps (`L1->L2`, `L2->L3`, `L3->L4`, `x = -20..+4, z = -0.80`, `14.2%` grade)**: ALL THREE **`6.00 m` clear width** (`solid` & `mirror`), **`3.12 m` constant vertical headroom** across every metre at `0.00` & `±0.10 m`. **PASS**.
+  - **Striped `2.50 × 6.20 m` parking bays (`7.50 m` 3-bay perimeter column grid)**: `1.98 m` Borg solid collision fits inside `2.50 m` bay (`+0.26 m`/side, `+0.16 m` at `±0.10 m`; `2.73 m` visible mirrors extend `0.115 m` past paint stripe into adjacent stall); perimeter columns sit behind wheel stops -> `hits = 0`, **BOTH `exit_L` and `exit_R` = OK at `0.00` & `±0.10 m`** in both center and column-adjacent bays. **PASS**.
+- **Player (`0.70 × 1.80 m`) checks**:
+  - **4 Main Street (`+Z`) ground-floor shops (`x = -28.5, -13.5, +1.5, +16.5`)**: `2.40 / 2.17 m` wide × `2.60 m` tall, `block = None`. **PASS**.
+  - **SE Corner Stair Tower (`Main St (+32.2, +19.0) -> L1 -> L2 -> L3 -> L4 roof deck`, 54 solid steps across 3 floors)**: **`max_riser = 0.189 m`** uniform, **`min_hr = 2.40 m`** (at deck doors `(27.5, 10.0)`), **`min_w = 1.80 m`** at deck doors (`1.56 m` flights), **`first_block = None`**. **PASS**.
+
 ---
 
-Next unfinished item: **None — all 15 December late-morning models (`oxgate_mall`, `oxgate_center_tower`, `oxgate_county_home_flats`) and Item 532 access checks are complete.**
+Next unfinished item: **None — all 4 late-morning 15 December models (`oxgate_mall`, `oxgate_center_tower`, `oxgate_county_home_flats`, `oxgate_parking_garage`) and Item 532 access checks are complete.**

@@ -1,0 +1,93 @@
+{
+  "model": "oxgate_parking_garage",
+  "file": "mods/base/models/oxgate_parking_garage.glb",
+  "bytes": 582532,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.15,
+  "triangles": 10488,
+  "size_m": [
+    76.2,
+    38.2,
+    15.1
+  ],
+  "roles": [
+    "asphalt_deck",
+    "booth_blue",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "concrete_light",
+    "door",
+    "glass",
+    "lamp_cool",
+    "lamp_warm",
+    "limestone",
+    "plaster",
+    "roof",
+    "safety_yellow",
+    "shop_burgundy",
+    "shop_green",
+    "shop_navy",
+    "shop_ochre",
+    "sign_panel",
+    "steel",
+    "stripe_white",
+    "wood_dark",
+    "wood_oak"
+  ],
+  "notes": "Oxgate Downtown Parking Garage (`oxgate_parking_garage`, 76.00 x 38.00 m strictly inside 78 x 40 m max lot; zero on ground at middle, Main Street +Z, Side Street +X). Four open-sided concrete parking levels (L1 0.04, L2 3.44, L3 6.84, L4 open roof deck 10.24 m; 3.12 m clear headroom under 0.28 m slabs) with striped 2.50 x 6.20 m bays on 7.50 m (3-bay) structural column spacing. Three stacked parallel one-way interior concrete speed ramps (x = -20..+4, 24.0 m run, 14.2% grade, 6.00 m clear lane width, clean slab cutouts -> constant 3.12 m headroom) verified drivable with Borg 220. East Side Street entrance (z = -12.0, 4.40 x 3.12 m) & exit (z = -2.0, 4.40 x 3.12 m) flank a glazed central attendant pay booth island. Main Street (+Z) ground-floor brick retail base holds 4 walk-in shops (open 2.40 x 2.60 m doors, counters, shelves, blank `sign_panel` boards). SE Main-Street-corner glazed Stair & Lift Tower (14.40 m, open 2.00 x 2.60 m Main St door, blank corner `sign_panel` boards) houses a shut elevator shaft and a true walkable switchback concrete staircase (18 uniform 0.189 m risers/floor, 1.56 m wide flights, clean stairwell cutouts) opening onto every level via 1.80 x 2.40 m doors. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_parking_garage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8304,
+      "roles": [
+        "concrete",
+        "asphalt_deck",
+        "brick",
+        "plaster",
+        "glass",
+        "limestone",
+        "door",
+        "shop_green",
+        "sign_panel",
+        "wood_oak",
+        "wood_dark",
+        "lamp_warm",
+        "shop_burgundy",
+        "shop_navy",
+        "shop_ochre",
+        "concrete_light",
+        "safety_yellow",
+        "booth_blue",
+        "steel",
+        "concrete_dark",
+        "stripe_white",
+        "lamp_cool",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2184,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
