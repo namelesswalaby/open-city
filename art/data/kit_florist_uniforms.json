@@ -1,0 +1,93 @@
+{
+  "model": "kit_florist_uniforms",
+  "file": "mods/base/models/kit_florist_uniforms.glb",
+  "bytes": 207580,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 3576,
+  "size_m": [
+    30.14,
+    22.13,
+    5.79
+  ],
+  "roles": [
+    "brick",
+    "chrome",
+    "concrete",
+    "cooler",
+    "door",
+    "flower_gold",
+    "flower_lilac",
+    "flower_red",
+    "foliage",
+    "glass",
+    "khaki",
+    "lamp_warm",
+    "mullion",
+    "navy",
+    "plaster",
+    "roof",
+    "sage",
+    "sign_panel",
+    "stone",
+    "tile_florist",
+    "tile_uniform",
+    "white_coat",
+    "wood"
+  ],
+  "notes": "Midwest kit dual-tenant florist & uniforms retail block (`kit_florist_uniforms`, exact 30.00 x 22.00 m Crossroads main-drag footprint from `tools/plan_oxgate_crossroads.py`; parapet 5.20 m; no forecourt). Split by a central brick pilaster and solid party wall into two independent walk-in shops, each with its own blank `sign_panel` (12.80 x 0.88 m), open 1.80 x 2.35 m front double doors (+Z) under a flush 0.65 m soffit, and open 1.40 x 2.20 m rear service door (-Z). West florist features stepped flower display benches, glass-front floral cooler and wrapping counter; East uniform shop features window garment displays, 4 parallel chrome clothing rails with wide clear aisles, 2 fitting booths and checkout counter. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_florist_uniforms",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2664,
+      "roles": [
+        "concrete",
+        "tile_florist",
+        "tile_uniform",
+        "brick",
+        "stone",
+        "glass",
+        "mullion",
+        "door",
+        "plaster",
+        "sage",
+        "navy",
+        "sign_panel",
+        "roof",
+        "lamp_warm",
+        "wood",
+        "foliage",
+        "flower_red",
+        "flower_lilac",
+        "flower_gold",
+        "cooler",
+        "chrome",
+        "white_coat",
+        "khaki"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 912,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
