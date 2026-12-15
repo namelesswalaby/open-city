@@ -1,0 +1,85 @@
+{
+  "model": "kit_family_restaurant",
+  "file": "mods/base/models/kit_family_restaurant.glb",
+  "bytes": 185788,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 3168,
+  "size_m": [
+    14.84,
+    20.78,
+    6.73
+  ],
+  "roles": [
+    "brick",
+    "carpet",
+    "chair",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "green",
+    "lamp_warm",
+    "plaster",
+    "roof",
+    "siding",
+    "sign_panel",
+    "steel",
+    "table",
+    "table_cloth",
+    "timber",
+    "trim",
+    "wood_floor"
+  ],
+  "notes": "Midwest kit gable-roofed sit-down family restaurant (`kit_family_restaurant`, exact 14.00 x 20.00 m Crossroads main-drag footprint repeated 2x in `tools/plan_oxgate_crossroads.py`; eaves 3.65 m, front-gable roof 6.05 m; no forecourt). Warm brick with 1.80 m covered timber front entry porch inside footprint, open 1.80 x 2.35 m front double doors (+Z), blank `sign_panel` (6.60 x 0.78 m) centered inside the front gable, walkable hardwood-and-carpet dining hall with timber host stand (3.20+ m clear entry lane), 8 spaced dining tables along East/West windows leaving a 5.40 m unobstructed central passage, rear pie/service counter, and open 1.15 x 2.15 m rear staff door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_family_restaurant",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1872,
+      "roles": [
+        "concrete",
+        "wood_floor",
+        "carpet",
+        "brick",
+        "glass",
+        "trim",
+        "door",
+        "steel",
+        "timber",
+        "lamp_warm",
+        "siding",
+        "roof",
+        "dark",
+        "sign_panel",
+        "green",
+        "table_cloth",
+        "table",
+        "chair",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1296,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
