@@ -70592,7 +70592,7 @@ Item 553, point 1, the second side (walaby: "Yes, east side"). The design is Gem
   - `e4` (-59, 79): the corner of Seventeenth and the road out: the diner on a gravel lot, a bungalow beside it with its drive.
   - `e5` (-58, 79): the drive-in, a square farther out, turned 38 degrees (the drawing's 32 puts its ticket gate over the road's edge), its screen's back to the north-east, its gate by the road, its field of ramps a stair of nine gravel rows opening from the screen.
   - (-59, 80) is left a hayfield, as drawn.
-  - `e6` (-59, 81), `e7` (-59, 82): a trailer court: eleven single-wides round a gravel loop that runs through both squares, a way in from Seventeenth Street, no two homes at one angle (14 degrees one way to 18 the other, three end-on to the street), poplars at both ends.
+  - `e6` (-59, 81), `e7` (-59, 82): a trailer court: eleven single-wides round a gravel loop that runs through both squares, a way in from Seventeenth Street, no two homes at one angle (14 degrees one way to 18 the other, two end-on to the street), poplars at both ends.
   - (-59, 83) and (-59, 84) are left field.
 - **An edge square takes its field's colour.** Windows 379's squares showed from above as squares of another green. A block that says `"land_ground": true` now has its square's own land colour, as open country does; all thirteen edge squares say it, the north side's too. Three lines in the Mac's files, because the look is drawn in three places: `core/square.gd` (near), `core/middle.gd` (middle distance), `core/far_view.gd` (far). No block that does not say it is changed. The map view (`core/map_view.gd`) is not changed: there an edge square is still its own colour.
 - `"paint_reach": 50` on the edge squares, so the court's loop joins across its two squares (the first picture had a gap in it).
@@ -70610,7 +70610,7 @@ Item 553, point 1, the second side (walaby: "Yes, east side"). The design is Gem
 **Not verified**
 
 - **The section check does not reach these squares.** `tools/map_sections.json` gives Oxgate rows 59 to 78 only: the road out, the drive-in and the court (rows 79 to 82), and the Crossroads from Main Street south, are counted as open country. The file is the Mac's: asked in `NOW.md`.
-- In a window by walaby; a guest; the doors (none walked); driving under the drive-in's canopy or round the court's loop; the cost of the trees and nineteen more models (not measured).
+- In a window by walaby; a guest; the doors (none walked); driving under the drive-in's canopy or round the court's loop; the cost of the trees and seventeen more models (not measured).
 - The middle distance's line (`core/middle.gd`) was not seen on its own: the far and near pictures are right, and nothing between them looked wrong from 160 m up.
 - The eleven homes are one colour. The model has paint roles for three palettes; nothing here sets them yet.
 - The court's loop is a ruled rectangle of gravel; only the homes are turned. The drive-in's fan is a stair, not curves, and has no speaker posts beyond the model's inner row. No signs: the diner, the marquee and the screen's back are blank (the names are walaby's to pick: `staging/gemini_desktop/reply_names.md`).
