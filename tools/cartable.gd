@@ -453,6 +453,29 @@ func _table() -> void:
 			r.get("lap", 999.0), r.get("mass", 0.0), r.get("roll_from", -1.0), r.get("health", 0.0), r.get("hits15", 0)])
 
 
+const SPI_PAIR := ["borg_220", "spi_car"]
+const SPI_LOOKS := ["id", "_about", "name", "color", "engine_outside", "lights", "map_mark", "no_ambient", "siren", "siren_second", "siren_reach", "siren_gain_db"]
+
+
+## True when the SPI car's definition equals the Borg's in everything but looks, sirens and lamps.
+func _spi_is_borg() -> bool:
+	var borg: Dictionary = Mods.defs.get("base:borg_220", {})
+	var spi: Dictionary = Mods.defs.get("base:spi_car", {})
+	if borg.is_empty() or spi.is_empty():
+		return false
+	for k in borg:
+		if SPI_LOOKS.has(k):
+			continue
+		if not spi.has(k) or spi[k] != borg[k]:
+			print("CARTABLE spi differs in ", k)
+			return false
+	for k in spi:
+		if not SPI_LOOKS.has(k) and not borg.has(k):
+			print("CARTABLE spi extra ", k)
+			return false
+	return true
+
+
 func _same_pairs() -> Array:
 	var out: Array = []
 	var keys := ["top", "t20", "stop_m", "grip_g", "lap"]
@@ -465,6 +488,12 @@ func _same_pairs() -> Array:
 				var x := float(a.get(k, 0.0))
 				var y := float(b.get(k, 0.0))
 				alike = alike and absf(x - y) <= SAME * maxf(absf(x), absf(y))
+			if SPI_PAIR.has(a["car"]) and SPI_PAIR.has(b["car"]):
+				# the SPI car is declared an unmarked Borg 220: its driving data must be the Borg's
+				# (not the noisy lap figures), and then the pair is allowed to feel the same
+				if not _spi_is_borg():
+					out.append("%s and %s (SPI's driving data differs from the Borg's)" % [a["car"], b["car"]])
+				continue
 			if alike:
 				out.append("%s and %s" % [a["car"], b["car"]])
 	return out

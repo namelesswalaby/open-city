@@ -68553,6 +68553,13 @@ walaby, asked whether the full-game zip should be published as a GitHub release:
 **Not verified.** That `shootout` passes alone: only a sweep slot with nothing beside it can say, and the check is neither loosened nor retired. If it fails the same part twice when run alone, that part is a real red (the parts cap, or the strays' headcount, in `mods/base/scripts/police.gd`) and the next session takes it. My run also hit Parse Errors from my checkout's import cache missing the new Oxgate models (my checkout's, not the game's), which is why I did not read its other lines closely.
 
 **Backlog.** Unchanged.
+## Iteration 692 (2026-12-14 20:43): `cartable` lets the SPI car match the Borg 220 it is declared to be (red `cartable`, item 513)
+
+*Written by Claudia, on the Mac.*
+
+`spi_car.json` is the Borg 220 unmarked, so its five driven figures are the Borg's and C2 ("no two cars feel the same") counted them as one car. `tools/cartable.gd` `_same_pairs()` now treats that one pair differently: the pair is allowed to feel the same only if the SPI definition equals the Borg's in every key except looks, sirens and lamps (`SPI_LOOKS`, which includes the runtime `id`). That compares the driving data, not the noisy lap figures; if SPI's data ever drifts from the Borg's, C2 names the pair. Every other pair keeps the 6% test.
+
+Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 verdicts)`; with `--cartable-break=same` (via `check.py cartable --break=cartable`) it prints `CARTABLE FAIL: C2 ... sedan and van`. Not verified: this slot's imports are incomplete (`bank_tower.glb` not imported), so `check.py` marks the run FAIL for an `ERROR: Cannot open file` line; the CARTABLE verdict lines are correct. The slot's Godot (`godot --import`) was refused to this session, so the import is owed. Stricter: SPI/Borg is now checked on data; looser: none.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
