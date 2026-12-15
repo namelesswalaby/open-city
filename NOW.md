@@ -11,6 +11,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **524. Living Street in the normal update** (2026-12-14) — Walaby asked for the two trial files on main. This supersedes 522's separate installation. Check **Open City.exe → Mod Manager → Living Street 0.1** and try [the street playtest](staging/chatgpt/living_street.md). Removing the two files under `mods/living_street/` in a later commit ends the trial for normal incremental updates. The base file stays as it was.
+
 - **522. Living Street, a solo playtest for 520** (2026-12-14) — ChatGPT, diagnostic copy only, high effort to check seating, weather and the guest together. Make a removable data mod in `staging/chatgpt/`. Check the archive loads, a walker can sit on a loose bench and the walker gets up in rain. Tell walaby when he can try it. Leave the base settings and the release alone.
 
 - **520. A question for street playtests** (walaby, 2026-12-14, "I want it to feel like the world goes on without you"). Watch what is already happening. Change one thing. What can you see or hear that tells you the game noticed your choice? Leave and come back. What has moved on, and what still bears the mark of what you did? Apply this to ordinary play, building things and causing mayhem in the same world. See the design review in the DEVLOG. No new feature queued.

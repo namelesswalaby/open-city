@@ -68649,7 +68649,17 @@ Items 522 and 523 record the order. Try the existing seating behaviour in an opt
 
 **Still open.** A natural crowd, guest, bus stops, covered seats, cost with the mod and a person playing the Windows copy. The test says nothing about how the pose looks. Item 523 follows.
 
+## Living Street (2026-12-14 21:53) — Enable seating through the normal update
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 524 supersedes the manual handoff. The two JSON files from 522 are now in `mods/living_street/`, where both update routes deliver them to all players. Existing NPC, weather and seat code handles the interaction. All players in a session should update. Removing the two files in a future commit reverses the setting on incremental updates. A full reinstall that preserves local mods may keep a copy.
+
+**Checked.** In the diagnostic clone at 3fcba2de with those two files under the ordinary mods root and no extra mod path, 7 loaded, 0 refused, LOAD fixed=311 roaming=77, exit 0. Single player passed the controlled loose bench, rain and recovery test with 8.28 m walked over 5 s. The earlier two-process run with the extracted files showed the guest the seated pose within 0.1 m and the cleared seat and changed pose in rain. Both copies exited 0. The downtown host with the mod measured 10.3 ms per physics step. These unpaired runs cannot establish a speed improvement.
+
+**Open.** The live launcher update and the look on a player's screen need a play verdict. Item 523 continues. No change to the launcher, core scripts, base settings or Windows release.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby choosing the normal launcher update for the two Living Street files (524), "Yes, put the trial on main now". On pushing, "im sorry thats not clear, nah you can push to main youre in charge right now.  tahts just claude trying to hold power when he doesnt have usage". On how the behaviour belongs in the game, "I still dont understand why youre treating it like its not part of the core game but ok ill check it out".
 - 2026-12-14, walaby on Living Street and the overnight diagnoses (items 522 and 523), with the machine name omitted for privacy: "alright make it so. let me know when the living street mod is ready for me to try on [the PC] and then carry on with the overnight stuff"
 - 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
 - 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.
