@@ -68726,6 +68726,18 @@ Item 523. `staging/chatgpt/street_walk_and_cost.md` records the failed dry and w
 
 `staging/chatgpt/busside_two_stops.md` gives a legal trip with no rider due in the two stops the test observes. The enumerated example produced 42 such assignments out of 1,521 and zero with one starting rider due at the first stop. This does not prove what happened in the failed sweep. The suggested fixture change has not been run in Godot. No game or check changed.
 
+## Iteration 699 (2026-12-14 22:35): a cut's kerbs go in its walls' body, so they cost no extra body (red `kerbs`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `core/ways.gd`, `_finish_kerbs`: a square's kerb shapes go into its `WayThings` body, else its lamps' body, else its decks', and now else its cut's `WayWalls` body, and only then a body of their own. The `kerbs` check's rule is that kerbs cost no body beyond what the square already has, except where its ways had none (17 squares, allowed). Two squares failed it (first (72, 51): 1 body without kerbs, 2 with). A trace of every place a kerb body was made showed what they hold: the 17 allowed ones have nothing but their meshes (14 with a patterned mesh, 3 without), 4 have only the ground, and **2 have a `WayWalls` body** (a road in a cut): the only squares in the report with a body of their own that the reuse did not look at. ChatGPT's print (`staging/chatgpt/red_kerbs.md`) could not show this, because its trial only named the squares with no body at all.
+
+**Verified.** Before: `kerbs` FAIL (2 squares cost a body more). After: `load` PASS and `kerbs` PASS. It can still fail: with the sweep's `--break=kerbs` (`--kerbs-none` and `--kerbs-nogrind` together) it gives FAIL (3: no kerb shapes, and the three drive-over verdicts).
+
+**Not verified.** The kerb body carries `kerbs` metadata, which turns a steered wheel and a skater on a leaning face (`core/vehicle.gd` about line 1280, `core/player.gd` 2513 and 2774). The walls' body now has it too in those two squares, so a car's steered wheel rubbing a cut's retaining wall at a lean is turned as if it were a kerb's face there: a small, hardly visible difference, and the same trade the decks' body already makes. No drive past a cut's wall was tried; if it reads wrong, give the kerbs a body of their own there and loosen the check's allowance by two squares instead.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".
 - 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.

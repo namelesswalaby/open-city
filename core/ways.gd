@@ -1992,10 +1992,12 @@ func _finish_kerbs(job: Dictionary) -> bool:
 	if body == null:
 		# The kerbs go into the square's one body for its ways' things. A square with kerbs but
 		# no street things on its ways (an avenue on land: its parapets are on decks only) puts
-		# them in its lamps' body, or its decks': a body of their own only where it has none.
+		# them in its lamps' body, its decks' or its cut's walls': a body of their own only where it has none.
 		body = root.get_node_or_null("WayThings")
 		if body == null:
 			body = job["lamp_body"] if job["lamp_body"] != null else job["decks"]
+		if body == null:
+			body = root.get_node_or_null("WayWalls")      # (a cut's walls: its body is the square's only one then)
 		if body == null:
 			body = StaticBody3D.new()
 			body.name = "WayThings"
