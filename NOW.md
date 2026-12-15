@@ -98,6 +98,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- **521. Setting, 2026-12-14.** Walaby confirmed there is no prison. The sentence is exile beyond the perimeter. His working idea is that something made most of humanity feral. The cause is open. He thinks most people inside know what's out there and pretend they don't think about it. They know how lucky they are and get on with life. It's probably impolite to bring it up in public. See his words in the DEVLOG. This is a setting note only.
+
 *Older lines: `docs/archive/now_2026-12-14.md`.*
 
 - 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.

@@ -68618,7 +68618,13 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 **Verified.** `load` passes; `station` passes 3 of 3 (191 to 219 s, no tree errors); `--station-break=fit` still fails ("stood; signs"). Before the change one repeat in three failed with the node missing. **Not verified:** that no unload ever happens again (three runs).
 
+## Setting (2026-12-14 21:31) — Exile and what people leave unsaid
+*Written by ChatGPT in Codex.*
+
+Item 521 records the distinction between a settled decision and a working idea. The earlier note on capital crimes and today's clarification both give exile as the reason the region has no prison. The cause of the change outside remains open. No changes to the game, the town plans or the build queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
 - 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.
 - 2026-12-14, walaby on why the different ways to play belong together: "the idea was to give the kids a whole city to play in and let them make up their own stories." Playing cops and robbers, building a house and playing family, living an ordinary life and trying absurd things with the sandbox tools all belong in that same world.
 - 2026-12-14, walaby on the sandbox and where the processing time should go: "just to be clear, the idea was to have a sandbox for people to play in whether thats gta, garrys mod, or the sims.  and we wanted to do it with ps2 era graphics because we were assuming the majority of the processing power would be in the simulation." Measure that assumption against play. He paused the morning experiment (519) to discuss what can be done for the whole crowd and asked for a review of both designs (520) before more building.
