@@ -1,0 +1,88 @@
+{
+  "model": "kit_muffler_shop",
+  "file": "mods/base/models/kit_muffler_shop.glb",
+  "bytes": 167636,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.15,
+  "triangles": 2892,
+  "size_m": [
+    22.13,
+    16.56,
+    6.34
+  ],
+  "roles": [
+    "aluminum",
+    "bench",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "door_side",
+    "glass",
+    "lamp_shop",
+    "navy",
+    "ochre",
+    "roof",
+    "shop_floor",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "tile",
+    "trim"
+  ],
+  "notes": "Midwest kit shallow brick three-bay muffler and exhaust shop (`kit_muffler_shop`, exact 22.00 x 16.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 5.75 m; no forecourt). East workshop has three open drive-in bays (3.80 x 3.40 m at x = -2.20, +3.10, +8.40; Borg 220 clears mirrors by 0.535 m/side and roof by 1.50 m), 13.90 m clear bay depth ahead of rear exhaust-pipe & muffler racks, stowed sectional doors, and outboard 2-post lifts in bays 1-2 (4.60 m clear between posts so +-2.25 m exit probes clear). West small waiting room has open 1.50 x 2.25 m front door, storefront glass, counter, bench, and open 1.25 x 2.20 m door + viewing glass into the shop. Blank `sign_panel` (16.0 x 1.05 m). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_muffler_shop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2016,
+      "roles": [
+        "concrete",
+        "shop_floor",
+        "tile",
+        "ochre",
+        "brick",
+        "glass",
+        "aluminum",
+        "navy",
+        "trim",
+        "brick_dark",
+        "door_side",
+        "door",
+        "sign_panel",
+        "roof",
+        "steel_dark",
+        "lamp_shop",
+        "steel",
+        "counter",
+        "counter_top",
+        "bench"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 876,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
