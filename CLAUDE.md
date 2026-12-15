@@ -85,7 +85,14 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   says what is left.
   - **Main chat in Codex** (walaby, 2026-12-15). Keep one active assignment in `NOW.md` with the
     objective, deliverable, exclusions and what counts as done. On resuming or after compaction, read
-    that assignment and walaby's latest direction first. Keep a pause in force until he redirects the work.
+    that assignment and walaby's latest direction first. Check the recorded status before acting.
+  - **Unresolved design decisions belong to walaby.** The main chat may choose how to implement an
+    approved design. If a creative choice is missing, ask walaby and wait for his answer. Recommendations
+    remain proposals until he approves them. A correction rules out the mistaken assumption and gives
+    no approval for a replacement.
+  - **A stop stays in force across compaction and new chats.** When walaby stops work to discuss it,
+    record the pause in `NOW.md` and wait for him to explicitly resume it. Discussion, agreement on a
+    rule and a handoff do not resume the work.
   - Record ideas for later. Only a clear change of assignment from walaby changes the scope. Before
     acting, identify which part of the deliverable the action advances. Skip work that advances none.
   - Report what walaby can see or use and what is still missing. For a plan, show the drawing and the

@@ -69860,7 +69860,21 @@ walaby this morning, after the flats' last four blocks: "Yes, start Crossroads".
 - The sign band is blank; no cars stand in the bays.
 - Nobody has driven in.
 
+## Main chat (2026-12-15 07:56) — Leave open design choices to walaby and preserve a stop across sessions
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** The main chat asks and waits on open creative choices. A correction withdraws an assumption. Work stopped for discussion stays paused until walaby explicitly resumes it, including in a new chat.
+
+**Checked.** NOW marks 544 paused and separates the direction of travel from the undecided route and stops. Item 545 remains paused. The queue check found the same four PC ordering faults before and after this edit at 94ffe73c. No queue order changed.
+
+**Unverified.** No train route or station order has been agreed. No game or map changes.
+
+**Next.** Wait for walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
+- 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
 - 2026-12-15, walaby on checking interactions, “part of the test should be seeing how it works with the other sytem”.
 - 2026-12-15, walaby redirecting the main chat (544), “how about instead you work on the branches” and “Show me the revised dam design before any build”.
 - 2026-12-15, walaby on scope, “BUILD ONE THING AT A TIME.” He agreed to keeping one written assignment, setting ideas aside, checking each action against the assignment and reporting the actual deliverable. On 545, “I asked you to build a location.  not game systems.” A separate idea for later, “eating at full health should just make your character gain weight”.
