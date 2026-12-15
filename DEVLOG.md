@@ -68494,6 +68494,30 @@ walaby, with Fable at 76% of its week's limit on day two, ChatGPT's limit whole,
 
 **Backlog**: items 515 to 517; ChatGPT's stage five; Gemini's thirty models; each kit house its own colour (the Mac's lane, waiting on walaby's word to lift the stage lock for it).
 
+## Windows 308 (2026-12-14 20:14): The player's zip packed for a first public release; the release saved as a draft, waiting for its file
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether the full-game zip should be published as a GitHub release: "Yes, publish one"; and, told it was about to be made at one fixed commit: "the git is how I update when I play because im approaching the experience every time as a first time user". So it is the self-updating copy, the route he tests himself.
+
+**What changed** (nothing in the repository but this entry and `NOW.md`)
+
+- `powershell -File tools/pack.ps1 -Zip` at commit 18baac6: the player's copy with `install.json` (repository, branch `main`, that commit), so the game updates itself from its title screen. The zip is `.test/pack/OpenCity-windows.zip`, 981 MB (5,949 files, 1,122 MB unpacked: the game's 3,792 files, 567 MB, and Godot's prepared files, 383 MB).
+- On GitHub, through walaby's own browser: a **draft** release, "Open City 0.689 (early development)", tag `v0.689` to be made from `main` when it is published, with notes (how to start it, what Windows may ask, that it is early and tried on one machine). Not published: no tag exists yet.
+
+**Verified**
+
+- The pack's own checks, `RESULT: PASS`: the files at that commit; `OpenCity.exe` is Godot's own program and its signature holds; Godot has prepared the files; the licences are in; **started in its own folder with no path given it finds the game and loads it, 389 objects, 0 errors, exit 0**; a start with switches asks nobody about updates.
+- A scan of all 5,949 files of the copy for the private words and for any machine's folders: the only part not already public, Godot's prepared files in `.godot/`, has none. (The hits are files the public repository already holds, the tools that scrub such paths among them, and Godot's own program and licence text.)
+
+**Not verified**
+
+- **The zip has not been tried on a second Windows machine with no Godot installed**, nor downloaded back from GitHub: it is not there yet.
+- The game's updater taking this copy from 18baac6 to a newer `main`: not run.
+- The file is not attached: the browser tool refuses a file over 10 MB, and that was not worked round (a refused tool is a question). walaby attaches it and publishes.
+
+**Backlog**: after he publishes, the README's download link moves to the release (`NOW.md`, the handover).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
