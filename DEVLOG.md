@@ -69940,6 +69940,26 @@ Item 551's third row, between Elm Street and University Avenue.
 
 - No cars on the dealer's forecourt; no drive-through lane painted; no driveways cut; blank signs.
 
+## Windows 353 (2026-12-15 08:04): The strip's University Avenue row: a gas station and the bank
+
+*Written by Claude, on the PC.*
+
+Item 551's fourth row, between University Avenue and Main Street, its south side on the crossroads.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 8, the two models added, and a model's zero may lie off its footprint's middle (a fifth number): the gas station's zero is its forecourt's middle, its pad 8.2 m behind it and 8.8 m in front (`art/kit_gas_station.py`), so it is set 0.3 m back; the check counts it. `oxgate_strip_4w.tscn`: `kit_gas_station` (18 by 17 m: a canopy over two pump islands, a walk-in store behind) facing east, the drawing's 20 m forecourt. `oxgate_strip_4e.tscn`: `kit_branch_bank` (20 by 18 m, walk-in, a drive-up teller on its north side) facing west, 16 m. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (8 of 8 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows353/`): from above, four rows down to Main Street; the gas station's canopy and pumps to the highway, the store behind; the bank's front.
+
+**Not verified, and what it leaves out**
+
+- The pumps do not fill a car: they are the model's. The bank is not a bank the game knows (its money is the city bank's). No driveways cut; blank signs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

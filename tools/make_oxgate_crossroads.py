@@ -23,15 +23,18 @@ import plan_oxgate_crossroads as C                          # noqa: E402  (the d
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 LOT = 39.0                  # the lot's edge from the block's middle (core/square.gd LOT; the kerb is at 43)
 CELL = 100.0
-# A business's model: (its file, its footprint along its own x (the front's width) and z (its depth), its height).
+# A business's model: (its file, its footprint along its own x (the front's width) and z (its depth), its height[, zero's offset]).
 MODELS = {"tire shop": ("kit_tire_shop", 24.0, 18.0, 6.8), "medical supply": ("kit_medical_supply", 30.0, 16.0, 6.4),
           "motel": ("kit_motor_court", 60.0, 12.0, 8.5), "pharmacy": ("kit_roadside_pharmacy", 30.0, 24.0, 7.9),
-          "car dealer": ("kit_showroom", 34.0, 20.0, 8.7), "fast food": ("kit_drive_in_cafe", 12.0, 20.0, 5.7)}
+          "car dealer": ("kit_showroom", 34.0, 20.0, 8.7), "fast food": ("kit_drive_in_cafe", 12.0, 20.0, 5.7),
+          "gas station": ("kit_gas_station", 18.0, 17.0, 6.1, 0.3), "bank": ("kit_branch_bank", 20.0, 18.0, 6.7)}
+# (A fifth number: how far the model's zero lies behind its footprint's middle. The gas station's zero is its forecourt's
+# middle, its pad running from 8.2 m behind it to 8.8 m in front: art/kit_gas_station.py.)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 BEHIND = 6.0                # the pad's asphalt reaches this far behind the building (a way round it to its back door)
 # The pads in the order they are built: (the row's north street, z; the side of the highway). BUILT says how many stand.
-ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"), (7750, "west"), (7750, "east")]
-BUILT = 6
+ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"), (7750, "west"), (7750, "east"), (7850, "west"), (7850, "east")]
+BUILT = 8
 
 FACE_E = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, 0, %s)"      # the kit's +Z front turned to face east (+x)
 FACE_W = "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, 0, %s)"      # and west (-x)
@@ -50,18 +53,19 @@ def plan(row, side):
     """The building: (name, model, x, z, facing), its front's x, and the asphalt pad (x0, x1), in the block's own metres."""
     name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
     model = MODELS[name]
+    off = model[4] if len(model) > 4 else 0.0
     sq = square(row, side)
     mid_x = sq[0] * CELL
     if side == "west":                                      # faces east, to the highway
         edge = C.HWY_X - C.W_HWY / 2 - mid_x                # the drawing's highway edge, from the block's middle
         front = edge - fore
-        x = front - d / 2
+        x = front - d / 2 - off
         pad = (front - d - BEHIND, LOT)
         face = FACE_E
     else:
         edge = C.HWY_X + C.W_HWY / 2 - mid_x
         front = edge + fore
-        x = front + d / 2
+        x = front + d / 2 + off
         pad = (-LOT, front + d + BEHIND)
         face = FACE_W
     return (name, model, x, 0.0, face), front, pad
@@ -102,9 +106,10 @@ def check():
         name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
         (nm, model, x, z, face), front, pad = plan(row, side)
         sgn = 1 if side == "west" else -1                   # which way the front faces, along x
-        x0, x1 = sorted((x - d / 2, x + d / 2))
+        off = model[4] if len(model) > 4 else 0.0
+        x0, x1 = sorted((x + sgn * off - d / 2, x + sgn * off + d / 2))
         inside = -LOT <= x0 and x1 <= LOT and w / 2 <= LOT
-        facing = (face is FACE_E) == (side == "west") and abs(x + sgn * d / 2 - front) < 0.01
+        facing = (face is FACE_E) == (side == "west") and abs(x + sgn * (d / 2 + off) - front) < 0.01
         sized = abs(model[1] - w) < 0.01 and abs(model[2] - d) < 0.01
         edge = (C.HWY_X - sgn * C.W_HWY / 2) - square(row, side)[0] * CELL
         forecourt = sgn * (edge - front)
