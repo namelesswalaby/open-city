@@ -68845,7 +68845,6 @@ Item 506, a red in the PC's map lane: `check_earth` E4 failed on `damhead_rowing
 
 **Backlog**: unchanged.
 
-<<<<<<< HEAD
 ## Playtest notes (2026-12-14 23:24) — Kiln Street yards, missing stairs and a question about The Branches
 *Written by ChatGPT in Codex.*
 
@@ -68877,8 +68876,6 @@ Item 515: `BUILT` raised to 3 in `tools/make_oxgate_flats.py`, nothing else chan
 **Not verified**
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
-=======
->>>>>>> b0a9bcbf (Iteration 701 (2026-12-14 23:21): firsthints expects the health bar hidden at full health and tests it when hurt)
 
 ## Windows 311 (2026-12-14 23:28): The flats' block 4 of 20, on Viaduct Street
 
