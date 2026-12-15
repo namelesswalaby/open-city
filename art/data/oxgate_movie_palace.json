@@ -1,0 +1,89 @@
+{
+  "model": "oxgate_movie_palace",
+  "file": "mods/base/models/oxgate_movie_palace.glb",
+  "bytes": 183008,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 3108,
+  "size_m": [
+    32.4,
+    38.94,
+    23.33
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "carpet",
+    "carpet_gold",
+    "concrete",
+    "crimson",
+    "dark",
+    "door",
+    "glass",
+    "lantern",
+    "plaster",
+    "poster",
+    "roof",
+    "sign_panel",
+    "steel",
+    "teal",
+    "terracotta",
+    "terracotta_dark",
+    "terracotta_light",
+    "terrazzo"
+  ],
+  "notes": "Oxgate Downtown Movie Palace (32.00 x 35.00 m building footprint plus 3.60 m projecting marquee over pavement; terracotta facade 16.20 m, stepped crown 18.60 m, rear stage fly-tower 22.60 m). 1920s/30s Midwest Art Deco theater in cream glazed terracotta, teal enamel, crimson, and brass, with a tie-rod suspended trapezoidal marquee holding three BLANK backlit readerboard panels and a tall blank vertical blade fin. Recessed terrazzo ticket vestibule with freestanding ticket booth flanked by two open walk-in lobby doorways (2.40 x 2.60 m, swung-in `door` leaves) opening into a walkable crimson-carpeted grand lobby with concession counter, poster cases, and shut auditorium doors. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_movie_palace",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2640,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "crimson",
+        "carpet",
+        "carpet_gold",
+        "brick",
+        "roof",
+        "brick_dark",
+        "steel",
+        "terracotta_dark",
+        "terracotta",
+        "terracotta_light",
+        "glass",
+        "plaster",
+        "brass",
+        "poster",
+        "teal",
+        "door",
+        "lantern",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "terracotta"
+      ]
+    }
+  ]
+}
