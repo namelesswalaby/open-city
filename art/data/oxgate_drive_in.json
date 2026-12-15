@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_drive_in",
+  "file": "mods/base/models/oxgate_drive_in.glb",
+  "bytes": 113820,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.14,
+  "triangles": 1908,
+  "size_m": [
+    36.861,
+    83.875,
+    16.87
+  ],
+  "roles": [
+    "aqua_trim",
+    "billboard_teal",
+    "cmu_tan",
+    "concrete",
+    "counter",
+    "cream",
+    "door",
+    "glass",
+    "lamp_warm",
+    "roof",
+    "safety_yellow",
+    "screen_frame",
+    "screen_white",
+    "sign_panel",
+    "steel",
+    "steel_galv",
+    "wood_oak"
+  ],
+  "notes": "Midwest Edge Landmark: Oxgate Drive-In Picture House (`oxgate_drive_in`, zero on ground at field middle, built for gravel at any angle). Monumental 24.0 x 12.0 m matte-white projection screen tower (top 16.60 m, crimson frame, cross-braced steel A-frame struts, back billboard face with 18.4 x 5.4 m blank `sign_panel` at z = -34.0), walkable 14.0 x 9.0 m central Concession & Projection Hut (z = +18.0, twin open 2.00 x 2.30 m entries, snack counter, raised twin-porthole projection booth), and SE Mid-Century Ticket Booth Gate (x = +16.0, z = +42.0, dual 4.70 x 4.50 m Borg 220 clear entry lanes under butterfly canopy & 10.4 x 1.15 m blank marquee `sign_panel`). Builder fan paint spec: apex (0,-34), sweep +/-38 deg (76 deg), 6 curved ramps at R = 24, 34, 44, 54, 64, 74 m (10 m radial pitch, 10 deg speaker spacing; inner R = 24 m posts modeled). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_drive_in",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1368,
+      "roles": [
+        "billboard_teal",
+        "screen_white",
+        "screen_frame",
+        "sign_panel",
+        "cream",
+        "concrete",
+        "steel",
+        "cmu_tan",
+        "roof",
+        "aqua_trim",
+        "glass",
+        "counter",
+        "lamp_warm",
+        "safety_yellow",
+        "steel_galv"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "screen_white"
+      ]
+    }
+  ]
+}
