@@ -69801,7 +69801,22 @@ Item 517's third block (walaby: "yeah go ahead"): the drawing's "flats' park and
 - No backstop, bases, foul lines or outfield fence; no playground (there is no model for one yet).
 - Nobody plays ball or sits at the tables: no one in the game is sent to a park.
 
+## Main chat (2026-12-15 07:49) — Keep one assignment and check how it fits the game
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** The main chat recovers its assignment from NOW, sets aside new ideas and reports progress against the requested deliverable. A playable change needs a visit in the game through the systems it affects.
+
+**Checked.** 544 is the main chat’s one active assignment. 545 is paused. The Windows PC keeps its Oxgate work.
+
+**Unverified.** The earlier isolated drive does not establish how the complete stop plays. No game change here.
+
+**Next.** Revised drawings of The Branches for review.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-15, walaby on checking interactions, “part of the test should be seeing how it works with the other sytem”.
+- 2026-12-15, walaby redirecting the main chat (544), “how about instead you work on the branches” and “Show me the revised dam design before any build”.
+- 2026-12-15, walaby on scope, “BUILD ONE THING AT A TIME.” He agreed to keeping one written assignment, setting ideas aside, checking each action against the assignment and reporting the actual deliverable. On 545, “I asked you to build a location.  not game systems.” A separate idea for later, “eating at full health should just make your character gain weight”.
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

@@ -83,6 +83,15 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
   split before it is queued; a session that finds its item is a sweeping pass does the first piece and
   says what is left.
+  - **Main chat in Codex** (walaby, 2026-12-15). Keep one active assignment in `NOW.md` with the
+    objective, deliverable, exclusions and what counts as done. On resuming or after compaction, read
+    that assignment and walaby's latest direction first. Keep a pause in force until he redirects the work.
+  - Record ideas for later. Only a clear change of assignment from walaby changes the scope. Before
+    acting, identify which part of the deliverable the action advances. Skip work that advances none.
+  - Report what walaby can see or use and what is still missing. For a plan, show the drawing and the
+    connections it must preserve. For a playable change, follow the player's route in the actual game
+    through the other systems it touches. An isolated check can diagnose a fault. It cannot establish
+    that the pieces work together.
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
   drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
