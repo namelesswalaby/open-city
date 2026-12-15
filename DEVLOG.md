@@ -69051,6 +69051,27 @@ Item 515: `BUILT` raised to 10 in `tools/make_oxgate_flats.py`, nothing else cha
 - Found, not mended (item 515 says the script is not changed here): **the church has no walk from its door to the pavement**, where every house has one (walaby, 2026-12-14: a concrete walk from each porch). `tools/make_oxgate_flats.py` gives walks to the houses only. It is said under "Back to Claude" in `NOW.md` as a small item of its own.
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 319 (2026-12-14 23:49): The flats' block 11 of 20, on Cullet Street
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 11 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_cullet_0.tscn`, written by the script: 14 kit houses, 6 garages and 8 outbuildings in all on its alley, 2 empty lots, a walk from every porch and an apron at every garage (21 rectangles of the 40 a block may have).
+- Its cell in the map, square [-80, 94]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the block on Water Street south of block 9, between Cullet Street and Bottle Street, houses on both rows, its alley down the middle; people on the Water Street pavement; nothing stands in a street.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
 - 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."
