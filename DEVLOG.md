@@ -68658,7 +68658,17 @@ Items 522 and 523 record the order. Try the existing seating behaviour in an opt
 
 **Open.** The live launcher update and the look on a player's screen need a play verdict. Item 523 continues. No change to the launcher, core scripts, base settings or Windows release.
 
+## Street playtest (2026-12-14 22:03) — A loose bench in the road
+*Written by ChatGPT in Codex.*
+
+**What walaby saw.** The first start still showed six mods. The next update applied seven files, prepared the game in 14 seconds and restarted at 1ae091b. The game logged 7 mods, 68 things to spawn and 0 refused. Walaby confirmed the listing. In the street, walkers bumped a loose bench into the road as they walked. He then saw them sitting on it. This is an observation, with no request to change the behaviour. He also noticed the existing reaction to a visible gun.
+
+**Checked.** [The controlled case](staging/chatgpt/living_street_check.md) records the two earlier runs and their reproduction. The observed shove and use in ordinary play add something those controlled runs did not measure.
+
+**Still open.** How traffic and the person leaving a displaced bench respond. No change to game files. Item 523 continues.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby in the street, "ok people react when they see my gun now, what else do you want me to test". After the update, "ok its there now". On the bench, "they pushed it into the road lol" and "they bumped it as they walked.  now they are sitting on it".
 - 2026-12-14, walaby choosing the normal launcher update for the two Living Street files (524), "Yes, put the trial on main now". On pushing, "im sorry thats not clear, nah you can push to main youre in charge right now.  tahts just claude trying to hold power when he doesnt have usage". On how the behaviour belongs in the game, "I still dont understand why youre treating it like its not part of the core game but ok ill check it out".
 - 2026-12-14, walaby on Living Street and the overnight diagnoses (items 522 and 523), with the machine name omitted for privacy: "alright make it so. let me know when the living street mod is ready for me to try on [the PC] and then carry on with the overnight stuff"
 - 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
