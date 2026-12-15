@@ -1,15 +1,15 @@
 {
   "model": "loading_bank",
   "file": "mods/base/models/loading_bank.glb",
-  "bytes": 63956,
-  "blender": "5.3.0",
-  "built": "2026-12-06",
-  "build_seconds": 0.04,
+  "bytes": 63940,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.02,
   "triangles": 1092,
   "size_m": [
     6.3,
     60.0,
-    1.513
+    1.2
   ],
   "roles": [
     "belt",
@@ -22,6 +22,7 @@
     "door",
     "frame",
     "glass",
+    "iron",
     "mesh",
     "paint",
     "paint_dark",

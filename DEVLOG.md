@@ -69689,6 +69689,25 @@ Item 543's next place, the Megacorp tower's station stair (20 m2, "0.93 m under"
 
 **Not verified:** the sweep's own run in a full checkout.
 
+## Windows 343 (2026-12-15 07:35): The quarry loading bank's steps stand on the ground and meet the bank
+
+*Written by Claude, on the PC.*
+
+Found while reading `landsolid`'s place at the quarry's siding (item 543). `art/quarry_works.py` built the loading bank's four steps each centred at (k + 0.5) / 4 of the bank's height but (k + 1) / 4 tall, so the top step stood 1.51 m on a 1.1 m bank, 0.41 m off the ground, and the steps stopped 0.18 m short of the bank's end: a gap and a block to climb over at the top. The model's own record said so (`size_m` 1.513 high).
+
+**What changed**
+
+- `art/quarry_works.py`: each step from the ground up, (k + 1) / 4 of the bank's height, the top one against the bank's south end. `loading_bank.glb` and its record and pictures rebuilt (`python art/build.py quarry_works`); the file's other models were rebuilt too and put back as they were, only `weighbridge_hut.glb` having come out different.
+
+**Verified**
+
+- The model's height is now 1.2 m (the buffer at the track's north end), where it was 1.51; its picture `art/data/loading_bank_front.png` looked at.
+- The only other copy running was a teammate's headless import in another folder. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0; `landsolid` unchanged (its place at the siding is the track's north end, not the steps: next entry).
+
+**Not verified**
+
+- Nobody has walked up the steps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.

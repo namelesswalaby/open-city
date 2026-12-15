@@ -333,8 +333,10 @@ lb = Build("loading_bank")
 bx, bw, bln, bh = BANK
 lb.box((bx, bh / 2, BANK_Z), (bw, bh, bln), m["concrete"], solid=True)
 lb.box((bx + bw / 2 - 0.1, bh + 0.02, BANK_Z), (0.2, 0.04, bln), m["paint"])           # its edge painted
-for k in range(4):                                                                     # steps at its south end
-    lb.box((bx, (k + 0.5) * bh / 4, BANK_Z + bln / 2 + 1.4 - k * 0.35), (bw - 0.4, bh / 4 * (k + 1), 0.35), m["concrete_dark"], solid=True)
+for k in range(4):                                                                     # steps at its south end, each from the ground
+    # (Windows 343: each was centred at (k + 0.5) / 4 of the bank's height but (k + 1) / 4 tall, so the top one stood
+    # 1.51 m on a 1.1 m bank, 0.41 m off the ground, and 0.18 m short of the bank's end; landsolid found it)
+    lb.box((bx, (k + 1) * bh / 8, BANK_Z + bln / 2 + 0.175 + (3 - k) * 0.35), (bw - 0.4, bh / 4 * (k + 1), 0.35), m["concrete_dark"], solid=True)
 for s in (-1, 1):
     lb.box((s * GAUGE / 2, 0.12, 0), (0.08, 0.12, TRACK_LEN), m["steel_light"])
 for k in range(int(TRACK_LEN / 0.8)):
