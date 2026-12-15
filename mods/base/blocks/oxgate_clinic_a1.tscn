@@ -20,6 +20,24 @@ script = ExtResource("paint")
 size = Vector2(72, 44.0)
 color = Color(0.24, 0.24, 0.25, 1)
 
+[node name="PavementNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PavementWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 100.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PavementEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 100.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
 [node name="Bay1" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.75, 0, 24.0)
 script = ExtResource("paint")

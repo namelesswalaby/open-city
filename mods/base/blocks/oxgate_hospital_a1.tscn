@@ -13,4 +13,16 @@ metadata/_about = "A square of Oxgate County Hospital, a superblock of Oxgate's 
 
 [node name="Paint" type="Node3D" parent="."]
 
+[node name="PavementNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PavementWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 100.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
 [node name="Buildings" type="Node3D" parent="."]

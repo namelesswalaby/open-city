@@ -70276,6 +70276,29 @@ walaby, asked whether Main Street or the mall came next: "Main Street". Drawing 
 - The rented shops are empty and nameless; the grocery and the hotel unnamed; no tall sign on Main. The drawing's north side keeps its gaps between the hotel, the restaurant, the bank and the florist (the bank's drive-up lane is in one).
 - Left of drawing 6: the mall and its car parks, the water tower, the flats and shops west of Twelfth Street, the highway's widening and signals.
 
+## Windows 368 (2026-12-15 10:14): A pavement along Main Street and round the hospital's quarter, where walkers were crossing grass
+
+*Written by Claude, on the PC.*
+
+walaby, watching the pictures being taken: "npc is walking where there should be sidewalk but it appears there isnt". Between Main and the new car parks, and along the hospital's streets, was a 4 m strip of grass, and walkers walked it.
+
+**What was found.** Two things. Main Street east of the highway is a way (the mile road row_5_1) and draws no pavement; a block with streets of its own draws one along it (the strip's pads do along the highway), but the superblocks say `"roads": false`. And every superblock square paints its lot to its edge (`"paint_reach": 50`, so no green verge band shows where two of its squares meet), which also covers the band the ground keeps for the pavement (core/square.gd: from 39 m to the kerb at 43 m), on its outer sides too. Windows 365 to 367 said nothing of it; their pictures show the grass.
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: every superblock square paints the pavement band itself, 39 to 43 m out, in the map's pavement colour, on every side that faces a street (none where it meets another square of its own); Main Street between Thirteenth and Seventeenth added to the map's own streets on Main's line, so its sides count as streets. Busiest squares: 40 of the 40 painted rectangles a block may have. All 22 superblock scenes rewritten; `region.json`'s roads line.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS` (every square at 40 painted rectangles or fewer); `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. `WAYS: PASS (11 verdicts)` with Main on the map's street list.
+- Three pictures, looked at (`pictures/windows368/`): Main's south pavement with walkers on it; Main from above, pavement both sides; University Avenue by the hospital.
+
+**Not verified, and what it leaves out**
+
+- The pavement is paint: flush with the road, no kerb stone, no slab joints, unlike the game's own. A raised kerb would need the ground's own band, so a superblock's squares would have to keep their lots inside 39 m on their street sides only, which the ground cannot do side by side today (the Mac's core/square.gd).
+- Four squares are at 40 painted rectangles, the most a block may have: nothing more can be painted on them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

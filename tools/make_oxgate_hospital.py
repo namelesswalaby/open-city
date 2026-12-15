@@ -64,6 +64,12 @@ SUPER = {
 FILLS = {"unit": ("kit_strip_mall_unit", 6.0, 13.2, 7.7, 5.4), "grocery": ("kit_grocery", 34.0, 30.0, 15.0, 7.2)}
 FACE = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"}
 ASPHALT, LINE = "Color(0.24, 0.24, 0.25, 1)", "Color(0.9, 0.9, 0.88, 1)"
+# The pavement along a superblock's streets. A square here paints its lot to its edge ("paint_reach": 50, so no green
+# verge band shows where two of its squares meet), which also covers the band the ground keeps for the pavement
+# (core/square.gd: from LOT, 39 m, to the street's kerb, 43 m). So each square paints that band itself on every side
+# that faces a street, in the map's pavement colour (walaby, 2026-12-15, watching: "npc is walking where there should
+# be sidewalk but it appears there isnt").
+PAVEMENT, PAVE_IN, PAVE_OUT = "Color(0.553, 0.553, 0.533, 1)", 39.0, 43.0
 STALL, STALL_W = 5.4, 2.7
 CARS = ["base:sedan", "base:sedan", "base:pickup"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.1, 0.1, 0.11, 1)",
@@ -72,7 +78,11 @@ COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88
 # (j - 0.5) * 100)): Station Street (z 7650), University Avenue (z 7850), Sixteenth Street (x -6050).
 # Rail Street (z 7550), Station Street (z 7650), University Avenue (z 7850), Sixteenth (x -6050) and Seventeenth (x -5950).
 ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 80]], [[-59, 77], [-59, 81]],
-         [[-63, 81], [-59, 81]]]                            # (and Court Street, z 8050, south of Main's south side)
+         [[-63, 81], [-59, 81]],                            # (and Court Street, z 8050, south of Main's south side)
+         [[-63, 80], [-59, 80]]]                            # Main Street (z 7950) along its two sides: the mile road row_5_1
+# is a way and draws no pavement; a block with streets of its own draws one along it (the strip's pads do along the
+# highway), but these say "roads": false, so the street is listed here on the same line and their pavement follows it
+# (walaby, 2026-12-15, watching: "npc is walking where there should be sidewalk but it appears there isnt").
 
 
 def rect(label, n=0):
@@ -158,6 +168,16 @@ def write_square(sb, i, j, builds, paint, lines, cars):
             'inside the superblock, the map\'s round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."' % TITLE, '',
             '[node name="Paint" type="Node3D" parent="."]', '']
     k = 0
+    paint = list(paint)
+    for dx, dz, side in ((0, -1, "North"), (0, 1, "South"), (-1, 0, "West"), (1, 0, "East")):
+        if (i + dx) in SUPER[sb]["cols"] and (j + dz) in SUPER[sb]["rows"]:
+            continue                                        # another of its own squares: no street, no pavement
+        mid = (PAVE_IN + PAVE_OUT) / 2
+        if dz:
+            band = (mx - CELL / 2, mz + dz * mid - (PAVE_OUT - PAVE_IN) / 2, mx + CELL / 2, mz + dz * mid + (PAVE_OUT - PAVE_IN) / 2)
+        else:
+            band = (mx + dx * mid - (PAVE_OUT - PAVE_IN) / 2, mz - CELL / 2, mx + dx * mid + (PAVE_OUT - PAVE_IN) / 2, mz + CELL / 2)
+        paint.append(("Pavement" + side, band, PAVEMENT))      # (last, so it lies over the car parks' asphalt)
     for pname, (x0, z0, x1, z1), colour in paint:              # each rectangle's part in this square
         a0, b0 = max(x0, mx - CELL / 2), max(z0, mz - CELL / 2)
         a1, b1 = min(x1, mx + CELL / 2), min(z1, mz + CELL / 2)
