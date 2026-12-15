@@ -68987,6 +68987,27 @@ Item 516, from ChatGPT's measurement (`staging/chatgpt/oxgate_mile_roads.md`): i
 
 **Backlog**: item 515 resumes at block 8 of 20 when the game may be started again.
 
+## Windows 316 (2026-12-14 23:44): The flats' block 8 of 20, on Lime Street
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 8 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_lime_1.tscn`, written by the script: 15 kit houses, 4 garages and 9 outbuildings in all on its alley, 1 empty lots, a walk from every porch and an apron at every garage (20 rectangles of the 40 a block may have).
+- Its cell in the map, square [-79, 92]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the block south of block 7, east of First Street, houses on both rows, its alley down the middle; the square west of it across First Street is still field, as the order has it; nothing stands in a street.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
 - 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."
