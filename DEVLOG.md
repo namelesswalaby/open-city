@@ -68640,6 +68640,15 @@ Item 521 records the distinction between a settled decision and a working idea. 
 
 Items 522 and 523 record the order. Try the existing seating behaviour in an optional mod, then trace the interactions in a separate copy. Iteration 407 left ordinary seating off. A playtest does not change that default. No game files changed or results claimed here.
 
+## Living Street (2026-12-14 21:49) — A bench you put out yourself
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 522. [Living Street](staging/chatgpt/living_street.md) is a removable two-file playtest in staging. The seating range is 0.12 to 0.65 per walker and the waiting preference is 1. No scripts, game defaults or release files changed.
+
+**Checked.** Diagnostic clone 3fcba2de, Godot 4.7.2, headless. Archive contains just the two JSON files. Extracted to its own mod root, 7 mods loaded, 0 refused, LOAD fixed=311 roaming=77, exit 0. The unmodified downtown host measured 13.9 ms per physics step (STILL passed). On base:city at 13:00 a controlled walker picked for willingness sat on a loose bench spawned by the Q menu function. The seat table agreed and position error was 0.00 m. With rain at 0.7 the walker got up for rain, freed the seat and walked 7.11 m in the next 5 s after clearing the sky.
+
+**Still open.** A natural crowd, guest, bus stops, covered seats, cost with the mod and a person playing the Windows copy. The test says nothing about how the pose looks. Item 523 follows.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on Living Street and the overnight diagnoses (items 522 and 523), with the machine name omitted for privacy: "alright make it so. let me know when the living street mod is ready for me to try on [the PC] and then carry on with the overnight stuff"
 - 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
