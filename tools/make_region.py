@@ -502,9 +502,9 @@ PLAT = {                    # the city inside the ring, tonight: 100 squares rou
         {"run": [[-2, -9], [-2, -5]], "speed": 11}, {"run": [[-2, -3], [-2, 1]], "speed": 11},
         {"run": [[-7, -4], [-3, -4]], "speed": 11}, {"run": [[-1, -4], [3, -4]], "speed": 11},
     ],
-    # Reservoir Promenade, facing west towards the Damhead inn from its approach.
-    "spawn": (7540.0, -6031.0),
-    "spawn_yaw": 90.0,
+    # Capital street playtest (527), on the offices' south pavement facing the Circle.
+    "spawn": (-200.0, -559.0),
+    "spawn_yaw": 180.0,
     # Where the houseboat's berth is looked for from: the spawn as it was before item 314, so that
     # moving the spawn does not move the boat.
     "houseboat_from": (-200.0, -559.0),

@@ -11,6 +11,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.
+
 - **525. After work, Living Street 0.2** (2026-12-14) — ChatGPT, game data, medium. Walaby waited downtown and saw nobody who looked like friends walking together. Still open. Count pairs a player can actually see on the street with the normal settings, at lunchtime and after work. Keep the population limit. The forced companion check alone cannot settle this. Also check T in clear weather and rain.
 
 - **522 and 524. Living Street** (2026-12-14) — [Street playtest](staging/chatgpt/living_street.md). The regular launcher update delivered the seating settings. Walkers bumped a player-placed bench into the road. Walaby saw them sit there and confirmed they got up when asked to try rain. Where they went next and what the traffic did are open.

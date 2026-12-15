@@ -68681,7 +68681,17 @@ Items 522 and 523 record the order. Try the existing seating behaviour in an opt
 
 Walaby saw no recognisable friends downtown in the capital. Item 525 stays open. The existing companion test forces the share to one. It cannot tell us what a player is likely to see on a normal street. Item 526 asks how much space the kit leaves to park and walk. The existing models stay available for low-detail use.
 
+## Capital playtest (2026-12-14 22:22) — Start on the office pavement by the Circle again
+*Written by ChatGPT in Codex.*
+
+Item 527. At walaby's request for this playtest, changed the PC map's default start in `tools/make_region.py` and `mods/base/maps/region.json` only. Restored the pre-314 position (-200, 1, -559) and chose 180 degrees so you face across the street toward the Circle. Join scatter, home wake points, the title camera, the houseboat and the street layout are unchanged.
+
+An in-memory build agrees with the map. Only spawn and yaw differ from the previous file. The nine samples across the 4 m join square all land in the downtown district. Both spawn checks in `python tools/check_ways.py` now pass, including the pavement at 9 m. The previous map failed the pavement check. Both maps fail the prison_road spacing check and H6 and H7 in `python tools/check_homes.py`, which still assume the player starts in the garden. No test changed. A live stand at this start is still owed.
+
+In the 0.697 report the worst frame was 560.7 ms while standing in the capital. Physics scripts took 527.1 ms in a single step. The breakdown by script is averaged across 241 steps. It cannot tell us which script took that step.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the capital playtest (527), "you should move the spawn back to the city center while we do this".
 - 2026-12-14, walaby on the after-work trial (525), "been waiting a bit downtown, dont see any people that look like they are friends walking together". Where he looked, "The capital".
 - 2026-12-14, walaby on Oxgate (526), "problem: the garages in oxgate can barely fit a borg 220.  wonder if it might not be a good idea to audit those living spaces that were made in blender with your superpowers" and "like we can still use these models for low poly potentially so dont pitch them".
 - 2026-12-14, walaby on getting up from the bench, "oh yeah they got up". On a second playtest, "you did it pretty fast, you can do more before I go to bed".
