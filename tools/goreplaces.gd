@@ -23,7 +23,8 @@ extends Node
 ##             (debris_time, 25 s): none of this check's is left 4 s after.
 ## Each check prints a GOREPLACES line; the last line is GOREPLACES: PASS or GOREPLACES: FAIL (n).
 
-const STILL := 0.5               # m/s
+const NetBody := preload("res://core/net_body.gd")
+const STILL := 0.5              # m/s
 const SLIDE_MOST := 8.0          # metres a running body goes on after the hit
 const STEP_RISE := 0.18
 const STEP_RUN := 0.3
@@ -175,6 +176,11 @@ func _water() -> void:
 	if deep == Vector3.INF:
 		print("GOREPLACES water: no water 1.5 to 3.5 m deep on this map; skipped")
 		return
+	# The deep water is far from the guest (it was 696 m on the map that turned this red), and a guest is sent
+	# a person only within net_body.gd's NEAR_ON of them (item 471): the body would be left where it was
+	# spawned on the guest. This check is of the body's state, not of that interest (NETINTEREST is), so the
+	# host sends this one everywhere.
+	NetBody.filter_off = true
 	var surface := float(city.water_at(deep.x, deep.z))
 	var bed := float(city.height(deep.x, deep.z))
 	_box(Vector3(deep.x, bed - 0.5, deep.z), Vector3(30, 1, 30))       # (the map's own ground may not be built this far from the player)

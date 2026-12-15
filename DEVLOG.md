@@ -69679,6 +69679,15 @@ Item 543's next place, the Megacorp tower's station stair (20 m2, "0.93 m under"
 **Not verified**
 
 - Railings in other materials (a balcony's, a bridge's) are read as before.
+## Iteration 707 (2026-12-15 07:34): `goreplaces`, the water body was never sent to the guest (red `goreplaces`, item 536)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/goreplaces.gd` only; no game code, no art. The guest's report for the water body said limp false, nothing shown, 2.4 to 2.6 m from the host's place. Tracing the receipt: the guest had exactly one node by that name, still at its spawn point (0, 696), never updated. The water case stands the body in the first water 1.5 to 3.5 m deep, about 696 m from the guest, and `net_body.gd`'s interest rule (item 471) sends a person only within `NEAR_ON` (155 m). So the guest saw no stale snapshot: it was never sent one. The other three cases (standing, running, stairs) are near the spawn and match at 0 m. Timing the reply, as the ChatGPT trial did, could not help. The check now sets `NetBody.filter_off` before the water case, so the host sends that body everywhere: it checks the body's state, and NETINTEREST checks the interest itself. The 1.5 m lookup tolerance and the 4-of-4 count are unchanged.
+
+**Verified:** `goreplaces` prints `GOREPLACES: PASS`, the water body 0.00 m from the host's place, limp true, ragdoll shown true. The negative control `--break=goreplaces` fails (3). In this checkout check.py still marks it FAIL for an `ERROR: Cannot open file res://.godot/imported/bank_tower.glb...` line: this checkout's import cache lacks that model; it is not the change.
+
+**Not verified:** the sweep's own run in a full checkout.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
