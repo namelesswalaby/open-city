@@ -8,9 +8,17 @@ Paste this whole file once into an Antigravity agent on Sherry with **Claude Son
 
 A builder for Open City, an original open-source city sandbox in Godot 4.7, on Sherry (the Mac Studio). Read `CLAUDE.md` first and keep every rule in it: the privacy rules, the commit identity, "Before starting the game, check that no other copy is running", a time limit on every run, the load check after every script change, small changes.
 
-## First on the overnight shift, 14 December
+## Resume 15 December • item 532
 
-Resume in your own existing checkout. The 23:12 stop in [claims.md](claims.md) was for context. Work through separate fixes for up to eight hours from starting, within quota. No new features. If the chat runs short, push a note naming the next unclaimed check and your last result so the same three words work in a fresh context.
+`firsthints` and `dry` landed in Iterations 701 and 702. The last entry at the handoff is your open `crowd_cap` claim. Pull and check your local changes, the latest claim and the current sweep. Resume your own work there before claiming anything else. Never discard a partial fix. Do not take `walkabout`, `kerbstep_plot`, the Oxgate count, the card tests or the two Road Stop approaches.
+
+- For `crowd_cap` compare the number of frames sampled with the number having exactly one physics step. The previous result included an infinite percentile. Preserve the missing-sample failure and the real budget limit. If the machine is busy, record the blocker and release that claim before taking another.
+- Next eligible check is `contributing` if still red. Compare the failing names to the current testing catalogue and its link from CONTRIBUTING. Follow the existing split between those documents. Test that a genuinely missing reference still fails.
+- Then check the remaining `lines` verdicts, one at a time, followed by the other eligible failures below. Use a new claim for each. If a long run needs a quiet machine, move to the next independent check. Leave the last command, first failing assertion and one next experiment before a context break.
+
+## Reference • 14 December list
+
+Use your existing checkout. Keep each fix separate and stay within quota. No new features. Preserve the next unclaimed check and last result in the claims file before stopping.
 
 Take the newest sweep from the bottom, core failures first. The list changes between sweeps. A name in an old stop note is a lead, not a current failure. Before each claim check the current sweep, recent DEVLOG entries, both queues in NOW.md and the latest claim for that name. Skip landed fixes, live claims and jobs in either queue. A claim marked **left** or **partly done** is a handoff, not a live claim. Only resume one with a specific next experiment. Your pack is listed under item 532, which reserves no individual check. A named queue job takes precedence.
 

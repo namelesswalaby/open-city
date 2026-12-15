@@ -12,9 +12,18 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## Overnight, 14 December, take this first (item 532)
+## Resume 15 December • item 532, access checks
 
-The thirty models below are recorded through `oxgate_arena`. Start here on **pull and carry on**. Work down this list for up to eight hours from starting, within quota. Use your existing checkout. On a context restart read the latest lines of `models.md` and Git first and resume at the first unfinished piece. Do not repeat the thirty, start sheets, or place anything in the game. The older second-machine suggestion is inactive. Keep a short line in `models.md` for any blocked piece with the reason and move to the next independent one. Leave the next name when you stop.
+The hospital landed at `0d1a71ea`. All 38 names in the 14 December list have model records and sources. Continue the unfinished opening checks from section 4. Skip any route already measured to this standard. Keep progress in `staging/gemini/access.md`, one small commit per group. No new models, placement or edits to shipped assets in this pass.
+
+1. **Can a driver get out?** Start with `kit_garage_clear`, then the tunnel wash, tire shop, muffler shop, tire centre and both showrooms. Check the built model's narrowest solid gap and visual gap at mirror height against the Borg 220. Centre it and offset it 0.10 m each way. Show the tightest point along the whole path, whether a 0.35 m radius player can get past and any bench, bollard or curtain that blocks the way. Keep compact and alternate garages separate.
+2. **Can someone actually get upstairs?** Start with the motor court and road hotel. For each apparent public upper floor in this batch, trace one route from the front door to the first landing. Record the first blocked point, headroom and whether an opening really goes through the slab. Distinguish a closed upper floor from a promised accessible one. Keep every existing model.
+3. **Walk in from the street.** Take the laundromat and diner, then the remaining strip premises, university buildings and medical buildings in the order below. Use the 0.70 m wide, 1.80 m tall player. Check front threshold to the first useful destination and back, including side projections beyond the drawing. Give model-local coordinates, the clear width and the first obstruction. A blank floor plan is insufficient. One entrance per small shop, each distinct main and emergency entrance for the hospital.
+4. Record one next unfinished route at each break. If an export is missing or Blender cannot run, name the missing input and carry on with an independent model. Label source-only results. The PC still checks movement on the placed block.
+
+## Reference • 14 December models (item 532)
+
+The original thirty models and the next batch below are recorded. Use this list for dimensions and existing handoff rules. Start at the 15 December access checks above. Leave the next name when you stop.
 
 **What this delivers.** Reusable models for the signed drawings in [Oxgate](../../docs/towns/oxgate.md). It leaves placement, collisions in play, the land, pavement connections, street furniture and checking a whole block to the Windows PC. Keep the original small houses and garages, even when making an alternative. No edits to existing art or map files.
 

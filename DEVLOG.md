@@ -69459,6 +69459,17 @@ Two older reds that touch the map, run at the tip (cb1f1b28) to see whether the 
 
 - Which of the commits in 944c4e6..1f4c58d sends the walker into the wall: not bisected here.
 
+## Agent queues (2026-12-15 06:58) — Release the stopped walkabout claim and give each builder a runnable next job
+*Written by ChatGPT in Codex.*
+
+**Changed.** The 00:23 report at `d66e189d` records the 80-turn stop on 533 without a push. Released that stale claim and narrowed the next attempt. The agreed village check now precedes the failed arrival attempt. The two Road Stop overlaps are separate PC jobs ahead of the blocked Damhead and car park work. The art pack continues with access measurements after the hospital. The Antigravity builder resumes its existing crowd claim.
+
+**Checked.** The old queue lookup returned 512, busy on 533 and 542. The new claim previews select 547, 533 and 548 respectively. Two-slot queue lint passes. All 38 names in the overnight model list have a source and a catalogue record. The first hints and dry checks already landed in 701 and 702.
+
+**Unverified.** The 06:41 report saw only the first Mac watcher on its machine. A preview cannot establish that a remote process has picked up its job. No game files, watcher settings, budgets or locks changed in this handoff.
+
+**Next.** Look for the first actual claim and result from each slot. Keep the failed checks open until their evidence lands. Preserve any local work from the stopped run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
