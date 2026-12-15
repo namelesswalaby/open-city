@@ -14,6 +14,7 @@ model for it, built to stand unturned on its drawing rectangle (art/oxgate_hospi
 oxgate_hospital_wing.py), and is placed in the square that holds its middle. Do not edit a scene by hand: change this
 and run it.
 """
+import json
 import os
 import random
 import re
@@ -59,7 +60,7 @@ SUPER = {
                   "fills": [("ShopsA", "unit", -6316.0, 7, 7980.0, "n"), ("ShopsB", "unit", -6242.0, 7, 7980.0, "n"),
                             ("Grocery", "grocery", -6198.0, 1, 7980.0, "n"), ("ShopsC", "unit", -6162.0, 6, 7980.0, "n"),
                             ("ShopsD", "unit", -6104.0, 7, 7980.0, "n"), ("ShopsE", "unit", -6028.0, 11, 7980.0, "n")],
-                  "lots": [("dragpark", (7968.1,), 2)], "drive": False},
+                  "lots": [("dragpark", (7968.1,), 2)], "drive": False, "green": {"back": 8008.0}},
     "mall": {"cols": (-63, -62, -61, -60), "rows": (81, 82, 83, 84), "title": "Oxgate Mall",
              "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4)],
              "lots": [("mallpark", (8100.0,), 0), ("mallpark", (8100.0,), 1), ("mallpark", (8385.0,), 2),
@@ -104,6 +105,17 @@ CARS_MOST, STOCK_MOST = 6, 12    # parked cars a square (tools/make_oxgate_cross
 # be sidewalk but it appears there isnt").
 PAVEMENT, PAVE_IN, PAVE_OUT = "Color(0.553, 0.553, 0.533, 1)", 39.0, 43.0
 STALL, STALL_W = 5.4, 2.7
+# Green in the lots (walaby, 2026-12-15, of Oxgate from above: "looking like it was built by a robot on a grid"; item
+# 553, point 3: every lot was asphalt kerb to kerb, where a town from above is roofs and green). A superblock with
+# "green": its car park stops at "back" (a service lane behind the shops), and the land behind is left to grass and
+# scattered trees, as the back of a main street's lots is; and every ISLAND_EVERY bays a planted island two bays wide
+# with a tree, as a car park's own rules ask. An island takes the place of one bay line, so a square paints no more.
+GRASS = "Color(0.36, 0.42, 0.27, 1)"
+ISLAND_EVERY, BACK_TREES, BACK_GAP = 12, 7, 6.0
+ASPHALT_MOST = 0.55         # a green superblock's asphalt, as a share of its ground (Main's south side was 78%)
+TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"],
+         "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0]}
+ISLAND_TREES = dict(TREES, height=[5.0, 7.0])
 CARS = ["base:sedan", "base:sedan", "base:pickup"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.1, 0.1, 0.11, 1)",
            "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
@@ -170,21 +182,65 @@ def plan(sb):
         paint += _mall_paint()
     lines, cars = [], []
     rnd = random.Random(sb)
+    islands, back = greens(sb)
+    in_island = lambda x, z: any(a[0] - 0.05 < x < a[2] + 0.05 and a[1] - 0.05 < z < a[3] + 0.05 for a in islands)
     for lot in S["lots"]:
         lab, rows = lot[0], lot[1]
         r = rect(lab, lot[2] if len(lot) > 2 else 0)
         # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
         # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
+        if back is not None:
+            r = (r[0], r[1], r[2], min(r[3], back))
         paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
         for zc in (rows if rows is not None else ((r[1] + r[3]) / 2,)):   # double rows of bays across it ((): none)
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
-            lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)]
+            lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)
+                      if not any(a[0] + 0.05 < x0 + i * STALL_W < a[2] - 0.05 and a[1] < zc < a[3] for a in islands)]
             for i in range(n):
                 for s in (-1, 1):
-                    if rnd.random() < (0.8 if S.get("stock") else 0.45):
+                    if rnd.random() < (0.8 if S.get("stock") else 0.45) and not in_island(x0 + (i + 0.5) * STALL_W, zc):
                         cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
+    paint += [("Island%d" % (n + 1), a, GRASS) for n, a in enumerate(islands)]
     return builds, paint, lines, cars
+
+
+def greens(sb):
+    """A green superblock's planted islands [(x0, z0, x1, z1)] and the line behind which its lot is grass (or None)."""
+    S = SUPER[sb]
+    if not S.get("green"):
+        return [], None
+    out = []
+    for lot in S["lots"]:
+        r = rect(lot[0], lot[2] if len(lot) > 2 else 0)
+        for zc in (lot[1] or ()):
+            n = int((r[2] - r[0] - 2.0) // STALL_W)
+            x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
+            for i in range(ISLAND_EVERY // 2, n - 1, ISLAND_EVERY):
+                a, b = x0 + i * STALL_W, x0 + (i + 2) * STALL_W
+                if square_of(a + 0.01, zc)[0] != square_of(b - 0.01, zc)[0]:
+                    a, b = a + 2 * STALL_W, b + 2 * STALL_W     # (not across two squares: each would paint a half)
+                out.append((round(a, 2), zc - STALL, round(b, 2), zc + STALL))
+    return out, S["green"]["back"]
+
+
+def scatter(sb, i, j):
+    """A green superblock's trees in square (i, j), in the square's own metres: one on each island, and a ragged few
+    on the grass behind the lot, clear of the pavement along the street behind."""
+    islands, back = greens(sb)
+    if back is None:
+        return []
+    mx, mz = i * CELL, j * CELL
+    out = []
+    for n, a in enumerate(islands):
+        cx, cz = (a[0] + a[2]) / 2, (a[1] + a[3]) / 2
+        if square_of(cx, cz) == (i, j):
+            out.append(dict(ISLAND_TREES, kind="tree", count=1, area=[round(cx - mx - 0.4, 2), round(cz - mz - 2.5, 2), round(cx - mx + 0.4, 2), round(cz - mz + 2.5, 2)],
+                            gap=1.0, seed=n + 1, clear=[], anywhere=True))   # (anywhere: a scatter keeps off painted ground, and an island is painted)
+    if back - mz < 34.0:
+        out.append(dict(TREES, kind="tree", count=BACK_TREES, area=[-46.0, round(back - mz + 4.0, 2), 46.0, 36.5], gap=BACK_GAP,
+                        seed=100 + (i * 7 + j) % 50, clear=[]))
+    return out
 
 
 def write_square(sb, i, j, builds, paint, lines, cars):
@@ -205,7 +261,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b))]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
-            'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = {"roads": false, "paint_reach": 50}',
+            'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
             'inside the superblock, the map\'s round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."' % TITLE, '',
             '[node name="Paint" type="Node3D" parent="."]', '']
@@ -285,6 +341,15 @@ def check():
             reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in (rect(lot[0]) for lot in S["lots"]))
             good = good and door and reached
             print("  %s: the emergency door on Station Street's kerb, its apron to the canopy: %s; both car parks on the drive: %s" % (S["title"], door, reached))
+        if S.get("green"):                                  # green in the lot: under ASPHALT_MOST of it asphalt, no car or bay line on an island
+            islands, back = greens(sb)
+            black = sum((p[1][2] - p[1][0]) * (p[1][3] - p[1][1]) for p in paint if p[2] == ASPHALT) \
+                - sum((a[2] - a[0]) * (a[3] - a[1]) for a in islands)
+            share = black / ((sx1 - sx0) * (sz1 - sz0))
+            on_island = [c[:2] for c in cars for a in islands if a[0] < c[0] < a[2] and a[1] < c[1] < a[3]]
+            good = good and share <= ASPHALT_MOST and not on_island and len(islands) >= 2 * len(S["cols"])
+            print("  %s: green: asphalt %.0f%% of the block (at most %.0f%%), %d planted islands, cars on one: %s"
+                  % (S["title"], share * 100, ASPHALT_MOST * 100, len(islands), on_island or "none"))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
         good = good and not heavy

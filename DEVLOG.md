@@ -70413,6 +70413,28 @@ walaby: "this thing is still kinda looking like it was built by a robot on a gri
 
 - Nothing to verify: a comparison. Which difference is mended first is walaby's.
 
+## Windows 374 (2026-12-15 13:33): Main Street's south side has planted islands and grass behind its shops
+
+*Written by Claude, on the PC.*
+
+Item 553, point 3 (walaby, of Oxgate from above: "looking like it was built by a robot on a grid"; asked which to mend first: "Green lots, ragged edge"). One block first: Main Street South, whose lot was asphalt kerb to kerb, 78% of its ground, 31 m of it bare behind the shops.
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: a superblock may say `"green": {"back": z}`. Its car park stops there (8 m behind the shops: a service lane); the land behind is grass with a loose scatter of trees (`BACK_TREES` 7 a square, 6 m apart at least), as the back of a main street's lots is. Every 12 bays a planted island two bays wide with a tree (`ISLAND_EVERY`); an island takes the place of one bay line, so no square paints more (37, 40, 40, 37 of 40, as before), and no car is parked on one. Island trees say `"anywhere"`: a scatter keeps off painted ground, and an island is painted (found in the first picture: islands with no trees).
+- `mods/base/blocks/oxgate_mainsouth_a1` to `d1.tscn` rewritten. `art/map/plan_oxgate_crossroads.svg` redrawn (it had not been since the mall's squares were built: their outlines).
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`, with a new line: "green: asphalt 43% of the block (at most 55%), 11 planted islands, cars on one: none". Broken once (the lot's back put at 8039, as it was): asphalt 72%, `FAIL`; put back, `PASS`. `PLAN_CROSSROADS` as before.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. No other copy running.
+- Pictures (`pictures/windows374/`): straight down, Main from above (the view of Windows 368 and 372), an island at eye level, the back land from Court Street. Each island has its tree; the back is green with trees at no fixed spacing.
+
+**Not verified**
+
+- In a window by walaby; a guest; the cost (18 more trees a square at most; not measured).
+- Main's north side, the strip's pads, the hospital's and the mall's lots are still asphalt kerb to kerb: each its own piece. The ragged edge (point 1) is not begun.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
