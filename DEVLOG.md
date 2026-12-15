@@ -68542,6 +68542,18 @@ walaby, asked whether the full-game zip should be published as a GitHub release:
 
 **Backlog.** The two timing checks follow in the same slot so they cannot run against each other. For 511 check the latest result first. The sweep at 536e65e no longer lists it as red.
 
+## Iteration 691 (2026-12-14 20:33): shootout's red moves between its parts from run to run, so it runs alone (red `shootout`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/sweep.json`: `shootout` is marked `"alone": true`, so the sweep runs it at the end with nothing beside it, as it does `ahead` (Iteration 684). The check and the game are not touched. The same code gave three different verdicts: ChatGPT's unchanged run failed "loose parts go sooner in a fight" (at most 27 loose parts at once, 24 allowed) and passed the strays part with 1 unit sent; its trial run, with only a print added, passed the parts and failed "strays who can fight count towards the headcount" with 2 units sent (1 allowed); mine failed both (27 parts, 2 units). Every count sits one or three off its limit, and the check measures counts over clock windows (`_wait(1.0)` ten times, in part S; blasts every two seconds in part A) that the sweep's other work on the machine can stretch. The check last went green before Iteration 635 (0ac08d7f) put the pile-up parts, W and S into it.
+
+**Verified.** The three runs above (mine on the tip, with other builders' Godots beside it, which is the point). `tools/sweep.json` still loads, `shootout` reads `alone: true` and its 300 s and five break switches are as they were. Nothing here shows the check green.
+
+**Not verified.** That `shootout` passes alone: only a sweep slot with nothing beside it can say, and the check is neither loosened nor retired. If it fails the same part twice when run alone, that part is a real red (the parts cap, or the strays' headcount, in `mods/base/scripts/police.gd`) and the next session takes it. My run also hit Parse Errors from my checkout's import cache missing the new Oxgate models (my checkout's, not the game's), which is why I did not read its other lines closely.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
