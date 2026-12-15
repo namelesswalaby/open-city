@@ -1,0 +1,79 @@
+{
+  "model": "kit_lecture_hall",
+  "file": "mods/base/models/kit_lecture_hall.glb",
+  "bytes": 526776,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 9552,
+  "size_m": [
+    72.4,
+    32.4,
+    18.26
+  ],
+  "roles": [
+    "aud_floor",
+    "brick",
+    "bronze",
+    "chalkboard",
+    "door",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "roof",
+    "seat_red",
+    "sign_panel",
+    "slate",
+    "terrazzo"
+  ],
+  "notes": "Oxgate University repeatable academic lecture hall (`kit_lecture_hall`, exact 72.00 x 32.00 m `lecture` footprint repeated 2x in `tools/plan_oxgate_university.py`; three storeys, cornice 14.60 m, hipped slate roof 17.80 m). Collegiate red brick & Indiana limestone with blank carved `sign_panel` tablets (10.00 x 0.85 m) above South (+Z) and North (-Z) portals. Four walk-aligned recessed entrances with 2 internal steps (zero exterior projection): open 3.00 x 2.70 m South/North portals into a 12 m central terrazzo lobby and open 2.40 x 2.55 m West/East walk doors. Walkable East Raked Auditorium (entered at grade via twin 2.40 x 2.50 m lobby doors) features a lecturer's dais, oak podium, 9 m green chalkboard, 8 raked seating tiers (18 cm walkable risers) with continuous oak desk ledges & crimson seating split by a clear 3.20 m stepped central aisle connecting through to the East walk entrance; upper two storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_lecture_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7512,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "terrazzo",
+        "brick",
+        "glass",
+        "door",
+        "sign_panel",
+        "lamp_warm",
+        "bronze",
+        "plaster",
+        "roof",
+        "slate",
+        "chalkboard",
+        "oak",
+        "aud_floor",
+        "seat_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2040,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
