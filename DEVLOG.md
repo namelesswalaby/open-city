@@ -70394,6 +70394,25 @@ walaby's second lag report of the day, after Windows 370's fewer parked cars: th
 - The 430 ms step's cause. walaby's next report should name it, if it was the keeper.
 - In a window, at night (the lamps), and a guest.
 
+## Windows 373 (2026-12-15 13:07): Oxgate from above, beside Battle Creek and Terre Haute: eight ways it reads as a grid
+
+*Written by Claude, on the PC.*
+
+walaby: "this thing is still kinda looking like it was built by a robot on a grid. can you get some google map photos of battle creek and terre haute and compare them from our aerial view?" Looked at in the browser, not kept: Terre Haute's highway strip south of the motorway, its downtown by the river, and Battle Creek's downtown, each about 1.1 km across; and Oxgate straight down at the same scale.
+
+**What changed**
+
+- `pictures/windows373/oxgate_from_above.png`, `oxgate_strip_above.png`: Oxgate straight down, north up. No satellite picture is in the repository.
+- `NOW.md` item 553: the eight differences, cheapest first, stopped for walaby's choice. Nothing in the map is changed.
+
+**Verified**
+
+- The pictures were taken with no other copy running and looked at beside the three satellite views.
+
+**Not verified**
+
+- Nothing to verify: a comparison. Which difference is mended first is walaby's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
@@ -71315,6 +71334,7 @@ walaby's second lag report of the day, after Windows 370's fewer parked cars: th
 - 2026-12-14, evening, **The download is the copy that updates itself, and the main chat moves**: told a release was about to be made at one fixed commit, "the git is how I update when I play because im approaching the experience every time as a first time user": so the release is to be the self-updating player's copy, the route he tests himself. Then, with the pack running: "ok im gonna move the main chat over to 6.3 astra". The handover is in `NOW.md` under "Back to Claudia"; the release is not yet published.
 - 2026-12-14, night, **Getting the word out starts with one video**: "I wanna talk about marketing. we need to start planning on how to get the word out there"; and, offered a plan: "can you just plan it for me so I can record the v/o and get you the clips and you edit and publish it". The first video is planned in `docs/marketing/video_01.md`: a 90-second introduction for the studio's channel, his voice over three clips of play and the town's drawings, the script and shot list written, the edit to be done with ffmpeg on Paul.
 - 2026-12-14, evening, **The main chat records decisions and keeps the three packs stocked**. walaby to ChatGPT in Codex on Sherry, "Write what he decides into the repository when he says it" and "Keep the three packs stocked". This settles the open question in the handover. ChatGPT writes the items in `NOW.md` and the decisions here. Claude in the desktop app on Paul keeps items 515 to 517. The stage lock exception for Oxgate covers the flats' blocks only.
+- 2026-12-15, afternoon, **Oxgate reads as a grid from above**: "this thing is still kinda looking like it was built by a robot on a grid." Compared with Battle Creek and Terre Haute from above in Windows 373; `NOW.md` item 553 holds the eight differences and waits for his choice.
 - 2026-12-15, morning, **Strip lots are packed: an anchor, rented bays, outparcels**: "the lots are too spacious. commercial space irl packs in as many stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest of it. theres a kroger in terre haute with this design. wal mart does this with an outbuilding." (Windows 361: the first Crossroads pad rebuilt so, as a sample.) And on the sample's outparcels: "face the highway, then do the rest" (Windows 362).
 
 ## Questions for walaby
