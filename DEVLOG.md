@@ -68419,6 +68419,37 @@ walaby, having looked at the block in a window: "yeah looks good except lets not
 
 **Backlog**: as Windows 303's.
 
+## Windows 305 (2026-12-14 19:29): Kiln Street reaches Water Street: the flats' second block
+
+*Written by Claude, on the PC.*
+
+Item 515's first piece. walaby, asked after the concrete went in whether to build the neighbouring blocks so Kiln Street joins Water Street: "Yes, build on".
+
+**What changed**
+
+- **A second block scene, `mods/base/blocks/oxgate_flats_kiln_0.tscn`**, from the same script (`tools/make_oxgate_flats.py`, `BLOCKS`): the block between Water Street and First Street, south of Kiln Street. Fourteen kit houses, six garages and three sheds on its alley, two empty lots, a walk from every porch and an apron at every garage (21 rectangles of the 40 a block may have).
+- **Its cell in the map**: square [-80, 89], beside the first block's. `region.json` rebuilt; the cell is its only change. The square's west street is Water Street itself, the mile road `col_-5_1`: the game joins the two, so Kiln Street and Sand Street now open on Water Street.
+- `tools/oxgate_flats_views.json`: two more views (the two blocks from above, Water Street at Kiln).
+- The script's report counted a tavern on a block that has none: it now counts what is there.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS` for both blocks; `PLAN_FLATS: PASS`, its check that the map's blocks match the drawing now over two (each has the houses the drawing gives it).
+- The load check, on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `tools/check_ways.py`: 2 of 52 fail, the same two as before this block (the prison road's places, the spawn's pavement).
+- Two pictures with a window, looked at: the blocks stand side by side with First Street between them and a marked crossing over it; Kiln Street meets Water Street at a junction with its give-way line; cars are on Water Street beside the block.
+
+**Not verified**
+
+- That a car turns off Water Street into Kiln Street: the pictures show cars passing, none turning. Nobody has driven it.
+- Nobody has walked the second block; a guest's view; night and rain; `tools/check_section.py` over the country section (the sweep runs the headless checks on this push).
+
+**Backlog**
+
+- Item 515's rest: the flats' next blocks, one a commit (north to Viaduct Street, south to Sand and Flint Streets).
+- What the game gives a mile road through town (Main, Water Street, the highway), against the drawings' widths.
+- Each kit house its own colour (the Mac's lane; asked under "Back to Claudia").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

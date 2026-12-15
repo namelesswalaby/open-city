@@ -5,5 +5,7 @@
   {"name": "f04_alley_east", "from": [-7944, 31, 8900], "at": [-7880, 30.5, 8900], "hour": 15.0, "settle": 5.0},
   {"name": "f05_sand_street_porches", "from": [-7860, 31, 8946], "at": [-7915, 31, 8934], "hour": 15.0, "settle": 5.0},
   {"name": "f06_walks_and_aprons", "from": [-7915, 48, 8925], "at": [-7900, 29, 8895], "hour": 15.0, "settle": 6.0},
-  {"name": "f07_front_walks_kiln", "from": [-7895, 42, 8828], "at": [-7895, 29, 8866], "hour": 15.0, "settle": 6.0}
+  {"name": "f07_front_walks_kiln", "from": [-7895, 42, 8828], "at": [-7895, 29, 8866], "hour": 15.0, "settle": 6.0},
+  {"name": "f08_two_blocks_from_above", "from": [-8090, 110, 9010], "at": [-7950, 29, 8900], "hour": 15.0, "settle": 8.0},
+  {"name": "f09_water_street_at_kiln", "from": [-8075, 40, 8815], "at": [-8040, 29, 8852], "hour": 15.0, "settle": 6.0}
 ]

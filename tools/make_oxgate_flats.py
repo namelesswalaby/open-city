@@ -33,7 +33,9 @@ GARAGE = ("kit_garage", 3.65, 4.8)
 SHED = ("kit_shed", 2.35, 3.7)
 # One block: the drawing's column (1: First to Second) and the street on its north side (z, metres), and its square.
 BLOCKS = {"oxgate_flats_kiln_1": {"col": 1, "north": 8850, "square": [-79, 89], "title": "Kiln Street, the flats, Oxgate",
-                                  "tavern": "N"}}
+                                  "tavern": "N"},
+          # the block west of it, between Water Street (the mile road, col_-5_1) and First Street: its west street is Water Street
+          "oxgate_flats_kiln_0": {"col": 0, "north": 8850, "square": [-80, 89], "title": "Kiln Street at Water Street, the flats, Oxgate"}}
 
 FACE_S = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)"       # the kit's models face +Z, south
 FACE_N = "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, 0, %s)"     # turned to face north
@@ -160,8 +162,9 @@ def check():
               % (name, len(walks), want_w, len(aprons), want_a, len(pave) + 1, short or "none"))
         good = not out and not hit and not alley and not front and houses >= 10 and paved
         ok = ok and good
-        print("  %s: %d houses and a tavern, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
-              % (name, houses - 1, len(rects) - houses, len(empty), out or "none", hit or "none", alley or "none", front or "none"))
+        taverns = sum(1 for q in pieces if q[1] is TAVERN)
+        print("  %s: %d houses, %d tavern, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
+              % (name, houses - taverns, taverns, len(rects) - houses, len(empty), out or "none", hit or "none", alley or "none", front or "none"))
     print("OXGATE_FLATS: %s" % ("PASS" if ok else "FAIL"))
     return ok
 
