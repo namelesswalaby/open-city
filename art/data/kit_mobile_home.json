@@ -1,0 +1,81 @@
+{
+  "model": "kit_mobile_home",
+  "file": "mods/base/models/kit_mobile_home.glb",
+  "bytes": 120852,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.18,
+  "triangles": 2016,
+  "size_m": [
+    21.36,
+    6.36,
+    4.15
+  ],
+  "roles": [
+    "awning",
+    "concrete",
+    "door",
+    "glass",
+    "lamp_warm",
+    "linoleum",
+    "plaster",
+    "propane",
+    "roof",
+    "siding",
+    "siding_line",
+    "skirting",
+    "sofa",
+    "steel",
+    "trim",
+    "wood_dark",
+    "wood_step"
+  ],
+  "notes": "Midwest Edge Kit: Single-Wide Mobile Home (`kit_mobile_home`, 20.00 x 4.30 m hull, overall 21.35 x 5.90 x 3.90 m including West hitch/propane tank and South wooden entry deck & awning; zero on ground at hull middle, skirting down to -0.25 m for uneven gravel/grass at any angle). Uses the game's kit-house paintable material roles (`siding`, `siding_line`, `roof`, `trim`, `door`) so trailer courts vary automatically across 3+ palettes (vintage cream/gold, powder blue/white, mint sage/tan). Walkable open 1.02 x 2.10 m side door (+Z) reached via 4 uniform 0.16 m treated-wood steps onto a 2.40 x 1.40 m landing under a metal awning (2.34 m headroom), opening into a furnished kitchen & living room. Horizontal 500-gal propane tank on concrete blocks & hitch tongue at West end; window A/C unit on rear bedroom. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_mobile_home",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1608,
+      "roles": [
+        "skirting",
+        "steel",
+        "linoleum",
+        "concrete",
+        "siding",
+        "door",
+        "siding_line",
+        "trim",
+        "glass",
+        "propane",
+        "roof",
+        "wood_step",
+        "wood_dark",
+        "awning",
+        "plaster",
+        "sofa",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 408,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
