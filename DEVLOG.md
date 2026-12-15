@@ -68518,6 +68518,18 @@ walaby, asked whether the full-game zip should be published as a GitHub release:
 
 **Backlog**: after he publishes, the README's download link moves to the release (`NOW.md`, the handover).
 
+## Iteration 690 (2026-12-14 20:23): three radio tracks trimmed by half a dB so none plays over full scale (red `sounds`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** Data only, no audio file touched: a per-track `gain_db` on three tracks in `mods/namelesswalaby/radio/` that `sounds` found over full scale as played: `breakline/pistachios_jungle.mp3` -0.3 dB (peaked +0.24), `low_light/spy_film_tension.mp3` -0.5 dB (+0.49) and `low_light/fries_in_the_bag.mp3` -0.6 dB (+0.53). The size of each is ChatGPT's (`staging/chatgpt/red_sounds.md`, proved by its trial): the smallest tenth of a dB step that puts the peak under 0 dBFS. The three tracks came with 31c09194.
+
+**Verified.** Before: `python3 tools/sounds.py --godot=godot --jobs=2` FAIL, 3 faults (M1 over, as above). After: `SOUNDS: PASS (264 files, 296 named, 0 faults)`. Both ways run here, 3 minutes each. No script changed, so no load check was owed. (`tools/check.py sounds` timed out at its 300 s on a busy machine, with no output until the end; the direct run is the one quoted.)
+
+**Not verified.** Nobody has listened: the trims are 0.3 to 0.6 dB, about as quiet as a difference can be, but walaby owns these tracks and may prefer to re-master them or a different gain; a trim is easy to take out. Whether the player's decoder on Windows peaks the same was not tried.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
