@@ -49,14 +49,12 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 535: (red) `keptback_stale`, second failure — Mark. See `staging/chatgpt/red_keptback_stale.md` and the n ... · the files its item names · since 2026-12-15 07:28
 - Mac 2 · item 538: (red) `together_guest`, losing a walking companion — Mark. First check whether 533 and the latest sw ... · the files its item names · since 2026-12-15 07:35
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-535. [sonnet medium] (red) **`keptback_stale`, second failure** — Mark. See `staging/chatgpt/red_keptback_stale.md` and the newer released claim in `staging/claude_ag/claims.md`. The old one-file failure vanished with the spawn move. Isolate the later failure after the 118 files were refreshed. Keep stale detection and verify a deliberately bad cache still fails. Windows 336 found 11 stale Trees files at x = −96. Compare those files with `junctionsolid` live and baked results before a refresh. Keep the live 12,602-ray check.
 537. [sonnet medium] (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 538. [sonnet medium] (alongside) (red) **`together_guest`, losing a walking companion** — Mark. First check whether 533 and the latest sweep already settled it. See `staging/chatgpt/red_together_guest.md` and the released claim. Trace a separation on the host alongside what the guest receives. Preserve the 2.5 m and 3 percent checks and verify forced separation is caught.
 550. [sonnet medium] (red) **`kerbstep_plot`, north wall of `shop_s4`** — Mac. Windows 336, (202, −567.5), 70 s. After 533, compare the route and first blocked step in 944c4e6..1f4c58d with the current tip. Fix the demonstrated cause and require a walker past that wall with the original deadline and obstruction control.
