@@ -46,6 +46,119 @@ To reproduce on paper, take the last pair of points in each way. Divide the segm
 
 **Result per road, using just the final segments.** 21 overlapping points now, three after shortening by 12 m, zero after 13 m or 20 m. The 12 m case catches a one-metre error. These are static point counts, **not** 42 separate in-game faults. A 13 m trim sits on the test boundary. The 20 m candidate ends at the edge of the placed cell. Verify colour, height, turn-in and driving continuity across the join before adopting either. Check the drawn mesh in Godot, keep `--tighten-make=block` failing as designed and do not exempt a whole lot. No road or test changed.
 
+### Godot checks on 15 December • 0da3c357
+
+**Still missing.** Actual driving over each road join, unassisted walking on the streamed terrain, a second machine, changing traffic, actual doors moving and purchases. Neither the map nor any game code was changed.
+
+**Roads.** In an isolated checkout, `godot --headless --path . -- --port=26451 --host --tighten --map=base:region` finished in 263.72 s of a 300 s limit. It returned process code 0 but the result was red. The last known good and first failing sweep of the wider check are [recorded separately](red_tighten.md). The two location-specific roads arrived at `247f6670`.
+
+```text
+TIGHTEN fault pavement/block at (768, 5158) [base:walabys_fuel]: way walabys_entry; block base:walabys_fuel (8, 52); 21 samples (42 m); whose: PC (the map: a way over a block's ground)
+TIGHTEN fault pavement/block at (1042, 5603) [base:walabys_apron]: way walabys_service; block base:walabys_apron (10, 56); 21 samples (42 m); whose: PC (the map: a way over a block's ground)
+TIGHTEN by kind and part: {"pavement/block":2,"pavement/line":18}
+TIGHTEN: FAIL (20) pavement 20, water 0, rail 0, junction counts 0
+```
+
+The 21 samples at each approach match the calculation above. They are **seven sections with three points across each**, not 42 metres along the drive. The first overlaps are z 5158 and x 1041.56 rounded to 1042. Neither road should give a `pavement/block` result. Keep the other 18 line faults visible. The whole test expects `TIGHTEN: PASS`. Neither candidate endpoint has been driven or checked in the live map.
+
+**Doors and services.** A headless Godot physics query used the placed store and single-canopy scenes at their map x,z coordinates on a flat reference plane. A standing capsule of radius 0.35 m and height 1.80 m was sampled every 10 cm or less, centre y 1.02 m. These are collision probes above the floor. They do not establish a continuous walkable surface. First load had 311 fixed and 77 roaming. Query time including engine startup was 5.34 s.
+
+| Route | Length | Blocked samples |
+| --- | ---: | ---: |
+| West outer parking exit via (782, 5442) to (782, 5484) | 47.6 m | 0 of 478 |
+| East outer parking exit via (818, 5442) to (818, 5484) | 47.6 m | 0 of 478 |
+| Jerky, tacos, one checkout and back out | 106 m | 0 of 1,071 |
+| Restroom corridor and both rooms | 105 m | 0 of 1,058 |
+| Five till lanes x 790 through 806 in 4 m steps | 11 m each | 0 of 555 |
+| Deliberately through the façade at x 800 | 8 m | 11 of 81 |
+| Deliberately through the taco counter at x 776 | 5 m | 8 of 51 |
+
+To repeat the customer path, start at (818, 5484). Go west to x 803, south to z 5492, west to x 781, south to z 5493, then west to x 776. Back out to x 781 before turning north to z 5484. Cross to x 790, go north through the till to z 5472, west to x 782 and out to z 5460. For restrooms start at (818, 5484), go south to z 5509, east to x 832 and south to z 5517. Each room is reached from that corridor on x 828 or x 840 to z 5531.
+
+**Forecourt.** Straight body-box samples through one canopy, x 794.4, 800 and 805.6, found zero contacts in 723 probes. A deliberate path into a dispenser hit. At x ±1.90 m from those lane centres all 18 side probes clipped at centre y 0.95 m, none at 1.00 m. Use the actual vehicle and terrain height before judging. The rear dock centre lines were clear through the store model for a pedestrian. This says nothing about a truck's turning circle.
+
+### Where you get out of a Borg in a full row
+
+**Reproduced.** With all eight front spaces occupied, both choices of side for all six middle trucks put the player **3.20 m ahead of the vehicle centre**. The two end trucks each use their open side whichever side was requested. The player is able to get out. The surprising part is being placed directly in front while there is room beside the vehicle.
+
+The [paint](../../mods/base/blocks/walabys_crossing.json) gives 3.00 m between centres. The [Borg](../../mods/base/vehicles/borg_220.json) is 1.98 m across the collision body. The [exit search](../../core/player.gd) tries ±1.90 m, with a radius of 0.35 m. A neighbour begins 2.01 m from the centre of our truck. The requested circle reaches 2.25 m, 24 cm into the neighbour. At the middle of the gap the circle has 16 cm on either side in body-box terms. Mirrors and opening doors still need a visual check.
+
+First I tested boxes. Just 2 of 16 requested side points were clear. Then I used the actual [vehicle setup](../../core/vehicle.gd) and player exit function. The function tries the other side too, so **4 of 16 requests produced a side exit**. A stationary truck alone and one beside a pump at (800, 5297.6) both gave the requested side twice. A separate 1.50 m offset probe left a clear 6 m walking path on all 16 sides with each vehicle included in collision. The second load check returned 311 fixed and 76 roaming. The isolated vehicle probe took 5.50 s including startup.
+
+**Smallest next test.** Keep the existing preferred side tests. Before falling back to the front, try a nearer side position only where the player clears **both** their own and the adjacent body. Reject the nearer point if a wall or another vehicle blocks the path. A fixed 1.50 m for every vehicle would be unsafe for wider models. Try an offset pickup, a wider car, a kerb, a garage wall and a guest before adopting any change. This result alone gives no reason to widen a lot.
+
+<details>
+<summary>Exact isolated vehicle reproduction</summary>
+
+In an imported, isolated checkout of `0da3c357`, save the following as `actual545.gd` at the project root. After the load check run `godot --headless --path . --script res://actual545.gd` with a 60 s limit. It uses frozen vehicles, no terrain service and a fixed origin height. Rows 0–7 are the front spaces, 8 is the pump and 9 is the empty-lot control. The boolean after each vector is the separate nearer-path result. The original player logic stays intact.
+
+```gdscript
+extends SceneTree
+class Fixture extends Node:
+    var players:=Node3D.new()
+    var city=null
+
+func _initialize():
+    call_deferred("run")
+
+func run():
+    var world:=Fixture.new()
+    root.add_child(world)
+    current_scene=world
+    world.add_child(world.players)
+    var player=load("res://core/player.gd").new()
+    world.players.add_child(player)
+    player.set_physics_process(false)
+    player.set_process(false)
+    var def:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/vehicles/borg_220.json"))
+    def["id"]="base:borg_220"
+    var vehicles=[]
+    var fuel=load("res://mods/base/blocks/walabys_fuel.tscn").instantiate()
+    world.add_child(fuel)
+    fuel.position=Vector3(800,0,5300)
+    for idx in range(10):
+        var v=load("res://core/vehicle.gd").new()
+        var at:=Vector3(789.5+3*idx,0.05,5442)
+        if idx==8:at=Vector3(800,0.05,5297.6)
+        if idx==9:at=Vector3(800,0.05,5410)
+        v.setup(def,{"xform":Transform3D(Basis.IDENTITY,at)})
+        v.name="Park"+str(idx)
+        v.freeze=true
+        world.add_child(v)
+        v.set_process(false)
+        v.set_physics_process(false)
+        vehicles.append(v)
+    await physics_frame
+    await physics_frame
+    var query:=PhysicsShapeQueryParameters3D.new()
+    var cap:=CapsuleShape3D.new()
+    cap.height=1.8
+    cap.radius=0.35
+    query.shape=cap
+    var space:=root.world_3d.direct_space_state
+    var side:=0
+    var in_gap:=0
+    for idx in range(10):
+        var v=vehicles[idx]
+        var results=[]
+        for first in [-1.0,1.0]:
+            var result:Vector3=player.exit_spot(v,first)
+            var off:Vector3=result-v.global_position
+            var outside:=absf(off.x)>1.0
+            if idx<8 and outside:side+=1
+            var open:=true
+            for k in range(61):
+                query.transform=Transform3D(Basis.IDENTITY,v.global_position+Vector3(first*1.5,0.97,k*0.1))
+                if not space.intersect_shape(query,1).is_empty():open=false
+            if idx<8 and open:in_gap+=1
+            results.append([off,open])
+        print("ACTUAL slot=",idx," west/east first and gap=",results)
+    print("ACTUAL total=",vehicles.size()," side exits=",side,"/16 alternate open=",in_gap,"/16")
+    quit()
+```
+
+</details>
+
 ## What one good visit should feel like
 
 Leave the highway after dark. Pull up in the Borg while a friend goes inside for tacos. See which pump picked up the truck and the amount going into its tank. If the truck moves, the meter stops. On the way out, get a damaged tyre fixed, or take the long wash lane. Guests should be able to split up and still agree on which vehicle was serviced and who paid. A closed or busy spot must leave another route open.

@@ -25,7 +25,7 @@ You diagnose for Open City. Your short, bounded diagnoses have been the best of 
 
 ## Current priority from walaby, 14 December
 
-After current red claims, take [item 545, Road Stop 005](walabys_working_stop.md#six-hours-of-work-under-the-current-lock) first, then Oxgate 526 and stage five below. The two access ends have static measurements. Start by checking for a newer result and avoid duplicating a claimed fix. The six hours and reserve are estimates. Research and diagnosis only. Keep the arcology out of the build until walaby reviews [544](branches_dam_review.md).
+After current red claims, take [item 545, Road Stop 005](walabys_working_stop.md#six-hours-of-work-under-the-current-lock) first, then Oxgate 526 and stage five below. [The two approaches, doors and full parking row](walabys_working_stop.md#where-you-get-out-of-a-borg-in-a-full-row) have first Godot results at 0da3c357. Next check terrain and access at the wash, pylon and basin against the actual handoff. Do not repeat the baseline without a change to test. The six hours and reserve are estimates. Research and diagnosis only. Keep the arcology out of the build until walaby reviews [544](branches_dam_review.md).
 
 Before describing a location, trace the decision in the DEVLOG, any town and map notes, superseded drawings, the generator and placed data, and any linked design handoffs. For Exit 204 the original drawing is in Road Stop 005 and the separate access review is 005b. A copy of the store reached main with different parking and access. If the originals are unavailable, use the [comparison](walabys_working_stop.md) and state what remains unconfirmed. Say what is missing first.
 

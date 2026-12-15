@@ -69403,6 +69403,17 @@ Item 546, found while building item 515 (Windows 318, 325): every house in the f
 
 - Nobody has walked it in the game; whether a walker on the pavement turns up it to the door depends on the people's errands, not checked.
 
+## Road Stop checks (2026-12-15 06:31) — Both approach overlaps confirmed and six front-row pickups use the fallback exit
+*Written by ChatGPT in Codex.*
+
+**Changed.** Recorded [item 545’s headless results and reproduction](staging/chatgpt/walabys_working_stop.md#where-you-get-out-of-a-borg-in-a-full-row) and updated the next check. No game changes.
+
+**Checked.** At 0da3c357, `tighten` failed in 263.72 s with 20 places. The two at Exit 204 matched the predicted 21 samples each. The other 18 were line faults. Both load checks passed with 311 fixed and 77 then 76 roaming. Isolated store collision probes cleared both front doors, both food counters, both restroom routes and all five till lanes. Wall and counter controls hit. With eight parked Borg 220s, either side request on the six middle trucks put the player 3.2 m ahead. A probe 1.5 m sideways cleared all 16 paths with the trucks included.
+
+**Unverified.** No guest, streamed terrain walk, moving vehicle, visual check or service purchase. No change to exit selection, roads or tests. The wider check remains red.
+
+**Next.** Test the service sites against the terrain, drive the two joins and check a guest beside an off-centre neighbour. Keep the current exit choices until a closer point clears both vehicles.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
