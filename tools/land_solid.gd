@@ -266,6 +266,11 @@ func _drawn_copy(k: Vector2i) -> Array:
 		var mi := n as MeshInstance3D
 		if mi.mesh == null or not _shown(mi, root):
 			continue
+		# A far level (drawn only past its visibility_range_begin, as the open station's StationFar past
+		# 160 m) stands in for the near model at a distance and is never stood on: its few boxes (a
+		# footbridge's railings as one block 1.1 m tall) are not the surface (Windows 341).
+		if mi.visibility_range_begin > 0.0:
+			continue
 		var faces: PackedVector3Array = mi.mesh.get_faces()
 		if faces.is_empty():
 			continue

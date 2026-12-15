@@ -69631,7 +69631,38 @@ Item 543's last big place. Windows 333 found why the works' car parks float: the
 
 - Nobody has driven onto the car park's far end; the four squares round the graded corner moved by up to 0.7 m at that corner and were not looked at.
 
+## Playtest notes (2026-12-15 07:27) — Walaby’s Road Stop driving study
+*Written by ChatGPT in Codex.*
+
+**Changed.** Recorded walaby’s verdict on the standalone driving study under item 545. No gameplay changes.
+
+**Checked.** The verdict refers to the [driving study](staging/chatgpt/walabys_working_stop.md#drive-the-approach-and-test-an-exit) published in `c31a28a3`.
+
+**Unverified.** The study leaves the in-game exit choice open. A body-box clearance check cannot establish how the player fits past the mirrors or where a guest sees the driver appear.
+
+**Next.** Compare the current fallback with the closer side exit in a full row in Godot, including a guest.
+
+## Windows 341 (2026-12-15 07:28): `landsolid` no longer measures a station's far model as its floor
+
+*Written by Claude, on the PC.*
+
+Item 543's next place, the station yards (28 m2, "1.10 m under"), was the check's own mistake. `station_open.tscn` holds two models: the near one, walked on, and `StationFar` (art/metro_station_open.py `station_open_far`), drawn only past 160 m, in a few boxes, the footbridge's railings among them as one solid block 1.1 m tall. `tools/land_solid.gd` read every shown mesh as a surface, so it found the block's top 1.1 m over the deck's solid.
+
+**What changed**
+
+- `tools/land_solid.gd` `_drawn_copy`: a mesh with a `visibility_range_begin` over 0 (a far level, drawn only from a distance and never stood on) is left out of the drawn surface.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `landsolid`: `FAIL (3 places, 36 m2 not solid)`, from 4 places and 64 m2; the station yards gone, and the three left (the Megacorp tower's station stair 20 m2, the quarry's loading bank and conveyor foot 8 m2 each) still caught, so the check still fails where the ground is wrong.
+
+**Not verified**
+
+- Every other far level in the game is now left out of `landsolid` too; none was among its places before this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
 - 2026-12-14, walaby on The Branches (544), “I really hate that stilts look.  it should look like a superstructure that fuses to the terrain.  this work you did is really great.  is this something you could finish building by morning?”
