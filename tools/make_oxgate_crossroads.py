@@ -32,7 +32,8 @@ MODELS = {"tire shop": ("kit_tire_shop", 24.0, 18.0, 6.8), "medical supply": ("k
           "diner": ("kit_roadside_diner", 9.0, 18.0, 5.2),
           "strip mall": ("kit_strip_mall_unit", 36.0, 14.2, 5.4, 0.6, 6), "muffler shop": ("kit_muffler_shop", 22.0, 16.0, 6.3),
           "car wash": ("kit_tunnel_wash", 10.0, 26.0, 6.4), "shoe outlet": ("kit_shoe_outlet", 30.0, 20.0, 7.8),
-          "used cars": ("kit_used_car_office", 14.0, 10.0, 5.0)}
+          "used cars": ("kit_used_car_office", 14.0, 10.0, 5.0),
+          "furniture store": ("kit_furniture_store", 30.0, 20.0, 7.2), "tire centre": ("kit_tire_centre", 26.0, 20.0, 6.8)}
 # (A sixth: how many of the model stand side by side, every BAY metres, to make the drawing's building. A strip mall is
 # six of Gemini's 6 m bays, each a 6 by 11 m shop with a 2.2 m covered walk in front: its front 7.7 m before its zero;
 # the drawing's 14.2 m depth takes a metre of stoop at the back doors, so its zero is 0.6 m behind the middle.)
@@ -96,7 +97,7 @@ def plan(row, side):
 # stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest
 # of it ... wal mart does this with an outbuilding"). The anchor and a row of rented bays across the back, their fronts
 # on one line facing the highway; a double row of back-to-back bays between two aisles; outparcels on the highway side,
-# facing the lot, short of the highway's planned edge. In the west pad's own metres (x towards the highway, the drawing's
+# facing the highway (walaby, the same morning: "face the highway"), short of its planned edge. In the west pad's own metres (x towards the highway, the drawing's
 # edge at HWY_EDGE); the east pad is its mirror. Each building: (label, model, its front's x, its middle's z, its width
 # along z, faces the highway "hwy" or the lot "lot", units).
 HWY_EDGE = C.HWY_X - C.W_HWY / 2 - (C.HWY_X - CELL / 2)    # 30: the drawing's highway edge, from the west pad's middle
@@ -107,10 +108,51 @@ CENTERS = {
     (7550, "west"): {"title": "Rail Street Plaza",
                      "buildings": [("Anchor", "drugstore", FRONT, -21.0, 30.0, "hwy", 1),
                                    ("Bays", "strip mall", FRONT, 9.0, 30.0, "hwy", 5),
-                                   ("TireShop", "tire shop", FRONT + AISLE_C + DOUBLE + AISLE_C, -24.0, 24.0, "lot", 1),
-                                   ("Diner", "diner", FRONT + AISLE_C + DOUBLE + AISLE_C, 8.5, 9.0, "lot", 1)],
+                                   ("TireShop", "tire shop", FRONT + AISLE_C + DOUBLE + AISLE_C + 18.0, -24.0, 24.0, "hwy", 1),
+                                   ("Diner", "diner", FRONT + AISLE_C + DOUBLE + AISLE_C + 18.0, 8.5, 9.0, "hwy", 1)],
                      "double": (FRONT + AISLE_C, -33.0, 25.2)},
 }
+# The other pads: (title, anchor, outparcels, the back row's
+# front). The rest of the back row from -BACK_ROW to BACK_ROW is rented bays; the outparcels stand along the highway
+# side, OUT_GAP apart. A pad not here keeps its one business on its lot: the car dealer and the used-car lot (their
+# lots are their stock) and, until it is rebuilt, any pad still waiting.
+BACK_ROW, OUT_GAP = 36.0, 6.0
+TABLE = {
+    (7550, "east"): ("Station Square", "medical supply", ["bank", "fast food"], -14.0),
+    (7650, "west"): ("The Wayfarer", "motel", ["diner", "gas station"], -14.0),
+    (7650, "east"): ("Elm Corner Shops", "pharmacy", ["bank", "diner"], -13.0),
+    (7750, "east"): ("Elm Street Center", "furniture store", ["fast food", "gas station"], -14.0),
+    (7850, "west"): ("University Plaza", "tire centre", ["gas station", "fast food"], -14.0),
+    (7850, "east"): ("Avenue Shops", "shoe outlet", ["bank", "diner"], -14.0),
+    (7950, "west"): ("Crossroads Center", "drugstore", ["fast food", "bank"], -14.0),
+    (7950, "east"): ("Main Street Commons", "medical supply", ["gas station", "diner"], -14.0),
+    (8050, "west"): ("Court Street Plaza", "furniture store", ["fast food", "tire shop"], -14.0),
+    (8050, "east"): ("Courtside Shops", "drugstore", ["diner", "bank"], -14.0),
+    (8150, "west"): ("Walnut Plaza", "shoe outlet", ["fast food", "gas station"], -14.0),
+    (8150, "east"): ("Walnut Auto Center", "tire centre", ["muffler shop", "diner"], -14.0),
+    (8250, "west"): ("Poplar Center", "medical supply", ["car wash", "fast food"], -20.0),    # the car wash is 26 m deep
+    (8250, "east"): ("Poplar Shops", "shoe outlet", ["bank", "fast food"], -14.0),
+    (8350, "east"): ("Oak Street Plaza", "drugstore", ["tire shop", "diner"], -14.0),
+}
+
+
+def _from_table(key):
+    title, anchor, outs, front = TABLE[key]
+    aw = MODELS[anchor][1]
+    units = int((2 * BACK_ROW - aw) // BAY) if anchor != "motel" else 0
+    blds = [("Anchor", anchor, front, -BACK_ROW + aw / 2, aw, "hwy", 1)]
+    if units:
+        blds.append(("Bays", "strip mall", front, -BACK_ROW + aw + units * BAY / 2, units * BAY, "hwy", units))
+    ox = front + AISLE_C + DOUBLE + AISLE_C
+    widths = [MODELS[o][1] for o in outs]
+    z = -(sum(widths) + OUT_GAP * (len(outs) - 1)) / 2     # the outparcels centred along the highway side
+    for o, w in zip(outs, widths):
+        blds.append(("Out" + o.title().replace(" ", ""), o, ox + MODELS[o][2], z + w / 2, w, "hwy", 1))   # its front at its highway side
+        z += w + OUT_GAP
+    return {"title": title, "buildings": blds, "double": (front + AISLE_C, -33.0, 33.0)}
+
+
+CENTERS.update({k: _from_table(k) for k in TABLE})
 
 
 def center(row, side):
@@ -127,7 +169,7 @@ def center(row, side):
         toward = 1 if faces == "hwy" else -1                # which way its front looks, along the west pad's x
         x = front - toward * (d / 2 + off)
         face = FACE_E if (toward * m) > 0 else FACE_W
-        out.append((label, model, m * x, z, face, units, (min(front, front - toward * d) * m, max(front, front - toward * d) * m), w))
+        out.append((label, model, m * x, z, face, units, tuple(sorted((front * m, (front - toward * d) * m))), w))
     dx, z0, z1 = spec["double"]
     return out, (m * (dx + DOUBLE / 2), z0, z1)
 

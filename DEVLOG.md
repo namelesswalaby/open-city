@@ -70140,6 +70140,29 @@ walaby, this morning, while the signs were being started: "the lots are too spac
 - The outparcels face the lot, so the highway sees the tire shop's back; outparcels usually turn their front to the road. To be settled with walaby before the rest.
 - The drawing (`tools/plan_oxgate_crossroads.py` STRIP) still has one business a pad: it is redrawn once the sample is agreed. The other seventeen pads are as they were.
 
+## Windows 362 (2026-12-15 08:55): The whole strip packed as shopping centers, outparcels facing the highway; and a correction: `PLAN_CROSSROADS` was red from Windows 350
+
+*Written by Claude, on the PC.*
+
+walaby, shown the sample center (Windows 361), first said to keep its outparcels facing the lot, then: "face the highway, then do the rest".
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: outparcels face the highway, their fronts on their highway side, still short of the drawing's planned edge. `TABLE`, a center in one line (its title, its anchor, its two outparcels, its back row's front); the rest of the back row is rented bays, the outparcels stand along the highway side 6 m apart. Anchors `kit_furniture_store` and `kit_tire_centre` added. Fifteen pads are now centers: Rail Street Plaza (the sample, turned), Station Square, Elm Corner Shops, Elm Street Center, University Plaza, Avenue Shops, Crossroads Center, Main Street Commons, Court Street Plaza, Courtside Shops, Walnut Plaza, Walnut Auto Center, Poplar Center (its car wash 26 m deep, so its back row stands 6 m further back), Poplar Shops, Oak Street Plaza: each an anchor (a drugstore, pharmacy, medical supply, shoe outlet, furniture store or tire centre) and seven rented bays across the back, a double row of 48 stalls, two outparcels from the strip's own businesses. The Wayfarer: the motel with a diner and a gas station beside it. The car dealer and the used-car lot keep their own lots, their stock. 16 scenes rewritten; the map's cells unchanged.
+- **A fault in Windows 361's check, mended**: an east pad's footprints were mirrored with their two ends swapped, so on the east side "over the highway" and "in the parking" were tested backwards. Now sorted: a center on each side with its back row pushed forward fails (`over the highway ['OutBank'...]`, `['OutFastFood'...]`), where the east one passed before.
+- **A correction**: `PLAN_CROSSROADS` has failed since the second strip pad went on the map (Windows 350): "no block standing there today" counted the strip's own pads. Windows 350 to 361 each say it passed; it was not run after Windows 349. `tools/plan_oxgate_crossroads.py` now leaves out `base:oxgate_strip_*`, as the flats' drawing leaves out its blocks, and passes.
+- `NOW.md`: item 552 (written this morning) takes walaby's example of the tower to plan first, a bank, offices and an extended-stay hotel in one building.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`: each center with nothing outside the lot or over the highway's planned edge, nothing overlapping, nothing in the parking, 26 of 40 painted rectangles at most. `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Five pictures, looked at (`pictures/windows362/`): the strip from above its north and its south ends; Rail Street Plaza, the Wayfarer and Walnut Auto Center from the highway, their outparcels' fronts to the road.
+
+**Not verified, and what it leaves out**
+
+- Drawing 6 (`tools/plan_oxgate_crossroads.py` STRIP and its picture) still has one business a pad: it is redrawn next. Signs and names are still to come; no driveways cut.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
@@ -71061,7 +71084,7 @@ walaby, this morning, while the signs were being started: "the lots are too spac
 - 2026-12-14, evening, **The download is the copy that updates itself, and the main chat moves**: told a release was about to be made at one fixed commit, "the git is how I update when I play because im approaching the experience every time as a first time user": so the release is to be the self-updating player's copy, the route he tests himself. Then, with the pack running: "ok im gonna move the main chat over to 6.3 astra". The handover is in `NOW.md` under "Back to Claudia"; the release is not yet published.
 - 2026-12-14, night, **Getting the word out starts with one video**: "I wanna talk about marketing. we need to start planning on how to get the word out there"; and, offered a plan: "can you just plan it for me so I can record the v/o and get you the clips and you edit and publish it". The first video is planned in `docs/marketing/video_01.md`: a 90-second introduction for the studio's channel, his voice over three clips of play and the town's drawings, the script and shot list written, the edit to be done with ffmpeg on Paul.
 - 2026-12-14, evening, **The main chat records decisions and keeps the three packs stocked**. walaby to ChatGPT in Codex on Sherry, "Write what he decides into the repository when he says it" and "Keep the three packs stocked". This settles the open question in the handover. ChatGPT writes the items in `NOW.md` and the decisions here. Claude in the desktop app on Paul keeps items 515 to 517. The stage lock exception for Oxgate covers the flats' blocks only.
-- 2026-12-15, morning, **Strip lots are packed: an anchor, rented bays, outparcels**: "the lots are too spacious. commercial space irl packs in as many stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest of it. theres a kroger in terre haute with this design. wal mart does this with an outbuilding." (Windows 361: the first Crossroads pad rebuilt so, as a sample.)
+- 2026-12-15, morning, **Strip lots are packed: an anchor, rented bays, outparcels**: "the lots are too spacious. commercial space irl packs in as many stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest of it. theres a kroger in terre haute with this design. wal mart does this with an outbuilding." (Windows 361: the first Crossroads pad rebuilt so, as a sample.) And on the sample's outparcels: "face the highway, then do the rest" (Windows 362).
 
 ## Questions for walaby
 

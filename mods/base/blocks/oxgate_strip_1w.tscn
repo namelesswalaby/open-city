@@ -60,13 +60,13 @@ metadata/height = 5.4
 metadata/walk_in = true
 
 [node name="TireShop" parent="Buildings" instance=ExtResource("kit_tire_shop")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.8, 0, -24.0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.8, 0, -24.0)
 metadata/pad = "tireshop"
 metadata/height = 6.8
 metadata/walk_in = true
 
 [node name="Diner" parent="Buildings" instance=ExtResource("kit_roadside_diner")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.8, 0, 8.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.8, 0, 8.5)
 metadata/pad = "diner"
 metadata/height = 5.2
 metadata/walk_in = true
