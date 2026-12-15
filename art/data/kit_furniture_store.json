@@ -1,0 +1,89 @@
+{
+  "model": "kit_furniture_store",
+  "file": "mods/base/models/kit_furniture_store.glb",
+  "bytes": 139916,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 2340,
+  "size_m": [
+    30.14,
+    20.22,
+    7.16
+  ],
+  "roles": [
+    "bed_blue",
+    "brick",
+    "bronze",
+    "carpet",
+    "cedar",
+    "concrete",
+    "door",
+    "glass",
+    "lamp_warm",
+    "oak",
+    "plaster",
+    "roof",
+    "rug_navy",
+    "rug_rust",
+    "rug_sage",
+    "sign_panel",
+    "sofa_cream",
+    "sofa_rust",
+    "steel",
+    "stone",
+    "wood_floor"
+  ],
+  "notes": "Midwest kit highway furniture gallery & showroom (`kit_furniture_store`, exact 30.00 x 20.00 m Crossroads Main south footprint from `tools/plan_oxgate_crossroads.py`; parapet 5.80 m, entry crest 6.55 m; no forecourt). Blonde brick, walnut-cedar fascia, stone coping, blank `sign_panel` (14.00 x 1.15 m), broad 10.0 m West/East showcase display windows, and a 1.20 m recessed vestibule with open 2.40 x 2.55 m front double doors (+Z). Walkable showroom features a 4.80 m clear central oak promenade, living/dining/bedroom furniture vignettes with rugs and low backdrop dividers, central showroom desk, and a rear delivery staging bay with an open 2.60 x 2.40 m interior passage to an open 3.20 x 3.00 m rear delivery bay door (+8.50, -Z) plus an open 1.40 x 2.25 m rear staff exit (-8.50, -Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_furniture_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1416,
+      "roles": [
+        "concrete",
+        "carpet",
+        "wood_floor",
+        "brick",
+        "glass",
+        "bronze",
+        "stone",
+        "door",
+        "cedar",
+        "lamp_warm",
+        "sign_panel",
+        "steel",
+        "roof",
+        "rug_rust",
+        "sofa_rust",
+        "oak",
+        "sofa_cream",
+        "rug_sage",
+        "rug_navy",
+        "bed_blue",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 924,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
