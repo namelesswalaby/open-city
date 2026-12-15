@@ -49,7 +49,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 538: (red) `together_guest`, losing a walking companion — Mark. First check whether 533 and the latest sw ... · the files its item names · since 2026-12-15 07:35
 - Mac · item 537: (red) `ahead`, one slow loading step — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Iden ... · the files its item names · since 2026-12-15 08:02
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -57,7 +56,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 ## Queue for the Mac (Claudia), in order
 
 537. [sonnet medium] (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
-538. [sonnet medium] (alongside) (red) **`together_guest`, losing a walking companion** — Mark. First check whether 533 and the latest sweep already settled it. See `staging/chatgpt/red_together_guest.md` and the released claim. Trace a separation on the host alongside what the guest receives. Preserve the 2.5 m and 3 percent checks and verify forced separation is caught.
 550. [sonnet medium] (red) **`kerbstep_plot`, north wall of `shop_s4`** — Mac. Windows 336, (202, −567.5), 70 s. After 533, compare the route and first blocked step in 944c4e6..1f4c58d with the current tip. Fix the demonstrated cause and require a walker past that wall with the original deadline and obstruction control.
 
 **Both slots.** Before each job check the newest sweep, later DEVLOG fixes, live claims and files in hand. Close an already resolved item with the evidence. A claim marked left is a handoff. Keep jobs marked alone isolated. Work one cause at a time, retain the negative controls and log any remaining red. No new features. If a slot runs low, its landing session adds the next eligible unclaimed failure for that slot, core first. Slot 2 takes items marked `(alongside)` with a diagnosis in `staging/chatgpt/`. Leave the names listed for overnight work in `staging/claude_ag/PACK.md` to that terminal while it works through them.
