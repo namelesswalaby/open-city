@@ -23,3 +23,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - station_lanes · since 2026-12-14 20:04
 - station_lanes · left, needs a map change: the check is right. The station megacorp_tower_north (run index 7 of megacorp_wendwater in region.json, at -369.0, -470.0) has its stair 7 m into the street between squares at (-361.1, -450.0). Since region.json changed in 72afff2b. ChatGPT proved moving the station to z -478 clears it (PASS, 33 s), but the opposite stair, train alignment, hall fit and the neighbouring junction were not measured, and it is a region.json edit (the map lane), so not mine.
 - squarejoins · since 2026-12-14 20:08
+- squarejoins · left, in the map's lane (blocks, CLAUDE.md: the PC's): a 0.18 m step at (-6650.0, 144.6) between base:mrmc_h2's ground (17.50) and the car park model in base:mrmc_i2 (CarPark1, 17.69), which reaches the west seam. ChatGPT proved a 1 m shift of CarPark1 in mods/base/blocks/mrmc_i2.tscn (x -30 to -29) clears the seam (PASS, 69 s) but warns the new interior edge must be checked (see landsolid). It is a block scene edit, not a script, so not mine.
+- sounds · since 2026-12-14 20:13
