@@ -1,0 +1,86 @@
+{
+  "model": "kit_fire_house",
+  "file": "mods/base/models/kit_fire_house.glb",
+  "bytes": 318228,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 5646,
+  "size_m": [
+    30.53,
+    23.48,
+    20.1
+  ],
+  "roles": [
+    "beacon",
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "dark",
+    "door",
+    "fire_red",
+    "floor",
+    "glass",
+    "limestone",
+    "limestone_light",
+    "locker",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "slate",
+    "steel",
+    "stripe",
+    "trim"
+  ],
+  "notes": "Midwest kit two-storey brick municipal fire house (30.00 x 22.00 m footprint; parapet 9.90 m, stepped crest 11.20 m, NW hose-drying tower 19.65 m). Deep red firehouse brick with Indiana limestone trim, blank carved stone station plaque (`sign_panel`), two wide open drive-in engine bays (4.40 x 4.10 m each) with stowed red sectional overhead doors, red alarm globe beacons, open watch-office crew entry (+Z) and rear yard exit (-Z), walkable concrete apparatus hall with bay stripes, gleaming brass fireman's pole, and turnout-gear lockers. Engine bays face +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_fire_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3990,
+      "roles": [
+        "concrete",
+        "floor",
+        "stripe",
+        "brick",
+        "glass",
+        "limestone_light",
+        "trim",
+        "beacon",
+        "fire_red",
+        "door",
+        "sign_panel",
+        "roof",
+        "limestone",
+        "steel",
+        "slate",
+        "brass",
+        "plaster",
+        "dark",
+        "locker"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1656,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
