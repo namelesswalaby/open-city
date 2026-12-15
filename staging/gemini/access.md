@@ -226,6 +226,15 @@ All 37 new Oxgate models were preserved untouched in this pass. Built-GLB probin
   - Drive-in bay (`bay_cx = -58.2 / +53.8, floor_y = 0.04`): `4.60 m` wide solid & mirror-height (`+1.31 m` solid / `+0.93 m` mirror centered; `+0.83 m` near side at `±0.10 m`), `4.20 m` solid / `3.90 m` visual rolled shutter overhead; protective yellow bollards stand outside jambs (`±2.58 m`).
   - Parked inside dock (`z = ±49.5`): `body_hits = 0`, **BOTH `exit_L` and `exit_R` = OK at `0.00 m`, `-0.10 m`, and `+0.10 m`**, `walk_past_solid = 3.01–3.73 m` (`> 0.70 m`). **PASS**.
 
+### `oxgate_center_tower` (`76.0 × 38.0 m` podium + `34.0 × 34.0 m` 14-storey tower; zero projection beyond `78 × 40 m` max lot)
+- **Pedestrian routes (`0.70 × 1.80 m` player)**:
+  - **Bank Hall Main St (`+Z`) entrance `(+22.0, +19.0)` -> teller line**: `3.20 / 2.96 m` wide × `2.80 m` tall, `+0.04 m` step, `block_fwd = None`, `block_ret = None`. **PASS**.
+  - **3 Main St Podium Shops (`-17.3, -8.0, +1.3, +19.0`) -> counters**: `2.40 / 2.17 m` wide × `2.60 m` tall, `+0.04 m` step, `block_fwd = None`, `block_ret = None`. **PASS**.
+  - **East Side St (`+X`) Office Lobby `(+38.0, -9.0)` -> concierge desk & elevators**: `3.20 / 2.96 m` wide × `2.80 m` tall, `block_fwd = None`, `block_ret = None`. **PASS**.
+  - **West Extended-Stay Hotel Lobby `(-30.0, 0.0)` -> check-in desk**: `2.80 / 2.56 m` wide × `2.70 m` tall, `block_fwd = None`, `block_ret = None`. **PASS**.
+- **West Hotel Drop-Off Porte-Cochère (`x = -33.55, z = +20..-20`, Borg 220)**:
+  - `7.12 m` solid / `7.05 m` mirror-height clear width (`+2.02..+2.30 m`/side beyond mirrors at `0.00` & `±0.10 m`), `4.52 m` solid & visual overhead. Parked at `z = 0.0`: `body_hits = 0`, **BOTH `exit_L` and `exit_R` = OK at `0.00 m`, `-0.10 m`, and `+0.10 m`**, `walk_past_solid = 5.01 m`. **PASS**.
+
 ---
 
-Next unfinished item: **`art/oxgate_center_tower.py`** (item 552, 14-storey downtown corner mixed-use tower on 2-storey podium).
+Next unfinished item: **`art/oxgate_county_home_flats.py`** (item 552, 1890s converted county poor-farm brick H-plan apartments).

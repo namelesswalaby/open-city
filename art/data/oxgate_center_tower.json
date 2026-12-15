@@ -1,0 +1,92 @@
+{
+  "model": "oxgate_center_tower",
+  "file": "mods/base/models/oxgate_center_tower.glb",
+  "bytes": 498296,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.16,
+  "triangles": 9012,
+  "size_m": [
+    76.36,
+    38.36,
+    60.86
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "door",
+    "foliage",
+    "glass",
+    "glass_hotel",
+    "granite",
+    "hotel_accent",
+    "lamp_warm",
+    "marble",
+    "marble_dark",
+    "plaster",
+    "precast",
+    "precast_dark",
+    "precast_warm",
+    "roof",
+    "shop_burgundy",
+    "shop_green",
+    "shop_navy",
+    "sign_panel",
+    "spandrel",
+    "steel",
+    "wood_oak",
+    "wood_walnut"
+  ],
+  "notes": "Oxgate Downtown Mixed-Use Landmark (`oxgate_center_tower`, item 552; 76.00 x 38.00 m 2-storey podium strictly inside 78 x 40 m max + 34.00 x 34.00 m 14-storey tower strictly inside 36 x 36 m max; parapet 56.80 m, penthouse 60.28 m; zero on ground at podium middle, Main Street to +Z, side street to +X). Ground floor houses four distinct, walkable interiors: (1) SE Corner Bank Hall with own Main St entrance (+22.0, +19.0; open 3.20 x 2.80 m doors, teller line, check desk, banker desks), (2) three walk-in Main St podium shops (open 2.40 x 2.60 m doors, counters & shelving), (3) East Side St Office Lobby (+38.0, -9.0; open 3.20 x 2.80 m doors, security desk, 4-car shut office elevators), and (4) West Extended-Stay Hotel Lobby with an integrated 7.10 m wide x 4.48 m tall sheltered drive-through drop-off porte-cochere strictly inside the podium (verified Borg 220 clear at 0.00 & +/-0.10 m, both exits OK) and own open 2.80 x 2.70 m hotel doors (-30.0, 0.0). Upper storeys (2F podium, 3F-9F corporate offices, 10F-14F extended-stay hotel suites) are cleanly closed shells. Blank `sign_panel` boards on all 4 crown faces and every podium entrance. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_center_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8196,
+      "roles": [
+        "granite",
+        "marble",
+        "precast",
+        "door",
+        "glass",
+        "sign_panel",
+        "bronze",
+        "glass_hotel",
+        "hotel_accent",
+        "plaster",
+        "shop_green",
+        "wood_oak",
+        "wood_walnut",
+        "lamp_warm",
+        "shop_burgundy",
+        "shop_navy",
+        "brass",
+        "foliage",
+        "roof",
+        "precast_dark",
+        "precast_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 816,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
