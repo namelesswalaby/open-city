@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_clinic",
+  "file": "mods/base/models/oxgate_clinic.glb",
+  "bytes": 202524,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 3576,
+  "size_m": [
+    72.22,
+    36.22,
+    14.85
+  ],
+  "roles": [
+    "carpet",
+    "chair",
+    "cobalt",
+    "concrete",
+    "door",
+    "glass",
+    "lamp_cool",
+    "maple",
+    "mullion",
+    "plaster",
+    "precast",
+    "precast_dark",
+    "roof",
+    "sign_panel",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Oxgate Medical Campus Outpatient Specialty Clinic (`oxgate_clinic`, exact 72.00 x 36.00 m footprint east of Sixteenth Street in `tools/plan_oxgate_crossroads.py`; three storeys, parapet 13.00 m, raised central atrium crest 14.20 m; level 4 cm floor; no lot). Clean white precast concrete with vertical 3-storey window bays, cobalt healthcare accent stripe, and blank `sign_panel` boards (13.00 x 0.95 m) on South (parking) and North (Station St). Recessed 1.80 m sheltered level portals with open 2.80 x 2.55 m (+Z) and 2.60 x 2.50 m (-Z) double doors opening into a walkable 28 x 32 m Outpatient Reception Lobby with a 9.6 m maple registration desk, 4 slate-blue waiting groups, blank directory kiosk, and shut elevators; upper 2 storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_clinic",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2664,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "precast",
+        "precast_dark",
+        "glass",
+        "door",
+        "cobalt",
+        "sign_panel",
+        "mullion",
+        "lamp_cool",
+        "plaster",
+        "roof",
+        "steel",
+        "maple",
+        "carpet",
+        "chair"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 912,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
