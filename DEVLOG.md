@@ -70299,6 +70299,28 @@ walaby, watching the pictures being taken: "npc is walking where there should be
 - The pavement is paint: flush with the road, no kerb stone, no slab joints, unlike the game's own. A raised kerb would need the ground's own band, so a superblock's squares would have to keep their lots inside 39 m on their street sides only, which the ground cannot do side by side today (the Mac's core/square.gd).
 - Four squares are at 40 painted rectangles, the most a block may have: nothing more can be painted on them.
 
+## Windows 369 (2026-12-15 11:20): The mall's site: its ring road, drives, car parks and the town's water tower; the mall itself goes to Gemini
+
+*Written by Claude, on the PC.*
+
+walaby: "Yes, the mall"; asked how to get its building (there is no model of a 240 by 110 m two-storey mall; the old city's mall pieces are an 80 m set that would read as a strip three times over): "Site now, Gemini models it".
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: the mall's superblock, sixteen squares (x -63 to -60, z 81 to 84), from drawing 6: the ring road round the mall (7.3 m), its two drives in with a pavement each side (from Thirteenth on Mall Drive's line, z 8250, which the strip's pads carry from the highway's signal; from Court Street at x -6150), the six car parks (the big north and south ones with a double row of bays each, 252 cars parked), the town's water tower (Gemini's `kit_water_tower`) where the drawing puts it in the south car park, and the mall's footprint as a bare concrete slab until its model lands. The map's own streets add Maple Street (z 8450) and Seventeenth on to it. `region.json` rebuilt.
+- **A leak found and mended in the tool**: the first build made the load check print `ERROR: 1 resources still in use at exit` every run. Moving scenes aside showed it was the mall's, any eight of them and none alone; `--verbose` named the leaked nodes: four `MallparkLot`. All six car parks took the drawing's one label, so a square holding parts of two had two sibling nodes of one name, and Godot keeps one and orphans the other. Each car park's node now has its own number; no superblock scene has two siblings of one name (checked over every `oxgate_*` scene). Main Street's scenes' car parks were renamed with it (no duplicates there). A change to `core/city.gd`'s quit (freeing half-built squares) was tried first, changed nothing, and was taken back out.
+- `tools/plan_oxgate_crossroads.py`: the mall's squares left out of "no block standing there today".
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check, twice: `LOAD fixed=311 roaming=77` and `76` (15 cars), no `ERROR`, exit 0. `WAYS: PASS (11 verdicts)`.
+- Three pictures, looked at (`pictures/windows369/`): the site from above, the slab in its ring road among its car parks; the water tower; Mall Drive from Thirteenth.
+
+**Not verified, and what it leaves out**
+
+- The mall: a slab until Gemini's model is in (its brief is in `staging/gemini/PACK.md`). The site is spacious until it stands. The water tower carries no name.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

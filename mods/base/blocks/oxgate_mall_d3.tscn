@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_mall_d3" type="Node3D"]
+script = ExtResource("block")
+title = "Oxgate Mall"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "paint_reach": 50}
+metadata/_about = "A square of Oxgate Mall, a superblock of Oxgate's medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="MallSlab" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.0, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(10.0, 50.0)
+color = Color(0.62, 0.61, 0.58, 1)
+
+[node name="RingSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.18, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(33.65, 7.3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="RingEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -13.17)
+script = ExtResource("paint")
+size = Vector2(7.3, 73.65)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MallparkLot3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 38.0)
+script = ExtResource("paint")
+size = Vector2(89.0, 24.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MallparkLot6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -15.0)
+script = ExtResource("paint")
+size = Vector2(53, 70.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="PavementEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 100.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]

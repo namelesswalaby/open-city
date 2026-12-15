@@ -15,7 +15,7 @@ metadata/_about = "A square of Main Street South, a superblock of Oxgate's medic
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="DragparkLot" type="Node3D" parent="Paint"]
+[node name="DragparkLot3" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0.0)
 script = ExtResource("paint")
 size = Vector2(89.0, 78.0)

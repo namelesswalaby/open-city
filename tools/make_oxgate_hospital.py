@@ -16,6 +16,7 @@ and run it.
 """
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,7 +60,38 @@ SUPER = {
                             ("Grocery", "grocery", -6198.0, 1, 7980.0, "n"), ("ShopsC", "unit", -6162.0, 6, 7980.0, "n"),
                             ("ShopsD", "unit", -6104.0, 7, 7980.0, "n"), ("ShopsE", "unit", -6028.0, 11, 7980.0, "n")],
                   "lots": [("dragpark", (7968.1,), 2)], "drive": False},
+    "mall": {"cols": (-63, -62, -61, -60), "rows": (81, 82, 83, 84), "title": "Oxgate Mall",
+             "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4)],
+             "lots": [("mallpark", (8100.0,), 0), ("mallpark", (8100.0,), 1), ("mallpark", (8385.0,), 2),
+                      ("mallpark", (), 3), ("mallpark", (), 4), ("mallpark", (), 5)],
+             "drive": False, "paint": "mall"},
 }
+# The mall (drawing 6, item 10; walaby, 2026-12-15: "Yes, the mall"; asked how to get its building, "Site now, Gemini
+# models it"): its ring road, its two drives in (from the highway's signal along Mall Drive, z 8250, and from Court
+# Street, x -6150), its car parks, and the town's water tower in the south one. The mall itself is not modelled yet
+# (staging/gemini/PACK.md has its brief): its footprint is a bare concrete slab until it is.
+MALL_X0, MALL_Z0, MALL_X1, MALL_Z1 = -6280.0, 8190.0, -6040.0, 8300.0
+SLAB, PAVE_C = "Color(0.62, 0.61, 0.58, 1)", "Color(0.553, 0.553, 0.533, 1)"
+RING, DRIVE_W = 7.3, 14.0
+
+
+def _mall_paint():
+    """The mall's ring road, its two drives with a pavement each side, and the slab where the mall will stand."""
+    out = [("MallSlab", (MALL_X0, MALL_Z0, MALL_X1, MALL_Z1), SLAB)]
+    x0, z0, x1, z1 = -6300.0, 8170.0, -6020.0, 8320.0       # the ring's middle line
+    h = RING / 2
+    out += [("RingNorth", (x0 - h, z0 - h, x1 + h, z0 + h), ASPHALT), ("RingSouth", (x0 - h, z1 - h, x1 + h, z1 + h), ASPHALT),
+            ("RingWest", (x0 - h, z0 - h, x0 + h, z1 + h), ASPHALT), ("RingEast", (x1 - h, z0 - h, x1 + h, z1 + h), ASPHALT)]
+    d = DRIVE_W / 2
+    out += [("DriveWest", (-6350.0, 8250.0 - d, x0, 8250.0 + d), ASPHALT),           # from Thirteenth (the highway's Mall Drive)
+            ("DriveWestPaveN", (-6350.0, 8250.0 - d - 4.0, x0 - h, 8250.0 - d), PAVE_C),
+            ("DriveWestPaveS", (-6350.0, 8250.0 + d, x0 - h, 8250.0 + d + 4.0), PAVE_C),
+            ("DriveNorth", (-6150.0 - d, 8050.0, -6150.0 + d, z0), ASPHALT),          # from Court Street
+            ("DriveNorthPaveW", (-6150.0 - d - 4.0, 8050.0, -6150.0 - d, z0 - h), PAVE_C),
+            ("DriveNorthPaveE", (-6150.0 + d, 8050.0, -6150.0 + d + 4.0, z0 - h), PAVE_C)]
+    return out
+
+
 # A fill's model: its file, its width along the front, its depth, how far its zero is behind its front, its height.
 FILLS = {"unit": ("kit_strip_mall_unit", 6.0, 13.2, 7.7, 5.4), "grocery": ("kit_grocery", 34.0, 30.0, 15.0, 7.2)}
 FACE = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)"}
@@ -77,7 +109,8 @@ COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88
 # The map's own streets round the superblock, as runs of the grid's corners (corner (i, j) is at ((i - 0.5) * 100,
 # (j - 0.5) * 100)): Station Street (z 7650), University Avenue (z 7850), Sixteenth Street (x -6050).
 # Rail Street (z 7550), Station Street (z 7650), University Avenue (z 7850), Sixteenth (x -6050) and Seventeenth (x -5950).
-ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 80]], [[-59, 77], [-59, 81]],
+ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 80]], [[-59, 77], [-59, 85]],
+         [[-63, 85], [-59, 85]],                            # (Maple Street, z 8450, south of the mall; Seventeenth on to it)
          [[-63, 81], [-59, 81]],                            # (and Court Street, z 8050, south of Main's south side)
          [[-63, 80], [-59, 80]]]                            # Main Street (z 7950) along its two sides: the mile road row_5_1
 # is a way and draws no pavement; a block with streets of its own draws one along it (the strip's pads do along the
@@ -132,13 +165,17 @@ def plan(sb):
             r = (x - w / 2, min(front, front + sgn * d), x + w / 2, max(front, front + sgn * d))
             builds.append(("%s%d" % (nm, k + 1) if count > 1 else nm, (model, h), x, front + sgn * back, r, face))
     paint = [("Drive", drive(), ASPHALT), ("Apron", apron(), ASPHALT)] if S["drive"] else []
+    if S.get("paint") == "mall":
+        paint += _mall_paint()
     lines, cars = [], []
     rnd = random.Random(sb)
     for lot in S["lots"]:
         lab, rows = lot[0], lot[1]
         r = rect(lab, lot[2] if len(lot) > 2 else 0)
-        paint.append((lab.title() + "Lot", r, ASPHALT))
-        for zc in (rows or ((r[1] + r[3]) / 2,)):           # double rows of bays across it, their lines shared
+        # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
+        # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
+        paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
+        for zc in (rows if rows is not None else ((r[1] + r[3]) / 2,)):   # double rows of bays across it ((): none)
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
             lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)]
@@ -231,7 +268,7 @@ def check():
         rects = [(b[0], b[4]) for b in builds]
         outside = [n for n, r in rects if r[0] < sx0 or r[1] < sz0 or r[2] > sx1 or r[3] > sz1]
         over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
-        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and not p[0].endswith("Lot") and hit(r, p[1])]
+        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and not re.search(r"Lot\d*$", p[0]) and hit(r, p[1])]
         # a car park's bays: no building on them, nor in the aisle before them
         on_bays = [n for n, r in rects for zc in sorted({l[1] for l in lines})
                    if hit(r, (min(l[0] for l in lines), zc - STALL - 6.5, max(l[0] for l in lines), zc + STALL + 6.5))] if lines else []

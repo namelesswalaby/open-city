@@ -14,7 +14,7 @@ metadata/_about = "A square of Oxgate Motors on Main, a superblock of Oxgate's m
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="DragparkLot" type="Node3D" parent="Paint"]
+[node name="DragparkLot2" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0.0)
 script = ExtResource("paint")
 size = Vector2(78, 78.0)

@@ -23,6 +23,16 @@ You diagnose for Open City. Your short, bounded diagnoses have been the best of 
 - **A fix**, as a diff, the smallest that mends it without loosening the check. If the check itself is wrong, say why, and what it should test instead.
 - **What you did not check.**
 
+## Next, 15 December, late morning: plan item 552 (written by Claude on the PC)
+
+walaby, this morning: "theres also a lack of tall office and apartment buildings. both battle creek and terre haute have a few tall office buildings, and both of them also have old institutional structures that have been converted into apartments"; and "theres a giant building in terre haute that ive never been in that has like a candlewood suites and a bank and a bunch of other busniesses". It is `NOW.md` item 552, planning first. Write **`staging/chatgpt/tall_and_converted.md`**:
+
+1. **What towns of Oxgate's size and age actually have**: how many tall buildings (and how tall) a Midwest county seat of its size has downtown, who built them and when (a bank's headquarters, an insurance company, a hotel, a phone company), and which institutions there typically end as apartments (old schools, the county home or poor farm, a hospital's old wing, a sanatorium, mills and warehouses, a seminary). Learn from real towns, but nothing real goes in: no names, no brands (no hotel chain: an original name for the extended-stay hotel).
+2. **Where each goes in Oxgate**: for every tower and every converted building, the district, the block (by the drawings' streets: `tools/plan_oxgate_downtown.py` and the other `plan_oxgate_*.py`, and `docs/towns/oxgate.md`), what was there, why it is there (the Star Trek V rule in `CLAUDE.md`), what it was and what it is now, its footprint and storeys, what the drawing must change. Three to five towers at most, two to four conversions.
+3. **What each needs**: a model (Gemini has the mixed-use tower and the county home in her pack), a change to a drawing (the PC's), anything in the Mac's systems (residents for the flats, guests for the hotel). One short line each.
+
+Keep it to what a builder can act on. Then go back to the priority below.
+
 ## Current priority from walaby, 15 December
 
 After current red claims, take [item 545, Road Stop 005](walabys_working_stop.md#six-hours-of-work-under-the-current-lock) first, then Oxgate 526 and stage five below. [The two approaches, doors and full parking row](walabys_working_stop.md#where-you-get-out-of-a-borg-in-a-full-row) have first Godot results at 0da3c357. The PC owns the live road joins in 548 and 549. Finish the ground and blocked-queue measurements at the wash, then trace pump access and payments. Check the Kiln lot separately from Gemini’s unplaced model measurements. Leave the active 533 investigation with the second Mac slot. Do not repeat the baseline without a change to test. The six hours and reserve are estimates. Research and diagnosis only. Keep the arcology out of the build until walaby reviews [544](branches_dam_review.md).

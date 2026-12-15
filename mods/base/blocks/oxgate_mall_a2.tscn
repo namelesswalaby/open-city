@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_mall_a2" type="Node3D"]
+script = ExtResource("block")
+title = "Oxgate Mall"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "paint_reach": 50}
+metadata/_about = "A square of Oxgate Mall, a superblock of Oxgate's medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="MallSlab" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(30.0, 60.0)
+color = Color(0.62, 0.61, 0.58, 1)
+
+[node name="RingNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.18, 0, -30.0)
+script = ExtResource("paint")
+size = Vector2(53.65, 7.3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="RingWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 8.17)
+script = ExtResource("paint")
+size = Vector2(7.3, 83.65)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DriveWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(50.0, 7.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DriveWestPaveN" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.82, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(46.35, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="MallparkLot1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -43.0)
+script = ExtResource("paint")
+size = Vector2(89.0, 14.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MallparkLot4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 4.5)
+script = ExtResource("paint")
+size = Vector2(33, 69)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="PavementWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 100.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
