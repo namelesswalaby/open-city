@@ -69286,6 +69286,20 @@ Item 515: `BUILT` raised to 20 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 329 (2026-12-15 00:06): Why `oxgate` went red: its count of Oxgate's squares now meets the flats
+
+*Written by Claude, on the PC.*
+
+Item 539, a red in the PC's map lane, queued for tonight.
+
+**What was found.** At the tip (all twenty flats blocks built), `--host --oxgate --map=base:region` exits 0 and prints `OXGATE: FAIL (1)`. The one failing verdict: `O2 the map holds Oxgate's blocks on 36 squares (16 wanted), every row fronting a town street`. Every other verdict passes: the town's letter on 16 of 16 squares, the shut houses and the derelict (O3), a person walking into the derelict, through a yard gate and through Steve's door to the till, and nobody walking into a shut house (O4, O5). The cause is in `tools/oxgate.gd`, O2: it counts every cell whose block begins `base:oxgate_`, and the flats' blocks are `base:oxgate_flats_*`. Counted from `region.json`: 36 such squares, 16 of the old village (`oxgate_row_a` to `_c`, `oxgate_sale_yard`, `oxgate_paddock`, `oxgate_steves`) and 20 of the flats. Between 536e65e (last green) and 944c4e6 (first red) the only map changes are Windows 302 and 305, the first two flats blocks. The old town is whole; only the check's count is wrong.
+
+**What changed.** Nothing in the game or the check: `tools/oxgate.gd` is the Mac's (`CLAUDE.md`, "Two machines"), and the item says to hand Mark the exact expectation if only the check needs changing. It is under "Back to Claudia" in `NOW.md`: O2 should count the old village's blocks alone, leaving out `base:oxgate_flats_`; the flats have checks of their own (`OXGATE_FLATS`, `PLAN_FLATS`). Item 539 leaves the PC's queue.
+
+**Verified.** The run above, headless, exit 0, after checking that no other copy was running; the count of squares from `region.json`.
+
+**Not verified.** The check with the change made: it is the Mac's to make, and to show its break `--oxgate-turn` still fails it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
