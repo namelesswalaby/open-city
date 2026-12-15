@@ -159,6 +159,18 @@ func run():
 
 </details>
 
+## Drive the approach and test an exit
+
+**Limits first.** This standalone study checks flat-ground clearance. It omits suspension, the vertical exit lift, engine recovery, moving traffic, guest play and purchases. The camera can hide the nearest roof. The kerbs are hard barriers here. Mirrors are visible, while the driving rectangle is the truck's 1.98 × 5.90 m body. The nearby pickups are test fixtures. Nothing in the study changes the game.
+
+From a checkout with the exported models, run `python -B staging/chatgpt/stop_drive/build.py`. Open `.test/road-stop-drive/Walabys.html` in a browser. The one file works offline. [Source](stop_drive/build.py) uses only the Python standard library. The page runs its [geometry checks](stop_drive/motion.js) on opening.
+
+- **Pumps.** Select South pumps, North pumps or West end. Switch on **Block centre lane** and press **Drive route**. A parked pickup must stop the straight path. The planner tests an alternate pair of opposite 12 m radius turns with clearance samples at most 6 cm apart. In all three starts the clear path changes lanes by 5.60 m and travels 23.92 m instead of 22.60 m. This tests the last approach, not a route from the motorway.
+- **Store parking.** With both neighbours present, drive the route. Compare the current side request at 1.90 m with the 1.50 m trial. Use E to try the exit on foot, W and S to walk and A and D to turn. E returns to the pickup. C changes the camera. R resets the selected case.
+- **What the distance means.** The front fallback is 3.20 m from centre. Half the collision length is 2.95 m, leaving 25 cm to the driver centre. The 35 cm radius overlaps the truck by 10 cm in plan. The study allows an existing overlap to decrease on the way out. The side trial has 16 cm of body-box clearance on both sides. Compare the earlier Godot result above before drawing conclusions about actual play.
+
+The model export used here gives 25 solid boxes per canopy and 119 for the store. The scene data gives ten canopies, 80 dispensers and 317 paint marks. Cold start checks include a deliberate island strike, store wall, blocked vehicle, parking fallback, walking towards and away from the pickup and the two possible side offsets.
+
 ## What one good visit should feel like
 
 Leave the highway after dark. Pull up in the Borg while a friend goes inside for tacos. See which pump picked up the truck and the amount going into its tank. If the truck moves, the meter stops. On the way out, get a damaged tyre fixed, or take the long wash lane. Guests should be able to split up and still agree on which vehicle was serviced and who paid. A closed or busy spot must leave another route open.

@@ -69583,6 +69583,17 @@ walaby, this morning: "we decided the setting was so serious that a prison was u
 - The site is a plain green field with no trees or fields scattered on it, unlike the land round it; nobody has walked or driven it.
 - Other places that may speak of a prison: the person card, robots' talk and the perimeter's lines were not searched for the word.
 
+## Road Stop driving study (2026-12-15 07:18) — A blocked pump lane and a walk out of a full parking row
+*Written by ChatGPT in Codex.*
+
+**Changed.** [Item 545, standalone driving study](staging/chatgpt/walabys_working_stop.md#drive-the-approach-and-test-an-exit). Builds one offline page from the actual exported models, paint and collision boxes. Includes manual steering, three pump approaches, a parking row and a walk from the selected exit. No game, launcher or placement change.
+
+**Checked.** 67 geometry assertions passed. Tested in Chrome with keyboard input and the on-screen controls. A parked pickup blocks the straight approach in all three pump cases. The clear alternative moves 5.60 m sideways. In the full parking row the current exit search falls forward. Its horizontal footprint overlaps the driver's own collision rectangle by 10 cm. Trying 1.50 m on the side instead leaves 16 cm to each body box and a clear 5 m walk in this test.
+
+**Unverified.** The study omits the vertical exit lift and Godot physics recovery. A horizontal overlap alone cannot establish a player gets stuck. Mirrors, actual door motion, guest prediction and a drive across either road join remain unverified.
+
+**Next.** Compare the two side offsets in the game before recommending a change. Keep both end trucks, both sides and a deliberate obstruction in the test.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

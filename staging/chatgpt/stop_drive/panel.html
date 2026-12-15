@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Walaby’s Road Stop · Open City</title>
+<style>
+:root{--paper:#f8f6ee;--ink:#132e2c;--line:#d7dbcf;--gold:#ffd15d;--sea:#087568;--muted:#55706c;--white:#fffdf9;--red:#ae311e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.35 "Segoe UI",Arial,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button,select,label{cursor:pointer;touch-action:manipulation}
+button,select{font-weight:650;border:1px solid var(--line);border-radius:7px;padding:10px 13px;background:var(--white);transition:background .15s}
+button:hover,select:hover{background:#e2f2ea}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0ac4af;outline-offset:3px}
+button:active{transform:translateY(1px)}
+header{display:flex;align-items:center;gap:18px;height:74px;padding:0 27px;background:#0e2929;color:#fff8e8;border-bottom:3px solid #ffc849}
+.badge{border:2px solid #fdf8e9;padding:1px 6px 3px;border-radius:5px 5px 15px 15px;text-align:center;font:900 21px/1 Arial;transform:rotate(-3deg)}
+.badge small{font-size:9px;letter-spacing:1.2px;display:block;color:var(--gold);margin:1px 0}
+header strong{font-size:23px;line-height:1.1;letter-spacing:-.6px}header .tag{border-left:1px solid #46615b;padding-left:18px;color:#a9c5bb}
+.mono,.tag,.label,.meter,.meta,kbd,dt{font:700 11px/1.35 Consolas,monospace;letter-spacing:1.15px;text-transform:uppercase}
+header button{margin-left:auto;color:#dae8e3;background:transparent;border-color:#56716a;font-weight:500;font-size:13px}
+header button:hover{background:#264945}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,25vw,400px);height:calc(100dvh - 74px)}
+#world{position:relative;overflow:hidden;background:linear-gradient(#6eacc8 0%,#cde7ea 28%,#e6d9bf 48%,#dac9ac 65%)}
+#view,#fallback{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}#world:before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#0f25242b,transparent 18%,transparent 63%,#0c232464);z-index:1}
+#world>*:not(canvas){position:absolute;z-index:2}
+#where{top:22px;left:22px;background:#102c2bdc;border:1px solid #d5efe342;backdrop-filter:blur(8px);padding:12px 16px;border-radius:9px;color:var(--white);pointer-events:none}
+#where b{display:block;font-size:19px;letter-spacing:-.45px;margin-top:3px}
+#where span{color:#a5e4d4;font-size:11px}
+#changeView{top:22px;right:20px;background:#112928df;color:white;border-color:#819997a6;font-size:13px}
+#changeView:hover{background:#163c37}
+#notice{top:20%;left:50%;transform:translateX(-50%);max-width:80%;border-radius:6px;text-align:center;color:#ffe6aa;font-size:15px;font-weight:700;background:#132a28ef;padding:10px 15px}
+#bottom{bottom:20px;left:20px;right:20px;display:flex;align-items:end;justify-content:space-between;color:#fff;pointer-events:none;gap:14px}
+#speed{font:650 clamp(46px,4.5vw,78px)/.9 "Segoe UI",sans-serif;letter-spacing:-3px}
+#gear{font:800 19px Consolas,monospace;background:var(--gold);color:#173331;display:inline-block;min-width:30px;text-align:center;padding:2px;border-radius:5px;vertical-align:3px}
+#speedBox{filter:drop-shadow(0 1px 3px #0008);padding:0 3px 7px}
+#bar{height:4px;background:#fffa;border-radius:5px;width:125px;margin:10px 0}
+#bar i{display:block;background:var(--gold);height:100%;border-radius:5px}
+#speedBox .mono{color:#fffbf0;font-size:12px}
+#pad{display:grid;grid-template-columns:repeat(3,40px);gap:5px;pointer-events:auto}
+#pad button{background:#122a2bbf;border:1px solid #e4e1d390;color:white;padding:8px 0;touch-action:none;user-select:none;font:600 15px Consolas,monospace}
+#pad button.held,#pad button:hover{background:#ffcb55;color:#092525}
+#pad .up{grid-column:2}#pad .left{grid-column:1}
+#controls{background:#112928dc;border-radius:8px;padding:11px 17px;font-size:13px;display:flex;align-items:center;gap:10px}
+kbd{color:#fff;border:1px solid #ffffff66;background:#ffffff12;border-radius:4px;padding:2px 5px;letter-spacing:0;font-size:12px}
+aside{overflow-y:auto;display:flex;flex-direction:column;gap:15px;padding:21px 23px 15px;background:var(--paper);border-left:1px solid #cdcdbd}
+.label{color:var(--muted);display:block}
+.row,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+select{width:100%;margin-top:7px;font-size:16px}
+#radar{display:block;width:100%;height:clamp(128px,21vh,254px);background:#183937;border-radius:10px;box-shadow:inset 0 0 0 1px #0001}
+#run{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;border-color:#0d605a;background:#096a61;color:white}
+#run:hover{background:#0b524d}
+#run[aria-pressed=true]{color:#163b35;background:#ffcc63;border-color:#e1b044}
+.switch{font-size:14px;font-weight:600;min-height:25px}
+.switch input{appearance:none;background:#c3ccc3;position:relative;border-radius:20px;width:37px;min-width:37px;height:22px;margin:0;cursor:pointer}
+.switch input:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 3px #1222;transition:left .18s}
+.switch input:checked{background:#0b7f70}.switch input:checked:after{left:18px}
+.switch input:disabled{opacity:.45}
+.stack{display:grid;gap:10px}
+#routeInfo{display:flex;justify-content:space-between;margin-top:6px;align-items:baseline;gap:7px;font-size:12px}
+#routeInfo b{font-weight:700;color:var(--sea)}#routeInfo .meter{letter-spacing:.3px;font-size:12px}
+section{border-top:1px solid var(--line);padding-top:13px}
+.exit{display:flex;align-items:center;gap:11px;font-size:21px;margin:6px 0;letter-spacing:-.5px}
+#signal{width:10px;height:10px;border-radius:50%;background:#088672;box-shadow:0 0 0 4px #0886721c;margin-left:3px}
+#desc{font-size:13px;color:#48605a;margin:5px 0 12px;min-height:35px}
+#foot{width:100%;margin-top:10px;padding:8px 0;color:#0c6459;border-color:#9ebdb2;background:#ebf4ed}
+#foot:hover{background:#cdeadd}#foot:disabled{opacity:.48;cursor:default}#foot[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media(min-width:741px) and (max-height:742px){aside{gap:9px!important;padding-top:12px!important}#radar{height:17vh!important}#foot{margin-top:8px;padding:6px}}
+.meta{margin-top:auto;color:#63766e;letter-spacing:.5px;display:flex;justify-content:space-between;font-size:10px}
+dialog{max-width:min(505px,94vw);padding:28px;border-radius:15px;border:none;box-shadow:0 12px 80px #0006;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}
+dialog::backdrop{background:#0a2323aa}dialog h2{margin:0 0 14px;letter-spacing:-.5px}
+dialog p{margin:12px 0}dialog button{width:100%;margin-top:12px}
+#loading{top:50%;left:50%;transform:translate(-50%,-50%);background:#0c2b2d;color:white;border-radius:8px;padding:11px}
+[hidden]{display:none!important}
+@media(max-height:770px){header{height:58px}main{height:calc(100dvh - 58px)}aside{gap:11px;padding:14px 19px}.stack{gap:6px}#desc{margin:3px 0 7px}section{padding-top:9px}#radar{height:19vh}select{margin-top:4px;padding:7px 10px}}
+@media(max-width:1070px){#controls{display:none}#where{left:13px;top:13px}#changeView{top:13px;right:13px}}
+@media(max-width:740px){body{overflow:auto}main{height:auto;display:block}header{height:57px;padding:0 12px;gap:10px}header .tag{display:none}header strong{font-size:18px}#world{height:55svh;min-height:335px}#where{padding:7px 10px}#where b{font-size:15px}#where span{font-size:9px}aside{overflow:visible;gap:13px}#bottom{bottom:10px;left:11px;right:11px}#radar{height:190px}#changeView{font-size:12px;padding:8px}#pad{grid-template-columns:repeat(3,46px)}#pad button{height:43px}#notice{top:26%;font-size:13px;width:max-content}}
+</style>
+</head>
+<body>
+<header><div class="badge"><small>EXIT</small>204</div><strong>Walaby’s Road Stop</strong><span class="tag">Open City &nbsp; / &nbsp; Driving study</span><button id="info">How it works</button></header>
+<main>
+<div id="world">
+<canvas id="view" aria-label="3D view of the forecourt"></canvas><canvas id="fallback" hidden aria-label="Overhead view of the forecourt"></canvas>
+<div id="where"><span class="mono">Borg 220 &nbsp; / &nbsp; 3.70 m wheelbase</span><b id="place">South pumps</b></div>
+<button id="changeView" title="Change camera (C)">Overhead &nbsp; C</button>
+<div id="notice" hidden></div><div id="loading">Loading the forecourt…</div>
+<div id="bottom">
+<div id="speedBox"><span id="speed">0</span> <span class="mono">km/h</span> &nbsp;<b id="gear">P</b><div id="bar"><i></i></div><span class="mono" id="steer">Straight</span></div>
+<div id="controls"><kbd>W A S D</kbd> <span id="moveLabel">Drive</span> <kbd>Space</kbd> Brake <kbd>R</kbd> Reset</div>
+<div id="pad"><button data-key="w" class="up" aria-label="Forward">▲</button><button data-key="a" class="left" aria-label="Left">◀</button><button data-key="s" aria-label="Reverse">▼</button><button data-key="d" aria-label="Right">▶</button></div>
+</div></div>
+<aside>
+<div><label for="scenario" class="label">Start position</label><select id="scenario"><option value="0">South pumps</option><option value="1">North pumps · reverse approach</option><option value="2">West end pumps</option><option value="3">Store parking · centre bay</option></select></div>
+<div><canvas id="radar" aria-label="Route, obstacles and exit points"></canvas><div id="routeInfo"><b id="route">Finding a path</b><span id="length" class="meter"></span></div></div>
+<div class="row"><button id="run">▶ &nbsp; Drive route</button><button id="reset">Reset</button></div>
+<div class="stack"><label class="switch" id="blk">Block centre lane<input id="block" type="checkbox"></label><label class="switch"><span id="nbText">Park a truck beside me</span><input id="neighbor" type="checkbox" checked></label><label class="switch">Show path and exits<input id="guides" type="checkbox" checked></label></div>
+<section>
+<div class="row"><span class="label">Where you get out</span><span id="offset" class="meter">1.90 m</span></div>
+<div class="exit"><span id="signal"></span><strong id="door">Driver side</strong></div>
+<p id="desc"></p>
+<label class="switch">Try a closer exit · 1.50 m<input id="tight" type="checkbox"></label>
+<button id="foot" title="Test the selected exit on foot">Test exit on foot · E</button>
+</section>
+<div class="meta"><span id="engine">Local study</span><span id="coords"></span></div>
+</aside></main>
+<dialog id="about"><h2>Try to break the route</h2>
+<p><b>Block the centre lane</b> and press <b>Drive route</b>. The truck tries the straight path first, then checks opposing turns into the next lane. Each attempt starts at the selected approach. A steering input takes over immediately. Drag the scene to orbit, scroll to zoom or press C for an overhead view.</p>
+<p><b>Try Store parking.</b> Drive into the middle space, then compare both exit distances. The tall mint marker is the first available exit. Gold means another open spot. Red means blocked. The 1.50 m option affects this study only.</p>
+<p><b>E</b> places the driver at the selected exit. W and S walk, A and D turn. Press E again to return. The 28 m walking range keeps the test near the truck. Clearance is measured against the driver's own body box. A starting overlap may shrink as you walk away. This checks the ground position, without the game's temporary upward lift or physics recovery.</p>
+<p>The pickup, person, store, pumps, ground markings and solid boxes come from the game. Neighbouring trucks are test fixtures. The close canopy lifts out of view. The overhead plot follows your heading.</p>
+<p>This is a flat, low-speed geometry check. It uses rear-axle steering, a rectangular 1.98 × 5.90 m body and a 0.35 m radius exit probe. It treats kerbs as barriers. Mirrors are drawn but outside the body test. No suspension, door swing, moving traffic, network play or purchases are simulated. It does not change the game.</p>
+<button id="close">Back to the truck</button></dialog>
+<script>
+'use strict';
+const D=/*BUNDLE*/;
+/*motion.js*/
+/*view.js*/
+/*panel.js*/
+</script></body></html>
