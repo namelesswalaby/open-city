@@ -87,6 +87,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 *Older lines: `docs/archive/now_2026-12-14.md`.*
 
+- 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.
+
 ## Waiting
 
 - **Parked on 2026-12-10 until the week's reset of 2026-12-12, and not yet taken up again**: items 432, 427, 431 and 430 (reds), 435 (the HUD and the person card) and 467 (`Frame Test.exe`). Their text is in `docs/archive/now_2026-12-14.md`. Each is read against the newest sweep before it is queued again, one at a time: several of their reds have since been mended.
