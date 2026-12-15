@@ -70506,6 +70506,32 @@ Item 553, point 3, the fourth piece, and the mall itself: Gemini's `oxgate_mall`
 - Walking in (the model's own collider and floors), in a window by walaby; a guest; the cost of a 15,000-triangle building seen from the highway.
 - The car parks still hold one double row of bays each in 90 m of asphalt: a square may paint 40 rectangles and a bay line is one. More rows need the lines as a model, not paint: not begun. Still asphalt kerb to kerb: the strip's pads and centers. The ragged edge is not begun.
 
+## Windows 378 (2026-12-15 14:39): The strip's sixteen centers have a planted strip along the highway and islands at their rows' ends
+
+*Written by Claude, on the PC.*
+
+Item 553, point 3, the fifth piece: the highway strip's centers (`tools/make_oxgate_crossroads.py`). Each was one asphalt rectangle, 78 by 78 m; the "planted strip" its outparcels stand behind (Windows 363) was a rule with no grass.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`, `green()`: a center paints its verge, from 3 m inside the highway's planned edge to the lot's edge (12 m across, 62 m long, an 8 m driveway's width of asphalt left at each end), three trees tried on it clear of the tall sign (7 m); and the double row of bays ends in a planted island with a tree at both ends, no car parked there. `oxgate_strip_*.tscn`: the sixteen centers rewritten (29 painted rectangles of 40 at most, from 26). One rule written to all sixteen by the generator; looked at from above over six of them.
+- The two car lots (`9w`, and the other single pad) are not centers and are as they were.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, with a new rule: no building on a center's grass and no car on an island. `PLAN_CROSSROADS: PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. No other copy running.
+- Pictures (`pictures/windows378/`): the strip straight down (the verges and their trees along both sides of the highway), and one from a lot.
+
+**A correction to Windows 374 and 375**
+
+- Those entries, and what walaby was told, gave each Main block's asphalt before as 78%: that was the lot's depth of its 100 m, not its area. By the check's own sum with the green taken out: Main's south side 74%, its north side 72%, the dealer 61%. The figures after (43%, 43%, 48%) were the check's and stand.
+
+**Not verified**
+
+- The new rule shown to fail (not broken once: owed). In a window by walaby; a guest; the cost of the trees across the whole crossroads (not measured; the cost tour's crossroads stop will show it on the next sweep).
+- A driveway is asphalt left in the verge, not yet a kerb cut in the pavement. The ragged edge (point 1) is not begun; Gemini is drawing it (`staging/gemini/PACK.md`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

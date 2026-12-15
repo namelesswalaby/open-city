@@ -13,6 +13,7 @@ depth back from the highway's edge in the drawing (x -6470 west, -6430 east, the
 two lanes on the map today, so the forecourt is 9 m deeper until it is widened). Do not edit a scene by hand:
 change this and run it.
 """
+import json
 import os
 import sys
 
@@ -200,6 +201,34 @@ def pylon_at(row, side):
     return m * x, z
 
 
+# Green in a center's lot (walaby, 2026-12-15, of Oxgate from above: "looking like it was built by a robot on a grid";
+# item 553, point 3). The planted strip the outparcels stand behind was a rule and no grass: it is painted now, from
+# SETBACK_OUT inside the highway's planned edge to the lot's edge, trees on it clear of the tall sign, a driveway's
+# width of asphalt left at each end. And the double row of bays ends in a planted island with a tree, both ends.
+GRASS = "Color(0.36, 0.4, 0.26, 1)"
+DRIVEWAY = 8.0
+TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"],
+         "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0]}
+
+
+def green(row, side):
+    """A center's grass, in its own metres: [(name, x, z, across x, along z)], and its trees as scatter entries."""
+    c = center(row, side)
+    m = 1 if side == "west" else -1
+    _, (dx, z0, z1) = c
+    n = int((z1 - z0) // STALL_W)
+    x0, x1 = HWY_EDGE - SETBACK_OUT, LOT
+    out = [("Verge", m * (x0 + x1) / 2, 0.0, x1 - x0, 2 * (LOT - DRIVEWAY)),
+           ("IslandNorth", dx, z0 + STALL_W / 2, DOUBLE, STALL_W), ("IslandSouth", dx, z0 + (n - 0.5) * STALL_W, DOUBLE, STALL_W)]
+    px, pz = pylon_at(row, side)
+    vx = sorted((m * (x0 + 2.5), m * (x1 - 3.0)))
+    trees = [dict(TREES, kind="tree", count=3, area=[round(vx[0], 2), -(LOT - DRIVEWAY - 2.0), round(vx[1], 2), LOT - DRIVEWAY - 2.0], gap=9.0,
+                  seed=row % 97 + (0 if side == "west" else 50), clear=[[round(px, 2), round(pz, 2), 7.0]], anywhere=True)]
+    trees += [dict(TREES, kind="tree", count=1, area=[round(dx - 2.5, 2), round(z - 0.4, 2), round(dx + 2.5, 2), round(z + 0.4, 2)], gap=1.0,
+                   seed=k + 1, clear=[], anywhere=True) for k, (_, _, z, _, _) in enumerate(out[1:])]
+    return out, trees
+
+
 def bays(row, side):
     """The forecourt's bay lines [(x, z)] (each 0.12 by STALL, along x) and its parked cars [(x, z, kind, colour)]."""
     import random
@@ -209,7 +238,7 @@ def bays(row, side):
         n = int((z1 - z0) // STALL_W)
         lines = [(dx, z0 + i * STALL_W) for i in range(n + 1)]
         rnd = random.Random(row * 2 + (0 if side == "west" else 1))
-        stalls = [(dx + sgn_ * STALL / 2, z0 + (i + 0.5) * STALL_W) for sgn_ in (-1, 1) for i in range(n)]
+        stalls = [(dx + sgn_ * STALL / 2, z0 + (i + 0.5) * STALL_W) for sgn_ in (-1, 1) for i in range(1, n - 1)]   # (the end pairs are islands)
         cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < 0.35]
         rnd.shuffle(cars)
         return lines, cars[:CARS_MOST]
@@ -244,11 +273,16 @@ def write_center(row, side):
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
+            'more = ' + json.dumps({"scatter": green(row, side)[1]}),
             'metadata/_about = "A shopping center on Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): an anchor and rented bays '
             'across the back, shared parking, outparcels by the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."', '',
             '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (0.0, 0.0),
             'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (2 * LOT, 2 * LOT), 'color = %s' % ASPHALT, '',
-            '[node name="Buildings" type="Node3D" parent="."]', '']
+            '[node name="Green" type="Node3D" parent="."]', '']
+    for gname, gx, gz, gw, gd in green(row, side)[0]:
+        out += ['[node name="%s" type="Node3D" parent="Green"]' % gname, 'transform = ' + FACE_S % (round(gx, 2), round(gz, 2)),
+                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(gw, 2), round(gd, 2)), 'color = %s' % GRASS, '']
+    out += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for label, model, x, z, face, units, _, _ in builds:
         for k in range(units):
             along = (k - (units - 1) / 2) * BAY
@@ -306,12 +340,19 @@ def check_center(row, side):
     hit = [(a[0], b[0]) for i, a in enumerate(rects) for b in rects[i + 1:] if a[1] < b[3] - 0.05 and b[1] < a[3] - 0.05 and a[2] < b[4] - 0.05 and b[2] < a[4] - 0.05]
     rx0, rx1 = dx - DOUBLE / 2 - AISLE_C, dx + DOUBLE / 2 + AISLE_C      # the double row and an aisle each side
     blocked = [r[0] for r in rects if r[1] < rx1 - 0.05 and rx0 < r[3] - 0.05 and r[2] < z1 and z0 < r[4]]
-    painted = 1 + len(lines)
+    grass, _trees = green(row, side)
+    painted = 1 + len(lines) + len(grass)
+    # the grass: no building on it, no car on an island
+    on_grass = [(r[0], g[0]) for r in rects for g in grass
+                if r[1] < g[1] + g[3] / 2 - 0.05 and g[1] - g[3] / 2 < r[3] - 0.05 and r[2] < g[2] + g[4] / 2 - 0.05 and g[2] - g[4] / 2 < r[4] - 0.05]
+    on_grass += [("a car", g[0]) for cx, cz, _, _ in cars for g in grass if abs(cx - g[1]) < g[3] / 2 and abs(cz - g[2]) < g[4] / 2]
     outs = [r for r in rects if r[0].startswith("Out")]
     near = [r[0] for r in outs if (r[3] > edge - SETBACK_OUT + 0.01 if side == "west" else r[1] < edge + SETBACK_OUT - 0.01)]
     least = min((edge - r[3]) if side == "west" else (r[1] - edge) for r in outs) if outs else 0.0
     signed, why = sign_ok(row, side, rects)
-    ok = not inside and not hit and not blocked and painted <= 40 and not near and signed
+    ok = not inside and not hit and not blocked and painted <= 40 and not near and signed and not on_grass
+    if on_grass:
+        print("  %s: ON ITS GRASS: %s" % (block_name(row, side), on_grass))
     print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; outparcels %.1f m back from the highway's planned edge at least%s; %d of 40 painted rectangles"
           % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds), 2 * (len(lines) - 1), len(cars),
              inside or "none", hit or "none", blocked or "none", least, (" (TOO NEAR: %s)" % near) if near else "", painted))
