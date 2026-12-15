@@ -1,0 +1,83 @@
+{
+  "model": "kit_laundromat_front",
+  "file": "mods/base/models/kit_laundromat_front.glb",
+  "bytes": 132388,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 2220,
+  "size_m": [
+    6.0,
+    14.28,
+    5.97
+  ],
+  "roles": [
+    "accent",
+    "aluminum",
+    "bench",
+    "block",
+    "brick",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "drum_glass",
+    "drywall",
+    "glass",
+    "lamp_shop",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "tile",
+    "tile_stripe"
+  ],
+  "notes": "Midwest kit grocery-attached end-bay laundromat (`kit_laundromat_front`, exact 6.00 x 14.20 m footprint matching Oxgate drawing 3 Bottom Road grocery end bay; zero overhang past x +-3.00 so the blank West party wall butts flush against `kit_grocery`). Shop shell 6.00 x 12.20 m plus 2.00 m covered front walkway canopy, blank sign fascia (`sign_panel`, 5.20 x 0.95 m), open 1.40 x 2.35 m front doorway, 3.30 x 2.50 m front display window revealing a bright tiled interior with 7 stainless front-load washers along the East wall, 5 stacked commercial dryers along the rear-West wall, folding counter, soap/change machines, and a 3.88 m clear central walkway aisle. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_laundromat_front",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1632,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_stripe",
+        "block",
+        "drywall",
+        "brick",
+        "glass",
+        "aluminum",
+        "door",
+        "steel_dark",
+        "sign_panel",
+        "accent",
+        "lamp_shop",
+        "roof",
+        "steel",
+        "drum_glass",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
