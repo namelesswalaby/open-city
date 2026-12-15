@@ -1,0 +1,80 @@
+{
+  "model": "kit_school_small",
+  "file": "mods/base/models/kit_school_small.glb",
+  "bytes": 511284,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 9236,
+  "size_m": [
+    54.54,
+    37.05,
+    14.75
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "limestone",
+    "limestone_light",
+    "locker",
+    "maple",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "slate",
+    "terrazzo",
+    "trim"
+  ],
+  "notes": "Midwest kit two-storey brick neighbourhood elementary school (54.00 x 37.00 m T-plan footprint; classroom parapet 9.55 m, bell cupola 14.30 m). Front two-storey classroom bar with rusticated limestone plinth, wide triple classroom window banks, projecting Indiana-limestone street portal with blank school-name tablet (`sign_panel`), 4 walkable stone steps, and open 2.80 x 2.70 m street doorway. Rear maple-floored gymnasium/assembly hall wing with boiler chimney and open 2.40 x 2.50 m rear yard doorway down 4 steps to the schoolyard, linked straight through by a walkable locker-lined central corridor. Game-painted roles: `trim`, `door`. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_school_small",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6596,
+      "roles": [
+        "limestone",
+        "terrazzo",
+        "maple",
+        "brick",
+        "glass",
+        "limestone_light",
+        "trim",
+        "sign_panel",
+        "door",
+        "roof",
+        "plaster",
+        "brass",
+        "slate",
+        "concrete",
+        "brick_dark",
+        "locker"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2640,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
