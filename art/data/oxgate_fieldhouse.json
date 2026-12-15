@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_fieldhouse",
+  "file": "mods/base/models/oxgate_fieldhouse.glb",
+  "bytes": 236156,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 4104,
+  "size_m": [
+    90.9,
+    39.6,
+    17.23
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "court_line",
+    "crimson",
+    "door",
+    "glass",
+    "lamp_cool",
+    "limestone",
+    "limestone_light",
+    "locker",
+    "maple",
+    "plaster",
+    "rim",
+    "roof",
+    "sign_panel",
+    "steel",
+    "wood"
+  ],
+  "notes": "Oxgate University Collegiate Fieldhouse (`oxgate_fieldhouse`, exact 90.00 x 39.00 m `fieldhouse` footprint from `tools/plan_oxgate_university.py`; two-storey soaring brick arena, eave 10.60 m, faceted barrel-vaulted steel-truss roof 16.80 m). Collegiate red brick with limestone pilasters, tall mullioned clerestory windows, and blank carved limestone `sign_panel` (16.00 x 1.10 m) on the Station Street (+Z) facade. Open entrances: twin 3.20 x 2.80 m South (Station St) spectator doors, open 2.40 x 2.55 m East (Stadium) athlete corridor door, and open 2.40 x 2.55 m North exit. Walkable interior features a clear 64 x 38 m court arena with a 32 x 18 m maple basketball court, cantilevered hoops, 4-tier North wooden bleachers, and an open 2.20 x 2.45 m West Changing Room entrance opening into a walkable locker room with steel lockers and oak benches. Front faces +Z (Station St); zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fieldhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3432,
+      "roles": [
+        "concrete",
+        "maple",
+        "court_line",
+        "crimson",
+        "steel",
+        "glass",
+        "rim",
+        "brick",
+        "door",
+        "limestone_light",
+        "sign_panel",
+        "limestone",
+        "brick_dark",
+        "roof",
+        "lamp_cool",
+        "wood",
+        "plaster",
+        "locker"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 672,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
