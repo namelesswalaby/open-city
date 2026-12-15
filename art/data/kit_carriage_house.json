@@ -1,0 +1,70 @@
+{
+  "model": "kit_carriage_house",
+  "file": "mods/base/models/kit_carriage_house.glb",
+  "bytes": 196780,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.65,
+  "triangles": 3466,
+  "size_m": [
+    7.76,
+    9.22,
+    8.65
+  ],
+  "roles": [
+    "brass",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "roof",
+    "siding",
+    "siding_line",
+    "stone",
+    "timber",
+    "trim"
+  ],
+  "notes": "Midwest kit 1.5-storey Victorian backyard carriage house (7.00 x 8.00 m footprint; eaves 3.60 m, ridge 6.55 m, ridge cupola finial 8.25 m). Clapboard `siding`/`siding_line` broken cleanly at openings, steep front-gable `roof`, wide open alley carriage doorway (3.00 x 2.55 m) flanked by swung-open X-braced `door` leaves on iron strap hinges, double hayloft `door` above beneath a projecting timber hoist beam and iron pulley, open rear yard doorway (0.96 x 2.15 m) with swung-in `door` leaf, walkable concrete interior with loft deck, ladder, and workbench. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Alley front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carriage_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3034,
+      "roles": [
+        "concrete",
+        "stone",
+        "siding",
+        "siding_line",
+        "trim",
+        "door",
+        "iron",
+        "brass",
+        "glass",
+        "roof",
+        "timber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
