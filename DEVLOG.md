@@ -70050,6 +70050,28 @@ Item 551's eighth row, between Poplar and Oak Streets, the mall's drive signal o
 
 - The car wash does not wash a car; no driveways cut; blank signs.
 
+## Windows 358 (2026-12-15 08:13): The strip's Oak Street row, its last: the used cars and a second strip mall
+
+*Written by Claude, on the PC.*
+
+Item 551's ninth and last row, between Oak and Maple Streets. With it the highway strip of detail drawing 6 stands whole: eighteen pads, Rail Street to Maple Street, both sides of the highway.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 18, all of `ORDER`; the used cars' model added. `oxgate_strip_9w.tscn`: Gemini's `kit_used_car_office` (14 by 10 m, a glass-walled office) facing east behind the drawing's 30 m lot for the cars. `oxgate_strip_9e.tscn`: the second strip mall, six `kit_strip_mall_unit` facing west, 16 m. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows358/`): the whole strip from above its south end, nine rows up the highway; the used-car office; the strip mall's six shops.
+
+**Not verified, and what the strip leaves out**
+
+- Nobody has driven it from end to end.
+- On every pad: no driveway cut in the kerb, a blank sign, no cars on the forecourt (the dealers' and the used-car lot's included), no drive-through lanes painted.
+- Not on the map from drawing 6 yet: the highway's widening to four lanes with its median and three signals; the back street; the flats and Main Street's shops west of Twelfth Street; the hospital, its emergency wing, the medical offices, the clinic and the nursing home; Main Street's north side (the hotel, the restaurant, the bank, the florist, the big dealer); the mall and its car parks; Main Street's south side; the water tower.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
