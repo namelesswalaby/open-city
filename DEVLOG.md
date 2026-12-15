@@ -69960,6 +69960,16 @@ Item 551's fourth row, between University Avenue and Main Street, its south side
 
 - The pumps do not fill a car: they are the model's. The bank is not a bank the game knows (its money is the city bank's). No driveways cut; blank signs.
 
+## Iteration 709 (2026-12-15 08:04): `together_guest`, a follower is no longer left behind a brisk leader (red `together_guest`, item 538)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `core/npc.gd`, `_party_step`: three faults found by tracing every far look (leader and follower positions, speeds, file state) from the host check. `together` (host only) failed the same way, so it was never the guest's replication. (1) A follower within 3 m of their slot was capped at 1.5 times their walk, 2.1 m/s, under a leader's 2.8 m/s hurry: a steady 3.1 m lag that never closed. The cap is now at least 1.4 times the leader's own speed. (2) The stuck test read the velocity the follower had itself set, so one pinned against something at 3.5 m/s was never stuck: it now reads the distance really moved, and goes round one side, then the other every 1.5 s. (3) Over 6 m behind they jog at 3 times their walk (was 2.2), so a step aside or a car's way round costs seconds, not a quarter minute. The 2.5 m radius and the 3 percent gate are unchanged.
+
+**Verified:** `together`: 85 to 88 of about 2600 to 2950 far before; 23 of 3341 (0.7%) after (1) and (2), 50 of 2979 (1.7%) after (3). `together_guest`: 0 of 1234, 11 of 724, 8 of 778 far, all `TOGETHER_GUEST: PASS`; one run in between failed at 44 of 1324 (a follower stepping aside for traffic again and again, 17 m behind), which change (3) answers. `--break=together` fails (9). In this checkout check.py marks each run FAIL only for the `bank_tower.glb` import-cache ERROR, not the change.
+
+**Not verified:** the load check in a full checkout; `--together-break=apart` by hand; the guest check varies run to run, so the sweep's next runs are the judge.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

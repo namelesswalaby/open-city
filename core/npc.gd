@@ -143,6 +143,8 @@ var _party_head := Vector3.ZERO   # the leader's way, smoothed, that the followe
 var _in_file := false             # no room beside the leader (a wall, the kerb, the lanes): behind them
 var _file_look := 0.0
 var _party_stuck := 0.0
+var _party_last := Vector3.ZERO     # where they were a frame ago: the speed they truly made, not the one they were given
+var _party_made := 2.0              # that speed, smoothed
 var stats_lost := 0               # times they lost their leader and the party was over for them (for tests)
 var _party_far := 0.0             # seconds kept more than PARTY_LOST from their place: lost, the party over for them
 var _meant := 0.0                 # the speed they set themselves last step, when it is over their pace (a party member catching up): not a blow
@@ -1343,18 +1345,26 @@ func _party_step(delta: float, flat: Vector3, pace: float) -> bool:
 		angular_velocity.y = wrapf(atan2(look.x, look.z) - rotation.y, -PI, PI) * 6.0
 		return true
 	var v: Vector3 = (Vector3.ZERO if stand else Vector3(lead.linear_velocity.x, 0, lead.linear_velocity.z)) + to * 2.0
-	var top := maxf(pace, walk_speed) * (2.2 if d > 3.0 else 1.5)
+	var top := maxf(pace, walk_speed) * (3.0 if d > 6.0 else 2.2 if d > 3.0 else 1.5)   # (a long way behind: a jog, so a car's way round or a stepped aside costs seconds, not a quarter minute)
+	if not stand:
+		top = maxf(top, Vector2(lead.linear_velocity.x, lead.linear_velocity.z).length() * 1.4)   # a leader in a hurry is caught up with, not trailed (the cap was under their pace)
 	if v.length() > top:
 		v = v.normalized() * top
 	if d > 1.2 and v.length() > 0.1:
 		# Fallen behind: round what is in the way, as a walker does (a lamp post, a bench, a car).
-		_party_stuck = _party_stuck + delta if flat.length() < walk_speed * 0.3 else 0.0
+		var made := Vector2(global_position.x - _party_last.x, global_position.z - _party_last.z).length() / maxf(delta, 0.001)
+		_party_made = lerpf(_party_made, minf(made, 10.0), minf(1.0, delta * 5.0))
+		_party_stuck = _party_stuck + delta if _party_made < walk_speed * 0.3 else 0.0
 		var way := v.normalized()
 		if _party_stuck > 0.5:
-			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
+			# round it, one side and then the other every 1.5 s (a wall on one side ends it on the other)
+			var turn := 1.5 if int((_party_stuck - 0.5) / 1.5) % 2 == 0 else -1.5
+			way = (way + way.cross(Vector3.UP) * turn).normalized()
 		v = way * v.length()
 	else:
 		_party_stuck = 0.0
+		_party_made = 2.0
+	_party_last = global_position
 	linear_velocity = Vector3(v.x, linear_velocity.y, v.z)
 	_meant = v.length()
 	var face := ahead if d < 1.5 and not stand else v
