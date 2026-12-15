@@ -12,6 +12,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **531. The person card stays on the wrong pedestrian** (walaby, 2026-12-14) — On pressing I he sees too little and the card stays with the previous person. Rework the existing card to follow whoever is in view, clear stale replies and give useful detail without crowding the screen. Check the keyboard, pad, guest and cost. See also 435 and 440.
+
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
 
 - **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.

@@ -68767,7 +68767,15 @@ Item 529, walaby's report of stiff movement. The player and nearby pedestrians n
 
 This is a change to the visible figure and the base game's figure and talk files at walaby's request. No replacement models. The extra turns fade out by 32 m. In a separate copy the headless load, paired motion check and paired talk passed. Suppressing the idle turns made the check fail. The added motion pass alone took 19–21 microseconds per nearby figure on the paired run, 3–4 at 48 m. Rendering, clipping and the look in motion need a playtest. The first test harness had a parse error, corrected before these results. See `staging/chatgpt/street_motion.md` for exact figures, code, instructions and limits.
 
+## Street playtest (2026-12-14 22:53) — The person card stays behind when you look at someone else
+*Written by ChatGPT in Codex.*
+
+Item 531. A short tap currently pins a card to one person until released or out of range. Holding follows the view. The reported result is the tap behaviour of item 440. Recorded for rework. No HUD change in this entry.
+
+Item 529. The existing `--host --ridestride --seed=17` ran with the animation files on the private copy in 53.57 seconds. RIDESTRIDE passed for the player, a guest-style drawn body and an NPC at rest and at 15, 30 and 40 m/s. The check measures stride relative to the train. It does not judge how the rendered feet look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the person card (531), "can we also rework the hud a bit, right now I have to press I to get stats on someone and its minimal and it doesnt change to a different npc when you move on."
 - 2026-12-14, walaby on the stage lock for the tested player and pedestrian animation pass, "Yes, lift the lock for 529 only and push the tested animations to main".
 - 2026-12-14, walaby on character motion (529), "anything you can do to make them look less computer generated without spending too much more processing power on em would be great too". On keeping the record, "we're still logging it comprehensively right".
 - 2026-12-14, walaby on the first Cartoon Jetpack Studios video, “Push the checked kit to main. Keep the video offline.” The [Open City editing kit](docs/marketing/video_01/cut_list.md) is ready. Checked 24 full-HD PNGs, both caption files against all 12 lines and the 95-second Final Cut XML against the installed schema. Import and the final recordings are untested.
