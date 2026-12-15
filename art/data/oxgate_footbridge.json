@@ -1,0 +1,62 @@
+{
+  "model": "oxgate_footbridge",
+  "file": "mods/base/models/oxgate_footbridge.glb",
+  "bytes": 745592,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 13668,
+  "size_m": [
+    89.18,
+    17.45,
+    10.78
+  ],
+  "roles": [
+    "concrete",
+    "dark",
+    "deck",
+    "handrail",
+    "hazard",
+    "lamp",
+    "steel",
+    "steel_dark"
+  ],
+  "notes": "Oxgate Steel Railroad Footbridge (85.00 m span along X by 4.00 m deck width; walking deck strictly 7.00 m above ground with 6.55 m clearance over a 33 m central track span). Riveted steel Warren through-truss girders with overhead portal bracing and bridge lights on four X-braced steel pier bents. At BOTH ends: a two-flight 2.20 m wide steel switchback staircase (-Z, 40 steps, mid-landing at 3.50 m) AND a four-pass 2.00 m wide ADA 1-in-12 wheelchair switchback ramp (+Z, 8 exact 1:12 runs of 10.50 m x 0.875 m rise separated by flat 2.0 m rest and turnaround landings). Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_footbridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 10872,
+      "roles": [
+        "deck",
+        "steel_dark",
+        "hazard",
+        "steel",
+        "handrail",
+        "lamp",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2796,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
