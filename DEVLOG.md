@@ -69900,6 +69900,26 @@ Item 551's second pad: the drawing's east side of the first row, between Rail an
 
 - As the tire shop: no driveway cut in the kerb, a blank sign band, nobody has driven in.
 
+## Windows 351 (2026-12-15 08:00): The strip's Station Street row: the motel and the pharmacy
+
+*Written by Claude, on the PC.*
+
+Item 551's second row, between Station and Elm Streets, both sides of the highway in one commit (one row, one street's two sides).
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 4, the two models added. `oxgate_strip_2w.tscn`: Gemini's `kit_motor_court` (60 by 12 m, two storeys of rooms on a gallery, stairs at both ends) facing east, the drawing's 30 m forecourt before it, room to park at the doors. `oxgate_strip_2e.tscn`: `kit_roadside_pharmacy` (30 by 24 m, walk-in, a drive-through window on its north side) facing west, an 18 m forecourt. `region.json` rebuilt, the one line of cells changed; the first row's scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (4 of 4 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows351/`): from above, the two rows and Station Street between them; the motel's gallery and doors square on from the highway; the pharmacy's front.
+
+**Not verified, and what it leaves out**
+
+- No driveways cut, blank signs. The pharmacy's drive-through lane is not painted, so its window faces the pad's open asphalt. No guests at the motel: nobody in the game stays a night.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
