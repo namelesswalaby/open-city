@@ -1,0 +1,76 @@
+{
+  "model": "kit_shopfront_narrow",
+  "file": "mods/base/models/kit_shopfront_narrow.glb",
+  "bytes": 114904,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 1956,
+  "size_m": [
+    7.5,
+    31.4,
+    9.23
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "transom",
+    "trim"
+  ],
+  "notes": "Midwest kit narrow two-storey Main Street brick shopfront (exact 7.50 m wide along X by 30.00 m deep along Z, flat blank party walls so copies tile wall-to-wall; cornice 8.75 m). Recessed Main Street entry vestibule with open walk-in shop doorway (1.30 x 2.30 m), display windows, transom glass, blank sign frieze, street-level flat stair door, three upstairs flat windows, open walk-in rear alley delivery door (1.15 x 2.20 m), and walkable ground-floor shop with counter, shelves and stockroom. Game-painted roles: `trim`, `door`. Front faces +Z; zero on ground at lot centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_narrow",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1236,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "transom",
+        "door",
+        "sign_panel",
+        "limestone",
+        "roof",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 720,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
