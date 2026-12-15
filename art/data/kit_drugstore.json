@@ -1,0 +1,94 @@
+{
+  "model": "kit_drugstore",
+  "file": "mods/base/models/kit_drugstore.glb",
+  "bytes": 134632,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.11,
+  "triangles": 2220,
+  "size_m": [
+    30.12,
+    22.16,
+    7.41
+  ],
+  "roles": [
+    "aluminum",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter_top",
+    "dark",
+    "door",
+    "floor",
+    "floor_accent",
+    "glass",
+    "lamp_store",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "steel",
+    "stock_a",
+    "stock_b",
+    "stock_c",
+    "stock_d",
+    "stool_red",
+    "tile_green",
+    "trim",
+    "wood"
+  ],
+  "notes": "Midwest kit older mid-century drugstore (`kit_drugstore`, exact 30.00 x 22.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 5.80 m, stepped central crest 6.80 m; no forecourt). Warm buff-orange commercial brick over hunter-green glazed tile bulkheads, recessed 1.60 m central front vestibule inside footprint with open 2.20 x 2.35 m double doors, blank `sign_panel` (22.0 x 1.15 m), walkable vintage linoleum-tiled floor with 5 low stocked aisles (1.28 m high for clear sightlines, 2.8-6.4 m aisles), front-East walnut fountain/sundries counter with 5 stools, rear walnut prescription counter with blank header, and open 1.50 x 2.20 m rear alley door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_drugstore",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1476,
+      "roles": [
+        "concrete",
+        "floor",
+        "floor_accent",
+        "brick",
+        "tile_green",
+        "glass",
+        "aluminum",
+        "plaster",
+        "lamp_store",
+        "brick_dark",
+        "door",
+        "trim",
+        "sign_panel",
+        "roof",
+        "steel",
+        "shelf",
+        "stock_a",
+        "stock_b",
+        "stock_c",
+        "stock_d",
+        "wood",
+        "counter_top",
+        "stool_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 744,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
