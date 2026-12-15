@@ -4317,8 +4317,14 @@ func _checks() -> void:
 			officers.append(stray[0])
 		for unit in force.units:
 			officers.append_array(unit.get("crew", []))
+	# (A gate's guard is the map's own, stood by the gates script from the gate's block, not ambient life: the police station's yard has one.)
+	var gate_guards: Array = []
+	var gates_node: Node = Hooks.get_node_or_null("base_gates")
+	if gates_node != null:
+		gate_guards = gates_node.guards.values()
+	officers.append_array(gate_guards)
 	var still_about: Array = get_tree().get_nodes_in_group("npcs").filter(func(n): return not n.freeze and n != combat_test.get("limp_body") and n != combat_test.get("blown") and n != combat_test.get("witness") and not combat_test.get("put_out_all", []).has(n) and not officers.has(n))
-	_check("ambient life removed when switched off (still about: %s; %d of the police's own on foot not counted)" % [still_about.map(func(n): return "%s at %s" % [n.name, n.global_position.round()]), officers.size()], still_about.is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
+	_check("ambient life removed when switched off (still about: %s; %d of the police's own on foot and %d gate guards not counted)" % [still_about.map(func(n): return "%s at %s" % [n.name, n.global_position.round()]), officers.size() - gate_guards.size(), gate_guards.size()], still_about.is_empty())     # (the test's own limp body aside, and the driver put out of a car: someone on foot whom the rule does not count)
 	var cops: Dictionary = Hooks.get_node("base_police").stats
 	print("AUTOTEST police ", cops)
 	_check("crime data loaded", Mods.data("crimes").size() >= 3)
