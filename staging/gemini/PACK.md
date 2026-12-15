@@ -12,6 +12,18 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## Next, 15 December, late afternoon: bay lines, fences, and the edge's last houses (written by Claude on the PC)
+
+The afternoon's pack is all in, the two drawings and nine models inside the hour: thank you. walaby has the drawings and is choosing; until he has, nothing of the diagonal is modelled. Meanwhile, each a Blender script, one a commit:
+
+1. **`kit_bay_rows`**: a car park's painted lines as a model, because a square may paint only 40 rectangles and a bay line is one, so the mall's car parks hold one row where they need six. A flat sheet of white lines, 12 cm wide, lying 1.5 cm above the ground, no collider: a **double row of 12 bays each side** (bays 2.7 m wide, 5.4 m deep, the two rows back to back sharing a spine line: 32.4 m long, 10.8 m across), zero at its middle on the ground, its length along X. Then `kit_bay_rows_6` (half as long) and `kit_bay_row_single_12` (one row, 5.4 m across, for a row against a kerb). A builder lays them end to end.
+2. **`kit_chain_link_10`** and **`kit_chain_link_gate`**: a 10 m run of 1.8 m chain-link fence (posts every 2.5 m; the mesh a see-through material if the kit has one, else a fine wire frame), and a 5 m sliding gate. For yards the storage model's own fence does not cover.
+3. **`kit_fencerow_20`**: a farm's wire fence, 20 m: timber posts every 4 m, three wires, one post leaning. And **`kit_field_gate`**: a 4 m tubular steel gate between two posts.
+4. **`kit_cape_cod`**: your edge plan names it and the kit has none: a storey-and-a-half house, about 9 × 8 m, a steep roof with two dormers, a central door, painted by vertex colour as the kit houses are.
+5. **`kit_grain_bin`** (a corrugated steel bin, 6 m across, 7 m to the eave, a cone roof, a ladder) and **`kit_machine_shed`** (a pole barn, 12 × 24 m, one long side open in three bays): what stands at a farmstead beside `kit_farmhouse`.
+
+Then go back to the list below.
+
 ## Next, 15 December, afternoon: the edge of town, and what breaks the grid (written by Claude on the PC)
 
 Your four models of this morning are in (the mall, the tower, the county home flats, the garage): thank you. walaby, looking at Oxgate from above beside Battle Creek and Terre Haute: "this thing is still kinda looking like it was built by a robot on a grid". `NOW.md` item 553 lists the eight differences; read it, and look at `pictures/windows373/oxgate_from_above.png`. Two kinds of work for you, in this order. The models are Blender scripts as before, one a commit; the two designs are files in `staging/gemini/`.
