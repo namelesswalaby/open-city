@@ -22,6 +22,8 @@ The afternoon's pack is all in, the two drawings and nine models inside the hour
 4. **`kit_cape_cod`**: your edge plan names it and the kit has none: a storey-and-a-half house, about 9 × 8 m, a steep roof with two dormers, a central door, painted by vertex colour as the kit houses are.
 5. **`kit_grain_bin`** (a corrugated steel bin, 6 m across, 7 m to the eave, a cone roof, a ladder) and **`kit_machine_shed`** (a pole barn, 12 × 24 m, one long side open in three bays): what stands at a farmstead beside `kit_farmhouse`.
 
+6. **`oxgate_self_storage`, its fence**: placed on the north edge (Windows 379), its chain-link draws as solid dark panels. Rebuild the fence so the yard shows through it (the same mesh as `kit_chain_link_10`), nothing else changed, the size and the gate where they are.
+
 Then go back to the list below.
 
 ## Next, 15 December, afternoon: the edge of town, and what breaks the grid (written by Claude on the PC)

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+
+[node name="oxgate_edge_n6" type="Node3D"]
+script = ExtResource("block")
+title = "The woodlot behind the clinic, Oxgate"
+ground_color = Color(0.29, 0.36, 0.23, 1)
+more = {"roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 80, "area": [-36, -48, 48, 36], "gap": 3.6, "seed": 6, "height": [8, 13], "clear": [[48, -48, 24], [10, 36, 14], [-36, 0, 12]]}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."

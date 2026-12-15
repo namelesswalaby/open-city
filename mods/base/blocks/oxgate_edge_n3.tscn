@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_self_storage.glb" id="oxgate_self_storage"]
+
+[node name="oxgate_edge_n3" type="Node3D"]
+script = ExtResource("block")
+title = "Self storage, Oxgate's north edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "scatter": []}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0, -3.0)
+script = ExtResource("paint")
+size = Vector2(80.0, 70.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Drive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(8.0, 18.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Storage" parent="Buildings" instance=ExtResource("oxgate_self_storage")]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 9.0, 0, -3.0)
+metadata/pad = "storage"
+metadata/height = 4.4
+metadata/walk_in = true

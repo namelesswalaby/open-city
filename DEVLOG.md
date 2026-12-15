@@ -70532,6 +70532,40 @@ Item 553, point 3, the fifth piece: the highway strip's centers (`tools/make_oxg
 - (Added after the entry: the new rule broken once, cars let back onto the end bays: `ON ITS GRASS` at `1w` and `6e` and more, `OXGATE_STRIP: FAIL`; restored, `PASS`, the scenes byte for byte the same.) In a window by walaby; a guest; the cost of the trees across the whole crossroads (not measured; the cost tour's crossroads stop will show it on the next sweep).
 - A driveway is asphalt left in the verge, not yet a kerb cut in the pavement. The ragged edge (point 1) is not begun; Gemini is drawing it (`staging/gemini/PACK.md`).
 
+## Windows 379 (2026-12-15 17:46): Oxgate's north edge thins out: an implement dealer, a storage yard, a farmhouse that never sold and a woodlot
+
+*Written by Claude, on the PC.*
+
+Item 553, point 1, the first side. Oxgate's outline was a ruler's rectangle with fields against the kerb. The design is Gemini's (`staging/gemini/oxgate_edge.md` and its drawing, with the models it built for it); walaby, shown it and asked: "Yes, north side". One side only; the east, south and west are as they were.
+
+**What changed**
+
+- `tools/make_oxgate_edge.py` (new) writes six block scenes, `mods/base/blocks/oxgate_edge_n1` to `n6`, in the row north of Rail Street and at the hospital quarter's north-east corner, west to east:
+  - `n1` (-66, 75): pasture, a fencerow's trees slanting across it. The drawing's ditch is not dug: paint is not a ditch.
+  - `n2` (-65, 75): the farm implement dealer, turned 12 degrees on a gravel yard that opens on the highway, a drive to the street south.
+  - `n3` (-64, 75): the self-storage yard, turned 4 degrees (the drawing's 5 does not fit beside the highway), its gate's drive to the street south.
+  - `n4` (-63, 75): a farmhouse, its shed, a drive to Rail Street and an orchard.
+  - (-62, 75) and (-61, 75) are left pasture, the edge drawn back in, as drawn.
+  - `n5` (-60, 75) and `n6` (-60, 76): a woodlot, its corners cut ragged, crowding the corner behind the medical offices.
+- These squares have no streets and no pavement ring of their own (`"roads": false, "pavement_ring": false`). The first pictures had a grey ring of pavement round each, six more ruled squares; that is why the second is set.
+- `tools/make_region.py` takes the tool's squares in: `region.json` changed in `cells` (232 to 238) and `districts` (the six are the edge district's, Windows 372) and nowhere else, compared key by key.
+- The drawing's second railroad is not on the map, so nothing stands "along" it; only the angles are kept.
+- `staging/gemini_desktop/reply_names.md`: the film titles walaby pasted back from the Gemini desktop app, filed with three flags (a real film's title, a real drive-in's name, one screen on the model). Nothing of it is on a sign.
+
+**Verified**
+
+- `OXGATE_EDGE: PASS (6 squares)`, a new check: every model inside its square, 20 m or more from the highway's middle and behind the kerb where a street runs, none overlapping, each on its gravel, the north side not one unbroken row. Broken once (the dealer moved 18 m toward the highway): `outside or on the highway's side ['Dealer']`, `FAIL`; put back, `PASS`. It failed honestly once before that too: the storage yard at the drawing's 5 degrees.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after `--import` (the four models were new to this PC).
+- `python tools/check_section.py oxgate --quick`: `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`, the same four owed as before; the section's bounds take in all six squares.
+- Pictures (`pictures/windows379/`), looked at: the edge from above twice, the dealer from the highway, the storage yard's gate with its drive meeting it, the farmhouse from Rail Street, the woodlot from the clinic's corner. No other copy was running.
+
+**Not verified**
+
+- In a window by walaby; a guest; the cost of about 200 more trees (not measured); driving in at the storage gate or walking into the dealer's showroom and the farmhouse (the models' doors are Gemini's and were not walked).
+- The storage yard's chain-link fence draws as solid dark panels, not a mesh: the model's, and asked of Gemini with the fence pieces in its pack.
+- From above the six squares still read a shade off the fields round them, and the fields themselves are still a checkerboard (point 2 of item 553, not begun; the Gemini desktop brief asks for its numbers).
+- Nobody lives or works here yet: no cars in the dealer's yard, no one at the farmhouse (`docs/people.md` is the Mac's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 17:44 · Item 554. After the street trial, walaby asked for sitting to be fixed and the new human skeleton and distance optimization rolled out. He authorized Codex to implement, test and push this item to main. No release or change to the rest of the queue. The checks and play review are pending.

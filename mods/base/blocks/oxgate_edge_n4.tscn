@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse.glb" id="kit_farmhouse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed.glb" id="kit_shed"]
+
+[node name="oxgate_edge_n4" type="Node3D"]
+script = ExtResource("block")
+title = "A farmhouse that never sold, Oxgate's north edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 22, "area": [10, -40, 44, 36], "gap": 6.5, "seed": 3, "height": [3.5, 5.0], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [-44, -12, -28, 40], "gap": 9.0, "seed": 4, "height": [9, 12], "clear": []}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Drive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, 30.0)
+script = ExtResource("paint")
+size = Vector2(3.5, 28.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Farmhouse" parent="Buildings" instance=ExtResource("kit_farmhouse")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18.0, 0, 12.0)
+metadata/pad = "farmhouse"
+metadata/height = 11.2
+metadata/walk_in = true
+
+[node name="Shed" parent="Buildings" instance=ExtResource("kit_shed")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, 2.0, 0, -6.0)
+metadata/pad = "shed"
+metadata/height = 3.7
+metadata/walk_in = true
