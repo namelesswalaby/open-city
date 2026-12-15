@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_city_hall",
+  "file": "mods/base/models/oxgate_city_hall.glb",
+  "bytes": 613796,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.11,
+  "triangles": 11184,
+  "size_m": [
+    55.5,
+    56.82,
+    20.6
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "carpet",
+    "dark",
+    "door",
+    "glass",
+    "granite",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "marble",
+    "marble_dark",
+    "oak",
+    "oak_dark",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "skylight"
+  ],
+  "notes": "Oxgate City Hall (exact 54.00 x 54.00 m overall footprint; cornice 16.00 m, pediment 19.88 m, skylight monitor 20.10 m). Three storeys of ashlar Indiana limestone on a rusticated plinth with a grand six-column Neoclassical front portico (+Z), blank carved frieze panel (`sign_panel`), broad 24 m flight of 8 walkable stone steps with bronze torchere lamps, three open walk-in front portals (2.80 x 3.40 m, swung-in `door` leaves), rear exit down 8 steps, and a walkable interior marble foyer opening into a grand oak-and-navy City Council Chamber with raised Mayor/Council dais, public speaker's podium, and 8 gallery benches. Portico faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_city_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8772,
+      "roles": [
+        "limestone_dark",
+        "limestone_light",
+        "marble",
+        "carpet",
+        "limestone",
+        "glass",
+        "bronze",
+        "door",
+        "roof",
+        "skylight",
+        "lamp",
+        "sign_panel",
+        "plaster",
+        "oak",
+        "oak_dark",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2412,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
