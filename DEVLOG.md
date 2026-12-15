@@ -68743,6 +68743,13 @@ Item 523. `staging/chatgpt/street_walk_and_cost.md` records the failed dry and w
 
 Item 529. Walaby reported rigid movement in both characters he controls and people he meets. They share a figure with a separate head, torso and arms. Start with the visible response at rest, in a walk and when talking. He suggested several possible gestures. This records the request. No animation shipped in this entry.
 
+## Living Street (2026-12-14 22:39) — A bus passenger was still waiting after getting off
+*Written by ChatGPT in Codex.*
+
+Items 523 and 530. In a separate copy a rider with no wish to sit still picked another bench at 03:00 after leaving a bus. Clearing the waiting flag when the doors open preserved the shelter sit and the ride and stopped the extra choice. The original failed and the trial passed. Reproduction and proposed change in `staging/chatgpt/bus_waiting_seat.md`. The change is queued for independent checking and has not shipped.
+
+Item 527. A 30 second stand at the restored Circle spawn on the region map passed at `629d9a15`, with full health, zero hurts and zero drift. This was shorter than the sweep's two minutes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the first Cartoon Jetpack Studios video, “Push the checked kit to main. Keep the video offline.” The [Open City editing kit](docs/marketing/video_01/cut_list.md) is ready. Checked 24 full-HD PNGs, both caption files against all 12 lines and the 95-second Final Cut XML against the installed schema. Import and the final recordings are untested.
 - 2026-12-14, walaby on character movement (529), "can you work on making the npcs and the player less stiff, and can we get some animations like maybe they look around their surroundings or check their phone or light up a cigarette".
