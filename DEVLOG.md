@@ -68790,7 +68790,13 @@ Item 531. Walaby specified the new controls, asked for numerical details and lif
 
 **Backlog.** The guest logged a transform error at `core/radio.gd:535` after reporting its card results. Check the outside car radio when a guest leaves. This change leaves radio code alone. The other locked work stays parked.
 
+## Street playtests (2026-12-14 23:10) — Residents make their own choices
+*Written by ChatGPT in Codex.*
+
+Walaby clarified what he meant on 5 December by the feel of the people in RimWorld. Each resident makes their own choices. Added that question to the street playtest in item 520. The existing [people design](docs/people.md) gives residents things they want to do and keeps work off the unseen population. How a person weighs competing wants is still open. This note changes no game code and opens no new work under the stage lock.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on how residents choose (520), "so the whole thing was to have npcs like in rimworld, where they make their own choices.  does that work with what youre talking about here?"
 - 2026-12-14, walaby on the person card (531), "pressing I should bring up a panel that shows me NPC data.  it should show me whoever im looking at.  then maybe holding I locks the panel on that person, and pressing it again closes it.  but otherwise when it is toggled into view it should show me whoever my crosshair is on". On the details, "Show detailed numbers such as health as well". On the stage lock, "Yes, lift the lock for 531 and push the tested HUD to main".
 - 2026-12-14, walaby on the person card (531), "can we also rework the hud a bit, right now I have to press I to get stats on someone and its minimal and it doesnt change to a different npc when you move on."
 - 2026-12-14, walaby on the stage lock for the tested player and pedestrian animation pass, "Yes, lift the lock for 529 only and push the tested animations to main".
