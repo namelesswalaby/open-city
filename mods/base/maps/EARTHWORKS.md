@@ -29,6 +29,7 @@ game reads is missing here, or a row names a key nothing reads.
 | `name` | text | "earthwork N" | what logs and checks call it |
 | `face` | metres | 3.0 (at least 0.1) | how far a level's edge takes to go from the land to its own height |
 | `bare` | true/false | false | rule 6 above |
+| `kind` | "pit" or "works" | "pit" | read only by `tools/check_earth.py`: "works" marks an earthwork beside a structure (Damhead's dam outlet and rowing bank), not a pit: its levels may lie side by side instead of nesting (E1), its own `ways` may cross it (E2), and E3 judges only where a level meets open land |
 | `color` | colour | "" (none) | the ground's colour of a square whose middle is inside the first line |
 | `face_color` | colour | "" | for where the ground is steeper than 50 degrees (read and kept; not drawn yet) |
 | `levels` | list of records | [] | in the order written |

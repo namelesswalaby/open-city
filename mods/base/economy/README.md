@@ -65,7 +65,10 @@ The trade names are those of `hours/shops.json`, which says when each opens and 
 | `dropped.settle` | seconds | 1.0 | how long it lies before it can be picked up |
 | `dropped.size` | metres [x, y, z] | [0.32, 0.08, 0.2] | the bundle's size |
 | `dropped.colour` | colour | "#3f8f46" | the bundle's colour |
-| `words` | record | {} | the line on the player's screen: `died` and `busted` ({lost}, {account}), `picked` ({amount}) |
+| `words` | record | {} | the line on the player's screen, one for each of the three below |
+| `words.died` | text | "" (nothing said) | on dying with cash: `{lost}` is what was dropped, `{account}` what the bank still holds |
+| `words.busted` | text | "" (nothing said) | on an arrest: `{lost}` is what the police took, `{account}` what the bank still holds |
+| `words.picked` | text | "" (nothing said) | on picking up dropped cash: `{amount}` |
 | `vans` | list | [] | the armoured vans, one record each |
 | `id` | text | "" | a van's name |
 | `stops` | list of trades | [] | the trades whose tills it collects on its round |

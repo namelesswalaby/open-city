@@ -68623,6 +68623,18 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 Item 521 records the distinction between a settled decision and a working idea. The earlier note on capital crimes and today's clarification both give exile as the reason the region has no prison. The cause of the change outside remains open. No changes to the game, the town plans or the build queue.
 
+## Iteration 697 (2026-12-14 21:24): mod_docs: the ambience, economy and earthworks tables keep up with the code (red `mod_docs`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** Docs and one reader list, no game code. The sweep's red was one fault, in `mods/base/ambience/README.md`: `core/place_sound.gd` reads `offsets` and `falloff_m` and the table did not list them (82a7bdb8). Two more of the same check had appeared since from newer work (Iterations 682 and 683), so all three were mended: (1) ambience: rows `offsets` (a block's list of [east, south] spots, each a sound source, the nearest the one the distances are measured from) and `falloff_m` (past `full_within` the level is also divided by 1 + the distance past it / this), written from `place_sound.gd`'s code rather than ChatGPT's guessed wording (`staging/chatgpt/red_mod_docs.md`). (2) economy (`mods/base/economy/README.md`, `tools/mod_docs.py`): Iteration 682's `core/purse_loss.gd` reads bank.json's `dropped` and `words`, but the check's reader list for economy did not include it, so the README's `dropped.*` and `words` rows looked unread and `died`, `busted` looked missing. `core/purse_loss.gd` is now a reader, and `words` has rows `words.died`, `words.busted`, `words.picked` (what `{lost}`, `{account}` and `{amount}` are, from the code). (3) earthworks (`mods/base/maps/EARTHWORKS.md`): row `kind` ("pit" default, or "works": Iteration 683's earthwork beside a structure, read by `tools/check_earth.py`), summarising rules E1 to E3 as that file's docstring states them.
+
+**Verified.** Before: `python3 tools/mod_docs.py` FAIL (4): economy D1 and D2, ambience D1, earthworks D1. After: PASS, all 13 docs ok. It can still fail: `--break=row` FAIL (1) and `--break=ghost` FAIL (2). A Python and docs change only, so no load check was owed.
+
+**Not verified.** The wording of the new rows against a modder's reading: they follow the code and the check's own docstring, not a played case. The `words.*` defaults say "nothing said" because `purse_loss.gd` returns an empty string for a missing key; whether a missing line should instead fall back to a default sentence is a design choice left as it was.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
 - 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.

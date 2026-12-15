@@ -20,6 +20,8 @@ if a key the game reads is missing here, or a row names a key nothing reads.
 | `gain_db` | dB | -6.0 | the level at full |
 | `full_within` | metres | 30 | at full level within this of the nearest spot ... |
 | `reach` | metres | 90 | ... fading to silence here, stopped beyond; 0 silences the place |
+| `offsets` | block id to a list of [east, south] metres | {} (one spot at the square's middle) | for `at.blocks`: where in the square the sound comes from, one spot for each pair, so a big block can sound from its door and its yard; the nearest spot is the one `full_within` and `reach` are measured from (`core/place_sound.gd`) |
+| `falloff_m` | metres | 0 (none) | beyond `full_within`, the level is also divided by 1 + (the distance past it) / this: 6 dB down at this far past full, 12 dB down at three times as far; 0 leaves only the fade to `reach` |
 | `where` | "above" or "under" | "above" | heard only above the land (silent in a tunnel), or only under it |
 | `ease_s` | seconds | 0.5 | how long a change of level takes |
 
