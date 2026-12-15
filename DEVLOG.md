@@ -69263,6 +69263,29 @@ Item 515: `BUILT` raised to 19 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 328 (2026-12-15 00:04): The flats' block 20 of 20, on Furnace Street
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 20 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_furnace_1.tscn`, written by the script: 14 kit houses, 7 garages and 9 outbuildings in all on its alley, 2 empty lots, a walk from every porch and an apron at every garage (22 rectangles of the 40 a block may have).
+- Its cell in the map, square [-79, 99]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the last of the twenty, east of block 19 across First Street at the flats' south-east corner, houses on both rows, its alley down the middle; the whole grid of house blocks stands from Viaduct Street to the south edge, the gaps beside Water Street left for the parks, the school and the grocery (item 517); nothing stands in a street.
+
+**Item 515 is done**: `BUILT` is 20; the twenty house blocks of the flats stand (Windows 302, 305, 310 to 314, 316 to 328), 274 houses in all, each block's own checks passing and each looked at in a picture. The four that are not houses wait for item 517. The two churches' missing walks are item 546.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
