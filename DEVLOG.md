@@ -69813,6 +69813,29 @@ Item 517's third block (walaby: "yeah go ahead"): the drawing's "flats' park and
 
 **Next.** Revised drawings of The Branches for review.
 
+## Windows 348 (2026-12-15 07:51): The flats' small park south of Bottom Road, its bandstand
+
+*Written by Claude, on the PC.*
+
+Item 517's fourth block (walaby: "yeah go ahead"): the drawing's "smaller one south of Bottom Road", the whole block between Soda and Potash Streets at Water Street. Why a bandstand: the glassworks' band plays there on a Sunday, as a company town's band did; the flats' other park has the ballfield and the shelter.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: the block (0, 9650) added (`BUILT` 24). Gemini's `kit_bandstand` (8 m across, a stone drum, its steps to Soda Street) in the middle of a square, and a 2.5 m path in from each of the four pavements to its drum.
+- The check, for it: four paths, each from its pavement to the drum. With one taken away it fails (`3 of 4 paths`, `OXGATE_FLATS: FAIL`).
+- `mods/base/blocks/oxgate_flats_soda_0.tscn` written by it; `region.json` rebuilt, its cell at [-80, 97] the one line changed. The other 23 blocks unchanged.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Two pictures, looked at (`pictures/windows348/`): from above, the square, its four paths and the bandstand, the church across Soda Street; from Soda Street's pavement, the path to the bandstand's steps.
+
+**Not verified, and what it leaves out**
+
+- No benches round it; nobody plays there: nothing in the game puts on a concert.
+- With this, the flats' four blocks that are not houses all stand. Left of item 517: the lots east of Second Street that the railroad cuts, which need a design.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on checking interactions, “part of the test should be seeing how it works with the other sytem”.
 - 2026-12-15, walaby redirecting the main chat (544), “how about instead you work on the branches” and “Show me the revised dam design before any build”.

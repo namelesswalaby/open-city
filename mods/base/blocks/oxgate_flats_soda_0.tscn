@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand.glb" id="kit_bandstand"]
+
+[node name="oxgate_flats_soda_0" type="Node3D"]
+script = ExtResource("block")
+title = "Soda Street at Water Street, the flats, Oxgate"
+ground_color = Color(0.36, 0.4, 0.26, 1)
+street_fill = 0.3
+metadata/_about = "One block of Oxgate's river flats (docs/towns/oxgate.md, detail drawing 3): kit shotgun houses and cottages on eight 9.75 m lots a row, porches to the street, an alley down the middle with garages and sheds on it, a corner tavern. Written by tools/make_oxgate_flats.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Bandstand" parent="Buildings" instance=ExtResource("kit_bandstand")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, 0.0)
+metadata/pad = "bandstand"
+metadata/height = 8.3
+
+[node name="Paving" type="Node3D" parent="."]
+
+[node name="PathN" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -21.8)
+script = ExtResource("paint")
+size = Vector2(2.5, 34.4)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="PathS" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 21.8)
+script = ExtResource("paint")
+size = Vector2(2.5, 34.4)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="PathW" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(34.4, 2.5)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="PathE" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(34.4, 2.5)
+color = Color(0.72, 0.7, 0.66, 1)
