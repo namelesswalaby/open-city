@@ -1516,7 +1516,9 @@ MEGA = {
                       {"name": "megacorp_mrmc", "title": "MRMC", "at": (-6920.0, 150.0), "block": "base:mrmc_station"}]},
         {"name": "megacorp_wendwater", "title": "Megacorp: Tower to Wendwater Laboratories",
          "corners": [(-369.0, -340.0), (-369.0, -1600.0), (-750.0, -7800.0), (-750.0, -8340.0)],
-         "stations": [{"name": "megacorp_tower_north", "title": "Megacorp Tower", "at": (-369.0, -470.0), "block": "base:megacorp_tower_station"},
+         "stations": [{"name": "megacorp_tower_north", "title": "Megacorp Tower", "at": (-369.0, -478.0), "block": "base:megacorp_tower_station"},
+                      # z -478, not -470 (item 540): at -470 the south stair ran 7 m into the street on the square's edge (station_lanes) and
+                      # its side wall stood on that junction's corner (junctionsolid); 8 m north its mouth ends on the pavement.
                       {"name": "megacorp_wendwater", "title": "Wendwater Labs", "at": (-750.0, -8180.0), "block": "base:wendwater_station"}]},
     ],
 }

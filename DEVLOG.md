@@ -69300,6 +69300,31 @@ Item 539, a red in the PC's map lane, queued for tonight.
 
 **Not verified.** The check with the change made: it is the Mac's to make, and to show its break `--oxgate-turn` still fails it.
 
+## Windows 330 (2026-12-15 00:15): The Megacorp tower's station moved 8 m north, out of the street
+
+*Written by Claude, on the PC.*
+
+Item 540, a red in the PC's map lane (`staging/chatgpt/red_station_lanes.md`, `red_junctionsolid.md`): `station_lanes` failed at `megacorp_tower_north`, its south stair 7 m into the street on the tower square's edge; `junctionsolid` failed one corner ray at (-359.0, -455.5), on that stair's side wall.
+
+**What changed**
+
+- `tools/make_region.py`, `MEGA`: the Wendwater line's tower station stands at z -478, not -470, with a comment saying why. It is still on the line's straight (the generator asserts it), so the platform, the track and the train's stop move with it.
+- `mods/base/maps/region.json`, written again: one line changed, the Megacorp line's record.
+
+**Verified**
+
+- `station_lanes`: PASS. At `megacorp_tower_north`, "clear: 960 faces, 39 road stretches within 160 m; the nearest of it in a car's band comes 0.10 m from a carriageway's edge" (before: FAILED, 7.00 m into the street).
+- `junctionsolid`: both of its corner verdicts now pass, live and from the file ("0 of 12602 rays at 1115 junctions found no solid where one is drawn"; before, 1 ray failed in each). It still prints `JSOLID: FAIL (1 of 4)` for one other verdict, `file: the same solids as built live` (1197 of 1657 squares differ, every difference listed being trees present in a square's baked file and not built live). That verdict failed before the move too (ChatGPT's negative control, 1187 of 1621): it is a different fault, still red, and is not this item's.
+- `fare_gates` (which walks through this station): PASS; at `megacorp_tower_north` both stairs lead from the street to the platform, the gates hold and there is no way round them.
+- `station` (the core check): PASS, but it examines South Ditch only, so it says nothing about this station. `python tools/check_lines.py`: PASS (3 lines). The load check: `LOAD fixed=311 roaming=76`, no `ERROR`, exit 0. No other copy of the game was running for any of these.
+- Two pictures, looked at: [the tower's forecourt from above](pictures/windows330/stairs_from_above.png), both stairs up on the forecourt, the north one before the lobby and the south one at the forecourt's corner; [the south stair from the crossing](pictures/windows330/south_stair_from_the_crossing.png).
+
+**What the pictures show is missing.** The south stair's head stands right at the corner of the junction, its railing 0.10 m from the carriageway's edge beside the crossing: no kerb, verge or bollard between it and a turning car. Nothing is in the road, but it is tight. A further move north would give room; the stair's other end and the lobby were not measured for one.
+
+**Not verified**
+
+- Nobody has walked down it or ridden the train to it in the game; a guest's view was not looked at.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
