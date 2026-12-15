@@ -1,9 +1,9 @@
-Written 2026-12-15 06:18 by `tools/manage.py` from `origin/main` (0da3c35), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 06:29 by `tools/manage.py` from `origin/main` (2214a81), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 06:18
-- **Mac idle 369 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
+ROUNDS: 3 at 2026-12-15 06:29
+- **Mac idle 380 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
 - **2 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, boatdam, contributing ...) · since Windows 334 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -66,12 +66,12 @@ ROUNDS: 3 at 2026-12-15 06:18
 
 - **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · (red) `walkabout` in dry weather and rain — Mark. Read `staging/chatgpt/red_walkabout.md`, ... · since 23:18 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4407 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7912 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4418 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7923 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 369 min** · idle since 00:08 (its last session ended)
+- **Mac**: **idle 380 min** · idle since 00:08 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (alongside) (red) `walkabout` in dry weather and rain — Mark. Re · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep · [sonnet medium] (alongside) (red) `twocopy`, one leftover officer — Mark. Use `s
 
@@ -87,7 +87,7 @@ ROUNDS: 3 at 2026-12-15 06:18
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 369 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
+- Settled by no one in 2 h (the Rounds): **Mac idle 380 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
 
 ## Needs Claudia
 
@@ -101,7 +101,7 @@ ROUNDS: 3 at 2026-12-15 06:18
 - The sweep: `howto` went red at Windows 334 (e0b6c4b), failing twice; it last passed at 1f4c58d, so the cause is in 1f4c58d..e0b6c4b. 0 lines match ^HOWTO: PASS, 1 wanted; HOWTO: FAIL (1)
 - The sweep: `padplay` went red at Windows 334 (e0b6c4b), failing twice; it last passed at 1f4c58d, so the cause is in 1f4c58d..e0b6c4b. 0 lines match ^PADPLAY: PASS, 1 wanted; PADPLAY: FAIL (9 steps, 30 verdicts, 1 failed, 116 s)
 - The sweep: `trains` went red at Windows 334 (e0b6c4b), failing twice; it last passed at 1f4c58d, so the cause is in 1f4c58d..e0b6c4b. 0 lines match ^TRAINS: PASS, 1 wanted; TRAINS: FAIL (board)
-- Reds and their age (31; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `twocopy` 5 days, `goreplaces` 4 days, `ahead` 3 days, `sound_files` 3 days, `contributing` 3 days, `tighten` 3 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 19 h, `homes_selftest` 19 h, `homes_walk` 19 h, `keptback_stale` 19 h, `walknet_region` 19 h, `walkabout` 10 h, `oxgate` 7 h, `flybys` 4 h, `kerbstep_plot` 4 h, `quarry_station` 4 h, `together_guest` 4 h, `trylist` 4 h, `boatdam` 1 h, `howto` 1 h, `padplay` 1 h, `trains` 1 h
+- Reds and their age (31; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `twocopy` 5 days, `goreplaces` 4 days, `ahead` 3 days, `sound_files` 3 days, `contributing` 3 days, `tighten` 3 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 19 h, `homes_selftest` 19 h, `homes_walk` 19 h, `keptback_stale` 19 h, `walknet_region` 19 h, `walkabout` 10 h, `oxgate` 7 h, `flybys` 4 h, `kerbstep_plot` 4 h, `quarry_station` 4 h, `together_guest` 4 h, `trylist` 4 h, `boatdam` 2 h, `howto` 2 h, `padplay` 2 h, `trains` 2 h
 
 ## In hand
 
@@ -193,20 +193,20 @@ ROUNDS: 3 at 2026-12-15 06:18
 
 - Weekly, all models: about 44.0% used (last reading 2026-12-15 00:08); today's share 11.5% (5.0 days to the reset, 0% kept back), spent 1.0% ($0.10); rate 1.250% a dollar, measured from 22 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 20.2% (5.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 44.0% of the week spent at 32.9% of it gone; at this pace the week ends at 74%.
-- Pace, Fable: 0.0% of the week spent at 32.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 44.0% of the week spent at 33.0% of it gone; at this pace the week ends at 73%.
+- Pace, Fable: 0.0% of the week spent at 33.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 00:08", "rate": 1.2498, "share": 11.5, "source": "measured from 22 readings", "spent": 1.0, "start_week": 29.54, "usd_today": 0.1, "week": 44.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:08)
+## Process (today since 00:00, measured to the newest commit, 06:18)
 
-- **Mac**: 369 min idle with an item it may take in the queue, of 369 min watched (longest 369 min, from 00:00); 369 min idle in all
+- **Mac**: 379 min idle with an item it may take in the queue, of 379 min watched (longest 379 min, from 00:00); 379 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 371 min unclaimed, **369 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 371 min unclaimed, **346 min of them next for a free slot**
+- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 382 min unclaimed, **379 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 382 min unclaimed, **356 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
