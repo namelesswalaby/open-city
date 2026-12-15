@@ -120,6 +120,12 @@ def said_texts():
                     data = load(p)
                 except (ValueError, OSError):
                     continue
+                if "/radio/" in rel and rel.endswith("/station.json") and isinstance(data, dict):
+                    # A track's title is a song's name ("Dry Ground", "Coffee Shop"), not something said about
+                    # a place in the world: only the title of a record that names an audio file is left out.
+                    for track in data.get("tracks", []):
+                        if isinstance(track, dict) and "file" in track:
+                            track.pop("title", None)
                 if "/radio/" in rel:     # the station's own notes: "about" is for modders
                     data = {k: v for k, v in data.items() if k not in ("about",)} if isinstance(data, dict) else data
                 texts = []

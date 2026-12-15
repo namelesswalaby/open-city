@@ -68573,6 +68573,18 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 **Backlog.** Unchanged.
 
+## Iteration 694 (2026-12-14 20:59): places stops reading a radio track's song title as a place said aloud (red `places`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/check_places.py`: when it collects what the game says about places, a track's `title` in a radio `station.json` is left out when the record also names an audio `file` (a song's name is not a sentence about the world). 'Dry Ground' (riff_machine) and 'Coffee Shop' (steel_and_dust) are song titles added by 9b3e4c35 and a7783a31, and the check read each as a place the map lacks. Adverts, announcements and everything else in a station file are still read. This is ChatGPT's narrower version (`staging/chatgpt/red_places.md`, proved by its trial).
+
+**Verified.** Before: `python3 tools/check_places.py` FAIL (2): both titles. After: PASS (42 places named in 3559 pieces of what is said, 420 known names). It can still fail: `--break` (an injected radio advert naming Halloway's Pawn and Gristle Street) still gives FAIL (2) (the check's own made fault), so prose about a missing place in a station file is still caught. A Python change only, so no load check was owed.
+
+**Not verified.** A song title that is also a real place is not looked at (none today); a station that puts its song names under another key than `tracks` would be read as before, which is the safe side. One run each.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
