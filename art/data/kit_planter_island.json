@@ -1,0 +1,54 @@
+{
+  "model": "kit_planter_island",
+  "file": "mods/base/models/kit_planter_island.glb",
+  "bytes": 13896,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.13,
+  "triangles": 204,
+  "size_m": [
+    5.4,
+    10.8,
+    0.3
+  ],
+  "roles": [
+    "concrete",
+    "concrete_top",
+    "mulch",
+    "soil"
+  ],
+  "notes": "Parking Lot Kit: Kerbed Planter Island (`kit_planter_island`, exact 5.40 x 10.80 m, 0.15 m high precast concrete kerb extending to -0.15 m). Bark mulch bed inside with an unobstructed 2.40 x 2.60 m open tree pit at (0, 0) for a game-planted tree. Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_planter_island",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "concrete",
+        "mulch",
+        "soil"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
