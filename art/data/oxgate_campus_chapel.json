@@ -1,0 +1,80 @@
+{
+  "model": "oxgate_campus_chapel",
+  "file": "mods/base/models/oxgate_campus_chapel.glb",
+  "bytes": 284496,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 5052,
+  "size_m": [
+    36.12,
+    55.96,
+    32.35
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "bronze",
+    "carpet",
+    "copper",
+    "dark",
+    "door",
+    "lamp_warm",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "oak_floor",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "stained_amber",
+    "stained_blue"
+  ],
+  "notes": "Oxgate University Campus Chapel (`oxgate_campus_chapel`, exact 36.00 x 55.00 m `chapel` footprint from `tools/plan_oxgate_university.py`; two-storey sanctuary eave 10.60 m, steep slate gable roof 17.60 m, South bell tower & verdigris-copper spire 31.80 m). Collegiate red brick & Indiana limestone buttresses, stained-glass lancets, and blank carved `sign_panel` tablet (6.80 x 0.72 m) over the recessed South portal. Walk-aligned open entrances with recessed internal steps: open 3.00 x 3.20 m South (University Ave), open 2.00 x 2.45 m East (Seventh walk), and open 2.20 x 2.50 m North (Quad). Walkable oak sanctuary interior features a 3.80 m crimson-carpeted centre aisle between 18 carved oak pews, a clear cross-aisle from the East walk door, and a 3-step limestone chancel with oak altar, pulpit, and flanking brass-pipe organ cases. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_campus_chapel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3360,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "oak_floor",
+        "carpet",
+        "brick",
+        "door",
+        "stained_blue",
+        "stained_amber",
+        "bronze",
+        "sign_panel",
+        "slate",
+        "dark",
+        "copper",
+        "brass",
+        "oak",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1692,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
