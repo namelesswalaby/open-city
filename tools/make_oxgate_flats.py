@@ -26,6 +26,8 @@ ALLEY = 6.2                 # the alley down the middle, east to west
 # A kit model: (its file, half its depth from its middle to its front, how tall its far stand-in is).
 SHOTGUN = ("kit_shotgun_house", 8.15, 6.7)
 COTTAGE = ("kit_gable_cottage", 7.7, 8.6)
+STEPS = {"kit_shotgun_house": 0.95, "kit_gable_cottage": 1.60}      # how far east of a house's middle its front steps are (the kit's DOOR_X)
+WALK, APRON = (1.2, "Color(0.72, 0.7, 0.66, 1)"), (3.2, 1.6)         # a front walk's width and its concrete; a garage apron, across and deep
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
 SHED = ("kit_shed", 2.35, 3.7)
@@ -74,6 +76,23 @@ def plan(name):
     return pieces, empty
 
 
+def paving(name):
+    """The concrete on the ground (walaby, 2026-12-14: "concrete or paving stones between the steps and the sidewalks and
+    the alley and the garages"): a walk from each house's front steps to the pavement, an apron from each garage's
+    door to the alley. [(node, x, z, across, along)], each a rectangle square to the block."""
+    out = []
+    for node, model, x, z, face, pad, walk in plan(name)[0]:
+        sgn = 1 if z > 0 else -1
+        if model[0] in STEPS:                               # from the porch's front to the lot's edge, where the pavement begins
+            door = STEPS[model[0]] * (1 if face is FACE_S else -1)
+            front = LOT - SETBACK
+            out.append(("Walk" + node[5:], x + door, sgn * (front + LOT) / 2, WALK[0], LOT - front))
+        elif model is GARAGE:                               # from the garage's door to the alley's edge, and a little onto it
+            edge = ALLEY / 2 + 1.0
+            out.append(("Apron" + node[6:], x, sgn * (edge + ALLEY / 2 - 0.6) / 2, APRON[0], edge - ALLEY / 2 + 0.6))
+    return out
+
+
 def write(name):
     b = BLOCKS[name]
     pieces, empty = plan(name)
@@ -96,6 +115,10 @@ def write(name):
         if walk:
             out.append('metadata/walk_in = true')
         out.append('')
+    out += ['[node name="Paving" type="Node3D" parent="."]', '']
+    for node, x, z, across, along in paving(name):
+        out += ['[node name="%s" type="Node3D" parent="Paving"]' % node, 'transform = ' + FACE_S % (round(x, 2), round(z, 2)),
+                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(across, 2), round(along, 2)), 'color = %s' % WALK[1], '']
     path = os.path.join(OUT, name + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("OXGATE_FLATS: wrote %s (%d pieces: %d houses, %d outbuildings; %d empty lots)"
@@ -124,7 +147,18 @@ def check():
         alley = [r[0] for r in rects if r[2] < ALLEY / 2 - 0.01 and r[4] > -ALLEY / 2 + 0.01]
         front = [r[0] for r in rects if r[5] and LOT - max(abs(r[2]), abs(r[4])) > SETBACK + 0.6]
         houses = sum(1 for r in rects if r[5])
-        good = not out and not hit and not alley and not front and houses >= 10
+        pave = paving(name)
+        walks = [q for q in pave if q[0].startswith("Walk")]
+        aprons = [q for q in pave if q[0].startswith("Apron")]
+        # a walk reaches from the house's front to the lot's edge; an apron from the garage's door to the alley
+        short = [q[0] for q in walks if abs(abs(q[2]) + q[4] / 2 - LOT) > 0.01 or abs(abs(q[2]) - q[4] / 2 - (LOT - SETBACK)) > 0.01]
+        short += [q[0] for q in aprons if abs(q[2]) - q[4] / 2 > ALLEY / 2 or abs(abs(q[2]) + q[4] / 2 - (ALLEY / 2 + 1.0)) > 0.01]
+        want_w = sum(1 for q in pieces if q[1][0] in STEPS)
+        want_a = sum(1 for q in pieces if q[1] is GARAGE)
+        paved = len(walks) == want_w and len(aprons) == want_a and not short and len(pave) + 1 <= 40      # the game draws 40 rectangles a block at most
+        print("  %s: %d front walks for %d houses, %d aprons for %d garages, %d rectangles of 40; not reaching %s"
+              % (name, len(walks), want_w, len(aprons), want_a, len(pave) + 1, short or "none"))
+        good = not out and not hit and not alley and not front and houses >= 10 and paved
         ok = ok and good
         print("  %s: %d houses and a tavern, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
               % (name, houses - 1, len(rects) - houses, len(empty), out or "none", hit or "none", alley or "none", front or "none"))

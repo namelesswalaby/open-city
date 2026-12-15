@@ -154,3 +154,107 @@ metadata/walk_in = true
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.98, 0, 6.45)
 metadata/pad = "back_s7"
 metadata/height = 3.7
+
+[node name="Paving" type="Node3D" parent="."]
+
+[node name="WalkN3" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkN4" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.47, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ApronN4" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.27, 0, -3.3)
+script = ExtResource("paint")
+size = Vector2(3.2, 1.6)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkN6" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.68, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ApronN6" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.23, 0, -3.3)
+script = ExtResource("paint")
+size = Vector2(3.2, 1.6)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkN7" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.43, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkN8" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.52, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS1" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.52, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ApronS1" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.52, 0, 3.3)
+script = ExtResource("paint")
+size = Vector2(3.2, 1.6)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS2" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.43, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS3" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.68, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ApronS3" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.03, 0, 3.3)
+script = ExtResource("paint")
+size = Vector2(3.2, 1.6)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS4" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS5" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.47, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS6" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.57, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ApronS6" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.23, 0, 3.3)
+script = ExtResource("paint")
+size = Vector2(3.2, 1.6)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="WalkS7" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.32, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(1.2, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)

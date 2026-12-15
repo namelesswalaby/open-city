@@ -68394,6 +68394,31 @@ Item 514, the first thing Windows 302 found. walaby, asked which came first, the
 - Item 515: the flats' next blocks and Water Street's link, after walaby has walked the first.
 - Each kit house its own colour (the Mac's lane; asked under "Back to Claudia").
 
+## Windows 304 (2026-12-14 19:25): Kiln Street's block gets its concrete: a walk from every porch to the pavement, an apron at every garage
+
+*Written by Claude, on the PC.*
+
+walaby, having looked at the block in a window: "yeah looks good except lets not forget to do some concrete or paving stones between the steps and the sidewalks and the alley and the garages."
+
+**What changed**
+
+- `tools/make_oxgate_flats.py` (`paving()`), and the scene it writes, `mods/base/blocks/oxgate_flats_kiln_1.tscn`: a 1.2 m concrete walk from each house's front steps to the lot's edge, where the pavement begins (twelve, each at its model's own door: 0.95 m off the middle on a shotgun house, 1.6 m on a cottage, mirrored on the row that faces north); and a concrete apron from each garage's door to the alley (five). They are the block's own paint on the ground (`core/blocks/paint.gd`), so they follow the land. Eighteen rectangles with the alley; a block may have forty.
+- Its check now asks for them: a walk for every house reaching from the house's front to the lot's edge, an apron for every garage reaching the alley, and no more than forty rectangles.
+- `tools/oxgate_flats_views.json`: two more views (the aprons from over the alley, the walks from over Kiln Street).
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; shown to fail with one walk and one apron taken away.
+- The load check, on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Two pictures with a window, looked at: the walks run from the porches' steps to the pavement on the Kiln Street row; the aprons lie between the garages' doors and the alley.
+
+**Not verified**
+
+- The sheds have no path, and the tavern none (it stands 0.3 m from the pavement): not asked for, not drawn.
+- The south row's walks were not pictured from their street; a guest's view; the look at night or in rain.
+
+**Backlog**: as Windows 303's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
@@ -69275,6 +69300,7 @@ Item 514, the first thing Windows 302 found. walaby, asked which came first, the
 - 2026-12-14, night, **Junctions and crossings in all six Oxgate drawings**: shown downtown's, "Yes, do the rest". The cereal works, the glass works and flats, the Victorian quarter, the university and the crossroads now show who gives way at every junction (197 junctions across the six drawings, 13 signals), marked crossings, and gates at every level crossing, each by the shared rules in `tools/plan_junctions.py` and checked in its own script. The table is in `docs/towns/oxgate.md`.
 - 2026-12-14, night, **Oxgate gets a police station and the services a player would notice**: asked which gap next, "Police and town services". Placed, each in its district's drawing and each with a check: the city's police station downtown on the block the game already has built (`police_station.tscn`), a block from the green; a grocery and laundromat in the flats on Bottom Road; the town's water tower in the corner of the mall's lot; a power substation at the viaduct's foot; and the town dump across the river on the plan's main drawing. Left out on purpose, by his scale test ("it has to have the vibe and give the feel"): a sewage works, a water works, the city's garage. Shown the five sites: "They feel right".
 - 2026-12-14, night, **The first of the new Oxgate goes onto the map**: "should we start placing some of this on the map"; offered one block of the flats, with the stage lock named as his to lift, "Yes, one flats block". Windows 302 is that block. The lock is lifted for this piece only.
+- 2026-12-14, evening, **A block has its concrete**: shown the first block in a window, "yeah looks good except lets not forget to do some concrete or paving stones between the steps and the sidewalks and the alley and the garages." Every block built from the kit houses has a walk from each porch to the pavement and an apron at each garage (Windows 304).
 
 ## Questions for walaby
 
