@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_bank_tower",
+  "file": "mods/base/models/oxgate_bank_tower.glb",
+  "bytes": 766308,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.12,
+  "triangles": 13990,
+  "size_m": [
+    24.56,
+    35.56,
+    48.7
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "dark",
+    "door",
+    "glass",
+    "granite",
+    "lantern",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "mahogany",
+    "marble",
+    "marble_green",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "spandrel",
+    "steel"
+  ],
+  "notes": "Oxgate First National Bank Tower (24.00 x 35.00 m footprint, ten storeys, 48.20 m to finial spire \u2014 tallest building downtown). Classic 1920s Midwest Art Deco / Chicago-School Indiana limestone skyscraper with polished granite plinth, double-height banking-hall base, six-storey vertical-pier office shaft with dark bronze spandrels, stepped 9th/10th-floor crown setbacks, illuminated amber-glass rooftop lantern, and bronze spire. Open walk-in Main Street bronze portal (3.20 x 3.40 m, swung-in `door` leaves) opening into a walkable double-height marble banking hall with brass-grilled teller counters, check desk, rear steel vault door, and shut bronze elevator doors (upper floors closed). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_bank_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12382,
+      "roles": [
+        "granite",
+        "marble",
+        "marble_green",
+        "limestone",
+        "limestone_light",
+        "bronze",
+        "glass",
+        "brass",
+        "door",
+        "sign_panel",
+        "limestone_dark",
+        "steel",
+        "spandrel",
+        "roof",
+        "lantern",
+        "plaster",
+        "mahogany",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1608,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
