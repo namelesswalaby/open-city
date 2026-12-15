@@ -1,8 +1,9 @@
-Written 2026-12-15 18:28 by `tools/manage.py` from `origin/main` (b997d21), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 18:35 by `tools/manage.py` from `origin/main` (6760507), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-15 18:28
+ROUNDS: 3 at 2026-12-15 18:35
+- **Mac idle 616 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
 - **3 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, busside, contributing ...) · since Windows 368 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -49,7 +50,7 @@ ROUNDS: 2 at 2026-12-15 18:28
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
-- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Watch a group pass the 15 m mark. Independent sweep and play verdict pending.
+- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
 - **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.
@@ -64,13 +65,13 @@ ROUNDS: 2 at 2026-12-15 18:28
 
 ## Who is doing what
 
-- **Mac** · Bea · Human figures follow-up · since 18:16
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5137 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8642 minutes: its watcher may be down)**
+- **Mac** · idle, nothing queued for it
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5144 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8649 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: Human figures follow-up
+- **Mac**: **idle 616 min** · idle since 08:18 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `ahead`, one slow loading step — Mark. Use `staging/chatgp · [sonnet medium] (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 33
 
@@ -86,7 +87,7 @@ ROUNDS: 2 at 2026-12-15 18:28
 
 ## Needs walaby
 
-- Nothing.
+- Settled by no one in 2 h (the Rounds): **Mac idle 616 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
 
 ## Needs Claudia
 
@@ -112,10 +113,11 @@ ROUNDS: 2 at 2026-12-15 18:28
 
 ## In hand
 
-- Mac · 554. Human figures follow-up · since 18:16
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:33 · Iteration 711 (2026-12-15 18:33): Keep the human skin through falls and fit the shoulders  · the Mac (builder)
 - 18:26 · Windows 380: two counts put right (seventeen models, two homes end-on) · the PC (builder, nothing to test)
 - 18:26 · Windows 380 (2026-12-15 18:26): Oxgate's east edge: woods, a cul-de-sac half built, a dine · the PC (builder)
 - 18:13 · Iteration 710 (2026-12-15 18:12): Human figures, sitting and distance detail (item 554) · the Mac (builder)
@@ -222,7 +224,6 @@ ROUNDS: 2 at 2026-12-15 18:28
 - 19:25 · Windows 304 (2026-12-14 19:25): Kiln Street's block gets its concrete: a walk from every p · the PC (builder)
 - 19:20 · Windows 303 (2026-12-14 19:20): Oxgate's six drawings redrawn to the game's street, 22 m f · the PC (builder)
 - 19:13 · Windows 302 (2026-12-14 19:13): The first block of the new Oxgate is on the map: Kiln Stre · the PC (builder)
-- 18:34 · Iteration 689 (2026-12-14 18:12): trylist expects the start to be 9.7 km from South Ditch · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -245,18 +246,18 @@ ROUNDS: 2 at 2026-12-15 18:28
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 08:18", "rate": 1.7399, "share": 11.5, "source": "measured from 29 readings", "spent": 3.0, "start_week": 29.35, "usd_today": 1.88, "week": 46.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:26)
+## Process (today since 00:00, measured to the newest commit, 18:33)
 
-- **Mac**: 1043 min idle with an item it may take in the queue, of 1107 min watched (longest 608 min, from 08:19); 1043 min idle in all
+- **Mac**: 1050 min idle with an item it may take in the queue, of 1114 min watched (longest 615 min, from 08:19); 1050 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 26 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 587 min unclaimed, **588 min of them next for a free slot**
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1109 min unclaimed, **569 min of them next for a free slot**
+- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 595 min unclaimed, **595 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1117 min unclaimed, **569 min of them next for a free slot**
 - Mac 512. `arrive` is red (slot 1): queued 23:56, taken 06:59, 422 min unclaimed, **419 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1109 min unclaimed, **397 min of them next for a free slot**
-- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 687 min unclaimed, **57 min of them next for a free slot**
-- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 630 min unclaimed, **42 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1117 min unclaimed, **397 min of them next for a free slot**
+- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 694 min unclaimed, **57 min of them next for a free slot**
+- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 637 min unclaimed, **42 min of them next for a free slot**
 
 Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
@@ -268,7 +269,7 @@ Sessions that ended without a landed entry (5 of 5 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $1.88 over 9 landed Iteration entries: $0.21 each, of which builders and architects $0.17 each
+- The Mac: $1.88 over 10 landed Iteration entries: $0.19 each, of which builders and architects $0.16 each
 - The PC: $0.00 over 60 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
