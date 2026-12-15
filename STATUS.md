@@ -1,9 +1,9 @@
-Written 2026-12-15 00:49 by `tools/manage.py` from `origin/main` (c95b2cf), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 00:54 by `tools/manage.py` from `origin/main` (4db7b4d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 00:49
-- **Mac idle 40 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
+ROUNDS: 3 at 2026-12-15 00:54
+- **Mac idle 45 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **30 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 307 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -66,12 +66,12 @@ ROUNDS: 3 at 2026-12-15 00:49
 
 - **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · (red) `walkabout` in dry weather and rain — Mark. Read `staging/chatgpt/red_walkabout.md`, ... · since 23:18 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4078 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7583 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4083 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7588 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 40 min** · idle since 00:08 (its last session ended)
+- **Mac**: **idle 45 min** · idle since 00:08 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (alongside) (red) `walkabout` in dry weather and rain — Mark. Re · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep · [sonnet medium] (alongside) (red) `twocopy`, one leftover officer — Mark. Use `s
 
@@ -92,7 +92,7 @@ ROUNDS: 3 at 2026-12-15 00:49
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-14 19:13 (6 h): Claude on the PC · The first block of the new Oxgate is on the map (Windows 302: square [-79, 89], `oxgate_flats_kiln_1`, built from Gemini's kit houses under ...
-- waits on Claudia since 2026-12-15 00:06 (42 min): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
+- waits on Claudia since 2026-12-15 00:06 (47 min): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -195,14 +195,14 @@ ROUNDS: 3 at 2026-12-15 00:49
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 00:08", "rate": 1.2498, "share": 11.5, "source": "measured from 22 readings", "spent": 1.0, "start_week": 29.54, "usd_today": 0.1, "week": 44.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:48)
+## Process (today since 00:00, measured to the newest commit, 00:53)
 
-- **Mac**: 49 min idle with an item it may take in the queue, of 49 min watched (longest 49 min, from 00:00); 49 min idle in all
+- **Mac**: 54 min idle with an item it may take in the queue, of 54 min watched (longest 54 min, from 00:00); 54 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 52 min unclaimed, **49 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 52 min unclaimed, **26 min of them next for a free slot**
+- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 56 min unclaimed, **54 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 56 min unclaimed, **31 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
