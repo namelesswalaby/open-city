@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_mall.glb" id="oxgate_mall"]
 
 [node name="oxgate_mall_b2" type="Node3D"]
 script = ExtResource("block")
 title = "Oxgate Mall"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "paint_reach": 50}
+more = {"roads": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0], "kind": "tree", "count": 14, "area": [-49.0, -49.0, 49.0, 49.0], "gap": 8.0, "seed": 248, "clear": []}]}
 metadata/_about = "A square of Oxgate Mall, a superblock of Oxgate's medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
@@ -44,3 +45,9 @@ size = Vector2(89.0, 14.0)
 color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
+
+[node name="Mall" parent="Buildings" instance=ExtResource("oxgate_mall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 45.0)
+metadata/pad = false
+metadata/height = 17.0
+metadata/walk_in = true

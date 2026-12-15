@@ -62,10 +62,14 @@ SUPER = {
                             ("ShopsD", "unit", -6104.0, 7, 7980.0, "n"), ("ShopsE", "unit", -6028.0, 11, 7980.0, "n")],
                   "lots": [("dragpark", (7968.1,), 2)], "drive": False, "green": {"back": 8008.0}},
     "mall": {"cols": (-63, -62, -61, -60), "rows": (81, 82, 83, 84), "title": "Oxgate Mall",
-             "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4)],
+             "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4), ("Mall", "mall", 0, "oxgate_mall", 17.0)],
              "lots": [("mallpark", (8100.0,), 0), ("mallpark", (8100.0,), 1), ("mallpark", (8385.0,), 2),
                       ("mallpark", (), 3), ("mallpark", (), 4), ("mallpark", (), 5)],
-             "drive": False, "paint": "mall"},
+             "drive": False, "paint": "mall",
+             # (green: the two car parks on Court Street begin 14 m back from it and Maple Street's stops 39 m short,
+             # the water tower on the grass there; the strips beside the ring road, west to the highway and east to
+             # Seventeenth, had no bays and are lawn; trees wherever a square's ground is not painted)
+             "green": {"trim": {0: (0, 14, 0, 0), 1: (0, 14, 0, 0), 2: (0, 0, 0, -39)}, "grass": (3, 4, 5), "trees": 14}},
 }
 # The mall (drawing 6, item 10; walaby, 2026-12-15: "Yes, the mall"; asked how to get its building, "Site now, Gemini
 # models it"): its ring road, its two drives in (from the highway's signal along Mall Drive, z 8250, and from Court
@@ -77,7 +81,7 @@ RING, DRIVE_W = 7.3, 14.0
 
 
 def _mall_paint():
-    """The mall's ring road, its two drives with a pavement each side, and the slab where the mall will stand."""
+    """The mall's ring road, its two drives with a pavement each side, and the slab the mall stands on."""
     out = [("MallSlab", (MALL_X0, MALL_Z0, MALL_X1, MALL_Z1), SLAB)]
     x0, z0, x1, z1 = -6300.0, 8170.0, -6020.0, 8320.0       # the ring's middle line
     h = RING / 2
@@ -185,9 +189,12 @@ def plan(sb):
     rnd = random.Random(sb)
     islands, back = greens(sb)
     in_island = lambda x, z: any(a[0] - 0.05 < x < a[2] + 0.05 and a[1] - 0.05 < z < a[3] + 0.05 for a in islands)
+    G = S.get("green", {})
     for lot in S["lots"]:
         lab, rows = lot[0], lot[1]
-        r = lot_rect(lot, back)
+        if len(lot) > 2 and lot[2] in G.get("grass", ()):
+            continue                                        # (a strip with no bays, left as lawn)
+        r = lot_rect(lot, back, G.get("trim"))
         # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
         # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
         paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
@@ -204,9 +211,13 @@ def plan(sb):
     return builds, paint, lines, cars
 
 
-def lot_rect(lot, back):
-    """A car park's rectangle, stopped at its superblock's green line (the grass is on the side the line is nearer)."""
+def lot_rect(lot, back, trim=None):
+    """A car park's rectangle, stopped at its superblock's green line (the grass is on the side the line is nearer),
+    or drawn in by its own trim (x0, z0, x1, z1 added)."""
     r = rect(lot[0], lot[2] if len(lot) > 2 else 0)
+    t = (trim or {}).get(lot[2] if len(lot) > 2 else 0)
+    if t:
+        r = tuple(a + b for a, b in zip(r, t))
     if back is None:
         return r
     return (r[0], r[1], r[2], min(r[3], back)) if back > (r[1] + r[3]) / 2 else (r[0], max(r[1], back), r[2], r[3])
@@ -220,7 +231,9 @@ def greens(sb):
     out = []
     back = S["green"].get("back")
     for lot in S["lots"]:
-        r = lot_rect(lot, back)
+        if len(lot) > 2 and lot[2] in S["green"].get("grass", ()):
+            continue
+        r = lot_rect(lot, back, S["green"].get("trim"))
         for zc in (((r[1] + r[3]) / 2,) if lot[1] is None else lot[1]) if S["green"].get("islands", True) else ():
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
@@ -245,6 +258,9 @@ def scatter(sb, i, j):
         if square_of(cx, cz) == (i, j):
             out.append(dict(ISLAND_TREES, kind="tree", count=1, area=[round(cx - mx - 0.4, 2), round(cz - mz - 2.5, 2), round(cx - mx + 0.4, 2), round(cz - mz + 2.5, 2)],
                             gap=1.0, seed=n + 1, clear=[], anywhere=True))   # (anywhere: a scatter keeps off painted ground, and an island is painted)
+    if SUPER[sb]["green"].get("trees"):                     # anywhere in the square that is not painted (a scatter keeps off paint)
+        out.append(dict(TREES, kind="tree", count=SUPER[sb]["green"]["trees"], area=[-49.0, -49.0, 49.0, 49.0], gap=8.0,
+                        seed=200 + (i * 7 + j) % 50, clear=[]))
     if back is None:
         return out
     rows = SUPER[sb]["rows"]
@@ -342,7 +358,7 @@ def check():
         rects = [(b[0], b[4]) for b in builds]
         outside = [n for n, r in rects if r[0] < sx0 or r[1] < sz0 or r[2] > sx1 or r[3] > sz1]
         over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
-        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and not re.search(r"Lot\d*$", p[0]) and hit(r, p[1])]
+        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] not in ("Apron", "MallSlab") and not re.search(r"Lot\d*$", p[0]) and hit(r, p[1])]
         # a car park's bays: no building on them, nor in the aisle before them
         on_bays = [n for n, r in rects for zc in sorted({l[1] for l in lines})
                    if hit(r, (min(l[0] for l in lines), zc - STALL - 6.5, max(l[0] for l in lines), zc + STALL + 6.5))] if lines else []

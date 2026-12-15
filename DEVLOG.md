@@ -70480,6 +70480,32 @@ Item 553, point 3, the third piece (walaby, shown Main's two sides: "Yes, carry 
 - In a window by walaby; a guest; the cost of the trees.
 - Still asphalt kerb to kerb: the mall's car parks (one row of bays in 100 m of asphalt: the 40 rectangles a square allow no more lines) and the strip's pads and centers. Gemini's mall model is in `mods/base/models/` and not yet placed.
 
+## Windows 377 (2026-12-15 14:35): The mall stands on its slab, in lawns and trees
+
+*Written by Claude, on the PC.*
+
+Item 553, point 3, the fourth piece, and the mall itself: Gemini's `oxgate_mall` (240 by 110 m, two storeys, two anchors, a skylit concourse; built this morning to the drawing's rectangle) was in `mods/base/models/` and not placed.
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`, `mall`: the model stands on the drawing's `mall` rectangle (in square `oxgate_mall_b2`, the slab kept under it). `"green"`: the two car parks on Court Street begin 14 m back from it; Maple Street's stops 39 m short, the water tower now on grass; the three strips beside the ring road that had no bays (west to the highway, east to Seventeenth) are lawn; 14 trees tried a square wherever its ground is not painted; planted islands in the bays' rows, 21. A lot may be drawn in by its own `"trim"`, or left as `"grass"`.
+- `mods/base/blocks/oxgate_mall_a1` to `d4.tscn` rewritten. The other superblocks came out the same.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`: the mall's asphalt 42% of its ground (was 56% with the slab bare), 21 islands, no car on one, no building on a drive or the bays, every square at 39 painted rectangles or under. `PLAN_CROSSROADS: PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after the model was imported (below). No other copy running.
+- Pictures (`pictures/windows377/`): straight down, the north entrance from Court Street's car park, and from the highway across the west lawn. The mall stands, its entrance open, people walking to it.
+
+**Found on the way, the Mac's to judge**
+
+- The model was not imported on this machine (`godot --headless --import` did it). The first run printed `No loader found` and built the square without the mall, **and kept it**: the next run, the model imported, read the square from the kept city and drew no mall. A square whose scene failed to load a model should not be kept. Here the squares were rebuilt by the change of trees (12 to 14); a fresh `--bake-dir` showed the cause.
+
+**Not verified**
+
+- Walking in (the model's own collider and floors), in a window by walaby; a guest; the cost of a 15,000-triangle building seen from the highway.
+- The car parks still hold one double row of bays each in 90 m of asphalt: a square may paint 40 rectangles and a bay line is one. More rows need the lines as a model, not paint: not begun. Still asphalt kerb to kerb: the strip's pads and centers. The ragged edge is not begun.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
