@@ -70163,6 +70163,29 @@ walaby, shown the sample center (Windows 361), first said to keep its outparcels
 
 - Drawing 6 (`tools/plan_oxgate_crossroads.py` STRIP and its picture) still has one business a pad: it is redrawn next. Signs and names are still to come; no driveways cut.
 
+## Windows 363 (2026-12-15 09:01): Drawing 6 redrawn with the strip's centers; the outparcels set back behind a planted strip
+
+*Written by Claude, on the PC.*
+
+walaby: "Yes, go on" (redraw drawing 6 to the centers, then the signs).
+
+**What was found.** Drawing 6's own rule held every strip business 14 m or more back from the highway's planned four-lane edge. Windows 362's outparcels stood as near as 0.2 m from it: fine on today's two lanes, 9 m further off, but no room for the planted strip and the tall sign an outparcel stands behind.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: each center's back row now stands 1 m in from the pad's back edge (its deliveries come from the back street), its front worked out from its anchor's depth; `TABLE` loses its fronts. An outparcel's front stands at least 3 m back from the planned edge (`SETBACK_OUT`), checked; where one would not fit it was changed (the pharmacy's and the drugstore's outparcels are now a gas station, a muffler shop, a bank, a tire shop or a diner, none deeper than 19 m), and the car wash stands with its length along the highway, its tunnel running north to south. The sample's own spec folded into `TABLE` (Rail Street Plaza now has seven bays, like the rest). All eighteen scenes rewritten.
+- `tools/plan_oxgate_crossroads.py`: the strip's pads drawn from the game's own `TABLE` (the anchor and its bays one building, each outparcel a business), so the drawing and the map cannot part. Its rule "uneven forecourts" (14 m or more back, six depths) becomes "outparcels behind a planted strip" (3 m or more back, sixteen centers): looser, on walaby's word that the lots were too spacious. The legend's item 3 says what the strip now is. `art/map/plan_oxgate_crossroads.svg` redrawn.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`: outparcels 3.2 to 14.2 m back from the planned edge. `PLAN_CROSSROADS: PASS` (16 centers, 34 businesses on 18 pads, every pad reached from behind). With the drugstore's center given a 20 m drive-in, both fail: `TOO NEAR: ['OutFastFood']` (2.2 m) and `outparcels behind a planted strip FAIL`.
+- The drawing looked at in a browser: the back rows along the side streets, the outparcels lined along the highway, the two car lots.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. Three pictures, looked at (`pictures/windows363/`): the strip from above its north end; Rail Street Plaza's outparcels from the highway; the car wash beside Poplar Center's drive-in.
+
+**Not verified, and what it leaves out**
+
+- Signs and names, next. No driveways cut; the highway is still two lanes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

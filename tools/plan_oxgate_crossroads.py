@@ -87,12 +87,29 @@ def layout():
         (P if use in ("parking", "yard") else B).append(rec)
     hz = lambda z: (D.W_MAIN if z == 7950 else D.W_STREET) / 2
     # ---- the strip, both sides of the highway ----
+    # Most pads are shopping centers (walaby, 2026-12-15: "the lots are too spacious ... an anchor store and make money
+    # renting the rest of it"; Windows 361 to 363): what stands on them is the game's own, tools/make_oxgate_crossroads.py
+    # TABLE, so the drawing and the map cannot part. The anchor and its rented bays are one building ("center"), each
+    # outparcel a strip business; the two car lots keep one business and a forecourt, as STRIP has them.
+    import make_oxgate_crossroads as M                      # (here, not at the top: it reads this file)
     for z in ROWS:
         z0, z1 = z + hz(z), z + 100 - hz(z + 100)
         for side, (name, w, d, fore) in zip(("west", "east"), STRIP[z]):
             x0, x1 = (-6539, HWY_X - W_HWY / 2) if side == "west" else (HWY_X + W_HWY / 2, -6361)
             put(R(x0, z0, x1, z1), "parking", 0, "pad")
             zc = (z0 + z1) / 2
+            c = M.center(z, side)
+            if c is not None:
+                mx = M.square(z, side)[0] * M.CELL
+                spec = M.CENTERS[(z, side)]
+                back = [b for b in c[0] if not b[0].startswith("Out")]
+                bx0 = min(b[6][0] for b in back); bx1 = max(b[6][1] for b in back)
+                bz0 = min(b[3] - b[7] / 2 for b in back); bz1 = max(b[3] + b[7] / 2 for b in back)
+                put(R(mx + bx0, zc + bz0, mx + bx1, zc + bz1), "shops", 1 if back[0][1][0] != "kit_motor_court" else 2, "center", spec["title"])
+                for label, model, x, zz, face, units, (ox0, ox1), w_ in c[0]:
+                    if label.startswith("Out"):
+                        put(R(mx + ox0, zc + zz - w_ / 2, mx + ox1, zc + zz + w_ / 2), "tavern", 1, "strip", label[3:])
+                continue
             if side == "west":
                 put(R(x1 - fore - d, zc - w / 2, x1 - fore, zc + w / 2), "tavern", 1 if name != "motel" else 2, "strip", name)
             else:
@@ -147,8 +164,8 @@ ITEMS = [
                 "with a refuge in the highway's median", None),
     (2, "road", "The highway (40), four lanes and a raised median through town; signals at Station Street, Main and "
                 "the mall's drive, 300 m apart (rings); every other side street is right-in, right-out", None),
-    (3, "retail", "The strip (22): a business on every pad, its forecourt and tall sign to the highway, no two set "
-                  "back the same; reached from the back street as well", "strip"),
+    (3, "retail", "The strip (22): shopping centers on the pads, an anchor and rented bays across the back, shared "
+                  "parking, outparcels facing the highway behind a planted strip and their tall signs; two car lots", "strip"),
     (4, "retail", "Shared driveways (short bars): one a row, and none within 60 m of a signal, where the pad is "
                   "entered from its side street instead", None),
     (5, "homes", "Flats behind the strip, three storeys, on Eleventh and Twelfth Streets", "flats"),
@@ -215,8 +232,12 @@ def check(svg_path=None):
     on_pad = [b for b in strip if any(all(D.inside([q[0] + 0.01, q[1] + 0.01], l["poly"]) for q in b["poly"]) for l in pads)]
     res("every pad reached from behind", len(pads) == 2 * len(ROWS) and len(served) == len(pads) and len(on_pad) == len(strip),
         "%d pads, %d on a back street, %d businesses" % (len(pads), len(served), len(strip)))
+    # (Until Windows 363: "uneven forecourts", every business 14 m or more back and six depths. The strip is now packed
+    # centers, its outparcels nearer the road behind a planted strip with their signs: looser, on walaby's word.)
     fores = [round(D.poly_line_dist(b["poly"], [[HWY_X, BOX[1]], [HWY_X, BOX[3]]]) - W_HWY / 2, 1) for b in strip]
-    res("uneven forecourts", min(fores) >= 14 and len(set(fores)) >= 6, "from %d to %d m back from the highway, %d different depths" % (min(fores), max(fores), len(set(fores))))
+    centers = [b for b in B if b["label"] == "center"]
+    res("outparcels behind a planted strip", min(fores) >= 3 and len(centers) == 16,
+        "%d centers; %d businesses from %.1f to %.1f m back from the highway's planned edge" % (len(centers), len(strip), min(fores), max(fores)))
     # The hospital: the emergency door is on Station Street, on the emergency wing, well clear of the highway's junction.
     er = [b for b in B if b["label"] == "emergency"][0]["poly"]
     on_station = abs(ER_DOOR[1] - (7650 + D.W_STREET / 2)) < 0.1 and D.poly_line_dist(er, [ER_DOOR, ER_DOOR]) <= 10

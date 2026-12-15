@@ -101,53 +101,53 @@ def plan(row, side):
 # edge at HWY_EDGE); the east pad is its mirror. Each building: (label, model, its front's x, its middle's z, its width
 # along z, faces the highway "hwy" or the lot "lot", units).
 HWY_EDGE = C.HWY_X - C.W_HWY / 2 - (C.HWY_X - CELL / 2)    # 30: the drawing's highway edge, from the west pad's middle
-FRONT = -12.0               # the back buildings' fronts
 AISLE_C = 6.5               # each aisle: a car turns out of a bay into it
 DOUBLE = 2 * STALL          # a double row of bays, back to back, sharing their lines
-CENTERS = {
-    (7550, "west"): {"title": "Rail Street Plaza",
-                     "buildings": [("Anchor", "drugstore", FRONT, -21.0, 30.0, "hwy", 1),
-                                   ("Bays", "strip mall", FRONT, 9.0, 30.0, "hwy", 5),
-                                   ("TireShop", "tire shop", FRONT + AISLE_C + DOUBLE + AISLE_C + 18.0, -24.0, 24.0, "hwy", 1),
-                                   ("Diner", "diner", FRONT + AISLE_C + DOUBLE + AISLE_C + 18.0, 8.5, 9.0, "hwy", 1)],
-                     "double": (FRONT + AISLE_C, -33.0, 25.2)},
-}
+CENTERS = {}
 # The other pads: (title, anchor, outparcels, the back row's
 # front). The rest of the back row from -BACK_ROW to BACK_ROW is rented bays; the outparcels stand along the highway
 # side, OUT_GAP apart. A pad not here keeps its one business on its lot: the car dealer and the used-car lot (their
 # lots are their stock) and, until it is rebuilt, any pad still waiting.
 BACK_ROW, OUT_GAP = 36.0, 6.0
+BACK = LOT - 1.0            # the back row's backs, 1 m in from the pad's back edge: its deliveries come from the back street
+SETBACK_OUT = 3.0           # an outparcel's front at least this far back from the highway's planned edge: a planted strip, its sign
+SIDEWAYS = ("car wash",)    # turned with its length along the highway, its tunnel running north to south (26 m: too deep to face it)
 TABLE = {
-    (7550, "east"): ("Station Square", "medical supply", ["bank", "fast food"], -14.0),
-    (7650, "west"): ("The Wayfarer", "motel", ["diner", "gas station"], -14.0),
-    (7650, "east"): ("Elm Corner Shops", "pharmacy", ["bank", "diner"], -13.0),
-    (7750, "east"): ("Elm Street Center", "furniture store", ["fast food", "gas station"], -14.0),
-    (7850, "west"): ("University Plaza", "tire centre", ["gas station", "fast food"], -14.0),
-    (7850, "east"): ("Avenue Shops", "shoe outlet", ["bank", "diner"], -14.0),
-    (7950, "west"): ("Crossroads Center", "drugstore", ["fast food", "bank"], -14.0),
-    (7950, "east"): ("Main Street Commons", "medical supply", ["gas station", "diner"], -14.0),
-    (8050, "west"): ("Court Street Plaza", "furniture store", ["fast food", "tire shop"], -14.0),
-    (8050, "east"): ("Courtside Shops", "drugstore", ["diner", "bank"], -14.0),
-    (8150, "west"): ("Walnut Plaza", "shoe outlet", ["fast food", "gas station"], -14.0),
-    (8150, "east"): ("Walnut Auto Center", "tire centre", ["muffler shop", "diner"], -14.0),
-    (8250, "west"): ("Poplar Center", "medical supply", ["car wash", "fast food"], -20.0),    # the car wash is 26 m deep
-    (8250, "east"): ("Poplar Shops", "shoe outlet", ["bank", "fast food"], -14.0),
-    (8350, "east"): ("Oak Street Plaza", "drugstore", ["tire shop", "diner"], -14.0),
+    (7550, "west"): ("Rail Street Plaza", "drugstore", ["tire shop", "diner"]),
+    (7550, "east"): ("Station Square", "medical supply", ["bank", "fast food"]),
+    (7650, "west"): ("The Wayfarer", "motel", ["diner", "gas station"]),
+    (7650, "east"): ("Elm Corner Shops", "pharmacy", ["gas station", "muffler shop"]),
+    (7750, "east"): ("Elm Street Center", "furniture store", ["fast food", "gas station"]),
+    (7850, "west"): ("University Plaza", "tire centre", ["gas station", "fast food"]),
+    (7850, "east"): ("Avenue Shops", "shoe outlet", ["bank", "diner"]),
+    (7950, "west"): ("Crossroads Center", "drugstore", ["bank", "muffler shop"]),
+    (7950, "east"): ("Main Street Commons", "medical supply", ["gas station", "diner"]),
+    (8050, "west"): ("Court Street Plaza", "furniture store", ["fast food", "tire shop"]),
+    (8050, "east"): ("Courtside Shops", "drugstore", ["diner", "bank"]),
+    (8150, "west"): ("Walnut Plaza", "shoe outlet", ["fast food", "gas station"]),
+    (8150, "east"): ("Walnut Auto Center", "tire centre", ["muffler shop", "diner"]),
+    (8250, "west"): ("Poplar Center", "medical supply", ["car wash", "fast food"]),
+    (8250, "east"): ("Poplar Shops", "shoe outlet", ["bank", "fast food"]),
+    (8350, "east"): ("Oak Street Plaza", "drugstore", ["tire shop", "diner"]),
 }
 
 
 def _from_table(key):
-    title, anchor, outs, front = TABLE[key]
-    aw = MODELS[anchor][1]
+    """A center from its line of TABLE: the anchor's back at BACK, its front (and the bays') before it; the rest of the
+    back row bays; the double row and its aisles; the outparcels' lot sides on the far aisle, centred along the pad."""
+    title, anchor, outs = TABLE[key]
+    aw, ad = MODELS[anchor][1], MODELS[anchor][2]
+    front = -BACK + ad
     units = int((2 * BACK_ROW - aw) // BAY) if anchor != "motel" else 0
     blds = [("Anchor", anchor, front, -BACK_ROW + aw / 2, aw, "hwy", 1)]
     if units:
         blds.append(("Bays", "strip mall", front, -BACK_ROW + aw + units * BAY / 2, units * BAY, "hwy", units))
     ox = front + AISLE_C + DOUBLE + AISLE_C
-    widths = [MODELS[o][1] for o in outs]
-    z = -(sum(widths) + OUT_GAP * (len(outs) - 1)) / 2     # the outparcels centred along the highway side
-    for o, w in zip(outs, widths):
-        blds.append(("Out" + o.title().replace(" ", ""), o, ox + MODELS[o][2], z + w / 2, w, "hwy", 1))   # its front at its highway side
+    along = [MODELS[o][2] if o in SIDEWAYS else MODELS[o][1] for o in outs]     # each one's length along the highway
+    across = [MODELS[o][1] if o in SIDEWAYS else MODELS[o][2] for o in outs]    # and its depth towards it
+    z = -(sum(along) + OUT_GAP * (len(outs) - 1)) / 2
+    for o, w, d in zip(outs, along, across):
+        blds.append(("Out" + o.title().replace(" ", ""), o, ox + d, z + w / 2, w, "side" if o in SIDEWAYS else "hwy", 1))
         z += w + OUT_GAP
     return {"title": title, "buildings": blds, "double": (front + AISLE_C, -33.0, 33.0)}
 
@@ -165,6 +165,10 @@ def center(row, side):
     out = []
     for label, kind, front, z, w, faces, units in spec["buildings"]:
         model = MODELS[kind]
+        if faces == "side":                                 # its length along the highway, its front to the south; `front` its highway side
+            x = front - model[1] / 2
+            out.append((label, model, m * x, z, FACE_S, units, tuple(sorted((front * m, (front - model[1]) * m))), w))
+            continue
         d, off = model[2], (model[4] if len(model) > 4 else 0.0)
         toward = 1 if faces == "hwy" else -1                # which way its front looks, along the west pad's x
         x = front - toward * (d / 2 + off)
@@ -257,10 +261,13 @@ def check_center(row, side):
     rx0, rx1 = dx - DOUBLE / 2 - AISLE_C, dx + DOUBLE / 2 + AISLE_C      # the double row and an aisle each side
     blocked = [r[0] for r in rects if r[1] < rx1 - 0.05 and rx0 < r[3] - 0.05 and r[2] < z1 and z0 < r[4]]
     painted = 1 + len(lines)
-    ok = not inside and not hit and not blocked and painted <= 40
-    print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; %d of 40 painted rectangles"
+    outs = [r for r in rects if r[0].startswith("Out")]
+    near = [r[0] for r in outs if (r[3] > edge - SETBACK_OUT + 0.01 if side == "west" else r[1] < edge + SETBACK_OUT - 0.01)]
+    least = min((edge - r[3]) if side == "west" else (r[1] - edge) for r in outs) if outs else 0.0
+    ok = not inside and not hit and not blocked and painted <= 40 and not near
+    print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; outparcels %.1f m back from the highway's planned edge at least%s; %d of 40 painted rectangles"
           % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds), 2 * (len(lines) - 1), len(cars),
-             inside or "none", hit or "none", blocked or "none", painted))
+             inside or "none", hit or "none", blocked or "none", least, (" (TOO NEAR: %s)" % near) if near else "", painted))
     return ok
 
 
