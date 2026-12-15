@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_self_storage",
+  "file": "mods/base/models/oxgate_self_storage.glb",
+  "bytes": 357820,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.15,
+  "triangles": 6432,
+  "size_m": [
+    73.09,
+    62.275,
+    4.43
+  ],
+  "roles": [
+    "cardboard",
+    "concrete",
+    "door",
+    "door_orange",
+    "door_rib",
+    "fascia_orange",
+    "fence_mesh",
+    "fence_post",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "safety_yellow",
+    "sign_panel",
+    "steel_roof",
+    "steel_wall",
+    "wood_oak"
+  ],
+  "notes": "Midwest Edge Landmark: Oxgate Self Storage (`oxgate_self_storage`, 73.0 x 61.0 m fenced compound; zero on ground at middle, built to sit on gravel at any angle). Three parallel 60.0 x 9.0 m steel roll-door rows (20 x 3.0 m bays on both sides = 120 orange corrugated doors) separated by 9.0 m drive aisles clear for Borg 220; two ground-level units on the Middle Row stand open (2.50 x 2.35 m) with stored moving boxes inside. Small walkable 8.0 x 6.0 m Rental Office at the gate (open 1.20 x 2.20 m door, counter, blank 5.60 x 0.72 m `sign_panel`). Full galvanized chain-link perimeter fence (2.40 m) with open 6.00 m sliding steel gate (slid open to +3.6..+9.8) and keypad bollard. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_self_storage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5868,
+      "roles": [
+        "concrete",
+        "steel_wall",
+        "steel_roof",
+        "fascia_orange",
+        "door_orange",
+        "door_rib",
+        "cardboard",
+        "glass",
+        "door",
+        "sign_panel",
+        "wood_oak",
+        "lamp_warm",
+        "fence_mesh",
+        "fence_post",
+        "safety_yellow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "steel_wall"
+      ]
+    }
+  ]
+}
