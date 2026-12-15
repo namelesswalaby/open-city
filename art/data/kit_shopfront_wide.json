@@ -1,0 +1,78 @@
+{
+  "model": "kit_shopfront_wide",
+  "file": "mods/base/models/kit_shopfront_wide.glb",
+  "bytes": 199680,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.09,
+  "triangles": 3492,
+  "size_m": [
+    12.0,
+    31.57,
+    13.66
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "limestone",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "transom",
+    "trim"
+  ],
+  "notes": "Midwest kit wide three-storey Main Street brick commercial building (exact 12.00 m wide along X by 30.00 m deep along Z, blank flat side party walls so copies tile wall-to-wall; cornice 12.50 m, central crest 13.15 m). Buff-ochre brick with limestone trim, recessed double-door vestibule (2.00 x 2.40 m), twin 3.7 m display windows, blank sign frieze, upstairs stair door, four paired window bays on floors 2-3, open walk-in rear alley loading door (1.60 x 2.30 m), and walkable columned retail interior. Game-painted roles: `trim`, `door`. Front faces +Z; zero on ground at lot centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_wide",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2244,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "transom",
+        "door",
+        "sign_panel",
+        "limestone",
+        "roof",
+        "iron",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1248,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
