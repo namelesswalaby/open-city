@@ -1,8 +1,8 @@
-Written 2026-12-14 21:23 by `tools/manage.py` from `origin/main` (19a579f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 21:26 by `tools/manage.py` from `origin/main` (013a2d7), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 21:23
+ROUNDS: 2 at 2026-12-14 21:26
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -58,8 +58,8 @@ ROUNDS: 2 at 2026-12-14 21:23
 ## Who is doing what
 
 - **Mac** · Bea · (red) South Ditch disappears during the core `station` check — Mac, `tools/station.gd`. Item 510 ... · since 20:33
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3872 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7377 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3875 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7380 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -160,13 +160,13 @@ ROUNDS: 2 at 2026-12-14 21:23
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 19:14", "rate": 0.733, "share": 11.8, "source": "measured from 19 readings", "spent": 11.27, "start_week": 29.73, "usd_today": 8.07, "week": 41.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:21)
+## Process (today since 00:00, measured to the newest commit, 21:25)
 
-- **Mac**: 128 min idle with an item it may take in the queue, of 1282 min watched (longest 103 min, from 09:09); 1002 min idle in all
+- **Mac**: 128 min idle with an item it may take in the queue, of 1286 min watched (longest 103 min, from 09:09); 1002 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 584 min unclaimed, **585 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 588 min unclaimed, **589 min of them next for a free slot**
 - Mac 511. `cost_tour` is red (slot 2): queued 15:40, taken 20:33, 292 min unclaimed, **290 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
