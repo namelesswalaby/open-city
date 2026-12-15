@@ -25,10 +25,22 @@ import plan_oxgate_crossroads as C                          # noqa: E402  (the d
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 CELL = 100.0
-COLS, ROWS = (-63, -62, -61), (77, 78)                      # the superblock's squares
-TITLE = "Oxgate County Hospital"
-# Each building: the drawing's label, Gemini's model, its height (for the game's far view).
-MODELS = {"hospital": ("oxgate_hospital", 26.0), "emergency": ("oxgate_emergency", 10.0), "wing": ("oxgate_hospital_wing", 18.3)}
+# The superblocks: their squares, their title, their buildings (a name, the drawing's label and which of its rectangles,
+# Gemini's model, its height for the far view), their car parks (the drawing's label and the z of each double row of
+# bays: one row a square at most, to keep under the game's 40 painted rectangles) and whether they have the drive and
+# the ambulances' apron. Every model was built to stand unturned on its rectangle.
+SUPER = {
+    "hospital": {"cols": (-63, -62, -61), "rows": (77, 78), "title": "Oxgate County Hospital",
+                 "builds": [("Hospital", "hospital", 0, "oxgate_hospital", 26.0), ("Emergency", "emergency", 0, "oxgate_emergency", 10.0),
+                            ("Wing", "wing", 0, "oxgate_hospital_wing", 18.3)],
+                 "lots": [("visitors", None), ("staff", None)], "drive": True},
+    "medical": {"cols": (-63, -62, -61), "rows": (76,), "title": "Station Street Medical Offices",
+                "builds": [("Offices%d" % (n + 1), "medical", n, "kit_medical_offices", 9.7) for n in range(3)],
+                "lots": [("medpark", None)], "drive": False},
+    "clinic": {"cols": (-60,), "rows": (77, 78), "title": "Oxgate Outpatient Clinic and Prairie View Home",
+               "builds": [("Clinic", "medical", 3, "oxgate_clinic", 14.9), ("NursingHome", "nursing", 0, "oxgate_nursing_home", 11.7)],
+               "lots": [("clinicpark", (7724.0, 7766.0))], "drive": False},
+}
 ASPHALT, LINE = "Color(0.24, 0.24, 0.25, 1)", "Color(0.9, 0.9, 0.88, 1)"
 STALL, STALL_W = 5.4, 2.7
 CARS = ["base:sedan", "base:sedan", "base:pickup"]
@@ -36,25 +48,26 @@ COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88
            "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
 # The map's own streets round the superblock, as runs of the grid's corners (corner (i, j) is at ((i - 0.5) * 100,
 # (j - 0.5) * 100)): Station Street (z 7650), University Avenue (z 7850), Sixteenth Street (x -6050).
-ROADS = [[[-63, 77], [-60, 77]], [[-63, 79], [-60, 79]], [[-60, 77], [-60, 79]]]
+# Rail Street (z 7550), Station Street (z 7650), University Avenue (z 7850), Sixteenth (x -6050) and Seventeenth (x -5950).
+ROADS = [[[-63, 76], [-60, 76]], [[-63, 77], [-59, 77]], [[-63, 79], [-59, 79]], [[-60, 76], [-60, 79]], [[-59, 77], [-59, 79]]]
 
 
-def rect(label, use=None):
-    """The drawing's rectangle with this label: (x0, z0, x1, z1), in metres."""
+def rect(label, n=0):
+    """The drawing's n-th rectangle with this label: (x0, z0, x1, z1), in metres."""
     L = C.layout()
-    for r in L["buildings"] + L["lots"]:
-        if r["label"] == label and (use is None or r["use"] == use):
-            xs, zs = [q[0] for q in r["poly"]], [q[1] for q in r["poly"]]
-            return min(xs), min(zs), max(xs), max(zs)
-    raise KeyError(label)
+    found = [r for r in L["buildings"] + L["lots"] if r["label"] == label]
+    if len(found) <= n:
+        raise KeyError(label)
+    xs, zs = [q[0] for q in found[n]["poly"]], [q[1] for q in found[n]["poly"]]
+    return min(xs), min(zs), max(xs), max(zs)
 
 
 def square_of(x, z):
     return int((x + CELL / 2) // CELL), int((z + CELL / 2) // CELL)
 
 
-def name_of(i, j):
-    return "oxgate_hospital_%s%d" % ("abc"[COLS.index(i)], ROWS.index(j) + 1)
+def name_of(sb, i, j):
+    return "oxgate_%s_%s%d" % (sb, "abc"[SUPER[sb]["cols"].index(i)], SUPER[sb]["rows"].index(j) + 1)
 
 
 def drive():
@@ -72,29 +85,31 @@ def apron():
     return ex0 + 10.0, C.ER_DOOR[1], ex1 - 10.0, ez0
 
 
-def plan():
-    """Everything in the superblock, in world metres: buildings [(label, model, x, z, rect)], paint [(name, rect, colour)],
-    bay lines [(x, z, length along z)] and cars [(x, z, kind, colour)]."""
-    builds = [(lab, MODELS[lab], (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r) for lab in MODELS for r in [rect(lab)]]
-    paint = [("Drive", drive(), ASPHALT), ("Apron", apron(), ASPHALT)]
+def plan(sb):
+    """Everything in the superblock, in world metres: buildings [(name, (model, height), x, z, rect)], paint [(name,
+    rect, colour)], bay lines [(x, z, length along z)] and cars [(x, z, kind, colour)]."""
+    S = SUPER[sb]
+    builds = [(nm, (model, h), (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r) for nm, lab, n, model, h in S["builds"] for r in [rect(lab, n)]]
+    paint = [("Drive", drive(), ASPHALT), ("Apron", apron(), ASPHALT)] if S["drive"] else []
     lines, cars = [], []
-    rnd = random.Random(27)
-    for lab in ("visitors", "staff"):
+    rnd = random.Random(sb)
+    for lab, rows in S["lots"]:
         r = rect(lab)
         paint.append((lab.title() + "Lot", r, ASPHALT))
-        zc = (r[1] + r[3]) / 2                              # one double row of bays down its middle, its lines shared
-        n = int((r[2] - r[0] - 2.0) // STALL_W)
-        x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
-        lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)]
-        for i in range(n):
-            for s in (-1, 1):
-                if rnd.random() < (0.55 if lab == "staff" else 0.4):
-                    cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
+        for zc in (rows or ((r[1] + r[3]) / 2,)):           # double rows of bays across it, their lines shared
+            n = int((r[2] - r[0] - 2.0) // STALL_W)
+            x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
+            lines += [(x0 + i * STALL_W, zc, 2 * STALL) for i in range(n + 1)]
+            for i in range(n):
+                for s in (-1, 1):
+                    if rnd.random() < 0.45:
+                        cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
     return builds, paint, lines, cars
 
 
-def write_square(i, j, builds, paint, lines, cars):
-    nm = name_of(i, j)
+def write_square(sb, i, j, builds, paint, lines, cars):
+    nm = name_of(sb, i, j)
+    TITLE = SUPER[sb]["title"]
     mx, mz = i * CELL, j * CELL
     mine = lambda x, z: square_of(x, z) == (i, j)
     here_b = [b for b in builds if mine(b[2], b[3])]
@@ -107,8 +122,8 @@ def write_square(i, j, builds, paint, lines, cars):
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (b[1][0], b[1][0]) for b in here_b]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = {"roads": false, "paint_reach": 50}',
-            'metadata/_about = "A square of Oxgate County Hospital\'s superblock (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
-            'inside the superblock, the map\'s round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."', '',
+            'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
+            'inside the superblock, the map\'s round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."' % TITLE, '',
             '[node name="Paint" type="Node3D" parent="."]', '']
     k = 0
     for pname, (x0, z0, x1, z1), colour in paint:              # each rectangle's part in this square
@@ -126,7 +141,7 @@ def write_square(i, j, builds, paint, lines, cars):
                 'script = ExtResource("paint")', 'size = Vector2(0.12, %s)' % length, 'color = %s' % LINE, '']
     out += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for lab, model, x, z, r in here_b:
-        out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab.title(), model[0]),
+        out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
                 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round(x - mx, 2), round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
     if here_c:
@@ -141,9 +156,9 @@ def write_square(i, j, builds, paint, lines, cars):
 
 
 def cells():
-    """The map's cells for the superblock (tools/make_region.py)."""
-    return [{"at": [i, j], "block": "base:" + name_of(i, j)} for j in ROWS for i in COLS
-            if os.path.exists(os.path.join(OUT, name_of(i, j) + ".tscn"))]
+    """The map's cells for the superblocks (tools/make_region.py)."""
+    return [{"at": [i, j], "block": "base:" + name_of(sb, i, j)} for sb in SUPER for j in SUPER[sb]["rows"] for i in SUPER[sb]["cols"]
+            if os.path.exists(os.path.join(OUT, name_of(sb, i, j) + ".tscn"))]
 
 
 def roads():
@@ -152,32 +167,34 @@ def roads():
 
 
 def check():
-    """The buildings inside the superblock and clear of each other and of the drive and the car parks; the emergency
-    door on Station Street's kerb with its apron to the canopy; both car parks on the drive; each square under 40
-    painted rectangles; the streets round it run the superblock's whole outline but the west, which the strip draws."""
+    """Each superblock: its buildings inside it and clear of each other and of its drive and car parks; every square
+    under 40 painted rectangles. The hospital: the emergency door on Station Street's kerb with its apron to the
+    canopy, both car parks on the drive."""
     ok = True
-    builds, paint, lines, cars = plan()
-    sx0, sz0 = min(COLS) * CELL - CELL / 2, min(ROWS) * CELL - CELL / 2
-    sx1, sz1 = max(COLS) * CELL + CELL / 2, max(ROWS) * CELL + CELL / 2
     hit = lambda a, b: a[0] < b[2] - 0.05 and b[0] < a[2] - 0.05 and a[1] < b[3] - 0.05 and b[1] < a[3] - 0.05
-    rects = [(b[0], b[4]) for b in builds]
-    outside = [n for n, r in rects if r[0] < sx0 or r[1] < sz0 or r[2] > sx1 or r[3] > sz1]
-    over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
-    on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and hit(r, p[1])]
-    er = rect("emergency")
-    ap = apron()
-    door = abs(ap[1] - C.ER_DOOR[1]) < 0.01 and abs(ap[3] - er[1]) < 0.01 and er[0] < C.ER_DOOR[0] < er[2]
-    dv = drive()
-    lots = [rect(l) for l in ("visitors", "staff")]
-    reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in lots)
-    counts = [write_square(i, j, builds, paint, lines, cars) for j in ROWS for i in COLS]
-    heavy = [c[0] for c in counts if c[2] > 40]
-    good = not outside and not over and not on_paint and door and reached and not heavy
-    print("  %s: %d buildings in %d squares, outside %s, overlapping %s, on the drive or a car park %s" % (TITLE, len(rects), len(counts), outside or "none", over or "none", on_paint or "none"))
-    print("  the emergency door on Station Street's kerb, its apron to the canopy: %s; both car parks on the drive: %s; %d stalls, %d cars" % (door, reached, 2 * (len(lines) - 2), len(cars)))
-    for nm, nb, np_, nc in counts:
-        print("  %s: %d buildings, %d painted rectangles of 40, %d cars" % (nm, nb, np_, nc))
-    ok = ok and good
+    for sb, S in SUPER.items():
+        builds, paint, lines, cars = plan(sb)
+        sx0, sz0 = min(S["cols"]) * CELL - CELL / 2, min(S["rows"]) * CELL - CELL / 2
+        sx1, sz1 = max(S["cols"]) * CELL + CELL / 2, max(S["rows"]) * CELL + CELL / 2
+        rects = [(b[0], b[4]) for b in builds]
+        outside = [n for n, r in rects if r[0] < sx0 or r[1] < sz0 or r[2] > sx1 or r[3] > sz1]
+        over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
+        on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] != "Apron" and hit(r, p[1])]
+        good = not outside and not over and not on_paint
+        if S["drive"]:
+            er, ap, dv = rect("emergency"), apron(), drive()
+            door = abs(ap[1] - C.ER_DOOR[1]) < 0.01 and abs(ap[3] - er[1]) < 0.01 and er[0] < C.ER_DOOR[0] < er[2]
+            reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in (rect(lab) for lab, _ in S["lots"]))
+            good = good and door and reached
+            print("  %s: the emergency door on Station Street's kerb, its apron to the canopy: %s; both car parks on the drive: %s" % (S["title"], door, reached))
+        counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
+        heavy = [c[0] for c in counts if c[2] > 40]
+        good = good and not heavy
+        print("  %s: %d buildings in %d squares, outside %s, overlapping %s, on a drive or a car park %s; %d cars"
+              % (S["title"], len(rects), len(counts), outside or "none", over or "none", on_paint or "none", len(cars)))
+        for nm, nb, np_, nc in counts:
+            print("    %s: %d buildings, %d painted rectangles of 40%s, %d cars" % (nm, nb, np_, " (TOO MANY)" if np_ > 40 else "", nc))
+        ok = ok and good
     print("OXGATE_HOSPITAL: %s" % ("PASS" if ok else "FAIL"))
     return ok
 

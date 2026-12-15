@@ -9,7 +9,7 @@ script = ExtResource("block")
 title = "Oxgate County Hospital"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "paint_reach": 50}
-metadata/_about = "A square of Oxgate County Hospital's superblock (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
+metadata/_about = "A square of Oxgate County Hospital, a superblock of Oxgate's medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
 

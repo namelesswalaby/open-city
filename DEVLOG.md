@@ -70231,6 +70231,28 @@ walaby, asked whether the hospital or the tall buildings came next: "The hospita
 - Nobody has driven an ambulance in, or walked through the doors; no ambulances stand there; the hospital does not take in the hurt (the game's waking at a hospital is the old city's).
 - Its sign bands and Beepis's frieze are blank. The medical offices across Station Street, the clinic and the nursing home east of Sixteenth are next.
 
+## Windows 366 (2026-12-15 09:30): The medical offices on Station Street, the clinic and the nursing home: the hospital's quarter whole
+
+*Written by Claude, on the PC.*
+
+The rest of walaby's "The hospital": drawing 6's item 9, "medical offices across Station Street, a clinic and a nursing home east of Sixteenth".
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: three superblocks from one table (`SUPER`), each written from the drawing's own rectangles. The hospital's (Windows 365, its cars now drawn with the others'). The medical offices': three squares north of Station Street (x -63 to -61, z 76), three of Gemini's `kit_medical_offices` (80 by 36 m, two storeys, doors front and back) facing Station Street, their shared car park behind them on the Rail Street side. The clinic's: two squares east of Sixteenth (x -60, z 77 and 78), `oxgate_clinic` (three storeys) and `oxgate_nursing_home` (Prairie View, its veranda on University Avenue), their car park between them in two double rows. 175 parked cars over the three. The map's own streets round them grow to Rail Street, Station Street, University Avenue, Sixteenth and Seventeenth. Its check covers each: buildings inside and clear of each other and of the drives and car parks, every square under 40 painted rectangles (38 at most).
+- `tools/plan_oxgate_crossroads.py`: the new squares left out of "no block standing there today". `region.json` rebuilt (the cells line and the roads line).
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`; `PLAN_CROSSROADS: PASS`; `OXGATE_STRIP: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. `WAYS: PASS (11 verdicts)`.
+- Three pictures, looked at (`pictures/windows366/`): the whole medical quarter from above, its streets round every superblock; the offices' front on Station Street; the clinic and the nursing home over their car park from Seventeenth Street.
+
+**Not verified, and what it leaves out**
+
+- Nobody has walked into them; nobody works there or is treated there; no ambulance stands at the hospital. Their sign bands are blank.
+- What is left of drawing 6: Main Street's north and south sides, the mall and its car parks, the water tower, the flats and shops west of Twelfth Street, the highway's widening, its signals and the back street.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
