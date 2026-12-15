@@ -1,0 +1,55 @@
+{
+  "model": "kit_lot_lamp",
+  "file": "mods/base/models/kit_lot_lamp.glb",
+  "bytes": 15776,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.07,
+  "triangles": 216,
+  "size_m": [
+    2.48,
+    0.74,
+    9.27
+  ],
+  "roles": [
+    "concrete",
+    "lamp_warm",
+    "pole_bronze",
+    "steel"
+  ],
+  "notes": "Parking Lot Kit: Twin-Head Car Park Lamp (`kit_lot_lamp`, 9.07 m tall, 2.48 m head span). Heavy 0.66 x 0.85 m precast concrete crash pedestal (extends to -0.20 m) supporting a 9 m tapered dark-bronze steel pole with twin commercial shoebox light heads. Zero on ground at pole centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_lot_lamp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "concrete",
+        "steel",
+        "pole_bronze",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "pole_bronze"
+      ]
+    }
+  ]
+}
