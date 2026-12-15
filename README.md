@@ -9,6 +9,9 @@ build a mod of your own.
 **Early development.** The launcher follows the latest changes on `main`. Expect bugs and
 changes between sessions. See [release readiness](docs/release_readiness.md) for known gaps.
 
+**Built with AI agents.** One person directs the game and a team of AI agents builds it, in
+the open, in this repository: see [how it's made](#how-its-made).
+
 ![Tolvermill's covered bridge, weir and red mill](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
 
 ## Being built right now: Oxgate
@@ -28,16 +31,41 @@ district, and each drawing is checked by a script before anything is built.
 
 Read [the town's plan](docs/towns/oxgate.md), or follow each change in the [build log](DEVLOG.md).
 
+## How it's made
+
+Open City is directed by one person, namelesswalaby, and built by AI agents. He decides what
+the game is, plays it and says what is wrong; the agents write the code, lay out the map,
+build the models and run the checks.
+
+- **Claude** (Anthropic) writes most of the code, the map and the tests.
+- **ChatGPT** (OpenAI) researches, reviews plans and diagnoses failing checks.
+- **Gemini** (Google) builds the 3D models, each one a Blender script in [art/](art/README.md).
+
+Nothing is hidden. The [build log](DEVLOG.md) records every change, with what was checked
+and what was not. [CLAUDE.md](CLAUDE.md) holds the rules the agents work to, and
+[who is who](docs/org/who.md) lists each agent and what it does. The radio's music is the
+creator's own, with its terms in the [music mod's notes](mods/namelesswalaby/README.md).
+
 ## Play on Windows
 
 1. Extract the [launcher ZIP](https://github.com/namelesswalaby/open-city/raw/main/launcher/OpenCity-launcher.zip) into its own folder.
 2. Double-click `OpenCity.bat`. The first run downloads the game and Godot into
-   `OpenCityFiles` beside the launcher. Later runs check for updates.
+   `OpenCityFiles` beside the launcher. It is a large download, so give it a few minutes.
+   Later runs only check for updates, and with no network it starts what you already have.
 3. When the **in-game desktop** appears over the city, double-click **Open City.exe** and
    choose **Single player**. You can also select a shortcut and press Enter.
 
-The launcher is unsigned. You can [read the script](launcher/OpenCity.bat) and
-[check the first-run instructions](launcher/zip-readme.txt) before running it.
+**If Windows warns you.** The launcher is a plain script and is not signed by a company, so
+Windows is careful with it:
+
+- "Windows protected your PC": click **More info**, then **Run anyway**.
+- "The publisher could not be verified": click **Run**.
+- To avoid both, before extracting: right-click the ZIP, choose **Properties**, tick
+  **Unblock** and click **OK**.
+
+It downloads only from github.com and runs nothing but Godot. You can
+[read the script](launcher/OpenCity.bat) and [the first-run instructions](launcher/zip-readme.txt)
+before running it. Nothing is installed: to remove the game, delete the folder.
 
 ### Play together
 
