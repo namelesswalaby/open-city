@@ -50,6 +50,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac · item 512: (red) `arrive`, isolate the tower frame — Mac. The earlier attempt lost its claim at 21:52. Inspect ... · the files its item names · since 2026-12-15 07:14
+- Mac 2 · item 534: (red) `twocopy`, one leftover officer — Mark. Use `staging/chatgpt/red_twocopy.md` and the released ... · the files its item names · since 2026-12-15 07:18
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
