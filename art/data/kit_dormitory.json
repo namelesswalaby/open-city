@@ -1,0 +1,78 @@
+{
+  "model": "kit_dormitory",
+  "file": "mods/base/models/kit_dormitory.glb",
+  "bytes": 681860,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.15,
+  "triangles": 12420,
+  "size_m": [
+    75.6,
+    30.3,
+    17.15
+  ],
+  "roles": [
+    "aluminum",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "sofa",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Midwest kit four-storey plain brick university dormitory (72.00 x 30.00 m H-bar footprint; parapet 14.35 m, rooftop stair penthouses 16.70 m). Warm campus brick on a concrete base with limestone sills and coping, four storeys of rhythmic dorm windows, blank stone hall-name tablet (`sign_panel`), and grade-level open walk-in entrances at BOTH ends (-X and +X, 2.00 x 2.40 m), in the middle front (+Z, 2.60 x 2.50 m), and rear quad (-Z, 2.00 x 2.40 m), all connected by a walkable full-length 71 m terrazzo corridor and central student commons lounge. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_dormitory",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 11388,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "brick",
+        "glass",
+        "limestone_light",
+        "limestone",
+        "aluminum",
+        "door",
+        "steel",
+        "sign_panel",
+        "roof",
+        "brick_dark",
+        "plaster",
+        "oak",
+        "sofa"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1032,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
