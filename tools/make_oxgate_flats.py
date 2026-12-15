@@ -29,6 +29,7 @@ SHOTGUN = ("kit_shotgun_house", 8.15, 6.7)
 COTTAGE = ("kit_gable_cottage", 7.7, 8.6)
 STEPS = {"kit_shotgun_house": 0.95, "kit_gable_cottage": 1.60}      # how far east of a house's middle its front steps are (the kit's DOOR_X)
 WALK, APRON = (1.2, "Color(0.72, 0.7, 0.66, 1)"), (3.2, 1.6)         # a front walk's width and its concrete; a garage apron, across and deep
+CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
 SHED = ("kit_shed", 2.35, 3.7)
@@ -114,6 +115,9 @@ def paving(name):
             door = STEPS[model[0]] * (1 if face is FACE_S else -1)
             front = LOT - SETBACK
             out.append(("Walk" + node[5:], x + door, sgn * (front + LOT) / 2, WALK[0], LOT - front))
+        elif model is CHURCH:                               # the church's front is at the houses' line too: its walk the same length
+            front = LOT - SETBACK
+            out.append(("WalkChurch", x, sgn * (front + LOT) / 2, CHURCH_WALK, LOT - front))
         elif model is GARAGE:                               # from the garage's door to the alley's edge, and a little onto it
             edge = ALLEY / 2 + 1.0
             out.append(("Apron" + node[6:], x, sgn * (edge + ALLEY / 2 - 0.6) / 2, APRON[0], edge - ALLEY / 2 + 0.6))
@@ -180,11 +184,12 @@ def check():
         # a walk reaches from the house's front to the lot's edge; an apron from the garage's door to the alley
         short = [q[0] for q in walks if abs(abs(q[2]) + q[4] / 2 - LOT) > 0.01 or abs(abs(q[2]) - q[4] / 2 - (LOT - SETBACK)) > 0.01]
         short += [q[0] for q in aprons if abs(q[2]) - q[4] / 2 > ALLEY / 2 or abs(abs(q[2]) + q[4] / 2 - (ALLEY / 2 + 1.0)) > 0.01]
-        want_w = sum(1 for q in pieces if q[1][0] in STEPS)
+        want_w = sum(1 for q in pieces if q[1][0] in STEPS or q[1] is CHURCH)     # a walk to every house's door and every church's
         want_a = sum(1 for q in pieces if q[1] is GARAGE)
         paved = len(walks) == want_w and len(aprons) == want_a and not short and len(pave) + 1 <= 40      # the game draws 40 rectangles a block at most
-        print("  %s: %d front walks for %d houses, %d aprons for %d garages, %d rectangles of 40; not reaching %s"
-              % (name, len(walks), want_w, len(aprons), want_a, len(pave) + 1, short or "none"))
+        churches = sum(1 for q in pieces if q[1] is CHURCH)
+        print("  %s: %d front walks for %d houses and %d churches, %d aprons for %d garages, %d rectangles of 40; not reaching %s"
+              % (name, len(walks), want_w - churches, churches, len(aprons), want_a, len(pave) + 1, short or "none"))
         good = not out and not hit and not alley and not front and houses >= 10 and paved
         ok = ok and good
         taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))

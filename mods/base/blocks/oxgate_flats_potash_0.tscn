@@ -147,6 +147,12 @@ metadata/height = 3.7
 
 [node name="Paving" type="Node3D" parent="."]
 
+[node name="WalkChurch" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.25, 0, -36.5)
+script = ExtResource("paint")
+size = Vector2(2.4, 5.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
 [node name="WalkN3" type="Node3D" parent="Paving"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 0, -36.5)
 script = ExtResource("paint")

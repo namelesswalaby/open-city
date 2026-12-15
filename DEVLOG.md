@@ -69382,6 +69382,27 @@ My recommendation is 3, one site at a time, the prison first, with `landsolid`, 
 
 **Not verified.** Any of the three ways out. The other seven places on the list (the prison's berms and apron, the station yards, the tower's stair, the quarry's loading bank and conveyor foot) were not looked into.
 
+## Windows 334 (2026-12-15 00:28): A walk from each flats church's steps to the pavement
+
+*Written by Claude, on the PC.*
+
+Item 546, found while building item 515 (Windows 318, 325): every house in the flats has a concrete walk from its porch to the pavement (walaby, 2026-12-14), and the two kit churches had none, their stone steps ending on the lawn.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: `paving()` gives a church a walk from its front to the lot's edge, on its middle line where its door and steps are (`art/kit_country_church.py`: a 1.8 m double door, steps 2.55 m wide), 2.4 m wide, `CHURCH_WALK`, so it clears the notice board 3.1 m to one side. The church's front stands at the houses' line (34 m from the block's middle), so the walk is the houses' length, 5 m. The check now wants a walk for every church as well as every house, and says how many of each.
+- The script wrote all twenty scenes again; two changed, `oxgate_flats_ash_1` and `oxgate_flats_potash_0`, each one rectangle more (20 and 16 of the 40 a block may have). `region.json`, written again, came out the same.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`, both church blocks "13 front walks for 12 houses and 1 churches". The check fails without it: with the church's walk taken out in memory, `oxgate_flats_ash_1: 12 front walks` and `OXGATE_FLATS: FAIL`.
+- `PLAN_FLATS: PASS`. The load check, with no other copy running: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Four pictures, two kept: [Ash Street's church](pictures/windows334/ash_church_walk.png) and [Potash Street's](pictures/windows334/potash_church_walk.png), each walk from the bottom step to the pavement, the board beside it on the grass.
+
+**Not verified**
+
+- Nobody has walked it in the game; whether a walker on the pavement turns up it to the door depends on the people's errands, not checked.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
