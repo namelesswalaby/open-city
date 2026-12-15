@@ -29,14 +29,19 @@ MODELS = {"tire shop": ("kit_tire_shop", 24.0, 18.0, 6.8), "medical supply": ("k
           "car dealer": ("kit_showroom", 34.0, 20.0, 8.7), "fast food": ("kit_drive_in_cafe", 12.0, 20.0, 5.7),
           "gas station": ("kit_gas_station", 18.0, 17.0, 6.1, 0.3), "bank": ("kit_branch_bank", 20.0, 18.0, 6.7),
           "drugstore": ("kit_drugstore", 30.0, 22.0, 7.4),
-          "diner": ("kit_roadside_diner", 9.0, 18.0, 5.2)}
+          "diner": ("kit_roadside_diner", 9.0, 18.0, 5.2),
+          "strip mall": ("kit_strip_mall_unit", 36.0, 14.2, 5.4, 0.6, 6), "muffler shop": ("kit_muffler_shop", 22.0, 16.0, 6.3)}
+# (A sixth: how many of the model stand side by side, every BAY metres, to make the drawing's building. A strip mall is
+# six of Gemini's 6 m bays, each a 6 by 11 m shop with a 2.2 m covered walk in front: its front 7.7 m before its zero;
+# the drawing's 14.2 m depth takes a metre of stoop at the back doors, so its zero is 0.6 m behind the middle.)
+BAY = 6.0
 # (A fifth number: how far the model's zero lies behind its footprint's middle. The gas station's zero is its forecourt's
 # middle, its pad running from 8.2 m behind it to 8.8 m in front: art/kit_gas_station.py.)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 BEHIND = 6.0                # the pad's asphalt reaches this far behind the building (a way round it to its back door)
 # The pads in the order they are built: (the row's north street, z; the side of the highway). BUILT says how many stand.
-ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"), (7750, "west"), (7750, "east"), (7850, "west"), (7850, "east"), (7950, "west"), (7950, "east"), (8050, "west"), (8050, "east")]
-BUILT = 12
+ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"), (7750, "west"), (7750, "east"), (7850, "west"), (7850, "east"), (7950, "west"), (7950, "east"), (8050, "west"), (8050, "east"), (8150, "west"), (8150, "east")]
+BUILT = 14
 
 FACE_E = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, 0, %s)"      # the kit's +Z front turned to face east (+x)
 FACE_W = "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, 0, %s)"      # and west (-x)
@@ -86,10 +91,13 @@ def write(row, side):
            'to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."' % name, '',
            '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (round((pad[0] + pad[1]) / 2, 2), 0.0),
            'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(pad[1] - pad[0], 2), 2 * LOT), 'color = %s' % ASPHALT, '',
-           '[node name="Buildings" type="Node3D" parent="."]', '',
-           '[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), model[0]),
-           'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
-           'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+           '[node name="Buildings" type="Node3D" parent="."]', '']
+    units = model[5] if len(model) > 5 else 1
+    for k in range(units):                                  # a strip mall's bays along the front, every BAY metres
+        along = (k - (units - 1) / 2) * BAY
+        out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
+                'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
+                'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
     path = os.path.join(OUT, nm + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
     print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))

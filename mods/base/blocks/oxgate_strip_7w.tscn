@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit.glb" id="kit_strip_mall_unit"]
+
+[node name="oxgate_strip_7w" type="Node3D"]
+script = ExtResource("block")
+title = "The strip mall, the highway strip, Oxgate"
+ground_color = Color(0.36, 0.4, 0.26, 1)
+street_fill = 0.3
+metadata/_about = "A pad of Oxgate's highway strip (docs/towns/oxgate.md, detail drawing 6): the strip mall on its own lot, its forecourt to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."
+
+[node name="Pad" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(53.2, 78.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="StripMall1" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, -15.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="StripMall2" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, -9.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="StripMall3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, -3.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="StripMall4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, 3.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="StripMall5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, 9.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="StripMall6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.7, 0, 15.0)
+metadata/pad = "strip_mall"
+metadata/height = 5.4
+metadata/walk_in = true

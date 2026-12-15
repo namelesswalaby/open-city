@@ -70010,6 +70010,26 @@ Item 551's sixth row, between Court and Walnut Streets.
 
 - No driveways cut, no drive-through lane, blank signs; nobody eats there.
 
+## Windows 356 (2026-12-15 08:09): The strip's Walnut Street row: a strip mall of six shops and the muffler shop
+
+*Written by Claude, on the PC.*
+
+Item 551's seventh row, between Walnut and Poplar Streets.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 14, two models added, and a model may stand several times side by side (a sixth number, every `BAY` 6 m). `oxgate_strip_7w.tscn`: six of Gemini's `kit_strip_mall_unit` (each a 6 by 11 m walk-in shop under a 2.2 m covered walk; built to meet flush) facing east, 36 m along the highway as the drawing's strip mall, its 24 m forecourt. The bay is 13.2 m deep with its walk; the drawing's 14.2 m takes a metre of stoop at the back doors, so its zero is set 0.6 m behind the middle to put the walk's front on the line. `oxgate_strip_7e.tscn`: `kit_muffler_shop` (22 by 16 m, three bays and a waiting room) facing west, 20 m. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (14 of 14 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows356/`): from above, seven rows; the strip mall's six shops flush under one canopy; the muffler shop's bays to the highway.
+
+**Not verified, and what it leaves out**
+
+- The six shops are empty and unnamed; no driveways cut.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
