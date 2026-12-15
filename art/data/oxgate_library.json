@@ -1,0 +1,93 @@
+{
+  "model": "oxgate_library",
+  "file": "mods/base/models/oxgate_library.glb",
+  "bytes": 407792,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 7304,
+  "size_m": [
+    31.2,
+    35.68,
+    14.85
+  ],
+  "roles": [
+    "book_blue",
+    "book_green",
+    "book_ochre",
+    "book_red",
+    "brass",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "copper",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "lamp_glow",
+    "lamp_green",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "oak",
+    "oak_dark",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "skylight"
+  ],
+  "notes": "Oxgate Carnegie Public Library (exact 30.00 x 35.00 m footprint; eaves 8.20 m, hipped roof 12.10 m, skylight lantern 14.35 m). Century-old Midwest town library of one soaring 6.40 m storey in golden-buff brick over a raised 1.80 m rusticated Indiana-limestone basement with half-windows, tall arched reading-room windows, 4-column classical limestone portico with blank frieze (`sign_panel`), 10 walkable stone front steps with bronze globe lamps, open 2.60 x 3.20 m entrance, and walkable oak reading room with central circulation desk, four reading tables with green banker's lamps, and five walkable bookstack aisles. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_library",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5588,
+      "roles": [
+        "limestone_dark",
+        "limestone_light",
+        "floor",
+        "glass",
+        "brick",
+        "bronze",
+        "door",
+        "lamp_glow",
+        "sign_panel",
+        "limestone",
+        "roof",
+        "copper",
+        "skylight",
+        "plaster",
+        "oak",
+        "oak_dark",
+        "brass",
+        "lamp_green",
+        "book_red",
+        "book_blue",
+        "book_green",
+        "book_ochre"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1716,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
