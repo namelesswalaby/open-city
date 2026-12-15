@@ -70529,7 +70529,7 @@ Item 553, point 3, the fifth piece: the highway strip's centers (`tools/make_oxg
 
 **Not verified**
 
-- The new rule shown to fail (not broken once: owed). In a window by walaby; a guest; the cost of the trees across the whole crossroads (not measured; the cost tour's crossroads stop will show it on the next sweep).
+- (Added after the entry: the new rule broken once, cars let back onto the end bays: `ON ITS GRASS` at `1w` and `6e` and more, `OXGATE_STRIP: FAIL`; restored, `PASS`, the scenes byte for byte the same.) In a window by walaby; a guest; the cost of the trees across the whole crossroads (not measured; the cost tour's crossroads stop will show it on the next sweep).
 - A driveway is asphalt left in the verge, not yet a kerb cut in the pavement. The ragged edge (point 1) is not begun; Gemini is drawing it (`staging/gemini/PACK.md`).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
