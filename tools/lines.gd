@@ -390,6 +390,10 @@ func _walls(lines, line: Dictionary, form: Dictionary) -> void:
 				var from := p + Vector3.UP * 0.6
 				var q := PhysicsRayQueryParameters3D.create(from, from + right * s * (levelled + 3.0))
 				var hit := space.intersect_ray(q)
+				if not hit.is_empty() and str(hit["collider"].name).begins_with("Train_tool_line_"):
+					# (a train on the line is a moving body, not a wall: look past it to the wall behind)
+					q.exclude = [hit["rid"]]
+					hit = space.intersect_ray(q)
 				var ok := false
 				if not hit.is_empty() and hit["collider"].name == "WayWalls":
 					var dist := Vector2(hit["position"].x - from.x, hit["position"].z - from.z).length()

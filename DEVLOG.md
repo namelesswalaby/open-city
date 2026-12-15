@@ -68690,6 +68690,18 @@ An in-memory build agrees with the map. Only spawn and yaw differ from the previ
 
 In the 0.697 report the worst frame was 560.7 ms while standing in the capital. Physics scripts took 527.1 ms in a single step. The breakdown by script is averaged across 241 steps. It cannot tell us which script took that step.
 
+## Iteration 698 (2026-12-14 22:24): lines' wall check looks past a train on the track (red `lines`, one of its six parts)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/lines.gd`, the "walls" part only: its ray from the floor across the cut to the wall met the moving train (`Train_tool_line_*`) first and counted that as no wall (36 of 42 rays met a wall, the misses all at the train's own spots). A hit on a body named `Train_tool_line_` is now looked past, once, to the wall behind. Nothing else in the check or the game changed. ChatGPT's diagnosis (`staging/chatgpt/red_lines.md`) proposed this and its trial showed `walls` leaving the failing list; the other five parts stayed failing in its run and in mine.
+
+**Verified.** Before: `lines` FAIL with six parts: walls, kept, holes, mouth, unchanged above, cost. After: `load` PASS, and `lines` FAIL with five: kept, holes, mouth, unchanged above, cost; `walls` is not among them. The walls part can still fail: with the sweep's break switches (`--break=lines`) `walls` is back in the failing list with the others.
+
+**Not verified.** The check is **still red**, on the five parts left. Two things are known: the output prints the check's own deliberately broken fixtures first (`FAIL height`, `water`, `bend`, `cover` are the injected faults, and that section passes), so a reader must not take them for the red; and `cost` (the slowest box 2.2 to 2.3 ms against 1.5) is timing on a busy machine (the check is already `alone`, which this slot is not). `kept`, `holes`, `mouth` and `unchanged above` (the square (-1, -1)'s kept file differs with and without the line; the portal's and the mouth's squares differ) were not looked into: they are the next piece, one at a time.
+
+**Backlog.** `lines`: kept, holes, mouth, unchanged above, then cost on a quiet slot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the capital playtest (527), "you should move the spawn back to the city center while we do this".
 - 2026-12-14, walaby on the after-work trial (525), "been waiting a bit downtown, dont see any people that look like they are friends walking together". Where he looked, "The capital".
