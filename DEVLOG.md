@@ -69439,6 +69439,26 @@ The sweep at Windows 334 (e0b6c4b) put four checks red, each failing twice, last
 - The one-line fix with keyboard Esc in a window, and with a pad in hand by a person; the person card's own check (`tools/card.gd`) with the line in.
 - Why `trains` and `boatdam` failed on the Mac: one run each here, no log of the Mac's failing lines.
 
+## Windows 336 (2026-12-15 06:47): `junctionsolid` and `kerbstep_plot` at the tip: what is left of each is the Mac's
+
+*Written by Claude, on the PC.*
+
+Two older reds that touch the map, run at the tip (cb1f1b28) to see whether the PC owns what is left. No file of the game changed.
+
+**What was found**
+
+- **`junctionsolid`**: the live half now passes, `JSOLID live: every junction's surface and corners solid: PASS (0 of 12602 rays at 1115 junctions ...)`; the stair corner at (-359, -455.5) that it and `station_lanes` failed on went with Windows 330's move of the Megacorp tower's station. Still red: `JSOLID: FAIL (1 of 4): file: the same solids as built live`. Eleven open-country squares on x = -96 ((-96, -64) to (-96, 63)) each hold one or two `Trees` solids in their baked files that the live build does not make. That is the baking (`core/baked.gd`, and the stale files `keptback_stale` is about, item 535), not the map.
+- **`kerbstep_plot`** (`KERBSTEP: FAIL (1 of 6)`, "14 twitches seen among the walkers in 70 s"): one walker at (202, -567.5) pushes for 70 s against the north wall of `shop_s4` (`mods/base/blocks/shops.json`) towards a point 0.3 m into it, turning three times every 3 s. It went red at Iteration 700 (1f4c58d), last green at 944c4e6; the game changes between are people and kerbs (Living Street's walk home and its seating, 77fced67 and 30c96141; Iteration 699's cut kerbs; Iteration 700's bus rider) and the spawn's move (629d9a15), none of them the map's. Where a walker is sent is the Mac's.
+
+**Verified**
+
+- The one other copy running was a teammate's headless check in another folder; mine ran beside it on their own ports.
+- `junctionsolid` and `kerbstep_plot` as the sweep runs them, once each, lines as quoted.
+
+**Not verified**
+
+- Which of the commits in 944c4e6..1f4c58d sends the walker into the wall: not bisected here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
