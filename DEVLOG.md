@@ -68358,6 +68358,42 @@ walaby, with six of Oxgate's districts drawn and signed off: "should we start pl
 - Oxgate's section in `tools/map_sections.json` is still the old village's squares (the Mac's file): a section for the new site.
 - The next blocks of the flats, then Water Street's link, so the block is not an island.
 
+## Windows 303 (2026-12-14 19:20): Oxgate's six drawings redrawn to the game's street, 22 m from lot to lot
+
+*Written by Claude, on the PC.*
+
+Item 514, the first thing Windows 302 found. walaby, asked which came first, the drawings' street width or more blocks: "Fix street width first".
+
+**What changed**
+
+- **One number, in one place**: `W_STREET` in `tools/plan_oxgate_downtown.py` goes from 18 to 22 (a 14 m roadway and a 4 m pavement each side, as `core/square.gd` builds the street between two blocks), and every lot edge in the six layouts that hung 9 m off a street's middle now hangs 11 m off it. So a block's lots are 78 m across. Because the six share that number it is one commit, not six.
+- The flats: eight 9.75 m lots a row (397 houses where there were 414, 51 empty lots); a corner tavern, store or church is drawn at the kit model's own size and takes two lots, as the built block has it. Campus town: 42 shops where there were 48. The quarter's church is 2 m shorter, to clear its alley. Main's last shop by the crossing is 24 m, not 26.
+- **A new check in the flats' drawing**: every block already on the map has the number of houses the drawing gives it (`the map's blocks match the drawing`). The drawing's "no block standing there today" now lets the flats' own blocks stand.
+- `docs/towns/oxgate.md`: the pavements' table says 22 m; `NOW.md`: item 514 done.
+
+**What it found**
+
+- The new check failed on its first run: the drawing gave the block on the map 13 houses and the scene has 12, because the drawing drew the corner tavern 9 m wide on one lot and the kit's tavern is 13.4 m and takes two. The drawing was wrong and is mended.
+- Two things stood in a street once it was wider (the glass works' warehouse of empties at the end of First Street's stub, the quarter's church in its alley): both mended.
+
+**Verified**
+
+- All six: `PLAN_DOWNTOWN`, `PLAN_WORKS`, `PLAN_FLATS`, `PLAN_QUARTER`, `PLAN_UNIVERSITY`, `PLAN_CROSSROADS`: PASS, each with its picture redrawn. Downtown's parking is 21% of the built land; the flats' furthest house is 729 m from the grocery; a park is within 400 m of every flats house.
+- `python tools/make_oxgate_flats.py`: `OXGATE_FLATS: PASS`; the scene it writes is unchanged, so the map and the game are untouched by this entry (no script the game reads changed: no load check owed).
+- Two of the redrawn pictures looked at (downtown round the green, the flats round the built block, which the drawing now shows as standing).
+
+**Not verified**
+
+- The other four redrawn pictures were not looked at; their checks pass.
+- Main Street (24 m), Water Street (20 m) and the highway (40 m) are still this plan's own widths: what the game makes of a mile road through a town has not been read, and they may want the same correction.
+- `plan_oxgate.svg`, the main drawing, is not redrawn: its rectangles are to the nearest block and do not show a street's width.
+
+**Backlog**
+
+- What the game gives a mile road through town (Main, Water Street, the highway), against the drawings.
+- Item 515: the flats' next blocks and Water Street's link, after walaby has walked the first.
+- Each kit house its own colour (the Mac's lane; asked under "Back to Claudia").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

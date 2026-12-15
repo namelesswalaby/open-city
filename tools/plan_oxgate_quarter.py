@@ -50,7 +50,7 @@ def street_list():
     for z in ZS[:-1]:
         for j in range(3):
             if (j, z) != PARK:
-                s.append({"name": "", "line": [[CX[j] + 9, z + 50], [CX[j + 1] - 9, z + 50]], "w": W_LANE, "kind": "alley"})
+                s.append({"name": "", "line": [[CX[j] + D.HS, z + 50], [CX[j + 1] - D.HS, z + 50]], "w": W_LANE, "kind": "alley"})
     return s
 
 
@@ -69,7 +69,7 @@ def layout():
             cx = x0 + (k + 0.5) * w
             h = D.rng(key[0], key[1], sgn + 2, k)
             if quarter and key == (0, 8050) and sgn == 1 and k == 0:        # the stone church on Court Street
-                put(R(x0 + 2, zf + 6, x0 + 18, zf + 6 + 30), "church", 3, "church")
+                put(R(x0 + 2, zf + 6, x0 + 18, zf + 6 + 28), "church", 3, "church")
                 continue
             if quarter:
                 (fw, fd), back, use, st = MANSION, 8.0, ("rental" if h % 2 else "mansion"), 3
@@ -88,25 +88,25 @@ def layout():
         zs, zc = z + 100, z + 50
         quarter = z < QUARTER_SOUTH
         for j in range(3):
-            x0, x1 = CX[j] + 9, CX[j + 1] - 9
+            x0, x1 = CX[j] + D.HS, CX[j + 1] - D.HS
             if (j, z) == PARK:
-                parks.append(R(x0, z + 9, x1, zs - 9))
+                parks.append(R(x0, z + D.HS, x1, zs - D.HS))
                 continue
             n = 4 if quarter else 6
             row(x0, x1, z + hw(z), zc - W_LANE / 2, 1, n, (j, z), quarter)
             row(x0, x1, zs - hw(zs), zc + W_LANE / 2, -1, n, (j, z), quarter)
     # ---- between Sixth Street and the tracks ----
     for k, x in enumerate((-7335, -7309, -7285)):                            # Main's shops, east of the crossing
-        put(R(x, 7962, x + (24 if k < 2 else 26), 7992), "shops", 2 + k % 2, "shops")
-    put(R(-7335, 8000, -7259, 8041), "yard", 0, "plaza")                    # the arena's plaza
+        put(R(x, 7962, x + 24, 7992), "shops", 2 + k % 2, "shops")
+    put(R(-7335, 8000, -7261, 8039), "yard", 0, "plaza")                    # the arena's plaza
     put(R(-7350, 8062, -7262, 8138), "civic", 4, "arena")
-    put(R(-7385, 8159, -7259, 8241), "parking", 0, "arenaparking")
+    put(R(-7385, 8161, -7261, 8239), "parking", 0, "arenaparking")
     put(R(-7300, 8262, -7262, 8300), "works", 1, "lumber")                  # the lumber and coal yard's shed and office
-    put(R(-7405, 8259, -7305, 8341), "yard", 0, "lumberyard")
+    put(R(-7405, 8261, -7305, 8339), "yard", 0, "lumberyard")
     put(R(-7280, 8722, -7262, 8739), "tavern", 1, "gas")                    # the filling station at the viaduct's foot
-    put(R(-7320, 8700, -7285, 8741), "yard", 0, "forecourt")
-    put(R(-7430, 8690, -7385, 8741), "yard", 0, "substation")              # the substation's fenced yard
-    put(R(-7382, 8725, -7370, 8741), "works", 1, "switchhouse")            # its switch house, door on Viaduct Street
+    put(R(-7320, 8700, -7285, 8739), "yard", 0, "forecourt")
+    put(R(-7430, 8690, -7385, 8739), "yard", 0, "substation")              # the substation's fenced yard
+    put(R(-7382, 8725, -7370, 8739), "works", 1, "switchhouse")            # its switch house, door on Viaduct Street
     v = F.viaduct()
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": parks,
             "bridges": [{"line": [[BOX[0], 8750], [v["east_foot"], 8750]], "w": D.W_STREET}]}
@@ -209,7 +209,7 @@ def check(svg_path=None):
     res("the park within 600 m of every house", not lonely, "%d further (the south side's own park, item 25, is the nearer one for the last rows)" % len(lonely))
     # The viaduct comes to ground before the first street that meets it, and matches the flats' drawing.
     meets = [s["name"] for s in public if s["line"][0][0] == s["line"][-1][0] and F.viaduct_height(s["line"][0][0]) > 0.01]
-    res("the viaduct lands before Sixth", v["east_foot"] < CX[0] - 9 and not meets and BOX[0] < v["east_foot"],
+    res("the viaduct lands before Sixth", v["east_foot"] < CX[0] - D.HS and not meets and BOX[0] < v["east_foot"],
         "its east ramp ends at x %d, %d m short of Sixth Street; %d streets meet a ramp" % (v["east_foot"], CX[0] - v["east_foot"], len(meets)))
     cr = crossings()
     same = [c for c in D.level_crossings() if c[2] == "Main Street"]
@@ -247,7 +247,7 @@ def town():
     for n, kind, what, lab in ITEMS:
         p = {"n": n, "kind": kind, "what": what, "label": D.centroid(by[lab]) if lab in by else ITEM_AT[n]}
         if n == 10:
-            p.update({"rect": [-7440, 8359, -7259, 8641], "hollow": True})
+            p.update({"rect": [-7440, 8361, -7261, 8639], "hollow": True})
         proposed.append(p)
     return {
         "title": "Oxgate's Victorian quarter and the arena, detail drawing 4 (signed off by walaby, 2026-12-14)",

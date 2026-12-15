@@ -62,13 +62,13 @@ def cols(zn):
     """The blocks between one street (zn) and the next south of it, as (west, east) inside the pavements: Water to
     First, First to Second, then Second to Third and Third to the railroad's fence where Third Street runs."""
     east = rail_x(zn + 100) - 21
-    out = [(-8040, -7959), (-7941, -7859)]
+    out = [(-8040, -7961), (-7939, -7861)]
     if 8850 <= zn < 9250:
-        out.append((-7841, -7759))
-        if east + 7741 >= 30:
-            out.append((-7741, east))
-    elif east + 7841 >= 30:
-        out.append((-7841, east))
+        out.append((-7839, -7761))
+        if east + 7739 >= 30:
+            out.append((-7739, east))
+    elif east + 7839 >= 30:
+        out.append((-7839, east))
     return out
 
 
@@ -81,7 +81,7 @@ def street_list():
          {"name": "First Street", "line": [[-7950, V_Z], [-7950, 9950]], "w": D.W_STREET, "kind": "street"},
          {"name": "Third Street", "line": [[-7750, 8850], [-7750, 9250]], "w": D.W_STREET, "kind": "street"}]
     for x in (-7950, -7750, -7650, -7550):                   # downtown's streets end at the works' fence
-        s.append({"name": "", "line": [[x, 8250], [x, 8320]], "w": D.W_STREET, "kind": "street"})
+        s.append({"name": "", "line": [[x, 8250], [x, 8318]], "w": D.W_STREET, "kind": "street"})
     for z in ZS[1:]:
         if z == 9550:
             continue
@@ -93,8 +93,8 @@ def street_list():
                 s.append({"name": "", "line": [[xa, zc], [xb, zc]], "w": W_LANE, "kind": "alley"})
     # the works' own roads, gated
     s += [{"name": "", "line": [[-7650, 8320], [-7650, 8645]], "w": W_LANE, "kind": "works"},
-          {"name": "", "line": [[-7841, 8535], [-7650, 8535]], "w": W_LANE, "kind": "works"},
-          {"name": "", "line": [[-7841, 8645], [-7650, 8645]], "w": W_LANE, "kind": "works"}]
+          {"name": "", "line": [[-7839, 8535], [-7650, 8535]], "w": W_LANE, "kind": "works"},
+          {"name": "", "line": [[-7839, 8645], [-7650, 8645]], "w": W_LANE, "kind": "works"}]
     return s
 
 
@@ -130,15 +130,15 @@ def layout():
     # ---- the glass and bottling works ----
     put(R(-8030, 8329, -7869, 8430), "works", 2, "empties")          # the warehouse of empty bottles
     put(R(-8030, 8440, -7869, 8640), "works", 2, "warehouse")        # full goods, docks on the court
-    put(R(-8030, 8650, -7869, 8741), "truck", 0, "trucks")           # the truck court, its gate on Viaduct Street
+    put(R(-8030, 8650, -7869, 8739), "truck", 0, "trucks")           # the truck court, its gate on Viaduct Street
     put(R(-7830, 8339, -7660, 8425), "mill", 4, "furnace")           # the furnace hall
     put(R(-7830, 8435, -7660, 8528), "works", 2, "forming")          # forming machines and the lehrs
     put(R(-7830, 8542, -7700, 8638), "works", 2, "bottling")         # the bottling hall
     put(R(-7690, 8542, -7657, 8638), "yard", 0, "cullet")            # the cullet yard: broken glass to melt again
     put(R(-7640, 8430, -7602, 8462), "silo", 6, "batch")             # sand, soda ash and lime bins
     B.append({"poly": R(-7640, 8468, -7602, 8492), "use": "silo", "storeys": 2, "label": "receiving"})   # over the siding
-    put(R(-7830, 8700, -7800, 8741), "works", 1, "gate")             # the gate and time office, on Second Street
-    put(R(-7790, 8655, -7660, 8741), "parking", 0, "staff")          # staff parking, beside the ramp
+    put(R(-7830, 8700, -7800, 8739), "works", 1, "gate")             # the gate and time office, on Second Street
+    put(R(-7790, 8655, -7660, 8739), "parking", 0, "staff")          # staff parking, beside the ramp
     # ---- the flats ----
     v = viaduct()
     for i in range(len(ZS) - 1):
@@ -147,38 +147,48 @@ def layout():
         for j, (x0, x1) in enumerate(cols(zn)):
             kind = WHOLE.get((j, zn))
             if kind == "park":
-                parks.append(R(x0, zn + 9, x1, zs - 9))
+                parks.append(R(x0, zn + D.HS, x1, zs - D.HS))
                 continue
             if kind == "school":
-                put(R(x0 + 14, zn + 9 + 10, x1 - 14, zc + 6), "civic", 2, "school")
-                parks.append(R(x0, zc + 12, x1, zs - 9))                 # its yard
+                put(R(x0 + 14, zn + D.HS + 10, x1 - 14, zc + 6), "civic", 2, "school")
+                parks.append(R(x0, zc + 12, x1, zs - D.HS))                 # its yard
                 continue
             for side in ("N", "S"):
                 if (j, zn, side) == GROCERY:                             # the flats' grocery, a laundromat on its end, its lot
-                    put(R(x0 + 2, zs - 9 - 4 - 30, x0 + 36, zs - 9 - 4), "grocery", 1, "grocery")
-                    put(R(x0 + 36, zs - 9 - 4 - 14.2, x0 + 42, zs - 9 - 4), "tavern", 1, "laundromat")
-                    put(R(x0 + 46, zc + 3.1, x1, zs - 9), "parking", 0, "grocerylot")
+                    put(R(x0 + 2, zs - D.HS - 4 - 30, x0 + 36, zs - D.HS - 4), "grocery", 1, "grocery")
+                    put(R(x0 + 36, zs - D.HS - 4 - 14.2, x0 + 42, zs - D.HS - 4), "tavern", 1, "laundromat")
+                    put(R(x0 + 46, zc + 3.1, x1, zs - D.HS), "parking", 0, "grocerylot")
                     continue
                 if side == "N" and zn == V_Z and j == 2:
                     continue                                             # beside the ramp: the works' staff parking's place
-                n = max(1, int((x1 - x0) // 10))
+                n = max(1, int((x1 - x0) / 9.75 + 0.01))               # 9.75 m lots: eight to a 78 m row
                 w = (x1 - x0) / n
                 for k in range(n):
                     lx0 = x0 + k * w
                     h = D.rng(j, zn, ord(side), k)
-                    special = CORNERS.get((j, zn, side)) if k == 0 else None
-                    if special:
-                        fw, fd, use, st = {"tavern": (9, 14, "tavern", 2), "church": (9, 20, "church", 2), "store": (9, 16, "tavern", 1)}[special]
-                    elif h % 9 == 0:
-                        put(R(lx0 + 0.5, (zn + 9) if side == "N" else zc + 3.1, lx0 + w - 0.5, (zc - 3.1) if side == "N" else zs - 9), "vacant", 0, "vacant")
+                    special = CORNERS.get((j, zn, side)) if n >= 2 else None
+                    if special and k == 1:
+                        continue                                         # the corner building takes the first two lots
+                    if special and k == 0:                               # the kit's own footprints (art/kit_corner_tavern.py, kit_country_church.py)
+                        fw, fd, use, st = {"tavern": (13.4, 11.4, "tavern", 2), "church": (11.0, 21.4, "church", 2), "store": (13.4, 11.4, "tavern", 2)}[special]
+                        back = 0.3 if use == "tavern" else SETBACK       # a tavern or store stands at the pavement's back
+                        cx = lx0 + (0.2 + fw / 2 if use == "tavern" else w)
+                        if side == "N":
+                            put(R(cx - fw / 2, zn + D.HS + back, cx + fw / 2, zn + D.HS + back + fd), use, st, special)
+                        else:
+                            put(R(cx - fw / 2, zs - D.HS - back - fd, cx + fw / 2, zs - D.HS - back), use, st, special)
+                        continue
+                    special = None
+                    if h % 9 == 0:
+                        put(R(lx0 + 0.5, (zn + D.HS) if side == "N" else zc + 3.1, lx0 + w - 0.5, (zc - 3.1) if side == "N" else zs - D.HS), "vacant", 0, "vacant")
                         continue
                     else:
                         (fw, fd), use, st = (COTTAGE if h % 4 == 1 else SHOTGUN), "house", 1
                     cx = lx0 + w / 2
                     if side == "N":
-                        put(R(cx - fw / 2, zn + 9 + SETBACK, cx + fw / 2, zn + 9 + SETBACK + fd), use, st, special or "")
+                        put(R(cx - fw / 2, zn + D.HS + SETBACK, cx + fw / 2, zn + D.HS + SETBACK + fd), use, st, special or "")
                     else:
-                        put(R(cx - fw / 2, zs - 9 - SETBACK - fd, cx + fw / 2, zs - 9 - SETBACK), use, st, special or "")
+                        put(R(cx - fw / 2, zs - D.HS - SETBACK - fd, cx + fw / 2, zs - D.HS - SETBACK), use, st, special or "")
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": parks,
             "conveyors": [[[-7872, 8590], [-7828, 8590]], [[-7662, 8450], [-7638, 8450]]],
             "bridges": [{"line": [[v["west_foot"], V_Z], [v["east_foot"], V_Z]], "w": D.W_STREET}]}
@@ -248,8 +258,8 @@ def check(svg_path=None):
     wat = all(abs(p[0] + 8050) < 0.1 for p in ways["col_-5_1"] if BOX[1] <= p[1] <= BOX[3])
     bot = all(abs(p[1] - 9550) < 0.1 for p in ways["row_6_1"] if BOX[0] <= p[0] <= BOX[2])
     res("mile roads as on the map", wat and bot, "Water Street x -8050, Bottom Road z 9550")
-    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
-    res("no block standing there today", not cells, "%d of the map's blocks inside the drawing" % len(cells))
+    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith("base:oxgate_flats") and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
+    res("no block standing there but its own", not cells, "%d blocks inside the drawing that are not the flats' own (tools/make_oxgate_flats.py)" % len(cells))
     bad = [(t["label"] or t["use"], s["name"] or s["kind"]) for t in things + [{"poly": p, "label": "park", "use": "park"} for p in L["parks"]]
            for s in S for j in range(len(s["line"]) - 1) if D.poly_line_dist(t["poly"], [s["line"][j], s["line"][j + 1]]) < s["w"] / 2 - 0.05]
     res("clear of every road and alley", not bad, "%d in the way%s" % (len(bad), (": %s" % bad[:3]) if bad else ""))
@@ -317,6 +327,16 @@ def check(svg_path=None):
     gsig = any(j["control"] == "signal" and D.poly_line_dist(glot[0]["poly"], [j["at"], j["at"]]) < 30 for j in L["junctions"]) if glot else False
     res("a grocery in reach", len(gro) == 1 and reach <= 800 and gsig and D.area(glot[0]["poly"]) >= D.area(gro[0]["poly"]),
         "the furthest house %d m from it; its lot (%d m2) at a signalled corner" % (reach, D.area(glot[0]["poly"]) if glot else 0))
+    # The blocks already on the map are the drawing's: the same number of houses on the same block.
+    import make_oxgate_flats as built
+    diff = []
+    for name, b in built.BLOCKS.items():
+        cx, cz = b["square"][0] * 100, b["square"][1] * 100
+        drawn = sum(1 for h in houses if abs(D.centroid(h["poly"])[0] - cx) < 50 and abs(D.centroid(h["poly"])[1] - cz) < 50)
+        made = sum(1 for q in built.plan(name)[0] if q[1] in (built.SHOTGUN, built.COTTAGE))
+        if drawn != made:
+            diff.append((name, drawn, made))
+    res("the map's blocks match the drawing", not diff, "%d built; %s" % (len(built.BLOCKS), diff or "each has the houses the drawing gives it"))
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]

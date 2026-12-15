@@ -209,16 +209,17 @@ Numbered as in the drawing:
 
 ## Pavements: every street's cross-section (walaby, 2026-12-14)
 
-walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They were not drawn: each street was only a width from building to building. Now every public street in all six drawings has a cross-section, drawn (the roadway dark, a pavement each side light) and checked (`a pavement on both sides`, in each drawing's checks: every public street has a section that fills its width, and no pavement is under 1.5 m, room for two wheelchairs to pass).
+walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They were not drawn: each street was only a width from building to building. Now every public street in all six drawings has a cross-section, drawn (the roadway dark, a pavement each side light) and checked (`a pavement on both sides`, in each drawing's checks: every public street has a section that fills its width, and no pavement is under 1.5 m, room for two wheelchairs to pass). The narrowest pavement is now Market Road's 2 m; every grid street's is 4 m.
 
 | Street | Building to building | Roadway | Pavement, each side | Verge, each side |
 |---|---|---|---|---|
 | The highway | 40 m | 27 m: four 3.5 m lanes, a 5 m median, two 4 m shoulders | 2.5 m | 4 m |
 | Main Street | 24 m | 12 m: two 3.5 m lanes, parking both sides | 4 m | 2 m, trees and lamps |
 | Water Street | 20 m | 11 m | 2.5 m | 2 m |
-| Every other street, Market Road, Viaduct Street | 18 m | 11 m: two 3 m lanes, parking both sides | 2 m | 1.5 m tree lawn |
+| Every other street, Viaduct Street | 22 m | 14 m: two lanes, parking both sides | 4 m | none |
+| Market Road, a country road through town | 18 m | 11 m | 2 m | 1.5 m |
 
-Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
+**The ordinary street is the game's own** (Windows 303): building the first block showed the game puts a 14 m roadway and two 4 m pavements between two blocks, 22 m from lot to lot, where these drawings had 18 m. All six are redrawn to 22 m, so a block's lots are 78 m across, not 82: eight 9.75 m lots a row in the flats (397 houses, where there were 414), 42 shops in campus town (48). Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
 
 ## Junctions and crossings (walaby, 2026-12-14: "Junctions and crossings"): in all six drawings
 

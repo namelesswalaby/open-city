@@ -30,7 +30,7 @@ ROWS = list(range(7550, 8450, 100))                         # each strip row run
 SHOP_WIDTHS = (7.5, 12.0, 15.0)
 SPACE_M2, MALL_RATIO = 30.0, 4.5                            # a parking space with its aisle; spaces per 100 m2 of shops
 TOWER = [-5985, 8415]                                       # the town's water tower (art/kit_water_tower.py), its legs' middle
-ER_DOOR = [-6125, 7659]                                     # the ambulance entrance, on Station Street's kerb
+ER_DOOR = [-6125, 7661]                                     # the ambulance entrance, on Station Street's kerb
 
 # The strip: for each row, (west side, east side): (name, width, depth, forecourt) of the building on its pad.
 STRIP = {
@@ -63,9 +63,9 @@ def street_list():
     s.append({"name": "Mall Drive", "line": [[-6150, 8050], [-6150, 8170]], "w": D.W_STREET, "kind": "street"})
     # the mall's ring road, the hospital's drive, the alleys behind the flats: all fire lanes
     s.append({"name": "", "line": [[-6300, 8170], [-6020, 8170], [-6020, 8320], [-6300, 8320], [-6300, 8170]], "w": W_DRIVE, "kind": "works"})
-    s.append({"name": "", "line": [[-6341, 7775], [-6059, 7775]], "w": W_DRIVE, "kind": "works"})
+    s.append({"name": "", "line": [[-6339, 7775], [-6061, 7775]], "w": W_DRIVE, "kind": "works"})
     for z in ROWS:
-        s.append({"name": "", "line": [[-6641, z + 50], [-6559, z + 50]], "w": W_LANE, "kind": "alley"})
+        s.append({"name": "", "line": [[-6639, z + 50], [-6561, z + 50]], "w": W_LANE, "kind": "alley"})
     return s
 
 
@@ -90,7 +90,7 @@ def layout():
     for z in ROWS:
         z0, z1 = z + hz(z), z + 100 - hz(z + 100)
         for side, (name, w, d, fore) in zip(("west", "east"), STRIP[z]):
-            x0, x1 = (-6541, HWY_X - W_HWY / 2) if side == "west" else (HWY_X + W_HWY / 2, -6359)
+            x0, x1 = (-6539, HWY_X - W_HWY / 2) if side == "west" else (HWY_X + W_HWY / 2, -6361)
             put(R(x0, z0, x1, z1), "parking", 0, "pad")
             zc = (z0 + z1) / 2
             if side == "west":
@@ -102,7 +102,7 @@ def layout():
         z0, z1 = z + hz(z), z + 100 - hz(z + 100)
         for front, za in ((z0, 1), (z1, -1)):
             if front in (7938, 7962):                        # Main's two sides: shops at the kit's widths
-                x = -6641
+                x = -6639
                 for w in (15.0, 12.0, 12.0, 12.0, 12.0, 7.5, 7.5):
                     put(R(x, min(front, front + za * 34), x + w, max(front, front + za * 34)), "shops", 2, "shops")
                     x += w
@@ -112,31 +112,31 @@ def layout():
     put(R(-6320, 7700, -6160, 7768), "civic", 5, "hospital")
     put(R(-6150, 7668, -6100, 7730), "fire", 2, "emergency")                # the emergency wing, its door on Station Street
     put(R(-6150, 7735, -6080, 7768), "civic", 4, "wing")                    # the wing with Beepis's name on it
-    put(R(-6341, 7782, -6160, 7841), "parking", 0, "visitors")
-    put(R(-6150, 7782, -6059, 7841), "parking", 0, "staff")
+    put(R(-6339, 7782, -6160, 7839), "parking", 0, "visitors")
+    put(R(-6150, 7782, -6061, 7839), "parking", 0, "staff")
     for k, x in enumerate((-6335, -6240, -6145)):                           # medical offices across Station Street
-        put(R(x, 7603, x + 80, 7641), "office", 2, "medical")
-    put(R(-6341, 7559, -6059, 7597), "parking", 0, "medpark")
+        put(R(x, 7603, x + 80, 7639), "office", 2, "medical")
+    put(R(-6339, 7561, -6061, 7597), "parking", 0, "medpark")
     put(R(-6036, 7664, -5964, 7700), "office", 3, "medical")                # east of Sixteenth: a clinic and a nursing home
     put(R(-6036, 7790, -5964, 7836), "flats", 2, "nursing")
     put(R(-6036, 7706, -5964, 7784), "parking", 0, "clinicpark")
     # ---- Main's north side, between the hospital and the crossroads' east arm ----
     for x, w, d, name in ((-6335, 60, 14, "hotel"), (-6250, 14, 20, "restaurant"), (-6200, 20, 18, "bank"), (-6140, 30, 22, "florist and uniforms")):
         put(R(x, 7938 - 18 - d, x + w, 7938 - 18), "tavern", 3 if name == "hotel" else 1, "drag", name)
-    put(R(-6341, 7859, -6059, 7938), "parking", 0, "dragpark")
-    put(R(-6041, 7859, -5959, 7938), "parking", 0, "dragpark")
+    put(R(-6339, 7861, -6061, 7938), "parking", 0, "dragpark")
+    put(R(-6039, 7861, -5961, 7938), "parking", 0, "dragpark")
     put(R(-6030, 7885, -5970, 7920), "tavern", 1, "drag", "car dealer")
     # ---- the mall, south-east of the crossroads ----
     put(R(-6280, 8190, -6040, 8300), "shops", 2, "mall")
-    put(R(-6341, 8059, -6159, 8164), "parking", 0, "mallpark")
-    put(R(-6141, 8059, -5959, 8164), "parking", 0, "mallpark")
-    put(R(-6341, 8326, -5959, 8441), "parking", 0, "mallpark")
-    put(R(-6341, 8170, -6306, 8241), "parking", 0, "mallpark")
-    put(R(-6341, 8259, -6306, 8320), "parking", 0, "mallpark")
-    put(R(-6014, 8170, -5959, 8320), "parking", 0, "mallpark")
+    put(R(-6339, 8061, -6161, 8164), "parking", 0, "mallpark")
+    put(R(-6139, 8061, -5961, 8164), "parking", 0, "mallpark")
+    put(R(-6339, 8326, -5961, 8439), "parking", 0, "mallpark")
+    put(R(-6339, 8170, -6306, 8239), "parking", 0, "mallpark")
+    put(R(-6339, 8261, -6306, 8320), "parking", 0, "mallpark")
+    put(R(-6014, 8170, -5961, 8320), "parking", 0, "mallpark")
     for x, w, name in ((-6330, 12, "fast food"), (-6270, 26, "tire centre"), (-6120, 14, "restaurant"), (-6060, 30, "furniture")):   # Main's south side
         put(R(x, 7980, x + w, 8000), "tavern", 1, "drag", name)
-    put(R(-6341, 7962, -5959, 8041), "parking", 0, "dragpark")
+    put(R(-6339, 7962, -5961, 8039), "parking", 0, "dragpark")
     put([[TOWER[0] + 6 * __import__("math").cos(k * 0.7854 + 0.3927), TOWER[1] + 6 * __import__("math").sin(k * 0.7854 + 0.3927)] for k in range(8)], "tower", 9, "tower")
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": [],
             "conveyors": [[[x, z], [x + (-12 if side == "west" else 12), z]] for x, z, side in driveways()]}

@@ -52,13 +52,13 @@ def street_list():
     for x, nm in zip(CX[1:5], XNAMES[1:5]):                  # College to Ninth: from Main to the campus's edge, no further
         s.append({"name": nm, "line": [[x, 7850], [x, 7950]], "w": D.W_STREET, "kind": "street"})
     # the campus walks, on the old streets' lines: fire lanes with bollards
-    s.append({"name": "", "line": [[-7241, 7750], [-6759, 7750]], "w": W_LANE, "kind": "works"})
+    s.append({"name": "", "line": [[-7239, 7750], [-6761, 7750]], "w": W_LANE, "kind": "works"})
     for x in CX[2:5]:
-        s.append({"name": "", "line": [[x, 7659], [x, 7841]], "w": W_LANE, "kind": "works"})
+        s.append({"name": "", "line": [[x, 7661], [x, 7839]], "w": W_LANE, "kind": "works"})
     for j in range(6):                                       # alleys behind Main's shops, and in the houses east of Tenth
-        s.append({"name": "", "line": [[CX[j] + 9, 7900], [CX[j + 1] - 9, 7900]], "w": W_LANE, "kind": "alley"})
+        s.append({"name": "", "line": [[CX[j] + D.HS, 7900], [CX[j + 1] - D.HS, 7900]], "w": W_LANE, "kind": "alley"})
     for z in (7700, 7800):
-        s.append({"name": "", "line": [[-6741, z], [-6659, z]], "w": W_LANE, "kind": "alley"})
+        s.append({"name": "", "line": [[-6739, z], [-6661, z]], "w": W_LANE, "kind": "alley"})
     return s
 
 
@@ -92,17 +92,17 @@ def layout():
     put(R(-6836, 7758, -6764, 7788), "hotel", 4, "dorm")
     put(R(-6836, 7802, -6764, 7836), "hotel", 2, "dining")                  # the dining hall
     # ---- north of Station Street, along the second railroad ----
-    put(R(-7241, 7600, -7180, 7641), "works", 2, "heating")                 # the heating plant
-    put(R(-7241, 7562, -7180, 7596), "yard", 0, "coal")                     # its coal yard, by the track
-    put(R(-7150, 7600, -7060, 7641), "civic", 2, "fieldhouse")
-    parks.append(R(-7041, 7545, -6860, 7624))                               # the stadium's field
-    put(R(-7041, 7628, -6860, 7641), "civic", 1, "grandstand")
-    put(R(-6841, 7545, -6759, 7641), "parking", 0, "parking")
+    put(R(-7239, 7600, -7180, 7639), "works", 2, "heating")                 # the heating plant
+    put(R(-7239, 7562, -7180, 7596), "yard", 0, "coal")                     # its coal yard, by the track
+    put(R(-7150, 7600, -7060, 7639), "civic", 2, "fieldhouse")
+    parks.append(R(-7039, 7545, -6860, 7624))                               # the stadium's field
+    put(R(-7039, 7628, -6860, 7639), "civic", 1, "grandstand")
+    put(R(-6839, 7545, -6761, 7639), "parking", 0, "parking")
     # ---- between the campus and Main ----
     for j in range(6):
-        x0, x1 = CX[j] + 9, CX[j + 1] - 9
+        x0, x1 = CX[j] + D.HS, CX[j + 1] - D.HS
         if j < 5:
-            houses(x0, x1, 7859, 1, 6, j)                                   # student rentals on University Avenue
+            houses(x0, x1, 7861, 1, 6, j)                                   # student rentals on University Avenue
         x, k = x0, 0
         while x < x1 - 0.1:                                                 # Main's shops, at the kit's widths
             left = x1 - x
@@ -115,12 +115,12 @@ def layout():
             x += w
             k += 1
     # ---- east of Tenth: the fire house, and houses let to students ----
-    put(R(-6741, 7808, -6700, 7841), "fire", 2, "fire")                     # the fire house (37), on University Avenue at Tenth
-    houses(-6695, -6659, 7841, -1, 2, 90)
-    houses(-6741, -6659, 7759, 1, 6, 91)
-    houses(-6741, -6659, 7741, -1, 6, 92)
-    houses(-6741, -6659, 7659, 1, 6, 93)
-    houses(-6741, -6659, 7859, 1, 6, 94)
+    put(R(-6739, 7808, -6700, 7839), "fire", 2, "fire")                     # the fire house (37), on University Avenue at Tenth
+    houses(-6695, -6661, 7839, -1, 2, 90)
+    houses(-6739, -6661, 7761, 1, 6, 91)
+    houses(-6739, -6661, 7739, -1, 6, 92)
+    houses(-6739, -6661, 7661, 1, 6, 93)
+    houses(-6739, -6661, 7861, 1, 6, 94)
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": parks,
             "bridges": [{"line": FOOTBRIDGE, "w": 4}]}
 

@@ -24,7 +24,9 @@ import plan_junctions as J                                  # noqa: E402  (who g
 BOX = [-8360, 7440, -7180, 8340]
 
 # Right-of-way widths, metres (kerb line to kerb line plus the pavements).
-W_MAIN, W_WATER, W_STREET, W_ALLEY, W_MARKET = 24, 20, 18, 6.2, 18    # an alley is a fire lane: 20 ft at least (IFC 503.2.1)
+W_MAIN, W_WATER, W_STREET, W_ALLEY, W_MARKET = 24, 20, 22, 6.2, 18    # an alley is a fire lane: 20 ft at least (IFC 503.2.1)
+HS = W_STREET / 2                    # a street's half: the game's own street between two blocks is 22 m from lot to lot
+#                                    (core/square.gd: a 14 m roadway, a 4 m pavement each side), so a block's lots are 78 m across
 RAIL_HALF = 8                        # the railroad's own land either side of the track's centre
 RAIL_CLEAR = 20                      # no building nearer a track's centre than this (draft 6's rule)
 RIVER_X, RIVER_W = -8230, 180        # the river's centre line through downtown, and its width
@@ -47,7 +49,8 @@ MARKET = [[-7425, 7200], [-7737.5, 7575], [-8050, 7950]]  # farm_town_link's las
 SECTIONS = {40: (27.0, 2.5, 4.0),       # the highway: four 3.5 m lanes, a 5 m median, two 4 m shoulders
             24: (12.0, 4.0, 2.0),       # Main: two 3.5 m lanes, parking both sides
             20: (11.0, 2.5, 2.0),       # Water Street
-            18: (11.0, 2.0, 1.5)}       # every other street: two 3 m lanes, parking both sides
+            22: (14.0, 4.0, 0.0),       # every other street, as the game builds it: a 14 m roadway, a 4 m pavement each side
+            18: (11.0, 2.0, 1.5)}       # Market Road, a country road through town
 WALK_MIN = 1.5
 
 
@@ -81,7 +84,7 @@ def street_list():
          {"name": "Main Street", "line": [[-8360, 7950], [-7180, 7950]], "w": W_MAIN, "kind": "existing"},
          {"name": "Market Road", "line": MARKET, "w": W_MARKET, "kind": "existing"}]
     for x, nm in zip(XS[1:6], XNAMES[1:6]):                 # First to Fifth: from Depot Street to the glass works' fence
-        s.append({"name": nm, "line": [[x, 7650], [x, 8320]], "w": W_STREET, "kind": "street"})
+        s.append({"name": nm, "line": [[x, 7650], [x, 8318]], "w": W_STREET, "kind": "street"})
     s.append({"name": "Mill Street", "line": [[-7450, 7300], [-7450, 8150]], "w": W_STREET, "kind": "street"})
     ends = {7650: -7330, 7750: -7180, 7850: -7450, 8050: -7450, 8150: -7450, 8250: -7550}   # Depot to the station; Elm over the tracks
     for z, nm in zip(ZS, ZNAMES):
@@ -93,11 +96,11 @@ def street_list():
         for xi in range(len(XS) - 1):
             if (xi, zi + 1) in NO_ALLEY:
                 continue
-            s.append({"name": "", "line": [[XS[xi] + 9, zc], [XS[xi + 1] - 9, zc]], "w": W_ALLEY, "kind": "alley"})
+            s.append({"name": "", "line": [[XS[xi] + HS, zc], [XS[xi + 1] - HS, zc]], "w": W_ALLEY, "kind": "alley"})
     # The team-track lane behind the freight row, along the second railroad's own land: the row's back doors and loading.
     # It stops either side of Market Road (bollards): nothing may join a street within 30 m of a railroad crossing.
     s.append({"name": "", "line": [[-8040, 7552], [-7734, 7552]], "w": W_ALLEY, "kind": "alley"})
-    s.append({"name": "", "line": [[-7702, 7552], [-7459, 7552]], "w": W_ALLEY, "kind": "alley"})
+    s.append({"name": "", "line": [[-7702, 7552], [-7461, 7552]], "w": W_ALLEY, "kind": "alley"})
     return s
 
 
@@ -145,7 +148,7 @@ HALF = {
 CORNER = {(3, 4): "E", (5, 4): "W"}                         # lots turned to face the green across Fourth and Fifth
 FREIGHT_ROW = [(-8040, -7885, "works", 4, "lofts"), (-7880, -7812, "works", 2, "brewery"),
                (-7735, -7640, "works", 1, "coop"), (-7630, -7462, "works", 1, "freight")]
-STATION = [[-7420, 7601], [-7335, 7601], [-7335, 7641], [-7420, 7641]]   # its door on Depot Street, the tracks behind
+STATION = [[-7420, 7601], [-7335, 7601], [-7335, 7639], [-7420, 7639]]   # its door on Depot Street, the tracks behind
 
 # The numbered items. "label" names the building(s) a number sits on; the plan's text uses these numbers.
 ITEMS = [
@@ -396,7 +399,7 @@ def layout():
     buildings.append({"poly": STATION, "use": "station", "storeys": 2, "label": "station"})
     # The courthouse, its green and the riverside park.
     g = GREEN
-    green = rect(XS[g[0]] + 9, ZS[g[1] - 1] + W_MAIN / 2, XS[g[0] + 1] - 9, ZS[g[1]] - W_STREET / 2)
+    green = rect(XS[g[0]] + HS, ZS[g[1] - 1] + W_MAIN / 2, XS[g[0] + 1] - HS, ZS[g[1]] - W_STREET / 2)
     buildings.append({"poly": rect(-7625, 7982, -7575, 8022), "use": "civic", "storeys": 3, "label": "courthouse"})
     park = rect(BANK + BANK_CLEAR, 7560, -8050 - W_WATER / 2, 8320)
     streets = street_list()

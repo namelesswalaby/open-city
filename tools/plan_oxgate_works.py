@@ -44,10 +44,10 @@ def street_list():
         # the works' own roads, gated: the yard road from Water Street to the gate, a lane between the old mills,
         # and a cross road down the middle of the plant
         {"name": "", "line": [[-8040, 7240], [market_x(7240) - 9, 7240]], "w": W_LANE, "kind": "works"},
-        {"name": "", "line": [[-8040, 7145], [-7459, 7145]], "w": W_LANE, "kind": "works"},
+        {"name": "", "line": [[-8040, 7145], [-7461, 7145]], "w": W_LANE, "kind": "works"},
         {"name": "", "line": [[-7850, 7243], [-7850, 7395]], "w": W_LANE, "kind": "works"},
         {"name": "", "line": [[-7990, 7395], [market_x(7395) - 9, 7395]], "w": W_LANE, "kind": "works"},
-        {"name": "", "line": [[-7441, 7375], [-7300, 7375]], "w": W_LANE, "kind": "works"},
+        {"name": "", "line": [[-7439, 7375], [-7300, 7375]], "w": W_LANE, "kind": "works"},
     ]
 
 
@@ -69,8 +69,8 @@ def layout():
         rec = {"poly": [[round(a, 1), round(b, 1)] for a, b in poly], "use": use, "storeys": storeys, "label": label}
         (P if use in ("parking", "truck", "carlot") else B).append(rec)
     # North of the yard road: the old mill wing, two rows of long mills along Oat Street and the lane, dark.
-    for (x0, x1) in ((-8040, -7860), (-7852, -7660), (-7652, -7459)):
-        put(R(x0, 7059, x1, 7141.9), "dark", 5, "oldmill", W)
+    for (x0, x1) in ((-8040, -7860), (-7852, -7660), (-7652, -7461)):
+        put(R(x0, 7061, x1, 7141.9), "dark", 5, "oldmill", W)
         put(R(x0, 7148.1, x1, 7236.9), "dark", 4, "oldmill", W)
     # The plant, south of the yard road and west of Market Road.
     put(R(-8040, 7243.1, -7990, 7391.5), "truck", 0, "trucks")                 # the truck court, its gate on Water Street
@@ -81,17 +81,17 @@ def layout():
     put(R(-7870, 7398.5, -7855, 7440), "silo", 8, "")                         # the bins' headhouse stair
     B.append({"poly": R(-8030, 7458, -8000, 7482), "use": "silo", "storeys": 2, "label": "receiving"})   # over the siding
     # The wedge between Market Road and Mill Street: the packaging hall.
-    put(R(-7720, 7249, -7459, 7518), "works", 2, "packing", E)
+    put(R(-7720, 7249, -7461, 7518), "works", 2, "packing", E)
     # East of Mill Street.
-    put(R(-7441, 7249, -7408, 7292), "church", 2, "church")                 # older than the works, still on Mill Street
-    put(R(-7441, 7300, -7392, 7365), "carlot", 0, "carlot")                 # across from the gate
+    put(R(-7439, 7249, -7408, 7292), "church", 2, "church")                 # older than the works, still on Mill Street
+    put(R(-7439, 7300, -7392, 7365), "carlot", 0, "carlot")                 # across from the gate
     put(R(-7380, 7249, -7300, 7365), "parking", 0, "staff")                 # the staff car park
-    put(R(-7441, 7381.5, -7340, 7420), "works", 2, "boiler")                  # the boiler house
+    put(R(-7439, 7381.5, -7340, 7420), "works", 2, "boiler")                  # the boiler house
     B.append({"poly": octagon(-7320, 7400, 5), "use": "dark", "storeys": 12, "label": "stack"})      # the smokestack
     B.append({"poly": octagon(-7420, 7445, 7), "use": "mill", "storeys": 10, "label": "tower"})     # the water tower
     # Between Mill Street and Market Road, north of their meeting: the gate and the time office.
-    put(R(-7441, 7059, -7380, 7110), "works", 1, "gate", W)
-    put(R(-7400, 7059, -7290, 7230), "parking", 0, "staff", E)
+    put(R(-7439, 7061, -7380, 7110), "works", 1, "gate", W)
+    put(R(-7400, 7061, -7290, 7230), "parking", 0, "staff", E)
     conveyors = [[[market_x(7320) - 22, 7320], [market_x(7320) + 22, 7320]],   # mills to packing, over Market Road
                  [[-7465, 7400], [-7435, 7400]]]                               # steam from the boiler house, over Mill Street
     return {"streets": street_list(), "buildings": B, "lots": P, "conveyors": conveyors}

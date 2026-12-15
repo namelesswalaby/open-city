@@ -7,9 +7,9 @@ Streets south of Kiln Street (docs/towns/oxgate.md, detail drawing 3; walaby, 20
 The houses are the kit's (art/kit_shotgun_house.py, kit_gable_cottage.py; a corner tavern, garages and sheds), one
 on each lot, the same kind on the same lot as the drawing has it (tools/plan_oxgate_flats.py decides shotgun,
 cottage or empty lot from the lot's place). The game draws the four streets, their pavements and lamps round the
-block itself; the block holds what is inside the pavement: lots 78 m across where the drawing has 82, because the
-game's street between two blocks is 22 m from lot to lot (a 14 m roadway and two 4 m pavements), not the
-drawing's 18. So a row is eight lots of 9.75 m. Do not edit the scene by hand: change this and run it.
+block itself; the block holds what is inside the pavement: lots 78 m across, because the game's street between
+two blocks is 22 m from lot to lot (a 14 m roadway and two 4 m pavements), and the drawing is drawn to that
+(Windows 303). So a row is eight lots of 9.75 m. Do not edit the scene by hand: change this and run it.
 """
 import os
 import sys
