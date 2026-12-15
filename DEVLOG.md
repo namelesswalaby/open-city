@@ -69661,6 +69661,25 @@ Item 543's next place, the station yards (28 m2, "1.10 m under"), was the check'
 
 - Every other far level in the game is now left out of `landsolid` too; none was among its places before this.
 
+## Windows 342 (2026-12-15 07:31): `landsolid` no longer reads a handrail as a floor
+
+*Written by Claude, on the PC.*
+
+Item 543's next place, the Megacorp tower's station stair (20 m2, "0.93 m under", the solid's normal 0.89), was the check again, not the stair. The five points lay in a line at x -358.9, 10.1 m from the station's middle at (-369, -478): the stair's handrail (`art/metro_station.py`, `STAIR_X1 - 0.08` = 10.12, the stair turned half round), a 5 cm beam drawn 0.9 m over the nosings with no solid, over the stair's ramp. The 2 m grid of rays fell within 5 cm of it along the stair's length and took its top for the floor.
+
+**What changed**
+
+- `tools/land_solid.gd`: `_faces_but_rails()` builds a mesh's drawn faces surface by surface and leaves out a surface whose material is named "rail_hand", as `art/` names handrails. A mesh with no such surface is read as before.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `landsolid`: `FAIL (2 places, 16 m2 not solid)`, from 3 places and 36 m2; the stair gone, the quarry's loading bank and conveyor foot (8 m2 each) still caught.
+
+**Not verified**
+
+- Railings in other materials (a balcony's, a bridge's) are read as before.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.

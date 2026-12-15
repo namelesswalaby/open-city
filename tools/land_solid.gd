@@ -271,7 +271,7 @@ func _drawn_copy(k: Vector2i) -> Array:
 		# footbridge's railings as one block 1.1 m tall) are not the surface (Windows 341).
 		if mi.visibility_range_begin > 0.0:
 			continue
-		var faces: PackedVector3Array = mi.mesh.get_faces()
+		var faces: PackedVector3Array = _faces_but_rails(mi)
 		if faces.is_empty():
 			continue
 		var xf := mi.global_transform
@@ -299,6 +299,34 @@ func _drawn_copy(k: Vector2i) -> Array:
 		names.append(nm)
 	main.world.add_child(body)
 	return [body, names, water, rect]
+
+
+## A mesh's faces, less those of a handrail (a surface whose material is named "rail_hand", as
+## art/ names it): a hand holds it, no foot stands on it, and a 5 cm rail 0.9 m over a stair's ramp
+## lined up with the rays read as a floor 0.93 m over its solid (the Megacorp tower's stair, Windows 342).
+func _faces_but_rails(mi: MeshInstance3D) -> PackedVector3Array:
+	var mesh := mi.mesh
+	var rails := false
+	for s in mesh.get_surface_count():
+		var mat := mi.get_active_material(s)
+		if mat != null and mat.resource_name.to_lower().contains("rail_hand"):
+			rails = true
+	if not rails:
+		return mesh.get_faces()
+	var out := PackedVector3Array()
+	for s in mesh.get_surface_count():
+		var mat := mi.get_active_material(s)
+		if mat != null and mat.resource_name.to_lower().contains("rail_hand"):
+			continue
+		var arr: Array = mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx = arr[Mesh.ARRAY_INDEX]
+		if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
+			for i in (idx as PackedInt32Array):
+				out.append(v[i])
+		else:
+			out.append_array(v)
+	return out
 
 
 ## Is it drawn (every parent up to the square's root shown)?
