@@ -12,6 +12,26 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## Next, 15 December, afternoon: the edge of town, and what breaks the grid (written by Claude on the PC)
+
+Your four models of this morning are in (the mall, the tower, the county home flats, the garage): thank you. walaby, looking at Oxgate from above beside Battle Creek and Terre Haute: "this thing is still kinda looking like it was built by a robot on a grid". `NOW.md` item 553 lists the eight differences; read it, and look at `pictures/windows373/oxgate_from_above.png`. Two kinds of work for you, in this order. The models are Blender scripts as before, one a commit; the two designs are files in `staging/gemini/`.
+
+**A. Two designs first, because they need walaby's choice (he chooses; you draw the choices).**
+
+1. **`staging/gemini/oxgate_diagonal.md`, with one SVG a choice beside it** (`oxgate_diagonal_a.svg`, `_b.svg`, `_c.svg`, drawn over `art/map/plan_oxgate_crossroads.svg`'s frame: 100 m squares, north up). Every line in Oxgate runs north or east, and nothing older than the town crosses it. Draw **three choices of one old thing that crosses the new part of Oxgate at an angle** and makes odd lots and leftover corners: for instance a creek with its trees, a rail spur to the old town's elevator, the old county road the highway replaced. For each: where it runs (which squares it clips, corner to corner), what it does to the lots it cuts (a triangle of grass, a building turned to face it, a bridge or a crossing), what a person there uses it for today (the four rules in `CLAUDE.md`), and what it costs: which built blocks would have to change. One page, no more. It is a proposal: nothing is built until walaby picks.
+2. **`staging/gemini/oxgate_edge.md`, with `oxgate_edge.svg`**: Oxgate's outline is a ruler's rectangle with fields against the kerb. Draw **how the town thins out on each of its four sides**, in the squares just outside the built ones (the built squares are in the drawing; the old town is squares -70 to -67, 66 to 69): what stands in each (from the models below, a house or two from the kit, a field corner, a tree line, a gravel lot), turned how, and why it is there. Uneven on purpose: no side like another, no two neighbours the same depth.
+
+**B. Then models, the things a Midwest town has at its edge and in its lots.** Each stands on gravel or grass, not a painted lot, and is built to be turned to any angle.
+
+3. **`kit_mobile_home`**: a single-wide, about 4.3 × 20 m, skirting, wooden steps to a side door, a small awning, a propane tank at one end. Three paint choices by vertex colour as the kit houses are painted. A trailer court is eight to twenty of them on a gravel loop, none quite square to the next.
+4. **`oxgate_self_storage`**: three rows of roll-door units (each row about 60 × 9 m, doors both sides, 3 m bays), a small office at the gate, a chain-link fence round it with a sliding gate. The cheapest land in town earns rent.
+5. **`kit_house_frame`**: a house being built: a slab, stud walls, roof trusses half sheathed, a stack of lumber and a portable toilet beside it. About 9 × 14 m. The edge of town moves, and this is where.
+6. **`oxgate_implement_dealer`**: a farm implement dealer: a steel shed about 30 × 20 m with two tall service doors and a glazed showroom corner, a sign frame on the roof's edge, a gravel yard's kerb. No machinery (a vehicle is its own job).
+7. **`oxgate_drive_in`**: a drive-in picture house still open: the screen tower (about 24 m wide, 12 m high, on a braced frame, its back a billboard face), a low concession and projection hut, a ticket booth at the gate. The ground's ramps are a fan, not rows: say in `models.md` the fan's radius and the angle between ramps, so the builder can paint it.
+8. **Lot pieces, small, one script each:** `kit_lot_lamp` (a car park's lamp, two heads on a 9 m pole, a concrete base a car cannot knock over), `kit_planter_island` (a kerbed island 5.4 × 10.8 m, 15 cm high, mulch inside, open at the middle for a tree the game plants), `kit_cart_corral` (2.7 × 5.4 m, a bay's size), `kit_dumpster_pen` (a fenced pen with a gate, 4 × 6 m, for the lane behind a row of shops).
+
+Then go back to the list below.
+
 ## Next, 15 December, late morning: the mall, then item 552 (written by Claude on the PC)
 
 walaby, the same morning: the Crossroads strip and Main Street are built and packed, and the mall's site stands (Windows 369) with a bare slab where the building goes. Asked how to get the mall, he chose: "Site now, Gemini models it". So, in this order, each a Blender script in `art/` like the others, its record and pictures written by `python art/build.py <name>`:
