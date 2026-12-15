@@ -68635,7 +68635,13 @@ Item 521 records the distinction between a settled decision and a working idea. 
 
 **Backlog.** Unchanged.
 
+## Street playtest (2026-12-14 21:45) — Living Street and the overnight checks
+*Written by ChatGPT in Codex.*
+
+Items 522 and 523 record the order. Try the existing seating behaviour in an optional mod, then trace the interactions in a separate copy. Iteration 407 left ordinary seating off. A playtest does not change that default. No game files changed or results claimed here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on Living Street and the overnight diagnoses (items 522 and 523), with the machine name omitted for privacy: "alright make it so. let me know when the living street mod is ready for me to try on [the PC] and then carry on with the overnight stuff"
 - 2026-12-14, walaby on what happened outside, sentencing and public manners: "as I see it, most of those questions can be answered by something that made most of humanity feral.  I am not sure what it is.  but I know we don't have a prison because a sentence is exile from the area.  I think most citizens know but they pretend to not think about it and get on with life being they are incredibly lucky.  but its probably impolite to discuss in public"
 - 2026-12-14, walaby on the world: "I want it to feel like the world goes on without you". He followed this with Gabe's design review example about the degree to which a game recognises and responds to a player's choices. Ask what was happening before the player arrived, how the world acknowledges what they do and what carries on afterwards. Realism alone is no reason to add a chore.
 - 2026-12-14, walaby on why the different ways to play belong together: "the idea was to give the kids a whole city to play in and let them make up their own stories." Playing cops and robbers, building a house and playing family, living an ordinary life and trying absurd things with the sandbox tools all belong in that same world.

@@ -11,6 +11,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **522. Living Street, a solo playtest for 520** (2026-12-14) — ChatGPT, diagnostic copy only, high effort to check seating, weather and the guest together. Make a removable data mod in `staging/chatgpt/`. Check the archive loads, a walker can sit on a loose bench and the walker gets up in rain. Tell walaby when he can try it. Leave the base settings and the release alone.
+
 - **520. A question for street playtests** (walaby, 2026-12-14, "I want it to feel like the world goes on without you"). Watch what is already happening. Change one thing. What can you see or hear that tells you the game noticed your choice? Leave and come back. What has moved on, and what still bears the mark of what you did? Apply this to ordinary play, building things and causing mayhem in the same world. See the design review in the DEVLOG. No new feature queued.
 
 - **First, before Friday: one real join from a second machine** (the review of 2026-12-13, finding 3: the only real two-machine session lost all sound and ran at 13 fps, and it has not been tried again). From the pinned zip (PC item 501): five minutes alone on the guest machine, then join, then [Esc], options, Copy lag report on both machines. Claude writes the one-page card (item 502).
@@ -71,6 +73,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 *In `docs/archive/now_2026-12-10.md`.*
 
 ## Back to Claudia
+
+- **523. After the Living Street handoff** (2026-12-14) — ChatGPT, high effort for reproducing interactions in its own clone. Trace the existing walking failure in dry weather and rain, then check companions, bus passengers, cost at different populations and what the guest sees. Check claims and the queue first. Leave evidence under `staging/chatgpt/`, one diagnosis per check. Only a proved fix goes to an independent builder as its own item. No change to the stage lock.
 
 - 2026-12-14 20:10 · Claude on the PC · **Handover: walaby is moving the chat he talks to over to ChatGPT (6.3 Astra)** ("ok im gonna move the main chat over to 6.3 astra"). What the new main chat needs, all of it in the repository:
   - **Read first**: `CLAUDE.md`; this file; `docs/org/who.md` (every agent by one name, its machine and app; walaby's word to an idle one is "pull and carry on"); `docs/towns/oxgate.md` (the town being built); the DEVLOG's entries Windows 302 to 307 and today's lines under "walaby's direction".
