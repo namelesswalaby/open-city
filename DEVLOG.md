@@ -69200,6 +69200,27 @@ Item 515: `BUILT` raised to 16 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 325 (2026-12-15 00:00): The flats' block 17 of 20, on Potash Street
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 17 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_potash_0.tscn`, written by the script: 12 kit houses, 2 garages and 9 outbuildings in all on its alley, 2 empty lots, a walk from every porch and an apron at every garage (15 rectangles of the 40 a block may have).
+- Its cell in the map, square [-80, 98]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the block on Water Street south of Soda Street, standing alone in its ring of streets, houses on both rows and the flats' second church on the corner of Water Street and Potash Street, its door to Potash Street, set back like the houses; nothing stands in a street. Two closer pictures kept: [from across Potash Street](pictures/windows325/church_front.png), [from above the corner](pictures/windows325/church_above.png). Like the first church (Windows 318), it has no walk from its steps to the pavement: the item for that, under "Back to Claude" in NOW.md, covers both.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
