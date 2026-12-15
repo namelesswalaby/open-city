@@ -1,0 +1,86 @@
+{
+  "model": "oxgate_post_office",
+  "file": "mods/base/models/oxgate_post_office.glb",
+  "bytes": 399012,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.1,
+  "triangles": 7140,
+  "size_m": [
+    55.1,
+    56.88,
+    14.47
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "dark",
+    "door",
+    "glass",
+    "granite",
+    "granite_dark",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "mahogany",
+    "mailbox",
+    "marble",
+    "marble_dark",
+    "plaster",
+    "roof",
+    "shutter",
+    "sign_panel",
+    "skylight"
+  ],
+  "notes": "Oxgate Federal Post Office (exact 54.00 x 54.00 m footprint; two-storey front parapet 13.00 m, front attic crest 13.97 m). 1930s Midwest PWA Stripped-Classical pale Indiana-limestone building on a granite base with an 8-pier fluted square front colonnade, bold BLANK carved federal frieze (`sign_panel`), broad 36 m wide flight of 8 walkable granite steps with bronze lamps and twin blue curbside mailboxes, three open walk-in bronze portals (2.60 x 3.20 m) opening into a 50 m walkable marble Hall of Counters (34 m counter with 10 brass teller grilles, flanking brass P.O. box walls, 3 customer writing desks), and a skylit rear sorting wing with covered mail-truck docks. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_post_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5772,
+      "roles": [
+        "granite",
+        "marble",
+        "marble_dark",
+        "limestone_light",
+        "granite_dark",
+        "bronze",
+        "lamp",
+        "mailbox",
+        "limestone",
+        "glass",
+        "door",
+        "limestone_dark",
+        "sign_panel",
+        "roof",
+        "skylight",
+        "shutter",
+        "plaster",
+        "brass",
+        "mahogany"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1368,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
