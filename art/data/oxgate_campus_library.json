@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_campus_library",
+  "file": "mods/base/models/oxgate_campus_library.glb",
+  "bytes": 479484,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 8628,
+  "size_m": [
+    72.5,
+    78.5,
+    19.86
+  ],
+  "roles": [
+    "book_blue",
+    "book_green",
+    "book_red",
+    "bronze",
+    "copper",
+    "door",
+    "glass",
+    "lamp_green",
+    "lamp_warm",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "oak",
+    "oak_dark",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "terrazzo"
+  ],
+  "notes": "Oxgate University Main Campus Library (`oxgate_campus_library`, exact 72.00 x 78.00 m `library` footprint from `tools/plan_oxgate_university.py`; three storeys, parapet 16.40 m, clerestory monitor 19.40 m). Monumental Indiana-limestone collegiate research library (distinct from `oxgate_library` and `oxgate_student_union`) with a recessed 6-column classical colonnade on the South front (+Z), vertical 3-storey bronze-framed stack windows, and blank carved limestone `sign_panel` tablets (18.00 x 1.15 m South, 11.00 x 0.90 m West). Three walk-aligned entrances with 3 recessed internal steps (zero exterior projection): open 3.60 x 3.00 m South (Elm walk), open 2.80 x 2.65 m West (Seventh walk / Quad), and open 2.40 x 2.50 m North (Station Street). Walkable ground floor features an oak checkout desk, card catalogs, 8 oak reading tables with green lamps, tall perimeter bookstacks, and 6+ m clear central nave; upper two storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_campus_library",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6396,
+      "roles": [
+        "limestone_dark",
+        "limestone_light",
+        "terrazzo",
+        "limestone",
+        "sign_panel",
+        "glass",
+        "door",
+        "bronze",
+        "plaster",
+        "roof",
+        "copper",
+        "oak",
+        "oak_dark",
+        "lamp_green",
+        "book_red",
+        "book_blue",
+        "book_green",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2232,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
