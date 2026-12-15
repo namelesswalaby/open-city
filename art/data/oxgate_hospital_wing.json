@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_hospital_wing",
+  "file": "mods/base/models/oxgate_hospital_wing.glb",
+  "bytes": 239596,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.16,
+  "triangles": 4248,
+  "size_m": [
+    70.22,
+    33.22,
+    18.29
+  ],
+  "roles": [
+    "bronze",
+    "carpet",
+    "chair",
+    "concrete",
+    "door",
+    "foliage",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "precast",
+    "precast_dark",
+    "roof",
+    "sign_panel",
+    "steel",
+    "terrazzo",
+    "walnut"
+  ],
+  "notes": "Oxgate Medical Campus 4-storey Philanthropic Hospital Wing (`oxgate_hospital_wing`, exact 70.00 x 33.00 m `wing` footprint from `tools/plan_oxgate_crossroads.py`; parapet 17.60 m; level 4 cm floor; stands independently within rectangle). Warm cream limestone precast & champagne-bronze 4-storey ribbon glazing featuring a monumental blank donor `sign_panel` frieze (24.00 x 1.65 m) crowning the South (+Z) parapet plus an entrance `sign_panel` (12.00 x 0.90 m). Level open doors: recessed 1.80 m South portico (2.80 x 2.65 m) plus North (-Z) and West (-X) campus doors (2.40 x 2.50 m). Walkable terrazzo Pavilion Lobby with walnut concierge desk, blank donor wall, lounge seating, and 3-car shut elevator bank; upper 3 storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_hospital_wing",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3660,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "precast",
+        "precast_dark",
+        "glass",
+        "door",
+        "sign_panel",
+        "bronze",
+        "lamp_warm",
+        "plaster",
+        "roof",
+        "steel",
+        "walnut",
+        "carpet",
+        "chair"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
