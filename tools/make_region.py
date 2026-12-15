@@ -90,6 +90,7 @@ import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC
 import make_prison  # noqa: E402  (Wyrlstone State Prison west of the robot works, the PC's item 331: its squares and scenes)
 import make_oxgate_flats  # noqa: E402  (Oxgate's river flats at its new site, a block at a time: docs/towns/oxgate.md, detail drawing 3)
 import make_oxgate_crossroads  # noqa: E402  (Oxgate's highway strip, a pad at a time: detail drawing 6)
+import make_oxgate_hospital  # noqa: E402  (Oxgate's hospital superblock and the map's streets round it: detail drawing 6)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -2774,6 +2775,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_prison.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_flats.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_crossroads.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_hospital.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -2807,7 +2809,7 @@ def build():
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
-        "roads": [], "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
+        "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
         "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
                     "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
@@ -2815,7 +2817,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways,
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole), "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)

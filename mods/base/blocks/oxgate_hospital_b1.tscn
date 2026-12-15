@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_hospital.glb" id="oxgate_hospital"]
+
+[node name="oxgate_hospital_b1" type="Node3D"]
+script = ExtResource("block")
+title = "Oxgate County Hospital"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "paint_reach": 50}
+metadata/_about = "A square of Oxgate County Hospital's superblock (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Hospital" parent="Buildings" instance=ExtResource("oxgate_hospital")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, 34.0)
+metadata/pad = false
+metadata/height = 26.0
+metadata/walk_in = true

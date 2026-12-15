@@ -70208,6 +70208,29 @@ The last of the three details walaby agreed were missing: "a pylon sign and a na
 
 - The cabinets do not light up at night (the dusk picture): the "lamp_sign" colour is not by itself a light in a block's model. The buildings' own sign bands are still blank; the strip mall bays have no tenants' names.
 
+## Windows 365 (2026-12-15 09:25): Oxgate County Hospital: the hospital, its emergency department on Station Street, Beepis's wing and their car parks
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether the hospital or the tall buildings came next: "The hospital". Detail drawing 6 (items 27 and 9) makes it one superblock east of the highway, Thirteenth to Sixteenth Street and Station Street to University Avenue: six of the game's squares, open country until now.
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`, new: it takes the rectangles from drawing 6 itself and writes the six squares as scenes (`oxgate_hospital_a1` to `c2`). Gemini's three models, each built to stand unturned on its rectangle: `oxgate_hospital` (160 by 68 m, five storeys, its drop-off porch south to the car parks), `oxgate_emergency` (its ambulance canopy north on Station Street), `oxgate_hospital_wing` (the wing with Beepis's name on it); each placed in the square holding its middle, the hospital reaching over its square's edges (the land there is flat, 31.5 to 31.6 m at every corner). The hospital's drive along z 7775, the ambulances' apron from Station Street's kerb to the canopy, the visitors' and staff car parks with a double row of bays each (194 stalls, 93 cars parked). Its check: the buildings inside the superblock and clear of each other, the drive and the car parks; the emergency door on Station Street's kerb with its apron to the canopy; both car parks on the drive; every square under the game's 40 painted rectangles (35 at most). Moved onto the hospital, the emergency department fails it (`overlapping [('hospital', 'emergency')]`, its door off the kerb).
+- **No streets through it**: its squares say `"roads": false`. The streets round it are the map's own: the region map's `"roads"` list, empty until now and read by the game (core/city_shape.gd), takes Station Street, University Avenue and Sixteenth Street along the grid's corners; the strip's pads already draw Thirteenth. `tools/make_region.py` takes the squares and the streets; `region.json` rebuilt (the cells line and the roads line).
+- `tools/plan_oxgate_crossroads.py`: "no block standing there today" leaves out the hospital's squares, as it does the strip's pads.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`; `PLAN_CROSSROADS: PASS`; `OXGATE_STRIP: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. `WAYS: PASS (11 verdicts)` with the map's new streets.
+- Three pictures, looked at (`pictures/windows365/`): the superblock from above with its streets on all four sides; the emergency canopy from Station Street; the hospital's front over the visitors' parked cars.
+
+**Not verified, and what it leaves out**
+
+- Nobody has driven an ambulance in, or walked through the doors; no ambulances stand there; the hospital does not take in the hurt (the game's waking at a hospital is the old city's).
+- Its sign bands and Beepis's frieze are blank. The medical offices across Station Street, the clinic and the nursing home east of Sixteenth are next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
