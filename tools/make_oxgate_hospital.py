@@ -35,13 +35,13 @@ SUPER = {
     "hospital": {"cols": (-63, -62, -61), "rows": (77, 78), "title": "Oxgate County Hospital",
                  "builds": [("Hospital", "hospital", 0, "oxgate_hospital", 26.0), ("Emergency", "emergency", 0, "oxgate_emergency", 10.0),
                             ("Wing", "wing", 0, "oxgate_hospital_wing", 18.3)],
-                 "lots": [("visitors", None), ("staff", None)], "drive": True},
+                 "lots": [("visitors", None), ("staff", None)], "drive": True, "green": {"back": 7824.0}},
     "medical": {"cols": (-63, -62, -61), "rows": (76,), "title": "Station Street Medical Offices",
                 "builds": [("Offices%d" % (n + 1), "medical", n, "kit_medical_offices", 9.7) for n in range(3)],
-                "lots": [("medpark", None)], "drive": False},
+                "lots": [("medpark", None)], "drive": False, "green": {}},
     "clinic": {"cols": (-60,), "rows": (77, 78), "title": "Oxgate Outpatient Clinic and Prairie View Home",
                "builds": [("Clinic", "medical", 3, "oxgate_clinic", 14.9), ("NursingHome", "nursing", 0, "oxgate_nursing_home", 11.7)],
-               "lots": [("clinicpark", (7724.0, 7766.0))], "drive": False},
+               "lots": [("clinicpark", (7724.0, 7766.0))], "drive": False, "green": {}},
     # Main Street's two sides between the crossroads and the hospital's quarter (drawing 6: a drag, its businesses 18 m
     # back behind a car park along Main). Packed as walaby asked of the strip ("the lots are too spacious ... an anchor
     # store and make money renting the rest of it"): the drawing's businesses where it puts them, the gaps between them
@@ -187,11 +187,9 @@ def plan(sb):
     in_island = lambda x, z: any(a[0] - 0.05 < x < a[2] + 0.05 and a[1] - 0.05 < z < a[3] + 0.05 for a in islands)
     for lot in S["lots"]:
         lab, rows = lot[0], lot[1]
-        r = rect(lab, lot[2] if len(lot) > 2 else 0)
+        r = lot_rect(lot, back)
         # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
         # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
-        if back is not None:                                # (the grass is on the side of the lot the line is nearer)
-            r = (r[0], r[1], r[2], min(r[3], back)) if back > (r[1] + r[3]) / 2 else (r[0], max(r[1], back), r[2], r[3])
         paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
         for zc in (rows if rows is not None else ((r[1] + r[3]) / 2,)):   # double rows of bays across it ((): none)
             n = int((r[2] - r[0] - 2.0) // STALL_W)
@@ -206,15 +204,24 @@ def plan(sb):
     return builds, paint, lines, cars
 
 
+def lot_rect(lot, back):
+    """A car park's rectangle, stopped at its superblock's green line (the grass is on the side the line is nearer)."""
+    r = rect(lot[0], lot[2] if len(lot) > 2 else 0)
+    if back is None:
+        return r
+    return (r[0], r[1], r[2], min(r[3], back)) if back > (r[1] + r[3]) / 2 else (r[0], max(r[1], back), r[2], r[3])
+
+
 def greens(sb):
     """A green superblock's planted islands [(x0, z0, x1, z1)] and the line behind which its lot is grass (or None)."""
     S = SUPER[sb]
-    if not S.get("green"):
+    if "green" not in S:
         return [], None
     out = []
+    back = S["green"].get("back")
     for lot in S["lots"]:
-        r = rect(lot[0], lot[2] if len(lot) > 2 else 0)
-        for zc in (lot[1] or ()) if S["green"].get("islands", True) else ():
+        r = lot_rect(lot, back)
+        for zc in (((r[1] + r[3]) / 2,) if lot[1] is None else lot[1]) if S["green"].get("islands", True) else ():
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
             for i in range(ISLAND_EVERY // 2, n - 1, ISLAND_EVERY):
@@ -222,14 +229,14 @@ def greens(sb):
                 if square_of(a + 0.01, zc)[0] != square_of(b - 0.01, zc)[0]:
                     a, b = a + 2 * STALL_W, b + 2 * STALL_W     # (not across two squares: each would paint a half)
                 out.append((round(a, 2), zc - STALL, round(b, 2), zc + STALL))
-    return out, S["green"]["back"]
+    return out, S["green"].get("back")        # (no "back": islands only, the lot as deep as it was)
 
 
 def scatter(sb, i, j):
     """A green superblock's trees in square (i, j), in the square's own metres: one on each island, and a ragged few
     on the grass behind the lot, clear of the pavement along the street behind."""
     islands, back = greens(sb)
-    if back is None:
+    if "green" not in SUPER[sb]:
         return []
     mx, mz = i * CELL, j * CELL
     out = []
@@ -238,6 +245,8 @@ def scatter(sb, i, j):
         if square_of(cx, cz) == (i, j):
             out.append(dict(ISLAND_TREES, kind="tree", count=1, area=[round(cx - mx - 0.4, 2), round(cz - mz - 2.5, 2), round(cx - mx + 0.4, 2), round(cz - mz + 2.5, 2)],
                             gap=1.0, seed=n + 1, clear=[], anywhere=True))   # (anywhere: a scatter keeps off painted ground, and an island is painted)
+    if back is None:
+        return out
     rows = SUPER[sb]["rows"]
     south = back > (min(rows) + max(rows)) / 2 * CELL       # the grass lies south of the line, or north of it
     z0, z1 = (back - mz + 4.0, 36.5) if south else (-36.5, back - mz - 4.0)
@@ -345,7 +354,7 @@ def check():
             reached = all(l[1] <= dv[3] + 7.0 and l[0] < dv[2] and dv[0] < l[2] for l in (rect(lot[0]) for lot in S["lots"]))
             good = good and door and reached
             print("  %s: the emergency door on Station Street's kerb, its apron to the canopy: %s; both car parks on the drive: %s" % (S["title"], door, reached))
-        if S.get("green"):                                  # green in the lot: under ASPHALT_MOST of it asphalt, no car or bay line on an island
+        if "green" in S:                                    # green in the lot: under ASPHALT_MOST of it asphalt, no car or bay line on an island
             islands, back = greens(sb)
             black = sum((p[1][2] - p[1][0]) * (p[1][3] - p[1][1]) for p in paint if p[2] == ASPHALT) \
                 - sum((a[2] - a[0]) * (a[3] - a[1]) for a in islands)

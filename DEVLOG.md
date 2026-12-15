@@ -70457,6 +70457,29 @@ Item 553, point 3, the second piece (the first: Windows 374, Main's south side).
 - In a window by walaby; the cost of the trees; a guest.
 - Seen in the picture, not mended: the grass behind is a straight band, block after block. Still asphalt kerb to kerb: the clinic, the medical offices, the hospital, the mall, the strip's pads and centers. The ragged edge is not begun.
 
+## Windows 376 (2026-12-15 14:24): The hospital's, the medical offices' and the clinic's car parks have planted islands
+
+*Written by Claude, on the PC.*
+
+Item 553, point 3, the third piece (walaby, shown Main's two sides: "Yes, carry on").
+
+**What changed**
+
+- `tools/make_oxgate_hospital.py`: `hospital` says `"green": {"back": 7824.0}`: its two car parks stop 15 m short of University Avenue, the strip between planted with trees, and their one row of bays moves to the middle of what is left (z 7803, from 7810.5). `medical` and `clinic` say `"green": {}`: islands only, their lots as deep as they were. `lot_rect()`: the bays and the islands now measure the same stopped rectangle. A lot with one middle row (`None`) has islands too.
+- `mods/base/blocks/oxgate_hospital_a2`, `b2`, `c2`, `oxgate_medical_a1` to `c1`, `oxgate_clinic_a1`, `a2` rewritten. Main's blocks came out the same.
+
+**Verified**
+
+- The check caught a fault on the way: the islands measured the lot before it was stopped and the bays after, so seven cars stood on islands at the hospital: `FAIL`, then mended. Also found: `"green": {}` counted as no green (an empty table is false); mended.
+- `OXGATE_HOSPITAL: PASS`: the hospital asphalt 22%, 8 islands; the medical offices 32%, 8; the clinic 27%, 4; no car on an island; both hospital car parks still on the drive, the emergency door and apron as before. `PLAN_CROSSROADS: PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. No other copy running.
+- Picture (`pictures/windows376/medical_quarter_above.png`), looked at: the islands and the planted strip are there. `hospital_car_park.png` was taken and not looked at.
+
+**Not verified**
+
+- In a window by walaby; a guest; the cost of the trees.
+- Still asphalt kerb to kerb: the mall's car parks (one row of bays in 100 m of asphalt: the 40 rectangles a square allow no more lines) and the strip's pads and centers. Gemini's mall model is in `mods/base/models/` and not yet placed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
