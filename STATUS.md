@@ -1,9 +1,9 @@
-Written 2026-12-14 20:31 by `tools/manage.py` from `origin/main` (44de333), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 20:32 by `tools/manage.py` from `origin/main` (53de189), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-14 20:31
-- **Mac idle 76 min with nothing queued for it** (998 min idle today; the milestone's ranked list has no line it may take) · since 19:15 · Claudia's · fallback: said to walaby under Needs walaby · at 21:15
+ROUNDS: 2 at 2026-12-14 20:32
+- **Mac idle 77 min with nothing queued for it** (999 min idle today; the milestone's ranked list has no line it may take) · since 19:15 · Claudia's · fallback: said to walaby under Needs walaby · at 21:15
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-14 19:00; drafted by `tools/manage.py` at 2026-12-14 19:09, kept until tomorrow's)
@@ -58,12 +58,12 @@ ROUNDS: 2 at 2026-12-14 20:31
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3820 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7325 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3821 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7326 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 76 min** · idle since 19:14 (its last session ended)
+- **Mac**: **idle 77 min** · idle since 19:14 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (alongside) (red, went red at Iteration 672) `cost_tour` is red  · [sonnet medium] (alongside) (red) `arrive` is red — the lane of the files its di · [sonnet medium] (alongside) (red) `cartable` is red — the lane of the files its 
 
@@ -88,7 +88,7 @@ ROUNDS: 2 at 2026-12-14 20:31
 - Queue fault: Queue for the Mac (Claudia), in order: red item 513 sits below new work (item 511) (mend: move it above, plan step 6: reds first)
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
-- Mac has sat idle 76 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
+- Mac has sat idle 77 min with nothing queued for it while the milestone's ranked list holds a line for it: the manager did not feed it (item 402)
 
 ## Needs attention
 
@@ -99,7 +99,7 @@ ROUNDS: 2 at 2026-12-14 20:31
 - The sweep: `roam` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^ROAM: PASS, 1 wanted; ROAM: FAIL (1)
 - The sweep: `walkabout` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
 - The sweep: `walkabout_rain` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `cartable` 3 days, `contributing` 3 days, `robots` 3 days, `tighten` 3 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `dry` 9 h, `homes_py` 9 h, `homes_selftest` 9 h, `homes_walk` 9 h, `keptback_stale` 9 h, `mod_docs` 9 h, `sounds` 9 h, `trylist` 9 h, `walknet_region` 9 h, `station` 6 h, `busside` 25 min, `carfire` 25 min, `helimix` 25 min, `popin` 25 min, `roam` 25 min, `walkabout` 25 min, `walkabout_rain` 25 min
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `cartable` 3 days, `contributing` 3 days, `robots` 3 days, `tighten` 3 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `dry` 9 h, `homes_py` 9 h, `homes_selftest` 9 h, `homes_walk` 9 h, `keptback_stale` 9 h, `mod_docs` 9 h, `sounds` 9 h, `trylist` 9 h, `walknet_region` 9 h, `station` 6 h, `busside` 26 min, `carfire` 26 min, `helimix` 26 min, `popin` 26 min, `roam` 26 min, `walkabout` 26 min, `walkabout_rain` 26 min
 
 ## In hand
 
@@ -159,14 +159,14 @@ ROUNDS: 2 at 2026-12-14 20:31
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 19:14", "rate": 0.733, "share": 11.8, "source": "measured from 19 readings", "spent": 11.27, "start_week": 29.73, "usd_today": 8.07, "week": 41.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 20:28)
+## Process (today since 00:00, measured to the newest commit, 20:31)
 
-- **Mac**: 127 min idle with an item it may take in the queue, of 1229 min watched (longest 103 min, from 09:09); 996 min idle in all
+- **Mac**: 127 min idle with an item it may take in the queue, of 1232 min watched (longest 103 min, from 09:09); 999 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 29 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 532 min unclaimed, **532 min of them next for a free slot**
-- Mac 511. `cost_tour` is red (slot 2): queued 15:40, still waiting, 288 min unclaimed, **285 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 534 min unclaimed, **535 min of them next for a free slot**
+- Mac 511. `cost_tour` is red (slot 2): queued 15:40, still waiting, 290 min unclaimed, **288 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
 
