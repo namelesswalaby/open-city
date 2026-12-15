@@ -1,0 +1,90 @@
+{
+  "model": "kit_medical_supply",
+  "file": "mods/base/models/kit_medical_supply.glb",
+  "bytes": 138700,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 2328,
+  "size_m": [
+    30.12,
+    16.06,
+    6.42
+  ],
+  "roles": [
+    "aluminum",
+    "block",
+    "blue",
+    "box_blue",
+    "box_teal",
+    "box_white",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "glass",
+    "lamp_clinic",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "steel",
+    "stucco",
+    "teal",
+    "tile",
+    "tile_path"
+  ],
+  "notes": "Midwest kit single-storey medical supply showroom (`kit_medical_supply`, exact 30.00 x 16.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 5.85 m; no forecourt). Zero-step broad level entrance (FLOOR_Y = 0.02 m) under 1.40 m flush front canopy with open 2.60 x 2.45 m double doorway, full-width storefront display glazing, blank `sign_panel` (20.0 x 1.15 m), walkable clinical-tiled showroom with 2.6-4.0 m wheelchair-friendly aisles, 7 low supply display islands, 7.60 m service/fitting counter, open 2.20 x 2.35 m stock-room doorway, and open 2.00 x 2.35 m rear stock delivery door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_medical_supply",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1548,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_path",
+        "stucco",
+        "block",
+        "glass",
+        "aluminum",
+        "door",
+        "steel",
+        "blue",
+        "lamp_clinic",
+        "sign_panel",
+        "teal",
+        "roof",
+        "plaster",
+        "counter",
+        "counter_top",
+        "shelf",
+        "box_blue",
+        "box_white",
+        "box_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 780,
+      "roles": [
+        "stucco"
+      ]
+    }
+  ]
+}
