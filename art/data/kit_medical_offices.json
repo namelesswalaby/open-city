@@ -1,0 +1,77 @@
+{
+  "model": "kit_medical_offices",
+  "file": "mods/base/models/kit_medical_offices.glb",
+  "bytes": 239128,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 4236,
+  "size_m": [
+    80.26,
+    36.26,
+    9.65
+  ],
+  "roles": [
+    "brick",
+    "bronze",
+    "carpet",
+    "concrete",
+    "door",
+    "foliage",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "precast",
+    "roof",
+    "sign_panel",
+    "teal",
+    "terrazzo",
+    "walnut"
+  ],
+  "notes": "Midwest kit two-storey medical office plaza (`kit_medical_offices`, exact 80.00 x 36.00 m Crossroads `medical` footprint repeated 3x north of Station Street in `tools/plan_oxgate_crossroads.py`; parapet 9.00 m; level 4 cm patient floor; no lot). Warm buff brick, precast limestone spandrels, healthcare teal fascia stripe, continuous bronze ribbon windows, and blank `sign_panel` boards (12.00 x 0.90 m) on both South (Station St) and North (parking) fronts. Recessed 1.60 m sheltered level portals with open 2.60 x 2.50 m double doors on +Z and -Z opening into a walkable 26 x 32 m Patient Waiting Room & Check-In Atrium with walnut reception desk, 4 teal waiting seating groups, planters, and a clear 7 m through-aisle; 2nd storey and side suites are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_medical_offices",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3300,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "brick",
+        "precast",
+        "glass",
+        "door",
+        "teal",
+        "sign_panel",
+        "lamp_warm",
+        "bronze",
+        "plaster",
+        "roof",
+        "walnut",
+        "carpet",
+        "foliage"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 936,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
