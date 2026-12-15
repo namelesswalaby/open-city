@@ -1,0 +1,80 @@
+{
+  "model": "kit_flatiron",
+  "file": "mods/base/models/kit_flatiron.glb",
+  "bytes": 614176,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.2,
+  "triangles": 11136,
+  "size_m": [
+    26.113,
+    31.692,
+    14.62
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "limestone",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "tile",
+    "transom",
+    "trim"
+  ],
+  "notes": "Midwest kit three-storey brick Flatiron wedge commercial building (25.00 x 30.00 m right-triangle plan with blunted 3.60 m sharp prow at +Z; cornice 12.50 m, prow pediment crest 14.17 m). Open walk-in double entrance at the sharp prow (2.00 x 2.44 m with swung-in `door` leaves), full retail storefronts and blank sign bands along both the 30 m West street and 36.85 m diagonal Market Road facades, Indiana limestone belt courses and keystoned lintels, wrapping bracketed `trim` cornice, open rear North delivery door (1.60 x 2.30 m), and walkable wedge retail interior. Game-painted roles: `trim`, `door`. Sharp prow faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_flatiron",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7608,
+      "roles": [
+        "concrete",
+        "floor",
+        "tile",
+        "brick",
+        "limestone",
+        "trim",
+        "transom",
+        "door",
+        "sign_panel",
+        "glass",
+        "brick_dark",
+        "plaster",
+        "roof",
+        "iron",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3528,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
