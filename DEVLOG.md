@@ -70580,6 +70580,8 @@ Item 553, point 1, the first side. Oxgate's outline was a ruler's rectangle with
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
+
 - 2026-12-15 · Item 554. On human figures, walaby said “I want diverse body types.” Vary proportions and stance as well as clothing.
 
 - 2026-12-15 17:44 · Item 554. After the street trial, walaby asked for sitting to be fixed and the new human skeleton and distance optimization rolled out. He authorized Codex to implement, test and push this item to main. No release or change to the rest of the queue. The checks and play review are pending.

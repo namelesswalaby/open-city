@@ -52,6 +52,10 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
+- Mac · 554. Human figures follow-up · Codex, ragdoll handoff and shoulder proportions · since 2026-12-15 18:16
+
+**554. Active correction** (walaby, 2026-12-15). Extend the shared human rig to ragdolls and correct the overly broad shoulders on the bench. Keep the body range, controls, network state, seat ownership and robot art intact. Check the same bodies on their feet, down, recovered and seated. Run the load, limb physics and visible tests. Independent review stays open.
+
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
