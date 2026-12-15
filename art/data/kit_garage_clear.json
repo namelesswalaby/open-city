@@ -1,0 +1,71 @@
+{
+  "model": "kit_garage_clear",
+  "file": "mods/base/models/kit_garage_clear.glb",
+  "bytes": 138172,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.17,
+  "triangles": 2376,
+  "size_m": [
+    5.62,
+    8.53,
+    5.045
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "siding_line",
+    "trim",
+    "workbench"
+  ],
+  "notes": "Midwest kit full-clearance detached one-car alley garage (4.90 x 7.60 m wall box, eaves 2.90 m, ridge 4.45 m; separate alternative to `kit_garage`). Expanded footprint necessary so a Borg 220 (1.98 x 5.90 m collision, 2.73 m mirrors, 6.27 m visible, +-1.90 m exit probes) fits fully inside with room to exit: clear interior 4.58 x 7.28 m, clear bay ahead of 0.52 m rear bench 4.58 x 6.76 m (x -2.29..+2.29, z -3.12..+3.64), front drive-in opening 3.04 x 2.40 m, west side walk-in door 1.04 x 2.12 m. Residual gaps around centred Borg 220: collision 1.30 m/side & 0.43 m each end (exit circle outer edge +-2.25 m clears walls by 4 cm); visible truck 0.155 m/side at door mirrors & 0.245 m each end. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Front faces +Z; zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_garage_clear",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2016,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "siding",
+        "trim",
+        "iron",
+        "lamp",
+        "glass",
+        "door",
+        "siding_line",
+        "roof",
+        "dark",
+        "workbench"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
