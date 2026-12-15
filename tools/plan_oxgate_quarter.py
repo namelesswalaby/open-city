@@ -97,7 +97,7 @@ def layout():
             row(x0, x1, zs - hw(zs), zc + W_LANE / 2, -1, n, (j, z), quarter)
     # ---- between Sixth Street and the tracks ----
     for k, x in enumerate((-7335, -7309, -7285)):                            # Main's shops, east of the crossing
-        put(R(x, 7962, x + 24, 7992), "shops", 2 + k % 2, "shops")
+        put(R(x, D.MAIN_S, x + 24, 7992), "shops", 2 + k % 2, "shops")
     put(R(-7335, 8000, -7261, 8039), "yard", 0, "plaza")                    # the arena's plaza
     put(R(-7350, 8062, -7262, 8138), "civic", 4, "arena")
     put(R(-7385, 8161, -7261, 8239), "parking", 0, "arenaparking")

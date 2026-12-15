@@ -43,8 +43,8 @@ def street_list():
         {"name": "Depot Street", "line": [[-8050, 7650], [-7330, 7650]], "w": D.W_STREET, "kind": "street"},
         # the works' own roads, gated: the yard road from Water Street to the gate, a lane between the old mills,
         # and a cross road down the middle of the plant
-        {"name": "", "line": [[-8040, 7240], [market_x(7240) - 9, 7240]], "w": W_LANE, "kind": "works"},
-        {"name": "", "line": [[-8040, 7145], [-7461, 7145]], "w": W_LANE, "kind": "works"},
+        {"name": "", "line": [[D.WATER_EAST, 7240], [market_x(7240) - 9, 7240]], "w": W_LANE, "kind": "works"},
+        {"name": "", "line": [[D.WATER_EAST, 7145], [-7461, 7145]], "w": W_LANE, "kind": "works"},
         {"name": "", "line": [[-7850, 7243], [-7850, 7395]], "w": W_LANE, "kind": "works"},
         {"name": "", "line": [[-7990, 7395], [market_x(7395) - 9, 7395]], "w": W_LANE, "kind": "works"},
         {"name": "", "line": [[-7439, 7375], [-7300, 7375]], "w": W_LANE, "kind": "works"},
@@ -69,11 +69,11 @@ def layout():
         rec = {"poly": [[round(a, 1), round(b, 1)] for a, b in poly], "use": use, "storeys": storeys, "label": label}
         (P if use in ("parking", "truck", "carlot") else B).append(rec)
     # North of the yard road: the old mill wing, two rows of long mills along Oat Street and the lane, dark.
-    for (x0, x1) in ((-8040, -7860), (-7852, -7660), (-7652, -7461)):
+    for (x0, x1) in ((D.WATER_EAST, -7860), (-7852, -7660), (-7652, -7461)):
         put(R(x0, 7061, x1, 7141.9), "dark", 5, "oldmill", W)
         put(R(x0, 7148.1, x1, 7236.9), "dark", 4, "oldmill", W)
     # The plant, south of the yard road and west of Market Road.
-    put(R(-8040, 7243.1, -7990, 7391.5), "truck", 0, "trucks")                 # the truck court, its gate on Water Street
+    put(R(D.WATER_EAST, 7243.1, -7990, 7391.5), "truck", 0, "trucks")                 # the truck court, its gate on Water Street
     put(R(-7985, 7249, -7860, 7391.5), "works", 2, "warehouse")               # the finished-goods warehouse, docks on the court
     put(R(-7840, 7249, -7550, 7391.5), "mill", 6, "mills", W)                  # the mills
     put(R(-7815, 7398.5, -7550, 7440), "works", 3, "ovens", W)                 # cooking, flaking, toasting

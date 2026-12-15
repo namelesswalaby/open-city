@@ -68964,6 +68964,32 @@ Item 515: `BUILT` raised to 7 in `tools/make_oxgate_flats.py`, nothing else chan
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 315 (2026-12-14 23:38): Main and Water Street drawn at the game's width, 22 m, and every lot on them follows
+
+*Written by Claude, on the PC.*
+
+Item 516, from ChatGPT's measurement (`staging/chatgpt/oxgate_mile_roads.md`): in the game both mile roads are a two-lane country way with 14 m of asphalt between two blocks and a 4 m walk each side, 22 m from lot to lot, as every other street is. The six Oxgate drawings had Main at 24 m and Water Street at 20 m. The item 515 blocks are paused at 7 of 20 while walaby plays (his word, while block 7 ran: "Finish the current block, then pause game launches while I play"), so this was done without the game.
+
+**What changed**
+
+- `tools/plan_oxgate_downtown.py`: `W_MAIN` 24 to 22, `W_WATER` 20 to 22. Three edges are now derived from them: `WATER_EAST` (x -8039, the first lot east of Water Street) and `MAIN_N`, `MAIN_S` (z 7939 and 7961, Main's two frontages). The freight row and its lane start at `WATER_EAST`, not at -8040. `SECTIONS` loses the 24 m (Main's 2 m verge of trees and lamps) and 20 m sections: every street is the 22 m one.
+- Every lot edge that hung off either road takes it from those names: `plan_oxgate_works.py` (both works lanes, the three mills' row, the truck court), `plan_oxgate_flats.py` (the first column of lots), `plan_oxgate_quarter.py` (Main's south shops), `plan_oxgate_university.py` (Main's north shops), `plan_oxgate_crossroads.py` (the test that picks Main's shop frontages, which matched 7938 and 7962 and so found none at 22 m; Main's drag and its parking).
+- The six drawings redrawn (`art/map/plan_oxgate_*.svg`); `docs/towns/oxgate.md`: the cross-section table and the downtown grid line say 22 m, with a paragraph on why.
+- `W_HWY` stays 40 m: the game has two lanes there today, and the 40 m is held for the four-lane design, which ChatGPT's file and this entry leave as a design of its own.
+
+**Verified**
+
+- All six checks: `PLAN_DOWNTOWN`, `PLAN_WORKS`, `PLAN_FLATS`, `PLAN_QUARTER`, `PLAN_UNIVERSITY`, `PLAN_CROSSROADS`: PASS. Before the edges were derived, ChatGPT's in-memory run at 22 m had 1, 3 and 12 lots in Water Street (downtown, works, flats) and 0 of the crossroads' 14 shops; now none in a street and 14 shops at the kit's widths.
+- The check can fail: with the flats' first lot put back at x -8040 in memory, `clear of every road and alley` FAIL, 12 in Water Street, `PLAN_FLATS: FAIL`.
+- The drawing now matches the built blocks: the houses' centres in x on all seven built flats blocks are within 0.025 m of the drawing's (up to 0.975 m on the three blocks beside Water Street before).
+- The counts: downtown has 323 buildings, 299 of them shop fronts, where it had 324 and 300 (the column beside Water Street is a metre narrower); every other drawing's count is unchanged.
+
+**Not verified**
+
+- No picture of a street: the drawings were looked at only as numbers, and nothing in the game changed. Water Street has no walk on its west side in the game opposite the houses (ChatGPT's file); the drawing gives it one, which a block on that side would have to supply. Main's trees and lamps are gone from the drawing; whether walaby wants them back, in a 2 m strip the game would have to draw, is his to say.
+
+**Backlog**: item 515 resumes at block 8 of 20 when the game may be started again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
 - 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."

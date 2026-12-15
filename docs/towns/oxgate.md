@@ -97,7 +97,7 @@ Numbered as in the drawing:
 
 `art/map/plan_oxgate_downtown.svg`, drawn by `python tools/make_town_plan.py oxgate_downtown` from the layout in `tools/plan_oxgate_downtown.py`; `python tools/plan_oxgate_downtown.py` runs its checks. The drawing has its own numbers, 1 to 24, which refer back to the plan's.
 
-- **The grid is the map's own.** Streets run on the edges of the map's 100 m squares, so every downtown block is one square. From the river: Water Street (the mile road already there), First to Fifth Streets, Mill Street; from the north: Depot, Elm, Cherry, Main (the national road, already there), Court, Walnut, Poplar. Main is 24 m from building to building, the others 18 m.
+- **The grid is the map's own.** Streets run on the edges of the map's 100 m squares, so every downtown block is one square. From the river: Water Street (the mile road already there), First to Fifth Streets, Mill Street; from the north: Depot, Elm, Cherry, Main (the national road, already there), Court, Walnut, Poplar. Every street is 22 m from building to building, Main and Water Street included (item 516).
 - **An alley down the middle of every block**, 6.2 m wide (a fire lane's 20 ft, IFC 503.2.1): deliveries, bins, the back stairs to the flats. Lots front the streets either side, about 38 m deep; shops leave an 8 m yard on the alley, Main's run back to it.
 - **Main Street** is an unbroken wall of two- to four-storey fronts from Water Street to the tracks, shops below, flats above, 7.5 to 18 m wide each.
 - **The courthouse green** is the block south of Main between Fourth and Fifth. Shops face it on all four sides: Main's on the north, Court Street's on the south, and on Fourth and Fifth the corner lots are turned so their doors open on the green. The bank (ten storeys) and Beepis's head offices stand on Main at its two north corners.
@@ -214,12 +214,12 @@ walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They 
 | Street | Building to building | Roadway | Pavement, each side | Verge, each side |
 |---|---|---|---|---|
 | The highway | 40 m | 27 m: four 3.5 m lanes, a 5 m median, two 4 m shoulders | 2.5 m | 4 m |
-| Main Street | 24 m | 12 m: two 3.5 m lanes, parking both sides | 4 m | 2 m, trees and lamps |
-| Water Street | 20 m | 11 m | 2.5 m | 2 m |
-| Every other street, Viaduct Street | 22 m | 14 m: two lanes, parking both sides | 4 m | none |
+| Main Street, Water Street, every other street, Viaduct Street | 22 m | 14 m: two lanes, parking both sides | 4 m | none |
 | Market Road, a country road through town | 18 m | 11 m | 2 m | 1.5 m |
 
 **The ordinary street is the game's own** (Windows 303): building the first block showed the game puts a 14 m roadway and two 4 m pavements between two blocks, 22 m from lot to lot, where these drawings had 18 m. All six are redrawn to 22 m, so a block's lots are 78 m across, not 82: eight 9.75 m lots a row in the flats (397 houses, where there were 414), 42 shops in campus town (48). Alleys, the works' roads and the campus walks are one shared surface with no kerb. The viaduct's ramps at 1 in 20 are no steeper than a pavement may be without becoming a ramp with landings. The numbers are in `tools/plan_oxgate_downtown.py` (`SECTIONS`). The 1.5 m is this plan's own floor; the federal accessibility guidelines' figures have still to be checked against the document before any is quoted as a rule.
+
+**Main and Water Street at the game's width too** (item 516, Windows 315): ChatGPT measured both mile roads in the game (`staging/chatgpt/oxgate_mile_roads.md`): a two-lane country way, 14 m of asphalt between two blocks and a 4 m walk each side, 22 m from lot to lot, the same as every other street. The drawings had Main at 24 m (trees and lamps in a 2 m verge) and Water Street at 20 m. Both are 22 m now, and every lot that fronts them takes its edge from the width (`WATER_EAST`, x -8039; `MAIN_N` and `MAIN_S`, z 7939 and 7961), not a number of its own. Main's verge of trees and lamps is gone from the drawing; the game draws none either. Opposite the houses, Water Street has no walk on its west side in the game: a block there would supply it. The highway stays 40 m: two lanes in the game today, the 40 m held for the four-lane design, which is a design of its own.
 
 ## Junctions and crossings (walaby, 2026-12-14: "Junctions and crossings"): in all six drawings
 

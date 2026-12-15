@@ -24,7 +24,12 @@ import plan_junctions as J                                  # noqa: E402  (who g
 BOX = [-8360, 7440, -7180, 8340]
 
 # Right-of-way widths, metres (kerb line to kerb line plus the pavements).
-W_MAIN, W_WATER, W_STREET, W_ALLEY, W_MARKET = 24, 20, 22, 6.2, 18    # an alley is a fire lane: 20 ft at least (IFC 503.2.1)
+W_MAIN, W_WATER, W_STREET, W_ALLEY, W_MARKET = 22, 22, 22, 6.2, 18    # an alley is a fire lane: 20 ft at least (IFC 503.2.1)
+# Main and Water at 22 m, lot to lot, as the game builds them today (item 516; staging/chatgpt/oxgate_mile_roads.md): two
+# lanes of a country way, 14 m of asphalt between two blocks and a 4 m walk each side. Every lot that fronts them
+# takes its edge from these three, never a number of its own.
+WATER_EAST = -8050 + W_WATER / 2    # x -8039: the first lot east of Water Street
+MAIN_N, MAIN_S = 7950 - W_MAIN / 2, 7950 + W_MAIN / 2      # z 7939 and 7961: Main's two frontages
 HS = W_STREET / 2                    # a street's half: the game's own street between two blocks is 22 m from lot to lot
 #                                    (core/square.gd: a 14 m roadway, a 4 m pavement each side), so a block's lots are 78 m across
 RAIL_HALF = 8                        # the railroad's own land either side of the track's centre
@@ -47,9 +52,7 @@ MARKET = [[-7425, 7200], [-7737.5, 7575], [-8050, 7950]]  # farm_town_link's las
 # side), metres. The roadway holds the lanes and the parked cars; the verge is the tree lawn or, on Main, the
 # pavement's furnishing strip. WALK_MIN is the least clear pavement: 1.5 m (5 ft), room for two wheelchairs to pass.
 SECTIONS = {40: (27.0, 2.5, 4.0),       # the highway: four 3.5 m lanes, a 5 m median, two 4 m shoulders
-            24: (12.0, 4.0, 2.0),       # Main: two 3.5 m lanes, parking both sides
-            20: (11.0, 2.5, 2.0),       # Water Street
-            22: (14.0, 4.0, 0.0),       # every other street, as the game builds it: a 14 m roadway, a 4 m pavement each side
+            22: (14.0, 4.0, 0.0),       # every street, Main and Water too (item 516), as the game builds it: a 14 m roadway, a 4 m pavement each side
             18: (11.0, 2.0, 1.5)}       # Market Road, a country road through town
 WALK_MIN = 1.5
 
@@ -99,7 +102,7 @@ def street_list():
             s.append({"name": "", "line": [[XS[xi] + HS, zc], [XS[xi + 1] - HS, zc]], "w": W_ALLEY, "kind": "alley"})
     # The team-track lane behind the freight row, along the second railroad's own land: the row's back doors and loading.
     # It stops either side of Market Road (bollards): nothing may join a street within 30 m of a railroad crossing.
-    s.append({"name": "", "line": [[-8040, 7552], [-7734, 7552]], "w": W_ALLEY, "kind": "alley"})
+    s.append({"name": "", "line": [[WATER_EAST, 7552], [-7734, 7552]], "w": W_ALLEY, "kind": "alley"})
     s.append({"name": "", "line": [[-7702, 7552], [-7461, 7552]], "w": W_ALLEY, "kind": "alley"})
     return s
 
@@ -146,7 +149,7 @@ HALF = {
     (5, 6, "N"): "parking", (5, 6, "S"): "parking",
 }
 CORNER = {(3, 4): "E", (5, 4): "W"}                         # lots turned to face the green across Fourth and Fifth
-FREIGHT_ROW = [(-8040, -7885, "works", 4, "lofts"), (-7880, -7812, "works", 2, "brewery"),
+FREIGHT_ROW = [(WATER_EAST, -7885, "works", 4, "lofts"), (-7880, -7812, "works", 2, "brewery"),
                (-7735, -7640, "works", 1, "coop"), (-7630, -7462, "works", 1, "freight")]
 STATION = [[-7420, 7601], [-7335, 7601], [-7335, 7639], [-7420, 7639]]   # its door on Depot Street, the tracks behind
 

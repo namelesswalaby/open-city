@@ -101,7 +101,7 @@ def layout():
     for z in ROWS:
         z0, z1 = z + hz(z), z + 100 - hz(z + 100)
         for front, za in ((z0, 1), (z1, -1)):
-            if front in (7938, 7962):                        # Main's two sides: shops at the kit's widths
+            if front in (D.MAIN_N, D.MAIN_S):                        # Main's two sides: shops at the kit's widths
                 x = -6639
                 for w in (15.0, 12.0, 12.0, 12.0, 12.0, 7.5, 7.5):
                     put(R(x, min(front, front + za * 34), x + w, max(front, front + za * 34)), "shops", 2, "shops")
@@ -122,9 +122,9 @@ def layout():
     put(R(-6036, 7706, -5964, 7784), "parking", 0, "clinicpark")
     # ---- Main's north side, between the hospital and the crossroads' east arm ----
     for x, w, d, name in ((-6335, 60, 14, "hotel"), (-6250, 14, 20, "restaurant"), (-6200, 20, 18, "bank"), (-6140, 30, 22, "florist and uniforms")):
-        put(R(x, 7938 - 18 - d, x + w, 7938 - 18), "tavern", 3 if name == "hotel" else 1, "drag", name)
-    put(R(-6339, 7861, -6061, 7938), "parking", 0, "dragpark")
-    put(R(-6039, 7861, -5961, 7938), "parking", 0, "dragpark")
+        put(R(x, D.MAIN_N - 18 - d, x + w, D.MAIN_N - 18), "tavern", 3 if name == "hotel" else 1, "drag", name)
+    put(R(-6339, 7861, -6061, D.MAIN_N), "parking", 0, "dragpark")
+    put(R(-6039, 7861, -5961, D.MAIN_N), "parking", 0, "dragpark")
     put(R(-6030, 7885, -5970, 7920), "tavern", 1, "drag", "car dealer")
     # ---- the mall, south-east of the crossroads ----
     put(R(-6280, 8190, -6040, 8300), "shops", 2, "mall")
@@ -136,7 +136,7 @@ def layout():
     put(R(-6014, 8170, -5961, 8320), "parking", 0, "mallpark")
     for x, w, name in ((-6330, 12, "fast food"), (-6270, 26, "tire centre"), (-6120, 14, "restaurant"), (-6060, 30, "furniture")):   # Main's south side
         put(R(x, 7980, x + w, 8000), "tavern", 1, "drag", name)
-    put(R(-6339, 7962, -5961, 8039), "parking", 0, "dragpark")
+    put(R(-6339, D.MAIN_S, -5961, 8039), "parking", 0, "dragpark")
     put([[TOWER[0] + 6 * __import__("math").cos(k * 0.7854 + 0.3927), TOWER[1] + 6 * __import__("math").sin(k * 0.7854 + 0.3927)] for k in range(8)], "tower", 9, "tower")
     return {"streets": street_list(), "buildings": B, "lots": P, "parks": [],
             "conveyors": [[[x, z], [x + (-12 if side == "west" else 12), z]] for x, z, side in driveways()]}

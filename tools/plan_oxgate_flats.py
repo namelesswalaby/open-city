@@ -62,7 +62,7 @@ def cols(zn):
     """The blocks between one street (zn) and the next south of it, as (west, east) inside the pavements: Water to
     First, First to Second, then Second to Third and Third to the railroad's fence where Third Street runs."""
     east = rail_x(zn + 100) - 21
-    out = [(-8040, -7961), (-7939, -7861)]
+    out = [(D.WATER_EAST, -7961), (-7939, -7861)]
     if 8850 <= zn < 9250:
         out.append((-7839, -7761))
         if east + 7739 >= 30:

@@ -111,7 +111,7 @@ def layout():
                 w = next((c for c in SHOP_WIDTHS[::-1] if c <= left + 0.01), None)
                 if w is None:
                     break
-            put(R(x, 7903.1, x + w, 7938), "shops", 2 + D.rng(j, k, 7) % 2, "shops")
+            put(R(x, 7903.1, x + w, D.MAIN_N), "shops", 2 + D.rng(j, k, 7) % 2, "shops")
             x += w
             k += 1
     # ---- east of Tenth: the fire house, and houses let to students ----
