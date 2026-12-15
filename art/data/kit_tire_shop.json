@@ -1,0 +1,87 @@
+{
+  "model": "kit_tire_shop",
+  "file": "mods/base/models/kit_tire_shop.glb",
+  "bytes": 180296,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 3084,
+  "size_m": [
+    24.13,
+    18.62,
+    6.77
+  ],
+  "roles": [
+    "aluminum",
+    "block",
+    "brick",
+    "chair",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "door_side",
+    "glass",
+    "gold",
+    "lamp_shop",
+    "red",
+    "rim",
+    "roof",
+    "shop_floor",
+    "sign_panel",
+    "steel",
+    "tile",
+    "tire"
+  ],
+  "notes": "Midwest kit two-bay roadside tire shop (`kit_tire_shop`, exact 24.00 x 18.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 6.20 m; no forecourt). West two-bay workshop has two wide open drive-in bays (4.00 x 3.60 m at x = -7.60 and -0.60; Borg 220 clears mirrors by 0.635 m/side and cab roof by 1.70 m), 13.80 m clear bay depth ahead of rear tire racks, stowed overhead doors, and outboard 2-post lifts (4.80 m clear between posts so +-2.25 m exit probes pass freely). East reception wing has open 1.80 x 2.35 m front door, glass front, side service counter, tire displays, waiting chairs, and interior door + window into the bays. Blank `sign_panel` (18.00 x 1.15 m). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_tire_shop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2184,
+      "roles": [
+        "concrete",
+        "shop_floor",
+        "gold",
+        "tile",
+        "block",
+        "brick",
+        "red",
+        "glass",
+        "aluminum",
+        "door",
+        "door_side",
+        "sign_panel",
+        "roof",
+        "steel",
+        "lamp_shop",
+        "tire",
+        "counter",
+        "counter_top",
+        "chair"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 900,
+      "roles": [
+        "block"
+      ]
+    }
+  ]
+}
