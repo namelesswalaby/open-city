@@ -69179,6 +69179,27 @@ Item 515: `BUILT` raised to 15 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Windows 324 (2026-12-14 23:57): The flats' block 16 of 20, on Soda Street
+
+*Written by Claude, on the PC.*
+
+Item 515: `BUILT` raised to 16 in `tools/make_oxgate_flats.py`, nothing else changed in the script.
+
+**What changed**
+
+- `mods/base/blocks/oxgate_flats_soda_1.tscn`, written by the script: 13 kit houses, 4 garages and 10 outbuildings in all on its alley, 1 empty lots, a walk from every porch and an apron at every garage (18 rectangles of the 40 a block may have).
+- Its cell in the map, square [-79, 97]; `region.json` rebuilt, the one line of cells its only change.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running; the load check on its own: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- One picture with a window (`--views=.test/oxgate_flats_last_view.json`), looked at: the block east of block 15's row, south of Soda Street's crossing with First Street, houses on both rows and a brick corner store on First Street at Soda Street; its alley down the middle; nothing stands in a street.
+
+**Not verified**
+
+- Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
