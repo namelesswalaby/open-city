@@ -598,7 +598,10 @@ func hand() -> Vector3:
 
 ## Where a part sits on its parent when the figure is standing still: its joint and its angle.
 func rest_of(part_name: String) -> Transform3D:
-	return Transform3D(Basis.from_euler(_rest.get(part_name, Vector3.ZERO)), _rest_at.get(part_name, Vector3.ZERO))
+	var at: Vector3 = _rest_at.get(part_name, Vector3.ZERO)
+	if limp and human != null:
+		at = human.limp_rest.get(part_name, at)
+	return Transform3D(Basis.from_euler(_rest.get(part_name, Vector3.ZERO)), at)
 
 
 # --- parts that take hits and come off ---
@@ -911,6 +914,8 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	var part: Node3D = parts.get(part_name)
 	if part == null:
 		return null
+	if human != null:
+		human.detach(part)
 	cuts.append(part_name)
 	for n in [part] + part.find_children("*", "Node3D", true, false):
 		if parts.has(str(n.name)):         # (not hair, hats or stump caps: they just go with it)

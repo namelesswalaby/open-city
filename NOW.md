@@ -14,7 +14,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
-- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Watch a group pass the 15 m mark. Independent sweep and play verdict pending.
+- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
 
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
 
@@ -51,10 +51,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-
-- Mac · 554. Human figures follow-up · Codex, ragdoll handoff and shoulder proportions · since 2026-12-15 18:16
-
-**554. Active correction** (walaby, 2026-12-15). Extend the shared human rig to ragdolls and correct the overly broad shoulders on the bench. Keep the body range, controls, network state, seat ownership and robot art intact. Check the same bodies on their feet, down, recovered and seated. Run the load, limb physics and visible tests. Independent review stays open.
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 

@@ -29,12 +29,28 @@ var floor_body: CollisionObject3D
 var wardrobe := false
 var lifting := false
 var pose_only := false
+var entering := 0.0
+var fall_from: Array[Basis] = []
+var was_down := false
+var last_down := Transform3D.IDENTITY
+var rise_from: Array[Transform3D] = []
+var rise_time := 0.0
+var limp_rest := {}
+var limp_boxes := {}
+const LIMP_BONES := {
+	"head": ["head", "neck"],
+	"upper_arm_l": ["upper_l"], "upper_arm_r": ["upper_r"],
+	"forearm_l": ["fore_l", "hand_l"], "forearm_r": ["fore_r", "hand_r"],
+	"thigh_l": ["thigh_l"], "thigh_r": ["thigh_r"],
+	"shin_l": ["shin_l", "shoe_l"], "shin_r": ["shin_r", "shoe_r"]
+}
 
 func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	wardrobe = not street
 	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
 	var path: String = f.mod_dir.path_join(config.folder)
-	design = Geometry.load_design(path, style, f.look)
+	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
+	design = Geometry.load_design(path, style, f.look, false, fit)
 	if design.is_empty():
 		surface.free()
 		return false
@@ -52,6 +68,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
 		original[node] = node.layers
 		node.layers = 0
+	fit_limp(f)
+	f.process_priority = 1 # Read the part transforms after Limp has stepped this frame.
 	walk(0.0, 0.0, false)
 	apply_pose(frames)
 	return true
@@ -129,22 +147,177 @@ func apply_pose(values: Array) -> void:
 	for i in values.size():
 		set_bone_pose(i, values[i])
 
-func draw(f, delta: float) -> void:
-	# Detached limbs and physical ragdolls retain their original part meshes.
-	var physical: bool = f.limp or f.pulped or not f.lost.is_empty() or not f.opened.is_empty() or not f.broken.is_empty() or not f.wounds.is_empty()
-	show_original(physical)
-	if physical:
-		f.animate(delta)
+# The existing nine local bodies still solve contacts. Fit their joints to
+# this skin, with hands and shoes included in the lower limb collision boxes.
+func fit_limp(f) -> void:
+	var root := Vector3(0, 0.9 + 0.83 * (leg - 1.0), 0)
+	spine(root, Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY, 0)
+	limp_rest.hips = root + Vector3.UP * 0.07
+	var torso: Vector3 = limp_rest.hips + f._rest_at.torso
+	limp_rest.head = pos("head") - torso
+	for i in 2:
+		var side: String = SIDES[i]
+		var s := 1.0 if i == 0 else -1.0
+		limp_rest["upper_arm" + side] = pos("upper" + side) - torso
+		limp_rest["forearm" + side] = Vector3.DOWN * 0.31
+		limp_rest["thigh" + side] = Vector3(s * 0.09 * design.hips, -0.07, 0)
+		limp_rest["shin" + side] = Vector3.DOWN * 0.42 * leg
+		var bounds: Dictionary = design.bounds
+		limp_boxes["upper_arm" + side] = bounds["upper" + side]
+		limp_boxes["thigh" + side] = bounds["thigh" + side]
+		var hand: AABB = bounds["hand" + side]
+		hand.position.y -= 0.26
+		limp_boxes["forearm" + side] = bounds["fore" + side].merge(hand)
+		var shoe: AABB = bounds["shoe" + side]
+		shoe.position.y -= 0.41 * leg
+		limp_boxes["shin" + side] = bounds["shin" + side].merge(shoe)
+
+# A loose piece leaves the skeleton and needs its own visible meshes again.
+func detach(part: Node3D) -> void:
+	for node in original.keys():
+		if is_instance_valid(node) and (node == part or part.is_ancestor_of(node)):
+			node.layers = original[node]
+			original.erase(node)
+
+# Carry the last visible stride into the solver, including a cached far pose.
+func begin_fall() -> void:
+	was_down = false
+	rise_from.clear()
+	fall_from.clear()
+	entering = 0.1
+	for i in get_bone_count():
+		fall_from.append(get_bone_pose(i).basis.orthonormalized())
+
+func loose_basis(f, key: String) -> Basis:
+	if not f.parts.has(key):
+		return Basis.IDENTITY
+	var b := part_transform(f, key).basis.orthonormalized()
+	if entering > 0.0 and LIMP_BONES.has(key):
+		var previous := fall_from[find_bone(LIMP_BONES[key][0])]
+		return b.slerp(previous, smoothstep(0, 0.1, entering))
+	return b
+
+# Physics supplies rotation. Rebuild the chains at their actual lengths so
+# temporary gaps at a solver joint never pull a wrist or knee off the skin.
+func ragdoll(f) -> void:
+	var hip := part_transform(f, "hips")
+	var torso := loose_basis(f, "torso")
+	var root := hip * (Vector3.DOWN * 0.07)
+	spine(root, hip.basis.orthonormalized(), torso, torso, loose_basis(f, "head"), 0)
+	for side in SIDES:
+		var upper := loose_basis(f, "upper_arm" + side)
+		var fore := loose_basis(f, "forearm" + side)
+		var shoulder := pos("upper" + side)
+		var elbow := shoulder + upper * Vector3.DOWN * 0.31
+		put("upper" + side, shoulder, upper)
+		put("fore" + side, elbow, fore)
+		put("hand" + side, elbow + fore * Vector3.DOWN * 0.26, fore)
+		var thigh := loose_basis(f, "thigh" + side)
+		var shin := loose_basis(f, "shin" + side)
+		var socket: Vector3 = hip * limp_rest["thigh" + side]
+		var knee := socket + thigh * Vector3.DOWN * 0.42 * leg
+		put("thigh" + side, socket, thigh)
+		put("shin" + side, knee, shin)
+		put("shoe" + side, knee + shin * Vector3.DOWN * 0.41 * leg, shin)
+	if not f.lost.is_empty():
+		for key in f.lost:
+			for bone in LIMP_BONES.get(key, []):
+				put(bone, root, Basis.from_scale(Vector3.ONE * 0.0001))
+
+# The network body rights itself in a single step. Keep the last pose in
+# world space while the feet tuck in and the weight comes up over the knees.
+func start_rise() -> void:
+	was_down = false
+	if last_down.origin.distance_squared_to(global_position) > 4.0:
+		return # A respawn or a teleport should take effect immediately.
+	rise_time = 0.0
+	rise_from.clear()
+	for xf in frames:
+		rise_from.append(last_down * xf)
+
+func rising(delta: float) -> void:
+	rise_time += delta
+	if rise_time >= 0.64 or last_down.origin.distance_squared_to(global_position) > 6.25:
+		rise_from.clear()
 		return
+	var local := global_transform.affine_inverse()
+	var t := rise_time / 0.64
+	var tuck := smoothstep(0, 0.57, t)
+	var lift := smoothstep(0.39, 1.0, t)
+	var push := tuck * (1.0 - lift)
+	var root := (local * rise_from[0].origin).lerp(pos("hips"), smoothstep(0.0, 1.0, t))
+	root.y -= 0.114 * push
+	var trunk := []
+	for i in [0, 1, 2, 4]:
+		var b: Basis = (local.basis * rise_from[i].basis).orthonormalized()
+		trunk.append(b.slerp(frames[i].basis, tuck))
+	var hip: Basis = trunk[0]
+	spine(root, hip, trunk[1] * turn(0, push * 0.55), trunk[2] * turn(0, push * 0.77), trunk[3] * turn(0, push * 0.31), 0)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var side: String = SIDES[i]
+		var foot := find_bone("shoe" + side)
+		var start: Transform3D = local * rise_from[foot]
+		var planted := Vector3(s * 0.16, 0.08, 0.11 * s)
+		var ankle := start.origin.lerp(planted.lerp(frames[foot].origin, lift), tuck)
+		var thigh := root + hip * Vector3(0.09 * s * design.hips, 0, 0)
+		ankle = thigh + (ankle - thigh).limit_length(0.829 * leg)
+		put("shoe" + side, ankle, start.basis.orthonormalized().slerp(frames[foot].basis, tuck))
+		var palm := find_bone("hand" + side)
+		start = local * rise_from[palm]
+		var brace := Vector3(0.31 * s, 0.13, 0.42)
+		var target := start.origin.lerp(brace.lerp(frames[palm].origin, lift), tuck)
+		arm(i, target, start.basis.orthonormalized().slerp(frames[palm].basis, tuck), Vector3(0.66 * s, -0.32, -1))
+	legs(root, hip)
+
+func draw(f, delta: float) -> void:
+	if lifting:
+		position = Vector3.ZERO
+		rotation = Vector3.ZERO
+		lifting = false
+	# A missing trunk cannot support a skin. Keep the old attachment path
+	# for damaged action poses that depend on individual part geometry.
+	var pieces: bool = f.pulped or not f.parts.has("hips") or not f.parts.has("torso")
+	if not f.limp:
+		pieces = pieces or not f.lost.is_empty() or not f.opened.is_empty() or not f.broken.is_empty()
+	show_original(pieces)
+	if pieces or not f.lost.is_empty() or f.pose == "sit":
+		was_down = false
+		rise_from.clear()
+	elif was_down and global_basis.y.normalized().y > 0.78:
+		# A tumbling NPC can briefly pass through vertical. Only stand
+		# when the actor locks its upright axes again or the solver lets go.
+		var npc := floor_body as RigidBody3D
+		if not f.limp or npc == null or (npc.axis_lock_angular_x and npc.axis_lock_angular_z):
+			start_rise()
+		else:
+			was_down = false
+	if pieces or f.limp:
+		f.animate(delta)
+		if not pieces:
+			if distant:
+				surface.mesh = design.near
+				distant = false
+			if sitting > 0.0:
+				surface.set_instance_shader_parameter("seat_plane", -5.0)
+				sitting = 0.0
+			last_phase = -1
+			entering = maxf(0.0, entering - delta)
+			ragdoll(f)
+			if global_basis.y.normalized().y < 0.62 and f.lost.is_empty():
+				last_down = global_transform
+				was_down = true
+				rise_from.clear()
+			elif not rise_from.is_empty():
+				rising(delta)
+			apply_pose(frames)
+		return
+	was_down = false
 	clock += delta
 	var camera := get_viewport().get_camera_3d()
 	var gap: float = f.global_position.distance_squared_to(camera.global_position) if camera else 0.0
 	var seated: bool = f.pose == "sit"
 	var acting: bool = (f.pose != "" and not seated and f.pose != "talk") or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held)
-	if lifting:
-		position = Vector3.ZERO
-		rotation = Vector3.ZERO
-		lifting = false
 	var legacy: bool = acting or seated or not f._pose_now.is_empty()
 	if legacy:
 		f.animate(delta)
@@ -155,7 +328,7 @@ func draw(f, delta: float) -> void:
 	distance = fposmod(distance + f.step_metres / scale.y, 2.0 * step_length)
 	var moving := smoothstep(0.05, 1.0, f.speed)
 	var boundary := cutoff - 0.45 if distant else cutoff
-	var simple: bool = gap > boundary * boundary and moving > 0.99 and not acting and f.pose == "" and sitting == 0.0 and not is_instance_valid(f.held)
+	var simple: bool = gap > boundary * boundary and rise_from.is_empty() and moving > 0.99 and not acting and f.pose == "" and sitting == 0.0 and not is_instance_valid(f.held)
 	if not legacy and f.motion != null:
 		if simple:
 			f.motion._hide_phone()
@@ -194,6 +367,8 @@ func draw(f, delta: float) -> void:
 				copy_arms(f, true)
 			elif f.pose == "talk" or Time.get_ticks_msec() - f.motion.reply_at < 3600:
 				copy_arms(f)
+	if not rise_from.is_empty():
+		rising(delta)
 	apply_pose(frames)
 
 func pos(key: String) -> Vector3:
@@ -254,7 +429,7 @@ func spine(root: Vector3, hip: Basis, waist: Basis, chest: Basis, head: Basis, b
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var at := ribs + chest * Vector3(s * 0.068 * design.span, 0.26, 0.005)
-		var b := chest * turn(0, 0, -0.04 * s)
+		var b := chest * turn(0, 0, -design.slope * s)
 		put("collar" + SIDES[i], at, b)
 		put("upper" + SIDES[i], at + b * Vector3(s * 0.122 * design.span, -0.0036, 0.0062), b)
 

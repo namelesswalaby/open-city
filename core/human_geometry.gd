@@ -64,7 +64,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = []) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -72,6 +72,8 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 			if choices.get(key, "") != "":
 				pieces.append(choices[key])
 	var key_name := stem + "|" + ",".join(pieces) + ("|cab" if cabin else "")
+	if not fit.is_empty():
+		key_name += str(fit)
 	if cache.has(key_name):
 		return cache[key_name]
 	if not FileAccess.file_exists(stem):
@@ -81,8 +83,20 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		return {}
 	if not pieces.is_empty() and not wardrobe.has(folder):
 		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
+	# Fit once per design, before computing face normals. Keep the same
+	# pivots and upper body taper across both levels of detail.
+	var span_ratio := 1.0
+	var sleeve := 1.0
+	item.slope = 0.04
+	if fit.size() == 2:
+		span_ratio = float(fit[0]) / item.span
+		sleeve = float(fit[1])
+		item.span = float(fit[0])
+		item.slope = 0.14
 	for level in ["near", "far"]:
 		var builder = new()
+		builder.span_ratio = span_ratio
+		builder.sleeve = sleeve
 		var names := BONES.duplicate()
 		if cabin:
 			for side in ["_l", "_r"]:
@@ -92,10 +106,15 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 			return {}
 		if not pieces.is_empty() and not builder.add_parts(wardrobe[folder], pieces, BONES.find("head")):
 			return {}
+		if level == "near" and not cabin:
+			item.bounds = builder.bounds
 		item[level] = builder.finish()
 	cache[key_name] = item
 	return item
 
+var span_ratio := 1.0
+var sleeve := 1.0
+var bounds := {}
 var points := PackedVector3Array()
 var normals := PackedVector3Array()
 var colors := PackedColorArray()
@@ -120,8 +139,23 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 		if joint == BONES.find("head"):
 			plane = Vector2(16, 0)
 		var vertices := PackedVector3Array()
+		var part := str(name).trim_suffix("_l").trim_suffix("_r")
+		var box := AABB()
 		for i in range(0, xyz.size(), 3):
-			vertices.append(Vector3(xyz[i], xyz[i+1], xyz[i+2]) * 0.0001)
+			var v := Vector3(xyz[i], xyz[i+1], xyz[i+2]) * 0.0001
+			if span_ratio != 1.0:
+				match part:
+					"collar":
+						v.x *= span_ratio
+					"chest":
+						v.x *= lerpf(1.0, maxf(0.85, span_ratio), smoothstep(0.06, 0.23, v.y))
+					"upper", "fore":
+						var width := sleeve if part == "upper" else lerpf(1.0, sleeve, smoothstep(-0.26, 0.0, v.y))
+						v.x *= width
+						v.z *= width
+			vertices.append(v)
+			box = AABB(v, Vector3.ZERO) if i == 0 else box.expand(v)
+		bounds[name] = box
 		var first := points.size()
 		var end := first + (triangles.size() >> 2) * 3
 		points.resize(end)

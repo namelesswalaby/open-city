@@ -66,6 +66,9 @@ func start() -> void:
 	active = true
 	_blend = 0.0
 	figure.limp = true
+	if figure.human != null:
+		figure.human.begin_fall()
+		figure._model.position.y = 0.0
 	# Stand straight first: a joint measures how far it may fold from the pose it is made in.
 	for part_name in figure.parts:
 		figure.parts[part_name].transform = figure.rest_of(part_name)
@@ -89,6 +92,8 @@ func start() -> void:
 		body.continuous_cd = true
 		var mi := part as MeshInstance3D
 		var box := mi.mesh.get_aabb() if mi and mi.mesh else AABB(Vector3(-0.05, -0.3, -0.05), Vector3(0.1, 0.3, 0.1))
+		if figure.human != null:
+			box = figure.human.limp_boxes.get(part_name, box)
 		var shape := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = (box.size * grown * 0.85).max(Vector3(0.05, 0.05, 0.05))
@@ -188,6 +193,11 @@ func _process(delta: float) -> void:
 				figure.parts[part_name].transform = (_from[part_name] as Transform3D).interpolate_with(figure.rest_of(part_name), t)
 		if _blend <= 0.0:
 			figure.limp = false
+			if figure.human != null:
+				# Undo the fitted anchors before the named action parts run again.
+				for key in figure.human.limp_rest:
+					if figure.parts.has(key):
+						figure.parts[key].transform = figure.rest_of(key)
 
 
 ## For tests: how far each hinge is folded right now, in degrees, the way the figure file counts.

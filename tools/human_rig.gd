@@ -197,6 +197,10 @@ func proportions(a: String, front: Vector3, side: Vector3) -> void:
 		await frames(9, true)
 	await frames(28, true)
 	snap("fits")
+	var left = group[0].figure.human
+	var span: float = left.pos("upper_l").distance_to(left.pos("upper_r"))
+	check(span > 0.25 and span < 0.30 and left.design.hips > 1.2, "shoulder fit and full hips on style 09")
+	print("HUMAN style 09 shoulder centres=", span, " hip factor=", left.design.hips)
 	for i in 3:
 		contact(group[i], spots[i])
 	for i in 33:
@@ -257,8 +261,24 @@ func crowd(me: Node) -> void:
 			check(rig.distant == far and rig.surface.mesh == (rig.design.far if far else rig.design.near), "correct walking mesh at " + str(metres))
 		print("HUMAN actors=", people.size(), " reduced=", count, " size=", get_viewport().get_texture().get_size())
 		snap("far" if far else "near")
+		if far:
+			# Exercise a cached stride through the actual solver on every design.
+			for p in people:
+				p._limp.start()
+			await frames(5)
+			for p in people:
+				var rig = p.figure.human
+				check(ready_body(p) and not rig.distant and rig.surface.mesh == rig.design.near and p._limp.bodies.size() == 9, "distant handoff " + str(rig.style))
+				p._limp.stop(0.01)
+			for i in 4:
+				await get_tree().physics_frame
+			for p in people:
+				check(not p.figure.limp and p._limp.bodies.is_empty(), "released distant rig")
+			print("HUMAN distant handoffs=", people.size())
 	if "--rig-cost" in OS.get_cmdline_user_args():
-		await compare(people, origin)
+		await compare(people, origin, false)
+	if "--rig-blocks" in OS.get_cmdline_user_args():
+		await compare(people, origin, true)
 	for p in people:
 		p.queue_free()
 	await frames(4)
@@ -269,7 +289,101 @@ func crowd(me: Node) -> void:
 	check(robot.figure and robot.figure.human == null, "android keeps its own model")
 	officer.queue_free()
 	robot.queue_free()
+	await falls(me, origin)
 	await cabin_test(me, origin)
+
+func check_limp(p: Node) -> void:
+	if not ready_body(p):
+		return
+	var rig = p.figure.human
+	check(p.figure.limp and p._limp.active and p._limp.bodies.size() == 9, "nine active joints")
+	check(not rig.pose_only and not rig.distant and rig.surface.mesh == rig.design.near, "full skin during fall")
+	for key in rig.original:
+		check(key.layers == 0, "no double body")
+	for i in 19:
+		var xf: Transform3D = rig.get_bone_pose(i)
+		check(xf.is_finite() and absf(xf.basis.determinant() - 1.0) < 0.001, "rigid bone " + str(i))
+	for side in ["_l", "_r"]:
+		for pair in [["upper_arm", "upper"], ["forearm", "fore"], ["thigh", "thigh"], ["shin", "shin"]]:
+			var from_solver: Basis = rig.part_transform(p.figure, pair[0] + side).basis.orthonormalized()
+			var drawn: Basis = rig.get_bone_pose(rig.find_bone(pair[1] + side)).basis
+			check(drawn.is_equal_approx(from_solver), "solver rotation " + str(pair))
+		check(is_equal_approx(rig.pos("fore" + side).distance_to(rig.pos("hand" + side)), 0.26), "wrist follows elbow")
+		check(is_equal_approx(rig.pos("shin" + side).distance_to(rig.pos("shoe" + side)), 0.41 * rig.leg), "shoe follows knee")
+	print("HUMAN fall style=", rig.style, " bodies=", p._limp.bodies.size(), " hinges=", p._limp.hinge_angles())
+
+func falls(me: Node, at: Vector3) -> void:
+	var group := []
+	for id in [9, 6, 22]:
+		for pick in range(1001, 2000):
+			if 1 + Figure.number_for(pick, "street body") % 23 == id:
+				var p := spawn(at + Vector3(0, 0, (group.size() - 1) * 2.15), pick)
+				p.rotation.y = PI / 2
+				p.set_physics_process(false)
+				p.freeze = true
+				p.global_position.y = main.city.stand_on(p.global_position) + p._half
+				group.append(p)
+				break
+	cam.look_at_from_position(at + Vector3(4.2, 2.65, 0.23), at + Vector3.UP * 0.65)
+	await frames(15, true)
+	for p in group:
+		p.freeze = false
+		p.set_physics_process(true)
+		p.knocked = 2.2
+		p._upright(false)
+		p.sleeping = false
+		p.angular_velocity = Vector3(0.28, 0.11, 3.5 if p == group[1] else -3.5)
+	await frames(14, true)
+	snap("fall")
+	await frames(28, true)
+	snap("down")
+	if "--rig-break=limp" in OS.get_cmdline_user_args():
+		group[0].figure.human.show_original(true)
+	for p in group:
+		check_limp(p)
+	if record:
+		var previous := []
+		var seen := {}
+		var worst := 0.0
+		for step in 58:
+			await frames(1, true)
+			for i in group.size():
+				var rig = group[i].figure.human
+				var head: Vector3 = rig.to_global(rig.get_bone_pose(4).origin)
+				if step == 0:
+					previous.append(head)
+				worst = maxf(worst, head.distance_to(previous[i]))
+				previous[i] = head
+				if not rig.rise_from.is_empty():
+					seen[i] = true
+					if i == 1 and rig.rise_time > 0.28 and rig.rise_time < 0.32:
+						snap("getting_up")
+		check(seen.size() == 3 and worst < 0.43, "continuous return from floor")
+		print("HUMAN rising=", seen.size(), " largest head step=", worst)
+	for i in 180:
+		if group.all(func(p): return not p.figure.limp):
+			break
+		await get_tree().physics_frame
+	if not record:
+		for i in 24:
+			await get_tree().physics_frame
+	await frames(4, true)
+	snap("recovered")
+	for p in group:
+		check(not p.figure.limp and p._limp.bodies.is_empty() and ready_body(p) and p.figure.human.rise_from.is_empty(), "pedestrian recovers")
+		p.queue_free()
+	me.visible = true
+	me._limp.start()
+	for i in 12:
+		await get_tree().physics_frame
+	await frames(2)
+	check_limp(me)
+	me._limp.stop(0.1)
+	for i in 12:
+		await get_tree().physics_frame
+	await frames(2)
+	check(not me.figure.limp and me._limp.bodies.is_empty() and ready_body(me), "player recovers")
+	me.visible = false
 
 func cabin_test(me: Node, at: Vector3) -> void:
 	var spot := Vector3(at.x, main.city.stand_on(at) + 0.03, at.z)
@@ -299,16 +413,22 @@ func cabin_test(me: Node, at: Vector3) -> void:
 	car.queue_free()
 
 # Identical camera and positions with rendering detail forced up or automatic.
-func compare(people: Array, origin: Vector3) -> void:
+func compare(people: Array, origin: Vector3, blocks: bool) -> void:
 	Engine.max_fps = 0
+	var rigs := []
 	var initial := []
 	for p in people:
 		initial.append(p.global_position)
-	cam.look_at_from_position(origin + Vector3(24, 2.5, 0), origin + Vector3(6, 0.95, 0))
+		rigs.append(p.figure.human)
+	cam.look_at_from_position(origin + Vector3(49 if blocks else 24, 3.0 if blocks else 2.5, 0), origin + Vector3(6, 0.95, 0))
 	await frames(50)
 	for auto_detail in [false, true, true, false, true, false, false, true]:
-		for p in people:
-			p.figure.human.cutoff = 15.0 if auto_detail else 10000.0
+		for j in people.size():
+			var use_old: bool = blocks and not auto_detail
+			rigs[j].show_original(use_old)
+			people[j].figure.human = null if use_old else rigs[j]
+			rigs[j].cutoff = 15.0 if auto_detail else 10000.0
+		var calls := 0
 		var start := 0
 		var total := 0
 		for i in 160:
@@ -318,8 +438,11 @@ func compare(people: Array, origin: Vector3) -> void:
 				people[j].global_position = initial[j] + Vector3.RIGHT * (i * 0.028 - 3.0)
 			await frames(1)
 			if i >= 40:
+				calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 				for p in people:
-					if p.figure.human.distant:
+					if p.figure.human != null and p.figure.human.distant:
 						total += 1
-		print("HUMAN cost auto=", auto_detail, " sampled=120 reduced=", total / 120.0, " fps=", 120000000.0 / (Time.get_ticks_usec() - start))
+		print("HUMAN cost blocks=", blocks, " auto=", auto_detail, " calls=", calls / 120.0, " sampled=120 reduced=", total / 120.0, " fps=", 120000000.0 / (Time.get_ticks_usec() - start))
 		check(total == (120 * people.size() if auto_detail else 0), "matched camera detail")
+		if blocks:
+			snap("distant" if auto_detail else "blocks")

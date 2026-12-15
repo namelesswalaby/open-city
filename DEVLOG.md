@@ -70616,6 +70616,18 @@ Item 553, point 1, the second side (walaby: "Yes, east side"). The design is Gem
 - The court's loop is a ruled rectangle of gravel; only the homes are turned. The drive-in's fan is a stair, not curves, and has no speaker posts beyond the model's inner row. No signs: the diner, the marquee and the screen's back are blank (the names are walaby's to pick: `staging/gemini_desktop/reply_names.md`).
 - Nobody lives here yet: no cars at the homes, no one at the diner, no film (`docs/people.md` is the Mac's).
 
+## Iteration 711 (2026-12-15 18:33): Keep the human skin through falls and fit the shoulders (item 554)
+
+*Written by Codex, on the Mac, with walaby’s exception for item 554.*
+
+**Changed.** The nine local physics bodies now move the same 19-bone skin through a fall. Joint anchors and limb collision boxes follow each build. The visible character eases into the fall, tucks the feet under the hips and gets up over 0.64 s. The seat table, network state and control timing stay as before. Fourteen designs have a narrower, sloped shoulder fit at both mesh levels. The left bench sitter retains the same hips and height.
+
+**Verified.** The standalone load returned 311 fixed and 77 roaming. The rendered check passed five seated figures, 23 handoffs from the distant mesh, three street falls and recoveries, the player, the uniform, the robot and the car. Deliberately restoring an old body failed that check. The limb physics check passed headless and in a window. The paired seat and pedestrian checks passed. In the [longer distance comparison](staging/chatgpt/human_figures.md) with 23 walkers, the current skin averaged 122.4 FPS against 107.6 for the original parts. Keep the 15 m switch.
+
+**Still to verify.** The independent sweep, Windows rendering and walaby’s play verdict remain open. The timing was a staged Mac run. Loose pieces and some damaged upright poses still use separate meshes.
+
+**Backlog.** Check recovery on slopes and moving floors. If longer ranges are expensive, measure the old geometry merged into one surface before adding another distance level. Keep the two red Mac jobs in place.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
