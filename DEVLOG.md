@@ -68585,6 +68585,18 @@ Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 ve
 
 **Backlog.** Unchanged.
 
+## Iteration 695 (2026-12-14 21:12): padmap knows the title desktop's click, and which pad button does the same (red `padmap`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `mods/base/controls/default.json`, the "raw" part (what the code listens for outside the actions): a new entry `desktop_shortcut` for `core/title_desktop.gd`'s `MOUSE_BUTTON_LEFT` (a click focuses a shortcut; a double click, or one click if the desktop is set to, opens it). `f7efcc8b` brought in that read and `tools/padmap.py` fails any raw input the file does not list. ChatGPT's candidate (`staging/chatgpt/red_padmap.md`) declared a `pad_gap` ("not verified on controller"); the code says otherwise: `_bind_shortcut` also opens the focused shortcut on `ui_accept`, and the shortcuts are focus buttons, so the entry says `pad_route`: the d-pad moves between them and A opens the focused one.
+
+**Verified.** Before: `python3 tools/padmap.py` FAIL (1 broken rule: title_desktop.gd:342 not listed). After: PASS (85 actions; 19 raw inputs in 8 scripts, 9 uses: 7 by another way on a pad, 2 not yet). It can still fail: `--break=unmarked` FAIL (38 broken rules) and `--break=raw` FAIL (19). The controls file parses as JSON. `load` PASS run directly (`LOAD fixed=311 roaming=77`, exit 0, no ERROR): the sweep runner's `check.py load` timed out at its 120 s on a busy machine, once, with an empty log up to the city's map line, and not again.
+
+**Not verified.** That a pad really moves focus between the shortcuts and opens one with A: read from the code (Godot's own `ui_*` actions on focusable buttons), not played, and no controller was tried. If it does not, the entry is the one line to turn into a `pad_gap`.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"

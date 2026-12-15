@@ -89,6 +89,7 @@
   },
   "raw": {
     "about": "What the code listens for outside the actions above: a key or mouse button it reads itself. Each says how a pad does the same (pad_route) or plainly that it cannot yet (pad_gap). tools/padmap.py fails when the code reads one that is not here.",
+    "desktop_shortcut": { "file": "core/title_desktop.gd", "inputs": ["MOUSE_BUTTON_LEFT"], "what": "the title desktop: a click focuses a shortcut and a double click (or one click, if the desktop is set to) opens it", "pad_route": "the d-pad moves between the shortcuts (ui_left, ui_right, ui_up, ui_down) and A opens the focused one (ui_accept, in _bind_shortcut)" },
     "click":        { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_LEFT", "MOUSE_BUTTON_RIGHT"], "what": "punch, fire, pick up, use (free hands); aim, guard, freeze; the horn in a car; come back when dead", "pad_route": "RT and LT (the fire and aim actions); A or RT to come back" },
     "hold_dist":    { "file": "core/player.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "push or pull what you hold", "pad_route": "while holding it, the d-pad: up pushes, down pulls (hold_further, hold_nearer)" },
     "radio_wheel":  { "file": "core/radio.gd", "inputs": ["MOUSE_BUTTON_WHEEL_UP", "MOUSE_BUTTON_WHEEL_DOWN"], "what": "the radio dial", "pad_route": "LB and RB in a car (radio_next, radio_prev)" },
