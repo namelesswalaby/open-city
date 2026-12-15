@@ -69072,6 +69072,18 @@ Item 515: `BUILT` raised to 11 in `tools/make_oxgate_flats.py`, nothing else cha
 
 - Nobody has walked or driven it; at the picture's height a front walk and an apron are a few pixels each.
 
+## Iteration 702 (2026-12-14 23:50): dry tests a station under a low forecourt, wherever the start is (red `dry`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/dry.gd`, D1 ("a station's box 25 m under a forecourt on dry land"): it looked for flat ground round the player's start. With the start at Damhead's forecourt (103 m over the sea) the hall 25 m under it was 78 m above the water, so the room was dry for the plain reason that no water was near, and the seal was never tried ("water over the feet -78.34 m"). It now looks round (294, -586), a low forecourt of the region map, and takes only ground between 3 and 22 m over the water. The red went away by itself when the start moved off Damhead (629d9a15, the office pavement by the Circle: `dry` passed on the tip at 23:44), but the start has moved twice today, so the check is pinned rather than left to follow it. ChatGPT's diagnosis and trial (`staging/chatgpt/red_dry.md`).
+
+**Verified.** Before the pin, with the start as it is: `dry` PASS; with the start at Damhead (ChatGPT's run): FAIL at D1. After the pin: `load` PASS and `dry` PASS, D1 now reading "the forecourt 8.1 m, the sea 0.0: a person in it at -16.9 m: water over the feet none". It can still fail: with `--dry-break` (nothing is dry, the water one level everywhere) `dry` FAILS on D1 and D3 ("water over the feet 15.53 m", "13.88 m").
+
+**Not verified.** That the old Damhead start now passes with the pin: not run (the start is not there). The pin is a place in the region map; if the forecourt at (294, -586) is built over, `_find` takes the nearest ground in the same band and the check says where it found it in its D1 line.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby considering the site for The Branches (544), "hey I just kinda had a crazy thought.  what if the arcology we were talking about was the dam itself?  could that work?"
 - 2026-12-14, walaby on the lots and interiors (526), "I think the problem with the garages might be the size of the lots.  when I was inside some of the houses, I noticed they all had second stories on the outside but no staircases on the inside.  I dont think the stuff is scaled properly."

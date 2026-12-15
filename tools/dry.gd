@@ -52,7 +52,9 @@ func run(m: Node) -> void:
 	var level := float(city.water_level)
 
 	# D1: a station's box 25 m under a forecourt on dry land.
-	var land := _find(me.global_position, func(x, z): return city.height(x, z) > float(city.water_at(x, z)) + 3.0 and _flat_ground(x, z))
+	# (Found round a low forecourt of the region map, not round wherever the start is: a start up on high ground, as
+	# Damhead's, put the station's hall above the water, so the seal was never exercised. 3 to 22 m over the water.)
+	var land := _find(Vector3(294, 0, -586), func(x, z): return city.height(x, z) - city.water_at(x, z) > 3.0 and city.height(x, z) - city.water_at(x, z) < 22.0 and _flat_ground(x, z))
 	var fore: float = city.height(land.x, land.z)
 	var hall := Vector3(land.x, fore - 25.0, land.z)
 	Dry.add_box("tool_station", hall + Vector3(-15.0, -1.0, -15.0), hall + Vector3(15.0, 8.0, 15.0))
