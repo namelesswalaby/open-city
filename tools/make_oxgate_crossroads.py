@@ -25,12 +25,13 @@ LOT = 39.0                  # the lot's edge from the block's middle (core/squar
 CELL = 100.0
 # A business's model: (its file, its footprint along its own x (the front's width) and z (its depth), its height).
 MODELS = {"tire shop": ("kit_tire_shop", 24.0, 18.0, 6.8), "medical supply": ("kit_medical_supply", 30.0, 16.0, 6.4),
-          "motel": ("kit_motor_court", 60.0, 12.0, 8.5), "pharmacy": ("kit_roadside_pharmacy", 30.0, 24.0, 7.9)}
+          "motel": ("kit_motor_court", 60.0, 12.0, 8.5), "pharmacy": ("kit_roadside_pharmacy", 30.0, 24.0, 7.9),
+          "car dealer": ("kit_showroom", 34.0, 20.0, 8.7), "fast food": ("kit_drive_in_cafe", 12.0, 20.0, 5.7)}
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 BEHIND = 6.0                # the pad's asphalt reaches this far behind the building (a way round it to its back door)
 # The pads in the order they are built: (the row's north street, z; the side of the highway). BUILT says how many stand.
-ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east")]
-BUILT = 4
+ORDER = [(7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"), (7750, "west"), (7750, "east")]
+BUILT = 6
 
 FACE_E = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, 0, %s)"      # the kit's +Z front turned to face east (+x)
 FACE_W = "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, 0, %s)"      # and west (-x)

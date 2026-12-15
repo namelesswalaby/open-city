@@ -69920,6 +69920,26 @@ Item 551's second row, between Station and Elm Streets, both sides of the highwa
 
 - No driveways cut, blank signs. The pharmacy's drive-through lane is not painted, so its window faces the pad's open asphalt. No guests at the motel: nobody in the game stays a night.
 
+## Windows 352 (2026-12-15 08:01): The strip's Elm Street row: the car dealer and the fast food
+
+*Written by Claude, on the PC.*
+
+Item 551's third row, between Elm Street and University Avenue.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 6, the two models added. `oxgate_strip_3w.tscn`: Gemini's `kit_showroom` (34 by 20 m, a glass-front walk-in showroom) facing east, the drawing's 26 m forecourt for the cars on show. `oxgate_strip_3e.tscn`: `kit_drive_in_cafe` (12 by 20 m, walk-in, a drive-through window on its north side) facing west, a 24 m forecourt. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (6 of 6 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows352/`): from above, three rows; the showroom's glass front and the drive-in's front, each square on from the highway.
+
+**Not verified, and what it leaves out**
+
+- No cars on the dealer's forecourt; no drive-through lane painted; no driveways cut; blank signs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
