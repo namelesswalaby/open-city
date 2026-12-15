@@ -69363,6 +69363,25 @@ Item 542, a red in the PC's map lane (`staging/chatgpt/red_walknet_region.md`; t
 
 **Not verified.** Whether the draft 5 block at (75, -59) will carry a pavement that joins the promenade's: it is not drawn yet.
 
+## Windows 333 (2026-12-15 00:26): Why the works' car parks float: a level square is flat only 34 m out, and the car park is 90 m long
+
+*Written by Claude, on the PC.*
+
+Item 543, a red in the PC's map lane (`staging/chatgpt/red_landsolid.md`): `landsolid`, `FAIL (9 places, 700 m2 not solid, over 957 squares)` at the tip (Windows 331's run). The two biggest are both the shared car park model's second copy: `prison_b1` CarPark2, 292 m2, the ground 0.63 m under the drawn deck, middle at the square's local (39, 35); and `mrmc_i4` CarPark2, 176 m2, 0.68 m under, local (37, 32).
+
+**What was found.** Both squares are written `level = true` (`tools/make_prison.py`, `tools/make_mrmc.py`): the square is one flat pad out to 34 m from its middle and banks down to the land by 39.5 m (`core/square.gd`, `PAD` and `BANK`). The car park (`pharma_car_park`) is 90 by 40 m. It cannot lie inside a 68 m flat, so its ends and its outer side lie over the bank; where the land there is lower than the pad, the deck stands over air. In `prison_b1` it is worse: CarPark2 stands at x 8, so it runs from x -37 to 53, 3 m past the square's east edge, and to z 42. This is also why ChatGPT's trial of `pad = "works"` on it changed nothing: in a level square the ground is the square's pad and the bank, and a building's own pad is not read (`_block_of`, the `cell["level"]` branch).
+
+**What changed.** Nothing in the game. The ways out, each beyond one small change in this lane:
+1. A car park model that fits a level square, at most 68 m long, for these squares. That would be a new model; the item rules out replacing the shared one.
+2. Letting a level square's flat reach out under its buildings' footprints, as an ordinary square's pads do. That is a change to `core/square.gd`, the Mac's, and it touches every level square.
+3. Grading the two sites in `tools/make_region.py`: setting the corner heights round the works and the prison level, as a real works yard is graded. That changes terrain and the heights of the roads round both sites.
+
+My recommendation is 3, one site at a time, the prison first, with `landsolid`, `squarejoins`, `check_earth` and the ways' checks before and after. `NOW.md`'s item 543 says it waits for that choice.
+
+**Verified.** The two runs of `landsolid` in Windows 331 (before and after that car park move, identical); the scenes' transforms and `level = true`; the model's size from `art/data/pharma_car_park.json` (90 by 40 m).
+
+**Not verified.** Any of the three ways out. The other seven places on the list (the prison's berms and apron, the station yards, the tower's stair, the quarry's loading bank and conveyor foot) were not looked into.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
