@@ -1,0 +1,79 @@
+{
+  "model": "kit_used_car_office",
+  "file": "mods/base/models/kit_used_car_office.glb",
+  "bytes": 83492,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.11,
+  "triangles": 1356,
+  "size_m": [
+    14.48,
+    10.51,
+    5.0
+  ],
+  "roles": [
+    "aluminum",
+    "brick",
+    "chair",
+    "concrete",
+    "dark",
+    "desk",
+    "desk_top",
+    "door",
+    "glass",
+    "lamp_lot",
+    "navy",
+    "plaster",
+    "siding",
+    "sign_panel",
+    "steel",
+    "tile",
+    "yellow"
+  ],
+  "notes": "Midwest kit glass-walled used-car lot sales office (`kit_used_car_office`, exact 14.00 x 10.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, eaves 3.25 m, hipped roof 4.55 m; no forecourt/lot). Office shell 14.00 x 8.00 m plus 2.00 m covered concrete front stoop inside footprint, 270-degree wrap-around lot-viewing windows, open 1.40 x 2.25 m front entrance (+Z), blank `sign_panel` (11.20 x 0.82 m) above stoop fascia, and walkable tiled interior with 3 sales desks, waiting chairs, filing cabinets, key board, and 4.20 m clear central walkway. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_used_car_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 840,
+      "roles": [
+        "concrete",
+        "tile",
+        "siding",
+        "brick",
+        "glass",
+        "aluminum",
+        "door",
+        "navy",
+        "lamp_lot",
+        "yellow",
+        "sign_panel",
+        "desk",
+        "desk_top",
+        "chair",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
