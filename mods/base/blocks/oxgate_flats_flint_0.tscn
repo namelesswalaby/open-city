@@ -9,6 +9,7 @@ script = ExtResource("block")
 title = "Flint Street at Water Street, the flats, Oxgate"
 ground_color = Color(0.36, 0.4, 0.26, 1)
 street_fill = 0.3
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0], "kind": "tree", "count": 12, "area": [-36.0, -36.0, 36.0, 36.0], "gap": 7.0, "seed": 1, "clear": [[-34.0, 34.0, 62.0], [17.0, -32.0, 33.0, -20.0], [23.0, -39.0, 27.0, -26.0]]}], "entities": [{"id": "base:bench", "pos": [-24.0, 0.45, 36.5]}, {"id": "base:bench", "pos": [-14.0, 0.45, 36.5]}, {"id": "base:bench", "pos": [-36.5, 0.45, 24.0], "yaw": 90}, {"id": "base:bench", "pos": [-36.5, 0.45, 14.0], "yaw": 90}]}
 metadata/_about = "One block of Oxgate's river flats (docs/towns/oxgate.md, detail drawing 3): kit shotgun houses and cottages on eight 9.75 m lots a row, porches to the street, an alley down the middle with garages and sheds on it, a corner tavern. Written by tools/make_oxgate_flats.py: do not edit by hand."
 
 [node name="Buildings" type="Node3D" parent="."]

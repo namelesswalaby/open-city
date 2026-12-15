@@ -11,6 +11,7 @@ block itself; the block holds what is inside the pavement: lots 78 m across, bec
 two blocks is 22 m from lot to lot (a 14 m roadway and two 4 m pavements), and the drawing is drawn to that
 (Windows 303). So a row is eight lots of 9.75 m. Do not edit the scene by hand: change this and run it.
 """
+import json
 import os
 import sys
 
@@ -50,7 +51,37 @@ SHELTER_AT = (25.0, -26.0)
 # The small park south of Bottom Road (Soda Street at Water Street): a square with the bandstand in its middle, where the
 # glassworks' band plays on a Sunday, and a path in from each of the four pavements to its stone drum.
 BANDSTAND = ("kit_bandstand", 4.6, 8.3)     # 8 m across its octagon, the drum 4.6 m from its middle to its steps' foot
-PATH = 2.5   # the blacktop behind it: across, deep, and how far south of the block's middle it begins
+PATH = 2.5
+# Their trees and benches (walaby, 2026-12-15: parks with no trees look wrong): oaks and poplars scattered by the game
+# (a block's "scatter", core/city.gd) clear of what is used, benches as the old city's park has them ("entities").
+TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"],
+         "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0]}
+OUTFIELD = 62.0             # no tree this near home plate: the outfield, and a long fly ball's landing
+
+
+def greenery(name):
+    """The block's trees and benches: (scatter, entities), or ([], []) for a block of houses."""
+    b = BLOCKS[name]
+    kind = F.WHOLE.get((b["col"], b["north"]))
+    sc, ent = [], []
+    def trees(count, area, seed, clear):
+        sc.append(dict(TREES, kind="tree", count=count, area=area, gap=7.0, seed=seed, clear=clear))
+    if kind == "park" and b["north"] == 9050:               # the ballfield: trees past the outfield, round the shelter; benches behind home
+        sx, sz = SHELTER_AT
+        trees(12, [-36.0, -36.0, 36.0, 36.0], 1, [[HOME[0], HOME[1], OUTFIELD], [sx - 8, sz - 6, sx + 8, sz + 6], [sx - 2, -LOT, sx + 2, sz]])
+        # benches in foul ground, outside the first-base line (z past home's) and the third-base line (x short of it)
+        ent += [{"id": "base:bench", "pos": [HOME[0] + d, 0.45, HOME[1] + 2.5]} for d in (10.0, 20.0)]
+        ent += [{"id": "base:bench", "pos": [HOME[0] - 2.5, 0.45, HOME[1] - d], "yaw": 90} for d in (10.0, 20.0)]
+    elif kind == "park":                                     # the bandstand square: trees in its four quarters, benches along its paths
+        trees(16, [-36.0, -36.0, 36.0, 36.0], 2, [[-37.0, -PATH, 37.0, PATH], [-PATH, -37.0, PATH, 37.0], [0.0, 0.0, 11.0]])
+        for d in (14.0, 26.0):
+            ent += [{"id": "base:bench", "pos": [-d, 0.45, PATH + 0.9]}, {"id": "base:bench", "pos": [d, 0.45, -PATH - 0.9]},
+                    {"id": "base:bench", "pos": [PATH + 0.9, 0.45, d], "yaw": 90}, {"id": "base:bench", "pos": [-PATH - 0.9, 0.45, -d], "yaw": 90}]
+    elif kind == "school":                                   # the front lawn either side of the walk, and the yard's far edge
+        front = LOT - SCHOOL_BACK
+        trees(6, [-36.0, -38.0, 36.0, -front - 3.0], 3, [[-4.0, -LOT, 4.0, -front]])
+        trees(5, [-36.0, YARD[2] + YARD[1] + 2.0, 36.0, 37.0], 4, [])
+    return sc, ent   # the blacktop behind it: across, deep, and how far south of the block's middle it begins
 CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
@@ -186,6 +217,9 @@ def paving(name):
 def write(name):
     b = BLOCKS[name]
     pieces, empty = plan(name)
+    scatter, entities = greenery(name)
+    extra = {k: v for k, v in (("scatter", scatter), ("entities", entities)) if v}
+    more = ['more = ' + json.dumps(extra)] if extra else []
     models = sorted(set(p[1][0] for p in pieces))
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
@@ -193,6 +227,7 @@ def write(name):
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m, m) for m in models]
     out += ['', '[node name="%s" type="Node3D"]' % name, 'script = ExtResource("block")', 'title = "%s"' % b["title"],
             'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
+            ] + more + [
             'metadata/_about = "One block of Oxgate\'s river flats (docs/towns/oxgate.md, detail drawing 3): kit shotgun houses and cottages on '
             'eight 9.75 m lots a row, porches to the street, an alley down the middle with garages and sheds on it, a corner tavern. '
             'Written by tools/make_oxgate_flats.py: do not edit by hand."', '',
@@ -295,7 +330,17 @@ def check():
                 print("  %s: the bandstand in the middle, %d of 4 paths from the pavement to its drum" % (name, len(reach)))
             else:
                 park = False
-        good = not out and not hit and not alley and not front and houses >= (0 if whole else 6 if shops else 10) and paved and grocer and school and park
+        green = True
+        if whole:                                           # a park or the school has its trees, and the ballfield's keep out of its outfield
+            sc, ent = greenery(name)
+            outfield = [c for s_ in sc for c in s_.get("clear", []) if len(c) == 3 and c[2] >= OUTFIELD and (c[0], c[1]) == HOME]
+            fair = [e for e in ent if whole == "park" and BLOCKS[name]["north"] == 9050 and e["pos"][0] > HOME[0] - 1 and e["pos"][2] < HOME[1] + 1]
+            green = bool(sc) and not fair and (bool(outfield) if (whole == "park" and BLOCKS[name]["north"] == 9050) else True)
+            if fair:
+                print("  %s: BENCHES IN FAIR GROUND %s" % (name, [e["pos"] for e in fair]))
+            print("  %s: %d trees, %d benches%s" % (name, sum(s_["count"] for s_ in sc), len(ent),
+                  (", none within %.0f m of home plate" % OUTFIELD if outfield else ", TREES IN THE OUTFIELD") if whole == "park" and BLOCKS[name]["north"] == 9050 else ""))
+        good = not out and not hit and not alley and not front and houses >= (0 if whole else 6 if shops else 10) and paved and grocer and school and park and green
         ok = ok and good
         taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))
         print("  %s: %d houses, %d corner buildings, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"

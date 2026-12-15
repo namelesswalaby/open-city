@@ -70072,6 +70072,29 @@ Item 551's ninth and last row, between Oak and Maple Streets. With it the highwa
 - On every pad: no driveway cut in the kerb, a blank sign, no cars on the forecourt (the dealers' and the used-car lot's included), no drive-through lanes painted.
 - Not on the map from drawing 6 yet: the highway's widening to four lanes with its median and three signals; the back street; the flats and Main Street's shops west of Twelfth Street; the hospital, its emergency wing, the medical offices, the clinic and the nursing home; Main Street's north side (the hotel, the restaurant, the bank, the florist, the big dealer); the mall and its car parks; Main Street's south side; the water tower.
 
+## Windows 359 (2026-12-15 08:19): Trees and benches in the flats' two parks and at the school
+
+*Written by Claude, on the PC.*
+
+walaby this morning, looking at the pictures of the new Oxgate blocks: what pops up is "lacking in some details"; asked whether trees in the parks, bays and cars on the strip's lots and a sign for each business were the gaps: "you pretty much nailed it". The first of the three: trees. The flats' parks and the school stood on bare grass.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: `greenery()`, each whole block's trees (the block's `scatter`, core/city.gd, oaks and poplars) and benches (`base:bench` entities, as the old city's park has them), written into its `more`. The ballfield: 12 trees kept 62 m from home plate (the outfield, and a long fly ball's landing), clear of the shelter and its path; four benches in foul ground outside the base lines. The bandstand square: 16 trees in its four quarters, clear of the paths and an 11 m ring round the bandstand; eight benches along its paths. The school: six trees on its front lawn either side of the walk, five along the yard's far edge.
+- The check: each park and the school has its trees; the ballfield's keep out of the outfield, its benches out of fair ground. Trees let into the outfield fail it (`TREES IN THE OUTFIELD`), a bench put on the infield too (`BENCHES IN FAIR GROUND`): the first pictures had one there, and it was moved.
+- The three scenes rewritten; the houses' blocks unchanged.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Four pictures, looked at (`pictures/windows359/`): from above, the ballfield with its trees past the outfield and the school's lawn trees; behind home plate, the benches outside the lines and a walker sitting on one; the bandstand among its trees and benches; the school's front with trees along the lawn.
+
+**Not verified, and what it leaves out**
+
+- Still no backstop, bases or playground; the trees' places are the game's draw inside their areas, not chosen one by one.
+- Next: bays and parked cars on the strip's lots, then a sign and a name for each business.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
