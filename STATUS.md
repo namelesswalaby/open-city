@@ -1,9 +1,8 @@
-Written 2026-12-15 17:44 by `tools/manage.py` from `origin/main` (849ab60), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 17:45 by `tools/manage.py` from `origin/main` (4b80d21), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 17:44
-- **Mac idle 565 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+ROUNDS: 2 at 2026-12-15 17:45
 - **3 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, busside, contributing ...) · since Windows 368 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -64,13 +63,13 @@ ROUNDS: 3 at 2026-12-15 17:44
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5093 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8598 minutes: its watcher may be down)**
+- **Mac** · Bea · Human figures · since 17:44
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5094 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8599 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 565 min** · idle since 08:18 (its last session ended)
+- **Mac**: busy · in hand: Human figures
 
 **Next for the Mac:** [sonnet medium] (red) `ahead`, one slow loading step — Mark. Use `staging/chatgp · [sonnet medium] (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 33
 
@@ -86,12 +85,12 @@ ROUNDS: 3 at 2026-12-15 17:44
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 565 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+- Nothing.
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-14 19:13 (22 h): Claude on the PC · The first block of the new Oxgate is on the map (Windows 302: square [-79, 89], `oxgate_flats_kiln_1`, built from Gemini's kit houses under ...
-- **OVERDUE** waits on Claudia since 2026-12-15 00:06 (17 h): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
+- **OVERDUE** waits on Claudia since 2026-12-14 19:13 (23 h): Claude on the PC · The first block of the new Oxgate is on the map (Windows 302: square [-79, 89], `oxgate_flats_kiln_1`, built from Gemini's kit houses under ...
+- **OVERDUE** waits on Claudia since 2026-12-15 00:06 (18 h): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
 - **OVERDUE** waits on Claudia since 2026-12-15 06:40 (11 h): Claude on the PC · For Mark: `padplay` and `howto` are red from the person card's tap (9795c6f1); `trains` and `boatdam` pass on the PC (Windows 335). ...
 - Queue fault: Queue for the PC (Claude), in order: red item 548 sits below new work (item 552) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 549 sits below new work (item 552) (mend: move it above, plan step 6: reds first)
@@ -112,7 +111,7 @@ ROUNDS: 3 at 2026-12-15 17:44
 
 ## In hand
 
-- Nothing in hand.
+- Mac · 554. Human figures · since 17:44
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -241,18 +240,18 @@ ROUNDS: 3 at 2026-12-15 17:44
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 08:18", "rate": 1.7399, "share": 11.5, "source": "measured from 29 readings", "spent": 3.0, "start_week": 29.35, "usd_today": 1.88, "week": 46.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:33)
+## Process (today since 00:00, measured to the newest commit, 17:44)
 
-- **Mac**: 990 min idle with an item it may take in the queue, of 1054 min watched (longest 555 min, from 08:19); 990 min idle in all
+- **Mac**: 1001 min idle with an item it may take in the queue, of 1065 min watched (longest 566 min, from 08:19); 1001 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 26 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1056 min unclaimed, **555 min of them next for a free slot**
-- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 534 min unclaimed, **535 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1068 min unclaimed, **566 min of them next for a free slot**
+- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 546 min unclaimed, **546 min of them next for a free slot**
 - Mac 512. `arrive` is red (slot 1): queued 23:56, taken 06:59, 422 min unclaimed, **419 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1056 min unclaimed, **397 min of them next for a free slot**
-- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 633 min unclaimed, **57 min of them next for a free slot**
-- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 576 min unclaimed, **42 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1068 min unclaimed, **397 min of them next for a free slot**
+- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 645 min unclaimed, **57 min of them next for a free slot**
+- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 588 min unclaimed, **42 min of them next for a free slot**
 
 Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
