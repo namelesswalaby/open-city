@@ -1,0 +1,57 @@
+{
+  "model": "kit_cart_corral",
+  "file": "mods/base/models/kit_cart_corral.glb",
+  "bytes": 53420,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.07,
+  "triangles": 900,
+  "size_m": [
+    2.7,
+    5.4,
+    2.44
+  ],
+  "roles": [
+    "bumper_red",
+    "cart_handle",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv"
+  ],
+  "notes": "Parking Lot Kit: Shopping Cart Corral (`kit_cart_corral`, exact 2.70 x 5.40 m = one parking bay, 2.45 m tall at rear sign arch). Galvanized steel tubular rails with red bumper strips, open +Z front entry, blank overhead `sign_panel`, and a nested row of 4 shopping carts inside. Zero on ground at centre. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_cart_corral",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 696,
+      "roles": [
+        "steel_dark",
+        "steel_galv",
+        "bumper_red",
+        "sign_panel",
+        "cart_handle"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "steel_galv"
+      ]
+    }
+  ]
+}
