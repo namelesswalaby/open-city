@@ -69778,6 +69778,29 @@ Item 517's second block (walaby: "yeah go ahead"): the drawing's school, the who
 - Nobody goes to school there: nothing in the game sends children to one yet.
 - Nobody has walked through it.
 
+## Windows 347 (2026-12-15 07:49): The flats' park and ballfield on Flint Street
+
+*Written by Claude, on the PC.*
+
+Item 517's third block (walaby: "yeah go ahead"): the drawing's "flats' park and ballfield" on the lowest ground, the whole block between Flint and Lime Streets at Water Street. The town's rule for a neighbourhood park is "a ballfield, a playground, a shelter house" (`docs/towns/oxgate.md`, 25).
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: the block (0, 9050) added (`BUILT` 23). Home plate in the south-west corner by Water and Lime Streets, the field playing north-east, so the diamond's square lies square to the block, as the game's painted ground must: a 30 m dirt square, the infield grass inside it and the mound in the middle. Gemini's `kit_park_shelter` (12 by 8 m, picnic tables under it) in the north-east corner, 77 m from home plate, past the outfield, with a path from Flint Street's pavement.
+- The check, for the park: the shelter is 75 m or more from home plate and off the infield, its path runs from the pavement to it, the infield lies in the lot. With the shelter moved to the block's middle it fails (`41 m from home plate, IN THE OUTFIELD`, `OXGATE_FLATS: FAIL`).
+- `mods/base/blocks/oxgate_flats_flint_0.tscn` written by it; `region.json` rebuilt, its cell at [-80, 91] the one line changed. The other 22 blocks unchanged.
+
+**Verified**
+
+- `OXGATE_FLATS: PASS`; `PLAN_FLATS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows347/`): from above, the diamond and the shelter; from behind home plate on the corner, the dirt, the infield grass and the mound, walkers on both pavements; the shelter with its tables and its path, the school beyond.
+
+**Not verified, and what it leaves out**
+
+- No backstop, bases, foul lines or outfield fence; no playground (there is no model for one yet).
+- Nobody plays ball or sits at the tables: no one in the game is sent to a park.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby on the standalone Road Stop driving study (545), “test is good”.
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.

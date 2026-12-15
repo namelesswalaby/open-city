@@ -35,7 +35,18 @@ SHOP_BACK = 4.0             # the drawing's: the two shop fronts 4 m back from t
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
 SCHOOL = ("kit_school_small", 18.5, 14.8)   # the flats' school (item 517): 54 by 37 m, its street door at the front's middle, its yard door behind
 SCHOOL_BACK = 10.0          # the drawing's: its front 10 m back from Lime Street's pavement
-YARD = (44.0, 18.0, 13.0)   # the blacktop behind it: across, deep, and how far south of the block's middle it begins
+YARD = (44.0, 18.0, 13.0)
+SHELTER = ("kit_park_shelter", 4.4, 5.5)    # a park's shelter house (item 517): 12 by 8 m, open on all sides
+# The flats' park and ballfield (Flint Street at Water Street): home plate in the south-west corner, by the two streets'
+# corner, the field playing north-east, so its diamond's square lies square to the block. The infield: a dirt square
+# (the base paths 27.4 m, with a margin), its grass inside, the mound in the middle; the shelter house in the far corner,
+# 80 m from home, past the outfield, with a path from Flint Street.
+HOME = (-34.0, 34.0)
+DIAMOND = 30.0              # the dirt square's side, from home plate's corner
+INFIELD_GRASS = 23.0
+MOUND = 5.0
+DIRT, GRASS_IN = "Color(0.55, 0.43, 0.31, 1)", "Color(0.4, 0.49, 0.28, 1)"
+SHELTER_AT = (25.0, -26.0)   # the blacktop behind it: across, deep, and how far south of the block's middle it begins
 CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
@@ -55,8 +66,9 @@ ORDER = [(1, 8850), (0, 8850),                              # Kiln Street: Windo
          (1, 9050), (1, 9150), (0, 9250), (1, 9250), (0, 9350), (1, 9350), (0, 9450),   # south to Bottom Road
          (0, 9550), (1, 9550), (1, 9650), (0, 9750), (1, 9750), (0, 9850), (1, 9850),   # south of Bottom Road
          (1, 9450),                                         # the grocery's block (item 517): houses north, the grocery on Bottom Road
-         (0, 9150)]                                         # the school's (item 517): the whole block, no alley
-BUILT = 22
+         (0, 9150),                                         # the school's (item 517): the whole block, no alley
+         (0, 9050)]                                         # the flats' park and ballfield (item 517)
+BUILT = 23
 
 
 def block_name(col, north):
@@ -87,6 +99,8 @@ def plan(name):
     pieces, empty = [], []
     if F.WHOLE.get((b["col"], b["north"])) == "school":     # the whole block: the school facing Lime Street, its yard behind
         return [("School", SCHOOL, 0.0, -(LOT - SCHOOL_BACK - SCHOOL[1]), FACE_N, "school", True)], []
+    if F.WHOLE.get((b["col"], b["north"])) == "park" and b["north"] == 9050:    # the park and ballfield
+        return [("Shelter", SHELTER, SHELTER_AT[0], SHELTER_AT[1], FACE_N, "shelter", False)], []
     w = 2 * LOT / LOTS
     for side, sgn in (("N", -1), ("S", 1)):                 # the north row fronts Kiln Street, the south row Sand Street
         row = lots(b["col"], b["north"], side)
@@ -143,6 +157,13 @@ def paving(name):
             out.append(("SchoolWalk", x, -(front + LOT) / 2, 3.0, SCHOOL_BACK))
             out.append(("Yard", 0.0, YARD[2] + YARD[1] / 2, YARD[0], YARD[1], ASPHALT))
             out.append(("YardPath", x, (south + YARD[2]) / 2, 3.0, YARD[2] - south))
+        elif model is SHELTER:                              # a path from Flint Street to it, and the ballfield's infield
+            north = -z + 4.0                                # how far north of the middle the shelter's pad ends (it is 8 m deep)
+            out.append(("ShelterPath", x, -(LOT + north) / 2, 2.0, LOT - north))
+            mid = (HOME[0] + DIAMOND / 2, HOME[1] - DIAMOND / 2)
+            out.append(("Infield", mid[0], mid[1], DIAMOND, DIAMOND, DIRT))
+            out.append(("InfieldGrass", mid[0], mid[1], INFIELD_GRASS, INFIELD_GRASS, GRASS_IN))
+            out.append(("Mound", mid[0], mid[1], MOUND, MOUND, DIRT))
         elif model is GROCERY:                              # the forecourt along both shop fronts, and the grocery's car park east of them
             out.append(("Forecourt", -17.0, sgn * (LOT - SHOP_BACK / 2), 40.0, SHOP_BACK))
             out.append(("CarPark", 23.0, sgn * (LOT + ALLEY / 2) / 2, 32.0, LOT - ALLEY / 2, ASPHALT))
@@ -194,7 +215,8 @@ def check():
     ok = True
     foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4), "kit_country_church": (11.0, 21.4),
             "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7),
-            "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2), "kit_school_small": (54.0, 37.0)}
+            "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2), "kit_school_small": (54.0, 37.0),
+            "kit_park_shelter": (12.0, 8.0)}
     for name in BLOCKS:
         pieces, empty = plan(name)
         rects = []
@@ -239,7 +261,22 @@ def check():
                       and yd[0][2] + yd[0][4] / 2 <= LOT and r[0][4] < yd[0][2] - yd[0][4] / 2)
             print("  %s: the school %s Lime Street, its walk %s, its yard %.0f by %.0f m behind it %s" % (name, "facing" if r else "NOT ON", "from the pavement to its door" if school else "WRONG",
                   yd[0][3] if yd else 0, yd[0][4] if yd else 0, "and joined to its yard door" if school else "WRONG"))
-        good = not out and not hit and not alley and not front and houses >= (0 if whole else 6 if shops else 10) and paved and grocer and school
+        park = True
+        if whole == "park":                                 # the shelter past the outfield and off the infield, its path from the pavement, the infield in the lot
+            r = [q for q in rects if q[0] == "Shelter"]
+            inf = [q for q in pave if q[0] == "Infield"]
+            path = [q for q in pave if q[0] == "ShelterPath"]
+            if r and inf and path:
+                far = min(((cx - HOME[0]) ** 2 + (cz - HOME[1]) ** 2) ** 0.5 for cx in (r[0][1], r[0][3]) for cz in (r[0][2], r[0][4]))
+                ix0, iz0, ix1, iz1 = inf[0][1] - inf[0][3] / 2, inf[0][2] - inf[0][4] / 2, inf[0][1] + inf[0][3] / 2, inf[0][2] + inf[0][4] / 2
+                park = (far >= 75.0 and (r[0][1] > ix1 or r[0][3] < ix0 or r[0][2] > iz1 or r[0][4] < iz0)
+                        and min(ix0, iz0) >= -LOT and max(ix1, iz1) <= LOT
+                        and abs(path[0][2] - path[0][4] / 2 + LOT) < 0.01 and abs(path[0][2] + path[0][4] / 2 - r[0][2]) < 0.01)
+                print("  %s: the shelter house %.0f m from home plate, %s; its path %s; the infield %.0f m square in the lot" % (
+                      name, far, "past the outfield" if far >= 75.0 else "IN THE OUTFIELD", "from Flint Street to it" if park else "WRONG", inf[0][3]))
+            else:
+                park = False
+        good = not out and not hit and not alley and not front and houses >= (0 if whole else 6 if shops else 10) and paved and grocer and school and park
         ok = ok and good
         taverns = sum(1 for q in pieces if q[1] in (TAVERN, CHURCH))
         print("  %s: %d houses, %d corner buildings, %d outbuildings, %d empty lots; outside the lot %s, overlapping %s, in the alley %s, off the street %s"
