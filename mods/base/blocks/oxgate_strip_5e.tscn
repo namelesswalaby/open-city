@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station.glb" id="kit_gas_station"]
+
+[node name="oxgate_strip_5e" type="Node3D"]
+script = ExtResource("block")
+title = "The gas station, the highway strip, Oxgate"
+ground_color = Color(0.36, 0.4, 0.26, 1)
+street_fill = 0.3
+metadata/_about = "A pad of Oxgate's highway strip (docs/towns/oxgate.md, detail drawing 6): the gas station on its own lot, its forecourt to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."
+
+[node name="Pad" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(54.0, 78.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="GasStation" parent="Buildings" instance=ExtResource("kit_gas_station")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.8, 0, 0.0)
+metadata/pad = "gas_station"
+metadata/height = 6.1
+metadata/walk_in = true

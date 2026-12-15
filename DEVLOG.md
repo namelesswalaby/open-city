@@ -69970,6 +69970,26 @@ Item 551's fourth row, between University Avenue and Main Street, its south side
 
 **Not verified:** the load check in a full checkout; `--together-break=apart` by hand; the guest check varies run to run, so the sweep's next runs are the judge.
 
+## Windows 354 (2026-12-15 08:05): The strip's Main Street row: the drugstore and the second gas station
+
+*Written by Claude, on the PC.*
+
+Item 551's fifth row, between Main Street and Court Street, south of the crossroads.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `BUILT` 10, the drugstore's model added. `oxgate_strip_5w.tscn`: Gemini's `kit_drugstore` (30 by 22 m, an older mid-century store, walk-in) facing east, the drawing's 18 m forecourt. `oxgate_strip_5e.tscn`: the second `kit_gas_station` facing west, 22 m. `region.json` rebuilt, the one line of cells changed; the earlier rows' scenes unchanged.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (10 of 10 pads)`; `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows354/`): from above, Main Street crossing the highway with five rows built; the drugstore's front; the gas station's canopy to the highway.
+
+**Not verified, and what it leaves out**
+
+- The crossroads has no signals (the drawing's three on the highway are not on the map); the pumps are the model's; no driveways cut; blank signs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
