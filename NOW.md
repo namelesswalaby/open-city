@@ -122,6 +122,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- 2026-12-14 23:48 · Claude on the PC · **The flats' church has no walk to its door** (Windows 318, `oxgate_flats_ash_1`, the first church built): every house has a concrete walk from its porch to the pavement, the church none. A one-place fix in `tools/make_oxgate_flats.py` (a walk for the church's door, like the houses'), then the two church blocks' scenes written again. Not done under item 515, which leaves the script alone. Default: queued after 515 on the PC.
+
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
 
 - **544. Could The Branches be the dam?** (walaby, 2026-12-14). An idea to discuss. Keep the [current site reservation](art/map/README.md) and the [Damhead plan](docs/towns/damhead.md) intact. No build queued.
