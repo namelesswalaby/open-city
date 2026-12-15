@@ -70364,6 +70364,36 @@ walaby, playing this afternoon: "the haze effect in the distance is a little too
 - How it looks: motion is not in a still picture; walaby's eye on his next clear afternoon.
 - From his second lag report the same session (the crossroads after Windows 370: 4.1 s slow at 25 fps, from 77.8 s at 11): one physics step of 430 ms at (-6250, 7866) walking down Main at 30 km/h, and people near 29.5 (usually 9.2), lights 382 (usually 134.2) about the crossroads. Not looked into yet.
 
+## Windows 372 (2026-12-15 13:04): Oxgate's edge of town is a district: 21 people walk the crossroads, not 60
+
+*Written by Claude, on the PC.*
+
+walaby's second lag report of the day, after Windows 370's fewer parked cars: the crossroads 4.1 s slow at 25 fps (from 77.8 s at 11), "people near 29.5 (usually 9.2), lights 382 (usually 134.2)", and one physics step of 430 ms on Main. Asked to trace them: "Yes, trace them".
+
+**What was found**
+
+- **The people.** The squares Oxgate grew into (the flats, the strip, the hospital, Main, the mall) were in no district, so they took the whole Pedestrians rule: 60 walkers, all on the 13 pavement loops within 150 m. Downtown's district takes 0.3 of the rule (18 measured there by the same probe), the other towns 0.5.
+- **The lights.** The report's "lights" counts every street and room lamp in the squares built, lit or not: more squares with lamps stand round the crossroads than round the spawn. By day none is lit; 102 lamps and car lamps stand within 150 m. Not a cost by day; not measured at night.
+- **The 430 ms step.** Not reproduced: six headless walks of his path, every step timed by script (`tools/step_systems.gd`), the worst 97 ms before this change and 47 after. The traffic keeper's rounds are the usual dearest step (up to 56 ms: putting cars, sending walkers on errands); the walking network's build cost up to 70 ms there and 294 ms downtown, the one job measured that could reach 430 on a busier frame. Unproven.
+
+**What changed**
+
+- `mods/base/districts/oxgate_edge.json` (new): only `crowd` (walkers 0.35, as the city's quieter districts; cars 1.0, as before) and a year later than the old town's, so no way, block or lamp is drawn differently. `tools/make_region.py`: `EDGE_DISTRICT`, `edge_squares()`: the 77 squares of the three Oxgate tools that are in no other district carry its letter; `region.json` changed in its `districts` only.
+- `mods/base/scripts/ambient.gd` (the Mac's file, small): a keeping of 100 ms or more tells the watchdog what it did, its three dearest parts, and whether the walking network was built in it, so the lag report's moment says so under "Doing".
+- `tools/step_systems.gd`: `slow_ms` keeps every step that slow with its parts. `tools/cost_tour.gd`: `--cost-tour-only=probe` (and `--cost-tour-walk=x0,z0,x1,z1`) walks a path with the steps timed, then counts lamps and people within 150 m and who keeps them.
+
+**Verified**
+
+- The probe at the crossroads, before and after: people within 150 m 60 to 21 (the keeper wants 21: crowd 0.35); `npc.gd` 4.96 ms a step over 60 nodes to 1.65 over 21; the worst step of the walk 97 ms to 47.
+- `CITY_DISTRICTS: PASS` (D1 893 squares, D2 the towns' 32, D3 every district has its file). The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after the last script change.
+- The look: Main from above, the same view as Windows 368's picture: the same buildings, ways, lamps and pavements; fewer cars and people.
+
+**Not verified**
+
+- That the keeper's note is written into a report: no keeping reached 100 ms in a run, and nothing prints the note. It parses and loads.
+- The 430 ms step's cause. walaby's next report should name it, if it was the keeper.
+- In a window, at night (the lamps), and a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

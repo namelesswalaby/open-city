@@ -690,6 +690,16 @@ func _keep_population(main: Node) -> void:
 		stats["car_moved"] = maxf(stats["car_moved"], c["node"].global_position.distance_to(c["from"]))
 	parts["queues, stats"] = Time.get_ticks_usec() - part_began
 	stats["keep_parts"] = parts
+	# A slow keeping says so (Windows 372: walaby's lag report had a 430 ms physics step that named no script):
+	# the watchdog's "doing" is what the lag recorder's moment of this frame says the game was doing.
+	var whole := 0
+	for k in parts:
+		whole += int(parts[k])
+	if whole >= SAY_SLOW_US and main.get("watchdog") != null:
+		var keys := parts.keys()
+		keys.sort_custom(func(a, b): return parts[a] > parts[b])
+		main.watchdog.doing = "the walkers and traffic kept, %d ms: %s%s" % [whole / 1000, ", ".join(keys.slice(0, 3).map(func(k): return "%s %d ms" % [k, parts[k] / 1000])),
+			" (the walking network built, %d ms)" % roundi(_net_ms_last) if _net_built_at == Engine.get_physics_frames() else ""]
 
 
 ## How many people the bus service has out (waiting at its stops, or riding): 0 with no service.
@@ -873,6 +883,9 @@ var _net = null                   # the walkers' network of the loops handed out
 var _net_sig := ""
 var _net_loops: Array = []
 var _net_at := 0
+var _net_ms_last := 0.0             # the last walking network's build (ms), and the physics frame it was built in
+var _net_built_at := -1
+const SAY_SLOW_US := 100000         # a keeping at least this long (µs) tells the watchdog what it did (the lag report's "Doing")
 const NET_EVERY_MS := 4000        # the network is built again for the blocks loaded at most this often (a stale one serves between)
 const ROUTES_EACH := 4            # routes looked for at most each keeping (0.5 s)
 
@@ -888,6 +901,8 @@ func _walk_net(city: Node, loops: Array):
 		_net_sig = sig
 		_net_loops = loops
 		var ms := (Time.get_ticks_usec() - began) / 1000.0
+		_net_ms_last = ms
+		_net_built_at = Engine.get_physics_frames()
 		stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
 		stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
 	return _net

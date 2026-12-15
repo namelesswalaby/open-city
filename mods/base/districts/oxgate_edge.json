@@ -1,0 +1,8 @@
+{
+  "_about": "Oxgate's edge of town (Windows 372): the squares Oxgate grew into after the old town's (TOWN_PLANS farm_town): the flats, the crossroads' strip and centers, the hospital, Main Street's two sides and the mall (tools/make_region.py EDGE_DISTRICT, from tools/make_oxgate_flats.py, make_oxgate_crossroads.py and make_oxgate_hospital.py). A place people drive to: until it had a district it took the whole Pedestrians rule (60 walkers), crowded onto its few pavements (walaby's lag report, 2026-12-15: people near 30, usually 9). Only 'crowd' is set: no look of its own, so its ways, blocks and lamps are drawn as before, and a way it shares with the old town wears the town's (its year is later).",
+  "map_color": "#b7a58c",
+  "era": "edge",
+  "year": 1962,
+  "crowd": {"walkers": 0.35, "cars": 1.0, "_about": "item 399: how many walk and drive here, times the Pedestrians and Traffic rules (1 each where no district is named; mods/base/scripts/ambient.gd crowd_here). 0.35 as the city's quieter districts: people drive to the strip, the hospital and the mall and walk across the lots"},
+  "wear": 0.0
+}

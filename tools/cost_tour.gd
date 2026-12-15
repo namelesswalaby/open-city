@@ -83,6 +83,10 @@ func run(m: Node) -> void:
 			_traffic = int(a.get_slice("=", 1))
 		elif a.begins_with("--cost-tour-at="):        # the crossroads moment taken elsewhere, x,z: to compare a place with it
 			_cross_at = Vector2(float(a.get_slice("=", 1).get_slice(",", 0)), float(a.get_slice("=", 1).get_slice(",", 1)))
+		elif a.begins_with("--cost-tour-walk="):      # the probe's walk elsewhere: x0,z0,x1,z1
+			var w := a.get_slice("=", 1).split(",")
+			PROBE_FROM = Vector2(float(w[0]), float(w[1]))
+			PROBE_TO = Vector2(float(w[2]), float(w[3]))
 		elif a.begins_with("--cost-tour-hold="):
 			_hold = float(a.get_slice("=", 1))
 	while not main.in_game or main.local_player() == null:
@@ -92,6 +96,12 @@ func run(m: Node) -> void:
 	city = main.city
 	me = main.local_player()
 	print("COSTTOUR: map %s, version %s, fault %s, hold %.0f s" % [main.map_id, ProjectSettings.get_setting("application/config/version"), city.cost_tour_fault, _hold])
+	if _only == "probe":
+		await _probe()
+		print("COSTTOUR: DONE")
+		_counter.free()
+		main.quit_quietly()
+		return
 	if _only == "crossroads":
 		await _crossroads()
 		print("COSTTOUR: DONE")
@@ -248,6 +258,112 @@ func _crossroads() -> void:
 	var keep := func(): _put(at)
 	var waited := await _settle(keep)
 	await _sample("crossroads", _hold, waited, keep, _vehicles_near(at, 250.0))
+
+
+## A probe (Windows 372, walaby's second lag report at the crossroads): walks his path up Main at 30 km/h with
+## tools/step_systems.gd on and prints the worst physics step by script; then what lights are lit and how many people
+## are within 150 m, by the block they belong to. --cost-tour-only=probe; nothing is judged.
+var PROBE_FROM := Vector2(-6304.0, 7914.0)
+var PROBE_TO := Vector2(-6230.0, 7850.0)
+
+
+var _nets := 0
+func _probe() -> void:
+	var a: Vector3 = main.ground(Vector3(PROBE_FROM.x, 0.0, PROBE_FROM.y)) + Vector3.UP
+	_put(a)
+	var keep := func(): _put(a)
+	await _settle(keep)
+	var sys: Node = preload("res://tools/step_systems.gd").new()
+	add_child(sys)
+	sys.reset()
+	sys.slow_ms = 40.0
+	var b: Vector3 = main.ground(Vector3(PROBE_TO.x, 0.0, PROBE_TO.y)) + Vector3.UP
+	var t0 := Time.get_ticks_msec()
+	var secs := a.distance_to(b) / 8.5
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	var worst_keep := {}
+	var worst_keep_us := 0
+	while Time.get_ticks_msec() - t0 < secs * 1000.0 + 15000.0:
+		var f := clampf((Time.get_ticks_msec() - t0) / 1000.0 / secs, 0.0, 1.0)
+		var p := a.lerp(b, f)
+		p.y = main.ground(p).y + 1.0
+		_put(p)
+		await get_tree().physics_frame
+		if amb != null:                  # the ambient script's dearest keeping, by its own parts
+			var kp: Dictionary = amb.stats.get("keep_parts", {})
+			var tot := 0
+			for k in kp:
+				tot += int(kp[k])
+			if int(amb.stats.get("walk_net_builds", 0)) != _nets:
+				_nets = int(amb.stats.get("walk_net_builds", 0))
+				print("COSTTOUR: probe walking network built at step %d (%d loops; slowest yet %.1f ms)" % [sys.steps, city.pavement_loops().size(), float(amb.stats.get("walk_net_ms", 0.0))])
+			if tot > worst_keep_us:
+				worst_keep_us = tot
+				worst_keep = kp.duplicate()
+	for st: Dictionary in sys.slow:
+		var sp: Dictionary = st["parts"]
+		var sk := sp.keys()
+		sk.sort_custom(func(x, y): return sp[x] > sp[y])
+		print("COSTTOUR: probe slow step %d: %.1f ms: %s" % [st["step"], st["ms"], ", ".join(sk.slice(0, 4).map(func(k): return "%s %.1f" % [str(k), sp[k] / 1000.0]))])
+	var kk := worst_keep.keys()
+	kk.sort_custom(func(x, y): return worst_keep[x] > worst_keep[y])
+	if amb != null:
+		print("COSTTOUR: probe walking network: %d pavement loops in reach; built %d times, the slowest %.1f ms; route most %.1f ms" % [
+			city.pavement_loops().size(), int(amb.stats.get("walk_net_builds", 0)), float(amb.stats.get("walk_net_ms", 0.0)), int(amb.stats.get("route_us_most", 0)) / 1000.0])
+	print("COSTTOUR: probe ambient's dearest keeping %.1f ms: %s" % [worst_keep_us / 1000.0, ", ".join(kk.slice(0, 6).map(func(k): return "%s %.1f ms" % [k, worst_keep[k] / 1000.0]))])
+	var parts: Dictionary = sys.worst["parts"]
+	var keys := parts.keys()
+	keys.sort_custom(func(x, y): return parts[x] > parts[y])
+	var words: Array = []
+	for k in keys.slice(0, 6):
+		words.append("%s %.1f ms" % [str(k).get_file(), parts[k] / 1000.0])
+	print("COSTTOUR: probe worst step %.1f ms over %d steps: %s" % [sys.worst["ms"], sys.steps, ", ".join(words)])
+	var table: Array = sys.table()
+	print("COSTTOUR: probe mean step by script: %s" % ", ".join(table.slice(0, 8).map(func(r): return "%s (%d) %.2f ms" % [str(r[0]).get_file(), r[1], r[2] / 1000.0])))
+	remove_child(sys)
+	sys.free()
+	var here := me.global_position
+	var by: Dictionary = {}
+	var lit := 0
+	for l in get_tree().root.find_children("*", "Light3D", true, false):
+		if not (l is OmniLight3D or l is SpotLight3D) or (l as Node3D).global_position.distance_to(here) > 150.0:
+			continue
+		lit += 1
+		var n: Node = l
+		var blk := ""
+		while n != null and blk == "":
+			if n.get_script() != null and str(n.get_script().resource_path).ends_with("block.gd"):
+				blk = str(n.name)
+			n = n.get_parent()
+		var key := "%s/%s" % [blk if blk != "" else str(l.get_parent().name), str(l.name).rstrip("0123456789")]
+		by[key] = int(by.get(key, 0)) + 1
+	var bk := by.keys()
+	bk.sort_custom(func(x, y): return by[x] > by[y])
+	print("COSTTOUR: probe %d lights within 150 m, lit or not (the game lights them at night): %s" % [lit, ", ".join(bk.slice(0, 14).map(func(k): return "%s %d" % [k, by[k]]))])
+	var folk := 0
+	for e in main.entities.get_children():
+		if e.get("person") != null and (e as Node3D).global_position.distance_to(here) < 150.0:
+			folk += 1
+	print("COSTTOUR: probe %d people within 150 m" % folk)
+	var by_kind: Dictionary = {}
+	var ids := {}
+	if amb != null:
+		for w in amb.walkers:
+			if is_instance_valid(w["node"]):
+				ids[w["node"].get_instance_id()] = "walker"
+		for n in amb.on_foot:
+			if is_instance_valid(n):
+				ids[n.get_instance_id()] = "on foot"
+	for e in main.entities.get_children():
+		if e.get("person") == null or (e as Node3D).global_position.distance_to(here) >= 150.0:
+			continue
+		var k := str(ids.get(e.get_instance_id(), ""))
+		if k == "":
+			k = "other: %s" % str(e.get_meta("id", e.name))
+		by_kind[k] = int(by_kind.get(k, 0)) + 1
+	print("COSTTOUR: probe the people by who keeps them: %s" % str(by_kind))
+	if amb != null:
+		print("COSTTOUR: probe ambient wants %s walkers (crowd %s, share %s), has %d walkers, %d on foot" % [str(amb.stats.get("people_wanted")), str(amb.stats.get("crowd")), str(amb.stats.get("walkers_share")), amb.walkers.size(), amb.on_foot.size()])
 
 
 ## Every car within `reach`, the parked ones too (a vehicle body: core/vehicle.gd's, which runs its script each step).

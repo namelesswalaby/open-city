@@ -3145,6 +3145,18 @@ def city_districts():
     return out
 
 
+# Windows 372: the squares Oxgate grew into, beyond its TOWN_PLANS squares, are a district of their own
+# (mods/base/districts/oxgate_edge.json), for how many walk there: with none, the whole Pedestrians rule.
+EDGE_DISTRICT = ("base:oxgate_edge", "x")
+
+
+def edge_squares():
+    out = []
+    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital):
+        out += [tuple(c["at"]) for c in tool.cells()]
+    return out
+
+
 def districts_record():
     """The map's "districts" (mods/base/districts/README.md): one letter a square, from the city's sections
     (city_districts) and TOWN_PLANS."""
@@ -3156,6 +3168,10 @@ def districts_record():
         legend[plan["letter"]] = plan["district"]
         for k in plan_squares(plan):
             letter_at[k] = plan["letter"]
+    for k in edge_squares():
+        if k not in letter_at:
+            legend[EDGE_DISTRICT[1]] = EDGE_DISTRICT[0]
+            letter_at[k] = EDGE_DISTRICT[1]
     if not letter_at:
         return {}
     i0, i1 = min(k[0] for k in letter_at), max(k[0] for k in letter_at)

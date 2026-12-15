@@ -31,6 +31,8 @@ var _nodes: Dictionary = {}      # script -> nodes in its band
 var steps := 0
 var step_ms: Array = []
 var worst := {"ms": 0.0, "parts": {}}
+var slow_ms := 0.0               # > 0: every step at least this slow is kept in `slow` (its parts), the first 40
+var slow: Array = []
 var _since_look := LOOK_STEPS
 var look_steps := LOOK_STEPS  # steps between looks for new nodes (the lag recorder looks less often: a look walks the whole tree)
 var _orig: Dictionary = {}      # instance id -> the priority a node had before its band (put back when this leaves the tree)
@@ -80,6 +82,7 @@ func reset() -> void:
 	_sum.clear()
 	steps = 0
 	step_ms.clear()
+	slow.clear()
 	worst = {"ms": 0.0, "parts": {}}
 
 
@@ -172,6 +175,8 @@ func _mark(i: int, now: int) -> void:
 	step_ms.append(ms)
 	if ms > float(worst["ms"]):
 		worst = {"ms": ms, "parts": parts}
+	if slow_ms > 0.0 and ms >= slow_ms and slow.size() < 40:
+		slow.append({"ms": ms, "step": steps, "parts": parts})
 
 
 func table() -> Array:
