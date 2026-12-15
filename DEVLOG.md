@@ -70493,7 +70493,7 @@ Item 553, point 3, the fourth piece, and the mall itself: Gemini's `oxgate_mall`
 
 **Verified**
 
-- `OXGATE_HOSPITAL: PASS`: the mall's asphalt 42% of its ground (was 56% with the slab bare), 21 islands, no car on one, no building on a drive or the bays, every square at 39 painted rectangles or under. `PLAN_CROSSROADS: PASS`.
+- `OXGATE_HOSPITAL: PASS`: the mall's asphalt 42% of its ground (was 63%, by the same sum with the green taken out; an earlier wording of this line gave 56%, a number not measured), 21 islands, no car on one, no building on a drive or the bays, every square at 39 painted rectangles or under. `PLAN_CROSSROADS: PASS`.
 - The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after the model was imported (below). No other copy running.
 - Pictures (`pictures/windows377/`): straight down, the north entrance from Court Street's car park, and from the highway across the west lawn. The mall stands, its entrance open, people walking to it.
 
