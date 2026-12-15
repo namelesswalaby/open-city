@@ -68774,7 +68774,13 @@ Item 531. A short tap currently pins a card to one person until released or out 
 
 Item 529. The existing `--host --ridestride --seed=17` ran with the animation files on the private copy in 53.57 seconds. RIDESTRIDE passed for the player, a guest-style drawn body and an NPC at rest and at 15, 30 and 40 m/s. The check measures stride relative to the train. It does not judge how the rendered feet look.
 
+## Person card (2026-12-14 22:55) — Tap to follow, hold to lock, tap again to close
+*Written by ChatGPT in Codex.*
+
+Item 531. Walaby specified the new controls, asked for numerical details and lifted the stage lock for this change. The card starts off. A tap enables following the crosshair, a hold locks a person, and another tap closes it. Keep the host's account of what the player saw. No change shipped in this note.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on the person card (531), "pressing I should bring up a panel that shows me NPC data.  it should show me whoever im looking at.  then maybe holding I locks the panel on that person, and pressing it again closes it.  but otherwise when it is toggled into view it should show me whoever my crosshair is on". On the details, "Show detailed numbers such as health as well". On the stage lock, "Yes, lift the lock for 531 and push the tested HUD to main".
 - 2026-12-14, walaby on the person card (531), "can we also rework the hud a bit, right now I have to press I to get stats on someone and its minimal and it doesnt change to a different npc when you move on."
 - 2026-12-14, walaby on the stage lock for the tested player and pedestrian animation pass, "Yes, lift the lock for 529 only and push the tested animations to main".
 - 2026-12-14, walaby on character motion (529), "anything you can do to make them look less computer generated without spending too much more processing power on em would be great too". On keeping the record, "we're still logging it comprehensively right".

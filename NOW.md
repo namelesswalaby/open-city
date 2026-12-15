@@ -12,7 +12,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
-- **531. The person card stays on the wrong pedestrian** (walaby, 2026-12-14) — On pressing I he sees too little and the card stays with the previous person. Rework the existing card to follow whoever is in view, clear stale replies and give useful detail without crowding the screen. Check the keyboard, pad, guest and cost. See also 435 and 440.
+- **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Show numbers including health. Clear stale replies. Test switching without a second tap, empty space, the lock, keyboard, pad and guest before the normal update. Supersedes item 440's tap to pin.
 
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
 
@@ -40,7 +40,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 10. **Chased and hit** (Iterations 295, 297, 299). Get to three stars and drive fast: police now put roadblocks ahead. A car now hurts people (at 20 m/s it kills and can take a limb); a hard crash always counts. Judge whether the chase is hard to shake and the hits feel right.
 11. **Driving** (Iterations 204, 208, 212, 214). Any car: the gauges, the corner map zooming out with speed, a hard hit flipping it (most land on their wheels), no cars popping in and out on the motorway. Judge the HUD's look and whether flips feel right.
 12. **The controls** (Iterations 206, 263, 283). The card at the first spawn; [F1] for every control. *New:* [Esc], options, the Keys tab rebinds any control and keeps it. Judge whether a tester finds what you had to tell them by hand.
-13. **The person's card** (Iteration 223). Stand on a pavement, put the crosshair on a walker within about 30 m, hold [I] (pad: click the left stick). Judge whether the card says enough, and whether the hint that names the key is noticed.
+13. **The person's card** (item 531). See the playtest above. Check that the name changes when you move the crosshair from one person to another.
 14. **On foot** (Iterations 209, 211, 215). [Right mouse] with a gun out aims down the sights ([K] puts the fists and guns away and back); take a hit and wait: health comes back. The airliner (spawn menu): get in at its doors. Judge the sights' feel and whether health returns too fast.
 15. **A bug report** (Iteration 210). [Esc], options, Report a bug. Judge whether a tester would use it.
 
