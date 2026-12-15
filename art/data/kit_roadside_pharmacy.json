@@ -1,0 +1,94 @@
+{
+  "model": "kit_roadside_pharmacy",
+  "file": "mods/base/models/kit_roadside_pharmacy.glb",
+  "bytes": 132372,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 2196,
+  "size_m": [
+    30.74,
+    24.645,
+    7.9
+  ],
+  "roles": [
+    "aluminum",
+    "brick",
+    "bronze",
+    "burgundy",
+    "concrete",
+    "counter",
+    "counter_top",
+    "dark",
+    "door",
+    "glass",
+    "lamp_rx",
+    "plaster",
+    "roof",
+    "rx_white",
+    "shelf",
+    "sign_panel",
+    "steel",
+    "stock_a",
+    "stock_b",
+    "stock_c",
+    "stock_d",
+    "stucco",
+    "tile",
+    "tile_stripe"
+  ],
+  "notes": "Midwest kit standalone corner-glazed roadside pharmacy (`kit_roadside_pharmacy`, exact 30.00 x 24.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`, parapet 5.95 m, SW glazed corner tower 7.45 m; no forecourt/drive). Glazed SW corner entrance with two open doors (2.40 x 2.45 m on +Z, 2.00 x 2.45 m on -X), blank `sign_panel` fascia bands on front & corner, West drive-thru Rx window (0.70 m hood at y = 2.98 m, clear of Borg 220), walkable tiled interior with front checkout counter, 5 stocked retail aisles (2.9 m clear), elevated back prescription counter with blank header, and open 1.60 x 2.25 m rear delivery door (-Z). Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_roadside_pharmacy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1440,
+      "roles": [
+        "concrete",
+        "tile",
+        "tile_stripe",
+        "brick",
+        "stucco",
+        "roof",
+        "glass",
+        "bronze",
+        "burgundy",
+        "aluminum",
+        "door",
+        "sign_panel",
+        "steel",
+        "counter",
+        "counter_top",
+        "dark",
+        "shelf",
+        "stock_a",
+        "stock_b",
+        "stock_c",
+        "stock_d",
+        "rx_white",
+        "lamp_rx"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 756,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
