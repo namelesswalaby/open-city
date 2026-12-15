@@ -1,0 +1,86 @@
+{
+  "model": "oxgate_arena",
+  "file": "mods/base/models/oxgate_arena.glb",
+  "bytes": 677336,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.11,
+  "triangles": 12276,
+  "size_m": [
+    89.28,
+    76.4,
+    27.3
+  ],
+  "roles": [
+    "arena_floor",
+    "bowl_seat",
+    "brass",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "lamp_glow",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "plaster",
+    "roof",
+    "roof_flat",
+    "sign_panel",
+    "skylight",
+    "steel"
+  ],
+  "notes": "Oxgate Municipal Arena / Fieldhouse (exact 88.00 x 76.00 m footprint; perimeter parapet 12.40 m, South entrance pavilion 14.40 m, barrel-vaulted steel-ribbed roof 24.80 m, skylight ridge monitor 26.80 m). Classic Midwest red-brick and Indiana-limestone indoor arena with five wide open 3.20 x 3.30 m front entry doors beneath a projecting canopy, a prominent 43.2 x 2.6 m blank fascia band (`sign_panel`) over the doors for a name, East/West side street entries, a full walkable wrap-around concourse with box offices and concession counters, and wide 6.0 x 4.2 m open portals leading straight onto a completely clear 60 x 45 m empty indoor arena floor ringed by upper spectator balconies and exposed steel fieldhouse trusses. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_arena",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 9840,
+      "roles": [
+        "limestone_dark",
+        "floor",
+        "limestone",
+        "arena_floor",
+        "brick",
+        "glass",
+        "limestone_light",
+        "bronze",
+        "door",
+        "steel",
+        "roof_flat",
+        "brass",
+        "lamp_glow",
+        "sign_panel",
+        "skylight",
+        "plaster",
+        "roof",
+        "bowl_seat",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2436,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
