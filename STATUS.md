@@ -1,9 +1,9 @@
-Written 2026-12-15 04:14 by `tools/manage.py` from `origin/main` (691386c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 04:25 by `tools/manage.py` from `origin/main` (14c552c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 04:14
-- **Mac idle 245 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
+ROUNDS: 3 at 2026-12-15 04:25
+- **Mac idle 256 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
 - **2 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **34 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, check_earth ...) · since Iteration 700 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -66,12 +66,12 @@ ROUNDS: 3 at 2026-12-15 04:14
 
 - **Mac** · idle, nothing queued for it
 - **Mac 2** · Bea · (red) `walkabout` in dry weather and rain — Mark. Read `staging/chatgpt/red_walkabout.md`, ... · since 23:18 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4283 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7788 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4294 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7799 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 245 min** · idle since 00:08 (its last session ended)
+- **Mac**: **idle 256 min** · idle since 00:08 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (alongside) (red) `walkabout` in dry weather and rain — Mark. Re · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep · [sonnet medium] (alongside) (red) `twocopy`, one leftover officer — Mark. Use `s
 
@@ -87,7 +87,7 @@ ROUNDS: 3 at 2026-12-15 04:14
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 245 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
+- Settled by no one in 2 h (the Rounds): **Mac idle 256 min with an item it may take** (`arrive` is red) · since 00:09 · Claudia's · fallback: said to walaby under Needs walaby · at 02:09
 
 ## Needs Claudia
 
@@ -113,7 +113,7 @@ ROUNDS: 3 at 2026-12-15 04:14
 
 ## In hand
 
-- Mac 2 · item 533: (red) `walkabout` in dry weather and rain — Mark. Read `stag · since 23:18 (4 h)
+- Mac 2 · item 533: (red) `walkabout` in dry weather and rain — Mark. Read `stag · since 23:18 (5 h)
 - **FLAG** Mac 2's claim (item 533: (red) `walkabout` in dry weath) has had no push touching its files for over 2 hours (since 23:51)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -201,20 +201,20 @@ ROUNDS: 3 at 2026-12-15 04:14
 
 - Weekly, all models: about 44.0% used (last reading 2026-12-15 00:08); today's share 11.5% (5.0 days to the reset, 0% kept back), spent 1.0% ($0.10); rate 1.250% a dollar, measured from 22 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 20.2% (5.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 44.0% of the week spent at 31.7% of it gone; at this pace the week ends at 75%.
-- Pace, Fable: 0.0% of the week spent at 31.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 44.0% of the week spent at 31.8% of it gone; at this pace the week ends at 75%.
+- Pace, Fable: 0.0% of the week spent at 31.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 00:08", "rate": 1.2498, "share": 11.5, "source": "measured from 22 readings", "spent": 1.0, "start_week": 29.54, "usd_today": 0.1, "week": 44.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 04:04)
+## Process (today since 00:00, measured to the newest commit, 04:14)
 
-- **Mac**: 245 min idle with an item it may take in the queue, of 245 min watched (longest 245 min, from 00:00); 245 min idle in all
+- **Mac**: 255 min idle with an item it may take in the queue, of 255 min watched (longest 255 min, from 00:00); 255 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 247 min unclaimed, **245 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 247 min unclaimed, **222 min of them next for a free slot**
+- Mac 512. `arrive` is red (slot 1): queued 23:56, still waiting, 257 min unclaimed, **255 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 257 min unclaimed, **232 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
