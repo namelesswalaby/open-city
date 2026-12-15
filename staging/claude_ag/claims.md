@@ -62,3 +62,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - firsthints · since 2026-12-14 23:19
 - firsthints · done in Iteration 701
 - dry · since 2026-12-14 23:45
+- dry · done in Iteration 702
+- crowd_cap · since 2026-12-14 23:55
