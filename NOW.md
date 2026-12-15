@@ -49,14 +49,12 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 533: (red) `walkabout`, one blocked walker — Mac 2. The earlier run hit 80 turns. Inspect any saved work ... · the files its item names · since 2026-12-15 06:59
 - Mac · item 512: (red) `arrive`, isolate the tower frame — Mac. The earlier attempt lost its claim at 21:52. Inspect ... · the files its item names · since 2026-12-15 07:14
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-533. [sonnet medium] (alongside) (red) **`walkabout`, one blocked walker** — Mac 2. The earlier run hit 80 turns. Inspect any saved work before starting. Read `staging/chatgpt/red_walkabout.md` and `street_walk_and_cost.md`. First capture one dry run with IDs for walkers entering and leaving the measured population. Identify one stuck route and compare it with a real pause. Keep the six-person limit and disabled-walker control. Preserve the trace and next step before the turn cap. Verify a repair in rain and with `together`.
 512. [sonnet medium] (red) **`arrive`, isolate the tower frame** — Mac. The earlier attempt lost its claim at 21:52. Inspect its last log first. `staging/chatgpt/red_arrive.md` shows that printing peak frames alone still fails five cases. Compare the worst tower frame at (−1, −11) with time to ground and block completion in a quiet run. Keep the 45 ms threshold and failure control. Fix one cause, check all arrivals and log any remainder.
 511. [sonnet medium] (red) **Verify the `cost_tour` regression against the latest sweep** — Mac. Iteration 687 no longer lists it among the reds. Check the recorded verdict and baseline first. If already green with a valid comparison, report the evidence and close without changes. Otherwise read `staging/chatgpt/red_cost_tour.md`, compare station 13.94 to 16.18 ms and the earlier pickup regression with STALL and LINK, and measure alone with real cost history. Done when the comparison passes, the negative control still fails and any change is recorded in the DEVLOG.
 534. [sonnet medium] (alongside) (red) **`twocopy`, one leftover officer** — Mark. Use `staging/chatgpt/red_twocopy.md` and the released claim. Trace ownership when ambient life is switched off. Separate police and displaced drivers from ambient walkers. Check the two-copy result and still catch a retained ambient walker. No blanket exclusions.
