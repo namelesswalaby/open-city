@@ -120,7 +120,7 @@ func run(m: Node) -> void:
 	var cells := {}
 	for c in map.get("cells", []):
 		var sq: Array = c.get("at", [])
-		if sq.size() == 2 and str(c.get("block", "")).begins_with("base:oxgate_"):
+		if sq.size() == 2 and str(c.get("block", "")).begins_with("base:oxgate_") and not str(c["block"]).begins_with("base:oxgate_flats_"):
 			cells[Vector2i(int(sq[0]), int(sq[1]))] = [str(c["block"]), 0 if no_turn else int(c.get("turn", 0))]
 	var facing_ok := runs.size() == 2 and cells.size() == 16
 	var notes2: Array = []

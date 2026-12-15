@@ -69534,6 +69534,16 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 **Backlog.** Unchanged.
 
+## Iteration 704 (2026-12-15 07:09): oxgate O2 counts only the original 16 village squares (red `oxgate`)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/oxgate.gd` O2 skips cells whose block starts `base:oxgate_flats_`, so the village count is the original 16 again; row-direction and letter checks are unchanged. The 20 flats blocks keep their own checks. No map change.
+
+**Verified:** `oxgate` passes (77 s). With `--oxgate-turn` alone, O2 fails (seven rows face no street) and the run ends `OXGATE: FAIL (1)`.
+
+**Not verified:** the `--oxgate-fat` and `--oxgate-steves-shut` breaks were not run on their own. The run with all three breaks together timed out at 180 s with no result line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
