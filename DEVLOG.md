@@ -68702,7 +68702,13 @@ In the 0.697 report the worst frame was 560.7 ms while standing in the capital. 
 
 **Backlog.** `lines`: kept, holes, mouth, unchanged above, then cost on a quiet slot.
 
+## Project names (2026-12-14 22:25) — Call the Windows PC by its familiar name in private
+*Written by ChatGPT in Codex.*
+
+Item 528. Recorded walaby's preferred name in an ignored local note. The public roster and the current handover use the Windows PC. The machine itself was not renamed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.
 - 2026-12-14, walaby on the capital playtest (527), "you should move the spawn back to the city center while we do this".
 - 2026-12-14, walaby on the after-work trial (525), "been waiting a bit downtown, dont see any people that look like they are friends walking together". Where he looked, "The capital".
 - 2026-12-14, walaby on Oxgate (526), "problem: the garages in oxgate can barely fit a borg 220.  wonder if it might not be a good idea to audit those living spaces that were made in blender with your superpowers" and "like we can still use these models for low poly potentially so dont pitch them".

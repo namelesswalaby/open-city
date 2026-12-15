@@ -2,7 +2,8 @@
 
 **One list, kept short** (walaby, 2026-12-14, to shrinking this file and the rules: "Yes, do both"). How the work runs is in `CLAUDE.md`, "How the work runs". Everything that stood here before, word for word, is in `docs/archive/now_2026-12-14.md`.
 
-- walaby talks to ChatGPT in Codex on Sherry. As main chat, ChatGPT records his decisions here as items and under "walaby's direction" in the DEVLOG, and keeps the Gemini, ChatGPT and Claude-AG packs stocked. Claude in the desktop app on Paul keeps the PC queue, including 515 to 517.
+- walaby talks to ChatGPT in Codex on Sherry. As main chat, ChatGPT records his decisions here as items and under "walaby's direction" in the DEVLOG, and keeps the Gemini, ChatGPT and Claude-AG packs stocked. Claude in the desktop app on the Windows PC keeps the PC queue, including 515 to 517.
+- **528. Machine names** (walaby, 2026-12-14) — Use his familiar network name in private conversation. In public write "the Windows PC". See `docs/org/who.md`.
 - The Mac's watcher takes the top of "Queue for the Mac"; its session does not open this file. The session that lands a job adds the next when fewer than two are left: reds first, then the backlog.
 - **Who is who**, by one name each, with its machine and app: `docs/org/who.md`. The three agents on Sherry (Gemini, ChatGPT, Claude-AG) are set going again by the same three words from walaby: "pull and carry on".
 - The headings below stay as they are because the tools read them.
