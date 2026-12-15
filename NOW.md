@@ -50,6 +50,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 536: (red) `goreplaces`, guest in water — Mark. See `staging/chatgpt/red_goreplaces.md` and the 23:05 cla ... · the files its item names · since 2026-12-15 07:27
+- Mac · item 535: (red) `keptback_stale`, second failure — Mark. See `staging/chatgpt/red_keptback_stale.md` and the n ... · the files its item names · since 2026-12-15 07:28
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
