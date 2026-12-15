@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_heating_plant",
+  "file": "mods/base/models/oxgate_heating_plant.glb",
+  "bytes": 208620,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 3636,
+  "size_m": [
+    59.36,
+    39.36,
+    36.75
+  ],
+  "roles": [
+    "boiler_iron",
+    "brick",
+    "brick_dark",
+    "coal",
+    "concrete",
+    "door",
+    "gauge",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "panel_grey",
+    "pipe_cream",
+    "roof",
+    "sign_panel",
+    "steel_sash",
+    "turbine_green"
+  ],
+  "notes": "Oxgate University Central Steam & Heating Plant (`oxgate_heating_plant`, exact 59.00 x 39.00 m `heating` footprint from `tools/plan_oxgate_university.py`; two-storey industrial brick hall, parapet 12.60 m, glazed clerestory monitor 15.80 m, tapered NW brick stack 36.00 m). Weathered collegiate brick with pilasters, limestone coping, tall steel-sash factory windows, and blank `sign_panel` (9.50 x 0.85 m) above Station Street (+Z). Open entrances to BOTH Coal Yard (-Z: two 4.40 x 4.20 m coal-hopper bays + 1.80 x 2.40 m engineer door) and Station Street (+Z: 2.40 x 2.60 m main door + 4.20 x 4.00 m equipment bay). Walkable concrete boiler & turbine hall with clear 8 m central through-route, 3 coal-fired boilers with steam headers, green turbine generator, and control switchboard. Front faces +Z (Station St); Coal Yard faces -Z. Zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_heating_plant",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3252,
+      "roles": [
+        "concrete",
+        "brick",
+        "door",
+        "steel_sash",
+        "sign_panel",
+        "limestone",
+        "glass",
+        "brick_dark",
+        "roof",
+        "boiler_iron",
+        "pipe_cream",
+        "turbine_green",
+        "panel_grey",
+        "gauge",
+        "coal",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 384,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
