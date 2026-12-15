@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_science_hall",
+  "file": "mods/base/models/oxgate_science_hall.glb",
+  "bytes": 460668,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 8304,
+  "size_m": [
+    72.3,
+    78.3,
+    19.75
+  ],
+  "roles": [
+    "aluminum",
+    "brass",
+    "brick",
+    "chalkboard",
+    "door",
+    "glass",
+    "lab_floor",
+    "lamp_cool",
+    "limestone",
+    "limestone_light",
+    "oak",
+    "plaster",
+    "roof",
+    "seat_blue",
+    "sign_panel",
+    "slate_top",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Oxgate University Science Hall (`oxgate_science_hall`, exact 72.00 x 78.00 m `science` footprint from `tools/plan_oxgate_university.py`; three storeys, parapet 15.20 m, rooftop fume penthouse & exhaust stacks 19.20 m). Mid-century collegiate buff brick & Indiana limestone spandrels framing long 26 m continuous horizontal laboratory ribbon windows on all three storeys, with blank carved limestone `sign_panel` tablets (14.0 x 0.95 m South, 10.0 x 0.85 m West). Four walk-aligned recessed entrances with 2 internal steps (open 3.20 x 2.80 m South Elm walk, 2.60 x 2.60 m North/West/East). Walkable ground floor combines a terrazzo Science Atrium with display cases and a central Public Demonstration Hall featuring an 8.4 m black slate-topped chemistry bench, brass fixtures, twin chalkboards, and 6 stepped viewing tiers (18 cm risers) split by a clear 3.40 m stepped central aisle; upper 2 storeys are closed shells. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_science_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6384,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "terrazzo",
+        "brick",
+        "glass",
+        "door",
+        "sign_panel",
+        "lamp_cool",
+        "aluminum",
+        "plaster",
+        "roof",
+        "steel",
+        "oak",
+        "lab_floor",
+        "chalkboard",
+        "slate_top",
+        "brass",
+        "seat_blue"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1920,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
