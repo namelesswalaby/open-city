@@ -35,6 +35,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 513: (red) `cartable` counts an unmarked Borg as a different car — Mac, `tools/cartable.gd`. If this slot ... · the files its item names · since 2026-12-14 20:33
+- Mac · item 518: (red) South Ditch disappears during the core `station` check — Mac, `tools/station.gd`. Item 510 clo ... · the files its item names · since 2026-12-14 20:33
 
 ## Queue for the Mac (Claudia), in order
 
