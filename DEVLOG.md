@@ -70344,6 +70344,26 @@ walaby's lag report from play (0.709): 77.8 s slow at the crossroads, (-6400, 79
 - Not measured in a window, nor by walaby's play. The report's other parts are not mended here: people near were 30 (usually 6), draw calls up to 16,000 in a window (the headless census counts 2,281 from the player's eye, under the sweep's ceiling of 4,000; what drew the rest in a window is not known).
 - Downtown (walaby, the same afternoon: "downtown there wouldnt be a lot of lot parking, it would be street parking and a parking garage"): written into item 552, Gemini's pack (a parking garage's model) and ChatGPT's planning brief.
 
+## Windows 371 (2026-12-15 12:30): The heat shimmer wavers at a third of its speed
+
+*Written by Claude, on the PC.*
+
+walaby, playing this afternoon: "the haze effect in the distance is a little too warbly, it should be slowed down. its like im on acid watching things melt". It is the heat shimmer (item 296, `core/heat_shimmer.gd`): on a clear afternoon from 12:00 to 18:00 the far low air moves each pixel up to 1.6 back and forth, a wave of `TIME * speed * 2.3` with a second one in it; at speed 3.0 the first ran about 1.1 times a second.
+
+**What changed**
+
+- `mods/base/looks/sky.json`: the shimmer's `speed` 3.0 to 1.0, about once in three seconds, a slow summer-road waver. How far it moves (1.6 pixels), where (60 to 300 m out) and when are as they were.
+
+**Verified**
+
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `LOOKLESSONS: PASS`; L10: the shimmer at 0.60 on a clear afternoon at 14:30, none overcast, in fog, in rain, at night or in the morning (it checks that the shimmer shows, not its speed).
+
+**Not verified**
+
+- How it looks: motion is not in a still picture; walaby's eye on his next clear afternoon.
+- From his second lag report the same session (the crossroads after Windows 370: 4.1 s slow at 25 fps, from 77.8 s at 11): one physics step of 430 ms at (-6250, 7866) walking down Main at 30 km/h, and people near 29.5 (usually 9.2), lights 382 (usually 134.2) about the crossroads. Not looked into yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.

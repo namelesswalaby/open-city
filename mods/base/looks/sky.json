@@ -62,7 +62,7 @@
   "rainbow_secs": 150,
   "rainbow_strength": 0.22,
   "thin_parts": { "radius": 0.2, "pixels": 0.6 },
-  "shimmer": { "strength": 1.0, "hours": [12.0, 18.0], "ease": 1.0, "sun": [30.0, 48.0], "from": 60, "full": 300, "pixels": 1.6, "speed": 3.0 },
+  "shimmer": { "strength": 1.0, "hours": [12.0, 18.0], "ease": 1.0, "sun": [30.0, 48.0], "from": 60, "full": 300, "pixels": 1.6, "speed": 1.0 },
   "lamp_glow": "#ffcf8a",
   "lamp_glow_size": 3.2,
   "lamp_glow_strength": 0.55,
