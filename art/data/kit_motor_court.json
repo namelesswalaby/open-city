@@ -1,0 +1,89 @@
+{
+  "model": "kit_motor_court",
+  "file": "mods/base/models/kit_motor_court.glb",
+  "bytes": 334252,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.16,
+  "triangles": 5940,
+  "size_m": [
+    60.64,
+    12.45,
+    8.5
+  ],
+  "roles": [
+    "ac",
+    "bed_blanket",
+    "bed_sheet",
+    "brick",
+    "carpet",
+    "concrete",
+    "concrete_dark",
+    "dark",
+    "door",
+    "door_office",
+    "glass",
+    "lamp_motel",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "steel",
+    "stucco",
+    "teal",
+    "tile",
+    "trim",
+    "wood"
+  ],
+  "notes": "Midwest kit two-storey highway motor court (`kit_motor_court`, exact 60.00 x 12.00 m Crossroads strip footprint from `tools/plan_oxgate_crossroads.py`; eaves 6.30 m, hipped roof 8.05 m; no forecourt/lot). Room block 60.00 x 9.60 m plus 2.40 m covered walkway & walkable 2nd-floor outside gallery with teal railings and twin 16-step exterior stairs inside the footprint. Walk-in West Registration Office (open 1.40 x 2.25 m front door, reception desk, key board, bench) beneath blank `sign_panel` (7.60 x 0.90 m), plus one open walkable ground-floor Guest Room 101 (open 1.10 x 2.15 m door, queen bed, nightstands, dresser, rear bath alcove) and 20 shut exterior room bays with AC units. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_motor_court",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4752,
+      "roles": [
+        "concrete",
+        "tile",
+        "carpet",
+        "brick",
+        "glass",
+        "trim",
+        "door_office",
+        "stucco",
+        "plaster",
+        "teal",
+        "ac",
+        "door",
+        "dark",
+        "steel",
+        "concrete_dark",
+        "lamp_motel",
+        "roof",
+        "sign_panel",
+        "wood",
+        "bed_sheet",
+        "bed_blanket"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1188,
+      "roles": [
+        "stucco"
+      ]
+    }
+  ]
+}
