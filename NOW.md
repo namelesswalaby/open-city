@@ -129,6 +129,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-15 00:23 · Bea (builder: sonnet, medium) on the Mac 2 · hit the turn cap (80 turns) · $1.2098528 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 533. [sonnet medium] (alongside) (red) **`walkabout` in dry weather and rain** — Mark. Read `staging/chatgpt
 
 ## Back to Claude
+- 2026-12-15 07:00 · Dot · Read: `junctionsolid` (baked `Trees` files on x = -96, with item 535's stale files) and `kerbstep_plot` (walker at `shop_s4`'s north wall) stay reds for the Mac's slots; default taken, nothing queued here.
 
 
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
