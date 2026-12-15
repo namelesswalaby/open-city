@@ -69544,6 +69544,18 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 **Not verified:** the `--oxgate-fat` and `--oxgate-steves-shut` breaks were not run on their own. The run with all three breaks together timed out at 180 s with no result line.
 
+## Iteration 705 (2026-12-15 07:18): `walkabout`, the blocked walkers: a step round is kept, and what is not stuck is not counted (red `walkabout`, item 533)
+
+*Written by Claudia, on the Mac.*
+
+**What.** The red was "6 stuck of 31" in rain. The traces showed walkers on the spot against a bus shelter's back panel (a 3 m wall): the step aside lasted one physics step, then they walked back into it. Also counted stuck: followers stood beside a leader who was talking or had arrived, and a walker cutting a panel's corner (the chord of two looks 0.5 s apart "went through" the wall).
+- `core/npc.gd`: a step round something in the way is held 1 s (2 s, 3 s if blocked again within 3 s) and goes to the other side from the third try. A party keeps the old short step (held longer, the leader would walk off from the friends).
+- `tools/walkabout.gd`: `_stands_with_party` (a talker, or one within 1.6 m of a leader who is talking, sat, arrived, scared or knocked, is meant); `_wall_all_along` (a step is through a wall only if the same step 0.35 m to either side hits too); `_why_stuck` now says what is ahead and the party's state. The six-person limit and the disabled-walker control are as they were. New fault `--walkabout-party-break`, in the sweep's `walkabout` break list.
+
+**Verified.** Without the change `walkabout_rain` was red (6 stuck of 31). With it `walkabout` and `walkabout_rain` both PASS; `walkabout` with the party break alone FAILs (2). One earlier rain run with the change failed two reaction lines ("get away", "reacts to a person run down"), not stuck ones, and the next run passed: not understood, watch it.
+
+**Not verified.** `together` is red in this checkout with and without the change (FAIL 1 with, 3 without: "kept together", farthest 21.8 m), and `load` fails here on missing model imports (this checkout's import cache is stale), so neither is a verdict on the change. A party that falls behind its leader is its own item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

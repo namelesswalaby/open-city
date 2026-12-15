@@ -77,6 +77,11 @@ var arrived := false          # ...and its end reached: they stand there until t
 var crossings := PackedInt32Array()   # ...and the points of it where the next stretch crosses a road (they wait at the kerb for traffic)
 var knocked := 0.0            # seconds left lying on the ground
 var _stuck := 0.0
+const AROUND_HOLD := 1.0        # seconds a step round something in the way is kept once begun (item 533)
+var _around_left := 0.0
+var _around_since := 99.0
+var _around_side := 1.0
+var _around_tries := 0
 var kept_off := 0               # steps turned aside from a motorway or a ramp (_keep_off), for the tests
 const FEET := 0.95              # the body's middle is this far over the ground it stands on
 var walked := 0.0             # total metres walked, for tests and stats
@@ -1262,8 +1267,25 @@ func _physics_process(delta: float) -> void:
 	if not _manner.is_empty() and _back_to == null and path.size() >= 2:
 		dir = _sway(dir, delta)
 	# Blocked for a moment (someone coming the other way, a bench): step around to the right.
-	if _stuck > 0.6:
-		dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
+	# Held for a while, not dropped the step they move (a bus shelter's back panel is 3 m of wall: one
+	# short step aside, then back into it, walked on the spot, item 533), and the other side the next time.
+	_around_since += delta
+	if party != "":
+		# (a party's leader keeps to the short step: held longer, they would walk away from their friends)
+		if _stuck > 0.6:
+			dir = (dir + dir.cross(Vector3.UP) * 1.5).normalized()
+	elif _stuck > 0.6 and _around_left <= 0.0:
+		# Blocked again soon after: the same side for longer (a 3 m panel), the other side from the third time.
+		_around_tries = _around_tries + 1 if _around_since < 3.0 else 1
+		if _around_tries >= 3:
+			_around_side = -_around_side
+		if _around_tries > 4:
+			_around_tries = 1
+		_around_left = AROUND_HOLD * float(mini(_around_tries, 3))
+		_around_since = 0.0
+	if party == "" and _around_left > 0.0:
+		_around_left -= delta
+		dir = (dir + dir.cross(Vector3.UP) * 2.0 * _around_side).normalized()
 	dir = _keep_off(_round_heavy(dir), pace, false)
 	if _stand_for_driving(pace):
 		return

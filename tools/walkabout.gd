@@ -38,7 +38,8 @@ var marks := {}                      # body -> {"last": position, "walked_at": [
 var t := 0.0
 var counts := {"looks": 0, "through_wall": 0, "in_road": 0, "fell": 0, "stuck": 0, "overlap": 0, "popped": 0, "appeared": 0, "people_looks": 0}
 var stuck_ones := {}
-var break_errand_wait := false       # made fault (item 476): stood about on an errand counted stuck, errands every 1 to 3 s
+var break_party_wait := false       # made fault (item 533): every follower or talker beside a standing leader counted stuck
+var break_errand_wait := false      # made fault (item 476): stood about on an errand counted stuck, errands every 1 to 3 s
 var kerb_waits: Array = []            # seconds of each wait at a kerb seen through (item 343)
 const KERB_LONG := 8.0                # a wait at a kerb this long is a long one
 const KERB_LONG_SHARE := 0.25         # ...and at most this share of the waits may be long ones
@@ -58,6 +59,8 @@ func run(m: Node, mode: String = "") -> void:
 	Rules.set_value("base:police", 0)
 	var hour := 13.0
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--walkabout-party-break":
+			break_party_wait = true
 		if arg == "--walkabout-errand-break":
 			break_errand_wait = true
 			StreetErrand.data()["every"] = [1, 3]
@@ -417,6 +420,10 @@ func _look() -> void:
 		busy = busy or (_errand_wait(n) and not break_errand_wait)
 		# ...and a bad day's sulk or cry (item 318, moods.json: 15 to 30 s stood still) is meant too.
 		busy = busy or ((str(n.get("breaking")) == "sulk" or str(n.get("breaking")) == "cry") and not break_errand_wait)
+		# Stood talking (a party's leader, 8 to 20 s, _talk_step) or stood beside a leader who is: the leader
+		# talking, sat, or at the end of an errand, and this one within 1.6 m of them (item 533). A follower
+		# further off, or beside a leader who is walking, is not excused: that one is held up.
+		busy = busy or (_stands_with_party(n) and not break_party_wait)
 		var kerb: bool = n.has_method("at_kerb") and n.at_kerb()
 		if kerb:
 			mk["kerb"] = maxf(float(mk.get("kerb", 0.0)), float(n.kerb_waited))
@@ -429,7 +436,7 @@ func _look() -> void:
 			var q := PhysicsRayQueryParameters3D.create(mk["last"] + Vector3.UP * 0.2, p + Vector3.UP * 0.2, WALL_MASK, [n.get_rid()])
 			q.collide_with_areas = false
 			var hit: Dictionary = space.intersect_ray(q)
-			if not hit.is_empty() and hit.collider is StaticBody3D and (mk["last"] as Vector3).distance_to(p) < 5.0:
+			if not hit.is_empty() and hit.collider is StaticBody3D and (mk["last"] as Vector3).distance_to(p) < 5.0 and _wall_all_along(space, n, mk["last"], p):
 				counts["through_wall"] += 1
 				wall_ones[n] = true
 		mk["last"] = p
@@ -463,6 +470,23 @@ func _look() -> void:
 	primed = true
 
 
+## A step that clips the end of a wall (somebody going round a panel's corner, item 533: the chord of two
+## looks 0.5 s apart cuts the corner) is not through it: the same step 0.35 m to either side must hit a
+## wall too, as a step through a wall's middle does.
+func _wall_all_along(space: PhysicsDirectSpaceState3D, n: Node3D, a: Vector3, b: Vector3) -> bool:
+	var along := (b - a) * Vector3(1, 0, 1)
+	if along.length() < 0.01:
+		return true
+	var side := along.normalized().cross(Vector3.UP) * 0.35
+	for sgn in [1.0, -1.0]:
+		var q := PhysicsRayQueryParameters3D.create(a + side * sgn + Vector3.UP * 0.2, b + side * sgn + Vector3.UP * 0.2, WALL_MASK, [n.get_rid()])
+		q.collide_with_areas = false
+		var h: Dictionary = space.intersect_ray(q)
+		if h.is_empty() or not h.collider is StaticBody3D:
+			return false
+	return true
+
+
 ## Something of the town's (layer 1) under their feet: a floor below the street (a station, an
 ## underpass) that city.surface does not know of.
 func _floor_under(space: PhysicsDirectSpaceState3D, n: Node3D) -> bool:
@@ -491,6 +515,19 @@ func _on_foot() -> Array:
 	return get_tree().get_nodes_in_group("npcs").filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
 
 
+## Whether `n` stands on purpose with their party (item 533): talking as its leader, or within 1.6 m of a
+## leader who is stood talking, sat down or at an errand's end. Not one held up while the leader walks.
+func _stands_with_party(n: Node) -> bool:
+	if str(n.get("party")) == "":
+		return false
+	if float(n.get("talking")) > 0.0:
+		return true
+	var lead = n.get("party_leader")
+	if lead == null or not is_instance_valid(lead) or n.global_position.distance_to(lead.global_position) > 1.6:
+		return false
+	return float(lead.talking) > 0.0 or bool(lead.arrived) or bool(lead.get("sitting")) or lead.scared > 0.0 or lead.knocked > 0.0 or lead.angry > 0.0
+
+
 ## Whether `n` is on a street errand's wait step (core/street_errand.gd: {"wait": [a, b]}), stood on purpose.
 func _errand_wait(n: Node) -> bool:
 	var e = n.get("errand")
@@ -515,10 +552,34 @@ func _why_stuck(n: Node) -> String:
 		s += ", at a crossing: waited %.1f s, %s" % [float(n.get("kerb_waited")), str(n.get("kerb_for"))]
 	s += ", speed %.1f m/s, sitting %s, watching %.1f s, breaking '%s', back to %s, stopped %.1f s, reaction '%s'" % [Vector2(n.linear_velocity.x, n.linear_velocity.z).length(), str(n.get("sitting")),
 		float(n.get("watching")), str(n.get("breaking")), str(n.get("_back_to")), float(n.get("_stop_left")), str(n.get("reaction"))]
+	var vel := Vector3(n.linear_velocity.x, 0, n.linear_velocity.z)
+	if vel.length() > 0.3:
+		var q := PhysicsRayQueryParameters3D.create(p, p + vel.normalized() * 1.2, 0xFFFFFFFF, [n.get_rid()])
+		var hit: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(q)
+		s += ", ahead: %s" % ("nothing within 1.2 m" if hit.is_empty() else "%s %s (shape %s, at %s, %s) at %.1f m" % [hit.collider.get_class(), hit.collider.get_path(), _shape_name(hit), str(hit.position), str(hit.collider.global_transform.origin), p.distance_to(hit.position)])
+	var pl = n.get("party_leader")
+	if str(n.get("party")) != "":
+		s += ", party '%s' slot %d talking %.1f" % [str(n.get("party")), int(n.get("party_slot")), float(n.get("talking"))]
+		if pl != null and is_instance_valid(pl):
+			s += ", leader %s %.1f m away, speed %.1f, talking %.1f, arrived %s, sitting %s, scared %.1f" % [pl.name, n.global_position.distance_to(pl.global_position), Vector2(pl.linear_velocity.x, pl.linear_velocity.z).length(), float(pl.talking), str(pl.arrived), str(pl.get("sitting")), float(pl.scared)]
+		else:
+			s += ", leader of it (or none)"
 	var e = n.get("errand")
 	if e is Dictionary and not (e as Dictionary).is_empty():
 		s += ", street errand '%s' step %d" % [str(e.get("name", "")), int(e.get("i", -1))]
 	return s
+
+
+## The name of the shape a ray hit (and its parent), to say what blocks a walker.
+func _shape_name(hit: Dictionary) -> String:
+	var body = hit.collider
+	if body is CollisionObject3D:
+		var owner_id: int = body.shape_find_owner(int(hit.shape))
+		var node = body.shape_owner_get_owner(owner_id)
+		if node != null:
+			var sh = node.shape if node is CollisionShape3D else null
+			return "%s/%s %s at %s" % [node.get_parent().name if node.get_parent() != null else "", node.name, str(sh.size) if sh is BoxShape3D else str(sh), str(node.global_position)]
+	return "?"
 
 
 func _names(d: Dictionary) -> String:

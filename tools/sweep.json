@@ -142,7 +142,7 @@
     {"name": "policeguns", "args": ["--host", "--policeguns", "--policeguns-guest"], "guest": ["--policeguns"], "pass": "^POLICEGUNS: PASS", "fail": "ERROR|Parse Error|POLICEGUNS guest: FAIL", "secs": 240, "weight": 2, "break": ["--policeguns-break=deaf", "--policeguns-break=armed", "--policeguns-break=pellets"]},
     {"name": "scenery_shots", "args": ["--host", "--sceneryshots"], "pass": "^SCENERY: PASS", "secs": 120, "weight": 1, "break": ["--scenery-break=calls"]},
     {"name": "dodge", "args": ["--host", "--dodge"], "pass": "^DODGE: PASS", "break": ["--rule=base:dodging=0"]},
-    {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0"]},
+    {"name": "walkabout", "args": ["--host", "--walkabout"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0", "--walkabout-party-break"]},
     {"name": "roam", "args": ["--host", "--roam", "--roam-seed=1"], "pass": "^ROAM: PASS", "fail": "ERROR|Parse Error", "secs": 300, "weight": 2, "break": ["--roam-break"]},
     {"name": "walkabout_rain", "args": ["--host", "--walkabout", "--weather=rain"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0"]},
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},
