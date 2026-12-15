@@ -68719,6 +68719,13 @@ Item 526. Open `staging/chatgpt/oxgate_clearance.html` locally to move a Borg 22
 
 The 18 shotgun houses and eight cottages have a front to rear route on plan. The garden flats and dormitory have common circulation space with closed homes or rooms. A route on plan leaves steps, approach grades, parking turns, exits and the camera to try in the game. Verified the block counts and 72 diagram settings in script. No art, collisions or placement changed.
 
+## Street checks (2026-12-14 22:33) — Friends waiting beside a bench and a bus with nobody due to get off
+*Written by ChatGPT in Codex.*
+
+Item 523. `staging/chatgpt/street_walk_and_cost.md` records the failed dry and wet walks, companions, recovery and the cost at three populations. In clear weather seven of 17 flags were near seated leaders and three came during a conversation. Even without those ten the remaining seven exceed the limit of six. The guest follow check stays open. No higher crowd setting recommended.
+
+`staging/chatgpt/busside_two_stops.md` gives a legal trip with no rider due in the two stops the test observes. The enumerated example produced 42 such assignments out of 1,521 and zero with one starting rider due at the first stop. This does not prove what happened in the failed sweep. The suggested fixture change has not been run in Godot. No game or check changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby after waiting downtown (525), "no I found a pair, they talked to me" and "they even got separated while talking to me then the other caught up".
 - 2026-12-14, walaby on how to name the Windows PC (528). Use the familiar network name when speaking to him. The name itself stays private.
