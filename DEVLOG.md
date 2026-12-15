@@ -69522,6 +69522,18 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 - A café's chairs behind a low wall or a planter taller than 1 m: those are now passed over too. Nobody has watched people choose seats by eye since.
 
+## Iteration 703 (2026-12-15 07:09): contributing: the catalog names the tools and checks added since (red `contributing`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `docs/testing_catalog.md` only: 45 lines added, none taken away. `tools/check_contributing.py` fails while a file in `tools/` or a check in `tools/sweep.json` is named in none of CONTRIBUTING.md, the catalog and `docs/watcher_ops.md`; 44 were missing at 23:30 (28 files, 16 checks) and four more of each had come in by the time this was written. Each gets one line in "Every tool and check, in a line", its words taken from the head of its own file: the 14 new switches (`--aboardleave`, `--barks`, `--court`, `--hudbars`, `--kept`, `--lockdown`, `--perimeter`, `--purseloss`, `--rungseven`, `--shootout`, `--spike`, `--stepcost`, `--trainbeat`, `--traits`) in the switch list, in order, and the 31 tool files after the tool list (the new checks and tools, the Stewardship's three sound writers, `make_oxgate_flats.py`, `make_town_plan.py` and the Oxgate plans with `plan_junctions.py`). ChatGPT's diagnosis (`staging/chatgpt/red_contributing.md`) proposed a short stand-in section; this is the full list the check wants.
+
+**Verified.** Before: `python3 tools/check_contributing.py` FAIL (44, later 52 as other builders added tools). After: `CONTRIBUTING: PASS` (605 tools, 473 sweep checks). It can still fail: `--break=R1` (a made tool file) and `--break=R2` (a made sweep check) each give FAIL (1). Docs only, so no load check was owed. Along the way my first insert dropped four existing lines (`--prop-seen`, `--rail-look`, `--runabout-frames`, `--hudfocus-host`: its pattern missed switches with a hyphen); they are put back word for word, and the diff against the file as it stood shows 0 lines removed.
+
+**Not verified.** The descriptions were written from each file's head, not by running the tool; a line that reads wrong is a line to put right. The check does not ask whether a description is true, only that each name appears.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

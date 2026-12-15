@@ -316,10 +316,12 @@ nowhere in this document, so a new one gets its line here, or a better place abo
 
 The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
 
+- `--aboardleave` (`aboardleave`; `tools/aboard_leave.gd`): A teleport or a respawn leaves nobody aboard a train (item 463; both copies run it).
 - `--ads` (`ads`; `tools/ads.gd`): Ad spaces, the same picture on host and guest, a mod's poster, none in a road (item 330).
 - `--alive` (`alive_wanted`, `alive_siren`, `alive_searchlight`, `alive_idlecam`, `alive_mask`, `alive_temper`, `alive_traffic`, `alive_crowd`; `tools/alive.gd`): Small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (item 298).
 - `--arterial` (`arterial`; `tools/arterial.gd`): The arterial road's look, mast-arm signals by the map's rule, the avenues' utility poles (item 282).
 - `--bakestamp` (`bakestamp`; `tools/bake_stamp.gd`): A comment-only update keeps the kept city, a code change rebuilds it (item 372).
+- `--barks` (`barks`, `barks_guest`; `tools/barks.gd`): Barks over the head: the table draws a line that fits the answer and names the other (docs/people.md Job 7; =guest).
 - `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain and being downed (item 319; =guest).
 - `--bumps` (`bumps`, `bumps_guest`; `tools/bumps.gd`): Walking into people, a nudge; running, down; and how they answer (item 214; =guest).
 - `--busdoor` (`busdoor`; `tools/busdoor.gd`): The bus's passenger doors ride, its driver's door drives, its routes on the map (item 230).
@@ -327,6 +329,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--cinecam` (`cinecam`; `tools/cine_cam.gd`): The cinematic camera while riding never stands in the land or a wall over a whole round of each line, waits for loading, cuts and leaves (core/cine_cam.gd; item 323).
 - `--cineidle` (`cineidle`; `tools/cine_idle.gd`): The cinematic camera stays on for 300 s alone as a passenger and as a helicopter's pilot, and flying keys keep it (item 362).
 - `--controlfeel` (`controlfeel_hands`, `controlfeel_camera`, `controlfeel_exit`, `controlfeel_water`; `tools/control_feel.gd`): Controls that keep their feel, one part a run: hands, camera, exit, water (item 297).
+- `--court` (`court`; `tools/court.gd`): The charge sheet and the trial by machine on a bust (item 480; a guest beside the host).
 - `--cutlip` (`cutlip`; `tools/cutlip.gd`): Traffic, the bus and a rider by the metro cut (item 268).
 - `--debughelp` (`debughelp`; `tools/debug_helpers.gd`): The debug menu's helpers for playing a test (item 294; tools/debug_helpers.gd).
 - `--errands` (`errands`; `tools/errands.gd`): Item 292, people on foot watched five minutes: do they go somewhere (=guest, the guest's half).
@@ -345,14 +348,17 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--helipopin` (`helipopin`, `helipopin_quick`; `tools/heli_popin.gd`): What pops in seen from the helicopter, by kind, at three heights on three routes (item 315).
 - `--helipops` (`helipops`; `tools/heli_pops.gd`): No pops in what the listener hears through a helicopter flight (item 290).
 - `--helistill` (`helistill`; `tools/heli_still.gd`): The helicopter parked, engine on: its instruments' panel keeps still and reads 0 (item 356).
+- `--hudbars` (`hudbars`; `tools/hudbars.gd`): The player's and the vehicle's bars hide themselves (item 457; needs no window).
 - `--hudfocus-host` (`hudfocus_guest`; `tools/hudfocus.gd`): The bottom row of the HUD only while relevant, alone or a guest's (see tools/hudfocus.gd).
 - `--keepsquares` (`keepsquares`; `tools/keep_squares.gd`): Squares taken down behind a driver are kept in memory and shown from it on coming back, nothing built or read (item 381).
+- `--kept` (`kept`; `tools/kept.gd`): Kept thoughts (docs/people.md section 13, part C, item 456).
 - `--keptback` (`keptback`; `tools/kept_back.gd`): A square built, left and come back to is read from the kept city, not built again (item 380).
 - `--kerbknocks` (`kerbknocks`; `tools/kerb_knocks.gd`): Every car over 104 kerb edges at 30 km/h and into a post at 50 km/h (item 228).
 - `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388).
 - `--lagrec` (`lagrec`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--lagrecaboard` (`lagrec_aboard`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--livery` (`livery`; `tools/livery.gd`): A company's livery on a van, the same on a guest (see tools/livery.gd; item 278).
+- `--lockdown` (`lockdown`; `tools/lockdown.gd`): Rung seven's force: the clear-out, then the android squad (item 485; a guest beside the host).
 - `--looklessons` (`looklessons`, `looklessons_air`; `tools/look_lessons.gd`): Item 296, the look against the remasters' mistakes: the sun smooth, each weather its own grade, skin matte and steady.
 - `--megacorp` (`megacorp`; `tools/megacorp.gd`): The Megacorp blocks, Mega Mart and the tower: scenes, marks lit, solids, doors walked through, on the map (item 271).
 - `--megacorpjobs` (`megacorp_jobs`, `megacorp_jobs_region`; `tools/megacorp_jobs.gd`): Megacorp's brand as data and the people who work for it, on the map as it is and with more towers and stores (item 272).
@@ -366,9 +372,11 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--oxgatefolk` (`oxgate_folk`; `tools/oxgate_folk.gd`): Oxgate's census, its people dressed, named and minded by its district's settlers (item 279).
 - `--pavementbell` (`pavement_bell`; `tools/pavement_bell.gd`): Item 289, downtown's pavements walked past ten shopfronts: no shop bell, no ringing step.
 - `--pavewalk` (`pavewalk`; `tools/pave_walk.gd`): Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (item 249).
+- `--perimeter` (`perimeter`; `tools/perimeter.gd`): The perimeter (item 481; a guest beside the host).
 - `--pickupcab` (`pickupcab`; `tools/pickup_cab.gd`): The pickup's cab inside, drawn up close, and its own steering wheel (item 281).
 - `--portlessons` (`portlessons_framerate`, `portlessons_wreckpaint`, `portlessons_camera`, `portlessons_sound`; `tools/port_lessons.gd`): What ports of older games got wrong, one part a run: framerate, wreckpaint, camera (item 295).
 - `--prop-seen` (`prop_seen`; `tools/prop_seen.gd`): A block's small things drawn only as far as their seen_to, and what that saves (item 371).
+- `--purseloss` (`purseloss`; `tools/purse_loss.gd`): What you carry is lost when you are caught or killed; the bank keeps the rest (item 497).
 - `--rail-look` (`rail_look`; `tools/rail_look.gd`): The motorway's rails drawn as one run along its curve; pictures with a window (item 236).
 - `--railbridge` (`railbridge`; `tools/rail_bridge.gd`): A railway over water stands on piers with parapets; lists every crossing of water (item 364; with --map=base:region).
 - `--ridecheck` (`ridecheck`; `tools/ride_check.gd`): P84, inside a train's car: its lamps lit, on the under-land layer in the tunnel, dark glass (with --map=base:region).
@@ -377,21 +385,27 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--robots` (`robots`, `robots_guest`; `tools/robots.gd`): Robots, driverless buses and android police (item 321; =guest).
 - `--ruleshelp` (`ruleshelp`; `tools/rules_help.gd`): The rules menu's help box keeps its size.
 - `--runabout-frames` (`runabout_frames`; `tools/runabout_frames.gd`): What the runabout costs a frame against the sedan, and that it stays upright (item 229).
+- `--rungseven` (`rungseven`; `tools/rungseven.gd`): Rung seven, the Stewardship, has no arrest and never cools (item 484).
+- `--shootout` (`shootout`; `tools/shootout.gd`): A police shootout downtown, staged headless, and what it leaves round one player (item 483).
 - `--shopfronts` (`shopfronts`, `shopfronts_region`; `tools/shopfronts.gd`): Item 284, a shop's sign follows who runs it, Megacorp's house style or a family's own.
 - `--sitpeople` (`sitpeople`; `tools/sit_people.gd`): People sit, objects job 4 (core/npc.gd, core/seats.gd).
+- `--spike` (`spike`; `tools/spike.gd`): Nothing of a damaged car reaches further than the car is long (item 489).
 - `--squarecost` (`squarecost`; `tools/square_cost.gd`): One square of the new country built cold, timed piece by piece, its solids and drawn things counted against a rough square's (item 361).
 - `--staffline` (`staffline`; `tools/staff_line.gd`): Check: Megacorp's line, employees only (item 355).
 - `--stairbed` (`stairbed`; `tools/stair_bed.gd`): Item 337, feet on stairs and lying in bed (core/figure.gd plant, core/home_bed.gd bed_pose).
+- `--stepcost` (`stepcost`; `tools/step_cost.gd`): What each script costs a physics step at fixed places on the map, headless (item 464; with --map=base:region).
 - `--still` (`still`; `tools/still.gd`): Standing still at a busy place, the bodies awake and the physics time (item 398).
 - `--stillguest` (`stillguest`; `tools/still_guest.gd`): Check: a guest standing still is drawn standing still (item 211).
 - `--textsize` (`textsize`; `tools/text_size.gd`): Every text's height on screen at each window size and text size, and the window kept (item 216).
 - `--trackclear` (`trackclear`; `tools/track_clear.gd`): Check: nobody on the rails (item 208).
 - `--trainapart` (`train_apart`; `tools/train_apart.gd`): Trains never run into or through each other, every ride, one train held 60 s at a station, the clock run fast (item 206).
+- `--trainbeat` (`train_beat`; `tools/train_beat.gd`): A train looks for what is in its way every step only when a player is near it; the others on a beat (item 500; with --map=base:region).
 - `--trainer` (`trainer`; `tools/trainer.gd`): The one menu, worked by keys alone (item 357).
 - `--trainharm` (`trainharm`; `tools/train_harm.gd`): A train hits a person on the region, at speed and at a crawl, and what a guest sees (item 209).
 - `--trainseats` (`trainseats`; `tools/train_seats.gd`): Check: item 205, the metro cars' benches are seats (core/seats.gd's t:<car>:<i>).
 - `--trainthrough` (`trainthrough`; `tools/train_through.gd`): Check: from car to car of a real moving train, on its real track (item 224).
 - `--traintrack` (`train_track`; `tools/train_track.gd`): Every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (item 223).
+- `--traits` (`traits`, `traits_guest`; `tools/traits.gd`): A person's traits (docs/people.md section 13, part A; =guest).
 - `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`): Item 292, do the walkers' pavements join up? the whole map's network counted into groups.
 - `--walkto` (`walkto`; `tools/walkto.gd`): A pick on the map is a waypoint to walk to, never a teleport (item 232; tools/walkto.gd).
 - `--waternight` (`waternight`; `tools/water_night.gd`): Water is dark at night, its colour going with the day (item 365).
@@ -471,3 +485,34 @@ The other files in `tools/`:
 - `tools/usage_compare.py`: Builder sessions before and after a change, from .test/usage.csv (item 194).
 - `tools/wall_walk.gd`: Helper for the checks (item 218): the host's own player (its capsule, its step-up, its move, the keys held as a player holds them) walked against every wall of one walked-into building, inside and out.
 - `tools/window_guard.py`: Item 200: no session opens a game window while a window that is not its own is open.
+- `tools/aboard_leave.gd`: Check: a teleport or a respawn leaves nobody aboard (item 463): `-- --host --aboardleave`, a guest `-- --join=127.0.0.1 --aboardleave`.
+- `tools/barks.gd`: Check: barks over the head (docs/people.md Job 7; mods/base/talk/barks.json; core/barks.gd): `-- --host --barks`, and `--barks=guest` on a guest.
+- `tools/court.gd`: Development tool: the charge sheet and the trial by machine on a bust (item 480; mods/base/police/court.json): `-- --host --court`, a guest `--join=127.0.0.1 --court`.
+- `tools/hudbars.gd`: Test: the player's and the vehicle's bars hide themselves (item 457; core/combat.gd's _health_hud, core/drive_hud.gd): `-- --host --hudbars`, no window needed.
+- `tools/kept.gd`: Check: kept thoughts (docs/people.md section 13 part C, item 456): `-- --host --kept`, the host alone.
+- `tools/lockdown.gd`: Check: rung seven's force, the clear-out and then the android squad (item 485; mods/base/police/response.json's "clear_out" and "squad"): `-- --host --lockdown`, a guest `--join=127.0.0.1 --lockdown`.
+- `tools/make_beam_sound.py`: Writes the stand-in for the Stewardship's tractor beam hum: mods/base/sounds/beam_hum.wav.
+- `tools/make_lockdown_cue.py`: Writes lockdown_cue.wav, in mods/base/sounds, the Stewardship's lock-on cue (item 479).
+- `tools/make_lockon_sound.py`: Writes the stand-in for the Stewardship's lock-on cue: mods/base/sounds/lockon.wav.
+- `tools/make_oxgate_flats.py`: Writes Oxgate's river flats a block at a time as Godot scenes: the first is the block between First and Second Streets south of Kiln Street (docs/towns/oxgate.md, detail drawing 3).
+- `tools/make_town_plan.py`: A town's engineering plan, drawn to scale from the map itself (docs/towns/).
+- `tools/oxgate_flats_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/oxgate_flats_views.json`.
+- `tools/perimeter.gd`: Check: the perimeter (item 481; mods/base/scripts/perimeter.gd, mods/base/rules/perimeter.json): `-- --host --perimeter`, a guest `--join=127.0.0.1 --perimeter`.
+- `tools/plan_junctions.py`: Who gives way, where people cross, and what stands at a railroad crossing: the rules every Oxgate detail drawing shares; used by every plan_oxgate script.
+- `tools/plan_oxgate_crossroads.py`: Oxgate's crossroads (items 29, 22 and 27 of docs/towns/oxgate.md): the highway's strip, the mall and the hospital, where the highway meets the national road; detail drawing 6.
+- `tools/plan_oxgate_downtown.py`: Oxgate's downtown (item 6 of docs/towns/oxgate.md), the first detail drawing: its streets, blocks and buildings.
+- `tools/plan_oxgate_flats.py`: Oxgate's glass works, the viaduct and the river flats (items 12, 35 and 3 of docs/towns/oxgate.md): detail drawing 3.
+- `tools/plan_oxgate_quarter.py`: Oxgate's Victorian quarter and the arena (items 21 and 24 of docs/towns/oxgate.md), east of the first railroad from Main Street down to Viaduct Street: detail drawing 4.
+- `tools/plan_oxgate_university.py`: Oxgate's university (item 19 of docs/towns/oxgate.md), between the first railroad and Tenth Street, from the second railroad down to Main: detail drawing 5.
+- `tools/plan_oxgate_works.py`: Oxgate's cereal works (items 10 and 11 of docs/towns/oxgate.md), the second detail drawing.
+- `tools/purse_loss.gd`: Check: what you carry is lost when you are caught or killed; the bank keeps the rest (item 497; core/purse_loss.gd, core/bank.gd, mods/base/economy/bank.json): `-- --host --purseloss`, a guest beside it.
+- `tools/rungseven.gd`: Check: rung seven, the Stewardship, has no arrest and never cools (item 484; mods/base/police/response.json's "no_arrest_from" and "never_cools_from"): `-- --host --rungseven`.
+- `tools/shootout.gd`: Check (item 483): a police shootout downtown, staged headless, and what it leaves round one player: `-- --host --shootout --shootout-steps=10`.
+- `tools/spike.gd`: Check: nothing of a damaged car reaches further than the car is long (item 489): `-- --host --spike`.
+- `tools/step_cost.gd`: Check (item 464): what each script costs a physics step at fixed places on the game's map, headless: `-- --host --stepcost --map=base:region`.
+- `tools/step_systems.gd`: Development tool (item 464): what each script costs a physics step, by script, in microseconds; put in the tree it gives every node its own physics priority so each runs in a measured order.
+- `tools/train_beat.gd`: Check (item 500): a train looks for what is in its way every step only when a player is near it; the others on a beat: `-- --host --trainbeat --map=base:region`.
+- `tools/traits.gd`: Check: a person's traits (docs/people.md section 13 part A; core/people.gd, mods/base/people/traits.json): `-- --host --traits`, and `--traits=guest` on a guest.
+- `tools/prop_seen.gd`: Check and measure (item 371; docs/lessons/what_we_missed.md row 2): every small thing a block places is drawn only as far as its "seen_to", read where the block is built, and fades out over its "seen_margin": `-- --host --prop-seen --map=base:region`.
+- `tools/rail_look.gd`: Check: the motorway's guard rails drawn as one run along the road's curve (item 236): `-- --host --rail-look`, no window, under a minute.
+- `tools/runabout_frames.gd`: Check (item 229): what a car costs a frame, the runabout against the sedan: `-- --host --runabout-frames`, no window, under a minute.
