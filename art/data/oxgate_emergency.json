@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_emergency",
+  "file": "mods/base/models/oxgate_emergency.glb",
+  "bytes": 155436,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 2664,
+  "size_m": [
+    50.18,
+    62.2,
+    10.05
+  ],
+  "roles": [
+    "concrete",
+    "curtain",
+    "door",
+    "er_red",
+    "glass",
+    "lamp_cool",
+    "mullion",
+    "plaster",
+    "precast",
+    "precast_dark",
+    "roof",
+    "sign_panel",
+    "steel",
+    "stretcher",
+    "terrazzo",
+    "triage_blue"
+  ],
+  "notes": "Oxgate Medical Campus Emergency Department (`oxgate_emergency`, exact 50.00 x 62.00 m `emergency` footprint from `tools/plan_oxgate_crossroads.py`; two storeys, parapet 9.40 m; level 4 cm gurney floor). Direct campus orientation (0 deg rotation): North (-Z) faces Station Street with an integrated 8.00 m deep drive-through ambulance canopy strictly within the 50 x 62 m footprint, red emergency fascia band, blank `sign_panel` (16.00 x 1.05 m), and a 7.00 m wide x 4.40 m tall clear drive-through lane (verified with Borg 220: 2.50 m overhead and >1.25 m/side door-exit margin). Two level North doors under the canopy: open 3.20 x 2.75 m Ambulance Gurney Bay (-8.00) and open 2.80 x 2.65 m Walk-In ER (+8.00), plus an open 2.60 x 2.55 m South campus exit (+Z). Walkable ground floor includes East ER Waiting/Triage and West Gurney Corridor with 2 open Trauma bays; 2nd storey is a closed shell. Station St faces -Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_emergency",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2052,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "precast",
+        "er_red",
+        "sign_panel",
+        "lamp_cool",
+        "glass",
+        "door",
+        "mullion",
+        "precast_dark",
+        "plaster",
+        "roof",
+        "triage_blue",
+        "curtain",
+        "stretcher",
+        "steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
