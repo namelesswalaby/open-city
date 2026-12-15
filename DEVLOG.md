@@ -70118,6 +70118,28 @@ The second of the details walaby agreed were missing ("you pretty much nailed it
 - At a distance the thin bay lines break into dashes. The rest of the pad is still plain asphalt (no kerb islands, no lot lights); no driveways cut; a parked car is a car anyone can take.
 - Next: a sign and a name for each business.
 
+## Windows 361 (2026-12-15 08:26): The strip's first pad as a packed center, a sample: an anchor, rented bays, outparcels
+
+*Written by Claude, on the PC.*
+
+walaby, this morning, while the signs were being started: "the lots are too spacious. commercial space irl packs in as many stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest of it. theres a kroger in terre haute with this design. wal mart does this with an outbuilding." The signs wait. This is one pad rebuilt to that, as a sample for him to judge before the other seventeen and the drawing.
+
+**What changed**
+
+- `tools/make_oxgate_crossroads.py`: `CENTERS`, a pad as a shopping center, laid out in the west pad's own metres and mirrored for the east: the anchor and a row of rented bays across the back, their fronts on one line facing the highway; one double row of back-to-back bays between two 6.5 m aisles, their lines shared; outparcels on the highway side, short of the drawing's planned highway edge (x 30). Its check: everything in the lot and short of that edge, nothing overlapping, the parking and its aisles clear of the buildings, at most 40 painted rectangles.
+- The first: `oxgate_strip_1w.tscn`, "Rail Street Plaza": `kit_drugstore` as the anchor, five `kit_strip_mall_unit` shops beside it, the tire shop and a `kit_roadside_diner` as outparcels facing the lot; 42 stalls, 13 cars. 8 shops on the pad where there was one.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)` (the center: nothing outside or over the highway's edge, nothing overlapping, nothing in the parking, 23 of 40 painted rectangles); `PLAN_CROSSROADS: PASS`.
+- No other copy of the game running. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Three pictures, looked at (`pictures/windows361/`): from above; in the lot, the five shops and the drugstore behind the parked cars; from the highway.
+
+**Not verified, and what it leaves out**
+
+- The outparcels face the lot, so the highway sees the tire shop's back; outparcels usually turn their front to the road. To be settled with walaby before the rest.
+- The drawing (`tools/plan_oxgate_crossroads.py` STRIP) still has one business a pad: it is redrawn once the sample is agreed. The other seventeen pads are as they were.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.
 - 2026-12-15, walaby on the train at The Branches (544), “it only makes sense to me if the train station at the branches loops thru it, so like after dropping off there it would head back towards port accord”. He clarified that it serves other stations on the return. The exact stops and their order remain open.
@@ -71039,6 +71061,7 @@ The second of the details walaby agreed were missing ("you pretty much nailed it
 - 2026-12-14, evening, **The download is the copy that updates itself, and the main chat moves**: told a release was about to be made at one fixed commit, "the git is how I update when I play because im approaching the experience every time as a first time user": so the release is to be the self-updating player's copy, the route he tests himself. Then, with the pack running: "ok im gonna move the main chat over to 6.3 astra". The handover is in `NOW.md` under "Back to Claudia"; the release is not yet published.
 - 2026-12-14, night, **Getting the word out starts with one video**: "I wanna talk about marketing. we need to start planning on how to get the word out there"; and, offered a plan: "can you just plan it for me so I can record the v/o and get you the clips and you edit and publish it". The first video is planned in `docs/marketing/video_01.md`: a 90-second introduction for the studio's channel, his voice over three clips of play and the town's drawings, the script and shot list written, the edit to be done with ffmpeg on Paul.
 - 2026-12-14, evening, **The main chat records decisions and keeps the three packs stocked**. walaby to ChatGPT in Codex on Sherry, "Write what he decides into the repository when he says it" and "Keep the three packs stocked". This settles the open question in the handover. ChatGPT writes the items in `NOW.md` and the decisions here. Claude in the desktop app on Paul keeps items 515 to 517. The stage lock exception for Oxgate covers the flats' blocks only.
+- 2026-12-15, morning, **Strip lots are packed: an anchor, rented bays, outparcels**: "the lots are too spacious. commercial space irl packs in as many stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest of it. theres a kroger in terre haute with this design. wal mart does this with an outbuilding." (Windows 361: the first Crossroads pad rebuilt so, as a sample.)
 
 ## Questions for walaby
 

@@ -92,9 +92,58 @@ def plan(row, side):
     return (name, model, x, 0.0, face), front, pad
 
 
+# A pad as a shopping center (walaby, 2026-12-15: "the lots are too spacious. commercial space irl packs in as many
+# stores as they can on a lot. its pretty common for the owner to have an anchor store and make money renting the rest
+# of it ... wal mart does this with an outbuilding"). The anchor and a row of rented bays across the back, their fronts
+# on one line facing the highway; a double row of back-to-back bays between two aisles; outparcels on the highway side,
+# facing the lot, short of the highway's planned edge. In the west pad's own metres (x towards the highway, the drawing's
+# edge at HWY_EDGE); the east pad is its mirror. Each building: (label, model, its front's x, its middle's z, its width
+# along z, faces the highway "hwy" or the lot "lot", units).
+HWY_EDGE = C.HWY_X - C.W_HWY / 2 - (C.HWY_X - CELL / 2)    # 30: the drawing's highway edge, from the west pad's middle
+FRONT = -12.0               # the back buildings' fronts
+AISLE_C = 6.5               # each aisle: a car turns out of a bay into it
+DOUBLE = 2 * STALL          # a double row of bays, back to back, sharing their lines
+CENTERS = {
+    (7550, "west"): {"title": "Rail Street Plaza",
+                     "buildings": [("Anchor", "drugstore", FRONT, -21.0, 30.0, "hwy", 1),
+                                   ("Bays", "strip mall", FRONT, 9.0, 30.0, "hwy", 5),
+                                   ("TireShop", "tire shop", FRONT + AISLE_C + DOUBLE + AISLE_C, -24.0, 24.0, "lot", 1),
+                                   ("Diner", "diner", FRONT + AISLE_C + DOUBLE + AISLE_C, 8.5, 9.0, "lot", 1)],
+                     "double": (FRONT + AISLE_C, -33.0, 25.2)},
+}
+
+
+def center(row, side):
+    """A center's buildings [(label, model, x, z, face, units)] in the pad's own metres, and its double row of bays
+    (x of its middle, z0, z1), or None if the pad is not a center."""
+    spec = CENTERS.get((row, side))
+    if spec is None:
+        return None
+    m = 1 if side == "west" else -1                         # the east pad is the west's mirror
+    out = []
+    for label, kind, front, z, w, faces, units in spec["buildings"]:
+        model = MODELS[kind]
+        d, off = model[2], (model[4] if len(model) > 4 else 0.0)
+        toward = 1 if faces == "hwy" else -1                # which way its front looks, along the west pad's x
+        x = front - toward * (d / 2 + off)
+        face = FACE_E if (toward * m) > 0 else FACE_W
+        out.append((label, model, m * x, z, face, units, (min(front, front - toward * d) * m, max(front, front - toward * d) * m), w))
+    dx, z0, z1 = spec["double"]
+    return out, (m * (dx + DOUBLE / 2), z0, z1)
+
+
 def bays(row, side):
     """The forecourt's bay lines [(x, z)] (each 0.12 by STALL, along x) and its parked cars [(x, z, kind, colour)]."""
     import random
+    c = center(row, side)
+    if c is not None:                                       # a center: one double row, its lines shared by both sides
+        _, (dx, z0, z1) = c
+        n = int((z1 - z0) // STALL_W)
+        lines = [(dx, z0 + i * STALL_W) for i in range(n + 1)]
+        rnd = random.Random(row * 2 + (0 if side == "west" else 1))
+        stalls = [(dx + sgn_ * STALL / 2, z0 + (i + 0.5) * STALL_W) for sgn_ in (-1, 1) for i in range(n)]
+        cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < 0.35]
+        return lines, cars
     name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
     if name in NO_BAYS:
         return [], []
@@ -112,7 +161,70 @@ def bays(row, side):
     return lines, cars
 
 
+def write_center(row, side):
+    nm = block_name(row, side)
+    spec = CENTERS[(row, side)]
+    builds, _ = center(row, side)
+    lines, cars = bays(row, side)
+    models = sorted(set(b[1][0] for b in builds))
+    out = ['[gd_scene format=3]', '',
+           '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
+           '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
+           '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
+    out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
+    out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
+            'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
+            'metadata/_about = "A shopping center on Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): an anchor and rented bays '
+            'across the back, shared parking, outparcels by the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."', '',
+            '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (0.0, 0.0),
+            'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (2 * LOT, 2 * LOT), 'color = %s' % ASPHALT, '',
+            '[node name="Buildings" type="Node3D" parent="."]', '']
+    for label, model, x, z, face, units, _, _ in builds:
+        for k in range(units):
+            along = (k - (units - 1) / 2) * BAY
+            out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, k + 1 if units > 1 else "", model[0]),
+                    'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % label.lower(),
+                    'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+    out += ['[node name="Bays" type="Node3D" parent="."]', '']
+    for i, (bx, bz) in enumerate(lines):
+        out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
+                'script = ExtResource("paint")', 'size = Vector2(%s, 0.12)' % DOUBLE, 'color = %s' % LINE, '']
+    out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
+    for i, (cx, cz, kind, colour) in enumerate(cars):
+        out += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (i + 1),
+                'transform = ' + (FACE_E if cx > lines[0][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
+                'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
+    path = os.path.join(OUT, nm + ".tscn")
+    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
+          ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
+
+
+def check_center(row, side):
+    """The center's buildings in the lot and short of the highway's planned edge, none overlapping; the double row clear
+    of them with an aisle each side; at most 40 painted rectangles."""
+    builds, (dx, z0, z1) = center(row, side)
+    lines, cars = bays(row, side)
+    edge = HWY_EDGE if side == "west" else -HWY_EDGE
+    rects = []
+    for label, model, x, z, face, units, (x0, x1), w in builds:
+        span = w if units == 1 else units * BAY
+        rects.append((label, x0, z - span / 2, x1, z + span / 2))
+    inside = [r[0] for r in rects if min(r[1], r[2]) < -LOT or max(r[3], r[4]) > LOT or (r[3] > edge + 0.01 if side == "west" else r[1] < edge - 0.01)]
+    hit = [(a[0], b[0]) for i, a in enumerate(rects) for b in rects[i + 1:] if a[1] < b[3] - 0.05 and b[1] < a[3] - 0.05 and a[2] < b[4] - 0.05 and b[2] < a[4] - 0.05]
+    rx0, rx1 = dx - DOUBLE / 2 - AISLE_C, dx + DOUBLE / 2 + AISLE_C      # the double row and an aisle each side
+    blocked = [r[0] for r in rects if r[1] < rx1 - 0.05 and rx0 < r[3] - 0.05 and r[2] < z1 and z0 < r[4]]
+    painted = 1 + len(lines)
+    ok = not inside and not hit and not blocked and painted <= 40
+    print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; %d of 40 painted rectangles"
+          % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds), 2 * (len(lines) - 1), len(cars),
+             inside or "none", hit or "none", blocked or "none", painted))
+    return ok
+
+
 def write(row, side):
+    if (row, side) in CENTERS:
+        return write_center(row, side)
     nm = block_name(row, side)
     (name, model, x, z, face), front, pad = plan(row, side)
     out = ['[gd_scene format=3]', '',
@@ -160,6 +272,9 @@ def check():
     behind it to the highway, the model as wide and deep as the drawing's building."""
     ok = True
     for row, side in ORDER[:BUILT]:
+        if (row, side) in CENTERS:
+            ok = check_center(row, side) and ok
+            continue
         name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
         (nm, model, x, z, face), front, pad = plan(row, side)
         sgn = 1 if side == "west" else -1                   # which way the front faces, along x
