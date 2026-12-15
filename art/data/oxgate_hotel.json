@@ -1,0 +1,84 @@
+{
+  "model": "oxgate_hotel",
+  "file": "mods/base/models/oxgate_hotel.glb",
+  "bytes": 992792,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.12,
+  "triangles": 18144,
+  "size_m": [
+    41.2,
+    33.88,
+    35.55
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "canopy",
+    "carpet",
+    "dark",
+    "door",
+    "glass",
+    "iron",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "mahogany",
+    "marble",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "sofa"
+  ],
+  "notes": "Oxgate Grand Station Hotel (40.00 x 30.00 m footprint plus 3.20 m cantilevered entrance canopy; cornice 30.40 m, rooftop blank sign frame 35.10 m). Eight-storey 1910s/20s Midwest Beaux-Arts railway hotel with a two-storey Indiana-limestone base, five buff-brick U-plan guestroom storeys around a central front light-court, limestone 8th-floor crown storey, deep cornice, and blank valance canopy + rooftop sign truss. Open walk-in main portal (3.40 x 3.20 m, swung-in `door` leaves) opening into a walkable marble-and-carpet grand lobby with columns, mahogany reception desk, lounge seating, and shut brass elevators. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_hotel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 16692,
+      "roles": [
+        "limestone_dark",
+        "marble",
+        "carpet",
+        "limestone",
+        "glass",
+        "limestone_light",
+        "bronze",
+        "door",
+        "canopy",
+        "brass",
+        "sign_panel",
+        "iron",
+        "roof",
+        "brick",
+        "plaster",
+        "mahogany",
+        "sofa",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1452,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
