@@ -1,0 +1,76 @@
+{
+  "model": "kit_mill_bay",
+  "file": "mods/base/models/kit_mill_bay.glb",
+  "bytes": 547876,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.13,
+  "triangles": 9972,
+  "size_m": [
+    20.0,
+    41.04,
+    28.35
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "brick_trim",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "hopper",
+    "iron",
+    "limestone",
+    "roof",
+    "skylight",
+    "steel",
+    "timber"
+  ],
+  "notes": "Midwest kit six-storey brick industrial mill bay (EXACT 20.00 m repeat width along X by 40.00 m deep along Z; parapet 25.40 m, clerestory monitor ridge 27.90 m). Both end walls (-X, +X) completely blank and flat with flush half-pilasters so copies tile seamlessly into long works buildings. Four 5.00 m bays on South (+Z) and North (-Z) facades with tall intact multi-pane steel-sash arched windows, limestone sills and keystones, and corbelled brick cornice. Walkable concrete ground mill floor with heavy-timber posts, steel milling hoppers, and open walk-in industrial doorways (2.40 x 2.80 m) on both +Z and -Z. Zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_mill_bay",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 9324,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "glass",
+        "limestone",
+        "brick_trim",
+        "steel",
+        "door",
+        "roof",
+        "skylight",
+        "timber",
+        "hopper",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
