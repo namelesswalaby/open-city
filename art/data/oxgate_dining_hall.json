@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_dining_hall",
+  "file": "mods/base/models/oxgate_dining_hall.glb",
+  "bytes": 449892,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 8088,
+  "size_m": [
+    72.4,
+    34.4,
+    14.46
+  ],
+  "roles": [
+    "brick",
+    "bronze",
+    "door",
+    "glass",
+    "kitchen_tile",
+    "lamp_cool",
+    "lamp_warm",
+    "limestone",
+    "limestone_light",
+    "menu_board",
+    "oak",
+    "plaster",
+    "quarry_tile",
+    "roof",
+    "sign_panel",
+    "slate",
+    "steel",
+    "steel_door"
+  ],
+  "notes": "Oxgate University Student Dining Hall (`oxgate_dining_hall`, exact 72.00 x 34.00 m `dining` footprint from `tools/plan_oxgate_university.py`; two storeys, cornice 10.40 m, hipped slate roof 14.00 m). Collegiate red brick & Indiana limestone with blank carved `sign_panel` tablets (11.00 x 0.90 m) on North (dorm courtyard) and South (University Ave) facades. Walk-aligned entrances: open 3.20 x 2.70 m North & South recessed portals, open 2.80 x 2.60 m West (Ninth walk) doors, and an East (Tenth Street) service wing with an open 3.20 x 2.90 m food-delivery bay and open 1.40 x 2.25 m kitchen staff door. Walkable ground floor features a quarry-tile cafeteria with 12 oak refectory tables, 6 m clear aisles, 17.5 m stainless serving line with sneeze guard, cashier stand, blank menu boards, and open service kitchen; 2nd storey is a closed shell. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_dining_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5652,
+      "roles": [
+        "limestone",
+        "quarry_tile",
+        "kitchen_tile",
+        "brick",
+        "limestone_light",
+        "glass",
+        "door",
+        "sign_panel",
+        "lamp_warm",
+        "bronze",
+        "steel",
+        "steel_door",
+        "plaster",
+        "roof",
+        "slate",
+        "oak",
+        "menu_board",
+        "lamp_cool"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2436,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
