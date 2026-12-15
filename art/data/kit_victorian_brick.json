@@ -1,0 +1,75 @@
+{
+  "model": "kit_victorian_brick",
+  "file": "mods/base/models/kit_victorian_brick.glb",
+  "bytes": 441220,
+  "blender": "5.3.0",
+  "built": "2026-12-14",
+  "build_seconds": 0.14,
+  "triangles": 7968,
+  "size_m": [
+    11.84,
+    17.58,
+    13.05
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "limestone_light",
+    "plaster",
+    "porch_deck",
+    "roof",
+    "timber",
+    "trim"
+  ],
+  "notes": "Midwest kit two-storey flat-fronted Italianate brick Victorian house (12.0 x 17.0 m footprint; eaves 8.10 m, belvedere cupola 12.60 m). Pressed red-brown brick (fixed colour) on a rusticated Indiana-limestone basement with corner quoins, tall narrow paired windows with keystoned limestone hoods, deep paired-bracket `trim` cornice, low-pitched hipped `roof` with glazed belvedere cupola and twin brick chimneys, small centered front Italianate porch with 4 stone steps, open walk-in front (1.36 x 2.46 m) and rear (1.12 x 2.25 m) doorways with swung-in `door` leaves, and walkable central-hall parlor interior. Game-painted roles: `roof`, `trim`, `door`. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_victorian_brick",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6120,
+      "roles": [
+        "limestone",
+        "limestone_light",
+        "floor",
+        "brick",
+        "glass",
+        "trim",
+        "door",
+        "porch_deck",
+        "roof",
+        "concrete",
+        "brick_dark",
+        "plaster",
+        "timber",
+        "dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1848,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
