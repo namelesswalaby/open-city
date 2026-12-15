@@ -138,7 +138,9 @@ func run(m: Node, mode: String = "") -> void:
 		v.queue_free()
 	await _wait(0.3)
 
-	# 5. android police, the top rung only
+	# 5. android police: the military's mixed crew (rung 6, its row's "androids" share) and the top rung's squads
+	# (rung 7, the Stewardship: no vehicle, so no crew to put out: a squad's android is spawned as its row names it).
+	# Never a standard android below the military (item 479: the ladder went from five rungs to seven).
 	var cops: Node = Hooks.get_node_or_null("base_police")
 	if cops == null:
 		_say(false, "5 the police script is there")
@@ -149,6 +151,17 @@ func run(m: Node, mode: String = "") -> void:
 			var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), Vector3(0, FLOOR + 1.0, -40)), "transient": true})
 			await _wait(0.3)
 			var row: Dictionary = cops.row_of(lv)
+			if row.has("squad"):
+				# A squad has no truck to dismount from: its android is put on the ground as the row names it.
+				var sq: Node = main.spawn_entity({"id": str(row["npc"]), "xform": Transform3D(Basis(), Vector3(0, FLOOR + 1.0, -30)), "transient": true})
+				await _wait(0.3)
+				_say(sq != null and lv == ladder.size() and not sq.robot.is_empty(), "5 the top rung (%d) puts out %s, a robot" % [lv, str(row["npc"])])
+				seen.append("%d:squad" % lv)
+				if sq != null:
+					sq.queue_free()
+				car.queue_free()
+				await _wait(0.2)
+				continue
 			var u := {"node": car, "target": 1, "row": row, "crew_in": 4, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": true}
 			cops._dismount(main, u)
 			var androids := 0
@@ -158,8 +171,9 @@ func run(m: Node, mode: String = "") -> void:
 					androids += 1
 					robots += 1 if not o.robot.is_empty() else 0
 			seen.append("%d:%d/%d" % [lv, androids, u["crew"].size()])
-			if lv == ladder.size():
-				_say(androids >= 1 and robots == androids, "5 the top rung (%d) puts out %d androids of %d, all robots" % [lv, androids, u["crew"].size()])
+			if row.has("androids"):
+				# The military: its row's share of the crew are androids, and every one of them a robot.
+				_say(lv >= 6 and androids >= 1 and robots == androids, "5 rung %d (%s) puts out %d androids of %d, all robots" % [lv, str(row.get("name", "")), androids, u["crew"].size()])
 			elif androids > 0:
 				_say(false, "5 rung %d puts out androids (%d)" % [lv, androids])
 			for o in u["crew"]:

@@ -68561,6 +68561,18 @@ walaby, asked whether the full-game zip should be published as a GitHub release:
 
 Verified: `--fixed-fps 60` with `--host --cartable` prints `CARTABLE: PASS (3 verdicts)`; with `--cartable-break=same` (via `check.py cartable --break=cartable`) it prints `CARTABLE FAIL: C2 ... sedan and van`. Not verified: this slot's imports are incomplete (`bank_tower.glb` not imported), so `check.py` marks the run FAIL for an `ERROR: Cannot open file` line; the CARTABLE verdict lines are correct. The slot's Godot (`godot --import`) was refused to this session, so the import is owed. Stricter: SPI/Borg is now checked on data; looser: none.
 
+## Iteration 693 (2026-12-14 20:50): robots checks the seven-rung ladder it has, not the five-rung one (red `robots`)
+
+*Written by Claude in Antigravity, on Sherry.*
+
+**What changed.** `tools/robots.gd`, part 5 only. It said "android police, the top rung only": any rung below the last that put out an android failed, and the last had to put out 1 or more. Iteration 631 (2bc0f567, item 479) made the ladder seven rungs: rung 6 is the military (`androids: {share 0.5}`, so 2 of 4 are androids) and rung 7 the Stewardship, which has no truck and no crew but squads of `base:planetary_android`. So "rung 6 puts out androids (2)" was the design, and the top rung put out 0 of 4 because there is nothing to dismount. Now: a row with `androids` (the military) must put out at least one android, rung 6 or higher, every one a robot; a row with `squad` (rung 7, which must be the last) has its `npc` put on the ground and must be a robot; any other rung with an android fails as before. ChatGPT's candidate (`staging/chatgpt/red_robots.md`) tested the configuration only at rung 7; this one spawns the squad's android and reads its `robot`.
+
+**Verified.** Before: `robots` FAIL ("5 rung 6 puts out androids (2)", and the top rung 0 of 4). After: `load` PASS and `robots` PASS, with the ladder line `1:0/4 2:0/4 3:0/4 4:0/4 5:0/4 6:2/4 7:squad`. It can still fail: with the rung limit raised to 7 the military's verdict FAILS (restored), and `--break=robots` turns the rung 6 and rung 7 verdicts red too. (My checkout's import cache was stale for the new Oxgate models at first, which made `load` fail on missing files; re-imported, then both green.)
+
+**Not verified.** The squad's live behaviour (its clear-out and lock-on) is `lockdown`'s, not this check's; this reads only that rung 7's android is a robot and that no standard android comes before the military. A check that rung 7's row has a `squad` is implied (the loop skips the dismount only for one that does), not asserted separately.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
