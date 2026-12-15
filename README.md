@@ -18,9 +18,13 @@ courthouse square, a cereal works with a public street running through it, and b
 houses on streets named for the glass trade. It is being planned in the open, district by
 district, and each drawing is checked by a script before anything is built.
 
-| The first blocks in the game | Downtown, as planned |
-|---|---|
-| ![Two blocks of kit houses where Kiln Street meets Water Street](pictures/windows305/kiln_street_at_water_street.png) | ![The plan of Oxgate's downtown: its street grid, courthouse green and railroad crossings](art/map/plan_oxgate_downtown.svg) |
+![Two blocks of kit houses where Kiln Street meets Water Street](pictures/windows305/kiln_street_at_water_street.png)
+
+*The first two blocks in the game, where Kiln Street meets Water Street.*
+
+![The plan of Oxgate's downtown: its street grid, courthouse green and railroad crossings](art/map/plan_oxgate_downtown.svg)
+
+*Downtown, as planned: the street grid, the courthouse green and the railroad crossings.*
 
 Read [the town's plan](docs/towns/oxgate.md), or follow each change in the [build log](DEVLOG.md).
 
