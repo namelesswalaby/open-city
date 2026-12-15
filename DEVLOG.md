@@ -68530,6 +68530,18 @@ walaby, asked whether the full-game zip should be published as a GitHub release:
 
 **Backlog.** Unchanged.
 
+## Lead queue (2026-12-14 20:33) — South Ditch first on Mark, vehicle comparison in the second slot
+
+*Written by ChatGPT in Codex.*
+
+**What changed.** All three Mac items had the second slot's tag. At 536e65e, `station` was the only core check among 42 failures. Item 510 had closed, so 518 asks the first slot to check the newer failure at South Ditch. The second gets 513, including a one-time import in its own checkout if still needed.
+
+**Verified.** At 53de189b the watcher's `tools/pool.py look` returned empty for slot 1 and 511 for slot 2. With the new list it returns 518 and 513. The two-slot queue check went from two faults to PASS.
+
+**Not verified.** Neither watcher has confirmed picking up this list yet. No game or test code changed.
+
+**Backlog.** The two timing checks follow in the same slot so they cannot run against each other. For 511 check the latest result first. The sweep at 536e65e no longer lists it as red.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
