@@ -2894,6 +2894,8 @@ func _build_stand_in(own_color: Color) -> void:
 func set_glow(on: bool, color: Color = Color.WHITE, power: float = 2.0) -> void:
 	if _tint_mat and Look.is_glowing(_tint_mat) != on:
 		Look.glow(_tint_mat, on, color, power)
+		if figure and figure.human:
+			figure.human.glow(on, color, power)
 
 
 ## Show the weapon in hand, on every machine. A weapon file names its model:

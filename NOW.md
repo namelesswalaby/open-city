@@ -14,6 +14,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Watch a group pass the 15 m mark. Independent sweep and play verdict pending.
+
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
 
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
@@ -49,10 +51,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-
-- Mac · 554. Human figures · Codex, person rig and seat animation, near and distant meshes and checks · since 2026-12-15 17:44
-
-**554. Active assignment** (walaby, 2026-12-15, Codex exception for this item). Fix the seated pose and transitions and put human players and NPCs on the tested 19-control rig with simpler walking meshes past 15 m. Keep existing identities, wardrobe and seat ownership. Exclude robots, non-human models, personal references and population changes. Done when the game shows a seated and standing player and pedestrian, changes detail both ways and passes load and motion checks. Leave the independent sweep and play verdict open.
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 

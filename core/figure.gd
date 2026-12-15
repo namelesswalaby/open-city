@@ -50,6 +50,7 @@ extends Node3D
 ##     else:
 ##         f.free()
 
+const HumanRig := preload("res://core/human_rig.gd")
 const PersonMotion := preload("res://core/person_motion.gd")
 const Look := preload("res://core/look.gd")
 const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
@@ -57,6 +58,8 @@ const Aboard := preload("res://core/aboard.gd")      # (what carries the body: s
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
+var human: HumanRig
+var step_metres := 0.0
 var motion: PersonMotion
 var parts: Dictionary = {}       # part name -> Node3D
 var roles: Dictionary = {}       # role name -> ShaderMaterial (one per role, shared by its parts)
@@ -143,6 +146,13 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		_rest_at[str(n.name)] = n.position
 	if def.has("motion"):
 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
+	if def.has("human_rig") and not o.get("mechanical", false) and DisplayServer.get_name() != "headless":
+		human = HumanRig.new()
+		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
+			add_child(human)
+		else:
+			human.free()
+			human = null
 	var near: Dictionary = def.get("near", {})
 	for part_name in near:
 		var g := parts.get(part_name) as GeometryInstance3D
@@ -173,6 +183,7 @@ func stride(delta: float) -> void:
 	# a frame shorter than it (a 144 Hz screen) sees a whole step's move in a part of the time.
 	if step.length() / maxf(delta, 1.0 / maxf(1.0, Engine.physics_ticks_per_second)) > 30.0:
 		v = 0.0
+	step_metres = v * delta
 	speed = lerpf(speed, v, minf(1.0, delta * 10.0))
 	_phase = fmod(_phase + v * delta / float(def.get("stride", 0.75)) * PI, TAU)
 	_stroke = fmod(_stroke + v * delta / float(def.get("stride", 0.75)) * PI, TAU * 100.0)
@@ -202,7 +213,10 @@ func carrier() -> Node3D:
 func _process(delta: float) -> void:
 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return
-	animate(delta)
+	if human != null:
+		human.draw(self, delta)
+	else:
+		animate(delta)
 
 
 ## One frame of the limbs: the walk, the pose, a flinch, the aim, then the feet put on what is under

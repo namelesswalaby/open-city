@@ -1,0 +1,403 @@
+extends Skeleton3D
+## One skin on nineteen controls. Poses are in metres, local +Z forward, foot origin.
+## The previous model keeps its named attachment and gameplay nodes. Only visual
+## transforms change here. No additional network state or changes to seat ownership.
+const Geometry := preload("res://core/human_geometry.gd")
+const Kinds := preload("res://core/kinds.gd")
+const PHASES := 48
+const SIDES := ["_l", "_r"]
+var surface := MeshInstance3D.new()
+var design: Dictionary
+var style := 0
+var distant := false
+var sitting := 0.0
+var frames: Array[Transform3D] = []
+var original := {}
+var distance := 0.0
+var cutoff := 15.0
+var step_length := 0.635
+var clock := 0.0
+var lean := 0.0
+var leg := 1.0
+var train: Node3D
+var last_phase := -1
+var seat_drop := 0.82
+var seat_time := 0.35
+var seat_anchor := Vector3.ZERO
+var seat_yaw := 0.0
+var floor_body: CollisionObject3D
+var wardrobe := false
+var lifting := false
+var pose_only := false
+
+func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
+	wardrobe = not street
+	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
+	var path: String = f.mod_dir.path_join(config.folder)
+	design = Geometry.load_design(path, style, f.look)
+	if design.is_empty():
+		surface.free()
+		return false
+	name = "HumanRig"
+	cutoff = float(config.distance)
+	leg = float(design.leg)
+	lean = deg_to_rad(design.lean)
+	step_length = float(config.step) * leg
+	var settings := Kinds.sit_conf()
+	seat_drop = float(settings.get("drop", 0.82))
+	seat_time = maxf(0.12, float(settings.get("time", 0.35)))
+	scale = f.size
+	clock = (f.pick % 101) * 0.237
+	build_skin(Geometry.material(f.roles, wardrobe, fixed))
+	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		original[node] = node.layers
+		node.layers = 0
+	walk(0.0, 0.0, false)
+	apply_pose(frames)
+	return true
+
+func build_skin(material: ShaderMaterial) -> void:
+	var bind := Skin.new()
+	for key in Geometry.BONES:
+		add_bone(key)
+		bind.add_bind(get_bone_count() - 1, Transform3D.IDENTITY)
+		frames.append(Transform3D.IDENTITY)
+	surface.name = "Skin"
+	surface.mesh = design.near
+	surface.material_override = material
+	surface.skin = bind
+	surface.skeleton = NodePath("..")
+	surface.custom_aabb = AABB(Vector3(-1.1, -0.8, -1.1), Vector3(2.2, 3.4, 2.2))
+	add_child(surface)
+
+# Vehicle models put the origin at the waist. Keep their own wheel and
+# steering targets, and leave the lower half out as in the cabin models.
+func cabin(model: Node3D, roles: Dictionary, choices: Dictionary) -> bool:
+	design = Geometry.load_design(Mods.dir_of("base").path_join("models/people"), 0, choices, true)
+	if design.is_empty():
+		surface.free()
+		return false
+	name = "CabinRig"
+	for part in model.find_children("*", "MeshInstance3D", true, false):
+		if part.name != "wheel":
+			part.layers = 0
+	build_skin(Geometry.material(roles, true))
+	model.add_child(self)
+	position.y = -0.315
+	steer(model.get_node_or_null("wheel"))
+	return true
+
+func steer(wheel: Node3D) -> void:
+	var chest := turn(0, 0.105)
+	spine(Vector3.ZERO, Basis.IDENTITY, chest, chest, Basis.IDENTITY, 0)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var wrist := Vector3(s * 0.12, 0.105, 0.282)
+		if wheel:
+			var hand: Node3D = wheel.get_node_or_null("hand" + SIDES[i])
+			if hand:
+				wrist = wheel.transform * hand.position - position - Vector3(0, 0, 0.071)
+		arm(i, wrist, turn(0, -PI * 0.5), Vector3(s * 0.45, -0.88, -0.6))
+	apply_pose(frames)
+
+func _ready() -> void:
+	var node := get_parent()
+	while node != null and not node is CollisionObject3D:
+		node = node.get_parent()
+	floor_body = node as CollisionObject3D
+
+func glow(on: bool, color: Color, power: float) -> void:
+	if wardrobe:
+		var mat := surface.material_override as ShaderMaterial
+		mat.set_shader_parameter("light_color", color)
+		mat.set_shader_parameter("light_amount", power if on else 0.0)
+
+func show_original(show_body: bool) -> void:
+	if pose_only == show_body:
+		return
+	pose_only = show_body
+	surface.visible = not show_body
+	for node in original:
+		if is_instance_valid(node):
+			node.layers = original[node] if show_body else 0
+	if show_body:
+		surface.set_instance_shader_parameter("seat_plane", -5.0)
+		sitting = 0.0
+		last_phase = -1
+
+func apply_pose(values: Array) -> void:
+	for i in values.size():
+		set_bone_pose(i, values[i])
+
+func draw(f, delta: float) -> void:
+	# Detached limbs and physical ragdolls retain their original part meshes.
+	var physical: bool = f.limp or f.pulped or not f.lost.is_empty() or not f.opened.is_empty() or not f.broken.is_empty() or not f.wounds.is_empty()
+	show_original(physical)
+	if physical:
+		f.animate(delta)
+		return
+	clock += delta
+	var camera := get_viewport().get_camera_3d()
+	var gap: float = f.global_position.distance_squared_to(camera.global_position) if camera else 0.0
+	var seated: bool = f.pose == "sit"
+	var acting: bool = (f.pose != "" and not seated and f.pose != "talk") or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held)
+	if lifting:
+		position = Vector3.ZERO
+		rotation = Vector3.ZERO
+		lifting = false
+	var legacy: bool = acting or seated or not f._pose_now.is_empty()
+	if legacy:
+		f.animate(delta)
+	else:
+		f.stride(delta)
+		if f.motion != null:
+			f.motion.clear(false)
+	distance = fposmod(distance + f.step_metres / scale.y, 2.0 * step_length)
+	var moving := smoothstep(0.05, 1.0, f.speed)
+	var boundary := cutoff - 0.45 if distant else cutoff
+	var simple: bool = gap > boundary * boundary and moving > 0.99 and not acting and f.pose == "" and sitting == 0.0 and not is_instance_valid(f.held)
+	if not legacy and f.motion != null:
+		if simple:
+			f.motion._hide_phone()
+		else:
+			f.motion.draw(f, delta, false)
+	if simple != distant:
+		distant = simple
+		surface.mesh = design.far if simple else design.near
+		last_phase = -1
+	if simple:
+		# One table of transforms per design, independent of how many wear it.
+		var phase := posmod(roundi(distance * PHASES / (step_length * 2.0)), PHASES)
+		if last_phase != phase:
+			if not design.has("phases"):
+				design.phases = {}
+			if not design.phases.has(phase):
+				walk(float(phase) / PHASES, 1.0, false, false)
+				design.phases[phase] = frames.duplicate()
+			apply_pose(design.phases[phase])
+			last_phase = phase
+		return
+	if acting or global_basis.y.normalized().y < 0.75:
+		if sitting > 0:
+			surface.set_instance_shader_parameter("seat_plane", -5.0)
+		sitting = 0.0
+		copy_action(f)
+	else:
+		if seated or sitting > 0.0:
+			seat_motion(seated, delta, f.carrier())
+		else:
+			walk(distance / (2.0 * step_length), moving, gap < 900.0)
+		if f.motion != null and f.motion.applied:
+			# Keep the established attention, conversation and phone motions.
+			frames[4].basis = frames[4].basis * f.parts.head.basis
+			if f.motion.checking > 0.001:
+				copy_arms(f, true)
+			elif f.pose == "talk" or Time.get_ticks_msec() - f.motion.reply_at < 3600:
+				copy_arms(f)
+	apply_pose(frames)
+
+func pos(key: String) -> Vector3:
+	return frames[Geometry.BONES.find(key)].origin
+
+func put(key: String, p: Vector3, b: Basis) -> void:
+	frames[Geometry.BONES.find(key)] = Transform3D(b, p)
+
+func turn(y: float, pitch := 0.0, roll := 0.0) -> Basis:
+	return Basis(Vector3.UP, y) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
+
+func down(v: Vector3) -> Basis:
+	return Basis(Quaternion(Vector3.DOWN, v.normalized()))
+
+func bend(a: Vector3, b: Vector3, first: float, second: float, pole: Vector3) -> Vector3:
+	var length := maxf(0.0001, a.distance_to(b))
+	var along := (length * length + first * first - second * second) / (2.0 * length)
+	var height := sqrt(maxf(0.0, first * first - along * along))
+	var axis := (b - a) / length
+	return a + axis * along + pole.slide(axis).normalized() * height
+
+func ground(at: Vector3, sitting_now: bool) -> float:
+	var p := to_global(Vector3(at.x, 0.0, at.z))
+	var up := seat_drop + 0.12 if sitting_now else (0.29 if lifting else 0.53)
+	var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * up, p - Vector3.UP * 0.48)
+	query.collision_mask = 1
+	if is_instance_valid(floor_body):
+		query.exclude = [floor_body.get_rid()]
+		if floor_body.collision_mask:
+			query.collision_mask = floor_body.collision_mask
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and not hit.collider is RigidBody3D and not hit.collider is CharacterBody3D:
+		var h := to_local(hit.position).y
+		if absf(h) < (0.68 if sitting_now else 0.35):
+			return h
+	return (seat_drop - 0.45) / scale.y if sitting_now else 0.0
+
+func legs(root: Vector3, hip: Basis, seated := false) -> void:
+	for i in 2:
+		var side: String = SIDES[i]
+		var s := 1.0 if i == 0 else -1.0
+		var thigh := root + hip * Vector3(0.09 * s * design.hips, 0, 0)
+		var ankle := pos("shoe" + side)
+		var knee := bend(thigh, ankle, 0.42 * leg, 0.41 * leg, Vector3(s * (0.24 if seated else 0.16), 0, 1))
+		put("thigh" + side, thigh, down(knee - thigh))
+		put("shin" + side, knee, down(ankle - knee))
+
+func spine(root: Vector3, hip: Basis, waist: Basis, chest: Basis, head: Basis, breath: float) -> void:
+	var belt := root + waist * Vector3(0, 0.1, 0)
+	var ribs := belt + waist * Vector3(0, 0.18 + 0.0024 * breath, 0)
+	var neck := ribs + chest * Vector3(0, 0.27, 0)
+	var n := chest.slerp(head, 0.5)
+	put("hips", root, hip)
+	put("waist", belt, waist)
+	put("chest", ribs, chest)
+	put("neck", neck, n)
+	put("head", neck + n * Vector3(0, 0.0667, 0.024), head)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var at := ribs + chest * Vector3(s * 0.068 * design.span, 0.26, 0.005)
+		var b := chest * turn(0, 0, -0.04 * s)
+		put("collar" + SIDES[i], at, b)
+		put("upper" + SIDES[i], at + b * Vector3(s * 0.122 * design.span, -0.0036, 0.0062), b)
+
+func arm(i: int, target: Vector3, palm: Basis, pole: Vector3) -> void:
+	var side: String = SIDES[i]
+	var shoulder := pos("upper" + side)
+	var wrist := shoulder + (target - shoulder).limit_length(0.5686)
+	var elbow := bend(shoulder, wrist, 0.31, 0.26, pole)
+	put("upper" + side, shoulder, down(elbow - shoulder))
+	put("fore" + side, elbow, down(wrist - elbow))
+	put("hand" + side, wrist, palm)
+
+func walk(phase: float, moving: float, terrain: bool, individual := true) -> void:
+	var t := clock if individual else 0.31 * sin(phase * TAU)
+	var cycle := 2.0 * phase + 0.5
+	var k := floori(cycle)
+	var u := cycle - k
+	var gait := sin(cycle * PI) * moving
+	var twist := cos(cycle * PI) * moving
+	var breathe := sin(t * (1.35 + 0.074 * (style % 8)) + style * 0.61)
+	var shift := sin(t * 1.22 + style * 1.73)
+	var lateral := lerpf(shift * 0.043, -0.0247 * gait, moving)
+	var hip := turn(0.15 * twist + 0.034 * shift * (1.0 - moving), 0.014, 0.8 * lateral + 0.052 * gait)
+	var level := 0.0
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var swing := k % 2 == i
+		var travel := (-1.0 + 2.0 * smoothstep(0, 1, u)) if swing else 0.0
+		var gap := (k + travel - 2.0 * phase) * step_length
+		var lift := sin(PI * u) if swing else 0.0
+		var pitch := lift * (0.28 * sin(TAU * u) + 0.14) * moving
+		var shoe := turn(s * lerpf(0.194, 0.074, moving), pitch)
+		var height := lift * lift * (0.0983 - 0.0243 * u) * moving
+		height += maxf(0, maxf(0.1934 * sin(pitch), -0.0824 * sin(pitch)) + 0.08 * cos(pitch) - 0.08)
+		var ankle := Vector3(s * lerpf(0.145, 0.0983, moving) * design.hips, 0.08 + height, lerpf(0.034 * s, gap, moving))
+		var h := ground(ankle + shoe * Vector3(0, -0.08, 0.05), false) if terrain else 0.0
+		ankle.y += h
+		level += 0.5 * h
+		put("shoe" + SIDES[i], ankle, shoe)
+	var y := 0.8978 + 0.83 * (leg - 1.0) + 0.0022 * breathe * (1.0 - moving) - moving * 0.0543 + 0.0465 * gait * gait + level
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var v := Vector3(lateral, 0, 0) + hip * Vector3(0.09 * s * design.hips, 0, 0) - pos("shoe" + SIDES[i])
+		y = minf(y, -v.y + sqrt(maxf(0, 0.8285 * 0.8285 * leg * leg - v.x * v.x - v.z * v.z)))
+	var root := Vector3(lateral, y, 0)
+	var waist := turn(0.018 * shift * (1.0 - moving), 0.035 + 0.5 * lean + 0.032 * moving, -0.5 * lateral)
+	var chest := turn(-0.123 * twist + 0.053 * shift * (1.0 - moving), 0.056 + lean + 0.013 * breathe + 0.038 * moving, -0.8 * lateral - 0.049 * gait)
+	var head := turn(0.053 * sin(0.77 * t + style), 0.071 + 0.026 * moving + 0.028 * breathe, 0.02 * shift - 0.011 * gait)
+	spine(root, hip, waist, chest, head, breathe)
+	legs(root, hip)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var swing := (0.29 + 0.024 * (style % 4)) * s * twist + 0.019 * sin(t * 1.95 + s)
+		var spread: float = 0.0617 + design.clearance + 0.0041 * breathe + maxf(0, design.hips - design.span) * 0.17
+		var hand := pos("upper" + SIDES[i]) + Vector3(s * spread, -0.5549 * cos(swing), 0.02 + 0.5215 * sin(swing))
+		arm(i, hand, turn(s * 0.18, -0.81 * swing - 0.078, -s * 0.139), Vector3(s * 0.55, -0.42, -1))
+
+func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
+	# The game moves the standing origin to the seat top minus drop. During
+	# entry it is still moving. On exit it snaps to the nearest free spot.
+	# Blend the visible pelvis out from the old seat in the new local space.
+	if on:
+		seat_anchor = global_position + Vector3.UP * seat_drop
+		seat_yaw = global_rotation.y
+		train = carrier
+		if train:
+			seat_anchor = train.to_local(seat_anchor)
+			seat_yaw -= train.global_rotation.y
+	sitting = move_toward(sitting, 1.0 if on else 0.0, delta / seat_time)
+	var u := smoothstep(0, 1, sitting)
+	var effort := sin(u * PI)
+	# Let the actor resume control immediately. Visually turn towards the
+	# new heading only once the legs have cleared the front edge.
+	if not on and sitting > 0.0:
+		var offset := seat_anchor - global_position
+		var heading := seat_yaw
+		if is_instance_valid(train):
+			offset = train.to_global(seat_anchor) - global_position
+			heading += train.global_rotation.y
+		offset.y = 0
+		if offset.length() < 1.6:
+			global_position += offset * u
+			rotation.y = wrapf(heading - global_rotation.y, -PI, PI) * smoothstep(0.03, 0.61, sitting)
+			lifting = true
+	var floor_y := 0.0
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var foot := Vector3(s * minf(0.15 * design.hips, 0.173 / scale.x), 0, lerpf(0.034 * s, 0.385 * leg + 0.022 * s, u))
+		var ground_y := ground(foot, on)
+		floor_y += 0.5 * ground_y
+		foot.y = ground_y + 0.08
+		put("shoe" + SIDES[i], foot, turn(0.16 * s))
+	var top := floor_y + 0.45 / scale.y
+	if on:
+		top = lerpf(top, seat_drop / scale.y, smoothstep(0.7, 1.0, sitting))
+	# The wooden slats rise two centimetres above the bench's seat marker.
+	var support := minf(top + 0.02 / scale.y, floor_y + 0.61)
+	surface.set_instance_shader_parameter("seat_plane", support if u > 0.85 else -5.0)
+	var root := Vector3(0, lerpf(floor_y + 0.898 + 0.83 * (leg - 1.0), support + 0.08, u), 0.065 * effort)
+	var breath := sin(clock * 1.51 + style * 0.33)
+	var pitch := 0.043 + lean + (0.072 + 0.018 * (style % 6)) * u + 0.40 * effort + 0.012 * breath
+	var yaw := sin(clock * 0.81) * 0.09
+	var chest := turn(yaw * 0.66, pitch)
+	spine(root, Basis.IDENTITY, turn(yaw * 0.39, 0.73 * pitch), chest, turn(yaw, 0.46 * pitch), breath)
+	legs(root, Basis.IDENTITY, true)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var rest := pos("upper" + SIDES[i]) + Vector3(s * 0.075, -0.55, 0.058)
+		var lap := root + Vector3(s * (0.11 + 0.019 * (style % 4)), 0.095 + 0.013 * s, 0.326 + 0.031 * s)
+		lap.z += design.clearance
+		lap.y += 0.55 * design.clearance
+		var knee := pos("shin" + SIDES[i]) + Vector3(0.02 * s, 0.107, -0.035)
+		var hand := rest.lerp(lap.lerp(knee, effort), smoothstep(0.02, 0.76, u))
+		arm(i, hand, turn(-s * 0.41 * u, -0.16 - u, -s * (0.13 + 0.35 * u)), chest * Vector3(s * 0.8, -0.61, -1.21))
+
+func part_transform(f, key: String) -> Transform3D:
+	return global_transform.affine_inverse() * f.parts[key].global_transform
+
+func copy_arms(f, phone_only := false) -> void:
+	for i in 2:
+		if phone_only and i == 0:
+			continue
+		var side: String = SIDES[i]
+		var fore := part_transform(f, "forearm" + side)
+		var end: Vector3 = fore * f.hand()
+		var shoulder := pos("upper" + side)
+		var pole := fore.origin - shoulder
+		if phone_only:
+			end += fore.basis * Vector3.UP * 0.05
+		arm(i, end, fore.basis.orthonormalized(), pole + Vector3(0.01 if i == 0 else -0.01, 0, -0.02))
+
+func copy_action(f) -> void:
+	# Existing animation data drives the named action parts, including
+	# attachments and custom shared poses. Add the spine, palms and shoes.
+	var hip := part_transform(f, "hips")
+	var torso := part_transform(f, "torso")
+	var head := part_transform(f, "head")
+	var root := hip * Vector3(0, -0.07, 0)
+	spine(root, hip.basis.orthonormalized(), torso.basis.orthonormalized(), torso.basis.orthonormalized(), head.basis.orthonormalized(), 0)
+	copy_arms(f)
+	for side in SIDES:
+		var thigh := part_transform(f, "thigh" + side)
+		var shin := part_transform(f, "shin" + side)
+		put("thigh" + side, thigh.origin, thigh.basis.orthonormalized().scaled_local(Vector3(1, 1.0 / leg, 1)))
+		put("shin" + side, shin.origin, shin.basis.orthonormalized().scaled_local(Vector3(1, 1.0 / leg, 1)))
+		put("shoe" + side, shin * Vector3(0, -0.40, 0), shin.basis.orthonormalized())

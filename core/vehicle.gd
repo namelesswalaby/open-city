@@ -125,6 +125,7 @@ extends VehicleBody3D
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
 const Daylight := preload("res://core/daylight.gd")
+const HumanRig := preload("res://core/human_rig.gd")
 const Figure := preload("res://core/figure.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
@@ -428,6 +429,7 @@ var _wheel_part: Node3D           # the driver model's steering wheel, if it has
 var _wheel_rest := Basis()
 var _wheel_turn := 1.31           # how far it turns at full lock, in radians
 var _wheel_shown := 99.0          # the angle the wheel and arms were last put at
+var _cabin: HumanRig
 var _head_part: Node3D
 var _arms: Array = []             # one per arm the model has: see _show_driver
 var arm_spare := 9.0              # tests: the least reach an arm has had to spare, m (below 0: a hand it could not get to)
@@ -1013,6 +1015,8 @@ func _process(_delta: float) -> void:
 			var player: Node = get_tree().current_scene.players.get_node_or_null(str(_driver_for))
 			var from_seat: bool = player != null and player.get("is_local") == true and player.get("first_person") == true
 			if _head_part:
+				if _cabin and _head_part.visible == from_seat:
+					_cabin.surface.set_instance_shader_parameter("hide_head", from_seat)
 				_head_part.visible = not from_seat
 			else:
 				_driver.visible = not from_seat
@@ -1072,6 +1076,7 @@ func _process(_delta: float) -> void:
 ## driving, -1 for nobody.
 func _show_driver(who: int) -> void:
 	var colors: Dictionary = {}
+	var choices := {}
 	if who > 0:
 		# A player: the colours of that player's own body. (It may not have arrived on this
 		# machine yet: then try again next frame.)
@@ -1079,6 +1084,8 @@ func _show_driver(who: int) -> void:
 		if player == null:
 			return
 		colors = _colors_of(player)
+		if player.figure:
+			choices = player.figure.look
 	elif who == 0:
 		# Traffic: picked from a character's lists, by this vehicle's own number.
 		var npc: Dictionary = Mods.defs.get(str(_driver_def.get("looks", "")), {})
@@ -1093,6 +1100,7 @@ func _show_driver(who: int) -> void:
 		for role in fixed:
 			colors[role] = Color.from_string(str(fixed[role]), Color.GRAY)
 	_driver_for = who
+	_cabin = null
 	if is_instance_valid(_driver):
 		_driver.queue_free()
 	_driver = null
@@ -1105,7 +1113,8 @@ func _show_driver(who: int) -> void:
 	if _driver == null:
 		return
 	_driver.name = "Driver"
-	Look.convert(_driver, colors, true)       # (shared: every driver in the same colours uses the same materials)
+	var roles := Look.convert(_driver, colors, true)
+	_cabin = _cabin_body(_driver, str(_driver_def["model"]), roles, choices)
 	for mi in _driver.find_children("*", "GeometryInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 140.0        # further off than this a driver is a few dots behind glass
@@ -1138,6 +1147,20 @@ func _show_driver(who: int) -> void:
 				"upper_rest": upper.basis, "fore_rest": fore.basis,
 				"bend": fore.position - upper.position,                          # the side the elbow sticks out on
 			})
+
+
+# Custom cabin models retain their authored shape and steering parts.
+func _cabin_body(model: Node3D, path: String, roles: Dictionary, choices: Dictionary) -> HumanRig:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var base := Mods.dir_of("base")
+	if not Mods.model_path(_mod_dir, path) in [base.path_join("models/driver.glb"), base.path_join("models/driver_truck.glb")]:
+		return null
+	var rig := HumanRig.new()
+	if rig.cabin(model, roles, choices):
+		return rig
+	rig.free()
+	return null
 
 
 ## A player's own colours, for their figure in a seat.
@@ -1176,7 +1199,8 @@ func _show_riders() -> void:
 		var wheel: Node = fig.get_node_or_null("wheel")
 		if wheel:                           # a passenger has no steering wheel, nor hands on one
 			wheel.free()
-		Look.convert(fig, _colors_of(player), true)
+		var roles := Look.convert(fig, _colors_of(player), true)
+		_cabin_body(fig, model_path, roles, player.figure.look if player.figure else {})
 		for mi in fig.find_children("*", "GeometryInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 140.0
@@ -1313,6 +1337,8 @@ func _pose_driver() -> void:
 		return
 	_wheel_shown = angle
 	_wheel_part.basis = _wheel_rest * Basis(Vector3.UP, angle)
+	if _cabin:
+		_cabin.steer(_wheel_part)
 	for arm: Dictionary in _arms:
 		# Shoulder and hand are given; the two lengths are fixed; that leaves a ring the
 		# elbow can be on. Take the point of it on the side the model's elbow was.

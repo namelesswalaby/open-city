@@ -522,7 +522,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# (A kind with "own_clothes" wears its own "pieces" instead, {"hair": "hat"}: a dockhand's hard hat.)
 	var pieces_from: Variant = def.get("pieces", {}) if bool(def.get("own_clothes", false)) else data.get("pieces", {})
 	var pieces: Dictionary = pieces_from if pieces_from is Dictionary else {}
-	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall), "look": pieces}):
+	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall), "look": pieces,
+			"fixed": fixed, "mechanical": not robot.is_empty(), "street_looks": bool(def.get("street_looks", false)) and pieces.is_empty()}):
 		for child in get_children():
 			if child is MeshInstance3D:
 				child.queue_free()        # the stand-in capsule

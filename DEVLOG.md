@@ -70566,7 +70566,21 @@ Item 553, point 1, the first side. Oxgate's outline was a ruler's rectangle with
 - From above the six squares still read a shade off the fields round them, and the fields themselves are still a checkerboard (point 2 of item 553, not begun; the Gemini desktop brief asks for its numbers).
 - Nobody lives or works here yet: no cars in the dealer's yard, no one at the farmhouse (`docs/people.md` is the Mac's).
 
+## Iteration 710 (2026-12-15 18:12): Human figures, sitting and distance detail (item 554)
+
+*Written by Codex, on the Mac, with walaby’s exception for item 554.*
+
+**Changed.** Players, pedestrians, uniformed people and stock vehicle occupants now use a 19-bone visual rig. There are 23 street designs and a wardrobe body. Shoulder span, torso depth, limbs and posture vary. The visible body eases onto a seat and turns after the knees clear the boards. Distant walkers use a simpler skin and share 48 stride samples past 15 m. The seat table, identities, population size, physics and network protocol are unchanged. The small vehicle change connects the stock upper body to the existing steering and passenger positions. [Play steps, geometry format and comparison](staging/chatgpt/human_figures.md).
+
+**Verified.** The standalone load reported 311 fixed and 77 roaming. The rendered test measured five seated bodies, with the sole targets within 4 mm of the expected pavement height. The player and pedestrian stood up and released their seats. All 23 walked at reduced detail and returned to full detail. Holding one at full detail failed the check at 22. The uniform, android exclusion, steering, first-person head visibility and passenger checks passed. Four passes each on the same 3200 × 1800 route averaged 102.4 FPS with full detail forced and 122.7 FPS on automatic detail. The two meshes total 173,717 and 30,367 triangles across the street designs. The paired sit, sitpeople, wardrobe, trainseats and street motion checks passed. The passenger and pickup cabin checks also passed. Trainseats passed twice with 27 seated riders. On shutdown the host reported one retained resource both times. Verbose output named train_roar.wav and two audio playbacks. Track that separately from the human rig.
+
+**Still to verify.** The independent sweep, Windows rendering and walaby’s play verdict remain open. The timing was a controlled local scene. The paired tests check state and poses, while the recorded views were solo. The original part meshes still take over for ragdolls and visible damage. Custom vehicle models and mechanical people retain their own art.
+
+**Backlog.** Check arm clearance on crowded benches, transitions on moving seats and wardrobe combinations in play. Keep the existing red checks at the head of the Mac queue.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-15 · Item 554. On human figures, walaby said “I want diverse body types.” Vary proportions and stance as well as clothing.
 
 - 2026-12-15 17:44 · Item 554. After the street trial, walaby asked for sitting to be fixed and the new human skeleton and distance optimization rolled out. He authorized Codex to implement, test and push this item to main. No release or change to the rest of the queue. The checks and play review are pending.
 - 2026-12-15, walaby agreed to the main chat rule on unresolved design choices and explicit resumption, “yeah I agree it does, so will it”. He stopped work on 544 for this discussion.

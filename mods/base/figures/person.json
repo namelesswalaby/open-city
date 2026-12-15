@@ -2,6 +2,7 @@
   "name": "Person",
   "model": "models/person.glb",
   "stride": 0.75,
+  "human_rig": {"folder": "models/people", "count": 23, "distance": 15.0, "step": 0.635},
   "motion": { "near": 32.0, "check_phone": 23.0 },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },
   "knees": { "shin_l": -0.9, "shin_r": 0.9 },
