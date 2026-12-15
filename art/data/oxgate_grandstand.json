@@ -1,0 +1,69 @@
+{
+  "model": "oxgate_grandstand",
+  "file": "mods/base/models/oxgate_grandstand.glb",
+  "bytes": 906220,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.11,
+  "triangles": 16620,
+  "size_m": [
+    179.0,
+    11.15,
+    11.65
+  ],
+  "roles": [
+    "aluminum",
+    "brick",
+    "concrete",
+    "concrete_light",
+    "crimson",
+    "glass",
+    "lamp_cool",
+    "limestone",
+    "roof",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Oxgate University Stadium Grandstand (`oxgate_grandstand`, exact 179.00 x 11.00 m `grandstand` footprint from `tools/plan_oxgate_university.py`; height 11.20 m at press box camera deck; zero projection outside 179 x 11 m). Built in 16 repeated structural bays (11.1875 m centers) with direct campus orientation: North (-Z) faces the stadium field with 10 stepped concrete-and-aluminum seating tiers (0.60 to 5.46 m) and a cantilevered upper steel roof canopy (zero front columns, 100% unobstructed sightline to the field); South (+Z) faces Station Street with a collegiate brick arcade, 8 open 3.40 x 3.20 m concourse portals centered cleanly at bay midpoints, and a blank carved limestone `sign_panel` (18.00 x 1.00 m). Eight 2.40 m wide walkable stair aisles climb all 10 tiers, linked by under-stand access stairs and crowned by a glazed 22 m central Press Box at midfield. Station St faces +Z; collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_grandstand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 9036,
+      "roles": [
+        "concrete",
+        "brick",
+        "steel",
+        "limestone",
+        "sign_panel",
+        "aluminum",
+        "concrete_light",
+        "roof",
+        "crimson",
+        "lamp_cool",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7584,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
