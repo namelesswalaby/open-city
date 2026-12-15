@@ -69593,6 +69593,21 @@ walaby, this morning: "we decided the setting was so serious that a prison was u
 **Unverified.** The study omits the vertical exit lift and Godot physics recovery. A horizontal overlap alone cannot establish a player gets stuck. Mirrors, actual door motion, guest prediction and a drive across either road join remain unverified.
 
 **Next.** Compare the two side offsets in the game before recommending a change. Keep both end trucks, both sides and a deliberate obstruction in the test.
+## Iteration 706 (2026-12-15 07:21): arrive, what the slow tower frames are not (item 512, not mended)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** nothing in the game (version bump only). Two causes were tried and refuted; both were taken out again.
+
+**Findings** (three `arrive` runs; the towers `-1, -11` and the other four cases fail every time, with frames of 35 to 160 ms against the 45 ms limit):
+- The block work a frame names is small in the worst frames: 119 ms with `buildings 2, trees 0, lines 0, heights 4, ground 0, solid 4` (about 10 ms), 97 ms with `street things 0, buildings 0 ... solid 4`. Most frames hold no piece of 5 ms or more, so the loader's own budget (2.5 ms a step, 6 ms hurried) is not what is long.
+- Things spawns: no single spawn took 5 ms or more in a run (a temporary print beside the `slow_spawns` count printed nothing). The `things: a few 48` and `49` frames (shops, estate) are the exception: many small spawns, the 2 ms budget being checked only before each.
+- Godot's monitors in the slow frames show physics 40 to 65 ms (one step), and process 400 ms and more in the "old way" case. Slow frames often follow a `solid` piece.
+- Tried: the ground's concave shape cut into 4 strips (one `CollisionShape3D` each). The loader built all strips in the same frame (small pieces follow one another until the budget), so nothing was spread, and the same 5 cases failed (50 to 102 ms). Refuted, reverted.
+
+**Verified:** `load` passes; `arrive` still fails the same 5 cases. The 45 ms threshold and the failure control are unchanged.
+
+**Not verified / left:** whether the 40 to 65 ms physics step after a block's colliders go in is the cause. It needs a timer per physics step (the last-step monitor `tools/arrive.gd` reads is stale). Next piece: time each `physics_frame` step to the next `process_frame` in `_watch`, and try the strips again with a `solid` piece that returns `more` after each strip, so one goes in per frame.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
