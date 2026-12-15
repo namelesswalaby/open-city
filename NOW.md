@@ -50,13 +50,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 534: (red) `twocopy`, one leftover officer — Mark. Use `staging/chatgpt/red_twocopy.md` and the released ... · the files its item names · since 2026-12-15 07:18
-- Mac · item 511: (red) Verify the `cost_tour` regression against the latest sweep — Mac. Iteration 687 no longer list ... · the files its item names · since 2026-12-15 07:25
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-511. [sonnet medium] (red) **Verify the `cost_tour` regression against the latest sweep** — Mac. Iteration 687 no longer lists it among the reds. Check the recorded verdict and baseline first. If already green with a valid comparison, report the evidence and close without changes. Otherwise read `staging/chatgpt/red_cost_tour.md`, compare station 13.94 to 16.18 ms and the earlier pickup regression with STALL and LINK, and measure alone with real cost history. Done when the comparison passes, the negative control still fails and any change is recorded in the DEVLOG.
 534. [sonnet medium] (alongside) (red) **`twocopy`, one leftover officer** — Mark. Use `staging/chatgpt/red_twocopy.md` and the released claim. Trace ownership when ambient life is switched off. Separate police and displaced drivers from ambient walkers. Check the two-copy result and still catch a retained ambient walker. No blanket exclusions.
 535. [sonnet medium] (red) **`keptback_stale`, second failure** — Mark. See `staging/chatgpt/red_keptback_stale.md` and the newer released claim in `staging/claude_ag/claims.md`. The old one-file failure vanished with the spawn move. Isolate the later failure after the 118 files were refreshed. Keep stale detection and verify a deliberately bad cache still fails. Windows 336 found 11 stale Trees files at x = −96. Compare those files with `junctionsolid` live and baked results before a refresh. Keep the live 12,602-ray check.
 536. [sonnet medium] (alongside) (red) **`goreplaces`, guest in water** — Mark. See `staging/chatgpt/red_goreplaces.md` and the 23:05 claim marked left. Trace the missing guest pose through receipt and drawing. Compare all four cases and keep the position tolerance and negative control. No art changes.
