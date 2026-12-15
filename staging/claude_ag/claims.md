@@ -68,3 +68,5 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - contributing · since 2026-12-14 23:59
 - contributing · done in Iteration 703
 - check_earth · since 2026-12-15 07:12
+- check_earth · nothing to do: green on the tip (`CHECK_EARTH: PASS (26 verdicts, 5 earthworks)` at 07:14), mended by Iterations 678 and 683 (the check stops blaming a bridge and a fill's buried rim, and an earthwork beside a structure is "works"); the sweep's line was from before them.
+- finished 2026-12-15 07:15: no unclaimed red with a diagnosis is left on the sweep line (claimed and mended: weathers_grip, ways_region, trylist, sounds, shootout, robots, places, padmap, mod_docs, kerbs, firsthints, dry, contributing; lines partly; left with findings: walknet_region, station_lanes, junctionsolid, squarejoins, landsolid, tighten, lanes, homes_py, homes_selftest, homes_walk, sound_files, walkabout, together_guest, twocopy, lockdown, helland, goreplaces, keptback_stale, crowd_cap; check_earth green already). The reds the sweep has added since (busside, carfire, helimix, popin, roam, walkabout_rain) were not looked at.
