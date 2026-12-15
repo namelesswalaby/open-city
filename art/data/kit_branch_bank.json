@@ -1,0 +1,83 @@
+{
+  "model": "kit_branch_bank",
+  "file": "mods/base/models/kit_branch_bank.glb",
+  "bytes": 104880,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 1728,
+  "size_m": [
+    20.84,
+    18.24,
+    6.71
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "bronze",
+    "carpet",
+    "concrete",
+    "dark",
+    "door",
+    "glass",
+    "lamp_bank",
+    "limestone",
+    "limestone_dark",
+    "mahogany",
+    "marble",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "steel",
+    "terrazzo",
+    "vault_steel"
+  ],
+  "notes": "Midwest kit single-storey roadside branch bank (`kit_branch_bank`, exact 20.00 x 18.00 m Crossroads strip/drag footprint from `tools/plan_oxgate_crossroads.py`, parapet 6.10 m; no forecourt/drive). Indiana-limestone portico & fascia over warm red-brown brick with 4 limestone piers, blank `sign_panel` (13.60 x 1.05 m), open 2.20 x 2.45 m bronze double entrance (+Z), front walk-up ATM recess, and West side drive-up teller window (0.72 m hood at y = 3.08 m, 1.18 m clear above Borg 220). Walkable travertine banking lobby with check stand, 4-station mahogany/marble teller counter with brass dividers, visible brushed-steel vault door behind the tellers, and 2 East personal-banker desks. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branch_bank",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1128,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "carpet",
+        "brick",
+        "glass",
+        "bronze",
+        "vault_steel",
+        "limestone",
+        "door",
+        "limestone_dark",
+        "lamp_bank",
+        "sign_panel",
+        "roof",
+        "steel",
+        "mahogany",
+        "marble",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
