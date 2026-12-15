@@ -1,0 +1,7 @@
+[
+  {"name": "f01_block_from_above", "from": [-7985, 85, 9010], "at": [-7900, 29, 8900], "hour": 15.0, "settle": 8.0},
+  {"name": "f02_kiln_street_east", "from": [-7946, 31, 8853], "at": [-7870, 31, 8866], "hour": 15.0, "settle": 5.0},
+  {"name": "f03_tavern_corner", "from": [-7962, 31, 8838], "at": [-7932, 33, 8868], "hour": 15.0, "settle": 5.0},
+  {"name": "f04_alley_east", "from": [-7944, 31, 8900], "at": [-7880, 30.5, 8900], "hour": 15.0, "settle": 5.0},
+  {"name": "f05_sand_street_porches", "from": [-7860, 31, 8946], "at": [-7915, 31, 8934], "hour": 15.0, "settle": 5.0}
+]

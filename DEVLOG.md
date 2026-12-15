@@ -68319,6 +68319,45 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 
 **Backlog.** Unchanged.
 
+## Windows 302 (2026-12-14 19:13): The first block of the new Oxgate is on the map: Kiln Street, the river flats
+
+*Written by Claude, on the PC.*
+
+walaby, with six of Oxgate's districts drawn and signed off: "should we start placing some of this on the map"; told the stage lock covers it and offered one block of the flats first, "Yes, one flats block". So this one block is built under his word, as a lifting of the lock for this piece only.
+
+**What changed**
+
+- **A new block scene, `mods/base/blocks/oxgate_flats_kiln_1.tscn`**, written by a new script, `tools/make_oxgate_flats.py`: the block between First and Second Streets south of Kiln Street, as detail drawing 3 has it (`docs/towns/oxgate.md`). Twelve kit houses (shotgun houses and gable cottages, the same kind on the same lot as the drawing chooses), a corner tavern at Kiln and First, eleven garages and sheds on an alley down the middle, two empty lots. These are the first of Gemini's kit models to stand in the game.
+- **One more cell in the map**: square [-79, 89], through `tools/make_region.py` (it asks the new script for its cells, as it asks the works' and the prison's). `region.json` rebuilt: the cell is its only change. The game draws the block's four streets, pavements and lamps itself.
+- **The kit models' import records** (`mods/base/models/kit_*.glb.import`, fifteen): they were never made, because the models were built on a machine that does not run Godot. Made here by `godot --headless --import`.
+- `tools/oxgate_flats_views.json`: five views of the block for `--shots`.
+
+**What it found**
+
+- **The game's street is wider than the drawings'.** Between two blocks the game has a 14 m roadway and two 4 m pavements, 22 m from lot to lot; the six drawings were drawn at 18 m, so their lots are 82 m across where the game's are 78. This block is built to the game: eight lots of 9.75 m a row, not 10.25. The drawings want bringing to 22 m before more is built from them (the game's pavement, 4 m, is wider than the drawings' 2 m, which is to the good).
+- **Every house is the same colour.** The game does not yet paint each copy of a kit house its own siding and roof (`docs/towns/oxgate.md`, "How the house grids are built"); the models name the parts ready for it.
+- The block stands alone in open country: its streets meet no other road yet (Water Street is 100 m west of it), so no traffic reaches it, though walkers and a parked car appear.
+
+**Verified**
+
+- `python tools/make_oxgate_flats.py`: `OXGATE_FLATS: PASS` (nothing outside the lot, nothing overlapping, nothing in the alley, every house within 5 m of its lot's front). Shown to fail: with the alley's width set to 30 m, eleven outbuildings land on their houses and it prints `FAIL`.
+- The load check, on its own: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+- Pictures with a window (`--shots --views=tools/oxgate_flats_views.json`), five, looked at: the block stands on level ground (the land there is 29.1 to 29.5 m), houses, tavern, alley, the four streets with their centre lines, pavements, lamp posts, people on the pavements.
+- `tools/check_ways.py`: 2 of 52 fail, the same two with and without this change (the prison road's places, the spawn's pavement): this block adds none.
+- The six plan checks still pass (`PLAN_DOWNTOWN`, `_WORKS`, `_FLATS`, `_QUARTER`, `_UNIVERSITY`, `_CROSSROADS`).
+
+**Not verified**
+
+- **Nobody has walked it.** The shots' camera is lifted over the land, so there is no picture from eye level: whether 9.75 m lots and a 22 m street feel like a street is walaby's to judge on foot (map [M], middle-click near x -7900, z 8900).
+- Whether a guest sees the same block; whether the houses' doors open on the porch side as built (the tavern's corner door is turned to the street corner by the model's own description, not checked in the game); the night look (the kit houses have no lit glass set); `tools/check_section.py` over the south-west country section (the Mac's tool; the sweep runs the headless checks on this push).
+
+**Backlog**
+
+- Bring the six drawings' streets to the game's 22 m (lots 78 m), one drawing at a time.
+- The game paints each kit house its own siding and roof (the Mac's lane: `core/blocks/dress.gd`).
+- Oxgate's section in `tools/map_sections.json` is still the old village's squares (the Mac's file): a section for the new site.
+- The next blocks of the flats, then Water Street's link, so the block is not an island.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the machines: "we need to simplify this.  you can use the studio throughout the day and ill let you know if I need it.  we will call the PC Paul, the Studio Sherry and the M2 Mark." And: "that m2 mini is for y'all to take over"
 - 2026-12-14, walaby on who keeps the list (11:09, to "no lead that has to be woken: the session that lands a job adds the next item, and he talks to Claude on the PC"): "yeah go ahead but we need to manage our token limits better, thats what the problem is"
@@ -69199,6 +69238,7 @@ spacing and spawn pavement. No terrain, buildings, routes or spawn edited.
 - 2026-12-14, evening, **Junctions and crossings first, and kept to scale**: asked which gap to close first, "Junctions and crossings"; and while it was being drawn, "alright well remember its to scale ok, it has to have the vibe and give the feel". So the rules for who gives way, marked crossings and railroad gates are one shared file (`tools/plan_junctions.py`), applied to downtown first (5 signals, 14 all-way stops, 29 two-way stops, gates at four level crossings; a back lane that met Market Road 15 m from the tracks was cut back). The other five drawings follow one at a time. And the list of what the drawings leave out is to be worked down by what someone on the street would notice, not ticked off whole: Oxgate is a town at about half its models' size.
 - 2026-12-14, night, **Junctions and crossings in all six Oxgate drawings**: shown downtown's, "Yes, do the rest". The cereal works, the glass works and flats, the Victorian quarter, the university and the crossroads now show who gives way at every junction (197 junctions across the six drawings, 13 signals), marked crossings, and gates at every level crossing, each by the shared rules in `tools/plan_junctions.py` and checked in its own script. The table is in `docs/towns/oxgate.md`.
 - 2026-12-14, night, **Oxgate gets a police station and the services a player would notice**: asked which gap next, "Police and town services". Placed, each in its district's drawing and each with a check: the city's police station downtown on the block the game already has built (`police_station.tscn`), a block from the green; a grocery and laundromat in the flats on Bottom Road; the town's water tower in the corner of the mall's lot; a power substation at the viaduct's foot; and the town dump across the river on the plan's main drawing. Left out on purpose, by his scale test ("it has to have the vibe and give the feel"): a sewage works, a water works, the city's garage. Shown the five sites: "They feel right".
+- 2026-12-14, night, **The first of the new Oxgate goes onto the map**: "should we start placing some of this on the map"; offered one block of the flats, with the stage lock named as his to lift, "Yes, one flats block". Windows 302 is that block. The lock is lifted for this piece only.
 
 ## Questions for walaby
 
