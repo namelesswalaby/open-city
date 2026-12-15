@@ -1,9 +1,9 @@
-Written 2026-12-14 22:05 by `tools/manage.py` from `origin/main` (a196b51), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-14 22:08 by `tools/manage.py` from `origin/main` (77fced6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-14 22:05
-- **Mac idle 12 min with an item it may take** (`arrive` is red) · since 21:53 · Claudia's · fallback: said to walaby under Needs walaby · at 23:53
+ROUNDS: 3 at 2026-12-14 22:08
+- **Mac idle 15 min with an item it may take** (`arrive` is red) · since 21:53 · Claudia's · fallback: said to walaby under Needs walaby · at 23:53
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **38 reds in the Mac's lane** (more than 5: ahead, arrive, busside, carfire ...) · since Iteration 687 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -50,9 +50,8 @@ ROUNDS: 3 at 2026-12-14 22:05
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
-- **524, first result.** The updated game loaded Living Street. Walkers bumped a player-placed bench into the road, then walaby saw them sitting on it. Keep the observation with 520. No verdict on whether to change it.
-- **524. Living Street in the normal update** (2026-12-14) — Walaby asked for the two trial files on main. This supersedes 522's separate installation. Check **Open City.exe → Mod Manager → Living Street 0.1** and try [the street playtest](staging/chatgpt/living_street.md). Removing the two files under `mods/living_street/` in a later commit ends the trial for normal incremental updates. The base file stays as it was.
-- **522. Living Street, a solo playtest for 520** (2026-12-14) — ChatGPT, diagnostic copy only, high effort to check seating, weather and the guest together. Make a removable data mod in `staging/chatgpt/`. Check the archive loads, a walker can sit on a loose bench and the walker gets up in rain. Tell walaby when he can try it. Leave the base settings and the release alone.
+- **525. After work, Living Street 0.2** (2026-12-14) — ChatGPT, game data, medium. A second street playtest on the normal update. At 18:00, look for people walking together and use T with a few passers-by in clear weather and rain. Check the conditions and companions curve, leave population limits alone, and compare with lunchtime. No new mechanic.
+- **522 and 524. Living Street** (2026-12-14) — [Street playtest](staging/chatgpt/living_street.md). The regular launcher update delivered the seating settings. Walkers bumped a player-placed bench into the road. Walaby saw them sit there and confirmed they got up when asked to try rain. Where they went next and what the traffic did are open.
 - **520. A question for street playtests** (walaby, 2026-12-14, "I want it to feel like the world goes on without you"). Watch what is already happening. Change one thing. What can you see or hear that tells you the game noticed your choice? Leave and come back. What has moved on, and what still bears the mark of what you did? Apply this to ordinary play, building things and causing mayhem in the same world. See the design review in the DEVLOG. No new feature queued.
 - **First, before Friday: one real join from a second machine** (the review of 2026-12-13, finding 3: the only real two-machine session lost all sound and ran at 13 fps, and it has not been tried again). From the pinned zip (PC item 501): five minutes alone on the guest machine, then join, then [Esc], options, Copy lag report on both machines. Claude writes the one-page card (item 502).
 
@@ -63,12 +62,12 @@ ROUNDS: 3 at 2026-12-14 22:05
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3914 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7419 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 3917 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7422 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 12 min** · idle since 21:52 (its last session ended)
+- **Mac**: **idle 15 min** · idle since 21:52 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `arrive` is red — Mac. Measure alone. Compare the worst fr · [sonnet medium] (red) Verify the `cost_tour` regression against the latest sweep
 
@@ -100,7 +99,7 @@ ROUNDS: 3 at 2026-12-14 22:05
 - The sweep: `roam` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^ROAM: PASS, 1 wanted; ROAM: FAIL (1)
 - The sweep: `walkabout` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (2)
 - The sweep: `walkabout_rain` went red at Iteration 687 (536e65e), failing twice; it last passed at cee3902, so the cause is in cee3902..536e65e. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `cartable` 3 days, `contributing` 3 days, `robots` 3 days, `tighten` 3 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `dry` 11 h, `homes_py` 11 h, `homes_selftest` 11 h, `homes_walk` 11 h, `keptback_stale` 11 h, `mod_docs` 11 h, `sounds` 11 h, `trylist` 11 h, `walknet_region` 11 h, `station` 7 h, `busside` 1 h, `carfire` 1 h, `helimix` 1 h, `popin` 1 h, `roam` 1 h, `walkabout` 1 h, `walkabout_rain` 1 h
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 4 days, `crowd_cap` 4 days, `helland` 4 days, `junctionsolid` 4 days, `kerbs` 4 days, `landsolid` 4 days, `lanes` 4 days, `lines` 4 days, `squarejoins` 4 days, `station_lanes` 4 days, `twocopy` 4 days, `ways_region` 4 days, `goreplaces` 3 days, `ahead` 3 days, `check_earth` 3 days, `sound_files` 3 days, `cartable` 3 days, `contributing` 3 days, `robots` 3 days, `tighten` 3 days, `lockdown` 2 days, `shootout` 2 days, `firsthints` 2 days, `padmap` 2 days, `places` 2 days, `dry` 11 h, `homes_py` 11 h, `homes_selftest` 11 h, `homes_walk` 11 h, `keptback_stale` 11 h, `mod_docs` 11 h, `sounds` 11 h, `trylist` 11 h, `walknet_region` 11 h, `station` 7 h, `busside` 2 h, `carfire` 2 h, `helimix` 2 h, `popin` 2 h, `roam` 2 h, `walkabout` 2 h, `walkabout_rain` 2 h
 
 ## In hand
 
@@ -161,23 +160,23 @@ ROUNDS: 3 at 2026-12-14 22:05
 
 - Weekly, all models: about 43.0% used (last reading 2026-12-14 21:52); today's share 11.8% (6.0 days to the reset, 0% kept back), spent 13.4% ($8.86); rate 1.112% a dollar, measured from 21 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 16.8% (6.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 43.0% of the week spent at 28.0% of it gone; at this pace the week ends at 77%.
-- Pace, Fable: 0.0% of the week spent at 28.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 43.0% of the week spent at 28.1% of it gone; at this pace the week ends at 77%.
+- Pace, Fable: 0.0% of the week spent at 28.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 5.96, "last_reading": "2026-12-14 21:52", "rate": 1.1123, "share": 11.82, "source": "measured from 21 readings", "spent": 13.41, "start_week": 29.59, "usd_today": 8.86, "week": 43.0}, "day": "2026-12-14", "fable": {"days": 5.96, "last_reading": "", "rate": 0.25, "share": 16.79, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:04)
+## Process (today since 00:00, measured to the newest commit, 22:07)
 
-- **Mac**: 141 min idle with an item it may take in the queue, of 1325 min watched (longest 103 min, from 09:09); 1015 min idle in all
+- **Mac**: 144 min idle with an item it may take in the queue, of 1328 min watched (longest 103 min, from 09:09); 1018 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 32 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 627 min unclaimed, **628 min of them next for a free slot**
+- PC 501. The pinned build for Friday (slot 1): queued 11:36, still waiting, 631 min unclaimed, **631 min of them next for a free slot**
 - Mac 511. `cost_tour` is red (slot 2): queued 15:40, taken 20:33, 292 min unclaimed, **290 min of them next for a free slot**
 - Mac 492. Lead notification when a job lands (slot 1): queued 08:10, taken 10:50, 159 min unclaimed, **103 min of them next for a free slot**
 - Mac 505. The next red, from ChatGPT's diagnoses (slot 2): queued 12:52, taken 13:58, 66 min unclaimed, **39 min of them next for a free slot**
-- Mac 512. `arrive` is red (slot 1): queued 15:40, still waiting, 383 min unclaimed, **12 min of them next for a free slot**
+- Mac 512. `arrive` is red (slot 1): queued 15:40, still waiting, 386 min unclaimed, **15 min of them next for a free slot**
 
 Sessions that ended without a landed entry (20 of 20 builder and architect sessions on the Mac):
 
