@@ -1,8 +1,8 @@
-Written 2026-12-15 07:30 by `tools/manage.py` from `origin/main` (35b0df1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 07:34 by `tools/manage.py` from `origin/main` (dd8fd1e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-15 07:30
+ROUNDS: 2 at 2026-12-15 07:34
 - **2 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, boatdam, contributing ...) · since Windows 334 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
@@ -63,14 +63,14 @@ ROUNDS: 2 at 2026-12-15 07:30
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) `keptback_stale`, second failure — Mark. See `staging/chatgpt/red_keptbac · since 07:28
+- **Mac** · Bea · (red) `keptback_stale`, second failure — Mark. See `staging/chatgpt/red_keptback_stale.md` and the ... · since 07:28
 - **Mac 2** · Bea · (red) `goreplaces`, guest in water — Mark. See `staging/chatgpt/red_goreplaces.md` and the 23:05 ... · since 07:27 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4479 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7984 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 4483 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 7988 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in a session (builder) since 07:28
+- **Mac**: busy · in hand: (red) `keptback_stale`, second failure — Mark. See ...
 
 **Next for the Mac:** [sonnet medium] (red) `keptback_stale`, second failure — Mark. See `staging/chat · [sonnet medium] (alongside) (red) `goreplaces`, guest in water — Mark. See `stag · [sonnet medium] (red) `ahead`, one slow loading step — Mark. Use `staging/chatgp · [sonnet medium] (alongside) (red) `together_guest`, losing a walking companion —
 
@@ -92,7 +92,7 @@ ROUNDS: 2 at 2026-12-15 07:30
 
 - **OVERDUE** waits on Claudia since 2026-12-14 19:13 (12 h): Claude on the PC · The first block of the new Oxgate is on the map (Windows 302: square [-79, 89], `oxgate_flats_kiln_1`, built from Gemini's kit houses under ...
 - **OVERDUE** waits on Claudia since 2026-12-15 00:06 (7 h): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
-- waits on Claudia since 2026-12-15 06:40 (47 min): Claude on the PC · For Mark: `padplay` and `howto` are red from the person card's tap (9795c6f1); `trains` and `boatdam` pass on the PC (Windows 335). ...
+- waits on Claudia since 2026-12-15 06:40 (51 min): Claude on the PC · For Mark: `padplay` and `howto` are red from the person card's tap (9795c6f1); `trains` and `boatdam` pass on the PC (Windows 335). ...
 - Queue warning: high effort with no reason given: 0 line(s)
 
 ## Needs attention
@@ -106,9 +106,12 @@ ROUNDS: 2 at 2026-12-15 07:30
 ## In hand
 
 - Mac 2 · item 536: (red) `goreplaces`, guest in water — Mark. See `staging/chat · since 07:27
+- Mac · item 535: (red) `keptback_stale`, second failure — Mark. See `staging/ · since 07:28
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 07:31 · Windows 342 (2026-12-15 07:31): `landsolid` no longer reads a handrail as a floor · the PC (builder, the sweep covers it)
+- 07:28 · Windows 341 (2026-12-15 07:28): `landsolid` no longer measures a station's far model as it · the PC (builder, the sweep covers it)
 - 07:26 · Iteration 706 (2026-12-15 07:27): twocopy, the leftover officer is the police station's ga · the Mac (builder)
 - 07:25 · Windows 340 (2026-12-15 07:25): The robot works' south car park stands on graded ground (i · the PC (builder)
 - 07:21 · Iteration 706 (2026-12-15 07:21): arrive, what the slow tower frames are not (item 512, no · the Mac (builder, the sweep covers it)
@@ -204,21 +207,21 @@ ROUNDS: 2 at 2026-12-15 07:30
 
 - Weekly, all models: about 46.0% used (last reading 2026-12-15 07:26); today's share 11.5% (5.0 days to the reset, 0% kept back), spent 3.0% ($1.27); rate 1.689% a dollar, measured from 27 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 20.2% (5.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 46.0% of the week spent at 33.6% of it gone; at this pace the week ends at 79%.
-- Pace, Fable: 0.0% of the week spent at 33.6% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 46.0% of the week spent at 33.7% of it gone; at this pace the week ends at 79%.
+- Pace, Fable: 0.0% of the week spent at 33.7% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 07:26", "rate": 1.6886, "share": 11.5, "source": "measured from 27 readings", "spent": 3.0, "start_week": 29.37, "usd_today": 1.27, "week": 46.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 07:27)
+## Process (today since 00:00, measured to the newest commit, 07:31)
 
-- **Mac**: 429 min idle with an item it may take in the queue, of 448 min watched (longest 402 min, from 00:00); 429 min idle in all
+- **Mac**: 430 min idle with an item it may take in the queue, of 452 min watched (longest 402 min, from 00:00); 430 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 23 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
 - Mac 512. `arrive` is red (slot 1): queued 23:56, taken 06:59, 422 min unclaimed, **419 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 451 min unclaimed, **397 min of them next for a free slot**
-- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 28 min unclaimed, **28 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 454 min unclaimed, **397 min of them next for a free slot**
+- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 32 min unclaimed, **32 min of them next for a free slot**
 
 Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
 
@@ -229,7 +232,7 @@ Sessions that ended without a landed entry (3 of 3 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $1.27 over 5 landed Iteration entries: $0.25 each, of which builders and architects $0.19 each
-- The PC: $0.00 over 16 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 18 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
