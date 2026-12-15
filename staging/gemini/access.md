@@ -235,6 +235,11 @@ All 37 new Oxgate models were preserved untouched in this pass. Built-GLB probin
 - **West Hotel Drop-Off Porte-Cochère (`x = -33.55, z = +20..-20`, Borg 220)**:
   - `7.12 m` solid / `7.05 m` mirror-height clear width (`+2.02..+2.30 m`/side beyond mirrors at `0.00` & `±0.10 m`), `4.52 m` solid & visual overhead. Parked at `z = 0.0`: `body_hits = 0`, **BOTH `exit_L` and `exit_R` = OK at `0.00 m`, `-0.10 m`, and `+0.10 m`**, `walk_past_solid = 5.01 m`. **PASS**.
 
+### `oxgate_county_home_flats` (`70.0 × 40.0 m` H-plan; projections `W +0.40 m` eaves, `E/S +1.35 m` 2F/3F cut-in balconies, `N +1.95 m` exterior fire stairs)
+- **Pedestrian routes (`0.70 × 1.80 m` player)**:
+  - **South (`+Z`) 6 porch steps -> deep front porch -> kept front oak door `(0.0, +11.0)` -> Common Room & 40-box Mailboxes -> Rear oak door `(0.0, -11.0)` -> 6 rear yard steps -> car park yard**: Front door `2.40 m` wide × `2.80 m` tall; tightest at rear door **`2.20 m` solid / `1.96 m` visual wide × `2.60 m` tall**; **`max_riser = 0.18 m`** across all 6 front & 6 rear limestone steps; `block_fwd = None`, `block_ret = None`. **PASS**.
+  - Upper storeys (`2F/3F`) & flanking apartment wings (`~40 flats`) are cleanly closed shells; exterior galvanized fire stairs stand at both wings' North (`-Z`) ends (`x = ±27.0, z = -20.0..-21.95`).
+
 ---
 
-Next unfinished item: **`art/oxgate_county_home_flats.py`** (item 552, 1890s converted county poor-farm brick H-plan apartments).
+Next unfinished item: **None — all 15 December late-morning models (`oxgate_mall`, `oxgate_center_tower`, `oxgate_county_home_flats`) and Item 532 access checks are complete.**

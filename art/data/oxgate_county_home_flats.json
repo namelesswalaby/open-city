@@ -1,0 +1,89 @@
+{
+  "model": "oxgate_county_home_flats",
+  "file": "mods/base/models/oxgate_county_home_flats.glb",
+  "bytes": 648820,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.1,
+  "triangles": 11724,
+  "size_m": [
+    71.75,
+    43.3,
+    23.25
+  ],
+  "roles": [
+    "balcony_deck",
+    "brass",
+    "brick_dark",
+    "brick_old",
+    "copper_patina",
+    "door",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "limestone_dark",
+    "plaster",
+    "rug_crimson",
+    "sash_green",
+    "sign_panel",
+    "slate_roof",
+    "sofa_blue",
+    "steel_dark",
+    "steel_galv",
+    "trim_cream",
+    "wood_dark",
+    "wood_oak"
+  ],
+  "notes": "Oxgate County Home Flats (`oxgate_county_home_flats`, item 552; converted 1890s brick county poor farm H-plan apartment home, 70.00 x 40.00 m walls, three storeys + raised 1.08 m rusticated limestone basement + central cupola at 22.60 m; zero on ground at middle, front to +Z). West Wing (-35..-19) preserves its historic 1890s red-brick facades; East Wing (+19..+35) shows adaptive reuse with 8 modern steel-railed apartment balconies cut into 2F & 3F; modern galvanized-steel exterior fire stairs bolt cleanly onto both wings' North (-Z) ends (x = +/-27.0, z = -20.0..-22.0). Central bar (-19..+19, z = -11..+11) frames a deep 4.60 m timber front porch (+Z, blank 6.80 x 0.72 m `sign_panel`) and open North courtyard facing the former farm yard/car park. Broad 6-step (0.18 m risers) limestone stairs on both front and rear lead through the kept original oak double doors (2.40 x 2.80 m front, 2.20 x 2.60 m rear) into a walkable Central Common Room & 40-box brass Mailbox Hall with resident lounge, hearth fireplace, reading tables, and kitchenette; upper storeys & apartment wings (~40 flats) are cleanly closed shells. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_county_home_flats",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 10656,
+      "roles": [
+        "limestone",
+        "limestone_dark",
+        "brick_old",
+        "trim_cream",
+        "slate_roof",
+        "glass",
+        "sash_green",
+        "steel_galv",
+        "steel_dark",
+        "balcony_deck",
+        "door",
+        "plaster",
+        "sign_panel",
+        "copper_patina",
+        "wood_oak",
+        "rug_crimson",
+        "wood_dark",
+        "brass",
+        "brick_dark",
+        "sofa_blue",
+        "lamp_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1068,
+      "roles": [
+        "brick_old"
+      ]
+    }
+  ]
+}
