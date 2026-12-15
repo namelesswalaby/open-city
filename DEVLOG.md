@@ -69325,6 +69325,30 @@ Item 540, a red in the PC's map lane (`staging/chatgpt/red_station_lanes.md`, `r
 
 - Nobody has walked down it or ridden the train to it in the game; a guest's view was not looked at.
 
+## Windows 331 (2026-12-15 00:22): The MRMC office's car park pulled 1 m in from the square's west edge
+
+*Written by Claude, on the PC.*
+
+Item 541, a red in the PC's map lane (`staging/chatgpt/red_squarejoins.md`): `squarejoins` failed at the seam between `mrmc_h2` and `mrmc_i2`, a step of 0.18 m at (-6650.0, 144.6), the car park in `mrmc_i2` (17.69) against the next square's ground (17.50).
+
+**What changed**
+
+- `tools/make_mrmc.py`, `STANDS["O"]`: the office square's car park at x -29, not -30, with a comment saying why. The car park is 90 by 40 m, turned along z, so at -30 its west edge lay exactly on the square's edge; at -29 it stops 1 m short. The works has one office square, so this moves one car park. Its east edge comes to x -9; the office starts at about x 0.7, so 9.7 m is left between them.
+- `mods/base/blocks/mrmc_i2.tscn`, written again by the script: the one transform. The other 37 scenes came out unchanged.
+
+**Verified**
+
+- `squarejoins`: PASS (before: FAIL (1), the step above).
+- `landsolid`, run before and after the move, both with no other copy of the game running: the same both times, `FAIL (9 places, 700 m2 not solid, over 957 squares)`, the same count block by block; none in `mrmc_i2`. The move adds no fault, and mends none of the nine (item 543 is those).
+- `python tools/make_mrmc.py`: `MRMC: PASS (38 squares)`.
+- Two pictures, looked at: [the car park from above](pictures/windows331/car_park_from_above.png); [its west edge](pictures/windows331/car_park_west_edge.png).
+
+**What the pictures show is missing.** There is no pavement at this seam to look from: the square to the west is the vaulted shed's lawn, so the low picture is from the grass by the lamp. The car park's edge meets the grass with a thin lip and its own shadow, and no kerb. Nothing stands proud at the seam now.
+
+**Not verified**
+
+- The load check was not rerun for this change: it moves one piece in a works square far from the start. Nobody has driven into the car park.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.

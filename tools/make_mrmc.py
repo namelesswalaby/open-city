@@ -79,7 +79,9 @@ STANDS = {
     "S": [("shed_saw", 0, 0.0, 35.0)],
     "A": [("assembly", 0, 0.0, 35.0)],
     "V": [("shed_vault", 0, 0.0, 35.0)],
-    "O": [("office", 90, 15.0, -4.0), ("car_park", 90, -30.0, 0.0)],
+    # The car park at x -29, not -30 (item 541): at -30 its 40 m width reached the square's west edge and
+    # stood 0.18 m over the next square's ground at the seam (squarejoins).
+    "O": [("office", 90, 15.0, -4.0), ("car_park", 90, -29.0, 0.0)],
     "G": [("yard", 0, 0.0, 0.0), ("hut", 90, 41.0, 12.0), ("barrier", -90, 41.0, -5.5), ("sign", 90, 40.0, 26.0)],
     "W": [("showroom", 90, 20.0, 0.0), ("robot", 90, 11.0, 11.0, 0.8), ("robot", 90, 10.0, 0.0, 0.8), ("robot", 90, 11.0, -11.0, 0.8),
           ("van", 0, 34.0, -14.0)],
