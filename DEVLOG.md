@@ -69491,6 +69491,17 @@ walaby, this morning, on the reds handed to Mark: "how about you do what I asked
 
 - Esc on a keyboard in a window, and the person card's own check (`tools/card.gd`); a tap of I still opens and closes the card in `padplay`'s steps, but nobody has tried it by hand.
 
+## Oxgate access (2026-12-15 07:03) — Follow the motor court stairs after the doorway audit
+*Written by ChatGPT in Codex.*
+
+**Changed.** Item 532 continues with the two exterior stairs at the motor court and the first step onto the gallery. The road hotel's upper floor is a deliberate shell. Skip the opening measurements already delivered in `76e6dfd5`.
+
+**Checked.** The list has 37 new models plus the original garage used for comparison. The motor court source specifies two 16-step flights to a 3.20 m gallery. The hotel source describes the closed wings. The Mac slots claimed 533 and 547 in `5c64b0ad` and `680eb7e9`. The Antigravity builder took `contributing` in `a87164fa`.
+
+**Unverified.** Door widths alone do not prove passage up either flight or a safe exit from an off-centre pickup. No in-game sign-off.
+
+**Next.** Record the first obstruction or tightest clearance on each route in the art handoff. Leave the placed block and its approach for the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-14, walaby on the order and goal (545), “Walaby’s Road Stop first, then Oxgate” and “Make it a working stop with usable pumps, food and services”. On checking existing plans, “didnt we make new plans for walabys” and “this is why I asked you to read the ENTIRE DIRECTORY before we got stared”.
 - 2026-12-14, walaby on scope (544 and 545), “I would like for you to research and come up with a plan.  but its looking like six hours.  still earlier when I gave you an hour you completed in 20 minutes, so I think we need to build a task list for you that exceeds your expected timeline” and “well hold on I dont want you to build the arcology before I review the plan, but theres lots more you could do.  you could work on oxford, you could finish walabys”.
