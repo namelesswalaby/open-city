@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_drive_in.glb" id="oxgate_drive_in"]
+
+[node name="oxgate_edge_e5" type="Node3D"]
+script = ExtResource("block")
+title = "The drive-in, Oxgate's east edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Ramps0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -20.0)
+script = ExtResource("paint")
+size = Vector2(31.0, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 0, -12.0)
+script = ExtResource("paint")
+size = Vector2(68.5, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 0, -4.0)
+script = ExtResource("paint")
+size = Vector2(68.5, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0, 0, 4.0)
+script = ExtResource("paint")
+size = Vector2(67.0, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, 12.0)
+script = ExtResource("paint")
+size = Vector2(62.0, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(56.0, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, 28.0)
+script = ExtResource("paint")
+size = Vector2(47.5, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, 36.0)
+script = ExtResource("paint")
+size = Vector2(35.5, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Ramps8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 44.0)
+script = ExtResource("paint")
+size = Vector2(13.0, 8.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Gate" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 0, 44.0)
+script = ExtResource("paint")
+size = Vector2(11.0, 12.0)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="DriveIn" parent="Buildings" instance=ExtResource("oxgate_drive_in")]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, 0.0, 0, -4.0)
+metadata/pad = "drivein"
+metadata/height = 1.0
+metadata/walk_in = true
+metadata/far_color = "#8f8a7a"

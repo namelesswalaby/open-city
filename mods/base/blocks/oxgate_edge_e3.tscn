@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame.glb" id="kit_house_frame"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+
+[node name="oxgate_edge_e3" type="Node3D"]
+script = ExtResource("block")
+title = "A cul-de-sac half built, Oxgate's east edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [-42, -46, 0, -36], "gap": 8.0, "seed": 23, "height": [4, 6], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [-40, 36, -4, 46], "gap": 8.0, "seed": 24, "height": [4, 6], "clear": []}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Stub" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(55.0, 7.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="BulbWide" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(18.0, 11.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="BulbDeep" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(11.0, 18.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DriveNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0, -9.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 11.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DriveSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 10.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 13.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DriveFrame" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 0, 6.0)
+script = ExtResource("paint")
+size = Vector2(3.0, 3.5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="RanchNorth" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -20.0, 0, -24.0)
+metadata/pad = "ranchnorth"
+metadata/height = 6.3
+metadata/walk_in = true
+
+[node name="RanchSouth" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+transform = Transform3D(-0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, -0.99027, -14.0, 0, 25.0)
+metadata/pad = "ranchsouth"
+metadata/height = 6.3
+metadata/walk_in = true
+
+[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame")]
+transform = Transform3D(0.10453, 0, -0.99452, 0, 1, 0, 0.99452, 0, 0.10453, 34.0, 0, 2.0)
+metadata/pad = "frame"
+metadata/height = 5.7
+metadata/walk_in = true

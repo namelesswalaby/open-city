@@ -7,5 +7,5 @@
 script = ExtResource("block")
 title = "The woodlot, Oxgate's north edge"
 ground_color = Color(0.29, 0.36, 0.23, 1)
-more = {"roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 95, "area": [-48, -48, 48, 48], "gap": 3.6, "seed": 5, "height": [8, 13], "clear": [[-48, -48, 34], [48, -18, 22], [-10, 48, 15]]}]}
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 95, "area": [-48, -48, 48, 48], "gap": 3.6, "seed": 5, "height": [8, 13], "clear": [[-48, -48, 34], [48, -18, 22], [-10, 48, 15]]}]}
 metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."

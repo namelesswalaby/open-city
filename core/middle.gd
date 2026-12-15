@@ -236,6 +236,8 @@ static func _add_ground(city: Node, k: Vector2i, data, v: PackedVector3Array, n:
 	var land := Color.from_string(str(block.get("ground_color", city.map.get("lot_color", "#77736b"))), Color.GRAY)
 	if not city.cells.has(k):
 		land = city.land_color(k, Color.from_string(str(city.country.get("ground_color", city.map.get("lot_color", "#77736b"))), Color.GRAY))
+	elif block.get("land_ground", false):
+		land = city.land_color(k, land)          # (a block standing in its field: core/square.gd, _ground_look)
 	var sand := Color.from_string(str(city.map.get("sand_color", "#b9ad86")), Color.KHAKI)
 	var wet: float = city.water_of(k)
 	var first := v.size()

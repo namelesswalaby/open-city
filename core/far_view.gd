@@ -216,6 +216,8 @@ static func _land_arrays(city: Node3D, k: Vector2i) -> Array:
 	var x0 := k.x * size - size * 0.5
 	var z0 := k.y * size - size * 0.5
 	var lot := Color.from_string(str(block.get("ground_color", map.get("lot_color", "#77736b"))), Color.GRAY)
+	if block.get("land_ground", false):
+		lot = city.land_color(k, lot)            # (a block standing in its field: core/square.gd, _ground_look)
 	var road := Color.from_string(str(map.get("road_color", "#3a3a3d")), Color.DIM_GRAY)
 	var sand := Color.from_string(str(map.get("sand_color", "#b9ad86")), Color.KHAKI)
 	var streets: Array = []

@@ -1626,7 +1626,10 @@ func _ground_material_of(look: Dictionary) -> ShaderMaterial:
 func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	var m := {}
 	var lot: String = block.get("ground_color", map.get("lot_color", "#77736b"))
-	m["lot"] = (land_color(k, _rgb(lot)) if is_open_country(k) else _rgb(lot))      # (open country: its land's own colour, if it has one)
+	# Open country: its land's own colour, if it has one. So does a block that says "land_ground": true (the
+	# PC's Windows 380: a square at a town's edge, a yard or a house stood in the field that was there, so it
+	# does not show as a square of another green); its ground_color is for where the country has no land by rule.
+	m["lot"] = (land_color(k, _rgb(lot)) if is_open_country(k) or block.get("land_ground", false) else _rgb(lot))
 	m["verge"] = (_rgb(block.get("verge_color", map.get("verge_color", "#5f6e48"))))
 	m["asphalt"] = (_rgb(map.get("road_color", "#3a3a3d")))
 	m["pavement"] = (_rgb(map.get("pavement_color", "#8d8d88")))

@@ -8,7 +8,7 @@
 script = ExtResource("block")
 title = "Self storage, Oxgate's north edge"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "scatter": []}
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
 metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]

@@ -70578,6 +70578,44 @@ Item 553, point 1, the first side. Oxgate's outline was a ruler's rectangle with
 
 **Backlog.** Check arm clearance on crowded benches, transitions on moving seats and wardrobe combinations in play. Keep the existing red checks at the head of the Mac queue.
 
+## Windows 380 (2026-12-15 18:26): Oxgate's east edge: woods, a cul-de-sac half built, a diner and the drive-in on the road out, a trailer court; and an edge square takes its field's colour
+
+*Written by Claude, on the PC.*
+
+Item 553, point 1, the second side (walaby: "Yes, east side"). The design is Gemini's (`staging/gemini/oxgate_edge.md`). The south and west sides are as they were.
+
+**What changed**
+
+- `tools/make_oxgate_edge.py` writes seven more scenes, `oxgate_edge_e1` to `e7`, east of Seventeenth Street, north to south:
+  - `e1` (-59, 76), `e2` (-59, 77): the north side's woodlot goes on behind the clinic, its east side cut ragged.
+  - `e3` (-59, 78): a cul-de-sac off Seventeenth Street: an asphalt stub and its bulb, two ranch houses turned 15 and 8 degrees off it, a third house in frame at its end, the other lots empty.
+  - `e4` (-59, 79): the corner of Seventeenth and the road out: the diner on a gravel lot, a bungalow beside it with its drive.
+  - `e5` (-58, 79): the drive-in, a square farther out, turned 38 degrees (the drawing's 32 puts its ticket gate over the road's edge), its screen's back to the north-east, its gate by the road, its field of ramps a stair of nine gravel rows opening from the screen.
+  - (-59, 80) is left a hayfield, as drawn.
+  - `e6` (-59, 81), `e7` (-59, 82): a trailer court: eleven single-wides round a gravel loop that runs through both squares, a way in from Seventeenth Street, no two homes at one angle (14 degrees one way to 18 the other, three end-on to the street), poplars at both ends.
+  - (-59, 83) and (-59, 84) are left field.
+- **An edge square takes its field's colour.** Windows 379's squares showed from above as squares of another green. A block that says `"land_ground": true` now has its square's own land colour, as open country does; all thirteen edge squares say it, the north side's too. Three lines in the Mac's files, because the look is drawn in three places: `core/square.gd` (near), `core/middle.gd` (middle distance), `core/far_view.gd` (far). No block that does not say it is changed. The map view (`core/map_view.gd`) is not changed: there an edge square is still its own colour.
+- `"paint_reach": 50` on the edge squares, so the court's loop joins across its two squares (the first picture had a gap in it).
+- The drive-in is one model, so its box is its whole field: its stand-in from far away is a low slab of gravel colour (`height` 1, `far_color`), not a block as tall as its screen. So its screen is not seen from far off.
+- The check's new rules: no building on a road or drive painted in its square; a two-lane road's side is kept clear to 9 m from its middle line; each side of town judged along its own line.
+- `tools/make_region.py` unchanged since Windows 379; `region.json`: `cells` 238 to 245, and `districts`.
+
+**Verified**
+
+- `OXGATE_EDGE: PASS (13 squares)`: north 3 of 6 squares built, east 4 of 9. It failed honestly twice on the way (the frame's drive under the frame; the drive-in's box over its own gate and a row of trees). Broken once on purpose (a home moved onto the loop): `overlapping [('HomeD', 'LoopWest')]`, `FAIL`; put back, `PASS`.
+- The load check after the three core lines: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after `--import` (six models new to this PC).
+- `python tools/check_section.py oxgate --quick`: `PASS (4 owed)`, as before.
+- Pictures (`pictures/windows380/`), looked at: the east side from above, the north side again (the squares of Windows 379 no longer show: the yards and the farmhouse stand in their fields), the cul-de-sac, the road out and the court each from above, the cul-de-sac from Seventeenth Street, the drive-in's gate, Oxgate from far off (no fault in the far ground). Also looked at and not kept, a car having hit the camera: the diner from the road, the court's way in.
+
+**Not verified**
+
+- **The section check does not reach these squares.** `tools/map_sections.json` gives Oxgate rows 59 to 78 only: the road out, the drive-in and the court (rows 79 to 82), and the Crossroads from Main Street south, are counted as open country. The file is the Mac's: asked in `NOW.md`.
+- In a window by walaby; a guest; the doors (none walked); driving under the drive-in's canopy or round the court's loop; the cost of the trees and nineteen more models (not measured).
+- The middle distance's line (`core/middle.gd`) was not seen on its own: the far and near pictures are right, and nothing between them looked wrong from 160 m up.
+- The eleven homes are one colour. The model has paint roles for three palettes; nothing here sets them yet.
+- The court's loop is a ruled rectangle of gravel; only the homes are turned. The drive-in's fan is a stair, not curves, and has no speaker posts beyond the model's inner row. No signs: the diner, the marquee and the screen's back are blank (the names are walaby's to pick: `staging/gemini_desktop/reply_names.md`).
+- Nobody lives here yet: no cars at the homes, no one at the diner, no film (`docs/people.md` is the Mac's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
