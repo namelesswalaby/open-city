@@ -1,0 +1,57 @@
+{
+  "model": "kit_yard_light",
+  "file": "mods/base/models/kit_yard_light.glb",
+  "bytes": 15000,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.95,
+  "triangles": 200,
+  "size_m": [
+    0.48,
+    1.43,
+    8.4
+  ],
+  "roles": [
+    "aluminum",
+    "lamp_warm",
+    "steel_dark",
+    "steel_galv",
+    "wood_pole"
+  ],
+  "notes": "Farmstead Yard Kit: Dusk-to-Dawn Timber Yard Light (`kit_yard_light`, 8.00 m tapered timber pole, footing to -0.30 m, zero on ground at pole centre, lamp arm toward +Z, <= 400 tris). Short galvanized steel arm holding a conical aluminum dusk-to-dawn barn-yard shade and warm glowing refractor globe. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_yard_light",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 188,
+      "roles": [
+        "wood_pole",
+        "steel_galv",
+        "aluminum",
+        "lamp_warm",
+        "steel_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "wood_pole"
+      ]
+    }
+  ]
+}
