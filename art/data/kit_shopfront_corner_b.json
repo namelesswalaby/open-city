@@ -1,0 +1,79 @@
+{
+  "model": "kit_shopfront_corner_b",
+  "file": "mods/base/models/kit_shopfront_corner_b.glb",
+  "bytes": 165960,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.1,
+  "triangles": 2892,
+  "size_m": [
+    15.59,
+    31.55,
+    17.8
+  ],
+  "roles": [
+    "brass",
+    "brick_party",
+    "concrete",
+    "copper",
+    "door",
+    "glass",
+    "granite",
+    "marble",
+    "oak",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "trim"
+  ],
+  "notes": "Midwest Main Street Kit (Section J): 1905 Stone Corner Bank (`kit_shopfront_corner_b`, exact 15.00 x 30.00 m, blank flat West party wall strictly at -X = -7.50 m, Main St +Z, side street +X, cornice 14.9 m, SE copper cupola 17.35 m). Classical Indiana-limestone corner bank with fluted pilasters, signature rounded SE stone corner drum & open rounded corner bank doorway (2.9 x 3.3 m clear), walkable marble banking hall with brass-barred teller counter & rear vault door, open rear alley door, blank `sign_panel` on +Z and +X, named roles `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_corner_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2280,
+      "roles": [
+        "granite",
+        "marble",
+        "brick_party",
+        "plaster",
+        "stone",
+        "glass",
+        "stone_light",
+        "trim",
+        "door",
+        "oak",
+        "brass",
+        "copper",
+        "roof",
+        "sign_panel",
+        "stone_dark",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
