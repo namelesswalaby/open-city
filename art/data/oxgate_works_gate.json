@@ -1,0 +1,80 @@
+{
+  "model": "oxgate_works_gate",
+  "file": "mods/base/models/oxgate_works_gate.glb",
+  "bytes": 99040,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.25,
+  "triangles": 1632,
+  "size_m": [
+    23.01,
+    12.0,
+    6.44
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "clock_face",
+    "clock_hand",
+    "concrete",
+    "counter",
+    "door",
+    "glass",
+    "limestone",
+    "red",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light",
+    "white",
+    "yellow"
+  ],
+  "notes": "Oxgate Industrial Works Gate & Time Office (`oxgate_works_gate`, compact 23.0 x 12.0 m fitting both `plan_oxgate_works.py` gate 59 x 49 m and `plan_oxgate_flats.py` Second St gate 30 x 39 m, street/shift side +Z). Walkable small brick time office with round analog works clock on front gable, covered steel canopy sheltering 4 stainless-steel turnstiles, 6.2 m truck lane with yellow pedestal & red/white lifting barrier (boom non-solid visual for truck access), and blank shift notice boards (`sign_panel`). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_works_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1164,
+      "roles": [
+        "concrete",
+        "brick",
+        "glass",
+        "limestone",
+        "counter",
+        "roof",
+        "brick_dark",
+        "steel_dark",
+        "clock_face",
+        "clock_hand",
+        "steel",
+        "steel_light",
+        "yellow",
+        "red",
+        "white",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
