@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_boatyard_store",
+  "file": "mods/base/models/oxgate_boatyard_store.glb",
+  "bytes": 148432,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 2520,
+  "size_m": [
+    39.7,
+    32.526,
+    17.34
+  ],
+  "roles": [
+    "boat_deck",
+    "boat_hull",
+    "boat_stripe",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "floor",
+    "glass",
+    "iron",
+    "roof",
+    "sign_panel",
+    "stone",
+    "stone_light",
+    "timber",
+    "timber_dark",
+    "tire",
+    "trailer",
+    "wood_counter"
+  ],
+  "notes": "Oxgate Downtown Riverfront: Boatyard Store (`oxgate_boatyard_store`, fits exact 40.0 x 27.9 m Water St lot in `tools/plan_oxgate_downtown.py` item 21 label `river`, +Z front). Same 3-storey stone & brick river warehouse shell as `oxgate_river_warehouse`, adapted with a wide open 5.6 x 4.1 m ground-floor boat bay holding a 6.4 m white-and-navy fiberglass boat on a steel trailer parked half-in / half-out, walkable marine-supply shop beside it (open 2.2 x 2.5 m door), and a long blank painted `sign_panel` fascia band across the front. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_boatyard_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2168,
+      "roles": [
+        "concrete",
+        "floor",
+        "stone",
+        "glass",
+        "iron",
+        "wood_counter",
+        "sign_panel",
+        "brick",
+        "roof",
+        "stone_light",
+        "timber",
+        "timber_dark",
+        "trailer",
+        "tire",
+        "boat_hull",
+        "boat_stripe",
+        "boat_deck"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 352,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
