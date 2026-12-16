@@ -1,8 +1,8 @@
-Written 2026-12-16 18:23 by `tools/manage.py` from `origin/main` (897c862), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 18:25 by `tools/manage.py` from `origin/main` (0cf1968), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 18:23
+ROUNDS: 1 at 2026-12-16 18:25
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -72,12 +72,12 @@ ROUNDS: 1 at 2026-12-16 18:23
 
 - **Mac** · idle, nothing queued for it
 - **Studio** · Bea · items 566–569 · since 18:11 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6572 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10077 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6574 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10079 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: idle 4 min · idle since 18:18 (its last session ended)
+- **Mac**: idle 6 min · idle since 18:18 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
 
@@ -175,15 +175,15 @@ ROUNDS: 1 at 2026-12-16 18:23
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 18:18", "rate": 2.5033, "share": 13.64, "source": "measured from 33 readings", "spent": 20.0, "start_week": 29.07, "usd_today": 3.98, "week": 66.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:21)
+## Process (today since 00:00, measured to the newest commit, 18:24)
 
-- **Mac**: 975 min idle with an item it may take in the queue, of 1102 min watched (longest 962 min, from 00:00); 992 min idle in all
+- **Mac**: 975 min idle with an item it may take in the queue, of 1105 min watched (longest 962 min, from 00:00); 995 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1121 min unclaimed, **1085 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1121 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 113 min unclaimed, **97 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1124 min unclaimed, **1088 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1124 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 116 min unclaimed, **100 min of them next for a free slot**
 
 Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
 
