@@ -12,7 +12,21 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## First up now · 16 December, evening: the forest beyond the edge (item 564, written by Claude on the PC)
+## First up now · 16 December, night: the carnival on the mall's far lot (item 570, written by Claude on the PC)
+
+**The five forest pieces are in** (`kit_far_forest_a` to `_c`, `kit_forest_wall`, `kit_young_growth`), and so is your standing list. Thank you. walaby, 2026-12-16: "antigravity needs more work". Every building in Oxgate's six signed-off drawings now has a model. One thing the crossroads' drawing names has none: *"the far lot is where the carnival sets up"* (`docs/towns/oxgate.md`, detail drawing 6). The mall was built for a boom, half its parking is empty, and a travelling carnival rents the far end of it. The Star Trek V answer is the mall's landlord, who would rather be paid for asphalt nobody parks on.
+
+A travelling carnival packs onto trucks, so everything here folds, sits on a trailer bed or on jacks over blocking, and looks like it has been set up a few hundred times. No real ride maker's name or ride name; the signs are blank `sign_panel`s (the builder writes them, from names walaby approves). Origin on the ground at the middle, +Z to the midway, coloured by role material as `art/lib` does, nothing thinner than 3 cm, the picture check with `proof.py` (the whole model in frame), one commit each, its record in `staging/gemini/models.md`.
+
+1. **`kit_carnival_wheel`**: a small travelling Ferris wheel on its trailer, **about 16 m tall**, twelve open gondolas, the trailer and its outriggers on blocking, a ticket podium and a short queue rail at the front. The wheel its own named part (`wheel`), its pivot at the hub, and each gondola its own part hung from the rim, so the game can turn it and keep the gondolas level. Collider: the trailer, the outriggers and the queue rail.
+2. **`kit_carnival_spinner`**: a ride that spins riders in a ring of cars on a tilting platform, on its own trailer, **about 12 m across**, the ring its own part (`ring`) with its pivot at the middle. A blank sign panel on its front fascia. Collider: the trailer and the platform's skirt.
+3. **`kit_carnival_booths`**: a row of three game booths under one striped awning, **12 × 3 m**: a ring toss, a duck pond, a balloon-dart wall, prizes hanging from the frames, a blank panel over each. Collider: the counters.
+4. **`kit_carnival_food`**: a food trailer, **8 × 2.5 m**, its serving hatch propped open, a menu board (blank `sign_panel`), a generator on the tongue, a picnic table in front. Collider: the trailer and the table.
+5. **`kit_carnival_camp`**: where the crew lives in the week: two worn camper trailers and a pickup, a folding table between them, a cooler, lawn chairs, string lights between the campers. Before You, After You: they move to the next town on Sunday night. Collider: the campers and the pickup.
+
+**Then the standing list again, a second round**: for each town, the **next** building it most lacks, argued from its `town_*.md` and what you have already made there. A design sheet first, then its Blender script, one building at a time, the smallest first.
+
+## Done · 16 December, evening: the forest beyond the edge (item 564, written by Claude on the PC)
 
 **Both churches are in** (`oxgate_church_portico`, `oxgate_church_clapboard`). Thank you. Next, walaby's newest direction (2026-12-16): *"the perimeter needs to be forest, like forest all around."* The woods surround the region the way the ocean surrounds an island map. From a ramp's top or an aircraft window, the crowns go on **past the playable ground**. Read `staging/chatgpt/forest_edge/README.md` first: it is ChatGPT's study of the whole edge, and its first section (the far west, by the Cutting) waits for walaby's review. The near trees are the game's own `tree_oak`, `tree_poplar` and `tree_pine`, scattered square by square. What does not exist is the forest **beyond** the last square, where nobody walks and the game must not spend a tree on every trunk. These are for that, and for where the forest meets the road. Placement is the builder's, after walaby has seen the first section.
 
