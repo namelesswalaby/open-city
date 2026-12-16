@@ -23,6 +23,14 @@ The east side (walaby: "Yes, east side"), east of Seventeenth Street, north to s
   e6 (-59, 81), e7 (-59, 82)  a trailer court: eleven single-wides on a gravel loop, no two at one angle
   (-59, 83) and (-59, 84) are left field, the water tower against the sky
 
+The south side (walaby: "Yes, south side"), south of Maple Street and the strip's last pads, west to east:
+  s1 (-65, 85)  a truck pull-off on gravel beside the highway: an office and a garage
+  s2 (-65, 86)  a square farther down the highway: one ranch house behind a pine windbreak
+  s3 (-64, 85)  across the highway: a gravel pad and a building in frame, never finished
+  (-63, 85) and (-62, 85) are left meadow
+  s4 (-61, 85)  a farmstead older than the mall it faces: a farmhouse, a shed, an L of pines
+  s5 (-60, 85)  brush below the water tower, unbuilt (the drawing's ditch is not dug)
+
 A block here has no streets and no pavement ring of its own: Rail Street and the highway are its neighbours'. Its
 ground is its field's own colour ("land_ground": true, core/square.gd), so the square does not show; the colour
 written here is for where the country has no land by rule. Paint lies
@@ -54,9 +62,11 @@ MODELS = {"dealer": ("oxgate_implement_dealer", 33.4, 25.4, 8.4), "storage": ("o
           "farmhouse": ("kit_farmhouse", 10.9, 14.6, 11.2), "shed": ("kit_shed", 3.6, 4.7, 3.7),
           "ranch": ("kit_ranch_house", 18.4, 12.7, 6.3), "frame": ("kit_house_frame", 12.0, 14.3, 5.7),
           "diner": ("kit_roadside_diner", 9.1, 18.1, 5.2), "bungalow": ("kit_bungalow", 10.1, 14.8, 8.2),
-          "drivein": ("oxgate_drive_in", 36.9, 83.9, 16.9), "trailer": ("kit_mobile_home", 21.4, 6.4, 4.2)}
+          "drivein": ("oxgate_drive_in", 36.9, 83.9, 16.9), "trailer": ("kit_mobile_home", 21.4, 6.4, 4.2),
+          "office": ("kit_used_car_office", 14.5, 10.5, 5.0), "garage": ("kit_garage_clear", 5.6, 8.5, 5.0)}
 # The lines the town's sides are judged along: every square of each, built or not.
-SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)]}
+SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)], "s": [(i, 85) for i in range(-65, -59)]}
+PINES = {"models": ["models/tree_pine.glb"], "leaves": ["#2f5a3a", "#35633f", "#2a5236"]}
 
 
 def trees(kind, count, area, gap, seed, height, clear=()):
@@ -157,6 +167,29 @@ EDGE.update({
 })
 
 
+EDGE.update({
+    "s1": {"at": (-65, 85), "title": "The truck pull-off, Oxgate's south edge", "ground": PASTURE, "way": "e", "street": "n",
+           "models": [("Office", "office", -8.0, -12.0, 80.0), ("Garage", "garage", -10.0, 16.0, 94.0)],        # (both face the highway)
+           "paint": [("Yard", 10.0, 1.0, 64.0, 78.0, GRAVEL)],
+           "trees": [trees(MIXED, 5, (-46, -40, -26, 44), 9.0, 41, (8, 12))]},
+    "s2": {"at": (-65, 86), "title": "The last house down the highway, Oxgate's south edge", "ground": PASTURE, "way": "e",
+           "models": [("Ranch", "ranch", -12.0, 0.0, 98.0)],
+           "paint": [("Drive", 19.0, 4.0, 46.0, 3.5, GRAVEL)],
+           "trees": [trees(PINES, 9, (-40, -30, 8, -22), 5.0, 42, (8, 12)), trees(PINES, 8, (-40, -22, -32, 30), 5.0, 43, (8, 12))]},
+    "s3": {"at": (-64, 85), "title": "A pad and a frame never finished, Oxgate's south edge", "ground": PASTURE, "way": "w", "street": "n",
+           "models": [("Frame", "frame", 10.0, -4.0, 12.0)],
+           "paint": [("Yard", 8.0, -4.0, 44.0, 40.0, GRAVEL), ("Drive", -28.0, -4.0, 28.0, 6.0, GRAVEL)],
+           "trees": [trees(MIXED, 6, (-20, 24, 46, 46), 6.0, 44, (2.5, 4.5))]},                                  # brush grown up behind it
+    "s4": {"at": (-61, 85), "title": "A farmstead older than the mall, Oxgate's south edge", "ground": PASTURE, "street": "n",
+           "models": [("Farmhouse", "farmhouse", 4.0, 6.0, 184.0), ("Shed", "shed", 22.0, 18.0, -6.0)],          # (it faces the mall)
+           "paint": [("Drive", 14.0, -22.0, 3.5, 42.0, GRAVEL)],
+           "trees": [trees(PINES, 9, (-30, -16, -22, 40), 5.0, 45, (9, 13)), trees(PINES, 6, (-22, -28, 8, -20), 5.0, 46, (9, 13)),
+                     trees(OAKS, 2, (26, -10, 44, 6), 8.0, 47, (9, 12))]},
+    "s5": {"at": (-60, 85), "title": "Brush below the water tower, Oxgate's south edge", "ground": PASTURE, "street": "n", "models": [], "paint": [],
+           "trees": [trees(MIXED, 5, (-46 + 18 * k, -14 + 11 * k, -24 + 18 * k, 0 + 11 * k), 3.5, 50 + k, (2.5, 5.0)) for k in range(5)]},
+})
+
+
 def name_of(key):
     return "oxgate_edge_" + key
 
@@ -234,7 +267,7 @@ def check():
     for side, line in SIDES.items():
         built = [sq for sq in line if sq in built_at]
         ragged = 2 <= len(built) < len(line)
-        print("  the %s side: buildings in %d of its %d squares: %s" % ({"n": "north", "e": "east"}[side], len(built), len(line), "broken up" if ragged else "ONE ROW"))
+        print("  the %s side: buildings in %d of its %d squares: %s" % ({"n": "north", "e": "east", "s": "south", "w": "west"}[side], len(built), len(line), "broken up" if ragged else "ONE ROW"))
         ok = ok and ragged
     ok = ok and not twice
     print("OXGATE_EDGE: %s (%d squares%s)" % ("PASS" if ok else "FAIL", len(EDGE), (", TWICE: %s" % twice) if twice else ""))

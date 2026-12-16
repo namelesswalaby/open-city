@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_clear.glb" id="kit_garage_clear"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office.glb" id="kit_used_car_office"]
+
+[node name="oxgate_edge_s1" type="Node3D"]
+script = ExtResource("block")
+title = "The truck pull-off, Oxgate's south edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [-46, -40, -26, 44], "gap": 9.0, "seed": 41, "height": [8, 12], "clear": []}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 1.0)
+script = ExtResource("paint")
+size = Vector2(64.0, 78.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Office" parent="Buildings" instance=ExtResource("kit_used_car_office")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -8.0, 0, -12.0)
+metadata/pad = "office"
+metadata/height = 5.0
+metadata/walk_in = true
+
+[node name="Garage" parent="Buildings" instance=ExtResource("kit_garage_clear")]
+transform = Transform3D(-0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, -0.06976, -10.0, 0, 16.0)
+metadata/pad = "garage"
+metadata/height = 5.0
+metadata/walk_in = true

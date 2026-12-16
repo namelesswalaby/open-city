@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+
+[node name="oxgate_edge_s2" type="Node3D"]
+script = ExtResource("block")
+title = "The last house down the highway, Oxgate's south edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#2f5a3a", "#35633f", "#2a5236"], "kind": "tree", "count": 9, "area": [-40, -30, 8, -22], "gap": 5.0, "seed": 42, "height": [8, 12], "clear": []}, {"models": ["models/tree_pine.glb"], "leaves": ["#2f5a3a", "#35633f", "#2a5236"], "kind": "tree", "count": 8, "area": [-40, -22, -32, 30], "gap": 5.0, "seed": 43, "height": [8, 12], "clear": []}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Drive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, 0, 4.0)
+script = ExtResource("paint")
+size = Vector2(46.0, 3.5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Ranch" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, -12.0, 0, 0.0)
+metadata/pad = "ranch"
+metadata/height = 6.3
+metadata/walk_in = true

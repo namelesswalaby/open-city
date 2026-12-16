@@ -70628,6 +70628,37 @@ Item 553, point 1, the second side (walaby: "Yes, east side"). The design is Gem
 
 **Backlog.** Check recovery on slopes and moving floors. If longer ranges are expensive, measure the old geometry merged into one surface before adding another distance level. Keep the two red Mac jobs in place.
 
+## Windows 381 (2026-12-15 19:15): Oxgate's south edge: a truck pull-off and the last house down the highway, a frame never finished, a farmstead facing the mall
+
+*Written by Claude, on the PC.*
+
+Item 553, point 1, the third side (walaby: "Yes, south side"). The design is Gemini's (`staging/gemini/oxgate_edge.md`). The west side is as it was.
+
+**What changed**
+
+- `tools/make_oxgate_edge.py` writes five more scenes, `oxgate_edge_s1` to `s5`, south of Maple Street and the strip's last pads, west to east:
+  - `s1` (-65, 85): a gravel pull-off beside the highway, an office turned 10 degrees and a garage turned 4, both facing the road.
+  - `s2` (-65, 86): a square farther down the highway, one ranch house turned 8 degrees, its drive to the road, an L of pines on its north and west.
+  - `s3` (-64, 85): across the highway, a gravel pad with a building in frame turned 12 degrees, a drive to the road, brush grown up behind.
+  - (-63, 85) and (-62, 85) are left meadow, as drawn.
+  - `s4` (-61, 85): a farmhouse turned to face the mall across Maple Street, its drive to the street, a shed, an L of pines.
+  - `s5` (-60, 85): brush slanting across the square below the water tower. The drawing's ditch is not dug.
+- All five take their field's colour (`"land_ground": true`, Windows 380) and have no streets or pavement ring of their own.
+- `region.json`: `cells` 245 to 250, and `districts`; nothing else, compared key by key.
+- `staging/gemini_desktop/BRIEF.md` rewritten for the Gemini desktop app at walaby's asking: the words on each sign within its panel, who is there by the hour, the eleven homes, what a player will try.
+
+**Verified**
+
+- `OXGATE_EDGE: PASS (18 squares)`: north 3 of 6 built, east 4 of 9, south 3 of 6. Broken once (the garage moved 14 m west): `off its yard ['Garage']`, `FAIL`; put back, `PASS`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. No other copy running.
+- Pictures (`pictures/windows381/`), looked at: the south side from above, the highway's tail from above, the pull-off from across the highway (the office and garage face it), the farmstead from the mall's side of Maple Street. Taken and not looked at: the farmstead from above, the last house from the field.
+
+**Not verified**
+
+- The section check: these squares are outside the `oxgate` section's box (Windows 380; asked of the Mac in `NOW.md`), so it was not run for them.
+- In a window by walaby; a guest; the doors; the cost.
+- No trucks stand on the pull-off and no one is at any of it. The gravel yards are ruled rectangles. No signs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
