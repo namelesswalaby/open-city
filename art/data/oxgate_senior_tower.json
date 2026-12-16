@@ -1,0 +1,75 @@
+{
+  "model": "oxgate_senior_tower",
+  "file": "mods/base/models/oxgate_senior_tower.glb",
+  "bytes": 1225172,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.18,
+  "triangles": 22500,
+  "size_m": [
+    50.3,
+    31.28,
+    39.02
+  ],
+  "roles": [
+    "aluminum",
+    "brick_70s",
+    "brick_dark",
+    "concrete_band",
+    "concrete_dark",
+    "concrete_walk",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "roof",
+    "shade_warm",
+    "sign_panel",
+    "steel_dark",
+    "terrazzo",
+    "wood_oak"
+  ],
+  "notes": "Oxgate Tall Building (Item 552): 1972 Housing Authority Senior Apartments Slab (`oxgate_senior_tower`, 50.0 x 16.0 m 11-storey slab, 38.6 m to elevator penthouse \u2014 the tallest plain thing in town; overall 50.5 x 29.4 m inside a 78 x 40 m downtown lot; origin at ground centre, main street +Z). Plain buff 1972 housing brick banded by 11 stark precast concrete floor slabs; 8 flats per long face x 10 upper floors each with ONE aluminum window and ONE small projecting precast concrete balcony. Single-storey glazed Common Room wing (32 x 8 m, z = +6.0..+14.0) with step-free main entrance at (0.00, 0.04, +14.00) (2.20 x 2.40 m clear) under a 1972 concrete Drop-Off Canopy (11.8 m clear span x 3.62 m clear height \u2014 Borg 220 & shuttle clear) and blank `sign_panel` (5.40 x 0.62 m). Rear garden door at (0.00, 0.04, -10.00) (2.00 x 2.35 m clear). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_senior_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 21972,
+      "roles": [
+        "concrete_dark",
+        "terrazzo",
+        "brick_70s",
+        "concrete_band",
+        "roof",
+        "glass",
+        "shade_warm",
+        "aluminum",
+        "steel_dark",
+        "wood_oak",
+        "lamp_warm",
+        "sign_panel",
+        "concrete_walk"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "brick_70s"
+      ]
+    }
+  ]
+}
