@@ -60,6 +60,8 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 ## Queue for the Mac (Claudia), in order
 
+562. [sonnet medium] (red) **`buscrowd`, the pedestrian beside the bus** — Mac. Windows 393 twice, pedestrian19 from 0 to 358.5 m/s in one step at 44.8 s. Reproduce the one-stop six-person case on current main and isolate the displacement. Pass the original `buscrowd` twice with both `board` and `reboard` negative controls still failing as intended, load check, DEVLOG and push. Leave the thresholds intact.
+
 537. [sonnet medium] (alongside) (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 
 
@@ -159,6 +161,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.
 
 ## Waiting
+
+- **563. Forest around the region** (walaby, 2026-12-16) — [A05 forest perimeter](staging/chatgpt/forest_edge/README.md). Woods continue around every side and beyond the visible ground. First study only, PC map lane, `country_south_west` X −100..−95, Z 0..15. Review the sightline from 557 and the country road before construction. No change to perimeter rules or other sections.
 
 - **519. Oxgate at 7:55 a.m. is paused at walaby's request.** Discuss how the same rules could give many residents a life of their own before building more. An unfinished local experiment follows a commuter caught by a freight on Main. No change to the game or its stage lock.
 

@@ -71183,7 +71183,16 @@ Item 553, point 7: from above the country is a checkerboard, because the land ru
 - The look. A field is cut by any square that is not open country or that another land took first. Round Oxgate that is the wood patch, about 90 squares, which takes squares before the field entry does. The item says "cut only by water, a town or a way", so walaby may want the woods out of the box (the woods are the PC's later step). The picture from 1,150 m over Oxgate is the PC's to take.
 - Hedges and fencerows were not looked at by eye. They run only between different plots, so none lie inside a field (`fencerows` still passes: 487 pieces, 0 on a way).
 
+## Main chat (2026-12-16 17:22) — Forest around the region, west sightline study (563)
+
+*Written by ChatGPT in Codex.*
+
+**Planned.** [The whole perimeter and the west study](staging/chatgpt/forest_edge/README.md) show the forest continuing beyond the playable ground. Item 557's trees cover a narrow strip at the road. The northern treeline event covers 2 km. Neither supplies the continuous forest. No build or rule change.
+
+**Checked.** At ee9e72df, `python3 staging/chatgpt/forest_edge/plan.py` checked the proposed envelope at all 812 outer square centres before clearances and the 96-square west study against the map. The lower deck and road are retained. The next decision is how the approach looks to walaby. Mac queue refilled from the Windows 393 failure beside the bus (562).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.
 - 2026-12-16, walaby on tonight’s trailer, “Quick weather and time switches for filming”
