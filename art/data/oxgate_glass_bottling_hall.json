@@ -1,11 +1,11 @@
 {
   "model": "oxgate_glass_bottling_hall",
   "file": "mods/base/models/oxgate_glass_bottling_hall.glb",
-  "bytes": 87984,
+  "bytes": 89280,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.11,
-  "triangles": 1476,
+  "build_seconds": 0.19,
+  "triangles": 1500,
   "size_m": [
     129.9,
     94.86,
@@ -37,7 +37,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1284,
+      "triangles": 1308,
       "roles": [
         "concrete",
         "brick",

@@ -4,7 +4,7 @@ Bottling Hall (`oxgate_glass_bottling_hall`, exact 130.0 x 96.0 m drawing footpr
 Chosen: Fits cleanly inside `x = -7830..-7700`, `z = 8542..8638` (`130.0 x 96.0 m`) from
 `tools/plan_oxgate_flats.py`. One tall bright industrial storey (8.8 m eaves) with 5 long
 E-W saw-tooth north-light roof monitors (rising to 12.4 m), wide clerestory & wall window
-bands, and elevated steel conveyor stubs at y = 5.0 m on BOTH ends (West `-X` toward Second
+bands, and elevated steel conveyor collars at y = 5.0..9.3 m on BOTH ends (West `-X` toward Second
 Street's conveyor bridge to the bottle warehouse, and East `+X` toward the works line/cullet
 yard). Blank `sign_panel` on South (+Z) and West (-X).
 
@@ -69,14 +69,20 @@ def build():
                top_y=[H_WALL + 3.70, H_WALL + 3.70, H_WALL + 0.55, H_WALL + 0.55])
         b.box((0.0, H_WALL + 2.15, z0 - 0.08), (WX - 7.5, 2.85, 0.14), m["glass"])
 
-    # Pilasters & continuous bright daylight factory window bands along all 4 walls
+    # Pilasters & continuous bright daylight factory window bands along all 4 walls (skip South door bays x = -32, +32!)
     for x in range(-56, 57, 16):
         for sz, out in ((N, -1), (S, 1)):
             b.box((x, H_WALL / 2.0, sz + out * 0.18), (0.90, H_WALL, 0.36), m["brick_dark"])
             if x < 50:
                 wx = x + 8.0
-                b.box((wx, 5.10, sz + out * 0.08), (11.6, 3.60, 0.14), m["glass"])
-                b.box((wx, 3.22, sz + out * 0.14), (11.8, 0.18, 0.24), m["limestone"])
+                if sz == S and abs(abs(wx) - 32.0) < 1.0:
+                    # Door bay: clean limestone lintel over 3.80 m door + higher clerestory window (5.20..6.90, clear of door!)
+                    b.box((wx, 3.92, sz + out * 0.14), (4.00, 0.24, 0.24), m["limestone"])
+                    b.box((wx, 6.05, sz + out * 0.08), (11.6, 1.70, 0.14), m["glass"])
+                    b.box((wx, 5.12, sz + out * 0.14), (11.8, 0.18, 0.24), m["limestone"])
+                else:
+                    b.box((wx, 5.10, sz + out * 0.08), (11.6, 3.60, 0.14), m["glass"])
+                    b.box((wx, 3.22, sz + out * 0.14), (11.8, 0.18, 0.24), m["limestone"])
     for z in range(-40, 41, 16):
         for sx, out in ((W, -1), (E, 1)):
             b.box((sx + out * 0.18, H_WALL / 2.0, z), (0.36, H_WALL, 0.90), m["brick_dark"])
