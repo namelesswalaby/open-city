@@ -71209,6 +71209,18 @@ Walaby approved [A05](staging/chatgpt/forest_edge/README.md) and assigned its fi
 
 **Not done.** The item asked for two passes with the controls still failing and a displacement isolated: the passes happened, the isolation did not. Left: run `buscrowd` in a loop until the new "on foot at" line shows, then read the bus-space positions; and decide whether the knock-downs at the door are a second red.
 
+## Main chat (2026-12-16 18:03) — Forest at the west stack (563)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** On walaby's instruction, built the [first A05 reach](staging/chatgpt/forest_edge/README.md) on Studio. In country_south_west X −100..−95, Z 0..15, the 1.6 km wood follows an uneven inland edge. It streams in nearest first. The road rule can come and go without moving the trees. Beyond the last playable ground the trees blend into a rolling canopy. No new ground, off-map collision, traffic change or change to the map limit.
+
+**Checked.** The A05 plan and Godot load passed (311 fixed, 76 roaming). The extended west check passed. 8,464 solid trunks across all 16 west rows, the same positions after leaving and returning. 6,336 more trees outside, visual only. Two undamaged van turns and two walks up and back, peak 35.90 m. The bus yielded and turned without damage. Compared 14 matching camera positions on Studio. The first distant crowns were too large from the air. The second pass blends them into the ridge and drops both ends into haze. The driver can read the sign. The road beyond the section is still open country.
+
+**Open.** The `east_west` section passed. The full `country_south_west` section failed R2 only at (−80, 80), 6.4 km south of this work. The same five arms (row_5_1, col_-5_1, farm_town_link) meet at (−8050, 7950) on 6ea15ad5. Verified the map, section register and both check scripts are byte-identical to that revision. Leave that separate junction for the map lane. Both checks still list K1, S2, D2 and A1 as owed.
+
+**Next.** Independent sweep and walaby's view from the deck. No second reach or placement of 564 here. After 562 left the Mac queue, added 565 for the unresolved bus displacement from Iteration 714. Preserved 537.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
 - 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.

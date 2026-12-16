@@ -41,13 +41,21 @@ func run(m: Node, play: bool) -> void:
 		_check(main.city.traffic_closed(road[0], road[1]) and not main.city.traffic_closed(road[2], road[3]) and
 			traffic._choices(main.city, road[exit_index + 1], ramp[0]) == [ramp[1]], "traffic leaves at the last westbound exit, no spawn beyond the cut")
 		_check(_solid(88, 9) and not _solid(150, 0), "closed at the cut, open across the median")
+		var first := await _wood()
+		var forest: Node = per.forest
+		await _drive("van", 430, 150, 3.2)
+		await _walk()
+		await _place(_point(150, 8))
 		Rules.set_value("base:perimeter", false)
 		await get_tree().create_timer(0.3).timeout
 		_check(not is_instance_valid(per.approach) and not _solid(88, 9) and _solid(150, 0) and not main.city.traffic_closed(road[0], road[1]), "rule off restores old road and divider")
+		_check(is_instance_valid(forest) and per.forest == forest, "woods remain with the rule off")
 		Rules.set_value("base:perimeter", true)
-		await _place(_point(3000, 8))
-		_check(not is_instance_valid(per.approach), "streamed out")
+		await _place(_point(3750, 8))
+		_check(not is_instance_valid(per.approach) and not is_instance_valid(per.forest), "stack and forest streamed out")
 		await _place(_point(150, 8))
+		var second := await _wood()
+		_check(first == second and first != 0, "same trunks on return")
 		_check(_solid(88, 9) and _solid(125, 0) and _solid(171, 0), "barrier and both divider ends on return")
 		var clear := true
 		for d in range(129, 168):
@@ -58,6 +66,44 @@ func run(m: Node, play: bool) -> void:
 		await _walk()
 	print("WEST CUT: ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 1)
+
+
+# 563. Inspect the actual collision shapes, independent of grove load order.
+func _wood() -> int:
+	for tick in 240:
+		if is_instance_valid(per.forest) and per.forest.ready_to_view:
+			break
+		await get_tree().physics_frame
+	if not is_instance_valid(per.forest) or not per.forest.ready_to_view:
+		_check(false, "forest failed to load")
+		return 0
+	var wood: Node = per.forest
+	var rows := {}
+	var signatures := []
+	var count := 0
+	var clear := true
+	for grove in wood.get_children():
+		var body := grove.get_node_or_null("Trees")
+		if body == null:
+			continue
+		var positions := PackedVector3Array()
+		for trunk in body.get_children():
+			if trunk is CollisionShape3D:
+				var pos: Vector3 = trunk.global_position
+				var p := Vector2(pos.x, pos.z)
+				positions.append(pos)
+				count += 1
+				if p.x < -9950:
+					rows[floori((p.y + 50) / 100)] = true
+				if not Rect2(-10050, -50, 600, 1600).has_point(p) or absf(p.x + 9650) < 14 or absf((pos - ORIGIN).dot(north)) < 26 or not wood.clear_of_roads(p):
+					clear = false
+		signatures.append(hash(positions))
+	signatures.sort()
+	_check(count > 4000 and count == wood.planted and rows.size() == 16 and clear,
+		"563 forest, %d trunks across %d west rows, roads and walk clear" % [count, rows.size()])
+	_check(wood.backdrop > 3000 and wood.find_children("*", "CollisionShape3D", true, false).size() == count,
+		"%d distant trees, scenery has no collision" % wood.backdrop)
+	return hash(signatures)
 
 
 func _way(id: String) -> Array:

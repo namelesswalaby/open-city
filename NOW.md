@@ -16,6 +16,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **563. Forest at the west stack** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck and south along the country road. Judge the depth and the skyline before extending either end.
+
 - **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
 
 - **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
@@ -55,12 +57,12 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Studio · item 563 · Codex here at walaby’s request, [forest around the west stack](staging/chatgpt/forest_edge/README.md), country_south_west X −100..−95, Z 0..15 only · woods, distant crowns and check. Preserve 557 and perimeter rules. Repeat the drive and walk after unload, compare the approach and deck views · since 2026-12-16 17:43
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
+565. [sonnet medium] (red) **`buscrowd`, the rider beside the door** — Mac. Follow 562 (Iteration 714, Windows 393). Capture the 393 m/s throw with the new bus-space trace, isolate the first displacement and fix its cause. Distinguish the later crowd knockdown. Pass the one-stop six-person case twice with no throw or knockdown and both `--bus-break=board` and `--bus-break=reboard` still failing for their intended reasons. Keep thresholds.
 
 537. [sonnet medium] (alongside) (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 

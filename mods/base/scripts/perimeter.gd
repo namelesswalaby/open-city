@@ -31,9 +31,11 @@ extends Node
 
 const RULE := "base:perimeter"
 const WestCut := preload("res://mods/base/ways/west_cut.gd")
+const WestForest := preload("res://mods/base/ways/west_forest.gd")
 
 var west: Dictionary = {}
 var approach: WestCut
+var forest: WestForest
 
 var conf: Dictionary = {}
 var roads: Dictionary = {}
@@ -90,6 +92,9 @@ func _physics_process(delta: float) -> void:
 	var want := false
 	var show_west := false
 	var enabled := on()
+	# The wood belongs to the region, including when the road is open in sandbox.
+	if not west.is_empty():
+		_stream_wood(main)
 	if not west.is_empty() and west.diverted != enabled:
 		west.diverted = enabled
 		for segment in west.detour:
@@ -142,6 +147,21 @@ func _physics_process(delta: float) -> void:
 		_lock(main)
 
 
+func _stream_wood(main: Node) -> void:
+	var reach := 3000.0 if is_instance_valid(forest) else 2700.0
+	for p: Node3D in main.players.get_children():
+		var pos := Vector2(p.global_position.x, p.global_position.z)
+		if WestForest.SITE.grow(reach).has_point(pos):
+			if not is_instance_valid(forest):
+				forest = WestForest.new()
+				main.world.add_child(forest)
+				forest.begin(main.city, conf.west_cut, pos)
+			return
+	if is_instance_valid(forest):
+		forest.queue_free()
+		forest = null
+
+
 func _clear_west() -> void:
 	if is_instance_valid(approach):
 		approach.restore_road()
@@ -154,6 +174,9 @@ func _clear_west() -> void:
 ## The map's edge, and each shut road's place on it.
 func _find_sites(main: Node) -> void:
 	_clear_west()
+	if is_instance_valid(forest):
+		forest.queue_free()
+		forest = null
 	for segment in west.get("detour", {}):
 		main.city.traffic_closures.erase(segment)
 	west = {}
