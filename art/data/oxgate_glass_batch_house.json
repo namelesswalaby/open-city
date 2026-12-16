@@ -1,0 +1,66 @@
+{
+  "model": "oxgate_glass_batch_house",
+  "file": "mods/base/models/oxgate_glass_batch_house.glb",
+  "bytes": 70156,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 1260,
+  "size_m": [
+    42.25,
+    57.53,
+    31.4
+  ],
+  "roles": [
+    "bin_lime",
+    "bin_sand",
+    "bin_soda",
+    "brick",
+    "concrete",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light"
+  ],
+  "notes": "Oxgate Glass & Bottling Works: Batch House & Rail Receiving Shed (`oxgate_glass_batch_house`, fits combined `batch` + `receiving` lots 38.0 x 62.0 m in `tools/plan_oxgate_flats.py`, +Z south). Three tall steel batch bins (sand, soda ash, lime to 26.6 m) over concrete mixing house on north half, steel rail receiving shed straddling the E-W siding on south half with open 7.6 x 6.8 m track portals, 30.4 m vertical bucket elevator leg + distributor chutes on East side, and 5.0 m batch conveyor stub projecting West (-X) toward the furnace hall. Blank `sign_panel` on +Z. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_glass_batch_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1020,
+      "roles": [
+        "concrete",
+        "steel_dark",
+        "bin_sand",
+        "bin_soda",
+        "bin_lime",
+        "steel",
+        "roof",
+        "steel_light",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
