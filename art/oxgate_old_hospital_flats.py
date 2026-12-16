@@ -1,5 +1,5 @@
 """Oxgate Tall Building / Conversion (Item 552): Old 1920s Hospital Converted to Apartments
-(`oxgate_old_hospital_flats`, 5-storey brick-and-stone T-plan ~61.6 x 39.2 m overall, fits inside
+(`oxgate_old_hospital_flats`, 5-storey brick-and-stone T-plan 60.9 x 39.3 m overall, fits inside
 a 78 x 40 m downtown lot; origin at ground centre, main street +Z).
 
 Run with:  python3 art/build.py oxgate_old_hospital_flats
@@ -8,14 +8,15 @@ Writes mods/base/models/oxgate_old_hospital_flats.glb and art/data/oxgate_old_ho
 Distinct from the working `oxgate_hospital`:
   * 1920s 5-storey brick T-plan (front ward bar 54.0 x 16.0 m + rear central wing 18.0 x 18.0 m,
     parapet 19.65 m) banded in Indiana limestone at every floor, with iconic 5-storey glazed
-    Sun Porches (solaria) stacked cleanly at BOTH ward ends (x = -30.5..-27.0 and +27.0..+30.5).
-  * Historic carved stone front entrance on +Z at (0.0, 0.72, +18.00) (2.20 x 2.50 m clear door,
-    4 wide granite steps to z = +19.60) with the old hospital's stone name tablet left blank
-    (`sign_panel`, 6.80 x 0.72 m).
-  * Old side Ambulance Entrance (East side of rear wing, x = +9.00, z = -6.00) converted into the
+    Sun Porches (solaria) stacked cleanly at BOTH ward ends (x = -30.4..-27.0 and +27.0..+30.4).
+  * Historic carved stone front entrance on +Z at (0.0, 0.72, +18.00) (2.20 x 2.50 m clear door
+    with open glazed transom above, 4 wide granite steps with nosing-parallel 0.91 m dual steel
+    handrails) below the blank limestone name tablet (`sign_panel`, 6.80 x 0.64 m) clear of F2 sills.
+  * Old side Ambulance Entrance (East side of rear wing, x = +9.00, z = -6.50) converted into the
     step-free Residents' Entrance under the preserved brick-pier ambulance canopy (open 2.00 x 2.35 m
-    clear doorway + smooth 2.20 m concrete ramp & dark-bronze handrails down to grade at +15.0, +1.2).
-  * New modern charcoal-steel & precast 6-storey Lift Tower (6.4 x 3.4 m, rising to 22.8 m) grafted
+    clear doorway + guarded top landing + 1:12.1 concrete ramp, 8.70 m run, dual bronze handrails at
+    x = 10.34 and 12.46 down to grade landing at +11.40, 0.00, -17.30).
+  * New modern charcoal-steel & precast 6-storey Lift Tower (6.4 x 3.4 m, rising to 22.9 m) grafted
     onto the rear -Z end of the wing (z = -16.0..-19.4). Solid collider: `solid-colonly`.
 """
 import os
@@ -230,14 +231,17 @@ def build():
     # Swung-in double doors inside 2.20 x 2.50 m clear front opening
     for sx in (-1, 1):
         b.box((sx * 1.04, FLOOR_Y + 1.24, BAR_S - T - 0.48), (0.07, 2.46, 0.94), m["door"])
-    # 4 wide granite steps down to street grade (z = +18.0..+19.80) with handrails on both sides
+    # 4 wide granite steps down to street grade (z = +18.0..+19.79) with dual handrails EXACTLY parallel to nosings at +0.91 m!
     for st in range(4):
         sh = FLOOR_Y - st * 0.18
         b.box((0.0, sh / 2.0, BAR_S + 0.38 + st * 0.40), (5.80, sh, 0.42), m["limestone"], solid=True)
+    # Nosings sit at (BAR_S + 0.59, 0.72), (+0.99, 0.54), (+1.39, 0.36), (+1.79, 0.18) -> rail exact 0.91 m above EVERY nosing!
     for hx in (-2.80, 2.80):
-        b.beam((hx, FLOOR_Y + 0.92, BAR_S + 0.22), (hx, 0.92, BAR_S + 1.76), 0.055, 0.055, m["steel_bronze"])
-        b.box((hx, FLOOR_Y + 0.46, BAR_S + 0.22), (0.055, 0.92, 0.055), m["steel_bronze"])
-        b.box((hx, 0.46, BAR_S + 1.76), (0.055, 0.92, 0.055), m["steel_bronze"])
+        b.beam((hx, FLOOR_Y + 0.91, BAR_S + 0.20), (hx, FLOOR_Y + 0.91, BAR_S + 0.59), 0.055, 0.055, m["steel_bronze"])
+        b.beam((hx, FLOOR_Y + 0.91, BAR_S + 0.59), (hx, 0.18 + 0.91, BAR_S + 1.79), 0.055, 0.055, m["steel_bronze"])
+        b.box((hx, FLOOR_Y + 0.455, BAR_S + 0.20), (0.055, 0.91, 0.055), m["steel_bronze"])
+        b.box((hx, FLOOR_Y + 0.455, BAR_S + 0.59), (0.055, 0.91, 0.055), m["steel_bronze"])
+        b.box((hx, (0.18 + 0.91) / 2.0, BAR_S + 1.79), (0.055, 0.18 + 0.91, 0.055), m["steel_bronze"])
 
     # --- 6. CONVERTED OLD AMBULANCE ENTRANCE -> RESIDENTS' DOOR WITH RAMP (East of T-stem, x = +9.0, z = -6.5) ---
     # Preserved historic brick-pier Ambulance Portico Canopy (x = +9.0..+14.0, z = -9.6..-3.4, top 4.25 m)
@@ -271,10 +275,23 @@ def build():
             rz = ramp_z0 - frac * ramp_len
             ry = FLOOR_Y * (1.0 - frac)
             b.box((rx, ry + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
-    # Outer landing guardrail (x = 12.46, z = -8.60..-4.45)
-    b.box((12.46, FLOOR_Y + 0.92, -6.52), (0.055, 0.055, 4.18), m["steel_bronze"])
-    for rz in (-4.45, -6.50):
-        b.box((12.46, FLOOR_Y + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
+    # Full perimeter guardrails along ALL open edges of the 0.72 m-high top landing (North, East, South — zero unguarded drop!)
+    # North edge West of ramp (x = 9.00..10.34, z = -8.56) and East of ramp (x = 12.46..13.16, z = -8.56)
+    for x0, x1 in ((9.00, 10.34), (12.46, 13.16)):
+        b.beam((x0, FLOOR_Y + 0.92, -8.56), (x1, FLOOR_Y + 0.92, -8.56), 0.055, 0.055, m["steel_bronze"])
+        b.beam((x0, FLOOR_Y + 0.46, -8.56), (x1, FLOOR_Y + 0.46, -8.56), 0.045, 0.045, m["steel_bronze"])
+        b.box((x0, FLOOR_Y + 0.46, -8.56), (0.055, 0.92, 0.055), m["steel_bronze"])
+        b.box((x1, FLOOR_Y + 0.46, -8.56), (0.055, 0.92, 0.055), m["steel_bronze"])
+    # East edge (x = 13.16, z = -8.56..-4.44)
+    b.beam((13.16, FLOOR_Y + 0.92, -8.56), (13.16, FLOOR_Y + 0.92, -4.44), 0.055, 0.055, m["steel_bronze"])
+    b.beam((13.16, FLOOR_Y + 0.46, -8.56), (13.16, FLOOR_Y + 0.46, -4.44), 0.045, 0.045, m["steel_bronze"])
+    for rz in (-6.50, -4.44):
+        b.box((13.16, FLOOR_Y + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
+    # South edge (x = 9.00..13.16, z = -4.44)
+    b.beam((9.00, FLOOR_Y + 0.92, -4.44), (13.16, FLOOR_Y + 0.92, -4.44), 0.055, 0.055, m["steel_bronze"])
+    b.beam((9.00, FLOOR_Y + 0.46, -4.44), (13.16, FLOOR_Y + 0.46, -4.44), 0.045, 0.045, m["steel_bronze"])
+    for rx in (9.04, 11.10):
+        b.box((rx, FLOOR_Y + 0.46, -4.44), (0.055, 0.92, 0.055), m["steel_bronze"])
 
     # --- 7. NEW MODERN CONVERSION LIFT TOWER ON THE BACK (-Z = -16.0..-19.4, height 22.8 m) ---
     lt_cz = STEM_N - 1.70
