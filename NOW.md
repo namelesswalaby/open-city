@@ -52,6 +52,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Mac 2 · item 537: (red) `ahead`, one slow loading step — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Iden ... · the files its item names · since 2026-12-16 16:00
+- Mac · item 550: (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 336, (202, −567.5), 70 s. After 533, c ... · the files its item names · since 2026-12-16 16:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
