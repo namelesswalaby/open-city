@@ -71159,6 +71159,30 @@ Both went red with Windows 386 in the sweep, twice each. Neither was caused by i
 
 **Next.** Independent sweep and walaby’s drive at speed. Leave east and south until the west trip works for walaby. North stays the arrivals route.
 
+## Iteration 713 (2026-12-16 17:12): the fields round Oxgate are long rectangles, not 200 m squares (item 556)
+
+*Written by Claudia, on the Mac.*
+
+Item 553, point 7: from above the country is a checkerboard, because the land rule makes only square plots (`"plot": 2`, 200 m, and 400 m when joined). walaby (2026-12-15, "Yes, ask the Mac"): long rectangles, round Oxgate only. The rectangles and the mix are from `staging/gemini_desktop/reply_3.md`, Job 2.
+
+**What changed**
+- `tools/make_region.py` (the PC's file, one small key, said here): the field entry gets `"fields_within"`. It holds the box `[-80, 60, -49, 91]` (the same as `"colors_within"`), `"every": 16` and three hand-drawn layouts of a 16 by 16 section. In square-area terms, each layout has 112 to 128 of 256 in fields of 4 by 8 and larger (4 by 8, 4 by 12, 8 by 8), 80 to 96 in 4 by 4 and 2 by 4, and 48 rough. In each 8 by 8 quarter the 2 by 4 fields lie one way. `region.json` was rewritten from it and only that key changed.
+- `core/square.gd` `land_at` / `_laid_field`: inside the box, each 16 by 16 section takes a layout by hash (`c + 7`) and one of its eight turns and mirrors (`c + 8`). A square in a field answers plot `["field", i0, j0]`, the field's least corner, and its colour comes from that corner's hash (`c + 6`), still from `"colors_within"`. A square in no field of the layout is rough, as the entry's old "not kept" was, so a later entry may still take it. Nothing is stored: it is all hash and map data, so host and guest get the same answer. Outside the box the code path is the old one.
+- `tools/check_scatter.py`: `field_in` is the same rule in Python. There is a new check: every field inside is one of the listed sizes, none is one square, the mix is within 8 points, and no quarter is woven. There are two new breaks: `--break=fields` forgets the key and `--break=weave` turns two 2 by 4 fields of each layout across.
+- `tools/land.gd`: a new verdict, `fields`, is the same as the Python check, against the game's `land_at`. `--land-break=fields` takes the key off and is added to `land`'s breaks in `tools/sweep.json`.
+
+**Verified**
+- `LAND: PASS` (13 verdicts). `fields`: 37 fields over 831 open squares. Large 47.9 %, 4 by 4 and 2 by 4 31.9 %, rough 20.2 %. `table`: game and Python have the same land on all 40,547 squares, 0 differ, and both count 21,002 hedged lines. `crops`: 756 field squares inside, all in the four Oxgate colours.
+- `--land-break=fields` (run alone through a scratch sweep list): `LAND: FAIL: fields`, every other verdict ok. With the key forgotten, the old `["plot", ...]` squares are named.
+- `SCATTER: PASS`. `--break=fields` fails it ("no field inside the boxes is a laid rectangle"). `--break=weave` fails it with three woven quarters.
+- `load`: `LOAD: PASS`, exit 0.
+
+**One check moved (looser, and only inside the box).** check_scatter's "share of the lines hedged" (Ada's 26.6 % within 0.5 points) fell to 26.12 % with the long fields. Fewer lines lie between fields, by design: 293 fewer hedged round Oxgate. It now counts only lines outside the `"fields_within"` boxes: 26.37 %. The total `hedged`, which `tools/land_compare.py` matches against the game, is unchanged in meaning. The other shares (fields 54.87 %, 400 m fields 27.0 %) did not move out of their bands.
+
+**Not verified**
+- The look. A field is cut by any square that is not open country or that another land took first. Round Oxgate that is the wood patch, about 90 squares, which takes squares before the field entry does. The item says "cut only by water, a town or a way", so walaby may want the woods out of the box (the woods are the PC's later step). The picture from 1,150 m over Oxgate is the PC's to take.
+- Hedges and fencerows were not looked at by eye. They run only between different plots, so none lie inside a field (`fencerows` still passes: 487 pieces, 0 on a way).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.

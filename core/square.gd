@@ -225,6 +225,17 @@ func land_at(k: Vector2i) -> Dictionary:
 					continue
 				var n := int(e.get("plot", 1))
 				var c := (seed_all * 1000 + int(e.get("seed", 0))) * 16
+				var laid := _laid_field(e, k, c)
+				if not laid.is_empty():      # item 556: inside a "fields_within" box the field is a rectangle of a layout, or rough
+					if laid[0] == "rough":
+						continue
+					var cols: Array = e.get("colors", ["#5f6e48"])
+					for w in e.get("colors_within", []):
+						if w is Dictionary and _in_boxes(w.get("squares", []), k):
+							cols = w.get("colors", cols)
+					var lc := Land.unit(int(laid[1]), int(laid[2]), c + 6)
+					out = {"name": str(e.get("name", "")), "plot": laid, "color": str(cols[mini(floori(lc * cols.size()), cols.size() - 1)])}
+					break
 				var gu := Land.down(k.x, 2 * n)
 				var gv := Land.down(k.y, 2 * n)
 				var plot: Array
@@ -249,6 +260,45 @@ func land_at(k: Vector2i) -> Dictionary:
 					break
 	_lands[k] = out
 	return out
+
+
+## Item 556: a land entry's "fields_within": [{"squares": [[i0, j0, i1, j1]], "every": 16, "layouts": [[[x, y, w, h], ...], ...]}].
+## Inside a box, each section of "every" squares from the box's corner takes a layout by hash (c + 7) and one of the eight
+## turns and mirrors of it (c + 8). Square k's answer: ["field", i, j] (the world square at its field's least corner), or
+## ["rough"] when no field of the layout holds it; [] outside every box (land_at as before). tools/check_scatter.py, field_in.
+func _laid_field(e: Dictionary, k: Vector2i, c: int) -> Array:
+	for w in e.get("fields_within", []):
+		if not w is Dictionary:
+			continue
+		for b in w.get("squares", []):
+			if not (b is Array and b.size() >= 4 and k.x >= int(b[0]) and k.y >= int(b[1]) and k.x <= int(b[2]) and k.y <= int(b[3])):
+				continue
+			var every := int(w.get("every", 16))
+			var su := Land.down(k.x - int(b[0]), every)
+			var sv := Land.down(k.y - int(b[1]), every)
+			var layouts: Array = w.get("layouts", [])
+			if layouts.is_empty():
+				return ["rough"]
+			var lay: Array = layouts[mini(floori(Land.unit(su, sv, c + 7) * layouts.size()), layouts.size() - 1)]
+			var turn := mini(floori(Land.unit(su, sv, c + 8) * 8.0), 7)
+			var ox := int(b[0]) + su * every
+			var oy := int(b[1]) + sv * every
+			for r in lay:
+				var x := int(r[0])
+				var y := int(r[1])
+				var rw := int(r[2])
+				var rh := int(r[3])
+				if turn & 4:      # turned: x and y swap, then each may be mirrored
+					var t := x; x = y; y = t
+					t = rw; rw = rh; rh = t
+				if turn & 1:
+					x = every - x - rw
+				if turn & 2:
+					y = every - y - rh
+				if k.x >= ox + x and k.x < ox + x + rw and k.y >= oy + y and k.y < oy + y + rh:
+					return ["field", ox + x, oy + y]
+			return ["rough"]
+	return []
 
 
 ## A land entry's share at the middle of square k: the least of its "height" (the square's

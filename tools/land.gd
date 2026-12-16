@@ -229,6 +229,7 @@ func run(m: Node) -> void:
 
 	# within
 	_crops()
+	_fields()
 	_fencerows()
 	_within()
 	_end()
@@ -411,6 +412,110 @@ func _crops() -> void:
 	entry["colors_within"] = kept      # (the squares' lands are left worked out: _within, next, reads their names)
 	_verdict("crops", wrong.is_empty() and inside > 100 and outside > 1000,
 		"%d field squares inside the boxes, by colour %s; %d outside in the entry's own%s" % [inside, seen, outside, (" WRONG: " + "; ".join(wrong)) if not wrong.is_empty() else ""])
+
+
+## Item 556: inside a land entry's "fields_within" box the fields are long rectangles (staging/gemini_desktop/reply_3.md,
+## Job 2): every field is one of the listed sizes (cut only by a square that is not open country or another land took),
+## none is one square, by area 45 / 35 / 20 in 100 large / 4 by 4 and 2 by 4 / rough, each within 8 points, and in each
+## 8 by 8 quarter from the box's corner the 2 by 4 fields lie the same way. The same verdict as tools/check_scatter.py's.
+## --land-break=fields takes the key off first, so the fields inside are the old squares again.
+const FIELD_SIZES := [Vector2i(2, 4), Vector2i(4, 2), Vector2i(4, 4), Vector2i(4, 8), Vector2i(8, 4), Vector2i(8, 8), Vector2i(4, 12), Vector2i(12, 4)]
+func _fields() -> void:
+	var entry: Dictionary = {}
+	for e in city.country.get("scatter", []):
+		if str(e.get("kind", "")) == "land" and not (e.get("fields_within", []) as Array).is_empty():
+			entry = e
+	if entry.is_empty():
+		_verdict("fields", false, "no land entry has \"fields_within\"")
+		return
+	var kept: Array = entry["fields_within"]
+	if "--land-break=fields" in OS.get_cmdline_user_args():
+		entry.erase("fields_within")
+	city._lands.clear()
+	var cut := func(k: Vector2i) -> bool:
+		return not city.is_open_country(k) or not ["field", "rough"].has(city.land_at(k)["name"])
+	var fields: Dictionary = {}      # its plot -> its squares
+	var inside := 0
+	var bad: Array = []
+	var boxes: Array = []
+	for w in kept:
+		boxes.append_array(w.get("squares", []))
+	for b in boxes:
+		for j in range(int(b[1]), int(b[3]) + 1):
+			for i in range(int(b[0]), int(b[2]) + 1):
+				var k := Vector2i(i, j)
+				if cut.call(k):
+					continue
+				inside += 1
+				var l: Dictionary = city.land_at(k)
+				var plot: Array = l["plot"]
+				if plot.size() == 3 and plot[0] == "field":
+					if not fields.has(plot):
+						fields[plot] = []
+					fields[plot].append(k)
+				elif l["name"] == "field" and bad.size() < 4:
+					bad.append("%s is a field of plot %s" % [k, plot])
+	var large := 0
+	var medium := 0
+	var size_of: Dictionary = {}
+	for f in fields:
+		var sq: Array = fields[f]
+		if sq.size() < 2:
+			bad.append("%s is one square" % [f])
+		var corner := Vector2i(int(f[1]), int(f[2]))
+		var got := Vector2i.ZERO
+		var sizes := FIELD_SIZES.duplicate()
+		sizes.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x * a.y < b.x * b.y)
+		for d: Vector2i in sizes:
+			var fits := true
+			for k: Vector2i in sq:
+				if k.x < corner.x or k.y < corner.y or k.x >= corner.x + d.x or k.y >= corner.y + d.y:
+					fits = false
+					break
+			if fits:
+				for i in range(corner.x, corner.x + d.x):
+					for j in range(corner.y, corner.y + d.y):
+						var k := Vector2i(i, j)
+						if city.land_at(k)["plot"] != f and not cut.call(k):
+							fits = false
+			if fits:
+				got = d
+				break
+		if got == Vector2i.ZERO:
+			if bad.size() < 4:
+				bad.append("%s (%d squares) is no listed rectangle" % [f, sq.size()])
+			continue
+		size_of[f] = got
+		if got.x * got.y >= 32:
+			large += sq.size()
+		else:
+			medium += sq.size()
+	var woven: Array = []
+	for b in boxes:
+		for qu in range(0, int(b[2]) - int(b[0]) + 1, 8):
+			for qv in range(0, int(b[3]) - int(b[1]) + 1, 8):
+				var q0 := Vector2i(int(b[0]) + qu, int(b[1]) + qv)
+				var ways: Dictionary = {}
+				for f in size_of:
+					var d: Vector2i = size_of[f]
+					if d.x * d.y != 8:
+						continue
+					for k: Vector2i in fields[f]:
+						if k.x >= q0.x and k.y >= q0.y and k.x < q0.x + 8 and k.y < q0.y + 8:
+							ways[d] = true
+							break
+				if ways.size() > 1:
+					woven.append(str(q0))
+	var lp := 100.0 * large / maxi(1, inside)
+	var mp := 100.0 * medium / maxi(1, inside)
+	var rp := 100.0 - lp - mp
+	var in_mix := absf(lp - 45.0) <= 8.0 and absf(mp - 35.0) <= 8.0 and absf(rp - 20.0) <= 8.0
+	entry["fields_within"] = kept
+	city._lands.clear()
+	_verdict("fields", not fields.is_empty() and bad.is_empty() and woven.is_empty() and in_mix,
+		"%d fields over %d open squares in %s: large %.1f%%, 4 by 4 and 2 by 4 %.1f%%, rough %.1f%% (want 45, 35, 20, within 8)%s%s" % [
+			fields.size(), inside, str(boxes), lp, mp, rp, (" WRONG: " + "; ".join(bad)) if not bad.is_empty() else "",
+			(" WOVEN: quarters at " + ", ".join(woven)) if not woven.is_empty() else ""])
 
 
 ## Windows 385: a hedge entry's "within" gives the field lines inside its boxes of squares other keys (round Oxgate, a

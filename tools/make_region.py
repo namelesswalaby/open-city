@@ -854,6 +854,18 @@ def crescent_squares(spec):
 OXGATE_CROP_PARTS = {"#48663e": 12, "#5f7d49": 9, "#b59e68": 3, "#73845c": 1}
 OXGATE_COUNTRY = [[-80, 60, -49, 91]]
 OXGATE_CROPS = [{"squares": OXGATE_COUNTRY, "colors": [c for c, n in OXGATE_CROP_PARTS.items() for _ in range(n)]}]
+# Item 556 (walaby, 2026-12-15: "Yes, ask the Mac"): inside the box the fields are long rectangles, not 200 m squares
+# (staging/gemini_desktop/reply_3.md, Job 2). Each section of "every" squares (from the box's corner) takes one of the
+# "layouts" by hash, turned or mirrored by hash (core/square.gd, land_at). A layout is its fields, [x, y, w, h] in
+# squares across the section; a square in none is rough ground. Each is by area 112 to 128 in 256 in fields of 4 by 8
+# and larger, 80 to 96 in 4 by 4 and 2 by 4, 48 rough; in each 8 by 8 quarter the 2 by 4 fields lie the same way.
+OXGATE_FIELDS = [{"squares": OXGATE_COUNTRY, "every": 16, "layouts": [
+    [[0, 0, 12, 4], [12, 0, 4, 8], [4, 4, 8, 4], [0, 4, 4, 4], [12, 8, 4, 2], [12, 10, 4, 2], [12, 12, 4, 2], [12, 14, 4, 2],
+     [8, 8, 4, 4], [8, 12, 4, 4], [0, 8, 4, 4]],
+    [[0, 0, 8, 8], [0, 8, 8, 4], [8, 0, 4, 4], [12, 0, 4, 4], [8, 4, 2, 4], [10, 4, 2, 4], [12, 4, 2, 4], [14, 4, 2, 4],
+     [12, 8, 4, 8], [8, 8, 4, 4]],
+    [[0, 0, 4, 12], [4, 0, 8, 8], [12, 0, 4, 2], [12, 2, 4, 2], [12, 4, 4, 2], [12, 6, 4, 2], [4, 8, 4, 4], [8, 8, 4, 4],
+     [12, 8, 4, 4], [0, 12, 4, 4]]]}]
 # The field lines there (walaby, 2026-12-15: "Yes, fencerows"): the country's rule stands hedges below 24 m and
 # dry-stone walls above, and this ground is above, so the prairie had dry-stone walls. Here a line is a farm's wire
 # fence in 20 m runs (mods/base/street/fencerow.json), whatever the height. Fewer of them: most fences came out when
@@ -875,7 +887,7 @@ COUNTRY_RULES = {
         {"kind": "land", "name": "meadow", "seed": 7, "where": {"height": [0.3, 0.3, 5, 7]}, "colors": ["#5d7a3e", "#667f42"]},
         {"kind": "land", "name": "field",  "seed": 3, "plot": 2, "join": 0.3, "share": 0.8,
          "where": {"height": [5, 7, 40, 45]}, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"],
-         "colors_within": OXGATE_CROPS},
+         "colors_within": OXGATE_CROPS, "fields_within": OXGATE_FIELDS},
         {"kind": "land", "name": "moor",   "seed": 8, "where": {"height": [55, 65]}, "colors": ["#6f6e4a"]},
 
         {"kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],

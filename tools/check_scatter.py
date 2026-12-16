@@ -9,7 +9,7 @@ the move of part 6, step 3); until then from "region_rules"."scatter", where
 tools/make_region.py keeps them, written exactly as they will stand in "country".
 
 Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
-      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots | earth  spoil one thing, to see the check fail
+      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots | earth | fields | weave  spoil one thing, to see the check fail
       (earth: forget the map's bare earthworks; only tools/land_compare.py can see that one)
       --show   also print a piece of the land as letters (as in Windows 28, part 4)
 Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
@@ -103,6 +103,16 @@ if BREAK == "moor":   # a land part 3 hardly samples: only the shares of part 4 
 if BREAK == "hedge":
     rules = json.loads(json.dumps(rules))
     next(e for e in rules["scatter"] if e.get("kind") == "hedge")["share"] *= 0.9
+if BREAK == "weave":   # item 556: in each layout two 2 by 4 fields turned across the others in their quarter
+    rules = json.loads(json.dumps(rules))
+    for e in rules["scatter"]:
+        for w in e.get("fields_within", []):
+            for lay in w["layouts"]:
+                strips = [r for r in lay if r[2] * r[3] == 8]
+                x, y = min(r[0] for r in strips[:2]), min(r[1] for r in strips[:2])
+                wide = strips[0][2] == 4
+                strips[0][:] = [x, y, 2, 4] if wide else [x, y, 4, 2]
+                strips[1][:] = [x + 2, y, 2, 4] if wide else [x, y + 2, 4, 2]
 SEED = rules.get("seed", 0)
 PATCHES = rules.get("patches", {})
 ENTRIES = rules.get("scatter", [])
@@ -160,6 +170,33 @@ def inside(pt, poly):
             hit = not hit
     return hit
 
+def field_in(e, i, j, c):
+    """Item 556, the copy of core/square.gd's _laid_field: ("field", i0, j0) (its field's least corner), ("rough",)
+    when no field of the section's layout holds the square, () outside every "fields_within" box."""
+    for w in ([] if BREAK == "fields" else e.get("fields_within", [])):
+        for b in w.get("squares", []):
+            if not (b[0] <= i <= b[2] and b[1] <= j <= b[3]):
+                continue
+            every = w.get("every", 16)
+            su, sv = down(i - b[0], every), down(j - b[1], every)
+            layouts = w.get("layouts", [])
+            if not layouts:
+                return ("rough",)
+            lay = layouts[min(int(math.floor(unit(su, sv, c + 7) * len(layouts))), len(layouts) - 1)]
+            turn = min(int(math.floor(unit(su, sv, c + 8) * 8)), 7)
+            ox, oy = b[0] + su * every, b[1] + sv * every
+            for x, y, rw, rh in lay:
+                if turn & 4:
+                    x, y, rw, rh = y, x, rh, rw
+                if turn & 1:
+                    x = every - x - rw
+                if turn & 2:
+                    y = every - y - rh
+                if ox + x <= i < ox + x + rw and oy + y <= j < oy + y + rh:
+                    return ("field", ox + x, oy + y)
+            return ("rough",)
+    return ()
+
 def land(i, j):
     """(name, plot, colour) of square (i, j). plot is ("joined", gu, gv) or ("plot", pu, pv)."""
     for poly, colour in BARE:
@@ -172,6 +209,15 @@ def land(i, j):
             continue
         n = e.get("plot", 1)
         c = (SEED * 1000 + e["seed"]) * 16
+        laid = field_in(e, i, j, c)
+        if laid:      # item 556: inside a "fields_within" box a field is a rectangle of a layout, or rough
+            if laid[0] == "rough":
+                continue
+            colours = e["colors"]
+            for w in e.get("colors_within", []):
+                if any(b[0] <= i <= b[2] and b[1] <= j <= b[3] for b in w["squares"]):
+                    colours = w["colors"]
+            return (e["name"], tuple(laid), colours[min(int(math.floor(unit(laid[1], laid[2], c + 6) * len(colours))), len(colours) - 1)])
         gu, gv = down(i, 2 * n), down(j, 2 * n)
         if unit(gu, gv, c + 1) < e.get("join", 0):
             plot, keep, col = ("joined", gu, gv), unit(gu, gv, c + 2), unit(gu, gv, c + 3)
@@ -386,6 +432,9 @@ check("fields, wood and forest each within %.1f points of part 4's %s" % (HEAD, 
       ", ".join("%s %.2f%% (%+.2f)" % (k, pct(k), pct(k) - head[k]) for k in head))
 
 hedged = between = 0
+out_hedged = out_between = 0      # item 556: the lines outside every "fields_within" box, where the land is as before
+LAID = [b for e in LANDS for w in ([] if BREAK == "fields" else e.get("fields_within", [])) for b in w.get("squares", [])]
+laid_in = lambda i, j: any(b[0] <= i <= b[2] and b[1] <= j <= b[3] for b in LAID)
 if HEDGES:
     h = HEDGES[0]
     hc = (SEED * 1000 + h["seed"]) * 16
@@ -394,6 +443,8 @@ if HEDGES:
             if nb not in lands:
                 continue
             between += 1
+            out = not (laid_in(i, j) and laid_in(*nb))
+            out_between += out
             b = lands[nb]
             if a[0] == b[0] and a[1] is not None and a[1] == b[1]:
                 continue
@@ -401,12 +452,83 @@ if HEDGES:
                 continue
             if unit(i, j, hc + side) < h["share"]:
                 hedged += 1
+                out_hedged += out
 ada_hedge_pct = 100.0 * ADA_HEDGED / ADA_BETWEEN
-hedge_pct = 100.0 * hedged / max(1, between)
-check("part 4's share of the lines between open squares is hedged, %.1f%% within %.1f points" % (ada_hedge_pct, TOL),
-      between > 0 and abs(hedge_pct - ada_hedge_pct) <= TOL, "%d of %d, %.2f%%" % (hedged, between, hedge_pct))
+# (Item 556: counted outside the "fields_within" boxes, where the land answers as before; inside, the long fields
+# have fewer lines between them by design, 293 fewer hedged round Oxgate, which took the whole map's share 0.51 points off.)
+hedge_pct = 100.0 * out_hedged / max(1, out_between)
+check("part 4's share of the lines between open squares outside the laid fields is hedged, %.1f%% within %.1f points" % (ada_hedge_pct, TOL),
+      out_between > 0 and abs(hedge_pct - ada_hedge_pct) <= TOL, "%d of %d, %.2f%% (%d of %d with the laid fields)" % (out_hedged, out_between, hedge_pct, hedged, between))
 check("the lines between open squares are about two a square (Ada's map: %d for %d squares)" % (ADA_BETWEEN, ADA_OPEN),
       abs(between / max(1, total) - ADA_BETWEEN / ADA_OPEN) <= 0.02, "%d for %d" % (between, total))
+
+# Item 556: inside a "fields_within" box the fields are long rectangles (staging/gemini_desktop/reply_3.md, Job 2): every
+# field is one of the listed sizes, cut only by water, an earthwork or a built square; none is a single square; by area
+# about 45 in 100 in fields of 4 by 8 and larger, 35 in 4 by 4 and 2 by 4, the rest rough, each within 8 points; and in
+# each 8 by 8 quarter (from the box's corner) the 2 by 4 fields lie the same way. --break=fields forgets the key.
+FIELD_SIZES = {(2, 4), (4, 2), (4, 4), (4, 8), (8, 4), (8, 8), (4, 12), (12, 4)}
+FIELD_MIX = {"large": 45, "medium": 35, "rough": 20}
+def field_verdict(boxes, land_of, open_at):
+    """(ok, detail) for the squares of boxes; land_of(i, j) -> (name, plot, colour); open_at(i, j) -> bool."""
+    bad, fields, cut_names, inside = [], {}, {}, 0
+    def cut(i, j):      # (a land the entries before the fields take, a wood on its patch, cuts a field as water does)
+        return not open_at(i, j) or land_of(i, j)[0] not in ("field", "rough")
+    for b in boxes:
+        for j in range(b[1], b[3] + 1):
+            for i in range(b[0], b[2] + 1):
+                if cut(i, j):
+                    continue
+                inside += 1
+                v = land_of(i, j)
+                if v[1] and v[1][0] == "field":
+                    fields.setdefault(tuple(v[1]), []).append((i, j))
+                elif v[0] != "rough":
+                    cut_names[v[0]] = cut_names.get(v[0], 0) + 1
+                    if v[0] == "field":
+                        bad.append("(%d, %d) is a field of plot %s" % (i, j, v[1]))
+    if not fields:
+        return False, "no field inside the boxes is a laid rectangle (%d open squares)" % inside
+    area = {"large": 0, "medium": 0}
+    size_of = {}
+    for f, sq in fields.items():
+        if len(sq) < 2:
+            bad.append("%s is one square" % (f,))
+        got = None
+        for w, h in sorted(FIELD_SIZES, key=lambda d: d[0] * d[1]):
+            if all(f[1] <= i < f[1] + w and f[2] <= j < f[2] + h for i, j in sq) and all(
+                    tuple(land_of(i, j)[1] or ()) == f or cut(i, j) for i in range(f[1], f[1] + w) for j in range(f[2], f[2] + h)):
+                got = (w, h)
+                break
+        if got is None:
+            bad.append("%s (%d squares) is no listed rectangle" % (f, len(sq)))
+            continue
+        size_of[f] = got
+        area["large" if got[0] * got[1] >= 32 else "medium"] += len(sq)
+    woven = []
+    for b in boxes:
+        for qu in range(0, b[2] - b[0] + 1, 8):
+            for qv in range(0, b[3] - b[1] + 1, 8):
+                ways = set()
+                for f, d in size_of.items():
+                    if d[0] * d[1] == 8 and any(b[0] + qu <= i < b[0] + qu + 8 and b[1] + qv <= j < b[1] + qv + 8 for i, j in fields[f]):
+                        ways.add(d)
+                if len(ways) > 1:
+                    woven.append("quarter at (%d, %d)" % (b[0] + qu, b[1] + qv))
+    share = {k: 100.0 * area.get(k, 0) / max(1, inside) for k in ("large", "medium")}
+    share["rough"] = 100.0 - share["large"] - share["medium"]
+    off = [k for k in FIELD_MIX if abs(share[k] - FIELD_MIX[k]) > 8]
+    ok = not bad and not woven and not off
+    return ok, "%d fields over %d open squares: %s (want %s, within 8)%s%s%s%s" % (
+        len(fields), inside, ", ".join("%s %.1f%%" % (k, share[k]) for k in FIELD_MIX), FIELD_MIX,
+        "; other lands among them %s" % cut_names if cut_names else "", "; WRONG: " + "; ".join(bad[:4]) if bad else "",
+        "; WOVEN: " + ", ".join(woven[:4]) if woven else "", "; OFF: " + ", ".join(off) if off else "")
+
+for e in LANDS:
+    for w in e.get("fields_within", []):
+        ok, detail = field_verdict(w["squares"], land, is_open)
+        check("inside \"fields_within\" %s the fields are listed rectangles in the mix, never one square, never woven" % w["squares"], ok, detail)
+if not any(e.get("fields_within") for e in LANDS):
+    check("a land entry has \"fields_within\" (item 556)", False)
 
 if "--show" in flags:
     letters = {"wood": "w", "forest": "f", "meadow": "m", "moor": "o", "water": "~", "rough": "."}
