@@ -1,0 +1,72 @@
+{
+  "model": "oxgate_glass_warehouse",
+  "file": "mods/base/models/oxgate_glass_warehouse.glb",
+  "bytes": 165000,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 2904,
+  "size_m": [
+    162.01,
+    196.98,
+    12.61
+  ],
+  "roles": [
+    "brick",
+    "bumper",
+    "cladding",
+    "cladding_rib",
+    "concrete",
+    "door",
+    "glass",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light",
+    "yellow"
+  ],
+  "notes": "Oxgate Glass & Bottling Works: Bottle & Finished-Goods Warehouse (`oxgate_glass_warehouse`, fits exact 161.0 x 200.0 m rectangle in `tools/plan_oxgate_flats.py` label `warehouse`, +Z truck court). 158 x 196 x 12.1 m brick-dado & pale ribbed-steel hall with 14 lorry dock doors, bumpers, bollards & continuous steel canopy along +Z facing the Viaduct St truck court, plus a 5.0 m-high enclosed steel conveyor stub on the East (+X) wall (z = +50.0 / world z = 8590) where `kit_conveyor_bridge` crosses Second Street from bottling. Blank `sign_panel` on +Z and +X. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_glass_warehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2820,
+      "roles": [
+        "concrete",
+        "brick",
+        "cladding",
+        "roof",
+        "steel",
+        "steel_dark",
+        "cladding_rib",
+        "door",
+        "bumper",
+        "yellow",
+        "steel_light",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "cladding"
+      ]
+    }
+  ]
+}
