@@ -1,14 +1,14 @@
 {
   "model": "oxgate_beepis_packaging",
   "file": "mods/base/models/oxgate_beepis_packaging.glb",
-  "bytes": 102608,
+  "bytes": 103368,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.08,
-  "triangles": 1716,
+  "triangles": 1728,
   "size_m": [
-    215.777,
-    251.84,
+    213.528,
+    249.07,
     13.15
   ],
   "roles": [
@@ -25,7 +25,7 @@
     "steel",
     "steel_light"
   ],
-  "notes": "Oxgate Beepis Cereal Works: Wedge-Shaped Packaging Hall (`oxgate_beepis_packaging`, exact right-triangle wedge from `tools/plan_oxgate_works.py` label `packing`: 216.0 x 259.2 m bbox centered at (-7569.0, 7388.4)). One tall brick storey (9.8 m parapet) topped by 11 saw-tooth north-light roof monitors stepping inside the wedge; 8 dock doors with canopies & bumpers along the wide South (+Z) end; elevated steel conveyor bridge stub at y = 5.0 m on the Market Road diagonal (local x=+56.8, z=-68.4 / world z=7320); blank `sign_panel` on East (Mill St) and South faces. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Beepis Cereal Works: Wedge-Shaped Packaging Hall (`oxgate_beepis_packaging`, exact right-triangle wedge from `tools/plan_oxgate_works.py` label `packing`: 216.0 x 259.2 m bbox centered at (-7569.0, 7388.4)). Chosen: one tall industrial brick storey (9.8 m parapet, 13.1 m saw-tooth north-light roof monitors) stands for the drawing's 2 storeys, and the acute North nose is blunted 9.6 m short of the drawing's razor tip (z=-120.0 vs -129.6). South wall stepped back to z=+126.4 so all 8 bay-centered dock doors, canopies, apron & bumpers sit strictly inside Z_S=+129.1 (>=20 m clear of railroad) with zero pilaster overlap. Elevated steel conveyor collar <=0.95 m proud on Market Road diagonal (local x=+56.8, z=-68.4 / world z=7320, 4.12 m wide, open y=5.0..9.3 m for `kit_conveyor_bridge`). Blank `sign_panel` on East (Mill St) and South. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -37,7 +37,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1524,
+      "triangles": 1512,
       "roles": [
         "concrete",
         "brick",
@@ -62,7 +62,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 192,
+      "triangles": 216,
       "roles": [
         "brick"
       ]
