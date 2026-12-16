@@ -1,10 +1,10 @@
 {
   "model": "oxgate_phone_exchange",
   "file": "mods/base/models/oxgate_phone_exchange.glb",
-  "bytes": 127156,
+  "bytes": 127172,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.09,
+  "build_seconds": 0.08,
   "triangles": 2124,
   "size_m": [
     30.76,

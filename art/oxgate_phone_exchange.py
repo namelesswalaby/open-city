@@ -92,8 +92,8 @@ def build():
 
     # --- 1. Heavy Concrete Base Plinth (-0.25..+0.04 m) & Main 5-Storey Windowless Switching Monolith ---
     b.box((0.0, (FLOOR_Y - 0.25) / 2.0, 0.0), (E - W + 0.30, FLOOR_Y + 0.25, S - N + 0.30), m["concrete_dark"], solid=True)
-    # Upper 4.5 switching storeys (y = 3.60..23.00 m) as one heavy windowless monolith!
-    b.box((0.0, (3.60 + PARAPET_Y) / 2.0, 0.0), (E - W, PARAPET_Y - 3.60, S - N), m["brick_tel"], solid=True)
+    # Upper 4.5 switching storeys (y = 3.60..22.60 m) stopping cleanly beneath the recessed roof deck!
+    b.box((0.0, (3.60 + 22.60) / 2.0, 0.0), (E - W, 22.60 - 3.60, S - N), m["brick_tel"], solid=True)
     # Ground storey (0.04..3.60 m): solid switching mass EXCEPT the enclosed 5.0 x 3.94 m security vestibule at x = -12.0..-7.0, z = +7.60..+11.54
     b.box((0.0, 1.82, -2.20), (E - W, 3.56, S - N - 4.40), m["brick_tel"], solid=True)
     b.box((-13.50, 1.82, 9.57), (3.00, 3.56, 3.94), m["brick_tel"], solid=True)   # West of vestibule (-15.0..-12.0)
@@ -128,7 +128,7 @@ def build():
     b.box((0.0, PARAPET_Y - 0.25, N + cw / 2.0 - 0.36), (E - W + 0.72, 0.68, cw), m["concrete"], solid=True)
     b.box((W + cw / 2.0 - 0.36, PARAPET_Y - 0.25, 0.0), (cw, 0.68, S - N + 0.72), m["concrete"], solid=True)
     b.box((E - cw / 2.0 + 0.36, PARAPET_Y - 0.25, 0.0), (cw, 0.68, S - N + 0.72), m["concrete"], solid=True)
-    b.box((0.0, PARAPET_Y + 0.04, 0.0), (E - W - 1.10, 0.16, S - N - 1.10), m["roof"])
+    b.box((0.0, 22.72, 0.0), (E - W - 0.60, 0.24, S - N - 0.60), m["roof"])
 
     # Mechanical cooling louver bands (dark slotted intake grilles — NO office windows!) & 1 frosted stairwell slit
     for ly in (7.80, 16.60):
