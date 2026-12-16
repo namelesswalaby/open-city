@@ -58,13 +58,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Studio · items 566–569 · Codex here by walaby’s request, finish [A05](staging/chatgpt/forest_edge/README.md) forest in order SW, NW, NE, SE, open country only. Perimeter trees and checks, no roads or rule changes · since 2026-12-16 18:11
-- Mac · item 565: (red) `buscrowd`, the rider beside the door — Mac. Follow 562 (Iteration 714, Windows 393). Capture ... · the files its item names · since 2026-12-16 18:06
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-565. [sonnet medium] (red) **`buscrowd`, the rider beside the door** — Mac. Follow 562 (Iteration 714, Windows 393). Capture the 393 m/s throw with the new bus-space trace, isolate the first displacement and fix its cause. Distinguish the later crowd knockdown. Pass the one-stop six-person case twice with no throw or knockdown and both `--bus-break=board` and `--bus-break=reboard` still failing for their intended reasons. Keep thresholds.
 
 537. [sonnet medium] (alongside) (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 
