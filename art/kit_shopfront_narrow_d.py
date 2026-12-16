@@ -77,10 +77,10 @@ def build():
     b.box((-2.85, FLOOR_Y + 0.26, S - 0.14), (1.06, 0.52, 0.22), m["terrazzo_bulk"], solid=True)
     b.box((-2.85, 1.90, S - 0.14), (1.04, 2.66, 0.05), m["glass"])
     b.hit((-2.85, 1.90, S - 0.14), (1.04, 2.66, 0.14))
-    # Open 1.30 x 2.30 m front entrance at x = -1.65 (transom above door + swung-in `door` leaf)
-    b.box((-1.65, 2.82, S - 0.14), (1.30, 0.80, 0.05), m["glass"])
-    b.box((-1.65, 2.40, S - 0.10), (1.34, 0.08, 0.10), m["trim"])
-    b.box((-1.06, FLOOR_Y + 1.15, S - 0.65), (0.06, 2.26, 0.96), m["door"])
+    # Open 1.30 x 2.31 m flush front entrance at x = -1.65 (FLOOR_Y 0.08 .. header bottom 2.39 m)
+    b.box((-1.65, 2.835, S - 0.14), (1.30, 0.77, 0.05), m["glass"])
+    b.box((-1.65, 2.43, S - 0.10), (1.34, 0.08, 0.10), m["trim"])
+    b.box((-1.06, FLOOR_Y + 1.15, S - 0.65), (0.06, 2.28, 0.96), m["door"])
 
     # --- 2. Flat Roof, Interior Counter & Rear Alley Wall (-Z = -15.0) ---
     b.box((0.0, ROOF_Y, 0.0), (WX - 2 * T, 0.26, WZ - 2 * T), m["roof"], solid=True)
