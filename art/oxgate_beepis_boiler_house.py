@@ -1,13 +1,13 @@
 """Oxgate Beepis Cereal Works (Detail Drawing 2, `tools/plan_oxgate_works.py` label `boiler`):
 Boiler House (`oxgate_beepis_boiler_house`, exact 99.0 x 38.5 m drawing footprint).
 
-Chosen: Built to fit inside `x = -7439..-7340 (99.0 m)`, `z = 7381.5..7420.0 (38.5 m)` from
-`tools/plan_oxgate_works.py`. The tall brick boiler hall occupies the West/center (`x = -48.5..+22.0`),
-with big arched industrial windows along both long sides, a raised roof monitor, a heavy steel
-coal bunker and inclined enclosed coal conveyor climbing up its East side (`x = +22..+44`), leaving
-clear yard space on the East end for `kit_smokestack` (`octagon(-7320, 7400, 5)` directly east!).
-At the West (-X) end, the insulated main steam pipe's first span projects West at y = 6.5 m on
-steel trestles toward Mill Street (`conveyors`: `[-7465, 7400]` to `[-7435, 7400]`).
+Chosen: Built to fit strictly inside `x = -7439..-7340 (99.0 m)`, `z = 7381.5..7420.0 (38.5 m)` from
+`tools/plan_oxgate_works.py` (one tall 16.2 m industrial brick hall standing for the drawing's 2
+storeys, shifted to `x = -42.5..+25.5`). Features 7 true semicircular-arched steel-sash windows
+along both long faces, grade-level door on West Mill Street (`-X, z = -10.5`), raised clerestory
+monitor, East coal bunker/conveyor and East flue breeching reaching `+49.2` toward external
+`kit_smokestack` (`octagon(-7320, 7400, 5)`), and West insulated main steam pipe on the drawn steam
+line (`z = -0.75`) with its steel trestle gantry strictly inside the West rectangle line (`-49.2`).
 
 Run with:  python3 art/build.py oxgate_beepis_boiler_house
 Writes mods/base/models/oxgate_beepis_boiler_house.glb and art/data/oxgate_beepis_boiler_house.json.
@@ -142,16 +142,17 @@ def build():
         b.box((fx, 2.10, 0.75), (0.65, 4.20, 3.20), m["concrete"], solid=True)
 
     # --- 4. Main Steam Pipe's First Span & Gantry Strictly INSIDE West Rectangle Line (x >= -49.50)! ---
-    # Insulated steam main at y = 7.0 m, z = +0.5 m from West wall (-42.5) to rectangle boundary (-49.2)
-    b.beam((-42.2, 7.00, 0.50), (-49.2, 7.00, 0.50), 1.15, 1.15, m["pipe"], solid=True)
-    b.beam((-42.2, 5.70, 0.50), (-49.2, 5.70, 0.50), 0.55, 0.55, m["pipe"])
-    # Steel pipe-bridge support gantry inside rectangle at x = -47.8 (builder spans Mill St from here!)
-    for pz in (-0.85, 1.85):
+    # Insulated steam main on the exact drawn steam line (model z = -0.75, world z = 7400) from West wall (-42.5) to -49.2!
+    PIPE_Z = -0.75
+    b.beam((-42.2, 7.00, PIPE_Z), (-49.2, 7.00, PIPE_Z), 1.15, 1.15, m["pipe"], solid=True)
+    b.beam((-42.2, 5.70, PIPE_Z), (-49.2, 5.70, PIPE_Z), 0.55, 0.55, m["pipe"])
+    # Steel pipe-bridge support gantry straddling z = -0.75 (posts at -2.15 & +0.65, strictly clear of steam line!)
+    for pz in (PIPE_Z - 1.40, PIPE_Z + 1.40):
         b.box((-47.8, 3.80, pz), (0.36, 7.60, 0.36), m["steel_dark"], solid=True)
-    b.box((-47.8, 5.20, 0.50), (0.36, 0.32, 3.10), m["steel_dark"])
-    b.box((-47.8, 7.60, 0.50), (0.36, 0.32, 3.10), m["steel_dark"])
+    b.box((-47.8, 5.20, PIPE_Z), (0.36, 0.32, 3.10), m["steel_dark"])
+    b.box((-47.8, 7.60, PIPE_Z), (0.36, 0.32, 3.10), m["steel_dark"])
     for fx in (-44.0, -46.5, -48.9):
-        b.box((fx, 7.00, 0.50), (0.18, 1.42, 1.42), m["steel"])
+        b.box((fx, 7.00, PIPE_Z), (0.18, 1.42, 1.42), m["steel"])
 
     notes = (
         "Oxgate Beepis Cereal Works: Boiler House (`oxgate_beepis_boiler_house`, strictly inside "
