@@ -1,0 +1,87 @@
+{
+  "model": "oxgate_beepis_head_office",
+  "file": "mods/base/models/oxgate_beepis_head_office.glb",
+  "bytes": 229820,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 4076,
+  "size_m": [
+    42.7,
+    36.5,
+    23.13
+  ],
+  "roles": [
+    "box_cream",
+    "box_red",
+    "box_yellow",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "cap_white",
+    "door",
+    "glass",
+    "glass_case",
+    "gold_statue",
+    "marble",
+    "oak",
+    "plaster",
+    "roof",
+    "sash_red",
+    "sign_panel",
+    "terracotta",
+    "terracotta_shade",
+    "terrazzo"
+  ],
+  "notes": "Oxgate Downtown: Beepis Head Offices & Free Cereal Museum (`oxgate_beepis_head_office`, fits exact 42.0 x 35.9 m corner lot in `tools/plan_oxgate_downtown.py` label `beepis` on Main St +Z / Fifth St -X facing Courthouse Green; 4 tall 1920s brick & glazed terracotta storeys to 20.2 m). Walkable ground-floor museum (open 3.60 x 3.20 m bronze portal on Main) featuring 4 glass display vitrines, 32 m historical timeline wall, giant walk-in cereal box (open 2.20 x 2.85 m portal), and original lobby mascot statue 'Toasty the Golden Oat-Sheaf' on marble plinth. Upper 2F-4F shut office shells; blank `sign_panel` over entrance & crown. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_beepis_head_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3272,
+      "roles": [
+        "terracotta_shade",
+        "terrazzo",
+        "terracotta",
+        "glass",
+        "door",
+        "sign_panel",
+        "brick_dark",
+        "plaster",
+        "brick",
+        "roof",
+        "bronze",
+        "marble",
+        "gold_statue",
+        "sash_red",
+        "cap_white",
+        "oak",
+        "glass_case",
+        "box_yellow",
+        "box_red",
+        "box_cream"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 804,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
