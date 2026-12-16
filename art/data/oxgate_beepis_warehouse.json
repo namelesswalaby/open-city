@@ -1,0 +1,77 @@
+{
+  "model": "oxgate_beepis_warehouse",
+  "file": "mods/base/models/oxgate_beepis_warehouse.glb",
+  "bytes": 162344,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 2832,
+  "size_m": [
+    125.58,
+    142.98,
+    12.46
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bumper",
+    "cladding",
+    "cladding_rib",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "yellow"
+  ],
+  "notes": "Oxgate Beepis Cereal Works: Finished-Goods Warehouse (`oxgate_beepis_warehouse`, fits exact 125.0 x 142.5 m rectangle in `tools/plan_oxgate_works.py` label `warehouse`). 123.6 x 141.0 x 10.8 m industrial brick-dado & pale ribbed-cladding hall with 12 lorry dock doors, rubber bumpers, bollards & continuous steel canopy along the long West (-X) truck-court wall, plus a 2-storey brick dispatch office at the SW corner (-X/+Z) with walkable ground-floor lobby (open doors on +Z and -X) and blank `sign_panel` on +Z and -X. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_beepis_warehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2556,
+      "roles": [
+        "concrete",
+        "brick",
+        "cladding",
+        "roof",
+        "steel",
+        "steel_dark",
+        "cladding_rib",
+        "door",
+        "bumper",
+        "yellow",
+        "floor",
+        "brick_dark",
+        "glass",
+        "counter",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "cladding"
+      ]
+    }
+  ]
+}
