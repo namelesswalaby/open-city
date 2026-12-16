@@ -1,0 +1,76 @@
+{
+  "model": "oxgate_phone_exchange",
+  "file": "mods/base/models/oxgate_phone_exchange.glb",
+  "bytes": 121056,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.11,
+  "triangles": 2004,
+  "size_m": [
+    30.76,
+    26.28,
+    43.87
+  ],
+  "roles": [
+    "beacon_red",
+    "brick_dark",
+    "brick_tel",
+    "concrete",
+    "concrete_dark",
+    "dish_back",
+    "dish_white",
+    "glass_frost",
+    "lamp_warm",
+    "louver_dark",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv"
+  ],
+  "notes": "Oxgate Tall Building (Item 552): Mid-Century Telephone Exchange (`oxgate_phone_exchange`, 30.0 x 24.0 m, five tall windowless switching storeys to 23.0 m + 20.0 m galvanized steel lattice roof mast with four microwave dishes & beacon to 43.4 m; fits inside a 78 x 40 m downtown lot; origin at ground centre, main street +Z). Dark utility brick framed by heavy precast concrete pilasters and mechanical louver grilles\u2014almost no windows above ground floor (two narrow frosted stairwell slits only). One small recessed steel employee door at (-9.50, 0.04, +12.00) (1.10 x 2.20 m clear opening into small security vestibule, blank `sign_panel` 1.80 x 0.42 m). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_phone_exchange",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1824,
+      "roles": [
+        "concrete_dark",
+        "brick_tel",
+        "concrete",
+        "plaster",
+        "steel_dark",
+        "lamp_warm",
+        "sign_panel",
+        "roof",
+        "louver_dark",
+        "glass_frost",
+        "steel_galv",
+        "beacon_red",
+        "dish_back",
+        "dish_white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "brick_tel"
+      ]
+    }
+  ]
+}
