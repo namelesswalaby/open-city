@@ -63,8 +63,8 @@ def build():
     # --- 1. Concrete Factory Floor Slab & Perimeter Brick Base ---
     b.box((0.0, (FY - 0.50) / 2.0, 0.0), (WX, FY + 0.50, WZ), m["concrete"], solid=True)
 
-    # --- 2. Outer Walls: South (+Z) Has 4 Huge Open Doorways Looking Straight at Forming Machines & Lehrs! ---
-    door_xs = (-56.0, -18.0, 18.0, 56.0)
+    # --- 2. Outer Walls: South (+Z) Has 4 Huge Open Doorways Centered in 12 m Bays (Clear of Columns!) ---
+    door_xs = (-60.0, -24.0, 24.0, 60.0)
     s_gaps = [(dx, 8.40, FY, 6.20) for dx in door_xs]
     # South wall lower brick dado (0.08..6.4 m) + upper corrugated steel cladding (6.4..16.4 m)
     b.wall("x", S - T / 2.0, W, E, 6.40, m["brick"], gaps=s_gaps, thick=T, bottom=FY)
