@@ -71373,6 +71373,7 @@ walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says
 **Next.** Removed only the Studio forest claim. Added the outstanding bus door controls from Iteration 715 as Mac item 570 after 537.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, evening, walaby on the people of the region, reading the Gemini desktop chat's seventh reply: "I think there would be very few immigrant business owners in this scenario. when catastrophic events occur people tend to stick with their own." Read with item 521 (the perimeter, exile beyond it): the families inside are long settled and nobody new comes in from outside. Applied to the Gemini briefs from the eighth on; the names it touches in replies 6 and 7 (Dinesh and Meera Korvik, Tariq and Samira Veldren, Priya Norveld) are put right there.
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
 - 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.
