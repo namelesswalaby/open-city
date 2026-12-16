@@ -1,0 +1,55 @@
+{
+  "model": "kit_cullet_yard",
+  "file": "mods/base/models/kit_cullet_yard.glb",
+  "bytes": 36692,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 534,
+  "size_m": [
+    26.0,
+    42.0,
+    4.24
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "cullet_amber",
+    "cullet_amber_hi",
+    "cullet_clear",
+    "cullet_clear_hi",
+    "cullet_green",
+    "cullet_green_hi",
+    "steel",
+    "steel_dark",
+    "yellow"
+  ],
+  "notes": "Oxgate Glass & Bottling Works: Cullet Yard (`kit_cullet_yard`, fits inside 33 x 96 m lot in `tools/plan_oxgate_flats.py` label `cullet`, 26 x 42 m pad, ONE SEEN PART, NO COLLIDER). Three poured-concrete bunker bays with yellow corner guards heaped with sorted emerald-green, warm-amber, and pale-clear broken cullet glass, plus a sloped concrete front-loader push-ramp with safety wheel curbs feeding a steel cullet hopper and conveyor.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_cullet_yard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 534,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "yellow",
+        "cullet_green",
+        "cullet_green_hi",
+        "cullet_amber",
+        "cullet_amber_hi",
+        "cullet_clear",
+        "cullet_clear_hi",
+        "steel_dark",
+        "steel"
+      ]
+    }
+  ]
+}
