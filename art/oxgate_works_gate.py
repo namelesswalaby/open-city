@@ -102,36 +102,40 @@ def build():
     for px in (3.20,):
         for pz in (-3.20, 3.20):
             b.box((px, 1.75, pz), (0.24, 3.50, 0.24), m["steel"], solid=True)
-    # Four stainless-steel shift turnstile booths along z = 0.0 (walkable gaps between gates!)
+    # Four stainless-steel shift turnstile booths along z = 0.0 (closed at BOTH ends so nobody can walk around!)
     for tx in (-2.25, -0.75, 0.75, 2.25):
-        # Overhead housing box & central vertical rotor post (rotor arms visual-only so players can walk through!)
         b.box((tx, 2.28, 0.0), (1.35, 0.24, 1.35), m["steel"])
         b.box((tx - 0.56, 1.15, 0.0), (0.12, 2.20, 0.12), m["steel_light"], solid=True)
         b.box((tx + 0.56, 1.15, 0.0), (0.12, 2.20, 0.12), m["steel_light"], solid=True)
-        # Central rotor hub & 3 horizontal stainless bars (visual only)
         b.box((tx, 1.15, 0.0), (0.10, 2.20, 0.10), m["steel_light"])
         for ry in (0.65, 1.15, 1.65):
             b.box((tx, ry, 0.0), (0.96, 0.05, 0.05), m["steel_light"])
             b.box((tx, ry, 0.0), (0.05, 0.05, 0.96), m["steel_light"])
+    # Solid steel barrier fencing closing BOTH ends of the turnstile row (West to office wall -3.40; East to barrier pedestal +4.20!)
+    b.box((-3.10, 1.15, 0.0), (0.62, 2.20, 0.12), m["steel_dark"], solid=True)
+    b.box((3.50, 1.15, 0.0), (1.42, 2.20, 0.12), m["steel_dark"], solid=True)
+    b.box((4.20, 1.15, 0.70), (0.12, 2.20, 1.44), m["steel_dark"], solid=True)
 
     # --- 3. Lifting Vehicle Barrier Across Adjacent 6.2 m Works Lane (x = +3.5..+11.5) ---
     # Yellow guard pedestal island at x = +4.2, z = +1.4
     b.box((4.20, 0.12, 1.40), (1.10, 0.24, 2.60), m["concrete"], solid=True)
     b.box((4.20, 0.78, 1.40), (0.48, 1.15, 0.48), m["yellow"], solid=True)
     b.box((4.20, 1.42, 1.40), (0.54, 0.16, 0.54), m["steel_dark"])
-    # Counterweight arm + red/white striped lifting barrier boom (raised slightly 22 deg, visual-only so Borg 220 passes!)
-    ang = math.radians(22.0)
+    # Separate named part `boom` with pivot AT THE POST (4.20, 1.12, 1.40) so the game can raise & lower it!
+    boom_origin = bl((4.20, 1.12, 1.40))
+    boom = oc.Part("boom", origin=boom_origin, parent=b.seen)
     bx0, by0 = 4.20, 1.12
+    # Horizontal closed rest position (0 deg) reaching from pivot (+4.20) across the 6.2 m lane to catch post (+10.80)
     for seg in range(6):
         t0, t1 = seg * 1.10, (seg + 1) * 1.10
-        p0 = (bx0 + t0 * math.cos(ang), by0 + t0 * math.sin(ang), 1.40)
-        p1 = (bx0 + t1 * math.cos(ang), by0 + t1 * math.sin(ang), 1.40)
-        b.beam(p0, p1, 0.10, 0.08, m["red"] if seg % 2 == 0 else m["white"])
-    # Far-side catch post at x = +10.8 (clear 6.2 m roadway x = +4.6..+10.8!)
+        boom.beam(bl((bx0 + t0, by0, 1.40)), bl((bx0 + t1, by0, 1.40)), 0.10, 0.08,
+                  m["red"] if seg % 2 == 0 else m["white"])
+    # Counterweight stub behind pivot (-0.55..0.0 m)
+    boom.beam(bl((bx0 - 0.55, by0, 1.40)), bl((bx0, by0, 1.40)), 0.14, 0.12, m["steel_dark"])
+    # Far-side catch post at x = +10.90 (clear 6.2 m roadway x = +4.6..+10.8!)
     b.box((10.90, 0.65, 1.40), (0.22, 1.30, 0.22), m["yellow"], solid=True)
 
     # --- 4. Shift Notice Board (`sign_panel`) Beside Office (Clear of Window & Open Door!) ---
-    # Free-standing works entrance & shift notice board (`sign_panel`) on West approach lawn
     b.box((-11.20, 1.25, 4.90), (0.14, 2.50, 0.14), m["steel_dark"], solid=True)
     b.box((-8.60, 1.25, 4.90), (0.14, 2.50, 0.14), m["steel_dark"], solid=True)
     b.box((-9.90, 1.85, 4.90), (2.80, 1.24, 0.16), m["steel_dark"], solid=True)
@@ -141,11 +145,13 @@ def build():
         "Oxgate Industrial Works Gate & Time Office (`oxgate_works_gate`, compact 23.0 x 12.0 m "
         "fitting both `plan_oxgate_works.py` gate 59 x 49 m and `plan_oxgate_flats.py` Second St "
         "gate 30 x 39 m, street/shift side +Z). Walkable small brick time office with round analog "
-        "works clock on front gable, covered steel canopy sheltering 4 stainless-steel turnstiles, "
-        "6.2 m truck lane with yellow pedestal & red/white lifting barrier (boom non-solid visual "
-        "for truck access), and blank shift notice boards (`sign_panel`). Solid collider: `solid-colonly`."
+        "works clock on front gable, covered steel canopy sheltering 4 stainless-steel turnstiles "
+        "(both West and East turnstile flanks sealed with solid steel fencing so pedestrians cannot "
+        "walk around), 6.2 m truck lane with yellow pedestal & separate named movable part `boom` "
+        "(pivot at post (+4.20, 1.12, +1.40) so the game can raise/lower the arm), and blank shift "
+        "notice board (`sign_panel`). Solid collider: `solid-colonly`."
     )
-    record = oc.export("oxgate_works_gate", [b.seen, b.solid], notes=notes)
+    record = oc.export("oxgate_works_gate", [b.seen, b.solid, boom], notes=notes)
     b.solid.obj.hide_render = True
     b.solid.obj.hide_viewport = True
     oc.preview("oxgate_works_gate", record["size_m"], shots=(("front", 28, 16), ("back", 208, 16)), middle=bl((0.0, 2.6, 0.0)))
