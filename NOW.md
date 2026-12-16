@@ -56,13 +56,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Studio · item 563 · Codex here at walaby’s request, [forest around the west stack](staging/chatgpt/forest_edge/README.md), country_south_west X −100..−95, Z 0..15 only · woods, distant crowns and check. Preserve 557 and perimeter rules. Repeat the drive and walk after unload, compare the approach and deck views · since 2026-12-16 17:43
-- Mac · item 562: (red) `buscrowd`, the pedestrian beside the bus — Mac. Windows 393 twice, pedestrian19 from 0 to 358 ... · the files its item names · since 2026-12-16 17:23
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-562. [sonnet medium] (red) **`buscrowd`, the pedestrian beside the bus** — Mac. Windows 393 twice, pedestrian19 from 0 to 358.5 m/s in one step at 44.8 s. Reproduce the one-stop six-person case on current main and isolate the displacement. Pass the original `buscrowd` twice with both `board` and `reboard` negative controls still failing as intended, load check, DEVLOG and push. Leave the thresholds intact.
 
 537. [sonnet medium] (alongside) (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 
