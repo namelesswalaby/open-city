@@ -52,14 +52,14 @@ COLOURS = {
     "door": "#4d3822",
 }
 
-WX, WZ = 41.60, 35.40  # fits cleanly inside 42.0 x 35.9 m drawing rectangle
-W, E = -WX / 2.0, WX / 2.0
-N, S = -WZ / 2.0, WZ / 2.0
+WX, WZ = 40.60, 34.40  # strictly inside 42.0 x 35.9 m lot (cornices flush on +X party side, max <= 41.2 x 35.5 m)
+W, E = -WX / 2.0, WX / 2.0     # -20.30 .. +20.30
+N, S = -WZ / 2.0, WZ / 2.0     # -17.20 .. +17.20
 T = 0.44
 FY = 0.08
-GF_H = 5.40      # lofty 1920s museum ground floor
-TOP_Y = 18.60    # 4 tall storeys (5.4 + 3 x 4.4)
-PARA_Y = 20.20
+GF_H = 5.20      # lofty 1920s museum ground floor
+TOP_Y = 20.60    # 5 storeys total (ground museum 5.20 m + 4 upper office storeys x 3.85 m, matching drawing!)
+PARA_Y = 22.00
 
 
 def build():
@@ -102,15 +102,15 @@ def build():
     # Interior warm museum plaster lining on North & East walls
     b.box((0.0, (FY + GF_H) / 2.0, N + T + 0.04), (WX - 2 * T, GF_H - FY, 0.08), m["plaster"])
     b.box((E - T - 0.04, (FY + GF_H) / 2.0, 0.0), (0.08, GF_H - FY, WZ - 2 * T), m["plaster"])
-    # Terracotta belt cornice separating ground floor museum from 2F–4F offices
-    b.box((0.0, GF_H + 0.16, 0.0), (WX + 0.65, 0.44, WZ + 0.65), m["terracotta"], solid=True)
+    # Terracotta belt cornice separating ground floor museum from 2F-5F offices (flush on +X party wall, projects 0.45 m on -X/+Z/-Z only!)
+    b.box((-0.225, GF_H + 0.16, 0.0), (WX + 0.45, 0.44, WZ + 0.90), m["terracotta"], solid=True)
 
-    # --- 3. Upper 3 Storeys (2F–4F, y = 5.40..20.20 m): Shut 1920s Brick & Terracotta Office Shell ---
+    # --- 3. Upper 4 Storeys (2F-5F, y = 5.20..22.00 m): Shut 1920s Brick & Terracotta Office Shell ---
     b.box((0.0, (GF_H + TOP_Y) / 2.0, 0.0), (WX, TOP_Y - GF_H, WZ), m["brick"], solid=True)
-    # Prominent projecting 1920s glazed terracotta cornice & dark membrane roof slab above it!
-    b.box((0.0, TOP_Y + 0.25, 0.0), (WX + 1.10, 0.68, WZ + 1.10), m["terracotta"], solid=True)
+    # Prominent projecting 1920s glazed terracotta cornice (flush on +X party side, 0.55 m overhang on -X/+Z/-Z) + dark roof above!
+    b.box((-0.275, TOP_Y + 0.25, 0.0), (WX + 0.55, 0.68, WZ + 1.10), m["terracotta"], solid=True)
     b.box((0.0, TOP_Y + 0.72, 0.0), (WX - 1.4, 0.30, WZ - 1.4), m["roof"], solid=True)
-    # Rooftop brick elevator penthouse & HVAC screen so roof reads distinctively from 105 m above
+    # Rooftop brick elevator penthouse & HVAC screen so roof reads distinctively from above
     b.box((8.0, TOP_Y + 2.35, -7.0), (9.5, 3.00, 7.5), m["brick_dark"], solid=True)
     b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"])
     b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"])
@@ -122,30 +122,30 @@ def build():
     b.box((0.0, PARA_Y + 0.55, S - 0.20), (12.0, 1.40, 0.60), m["terracotta"])
     b.box((0.0, PARA_Y + 0.55, S + 0.14), (10.2, 0.92, 0.06), m["sign_panel"])
 
-    # Fluted terracotta corner pilasters & 3 floors of bronze-framed office windows on Main (+Z) & Fifth (-X)
-    win_ys = (7.60, 11.80, 16.00)
+    # Fluted terracotta corner pilasters & 4 upper floors (2F-5F) of bronze-framed office windows on Main (+Z) & Fifth (-X)
+    win_ys = (7.12, 10.97, 14.82, 18.67)
     for x in (-17.5, -11.5, -5.5, 5.5, 11.5, 17.5):
         b.box((x, (GF_H + TOP_Y) / 2.0, S + 0.14), (1.10, TOP_Y - GF_H, 0.28), m["terracotta"])
     for wx in (-14.5, -8.5, -2.5, 2.5, 8.5, 14.5):
         for wy in win_ys:
-            b.box((wx, wy, S + 0.08), (2.70, 2.50, 0.14), m["glass"])
-            b.box((wx, wy - 1.32, S + 0.14), (2.96, 0.18, 0.22), m["terracotta_shade"])
-            b.box((wx, wy + 1.32, S + 0.14), (2.96, 0.18, 0.22), m["terracotta_shade"])
-            b.box((wx, wy, S + 0.14), (0.10, 2.50, 0.08), m["bronze"])
-    for z in (-14.5, -7.25, 0.0, 7.25, 14.5):
+            b.box((wx, wy, S + 0.08), (2.70, 2.35, 0.14), m["glass"])
+            b.box((wx, wy - 1.24, S + 0.14), (2.96, 0.18, 0.22), m["terracotta_shade"])
+            b.box((wx, wy + 1.24, S + 0.14), (2.96, 0.18, 0.22), m["terracotta_shade"])
+            b.box((wx, wy, S + 0.14), (0.10, 2.35, 0.08), m["bronze"])
+    for z in (-14.0, -7.0, 0.0, 7.0, 14.0):
         b.box((W - 0.14, (GF_H + TOP_Y) / 2.0, z), (0.28, TOP_Y - GF_H, 1.10), m["terracotta"])
-    for wz in (-10.9, -3.6, 3.6, 10.9):
+    for wz in (-10.5, -3.5, 3.5, 10.5):
         for wy in win_ys:
-            b.box((W - 0.08, wy, wz), (0.14, 2.50, 2.70), m["glass"])
-            b.box((W - 0.14, wy - 1.32, wz), (0.22, 0.18, 2.96), m["terracotta_shade"])
-            b.box((W - 0.14, wy + 1.32, wz), (0.22, 0.18, 2.96), m["terracotta_shade"])
-            b.box((W - 0.14, wy, wz), (0.08, 2.50, 0.10), m["bronze"])
+            b.box((W - 0.08, wy, wz), (0.14, 2.35, 2.70), m["glass"])
+            b.box((W - 0.14, wy - 1.24, wz), (0.22, 0.18, 2.96), m["terracotta_shade"])
+            b.box((W - 0.14, wy + 1.24, wz), (0.22, 0.18, 2.96), m["terracotta_shade"])
+            b.box((W - 0.14, wy, wz), (0.08, 2.35, 0.10), m["bronze"])
 
     # --- 4. Walkable Ground-Floor Free Cereal Museum Exhibits! ---
-    # 4a. Original Mascot Statue in Lobby Center: "Toasty the Golden Oat-Sheaf" on marble plinth (0.0, z = +6.5)
+    # 4a. Original Mascot Statue in Lobby Center: "Toasty the Golden Oat-Sheaf" on round marble plinth with ROUND collider!
     MX, MZ = 0.0, 6.50
     b.seen.lathe((MX, -MZ), [(FY, 1.55), (FY + 0.25, 1.48), (FY + 1.05, 1.18), (FY + 1.15, 1.28)], 12, m["marble"])
-    b.hit((MX, FY + 0.60, MZ), (2.60, 1.20, 2.60))
+    b.solid.lathe((MX, -MZ), [(FY, 1.55), (FY + 1.15, 1.28)], 10, m["marble"])
     # Toasty's boots, waist-cinched golden oat-sheaf body, red neck sash, smiling head, white miller's cap, waving arm!
     PY = FY + 1.15
     for bx in (-0.34, 0.34):
@@ -198,13 +198,13 @@ def build():
 
     notes = (
         "Oxgate Downtown: Beepis Head Offices & Free Cereal Museum (`oxgate_beepis_head_office`, "
-        "fits exact 42.0 x 35.9 m corner lot in `tools/plan_oxgate_downtown.py` label `beepis` on "
-        "Main St +Z / Fifth St -X facing Courthouse Green; 4 tall 1920s brick & glazed terracotta "
-        "storeys to 20.2 m). Walkable ground-floor museum (open 3.60 x 3.20 m bronze portal on Main) "
-        "featuring 4 glass display vitrines, 32 m historical timeline wall, giant walk-in cereal box "
-        "(open 2.20 x 2.85 m portal), and original lobby mascot statue 'Toasty the Golden Oat-Sheaf' "
-        "on marble plinth. Upper 2F-4F shut office shells; blank `sign_panel` over entrance & crown. "
-        "Solid collider: `solid-colonly`."
+        "strictly inside 42.0 x 35.9 m corner lot in `tools/plan_oxgate_downtown.py` label `beepis` "
+        "on Main St +Z / Fifth St -X facing Courthouse Green; 5 storeys matching drawing, 22.0 m "
+        "parapet, cornices flush on +X party wall). Walkable ground-floor museum (open 3.60 x 3.20 m "
+        "bronze portal on Main) featuring 4 glass display vitrines, 32 m historical timeline wall, "
+        "giant walk-in cereal box (open 2.20 x 2.85 m portal), and original lobby mascot statue "
+        "'Toasty the Golden Oat-Sheaf' on round marble plinth with round collider. Upper 2F-5F shut "
+        "office shells; blank `sign_panel` over entrance & crown. Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_beepis_head_office", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

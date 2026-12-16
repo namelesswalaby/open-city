@@ -1,15 +1,15 @@
 {
   "model": "oxgate_beepis_head_office",
   "file": "mods/base/models/oxgate_beepis_head_office.glb",
-  "bytes": 229820,
+  "bytes": 262312,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.09,
-  "triangles": 4076,
+  "build_seconds": 0.1,
+  "triangles": 4580,
   "size_m": [
-    42.7,
-    36.5,
-    23.13
+    41.15,
+    35.5,
+    25.13
   ],
   "roles": [
     "box_cream",
@@ -33,7 +33,7 @@
     "terracotta_shade",
     "terrazzo"
   ],
-  "notes": "Oxgate Downtown: Beepis Head Offices & Free Cereal Museum (`oxgate_beepis_head_office`, fits exact 42.0 x 35.9 m corner lot in `tools/plan_oxgate_downtown.py` label `beepis` on Main St +Z / Fifth St -X facing Courthouse Green; 4 tall 1920s brick & glazed terracotta storeys to 20.2 m). Walkable ground-floor museum (open 3.60 x 3.20 m bronze portal on Main) featuring 4 glass display vitrines, 32 m historical timeline wall, giant walk-in cereal box (open 2.20 x 2.85 m portal), and original lobby mascot statue 'Toasty the Golden Oat-Sheaf' on marble plinth. Upper 2F-4F shut office shells; blank `sign_panel` over entrance & crown. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Downtown: Beepis Head Offices & Free Cereal Museum (`oxgate_beepis_head_office`, strictly inside 42.0 x 35.9 m corner lot in `tools/plan_oxgate_downtown.py` label `beepis` on Main St +Z / Fifth St -X facing Courthouse Green; 5 storeys matching drawing, 22.0 m parapet, cornices flush on +X party wall). Walkable ground-floor museum (open 3.60 x 3.20 m bronze portal on Main) featuring 4 glass display vitrines, 32 m historical timeline wall, giant walk-in cereal box (open 2.20 x 2.85 m portal), and original lobby mascot statue 'Toasty the Golden Oat-Sheaf' on round marble plinth with round collider. Upper 2F-5F shut office shells; blank `sign_panel` over entrance & crown. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -45,7 +45,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3272,
+      "triangles": 3752,
       "roles": [
         "terracotta_shade",
         "terrazzo",
@@ -78,9 +78,10 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 804,
+      "triangles": 828,
       "roles": [
-        "brick"
+        "brick",
+        "marble"
       ]
     }
   ]
