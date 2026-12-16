@@ -65,8 +65,8 @@ def build():
     b.box(((X_W + X_NE) / 2.0, 11.45, Z_N + 0.25), (X_NE - X_W + 0.16, 0.14, 0.62), m["limestone"])
     b.box(((X_W + X_SE) / 2.0, 11.00, Z_S - 0.25), (X_SE - X_W, 0.80, 0.50), m["brick_dark"])
     b.box(((X_W + X_SE) / 2.0, 11.45, Z_S - 0.25), (X_SE - X_W + 0.16, 0.14, 0.62), m["limestone"])
-    b.box((X_W + 0.25, 11.00, 0.0), (0.50, 0.80, Z_S - Z_N), m["brick_dark"])
-    b.box((X_W + 0.25, 11.45, 0.0), (0.62, 0.14, Z_S - Z_N + 0.16), m["limestone"])
+    b.box((X_W + 0.25, 11.00, (Z_N + Z_S) / 2.0), (0.50, 0.80, Z_S - Z_N), m["brick_dark"])
+    b.box((X_W + 0.25, 11.45, (Z_N + Z_S) / 2.0), (0.62, 0.14, Z_S - Z_N + 0.16), m["limestone"])
     # Slanted Market Road East parapet beam
     b.beam((X_NE - 0.25, 11.00, Z_N + 0.25), (X_SE - 0.25, 11.00, Z_S - 0.25), 0.50, 0.80, m["brick_dark"])
     b.beam((X_NE - 0.25, 11.45, Z_N + 0.25), (X_SE - 0.25, 11.45, Z_S - 0.25), 0.62, 0.14, m["limestone"])
