@@ -1,10 +1,10 @@
-Written 2026-12-15 19:12 by `tools/manage.py` from `origin/main` (6f4955a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-15 19:17 by `tools/manage.py` from `origin/main` (d625161), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-15 19:12
-- **Mac idle 653 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
-- **3 waits on Claudia over 2 h** (the oldest: Claude on the PC · The first block of the new Oxgate is on the map ...) · since 2026-12-14 19:13 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
+ROUNDS: 3 at 2026-12-15 19:17
+- **Mac idle 658 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+- **2 waits on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: `oxgate` is red only because O2 now ...) · since 2026-12-15 00:06 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, contributing, crowd_cap ...) · since Windows 378 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -71,12 +71,12 @@ ROUNDS: 3 at 2026-12-15 19:12
 ## Who is doing what
 
 - **Mac** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5181 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8686 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 5186 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 8691 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 653 min** · idle since 08:18 (its last session ended)
+- **Mac**: **idle 658 min** · idle since 08:18 (its last session ended)
 
 **Next for the Mac:** [sonnet medium] (red) `ahead`, one slow loading step — Mark. Use `staging/chatgp · [sonnet medium] (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 33
 
@@ -92,11 +92,10 @@ ROUNDS: 3 at 2026-12-15 19:12
 
 ## Needs walaby
 
-- Settled by no one in 2 h (the Rounds): **Mac idle 653 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
+- Settled by no one in 2 h (the Rounds): **Mac idle 658 min with an item it may take** (`ahead`, one slow loading step) · since 08:19 · Claudia's · fallback: said to walaby under Needs walaby · at 10:19
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-14 19:13 (24 h): Claude on the PC · The first block of the new Oxgate is on the map (Windows 302: square [-79, 89], `oxgate_flats_kiln_1`, built from Gemini's kit houses under ...
 - **OVERDUE** waits on Claudia since 2026-12-15 00:06 (19 h): Claude on the PC · For Mark: `oxgate` is red only because O2 now counts the flats (item 539, Windows 329). `tools/oxgate.gd`, O2: the filter ...
 - **OVERDUE** waits on Claudia since 2026-12-15 06:40 (13 h): Claude on the PC · For Mark: `padplay` and `howto` are red from the person card's tap (9795c6f1); `trains` and `boatdam` pass on the PC (Windows 335). ...
 - Queue fault: Queue for the PC (Claude), in order: red item 548 sits below new work (item 552) (mend: move it above, plan step 6: reds first)
@@ -104,6 +103,7 @@ ROUNDS: 3 at 2026-12-15 19:12
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 552) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 543 sits below new work (item 552) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
+- 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
 ## Needs attention
 
@@ -113,7 +113,7 @@ ROUNDS: 3 at 2026-12-15 19:12
 - The sweep: `quarry_station` went red at Windows 378 (12c32bd), failing twice; it last passed at ccfb848, so the cause is in ccfb848..12c32bd. 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_platforms; town_lit
 - The sweep: `walkabout` went red at Windows 378 (12c32bd), failing twice; it last passed at ccfb848, so the cause is in ccfb848..12c32bd. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
 - The sweep: `ways_look` went red at Windows 378 (12c32bd), failing twice; it last passed at ccfb848, so the cause is in ccfb848..12c32bd. a line it must not print: WAYS_LOOK: FAIL (27 kinds, 2 faults)
-- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `ahead` 4 days, `sound_files` 4 days, `contributing` 4 days, `tighten` 4 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 32 h, `homes_selftest` 32 h, `homes_walk` 32 h, `walknet_region` 32 h, `oxgate` 20 h, `flybys` 17 h, `kerbstep_plot` 17 h, `trylist` 17 h, `playinfo_guest` 8 h, `popin` 8 h, `gates_words` 4 h, `quarry_crusher` 4 h, `twocopy` 4 h, `lagrec` 10 min, `lore` 10 min, `playinfo` 10 min, `quarry_station` 10 min, `walkabout` 10 min, `ways_look` 10 min
+- Reds and their age (32; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 5 days, `crowd_cap` 5 days, `helland` 5 days, `junctionsolid` 5 days, `landsolid` 5 days, `lanes` 5 days, `lines` 5 days, `ahead` 4 days, `sound_files` 4 days, `contributing` 4 days, `tighten` 4 days, `lockdown` 3 days, `shootout` 3 days, `homes_py` 32 h, `homes_selftest` 32 h, `homes_walk` 32 h, `walknet_region` 32 h, `oxgate` 20 h, `flybys` 17 h, `kerbstep_plot` 17 h, `trylist` 17 h, `playinfo_guest` 8 h, `popin` 8 h, `gates_words` 4 h, `quarry_crusher` 4 h, `twocopy` 4 h, `lagrec` 15 min, `lore` 15 min, `playinfo` 15 min, `quarry_station` 15 min, `walkabout` 15 min, `ways_look` 15 min
 
 ## In hand
 
@@ -121,6 +121,7 @@ ROUNDS: 3 at 2026-12-15 19:12
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:15 · Windows 381 (2026-12-15 19:15): Oxgate's south edge: a truck pull-off and the last house d · the PC (builder)
 - 18:33 · Iteration 711 (2026-12-15 18:33): Keep the human skin through falls and fit the shoulders  · the Mac (builder)
 - 18:26 · Windows 380: two counts put right (seventeen models, two homes end-on) · the PC (builder, nothing to test)
 - 18:26 · Windows 380 (2026-12-15 18:26): Oxgate's east edge: woods, a cul-de-sac half built, a dine · the PC (builder)
@@ -227,7 +228,6 @@ ROUNDS: 3 at 2026-12-15 19:12
 - 19:29 · Windows 305 (2026-12-14 19:29): Kiln Street reaches Water Street: the flats' second block · the PC (builder)
 - 19:25 · Windows 304 (2026-12-14 19:25): Kiln Street's block gets its concrete: a walk from every p · the PC (builder)
 - 19:20 · Windows 303 (2026-12-14 19:20): Oxgate's six drawings redrawn to the game's street, 22 m f · the PC (builder)
-- 19:13 · Windows 302 (2026-12-14 19:13): The first block of the new Oxgate is on the map: Kiln Stre · the PC (builder)
 
 ## Failed or stalled
 
@@ -244,24 +244,24 @@ ROUNDS: 3 at 2026-12-15 19:12
 
 - Weekly, all models: about 46.0% used (last reading 2026-12-15 08:18); today's share 11.5% (5.0 days to the reset, 0% kept back), spent 3.0% ($1.88); rate 1.740% a dollar, measured from 29 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 20.2% (5.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 46.0% of the week spent at 40.6% of it gone; at this pace the week ends at 70%.
-- Pace, Fable: 0.0% of the week spent at 40.6% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 46.0% of the week spent at 40.7% of it gone; at this pace the week ends at 70%.
+- Pace, Fable: 0.0% of the week spent at 40.7% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 4.96, "last_reading": "2026-12-15 08:18", "rate": 1.7399, "share": 11.5, "source": "measured from 29 readings", "spent": 3.0, "start_week": 29.35, "usd_today": 1.88, "week": 46.0}, "day": "2026-12-15", "fable": {"days": 4.96, "last_reading": "", "rate": 0.25, "share": 20.17, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:10)
+## Process (today since 00:00, measured to the newest commit, 19:15)
 
-- **Mac**: 1087 min idle with an item it may take in the queue, of 1151 min watched (longest 652 min, from 08:19); 1087 min idle in all
+- **Mac**: 1092 min idle with an item it may take in the queue, of 1156 min watched (longest 657 min, from 08:19); 1092 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 26 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (6; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 631 min unclaimed, **632 min of them next for a free slot**
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1153 min unclaimed, **606 min of them next for a free slot**
+- PC 552. Oxgate's tall buildings and converted institutions (slot 1): queued 08:38, still waiting, 637 min unclaimed, **637 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:56, still waiting, 1159 min unclaimed, **611 min of them next for a free slot**
 - Mac 512. `arrive` is red (slot 1): queued 23:56, taken 06:59, 422 min unclaimed, **419 min of them next for a free slot**
-- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1153 min unclaimed, **397 min of them next for a free slot**
-- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 731 min unclaimed, **57 min of them next for a free slot**
-- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 674 min unclaimed, **42 min of them next for a free slot**
+- PC 542. Damhead walking connection (slot 1): queued 23:56, still waiting, 1159 min unclaimed, **397 min of them next for a free slot**
+- PC 548. `tighten`, north approach to Walaby’s (slot 1): queued 06:59, still waiting, 736 min unclaimed, **57 min of them next for a free slot**
+- PC 551. Oxgate's highway strip, a pad at a time (slot 1): queued 07:56, still waiting, 679 min unclaimed, **42 min of them next for a free slot**
 
 Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
@@ -274,7 +274,7 @@ Sessions that ended without a landed entry (5 of 5 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $1.88 over 10 landed Iteration entries: $0.19 each, of which builders and architects $0.16 each
-- The PC: $0.00 over 60 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 61 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
