@@ -1,0 +1,55 @@
+{
+  "model": "kit_far_forest_c",
+  "file": "mods/base/models/kit_far_forest_c.glb",
+  "bytes": 118088,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 1440,
+  "size_m": [
+    201.519,
+    201.408,
+    29.809
+  ],
+  "roles": [
+    "bark",
+    "bark_poplar",
+    "creek_bank",
+    "creek_water",
+    "forest_shade",
+    "leaves",
+    "leaves_dark",
+    "leaves_poplar",
+    "leaves_willow",
+    "snag",
+    "understory"
+  ],
+  "notes": "Far forest block C (`kit_far_forest_c`, 200 x 200 m, NO collider): river-bottom woodland mix with 24 tall slender poplar spindles (up to 29 m) and 2 bleached cottonwood dead snags framing a winding creek gap (open at x = 0 on both -Y and +Y edges so creek blocks chain seamlessly) exposing dark creek water and mossy banks. East/west sides share the exact perimeter profile of `kit_far_forest_a` and `_b` for zero-seam side-by-side tiling at 400 m. Palette matched to art/street.py.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_far_forest_c",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1440,
+      "roles": [
+        "creek_water",
+        "creek_bank",
+        "leaves_dark",
+        "leaves",
+        "leaves_poplar",
+        "leaves_willow",
+        "forest_shade",
+        "understory",
+        "bark_poplar",
+        "bark",
+        "snag"
+      ]
+    }
+  ]
+}
