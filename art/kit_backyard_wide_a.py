@@ -1,7 +1,8 @@
 """Backyard Street Thing (Item 553): Wide Back Yard A — Patio, Grill & Trampoline (`kit_backyard_wide_a`,
-13.0 x 9.0 m for 14 m lots; house side -Z, alley side +Z; no grass mesh — game provides ground).
-Concrete house-side patio with charcoal grill, patio table and four chairs, large netted backyard
-trampoline, and a 2030 autonomous lawn robot charging dock.
+13.0 x 9.0 m for 13.0 m lots south of Oak Street with no garage [15.3 m house-to-alley; not garage
+lots with 5.9–6.8 m gap]; house side -Z, alley side +Z; no grass mesh — game provides ground).
+Concrete house-side patio with grounded charcoal grill, patio table and four chairs, backyard
+trampoline (safety net drawn as open pole-and-ring frame), and a 2030 autonomous lawn robot dock.
 One seen part ONLY, NO collision part, <= 600 triangles, nothing thinner than 3 cm.
 
 Run with:  python3 art/build.py kit_backyard_wide_a
