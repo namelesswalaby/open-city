@@ -1,0 +1,53 @@
+{
+  "model": "kit_chain_link_gate",
+  "file": "mods/base/models/kit_chain_link_gate.glb",
+  "bytes": 35088,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.07,
+  "triangles": 588,
+  "size_m": [
+    5.235,
+    0.225,
+    2.06
+  ],
+  "roles": [
+    "fence_post",
+    "fence_wire",
+    "steel_dark"
+  ],
+  "notes": "Yard & Lot Kit: 5 m Sliding Chain-Link Gate (`kit_chain_link_gate`, 5.00 m clear span, 5.20 m overall across end posts, 1.80 m tall, zero on ground at middle). Heavy galvanized end posts, ground V-track, guide roller & latch, and a 5 m tubular steel sliding gate leaf filled with open diamond wire mesh matching `kit_chain_link_10`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_chain_link_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 552,
+      "roles": [
+        "fence_post",
+        "steel_dark",
+        "fence_wire"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "fence_post"
+      ]
+    }
+  ]
+}
