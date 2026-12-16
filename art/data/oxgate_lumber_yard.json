@@ -1,0 +1,75 @@
+{
+  "model": "oxgate_lumber_yard",
+  "file": "mods/base/models/oxgate_lumber_yard.glb",
+  "bytes": 154156,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.11,
+  "triangles": 2676,
+  "size_m": [
+    96.0,
+    74.0,
+    6.7
+  ],
+  "roles": [
+    "coal",
+    "concrete",
+    "door",
+    "glass",
+    "gravel",
+    "pine",
+    "plywood",
+    "roof",
+    "siding",
+    "sign_panel",
+    "steel",
+    "trim",
+    "wood_dark",
+    "wood_shed",
+    "yellow"
+  ],
+  "notes": "Oxgate Victorian Quarter / Tracks: Lumber & Coal Yard (`oxgate_lumber_yard`, fits exact 100.0 x 78.0 m lot in `tools/plan_oxgate_quarter.py` item 9 label `lumberyard`, +Z entry). Two 44 m open-fronted timber-post lumber sheds stocked with 2-tier stacked pine boards & plywood, three plank-walled timber coal bins heaped with coal, a walkable frame yard office (open +Z door, blank `sign_panel`), and a 4.2 x 18.0 m steel truck scale weighbridge with yellow curbs beside the office window. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_lumber_yard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1524,
+      "roles": [
+        "gravel",
+        "wood_shed",
+        "wood_dark",
+        "roof",
+        "pine",
+        "plywood",
+        "steel",
+        "coal",
+        "concrete",
+        "siding",
+        "glass",
+        "sign_panel",
+        "yellow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1152,
+      "roles": [
+        "wood_shed"
+      ]
+    }
+  ]
+}
