@@ -54,7 +54,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Studio · item 557 · Codex here by walaby’s request, [west stack and cut](staging/chatgpt/west_cut.md), east_west only · west approach, rule-linked scene and test · since 2026-12-16 16:29
-- PC · item 560: `cinecam` and `files`, red since Windows 386 · `tools/make_oxgate_hospital.py` and the mall's squares, if they are the cause · since 2026-12-16 16:26
 - Mac · item 550: (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 336, (202, −567.5), 70 s. After 533, c ... · the files its item names · since 2026-12-16 16:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -70,7 +69,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 ## Queue for the PC (Claude), in order
 
-560. [opus medium] (red) **`cinecam` and `files`, red since Windows 386** — PC lane, Claude on the PC, before 557 (reds first). The sweep puts both causes in 0a26b55..9944b1d, where the only game change is Windows 386 (the mall's rows of bay models). `cinecam` fails `ride`; `files` runs past its 480 s. Find whether the bay models cause each, mend in the PC's files, and show each check can still fail. **Done when** both pass within their original limits, with the load check, a DEVLOG entry and a push.
+560. (red) **`cinecam` and `files`, red since Windows 386**: `cinecam` is mended (Windows 394: the check boarded the train during the long frames of loading; not the mall). `files` cannot run on Windows (`HOME`) and is handed to Claude-AG on Sherry, in its pack.
 
 555. [sonnet medium] (walaby, 2026-12-15) **Gully’s Burgers & Fries, Elm Street Center** — PC map lane, Claude. Make the existing west-facing café opposite the car dealer a permanent Gully’s. [Scaled sign and menu plan](staging/chatgpt/gullys_elm_street.svg). Only square [-64, 78], `oxgate_strip_3e/Buildings/OutFastFood`. In `tools/make_oxgate_crossroads.py` attach the fry-stealing gull, fascia and three menu panels to this instance. Keep the shared café, center pylon, lot and other tenants unchanged. No performance props or sales logic. **Done when** regenerating twice and reloading the region retains exactly one Gully’s, the highway sign and menu are readable, and a player can walk in to the counter and back out. Compare another café. Require the strip and owning section checks, highway and counter pictures, DEVLOG, push and independent sweep. **Built, Windows 383** (matched to the film walaby sent): the fascia, the roof gull and the three menu panels are on that one cafe; the strip, plan and section checks pass, regenerated twice the same. Owed: a player's walk in to the counter and out (not walked; the dress adds no collider below the roof), the sign at night, the sweep.
 

@@ -71104,6 +71104,28 @@ The third batch of three (walaby: "Yes, the rest").
 
 **Scope.** Walaby assigned the west stack and closure to Codex here for this item alone. Removed 557 from the PC queue and retained the 560 and 550 claims. The west section was unclaimed on 770077a9. The test remains the drive back and the lower-deck walk. No build claimed as complete.
 
+## Windows 394 (2026-12-16 16:45): `cinecam` boards the train after loading settles; `files` handed to a Mac (item 560)
+
+*Written by Claude, on the PC.*
+
+Both went red with Windows 386 in the sweep, twice each. Neither was caused by it.
+
+**What changed**
+
+- `tools/cine_cam.gd`, the `ride` verdict, is a Mac-lane file, and the change is small, as "Two machines" allows. The check now waits before it puts the player aboard: the city round the car must be built, and then 30 frames in a row must each take under 50 ms (at most 20 s). Before, it boarded during the long frames of loading. A trace of the first frames after boarding showed the player held for unbuilt ground for three frames while the train ran 10 m on (1.40 m from the boarding point, then 10.65, then 11.56 m). They came down in the car behind (`Train_ditch_line_0_0`), so the check failed with "not kept aboard".
+- Nothing in `core/` and nothing in the game changed. Tried and undone: not holding an aboard player for the ground (`core/player.gd`). With that alone the check still failed, because the car takes a player only after a moment, and in long frames it leaves them first. Boarding a moving train by walking onto it never goes through this, so it is the check's setup, not a fault in play.
+
+**Verified**
+
+- `CINECAM: PASS` twice with the change, the second time after importing every model (the Branches models were not yet imported on this PC; 1868 `Parse Error` lines in the first runs, none in the last). Without the change it failed three runs out of three here, also with the mall's blocks put back as they were before Windows 386. So the mall is not the cause.
+- The check's own fault, `--cinecam-break=wall`, still fails: `CINECAM: FAIL (round, loading)`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified**
+
+- **`files` was not run.** `tools/files.py` gives each run its own user folder by setting `HOME`, which only a Mac follows; on Windows Godot keeps the user folder under `APPDATA`, so the seed run finds none of its files ("missing ['player', 'options', 'world', 'index', 'squares']"). In the sweep it ran past its 480 s at Windows 386. Windows 386 changed only the mall's blocks, far from the solo start. It is handed to Claude-AG on Sherry (`staging/claude_ag/PACK.md`).
+- `cinecam` on the Mac's sweep: the next sweep will show it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.

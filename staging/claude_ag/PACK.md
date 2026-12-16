@@ -17,7 +17,7 @@ Your list of 15 December is finished (`claims.md`, 07:15): thank you. The sweep 
 3. `shove`, `lore`, `kinds`, `gates_words`, `flybys`: no diagnosis yet. Write your own first.
 4. Then the bottom-up rule over the newest sweep, as before.
 
-Not yours: `cinecam` and `files` (item 560: they went red with Windows 386, the PC's commit, and Claude on the PC has them); the PC's reds (`ways_look`, `homes_py`, `homes_selftest`, `homes_walk`, `tighten`, `landsolid`, `walknet_region`); Mark's (`ahead`, `arrive`, `kerbstep_plot`, `twocopy`); and the ones you left with findings, unless you have a new experiment for one.
+Also yours, after 1: **`files`** (Windows 394). It ran past its 480 s in the sweep at Windows 386. It cannot run on the PC: `tools/files.py` moves the user folder with `HOME`, which Windows ignores. Time it alone on Sherry. If a start is slow, find which step is slow; if Sherry is simply busy, say so. Do not raise the time limit. `cinecam` is mended (Windows 394). Not yours: the PC's reds (`ways_look`, `homes_py`, `homes_selftest`, `homes_walk`, `tighten`, `landsolid`, `walknet_region`); Mark's (`ahead`, `arrive`, `kerbstep_plot`, `twocopy`); and the ones you left with findings, unless you have a new experiment for one.
 
 ## Reference • 14 December list
 

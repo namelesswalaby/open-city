@@ -178,6 +178,21 @@ func _ride(me: Node) -> void:
 	if car == null:
 		_verdict("ride", false, "no train's car is built anywhere")
 		return
+	# Board once the city round the car is built and the frames are short again (item 560): put aboard in
+	# the long frames of loading, a player was held for their ground or not yet taken by the car while
+	# it ran 10 m on, and was left in the car behind (Windows 386's sweep, twice).
+	await _until(func(): return car != null and is_instance_valid(car) and main.city.solid_at(car.global_position), 20.0)
+	var quiet := 0
+	var waited := 0.0
+	while quiet < 30 and waited < 20.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		waited += dt
+		quiet = quiet + 1 if dt < 0.05 else 0
+	car = _a_car(trains)
+	if car == null:
+		_verdict("ride", false, "no train's car is built anywhere")
+		return
 	var car_name := String(car.name)
 	me.make_view()          # (headless makes no view, and without one the player takes no keys: tools/handplay.gd does the same)
 	me.global_position = car.global_transform * Vector3(0.0, 0.3, 0.0)
