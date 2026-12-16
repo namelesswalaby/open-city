@@ -89,7 +89,7 @@ GARAGE = ("kit_garage", 3.65, 4.8)
 # side to -Z): its house side against the house's back wall, in the 6.3 to 7.2 m before the garage or shed. Ground clutter,
 # not a building: no level pad, no box in the far view (metadata pad = false). One in four houses has none.
 YARDS = [("kit_backyard_a", 3.0, 0.0), ("kit_backyard_b", 3.0, 0.0), ("kit_backyard_c", 3.0, 0.0)]
-YARDS_IN = ("oxgate_flats_kiln_1",)
+YARDS_UPTO = 8               # the blocks that have yards: the first this many of ORDER (one first, to look at; then the rest, a batch at a time)
 DEPTH = {"kit_shotgun_house": 17.3, "kit_gable_cottage": 15.4}     # each house's whole depth, porch to back wall (as check() has them)    # the blocks that have them: one first, to look at, then the rest
 SHED = ("kit_shed", 2.35, 3.7)
 # One block: the drawing's column (1: First to Second) and the street on its north side (z, metres), and its square.
@@ -180,7 +180,7 @@ def plan(name):
             pick = D.rng(b["col"], b["north"], k, ord(side), 7) % 4
             house_back = LOT - SETBACK - DEPTH[model[0]]
             beyond = ALLEY / 2 + 1.0 + 2 * back[1] if back else ALLEY / 2
-            if name in YARDS_IN and pick < len(YARDS) and house_back - 2 * YARDS[pick][1] >= beyond:
+            if (b["col"], b["north"]) in ORDER[:YARDS_UPTO] and pick < len(YARDS) and house_back - 2 * YARDS[pick][1] >= beyond:
                 yard = YARDS[pick]     # its house side to the house: as it stands in the north row, turned in the south
                 pieces.append(("Yard%s%d" % (side, k + 1), yard, x, sgn * (house_back - yard[1]), FACE_S if sgn < 0 else FACE_N, False, False))
     return pieces, empty

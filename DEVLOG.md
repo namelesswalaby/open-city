@@ -71255,6 +71255,27 @@ Walaby requested that Codex finish and push the [A05 forest](staging/chatgpt/for
 - 568. Studio map lane, country_north_east, X 5..99 Z −104..−1. Check the northern arrivals road, northeast corner, Sedge and eastern motorway.
 - 569. Studio map lane, country_south_east, X 5..99 Z 0..103. Check the southeast corner and southern approach.
 
+## Windows 396 (2026-12-16 18:12): back yards on seven more flats blocks, eight of 24 (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, shown Windows 395's block: "Yes, the rest". The rest goes in three batches, each checked and pictured.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: `YARDS_IN` (one block's name) becomes `YARDS_UPTO = 8`, the first eight blocks of the drawing's building order. Kiln Street's west block, both Viaduct Street blocks, both Sand Street blocks, Flint Street's east block and Lime Street's east block now have yards under the same rules as Windows 395: 9, 8, 8, 8, 10, 11 and 8 yards. `oxgate_flats_kiln_1` is byte for byte as it was. No file of the Mac's.
+
+**Verified**
+
+- The generator's check: all 24 blocks pass (nothing overlapping, nothing in an alley, every house to its street), exit 0.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- A picture (`pictures/windows396/`), looked at: the flats from 170 m up and south, the pools and garden rows behind the houses on the new blocks, the school, the ballfield and the park as they were.
+
+**Not verified**
+
+- The frame time, with 68 yards now (at most 474 triangles each).
+- The other 16 blocks: two more batches.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
