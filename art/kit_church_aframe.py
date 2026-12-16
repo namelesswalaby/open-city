@@ -1,12 +1,14 @@
 """Oxgate Edge / Newer Town Church (Item 552 / 553): 1964 Laminated Timber A-Frame Church
-(`kit_church_aframe`, ~16 x 30 m footprint, roof reaching ground on both sides).
+(`kit_church_aframe`, 17.5 x 27.7 m footprint, roof reaching ground on both sides).
 
 Iconic 1964 Midwest A-frame church: laminated timber (`glulam`) A-frame bents, steep dark-shingle
 roof sweeping all the way down to low stone foundation curbs at x = +/-7.4 m, dramatic full-height
-mullioned glass gable front (+Z), free-standing steel bell frame beside the front lawn, blank
-roadside sign board (`sign_panel`) on two posts at the road edge, walkable nave with light-oak
-pews and chancel, 2 front steps (0.36 m) with steel handrails, AND an East 1:12 ramp (4.32 m run)
-with steel handrails to an open East side vestibule door (1.45 x 2.30 m).
+slope-following mullioned glass gable front (+Z, matching sloped glass colliders), free-standing
+steel bell frame beside the front lawn, blank roadside sign board (`sign_panel`) on two posts at
+the road edge, walkable nave with light-oak pews and chancel, 2 front steps (0.36 m) with nosing-
+parallel steel handrails to open front door (measured clear 2.16 x 2.43 m), AND an East 1:12 ramp
+(4.32 m run) with full-perimeter guarded top landing and dual steel handrails to an open East
+dormer side door (measured clear 2.12 x 2.41 m).
 
 Run with:  python3 art/build.py kit_church_aframe
 Writes mods/base/models/kit_church_aframe.glb and art/data/kit_church_aframe.json.
@@ -52,7 +54,7 @@ CURB_TOP = 0.56
 PEAK_Y = 14.20
 
 
-def add_handrail(b, p0, p1, mat, h=0.92):
+def add_handrail(b, p0, p1, mat, h=0.91):
     x0, y0, z0 = p0
     x1, y1, z1 = p1
     b.beam((x0, y0 + h, z0), (x1, y1 + h, z1), 0.05, 0.05, mat)
@@ -128,21 +130,26 @@ def build():
         return max(0.0, HW * (1.0 - (y - 0.30) / (PEAK_Y - 0.30)))
 
     def glass_trapezoid(x0_l, x0_r, y0, x1_l, x1_r, y1, gmat):
-        # Build front & back faces at S ± 0.03 so every band follows the exact rafter slope
-        slot = b.seen._slot(gmat)
-        for zf, rev in ((S + 0.03, False), (S - 0.03, True)):
-            pts_g = [(x0_l, y0), (x0_r, y0)]
-            if abs(x1_r - x1_l) > 0.04:
-                pts_g.extend([(x1_r, y1), (x1_l, y1)])
-            else:
-                pts_g.append(((x1_l + x1_r) / 2.0, y1))
-            vs = [b.seen._v(*bl((gx, gy, zf))) for gx, gy in pts_g]
-            f = b.seen.bm.faces.new(vs[::-1] if rev else vs)
-            f.material_index = slot
-            f.smooth = False
-        w_mid = max(0.30, ((x0_r - x0_l) + (x1_r - x1_l)) / 2.0)
-        cx_mid = ((x0_l + x0_r) + (x1_l + x1_r)) / 4.0
-        b.hit((cx_mid, (y0 + y1) / 2.0, S), (w_mid, y1 - y0, 0.16))
+        # Build front & back faces on BOTH seen (S ± 0.03) and solid (S ± 0.08) so colliders fit the sloped A-frame exactly!
+        pts_g = [(x0_l, y0), (x0_r, y0)]
+        if abs(x1_r - x1_l) > 0.04:
+            pts_g.extend([(x1_r, y1), (x1_l, y1)])
+        else:
+            pts_g.append(((x1_l + x1_r) / 2.0, y1))
+        for part, dz, pmat in ((b.seen, 0.03, gmat), (b.solid, 0.08, b.first)):
+            slot = part._slot(pmat)
+            vf = [part._v(*bl((gx, gy, S + dz))) for gx, gy in pts_g]
+            vb = [part._v(*bl((gx, gy, S - dz))) for gx, gy in pts_g]
+            for verts in (vf, vb[::-1]):
+                f = part.bm.faces.new(verts)
+                f.material_index = slot
+                f.smooth = False
+            n = len(pts_g)
+            for idx in range(n):
+                j = (idx + 1) % n
+                f = part.bm.faces.new((vf[idx], vb[idx], vb[j], vf[j]))
+                f.material_index = slot
+                f.smooth = False
 
     # Full-slope glass bands above front doorway (y = 2.86 .. PEAK_Y = 14.20 m)
     bands = [
@@ -186,12 +193,12 @@ def build():
     b.box((0.0, 6.20, N - 0.02), (0.85, 9.60, 0.08), m["glass_amber"])
 
     # --- 6. Front Steps (+Z) & East (+X) 1:12 Ramp CLEAR of Foundation Abutment Piers ---
-    # Front plaza landing (y = 0.36, z = +11.8..+13.4) + 2 steps (0.18 m each)
+    # Front plaza landing (y = 0.36, z = +11.8..+13.4) + step (y = 0.18, nose +13.81) with nosing-parallel 0.91 m rails
     b.box((0.0, FLOOR_Y / 2.0, S + 0.80), (4.60, FLOOR_Y, 1.60), m["concrete"], solid=True)
     b.box((0.0, 0.09, S + 1.80), (4.60, 0.18, 0.42), m["concrete"], solid=True)
     for hx in (-2.15, 2.15):
-        add_handrail(b, (hx, FLOOR_Y, S + 0.30), (hx, FLOOR_Y, S + 1.55), m["steel"])
-        add_handrail(b, (hx, FLOOR_Y, S + 1.55), (hx, 0.04, S + 2.10), m["steel"])
+        add_handrail(b, (hx, FLOOR_Y, S + 0.30), (hx, FLOOR_Y, S + 1.60), m["steel"])
+        add_handrail(b, (hx, FLOOR_Y, S + 1.60), (hx, 0.18, S + 2.01), m["steel"])
 
     # East (+X) 1:12 ramp placed cleanly OUTSIDE East abutment piers (pier max x = HW + 0.59 = +7.99):
     b.box((HW + 1.05, FLOOR_Y / 2.0, 7.40), (2.20, FLOOR_Y, 2.40), m["concrete"], solid=True)
@@ -204,8 +211,9 @@ def build():
     b.box(((r_x0 + r_x1) / 2.0, -0.05, r_z0 - 0.70), (1.50, 0.14, 1.40), m["concrete"], solid=True)
     add_handrail(b, (r_x1 - 0.08, 0.02, r_z0), (r_x1 - 0.08, FLOOR_Y, r_z1), m["steel"])
     add_handrail(b, (r_x0 + 0.08, 0.02, r_z0), (r_x0 + 0.08, FLOOR_Y, r_z1), m["steel"])
-    add_handrail(b, (HW + 2.06, FLOOR_Y, 6.20), (HW + 2.06, FLOOR_Y, 8.52), m["steel"])
-    add_handrail(b, (HW + 0.25, FLOOR_Y, 8.52), (HW + 2.06, FLOOR_Y, 8.52), m["steel"])
+    add_handrail(b, (HW + 0.04, FLOOR_Y, r_z1), (r_x0 + 0.08, FLOOR_Y, r_z1), m["steel"])
+    add_handrail(b, (r_x1 - 0.08, FLOOR_Y, r_z1), (r_x1 - 0.08, FLOOR_Y, 8.54), m["steel"])
+    add_handrail(b, (HW + 0.04, FLOOR_Y, 8.54), (r_x1 - 0.08, FLOOR_Y, 8.54), m["steel"])
 
     # --- 7. Free-Standing 1964 Steel Bell Frame (West front lawn) & Roadside Sign Board ---
     BX, BZ = -6.60, 13.40

@@ -1,11 +1,11 @@
 {
   "model": "kit_church_aframe",
   "file": "mods/base/models/kit_church_aframe.glb",
-  "bytes": 173544,
+  "bytes": 178984,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.09,
-  "triangles": 2954,
+  "triangles": 3052,
   "size_m": [
     17.54,
     27.74,
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1946,
+      "triangles": 2048,
       "roles": [
         "concrete",
         "wood_floor",
@@ -72,7 +72,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1008,
+      "triangles": 1004,
       "roles": [
         "roof"
       ]
