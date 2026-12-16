@@ -45,8 +45,8 @@ def build():
     b.box((KX, 1.06, 0.18), (0.22, 0.16, 0.04), m["trim"])         # keypad panel
     b.box((KX + 0.11, 1.18, 0.18), (0.08, 0.06, 0.04), m["card_yellow"])  # tap/card reader
     b.box((KX, 1.54, 0.18), (0.34, 0.10, 0.04), m["sign_panel"])   # blank "PAY HERE" header
-    # Top solar mast & tilted photovoltaic panel (y = 1.60..2.18 m)
-    b.box((KX, 1.84, -0.04), (0.08, 0.48, 0.08), m["trim"])
+    # Top solar mast seated cleanly into the underside of the tilted photovoltaic panel (top 2.12 inside 2.097..2.157!)
+    b.box((KX, 1.86, -0.04), (0.08, 0.52, 0.08), m["trim"])
     b.slab([(KX - 0.24, -0.22), (KX + 0.24, -0.22), (KX + 0.24, 0.18), (KX - 0.24, 0.18)],
            2.02, 2.24, m["solar"],
            bottom_y=[2.16, 2.16, 2.02, 2.02], top_y=[2.22, 2.22, 2.08, 2.08])
