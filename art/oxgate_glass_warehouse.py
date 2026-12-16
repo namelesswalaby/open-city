@@ -34,7 +34,6 @@ COLOURS = {
     "door": "#dad6cc",
     "bumper": "#1e2022",
     "yellow": "#d4a428",
-    "glass": "#293e4d",
     "sign_panel": "#f0eadc",
 }
 
@@ -86,28 +85,35 @@ def build():
             b.box((dx, ry, HZ1 + 0.18), (3.00, 0.06, 0.06), m["steel_dark"])
         for sgn in (-1, 1):
             b.box((dx + sgn * 1.72, 1.05, S + 0.08), (0.26, 0.48, 0.24), m["bumper"])
-            b.box((dx + sgn * 2.30, 0.55, S - 0.15), (0.20, 1.10, 0.20), m["yellow"])
+            # 28 yellow safety bollards standing ON THE TRUCK COURT in front of the dock apron (z = S + 0.45 <= +100.0)!
+            b.box((dx + sgn * 2.30, 0.55, S + 0.45), (0.22, 1.10, 0.22), m["yellow"], solid=True)
         b.beam((dx + 5.0, 6.90, HZ1), (dx + 5.0, 5.30, S + 0.45), 0.10, 0.10, m["steel"])
 
-    # --- Elevated 5.0 m Steel Conveyor Bridge Stub on East (+X) Wall at z = +50.0 (world z = 8590!) ---
+    # --- Elevated 5.0..9.3 m Open Steel Conveyor Collar on East (+X) Wall at z = +50.0 (world z = 8590!) ---
+    # East wall outer face: local x = +79.0 (world x = -7870.5; 41.5 m clear to bottling hall West wall at -7829.0!)
+    # Collar stands 0.95 m proud (max x = +79.95 <= +80.5 drawing boundary!)
     CZ = 50.0
-    b.box((E + 1.75, 6.60, CZ), (3.70, 3.20, 4.20), m["steel_light"], solid=True)
-    b.box((E + 3.65, 6.60, CZ), (0.16, 2.50, 3.20), m["steel_dark"])
-    for pz in (CZ - 1.80, CZ + 1.80):
-        b.beam((E + 3.20, 5.00, pz), (E, 2.10, pz), 0.24, 0.24, m["steel_dark"])
+    cx_col = E + 0.475
+    b.box((cx_col, 4.88, CZ), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+    b.box((cx_col, 9.42, CZ), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+    for pz in (CZ - 2.12, CZ + 2.12):
+        b.box((cx_col, 7.15, pz), (0.95, 4.54, 0.28), m["steel_light"], solid=True)
+    b.box((E + 0.05, 7.15, CZ), (0.14, 4.30, 3.96), m["steel_dark"])
 
     # Blank `sign_panel` proudly mounted on South (+Z) truck court face and East (+X) Second St face
     b.box((0.0, 7.80, HZ1 + 0.36), (32.0, 2.20, 0.16), m["sign_panel"])
     b.box((E + 0.36, 7.80, -10.0), (0.16, 2.20, 30.0), m["sign_panel"])
 
     notes = (
-        "Oxgate Glass & Bottling Works: Bottle & Finished-Goods Warehouse (`oxgate_glass_warehouse`, "
-        "fits exact 161.0 x 200.0 m rectangle in `tools/plan_oxgate_flats.py` label `warehouse`, "
+        "Oxgate Glass & Bottling Works: Full-Goods Warehouse (`oxgate_glass_warehouse`, strictly "
+        "inside exact 161.0 x 200.0 m rectangle in `tools/plan_oxgate_flats.py` label `warehouse`, "
         "+Z truck court). 158 x 196 x 12.1 m brick-dado & pale ribbed-steel hall with 14 lorry dock "
-        "doors, bumpers, bollards & continuous steel canopy along +Z facing the Viaduct St truck "
-        "court, plus a 5.0 m-high enclosed steel conveyor stub on the East (+X) wall (z = +50.0 / "
-        "world z = 8590) where `kit_conveyor_bridge` crosses Second Street from bottling. Blank "
-        "`sign_panel` on +Z and +X. Solid collider: `solid-colonly`."
+        "doors, bumpers, 28 yellow bollards standing on the truck court in front of the apron & "
+        "continuous steel canopy along +Z facing the Viaduct St truck court, plus an open 5.0..9.3 m "
+        "steel conveyor collar (0.95 m proud, 3.96 m wide) on the East (+X) wall (local x = +79.0 / "
+        "world x = -7870.5, z = +50.0 / world z = 8590; 41.5 m clear span across Second Street to "
+        "bottling hall West wall at world x = -7829.0 for `kit_conveyor_bridge`). Blank `sign_panel` "
+        "on +Z and +X. Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_glass_warehouse", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

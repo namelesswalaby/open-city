@@ -1,13 +1,13 @@
 {
   "model": "oxgate_glass_warehouse",
   "file": "mods/base/models/oxgate_glass_warehouse.glb",
-  "bytes": 165000,
+  "bytes": 185960,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.12,
-  "triangles": 2904,
+  "build_seconds": 0.09,
+  "triangles": 3288,
   "size_m": [
-    162.01,
+    159.23,
     196.98,
     12.61
   ],
@@ -18,7 +18,6 @@
     "cladding_rib",
     "concrete",
     "door",
-    "glass",
     "roof",
     "sign_panel",
     "steel",
@@ -26,7 +25,7 @@
     "steel_light",
     "yellow"
   ],
-  "notes": "Oxgate Glass & Bottling Works: Bottle & Finished-Goods Warehouse (`oxgate_glass_warehouse`, fits exact 161.0 x 200.0 m rectangle in `tools/plan_oxgate_flats.py` label `warehouse`, +Z truck court). 158 x 196 x 12.1 m brick-dado & pale ribbed-steel hall with 14 lorry dock doors, bumpers, bollards & continuous steel canopy along +Z facing the Viaduct St truck court, plus a 5.0 m-high enclosed steel conveyor stub on the East (+X) wall (z = +50.0 / world z = 8590) where `kit_conveyor_bridge` crosses Second Street from bottling. Blank `sign_panel` on +Z and +X. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Glass & Bottling Works: Full-Goods Warehouse (`oxgate_glass_warehouse`, strictly inside exact 161.0 x 200.0 m rectangle in `tools/plan_oxgate_flats.py` label `warehouse`, +Z truck court). 158 x 196 x 12.1 m brick-dado & pale ribbed-steel hall with 14 lorry dock doors, bumpers, 28 yellow bollards standing on the truck court in front of the apron & continuous steel canopy along +Z facing the Viaduct St truck court, plus an open 5.0..9.3 m steel conveyor collar (0.95 m proud, 3.96 m wide) on the East (+X) wall (local x = +79.0 / world x = -7870.5, z = +50.0 / world z = 8590; 41.5 m clear span across Second Street to bottling hall West wall at world x = -7829.0 for `kit_conveyor_bridge`). Blank `sign_panel` on +Z and +X. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -38,7 +37,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2820,
+      "triangles": 2832,
       "roles": [
         "concrete",
         "brick",
@@ -63,7 +62,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 84,
+      "triangles": 456,
       "roles": [
         "cladding"
       ]
