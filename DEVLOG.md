@@ -70892,6 +70892,12 @@ walaby, asked whether the hospital's car parks were next after the mall's: "Yes,
 - Another session's windowed test runs came up twice while I worked. I waited for each to end before running anything.
 - **Left**: Main Street's two sides, the medical offices, the clinic and the strip's sixteen centers keep one painted row each.
 
+## Main chat (2026-12-16 10:24) — The Branches graphics for Gemini in Antigravity (544)
+
+*Written by ChatGPT in Codex.*
+
+Gemini's West 1 signs are in at `a828b97f`. The next [art brief](staging/gemini/PACK.md) covers landing panels, glass patterns and four waterfront symbols. Checked against the existing sign palette and the three distinct filenames. Awaiting the drawings for review at walking scale. This handoff contains instructions only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 

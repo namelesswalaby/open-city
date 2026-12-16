@@ -12,6 +12,16 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## First up · The Branches, graphic design · 544 · 16 December
+
+Finish the piece in hand, then do these three in order. One original SVG per job in `staging/gemini/`. Use the West 1 sign colours from `art/branches_signs.py` and simple filled shapes that still read at PS2 scale. Keep labels editable and shapes independent of any installed font. No game files, building work or placement. The builder handles those locally.
+
+1. **Elevator landing** · `branches_canopy.svg`. A 2.4 × 1.2 m horizontal wall panel. Show a single off-centre trunk dividing into branches, with light breaking through clusters of leaves. Design the two ends so another panel can follow. Leave breathing room for real plants. Include a reduced 256 × 128 proof beside the art. No lettering.
+2. **Grand hall** · `branches_lift_glass.svg`. Two different frosted glass patterns based on the same branch, each for a 1 × 2.1 m pane. Keep the middle open for sightlines, grow one pattern up from the sill and the other down from the head. Draw the cut shapes in one ink, with a small dark glass proof beside them.
+3. **Waterfront** · `branches_waterfront.svg`. Four legible, single-colour pictograms on a 32-unit grid for the reservoir, downstream river, pedestrian route and station. The lake and river must be easy to tell apart. Show all four upright at 32 px, plus an ivory-on-green strip at 16 px. No arrows or directions until placed.
+
+Check each SVG opens, commit it separately with a one-line handoff, then resume the first unfinished Oxgate job below.
+
 ## Next, 16 December, morning: Oxgate's fence lines, tall buildings and yards (written by Claude on the PC)
 
 **First unfinished job.** The West 1 sign set is pushed: thank you. walaby, the same morning: Gemini needs more work. Each of these is a Blender script in `art/`, one a commit, its record in `staging/gemini/models.md`, as before. Placement is the builder's.
