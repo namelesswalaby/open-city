@@ -215,7 +215,9 @@ TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_p
 # but its 25 painted lines, 12 cm wide across the camera's view, break up from the air: seen from 105 m, nine showed.
 # Gemini's kit_bay_rows (12 bays a side, 32.4 m) and kit_bay_rows_6 laid along the row, a planted island between the
 # two and one at each end, 54 m of bays and islands in the row's 66 m. "a": the twelve to the north; "b": to the south.
-ROW_MODELS = {(7750, "east"): "a"}
+# (Which way round by the pad's place, so that neither the center across the highway nor the next along it matches.)
+ROWS_DONE = [(7750, "east"), (7550, "west"), (7550, "east"), (7650, "west"), (7650, "east")]
+ROW_MODELS = {(r, sd): "a" if ((r - 7550) // 100 + (sd == "east")) % 2 else "b" for r, sd in ROWS_DONE}
 ROW_KITS = {12: "kit_bay_rows", 6: "kit_bay_rows_6"}
 
 

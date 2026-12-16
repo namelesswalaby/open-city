@@ -70994,6 +70994,29 @@ walaby, asked whether to start on the strip's centers: "Yes, the strip". I asked
 - The other fifteen centers still break up from the air, and so do the two car lots' rows. Main Street's, the hospital's, the mall's, the medical offices' and the clinic's are models already.
 - From other heights and angles; rain, night; frame time; a guest; in a window by walaby.
 
+## Windows 391 (2026-12-16 10:52): four more centers' bay lines as models, north of Elm Street (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, shown Elm Street Center before and after (Windows 390) and asked whether to do the other fifteen: "Yes, the rest". This is the first batch of three, north to south.
+
+**What changed**
+
+- **Rail Street Plaza, Station Square, The Wayfarer and Elm Corner Shops** (rows 7550 and 7650, both sides of the highway) have their double row as Gemini's models, as Elm Street Center has: a twelve, a planted island, a six, an island at each end; 36 bays where there were 44, three trees where there were two.
+- **Which end the twelve lies at is by the pad's place** (`ROW_MODELS`, from `ROWS_DONE`), so the center across the highway and the next one along it are the other way round.
+- `mods/base/blocks/oxgate_strip_1w`, `1e`, `2w`, `2e`; Elm Street Center's scene is byte for byte what it was. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, each of the five with `the double row as models ... from end to end of the row's ground: True; a gap or an overlap: none; painted lines 0`. (The rule was shown to fail in Windows 390.)
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- The picture (`pictures/windows391/`), looked at: the four from 170 m, each row a whole ladder of lines with its three islands, the two patterns alternating.
+
+**Not verified**
+
+- Each of the four from the ground; rain, night, frame time, a guest, in a window by walaby.
+- Ten centers still have painted lines: the next two batches.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
