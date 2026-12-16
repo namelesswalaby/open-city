@@ -80,17 +80,24 @@ def build():
             b.wall("x", zf - sgn * (T / 2.0), sx - hall_half, sx + hall_half, FLOOR_YS[1], m["brick_dark"],
                    gaps=[(sx, 1.40, FLOOR_Y, FLOOR_Y + 2.30)], thick=T, bottom=FLOOR_Y)
             b.box((sx + 0.62, FLOOR_Y + 1.13, zf - sgn * (T + 0.56)), (0.06, 2.24, 1.08), m["door"])
-            # 3 walkable concrete steps (0.18 m rise each)
+            # 3 walkable concrete steps (0.18 m rise each) with steel handrails on BOTH sides!
             b.box((sx, (FLOOR_Y - 0.45) / 2.0, zf + sgn * 0.28), (2.60, FLOOR_Y + 0.45, 0.56), m["concrete"], solid=True)
             for k in range(3):
                 st = FLOOR_Y - k * 0.18
                 b.box((sx, st / 2.0, zf + sgn * (0.56 + k * 0.24 + 0.12)), (2.20, st, 0.24), m["concrete"], solid=True)
-            # Crisp cantilevered mid-century flat concrete entry canopy + thin steel support posts!
+            for hx in (-1.04, 1.04):
+                z_top = zf + sgn * 0.44
+                z_bot = zf + sgn * 1.26
+                b.beam((sx + hx, FLOOR_Y + 0.92, z_top), (sx + hx, 0.92, z_bot), 0.05, 0.05, m["trim"])
+                b.box((sx + hx, FLOOR_Y + 0.46, z_top), (0.05, 0.92, 0.05), m["trim"])
+                b.box((sx + hx, 0.46, z_bot), (0.05, 0.92, 0.05), m["trim"])
+            # Crisp cantilevered mid-century flat concrete entry canopy + grounded steel support posts!
             b.box((sx, FLOOR_Y + 2.66, zf + sgn * 0.72), (3.40, 0.20, 1.44), m["concrete"], solid=True)
             if sgn == 1:
                 b.box((sx, FLOOR_Y + 2.66, zf + 1.46), (1.80, 0.16, 0.04), m["sign_panel"])
                 for px in (-1.50, 1.50):
-                    b.box((sx + px, FLOOR_Y + 1.32, zf + 1.28), (0.09, 2.64, 0.09), m["trim"])
+                    b.box((sx + px, (FLOOR_Y + 2.66) / 2.0, zf + 1.28), (0.09, FLOOR_Y + 2.66, 0.09), m["trim"], solid=True)
+                    b.box((sx + px, 0.04, zf + 1.28), (0.18, 0.08, 0.18), m["concrete"])
         # Interior hall apartment doors, brass mailbox bank & flight hint
         for sgn_x in (-1, 1):
             b.box((sx + sgn_x * (hall_half - 0.05), FLOOR_Y + 1.08, 1.60), (0.08, 2.16, 0.96), m["door"])
@@ -121,10 +128,21 @@ def build():
         wy1 = FLOOR_YS[fi] + 2.30
         yc, h = (wy0 + wy1) / 2.0, wy1 - wy0
         for bx in balc_xs:
-            # Front (+Z) wide sliding-glass / horizontal mid-century picture window (3.6 m wide!)
-            b.box((bx, yc, BS + 0.04), (3.50, h, 0.08), m["glass"])
-            b.box((bx, wy0 - 0.07, BS + 0.08), (3.70, 0.14, 0.18), m["concrete"])
-            b.box((bx, yc, BS + 0.07), (0.08, h, 0.05), m["trim"])
+            if fi == 0:
+                # Ground-floor (+Z) wide horizontal mid-century picture window (0.85 m sill)
+                b.box((bx, yc, BS + 0.04), (3.50, h, 0.08), m["glass"])
+                b.box((bx, wy0 - 0.07, BS + 0.08), (3.70, 0.14, 0.18), m["concrete"])
+                b.box((bx, yc, BS + 0.07), (0.08, h, 0.05), m["trim"])
+            else:
+                # 2F & 3F (+Z) full-height glazed sliding balcony door right down to balcony floor (y = FLOOR_YS[fi]..+2.30)!
+                dy0, dy1 = FLOOR_YS[fi] + 0.02, FLOOR_YS[fi] + 2.30
+                dyc, dh = (dy0 + dy1) / 2.0, dy1 - dy0
+                b.box((bx, dyc, BS + 0.04), (3.50, dh, 0.08), m["glass"])
+                b.box((bx, dy1 + 0.05, BS + 0.07), (3.66, 0.10, 0.10), m["trim"])
+                b.box((bx, dy0 + 0.03, BS + 0.07), (3.66, 0.06, 0.10), m["trim"])
+                for mx in (-1.75, 0.0, 1.75):
+                    b.box((bx + mx, dyc, BS + 0.07), (0.09, dh, 0.08), m["trim"])
+                b.box((bx + 0.18, dy0 + 1.05, BS + 0.11), (0.05, 0.36, 0.06), m["door"])
             # Rear (-Z) matching wide horizontal apartment window
             b.box((bx, yc, BN - 0.04), (3.20, h, 0.08), m["glass"])
             b.box((bx, wy0 - 0.07, BN - 0.08), (3.40, 0.14, 0.18), m["concrete"])
