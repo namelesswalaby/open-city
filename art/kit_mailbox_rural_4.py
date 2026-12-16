@@ -44,11 +44,11 @@ def build():
         b.box((mx, 1.18, 0.04), (0.21, 0.18, 0.50), mat)
         b.box((mx, 1.29, 0.04), (0.17, 0.06, 0.50), mat)
         if flag_up:
-            # Red flag raised upright!
-            b.box((mx + 0.12, 1.32, 0.18), (0.025, 0.18, 0.04), flag_mat)
-            b.box((mx + 0.12, 1.39, 0.14), (0.025, 0.06, 0.08), flag_mat)
+            # Red flag raised upright! (>= 3 cm thick)
+            b.box((mx + 0.12, 1.32, 0.18), (0.032, 0.18, 0.04), flag_mat)
+            b.box((mx + 0.12, 1.39, 0.14), (0.032, 0.06, 0.08), flag_mat)
         else:
-            b.box((mx + 0.12, 1.20, 0.11), (0.025, 0.04, 0.17), flag_mat)
+            b.box((mx + 0.12, 1.20, 0.11), (0.032, 0.04, 0.17), flag_mat)
 
     # Clean solid collider across the whole mailbox rack (`solid-colonly`)
     b.hit((0.0, 0.68, 0.04), (2.20, 1.40, 0.56))

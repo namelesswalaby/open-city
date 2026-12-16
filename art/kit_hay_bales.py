@@ -70,6 +70,15 @@ def build():
     for gx, gz, yaw, sm, em in bales:
         _round_bale(b.seen, gx, gz, yaw, sm, em, sides=10)
 
+    # Centre the scattered group exactly on X=0 and Z=0 (Blender X=0, Y=0)
+    xs = [v.co.x for v in b.seen.bm.verts]
+    ys = [v.co.y for v in b.seen.bm.verts]
+    dx = 0.5 * (min(xs) + max(xs))
+    dy = 0.5 * (min(ys) + max(ys))
+    for v in b.seen.bm.verts:
+        v.co.x -= dx
+        v.co.y -= dy
+
     notes = (
         "Rural Field Kit: Four Scattered Round Hay Bales (`kit_hay_bales`, each 1.50 m across x "
         "1.20 m long, dropped organically over ~7.2 x 5.4 m, not in a row). Zero on ground at group "

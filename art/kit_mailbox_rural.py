@@ -34,9 +34,9 @@ def build():
     b.box((0.0, 1.18, 0.04), (0.21, 0.18, 0.52), box_mat)
     b.box((0.0, 1.29, 0.04), (0.17, 0.06, 0.52), box_mat)
     b.box((0.0, 1.21, 0.31), (0.19, 0.22, 0.03), door_mat)
-    # Red metal signal flag on East (+X) side of box
-    b.box((0.125, 1.21, 0.12), (0.025, 0.04, 0.18), flag_mat)
-    b.box((0.125, 1.26, 0.05), (0.025, 0.08, 0.06), flag_mat)
+    # Red metal signal flag on East (+X) side of box (>= 3 cm thick)
+    b.box((0.125, 1.21, 0.12), (0.032, 0.04, 0.18), flag_mat)
+    b.box((0.125, 1.26, 0.05), (0.032, 0.08, 0.06), flag_mat)
 
     # Clean compact solid collider (`solid-colonly`)
     b.hit((0.0, 0.68, 0.04), (0.28, 1.38, 0.58))

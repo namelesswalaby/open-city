@@ -74,7 +74,7 @@ def build():
     notes = (
         "Farmstead Yard Kit: Round Wire Corn Crib (`kit_corn_crib`, exact 4.00 m diameter, 5.00 m "
         "to eave, 6.65 m to tin cone peak, zero on ground at centre, <= 400 tris). Concrete pad "
-        "(-0.20..+0.20 m), open see-through galvanized wire-bar cage (10 vertical ribs + 5 horizontal "
+        "(-0.20..+0.20 m), open see-through galvanized wire-bar cage (8 vertical ribs + 4 horizontal "
         "steel hoops), front shovel-out hatch frame, and conical tin roof. Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_corn_crib", [b.seen, b.solid], notes=notes)

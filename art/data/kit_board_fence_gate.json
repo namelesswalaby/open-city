@@ -1,14 +1,14 @@
 {
   "model": "kit_board_fence_gate",
   "file": "mods/base/models/kit_board_fence_gate.glb",
-  "bytes": 11704,
+  "bytes": 11700,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.07,
   "triangles": 144,
   "size_m": [
     0.975,
-    0.117,
+    0.119,
     1.74
   ],
   "roles": [
@@ -18,7 +18,7 @@
     "wood_silver",
     "wood_weathered"
   ],
-  "notes": "Backyard Street Thing: 1 m Backyard Board Fence Gate (`kit_board_fence_gate`, 1.00 m wide along X, 1.80 m tall, zero on ground at middle). Matches `kit_board_fence_10`: six vertical cedar boards, rear Z-brace timber frame, black-iron strap hinges and latch. One seen part only, no collision part, <= 400 tris.",
+  "notes": "Backyard Street Thing: 1 m Backyard Board Fence Gate (`kit_board_fence_gate`, seen 0.975 x 1.74 m along X, zero on ground at middle). Matches `kit_board_fence_10`: six vertical cedar boards, rear Z-brace timber frame, black-iron strap hinges and latch. One seen part only, no collision part, <= 400 tris.",
   "markers": [],
   "parts": [
     {

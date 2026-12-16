@@ -42,14 +42,14 @@ def build():
     b.box((0.0, 1.46, -0.025), (0.94, 0.09, 0.045), frame_mat)
     b.beam((-0.44, 0.36, -0.025), (0.44, 1.44, -0.025), 0.08, 0.042, frame_mat)
 
-    # Twin black-iron strap hinges on West (-X) stile + iron thumb latch on East (+X) stile
+    # Twin black-iron strap hinges on West (-X) stile + iron thumb latch on East (+X) stile (>= 3 cm)
     for hy in (0.34, 1.46):
-        b.box((-0.34, hy, 0.036), (0.30, 0.055, 0.022), iron_mat)
-    b.box((0.41, 1.02, 0.038), (0.12, 0.14, 0.028), iron_mat)
+        b.box((-0.34, hy, 0.036), (0.30, 0.055, 0.032), iron_mat)
+    b.box((0.41, 1.02, 0.038), (0.12, 0.14, 0.032), iron_mat)
 
     notes = (
-        "Backyard Street Thing: 1 m Backyard Board Fence Gate (`kit_board_fence_gate`, 1.00 m wide "
-        "along X, 1.80 m tall, zero on ground at middle). Matches `kit_board_fence_10`: six vertical "
+        "Backyard Street Thing: 1 m Backyard Board Fence Gate (`kit_board_fence_gate`, seen 0.975 x "
+        "1.74 m along X, zero on ground at middle). Matches `kit_board_fence_10`: six vertical "
         "cedar boards, rear Z-brace timber frame, black-iron strap hinges and latch. One seen part "
         "only, no collision part, <= 400 tris."
     )
