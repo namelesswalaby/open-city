@@ -1,0 +1,53 @@
+{
+  "model": "kit_far_forest_a",
+  "file": "mods/base/models/kit_far_forest_a.glb",
+  "bytes": 119504,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 1486,
+  "size_m": [
+    201.415,
+    201.593,
+    29.964
+  ],
+  "roles": [
+    "bark",
+    "bark_dark",
+    "forest_shade",
+    "leaves",
+    "leaves_dark",
+    "leaves_hickory",
+    "leaves_oak_sun",
+    "leaves_pine",
+    "snag",
+    "understory"
+  ],
+  "notes": "Far forest block A (`kit_far_forest_a`, 200 x 200 m, NO collider): oak and hickory rounded canopy mix at 14..24 m with 5 emergent white pines to 29 m and 2 grey dead snags. Sides show 48 irregularly clustered bark trunks over deep woodland shadow and low dark brush under a ragged overhanging dark-foliage hem\u2014no green cliff and zero tile-edge notch. Symmetric perimeter profile joins cleanly when tiled and rotated 90/180/270 deg at 400 m. Palette matched to art/street.py.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_far_forest_a",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1486,
+      "roles": [
+        "leaves_dark",
+        "leaves_hickory",
+        "leaves",
+        "leaves_oak_sun",
+        "forest_shade",
+        "understory",
+        "bark",
+        "bark_dark",
+        "leaves_pine",
+        "snag"
+      ]
+    }
+  ]
+}
