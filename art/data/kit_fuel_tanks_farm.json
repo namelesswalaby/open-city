@@ -1,0 +1,57 @@
+{
+  "model": "kit_fuel_tanks_farm",
+  "file": "mods/base/models/kit_fuel_tanks_farm.glb",
+  "bytes": 23748,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 356,
+  "size_m": [
+    2.767,
+    1.912,
+    2.743
+  ],
+  "roles": [
+    "rubber_hose",
+    "steel_dark",
+    "steel_galv",
+    "tank_cream",
+    "tank_red"
+  ],
+  "notes": "Farmstead Yard Kit: Twin 1,100-Litre Farm Fuel Tanks (`kit_fuel_tanks_farm`, 2.72 x 1.85 x 2.60 m, zero on ground at middle, hoses toward +Z, <= 400 tris). Two elevated horizontal gravity-feed fuel tanks (weathered cream & barn red) on splayed dark-steel stands (footings to -0.15 m) with fill caps, valves, and looped rubber dispensing hoses. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_fuel_tanks_farm",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 344,
+      "roles": [
+        "steel_dark",
+        "tank_cream",
+        "steel_galv",
+        "rubber_hose",
+        "tank_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_dark"
+      ]
+    }
+  ]
+}
