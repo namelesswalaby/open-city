@@ -8,6 +8,7 @@ walkable shop, and rear alley door. Game-painted roles: `trim`, `door`, `sign_pa
 Run with:  python3 art/build.py kit_shopfront_narrow_c
 Writes mods/base/models/kit_shopfront_narrow_c.glb and art/data/kit_shopfront_narrow_c.json.
 """
+import math
 import os
 import sys
 
@@ -63,22 +64,39 @@ def build():
         b.box((in_x, (FLOOR_Y + FLOOR2_Y - 0.15) / 2.0, 0.0), (0.02, FLOOR2_Y - 0.15 - FLOOR_Y, WZ - 2 * T), m["plaster"])
 
     # --- 1. 1960s Tilted-Glass Ground Storefront (+Z = +15.0) & Flat Cantilevered Metal Canopy ---
-    # Open 1.30 x 2.30 m walk-in shop entry recessed on left-of-centre (x = -1.65, z = +13.65)
-    # and a sweeping 1960s angled display window tilting inward from (x=+3.50, z=+14.95) to (x=-0.95, z=+13.65)!
+    # Open 1.30 x 2.30 m walk-in shop entry recessed at x = -1.65, z = +13.65, enclosed by a glazed
+    # left return cheek, a sweeping angled 1960s display window on the right, and a shut upstairs flat
+    # street door on the far right (x = +2.85, z = +14.84)!
     b.box((W + 0.22, (FLOOR_Y + FLOOR2_Y) / 2.0, S - 0.14), (0.44, FLOOR2_Y - FLOOR_Y, 0.28), m["trim"], solid=True)
-    b.box((E - 0.22, (FLOOR_Y + FLOOR2_Y) / 2.0, S - 0.14), (0.44, FLOOR2_Y - FLOOR_Y, 0.28), m["trim"], solid=True)
-    # Left small return window (x = -3.30..-2.35)
-    b.box((-2.82, FLOOR_Y + 0.28, S - 0.55), (0.96, 0.56, 0.90), m["trim"], solid=True)
-    b.box((-2.82, 1.98, S - 0.16), (0.94, 2.75, 0.06), m["glass"])
-    b.hit((-2.82, 1.98, S - 0.16), (0.94, 2.75, 0.14))
-    # Tilted 1960s wide display glass angling smoothly back to the recessed door!
-    b.beam((3.45, 1.98, S - 0.18), (-0.95, 1.98, S - 1.35), 0.07, 2.75, m["glass"])
-    b.beam((3.45, 0.36, S - 0.18), (-0.95, 0.36, S - 1.35), 0.18, 0.56, m["trim"], solid=True)
-    b.hit((1.25, 1.98, S - 0.76), (4.40, 2.75, 0.90))
-    # Recessed open shop doorway at x = -1.65, z = +13.65 (1.30 x 2.30 m clear!)
-    b.box((-1.65, 2.98, S - 1.35), (1.42, 1.24, 0.14), m["alum_trim"], solid=True)
-    b.box((-1.05, FLOOR_Y + 1.15, S - 1.88), (0.06, 2.26, 0.96), m["door"])
-    # Flat 1962 cantilevered metal canopy (width exact 7.50 m, projecting 1.45 m to z = +16.45, y = 3.58 m)
+    b.box((E - 0.20, (FLOOR_Y + FLOOR2_Y) / 2.0, S - 0.14), (0.40, FLOOR2_Y - FLOOR_Y, 0.28), m["trim"], solid=True)
+    # Left front return window (x = -3.31..-2.32, z = S - 0.16) + SOLID side return cheek closing x = -2.32 from z = S-1.35..S-0.16!
+    b.box((-2.82, FLOOR_Y + 0.28, S - 0.18), (1.02, 0.56, 0.24), m["trim"], solid=True)
+    b.box((-2.82, 2.08, S - 0.16), (0.98, 2.88, 0.06), m["glass"])
+    b.hit((-2.82, 2.08, S - 0.16), (0.98, 2.88, 0.14))
+    b.box((-2.82, 3.80, S - 0.16), (1.02, 0.62, 0.24), m["trim"], solid=True)
+    # Left vestibule return wall (closes side between left window and recessed shop door, y = 0.08..4.10!)
+    b.box((-2.32, FLOOR_Y + 0.28, S - 0.76), (0.14, 0.56, 1.24), m["trim"], solid=True)
+    b.box((-2.32, 2.08, S - 0.76), (0.06, 2.88, 1.18), m["glass"])
+    b.hit((-2.32, 2.08, S - 0.76), (0.14, 2.88, 1.20))
+    b.box((-2.32, 3.80, S - 0.76), (0.16, 0.62, 1.24), m["trim"], solid=True)
+    # Shut street stair door for upstairs flat at x = +2.82 (1.12 x 2.30 m) + transom + jamb pier at x = +2.20
+    b.box((2.16, (FLOOR_Y + FLOOR2_Y) / 2.0, S - 0.14), (0.20, FLOOR2_Y - FLOOR_Y, 0.28), m["trim"], solid=True)
+    b.box((2.81, FLOOR_Y + 1.15, S - 0.16), (1.12, 2.30, 0.10), m["door"], solid=True)
+    b.box((2.81, 2.95, S - 0.16), (1.12, 1.14, 0.06), m["glass"])
+    b.hit((2.81, 2.95, S - 0.16), (1.12, 1.14, 0.14))
+    b.box((2.81, 3.80, S - 0.16), (1.16, 0.62, 0.24), m["trim"], solid=True)
+    # Tilted 1960s wide display glass angling smoothly from (x=+2.08, z=S-0.18) back to recessed door (x=-0.98, z=S-1.35)
+    # Exact angled beam collider (`solid=True`) follows the glass cleanly — zero box protruding into public recess!
+    b.beam((2.08, 0.36, S - 0.18), (-0.98, 0.36, S - 1.35), 0.18, 0.56, m["trim"], solid=True)
+    b.beam((2.08, 2.08, S - 0.18), (-0.98, 2.08, S - 1.35), 0.10, 2.88, m["glass"], solid=True)
+    # Upper angled transom fascia sealing the full 0.58 m band above the splayed glass up to FLOOR2_Y (no ceiling gap!)
+    b.beam((2.08, 3.80, S - 0.18), (-0.98, 3.80, S - 1.35), 0.20, 0.62, m["trim"], solid=True)
+    # Recessed vestibule soffit ceiling closing the recess cleanly below FLOOR2_Y
+    b.box((-0.15, 3.74, S - 0.76), (4.60, 0.36, 1.24), m["alum_trim"], solid=True)
+    # Recessed open shop doorway at x = -1.65, z = +13.65 (exact 1.30 x 2.31 m clear: FLOOR_Y 0.08 .. 2.39!)
+    b.box((-1.65, 3.245, S - 1.35), (1.42, 1.71, 0.16), m["alum_trim"], solid=True)
+    b.box((-1.05, FLOOR_Y + 1.15, S - 1.88), (0.06, 2.28, 0.96), m["door"])
+    # Flat 1962 cantilevered metal canopy (width exact 7.50 m, projecting 1.45 m to z = +16.45, y = 3.68 m)
     b.box((0.0, 3.68, S + 0.68), (WX, 0.34, 1.50), m["alum_trim"], solid=True)
     b.box((0.0, 3.74, S + 1.45), (WX - 0.30, 0.42, 0.08), m["sign_panel"])
 
@@ -86,12 +104,35 @@ def build():
     # Underlying 1890s brick front wall (with the old right-side arched window revealed where the panel fell!)
     b.wall("x", S - T / 2.0, W + T, E - T, PARAPET_Y, m["brick"],
            gaps=[(2.20, 1.12, 5.45, 7.85)], thick=T, bottom=FLOOR2_Y)
-    # Revealed 1890s arched Victorian window & stone sill/hood at x = +2.20, y = 5.45..7.85!
+    # Revealed 1890s semicircular-arched Victorian window & curved stone hood at x = +2.20, y = 5.45..7.85!
     b.box((2.20, 6.65, S - T / 2.0), (1.12, 2.40, 0.06), m["glass"])
     b.hit((2.20, 6.65, S - T / 2.0), (1.12, 2.40, 0.16))
+    y_sp, r_in = 7.29, 0.56
+    segs = 8
+    for side_s in (-1, 1):
+        cx_corner = 2.20 + side_s * r_in
+        for k in range(segs // 2):
+            a0 = (k / (segs // 2)) * (math.pi / 2.0)
+            a1 = ((k + 1) / (segs // 2)) * (math.pi / 2.0)
+            x0 = 2.20 + side_s * math.cos(a0) * r_in
+            y0 = y_sp + math.sin(a0) * r_in
+            x1 = 2.20 + side_s * math.cos(a1) * r_in
+            y1 = y_sp + math.sin(a1) * r_in
+            for zf, rev in ((S, side_s < 0), (S - T, side_s > 0)):
+                va = b.seen._v(*bl((cx_corner, y_sp + r_in, zf)))
+                vb = b.seen._v(*bl((x0, y0, zf)))
+                vc = b.seen._v(*bl((x1, y1, zf)))
+                f = b.seen.bm.faces.new((va, vc, vb) if rev else (va, vb, vc))
+                f.material_index = b.seen._slot(m["brick"])
+                f.smooth = False
+    for k in range(segs):
+        a0 = math.pi * k / segs
+        a1 = math.pi * (k + 1) / segs
+        p0 = (2.20 + math.cos(a0) * (r_in + 0.07), y_sp + math.sin(a0) * (r_in + 0.07), S + 0.05)
+        p1 = (2.20 + math.cos(a1) * (r_in + 0.07), y_sp + math.sin(a1) * (r_in + 0.07), S + 0.05)
+        b.beam(p0, p1, 0.14, 0.14, m["limestone"])
+    b.box((2.20, y_sp + r_in + 0.10, S + 0.08), (0.20, 0.24, 0.18), m["limestone"])
     b.box((2.20, 5.38, S + 0.05), (1.34, 0.14, 0.16), m["limestone"])
-    b.box((2.20, 7.94, S + 0.05), (1.36, 0.18, 0.16), m["limestone"])
-    b.box((2.20, 8.12, S + 0.05), (0.90, 0.18, 0.14), m["limestone"])
 
     # 1962 Ribbed Aluminum Slipcover sheathing the upper facade — EXCEPT top-right cutout (x = +1.05..+3.55, y = 5.20..9.00)!
     # Left full-height slipcover section (x = -3.75..+1.05, y = 4.05..9.05)
