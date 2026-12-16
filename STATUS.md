@@ -1,8 +1,8 @@
-Written 2026-12-16 17:57 by `tools/manage.py` from `origin/main` (075cbcd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 18:00 by `tools/manage.py` from `origin/main` (044b980), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 17:57
+ROUNDS: 1 at 2026-12-16 18:00
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -69,22 +69,22 @@ ROUNDS: 1 at 2026-12-16 17:57
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) `buscrowd`, the pedestrian beside the bus — Mac. Windows 393 twice, pedestrian19 from 0 to ... · since 17:23
+- **Mac** · idle, nothing queued for it
 - **Studio** · Bea · item 563 · since 17:43 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6546 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10051 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6549 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10054 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (red) `buscrowd`, the pedestrian beside the bus — Mac. ...
+- **Mac**: idle 5 min · idle since 17:54 (its last session ended)
 
-**Next for the Mac:** [sonnet medium] (red) `buscrowd`, the pedestrian beside the bus — Mac. Windows 3 · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
+**Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
 
 **Next for the PC:** (red) `cinecam` and `files`, red since Windows 386: `cinecam` is mended (Windows · [sonnet medium] (walaby, 2026-12-15) Gully’s Burgers & Fries, Elm Street Center  · [opus medium] (walaby, 2026-12-15: "theres also a lack of tall office and apartm · [fable high] (walaby, 2026-12-15: "this thing is still kinda looking like it was
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 45 KB at the last look (2026-12-16 11:57); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 44 KB at the last look (2026-12-16 17:59); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
 **The sweep:** at Windows 393 (10a9046), 425 of 466 passing, 230 min; **went red: `buscrowd`, `carfire`, `cost_tour`, `hours_people`, `runabout_frames`, `shootout`, `sluice`, `sounds`, `stepcost`, `together`, `traffic`**; also red: `ahead`, `arrive`, `contributing`, `crowd_cap`, `files`, `flybys`, `gates_words`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `kerbstep_plot`, `kinds`, `landsolid`, `lanes`, `lines`, `lockdown`, `lore`, `mod_docs`, `oxgate`, `quarry_crusher`, `shove`, `sound_files`, `tighten`, `together_guest`, `trylist`, `twocopy`, `walknet_region`, `ways_look`; flaky (failed once, passed again): `blaze`, `blood`, `bus`, `hours_police`, `quarry_station`, `station`, `train_apart`, `train_beat`; now sweeping 9d6e034.
 
@@ -100,6 +100,7 @@ ROUNDS: 1 at 2026-12-16 17:57
 - Queue fault: Queue for the PC (Claude), in order: red item 549 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 543 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
+- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
 - 3 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
@@ -121,10 +122,10 @@ ROUNDS: 1 at 2026-12-16 17:57
 ## In hand
 
 - Studio · item 563 · since 17:43
-- Mac · item 562: (red) `buscrowd`, the pedestrian beside the bus — Mac. Windo · since 17:23
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 17:54 · Iteration 714 (2026-12-16 17:54): buscrowd is flaky, not mended; the trace now says where  · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 713 (2026-12-16 17:12): the fields round Oxgate are long rectangles, not 200 m s · the Mac (builder)
 - 16:59 · Iteration 712 (2026-12-16 17:00): a shop keeper stands 1.2 m off the far wall, and stands  · the Mac (builder)
 - 16:44 · Windows 394 (2026-12-16 16:45): cinecam boards the train after loading settles; files hand · the PC (builder, the sweep covers it)
@@ -163,21 +164,21 @@ ROUNDS: 1 at 2026-12-16 17:57
 
 - Weekly, all models: about 65.0% used (last reading 2026-12-16 17:54); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 19.0% ($3.46); rate 2.389% a dollar, measured from 32 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 25.3% (4.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 65.0% of the week spent at 54.1% of it gone; at this pace the week ends at 95%.
-- Pace, Fable: 0.0% of the week spent at 54.1% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 65.0% of the week spent at 54.2% of it gone; at this pace the week ends at 95%.
+- Pace, Fable: 0.0% of the week spent at 54.2% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 17:54", "rate": 2.3891, "share": 13.64, "source": "measured from 32 readings", "spent": 19.0, "start_week": 29.11, "usd_today": 3.46, "week": 65.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:53)
+## Process (today since 00:00, measured to the newest commit, 17:57)
 
-- **Mac**: 970 min idle with an item it may take in the queue, of 1074 min watched (longest 962 min, from 00:00); 977 min idle in all
+- **Mac**: 972 min idle with an item it may take in the queue, of 1078 min watched (longest 962 min, from 00:00); 980 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1093 min unclaimed, **1057 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1093 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 85 min unclaimed, **69 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1097 min unclaimed, **1061 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1097 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 89 min unclaimed, **73 min of them next for a free slot**
 
 Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
 
@@ -187,7 +188,7 @@ Sessions that ended without a landed entry (3 of 3 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $2.99 over 2 landed Iteration entries: $1.50 each, of which builders and architects $1.50 each
+- The Mac: $3.46 over 3 landed Iteration entries: $1.15 each, of which builders and architects $1.15 each
 - The PC: $0.00 over 10 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
