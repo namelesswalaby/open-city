@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign.glb" id="kit_town_limit_sign"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_implement_dealer.glb" id="oxgate_implement_dealer"]
 
 [node name="oxgate_edge_n2" type="Node3D"]
@@ -32,3 +33,7 @@ transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, -4.0
 metadata/pad = "dealer"
 metadata/height = 8.4
 metadata/walk_in = true
+
+[node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 27.0, 0, -38.0)
+metadata/pad = false

@@ -71332,6 +71332,34 @@ The last of three batches (walaby: "Yes, the rest").
 
 **Left.** Run the three controls (each must fail), and loop `buscrowd` for the "on foot at" line to catch the 393 m/s throw.
 
+## Windows 399 (2026-12-16 18:27): Gemini's six edge pieces placed round Oxgate: four town-limit signs, a farm stand, mailboxes, a ditch and its field gate, a yard sale (item 553, point 1)
+
+*Written by Claude, on the PC.*
+
+walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says it belongs, in a square of the edge already built. No design here: the places follow the pack's words and the squares' own roads.
+
+**What changed**
+
+- `tools/make_oxgate_edge.py`, seven squares:
+  - **Town-limit signs** (`kit_town_limit_sign`), one on each road into Oxgate, each facing the traffic coming in: the highway from the north (n2, on its west side), the highway from the south (s3, its east side), the road west (w5, its south side) and the road east (e5, its north side). Each is on the incoming driver's right, and each is held to the square's own clearance from its road (20 m from the highway's middle, 9 m from a two-lane road's).
+  - **A farm stand and a mailbox cluster** at the farmstead's drive on Maple Street (s4), the stand east of the drive, the mailboxes west of it, both facing the street.
+  - **The ditch and culvert** along Maple Street below the water tower (s5), its culvert's apron at the west end with **the field gate** behind it.
+  - **The yard sale** on the half-built cul-de-sac's north lawn (e3), facing the bulb.
+- They are street clutter: `metadata/pad = false` (no level pad, no box in the far view), not held to a square's gravel yard, and not counted as buildings in the check that each side of town stays broken up (`CLUTTER`).
+- **The `.import` files of the nine models placed today** (the six here and `kit_backyard_a` to `_c` from Windows 395 to 398) are committed. They were not in the repository, so a machine whose Godot had not imported them gave `No loader found` and a `Parse Error` for every block that uses one. This PC did, until `godot --headless --import`. About 160 more of the repository's 562 models have no `.import` file; not touched here.
+
+**Verified**
+
+- `OXGATE_EDGE: PASS (26 squares)`: nothing outside its square or on a road's side, nothing overlapping, nothing in its trees, every side of town still broken up. With the north sign moved 6 m onto the highway's side, it fails as it should (`outside or on the highway's side ['TownLimit']`, `OXGATE_EDGE: FAIL`).
+- The load check, after the import: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. Before it, the three edge pieces' blocks gave the `Parse Error` above.
+- Pictures (`pictures/windows399/`), looked at: the north sign facing the southbound side; the farm stand from Maple Street with the farmhouse behind; the ditch with its cattails, the culvert's apron and the gate; the yard sale on the lawn; the west sign facing the eastbound side.
+
+**Not verified**
+
+- The south and east signs were not pictured; the check places them, no picture shows them.
+- A drive past each sign at speed, to see whether 20 m back from the highway reads.
+- The field gate's moving part (`gate`): the game does not swing it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.

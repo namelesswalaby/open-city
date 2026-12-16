@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ditch_culvert.glb" id="kit_ditch_culvert"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_field_gate.glb" id="kit_field_gate"]
 
 [node name="oxgate_edge_s5" type="Node3D"]
 script = ExtResource("block")
@@ -9,3 +11,13 @@ title = "Brush below the water tower, Oxgate's south edge"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [-46, -14, -24, 0], "gap": 3.5, "seed": 50, "height": [2.5, 5.0], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [-28, -3, -6, 11], "gap": 3.5, "seed": 51, "height": [2.5, 5.0], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [-10, 8, 12, 22], "gap": 3.5, "seed": 52, "height": [2.5, 5.0], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [8, 19, 30, 33], "gap": 3.5, "seed": 53, "height": [2.5, 5.0], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [26, 30, 48, 44], "gap": 3.5, "seed": 54, "height": [2.5, 5.0], "clear": []}]}
 metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Ditch" parent="Buildings" instance=ExtResource("kit_ditch_culvert")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0, -40.0)
+metadata/pad = false
+
+[node name="FieldGate" parent="Buildings" instance=ExtResource("kit_field_gate")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -4.7, 0, -35.0)
+metadata/pad = false

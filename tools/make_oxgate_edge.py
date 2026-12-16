@@ -76,7 +76,16 @@ MODELS = {"dealer": ("oxgate_implement_dealer", 33.4, 25.4, 8.4), "storage": ("o
           "diner": ("kit_roadside_diner", 9.1, 18.1, 5.2), "bungalow": ("kit_bungalow", 10.1, 14.8, 8.2),
           "drivein": ("oxgate_drive_in", 36.9, 83.9, 16.9), "trailer": ("kit_mobile_home", 21.4, 6.4, 4.2),
           "office": ("kit_used_car_office", 14.5, 10.5, 5.0), "garage": ("kit_garage_clear", 5.6, 8.5, 5.0),
-          "cottage": ("kit_gable_cottage", 8.1, 15.4, 8.6)}
+          "cottage": ("kit_gable_cottage", 8.1, 15.4, 8.6),
+          # Gemini's six pieces for the edge (staging/gemini/PACK.md, "the edge of Oxgate, lived in", item 559), each where
+          # the pack says it stands; their sizes from staging/gemini/models.md. Street clutter, not buildings (CLUTTER).
+          "limit_sign": ("kit_town_limit_sign", 2.44, 0.23, 3.1), "farm_stand": ("kit_farm_stand", 3.12, 1.74, 2.53),
+          "ditch": ("kit_ditch_culvert", 12.0, 3.16, 1.14), "field_gate": ("kit_field_gate", 5.6, 3.05, 1.69),
+          "mailboxes": ("kit_mailbox_cluster", 1.95, 0.54, 1.44), "yard_sale": ("kit_yard_sale", 3.98, 2.42, 1.54)}
+# Small things by a road or on a lawn: no level pad and no box in the far view (metadata pad = false), not a building
+# for the edge's "built" count, and not held to a square's gravel yard.
+CLUTTER = {"limit_sign", "farm_stand", "ditch", "field_gate", "mailboxes", "yard_sale"}
+# A model's +Z turned to face: 0 south, 90 east, 180 north, -90 west (the town-limit signs face the traffic coming in).
 # The lines the town's sides are judged along: every square of each, built or not.
 SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)], "s": [(i, 85) for i in range(-65, -59)],
          "w": [(-66, j) for j in range(76, 85)]}
@@ -96,7 +105,8 @@ EDGE = {
            # a fencerow's trees, slanting across the square: five patches stepping up from the south-west
            "trees": [trees(POPLARS, 5, (-48 + 19 * k, 22 - 13 * k, -26 + 19 * k, 36 - 13 * k), 4.0, 10 + k, (8, 13)) for k in range(5)]},
     "n2": {"at": (-65, 75), "title": "The implement dealer, Oxgate's north edge", "ground": PASTURE, "way": "e", "street": "s",
-           "models": [("Dealer", "dealer", -4.0, 2.0, -12.0)],
+           "models": [("Dealer", "dealer", -4.0, 2.0, -12.0),
+                      ("TownLimit", "limit_sign", 27.0, -38.0, 180.0)],      # the highway's way in from the north, facing it
            "paint": [("Yard", 9.0, 2.0, 66.0, 52.0, GRAVEL), ("Drive", 22.0, 39.0, 8.0, 22.0, GRAVEL)],
            "trees": [trees(MIXED, 4, (-46, -40, -30, 40), 8.0, 2, (7, 10))]},
     "n3": {"at": (-64, 75), "title": "Self storage, Oxgate's north edge", "ground": PASTURE, "way": "w", "street": "s",
@@ -158,7 +168,8 @@ EDGE.update({
     "e2": {"at": (-59, 77), "title": "The woodlot behind the nursing home, Oxgate", "ground": WOODS_FLOOR, "street": "w", "models": [], "paint": [],
            "trees": [trees(MIXED, 70, (-42, -48, 36, 40), 3.6, 22, (8, 13), [(36, -20, 18), (0, 40, 20), (36, 40, 26)])]},
     "e3": {"at": (-59, 78), "title": "A cul-de-sac half built, Oxgate's east edge", "ground": PASTURE, "street": "w",
-           "models": [("RanchNorth", "ranch", -20.0, -24.0, 15.0), ("RanchSouth", "ranch", -14.0, 25.0, 172.0), ("Frame", "frame", 34.0, 2.0, -84.0)],
+           "models": [("RanchNorth", "ranch", -20.0, -24.0, 15.0), ("RanchSouth", "ranch", -14.0, 25.0, 172.0), ("Frame", "frame", 34.0, 2.0, -84.0),
+                      ("YardSale", "yard_sale", -26.0, -8.0, 0.0)],         # on the north house's lawn, to the cul-de-sac
            "paint": [("Stub", -18.5, 0.0, 55.0, 7.0, ASPHALT), ("BulbWide", 14.0, 0.0, 18.0, 11.0, ASPHALT), ("BulbDeep", 14.0, 0.0, 11.0, 18.0, ASPHALT),
                      ("DriveNorth", -14.0, -9.0, 4.0, 11.0, ASPHALT), ("DriveSouth", -20.0, 10.0, 4.0, 13.0, ASPHALT), ("DriveFrame", 24.4, 6.0, 3.0, 3.5, GRAVEL)],
            "trees": [trees(MIXED, 3, (-42, -46, 0, -36), 8.0, 23, (4, 6)), trees(MIXED, 2, (-40, 36, -4, 46), 8.0, 24, (4, 6))]},
@@ -167,7 +178,8 @@ EDGE.update({
            "paint": [("Lot", -14.0, 26.0, 52.0, 40.0, GRAVEL), ("Drive", 21.0, 35.5, 3.5, 21.0, GRAVEL)],
            "trees": [trees(MIXED, 6, (-40, -46, 44, -10), 10.0, 25, (8, 12)), trees(OAKS, 2, (36, 0, 46, 30), 8.0, 26, (8, 11))]},
     "e5": {"at": (-58, 79), "title": "The drive-in, Oxgate's east edge", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
-           "models": [("DriveIn", "drivein", DRIVE_IN_AT[0], DRIVE_IN_AT[1], DRIVE_IN_TURN)],
+           "models": [("DriveIn", "drivein", DRIVE_IN_AT[0], DRIVE_IN_AT[1], DRIVE_IN_TURN),
+                      ("TownLimit", "limit_sign", 44.0, 38.0, 90.0)],       # the road's way in from the east, facing it
            "paint": fan(turned(0.0, -34.0, DRIVE_IN_AT, DRIVE_IN_TURN), DRIVE_IN_TURN)
                     + [("Gate", round(turned(16.0, 42.0, DRIVE_IN_AT, DRIVE_IN_TURN)[0], 1), 44.0, 11.0, 12.0, FIELD_GRAVEL)],
            # The model is one piece, so its box is the whole turned field: far away it stands in as a low slab of
@@ -199,15 +211,19 @@ EDGE.update({
            "paint": [("Drive", 19.0, 4.0, 46.0, 3.5, GRAVEL)],
            "trees": [trees(PINES, 9, (-40, -30, 8, -22), 5.0, 42, (8, 12)), trees(PINES, 8, (-40, -22, -32, 30), 5.0, 43, (8, 12))]},
     "s3": {"at": (-64, 85), "title": "A pad and a frame never finished, Oxgate's south edge", "ground": PASTURE, "way": "w", "street": "n",
-           "models": [("Frame", "frame", 10.0, -4.0, 12.0)],
+           "models": [("Frame", "frame", 10.0, -4.0, 12.0),
+                      ("TownLimit", "limit_sign", -27.0, 38.0, 0.0)],      # the highway's way in from the south, facing it
            "paint": [("Yard", 8.0, -4.0, 44.0, 40.0, GRAVEL), ("Drive", -28.0, -4.0, 28.0, 6.0, GRAVEL)],
            "trees": [trees(MIXED, 6, (-20, 24, 46, 46), 6.0, 44, (2.5, 4.5))]},                                  # brush grown up behind it
     "s4": {"at": (-61, 85), "title": "A farmstead older than the mall, Oxgate's south edge", "ground": PASTURE, "street": "n",
-           "models": [("Farmhouse", "farmhouse", 4.0, 6.0, 184.0), ("Shed", "shed", 22.0, 18.0, -6.0)],          # (it faces the mall)
+           "models": [("Farmhouse", "farmhouse", 4.0, 6.0, 184.0), ("Shed", "shed", 22.0, 18.0, -6.0),          # (it faces the mall)
+                      ("FarmStand", "farm_stand", 22.0, -38.0, 180.0), ("Mailboxes", "mailboxes", 10.0, -40.0, 180.0)],   # at its drive, by Maple Street
            "paint": [("Drive", 14.0, -22.0, 3.5, 42.0, GRAVEL)],
            "trees": [trees(PINES, 9, (-30, -16, -22, 40), 5.0, 45, (9, 13)), trees(PINES, 6, (-22, -28, 8, -20), 5.0, 46, (9, 13)),
                      trees(OAKS, 2, (26, -10, 44, 6), 8.0, 47, (9, 12))]},
-    "s5": {"at": (-60, 85), "title": "Brush below the water tower, Oxgate's south edge", "ground": PASTURE, "street": "n", "models": [], "paint": [],
+    "s5": {"at": (-60, 85), "title": "Brush below the water tower, Oxgate's south edge", "ground": PASTURE, "street": "n",
+           # the ditch along Maple Street, its culvert under a field entrance at its west end (the model's east, turned), the gate behind it
+           "models": [("Ditch", "ditch", 0.0, -40.0, 180.0), ("FieldGate", "field_gate", -4.7, -35.0, 180.0)], "paint": [],
            "trees": [trees(MIXED, 5, (-46 + 18 * k, -14 + 11 * k, -24 + 18 * k, 0 + 11 * k), 3.5, 50 + k, (2.5, 5.0)) for k in range(5)]},
 })
 
@@ -249,7 +265,9 @@ EDGE.update({
            "paint": [("Drive", 32.0, 36.0, 3.5, 22.0, GRAVEL)],
            "trees": [trees(MIXED, 3, (-40, -30, 0, 30), 12.0, 64, (7, 10))]},
     "w5": {"at": (-66, 80), "title": "Twelfth Street's last houses, north, Oxgate's west edge", "ground": PASTURE, "street": "e", "way": "n", "way_clear": ROAD_CLEAR,
-           "models": W5[0] + [("Shed", "shed", -6.0, 14.0, -8.0)], "paint": W5[1], "trees": [HEDGEROW(65)]},
+           "models": W5[0] + [("Shed", "shed", -6.0, 14.0, -8.0),
+                              ("TownLimit", "limit_sign", -34.0, -38.0, -90.0)],     # the road west's way in, facing it
+           "paint": W5[1], "trees": [HEDGEROW(65)]},
     "w6": {"at": (-66, 81), "title": "Twelfth Street's last houses, south, Oxgate's west edge", "ground": PASTURE, "street": "e",
            "models": W6[0] + [("Shed", "shed", -10.0, -22.0, 6.0), ("ShedSouth", "shed", -4.0, 36.0, -4.0)], "paint": W6[1], "trees": [HEDGEROW(66)]},
     "w7": {"at": (-66, 82), "title": "A wet pocket gone to brush, Oxgate's west edge", "ground": PASTURE, "street": "e", "models": [], "paint": [],
@@ -287,7 +305,8 @@ def write(key):
         c, s = round(math.cos(math.radians(deg)), 5), round(math.sin(math.radians(deg)), 5)
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, MODELS[model][0]),
                 'transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)' % (c, s, -s, c, x, z),   # (a basis is written by rows)
-                'metadata/pad = "%s"' % label.lower(), 'metadata/height = %s' % S.get("far", {}).get(label, (MODELS[model][3],))[0], 'metadata/walk_in = true']
+                ] + (['metadata/pad = false'] if model in CLUTTER else [
+                'metadata/pad = "%s"' % label.lower(), 'metadata/height = %s' % S.get("far", {}).get(label, (MODELS[model][3],))[0], 'metadata/walk_in = true'])
         out += ['metadata/far_color = "%s"' % S["far"][label][1]] if label in S.get("far", {}) else []
         out += ['']
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(out))
@@ -315,7 +334,8 @@ def check():
         laid = [(p[0], (p[1] - p[3] / 2, p[2] - p[4] / 2, p[1] + p[3] / 2, p[2] + p[4] / 2)) for p in S["paint"] if p[0] not in ("Yard", "Lot", "Gate") and not p[0].startswith("Ramps")]
         over += [(n, pn) for n, b in boxes for pn, r in laid if hit(b, r)]
         yards = [(p[1] - p[3] / 2, p[2] - p[4] / 2, p[1] + p[3] / 2, p[2] + p[4] / 2) for p in S["paint"] if p[0] == "Yard"]
-        off_yard = [n for n, b in boxes if yards and not any(y[0] <= b[0] and y[1] <= b[1] and b[2] <= y[2] and b[3] <= y[3] for y in yards)]
+        held = {m[0] for m in S["models"] if m[1] not in CLUTTER}       # (clutter stands by a road or on a lawn, not on the yard)
+        off_yard = [n for n, b in boxes if n in held and yards and not any(y[0] <= b[0] and y[1] <= b[1] and b[2] <= y[2] and b[3] <= y[3] for y in yards)]
         in_trees = [n for n, b in boxes for t in S["trees"] if hit(b, t["area"])
                     and not any(len(c) == 4 and c[0] <= b[0] and c[1] <= b[1] and b[2] <= c[2] and b[3] <= c[3] for c in t["clear"])]
         good = not outside and not over and not off_yard and not in_trees and len(S["paint"]) <= 40
@@ -325,7 +345,7 @@ def check():
                  outside or "none", over or "none", off_yard or "none", in_trees or "none"))
         ok = ok and good
     # ragged: along each side of town some squares are built and some are left: never one unbroken row of buildings
-    built_at = {S["at"] for S in EDGE.values() if S["models"]}
+    built_at = {S["at"] for S in EDGE.values() if any(m[1] not in CLUTTER for m in S["models"])}
     for side, line in SIDES.items():
         built = [sq for sq in line if sq in built_at]
         ragged = 2 <= len(built) < len(line)
