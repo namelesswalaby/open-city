@@ -36,7 +36,61 @@ Why these: walaby, 2026-12-15, "this thing is still kinda looking like it was bu
 8. **`oxgate_church_stone`**: 1920s, rough limestone, about 26 × 34 m, broad and low with a big rose window over the door, a square battlemented tower of 24 m and no spire. A different silhouette from the brick one, so the two never read as one model twice.
 9. **`kit_church_aframe`**: what a growing congregation built at the edge of town in 1964: an A-frame of laminated timber, about 16 × 30 m, its roof reaching the ground on both sides, a glass gable front, a free-standing steel bell frame beside it, a blank sign board on two posts at the road. For the east and west edges and the newer part.
 
-Then the standing list below. If the list's next item is unclear, choose, and write why under "Chosen".
+**Then keep going: about three hours of work, D to J below** (walaby, 2026-12-16, midday: "try to get enough together that it can cook for about three hours"). Each is a building or a piece that one of Oxgate's six signed-off drawings names and that has no model yet. **Fit each to its drawing**: the drawing's script is named with each section (`tools/plan_oxgate_<district>.py`); find the rectangle with that use and label, read its size and which street it faces, and build inside it with the door to that street. If the size here and the drawing disagree, **the drawing wins**; say so under "Chosen". Origin on the ground at the middle, the main street to +Z unless the drawing says otherwise, doors measured with the 0.70 × 1.80 m player, the ground floor walkable where the public goes and shut above. Read `staging/gemini/access.md` once before D.
+
+**A picture check after every model** (new, from D on, and for A to C if you are still on them). The builder places your models from your record alone, and two this week drew wrong in the game (a fence as a solid wall, a fence as dark panels). So after each export: render two small pictures of the model in Blender with the Workbench engine, with a script of your own in `staging/gemini/` (`proof.py`, written once): **from across the street**, camera 1.7 m above the ground and 25 m from the front; and **from above**, 105 m up, looking 60° down. JPEG, 800 × 450, quality 80, to `staging/gemini/proofs/<name>_street.jpg` and `<name>_above.jpg`. Look at both. If anything reads wrong (a part floating, a dark slab where glass should be, a sign panel facing the wrong way, nothing to tell it from its neighbour from above), mend it and render again. Commit the pictures with the model, and say in its record what the check found.
+
+**D. The Beepis cereal works** (drawing 2, `tools/plan_oxgate_works.py`; `docs/towns/oxgate.md`, "Detail drawing 2"). The town's giant: grain in by rail at the west end, cereal out by lorry. The mills (`kit_mill_bay`), the stack (`kit_smokestack`), the elevator (`kit_grain_elevator`), the conveyor bridge and the water tower exist. Brick, a century old, added to by every decade since; Beepis's name is painted or blank-panelled (`sign_panel`), never written into the mesh.
+
+10. **`oxgate_beepis_ovens`**: cooking, flaking and toasting, the ovens' hall along the railroad: long, low brick, a row of steel roof stacks and vents (the town smells of toasted oats when the wind is west), loading doors on the rail side.
+11. **`oxgate_beepis_packaging`**: the packaging hall in the wedge between Market Road and Mill Street: its plan is the wedge's shape (read the drawing), one tall storey, saw-tooth roof lights, a dock door at the wide end, a stub at 5 m up where the conveyor bridge from the mills meets it.
+12. **`oxgate_beepis_warehouse`**: the finished-goods warehouse, its docks on a truck court off Water Street: a long plain hall, a dozen dock doors with bumpers and canopies on one long side, a dispatch office at the corner.
+13. **`oxgate_beepis_boiler_house`**: the boiler house the smokestack stands beside: tall brick, big arched windows, a coal bunker and a conveyor up to it, and the steam pipe's first span leaving it toward Mill Street. Leave room on one side for `kit_smokestack`.
+14. **`oxgate_works_gate`**: the gate and time office where the shifts walk in: a small brick office with a clock on its face, turnstiles under a canopy, a lifting barrier, a board for the shift notices (`sign_panel`). One model for both works: the glass works uses it on Second Street.
+15. **`oxgate_beepis_head_office`**: the head offices and free museum on Main, facing the green (drawing 1, item 7): four storeys of 1920s brick and terracotta on a corner, the museum on the ground floor walkable (glass cases, a long timeline wall, a giant cereal box you can walk into, the company's mascot as a statue in the lobby: invent the mascot, original, and describe it under "Chosen"), offices shut above.
+
+**E. The glass and bottling works** (drawing 3, `tools/plan_oxgate_flats.py`, items 1 to 7): bottles made at one end, filled in the middle, trucked out at the other; Beepis's too.
+
+16. **`oxgate_glass_furnace_hall`**: the furnace hall, lit all night: tall, a long roof monitor, and openings in the walls that glow orange (an emissive material, named `glow`) so the flats see it at night; the forming machines and the lehrs as long low shapes inside, seen through the big doors.
+17. **`oxgate_glass_batch_house`**: the batch bins (sand, soda ash, lime: three tall steel bins in a row) over a receiving shed that straddles the siding, a bucket elevator up the side.
+18. **`oxgate_glass_bottling_hall`**: one storey, wide, saw-tooth roof, a conveyor stub at each end.
+19. **`kit_cullet_yard`**: where broken glass waits to be melted again: three concrete bays of heaped glass, green, amber and clear, a front-loader's ramp. One seen part, no collider.
+20. **`oxgate_glass_warehouse`**: the warehouse of empty bottles, joined to bottling by a conveyor at 5 m (the stub where `kit_conveyor_bridge` meets it), dock doors to the truck court.
+
+**F. Downtown's missing pieces** (drawing 1, `tools/plan_oxgate_downtown.py`).
+
+21. **`oxgate_county_building`**: the county building and jail across Court Street from the courthouse (item 12): a 1970s county office front of three storeys in pale precast, and behind it the jail, two storeys of brick with narrow slit windows, a fenced exercise yard on the roof, a sally port (a garage door with a second door inside it) for the patrol cars. The office lobby walkable; the jail shut.
+22. **`oxgate_newspaper`**: the newspaper (item 23): a two-storey brick front office with its name's panel (`sign_panel`) and a big ground-floor window into the press hall behind, a tall, plain hall with a roll-up door for the paper's van. The press still runs twice a week.
+23. **`oxgate_brewery`**: a brewery in an old freight-row warehouse (item 16): four storeys of brick, the ground floor a taproom you can walk into, steel tanks seen through tall new windows, a beer garden fenced on the team-track side with picnic tables and string lights.
+24. **`oxgate_coop_store`**: the farm co-op's store off Market Road (item 16): a tall steel shed with a gable front, a porch of pallets and bagged feed, a sliding door to a warehouse half, a diesel pump and a propane cage at the side.
+25. **`oxgate_river_warehouse`**: the steamboat days' warehouses on Water Street (item 21): three storeys of stone and brick, small windows, a hoist beam over loading doors on every floor; and **`oxgate_boatyard_store`**, the one still a boat yard's store: the same building with a wide door at the bottom, a boat on a trailer half in, a painted (blank) band.
+26. **`oxgate_bandshell`** (item 5, the riverside park): a 1930s concrete bandshell, a quarter dome about 16 m wide over a raised stage with steps at both ends, a small room behind for the players; the lawn in front is the game's.
+27. **`kit_boat_ramp`**: a concrete ramp into the river, 6 m wide, 20 m long at 1 in 7 (the water's edge at its middle), grooved, a courtesy dock along one side on piles, a car-and-trailer sign post (`sign_panel`). One seen part and a collision part for the ramp only.
+
+**G. The Victorian quarter** (drawing 4, `tools/plan_oxgate_quarter.py`).
+
+28. **`oxgate_funeral_home`**: one of Main's grandest houses, a funeral home since 1931 (item 6): `kit_victorian_frame`'s kind of house, larger, with a porte-cochère added at the side, a low chapel wing behind, an awning to the drive. Walkable: the hall and the chapel.
+29. **`kit_fire_stair`**: an outside steel fire stair of three storeys, 2.2 m wide, landings at each floor, to stand against the side of a Victorian house that is now flats (item 2: "more doorbells, a fire stair on"). A street thing: one seen part; the builder gives it its collider.
+30. **`oxgate_lumber_yard`**: the lumber and coal yard by the tracks (item 9): open-fronted lumber sheds on posts with stacked boards, coal bins of timber walls, a small office with a truck scale. Fit the drawing's rectangle.
+31. **`oxgate_substation`**: the power substation at the viaduct's foot (item 17): a fenced yard of transformers, steel gantries, breakers and insulators, a small brick control house, the lines leaving at the gantries' tops toward the alley poles (`utility_pole`). No collider on the fence; a solid for the transformers.
+
+**H. Along every street** (`docs/towns/oxgate.md`, "What the detail drawings do not show yet"). Small, at most 400 triangles each, street things: one seen part, no collider.
+
+32. **`kit_parking_paystation`**: downtown's parking (item 552 makes it street parking): a solar pay station on a post, a screen and a card slot, and a slim pole beside it with a camera that reads plates. The city's motive is plain: it is how parking pays for itself in 2030.
+33. **`kit_alley_carts`**: what stands on an alley behind each house: three wheeled bins in a row, one of them blue for recycling, one lid open.
+34. **`kit_bike_rack`**: an inverted-U rack of five, for downtown and the campus.
+35. **`kit_bus_stop_post`**: a bus stop for the old town's side streets where `bus_shelter` is too big: a post with a blank route panel (`sign_panel`), a small bench, a bin.
+
+**I. The fairgrounds** (draft 6: "the fairgrounds where it leaves town on the south"; not drawn in detail yet, so build these at the sizes given). The county fair is a week in August; the rest of the year the grounds hold auctions, a flea market and the 4-H.
+
+36. **`kit_show_barn`**: an open-sided steel show barn, 20 × 60 m, pens of steel gates down both sides, a wash rack at one end.
+37. **`oxgate_exhibit_hall`**: a 1950s arched steel exhibit hall, 30 × 50 m, big doors at both ends, a blank panel over the front (`sign_panel`), walkable inside (rows of tables).
+38. **`kit_fair_stand`**: a food stand, a wooden shed 3 × 5 m, a hinged flap open as a counter, a blank menu board.
+39. **`oxgate_fair_gate`**: the grounds' gate: two brick piers and a steel arch with a blank name panel, a ticket booth.
+
+**J. Second looks, where a row would repeat.** If time is left after I: **`kit_shopfront_wide_b`** (12.00 m, three storeys, a 1910s front of white glazed terracotta, a different cornice); **`kit_shopfront_corner_b`** (15 m, a corner bank of 1905, stone, a rounded corner door: blank on its party wall side); **`kit_garden_flats_b`** (`kit_garden_flats` with a different stair door rhythm and balconies). Same rules as B.
+
+When J is done, go on with the standing list below. If the list's next item is unclear, choose, and write why under "Chosen".
 
 ## Done · The Branches, graphic design · 544 · 16 December
 
