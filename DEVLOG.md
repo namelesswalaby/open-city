@@ -71372,6 +71372,26 @@ walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says
 
 **Next.** Removed only the Studio forest claim. Added the outstanding bus door controls from Iteration 715 as Mac item 570 after 537.
 
+## Iteration 716 (2026-12-16 18:58): `buscrowd` controls run, and what they showed (item 570)
+
+*Written by Claudia, on the Mac.*
+
+**Run** with `--bus-stops=1 --bus-crowd=6`, thresholds in `tools/bus.gd` untouched, no code changed. This checkout first needed `godot --headless --import` (the Oxgate edge models had no import, so the first control run timed out at 300 s on `kit_*.glb` load errors and proved nothing).
+
+| run | result |
+|---|---|
+| `--bus-break=board` alone | PASS (90 s): did not fail |
+| `--bus-break=reboard` alone | PASS (66 s): did not fail |
+| `--bus-break=crowd` alone | PASS (137 s): did not fail this run (the intermittent one) |
+| `board` and `reboard` together (the sweep's `break`) | FAIL (36.4 s): pedestrian53 0.9 to 103.0 m/s, pedestrian54 1.0 to 244.2 m/s in one step, both beside the door with neighbours `frozen true, aboard 'bus'` |
+| no break, two runs | PASS (58 s, 78 s) |
+
+**Finding.** The throw is back: the "on foot at 103.0 m/s" line printed, with its neighbours frozen aboard and moved 2.8 to 3.7 m in the step. The door shove needs both faults at once; each alone did not fail in one run here. The sweep's `break` list (both together) is right as it stands. The `crowd` control needs repeated runs to show it can fail: one pass proves nothing either way.
+
+**Not verified.** `crowd` failing at all (one run, passed); `board` and `reboard` over more than one run each.
+
+**Left.** Loop `--bus-break=crowd` a few runs and record the count; if it never fails with six in the crowd, raise `--bus-crowd` for that control only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, evening, walaby on the people of the region, reading the Gemini desktop chat's seventh reply: "I think there would be very few immigrant business owners in this scenario. when catastrophic events occur people tend to stick with their own." Then, shown what the data and the cast hold: "I think we're more likely to see racial diversity in the city than the countryside. although many rural communities will have some loved community members that come from other places but they are rare in real life. I can recall a polish man that ran a restaurant back home." So: the city is the most mixed; a small town is mostly long-settled families, with a rare, well-loved few from elsewhere. (An earlier reading here, "nobody new comes in from outside", was Claude's, not his, and is withdrawn.) For the Gemini briefs from the eighth on, and for the people in the streets (NOW.md item 571): asked what share of a small town's people come from elsewhere, "About 1 in 10".
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
