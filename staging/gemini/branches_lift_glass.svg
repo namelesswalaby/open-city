@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620">
+  <title>The Branches — Grand Hall Frosted Lift Glass Patterns (1.0 x 2.1 m Panes + Dark Glass Proof)</title>
+  <defs>
+    <clipPath id="pane-clip">
+      <rect x="0" y="0" width="240" height="504"/>
+    </clipPath>
+
+    <!-- Shared branch language: Pane A grows UP from the sill (y = 504), leaving y = 120..320 wide open for sightlines.
+         All cut shapes use currentColor so the exact same geometry renders in one ink OR frosted ivory on dark glass. -->
+    <g id="pattern-sill-up" clip-path="url(#pane-clip)">
+      <!-- Main stem rising off-centre from bottom sill -->
+      <polygon points="74,504 82,420 98,358 108,360 96,424 94,504"/>
+      <!-- Right sweeping offshoot branch -->
+      <polygon points="88,448 144,412 198,388 202,396 150,422 92,462"/>
+      <!-- Left short branch -->
+      <polygon points="82,432 42,402 22,380 28,374 48,394 86,422"/>
+      <!-- Secondary lower right sprig -->
+      <polygon points="136,422 174,454 168,460 128,428"/>
+      <!-- Paired V-leaf & canopy cut shapes (all kept below y = 326 so eye-level middle stays 100% open) -->
+      <polygon points="104,358 84,328 108,342"/>
+      <polygon points="106,358 134,332 114,354"/>
+      <polygon points="198,390 226,370 212,396"/>
+      <polygon points="196,392 220,414 190,404"/>
+      <polygon points="148,412 162,380 172,404"/>
+      <polygon points="136,422 114,394 134,404"/>
+      <polygon points="24,378 8,348 34,364"/>
+      <polygon points="44,396 32,366 54,384"/>
+      <polygon points="56,424 22,426 42,444"/>
+      <polygon points="170,456 206,458 186,476"/>
+      <polygon points="132,468 158,488 124,492"/>
+      <polygon points="54,474 26,488 58,498"/>
+      <!-- Clean solid sill band anchoring the frost cut at the bottom gasket -->
+      <rect x="0" y="492" width="240" height="12"/>
+    </g>
+
+    <!-- Companion branch language: Pane B grows DOWN from the head (y = 0), keeping y = 186..504 open for sightlines. -->
+    <g id="pattern-head-down" clip-path="url(#pane-clip)">
+      <!-- Clean solid head band anchoring the frost cut at the top transom gasket -->
+      <rect x="0" y="0" width="240" height="12"/>
+      <!-- Main bough descending off-centre from top head -->
+      <polygon points="146,0 144,78 124,142 134,146 158,80 166,0"/>
+      <!-- Left trailing bough sweeping across upper pane -->
+      <polygon points="150,56 96,92 42,118 38,110 90,82 146,42"/>
+      <!-- Right short upper sprig -->
+      <polygon points="156,66 196,94 218,116 212,122 190,102 152,76"/>
+      <!-- Secondary descending twig -->
+      <polygon points="104,84 68,50 74,44 112,78"/>
+      <!-- Hanging paired V-leaf & canopy cut shapes (all kept above y = 182 so eye-level middle stays 100% open) -->
+      <polygon points="128,144 106,174 128,160"/>
+      <polygon points="130,144 156,172 138,150"/>
+      <polygon points="40,116 14,138 28,110"/>
+      <polygon points="42,114 18,92 48,102"/>
+      <polygon points="92,90 78,124 68,98"/>
+      <polygon points="104,84 126,112 106,102"/>
+      <polygon points="216,118 232,148 206,132"/>
+      <polygon points="196,100 208,132 186,114"/>
+      <polygon points="184,72 218,70 198,52"/>
+      <polygon points="72,48 36,46 56,28"/>
+      <polygon points="110,36 84,18 118,14"/>
+      <polygon points="186,32 214,18 182,12"/>
+    </g>
+  </defs>
+
+  <!-- Sheet background (warm ivory draft sheet for single-ink cut artwork) -->
+  <rect x="0" y="0" width="1160" height="620" fill="#f5efe2"/>
+
+  <!-- Editable sheet headers (independent of shape geometry) -->
+  <g font-family="sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#254a43">
+    <text x="56" y="34">PANE A · SILL UP (1.0 × 2.1 m)</text>
+    <text x="346" y="34">PANE B · HEAD DOWN (1.0 × 2.1 m)</text>
+    <text x="680" y="74">DARK GLASS PROOF (FROSTED IVORY)</text>
+  </g>
+
+  <!-- PANE A: Sill-Up single-ink cut pattern (240 x 504 = exact 1.0 : 2.1) -->
+  <g transform="translate(56, 52)">
+    <rect x="0" y="0" width="240" height="504" fill="#ffffff" stroke="#254a43" stroke-width="2"/>
+    <!-- Subtle dashed sightline reference band (middle kept open) -->
+    <line x1="0" y1="184" x2="240" y2="184" stroke="#bd944c" stroke-width="1" stroke-dasharray="5 5"/>
+    <line x1="0" y1="324" x2="240" y2="324" stroke="#bd944c" stroke-width="1" stroke-dasharray="5 5"/>
+    <g color="#254a43" fill="#254a43">
+      <use href="#pattern-sill-up"/>
+    </g>
+  </g>
+
+  <!-- PANE B: Head-Down single-ink cut pattern (240 x 504 = exact 1.0 : 2.1) -->
+  <g transform="translate(346, 52)">
+    <rect x="0" y="0" width="240" height="504" fill="#ffffff" stroke="#254a43" stroke-width="2"/>
+    <line x1="0" y1="184" x2="240" y2="184" stroke="#bd944c" stroke-width="1" stroke-dasharray="5 5"/>
+    <line x1="0" y1="324" x2="240" y2="324" stroke="#bd944c" stroke-width="1" stroke-dasharray="5 5"/>
+    <g color="#254a43" fill="#254a43">
+      <use href="#pattern-head-down"/>
+    </g>
+  </g>
+
+  <!-- SMALL DARK GLASS PROOF BESIDE THEM (paired lift shaft glazing with brass frames) -->
+  <g transform="translate(680, 96)">
+    <!-- Deep green architectural lift surround -->
+    <rect x="0" y="0" width="424" height="420" fill="#254a43" stroke="#bd944c" stroke-width="4"/>
+
+    <!-- Proof Pane A (scaled 168 x 352.8 = exact 1.0 : 2.1) -->
+    <g transform="translate(28, 34)">
+      <rect x="0" y="0" width="168" height="352.8" fill="#13221f" stroke="#bd944c" stroke-width="2.5"/>
+      <!-- Subtle diagonal glass reflection sheen -->
+      <polygon points="0,84 168,24 168,72 0,132" fill="#ffebbd" fill-opacity="0.06"/>
+      <g transform="scale(0.7)" fill="#ffebbd" fill-opacity="0.78">
+        <use href="#pattern-sill-up"/>
+      </g>
+    </g>
+
+    <!-- Proof Pane B (scaled 168 x 352.8 = exact 1.0 : 2.1) -->
+    <g transform="translate(228, 34)">
+      <rect x="0" y="0" width="168" height="352.8" fill="#13221f" stroke="#bd944c" stroke-width="2.5"/>
+      <polygon points="0,126 168,66 168,114 0,174" fill="#ffebbd" fill-opacity="0.06"/>
+      <g transform="scale(0.7)" fill="#ffebbd" fill-opacity="0.78">
+        <use href="#pattern-head-down"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Footer legend -->
+  <g font-family="sans-serif" font-size="11" fill="#254a43">
+    <text x="56" y="586">Dashed brass lines mark the open eye-level sightline band (approx. 0.75–1.35 m above sill). Cut shapes are single-ink filled polygons.</text>
+  </g>
+</svg>
