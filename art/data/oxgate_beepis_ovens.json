@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_beepis_ovens",
+  "file": "mods/base/models/oxgate_beepis_ovens.glb",
+  "bytes": 294236,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 5180,
+  "size_m": [
+    210.96,
+    43.58,
+    20.7
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bumper",
+    "concrete",
+    "door",
+    "glass",
+    "limestone",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light"
+  ],
+  "notes": "Oxgate Beepis Cereal Works: Cooking, Flaking & Toasting Ovens Hall (`oxgate_beepis_ovens`, exact drawing trapezoid from `tools/plan_oxgate_works.py` label `ovens`: 211.6 m N / 176.2 m S x 41.5 m, clipped along Market Road on East, origin at bbox center (-7709.2, 7419.25)). Long low brick hall (11.4 m parapet, 13.5 m clerestory monitor) crowned by 14 tall steel roaster stacks (to 20.2 m) and 14 exhaust hoods; 8 rail-side (+Z) loading dock doors with canopies and bumpers; blank `sign_panel` on both long faces. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_beepis_ovens",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5120,
+      "roles": [
+        "concrete",
+        "brick",
+        "roof",
+        "brick_dark",
+        "limestone",
+        "steel",
+        "glass",
+        "door",
+        "steel_dark",
+        "bumper",
+        "steel_light",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
