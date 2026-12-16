@@ -1,0 +1,55 @@
+{
+  "model": "kit_backyard_a",
+  "file": "mods/base/models/kit_backyard_a.glb",
+  "bytes": 32988,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 474,
+  "size_m": [
+    8.235,
+    5.415,
+    2.1
+  ],
+  "roles": [
+    "barrel_blue",
+    "cap_dark",
+    "laundry_blue",
+    "laundry_red",
+    "laundry_white",
+    "sensor_teal",
+    "soil_dark",
+    "steel_galv",
+    "veg_bright",
+    "veg_green",
+    "wood_garden"
+  ],
+  "notes": "Backyard Street Thing: Garden & Clothesline (`kit_backyard_a`, 9.0 x 6.0 m, house side -Z, alley +Z, zero on ground at middle, no grass). Four dark-soil vegetable rows with leafy greens, galvanized T-post clothesline (3.2 cm lines) with laundry, timber compost bin, and a 2030 rain barrel with teal digital sensor cap. One seen part only, no collider, <= 600 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_backyard_a",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 474,
+      "roles": [
+        "soil_dark",
+        "veg_green",
+        "veg_bright",
+        "wood_garden",
+        "steel_galv",
+        "laundry_white",
+        "laundry_blue",
+        "laundry_red",
+        "barrel_blue",
+        "cap_dark",
+        "sensor_teal"
+      ]
+    }
+  ]
+}
