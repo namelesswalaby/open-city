@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_coop_store",
+  "file": "mods/base/models/oxgate_coop_store.glb",
+  "bytes": 129444,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 2204,
+  "size_m": [
+    47.55,
+    40.8,
+    12.6
+  ],
+  "roles": [
+    "bag_blue",
+    "bag_red",
+    "bag_tan",
+    "concrete",
+    "diesel_green",
+    "door",
+    "floor",
+    "glass",
+    "pallet",
+    "propane_white",
+    "roof",
+    "sign_panel",
+    "steel_dark",
+    "steel_rib",
+    "steel_wall",
+    "trim_green",
+    "wood",
+    "yellow"
+  ],
+  "notes": "Oxgate Downtown Freight Row: Farm Co-Op Supply Store (`oxgate_coop_store`, fits inside 95.0 x 77.0 m lot in `tools/plan_oxgate_downtown.py` item 16 label `coop`, Depot St +Z). Tall corrugated-steel gable shed (36 x 36 m, ridge 11.8 m) with blank gable `sign_panel`, covered timber porch stocked with pallets and bagged feed flanking a walkable store entry (2.4 x 2.5 m), wide sliding steel warehouse door on the East half, plus a farm diesel pump island with bulk tank and yellow propane cylinder exchange cage on the West apron. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_coop_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1424,
+      "roles": [
+        "concrete",
+        "floor",
+        "steel_wall",
+        "glass",
+        "steel_dark",
+        "trim_green",
+        "steel_rib",
+        "wood",
+        "roof",
+        "sign_panel",
+        "pallet",
+        "bag_tan",
+        "bag_red",
+        "bag_blue",
+        "diesel_green",
+        "yellow",
+        "propane_white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 780,
+      "roles": [
+        "steel_wall"
+      ]
+    }
+  ]
+}
