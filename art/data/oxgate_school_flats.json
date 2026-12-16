@@ -1,0 +1,88 @@
+{
+  "model": "oxgate_school_flats",
+  "file": "mods/base/models/oxgate_school_flats.glb",
+  "bytes": 457700,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.15,
+  "triangles": 8190,
+  "size_m": [
+    58.38,
+    39.68,
+    14.67
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "concrete_walk",
+    "door",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "limestone_light",
+    "maple",
+    "plaster",
+    "roof",
+    "shade_warm",
+    "sign_panel",
+    "slate",
+    "steel_bronze",
+    "steel_galv",
+    "terrazzo",
+    "trim",
+    "wood_oak"
+  ],
+  "notes": "Oxgate Conversion Landmark (Item 552): Old Brick School Converted to Apartments (`oxgate_school_flats`, main 2-storey classroom bar 54.00 x 16.00 m + lower rear gym wing 26.00 x 19.00 m; overall 59.0 x 39.6 m inside one 100 m block; origin at ground centre, street at +Z). Preserves tall multi-pane classroom window banks (with varied residential shades), rusticated limestone plinth, roof bell cupola, boiler stack, and recessed historic central street entrance at (0.00, 0.72, +15.60) (2.40 x 2.50 m clear, blank limestone `sign_panel`, 4 steps to z = +18.90). Shows residential conversion with a separate modern Resident Entry at the old East side door (+27.00, 0.72, +9.00, 2.00 x 2.35 m clear under cantilevered bronze canopy & blank `sign_panel`) reached via a 2.20 m wide step-free concrete path & gentle 1:13.3 ramp from street grade at (+28.60, 0.00, +19.20). Rear courtyard door at (0.00, 0.72, -18.00) (2.00 x 2.30 m clear). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_school_flats",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5982,
+      "roles": [
+        "limestone",
+        "terrazzo",
+        "maple",
+        "brick",
+        "limestone_light",
+        "sign_panel",
+        "glass",
+        "door",
+        "steel_bronze",
+        "shade_warm",
+        "trim",
+        "plaster",
+        "roof",
+        "slate",
+        "brick_dark",
+        "steel_galv",
+        "concrete",
+        "lamp_warm",
+        "concrete_walk",
+        "wood_oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2208,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
