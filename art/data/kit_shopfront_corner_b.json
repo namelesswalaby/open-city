@@ -1,14 +1,14 @@
 {
   "model": "kit_shopfront_corner_b",
   "file": "mods/base/models/kit_shopfront_corner_b.glb",
-  "bytes": 165960,
+  "bytes": 169444,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.1,
-  "triangles": 2892,
+  "build_seconds": 0.09,
+  "triangles": 2952,
   "size_m": [
-    15.59,
-    31.55,
+    15.55,
+    31.51,
     17.8
   ],
   "roles": [
@@ -29,7 +29,7 @@
     "stone_light",
     "trim"
   ],
-  "notes": "Midwest Main Street Kit (Section J): 1905 Stone Corner Bank (`kit_shopfront_corner_b`, exact 15.00 x 30.00 m, blank flat West party wall strictly at -X = -7.50 m, Main St +Z, side street +X, cornice 14.9 m, SE copper cupola 17.35 m). Classical Indiana-limestone corner bank with fluted pilasters, signature rounded SE stone corner drum & open rounded corner bank doorway (2.9 x 3.3 m clear), walkable marble banking hall with brass-barred teller counter & rear vault door, open rear alley door, blank `sign_panel` on +Z and +X, named roles `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
+  "notes": "Midwest Main Street Kit (Section J): 1905 Stone Corner Bank (`kit_shopfront_corner_b`, exact 15.00 x 30.00 m, blank flat West party wall strictly at -X = -7.50 m with zero coplanar overlap, Main St +Z, side street +X, cornice 14.9 m trimmed cleanly into the rounded SE drum, copper cupola 17.35 m). Classical Indiana-limestone corner bank with fluted pilasters, signature rounded SE stone corner drum & open rounded corner bank doorway (>= 2.85 m clear between folded bronze leaves x 3.37 m tall), walkable marble banking hall with brass-barred teller counter & solid back-wall steel vault door, open rear alley door, blank `sign_panel` on +Z and +X, named roles `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -41,7 +41,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2280,
+      "triangles": 2304,
       "roles": [
         "granite",
         "marble",
@@ -54,10 +54,10 @@
         "door",
         "oak",
         "brass",
+        "stone_dark",
         "copper",
         "roof",
         "sign_panel",
-        "stone_dark",
         "concrete"
       ]
     },
@@ -70,7 +70,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 612,
+      "triangles": 648,
       "roles": [
         "stone"
       ]
