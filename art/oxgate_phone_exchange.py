@@ -94,17 +94,19 @@ def build():
     b.box((0.0, (FLOOR_Y - 0.25) / 2.0, 0.0), (E - W + 0.30, FLOOR_Y + 0.25, S - N + 0.30), m["concrete_dark"], solid=True)
     # Upper 4.5 switching storeys (y = 3.60..23.00 m) as one heavy windowless monolith!
     b.box((0.0, (3.60 + PARAPET_Y) / 2.0, 0.0), (E - W, PARAPET_Y - 3.60, S - N), m["brick_tel"], solid=True)
-    # Ground storey (0.04..3.60 m): solid switching equipment mass except one small recessed entry vestibule at (-9.5, +12.0)!
+    # Ground storey (0.04..3.60 m): solid switching mass EXCEPT the enclosed 5.0 x 3.94 m security vestibule at x = -12.0..-7.0, z = +7.60..+11.54
     b.box((0.0, 1.82, -2.20), (E - W, 3.56, S - N - 4.40), m["brick_tel"], solid=True)
+    b.box((-13.50, 1.82, 9.57), (3.00, 3.56, 3.94), m["brick_tel"], solid=True)   # West of vestibule (-15.0..-12.0)
+    b.box((4.00, 1.82, 9.57), (22.00, 3.56, 3.94), m["brick_tel"], solid=True)    # East of vestibule (-7.0..+15.0)
     # South front wall with ONE small open steel employee door at x = -9.50 (1.10 x 2.20 m clear!)
     b.wall("x", S - T / 2.0, W, E, 3.60, m["concrete"],
            gaps=[(-9.50, 1.10, FLOOR_Y, FLOOR_Y + 2.20)], thick=T, bottom=FLOOR_Y)
     b.wall("z", W + T / 2.0, 7.60, S - T, 3.60, m["concrete"], thick=T, bottom=FLOOR_Y)
     b.wall("z", E - T / 2.0, 7.60, S - T, 3.60, m["concrete"], thick=T, bottom=FLOOR_Y)
-    # Interior dim concrete vestibule behind the one small door (walkable 4.5 x 3.8 m entry room + locked inner steel door)
-    b.box((-9.50, FLOOR_Y + 0.015, 9.70), (5.00, 0.03, 4.00), m["plaster"])
+    # Interior dim concrete vestibule behind the one small door (enclosed 5.0 x 3.94 m room + flush inner steel door)
+    b.box((-9.50, FLOOR_Y + 0.015, 9.57), (4.96, 0.03, 3.90), m["plaster"])
     b.box((-9.00, FLOOR_Y + 1.08, S - T - 0.48), (0.06, 2.16, 0.90), m["steel_dark"])  # swung-in outer steel door
-    b.box((-9.50, FLOOR_Y + 1.15, 7.80), (1.15, 2.25, 0.12), m["steel_dark"])           # locked inner switching-floor door
+    b.box((-9.50, FLOOR_Y + 1.15, 7.66), (1.15, 2.25, 0.12), m["steel_dark"])           # locked inner door flush against back wall z=7.60
     # Small plain concrete canopy hood, bulkhead lamp & tiny blank `sign_panel` (1.80 x 0.42 m) over the one small door
     b.box((-9.50, 2.75, S + 0.65), (2.40, 0.24, 1.30), m["concrete_dark"], solid=True)
     b.box((-9.50, 2.59, S + 0.50), (0.50, 0.06, 0.30), m["lamp_warm"])
@@ -119,17 +121,21 @@ def build():
     for pz in (-11.7, -6.0, 0.0, 6.0, 11.7):
         b.box((W - 0.18, (3.60 + PARAPET_Y) / 2.0, pz), (0.40, PARAPET_Y - 3.60, 0.85), m["concrete"])
         b.box((E + 0.18, (3.60 + PARAPET_Y) / 2.0, pz), (0.40, PARAPET_Y - 3.60, 0.85), m["concrete"])
-    # Heavy precast concrete transfer band above ground floor (y = 3.65 m) and roof cornice band (22.65 m)
+    # Heavy precast concrete transfer band above ground floor (y = 3.65 m) and perimeter roof cornice framing exposed dark roof
     b.box((0.0, 3.65, 0.0), (E - W + 0.65, 0.55, S - N + 0.65), m["concrete"], solid=True)
-    b.box((0.0, PARAPET_Y - 0.25, 0.0), (E - W + 0.72, 0.68, S - N + 0.72), m["concrete"], solid=True)
-    b.box((0.0, ROOF_Y + 0.15, 0.0), (E - W - 0.80, 0.24, S - N - 0.80), m["roof"])
+    cw = 0.85
+    b.box((0.0, PARAPET_Y - 0.25, S - cw / 2.0 + 0.36), (E - W + 0.72, 0.68, cw), m["concrete"], solid=True)
+    b.box((0.0, PARAPET_Y - 0.25, N + cw / 2.0 - 0.36), (E - W + 0.72, 0.68, cw), m["concrete"], solid=True)
+    b.box((W + cw / 2.0 - 0.36, PARAPET_Y - 0.25, 0.0), (cw, 0.68, S - N + 0.72), m["concrete"], solid=True)
+    b.box((E - cw / 2.0 + 0.36, PARAPET_Y - 0.25, 0.0), (cw, 0.68, S - N + 0.72), m["concrete"], solid=True)
+    b.box((0.0, PARAPET_Y + 0.04, 0.0), (E - W - 1.10, 0.16, S - N - 1.10), m["roof"])
 
-    # Mechanical cooling louver bands (dark slotted intake grilles — NO office windows!) & 2 tiny frosted stairwell slits
+    # Mechanical cooling louver bands (dark slotted intake grilles — NO office windows!) & 1 frosted stairwell slit
     for ly in (7.80, 16.60):
         for lx in (-6.0, 6.0):
             b.box((lx, ly, S + 0.04), (3.60, 1.05, 0.10), m["louver_dark"])
             b.box((lx, ly, N - 0.04), (3.60, 1.05, 0.10), m["louver_dark"])
-    # Just two narrow vertical frosted stairwell slits on the far SE corner (almost no windows above ground floor!)
+    # One narrow vertical frosted stairwell slit on the far SE corner (almost no windows above ground floor!)
     b.box((12.40, 13.00, S + 0.03), (0.75, 14.50, 0.08), m["glass_frost"])
     # Ground-floor closed steel utility service roll-door on West (-X) face + 2 narrow ground-floor security windows
     b.box((W - 0.06, 1.85, -3.00), (0.12, 3.30, 3.40), m["steel_dark"])
@@ -195,11 +201,12 @@ def build():
     notes = (
         "Oxgate Tall Building (Item 552): Mid-Century Telephone Exchange (`oxgate_phone_exchange`, "
         "30.0 x 24.0 m, five tall windowless switching storeys to 23.0 m + 20.0 m galvanized steel "
-        "lattice roof mast with four microwave dishes & beacon to 43.4 m; fits inside a 78 x 40 m "
+        "lattice roof mast with four microwave dishes & beacon to 43.6 m; fits inside a 78 x 40 m "
         "downtown lot; origin at ground centre, main street +Z). Dark utility brick framed by heavy "
         "precast concrete pilasters and mechanical louver grilles—almost no windows above ground "
-        "floor (two narrow frosted stairwell slits only). One small recessed steel employee door at "
-        "(-9.50, 0.04, +12.00) (1.10 x 2.20 m clear opening into small security vestibule, blank "
+        "floor (one narrow frosted stairwell slit on SE corner). One small recessed steel employee "
+        "door at (-9.50, 0.04, +12.00) (1.10 x 2.20 m clear opening into enclosed 5.0 x 3.94 m "
+        "security vestibule with locked inner steel door flush against back wall z=7.60, blank "
         "`sign_panel` 1.80 x 0.42 m). Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_phone_exchange", [b.seen, b.solid], notes=notes)

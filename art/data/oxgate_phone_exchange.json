@@ -1,11 +1,11 @@
 {
   "model": "oxgate_phone_exchange",
   "file": "mods/base/models/oxgate_phone_exchange.glb",
-  "bytes": 121056,
+  "bytes": 127156,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.11,
-  "triangles": 2004,
+  "build_seconds": 0.09,
+  "triangles": 2124,
   "size_m": [
     30.76,
     26.28,
@@ -28,7 +28,7 @@
     "steel_dark",
     "steel_galv"
   ],
-  "notes": "Oxgate Tall Building (Item 552): Mid-Century Telephone Exchange (`oxgate_phone_exchange`, 30.0 x 24.0 m, five tall windowless switching storeys to 23.0 m + 20.0 m galvanized steel lattice roof mast with four microwave dishes & beacon to 43.4 m; fits inside a 78 x 40 m downtown lot; origin at ground centre, main street +Z). Dark utility brick framed by heavy precast concrete pilasters and mechanical louver grilles\u2014almost no windows above ground floor (two narrow frosted stairwell slits only). One small recessed steel employee door at (-9.50, 0.04, +12.00) (1.10 x 2.20 m clear opening into small security vestibule, blank `sign_panel` 1.80 x 0.42 m). Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Tall Building (Item 552): Mid-Century Telephone Exchange (`oxgate_phone_exchange`, 30.0 x 24.0 m, five tall windowless switching storeys to 23.0 m + 20.0 m galvanized steel lattice roof mast with four microwave dishes & beacon to 43.6 m; fits inside a 78 x 40 m downtown lot; origin at ground centre, main street +Z). Dark utility brick framed by heavy precast concrete pilasters and mechanical louver grilles\u2014almost no windows above ground floor (one narrow frosted stairwell slit on SE corner). One small recessed steel employee door at (-9.50, 0.04, +12.00) (1.10 x 2.20 m clear opening into enclosed 5.0 x 3.94 m security vestibule with locked inner steel door flush against back wall z=7.60, blank `sign_panel` 1.80 x 0.42 m). Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -40,7 +40,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1824,
+      "triangles": 1884,
       "roles": [
         "concrete_dark",
         "brick_tel",
@@ -67,7 +67,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 180,
+      "triangles": 240,
       "roles": [
         "brick_tel"
       ]
