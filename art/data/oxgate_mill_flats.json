@@ -1,0 +1,84 @@
+{
+  "model": "oxgate_mill_flats",
+  "file": "mods/base/models/oxgate_mill_flats.glb",
+  "bytes": 1272872,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.19,
+  "triangles": 23320,
+  "size_m": [
+    72.04,
+    31.4,
+    25.25
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "brick_pier",
+    "concrete",
+    "concrete_walk",
+    "floor_wood",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "plaster",
+    "roof",
+    "rubber",
+    "shade_warm",
+    "sign_panel",
+    "slate",
+    "steel_black",
+    "steel_galv",
+    "steel_iron",
+    "timber"
+  ],
+  "notes": "Oxgate Conversion Landmark (Item 552): Former Textile Mill Converted to Lofts (`oxgate_mill_flats`, 68.00 x 18.00 m 4-storey brick mill + continuous clerestory roof monitor to 17.75 m + 22.8 m East-front brick stair tower + 25.0 m NW brick smokestack; overall 72.1 x 29.2 m inside one 100 m block; origin at ground centre, street at +Z). Long 14-bay x 4-storey repeated factory window grid with brick pilasters and steel mullions, preserved 1.20 m raised concrete/timber loading platform along the West front (-34.0..-6.0, z = +10.0..+13.4) with rubber bumpers, iron canopy & safety railing, and modern loft balconies. Residents reach the GRADE-LEVEL main entrance at the Stair Tower base (+23.00, 0.04, +15.00, 2.40 x 2.60 m clear opening under steel canopy & blank `sign_panel`) straight from the street along a 6.0 m wide level sidewalk plaza (z = +21.00..+15.00, 26 m east of the loading edge, never crossing the dock). Grade-level rear courtyard door at (+25.20, 0.04, -8.00) (2.00 x 2.40 m clear). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_mill_flats",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 17976,
+      "roles": [
+        "concrete",
+        "floor_wood",
+        "brick",
+        "glass",
+        "limestone",
+        "brick_dark",
+        "steel_black",
+        "shade_warm",
+        "brick_pier",
+        "timber",
+        "roof",
+        "steel_galv",
+        "slate",
+        "concrete_walk",
+        "lamp_warm",
+        "sign_panel",
+        "rubber",
+        "steel_iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5344,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
