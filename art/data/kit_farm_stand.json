@@ -1,0 +1,75 @@
+{
+  "model": "kit_farm_stand",
+  "file": "mods/base/models/kit_farm_stand.glb",
+  "bytes": 29144,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 360,
+  "size_m": [
+    3.12,
+    1.736,
+    2.527
+  ],
+  "roles": [
+    "cashbox",
+    "corn",
+    "husk",
+    "led_cyan",
+    "reader",
+    "sign_panel",
+    "solar",
+    "squash_green",
+    "squash_orange",
+    "tin_roof",
+    "wood_crate",
+    "wood_dark",
+    "wood_plank",
+    "ziptie"
+  ],
+  "notes": "Oxgate edge farm produce stand (`kit_farm_stand`): timber plank counter (2.72 x 0.98 x 0.91 m, collider on counter box only) under a sloped corrugated-tin roof, wooden crates of corn and squash, blank hand-painted price board (`sign_panel`), and an honour-system cash box with a zip-tied 2030 contactless card reader and south-facing (+Z) small solar panel. Origin on ground at middle, +Z to road.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_farm_stand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "wood_plank",
+        "wood_dark",
+        "tin_roof",
+        "sign_panel",
+        "wood_crate",
+        "husk",
+        "corn",
+        "squash_orange",
+        "squash_green",
+        "cashbox",
+        "reader",
+        "led_cyan",
+        "ziptie",
+        "solar"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "wood_plank"
+      ]
+    }
+  ]
+}
