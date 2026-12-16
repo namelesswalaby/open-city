@@ -70898,6 +70898,40 @@ walaby, asked whether the hospital's car parks were next after the mall's: "Yes,
 
 Gemini's West 1 signs are in at `a828b97f`. The next [art brief](staging/gemini/PACK.md) covers landing panels, glass patterns and four waterfront symbols. Checked against the existing sign palette and the three distinct filenames. Awaiting the drawings for review at walking scale. This handoff contains instructions only.
 
+## Windows 388 (2026-12-16 10:28): Main Street's two car parks, a row at the shops and a row along the street (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether Main Street's car parks were next after the hospital's: "Yes, Main Street".
+
+**What changed**
+
+- **Not more bays here: bays a car can reach.** Main's car parks are the strip between the shops' covered walks and Main's pavement, 18 m on the north side and 19 m on the south. Each had one painted double row whose street-side bays had 0.7 m behind them and no aisle. Now each has a row nosed in at the shops' walk, an aisle of 7.2 m (8.2 m on the south), and a row along the street: 5.4 + 7.2 + 5.4 m, the 60 ft of a strip's front lot. 156 bays north and 216 south, where the painted rows had about 170 and 236.
+- **The street row's gaps**: one in three is left open as a way in from Main (two north, three south), the others are planted, so there are trees along Main. The shop row's gaps are planted too. 10 islands north (8 before), 13 south (11).
+- **The opening between the bank and the florist is left clear** (40 m, x -6180 to -6140): no shop's walk to nose in at, and it is the way through to the lane behind. The check found it: a row of bays there faced nothing.
+- **How**: `tools/make_oxgate_hospital.py`. A kerb row is now `(its middle line, the kerb's side, what its gaps are, stretches left clear)`; the gaps "way", "island" or "mixed". The hospital's rows say the same as before in the new form.
+- `mods/base/blocks/oxgate_mainnorth_a1` to `c1`, `oxgate_mainsouth_a1` to `d1`. The mall's and the hospital's scenes are byte for byte what they were. No file of the Mac's.
+
+**The check changed, and how**
+
+- **Looser by 0.1 m**: an aisle is 7.2 m at least, not 7.3, so that two rows and their aisle fit Main's 18 m. The mall's and the hospital's aisles are 7.3 m and more.
+- **Stricter in three ways**: a kerb row's kerb lies on the car park's edge or on the front of a shop; a car park with kerb rows has a gap left open; a building may stand at a kerb row's kerb but not in its aisle.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`: `Main Street North: bay rows: 13 models in 2 rows (156 bays)`, `Main Street South: bay rows: 18 models in 2 rows (216 bays)`, each `outside a car park none, on an island none, on each other none, an aisle under 7.2 m or no way in none`; asphalt 44% and 43% of the block (at most 55%); the most painted rectangles in a square 8 of 40.
+- **It can fail**: the opening not left clear: `('kit_bay_row_single_12', -6178, 7921)`, `OXGATE_HOSPITAL: FAIL`. The south street row with every gap planted: `('no gap left open', (-6339, 7961))`, `FAIL`. Restored each time, `PASS`, the scenes the same; regenerated twice the same.
+- `PLAN_CROSSROADS: PASS`. The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows388/`), looked at: both sides from above; each car park from 18 m; the south shop row at eye level, two cars nosed in at the shops' walk.
+
+**Not verified**
+
+- **A walker reaching a shop's door with a car in the bay before it**: a car now stands 0.5 m from the walk's edge. The walk is inside each shop's own footprint, so the way along the fronts should be clear; nobody was watched walking it.
+- **A car turning in from Main**: the open gaps meet Main's pavement, which is not cut or lowered there. Not driven.
+- `SECTION oxgate: PASS (4 owed)` was run, but its box stops at row 78 and Main is rows 79 and 80: it does not see this.
+- Rain, night, frame time, a guest, in a window by walaby. Another session's windowed test came up while I worked; I waited for it.
+- **Left with one painted row**: the medical offices, the clinic and the strip's sixteen centers. The dealer's lot is its stock in rows, and stays.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 

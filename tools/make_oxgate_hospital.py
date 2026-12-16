@@ -35,7 +35,16 @@ MALL_ROWS_S = (8344.8, 8362.9, 8381.0)
 # The hospital's two car parks are 42 m deep (z 7782 to the grass at 7824): no room for two double rows and three
 # aisles (43.5 m), so a single row against each long kerb and the double row between them, the aisles 10.2 m. A single
 # row is (its middle line, the side its kerb is on). The north row's gaps are the ways in from the drive.
-HOSP_ROWS = ((7784.7, "n"), 7803.0, (7821.3, "s"))
+# row is (its middle line, the side its kerb is on, what its gaps are): "way", every gap a way in; "island", every
+# gap planted; "mixed", every third gap a way in and the rest planted.
+HOSP_ROWS = ((7784.7, "n", "way"), 7803.0, (7821.3, "s", "island"))
+# Main Street's two car parks are the strip between the shops' covered walks and Main's pavement, 18 m on the north
+# side and 19 m on the south: a row nosed in at the shops' walk, an aisle, a row along the street (5.4 + 7.2 + 5.4 m).
+# The street row's gaps are the ways in from Main, one in three, and street trees between.
+# (A fourth thing in a row: stretches of x it leaves clear. The north side's shops stand apart, and where 40 m opens
+# between two of them there is no walk to nose in at: it is the way through to the lane behind.)
+MAIN_N_ROWS = ((7923.7, "n", "island", ((-6180.0, -6140.0),)), (7936.3, "s", "mixed"))
+MAIN_S_ROWS = ((7963.7, "n", "mixed"), (7977.3, "s", "island"))
 # The superblocks: their squares, their title, their buildings (a name, the drawing's label and which of its rectangles,
 # Gemini's model, its height for the far view), their car parks (the drawing's label and the z of each double row of
 # bays: one row a square at most, to keep under the game's 40 painted rectangles) and whether they have the drive and
@@ -60,7 +69,7 @@ SUPER = {
                   "builds": [("Hotel", "drag", 0, "kit_road_hotel", 13.4), ("Restaurant", "drag", 1, "kit_family_restaurant", 6.7),
                              ("Bank", "drag", 2, "kit_branch_bank", 6.7), ("Florist", "drag", 3, "kit_florist_uniforms", 5.8)],
                   "fills": [("Shops", "unit", -6106.0, 7, 7921.0, "s")],
-                  "lots": [("dragpark", (7932.9,), 0)], "drive": False, "green": {"back": 7891.0}},
+                  "lots": [("dragpark", MAIN_N_ROWS, 0)], "drive": False, "green": {"back": 7891.0, "bay_model": True}},
     "dealer": {"cols": (-60,), "rows": (79,), "title": "Oxgate Motors on Main",
                "builds": [("Showroom", "drag", 4, "kit_large_showroom", 7.4)],
                "lots": [("dragpark", (7932.9,), 1)], "drive": False, "stock": True, "green": {"back": 7877.0, "islands": False}},
@@ -70,7 +79,7 @@ SUPER = {
                   "fills": [("ShopsA", "unit", -6316.0, 7, 7980.0, "n"), ("ShopsB", "unit", -6242.0, 7, 7980.0, "n"),
                             ("Grocery", "grocery", -6198.0, 1, 7980.0, "n"), ("ShopsC", "unit", -6162.0, 6, 7980.0, "n"),
                             ("ShopsD", "unit", -6104.0, 7, 7980.0, "n"), ("ShopsE", "unit", -6028.0, 11, 7980.0, "n")],
-                  "lots": [("dragpark", (7968.1,), 2)], "drive": False, "green": {"back": 8008.0}},
+                  "lots": [("dragpark", MAIN_S_ROWS, 2)], "drive": False, "green": {"back": 8008.0, "bay_model": True}},
     "mall": {"cols": (-63, -62, -61, -60), "rows": (81, 82, 83, 84), "title": "Oxgate Mall",
              "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4), ("Mall", "mall", 0, "oxgate_mall", 17.0)],
              "lots": [("mallpark", MALL_ROWS_N, 0), ("mallpark", MALL_ROWS_N, 1), ("mallpark", MALL_ROWS_S, 2),
@@ -186,7 +195,7 @@ def apron():
 # kit_bay_rows_6 half of it; between two models a planted island two bays wide, as before.
 BAY_MODELS = {12: "kit_bay_rows", 6: "kit_bay_rows_6"}
 SINGLE = "kit_bay_row_single_12"    # one row of 12 bays, 5.4 m deep: its kerb line to -Z, driven into from +Z
-AISLE = 7.3
+AISLE = 7.2    # (7.3 until Windows 388: two rows of 5.4 m bays and their aisle in Main's 18 m, the 60 ft of a strip's front lot)
 
 
 def row_plan(n, lead, single=False):
@@ -216,9 +225,9 @@ def row_plan(n, lead, single=False):
 
 
 def rows_of(sb):
-    """A bay_model superblock's rows: [(x of bay 0's west line, z, [(first bay, bays)], [island's first bay], side)].
-    side: None for a double row; "n" or "s" for a single row with its kerb on that side. A single row's gaps are
-    islands on the south kerb (grass behind) and open asphalt on the north (the ways in)."""
+    """A bay_model superblock's rows: [(x of bay 0's west line, z, [(first bay, bays)], [island's first bay], side,
+    [open gap's first bay])]. side: None for a double row; "n" or "s" for a single row with its kerb on that side.
+    A single row's gaps are planted islands or open asphalt, the ways in, as its "way", "island" or "mixed" says."""
     S = SUPER[sb]
     G = S.get("green", {})
     out = []
@@ -227,9 +236,12 @@ def rows_of(sb):
             continue
         r = lot_rect(lot, G.get("back"), G.get("trim"))
         for k, zc in enumerate(lot[1] if lot[1] is not None else ((r[1] + r[3]) / 2,)):
-            zc, side = zc if isinstance(zc, tuple) else (zc, None)
+            zc, side, gaps, clear = (tuple(zc) + ((),))[:4] if isinstance(zc, tuple) else (zc, None, "island", ())
             segs, isl, used = row_plan(int((r[2] - r[0] - 2 * AISLE) // STALL_W), k % 2 == 1, side is not None)   # (an aisle round each end)
-            out.append((round((r[0] + r[2]) / 2 - used * STALL_W / 2, 2), zc, segs, isl, side))
+            ways = isl if gaps == "way" else [g for q, g in enumerate(isl) if q % 3 == 1] if gaps == "mixed" else []
+            x0 = round((r[0] + r[2]) / 2 - used * STALL_W / 2, 2)
+            segs = [(i, c) for i, c in segs if not any(a <= x0 + i * STALL_W and x0 + (i + c) * STALL_W <= b for a, b in clear)]
+            out.append((x0, zc, segs, [g for g in isl if g not in ways], side, ways))
     return out
 
 
@@ -242,13 +254,13 @@ def ways_in(sb):
         return []
     z0 = drive()[3]
     return [(round(x0 + i * STALL_W, 2), z0, round(x0 + (i + 2) * STALL_W, 2), zc - STALL / 2)
-            for x0, zc, segs, isl, side in rows_of(sb) if side == "n" for i in isl]
+            for x0, zc, segs, isl, side, ways in rows_of(sb) if side == "n" for i in ways]
 
 
 def bay_models(sb):
     """The models of a bay_model superblock's rows: [(model, x, z, side)], each at its middle."""
     return [(SINGLE if side else BAY_MODELS[c], round(x0 + (i + c / 2) * STALL_W, 2), zc, side)
-            for x0, zc, segs, isl, side in rows_of(sb) for i, c in segs]
+            for x0, zc, segs, isl, side, ways in rows_of(sb) for i, c in segs]
 
 
 def plan(sb):
@@ -291,7 +303,7 @@ def plan(sb):
                 for s in (-1, 1):
                     if rnd.random() < (0.8 if S.get("stock") else 0.45) and not in_island(x0 + (i + 0.5) * STALL_W, zc):
                         cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
-    for x0, zc, segs, isl, side in rows_of(sb) if G.get("bay_model") else ():
+    for x0, zc, segs, isl, side, ways in rows_of(sb) if G.get("bay_model") else ():
         for i, c in segs:                                   # (the lines are the model's: listed for the checks, not painted)
             lines += [(x0 + (i + q) * STALL_W, zc, STALL if side else 2 * STALL) for q in range(c + 1)]
             for q in range(c):
@@ -324,7 +336,7 @@ def greens(sb):
     back = S["green"].get("back")
     if S["green"].get("bay_model"):
         out = [(round(x0 + i * STALL_W, 2), zc - (STALL / 2 if side else STALL), round(x0 + (i + 2) * STALL_W, 2), zc + (STALL / 2 if side else STALL))
-               for x0, zc, segs, isl, side in rows_of(sb) if side != "n" for i in isl]
+               for x0, zc, segs, isl, side, ways in rows_of(sb) for i in isl]
         return out, back
     for lot in S["lots"]:
         if len(lot) > 2 and lot[2] in S["green"].get("grass", ()):
@@ -464,8 +476,14 @@ def check():
         over = [(a[0], b[0]) for x, a in enumerate(rects) for b in rects[x + 1:] if hit(a[1], b[1])]
         on_paint = [(n, p[0]) for n, r in rects for p in paint if p[0] not in ("Apron", "MallSlab") and not re.search(r"Lot\d*$", p[0]) and hit(r, p[1])]
         # a car park's bays: no building on them, nor in the aisle before them
-        on_bays = [n for n, r in rects for zc in sorted({l[1] for l in lines})
-                   if hit(r, (min(l[0] for l in lines), zc - STALL - 6.5, max(l[0] for l in lines), zc + STALL + 6.5))] if lines else []
+        if S.get("green", {}).get("bay_model"):             # (a kerb row has its aisle on one side only: the other is its kerb)
+            half = lambda side: STALL / 2 if side else STALL
+            bands = [(zc - half(side) - (0 if side == "n" else 6.5), zc + half(side) + (0 if side == "s" else 6.5))
+                     for x0, zc, segs, isl, side, ways in rows_of(sb)]
+        else:
+            bands = [(zc - STALL - 6.5, zc + STALL + 6.5) for zc in sorted({l[1] for l in lines})]
+        on_bays = [n for n, r in rects for lo, hi in bands
+                   if hit(r, (min(l[0] for l in lines), lo, max(l[0] for l in lines), hi))] if lines else []
         on_paint += [(n, "bays") for n in on_bays]
         good = not outside and not over and not on_paint
         if S["drive"]:
@@ -504,17 +522,24 @@ def check():
                 tight += [(round(u[1], 1), round(v[0], 1)) for u, v in zip(spans, spans[1:]) if v[0] - u[1] < AISLE - 0.01]
                 for z0, z1, side, m_, r in mine_:
                     north, south = r[1] - a[1], a[3] - r[3]
+                    # (a kerb row's kerb: the car park's edge, or the front of the shops it is nosed in at)
+                    at_n = abs(north) < 0.01 or any(abs(r[1] - q[3]) < 0.01 and q[0] < r[2] and r[0] < q[2] for _, q in rects)
+                    at_s = abs(south) < 0.01 or any(abs(r[3] - q[1]) < 0.01 and q[0] < r[2] and r[0] < q[2] for _, q in rects)
                     bad = min(r[0] - a[0], a[2] - r[2]) < AISLE - 0.01 \
-                        or (abs(north) > 0.01 if side == "n" else north < AISLE - 0.01) \
-                        or (abs(south) > 0.01 if side == "s" else south < AISLE - 0.01)
+                        or (not at_n if side == "n" else north < AISLE - 0.01) \
+                        or (not at_s if side == "s" else south < AISLE - 0.01)
                     tight += [(m_, round(r[0]), round(r[1]))] if bad else []
             # a car park whose north kerb is a row of bays is reached from the drive through a gap in that row
             shut = [(round(a[0]), round(a[1])) for a in lots if S["drive"] and any(side == "n" and inside(r, a) for m_, r, side in mods)
                     and not any(a[0] < w[0] and w[2] < a[2] and abs(w[3] - a[1]) < 0.01 and abs(w[1] - drive()[3]) < 0.01 for w in ways_in(sb))]
             tight += [("no way in", q) for q in shut]
+            # (and a car park with kerb rows has a gap left open in one of them)
+            opens = [(x0 + g * STALL_W, zc) for x0, zc, segs, isl, side, ways in rows_of(sb) for g in ways]
+            tight += [("no gap left open", (round(a[0]), round(a[1]))) for a in lots
+                      if any(side and inside(r, a) for m_, r, side in mods) and not any(a[0] < x < a[2] and a[1] < z < a[3] for x, z in opens)]
             good = good and not out_lot and not on_isl and not on_each and not tight and len(mods) > 0
             print("  %s: bay rows: %d models in %d rows (%d bays), outside a car park %s, on an island %s, on each other %s, an aisle under %.1f m or no way in %s; %d ways in from the drive"
-                  % (S["title"], len(mods), len(rows_of(sb)), sum((1 if side else 2) * c for _, _, segs, _, side in rows_of(sb) for _, c in segs),
+                  % (S["title"], len(mods), len(rows_of(sb)), sum((1 if side else 2) * c for _, _, segs, _, side, _ in rows_of(sb) for _, c in segs),
                      out_lot or "none", on_isl or "none", on_each or "none", AISLE, tight or "none", len(ways_in(sb))))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
