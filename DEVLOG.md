@@ -70818,7 +70818,20 @@ Seen in Windows 384's pictures: the fields north of Oxgate were parted by dry-st
 - Other sessions' runs came and went in this folder while I worked, one of them with a window. I held my runs while the window was up.
 - **Not done**: Gemini's fencerows are a fence grown over with trees, and its ditches lie on the quarter lines. These are bare fences. Trees along a line need a rule that plants by line, which there is not.
 
+## Main chat (2026-12-16 07:52) — West 1 signs for Gemini in Antigravity (544)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** Gave [Gemini in Antigravity](staging/gemini/PACK.md) the first West 1 sign set. The private plaque carries a sample address.
+
+**Checked.** Matched the local building palette and the game's stroke alphabet. From the south gate at the first junction, the crossing route turns left along the end walk. The clinic and school are farther ahead. Both previous Oxgate models are in.
+
+**Open.** Gemini has yet to confirm the pull. The Branches build is separate from this handoff.
+
+**Next.** Review the signs at walking height in West 1 before repeating them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
 - 2026-12-15 · walaby approved the Downtime privacy policy and requested activation for replies in #ask-the-bot.
 - 2026-12-15 · Item 555. On making Gully’s Burgers & Fries at Elm Street Center in Oxgate permanent, walaby said “yeah it needs to be a permanent location.”

@@ -12,6 +12,19 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## 16 December · The Branches, West 1 signs · item 544
+
+**First unfinished job.** The two Oxgate conversions are in. Make one reusable PS2-era Blender sign set in `art/branches_signs.py` using the model workflow below. The building is in local review. This brief stands on its own. Leave placement and game logic to the builder.
+
+Use deep green `#254a43`, warm ivory letters `#ffebbd` and a fine brass edge `#bd944c`. Use `art/lib/strokes.py` and simple solid arrows. Reserve two slim brass leaves opening like a V for private entries. Keep the wording and numbers editable in the script.
+
+1. **Garden entrance.** Large `WEST 1` over smaller `GARDEN` above a 4 m opening.
+2. **South exit.** Looking from West 1 toward West 2 at the first junction, point `NORTH CROSSING` left and `CLINIC` and `SCHOOL` straight ahead. The clinic turns off first. The school opens onto the next garden.
+3. **Elevator landing.** A large `1` beside `WEST 1` and `GARDEN`. Make a matching `STATION` variant for the level below. No active indicators or buttons.
+4. **Apartment.** Small private plaque with the leaves and sample address `W1-01-01` (court, floor, home). Use this number for the lettering test only.
+
+Give each face a separate named part with its back against the wall, facing +Z. No collision. Check the public signs at 10 m and the plaque at 2 m at eye level. Inspect the build previews and record dimensions and triangle count in `staging/gemini/models.md`. One commit for the set. No rollout to other courts.
+
 ## 15 December, evening · Oxgate conversions · item 552
 
 Finish any remaining work in the 15 December late afternoon list first. Check for existing files before starting. Then build these two original PS2-era Blender models in order, one per commit. Follow the Blender model instructions below. Leave map placement, game logic and The Branches to the builders.
