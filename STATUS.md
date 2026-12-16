@@ -1,8 +1,8 @@
-Written 2026-12-16 16:22 by `tools/manage.py` from `origin/main` (1bef950), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 16:26 by `tools/manage.py` from `origin/main` (a96a0f8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 16:22
+ROUNDS: 1 at 2026-12-16 16:26
 - **26 reds in the Mac's lane** (more than 5: ahead, arrive, cinecam, contributing ...) · since Windows 386 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -69,9 +69,8 @@ ROUNDS: 1 at 2026-12-16 16:22
 ## Who is doing what
 
 - **Mac** · Bea · (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Windows 336, (202, −567.5), 70 s. After 533, ... · since 16:01
-- **Mac 2** · Bea · (red) `ahead`, one slow loading step — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. ... · since 16:00 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6451 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 9956 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6455 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 9960 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -110,7 +109,6 @@ ROUNDS: 1 at 2026-12-16 16:22
 
 ## In hand
 
-- Mac 2 · item 537: (red) `ahead`, one slow loading step — Mark. Use `staging/ch · since 16:00
 - Mac · item 550: (red) `kerbstep_plot`, north wall of `shop_s4` — Mac. Window · since 16:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -156,14 +154,14 @@ ROUNDS: 1 at 2026-12-16 16:22
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-15 08:18", "rate": 1.7399, "share": 13.64, "source": "measured from 29 readings", "spent": 0.0, "start_week": 29.35, "usd_today": 0, "week": 46.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:14)
+## Process (today since 00:00, measured to the newest commit, 16:23)
 
-- **Mac**: 962 min idle with an item it may take in the queue, of 975 min watched (longest 962 min, from 00:00); 962 min idle in all
+- **Mac**: 962 min idle with an item it may take in the queue, of 984 min watched (longest 962 min, from 00:00); 962 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 14 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 994 min unclaimed, **975 min of them next for a free slot**
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 994 min unclaimed, **961 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1004 min unclaimed, **984 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1004 min unclaimed, **967 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
