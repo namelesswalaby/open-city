@@ -1,14 +1,14 @@
 {
   "model": "oxgate_substation",
   "file": "mods/base/models/oxgate_substation.glb",
-  "bytes": 185408,
+  "bytes": 225748,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.31,
-  "triangles": 3264,
+  "build_seconds": 0.1,
+  "triangles": 4008,
   "size_m": [
-    56.494,
-    46.034,
+    59.494,
+    48.688,
     13.15
   ],
   "roles": [
@@ -28,7 +28,7 @@
     "wire",
     "yellow"
   ],
-  "notes": "Oxgate Victorian Quarter / Viaduct Foot: Power Substation (`oxgate_substation`, fits combined `substation` 45 x 49 m + `switchhouse` 12 x 14 m lots in `tools/plan_oxgate_quarter.py` item 17, Viaduct St +Z). Perimeter steel security fence with angled top arms (STRICTLY NO COLLIDER on fence), three heavy solid high-voltage power transformers with radiators & porcelain bushings (SOLID colliders), circuit breakers, two 11.5 m galvanized steel transmission gantries with overhead busbars & outgoing lines, and SE brick switch/control house with blank `sign_panel`. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Victorian Quarter / Viaduct Foot: Power Substation (`oxgate_substation`, fits exact 60.0 x 49.0 m combined `substation` 45 x 49 m + `switchhouse` 12 x 14 m drawing footprint in `tools/plan_oxgate_quarter.py` item 17 at world (-7400.0, 0, 8714.5), Viaduct St +Z). Perimeter steel security fence with angled top arms and a 4.8 m double drive-in gate (one leaf swung open; STRICTLY NO COLLIDER on fence), three heavy solid high-voltage power transformers with radiators, bracket-supported oil conservator drums & porcelain bushings (SOLID colliders), circuit breakers, galvanized steel transmission gantries with overhead busbars & dead-end porcelain strain-insulator takeoffs directed along the railroad toward both works (North -Z toward Beepis works, West -X toward the railroad & glass works), and SE brick switch/control house outside the fence with flush door, louver & blank `sign_panel` on Viaduct Street. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -40,10 +40,11 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2748,
+      "triangles": 3456,
       "roles": [
         "gravel",
         "fence",
+        "steel_dark",
         "yellow",
         "sign_panel",
         "concrete",
@@ -51,7 +52,6 @@
         "transformer_dark",
         "ceramic",
         "wire",
-        "steel_dark",
         "gantry",
         "brick",
         "limestone",
@@ -68,7 +68,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 516,
+      "triangles": 552,
       "roles": [
         "gantry"
       ]
