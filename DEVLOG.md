@@ -71060,7 +71060,7 @@ The third batch of three (walaby: "Yes, the rest").
 
 **Not verified**
 
-- **The cost of the whole change, Windows 386 to 393**: about 190 flat models where there were painted rectangles. Not measured as frame time, here or with a guest.
+- **The cost of the whole change, Windows 386 to 393**: 181 flat models where there were painted rectangles (70 at the mall, 20 at the hospital, 31 on Main, 22 and 6 at the medical offices and the clinic, 32 on the strip; this entry first said "about 190", which was not counted). Not measured as frame time, here or with a guest.
 - The centers have 36 bays each where they had 44: 128 fewer on the strip. Six parked cars a center, as before.
 - From the ground in each center; rain, night; in a window by walaby.
 
