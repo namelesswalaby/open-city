@@ -1,0 +1,35 @@
+{
+  "model": "kit_bay_rows_6",
+  "file": "mods/base/models/kit_bay_rows_6.glb",
+  "bytes": 10828,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.07,
+  "triangles": 180,
+  "size_m": [
+    16.2,
+    10.8,
+    0.006
+  ],
+  "roles": [
+    "paint_white"
+  ],
+  "notes": "Parking Lot Kit: Double Row of 6 Painted Bays (`kit_bay_rows_6`, exact 16.20 x 10.80 m, length along X, zero on ground at middle, no collider). Flat 12 cm white paint lines hovering at y = 0.015 m (2 x 6 bays at 2.70 x 5.40 m sharing a central spine; flush half-width outer stripes tile seamlessly with `kit_bay_rows` at 16.20 m spacing).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bay_rows_6",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "paint_white"
+      ]
+    }
+  ]
+}
