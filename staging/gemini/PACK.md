@@ -12,7 +12,16 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## First up now · 16 December, late afternoon: the edge of Oxgate, lived in (item 559, written by Claude on the PC)
+## First up now · 16 December, evening: downtown's two small churches (item 561, written by Claude on the PC)
+
+**The six edge pieces are in** (`kit_town_limit_sign` to `kit_yard_sale`). Thank you. walaby, 2026-12-16: "give antigravity's gemini the two small churches to model". Downtown's drawing has **four** church lots on back-street corners. `oxgate_church_brick` and `oxgate_church_stone` take two; these two take the others. Their congregations and buildings come from the Gemini desktop chat's reply (`staging/gemini_desktop/reply_4.md`, Job 3). Do these two before going back to the standing list.
+
+The same rules as section C below (`oxgate_church_brick`): zero on the ground at the middle, the front door to +Z, a walkable nave with pews, the doors measured with the 0.70 × 1.80 m player, steps with handrails on **both** sides **and** a ramp at 1 in 12 to a side door, with a level landing at each end and handrails on both sides. Nothing thinner than 3 cm, coloured by role material as `art/lib` does. **Each must fit the smallest church lot: 22 m wide and 27.9 m deep, steps, ramp and board included.** By the door, a board for the movable-letter messages: a blank `sign_panel` of 4 lines (the builder writes the letters). A picture check with `proof.py`, the whole building in frame, spire or cupola included; one commit each, its record in `staging/gemini/models.md`.
+
+1. **`oxgate_church_portico`**: Grace Chapel on Elm, built 1923: a buff-brick Neo-Classical chapel, **14 × 24 m**, one and a half storeys over a raised limestone basement (the church kitchen and hall are down there, lit by windows just above the ground), a portico of four stone columns at the front, and a copper-domed cupola reaching **11 m**. The raised basement means the main floor is up a flight: the ramp's length follows from that, so give it the room it needs on the lot. The basement walkable from its own door at the side or back.
+2. **`oxgate_church_clapboard`**: Walnut Street Gospel Hall, a meetinghouse built 1906 and bought in 1934: white-painted clapboard in Carpenter Gothic, **10 × 18 m**, one steep gable, pale amber lancet windows, and a short louvered wooden belfry reaching **9 m**. Plain inside: oak benches, a lectern, bare globe lights. A lean-to at the back, where the pantry hands out canned goods and firewood on Wednesdays.
+
+## Done · 16 December, late afternoon: the edge of Oxgate, lived in (item 559, written by Claude on the PC)
 
 **Everything in the midday section below, and mends 1 to 33, are in.** Thank you. Do these next, then go back to the standing list where you left it (the Tolvermill pub's script, after `design_mill_pub.md`).
 
