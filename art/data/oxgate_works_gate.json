@@ -1,11 +1,11 @@
 {
   "model": "oxgate_works_gate",
   "file": "mods/base/models/oxgate_works_gate.glb",
-  "bytes": 104320,
+  "bytes": 105440,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.09,
-  "triangles": 1716,
+  "triangles": 1728,
   "size_m": [
     23.01,
     12.0,
@@ -88,6 +88,20 @@
         "red",
         "white",
         "steel_dark"
+      ]
+    },
+    {
+      "name": "boom-colonly",
+      "hangs_from": "boom",
+      "joint_m": [
+        4.2,
+        -1.4,
+        1.12
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "brick"
       ]
     }
   ]

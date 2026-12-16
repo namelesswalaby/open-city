@@ -7,7 +7,8 @@ label `gate`, 30 x 39 m). Built compact at `24.0 x 14.0 m` so it fits comfortabl
 Features: small brick time office with walkable lobby and round analog works clock on its front
 gable, covered steel canopy sheltering four full-height stainless-steel shift turnstiles, a
 security pedestal with red-and-white lifting vehicle barrier arm across the adjacent 6.2 m works
-lane (boom visual-only so trucks are never blocked), and a shift notice board (`sign_panel`).
+lane (separate named movable part `boom` with child `boom-colonly` collider that raises with it),
+and a shift notice board (`sign_panel`).
 
 Run with:  python3 art/build.py oxgate_works_gate
 Writes mods/base/models/oxgate_works_gate.glb and art/data/oxgate_works_gate.json.
@@ -121,17 +122,18 @@ def build():
     b.box((4.20, 0.12, 1.40), (1.10, 0.24, 2.60), m["concrete"], solid=True)
     b.box((4.20, 0.78, 1.40), (0.48, 1.15, 0.48), m["yellow"], solid=True)
     b.box((4.20, 1.42, 1.40), (0.54, 0.16, 0.54), m["steel_dark"])
-    # Separate named part `boom` with pivot AT THE POST (4.20, 1.12, 1.40) so the game can raise & lower it!
+    # Separate named part `boom` with pivot AT THE POST (4.20, 1.12, 1.40) + child `boom-colonly` collider so it blocks foot bypass when closed & raises with the boom!
     boom_origin = bl((4.20, 1.12, 1.40))
     boom = oc.Part("boom", origin=boom_origin, parent=b.seen)
+    boom_col = oc.Part("boom-colonly", origin=boom_origin, parent=boom)
     bx0, by0 = 4.20, 1.12
-    # Horizontal closed rest position (0 deg) reaching from pivot (+4.20) across the 6.2 m lane to catch post (+10.80)
     for seg in range(6):
         t0, t1 = seg * 1.10, (seg + 1) * 1.10
         boom.beam(bl((bx0 + t0, by0, 1.40)), bl((bx0 + t1, by0, 1.40)), 0.10, 0.08,
                   m["red"] if seg % 2 == 0 else m["white"])
-    # Counterweight stub behind pivot (-0.55..0.0 m)
     boom.beam(bl((bx0 - 0.55, by0, 1.40)), bl((bx0, by0, 1.40)), 0.14, 0.12, m["steel_dark"])
+    # Solid barrier collider attached directly to `boom` (closes the 6.2 m lane when horizontal, lifts clear when raised!)
+    boom_col.beam(bl((bx0, by0, 1.40)), bl((bx0 + 6.60, by0, 1.40)), 0.16, 1.20, b.first)
     # Far-side catch post at x = +10.90 (clear 6.2 m roadway x = +4.6..+10.8!)
     b.box((10.90, 0.65, 1.40), (0.22, 1.30, 0.22), m["yellow"], solid=True)
 
@@ -151,9 +153,11 @@ def build():
         "(pivot at post (+4.20, 1.12, +1.40) so the game can raise/lower the arm), and blank shift "
         "notice board (`sign_panel`). Solid collider: `solid-colonly`."
     )
-    record = oc.export("oxgate_works_gate", [b.seen, b.solid, boom], notes=notes)
+    record = oc.export("oxgate_works_gate", [b.seen, b.solid, boom, boom_col], notes=notes)
     b.solid.obj.hide_render = True
     b.solid.obj.hide_viewport = True
+    boom_col.obj.hide_render = True
+    boom_col.obj.hide_viewport = True
     oc.preview("oxgate_works_gate", record["size_m"], shots=(("front", 28, 16), ("back", 208, 16)), middle=bl((0.0, 2.6, 0.0)))
 
 
