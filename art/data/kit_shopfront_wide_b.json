@@ -1,0 +1,73 @@
+{
+  "model": "kit_shopfront_wide_b",
+  "file": "mods/base/models/kit_shopfront_wide_b.glb",
+  "bytes": 135024,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 2316,
+  "size_m": [
+    12.0,
+    31.52,
+    14.5
+  ],
+  "roles": [
+    "brick_party",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "terracotta",
+    "terracotta_shade",
+    "transom",
+    "trim"
+  ],
+  "notes": "Midwest Main Street Kit (Section J): 1910s White Glazed Terracotta Wide Shopfront (`kit_shopfront_wide_b`, exact 12.00 x 30.00 m, blank flat side party walls strictly +/-6.00 m, +Z Main St front, attic crest 14.05 m). Gleaming cream-white glazed terracotta facade, 3 wide Chicago tripartite window bays per floor, dentil cornice & stepped crest with blank `sign_panel`, walkable ground-floor shop (open 2.0 x 2.4 m double front & 1.6 x 2.3 m rear alley door), game-painted roles `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_wide_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1596,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_party",
+        "terracotta_shade",
+        "plaster",
+        "terracotta",
+        "trim",
+        "glass",
+        "transom",
+        "door",
+        "sign_panel",
+        "roof",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 720,
+      "roles": [
+        "terracotta"
+      ]
+    }
+  ]
+}
