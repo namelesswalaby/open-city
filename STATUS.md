@@ -1,8 +1,8 @@
-Written 2026-12-16 18:16 by `tools/manage.py` from `origin/main` (7aad694), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 18:19 by `tools/manage.py` from `origin/main` (541cd53), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 18:16
+ROUNDS: 1 at 2026-12-16 18:19
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -72,8 +72,8 @@ ROUNDS: 1 at 2026-12-16 18:16
 
 - **Mac** · Bea · (red) `buscrowd`, the rider beside the door — Mac. Follow 562 (Iteration 714, Windows 393). Capture ... · since 18:06
 - **Studio** · Bea · items 566–569 · since 18:11 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6565 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10070 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6568 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10073 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -126,6 +126,9 @@ ROUNDS: 1 at 2026-12-16 18:16
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:18 · Iteration 715 (2026-12-16 18:17): buscrowd, a crowd's shove at the door is no longer a fal · the Mac (builder)
+- 18:17 · Windows 398 (2026-12-16 18:17): back yards on the last five flats blocks; every house bloc · the PC (builder)
+- 18:15 · Windows 397 (2026-12-16 18:15): back yards on eight more flats blocks, Ash Street to Soda  · the PC (builder)
 - 18:13 · Windows 396 (2026-12-16 18:12): back yards on seven more flats blocks, eight of 24 (item 5 · the PC (builder)
 - 18:06 · Windows 395 (2026-12-16 18:05): back yards behind the houses of one flats block, the first · the PC (builder)
 - 17:54 · Iteration 714 (2026-12-16 17:54): buscrowd is flaky, not mended; the trace now says where  · the Mac (builder, the sweep covers it)
@@ -159,39 +162,40 @@ ROUNDS: 1 at 2026-12-16 18:16
 ## Cost today (list price)
 
 - Bea (opus, mac): $2.16
-- Bea (sonnet, mac): $1.30
-- In all: $3.46, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $1.82
+- In all: $3.98, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 65.0% used (last reading 2026-12-16 17:54); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 19.0% ($3.46); rate 2.389% a dollar, measured from 32 readings.
+- Weekly, all models: about 66.0% used (last reading 2026-12-16 18:18); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 20.0% ($3.98); rate 2.503% a dollar, measured from 33 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 25.3% (4.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 65.0% of the week spent at 54.3% of it gone; at this pace the week ends at 95%.
-- Pace, Fable: 0.0% of the week spent at 54.3% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 66.0% of the week spent at 54.4% of it gone; at this pace the week ends at 97%.
+- Pace, Fable: 0.0% of the week spent at 54.4% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 17:54", "rate": 2.3891, "share": 13.64, "source": "measured from 32 readings", "spent": 19.0, "start_week": 29.11, "usd_today": 3.46, "week": 65.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 18:18", "rate": 2.5033, "share": 13.64, "source": "measured from 33 readings", "spent": 20.0, "start_week": 29.07, "usd_today": 3.98, "week": 66.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:13)
+## Process (today since 00:00, measured to the newest commit, 18:18)
 
-- **Mac**: 974 min idle with an item it may take in the queue, of 1094 min watched (longest 962 min, from 00:00); 989 min idle in all
+- **Mac**: 974 min idle with an item it may take in the queue, of 1099 min watched (longest 962 min, from 00:00); 989 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1114 min unclaimed, **1077 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1114 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 105 min unclaimed, **89 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1118 min unclaimed, **1082 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1118 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 110 min unclaimed, **94 min of them next for a free slot**
 
-Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
 
 - Mac, 16:01-16:59, builder: `kerbstep_plot`, north wall of `shop_s4`
 - Mac, 17:03-17:13, builder: (walaby, 2026-12-15, asked whether the Mac should change the land rule so ...
 - Mac, 17:24-17:54, builder: `buscrowd`, the pedestrian beside the bus
+- Mac, 18:06-18:18, builder: `buscrowd`, the rider beside the door
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $3.46 over 3 landed Iteration entries: $1.15 each, of which builders and architects $1.15 each
-- The PC: $0.00 over 12 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $3.98 over 4 landed Iteration entries: $1.00 each, of which builders and architects $1.00 each
+- The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
