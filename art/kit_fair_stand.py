@@ -48,13 +48,17 @@ def build():
     b.box((0.0, 0.08, 0.0), (WX, 0.16, WZ), m["interior"], solid=True)
 
     # --- 1. Wooden Shed Walls with Wide Front Serving Window (x = -1.90..+1.90, y = 1.02..2.22 m!) ---
-    b.wall("x", S - T / 2.0, W, E, H_FRONT, m["wood_red"],
+    b.wall("x", S - T / 2.0, W, E, H_FRONT - 0.01, m["wood_red"],
            gaps=[(0.0, 3.80, 1.02, 2.22)], thick=T, bottom=0.16)
-    # Back (-Z) and side walls (back has shut rear service door)
-    b.box((0.0, (0.16 + H_BACK) / 2.0, N + T / 2.0), (WX, H_BACK - 0.16, T), m["wood_red"], solid=True)
+    # Back (-Z) wall meeting rear roof soffit cleanly + shut rear service door
+    b.box((0.0, (0.16 + H_BACK - 0.03) / 2.0, N + T / 2.0), (WX, H_BACK - 0.19, T), m["wood_red"], solid=True)
     b.box((-1.35, 1.16, N - 0.04), (0.95, 2.00, 0.08), m["door"])
-    for sx in (W + T / 2.0, E - T / 2.0):
-        b.box((sx, (0.16 + H_BACK - 0.06) / 2.0, 0.0), (T, H_BACK - 0.22, WZ), m["wood_red"], solid=True)
+    # Sloped trapezoidal side walls matching the exact underside of the shed roof (zero see-through slot!)
+    for sx0 in (W, E - T):
+        b.slab([(sx0, N), (sx0 + T, N), (sx0 + T, S), (sx0, S)],
+               0.16, H_FRONT, m["wood_red"], solid=True,
+               bottom_y=[0.16, 0.16, 0.16, 0.16],
+               top_y=[H_BACK - 0.03, H_BACK - 0.03, H_FRONT - 0.01, H_FRONT - 0.01])
     # Cheerful cream corner trim boards
     for sx in (W, E):
         for sz in (N, S):
