@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_brewery",
+  "file": "mods/base/models/oxgate_brewery.glb",
+  "bytes": 290908,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 5184,
+  "size_m": [
+    62.18,
+    76.29,
+    18.99
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bulb",
+    "concrete",
+    "copper",
+    "door",
+    "fence_wood",
+    "floor",
+    "glass",
+    "gravel",
+    "limestone",
+    "picnic",
+    "roof",
+    "sign_panel",
+    "steel_dark",
+    "tank_steel",
+    "wood_bar"
+  ],
+  "notes": "Oxgate Downtown Freight Row: Brewery & Beer Garden (`oxgate_brewery`, fits exact 68.0 x 77.0 m lot in `tools/plan_oxgate_downtown.py` item 16 label `brewery`, Depot St +Z, team-track beer garden -Z). 4-storey brick warehouse (17.2 m) with walkable ground-floor taproom (open doors to +Z street and -Z garden), gleaming stainless-steel fermenters & copper kettles visible through tall new black-framed windows, blank `sign_panel`, and fenced gravel beer garden on the -Z team-track side with 10 picnic tables and overhead string lights. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_brewery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4068,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick",
+        "glass",
+        "limestone",
+        "steel_dark",
+        "door",
+        "sign_panel",
+        "wood_bar",
+        "picnic",
+        "tank_steel",
+        "copper",
+        "roof",
+        "brick_dark",
+        "gravel",
+        "fence_wood",
+        "bulb"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1116,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
