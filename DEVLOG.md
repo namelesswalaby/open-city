@@ -70862,6 +70862,36 @@ Point 3 (green lots) was done "but for more rows of bays": a square may hold 40 
 - Frame time with 70 more pieces; a guest; driving the aisles; in a window by walaby.
 - `check_section.py oxgate` does not reach the mall (its box stops at row 78: the Mac's, in item 553).
 
+## Windows 387 (2026-12-16 09:48): the hospital's car parks, three rows where one was painted, and a way in from the drive (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether the hospital's car parks were next after the mall's: "Yes, hospital".
+
+**What changed**
+
+- **The visitors' and the staff car park hold three rows each**: a single row along each long kerb and the double row between them, 288 bays where there were about 170. They are 42 m deep, 1.5 m short of two double rows and three aisles, so the kerbs take a row each: Gemini's `kit_bay_row_single_12`, the south one turned to face north. 20 models in 6 rows.
+- **A fault that was there before, seen in this entry's first pictures and mended**: 3.4 m of grass lay between the hospital's drive and both car parks, all the way along. No car had a paved way in. The north kerb row's gaps (two bays wide, after every twelve) are now the ways in, asphalt from the drive to the car park: three for visitors, one for staff.
+- **Islands**: the double row's as at the mall, and the gaps of the south kerb row are planted too, against the grass behind: 9 with a tree each (8 before).
+- **How**: `tools/make_oxgate_hospital.py`. A row in a car park's list may be `(its middle line, "n" or "s")`, a single row with its kerb on that side (`HOSP_ROWS`); `ways_in()` paints the crossings.
+- `mods/base/blocks/oxgate_hospital_a2`, `b2`, `c2`. The mall's sixteen scenes are byte for byte what they were. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`: `Oxgate County Hospital: bay rows: 20 models in 6 rows (288 bays), outside a car park none, on an island none, on each other none, an aisle under 7.3 m or no way in none; 4 ways in from the drive`; the most painted rectangles in a square 10 of 40.
+- **The check is stricter, and both new rules can fail.** A single row's kerb must lie on the car park's edge: the north row moved 1.3 m off it, `FAIL`. A car park with a kerb row on its drive side must have a way in: the staff car park's taken away, `('no way in', (-6150, 7782))`, `OXGATE_HOSPITAL: FAIL`. Restored each time, `PASS`, the scenes the same; regenerated twice the same.
+- `PLAN_CROSSROADS: PASS`. `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`: the hospital is inside its box. (Its first run said `FAIL (1: R3)`: the tool could not find Godot, the path not being set; set, it passes.)
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows387/`), looked at: both car parks from above; the visitors' from 22 m; a kerb row at eye level with a car in a bay; a way in, asphalt across the grass strip.
+
+**Not verified**
+
+- **A car driven in from the drive and parked**: the ways in were looked at, not driven. Traffic does not use a car park at all.
+- The flat sheets on ground that is not level, in rain, at night: as Windows 386.
+- Six parked cars a square, as before; frame time; a guest; in a window by walaby.
+- Another session's windowed test runs came up twice while I worked. I waited for each to end before running anything.
+- **Left**: Main Street's two sides, the medical offices, the clinic and the strip's sixteen centers keep one painted row each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
