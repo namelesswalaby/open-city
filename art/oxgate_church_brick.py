@@ -54,7 +54,7 @@ EAVES = 8.80
 RISE = 7.70  # steep Gothic slate roof ridge at 16.50 m
 
 
-def add_handrail(b, p0, p1, mat, h=0.95):
+def add_handrail(b, p0, p1, mat, h=0.91):
     """Build a solid visible railing (posts >= 0.05 m, top & mid rails >= 0.04 m)."""
     x0, y0, z0 = p0
     x1, y1, z1 = p1
@@ -242,34 +242,31 @@ def build():
     b.box((TCX, 43.80, TCZ), (0.14, 2.40, 0.14), m["brass"])
     b.box((TCX, 44.15, TCZ), (1.10, 0.14, 0.14), m["brass"])
 
-    # --- 7. Front Steps with Handrails (+Z) & 1:12 East Side Ramp CLEAR of Buttresses ---
-    # Front stone landing (z = +10.40..+11.90) + 4 steps (0.18 m rise each, 0.36 m deep, nose at +13.34 <= +13.95)
+    # --- 7. Front Steps with Nosing-Parallel 0.91 m Handrails (+Z) & East 1:12 Side Ramp ---
     b.box((FRONT_DOOR_X, FLOOR_Y / 2.0, S + 0.75), (3.60, FLOOR_Y, 1.50), m["stone_dark"], solid=True)
     for k in range(4):
         sy = FLOOR_Y - (k + 1) * 0.18
         if sy > 0.01:
             b.box((FRONT_DOOR_X, sy / 2.0, S + 1.50 + (k + 0.5) * 0.36), (3.60, sy, 0.38), m["limestone"], solid=True)
     for hx in (FRONT_DOOR_X - 1.68, FRONT_DOOR_X + 1.68):
-        add_handrail(b, (hx, FLOOR_Y, S + 0.15), (hx, FLOOR_Y, S + 1.45), m["iron"])
-        add_handrail(b, (hx, FLOOR_Y, S + 1.45), (hx, 0.04, S + 2.92), m["iron"])
+        add_handrail(b, (hx, FLOOR_Y, S + 0.15), (hx, FLOOR_Y, S + 1.50), m["iron"])
+        add_handrail(b, (hx, FLOOR_Y, S + 1.50), (hx, 0.18, S + 2.59), m["iron"])
 
     # East (+X) 1:12 concrete/stone ramp positioned cleanly OUTSIDE East buttresses (buttress max x = E + 0.83 = +8.33):
-    # Landing outside East side door (z = +6.20..+8.60, x = +7.50..+9.90, y = 0.72)
     b.box((E + 1.20, FLOOR_Y / 2.0, 7.40), (2.40, FLOOR_Y, 2.40), m["concrete"], solid=True)
-    # Ramp run from z = -2.44 (y = 0.0) rising to z = +6.20 (y = 0.72) -> exact 8.64 m = 1:12!
     r_x0, r_x1 = E + 0.95, E + 2.35   # +8.45..+9.85 (0.12 m clear outside every buttress!)
     r_z0, r_z1 = -2.44, 6.20
     pts = [(r_x0, r_z0), (r_x1, r_z0), (r_x1, r_z1), (r_x0, r_z1)]
     b.slab(pts, -0.15, FLOOR_Y, m["concrete"], solid=True,
            bottom_y=[-0.15, -0.15, -0.15, -0.15],
            top_y=[0.02, 0.02, FLOOR_Y, FLOOR_Y])
-    # Level bottom landing pad at foot of ramp (z = -3.94..-2.44)
     b.box(((r_x0 + r_x1) / 2.0, -0.05, r_z0 - 0.75), (1.50, 0.14, 1.50), m["concrete"], solid=True)
-    # Dual iron handrails along both edges of ramp and landing (clear of buttresses and door!)
+    # Full continuous handrails along ramp & ALL open top-landing edges (North wall-to-ramp gap closed cleanly!)
     add_handrail(b, (r_x1 - 0.08, 0.02, r_z0), (r_x1 - 0.08, FLOOR_Y, r_z1), m["iron"])
     add_handrail(b, (r_x0 + 0.08, 0.02, r_z0), (r_x0 + 0.08, FLOOR_Y, r_z1), m["iron"])
-    add_handrail(b, (E + 2.32, FLOOR_Y, 6.20), (E + 2.32, FLOOR_Y, 8.52), m["iron"])
-    add_handrail(b, (E + 0.08, FLOOR_Y, 8.52), (E + 2.32, FLOOR_Y, 8.52), m["iron"])
+    add_handrail(b, (E + 0.04, FLOOR_Y, r_z1), (r_x0 + 0.08, FLOOR_Y, r_z1), m["iron"])
+    add_handrail(b, (r_x1 - 0.08, FLOOR_Y, r_z1), (r_x1 - 0.08, FLOOR_Y, 8.54), m["iron"])
+    add_handrail(b, (E + 0.04, FLOOR_Y, 8.54), (r_x1 - 0.08, FLOOR_Y, 8.54), m["iron"])
 
     # --- 8. Blank Roadside Notice Board (`sign_panel`) by Front Walk (inside z <= +13.95) ---
     SB_X, SB_Z = 5.60, 12.60

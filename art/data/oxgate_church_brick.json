@@ -1,14 +1,14 @@
 {
   "model": "oxgate_church_brick",
   "file": "mods/base/models/oxgate_church_brick.glb",
-  "bytes": 366796,
+  "bytes": 369296,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.2,
-  "triangles": 6530,
+  "build_seconds": 0.13,
+  "triangles": 6578,
   "size_m": [
     20.342,
-    26.95,
+    26.62,
     45.5
   ],
   "roles": [
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4826,
+      "triangles": 4874,
       "roles": [
         "stone_dark",
         "limestone",
