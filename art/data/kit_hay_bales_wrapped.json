@@ -1,0 +1,39 @@
+{
+  "model": "kit_hay_bales_wrapped",
+  "file": "mods/base/models/kit_hay_bales_wrapped.glb",
+  "bytes": 12752,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 216,
+  "size_m": [
+    7.395,
+    1.581,
+    1.427
+  ],
+  "roles": [
+    "wrap_cream",
+    "wrap_seam",
+    "wrap_white"
+  ],
+  "notes": "Rural Field Kit: Line of Six White-Wrapped Hay Bales (`kit_hay_bales_wrapped`, six 1.50 m x 1.20 m silage bales end-to-end along X, ~7.35 m long, zero on ground at middle). White plastic wrap with subtle organic seam variation at field edge. One seen part only, no collision part, <= 300 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_hay_bales_wrapped",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "wrap_white",
+        "wrap_seam",
+        "wrap_cream"
+      ]
+    }
+  ]
+}
