@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_funeral_home",
+  "file": "mods/base/models/oxgate_funeral_home.glb",
+  "bytes": 175020,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.15,
+  "triangles": 2996,
+  "size_m": [
+    21.18,
+    29.83,
+    16.0
+  ],
+  "roles": [
+    "awning",
+    "brass",
+    "carpet",
+    "concrete",
+    "door",
+    "glass",
+    "glass_amber",
+    "glass_stain",
+    "iron",
+    "pew",
+    "plaster",
+    "roof",
+    "sage",
+    "siding",
+    "siding_trim",
+    "sign_panel",
+    "stone",
+    "wood_floor"
+  ],
+  "notes": "Oxgate Victorian Quarter: Funeral Home (`oxgate_funeral_home`, ~19.5 x 29.0 m, Main St +Z). Grand painted cream-and-sage Victorian frame mansion with wraparound front porch, octagonal SW turret (15.5 m), East drive-through porte-cochere (4.6 m clear lane, 4.15 m headroom) with forest-green awning & 1:12 side ramp, low rear (-Z) stained-glass chapel wing with oak pews, and blank roadside `sign_panel`. Walkable front hall and chapel. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_funeral_home",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1820,
+      "roles": [
+        "stone",
+        "wood_floor",
+        "carpet",
+        "siding",
+        "glass",
+        "siding_trim",
+        "door",
+        "plaster",
+        "pew",
+        "roof",
+        "sage",
+        "brass",
+        "concrete",
+        "iron",
+        "awning",
+        "glass_stain",
+        "glass_amber",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1176,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
