@@ -1,0 +1,97 @@
+{
+  "model": "kit_carnival_spinner",
+  "file": "mods/base/models/kit_carnival_spinner.glb",
+  "bytes": 198908,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.32,
+  "triangles": 3496,
+  "size_m": [
+    12.99,
+    13.136,
+    4.77
+  ],
+  "roles": [
+    "bulb_warm",
+    "car_berry",
+    "car_blue",
+    "car_gold",
+    "car_red",
+    "car_teal",
+    "chrome",
+    "deck_plate",
+    "rubber",
+    "sign_panel",
+    "skirt_cream",
+    "skirt_red",
+    "steel_dark",
+    "timber_block",
+    "trailer_navy"
+  ],
+  "notes": "Travelling carnival spinner ride (`kit_carnival_spinner`, ~12.0 m across, +Z to midway): tandem-axle trailer with 6 perimeter jacks on timber blocking supporting a circular 12.0 m scalloped red/cream platform skirt, boarding steps with dual handrails, perimeter chrome fence, and arched front marquee fascia with blank `sign_panel` and warm bulbs. Separate `ring` part pivoted at its middle `(0.0, 2.25, 0.0)` game with `lean=12.0` carries 10 radial sweep arms and 10 open colourful spinner cars so the game can spin `ring` cleanly around its tilted axis. `solid-colonly` covers the trailer, blocking, platform skirt, and marquee pylons.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carnival_spinner",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1972,
+      "roles": [
+        "trailer_navy",
+        "steel_dark",
+        "rubber",
+        "chrome",
+        "timber_block",
+        "skirt_red",
+        "deck_plate",
+        "skirt_cream",
+        "bulb_warm",
+        "car_gold",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 296,
+      "roles": [
+        "trailer_navy"
+      ]
+    },
+    {
+      "name": "ring",
+      "hangs_from": "kit_carnival_spinner",
+      "joint_m": [
+        0.0,
+        -0.0,
+        2.25
+      ],
+      "lean_deg": 12.0,
+      "triangles": 1228,
+      "roles": [
+        "skirt_red",
+        "car_gold",
+        "bulb_warm",
+        "deck_plate",
+        "skirt_cream",
+        "steel_dark",
+        "car_red",
+        "chrome",
+        "car_blue",
+        "car_teal",
+        "car_berry"
+      ]
+    }
+  ]
+}
