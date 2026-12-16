@@ -1,15 +1,15 @@
 {
   "model": "oxgate_river_warehouse",
   "file": "mods/base/models/oxgate_river_warehouse.glb",
-  "bytes": 239944,
+  "bytes": 309892,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.08,
-  "triangles": 4296,
+  "build_seconds": 0.19,
+  "triangles": 5592,
   "size_m": [
-    39.7,
-    31.7,
-    17.46
+    39.5,
+    27.4,
+    20.66
   ],
   "roles": [
     "brick",
@@ -24,7 +24,7 @@
     "timber",
     "timber_dark"
   ],
-  "notes": "Oxgate Downtown Riverfront: Steamboat-Era River Warehouse (`oxgate_river_warehouse`, fits exact 40.0 x 27.9 m Water St lot in `tools/plan_oxgate_downtown.py` item 21 label `river`, +Z front). 3-storey 1870s stone-base & weathered-brick warehouse (16.6 m ridge) with stone quoins, small recessed multi-pane windows, stacked timber loading doors on every floor, and projecting timber-and-iron hoist beams with pulley blocks under both gable peaks. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Downtown Riverfront: Steamboat-Era River Warehouse (`oxgate_river_warehouse`, fits strictly inside the 40.0 x 27.9 m Water & Depot St corner lot in `tools/plan_oxgate_downtown.py` item 21 label `river`, +Z front facing Depot Street). 4-storey 1870s limestone-base & weathered-brick warehouse (19.8 m ridge) with stone quoins, small recessed multi-pane windows, stacked timber loading doors on all four floors (ground +Z door seated cleanly atop the 0.76 m stone loading platform inside the lot line), and projecting gable hoist beams with pulley blocks. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -36,7 +36,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4224,
+      "triangles": 5520,
       "roles": [
         "stone",
         "stone_light",
