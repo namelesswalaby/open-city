@@ -85,26 +85,30 @@ def build():
                 b.box((sx + out * 0.08, 5.10, wz), (0.14, 3.60, 11.6), m["glass"])
                 b.box((sx + out * 0.14, 3.22, wz), (0.24, 0.18, 11.8), m["limestone"])
 
-    # Elevated Steel Conveyor Stubs at y = 5.0 m at BOTH Ends (West -X & East +X, at z = 0.0 = world z 8590!)
+    # Elevated Steel Conveyor Collars at y = 5.0..9.3 m at BOTH Ends (<= 0.95 m proud, strictly inside 130.0 m lot!)
+    # West wall outer face: local x = -64.0 (world x = -7829.0); East wall outer face: local x = +64.0 (world x = -7701.0)
     for sx, out in ((W, -1), (E, 1)):
-        # Enclosed steel conveyor bridge receiver stub projecting 3.4 m out at y = 5.0..8.2 m
-        b.box((sx + out * 1.70, 6.60, 0.0), (3.60, 3.20, 4.20), m["steel_light"], solid=True)
-        b.box((sx + out * 3.55, 6.60, 0.0), (0.16, 2.50, 3.20), m["steel_dark"])
-        for pz in (-1.80, 1.80):
-            b.beam((sx + out * 3.10, 5.00, pz), (sx, 2.10, pz), 0.24, 0.24, m["steel_dark"])
+        cx = sx + out * 0.475
+        b.box((cx, 4.88, 0.0), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+        b.box((cx, 9.42, 0.0), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+        for pz in (-2.12, 2.12):
+            b.box((cx, 7.15, pz), (0.95, 4.54, 0.28), m["steel_light"], solid=True)
+        b.box((sx + out * 0.05, 7.15, 0.0), (0.14, 4.30, 3.96), m["steel_dark"])
 
-    # Service doors & blank `sign_panel` proudly mounted on South (+Z) and West (-X)
-    b.box((-24.0, 2.10, S + 0.10), (3.40, 3.80, 0.18), m["door"])
-    b.box((24.0, 2.10, S + 0.10), (3.40, 3.80, 0.18), m["door"])
+    # Grounded service doors centered cleanly in 16 m bays (x = -32, +32, clear of pilasters at -40, -24, +24, +40!)
+    b.box((-32.0, 1.90, S + 0.10), (3.40, 3.80, 0.18), m["door"])
+    b.box((32.0, 1.90, S + 0.10), (3.40, 3.80, 0.18), m["door"])
     b.box((0.0, 7.60, S + 0.42), (26.0, 1.90, 0.16), m["sign_panel"])
     b.box((W - 0.42, 7.60, 22.0), (0.16, 1.90, 22.0), m["sign_panel"])
 
     notes = (
-        "Oxgate Glass & Bottling Works: Bottling Hall (`oxgate_glass_bottling_hall`, fits exact "
-        "130.0 x 96.0 m rectangle in `tools/plan_oxgate_flats.py` label `bottling`, +Z south). "
-        "One wide tall industrial storey (8.8 m walls) with 5 full-length E-W saw-tooth north-light "
-        "roof monitors (to 12.5 m), wide factory windows, and elevated 5.0 m steel conveyor stubs "
-        "projecting from BOTH ends (-X toward Second St bridge & +X toward works line). Blank "
+        "Oxgate Glass & Bottling Works: Bottling Hall (`oxgate_glass_bottling_hall`, strictly inside "
+        "exact 130.0 x 96.0 m rectangle in `tools/plan_oxgate_flats.py` label `bottling`, +Z south). "
+        "Chosen: one wide tall industrial storey (8.8 m walls, 5 full-length E-W saw-tooth north-light "
+        "roof monitors to 12.5 m) stands for the drawing's 2 storeys. Grounded bay-centered service "
+        "doors at x = -32 and +32 (clear of pilasters). Open 5.0..9.3 m steel conveyor collars (0.95 m "
+        "proud, 3.96 m wide) on BOTH ends: West wall world x = -7829.0 (41.5 m clear to warehouse East "
+        "wall at world x = -7870.5 for `kit_conveyor_bridge`), East wall world x = -7701.0. Blank "
         "`sign_panel` on +Z and -X. Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_glass_bottling_hall", [b.seen, b.solid], notes=notes)
