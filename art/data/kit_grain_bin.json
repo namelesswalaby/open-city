@@ -1,0 +1,59 @@
+{
+  "model": "kit_grain_bin",
+  "file": "mods/base/models/kit_grain_bin.glb",
+  "bytes": 128028,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 2198,
+  "size_m": [
+    7.45,
+    6.998,
+    9.64
+  ],
+  "roles": [
+    "concrete",
+    "galv_band",
+    "galv_light",
+    "ladder_steel",
+    "roof_steel",
+    "steel_dark"
+  ],
+  "notes": "Farmstead Edge Kit: Corrugated Steel Grain Bin (`kit_grain_bin`, exact 6.00 m diameter, 7.00 m to eave, 9.39 m to peak vent cap, zero on ground at centre, built for gravel/grass at any angle). Sixteen-course corrugated galvanized steel cylinder on a concrete base ring (to -0.25 m), standing-seam conical steel roof, external wall ladder with safety cage + roof inspection ladder on +Z, lower clean-out hatch, and West aeration fan unit. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_grain_bin",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2118,
+      "roles": [
+        "concrete",
+        "galv_light",
+        "galv_band",
+        "steel_dark",
+        "roof_steel",
+        "ladder_steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 80,
+      "roles": [
+        "galv_light"
+      ]
+    }
+  ]
+}
