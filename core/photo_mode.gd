@@ -56,6 +56,7 @@ extends Node
 
 const Ui := preload("res://core/ui.gd")
 const Controls := preload("res://core/controls.gd")
+const Weather := preload("res://core/weather.gd")
 
 const SHADER := """
 shader_type canvas_item;
@@ -88,6 +89,8 @@ var filters: Dictionary = {}           # id -> the filter's file
 var filter_ids: Array = []             # in "order", "none" first
 var filter_id := "none"
 var active := false
+var filming := false
+var clean_frame := false
 var cam: Camera3D
 var last_path := ""
 var fov := 70.0
@@ -115,6 +118,8 @@ var _keys_label: Label
 
 func setup(m: Node) -> void:
 	main = m
+	var args := OS.get_cmdline_user_args()
+	filming = "--solo" in args and ("--visit" in args or "--trailer" in args) and not Net.been_to_title
 	name = "Photo"
 	var found: Dictionary = Mods.data("photo")
 	var ids := found.keys()
@@ -234,7 +239,9 @@ func enter() -> bool:
 	_show_filter()
 	_keys_label.text = _keys_text()
 	_layer.visible = true
-	_panel.visible = true
+	_panel.visible = not clean_frame
+	if filming and Net.solo:
+		_film_readout()
 	_hide_hud()
 	if DisplayServer.get_name() != "headless" and not Net.no_capture:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -261,7 +268,7 @@ func leave() -> void:
 		back = me.cam
 	if back != null:
 		back.make_current()
-	main.hud.visible = main.get("in_game") == true
+	main.hud.visible = main.get("in_game") == true and not clean_frame
 	Net.ui_open = _was_ui_open
 	Net.look_from = Time.get_ticks_msec() + 200
 	if DisplayServer.get_name() != "headless" and not Net.no_capture:
@@ -413,8 +420,56 @@ func save_note(png: String) -> String:
 	return path
 
 
+## Solo takes use the game's existing hold and clock. Nothing pauses the action,
+## changes the camera or sends an override to a multiplayer session.
+func _film_key(key: InputEventKey) -> bool:
+	if not key.pressed or key.alt_pressed or key.ctrl_pressed or key.meta_pressed or Controls.listening:
+		return false
+	if not Net.solo or not multiplayer.is_server() or (Net.ui_open and not active):
+		return false
+	if key.keycode == KEY_F4:
+		if key.echo:
+			return true
+		clean_frame = not clean_frame
+		main.hud.visible = not active and not clean_frame
+		_panel.visible = active and not clean_frame
+	elif key.keycode == KEY_F2:
+		if key.echo:
+			return true
+		var count := (Weather.files()["states"].get("states", {}) as Dictionary).size()
+		if count == 0:
+			return false
+		var current := Weather.hold_number(str(Weather.now().get("state", "clear")))
+		var step := -1 if key.shift_pressed else 1
+		Rules.set_value(Weather.RULE, true)
+		Rules.set_value(Weather.HOLD, 1 + posmod(current - 1 + step, count))
+	else:
+		var earlier := key.is_action_pressed("photo_earlier", true)
+		if not earlier and not key.is_action_pressed("photo_later", true):
+			return false
+		var hours := 1.0 if key.shift_pressed else float(conf["hour_step"])
+		Rules.set_value("base:day_length", 0.0)
+		set_hour(float(Rules.get_value("base:time_of_day", 13.0)) + (-hours if earlier else hours))
+	_film_readout()
+	return true
+
+
+func _film_readout() -> void:
+	var state := str(Weather.now().get("state", "clear"))
+	var states: Dictionary = Weather.files()["states"].get("states", {})
+	var title := str(states.get(state, {}).get("name", state))
+	var minutes := posmod(roundi(float(Rules.get_value("base:time_of_day", 13.0)) * 60.0), 1440)
+	var line := "F2  %s    [ ]  %02d:%02d    F4  Clean frame" % [title, floori(minutes / 60.0), minutes % 60]
+	main.status_line("filming", line, Ui.TEXT, Ui.SMALL)
+	if active:
+		_keys_label.text = line + "\n" + _keys_text()
+
+
 func _input(event: InputEvent) -> void:
 	if main == null or main.get("in_game") != true:
+		return
+	if filming and not _shooting and event is InputEventKey and _film_key(event):
+		get_viewport().set_input_as_handled()
 		return
 	if not active:
 		if InputMap.has_action("photo") and event.is_action_pressed("photo") and not event.is_echo() and can_enter():

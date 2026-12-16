@@ -34,11 +34,10 @@ func start(game, passenger) -> void:
 	if main.night_look!=null:
 		main.night_look.data["shimmer"] = {"strength":0.0}
 		main.night_look.shimmer.tick(0.0,10.0)
-	var overlay := CanvasLayer.new()
-	overlay.layer = 3
-	add_child(overlay)
 	hint = Label.new()
-	overlay.add_child(hint)
+	hint.name = "VisitHint"
+	# Hover and lift prompts follow the HUD into and out of a clean take.
+	main.hud.add_child(hint)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	hint.position.y = 84

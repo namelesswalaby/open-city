@@ -52,6 +52,68 @@ func _go(path: Array, label: String, sound: bool) -> void:
 	game._check(heard>distance/3.0,"%s %.1f m, %d stone steps" % [label,distance,heard])
 
 
+## --solo --map=base:region --visit --visit-shore --visit-check --visit-film
+func _key(code: Key, shift := false) -> void:
+	for down in [true,false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.shift_pressed = shift
+		key.pressed = down
+		Input.parse_input_event(key)
+		await game.get_tree().process_frame
+
+
+func _filming() -> void:
+	var photo = game.main.photo
+	var rules = game.get_node("/root/Rules")
+	var keeper = game.main.weather_keeper
+	await _key(KEY_F6)
+	Input.action_press("jump")
+	await game.get_tree().create_timer(1.8).timeout
+	Input.action_release("jump")
+	_look(Vector3(1,0,.45))
+	if "--visit-film-break" not in OS.get_cmdline_user_args():
+		await _key(KEY_F4)
+	var hint = game.main.hud.get_node("VisitHint")
+	game._check(not game.main.hud.visible and not hint.is_visible_in_tree(),"clean frame hides HUD and hover prompt")
+	if game.failed:
+		return
+	rules.set_value("base:time_of_day",23.75)
+	await _key(KEY_BRACKETRIGHT)
+	game._check(rules.get_value("base:time_of_day")==0.0,"quarter hour across midnight")
+	await _key(KEY_BRACKETLEFT,true)
+	game._check(rules.get_value("base:time_of_day")==23.0,"shift back an hour")
+	rules.set_value("base:time_of_day",19.25)
+	await _picture("film_dusk")
+	var place: Vector3 = me.global_position
+	for state in ["overcast","drizzle","rain","storm","fog","clear"]:
+		await _key(KEY_F2)
+		await game.get_tree().create_timer(.6).timeout
+		game._check(keeper.record.state==state and me.global_position.distance_to(place)<.02,
+				"hold %s without changing position" % state)
+		if state=="rain":
+			await game.get_tree().create_timer(4.0).timeout
+			await _picture("film_rain")
+	await _key(KEY_P)
+	game._check(photo.active and not photo._panel.visible,"clean frame follows photo camera")
+	await game.get_tree().process_frame
+	var framing: Transform3D = photo.cam.global_transform
+	await _key(KEY_F2,true)
+	await _key(KEY_BRACKETRIGHT,true)
+	await game.get_tree().create_timer(.6).timeout
+	game._check(keeper.record.state=="fog" and rules.get_value("base:time_of_day")==20.25,"reverse weather and advance hour in photo mode")
+	game._check(photo.cam.global_transform.is_equal_approx(framing),"photo camera stays framed")
+	await _key(KEY_F4)
+	game._check(photo._panel.visible and not game.main.hud.visible,"show photo controls only")
+	await _key(KEY_F4)
+	await _key(KEY_ESCAPE)
+	game._check(not photo.active and not game.main.hud.visible,"leave photo mode clean")
+	await _key(KEY_F4)
+	game._check(game.main.hud.visible and hint.is_visible_in_tree(),"restore HUD and hover prompt")
+	await _picture("film_controls")
+
+
 func run(visit: Node, check: bool, river: bool) -> void:
 	game = visit
 	me = game.me
@@ -68,6 +130,9 @@ func run(visit: Node, check: bool, river: bool) -> void:
 	game.main.city.refresh()
 	_look((bank[2]-bank[0]) if river else Vector3.FORWARD)
 	if not check or game.failed:
+		return
+	if "--visit-film" in OS.get_cmdline_user_args():
+		await _filming()
 		return
 	for i in 1800:
 		await game.get_tree().physics_frame

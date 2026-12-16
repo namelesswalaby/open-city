@@ -71076,7 +71076,20 @@ The third batch of three (walaby: "Yes, the rest").
 
 **Next.** Marketing can use the four starting points in the guide. Further shared site and train design stays paused.
 
+## Main chat (2026-12-16 12:40) — Quick weather and time switches for filming
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** In the [solo walkthrough](docs/branches.md#filming) and --solo --trailer, F2 cycles weather, brackets step 15 minutes, Shift reverses weather or steps an hour, and F4 hides the HUD including lift and hover prompts. The same controls work in photo mode.
+
+**Checked.** The load check gave 311 fixed and 77 roaming. Padmap passed. All 18 waterfront checks passed at 1440 by 810, including the six states, midnight wrap, fixed camera framing, Esc and HUD restoration. Reviewed the clear and rainy dusk frames. Deliberately skipping F4 failed the clean frame check. The normal host and solo region trailer runs each passed all 10 headless photo checks.
+
+**Open.** Keyboard only. The existing weather effects take a few seconds to settle. No new weather effects, controller bindings or multiplayer controls.
+
+**Next.** Film from the four Branches starts or the regular region spawn.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, walaby on tonight’s trailer, “Quick weather and time switches for filming”
 - 2026-12-16, walaby on the current playable Branches, “can you go ahead and push whats here so the marketing side can get a look at it”
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
