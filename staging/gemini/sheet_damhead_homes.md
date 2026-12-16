@@ -8,7 +8,7 @@
 - **Home doors**: Under `docs/objects.md` (`core/home.gd` / `door_box.gd`), private home doors can be locked at night or claimed, while the penthouse lobby stays walkable `[8, 20]` and locks its outer doors overnight (`[20, 8]`).
 
 ## Why they are here
-When remote work, automated courts, and dense street surveillance made the Circle feel claustrophobic to Port Accord's upper tier, developers bought every dry hillside plot above Damhead's 1908 flood line that wasn't listed on Upper Street. Between 2018 and 2026 they put up four grades of reservoir-view housing on `1.50 m` stone skirts: a lime-rendered twin duplex for local professionals who still work in the town, a terraced stone-and-cedar villa, a modernist U-shaped glass courtyard pavilion, and a three-storey zinc-crowned penthouse block with a concierge to sign for city couriers. Together they explain who pays nine pounds for a bread basket at `damhead_fine_dining_terrace` and ninety pounds for a towel at `damhead_spa`—and why Damhead's old families complain their children can no longer afford a roof above the water.
+When remote work, automated courts, and dense street surveillance made the Circle feel claustrophobic to Port Accord's upper tier, developers bought every dry hillside plot above Damhead's 1908 flood line that wasn't listed on Upper Street. Between 2018 and 2026 they put up four grades of reservoir-view housing on `1.50 m` stone skirts: a lime-rendered twin duplex for local professionals who still work in the town, a terraced stone-and-cedar home, a modernist U-shaped glass courtyard home, and a three-storey zinc-crowned condo block with a concierge to sign for city deliveries. Together they explain who pays twice what it costs in town for a bread basket at `damhead_fine_dining_terrace` and a day pass at `damhead_spa`—and why Damhead's old families complain their kids can no longer afford a house near the water.
 
 ## Who works here
 ```json
@@ -61,18 +61,19 @@ Rows for `mods/base/people/homes.json`:
    - Before You, After You: Evening neighbours (`17:30–20:30`) sit on opposite sides of the duplex deck screen while the villa owner reads on the window seat next door.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 ```json
-{ "id": "damhead_concierge_1", "job": ["Lobby concierge"], "hours": [8, 13], "text": "Deliveries on the stone desk, visitors sign the book, and no, the lift doesn't run to the penthouse without a brass fob." },
-{ "id": "damhead_concierge_2", "job": ["Lobby concierge"], "hours": [13, 20], "text": "Six couriers from the Circle today already. People move out past the Collar for the simple life and order wine by van twice a day." },
-{ "id": "damhead_concierge_3", "job": ["Lobby concierge"], "mood": ["short"], "text": "Wipe your soles if you've been down by the boathouse. Limestone shows every footprint and Flat Three writes emails." },
-{ "id": "damhead_concierge_4", "job": ["Lobby concierge"], "mood": ["warm"], "text": "Quiet shift when the city lot are down at work. Just me, the brass post boxes, and forty square metres of view." }
+{ "id": "damhead_concierge_1", "job": ["Lobby concierge"], "hours": [8, 13], "text": "Packages go on the stone desk, guests sign the log, and no, the elevator doesn't go up to the penthouse without a key fob." },
+{ "id": "damhead_concierge_2", "job": ["Lobby concierge"], "hours": [13, 20], "text": "Six delivery vans out from downtown already today. Folks move up to the reservoir for the quiet life and still order wine by courier twice a day." },
+{ "id": "damhead_concierge_3", "job": ["Lobby concierge"], "mood": ["short"], "text": "Wipe your boots if you've been down by the boat club. Limestone shows every muddy print and Unit Three emails the HOA." },
+{ "id": "damhead_concierge_4", "job": ["Lobby concierge"], "mood": ["warm"], "text": "Peaceful shift once the commuters head down the highway. Just me, the brass mailboxes, and forty feet of lake view." }
 ```
 
 ## Their signs
-- `damhead_penthouse_flats`: `WATERMARK COURT` on the `3.40 × 0.14 m` dark-zinc entrance marquee (`0.00, 2.74, +5.475`); zinc `#30353a`, pinned brushed-steel sans capitals `#aeb6ba`, warm downlight `#f7eed6`.
-- `damhead_hillside_duplex`: Carved gritstone house-number tablets `1` (west pier, `x = -3.95, y = 1.65, z = -4.52`) and `2` (east pier, `x = +3.95, y = 1.65, z = -4.52`); stone `#bab3a5`, incised slate-green numerals `#2f393b`.
-- `damhead_terraced_villa`: Small oiled-cedar name slate `HIGH LOGGIA` beside `REAR_DOOR` (`x = +2.25, y = 1.60, z = -4.52`); slate `#3a4148`, cream serif letters `#f6ecd2`.
-- `damhead_glass_courtyard_home`: Minimal bronze numeral plate `4` beside `REAR_DOOR` (`x = -0.95, y = 1.55, z = -5.02`); matte black-bronze `#2a2e31`, warm backlit slot `#f7edd6`.
+- `damhead_penthouse_flats`: `WATERMARK CONDOS` on the `3.40 × 0.14 m` dark-zinc entrance marquee (`0.00, 2.74, +5.475`); zinc `#30353a`, pinned brushed-steel sans capitals `#aeb6ba`, warm downlight `#f7eed6`.
+- `damhead_hillside_duplex`: Carved limestone address tablets `101` (west pier, `x = -3.95, y = 1.65, z = -4.52`) and `103` (east pier, `x = +3.95, y = 1.65, z = -4.52`); stone `#bab3a5`, incised slate-green numerals `#2f393b`.
+- `damhead_terraced_villa`: Small oiled-cedar address plaque `105 LAKEVIEW` beside `REAR_DOOR` (`x = +2.25, y = 1.60, z = -4.52`); slate `#3a4148`, cream serif letters `#f6ecd2`.
+- `damhead_glass_courtyard_home`: Minimal bronze house-number plate `107` beside `REAR_DOOR` (`x = -0.95, y = 1.55, z = -5.02`); matte black-bronze `#2a2e31`, warm backlit slot `#f7edd6`.
 
 ## What a player will try
 1. Walk straight in `REAR_DOOR` (`0.00, -5.00`) of `damhead_glass_courtyard_home`, sprint through the `2.40 × 2.40 m` open `COURT_DOOR` (`0.00, +0.60`), and drive a dirt bike through the house into the open-sky courtyard: Because `REAR_DOOR` (`1.50 m`), `COURT_DOOR` (`2.40 m`), and `COURT_FRONT` (`4.80 m` open at `z = +5.00`) align on `x = 0.00` with zero glass or step lips (`y = 0.000 m` flush), a dirt bike rides clean through the gallery and bursts out through the courtyard into the view—triggering `trespass` if an owner or neighbour has sight.

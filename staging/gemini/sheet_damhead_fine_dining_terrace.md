@@ -40,21 +40,22 @@ Nobody (`homes.json`: omitted / `0`). `damhead_fine_dining_terrace` is a single-
    - Before You, After You: Before evening service (`16:30–18:00`), a waiter stands at `WINE_BAR_POS` restocking the walnut bays from the crate; empty crates are stacked outside `SERVICE_DOOR` (`-4.40, -5.00`) under the `0.60 m` rear hood for morning collection.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 Lines for `mods/base/talk/talk.json`:
 
 ```json
-{ "id": "damhead_chef_1", "job": ["Terrace chef"], "hours": [10, 12], "text": "Prep only till twelve. If you're not carrying trout or Orme's sourdough, get this side of the pass clear." },
-{ "id": "damhead_chef_2", "job": ["Terrace chef"], "hours": [18, 22], "mood": ["short"], "text": "Table four wants the char 'less smoky'. It's wood-fired. Clue's on the menu, right next to the forty-pound price tag." },
-{ "id": "damhead_chef_3", "job": ["Terrace chef"], "text": "Worked seven years behind the Circle arcades before coming up here. Better air, exact same lawyers ordering medium-well." },
-{ "id": "damhead_chef_4", "job": ["Terrace chef"], "hours": [21, 23], "text": "Hoods go off at ten-thirty sharp. Stay a minute later and the penthouse lot uphill ring the council about cooking smells." },
-{ "id": "damhead_waiter_1", "job": ["Terrace waiter"], "hours": [12, 17], "text": "Terrace tables are open if you don't mind the breeze off the dam. Everyone from the AC asks for the rail, then asks for a blanket." },
-{ "id": "damhead_waiter_2", "job": ["Terrace waiter"], "hours": [18, 23], "text": "Megacorp directors on the left, quarry money on the right. Never seat them within earshot and everybody tips twenty percent." },
-{ "id": "damhead_waiter_3", "job": ["Terrace waiter"], "mood": ["warm"], "text": "Best view of the water is right there by the glass rail. Free if you're just looking, pricey the moment you sit down." },
-{ "id": "damhead_waiter_4", "job": ["Terrace waiter"], "weather": ["drizzle", "rain", "storm"], "text": "Pergola's slatted, not roofed. Told the architect in twenty-two it rained sideways up here and he just drew thinner beams." }
+{ "id": "damhead_chef_1", "job": ["Terrace chef"], "hours": [10, 12], "text": "Prep only till noon. Unless you're hauling walleye or Orme's sourdough, keep this side of the pass clear." },
+{ "id": "damhead_chef_2", "job": ["Terrace chef"], "hours": [18, 22], "mood": ["short"], "text": "Table four wants the plank trout 'less smoky'. It's wood-fired. Says so right on the menu, next to a price twice what it costs in town." },
+{ "id": "damhead_chef_3", "job": ["Terrace chef"], "text": "Worked seven years downtown off the Circle before coming up to the lake. Cleaner air, exact same attorneys ordering steak medium-well." },
+{ "id": "damhead_chef_4", "job": ["Terrace chef"], "hours": [21, 23], "text": "Hood fans shut off at ten-thirty sharp. Run a minute late and the condo board up the hill calls the county about kitchen smoke." },
+{ "id": "damhead_waiter_1", "job": ["Terrace waiter"], "hours": [12, 17], "text": "Patio tables are open if you don't mind the breeze off the dam. Everybody from downtown asks for the rail, then asks for a fleece." },
+{ "id": "damhead_waiter_2", "job": ["Terrace waiter"], "hours": [18, 23], "text": "Megacorp executives on the left, subdivision developers on the right. Keep them out of earshot and everybody tips twenty percent." },
+{ "id": "damhead_waiter_3", "job": ["Terrace waiter"], "mood": ["warm"], "text": "Best view on the reservoir is right there by the glass rail. Free if you're strolling past, steep the second you pull out a chair." },
+{ "id": "damhead_waiter_4", "job": ["Terrace waiter"], "weather": ["drizzle", "rain", "storm"], "text": "Pergola's open-slat, not a real roof. Told the architect back in twenty-two it rains sideways off this lake and he just drew skinnier beams." }
 ```
 
 ## Its sign
-- Name over the door: `SPILLWAY` (smaller sub-line aligned right: `KITCHEN & TERRACE`).
+- Name over the door: `THE SPILLWAY` (smaller sub-line aligned right: `LAKEHOUSE GRILL & PATIO`).
 - Colours: Fascia `#32373d` (dark standing-seam zinc matching `COLOURS["roof"]` along the `z = +5.00` pergola header beam at `y = 3.26 m`), lettering `#f7edd2` (warm backlit champagne matching `lamp`), trim `#292d30` (matte black steel); small discreet `Megacorp Properties` brass plaque by `HOST_DOOR` (`landlord: "megacorp_properties"`, private family/partnership operator).
 - Lettering: Clean modern sans-serif cut-out letters with wide tracking mounted on the black-steel pergola fascia above `TERRACE_ENTRY` (`x = +4.40`), halo-lit from `12:00` to `23:00`.
 

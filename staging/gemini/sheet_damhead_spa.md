@@ -7,7 +7,7 @@
 - **Unbaked loungers & baked sauna bench**: `art/damhead_spa.py` leaves `LOUNGER_A_POS` (`+3.60, 0.00, +2.60`) and `LOUNGER_B_POS` (`+4.90, 0.00, +2.60`) open for physics props while baking the two-tier cedar sauna bench (`x = -5.22, y = 0.45, z = -3.18`) and stone soaking basin (`x = -2.35, y = 0.38, z = +2.45`). Placed `core/blocks/seat.gd` markers on the baked sauna tier and basin coping plus loose loungers at the two reserve marks.
 
 ## Why it is here
-Opened in 2025 by a wellness partnership leasing hillside land from Megacorp Properties, this limestone-and-cedar pavilion sells ninety-pound thermal day passes to the same city crowd staying at the Weir & Dormer Inn and buying flats next door. Port Accord has Ditch Walk Baths from 1914, full of school swimming classes and chlorine; Damhead's monopitch glass hall promises "off-grid Nordic stillness" looking over the reservoir while burning four kilowatts an hour on electric sauna stones behind cedar louvers. Two local attendants fold sage-green towels all day and wipe boot mud off the non-slip slate whenever someone walks straight through from the hill path.
+Opened in 2025 by a wellness partnership leasing hillside land from Megacorp Properties, this limestone-and-cedar pavilion sells pricey thermal day passes (twice what a month at the downtown gym costs) to the same city crowd staying at the Damhead Lake Inn and buying condos next door. Port Accord has Ditch Walk Pool from 1914, full of school swim classes and chlorine; Damhead's monopitch glass hall promises "off-grid Nordic stillness" looking over the reservoir while burning four kilowatts an hour on electric sauna stones behind cedar louvers. Two local attendants fold sage-green towels all day and wipe boot mud off the non-slip slate whenever someone walks straight through from the lake trail.
 
 ## Who works here
 Rows for `mods/base/people/jobs.json` (paired with `"base:damhead_terrace": { "damhead_spa": "spa" }` in `mods/base/hours/shops.json`, open `[8, 21]`):
@@ -38,19 +38,20 @@ Nobody (`homes.json`: omitted / `0`). Single-storey monopitch pavilion (`EAVES_N
    - Before You, After You: Arriving guests pause at `SPA_RECEPTION_POS` (`+3.20, 0.00, -3.10`), step to `ROBE_COUNTER_POS` (`+3.20, 0.00, -1.00`), and carry a towel (`pose: "carry"`) toward the basin edge (`BASIN_EDGE_POS` at `+0.20, 0.00, +2.50`).
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 ```json
-{ "id": "damhead_spadesk_1", "job": ["Spa receptionist"], "hours": [8, 13], "text": "Day pass is ninety, robes are behind me, and please take your boots off before you walk round the soaking stone." },
-{ "id": "damhead_spadesk_2", "job": ["Spa receptionist"], "text": "We tell everyone the basin's fed by a hill spring. It's mains water through a heater under the floor, same as yours." },
-{ "id": "damhead_spadesk_3", "job": ["Spa receptionist"], "mood": ["short"], "text": "Phones on silent, please. Half the Circle comes up here to stop twitching every time an alert chimes." },
-{ "id": "damhead_spadesk_4", "job": ["Spa receptionist"], "mood": ["warm"], "text": "Morning's the best slot. Just the sunrise off the reservoir and two retirees asleep on the cedar loungers." },
-{ "id": "damhead_spaatt_1", "job": ["Thermal attendant"], "hours": [13, 18], "text": "Sauna's holding eighty-five degrees. Stay ten minutes, not forty—I'm not hauling another stockbroker out by his ankles." },
-{ "id": "damhead_spaatt_2", "job": ["Thermal attendant"], "hours": [18, 21], "text": "Forty damp towels to wash before nine, and the laundromat's clear over in Tolvermill if our drum packs in again." },
-{ "id": "damhead_spaatt_3", "job": ["Thermal attendant"], "text": "Megacorp Properties put the rent up again in April. Good thing city nerves never run out of money." },
-{ "id": "damhead_spaatt_4", "job": ["Thermal attendant"], "weather": ["rain", "storm"], "text": "Everyone loves watching a storm hit the lake through four-metre glass when they're up to their chin in warm water." }
+{ "id": "damhead_spadesk_1", "job": ["Spa receptionist"], "hours": [8, 13], "text": "Day pass is twice what a week at the Y costs, robes are behind me, and please kick your boots off before you walk around the soaking pool." },
+{ "id": "damhead_spadesk_2", "job": ["Spa receptionist"], "text": "Brochure says the pool's fed by a natural limestone spring. It's county city water through a boiler under the slab, same as your shower." },
+{ "id": "damhead_spadesk_3", "job": ["Spa receptionist"], "mood": ["short"], "text": "Phones on silent, please. Half of downtown drives out here just to stop flinching every time an alert pings." },
+{ "id": "damhead_spadesk_4", "job": ["Spa receptionist"], "mood": ["warm"], "text": "Early morning's the best slot. Just sunrise off the lake and two retirees napping on the cedar loungers." },
+{ "id": "damhead_spaatt_1", "job": ["Thermal attendant"], "hours": [13, 18], "text": "Sauna's sitting at one-eighty-five. Do ten minutes, not forty—I'm not dragging another broker out by his ankles." },
+{ "id": "damhead_spaatt_2", "job": ["Thermal attendant"], "hours": [18, 21], "text": "Forty wet towels to run before nine, and the nearest laundromat's clear over in Tolvermill if our washer quits again." },
+{ "id": "damhead_spaatt_3", "job": ["Thermal attendant"], "text": "Megacorp Properties hiked the lease again in April. Good thing stressed-out city executives never run out of cash." },
+{ "id": "damhead_spaatt_4", "job": ["Thermal attendant"], "weather": ["rain", "storm"], "text": "Everybody loves watching a thunderstorm roll across the reservoir through fourteen-foot glass when they're neck-deep in hot water." }
 ```
 
 ## Its sign
-- Name over the door: `HEADWATER THERMAL` (smaller sub-line: `SAUNA & SOAKING PAVILION`).
+- Name over the door: `HEADWATER SPA` (smaller sub-line: `SAUNA & SOAKING HOUSE`).
 - Colours: Board `#353c42` (matte slate-zinc matching `COLOURS["roof"]` mounted on the `-Z` street arrival canopy fascia at `x = +3.20, y = 2.52, z = -5.64`), lettering `#f7edd4` (soft warm travertine-cream), cedar end-trim `#9a6c40`; small `Megacorp Properties` brass landlord plaque beside `REAR_DOOR` (`landlord: "megacorp_properties"`).
 - Lettering: Thin-stroke geometric sans capitals spaced wide across the `2.10 m` arrival canopy edge, under-lit from `08:00` to `21:00`.
 

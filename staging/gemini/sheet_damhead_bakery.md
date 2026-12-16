@@ -40,23 +40,24 @@ Nobody. `damhead_bakery` is a single-storey 7.0 × 9.0 m stone shop and rear bak
    - Before You, After You: At `04:15` the baker hauls a sack in through `DELIVERY_DOOR` straight to `PREP_BENCH_POS` (`+1.45, 0.00, -1.55`); after the shop shuts at `13:00`, the afternoon flour van leaves fresh sacks dry under the rear canopy for tomorrow's bake.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 Lines in the form of `mods/base/talk/talk.json`:
 
 ```json
-{ "id": "damhead_baker_1", "job": ["Damhead baker"], "hours": [4, 9], "text": "Deck's been hot since four. Sixty loaves for the Promenade before the day-trippers even find their shoes." },
-{ "id": "damhead_baker_2", "job": ["Damhead baker"], "text": "Lower Street's still under forty feet of city water, and they still complain in the AC when our crust costs twenty pence more." },
-{ "id": "damhead_baker_3", "job": ["Damhead baker"], "mood": ["short"], "text": "Megacorp Properties asked after the lease again on Tuesday. Told them the oven weighs twelve tons and doesn't take offers." },
-{ "id": "damhead_baker_4", "job": ["Damhead baker"], "weather": ["clear"], "text": "Dry week like this, you can almost spot the old fulling-mill chimney out in the reservoir. Bad for water engineers, fine for rye." },
-{ "id": "damhead_bakehand_1", "job": ["Bakehouse counter hand"], "hours": [6, 11], "text": "Green crates are for the boutique inn, loose cobs are for the street. Touch the hotel trays and {first} gets an earful." },
-{ "id": "damhead_bakehand_2", "job": ["Bakehouse counter hand"], "text": "City weekenders always look round the ceiling for Safe Grid domes. Nothing up there but flour spiders and an extractor fan, love." },
-{ "id": "damhead_bakehand_3", "job": ["Bakehouse counter hand"], "mood": ["warm"], "text": "Take a tin loaf while it's warm. Once the shutters drop at one, you're eating hotel terrace crackers at nine pounds a basket." },
-{ "id": "damhead_bakehand_4", "job": ["Bakehouse counter hand"], "hours": [12, 14], "text": "Racks are bare bar two seeded batches. That's what happens when half the AC drives uphill on a sunny morning." }
+{ "id": "damhead_baker_1", "job": ["Damhead baker"], "hours": [4, 9], "text": "Oven's been hot since four. Sixty loaves for the Promenade before the lake-weekend crowd even finds their shoes." },
+{ "id": "damhead_baker_2", "job": ["Damhead baker"], "text": "Old Lower Street's still sitting under forty feet of reservoir, and folks from downtown still gripe when our rye costs a little more." },
+{ "id": "damhead_baker_3", "job": ["Damhead baker"], "mood": ["short"], "text": "Megacorp Properties called about the lease again Tuesday. Told them the deck oven weighs twelve tons and isn't for sale." },
+{ "id": "damhead_baker_4", "job": ["Damhead baker"], "weather": ["clear"], "text": "Dry spell like this, you can almost spot the old mill smokestack out in the reservoir. Rough on the water crew, great for sourdough." },
+{ "id": "damhead_bakehand_1", "job": ["Bakehouse counter hand"], "hours": [6, 11], "text": "Green crates go down to the inn, loose rolls are for walk-ins. Touch the hotel trays and {first} gets an earful." },
+{ "id": "damhead_bakehand_2", "job": ["Bakehouse counter hand"], "text": "City weekenders always scan the ceiling for Safe Grid domes. Nothing up there but flour dust and an exhaust fan, friend." },
+{ "id": "damhead_bakehand_3", "job": ["Bakehouse counter hand"], "mood": ["warm"], "text": "Grab a pan loaf while it's still warm. Once the shutters drop at one, you're paying twice what it costs in town for a bread basket down on the terrace." },
+{ "id": "damhead_bakehand_4", "job": ["Bakehouse counter hand"], "hours": [12, 14], "text": "Racks are down to two seeded loaves. That's what happens when half the city drives up to the lake on a sunny morning." }
 ```
 
 ## Its sign
-- Name over the door: `ORME'S BAKEHOUSE` (with a faint ghost sign painted directly onto the upper gritstone courses above: `BREAD & FLOUR · 1828`).
-- Colours: Board `#3a4038` (weathered slate-green painted over the `5.20 × 0.34 m` fascia at `z = S + 0.025`), lettering `#efe2be` (warm flour-cream), border rule `#d2ae54` (dull ochre-gold); no Megacorp plaque (`landlord: "private"`).
-- Lettering: Hand-painted serif capitals centred between the dressed gritstone quoins in the `lake_town` / `towns` family style (`core/shopfront.gd`), lit softly in `#ffd080` from `05:00` to `13:00` and dark when the grey shutter (`#5a5d60`) closes `DOOR` and `DELIVERY_DOOR`.
+- Name over the door: `ORME'S BAKERY` (with a faint ghost sign painted directly onto the upper limestone courses above: `BREAD & FLOUR · EST. 1898`).
+- Colours: Board `#3a4038` (weathered forest-slate painted over the `5.20 × 0.34 m` fascia at `z = S + 0.025`), lettering `#efe2be` (warm flour-cream), border rule `#d2ae54` (dull ochre-gold); no Megacorp plaque (`landlord: "private"`).
+- Lettering: Hand-painted serif capitals centred between the dressed limestone corner blocks in the `lake_town` / `towns` family style (`core/shopfront.gd`), lit softly in `#ffd080` from `05:00` to `13:00` and dark when the grey shutter (`#5a5d60`) closes `DOOR` and `DELIVERY_DOOR`.
 
 ## What a player will try
 1. Hurl an 11.5 kg flour sack straight into the cast-iron deck oven (`OVEN_FRONT` at `-0.85, -1.90`) or shoot a sack while the baker is peeling loaves: The sack bursts (`shot: "burst"`) in a 3 m white flour cloud that coats the flagstones, triggers a cough/shove bark from the baker (`temper_from: 0.4` goes after the player with bare hands; low-nerve counter hand flees out `DOOR`), and—once fire rules land—ignites a brief flash-scorch at the firebox mouth without damaging the stone shell.

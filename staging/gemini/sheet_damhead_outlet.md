@@ -38,19 +38,20 @@ Nobody (`homes.json`: omitted / `0`). Civil engineering structure (`160 m` dam w
    - Before You, After You: At `15:30`, the outgoing `Water engineer` checks the turbine shutter seal at `(44, 4.3, 95.1)` before driving back up the valley service track; at `16:15`, the `Dam watchman` begins his crest walk above.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 ```json
-{ "id": "damhead_eng_1", "job": ["Water engineer"], "hours": [8, 16], "text": "Thirty-four metres of nineteen-thirteen concrete and it still sweats less than the new motorway bridges on the Collar." },
-{ "id": "damhead_eng_2", "job": ["Water engineer"], "text": "See that iron trash rack down inside the bell-mouth? Put it in after three students tried riding an inner tube down the shaft in oh-nine." },
-{ "id": "damhead_eng_3", "job": ["Water engineer"], "mood": ["short"], "text": "Keep your car between the yellow stripes on the crest. Nine metres wide isn't wide when two tourists stop to photograph a gull." },
-{ "id": "damhead_eng_4", "job": ["Water engineer"], "weather": ["rain", "storm"], "text": "Twelve millimetres on the hills puts the lake right over the bell-mouth lip. Sounds like a freight train swallowing the sky." },
-{ "id": "damhead_watch_1", "job": ["Dam watchman"], "hours": [16, 21], "text": "Sunset brings every bad driver in the AC up here to turn round on the west pad without using their mirrors." },
-{ "id": "damhead_watch_2", "job": ["Dam watchman"], "hours": [21, 24], "text": "No Safe Grid cameras out on the crest, just my torch and two telemetry dials in the gauge house. Quietest beat in the county." },
-{ "id": "damhead_watch_3", "job": ["Dam watchman"], "mood": ["warm"], "text": "Look straight down past the east buttresses—turbine hall's humming away, lighting half Upper Street off river drop alone." },
-{ "id": "damhead_watch_4", "job": ["Dam watchman"], "weather": ["fog"], "text": "Fog sits right on the spillway some nights. You walk sixty metres across the tar and can't see water or valley either side." }
+{ "id": "damhead_eng_1", "job": ["Water engineer"], "hours": [8, 16], "text": "Hundred-ten feet of nineteen-thirteen concrete and it still leaks less than the new interstate overpasses down by the Collar." },
+{ "id": "damhead_eng_2", "job": ["Water engineer"], "text": "See that iron trash rack down inside the glory hole? Put it in after three college kids tried floating an inner tube down the spillway in oh-nine." },
+{ "id": "damhead_eng_3", "job": ["Water engineer"], "mood": ["short"], "text": "Keep your truck between the yellow lines across the dam. Thirty feet isn't wide when two lake tourists stop to snap pictures of a heron." },
+{ "id": "damhead_eng_4", "job": ["Water engineer"], "weather": ["rain", "storm"], "text": "Half an inch of rain up in the county puts the lake right over the spillway lip. Sounds like a freight train swallowing the sky." },
+{ "id": "damhead_watch_1", "job": ["Dam watchman"], "hours": [16, 21], "text": "Sunset brings every bad driver in the metro up here to pull a three-point turn on the west pad without checking their mirrors." },
+{ "id": "damhead_watch_2", "job": ["Dam watchman"], "hours": [21, 24], "text": "No Safe Grid domes out on the dam crest, just my flashlight and two pressure gauges in the control shack. Quietest shift in the county." },
+{ "id": "damhead_watch_3", "job": ["Dam watchman"], "mood": ["warm"], "text": "Look straight down past the east buttresses—powerhouse is humming away, running half of Upper Street off river drop alone." },
+{ "id": "damhead_watch_4", "job": ["Dam watchman"], "weather": ["fog"], "text": "Fog settles right over the spillway some nights. You walk two hundred feet across the asphalt and can't see lake or valley on either side." }
 ```
 
 ## Its sign
-- Name: `PORT ACCORD WORKS BOARD · DAMHEAD OUTLET 1913` (cast iron municipal plaque on the gauge house face at `x = -31.0, y = 37.1, z = -8.34`, paired with `TURBINE HOUSE No. 1 · KEEP CLEAR` above the `6 × 6 m` shutter beam at `x = +44.0, y = 7.65, z = +95.66`).
+- Name: `COUNTY WATER AUTHORITY · DAMHEAD DAM 1913` (cast iron municipal plaque on the gauge house face at `x = -31.0, y = 37.1, z = -8.34`, paired with `POWERHOUSE No. 1 · KEEP CLEAR` above the `6 × 6 m` shutter beam at `x = +44.0, y = 7.65, z = +95.66`).
 - Colours: Plaque `#34474b` (painted Works iron matching `iron`), raised lettering `#ece2bf` (pale road-marking cream matching `marking`), hazard header `#e49e32` (`safety` amber); municipal ownership (`landlord: "city_works"`, no commercial brand).
 - Lettering: Heavy civic block capitals cast in relief on the 1913 gauge house, paired with black stencilled industrial sans on the `safety` amber shutter beam below.
 

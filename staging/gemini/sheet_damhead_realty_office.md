@@ -39,19 +39,20 @@ Nobody (`homes.json`: omitted / `0`). Single-storey `8.0 × 8.0 m` ashlar showro
    - Before You, After You: Coupled walkers (`together`) on Upper Street step inside `DOOR` (`+2.10, +4.00`), stand at `MODEL_TABLE_POS` (`-0.35, 0.00, +2.35`) pointing at the miniature lake for `15–30 s`, and head back out toward the bakery or terrace.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 ```json
-{ "id": "damhead_agent_1", "job": ["Estate agent"], "hours": [9, 18], "text": "Everything above the nineteen-oh-eight flood mark is freehold. Below it belongs to the fish and the Works Board." },
-{ "id": "damhead_agent_2", "job": ["Estate agent"], "mood": ["warm"], "text": "Looking for a weekend retreat? Forty minutes from the Circle, zero street cameras on the private lanes, full fibre to the hearth." },
-{ "id": "damhead_agent_3", "job": ["Estate agent"], "text": "The old builders' camp huts went for forty pounds of timber in nineteen-thirteen. Last month I sold Hut Seven for six hundred thousand." },
-{ "id": "damhead_agent_4", "job": ["Estate agent"], "mood": ["short"], "text": "If you have to ask why the window cards have no prices on them, try the bungalows down in Lowside." },
-{ "id": "damhead_surveyor_1", "job": ["Land surveyor"], "hours": [8, 17], "text": "Every newcomer wants a glass deck two metres closer to the water, and every Tuesday I show them the Flood Rule of nineteen-oh-eight." },
-{ "id": "damhead_surveyor_2", "job": ["Land surveyor"], "text": "Half the deeds on Upper Street still measure from the old fuller's mill chimney. Bit awkward when your datum's under twelve metres of lake." },
-{ "id": "damhead_surveyor_3", "job": ["Land surveyor"], "mood": ["plain"], "text": "Megacorp Properties holds three plots behind the church and won't build or sell. Just waiting for the road to widen." },
-{ "id": "damhead_surveyor_4", "job": ["Land surveyor"], "weather": ["rain", "storm"], "text": "Good day to look at a hillside plot, honestly. You find out straight away whose gutter drains through whose courtyard." }
+{ "id": "damhead_agent_1", "job": ["Estate agent"], "hours": [9, 18], "text": "Everything above the nineteen-oh-eight flood mark is deeded private land. Below it belongs to the bass and the Water Authority." },
+{ "id": "damhead_agent_2", "job": ["Estate agent"], "mood": ["warm"], "text": "Shopping for a lake house? Forty minutes north of downtown, zero street cameras on the private cul-de-sacs, gigabit fiber to the porch." },
+{ "id": "damhead_agent_3", "job": ["Estate agent"], "text": "The old dam-crew shacks went for scrap lumber in nineteen-thirteen. Last month I closed on Cabin Seven for ten times what a house costs in town." },
+{ "id": "damhead_agent_4", "job": ["Estate agent"], "mood": ["short"], "text": "If you have to ask why the window listings don't show prices, you might try the ranch houses down in Lowside." },
+{ "id": "damhead_surveyor_1", "job": ["Land surveyor"], "hours": [8, 17], "text": "Every out-of-town buyer wants a boat deck six feet closer to the water, and every Tuesday I pull out the Flood Rule of nineteen-oh-eight." },
+{ "id": "damhead_surveyor_2", "job": ["Land surveyor"], "text": "Half the old plat maps on Upper Street still measure from the drowned mill smokestack. Gets tricky when your survey marker's forty feet underwater." },
+{ "id": "damhead_surveyor_3", "job": ["Land surveyor"], "mood": ["plain"], "text": "Megacorp Properties is sitting on three wooded lots behind the church. Won't build, won't sell—just waiting for the county to widen the road." },
+{ "id": "damhead_surveyor_4", "job": ["Land surveyor"], "weather": ["rain", "storm"], "text": "Best kind of weather to walk a hillside lot, honestly. You see right away whose downspout drains straight across whose driveway." }
 ```
 
 ## Its sign
-- Name over the door: `VANE & KETTLE` (smaller bronze sub-line: `LAKESIDE ESTATES & SURVEYORS`).
+- Name over the door: `VANE & KETTLE REALTY` (smaller bronze sub-line: `LAKEFRONT HOMES & LAND SURVEY`).
 - Colours: Fascia `#2c3436` (dark architectural bronze matching `COLOURS["trim"]` along the `3.34 × 0.12 m` showcase bay header at `x = -1.40, y = 2.48, z = +4.24` and repeated on the `1.96 m` front door hood at `x = +2.10`), lettering `#c8a14c` (satin brass matching `tin_yellow`), backlit card glow `#f7edd4`; `Megacorp Properties` plaque on the east stone pier (`landlord: "megacorp_properties"`).
 - Lettering: Crisp engraved brass Roman capitals flush-set into the dark bronze showcase cornice, lit alongside the three window frames from `08:00` to `18:00`.
 

@@ -40,22 +40,23 @@ Nobody permanently (`homes.json`: omitted / `0`). The upper storey (`y = 3.20..5
    - Before You, After You: Impatient guests waiting at an empty desk tap it once before browsing the brass room-key board behind the counter; after the player walks away, the receptionist straightens the register and stays at the mark.
 
 ## What people say
+*(Rewritten in American Midwest voice per `PACK.md`.)*
 Lines for `mods/base/talk/talk.json`:
 
 ```json
-{ "id": "damhead_inn_desk_1", "job": ["Inn receptionist"], "hours": [7, 12], "text": "Checkout's eleven, breakfast bread comes down from Orme's at six, and no, you cannot park a helicopter on the lawn." },
-{ "id": "damhead_inn_desk_2", "job": ["Inn receptionist"], "text": "Half our Friday bookings give false names at the desk, then pay with a Megacorp corporate card anyway." },
-{ "id": "damhead_inn_desk_3", "job": ["Inn receptionist"], "mood": ["warm"], "text": "All three dormer rooms look straight over the water. Quietest sleep outside the Collar, long as the wind stays off the spillway." },
-{ "id": "damhead_inn_desk_4", "job": ["Inn receptionist"], "mood": ["short"], "text": "Brass keys stay on the board unless you've booked. We tried digital locks once and the city crowd panicked about audit logs." },
-{ "id": "damhead_inn_bar_1", "job": ["Inn barman"], "hours": [15, 19], "text": "Quiet hour before dinner next door. Mostly lawyers staring at the fireplace pretending their phones don't work up here." },
-{ "id": "damhead_inn_bar_2", "job": ["Inn barman"], "hours": [19, 23], "text": "Single malt's double what it costs at the Plug in Stanehollow, and nobody at that rail has ever asked the price." },
-{ "id": "damhead_inn_bar_3", "job": ["Inn barman"], "mood": ["plain"], "text": "You can always tell someone fresh out of the AC. They flinch when a door bangs, then remember there's no court camera on the mantle." },
-{ "id": "damhead_inn_bar_4", "job": ["Inn barman"], "weather": ["rain", "storm"], "text": "Rain off the hills keeps every guest in the lounge. I've polished the same six glasses since four o'clock." }
+{ "id": "damhead_inn_desk_1", "job": ["Inn receptionist"], "hours": [7, 12], "text": "Checkout's at eleven, breakfast loaves come down from Orme's at six, and no, you can't land a chopper on the lawn." },
+{ "id": "damhead_inn_desk_2", "job": ["Inn receptionist"], "text": "Half our Friday bookings give fake names at the desk, then swipe a Megacorp corporate card anyway." },
+{ "id": "damhead_inn_desk_3", "job": ["Inn receptionist"], "mood": ["warm"], "text": "All three dormer rooms look straight across the lake. Quietest sleep north of the highway, long as the wind stays off the spillway." },
+{ "id": "damhead_inn_desk_4", "job": ["Inn receptionist"], "mood": ["short"], "text": "Brass keys stay on the hook unless you've got a room. We tried keycards once and the downtown crowd panicked about access logs." },
+{ "id": "damhead_inn_bar_1", "job": ["Inn barman"], "hours": [15, 19], "text": "Slow hour before dinner next door. Mostly attorneys staring at the fireplace pretending their phones don't get signal out here." },
+{ "id": "damhead_inn_bar_2", "job": ["Inn barman"], "hours": [19, 23], "text": "Bourbon's twice what it costs at the tavern in Stanehollow, and nobody at this rail has ever asked the price." },
+{ "id": "damhead_inn_bar_3", "job": ["Inn barman"], "mood": ["plain"], "text": "You can always spot somebody fresh out of downtown. They flinch when a door slams, then remember there's no Safe Grid dome over the mantle." },
+{ "id": "damhead_inn_bar_4", "job": ["Inn barman"], "weather": ["rain", "storm"], "text": "Rain rolling off the reservoir keeps every guest in the lounge. I've been wiping down the same six rocks glasses since four." }
 ```
 
 ## Its sign
-- Name over the door: `THE WEIR & DORMER` (sub-line in smaller capitals on the portico lintel beam: `RESIDENTIAL INN`).
-- Colours: Board `#2f473e` (heritage deep slate-green matching `COLOURS["trim"]` on the `2.96 × 0.20 m` portico beam at `y = 2.68 m, z = +5.475`), lettering `#c9a14a` (burnished brass-gold matching `tin_yellow`), warm lantern wash `#f6ecd2`; no Megacorp plaque (`landlord: "private"`).
+- Name over the door: `DAMHEAD LAKE INN` (sub-line in smaller capitals on the portico lintel beam: `LODGING & LOUNGE`).
+- Colours: Board `#2f473e` (deep lakeside pine-green matching `COLOURS["trim"]` on the `2.96 × 0.20 m` portico beam at `y = 2.68 m, z = +5.475`), lettering `#c9a14a` (burnished brass-gold matching `tin_yellow`), warm lantern wash `#f6ecd2`; no Megacorp plaque (`landlord: "private"`).
 - Lettering: Spaced pin-mounted brass Roman capitals across the walnut portico beam beneath the slate canopy, lit by the portico lantern (`0.00, 2.58, +5.48`) until `23:00`.
 
 ## What a player will try
