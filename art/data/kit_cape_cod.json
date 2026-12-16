@@ -1,0 +1,73 @@
+{
+  "model": "kit_cape_cod",
+  "file": "mods/base/models/kit_cape_cod.glb",
+  "bytes": 194104,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.09,
+  "triangles": 3404,
+  "size_m": [
+    10.04,
+    10.63,
+    8.5
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "door",
+    "floor",
+    "glass",
+    "lamp_warm",
+    "plaster",
+    "roof",
+    "shutter",
+    "siding",
+    "siding_line",
+    "trim"
+  ],
+  "notes": "Midwest Kit: 1.5-Storey Cape Cod House (`kit_cape_cod`, 9.00 x 8.00 m main shell, overall 9.72 x 9.55 x 8.05 m with west brick chimney & front steps, zero on ground at middle, front facing +Z). Steep side-gable roof (eaves 3.25 m, ridge 7.05 m) with two symmetrical gabled front dormers, central open walk-in front doorway (1.08 x 2.15 m) with colonial trim surround and concrete steps, walkable oak ground floor, and rear doorway. Game-painted roles: `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_cape_cod",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2656,
+      "roles": [
+        "concrete",
+        "concrete_dark",
+        "floor",
+        "siding",
+        "plaster",
+        "trim",
+        "siding_line",
+        "glass",
+        "shutter",
+        "door",
+        "lamp_warm",
+        "roof",
+        "brick"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 748,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
