@@ -1,14 +1,14 @@
 {
   "model": "oxgate_church_brick",
   "file": "mods/base/models/oxgate_church_brick.glb",
-  "bytes": 390916,
+  "bytes": 366796,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.15,
-  "triangles": 6950,
+  "build_seconds": 0.2,
+  "triangles": 6530,
   "size_m": [
-    21.254,
-    33.87,
+    20.342,
+    26.95,
     45.5
   ],
   "roles": [
@@ -17,11 +17,9 @@
     "brick_dark",
     "carpet",
     "concrete",
-    "copper",
     "door",
     "glass_amber",
     "glass_blue",
-    "glass_red",
     "iron",
     "limestone",
     "pew",
@@ -32,7 +30,7 @@
     "stone_dark",
     "wood_floor"
   ],
-  "notes": "Oxgate Downtown Church: 1890s Brick Gothic Revival (`oxgate_church_brick`, ~22 x 34 m footprint, SW corner spire to 45.0 m, front +Z). Steep slate roof, stepped buttresses, stained-glass lancet windows, blank front notice board (`sign_panel`), walkable oak-and-carpet nave with 20 pews and 3-step chancel. Accessible via front stone steps (4 x 0.18 m) with iron handrails at (+1.40, 0.72, +14.00, 2.40 x 3.00 m open door) AND an East 1:12 ramp (8.64 m run, iron handrails) to an open East side door (+8.00, 0.72, +10.00, 1.60 x 2.45 m). Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Downtown Church: 1890s Brick Gothic Revival (`oxgate_church_brick`, fits downtown church site <= 22 x 27.9 m, SW corner spire to 45.0 m, front +Z). Steep slate roof, grounded stepped buttresses, stained-glass lancet windows, blank front notice board (`sign_panel`), walkable oak-and-carpet nave with 14 pews and 3-step chancel. Accessible via front stone steps (4 x 0.18 m) with iron handrails at (+1.40, 0.72, +10.40, 2.40 x 3.00 m open door) AND an East 1:12 ramp (8.64 m run, dual iron handrails, clear outside all buttresses) to an open East side door (+7.50, 0.72, +7.40, 1.60 x 2.45 m). Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -44,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 5114,
+      "triangles": 4826,
       "roles": [
         "stone_dark",
         "limestone",
@@ -74,7 +72,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1836,
+      "triangles": 1704,
       "roles": [
         "brick"
       ]

@@ -1,10 +1,10 @@
 """Oxgate Downtown Church (Item 552 / 553): 1890s Brick Gothic Revival Church
-(`oxgate_church_brick`, ~22 x 34 m footprint, corner spire to 45.0 m).
+(`oxgate_church_brick`, fits downtown church site <= 22 x 27.9 m, corner spire to 45.0 m).
 
 Zero on ground at the middle, front entrance to +Z, walkable nave with pews and raised chancel,
 front stone steps (4 x 0.18 m = 0.72 m) with iron handrails, AND a 1:12 concrete/stone ramp
-along the East (+X) side to an open side nave door (1.50 x 2.40 m), plus blank roadside
-notice board (`sign_panel`). No part thinner than 0.03 m.
+along the East (+X) side clear of all buttresses to an open side nave door (1.60 x 2.45 m),
+plus blank roadside notice board (`sign_panel`). No part thinner than 0.03 m.
 
 Run with:  python3 art/build.py oxgate_church_brick
 Writes mods/base/models/oxgate_church_brick.glb and art/data/oxgate_church_brick.json.
@@ -26,10 +26,8 @@ COLOURS = {
     "stone_dark": "#8e887b",
     "slate": "#353c45",
     "slate_dark": "#272c33",
-    "copper": "#4e7a6d",
     "glass_blue": "#2e5478",
     "glass_amber": "#cf9434",
-    "glass_red": "#8f2c2c",
     "wood_floor": "#7a593a",
     "pew": "#593822",
     "carpet": "#802424",
@@ -41,13 +39,15 @@ COLOURS = {
     "concrete": "#a5a198",
 }
 
-# Nave box: 16.0 m wide x 28.0 m long (x = -8..+8, z = -14..+14)
-# Corner SW tower: x = -10.8..-4.8 (6.0 m), z = +10.2..+16.2 (6.0 m) -> spire to 45.0 m
-# East 1:12 ramp + landing: x = +8.0..+10.4, z = +1.0..+12.2 -> total X span ~21.4 m (<= 22 m)
-# Rear chancel apse: z = -16.8..-14.0 -> total Z span ~33.6 m (<= 34 m)
-NW, NL = 16.0, 28.0
+# Compacted to fit downtown church sites (22..30 m wide x 27.9 m deep):
+# Nave box: 15.0 m wide x 21.8 m long (x = -7.5..+7.5, z = -11.4..+10.4)
+# Corner SW tower: x = -9.9..-4.5 (5.4 m), z = +6.7..+12.1 (5.4 m) -> spire to 45.0 m
+# East buttresses max x = +8.32; East 1:12 ramp clear outside at x = +8.45..+9.85 -> total X ~20.4 m (<= 22 m)
+# Rear chancel apse z = -13.6..-11.4, front steps to z = +13.34 -> total Z ~26.94 m (<= 27.9 m)
+NW, NL = 15.0, 21.8
 W, E = -NW / 2.0, NW / 2.0
-N, S = -NL / 2.0, NL / 2.0
+N, S = -11.40, 10.40
+MID_Z = (N + S) / 2.0
 T = 0.44
 FLOOR_Y = 0.72
 EAVES = 8.80
@@ -72,23 +72,22 @@ def add_handrail(b, p0, p1, mat, h=0.95):
 
 def build():
     oc.reset()
-    shiny = ("glass_blue", "glass_amber", "glass_red", "brass", "copper")
+    shiny = ("glass_blue", "glass_amber", "brass")
     m = {role: oc.mat(role, c, rough=0.30 if role in shiny else 0.90) for role, c in COLOURS.items()}
     b = Build("oxgate_church_brick")
     b.first = m["brick"]
 
     # --- 1. Limestone foundation plinth & oak/carpet nave floor ---
-    b.box((0.0, (FLOOR_Y - 0.50) / 2.0, 0.0), (NW + 0.30, FLOOR_Y + 0.50, NL + 0.30), m["stone_dark"], solid=True)
-    b.box((0.0, FLOOR_Y - 0.04, 0.0), (NW + 0.44, 0.12, NL + 0.44), m["limestone"])
-    # Chancel apse plinth (-Z = -16.8..-14.0)
-    b.box((0.0, (FLOOR_Y - 0.50) / 2.0, -15.40), (9.60, FLOOR_Y + 0.50, 2.80), m["stone_dark"], solid=True)
+    b.box((0.0, (FLOOR_Y - 0.50) / 2.0, MID_Z), (NW + 0.30, FLOOR_Y + 0.50, NL + 0.30), m["stone_dark"], solid=True)
+    b.box((0.0, FLOOR_Y - 0.04, MID_Z), (NW + 0.44, 0.12, NL + 0.44), m["limestone"])
+    # Chancel apse plinth (-Z = -13.60..-11.40)
+    b.box((0.0, (FLOOR_Y - 0.50) / 2.0, N - 1.10), (9.00, FLOOR_Y + 0.50, 2.20), m["stone_dark"], solid=True)
     # Interior oak floor + crimson carpet runner
-    b.box((0.0, FLOOR_Y + 0.02, 0.0), (NW - 2 * T, 0.04, NL - 2 * T), m["wood_floor"])
-    b.box((0.0, FLOOR_Y + 0.045, 0.50), (2.40, 0.03, NL - 2.60), m["carpet"])
+    b.box((0.0, FLOOR_Y + 0.02, MID_Z), (NW - 2 * T, 0.04, NL - 2 * T), m["wood_floor"])
+    b.box((0.0, FLOOR_Y + 0.045, MID_Z + 0.40), (2.40, 0.03, NL - 2.60), m["carpet"])
 
     # --- 2. Lancet side windows helper ---
-    WIN_ZS = (-10.0, -5.0, 0.0, 5.0, 10.0)
-    WIN_W, WIN_SILL, WIN_HEAD = 1.60, FLOOR_Y + 1.50, FLOOR_Y + 6.40
+    WIN_W, WIN_SILL, WIN_HEAD = 1.55, FLOOR_Y + 1.50, FLOOR_Y + 6.40
 
     def lancet_side(xx, out, z):
         yc, h = (WIN_SILL + WIN_HEAD) / 2.0, WIN_HEAD - WIN_SILL
@@ -107,31 +106,31 @@ def build():
         for ty in (WIN_SILL + 1.6, WIN_SILL + 3.2, WIN_HEAD - 0.85):
             b.box((face - out * 0.01, ty, z), (0.06, 0.07, WIN_W), m["limestone"])
 
-    # West nave wall (-X): 5 lancets (frontmost clears tower? Tower is x=-10.8..-4.8, z=+10.2..+16.2, so omit z=+10 on West!)
-    west_zs = (-10.0, -5.0, 0.0, 5.0)
+    # West nave wall (-X): 4 lancets (clear of SW corner tower at z=+6.7..+12.1)
+    west_zs = (-8.2, -3.6, 1.0, 4.8)
     b.wall("z", W + T / 2.0, N + T, S - T, EAVES, m["brick"],
            gaps=[(z, WIN_W, WIN_SILL, WIN_HEAD) for z in west_zs], thick=T, bottom=FLOOR_Y)
     for z in west_zs:
         lancet_side(W + T / 2.0, -1, z)
 
-    # East nave wall (+X): 4 lancets + OPEN side ramp door at z = +10.0 (1.60 x 2.45 m)
-    east_win_zs = (-10.0, -5.0, 0.0, 5.0)
-    east_gaps = [(z, WIN_W, WIN_SILL, WIN_HEAD) for z in east_win_zs] + [(10.0, 1.60, FLOOR_Y, FLOOR_Y + 2.45)]
+    # East nave wall (+X): 4 lancets + OPEN side ramp door at z = +7.40 (1.60 x 2.45 m)
+    east_win_zs = (-8.2, -3.6, 1.0, 4.4)
+    east_gaps = [(z, WIN_W, WIN_SILL, WIN_HEAD) for z in east_win_zs] + [(7.40, 1.60, FLOOR_Y, FLOOR_Y + 2.45)]
     b.wall("z", E - T / 2.0, N + T, S - T, EAVES, m["brick"], gaps=east_gaps, thick=T, bottom=FLOOR_Y)
     for z in east_win_zs:
         lancet_side(E - T / 2.0, 1, z)
     # Stone frame around East side door
-    b.box((E + 0.04, FLOOR_Y + 2.55, 10.0), (0.18, 0.22, 2.05), m["limestone"])
+    b.box((E + 0.04, FLOOR_Y + 2.55, 7.40), (0.18, 0.22, 2.05), m["limestone"])
     for sgn in (-1, 1):
-        b.box((E + 0.03, FLOOR_Y + 1.22, 10.0 + sgn * 0.88), (0.14, 2.45, 0.18), m["limestone"])
+        b.box((E + 0.03, FLOOR_Y + 1.22, 7.40 + sgn * 0.88), (0.14, 2.45, 0.18), m["limestone"])
 
-    # Stepped Gothic brick buttresses with limestone caps along both nave sides
-    for bz in (-12.5, -7.5, -2.5, 2.5, 7.5):
+    # Stepped Gothic brick buttresses GROUNDED to foundation grade (-0.50 m) along both nave sides
+    for bz in (-10.2, -5.9, -1.3, 2.8, 5.8):
         for sx, out in ((W, -1), (E, 1)):
-            b.box((sx + out * 0.42, (FLOOR_Y + 5.20) / 2.0, bz), (0.84, 5.20 - FLOOR_Y, 0.72), m["brick_dark"], solid=True)
-            b.box((sx + out * 0.46, 5.28, bz), (0.94, 0.18, 0.82), m["limestone"])
-            b.box((sx + out * 0.26, (5.36 + EAVES - 0.4) / 2.0, bz), (0.52, EAVES - 5.76, 0.62), m["brick_dark"], solid=True)
-            b.box((sx + out * 0.30, EAVES - 0.32, bz), (0.62, 0.18, 0.72), m["limestone"])
+            b.box((sx + out * 0.38, (-0.50 + 5.20) / 2.0, bz), (0.76, 5.70, 0.68), m["brick_dark"], solid=True)
+            b.box((sx + out * 0.41, 5.28, bz), (0.84, 0.18, 0.78), m["limestone"])
+            b.box((sx + out * 0.24, (5.36 + EAVES - 0.4) / 2.0, bz), (0.48, EAVES - 5.76, 0.58), m["brick_dark"], solid=True)
+            b.box((sx + out * 0.28, EAVES - 0.32, bz), (0.58, 0.18, 0.68), m["limestone"])
 
     # --- 3. Front Nave Wall (+Z = +14.0): Main Gothic Portal + Triple Lancet Window ---
     FRONT_DOOR_X = 1.40
@@ -167,23 +166,23 @@ def build():
             b.beam((lx + sgn * (lw / 2.0 + 0.08), ltop - 0.12, S + 0.07),
                    (lx, ltop + 0.55, S + 0.07), 0.12, 0.12, m["limestone"])
 
-    # --- 4. Rear Chancel Wall (-Z = -14.0) & Projecting Apse (-16.8..-14.0) ---
+    # --- 4. Rear Chancel Wall (-Z = -11.4) & Projecting Apse (-13.6..-11.4) ---
     b.wall("x", N + T / 2.0, W, E, EAVES, m["brick"],
-           gaps=[(0.0, 7.20, FLOOR_Y, 7.60)], thick=T, bottom=FLOOR_Y)
+           gaps=[(0.0, 6.80, FLOOR_Y, 7.60)], thick=T, bottom=FLOOR_Y)
     # Apse walls
-    b.box((-4.58, (FLOOR_Y + 7.80) / 2.0, -15.40), (T, 7.80 - FLOOR_Y, 2.80), m["brick"], solid=True)
-    b.box((4.58, (FLOOR_Y + 7.80) / 2.0, -15.40), (T, 7.80 - FLOOR_Y, 2.80), m["brick"], solid=True)
-    b.wall("x", -16.58, -4.80, 4.80, 7.80, m["brick"],
+    b.box((-4.28, (FLOOR_Y + 7.80) / 2.0, N - 1.10), (T, 7.80 - FLOOR_Y, 2.20), m["brick"], solid=True)
+    b.box((4.28, (FLOOR_Y + 7.80) / 2.0, N - 1.10), (T, 7.80 - FLOOR_Y, 2.20), m["brick"], solid=True)
+    b.wall("x", N - 2.20 + T / 2.0, -4.50, 4.50, 7.80, m["brick"],
            gaps=[(-2.0, 1.30, 2.80, 6.40), (0.0, 1.60, 2.80, 6.80), (2.0, 1.30, 2.80, 6.40)],
            thick=T, bottom=FLOOR_Y)
     for ax, aw, atop in ((-2.0, 1.30, 6.40), (0.0, 1.60, 6.80), (2.0, 1.30, 6.40)):
-        b.box((ax, (2.80 + atop) / 2.0, -16.58), (aw, atop - 2.80, 0.06), m["glass_amber"])
-        b.hit((ax, (2.80 + atop) / 2.0, -16.58), (aw, atop - 2.80, 0.16))
-    b.gable((0.0, 7.80, -15.40), (9.60, 2.80), 3.40, m["slate"], ridge="z", ends=m["brick"], solid=True)
+        b.box((ax, (2.80 + atop) / 2.0, N - 2.20 + T / 2.0), (aw, atop - 2.80, 0.06), m["glass_amber"])
+        b.hit((ax, (2.80 + atop) / 2.0, N - 2.20 + T / 2.0), (aw, atop - 2.80, 0.16))
+    b.gable((0.0, 7.80, N - 1.10), (9.00, 2.20), 3.20, m["slate"], ridge="z", ends=m["brick"], solid=True)
 
     # --- 5. Steep Slate Gable Roof + Brick Gable Ends + Cross Finial ---
-    b.gable((0.0, EAVES, 0.0), (NW, NL), RISE, m["brick"], ridge="z", ends=m["brick"], solid=True)
-    ov_x, ov_z = 0.55, 0.50
+    b.gable((0.0, EAVES, MID_Z), (NW, NL), RISE, m["brick"], ridge="z", ends=m["brick"], solid=True)
+    ov_x, ov_z = 0.50, 0.45
     y_tip = EAVES - RISE * (ov_x / (NW / 2.0))
     for sgn in (-1, 1):
         x_tip = sgn * (NW / 2.0 + ov_x)
@@ -192,8 +191,8 @@ def build():
         tops = [EAVES + RISE + 0.22, y_tip + 0.22, y_tip + 0.22, EAVES + RISE + 0.22] if sgn == 1 else \
                [y_tip + 0.22, EAVES + RISE + 0.22, EAVES + RISE + 0.22, y_tip + 0.22]
         b.slab(pts, y_tip, EAVES + RISE + 0.22, m["slate"], solid=True, bottom_y=[t - 0.22 for t in tops], top_y=tops)
-    b.box((0.0, EAVES + RISE + 0.26, 0.0), (0.34, 0.18, NL + 2 * ov_z), m["slate_dark"])
-    # Limestone coping along front gable rakes + front rose/medallion & roof cross
+    b.box((0.0, EAVES + RISE + 0.26, MID_Z), (0.34, 0.18, NL + 2 * ov_z), m["slate_dark"])
+    # Limestone coping along front gable rakes + roof cross
     for sgn in (-1, 1):
         b.beam((sgn * (NW / 2.0 + 0.25), EAVES - 0.15, S + 0.12),
                (0.0, EAVES + RISE + 0.22, S + 0.12), 0.24, 0.28, m["limestone"])
@@ -201,8 +200,8 @@ def build():
     b.box((0.0, EAVES + RISE + 1.48, S + 0.10), (0.90, 0.14, 0.14), m["limestone"])
 
     # --- 6. Square SW Corner Tower + Tall Octagonal Spire to 45.0 m! ---
-    TCX, TCZ = -7.80, 13.20
-    TW = 5.80
+    TCX, TCZ = -7.20, 9.40
+    TW = 5.40
     # Lower brick shaft (0 .. 18.0 m) with corner buttresses & limestone belt courses
     b.box((TCX, 9.00, TCZ), (TW, 18.00, TW), m["brick"], solid=True)
     for dx in (-TW / 2.0, TW / 2.0):
@@ -243,36 +242,37 @@ def build():
     b.box((TCX, 43.80, TCZ), (0.14, 2.40, 0.14), m["brass"])
     b.box((TCX, 44.15, TCZ), (1.10, 0.14, 0.14), m["brass"])
 
-    # --- 7. Front Steps with Handrails (+Z) & 1:12 East Side Ramp to Side Door ---
-    # Front stone landing (z = +14.0..+15.6) + 4 steps (0.18 m rise each, 0.36 m deep)
-    b.box((FRONT_DOOR_X, FLOOR_Y / 2.0, S + 0.80), (3.60, FLOOR_Y, 1.60), m["stone_dark"], solid=True)
+    # --- 7. Front Steps with Handrails (+Z) & 1:12 East Side Ramp CLEAR of Buttresses ---
+    # Front stone landing (z = +10.40..+11.90) + 4 steps (0.18 m rise each, 0.36 m deep, nose at +13.34 <= +13.95)
+    b.box((FRONT_DOOR_X, FLOOR_Y / 2.0, S + 0.75), (3.60, FLOOR_Y, 1.50), m["stone_dark"], solid=True)
     for k in range(4):
         sy = FLOOR_Y - (k + 1) * 0.18
         if sy > 0.01:
-            b.box((FRONT_DOOR_X, sy / 2.0, S + 1.60 + (k + 0.5) * 0.36), (3.60, sy, 0.38), m["limestone"], solid=True)
-    # Iron handrails on both sides of front steps + center rail
+            b.box((FRONT_DOOR_X, sy / 2.0, S + 1.50 + (k + 0.5) * 0.36), (3.60, sy, 0.38), m["limestone"], solid=True)
     for hx in (FRONT_DOOR_X - 1.68, FRONT_DOOR_X + 1.68):
-        add_handrail(b, (hx, FLOOR_Y, S + 0.15), (hx, FLOOR_Y, S + 1.55), m["iron"])
-        add_handrail(b, (hx, FLOOR_Y, S + 1.55), (hx, 0.04, S + 3.04), m["iron"])
+        add_handrail(b, (hx, FLOOR_Y, S + 0.15), (hx, FLOOR_Y, S + 1.45), m["iron"])
+        add_handrail(b, (hx, FLOOR_Y, S + 1.45), (hx, 0.04, S + 2.92), m["iron"])
 
-    # East (+X) 1:12 concrete/stone ramp:
-    # Landing outside East side door (z = +9.0..+11.4, x = +8.0..+10.0, y = 0.72)
-    b.box((E + 1.00, FLOOR_Y / 2.0, 10.20), (2.00, FLOOR_Y, 2.40), m["concrete"], solid=True)
-    # Ramp run south-to-north along East wall: z = +0.36 (y = 0.0) rising to z = +9.00 (y = 0.72) -> exact 8.64 m = 1:12!
-    r_x0, r_x1 = E + 0.25, E + 1.85
-    r_z0, r_z1 = 0.36, 9.00
+    # East (+X) 1:12 concrete/stone ramp positioned cleanly OUTSIDE East buttresses (buttress max x = E + 0.83 = +8.33):
+    # Landing outside East side door (z = +6.20..+8.60, x = +7.50..+9.90, y = 0.72)
+    b.box((E + 1.20, FLOOR_Y / 2.0, 7.40), (2.40, FLOOR_Y, 2.40), m["concrete"], solid=True)
+    # Ramp run from z = -2.44 (y = 0.0) rising to z = +6.20 (y = 0.72) -> exact 8.64 m = 1:12!
+    r_x0, r_x1 = E + 0.95, E + 2.35   # +8.45..+9.85 (0.12 m clear outside every buttress!)
+    r_z0, r_z1 = -2.44, 6.20
     pts = [(r_x0, r_z0), (r_x1, r_z0), (r_x1, r_z1), (r_x0, r_z1)]
     b.slab(pts, -0.15, FLOOR_Y, m["concrete"], solid=True,
            bottom_y=[-0.15, -0.15, -0.15, -0.15],
            top_y=[0.02, 0.02, FLOOR_Y, FLOOR_Y])
-    # Handrails along outer ramp edge and landing edges (clear of open door at z=10.0!)
+    # Level bottom landing pad at foot of ramp (z = -3.94..-2.44)
+    b.box(((r_x0 + r_x1) / 2.0, -0.05, r_z0 - 0.75), (1.50, 0.14, 1.50), m["concrete"], solid=True)
+    # Dual iron handrails along both edges of ramp and landing (clear of buttresses and door!)
     add_handrail(b, (r_x1 - 0.08, 0.02, r_z0), (r_x1 - 0.08, FLOOR_Y, r_z1), m["iron"])
-    add_handrail(b, (E + 1.92, FLOOR_Y, 9.00), (E + 1.92, FLOOR_Y, 11.32), m["iron"])
-    add_handrail(b, (E + 0.08, FLOOR_Y, 11.32), (E + 1.92, FLOOR_Y, 11.32), m["iron"])
     add_handrail(b, (r_x0 + 0.08, 0.02, r_z0), (r_x0 + 0.08, FLOOR_Y, r_z1), m["iron"])
+    add_handrail(b, (E + 2.32, FLOOR_Y, 6.20), (E + 2.32, FLOOR_Y, 8.52), m["iron"])
+    add_handrail(b, (E + 0.08, FLOOR_Y, 8.52), (E + 2.32, FLOOR_Y, 8.52), m["iron"])
 
-    # --- 8. Blank Roadside Notice Board (`sign_panel`) by Front Walk ---
-    SB_X, SB_Z = 6.20, 15.80
+    # --- 8. Blank Roadside Notice Board (`sign_panel`) by Front Walk (inside z <= +13.95) ---
+    SB_X, SB_Z = 5.60, 12.60
     b.box((SB_X, 0.45, SB_Z), (2.10, 0.90, 0.42), m["brick"], solid=True)
     b.box((SB_X, 0.94, SB_Z), (2.22, 0.10, 0.48), m["limestone"])
     b.box((SB_X, 1.56, SB_Z), (1.96, 1.18, 0.20), m["limestone"], solid=True)
@@ -280,38 +280,38 @@ def build():
     b.box((SB_X, 2.22, SB_Z), (2.18, 0.14, 0.34), m["limestone"])
 
     # --- 9. Walkable Nave Interior: Pews, Chancel Platform, Altar, Pulpit & Wall Cross ---
-    # 10 rows of solid oak pews on both sides of wide 2.40 m central aisle (x = -1.20..+1.20 clear!)
-    for row in range(10):
-        pz = -7.60 + row * 1.85
-        for px in (-4.10, 4.10):
-            # Seat + backrest + end standards
-            b.box((px, FLOOR_Y + 0.45, pz), (4.60, 0.08, 0.48), m["pew"], solid=True)
-            b.box((px, FLOOR_Y + 0.86, pz + 0.22), (4.60, 0.48, 0.08), m["pew"], solid=True)
-            for ex in (-2.26, 2.26):
+    # 7 rows of solid oak pews on both sides of wide 2.40 m central aisle (x = -1.20..+1.20 clear!)
+    for row in range(7):
+        pz = -5.60 + row * 1.85
+        for px in (-3.85, 3.85):
+            b.box((px, FLOOR_Y + 0.45, pz), (4.20, 0.08, 0.48), m["pew"], solid=True)
+            b.box((px, FLOOR_Y + 0.86, pz + 0.22), (4.20, 0.48, 0.08), m["pew"], solid=True)
+            for ex in (-2.06, 2.06):
                 b.box((px + ex, FLOOR_Y + 0.56, pz + 0.04), (0.08, 1.12, 0.56), m["pew"])
-    # Raised 3-step chancel platform at North (-Z = -14.0..-9.8, rises 3 x 0.18 = 0.54 m to FLOOR_Y + 0.54)
+    # Raised 3-step chancel platform at North (-Z = -11.4..-7.6)
     CH_Y = FLOOR_Y + 0.54
-    b.box((0.0, FLOOR_Y + 0.27, -12.60), (NW - 2 * T, 0.54, 5.20), m["wood_floor"], solid=True)
+    b.box((0.0, FLOOR_Y + 0.27, -9.80), (NW - 2 * T, 0.54, 4.20), m["wood_floor"], solid=True)
     for k in range(2):
         sy = 0.18 * (2 - k)
-        b.box((0.0, FLOOR_Y + sy / 2.0, -9.80 + k * 0.36), (5.60, sy, 0.38), m["wood_floor"], solid=True)
+        b.box((0.0, FLOOR_Y + sy / 2.0, -7.50 + k * 0.36), (5.20, sy, 0.38), m["wood_floor"], solid=True)
     # Altar table, pulpit & tall brass sanctuary cross
-    b.box((0.0, CH_Y + 0.52, -14.60), (2.60, 1.04, 1.05), m["pew"], solid=True)
-    b.box((0.0, CH_Y + 1.06, -14.60), (2.74, 0.06, 1.16), m["plaster"])
-    b.box((-3.20, CH_Y + 0.62, -11.20), (1.10, 1.24, 1.10), m["pew"], solid=True)
-    b.box((0.0, CH_Y + 3.60, -16.10), (0.18, 3.20, 0.12), m["brass"])
-    b.box((0.0, CH_Y + 4.10, -16.10), (1.70, 0.18, 0.12), m["brass"])
-    # Exposed dark timber interior ceiling trusses high overhead (y = 8.6..15.2)
-    for tz in (-10.0, -5.0, 0.0, 5.0, 10.0):
+    b.box((0.0, CH_Y + 0.52, N - 0.60), (2.50, 1.04, 1.00), m["pew"], solid=True)
+    b.box((0.0, CH_Y + 1.06, N - 0.60), (2.64, 0.06, 1.10), m["plaster"])
+    b.box((-3.00, CH_Y + 0.62, -8.80), (1.10, 1.24, 1.10), m["pew"], solid=True)
+    b.box((0.0, CH_Y + 3.60, N - 1.65), (0.18, 3.20, 0.12), m["brass"])
+    b.box((0.0, CH_Y + 4.10, N - 1.65), (1.70, 0.18, 0.12), m["brass"])
+    # Exposed dark timber interior ceiling trusses high overhead
+    for tz in (-8.2, -3.6, 1.0, 5.6):
         b.box((0.0, EAVES - 0.15, tz), (NW - 2 * T, 0.30, 0.28), m["pew"])
 
     notes = (
-        "Oxgate Downtown Church: 1890s Brick Gothic Revival (`oxgate_church_brick`, ~22 x 34 m "
-        "footprint, SW corner spire to 45.0 m, front +Z). Steep slate roof, stepped buttresses, "
-        "stained-glass lancet windows, blank front notice board (`sign_panel`), walkable oak-and-"
-        "carpet nave with 20 pews and 3-step chancel. Accessible via front stone steps (4 x 0.18 m) "
-        "with iron handrails at (+1.40, 0.72, +14.00, 2.40 x 3.00 m open door) AND an East 1:12 "
-        "ramp (8.64 m run, iron handrails) to an open East side door (+8.00, 0.72, +10.00, 1.60 x 2.45 m). "
+        "Oxgate Downtown Church: 1890s Brick Gothic Revival (`oxgate_church_brick`, fits downtown "
+        "church site <= 22 x 27.9 m, SW corner spire to 45.0 m, front +Z). Steep slate roof, "
+        "grounded stepped buttresses, stained-glass lancet windows, blank front notice board "
+        "(`sign_panel`), walkable oak-and-carpet nave with 14 pews and 3-step chancel. Accessible "
+        "via front stone steps (4 x 0.18 m) with iron handrails at (+1.40, 0.72, +10.40, 2.40 x "
+        "3.00 m open door) AND an East 1:12 ramp (8.64 m run, dual iron handrails, clear outside "
+        "all buttresses) to an open East side door (+7.50, 0.72, +7.40, 1.60 x 2.45 m). "
         "Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_church_brick", [b.seen, b.solid], notes=notes)
