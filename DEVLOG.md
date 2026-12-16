@@ -71276,6 +71276,27 @@ walaby, shown Windows 395's block: "Yes, the rest". The rest goes in three batch
 - The frame time, with 68 yards now (at most 474 triangles each).
 - The other 16 blocks: two more batches.
 
+## Windows 397 (2026-12-16 18:15): back yards on eight more flats blocks, Ash Street to Soda Street, 16 of 24 (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+The second of three batches (walaby: "Yes, the rest").
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: `YARDS_UPTO` from 8 to 16. Both Ash Street blocks, both Cullet Street blocks, Bottle Street's west block, both Bottom Road blocks and Soda Street's east block have yards under the same rules as Windows 395: 7, 7, 9, 6, 10, 9, 10 and 7. The first eight blocks are byte for byte as they were. No file of the Mac's.
+
+**Verified**
+
+- The generator's check: all 24 blocks pass (nothing overlapping, nothing in an alley, every house to its street), exit 0.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- A picture (`pictures/windows397/`), looked at: the flats from 170 m up and south of Bottom Road, the pools and gardens behind the houses on both sides of it, the grocery and the bandstand park as they were.
+
+**Not verified**
+
+- The frame time, with 133 yards now.
+- The last five house blocks: one more batch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.

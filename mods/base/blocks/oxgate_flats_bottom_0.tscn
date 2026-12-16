@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b.glb" id="kit_backyard_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage.glb" id="kit_gable_cottage"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garage.glb" id="kit_garage"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed.glb" id="kit_shed"]
@@ -27,6 +30,10 @@ metadata/pad = "house_n1"
 metadata/height = 8.6
 metadata/walk_in = true
 
+[node name="YardN1" parent="Buildings" instance=ExtResource("kit_backyard_c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.12, 0, -15.6)
+metadata/pad = false
+
 [node name="HouseN2" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.38, 0, -25.85)
 metadata/pad = "house_n2"
@@ -38,6 +45,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.77, 0, -6.45)
 metadata/pad = "back_n2"
 metadata/height = 3.7
 
+[node name="YardN2" parent="Buildings" instance=ExtResource("kit_backyard_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.38, 0, -13.7)
+metadata/pad = false
+
 [node name="HouseN3" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.62, 0, -25.85)
 metadata/pad = "house_n3"
@@ -48,6 +59,10 @@ metadata/walk_in = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.03, 0, -6.45)
 metadata/pad = "back_n3"
 metadata/height = 3.7
+
+[node name="YardN3" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.62, 0, -13.7)
+metadata/pad = false
 
 [node name="HouseN4" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.88, 0, -25.85)
@@ -66,6 +81,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.47, 0, -6.45)
 metadata/pad = "back_n5"
 metadata/height = 3.7
 
+[node name="YardN5" parent="Buildings" instance=ExtResource("kit_backyard_c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.88, 0, -15.6)
+metadata/pad = false
+
 [node name="HouseN6" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.62, 0, -25.85)
 metadata/pad = "house_n6"
@@ -77,11 +96,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.23, 0, -6.45)
 metadata/pad = "back_n6"
 metadata/height = 3.7
 
+[node name="YardN6" parent="Buildings" instance=ExtResource("kit_backyard_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.62, 0, -13.7)
+metadata/pad = false
+
 [node name="HouseN7" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.38, 0, -25.85)
 metadata/pad = "house_n7"
 metadata/height = 6.7
 metadata/walk_in = true
+
+[node name="YardN7" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.38, 0, -13.7)
+metadata/pad = false
 
 [node name="HouseS1" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.12, 0, 25.85)
@@ -111,6 +138,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.03, 0, 6.45)
 metadata/pad = "back_s3"
 metadata/height = 3.7
 
+[node name="YardS3" parent="Buildings" instance=ExtResource("kit_backyard_b")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.62, 0, 13.7)
+metadata/pad = false
+
 [node name="HouseS4" parent="Buildings" instance=ExtResource("kit_gable_cottage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88, 0, 26.3)
 metadata/pad = "house_s4"
@@ -121,6 +152,10 @@ metadata/walk_in = true
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.27, 0, 6.45)
 metadata/pad = "back_s4"
 metadata/height = 3.7
+
+[node name="YardS4" parent="Buildings" instance=ExtResource("kit_backyard_c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.88, 0, 15.6)
+metadata/pad = false
 
 [node name="HouseS5" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.88, 0, 25.85)
@@ -138,6 +173,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.62, 0, 25.85)
 metadata/pad = "house_s6"
 metadata/height = 6.7
 metadata/walk_in = true
+
+[node name="YardS6" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.62, 0, 13.7)
+metadata/pad = false
 
 [node name="HouseS7" parent="Buildings" instance=ExtResource("kit_shotgun_house")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.38, 0, 25.85)
