@@ -1,9 +1,8 @@
 extends Node3D
 ## A05, item 563. Country south-west, west face of the region. The 96 squares
-## end at X -10050. Everything farther west is scenery, with no ground or trunk
-## colliders. The road opening is reserved whether or not the barricades exist.
+## end at X -10050. EdgeForest owns the adjoining stands and all distant scenery.
+## The road opening is reserved whether or not the barricades exist.
 
-const Batch := preload("res://core/batch.gd")
 const SITE := Rect2(-10050, -50, 600, 1600)
 const TREES := {"models": [
 	{"model": "models/tree_oak.glb", "width": 1.12, "leaves": ["#456a38", "#476535", "#375a31", "#5b7539", "#365e3b"]},
@@ -16,8 +15,6 @@ var queue: Array[Vector2i] = []
 var edges: Array[PackedVector2Array] = []
 var rng := RandomNumberGenerator.new()
 var planted := 0
-var backdrop := 0
-var band := 0
 var ready_to_view := false
 var hill := FastNoiseLite.new()
 
@@ -51,10 +48,6 @@ func _physics_process(_delta: float) -> void:
 		_grove(queue.pop_back())
 		if Time.get_ticks_usec() - start >= 3000:
 			return
-	if band < 16:
-		_scenery(band)
-		band += 1
-		return
 	ready_to_view = true
 	set_physics_process(false)
 
@@ -109,89 +102,3 @@ func _grove(k: Vector2i) -> void:
 		add_child(root)
 		city._plant_trees(k, root, trees, TREES)
 		planted += trees.size()
-
-
-# Widen outside the playable edge to cover the diagonal view from the stack.
-# Each strip has the same number of samples, including its two shared seams.
-func _spread(d: float) -> float:
-	return 1.0 + d / (355.0 + 0.20 * d)
-
-
-func _ridge(d: float, z: float) -> float:
-	var blend := smoothstep(0, 200, d)
-	var h: float = 19.0 if d >= 200 else city.height(SITE.position.x + 0.1, clampf(z, -49.9, 1549.9))
-	var rise := blend * 30 + smoothstep(0, 1650, d) * 120
-	var slope := lerpf(h, 19.0, blend) + rise * (0.9 + hill.get_noise_2d(d, z) * 1.35)
-	# Roll the two distant ends down into the haze.
-	var side := absf(z - 750) / (800 * _spread(d)) + hill.get_noise_2d(z, d) * 0.06
-	return lerpf(slope, -24, smoothstep(0.58, 0.98, side) * blend)
-
-
-# Near the deck, individual trees continue over the boundary. Beyond them
-# raise a single faceted canopy through the crowns instead of scaling up trunks.
-func _scenery(index: int) -> void:
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var kinds: Array = city.tree_kinds(Vector2i(-100, index), TREES)
-	var batches := [[], [], []]
-	var colors := [[], [], []]
-	var shade := Color("253e27").srgb_to_linear()
-	var sun := Color("4f703d").srgb_to_linear()
-	rng.seed = 97000 + index
-	var d := 0.0
-	var row := PackedVector3Array()
-	var tints := PackedColorArray()
-	const N := 12
-	while d < 2650:
-		var step := 8.0 + d * 0.023
-		var prev := row
-		var prev_tints := tints
-		row = PackedVector3Array()
-		tints = PackedColorArray()
-		var canopy := smoothstep(170, 395, d)
-		for j in N + 1:
-			var along := (index - 8) * 100.0 + j * 100.0 / N
-			var z := 750 + along * _spread(d)
-			var leaf := hill.get_noise_2d(d * 40, z * 40)
-			var y := _ridge(d, z) - 0.6 + canopy * (14 + leaf * 7)
-			row.append(Vector3(SITE.position.x - d, y, z))
-			tints.append(shade.lerp(sun, canopy * (0.52 + leaf * 0.4)))
-			if j == 0 or prev.is_empty():
-				continue
-			# Clockwise when seen from above.
-			for a in [j - 1, j, -j, -j, j, -j - 1]:
-				# Positive indices use the previous row, negative ones the current row.
-				s.set_color(prev_tints[a] if a >= 0 else tints[-a - 1])
-				s.add_vertex(prev[a] if a >= 0 else row[-a - 1])
-			if canopy >= 1.0:
-				continue
-			var reach := d - step * rng.randf_range(0.05, 0.95)
-			var tz := 750 + (along - 100.0 / N * rng.randf()) * _spread(reach)
-			var foot := Vector3(SITE.position.x - reach, _ridge(reach, tz) - 1.4, tz)
-			var m := rng.randi_range(0, 2)
-			var model: ArrayMesh = city.flat_model(kinds[m].path, city.TREE_FLAT)
-			if model == null:
-				continue
-			var height := rng.randf_range(13.0, 23.0) - canopy * 8
-			var wide: float = maxf(step * 1.4, height) * kinds[m].width
-			var scale_by := Vector3(wide, height, wide) / model.get_aabb().end.y
-			batches[m].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(scale_by), foot))
-			colors[m].append(city.tree_tint(kinds, m + 4 * rng.randi_range(0, 7)).darkened(0.1))
-			backdrop += 1
-		d += step
-	s.generate_normals()
-	var bank := MeshInstance3D.new()
-	bank.mesh = s.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	bank.material_override = mat
-	bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(bank)
-	for i in batches.size():
-		if batches[i].is_empty():
-			continue
-		var crowns := Batch.many(city.flat_model(kinds[i].path, city.TREE_FLAT), batches[i], colors[i])
-		crowns.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(crowns)

@@ -71360,6 +71360,18 @@ walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says
 - A drive past each sign at speed, to see whether 20 m back from the highway reads.
 - The field gate's moving part (`gate`): the game does not swing it.
 
+## Main chat (2026-12-16 18:38) — Forest around the full region (566–569)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** At walaby’s request finished [A05](staging/chatgpt/forest_edge/README.md) on Studio. All four sides of the 81.6 km boundary now share one forest. Near players the trees stand on the ground with solid trunks. Beyond playable land the shared oak and pine models follow rolling ground cut by three river channels. The 563 west planting stays in place. Its distant scenery now joins the rest. No change to roads, the map, arrivals or the perimeter rule.
+
+**Checked.** The plan and Godot load passed (311 fixed, 77 roaming). The regional check examined all 812 edge squares. Only the upper Wend and Sedge inlets take up entire squares. Ten stops passed, the city unloaded the forest and the same 5,598 southwest trunks returned with the rule off. Saved 13 local views with the checked-in cameras. The west drive and walk passed before and after unloading, with 8,464 trunks, both vehicles turning without damage and the bus yielding. The host and guest matched all 1,152 junction records, eight verdicts passed. The standalone run has no guest to compare. The junction stubs still log missing districts in core/ways.gd.
+
+**Open.** Quick section checks passed for east_west, SW, NW and NE. SE flagged Walaby’s paving at [8,52] and [10,56] (B1). Reproduced both 3.8 m reports from 6ea15ad5 before the forest. Applied the section checks to the shared junction run. R3 passed in all five. R2 flags existing roundabout cases in SW (1), NW (3), NE (2) and SE (2). Map, way widths, junction code, register and checks are unchanged from that revision. The independent sweep and walaby’s play verdict remain open.
+
+**Next.** Removed only the Studio forest claim. Added the outstanding bus door controls from Iteration 715 as Mac item 570 after 537.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.

@@ -31,6 +31,11 @@ func run(m: Node, play: bool) -> void:
 	for rule in ["base:pedestrians", "base:traffic"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:perimeter", true)
+	if "--whole-forest" in OS.get_cmdline_user_args():
+		var tour: Node = load("res://tools/forest_edge.gd").new()
+		add_child(tour)
+		await tour.run(main, me, per)
+		return
 	await _place(_point(150, 8))
 	_check(is_instance_valid(per.approach), "west approach present")
 	if failures == 0:
@@ -101,8 +106,14 @@ func _wood() -> int:
 	signatures.sort()
 	_check(count > 4000 and count == wood.planted and rows.size() == 16 and clear,
 		"563 forest, %d trunks across %d west rows, roads and walk clear" % [count, rows.size()])
-	_check(wood.backdrop > 3000 and wood.find_children("*", "CollisionShape3D", true, false).size() == count,
-		"%d distant trees, scenery has no collision" % wood.backdrop)
+	var beyond := 0
+	for tile in per.belt.live:
+		var node: Node = per.belt.live[tile]
+		if is_instance_valid(node) and tile.x < 0:
+			if not node.find_children("*", "CollisionShape3D", true, false).is_empty():
+				_check(false, "collision outside west edge")
+			beyond += 1
+	_check(beyond > 0, "%d tiles of distant west trees" % beyond)
 	return hash(signatures)
 
 

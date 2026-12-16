@@ -1,0 +1,15 @@
+[
+  {"name":"west","from":[-9389,172,777],"at":[-9696,24,558],"abs_from":true,"abs_at":true,"hour":15,"settle":5},
+  {"name":"southwest","from":[-9090,330,9390],"at":[-9975,60,10280],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"outlet","from":[-1830,211,9620],"at":[-2000,4,10300],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"northwest","from":[-9100,310,-9460],"at":[-9912,65,-10250],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"wend","from":[-9160,213,-8520],"at":[-9900,10,-9135],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"north","from":[693,107,-9760],"at":[719,16,-10305],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"arrivals","from":[720,2.1,-10150],"at":[725,2.1,-10320],"hour":15,"settle":4},
+  {"name":"northeast","from":[9010,316,-9450],"at":[9850,52,-10320],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"sedge","from":[9125,195,-3100],"at":[9882,6,-3384],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"east","from":[9200,138,-382],"at":[9810,10,-388],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"southeast","from":[9140,305,9510],"at":[9905,38,10340],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"south","from":[256,155,9448],"at":[395,14,10213],"abs_from":true,"abs_at":true,"hour":15,"settle":6},
+  {"name":"west_return","from":[-9789,51,519],"at":[-9860,0,559],"hour":15,"settle":6}
+]

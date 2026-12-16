@@ -68,6 +68,36 @@ def reach(t, side):
 def inside(x,z):
     return max(left+reach(z,0)-x,top+reach(x,1)-z,x-right+reach(z,2),z-bottom+reach(x,3))
 
+def perimeter():
+    """Exact candidate squares for the four jobs, before individual tree clearances."""
+    boxes = {sec['name']: sec['squares'][0] for sec in sections['sections']
+             if sec['name'] in ('country_south_west', 'country_north_west',
+                                'country_north_east', 'country_south_east')}
+    taken = set()
+    listed = {tuple(cell['at']) for cell in region['cells']}
+    plots = [box for rule in region['country']['scatter']
+             for area in rule.get('fields_within',[]) for box in area['squares']]
+    profiles = [[reach(start + t*25, side) for t in range(1+(stop-start)//25)]
+                for side, (start,stop) in enumerate([(top,bottom),(left,right)]*2)]
+    def depth(x,z):
+        # A sample at a 100 m centre falls exactly on the runtime 25 m profile.
+        i, j = (100*x-left)//25, (100*z-top)//25
+        return max(left+profiles[0][j]-100*x, top+profiles[1][i]-100*z,
+                   100*x-right+profiles[2][j], 100*z-bottom+profiles[3][i])
+    assert len(boxes) == 4
+    for name,(a,b,c,d) in boxes.items():
+        cells = {(x,z) for z in range(b,d+1) for x in range(a,c+1)
+                 if (x,z) not in squares and depth(x,z) >= -340 and
+                 not any(l <= x <= r and u <= z <= v for l,u,r,v in plots)}
+        assert not (cells & taken)
+        taken.update(cells)
+        print(name, len(cells), 'candidates,', len(cells & listed), 'listed squares reserved')
+    edge = {(x,z) for x in range(-100,100) for z in range(-104,104)
+            if x in (-100,99) or z in (-104,103)}
+    assert edge <= taken | squares
+    assert not taken & squares
+    print('A05 RING PASS. All 812 edge squares assigned once.')
+
 def sheet():
     out=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 850" width="1280" height="850" role="img">',
          '<title>Forest around The Cutting, looking west</title>',
@@ -211,5 +241,6 @@ def overview():
 
 if __name__ == '__main__':
     check()
+    perimeter()
     sheet()
     overview()

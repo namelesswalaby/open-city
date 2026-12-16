@@ -16,7 +16,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
-- **563. Forest at the west stack** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck and south along the country road. Judge the depth and the skyline before extending either end.
+- **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
 
 - **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
 
@@ -57,7 +57,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Studio · items 566–569 · Codex here by walaby’s request, finish [A05](staging/chatgpt/forest_edge/README.md) forest in order SW, NW, NE, SE, open country only. Perimeter trees and checks, no roads or rule changes · since 2026-12-16 18:11
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
@@ -66,6 +65,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 537. [sonnet medium] (alongside) (red) **`ahead`, one slow loading step** — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Identify one step over budget and separate disk time, work on a square and queue delays. Prove the smallest correction with the original timing limit, load and ahead checks. No global budget changes.
 
+570. [sonnet medium] (red) **`buscrowd`, verify the shove at the door** — Mac. Finish the controls left by Iteration 715. With `--bus-stops=1 --bus-crowd=6`, reproduce the intended failures for `--bus-break=board`, `reboard` and `crowd` separately, then two clean ordinary runs. Keep the thresholds. Record attempts for the intermittent crowd control and the “on foot at” line if the throw returns.
 
 **Both slots.** Before each job check the newest sweep, later DEVLOG fixes, live claims and files in hand. Close an already resolved item with the evidence. A claim marked left is a handoff. Keep jobs marked alone isolated. Work one cause at a time, retain the negative controls and log any remaining red. No new features. If a slot runs low, its landing session adds the next eligible unclaimed failure for that slot, core first. Slot 2 takes items marked `(alongside)` with a diagnosis in `staging/chatgpt/`. Leave the names listed for overnight work in `staging/claude_ag/PACK.md` to that terminal while it works through them.
 

@@ -32,7 +32,9 @@ extends Node
 const RULE := "base:perimeter"
 const WestCut := preload("res://mods/base/ways/west_cut.gd")
 const WestForest := preload("res://mods/base/ways/west_forest.gd")
+const EdgeForest := preload("res://mods/base/ways/edge_forest.gd")
 
+var belt: EdgeForest
 var west: Dictionary = {}
 var approach: WestCut
 var forest: WestForest
@@ -95,6 +97,7 @@ func _physics_process(delta: float) -> void:
 	# The wood belongs to the region, including when the road is open in sandbox.
 	if not west.is_empty():
 		_stream_wood(main)
+		belt.follow(main.players)
 	if not west.is_empty() and west.diverted != enabled:
 		west.diverted = enabled
 		for segment in west.detour:
@@ -174,6 +177,9 @@ func _clear_west() -> void:
 ## The map's edge, and each shut road's place on it.
 func _find_sites(main: Node) -> void:
 	_clear_west()
+	if is_instance_valid(belt):
+		belt.queue_free()
+		belt = null
 	if is_instance_valid(forest):
 		forest.queue_free()
 		forest = null
@@ -225,6 +231,9 @@ func _find_sites(main: Node) -> void:
 				west = sites.back()
 				west.wide = 31.0
 	if not west.is_empty():
+		belt = EdgeForest.new()
+		main.world.add_child(belt)
+		belt.begin(main.city)
 		west.detour = WestCut.detour(main.city.ways.list, cut)
 		west.diverted = false
 
