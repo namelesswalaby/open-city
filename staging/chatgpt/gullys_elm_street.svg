@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1480" height="880" viewBox="0 0 1480 880">
+<title>Gully’s Burgers &amp; Fries • Elm Street Center, Oxgate</title>
+<desc>Location plan for square minus 64, 78. Preserve the existing drive-in. Dress the west fascia and the menu behind the counter. North is up.</desc>
+<defs>
+ <g id="booth" stroke="#315951" stroke-width="1.5">
+  <rect x="-8.4" y="-12" width="16.8" height="24" rx="2" fill="#ffdfab"/>
+  <rect x="-18" y="-11.6" width="8" height="23.2" rx="2" fill="#86a999"/>
+  <rect x="10" y="-11.6" width="8" height="23.2" rx="2" fill="#86a999"/>
+ </g>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif" fill="#193936">
+ <rect width="1480" height="880" fill="#f8f5eb"/>
+ <path d="M0 0H1480V10H0Z" fill="#bd2826"/>
+ <g font-size="17" font-weight="bold" letter-spacing="2">
+  <text x="54" y="59" fill="#a72c25">OPEN CITY   /   OXGATE</text>
+  <text x="1427" y="59" text-anchor="end">ELM STREET CENTER     /     01</text>
+ </g>
+ <text x="51" y="124" font-weight="bold" font-size="56" letter-spacing="-1">Gully’s Burgers &amp; Fries</text>
+ <text x="1427" y="120" font-size="22" text-anchor="end">East of the highway · Opposite the car dealer</text>
+ <path d="M53 157H1427 M687 186V746 M53 771H1427" stroke="#9fad9e" stroke-width="1.7"/>
+ <g font-weight="bold" font-size="19" letter-spacing="1">
+  <text x="54" y="207">01    EXISTING CAFÉ</text>
+  <text x="730" y="207">02    HIGHWAY FRONT</text>
+  <text x="730" y="495">03    ABOVE THE COUNTER</text>
+ </g>
+ <g font-size="18">
+  <text x="54" y="241">Square [−64, 78]  ·  20 × 12 m  ·  North up</text>
+  <text x="730" y="241">Fit the existing 9.20 × 0.85 m sign face. Center height 3.98 m.</text>
+  <text x="730" y="529">Fit the existing 6.40 × 0.86 m menu. Center height 2.48 m.</text>
+ </g>
+ <!-- World coordinates at 20 px/m. Building origin (−6415.8, 7788) maps to (352, 428). -->
+ <g stroke="#173532" stroke-width="2.4" fill="none">
+  <path d="M612 257V203l-6 10m6-10 6 10"/><rect x="172" y="308" width="380" height="240" stroke="none" fill="#fffdf8"/>
+  <path d="M172 308H552V500.5M552 523.5V548H172V446M172 410V308"/>
+ </g>
+ <text x="612" y="195" text-anchor="middle" font-size="15" font-weight="bold">N</text>
+ <path d="M152 308H172V548H152Z" fill="#dddfce"/>
+ <path d="M152 336V520" stroke="#bd2826" stroke-width="7"/>
+ <rect x="400" y="294" width="124" height="14" fill="#cedbd2"/>
+ <path d="M419 308H457M490 308H518" stroke="#007a70" stroke-width="6"/>
+ <text x="463" y="282" text-anchor="middle" font-size="16">Pickup  /  Pay</text>
+ <use xlink:href="#booth" x="216" y="339"/><use xlink:href="#booth" x="268" y="339"/><use xlink:href="#booth" x="320" y="339"/>
+ <use xlink:href="#booth" x="216" y="517"/><use xlink:href="#booth" x="268" y="517"/><use xlink:href="#booth" x="320" y="517"/>
+ <rect x="396.8" y="350.4" width="20.4" height="151.2" fill="#184843" rx="2"/>
+ <rect x="442.6" y="362" width="3" height="128" fill="#bd2826"/>
+ <text transform="translate(412 426) rotate(-90)" font-size="14" letter-spacing="1.8" font-weight="bold" fill="#fffdf8" text-anchor="middle">COUNTER</text>
+ <text transform="translate(466 426) rotate(-90)" font-size="15" text-anchor="middle">Menu</text>
+ <text transform="translate(135 363) rotate(-90)" fill="#a72c25" font-size="13" font-weight="bold" text-anchor="middle">FRONT SIGN</text>
+ <text x="273" y="395" text-anchor="middle" font-size="16">1.80 m entrance</text>
+ <text x="273" y="476" text-anchor="middle" font-size="16">Clear central aisle</text>
+ <path d="M65 420H358Q380 420 380 428T358 436H65" fill="none" stroke="#00786a" stroke-width="3.5"/>
+ <path d="M260 413l14 7-14 7ZM78 429l-14 7 14 7Z" fill="#00786a"/>
+ <path d="M560 512H597V547" fill="none" stroke="#53675d" stroke-width="1.5"/>
+ <text x="595" y="570" text-anchor="middle" font-size="16">Staff door</text>
+ <g font-weight="bold" font-size="15" fill="#00786a"><text x="55" y="400">IN</text><text x="55" y="463">OUT</text></g>
+ <path d="M153 583V591H253V583M173 584V591" stroke="#193936" stroke-width="2.5" fill="none"/>
+ <g font-size="15" text-anchor="middle"><text x="153" y="612">0</text><text x="173" y="612">1</text><text x="253" y="612">5 m</text></g>
+ <g font-size="18">
+  <text x="54" y="661" font-weight="bold">Walk from the west door to the counter and back.</text>
+  <text x="54" y="693">Keep the six tables, north windows and staff door clear.</text>
+  <text x="54" y="725">The existing parking, planted verge and pylon stay in place.</text>
+ </g>
+ <!-- Both sign faces shown at 75 px/m. The bird is a schematic front view. -->
+ <g transform="translate(732 286)">
+  <rect width="690" height="63.75" rx="3" fill="#bd2826"/>
+  <path d="M0 2H690M0 61.75H690" fill="none" stroke="#ffbd33" stroke-width="3"/>
+  <g transform="translate(56 3)">
+   <path d="M-7 48V55h-7m21-7v7h7" stroke="#ff9224" stroke-width="4" fill="none"/>
+   <ellipse cy="36" rx="16" ry="15" fill="#e3dfd6"/>
+   <path d="M-9 25Q-26 25-19 46L-10 42M9 25Q26 25 19 46L10 42" fill="#a0acb8"/>
+   <circle cy="15" r="13" fill="#fff3d8"/>
+   <circle cx="-8" cy="13" r="2.4"/><circle cx="8" cy="13" r="2.4"/>
+   <path d="M-7 17Q0 9 7 17L0 25Z" fill="#ff7011"/>
+   <path d="M-15 23Q-3 19 15 18" fill="none" stroke="#ffbd33" stroke-width="3.6"/>
+  </g>
+  <text x="115" y="48" font-size="47" font-weight="bold" fill="#fff3d8" letter-spacing="-1">GULLY’S</text>
+  <text x="357" y="43" font-size="32" fill="#ffda61" font-weight="bold">BURGERS &amp; FRIES</text>
+ </g>
+ <text x="731" y="394" font-size="18">Gully holds a fry beside the cream lettering and gold trim.</text>
+ <text x="731" y="423" font-size="18">Keep the sign facing west toward the car dealer.</text>
+ <g transform="translate(732 562)" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff3d8">
+  <rect width="480" height="64.5" rx="2" fill="#152632"/>
+  <rect x="3" y="3" width="156" height="58.5" fill="#ac2d21"/>
+  <rect x="162" y="3" width="156" height="58.5" fill="#024950"/>
+  <rect x="321" y="3" width="156" height="58.5" fill="#b42719"/>
+  <text x="81" y="28">01   DOUBLE</text><text x="240" y="28">02   FRIES</text><text x="399" y="28">03   THE BAG</text>
+  <g fill="#ffd25a"><text x="81" y="51">$4.99</text><text x="240" y="51">$1.99</text><text x="399" y="51">$39.99</text></g>
+ </g>
+ <text x="731" y="681" font-size="18">Match the three panels from the film. Check legibility at the counter.</text>
+ <text x="731" y="713" font-size="18">The prices are part of the artwork. Existing shop behavior stays intact.</text>
+ <g font-size="17" font-weight="bold">
+  <text x="54" y="821">OXGATE STRIP 3E    /    X  −6415.8     Z  7788.0</text>
+  <text x="1427" y="821" text-anchor="end" fill="#a72c25">PLACEMENT STUDY    ·    15 DEC 2026</text>
+ </g>
+</g>
+</svg>

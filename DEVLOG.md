@@ -70671,7 +70671,19 @@ Item 553, point 1, the third side (walaby: "Yes, south side"). The design is Gem
 
 **Next.** Leave placement to the Oxgate builder.
 
+## Main chat (2026-12-15 19:50) — Gully’s at Elm Street Center, Oxgate (555)
+
+*Written by ChatGPT in Codex.*
+
+**Decision.** Gully’s belongs in the existing café east of the highway opposite the car dealer. Queued item 555 for Claude on the PC with a [scaled placement drawing](staging/chatgpt/gullys_elm_street.svg). This entry records the decision and plan. The in-game signs remain to be built and tested.
+
+**Checked.** At 80b4d285, region square [-64, 78] loads `oxgate_strip_3e`. Its walk-in `OutFastFood` faces west at x −6415.8, z 7788. The front face measures 9.20 × 0.85 m and the menu 6.40 × 0.86 m. The north service windows, west entrance and rear staff door stay clear. Other sites reuse the same model.
+
+**Handoff.** Target the east side of row 7750 in `write_center` and preserve the generated scene on the next run. Recheck the section register before testing. At this revision the town outline includes the square but `square_owner` gives it to `country_south_west`. Check that section and the strip. Walk west door to counter and back after a reload. Photograph the sign from the highway and the menu from the counter. Compare the unbranded café on University Plaza’s west lot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-15 · Item 555. On making Gully’s Burgers & Fries at Elm Street Center in Oxgate permanent, walaby said “yeah it needs to be a permanent location.”
+
 - 2026-12-15, walaby on the next Gemini assignment, “can we get gemini some new instructions” and “go ahead and push it buddy so gemini can pull and carry on”
 
 - 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
