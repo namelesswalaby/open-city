@@ -171,7 +171,7 @@ def build():
         "exact 7.50 x 30.00 m, parapet 9.15 m, blank flat side party walls strictly +/-3.75 m, street "
         "+Z). 1890s brick upper front clad in ribbed aluminum slipcover panels with a missing upper-right "
         "panel exposing the old brick and one arched Victorian window; 1960s tilted-glass angled ground "
-        "storefront with open walk-in door (-1.65, 0.08, +13.65, 1.30 x 2.30 m) under a flat metal "
+        "storefront with open walk-in door (-1.65, 0.08, +13.65, measured 1.27 x 2.31 m clear) under a flat metal "
         "canopy & blank `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00). Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_shopfront_narrow_c", [b.seen, b.solid], notes=notes)
