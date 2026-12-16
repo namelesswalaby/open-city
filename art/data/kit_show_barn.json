@@ -1,11 +1,11 @@
 {
   "model": "kit_show_barn",
   "file": "mods/base/models/kit_show_barn.glb",
-  "bytes": 160656,
+  "bytes": 287688,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.14,
-  "triangles": 2832,
+  "build_seconds": 0.09,
+  "triangles": 5184,
   "size_m": [
     21.2,
     61.2,
@@ -35,7 +35,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2472,
+      "triangles": 4080,
       "roles": [
         "concrete",
         "concrete_wet",
@@ -45,8 +45,8 @@
         "roof_trim",
         "sign_panel",
         "wood_bed",
-        "gate_red",
-        "steel_galv"
+        "steel_galv",
+        "gate_red"
       ]
     },
     {
@@ -58,7 +58,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 360,
+      "triangles": 1104,
       "roles": [
         "roof"
       ]

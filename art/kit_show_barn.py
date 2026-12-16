@@ -80,25 +80,36 @@ def build():
 
     # --- 3. Rows of Steel Livestock Pens & Gates Down BOTH Sides (z = -20..+28, leaving 6.0 m central aisle!) ---
     # West pens: x = -9.4..-3.0 (6.4 m deep); East pens: x = +3.0..+9.4 (6.4 m deep) -> 6.0 m clear show aisle!
-    # 10 pens per side (4.8 m each from z = -20.0 to z = +28.0)
+    # 10 pens per side (4.8 m each from z = -20.0 to z = +28.0); thin rail colliders + open 1.40 m gate into EVERY pen!
     for sgn in (-1, 1):
         x_in = sgn * 3.00
         x_out = sgn * 9.40
         x_mid = (x_in + x_out) / 2.0
         # Straw/shavings bedding strips inside pens
         b.box((x_mid, 0.10, 4.0), (6.00, 0.06, 47.4), m["wood_bed"])
-        # Continuous longitudinal steel pen rails along inner aisle (x = ±3.0) & outer edge (x = ±9.4)
+        # Continuous outer perimeter pen rail (x = ±9.4) with its own thin collider
         for ry in (0.45, 0.85, 1.25):
-            b.box((x_in, ry, 4.0), (0.06, 0.06, 48.0), m["gate_red"])
             b.box((x_out, ry, 4.0), (0.06, 0.06, 48.0), m["steel_galv"])
-        # Pen divider gates & vertical posts every 4.8 m (solid box per pen bank!)
+        b.hit((x_out, 0.68, 4.0), (0.12, 1.36, 48.0))
+        # Pen divider rails & vertical posts every 4.8 m, each with its own thin collider
         for k in range(11):
             pz = -20.0 + k * 4.80
             b.box((x_in, 0.68, pz), (0.09, 1.36, 0.09), m["steel"])
             b.box((x_out, 0.68, pz), (0.09, 1.36, 0.09), m["steel"])
             for ry in (0.45, 0.85, 1.25):
                 b.box((x_mid, ry, pz), (6.40, 0.06, 0.06), m["steel_galv"])
-        b.hit((x_mid, 0.68, 4.0), (6.40, 1.36, 48.0))
+            b.hit((x_mid, 0.68, pz), (6.40, 1.36, 0.12))
+        # Inner aisle pen fronts: 3.40 m fixed red rail + 1.40 m OPEN pen gate swung into pen so EVERY pen is walkable!
+        for k in range(10):
+            z0 = -20.0 + k * 4.80
+            z_gate_post = z0 + 3.40
+            b.box((x_in, 0.68, z_gate_post), (0.09, 1.36, 0.09), m["steel"])
+            for ry in (0.45, 0.85, 1.25):
+                b.box((x_in, ry, z0 + 1.70), (0.06, 0.06, 3.40), m["gate_red"])
+                # Swung-open red gate leaf folded cleanly into the pen along the gate post (leaving 1.40 m open entry!)
+                b.box((x_in + sgn * 0.68, ry, z_gate_post), (1.34, 0.06, 0.06), m["gate_red"])
+            b.hit((x_in, 0.68, z0 + 1.70), (0.12, 1.36, 3.40))
+            b.hit((x_in + sgn * 0.68, 0.68, z_gate_post), (1.36, 1.36, 0.12))
 
     # --- 4. Livestock Wash Rack at North (-Z = -29..-22) End ---
     # Concrete splash wall along north edge + twin tubular steel wash stalls with overhead swing hose booms!
