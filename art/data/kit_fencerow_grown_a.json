@@ -1,0 +1,49 @@
+{
+  "model": "kit_fencerow_grown_a",
+  "file": "mods/base/models/kit_fencerow_grown_a.glb",
+  "bytes": 41596,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 3.04,
+  "triangles": 552,
+  "size_m": [
+    20.15,
+    4.29,
+    8.617
+  ],
+  "roles": [
+    "bark",
+    "brush_olive",
+    "fence_wire",
+    "leaf_bright",
+    "leaf_dark",
+    "leaf_mid",
+    "wood_post",
+    "wood_weathered"
+  ],
+  "notes": "Rural Edge Street Thing: Overgrown 20 m Midwest Farm Fencerow \u2014 Variant A (`kit_fencerow_grown_a`, 20 m along X, max height 8.4 m, lateral spread <= 2.4 m). Same 20 m wire fence as `art/fencerow.py` (3 cm wires, leaning post at +2 m) overgrown with 1.3\u20132.0 m brush (with open wire gaps) and four small faceted trees (4.9\u20138.4 m) matching the game's tree greens. One seen part only, no collision part, under 700 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_fencerow_grown_a",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 552,
+      "roles": [
+        "wood_post",
+        "wood_weathered",
+        "fence_wire",
+        "brush_olive",
+        "leaf_dark",
+        "leaf_mid",
+        "bark",
+        "leaf_bright"
+      ]
+    }
+  ]
+}
