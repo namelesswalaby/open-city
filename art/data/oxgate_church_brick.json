@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_church_brick",
+  "file": "mods/base/models/oxgate_church_brick.glb",
+  "bytes": 390916,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.15,
+  "triangles": 6950,
+  "size_m": [
+    21.254,
+    33.87,
+    45.5
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "carpet",
+    "concrete",
+    "copper",
+    "door",
+    "glass_amber",
+    "glass_blue",
+    "glass_red",
+    "iron",
+    "limestone",
+    "pew",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "slate_dark",
+    "stone_dark",
+    "wood_floor"
+  ],
+  "notes": "Oxgate Downtown Church: 1890s Brick Gothic Revival (`oxgate_church_brick`, ~22 x 34 m footprint, SW corner spire to 45.0 m, front +Z). Steep slate roof, stepped buttresses, stained-glass lancet windows, blank front notice board (`sign_panel`), walkable oak-and-carpet nave with 20 pews and 3-step chancel. Accessible via front stone steps (4 x 0.18 m) with iron handrails at (+1.40, 0.72, +14.00, 2.40 x 3.00 m open door) AND an East 1:12 ramp (8.64 m run, iron handrails) to an open East side door (+8.00, 0.72, +10.00, 1.60 x 2.45 m). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_church_brick",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5114,
+      "roles": [
+        "stone_dark",
+        "limestone",
+        "wood_floor",
+        "carpet",
+        "brick",
+        "glass_blue",
+        "glass_amber",
+        "brick_dark",
+        "door",
+        "slate",
+        "slate_dark",
+        "brass",
+        "iron",
+        "concrete",
+        "sign_panel",
+        "pew",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1836,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
