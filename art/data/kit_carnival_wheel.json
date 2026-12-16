@@ -1,0 +1,302 @@
+{
+  "model": "kit_carnival_wheel",
+  "file": "mods/base/models/kit_carnival_wheel.glb",
+  "bytes": 291040,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.19,
+  "triangles": 4872,
+  "size_m": [
+    14.18,
+    8.71,
+    16.002
+  ],
+  "roles": [
+    "bulb_warm",
+    "carnival_blue",
+    "carnival_gold",
+    "carnival_red",
+    "carnival_teal",
+    "chrome",
+    "deck_plate",
+    "rubber",
+    "sign_panel",
+    "steel_cream",
+    "steel_dark",
+    "timber_block",
+    "trailer_blue"
+  ],
+  "notes": "Travelling carnival Ferris wheel (`kit_carnival_wheel`, ~16.1 m tall, +Z to midway): tandem-axle trailer with 4 telescopic outriggers on stacked timber blocking, twin folding steel A-frame towers, 1.15 m loading deck with 5 steps & dual handrails, front queue rail, and ticket podium + ride header with blank `sign_panel`s. Separate rotating `wheel` part (pivot at hub `(0.0, 9.20, 0.0)` game) with 12 child gondola parts (`gondola_00`..`gondola_11`, each pivoted at its rim hanger pin so they stay level while turning). `solid-colonly` covers trailer, outriggers/blocking, loading deck, ticket podium, and queue rail.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carnival_wheel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1348,
+      "roles": [
+        "trailer_blue",
+        "carnival_gold",
+        "steel_dark",
+        "rubber",
+        "chrome",
+        "timber_block",
+        "steel_cream",
+        "carnival_red",
+        "sign_panel",
+        "bulb_warm",
+        "deck_plate"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 480,
+      "roles": [
+        "trailer_blue"
+      ]
+    },
+    {
+      "name": "wheel",
+      "hangs_from": "kit_carnival_wheel",
+      "joint_m": [
+        0.0,
+        -0.0,
+        9.2
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1412,
+      "roles": [
+        "carnival_red",
+        "carnival_gold",
+        "bulb_warm",
+        "steel_cream",
+        "steel_dark"
+      ]
+    },
+    {
+      "name": "gondola_00",
+      "hangs_from": "wheel",
+      "joint_m": [
+        0.0,
+        -0.0,
+        2.6
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_red",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_01",
+      "hangs_from": "wheel",
+      "joint_m": [
+        3.3,
+        -0.0,
+        3.484
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_gold",
+        "steel_cream"
+      ]
+    },
+    {
+      "name": "gondola_02",
+      "hangs_from": "wheel",
+      "joint_m": [
+        5.716,
+        -0.0,
+        5.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_blue",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_03",
+      "hangs_from": "wheel",
+      "joint_m": [
+        6.6,
+        -0.0,
+        9.2
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_teal",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_04",
+      "hangs_from": "wheel",
+      "joint_m": [
+        5.716,
+        -0.0,
+        12.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_red",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_05",
+      "hangs_from": "wheel",
+      "joint_m": [
+        3.3,
+        -0.0,
+        14.916
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_gold",
+        "steel_cream"
+      ]
+    },
+    {
+      "name": "gondola_06",
+      "hangs_from": "wheel",
+      "joint_m": [
+        0.0,
+        -0.0,
+        15.8
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_blue",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_07",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -3.3,
+        -0.0,
+        14.916
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_teal",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_08",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -5.716,
+        -0.0,
+        12.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_red",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_09",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -6.6,
+        -0.0,
+        9.2
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_gold",
+        "steel_cream"
+      ]
+    },
+    {
+      "name": "gondola_10",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -5.716,
+        -0.0,
+        5.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_blue",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    },
+    {
+      "name": "gondola_11",
+      "hangs_from": "wheel",
+      "joint_m": [
+        -3.3,
+        -0.0,
+        3.484
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "chrome",
+        "steel_dark",
+        "carnival_teal",
+        "steel_cream",
+        "carnival_gold"
+      ]
+    }
+  ]
+}
