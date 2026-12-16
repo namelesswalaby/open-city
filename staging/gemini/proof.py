@@ -5,8 +5,10 @@ Usage:
 
 For each `<name>`, imports `mods/base/models/<name>.glb` and writes two 800x450 JPEG (quality 80)
 Workbench renders into `staging/gemini/proofs/`:
-  * `<name>_street.jpg`: across the street, camera 1.7 m above ground and 25 m from the +Z front.
-  * `<name>_above.jpg`: 105 m up looking 60 deg down onto the footprint and roofline.
+  * `<name>_street.jpg`: eye-level (1.7 m) facing the +Z front, pulled back from the bounding-box
+    diagonal and narrower vertical FOV so the full height and width stay in frame.
+  * `<name>_above.jpg`: looking 60 deg down from front-right, aimed at the bounds centre and
+    pulled back to fit the whole footprint and roofline.
 
 Hides `*-colonly` collision meshes (matching Godot's building importer) while printing part info so
 any stray collider on a street-thing is flagged immediately.
@@ -71,34 +73,58 @@ def render_model(name):
     max_z = max(p.z for p in pts)
     mid_x = (min_x + max_x) / 2.0
     mid_y = (min_y + max_y) / 2.0
-    span = max(max_x - min_x, max_y - min_y, 4.0)
+    mid_z = (min_z + max_z) / 2.0
+    center = mathutils.Vector((mid_x, mid_y, mid_z))
+    half_diag = 0.5 * math.sqrt(
+        (max_x - min_x) ** 2 + (max_y - min_y) ** 2 + (max_z - min_z) ** 2
+    )
+    half_diag = max(half_diag, 0.5)
 
     # Subtle matte ground reference plane at z = -0.005 so floating parts show immediately
-    bpy.ops.mesh.primitive_plane_add(size=400.0, location=(mid_x, mid_y, -0.005))
+    bpy.ops.mesh.primitive_plane_add(
+        size=max(400.0, half_diag * 12.0), location=(mid_x, mid_y, -0.005)
+    )
     gnd = bpy.context.active_object
     gmat = bpy.data.materials.new("_proof_ground")
     gmat.diffuse_color = (0.28, 0.36, 0.25, 1.0)
     gnd.data.materials.append(gmat)
 
     cam_data = bpy.data.cameras.new("ProofCam")
+    cam_data.sensor_fit = "HORIZONTAL"
+    cam_data.sensor_width = 36.0
+    cam_data.clip_end = 2500.0
     cam = bpy.data.objects.new("ProofCam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
 
-    # 1. Street proof: 1.7 m above ground, 25 m in front of the +Z front face (Blender -Y)
-    cam_data.lens = 35.0 if span > 14.0 else 55.0
-    cam.location = mathutils.Vector((mid_x, min_y - 25.0, 1.70))
-    aim_z = max(1.4, min(max_z * 0.45, 14.0))
-    cam.rotation_euler = (mathutils.Vector((mid_x, mid_y, aim_z)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sensor_h = cam_data.sensor_width * (scene.render.resolution_y / scene.render.resolution_x)
+
+    def fit_dist(lens_mm, margin=1.18):
+        half_fov_narrow = math.atan((0.5 * sensor_h) / lens_mm)
+        return (half_diag / math.sin(half_fov_narrow)) * margin
+
+    # 1. Street proof: eye level (1.7 m) facing the +Z front (Blender -Y), pulled back to fit full bounds
+    cam_data.lens = 35.0
+    d_street = max(fit_dist(cam_data.lens, margin=1.18), (max_y - min_y) * 0.5 + 2.5)
+    cam.location = mathutils.Vector((mid_x, mid_y - d_street, 1.70))
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     street_path = os.path.join(OUT_DIR, f"{name}_street.jpg")
     scene.render.filepath = street_path
     bpy.ops.render.render(write_still=True)
 
-    # 2. Above proof: 105 m up, looking 60 deg down (horizontal offset 105 / tan(60 deg) = 60.62 m)
-    cam_data.lens = 45.0 if span > 26.0 else 85.0
-    horiz = 105.0 / math.tan(math.radians(60.0))  # 60.62 m
-    cam.location = mathutils.Vector((mid_x + horiz * 0.32, mid_y - horiz * 0.95, 105.0))
-    cam.rotation_euler = (mathutils.Vector((mid_x, mid_y, max(0.5, max_z * 0.25))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    # 2. Above proof: looking 60 deg down from front-right, pulled back to fit full bounds
+    cam_data.lens = 45.0
+    d_above = fit_dist(cam_data.lens, margin=1.18)
+    elev = math.radians(60.0)
+    az_x, az_y = 0.32, -0.95
+    az_len = math.hypot(az_x, az_y)
+    dir_above = mathutils.Vector((
+        (az_x / az_len) * math.cos(elev),
+        (az_y / az_len) * math.cos(elev),
+        math.sin(elev),
+    ))
+    cam.location = center + dir_above * d_above
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     above_path = os.path.join(OUT_DIR, f"{name}_above.jpg")
     scene.render.filepath = above_path
     bpy.ops.render.render(write_still=True)
