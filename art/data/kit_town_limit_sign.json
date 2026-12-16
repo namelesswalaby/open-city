@@ -1,0 +1,67 @@
+{
+  "model": "kit_town_limit_sign",
+  "file": "mods/base/models/kit_town_limit_sign.glb",
+  "bytes": 21624,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 276,
+  "size_m": [
+    2.44,
+    0.23,
+    3.1
+  ],
+  "roles": [
+    "champ_board",
+    "champ_trim",
+    "club_burgundy",
+    "club_navy",
+    "club_ochre",
+    "club_teal",
+    "concrete",
+    "sign_panel",
+    "steel",
+    "white"
+  ],
+  "notes": "Oxgate edge town-limit sign (`kit_town_limit_sign`): two grounded steel posts (collider on posts only), blank municipal green `sign_panel` (2.30 x 0.94 m) on white backing, four blank round service-club discs on a welded bar, and a blank lower high-school championship board. Origin on ground at middle, +Z to road.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_town_limit_sign",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "steel",
+        "concrete",
+        "white",
+        "sign_panel",
+        "club_navy",
+        "club_burgundy",
+        "club_ochre",
+        "club_teal",
+        "champ_trim",
+        "champ_board"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
