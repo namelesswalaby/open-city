@@ -561,6 +561,11 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			if _h(mine, who, 13) >= _way_fill:
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
+			if not city.traffic_closures.is_empty():
+				var keys: Array = city.ways.list[l[3]]["keys"]
+				var first := i if way > 0 else i + 1
+				if city.traffic_closed(keys[first], keys[first + way]):
+					continue
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
 			var run_dir := ((pts[i + 1] - pts[i]) * Vector3(1, 0, 1)).normalized()
 			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])

@@ -649,6 +649,15 @@ func road_height(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
 	return height(x, z)
 
 
+## Directed closures shared by ambient drivers and distant stand-ins. A rule
+## can change these without altering the map, player routing or baked squares.
+var traffic_closures: Dictionary = {}
+
+
+func traffic_closed(a: Vector2i, b: Vector2i) -> bool:
+	return traffic_closures.has(Vector4i(a.x, a.y, b.x, b.y))
+
+
 ## Is the road between two junctions broken: a sheer drop in its carriageway, where the land
 ## falls BROKEN_DROP or more between two places BROKEN_STEP apart along it or across it (item 268,
 ## walaby's photos: the town street past the ditch line's mouth has the metro cut in its north

@@ -3,8 +3,8 @@ extends Node
 ## the map edge", "Toggleable via game rule"). The map's edge is shut. Every number is in
 ## mods/base/rules/perimeter.json, the rule "base:perimeter" (on by default).
 ##
-## Nothing runs and nothing stands until a player is within "near" of the edge: until then a physics step costs one
-## distance to the edge's rectangle for each player, and nothing else (measured in the DEVLOG, Iteration 633).
+## Edge actions sleep until a player is within "near". The west approach streams its scenery
+## further out so the advance sign, decks and barrier are visible before the turn (557).
 ##
 ## Piece 1, roads. Where one of the map's ways ends within roads.end_within of the edge, a closed barrier
 ## (roads.barrier_in metres in from the edge, along the way) and a spike strip before it (roads.spike_in) are put
@@ -30,6 +30,10 @@ extends Node
 ## craft is locked), =pull (a craft locked is not drawn in), =hum (the beam is silent).
 
 const RULE := "base:perimeter"
+const WestCut := preload("res://mods/base/ways/west_cut.gd")
+
+var west: Dictionary = {}
+var approach: WestCut
 
 var conf: Dictionary = {}
 var roads: Dictionary = {}
@@ -84,16 +88,39 @@ func _physics_process(delta: float) -> void:
 		_draw()
 	var near := float(conf.get("near", 120.0)) + (float(conf.get("wake_margin", 30.0)) if awake else 0.0)
 	var want := false
-	if on():
+	var show_west := false
+	var enabled := on()
+	if not west.is_empty() and west.diverted != enabled:
+		west.diverted = enabled
+		for segment in west.detour:
+			if enabled:
+				main.city.traffic_closures[segment] = true
+			else:
+				main.city.traffic_closures.erase(segment)
+	if enabled:
 		for p: Node3D in main.players.get_children():
 			if edge_dist(p.global_position) <= near:
 				want = true
-				break
+			if not west.is_empty() and absf(p.global_position.x - west.bar_at.x) < 2550.0 and absf(p.global_position.z - west.bar_at.z) < 1200.0:
+				show_west = true
+				if absf(p.global_position.x - west.at.x) < near and absf(p.global_position.z - west.at.z) < near:
+					want = true
+	if show_west:
+		if not is_instance_valid(approach):
+			approach = WestCut.new()
+			main.world.add_child(approach)
+			approach.build(main.city, conf.west_cut, west)
+			_build(main, west)
+		approach.sync_road()
+	elif is_instance_valid(approach):
+		_clear_west()
 	if breaks.has("idle"):
 		want = true
 	if want != awake:
 		awake = want
 		for s: Dictionary in sites:
+			if is_same(s, west):
+				continue
 			if awake:
 				_build(main, s)
 			else:
@@ -115,8 +142,22 @@ func _physics_process(delta: float) -> void:
 		_lock(main)
 
 
+func _clear_west() -> void:
+	if is_instance_valid(approach):
+		approach.restore_road()
+		approach.queue_free()
+		approach = null
+	if not west.is_empty():
+		_free(west)
+
+
 ## The map's edge, and each shut road's place on it.
 func _find_sites(main: Node) -> void:
+	_clear_west()
+	for segment in west.get("detour", {}):
+		main.city.traffic_closures.erase(segment)
+	west = {}
+	var cut: Dictionary = conf.get("west_cut", {})
 	for s: Dictionary in sites:
 		_free(s)
 	sites.clear()
@@ -147,13 +188,22 @@ func _find_sites(main: Node) -> void:
 				pts.reverse()
 			if edge_dist(_flat(pts[0])) > float(roads.get("end_within", 150.0)):
 				continue
-			var strip = _along(pts, float(roads.get("spike_in", 100.0)))
-			var bar = _along(pts, float(roads.get("barrier_in", 88.0)))
+			# A04 chainage starts at the pavement, 50 m inside the region's outer cell edge.
+			var special: bool = from_end and main.map_id == cut.get("map") and w.get("name") == cut.get("way") and run[0] == cut.get("start")
+			var offset := edge_dist(_flat(pts[0])) if special else 0.0
+			var strip = _along(pts, offset + float(roads.get("spike_in", 100.0)))
+			var bar = _along(pts, offset + float(roads.get("barrier_in", 88.0)))
 			if strip == null or bar == null:
 				continue
 			var widths: Dictionary = roads.get("wide", {})
 			sites.append({"at": strip[0], "out": strip[1], "bar_at": bar[0], "kind": str(w.get("kind", "")),
 				"wide": float(widths.get(str(w.get("kind", "")), widths.get("other", 12.0))), "node": null, "prev": {}})
+			if special:
+				west = sites.back()
+				west.wide = 31.0
+	if not west.is_empty():
+		west.detour = WestCut.detour(main.city.ways.list, cut)
+		west.diverted = false
 
 
 func _flat(p: Vector3) -> Vector3:
@@ -210,13 +260,16 @@ func _build(main: Node, s: Dictionary) -> void:
 	shape.shape = box
 	body.add_child(shape)
 	root.add_child(body)
+	s["node"] = root
+	stats["built"] += 1
+	if is_same(s, west):
+		approach.barricades(body, box.size)
+		return
 	var colours: Array = roads.get("barrier_colors", ["#c8202a", "#eeeeea"])
 	var bands := maxi(1, int(roads.get("barrier_bands", 8)))
 	for i in bands:
 		var x := -wide * 0.5 + wide * (i + 0.5) / bands
 		_box(body, Transform3D(Basis(), Vector3(x, 0.0, 0.0)), Vector3(wide / bands, high, thick), Color(str(colours[i % colours.size()])))
-	s["node"] = root
-	stats["built"] += 1
 
 
 func _box(parent: Node3D, xf: Transform3D, size: Vector3, colour: Color) -> void:

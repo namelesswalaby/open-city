@@ -71147,6 +71147,18 @@ Both went red with Windows 386 in the sweep, twice each. Neither was caused by i
 - `kerbstep` (the plain check) timed out twice at its 150 s with ten headless Godots running on the machine; it was not seen to pass or fail.
 - Other shops' keeper posts were not looked at by eye; the clamp only moves a post that was within `back` of a wall.
 
+## Main chat (2026-12-16 17:02) — The Cutting, drive the west end and walk the stack (557)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** Built [the west approach](staging/chatgpt/west_cut.md) in the streamed region. Two unfinished flyovers rise above the motorway and local bridge. TURN AROUND leads to a flush median patch. Beyond the concrete barricades the lane paint breaks off in the woods. Local traffic takes the last westbound exit and distant cars stay off the closed stretch. `--west-cut` starts a solo test drive in the van. Normal starts are unchanged.
+
+**Checked.** `WEST CUT: PASS` on the loaded region. The van and bus both turned in one forward pass without damage. The bus yielded to a sedan and turned 7 m later. Walked the lower deck to Y 35.90 and back. Switching the rule off restored the road and divider. After reload the crossing was clear again. Normal load gave `LOAD fixed=311 roaming=77`. Reviewed 12 game views. Trees partly hide the break on foot and the view from above shows it best.
+
+**Open.** `python3 tools/check_section.py east_west --port=27559` passed with 1,152 junction records and zero shape faults. K1, S2, D2 and A1 remain owed. Queue lint reports the same four PC ordering faults as before this change.
+
+**Next.** Independent sweep and walaby’s drive at speed. Leave east and south until the west trip works for walaby. North stays the arrivals route.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.

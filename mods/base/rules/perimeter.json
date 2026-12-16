@@ -45,6 +45,14 @@
   },
   "_about": "Item 481 (walaby, 2026-12-11 12:44; docs/org/ideas.md, the perimeter notes). mods/base/scripts/perimeter.gd reads every number here. near: metres from the map's edge within which a player wakes it; nothing is built and nothing is checked past that but one distance a player (wake_margin: metres further out it stays awake, so it does not flicker). roads: a way (the map's \"ways\") whose end lies within end_within of the edge is shut; spike_in and barrier_in: metres in from the edge for the strip and the barrier, along the way; wide: metres across, by the way's kind (else \"other\"); depth: the strip's metres along the way; low: metres above the strip a wheel must be under to touch it. tyres: the share of grip a spiked vehicle's tyres keep (core/vehicle.gd tyres; 1 whole, a bare hub is 0.5 of 2.6). rungs: rungs of heat added to its driver; least_rung: the least rung they are left at; charge: the line on their sheet. Colours: the strip's, its teeth's, and the barrier's bands.",
   "near": 120.0,
+  "west_cut": {
+    "map": "base:region", "way": "east_west", "start": [-10000.0, 560.0],
+    "warning": [-8303.10, 521.37], "turn_sign": 220.0, "gap": [128.0, 168.0],
+    "last_exit": "east_west_to_col_-4_2_1", "westbound_entry": "col_-4_2_to_east_west_2",
+    "deck_width": 12.0,
+    "lower": {"height": 35.9, "path": [[-9930,696],[-9837,696],[-9710,643],[-9650,553],[-9590,463],[-9558,393],[-9440,336]]},
+    "upper": {"height": 42.9, "path": [[-9875,339],[-9770,379],[-9720,475],[-9650,553],[-9580,631],[-9500,696],[-9395,730]]}
+  },
   "wake_margin": 30.0,
   "roads": {
     "end_within": 150.0,
