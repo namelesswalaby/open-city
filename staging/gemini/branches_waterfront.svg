@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420">
+  <title>The Branches — Waterfront Pictograms (32-Unit Grid: 32 px Upright + 16 px Ivory-on-Green Strip)</title>
+  <defs>
+    <!-- Four single-colour filled pictograms built on an exact 32 x 32 unit grid.
+         No arrows or directional pointers. Reservoir (wide calm basin behind dam) and
+         Downstream River (bold winding S-channel) are strongly distinct even at 16 px. -->
+
+    <!-- 1. RESERVOIR: broad still horizontal lake basin behind a straight dam wall, subtle hillside arc -->
+    <g id="icon-reservoir">
+      <!-- Distant gentle shore / hill horizon -->
+      <path d="M2,13 L11,7 L19,11 L26,8 L30,13 Z"/>
+      <!-- Wide flat calm reservoir water body (two bold horizontal still water bands) -->
+      <rect x="2" y="15" width="28" height="4" rx="1"/>
+      <rect x="4" y="21" width="24" height="3.5" rx="1"/>
+      <!-- Straight horizontal dam / basin lip anchoring the still lake -->
+      <path d="M2,27 L30,27 L27,30 L5,30 Z"/>
+    </g>
+
+    <!-- 2. DOWNSTREAM RIVER: continuous winding S-curve channel flowing between carved riverbanks -->
+    <g id="icon-river">
+      <!-- Bold sinuous S-curve flowing channel (thick enough to read clearly at 16 px) -->
+      <path d="M18,2 C26,2 28,9 21,14 C15,18 14,19 19,23 C24,27 21,30 12,30 L4,30 C13,30 15,26 10,22 C5,18 7,13 14,9 C19,6 18,4 12,2 Z"/>
+      <!-- Left and right subtle riverbank land corners framing the winding course -->
+      <path d="M2,2 L9,2 C10,5 7,8 2,11 Z"/>
+      <path d="M30,18 L30,30 L24,30 C26,26 25,22 30,18 Z"/>
+    </g>
+
+    <!-- 3. PEDESTRIAN ROUTE: clean upright walking silhouette (no arrows) -->
+    <g id="icon-pedestrian">
+      <!-- Head -->
+      <circle cx="16.5" cy="5.5" r="3.2"/>
+      <!-- Striding torso + forward & trailing arms + wide striding legs -->
+      <path d="M14,10 L19,10 L23.5,16 L21,18 L18,14.5 L17.5,18.5 L22.5,24.5 L21.5,30 L18.5,30 L19,25.5 L15.5,21 L12.5,25.5 L10,30 L7,30 L10,23.5 L13.5,18 L13.5,14 L10.5,16.5 L8.5,14.5 Z"/>
+    </g>
+
+    <!-- 4. STATION: front-facing transit railcar under a simple station arch (no arrows) -->
+    <g id="icon-station">
+      <!-- Simple overarching station shed roofline -->
+      <path d="M3,8 L16,2 L29,8 L29,11 L16,5.5 L3,11 Z"/>
+      <!-- Transit railcar body with clean windshield and twin headlight cutouts (evenodd) -->
+      <path fill-rule="evenodd" d="M8,10 L24,10 C25.5,10 26,11 26,12.5 L26,23 C26,24.5 25,25 23.5,25 L8.5,25 C7,25 6,24.5 6,23 L6,12.5 C6,11 6.5,10 8,10 Z M9,13 L9,18.5 L23,18.5 L23,13 Z M9.5,21 A1.5,1.5 0 1,0 12.5,21 A1.5,1.5 0 1,0 9.5,21 Z M19.5,21 A1.5,1.5 0 1,0 22.5,21 A1.5,1.5 0 1,0 19.5,21 Z"/>
+      <!-- Twin short rail tracks below -->
+      <polygon points="9,26.5 12,26.5 9.5,30 6.5,30"/>
+      <polygon points="20,26.5 23,26.5 25.5,30 22.5,30"/>
+      <rect x="7" y="28" width="18" height="1.8"/>
+    </g>
+
+    <!-- Faint 32-unit construction grid tile (for 4x inspection row only) -->
+    <pattern id="grid32" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#bd944c" stroke-opacity="0.25" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Sheet background -->
+  <rect x="0" y="0" width="680" height="420" fill="#f5efe2"/>
+
+  <!-- Section 1: 4x Construction Grid Inspection (128 x 128 px each) -->
+  <g font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#254a43">
+    <text x="40" y="30">32-UNIT GRID CONSTRUCTION (4× INSPECTION)</text>
+    <text x="40" y="218">ACTUAL SIZE · 32 px UPRIGHT</text>
+    <text x="40" y="322">SIGN STRIP PROOF · 16 px IVORY ON DEEP GREEN</text>
+  </g>
+
+  <!-- 4x boxes -->
+  <g transform="translate(40, 42)">
+    <g transform="translate(0, 0)">
+      <rect x="0" y="0" width="128" height="128" fill="#ffffff" stroke="#bd944c" stroke-width="1.5"/>
+      <rect x="0" y="0" width="128" height="128" fill="url(#grid32)"/>
+      <g transform="scale(4)" fill="#254a43"><use href="#icon-reservoir"/></g>
+      <text x="64" y="146" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#254a43">RESERVOIR</text>
+    </g>
+    <g transform="translate(156, 0)">
+      <rect x="0" y="0" width="128" height="128" fill="#ffffff" stroke="#bd944c" stroke-width="1.5"/>
+      <rect x="0" y="0" width="128" height="128" fill="url(#grid32)"/>
+      <g transform="scale(4)" fill="#254a43"><use href="#icon-river"/></g>
+      <text x="64" y="146" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#254a43">DOWNSTREAM RIVER</text>
+    </g>
+    <g transform="translate(312, 0)">
+      <rect x="0" y="0" width="128" height="128" fill="#ffffff" stroke="#bd944c" stroke-width="1.5"/>
+      <rect x="0" y="0" width="128" height="128" fill="url(#grid32)"/>
+      <g transform="scale(4)" fill="#254a43"><use href="#icon-pedestrian"/></g>
+      <text x="64" y="146" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#254a43">PEDESTRIAN ROUTE</text>
+    </g>
+    <g transform="translate(468, 0)">
+      <rect x="0" y="0" width="128" height="128" fill="#ffffff" stroke="#bd944c" stroke-width="1.5"/>
+      <rect x="0" y="0" width="128" height="128" fill="url(#grid32)"/>
+      <g transform="scale(4)" fill="#254a43"><use href="#icon-station"/></g>
+      <text x="64" y="146" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#254a43">STATION</text>
+    </g>
+  </g>
+
+  <!-- Section 2: Upright at exact 32 px -->
+  <g transform="translate(40, 232)">
+    <rect x="0" y="0" width="596" height="60" fill="#ffffff" stroke="#bd944c" stroke-width="1.5"/>
+    <g transform="translate(48, 14)" fill="#254a43"><use href="#icon-reservoir"/></g>
+    <g transform="translate(204, 14)" fill="#254a43"><use href="#icon-river"/></g>
+    <g transform="translate(360, 14)" fill="#254a43"><use href="#icon-pedestrian"/></g>
+    <g transform="translate(516, 14)" fill="#254a43"><use href="#icon-station"/></g>
+  </g>
+
+  <!-- Section 3: Ivory-on-green strip at exact 16 px (scale 0.5) -->
+  <g transform="translate(40, 336)">
+    <rect x="0" y="0" width="224" height="44" fill="#254a43" stroke="#bd944c" stroke-width="2.5"/>
+    <g transform="translate(28, 14) scale(0.5)" fill="#ffebbd"><use href="#icon-reservoir"/></g>
+    <g transform="translate(76, 14) scale(0.5)" fill="#ffebbd"><use href="#icon-river"/></g>
+    <g transform="translate(124, 14) scale(0.5)" fill="#ffebbd"><use href="#icon-pedestrian"/></g>
+    <g transform="translate(172, 14) scale(0.5)" fill="#ffebbd"><use href="#icon-station"/></g>
+  </g>
+</svg>
