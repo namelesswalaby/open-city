@@ -106,6 +106,7 @@ def render_model(name):
     # 1. Street proof: eye level (1.7 m) facing the +Z front (Blender -Y), pulled back to fit full bounds
     cam_data.lens = 35.0
     d_street = max(fit_dist(cam_data.lens, margin=1.18), (max_y - min_y) * 0.5 + 2.5)
+    cam_data.clip_start = max(0.15, d_street * 0.01)
     cam.location = mathutils.Vector((mid_x, mid_y - d_street, 1.70))
     cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     street_path = os.path.join(OUT_DIR, f"{name}_street.jpg")
@@ -115,6 +116,7 @@ def render_model(name):
     # 2. Above proof: looking 60 deg down from front-right, pulled back to fit full bounds
     cam_data.lens = 45.0
     d_above = fit_dist(cam_data.lens, margin=1.18)
+    cam_data.clip_start = max(0.15, d_above * 0.01)
     elev = math.radians(60.0)
     az_x, az_y = 0.32, -0.95
     az_len = math.hypot(az_x, az_y)
