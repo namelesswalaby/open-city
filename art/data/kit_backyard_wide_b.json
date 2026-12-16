@@ -1,0 +1,57 @@
+{
+  "model": "kit_backyard_wide_b",
+  "file": "mods/base/models/kit_backyard_wide_b.glb",
+  "bytes": 32796,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 450,
+  "size_m": [
+    10.515,
+    7.71,
+    3.99
+  ],
+  "roles": [
+    "backboard_white",
+    "barrel_blue",
+    "barrow_red",
+    "concrete_paver",
+    "flower_gold",
+    "flower_green",
+    "rim_orange",
+    "sensor_teal",
+    "soil_dark",
+    "steel_dark",
+    "tarp_blue",
+    "wood_pallet"
+  ],
+  "notes": "Backyard Street Thing: Wide Clutter, Hoop & Flower Bed (`kit_backyard_wide_b`, 13.0 x 9.0 m for 14 m lots, house side -Z, alley +Z, zero on ground at middle, no grass). Wheelbarrow, pallet of pavers, blue tarp mound, alley-edge basketball hoop, half-dug flower bed with upright shovel, and 2030 sensor rain barrel. One seen part only, no collider, <= 600 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_backyard_wide_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 450,
+      "roles": [
+        "tarp_blue",
+        "wood_pallet",
+        "concrete_paver",
+        "barrow_red",
+        "steel_dark",
+        "backboard_white",
+        "rim_orange",
+        "soil_dark",
+        "flower_green",
+        "flower_gold",
+        "barrel_blue",
+        "sensor_teal"
+      ]
+    }
+  ]
+}
