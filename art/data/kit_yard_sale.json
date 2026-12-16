@@ -1,0 +1,59 @@
+{
+  "model": "kit_yard_sale",
+  "file": "mods/base/models/kit_yard_sale.glb",
+  "bytes": 30116,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 400,
+  "size_m": [
+    3.98,
+    2.424,
+    1.543
+  ],
+  "roles": [
+    "bike_frame",
+    "cardboard",
+    "cardboard_dark",
+    "cloth_blue",
+    "cloth_gold",
+    "cloth_red",
+    "lamp_base",
+    "lamp_shade",
+    "rubber",
+    "sign_panel",
+    "steel_leg",
+    "table_top",
+    "wood_stake"
+  ],
+  "notes": "Oxgate edge cul-de-sac yard sale (`kit_yard_sale`): two plastic-top folding tables on steel legs, four cardboard moving boxes, ceramic lamp with flared shade, tubular clothes rack with three hanging garments, upright bicycle, and a staked blank cardboard yard-sale sign (`sign_panel`). Origin on ground at middle, +Z to road. One seen part, NO collider.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_yard_sale",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 400,
+      "roles": [
+        "table_top",
+        "steel_leg",
+        "cardboard",
+        "cardboard_dark",
+        "lamp_base",
+        "lamp_shade",
+        "cloth_red",
+        "cloth_blue",
+        "cloth_gold",
+        "rubber",
+        "bike_frame",
+        "wood_stake",
+        "sign_panel"
+      ]
+    }
+  ]
+}
