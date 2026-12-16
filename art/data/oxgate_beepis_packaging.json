@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_beepis_packaging",
+  "file": "mods/base/models/oxgate_beepis_packaging.glb",
+  "bytes": 102608,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 1716,
+  "size_m": [
+    215.777,
+    251.84,
+    13.15
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bumper",
+    "concrete",
+    "door",
+    "glass",
+    "limestone",
+    "roof",
+    "sawtooth_roof",
+    "sign_panel",
+    "steel",
+    "steel_light"
+  ],
+  "notes": "Oxgate Beepis Cereal Works: Wedge-Shaped Packaging Hall (`oxgate_beepis_packaging`, exact right-triangle wedge from `tools/plan_oxgate_works.py` label `packing`: 216.0 x 259.2 m bbox centered at (-7569.0, 7388.4)). One tall brick storey (9.8 m parapet) topped by 11 saw-tooth north-light roof monitors stepping inside the wedge; 8 dock doors with canopies & bumpers along the wide South (+Z) end; elevated steel conveyor bridge stub at y = 5.0 m on the Market Road diagonal (local x=+56.8, z=-68.4 / world z=7320); blank `sign_panel` on East (Mill St) and South faces. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_beepis_packaging",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1524,
+      "roles": [
+        "concrete",
+        "brick",
+        "roof",
+        "brick_dark",
+        "limestone",
+        "sawtooth_roof",
+        "glass",
+        "sign_panel",
+        "door",
+        "steel",
+        "bumper",
+        "steel_light"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
