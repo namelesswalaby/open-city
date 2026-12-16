@@ -1,22 +1,26 @@
 {
   "model": "kit_field_gate",
   "file": "mods/base/models/kit_field_gate.glb",
-  "bytes": 14632,
+  "bytes": 21568,
   "blender": "5.3.0",
-  "built": "2026-12-15",
+  "built": "2026-12-16",
   "build_seconds": 0.13,
-  "triangles": 216,
+  "triangles": 288,
   "size_m": [
-    4.4,
-    0.18,
-    1.71
+    5.6,
+    3.05,
+    1.69
   ],
   "roles": [
-    "gate_steel",
-    "steel_galv",
-    "wood_post"
+    "brass",
+    "galv_steel",
+    "gravel",
+    "gravel_edge",
+    "iron_dark",
+    "timber_cap",
+    "timber_post"
   ],
-  "notes": "Rural Edge Kit: 4 m Tubular Steel Field Gate (`kit_field_gate`, 4.00 m clear span, 4.40 m overall across timber gateposts, 1.44 m post height, zero on ground at middle). Two stout treated timber gateposts (footings to -0.25 m) holding a classic Midwest red 5-bar welded tubular steel farm gate with diagonal brace, hinges, and latch. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate edge field entrance gate (`kit_field_gate`): 4.90 m five-bar galvanised tube gate swung shut between two grounded 0.22 x 1.65 m timber posts (x = +-2.56 m), chain and brass padlock at the east latch post, and a 5.60 x 2.70 m gravel entrance apron toward +Z. Separate named part `gate` pivoted at hinge post (-2.45, 0.80, 0.0) with child `gate-colonly`; `solid-colonly` covers the two timber posts.",
   "markers": [],
   "parts": [
     {
@@ -28,11 +32,13 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 180,
+      "triangles": 96,
       "roles": [
-        "wood_post",
-        "gate_steel",
-        "steel_galv"
+        "timber_post",
+        "timber_cap",
+        "iron_dark",
+        "gravel",
+        "gravel_edge"
       ]
     },
     {
@@ -44,9 +50,39 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 36,
+      "triangles": 24,
       "roles": [
-        "gate_steel"
+        "timber_post"
+      ]
+    },
+    {
+      "name": "gate",
+      "hangs_from": "kit_field_gate",
+      "joint_m": [
+        -2.45,
+        -0.0,
+        0.8
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "galv_steel",
+        "iron_dark",
+        "brass"
+      ]
+    },
+    {
+      "name": "gate-colonly",
+      "hangs_from": "gate",
+      "joint_m": [
+        -2.45,
+        -0.0,
+        0.8
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "timber_post"
       ]
     }
   ]

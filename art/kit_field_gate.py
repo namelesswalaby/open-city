@@ -1,10 +1,19 @@
-"""Rural Edge Kit: 4 m Tubular Steel Farm Field Gate (`kit_field_gate`, 4.00 m gate span between
-two stout timber gateposts, 4.40 m overall width, 1.44 m post height). Classic Midwest painted
-5-bar welded tubular steel farm gate with vertical stiffeners, diagonal brace, galvanized hinge
-pins, and chain latch. Length along X; zero on ground at middle. Solid collider: `solid-colonly`.
+"""Oxgate Edge Kit: 4.9 m galvanised tube field gate with chain, padlock, and gravel apron.
 
 Run with:  python3 art/build.py kit_field_gate
 Writes mods/base/models/kit_field_gate.glb and art/data/kit_field_gate.json.
+
+Built for farm field entrances along Oxgate's edge (PACK.md, 16 December late afternoon, item 4):
+  * Two heavy grounded timber gateposts (x = +-2.56 m, 0.22 x 1.65 x 0.22 m) with a 4.90 m clear
+    opening between their inner faces (-2.45..+2.45 m).
+  * Separate named part `gate` with its pivot AT THE HINGE POST (-2.45, 0.80, 0.0) in game axes
+    so the game can swing the gate open around its hinge, carrying its child `gate-colonly` collider
+    (matching `oxgate_works_gate`'s `boom` + `boom-colonly` pattern).
+  * Five-bar galvanised steel tube gate swung shut, diagonal brace, hinge pins, wrapped dark-iron
+    chain loop and brass padlock at the east latch post, and a 5.60 x 2.80 m gravel entrance patch
+    extending in front (+Z) toward the road.
+  * Colliders: `solid-colonly` on the two timber posts, `gate-colonly` on the gate leaf.
+  * Origin on ground at middle, +Z to road, <= 400 triangles, nothing thinner than 3 cm.
 """
 import os
 import sys
@@ -13,54 +22,76 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 import oc_build as oc
 from oc_game import Build, bl
 
-SPAN = 4.00
-POST_H = 1.44
+COLOURS = {
+    "timber_post": "#5e4632",
+    "timber_cap": "#473424",
+    "galv_steel": "#9ca3a8",
+    "iron_dark": "#2d3136",
+    "brass": "#c9a03c",
+    "gravel": "#989386",
+    "gravel_edge": "#7d796e",
+}
 
 
 def build():
     oc.reset()
-    timber = oc.mat("wood_post", "#6c5743", rough=0.94)
-    gate_red = oc.mat("gate_steel", "#a83429", rough=0.52)
-    galv = oc.mat("steel_galv", "#9ea6ae", rough=0.36)
+    m = {k: oc.mat(k, v, rough=0.42 if k in ("galv_steel", "brass") else 0.88)
+         for k, v in COLOURS.items()}
     b = Build("kit_field_gate")
-    b.first = gate_red
 
-    half = SPAN / 2.0  # 2.00 m
-    # Two stout treated timber gateposts at x = -2.11 and +2.11 (footings to -0.25 m)
-    for sx in (-1, 1):
-        px = sx * (half + 0.11)
-        b.box((px, (POST_H - 0.25) / 2.0, 0.0), (0.18, POST_H + 0.25, 0.18), timber, solid=True)
+    # 1. Two grounded timber gateposts (x = +-2.56 m; inner faces at +-2.45 m -> exact 4.90 m gate span)
+    for px in (-2.56, 2.56):
+        b.box((px, 0.825, 0.0), (0.22, 1.65, 0.22), m["timber_post"], solid=True)
+        b.box((px, 1.67, 0.0), (0.24, 0.04, 0.24), m["timber_cap"])
 
-    # Welded 5-bar tubular steel gate leaf spanning x = -1.94..+1.94, y = 0.18..1.38 m
-    gx0, gx1 = -half + 0.06, half - 0.06
-    gw = gx1 - gx0  # 3.88 m
-    # 5 horizontal steel tubes
-    for hy in (0.18, 0.48, 0.78, 1.08, 1.38):
-        b.box((0.0, hy, 0.0), (gw, 0.048, 0.048), gate_red)
-    # End uprights + 2 intermediate vertical braces
-    for vx in (gx0 + 0.024, -0.66, 0.66, gx1 - 0.024):
-        b.box((vx, 0.78, 0.0), (0.048, 1.24, 0.048), gate_red)
-    # Diagonal anti-sag tubular steel brace from lower hinge corner to upper latch rail
-    b.beam((gx0 + 0.04, 0.20, 0.0), (0.66, 1.36, 0.0), 0.042, 0.042, gate_red)
+    # Two steel hinge eyes bolted to the west hinge post (-2.56)
+    for hy in (0.36, 1.24):
+        b.box((-2.44, hy, 0.0), (0.12, 0.06, 0.08), m["iron_dark"])
 
-    # Galvanized hinge bolts on West post (-X) and latch chain loop on East post (+X)
-    for hy in (0.34, 1.22):
-        b.box((-half, hy, 0.0), (0.18, 0.04, 0.04), galv)
-    b.box((half, 0.92, 0.0), (0.16, 0.06, 0.06), galv)
+    # 2. Gravel entrance patch in front of the gate (+Z toward road, non-colliding ground apron)
+    b.box((0.0, 0.02, 1.45), (5.60, 0.04, 2.70), m["gravel"])
+    b.box((0.0, 0.018, 0.05), (5.10, 0.036, 0.60), m["gravel_edge"])
 
-    # Invisible solid collider across the closed gate leaf
-    b.hit((0.0, 0.78, 0.0), (SPAN, 1.36, 0.12))
+    # 3. Separate named part `gate` pivoted AT THE HINGE POST (-2.45, 0.80, 0.0) + child `gate-colonly`
+    gate_origin = bl((-2.45, 0.80, 0.0))
+    gate = oc.Part("gate", origin=gate_origin, parent=b.seen)
+    gate_col = oc.Part("gate-colonly", origin=gate_origin, parent=gate)
+
+    def gbox(center, size, mat):
+        gate.box(bl(center), (size[0], size[2], size[1]), mat)
+
+    # Five horizontal galvanised tubes spanning x = -2.45 .. +2.45 (exact 4.90 m)
+    for ry in (0.24, 0.52, 0.80, 1.08, 1.38):
+        gbox((0.0, ry, 0.0), (4.90, 0.048, 0.048), m["galv_steel"])
+    # End stiles and two vertical braces
+    for vx in (-2.425, -0.82, 0.82, 2.425):
+        gbox((vx, 0.81, 0.0), (0.05, 1.18, 0.05), m["galv_steel"])
+    # Diagonal stiffening tube from lower hinge corner (-2.40, 0.26) to upper middle (+0.80, 1.36)
+    gate.beam(bl((-2.40, 0.26, 0.0)), bl((0.80, 1.36, 0.0)), 0.045, 0.045, m["galv_steel"])
+
+    # Chain wrapped around east latch stile (+2.425) and latch post (+2.56), plus brass padlock
+    gbox((2.49, 0.94, 0.0), (0.34, 0.045, 0.28), m["iron_dark"])
+    gbox((2.49, 0.86, 0.14), (0.045, 0.12, 0.045), m["iron_dark"])
+    # Brass padlock body hanging cleanly on front (+Z) side of chain
+    gbox((2.49, 0.77, 0.14), (0.08, 0.10, 0.05), m["brass"])
+
+    # Solid gate collider attached to `gate` so it rotates when the game swings the gate open
+    gate_col.box(bl((0.0, 0.81, 0.0)), (4.90, 0.12, 1.20), b.first)
 
     notes = (
-        "Rural Edge Kit: 4 m Tubular Steel Field Gate (`kit_field_gate`, 4.00 m clear span, 4.40 m "
-        "overall across timber gateposts, 1.44 m post height, zero on ground at middle). Two stout "
-        "treated timber gateposts (footings to -0.25 m) holding a classic Midwest red 5-bar welded "
-        "tubular steel farm gate with diagonal brace, hinges, and latch. Solid collider: `solid-colonly`."
+        "Oxgate edge field entrance gate (`kit_field_gate`): 4.90 m five-bar galvanised tube gate "
+        "swung shut between two grounded 0.22 x 1.65 m timber posts (x = +-2.56 m), chain and brass "
+        "padlock at the east latch post, and a 5.60 x 2.70 m gravel entrance apron toward +Z. "
+        "Separate named part `gate` pivoted at hinge post (-2.45, 0.80, 0.0) with child `gate-colonly`; "
+        "`solid-colonly` covers the two timber posts."
     )
-    record = oc.export("kit_field_gate", [b.seen, b.solid], notes=notes)
+    record = oc.export("kit_field_gate", [b.seen, b.solid, gate, gate_col], notes=notes)
     b.solid.obj.hide_render = True
     b.solid.obj.hide_viewport = True
-    oc.preview("kit_field_gate", record["size_m"], shots=(("front", 28, 16), ("back", 208, 16)), middle=bl((0.0, 0.72, 0.0)))
+    gate_col.obj.hide_render = True
+    gate_col.obj.hide_viewport = True
+    oc.preview("kit_field_gate", record["size_m"])
+    return record
 
 
 if __name__ == "__main__":
