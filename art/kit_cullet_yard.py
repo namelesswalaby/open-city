@@ -44,44 +44,40 @@ def build():
     # Base concrete pad (26.0 x 42.0 m, 0.14 m thick)
     b.box((0.0, 0.07, 0.0), (26.0, 0.14, 42.0), m["concrete_dark"])
 
-    # --- 1. Three Concrete Bunker Bays Facing +Z (Green, Amber, Clear Cullet Heaps!) ---
-    # Back retaining wall at z = -10.0, 4 divider walls at x = -12.0, -4.0, +4.0, +12.0 (3 bays of 8.0 x 11.0 m)
-    BAY_Z0, BAY_Z1 = -10.0, 1.0
+    # --- 1. Three Concrete Bunker Bays Facing +Z on North Half (ALL 3 Bays Open onto Wide 18 m Apron!) ---
+    # Back retaining wall at z = -19.0, 4 divider walls at x = -12.0, -4.0, +4.0, +12.0 (3 bays of 8.0 x 11.0 m)
+    BAY_Z0, BAY_Z1 = -19.0, -8.0
     BAY_CZ = (BAY_Z0 + BAY_Z1) / 2.0
     WALL_H = 3.20
     b.box((0.0, WALL_H / 2.0, BAY_Z0), (24.6, WALL_H, 0.55), m["concrete"])
     for wx in (-12.0, -4.0, 4.0, 12.0):
         b.box((wx, WALL_H / 2.0, BAY_CZ), (0.55, WALL_H, 11.2), m["concrete"])
-        # Yellow steel corner guard at bay mouth (+Z)
         b.box((wx, 1.10, BAY_Z1 + 0.12), (0.62, 2.20, 0.24), m["yellow"])
 
-    # Heaped broken cullet glass mounds inside each of the 3 bays (faceted multi-ridge cones/heaps!)
+    # Heaped broken cullet glass mounds inside each of the 3 bays
     bay_heaps = [
         (-8.0, m["cullet_green"], m["cullet_green_hi"], 3.45),
         (0.0, m["cullet_amber"], m["cullet_amber_hi"], 3.15),
         (8.0, m["cullet_clear"], m["cullet_clear_hi"], 3.30),
     ]
     for cx, mat_lo, mat_hi, peak_h in bay_heaps:
-        # Main sloped pyramid/cone mound filling bay back-to-front
         b.seen.lathe((cx, -(BAY_CZ - 1.2)), [(0.14, 3.65), (1.35, 2.65), (2.55, 1.35), (peak_h, 0.25)], 7, mat_lo)
-        # Secondary faceted spill mound toward bay mouth
         b.seen.lathe((cx + 0.65, -(BAY_CZ + 2.3)), [(0.14, 2.45), (0.95, 1.55), (1.75, 0.25)], 6, mat_hi)
         b.seen.lathe((cx - 1.15, -(BAY_CZ + 1.8)), [(0.14, 1.85), (0.75, 1.10), (1.35, 0.20)], 5, mat_hi)
 
-    # --- 2. Front-Loader Concrete Push-Ramp & Elevated Steel Crusher Hopper (+Z / South-East end) ---
-    # Concrete push-ramp rising from z = +18.5 (y = 0.14) up to z = +8.5 (y = 2.60) on East side (x = +3.5..+10.5)
-    rx0, rx1 = 3.5, 10.5
-    rz0, rz1 = 8.5, 18.5
+    # --- 2. Front-Loader Concrete Push-Ramp & Crusher Hopper on Far South Edge (z = +11..+19, ALL 3 Bays Clear!) ---
+    # Push-ramp runs East-to-West along far South edge: rises from x = +11.5 (y = 0.16) up to x = +2.5 (y = 2.60)
+    rx0, rx1 = 2.5, 11.5
+    rz0, rz1 = 12.0, 18.0
     b.slab([(rx0, rz0), (rx1, rz0), (rx1, rz1), (rx0, rz1)], 0.0, 2.60, m["concrete"],
-           bottom_y=[0.0, 0.0, 0.0, 0.0], top_y=[2.60, 2.60, 0.16, 0.16])
-    # Raised safety wheel curbs along both edges of the front-loader ramp
-    for cx in (rx0 + 0.20, rx1 - 0.20):
-        b.beam((cx, 0.36, rz1), (cx, 2.86, rz0), 0.36, 0.42, m["yellow"])
-    # Heavy steel cullet receiving hopper & short crusher conveyor at top of ramp (z = +5.2..+8.4)
-    b.box((7.0, 1.50, 6.40), (5.60, 2.80, 3.60), m["steel_dark"])
-    b.box((7.0, 2.95, 6.40), (6.20, 0.32, 4.10), m["steel"])
-    b.beam((7.0, 1.60, 6.20), (-3.5, 3.80, 6.20), 1.05, 0.90, m["steel"])
-    b.box((-3.5, 1.90, 6.20), (0.45, 3.80, 1.40), m["steel_dark"])
+           bottom_y=[0.0, 0.0, 0.0, 0.0], top_y=[2.60, 0.16, 0.16, 2.60])
+    for cz in (rz0 + 0.20, rz1 - 0.20):
+        b.beam((rx1, 0.36, cz), (rx0, 2.86, cz), 0.36, 0.42, m["yellow"])
+    # Heavy steel cullet receiving hopper at top of ramp (x = -0.3, z = +15.0) & conveyor running West to edge (x = -11.0)
+    b.box((-0.3, 1.50, 15.0), (4.60, 2.80, 5.40), m["steel_dark"])
+    b.box((-0.3, 2.95, 15.0), (5.00, 0.32, 5.80), m["steel"])
+    b.beam((-0.3, 1.60, 15.0), (-11.0, 3.80, 15.0), 1.05, 0.90, m["steel"])
+    b.box((-11.0, 1.90, 15.0), (0.45, 3.80, 1.40), m["steel_dark"])
 
     notes = (
         "Oxgate Glass & Bottling Works: Cullet Yard (`kit_cullet_yard`, fits inside 33 x 96 m "
