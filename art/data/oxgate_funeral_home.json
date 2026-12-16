@@ -1,15 +1,15 @@
 {
   "model": "oxgate_funeral_home",
   "file": "mods/base/models/oxgate_funeral_home.glb",
-  "bytes": 175020,
+  "bytes": 221736,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.15,
-  "triangles": 2996,
+  "build_seconds": 0.09,
+  "triangles": 3864,
   "size_m": [
-    21.18,
-    29.83,
-    16.0
+    19.24,
+    28.11,
+    15.95
   ],
   "roles": [
     "awning",
@@ -31,7 +31,7 @@
     "stone",
     "wood_floor"
   ],
-  "notes": "Oxgate Victorian Quarter: Funeral Home (`oxgate_funeral_home`, ~19.5 x 29.0 m, Main St +Z). Grand painted cream-and-sage Victorian frame mansion with wraparound front porch, octagonal SW turret (15.5 m), East drive-through porte-cochere (4.6 m clear lane, 4.15 m headroom) with forest-green awning & 1:12 side ramp, low rear (-Z) stained-glass chapel wing with oak pews, and blank roadside `sign_panel`. Walkable front hall and chapel. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Victorian Quarter: Funeral Home (`oxgate_funeral_home`, strictly inside 19.5 x 36.0 m Main St lot at 19.24 x 28.4 m, centered on x = 0.0, Main St +Z). Grand painted cream-and-sage Victorian frame mansion with front porch & dual-rail steps, exterior SW octagonal turret (15.50 m finial, collider strictly outside front hall & clear of parlour window), East drive-through porte-cochere (3.41 m clear drive lane beside ramp, 4.15 m headroom) with forest-green awning & 1:12 side ramp (6.50 m run, iron handrails on BOTH sides), low rear West (-Z) stained-glass chapel wing (leaving rear East corner free for the 7x8 m `kit_carriage_house`) with 10 grounded oak pews (end standards seated on floor), and blank roadside `sign_panel`. Walkable front hall and chapel. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -43,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1820,
+      "triangles": 2444,
       "roles": [
         "stone",
         "wood_floor",
@@ -74,7 +74,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1176,
+      "triangles": 1420,
       "roles": [
         "siding"
       ]
