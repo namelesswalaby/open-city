@@ -71039,6 +71039,31 @@ The second batch of three (walaby: "Yes, the rest").
 - Each of the six from the ground; rain, night, frame time, a guest, in a window by walaby.
 - Five centers still have painted lines: the last batch.
 
+## Windows 393 (2026-12-16 10:58): the last five centers' bay lines as models; all sixteen done (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+The third batch of three (walaby: "Yes, the rest").
+
+**What changed**
+
+- **Walnut Plaza, Walnut Auto Center, Poplar Center, Poplar Shops and Oak Street Plaza** (rows 8150 and 8250 both sides, 8350 east): the double row as models. **All sixteen centers now**: no center paints a bay line.
+- `mods/base/blocks/oxgate_strip_7w` to `9e`; the eleven done before are byte for byte what they were. No file of the Mac's.
+- **Where point 3's bay lines stand**: the mall, the hospital, Main Street's two sides, the medical offices, the clinic and the sixteen centers are models (Windows 386 to 393). Still painted: the car dealer's and the used-car lot's rows on the strip, and the dealer on Main, whose rows are their stock.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`; all sixteen centers with `a gap or an overlap: none; painted lines 0`; no center left out of `ROW_MODELS` (counted).
+- `PLAN_CROSSROADS: PASS`, `OXGATE_EDGE: PASS (26 squares)`, `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows393/`), looked at: the strip's south end from 230 m, every center's row a whole ladder; the whole of the Crossroads from 520 m, the centers' rows still reading as rows beside the mall's.
+
+**Not verified**
+
+- **The cost of the whole change, Windows 386 to 393**: about 190 flat models where there were painted rectangles. Not measured as frame time, here or with a guest.
+- The centers have 36 bays each where they had 44: 128 fewer on the strip. Six parked cars a center, as before.
+- From the ground in each center; rain, night; in a window by walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 

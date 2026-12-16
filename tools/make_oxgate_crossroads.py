@@ -217,7 +217,8 @@ TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_p
 # two and one at each end, 54 m of bays and islands in the row's 66 m. "a": the twelve to the north; "b": to the south.
 # (Which way round by the pad's place, so that neither the center across the highway nor the next along it matches.)
 ROWS_DONE = [(7750, "east"), (7550, "west"), (7550, "east"), (7650, "west"), (7650, "east"),
-             (7850, "west"), (7850, "east"), (7950, "west"), (7950, "east"), (8050, "west"), (8050, "east")]
+             (7850, "west"), (7850, "east"), (7950, "west"), (7950, "east"), (8050, "west"), (8050, "east"),
+             (8150, "west"), (8150, "east"), (8250, "west"), (8250, "east"), (8350, "east")]
 ROW_MODELS = {(r, sd): "a" if ((r - 7550) // 100 + (sd == "east")) % 2 else "b" for r, sd in ROWS_DONE}
 ROW_KITS = {12: "kit_bay_rows", 6: "kit_bay_rows_6"}
 
