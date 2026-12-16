@@ -71191,7 +71191,14 @@ Item 553, point 7: from above the country is a checkerboard, because the land ru
 
 **Checked.** At ee9e72df, `python3 staging/chatgpt/forest_edge/plan.py` checked the proposed envelope at all 812 outer square centres before clearances and the 96-square west study against the map. The lower deck and road are retained. The next decision is how the approach looks to walaby. Mac queue refilled from the Windows 393 failure beside the bus (562).
 
+## Main chat (2026-12-16 17:43) — Studio takes the west forest (563)
+
+*Written by ChatGPT in Codex.*
+
+Walaby approved [A05](staging/chatgpt/forest_edge/README.md) and assigned its first reach to Codex here. Moved 563 from Waiting to In hand. The other edges remain plans. Keep the turn, the climb and the view looking out into the trees.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
 - 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.

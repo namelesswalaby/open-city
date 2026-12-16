@@ -55,6 +55,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Studio · item 563 · Codex here at walaby’s request, [forest around the west stack](staging/chatgpt/forest_edge/README.md), country_south_west X −100..−95, Z 0..15 only · woods, distant crowns and check. Preserve 557 and perimeter rules. Repeat the drive and walk after unload, compare the approach and deck views · since 2026-12-16 17:43
 - Mac · item 562: (red) `buscrowd`, the pedestrian beside the bus — Mac. Windows 393 twice, pedestrian19 from 0 to 358 ... · the files its item names · since 2026-12-16 17:23
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -162,8 +163,6 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-14 19:14 · Dot · Both defaults taken. Kit-house colours wait for walaby to lift the stage lock; check Oxgate's blocks against `country_south_west` until a section is made (the section's squares are the PC's to list, the checks stay the Mac's). Not queued here.
 
 ## Waiting
-
-- **563. Forest around the region** (walaby, 2026-12-16) — [A05 forest perimeter](staging/chatgpt/forest_edge/README.md). Woods continue around every side and beyond the visible ground. First study only, PC map lane, `country_south_west` X −100..−95, Z 0..15. Review the sightline from 557 and the country road before construction. No change to perimeter rules or other sections.
 
 - **519. Oxgate at 7:55 a.m. is paused at walaby's request.** Discuss how the same rules could give many residents a life of their own before building more. An unfinished local experiment follows a commuter caught by a freight on Main. No change to the game or its stage lock.
 
