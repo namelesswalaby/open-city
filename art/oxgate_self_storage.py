@@ -30,8 +30,8 @@ COLOURS = {
     "door_rib": "#9e481b",
     "fascia_orange": "#b85220",
     "concrete": "#9c9890",
-    "fence_post": "#8e969e",
-    "fence_mesh": "#6c747a",
+    "fence_post": "#9ca4ac",
+    "fence_mesh": "#b0b8c0",
     "glass": "#29404d",
     "sign_panel": "#ede7d9",
     "wood_oak": "#8c603c",
@@ -104,27 +104,62 @@ def _storage_row(b, m, cz, open_bays=()):
             b.box((bx, FLOOR_Y + 1.45, zf + sgn * 0.05), (2.42, 0.05, 0.04), m["door_rib"])
 
 
+def _diamond_panel(b, axis, coord, p0, p1, y0, y1, wire_mat, thick=0.020, step=0.88):
+    """Open see-through diamond wire-frame lattice matching `kit_chain_link_10` along X or Z."""
+    lo, hi = min(p0, p1), max(p0, p1)
+    span = hi - lo
+    h = y1 - y0
+    if span < 0.2:
+        return
+    t = -h
+    while t < span + 0.01:
+        u0 = max(0.0, -t)
+        u1 = min(h, span - t)
+        if u1 - u0 > 0.16:
+            a0, a1 = lo + t + u0, lo + t + u1
+            if axis == "x":
+                b.beam((a0, y0 + u0, coord), (a1, y0 + u1, coord), thick, thick, wire_mat)
+                b.beam((a0, y1 - u0, coord), (a1, y1 - u1, coord), thick, thick, wire_mat)
+            else:
+                b.beam((coord, y0 + u0, a0), (coord, y0 + u1, a1), thick, thick, wire_mat)
+                b.beam((coord, y1 - u0, a0), (coord, y1 - u1, a1), thick, thick, wire_mat)
+        t += step
+
+
 def _fence_run(b, m, axis, coord, p0, p1):
-    """Galvanized chain-link fence run (2.40 m high, posts every 4.5 m, solid perimeter collider)."""
-    length = abs(p1 - p0)
-    mid = (p0 + p1) / 2.0
+    """See-through galvanized chain-link fence run (2.40 m high, posts every 4.5 m, invisible solid collider)."""
+    lo, hi = min(p0, p1), max(p0, p1)
+    length = hi - lo
+    mid = (lo + hi) / 2.0
     if length < 0.2:
         return
     if axis == "x":
-        b.box((mid, 1.20, coord), (length, 2.40, 0.06), m["fence_mesh"], solid=True)
+        b.hit((mid, 1.20, coord), (length, 2.40, 0.10))
         b.box((mid, 2.38, coord), (length, 0.06, 0.08), m["fence_post"])
+        b.box((mid, 1.20, coord), (length, 0.024, 0.024), m["fence_mesh"])
+        b.box((mid, 0.08, coord), (length, 0.028, 0.028), m["fence_mesh"])
         b.box((mid, 2.66, coord), (length, 0.04, 0.04), m["fence_post"])
-        x = min(p0, p1)
-        while x <= max(p0, p1) + 0.1:
-            b.box((x, 1.32, coord), (0.09, 2.68, 0.09), m["fence_post"])
+        x = lo
+        while x <= hi + 0.1:
+            px = min(x, hi)
+            b.box((px, 1.32, coord), (0.09, 2.68, 0.09), m["fence_post"])
+            nxt = min(x + 4.5, hi)
+            if nxt - px > 0.25:
+                _diamond_panel(b, "x", coord, px + 0.04, nxt - 0.04, 0.08, 2.36, m["fence_mesh"])
             x += 4.5
     else:
-        b.box((coord, 1.20, mid), (0.06, 2.40, length), m["fence_mesh"], solid=True)
+        b.hit((coord, 1.20, mid), (0.10, 2.40, length))
         b.box((coord, 2.38, mid), (0.08, 0.06, length), m["fence_post"])
+        b.box((coord, 1.20, mid), (0.024, 0.024, length), m["fence_mesh"])
+        b.box((coord, 0.08, mid), (0.028, 0.028, length), m["fence_mesh"])
         b.box((coord, 2.66, mid), (0.04, 0.04, length), m["fence_post"])
-        z = min(p0, p1)
-        while z <= max(p0, p1) + 0.1:
-            b.box((coord, 1.32, z), (0.09, 2.68, 0.09), m["fence_post"])
+        z = lo
+        while z <= hi + 0.1:
+            pz = min(z, hi)
+            b.box((coord, 1.32, pz), (0.09, 2.68, 0.09), m["fence_post"])
+            nxt = min(z + 4.5, hi)
+            if nxt - pz > 0.25:
+                _diamond_panel(b, "z", coord, pz + 0.04, nxt - 0.04, 0.08, 2.36, m["fence_mesh"])
             z += 4.5
 
 
@@ -170,9 +205,13 @@ def build():
     _fence_run(b, m, "x", FENCE_S, 16.00, 20.00)
     _fence_run(b, m, "x", FENCE_S, 28.00, FENCE_E)
     # Heavy sliding steel gate frame rolled cleanly OPEN behind the fence at x = +3.6..+9.8, z = +30.72!
-    b.box((6.70, 1.22, FENCE_S - 0.28), (6.10, 2.36, 0.10), m["fence_mesh"], solid=True)
-    b.box((6.70, 2.38, FENCE_S - 0.28), (6.20, 0.09, 0.12), m["fence_post"])
-    b.box((6.70, 0.12, FENCE_S - 0.28), (6.20, 0.09, 0.12), m["fence_post"])
+    b.hit((6.70, 1.22, FENCE_S - 0.28), (6.10, 2.36, 0.12))
+    b.box((6.70, 2.38, FENCE_S - 0.28), (6.20, 0.09, 0.10), m["fence_post"])
+    b.box((6.70, 0.12, FENCE_S - 0.28), (6.20, 0.09, 0.10), m["fence_post"])
+    for gx in (3.65, 6.70, 9.75):
+        b.box((gx, 1.25, FENCE_S - 0.28), (0.08, 2.30, 0.10), m["fence_post"])
+    _diamond_panel(b, "x", FENCE_S - 0.28, 3.70, 6.66, 0.16, 2.34, m["fence_mesh"], thick=0.020, step=0.62)
+    _diamond_panel(b, "x", FENCE_S - 0.28, 6.74, 9.70, 0.16, 2.34, m["fence_mesh"], thick=0.020, step=0.62)
     # Protective yellow steel gate bollards & keypad pedestal OUTSIDE the 6.00 m clear opening!
     for gx in (9.75, 16.25):
         b.box((gx, 0.60, FENCE_S + 0.35), (0.22, 1.20, 0.22), m["safety_yellow"], solid=True)
