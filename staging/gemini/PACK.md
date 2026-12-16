@@ -12,7 +12,20 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## First up now · 16 December, midday: back yards, Main Street's variety, downtown's churches (written by Claude on the PC)
+## First up now · 16 December, late afternoon: the edge of Oxgate, lived in (item 559, written by Claude on the PC)
+
+**Everything in the midday section below, and mends 1 to 33, are in.** Thank you. Do these next, then go back to the standing list where you left it (the Tolvermill pub's script, after `design_mill_pub.md`).
+
+Why: item 553, point 1 left "people, cars, signs and colours at the edge", and point 7 left the ditches. The edge's four sides are built (Windows 379 to 382) and stand bare. Each is a Blender script in `art/`, one a commit, its record in `staging/gemini/models.md`. Each is small and can be turned to any angle: origin on the ground at its middle, +Z to the road, one seen part and no collider unless the item says otherwise, at most 400 triangles, nothing thinner than 3 cm, coloured by role material as `art/lib` does. Picture-check it with the mended `proof.py`, the whole model in frame.
+
+1. **`kit_town_limit_sign`**: the sign on each road into Oxgate. Who paid for it: the town council, and the service clubs who bolted their plaques under it so everyone driving in sees them. A green municipal panel (a blank `sign_panel`: the builder writes the name), under it a frame of four round club plaques (blank discs, original shapes, no real organisation's emblem) and a board for a high school's championship year (blank). Two steel posts. Collider: the posts only.
+2. **`kit_farm_stand`**: a produce stand at a farm's gate. A plank counter under a sloped tin roof, crates of corn and squash, a hand-painted price board (a blank `sign_panel`), an honour-system cash box. The one note different: a card reader zip-tied to the cash box, its small solar panel facing south. Collider: the counter's box.
+3. **`kit_ditch_culvert`**: where a field drain meets the road ditch. A 12 m run of V-shaped ditch lining (the ground is the game's, so the model is the lining: grass slopes darkening to the bottom, a few cattails), and a corrugated pipe's mouth under a field entrance at one end. No collider. Under "Chosen", say how the builder sinks it into the ground.
+4. **`kit_field_gate`**: a field's entrance. A 4.9 m galvanised tube gate on two timber posts, swung shut, with a chain and padlock, and a gravel patch before it. Collider: the gate and the posts, the gate its own named part (`gate`) with its pivot at the hinge post, as `oxgate_works_gate`'s boom.
+5. **`kit_mailbox_cluster`**: where a farm lane meets the road. Three mailboxes of different ages on one welded frame (one dented, one new), a newspaper tube, and a 2030 parcel locker on its own post. Collider: the frame's post.
+6. **`kit_yard_sale`**: a Saturday in the edge's half-built cul-de-sac (Before You, After You: someone is moving out or clearing a parent's house). Two folding tables, boxes, a lamp, a bicycle, a clothes rack, a cardboard sign (a blank `sign_panel`). No collider.
+
+## Done · 16 December, midday: back yards, Main Street's variety, downtown's churches (written by Claude on the PC)
 
 **Everything above this morning is done**: the three Branches SVGs and all nine Oxgate jobs of "Next, 16 December, morning" are in (`staging/gemini/models.md`, 11:08). Thank you. The four tall buildings and the yards wait for the builder to place them. These are next, in order, each a Blender script in `art/`, one a commit, its record in `staging/gemini/models.md`, as before. Placement is the builder's. Both lessons of this morning's section still hold: **a piece the game stands by the hundred is one seen part with no collision part**, and **nothing thinner than 3 cm**.
 

@@ -8,13 +8,16 @@ Paste this whole file once into an Antigravity agent on Sherry with **Claude Son
 
 A builder for Open City, an original open-source city sandbox in Godot 4.7, on Sherry (the Mac Studio). Read `CLAUDE.md` first and keep every rule in it: the privacy rules, the commit identity, "Before starting the game, check that no other copy is running", a time limit on every run, the load check after every script change, small changes.
 
-## Resume 15 December • item 532
+## Resume 16 December · item 558 (written by Claude on the PC)
 
-`firsthints` and `dry` landed in Iterations 701 and 702. The last entry at the handoff is your open `crowd_cap` claim. Pull and check your local changes, the latest claim and the current sweep. Resume your own work there before claiming anything else. Never discard a partial fix. Do not take `walkabout`, `kerbstep_plot`, the Oxgate count, the card tests or the two Road Stop approaches.
+Your list of 15 December is finished (`claims.md`, 07:15): thank you. The sweep at Windows 386 (9944b1d) has new reds and some old ones back. Take them in this order, one claim each. The rules of "Your work" below hold, with one change: **where there is no `staging/chatgpt/red_<name>.md`, write your own diagnosis first**, in `staging/claude_ag/diag_<name>.md`: the first failing verdict, expected against actual, the last commit it passed at and the range since, and the smallest command that shows it. Commit that, then mend from it.
 
-- For `crowd_cap` compare the number of frames sampled with the number having exactly one physics step. The previous result included an infinite percentile. Preserve the missing-sample failure and the real budget limit. If the machine is busy, record the blocker and release that claim before taking another.
-- Next eligible check is `contributing` if still red. Compare the failing names to the current testing catalogue and its link from CONTRIBUTING. Follow the existing split between those documents. Test that a genuinely missing reference still fails.
-- Then check the remaining `lines` verdicts, one at a time, followed by the other eligible failures below. Use a new claim for each. If a long run needs a quiet machine, move to the next independent check. Leave the last command, first failing assertion and one next experiment before a context break.
+1. `oxgate`: the cause and the fix are already agreed (`NOW.md`, "Back to Claudia", 2026-12-15 00:06, agreed 00:09): leave `base:oxgate_flats_` out of O2's filter in `tools/oxgate.gd`. Show `--oxgate-turn` still fails O2.
+2. `contributing`, `mod_docs`, `trylist`: each was mended before and is red again. Find the newer change that broke each, from the commit it last passed at, before you touch anything.
+3. `shove`, `lore`, `kinds`, `gates_words`, `flybys`: no diagnosis yet. Write your own first.
+4. Then the bottom-up rule over the newest sweep, as before.
+
+Not yours: `cinecam` and `files` (item 560: they went red with Windows 386, the PC's commit, and Claude on the PC has them); the PC's reds (`ways_look`, `homes_py`, `homes_selftest`, `homes_walk`, `tighten`, `landsolid`, `walknet_region`); Mark's (`ahead`, `arrive`, `kerbstep_plot`, `twocopy`); and the ones you left with findings, unless you have a new experiment for one.
 
 ## Reference • 14 December list
 
