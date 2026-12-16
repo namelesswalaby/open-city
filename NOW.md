@@ -54,6 +54,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - Studio · item 557 · Codex here by walaby’s request, [west stack and cut](staging/chatgpt/west_cut.md), east_west only · west approach, rule-linked scene and test · since 2026-12-16 16:29
+- Mac · item 556: (walaby, 2026-12-15, asked whether the Mac should change the land rule so fields can be long rectang ... · the files its item names · since 2026-12-16 17:03
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
