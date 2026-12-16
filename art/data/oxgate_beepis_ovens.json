@@ -1,14 +1,14 @@
 {
   "model": "oxgate_beepis_ovens",
   "file": "mods/base/models/oxgate_beepis_ovens.glb",
-  "bytes": 294236,
+  "bytes": 293940,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.12,
+  "build_seconds": 0.11,
   "triangles": 5180,
   "size_m": [
     210.96,
-    43.58,
+    41.29,
     20.7
   ],
   "roles": [
