@@ -1254,6 +1254,10 @@ func _physics_process(delta: float) -> void:
 		_stuck = 0.0
 	walked += flat.length() * delta
 	if to.length() < 0.7 or _stuck > 6.0:
+		if path.size() == 1 and _back_to == null and to.length() < 0.7:
+			linear_velocity = Vector3(0, linear_velocity.y, 0)      # at their post (a shop keeper's one point): stand there, not drift about it (kerbstep_plot, item 550)
+			_stuck = 0.0
+			return
 		if _back_to != null:
 			_back_to = null          # back on their own pavement: on along it
 		elif one_way and path_i >= path.size() - 1:

@@ -214,7 +214,7 @@ func _watch() -> void:
 				twitches += 1
 				var why := "aside %.1f, kept off %d, lane turns %d, at kerb %s, scared %.1f, watching %.1f, breaking '%s', back_to %s" % [float(n.get("_aside_left")), int(n.get("kept_off")) - int(tr[0][3]), int(n.get("lane_turns")) - int(tr[0][4]), n.call("at_kerb"), float(n.get("scared")), float(n.get("watching")), str(n.get("breaking")), str(n.get("_back_to"))]
 				print("KERB twitch %s at (%.1f, %.2f, %.1f), %d turns, %.2f m in 3 s, to (%.1f, %.1f) %.1f m off, stuck %.1f, crossings %s, on one %s: %s" % [n.name, p.x, p.y, p.z, flips, moved, goal.x, goal.z, Vector2(goal.x - p.x, goal.z - p.z).length(), float(n.get("_stuck")), str(n.get("crossings")), n.call("on_crossing") if n.has_method("on_crossing") else "?", " | ".join(ahead)])
-				print("KERB   why: ", why)
+				print("KERB   why: ", why, "; seat '%s' going %.1f sit_rest %.1f path_i %d of %d, errand %s, role %s, id %s" % [str(n.get("seat")), float(n.get("_sit_going")), float(n.get("_sit_rest")), int(n.get("path_i")), (n.path as Array).size(), str(n.get("errand")), str(n.get_meta("role", "")), str(n.get_meta("keeper", "")) + " " + str(n.get("id"))])
 
 
 func _wait(secs: float) -> void:

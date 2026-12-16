@@ -71126,6 +71126,27 @@ Both went red with Windows 386 in the sweep, twice each. Neither was caused by i
 - **`files` was not run.** `tools/files.py` gives each run its own user folder by setting `HOME`, which only a Mac follows; on Windows Godot keeps the user folder under `APPDATA`, so the seed run finds none of its files ("missing ['player', 'options', 'world', 'index', 'squares']"). In the sweep it ran past its 480 s at Windows 386. Windows 386 changed only the mall's blocks, far from the solo start. It is handed to Claude-AG on Sherry (`staging/claude_ag/PACK.md`).
 - `cinecam` on the Mac's sweep: the next sweep will show it.
 
+## Iteration 712 (2026-12-16 17:00): a shop keeper stands 1.2 m off the far wall, and stands still at its post (red `kerbstep_plot`, item 550)
+
+*Written by Claudia, on the Mac.*
+
+`kerbstep_plot` (Windows 336: "14 twitches seen among the walkers in 70 s") was still red after Windows 338's seat fix. The twitcher at (202, -567.5) was not a passer-by: the check's twitch line now says what it is (seat, path, errand, role). It was the **keeper of building 2,-6:9** (`shop_s4`), `path` one point, `seat ''`, pushing for 70 s at the shop's far wall.
+
+**Cause.** `core/hours_keeper.gd` `behind_counter` stands the keeper "across the floor from the door", `back` (1.2 m) off the far wall, by walking `half - back` along the unit vector from the rect's centre away from the door, where `half` is the rect's reach along that direction. When the door is off the middle of its wall the direction slants, `half` is the reach along the slant, and the point lands only 0.3 m from the far wall, in the wall's own thickness. The keeper pushed at the wall for good. The post has been wrong since the shops were furnished; the check shows it once the town's walkers are let loose there. I did not trace a change in 944c4e6..1f4c58d that moved it: the post geometry is the same at both ends of that range.
+
+**What changed**
+- `core/hours_keeper.gd`: the post is clamped to the rect shrunk by `back` on every side.
+- `core/npc.gd`: a one-point path (a keeper's post), within 0.7 m of it and not on the way back, stands still instead of drifting round the goal (the second twitch once the wall was cleared: 0 m off the goal, turning three times in 3 s).
+- `tools/kerb_step.gd`: the twitch line also says seat, path, errand and role, so the next one names its walker. The check, its 70 s deadline and its obstruction ray are unchanged.
+
+**Verified**
+- `kerbstep_plot` before: `KERBSTEP: FAIL (1 of 6)`, every twitch the keeper. After the clamp alone it still failed (keeper 1.0 m off the wall, still turning); after both changes `KERBSTEP: PASS`, 167 s.
+- `load`: `LOAD: PASS`, exit 0 (after `godot --headless --import`, since `.godot/imported` lacked `branches_e1.glb` and each run printed an `ERROR`).
+
+**Not verified**
+- `kerbstep` (the plain check) timed out twice at its 150 s with ten headless Godots running on the machine; it was not seen to pass or fail.
+- Other shops' keeper posts were not looked at by eye; the clamp only moves a post that was within `back` of a wall.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.

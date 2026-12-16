@@ -260,7 +260,13 @@ func behind_counter(d: Dictionary) -> Vector3:
 	var door := Vector2(d["door_at"].x, d["door_at"].z)
 	var dir := (c - door).normalized() if c.distance_to(door) > 0.01 else Vector2(0, 1)
 	var half := absf(dir.x) * r.size.x * 0.5 + absf(dir.y) * r.size.y * 0.5
-	var p := c + dir * maxf(half - float(keeper_def.get("back", 1.2)), 0.0)
+	var back := float(keeper_def.get("back", 1.2))
+	var p := c + dir * maxf(half - back, 0.0)
+	# (a door off the middle of its wall makes "dir" slant, and "half" along a slant reaches the far wall
+	# for the whole slant while "p" is only part way across: it stood 0.3 m off the wall in a wall's
+	# thickness, and pushed at it for good; kerbstep_plot, item 550). Keep "back" off every wall.
+	if r.size.x > back * 2.0 and r.size.y > back * 2.0:
+		p = Vector2(clampf(p.x, r.position.x + back, r.end.x - back), clampf(p.y, r.position.y + back, r.end.y - back))
 	return Vector3(p.x, float(d["floor"]) + 0.95, p.y)
 
 
