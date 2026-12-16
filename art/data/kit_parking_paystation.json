@@ -1,0 +1,49 @@
+{
+  "model": "kit_parking_paystation",
+  "file": "mods/base/models/kit_parking_paystation.glb",
+  "bytes": 14848,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 168,
+  "size_m": [
+    1.37,
+    0.83,
+    3.22
+  ],
+  "roles": [
+    "body",
+    "camera_white",
+    "card_yellow",
+    "lens",
+    "screen",
+    "sign_panel",
+    "solar",
+    "trim"
+  ],
+  "notes": "Oxgate Street Kit: 2030 Solar Parking Pay Station & Plate-Reader Pole (`kit_parking_paystation`, ~1.5 x 0.9 x 3.2 m, +Z street face, ONE SEEN PART, NO COLLIDER, <= 400 tris). Solar-powered kiosk with LCD screen, keypad, card slot, blank `sign_panel` header & tilted solar panel, plus adjacent 3.2 m slim pole with angled plate-reader camera.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_parking_paystation",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "trim",
+        "body",
+        "screen",
+        "card_yellow",
+        "sign_panel",
+        "solar",
+        "camera_white",
+        "lens"
+      ]
+    }
+  ]
+}
