@@ -1,0 +1,35 @@
+{
+  "model": "kit_bay_row_single_12",
+  "file": "mods/base/models/kit_bay_row_single_12.glb",
+  "bytes": 10196,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.07,
+  "triangles": 168,
+  "size_m": [
+    32.4,
+    5.4,
+    0.006
+  ],
+  "roles": [
+    "paint_white"
+  ],
+  "notes": "Parking Lot Kit: Single Row of 12 Painted Bays (`kit_bay_row_single_12`, exact 32.40 x 5.40 m, length along X, zero on ground at middle, no collider). Flat 12 cm white paint lines hovering at y = 0.015 m (12 bays at 2.70 x 5.40 m with back stop line along -Z kerb edge and open entry facing +Z; tiles end-to-end every 32.40 m).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bay_row_single_12",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "paint_white"
+      ]
+    }
+  ]
+}
