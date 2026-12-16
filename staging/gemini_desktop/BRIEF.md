@@ -1,12 +1,12 @@
-# A brief for Gemini, the desktop app (chat only): the sixth
+# A brief for Gemini, the desktop app (chat only): the seventh
 
-Written by Claude on the Windows PC, 2026-12-16 17:56, for walaby to paste whole into the Gemini desktop app. Your reply to the fifth brief and your five corrections are in and filed. Every count was true. This brief goes to **the university, its campus town and the county fairgrounds**. **Keep every name, person and number you have given before, unchanged, with your five corrections**, and use that cast where it is honest to. It stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
+Written by Claude on the Windows PC, 2026-12-16 18:30, for walaby to paste whole into the Gemini desktop app. Your reply to the sixth brief and your corrections are in and filed. Every count was true. This brief goes to **the crossroads**: the newer Oxgate on the highway, which is **built and playable now**, so every name you give here can go straight onto a sign a player reads. **Keep every name, person and number you have given before, unchanged, with your corrections**, and use that cast where it is honest to. It stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
 ## The project, in five lines
 
 Open City is an original, open-source, low-poly city sandbox (Godot 4). Its setting is the American Midwest about 2030: flat prairie, a state capital, small towns round it. More of the work is done by machines than today, and people have got used to it: let that show only in small, ordinary ways, never as the subject. Nothing may copy a real brand, a real person, a real place's name, a real organisation, or an existing game, film or song. The base game has no missions: it ships places, people and systems that combine.
 
-**Oxgate** is a county seat of about 8,000, in **Oxgate County**, on the east bank of a river. You have peopled downtown, the two Beepis works, the river flats and the Victorian quarter.
+**Oxgate** is a county seat of about 8,000 in **Oxgate County**. You have peopled the old town, both Beepis works, the river flats, the Victorian quarter, the university and the fairgrounds, and earlier the crossroads' ragged edge and Gully's Burgers & Fries.
 
 ## The project's four rules, which every answer is judged by
 
@@ -15,55 +15,77 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 - **One note different.** How have people got used to the strange? Show it through ordinary things. Leave room for a love song to be a love song.
 - **Before you, after you.** What would this person be doing if the player were not here? A reason to be there, something under way, somewhere to go next.
 
-## The standing rules from your last two replies
+## The standing rules
 
-- **One name per person**, no editing marks.
-- **No real organisation and no trademark**: "the youth livestock club", never its real name; "laminate", never a brand.
-- **No corners and no "blocks away"** unless this brief gives them. Say "near", "across the street" or "by the tracks", or name a place this brief names.
-- **"The police"**, with no badge.
-- **The 2019 flood happened**, but which story of what the town did afterwards is not chosen yet. Say only "the 2019 flood".
+- **One name per person**, no editing marks, no question marks in a name.
+- **No real organisation and no trademark.**
+- **No corners and no "blocks away"** unless this brief gives them.
+- **"The police"**, with no badge. **No prison** anywhere in the setting, past or present.
 - **Hours stay as given**: a person's shift in an earlier reply is their shift here.
+- **Names already on the map stay exactly as written below**: they are on signs a player can read today.
 
-## Where these places are (from the signed-off drawings; use only these facts for where)
+## What stands at the crossroads (built; use only these facts for where)
 
-- **The university** covers ten blocks east of the first railroad, from Sixth to Tenth Street, between **Station Street** on the north and **University Avenue** on the south. **No car crosses it**: the old streets stop at its edge and go on as walks under old trees, with bollards. **College Avenue** comes north from the Victorian quarter, crosses Main, and ends at **Old Main**'s door; the quad lies behind Old Main. The halls: the library, the student union, the science hall, two lecture halls, four dormitories and their dining hall, the chapel, and the president's house (offices now).
-- **North of Station Street**, along the second railroad: the **heating plant** with its coal yard on the track (Evan Halvord works its night boilers), the **field house**, the **stadium** and its grandstand, a parking lot.
-- **The students' footbridge** goes from the union station's forecourt over the first railroad to Station Street. Cars come in from downtown by **Elm Street**, over the first railroad at grade.
-- **Campus town**: **48 shops on Main's north side**, each 7.5, 12 or 15 m wide. Behind them on University Avenue, and east of Tenth Street, **56 small houses let to students**. **The fire house** is on University Avenue at Tenth.
-- **The fairgrounds** stand on the highway where it leaves town on the south: a **grandstand**, a **dirt track**, **livestock show barns** (open-sided steel, pens down both sides, a wash rack), a 1950s arched steel **exhibit hall**, wooden **food stands**, and a **gate** of two brick piers and a steel arch with a ticket booth. The county fair is **one week in August**; the rest of the year the grounds hold auctions, a flea market and the youth livestock club's shows.
+- **The highway** runs north and south through the crossroads, four lanes with a raised median, three signals 300 m apart: Station Street, **Main** (the crossroads itself) and **Mall Drive**. The second railroad crosses the highway at grade north of Station Street: the one place a train stops the highway.
+- **The strip**: sixteen shopping centers face the highway, eight or so a side, from Rail Street in the north to Oak Street in the south. Each is an **anchor**, a back row of **rented bays**, and two **outparcels** standing out by the highway. Their names and anchors are on their tall signs already:
 
-## Job 1. The university
+| Center | Its anchor (as its sign says) | Its two outparcels |
+|---|---|---|
+| Rail Street Plaza | HOLLIS DRUG | a tire shop, a diner |
+| Station Square | PRAIRIE MEDICAL | a bank, fast food |
+| The Wayfarer | (a motel; its sign says VACANCY) | a diner, a gas station |
+| Elm Corner Shops | BELL PHARMACY | a gas station, a muffler shop |
+| Elm Street Center | OXGATE FURNITURE | **Gully's Burgers & Fries** (yours already), a gas station |
+| University Plaza | TRI-COUNTY TIRE | a gas station, fast food |
+| Avenue Shops | SHOE BARN | a bank, a diner |
+| Crossroads Center | HOLLIS DRUG | a bank, a muffler shop |
+| Main Street Commons | PRAIRIE MEDICAL | a gas station, a diner |
+| Court Street Plaza | OXGATE FURNITURE | fast food, a tire shop |
+| Courtside Shops | HOLLIS DRUG | a diner, a bank |
+| Walnut Plaza | SHOE BARN | fast food, a gas station |
+| Walnut Auto Center | TRI-COUNTY TIRE | a muffler shop, a diner |
+| Poplar Center | PRAIRIE MEDICAL | a car wash, fast food |
+| Poplar Shops | SHOE BARN | a bank, fast food |
+| Oak Street Plaza | HOLLIS DRUG | a tire shop, a diner |
 
-1. **Its name** (an original one, nothing like a real university's), who founded it, when and why here (the Star Trek V rule), and what it was first for.
-2. **What it is in 2030**: how many students, what it is known for (three programmes, at least one only 2030 would have), and what 2030 has changed on campus (One Note Different).
-3. **Its teams**: one name, two colours and a mascot, all original, and the sport the town turns out for.
-4. **Old Main**: when it was built, what is in it now, and one story the town tells about it.
-5. **Signs**, each line within its letters: Old Main's carved name (1 line, 24); the student union (1 line, 24); the stadium (1 line, 24); the footbridge's plaque (2 lines, 24 each); the heating plant's gate (1 line, 18).
+  Also on the strip, on their own lots: **OXGATE MOTORS** ("NEW AND USED", the car dealer) and **OAK STREET AUTO** ("WE FINANCE", the used-car lot).
+- **Oxgate County Hospital**, north-east of the crossroads: five storeys, a wing with Beepis's name on it, its emergency door on Station Street behind it. Across Station Street, the **Station Street Medical Offices**; east of them the **Oxgate Outpatient Clinic** and **Prairie View Home**, a nursing home.
+- **Oxgate Mall**, south-east: one long building, 240 by 110 m, a ring road round it, entered from Mall Drive and from Court Street. Its parking holds about 3,170 cars where its shops need about 1,190: built for a boom, half of it empty. The carnival sets up on the far lot.
+- **Main Street east of the highway**: a hotel, a bank, restaurants, a tire centre, a furniture store, their parking to the road; and **Main's shops west of the highway**, narrow fronts, shops below and flats above.
 
-## Job 2. Campus town
+## Job 1. The strip
 
-1. **Forty-eight shops** on Main's north side, from Sixth Street east, in a table: the name, **the words on its sign band (one line, 18 letters at most)**, what it sells, who runs it (one line), and its width (7.5, 12 or 15 m). What a college town has that downtown does not: the cheap food, the copy shop, the bar the students own on Thursdays and the townies on Saturdays, what 2030 has added. **Four** are empty: what each was and when it closed.
-2. **Six of the 56 student houses**: who lives in each (by first and last name, with their course), what the house is known for, and one thing the neighbours put up with.
-3. **The fire house on University Avenue**: its name, its crew on one shift (four people), and what most of their calls are.
+1. **The anchors**: for each of the six chains (HOLLIS DRUG, BELL PHARMACY, PRAIRIE MEDICAL, SHOE BARN, OXGATE FURNITURE, TRI-COUNTY TIRE), one line on who owns it, whether it is local or out of state, and why it is on this strip.
+2. **The sixteen centers**, a table: who owns each center and since when (one line); **three tenants of its rented bays**, each a name, **a sign band of 18 letters at most** and what it sells; and **its two outparcels**, each a name and a sign of 18 letters at most. A strip's real mix: the same gas chain on several corners, a bank's branch on two, things only 2030 would have, a bay or two to let. Gully's keeps its name.
+3. **The Wayfarer**, the motel: who runs it, how many rooms, who stays in a week (five kinds of guest), and its pool, if it has one.
+4. **OXGATE MOTORS and OAK STREET AUTO**: who runs each (keep the Morveld brothers where it is honest), and what sells in 2030.
 
-## Job 3. The fairgrounds
+## Job 2. The mall
 
-1. **The fair**: its name, how old it is, and who runs it now.
-2. **Fair week, day by day**: seven days in August, what happens on each (the youth livestock club's shows, the grandstand, the dirt track, the exhibit hall's judging). The dirt track's big night: what it is and what it is called (original, nothing that sounds like a real series).
-3. **The other 51 weeks**: what the grounds are used for, month by month in one line each.
-4. **Signs and boards**: the gate's arch (1 line, 24); the exhibit hall's panel (1 line, 24); three food stands, each a name (1 line, 18) and a menu board of **4 lines, 18 letters at most**, with prices.
-5. **Six people** who are there every fair week, from your cast where it is honest: who, what they do there, and what they bring home.
+1. **Oxgate Mall**: who built it, when and why (the boom it was built for); what happened since, decade by decade in four lines at most; who owns it in 2030.
+2. **What is in it**: its two anchors (names, signs of 24 letters at most), the food court's six counters, and **twenty** shops along its hall, each a name and a sign of 18 letters at most; **six** of the twenty are empty: what each was and when it closed. What 2030 has put in a mall that is half empty.
+3. **The carnival on the far lot**: when it comes, whose it is, what it is called (original).
 
-## Job 4. Who is here when the player is not
+## Job 3. The hospital and its neighbours
 
-The same table as your earlier replies, six times of day, how many, what they do, where they came from and where they go next, for: **the quad** (a weekday in term, and a Saturday in July); **the student union**; **the stadium** (a home game Saturday, and a Tuesday with nothing on); **the fairgrounds** (the Saturday of fair week, and a Tuesday in February).
+1. **Oxgate County Hospital**: when it moved out to the highway (the old one downtown is the Kettrel Mercy Flats now), how many beds, and why the wing bears Beepis's name. Keep Simone Lindrel, Keisha Lorveld and Darlene Cradveld where they work.
+2. **The Station Street Medical Offices**: six tenants, each a name and a sign of 18 letters at most.
+3. **Prairie View Home**: who runs it, six residents (one line each, and one thing each is tired of), and who visits them.
 
-## Job 5. What a player will try
+## Job 4. Main Street out at the crossroads
 
-Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers, who comes, what is fixed by the next morning, what is still talked about a week later): **the footbridge over the railroad**; **the quad during a class change**; **the stadium's field during a game**; **the heating plant's coal yard**; **the fairgrounds' dirt track on its big night**; **the show barn on judging day**.
+The hotel, the bank, the restaurants (three), the tire centre and the furniture store east of the highway; and **twelve** of Main's shops west of it: each a name, a sign of 18 letters at most (the hotel's 24), and who runs it in one line.
 
-## Job 6. Lines people say
+## Job 5. Who is here when the player is not
 
-The game shows a short line over a person's head now and then, unasked. **Eight lines each, every one 60 characters or fewer** (give each count): the quad between classes; the student union; the stadium's stands at a home game; the footbridge; a campus-town bar at closing; the fair's midway on a Saturday night. Who says each, by name from your cast where one fits.
+The same table as your earlier replies, six times of day, a weekday and a Saturday, for: **the crossroads' four corners** (who waits at the light, who crosses on foot); **the mall**; **the hospital's emergency door**; **The Wayfarer**.
+
+## Job 6. What a player will try
+
+Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers): **the crossroads' signal at five o'clock**; **the train across the highway**; **the mall's empty far lot**; **the hospital's emergency drive**; **the car wash**; **OXGATE MOTORS' front row**.
+
+## Job 7. Lines people say
+
+The game shows a short line over a person's head now and then, unasked. **Eight lines each, every one 60 characters or fewer** (give each count): a gas station's forecourt; the mall's food court; the emergency waiting room; The Wayfarer's office; a car stopped at the crossroads' red light; OXGATE MOTORS' lot. Who says each, by name from your cast where one fits.
 
 **Close with one line saying you checked every new name against real ones you know**, and list any you were unsure of.
