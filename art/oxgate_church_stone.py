@@ -1,11 +1,13 @@
 """Oxgate Downtown Church (Item 552 / 553): 1920s Rough Limestone Broad Church
-(`oxgate_church_stone`, ~26 x 34 m footprint, 24.0 m square battlemented tower, NO spire).
+(`oxgate_church_stone`, 24.7 x 26.7 m footprint strictly inside 26 x 27.9 m downtown church site,
+24.0 m square battlemented tower, NO spire).
 
 Distinct broad, lower silhouette from `oxgate_church_brick`: rough limestone masonry, huge
 circular stained-glass rose window centered over the +Z entrance portico, 24.0 m SE corner
 battlemented tower without a spire, blank notice board (`sign_panel`), walkable broad nave
-with three pew blocks and organ screen, front stone steps (4 x 0.18 m = 0.72 m) with bronze
-handrails, AND a West (-X) 1:12 ramp (8.64 m run) with handrails to an open side nave door.
+with three pew blocks and organ screen, front stone steps (4 x 0.18 m = 0.72 m) with nosing-
+parallel 0.91 m bronze handrails, AND a West (-X) 1:12 ramp (8.64 m run) with full-perimeter
+guarded top landing and dual handrails to an open side nave door.
 
 Run with:  python3 art/build.py oxgate_church_stone
 Writes mods/base/models/oxgate_church_stone.glb and art/data/oxgate_church_stone.json.
@@ -55,7 +57,7 @@ EAVES = 7.40
 RISE = 5.40  # broad lower gable roof ridge at 12.80 m
 
 
-def add_handrail(b, p0, p1, mat, h=0.95):
+def add_handrail(b, p0, p1, mat, h=0.91):
     x0, y0, z0 = p0
     x1, y1, z1 = p1
     b.beam((x0, y0 + h, z0), (x1, y1 + h, z1), 0.05, 0.05, mat)
@@ -213,33 +215,32 @@ def build():
         b.box((TCX + TW / 2.0 - 0.18, 23.35, TCZ + off), (0.42, 1.10, 0.82), m["stone_light"])
         b.box((TCX - TW / 2.0 + 0.18, 23.35, TCZ + off), (0.42, 1.10, 0.82), m["stone_light"])
 
-    # --- 6. Front Steps with Handrails CLEAR of Portico Columns (+Z) & West (-X) 1:12 Side Ramp CLEAR of Pilasters ---
+    # --- 6. Front Steps (4.16 m wide matching rail span — zero step outside rails!) & West (-X) 1:12 Side Ramp ---
     b.box((FRONT_X, FLOOR_Y / 2.0, S + 0.875), (5.60, FLOOR_Y, 1.75), m["stone_dark"], solid=True)
     for k in range(4):
         sy = FLOOR_Y - (k + 1) * 0.18
         if sy > 0.01:
-            b.box((FRONT_X, sy / 2.0, S + 1.75 + (k + 0.5) * 0.36), (5.60, sy, 0.38), m["stone_light"], solid=True)
-    # Bronze step handrails set inboard at FRONT_X +/- 2.00 (0.17 m clear of portico columns at +/- 2.17..2.73!)
+            b.box((FRONT_X, sy / 2.0, S + 1.75 + (k + 0.5) * 0.36), (4.16, sy, 0.38), m["stone_light"], solid=True)
+    # Bronze step handrails at FRONT_X +/- 2.00 (right at outer edges of steps, 0.17 m clear of portico columns, exact 0.91 m parallel to nosings!)
     for hx in (FRONT_X - 2.00, FRONT_X + 2.00):
-        add_handrail(b, (hx, FLOOR_Y, S + 0.20), (hx, FLOOR_Y, S + 1.70), m["bronze"])
-        add_handrail(b, (hx, FLOOR_Y, S + 1.70), (hx, 0.04, S + 3.16), m["bronze"])
+        add_handrail(b, (hx, FLOOR_Y, S + 0.20), (hx, FLOOR_Y, S + 1.75), m["bronze"])
+        add_handrail(b, (hx, FLOOR_Y, S + 1.75), (hx, 0.18, S + 2.84), m["bronze"])
 
     # West (-X) 1:12 limestone/concrete ramp positioned cleanly OUTSIDE West pilasters (pilaster max x = W - 0.64 = -10.64):
-    # Landing outside West side door (z = +5.60..+8.00, x = -12.30..-10.00, y = 0.72)
     b.box((W - 1.15, FLOOR_Y / 2.0, 6.80), (2.30, FLOOR_Y, 2.40), m["concrete"], solid=True)
-    # Ramp run from z = -3.04 (y = 0.0) rising to z = +5.60 (y = 0.72) -> exact 8.64 m = 1:12!
     r_x0, r_x1 = W - 2.25, W - 0.85   # -12.25..-10.85 (0.21 m clear outside every pilaster!)
     r_z0, r_z1 = -3.04, 5.60
     pts = [(r_x0, r_z0), (r_x1, r_z0), (r_x1, r_z1), (r_x0, r_z1)]
     b.slab(pts, -0.15, FLOOR_Y, m["concrete"], solid=True,
            bottom_y=[-0.15, -0.15, -0.15, -0.15],
            top_y=[0.02, 0.02, FLOOR_Y, FLOOR_Y])
-    # Level bottom landing pad at foot of ramp (z = -4.54..-3.04)
     b.box(((r_x0 + r_x1) / 2.0, -0.05, r_z0 - 0.75), (1.50, 0.14, 1.50), m["concrete"], solid=True)
+    # Full continuous handrails along ramp & ALL open top-landing edges (North wall-to-ramp gap closed cleanly!)
     add_handrail(b, (r_x0 + 0.08, 0.02, r_z0), (r_x0 + 0.08, FLOOR_Y, r_z1), m["bronze"])
     add_handrail(b, (r_x1 - 0.08, 0.02, r_z0), (r_x1 - 0.08, FLOOR_Y, r_z1), m["bronze"])
-    add_handrail(b, (W - 2.22, FLOOR_Y, 5.60), (W - 2.22, FLOOR_Y, 7.92), m["bronze"])
-    add_handrail(b, (W - 2.22, FLOOR_Y, 7.92), (W - 0.08, FLOOR_Y, 7.92), m["bronze"])
+    add_handrail(b, (r_x1 - 0.08, FLOOR_Y, r_z1), (W - 0.04, FLOOR_Y, r_z1), m["bronze"])
+    add_handrail(b, (r_x0 + 0.08, FLOOR_Y, r_z1), (r_x0 + 0.08, FLOOR_Y, 7.94), m["bronze"])
+    add_handrail(b, (r_x0 + 0.08, FLOOR_Y, 7.94), (W - 0.04, FLOOR_Y, 7.94), m["bronze"])
 
     # --- 7. Blank Limestone Notice Board (`sign_panel`) by Front Walk (inside z <= +13.95) ---
     SB_X, SB_Z = -7.60, 12.10

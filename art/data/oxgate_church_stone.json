@@ -1,14 +1,14 @@
 {
   "model": "oxgate_church_stone",
   "file": "mods/base/models/oxgate_church_stone.glb",
-  "bytes": 352504,
+  "bytes": 355112,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.1,
-  "triangles": 6340,
+  "triangles": 6388,
   "size_m": [
     24.7,
-    26.67,
+    26.35,
     24.5
   ],
   "roles": [
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4480,
+      "triangles": 4528,
       "roles": [
         "stone_dark",
         "stone_light",
