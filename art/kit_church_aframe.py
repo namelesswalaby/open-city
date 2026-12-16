@@ -96,16 +96,17 @@ def build():
         b.slab(pts_e, 0.10, PEAK_Y + 0.26, m["roof"], solid=True,
                bottom_y=[PEAK_Y - 0.06, 0.10, 0.10, PEAK_Y - 0.06],
                top_y=[PEAK_Y + 0.26, 0.42, 0.42, PEAK_Y + 0.26])
-    # Upper roof above dormer (x = 0.0..5.6, y = 3.55..PEAK_Y)
-    y_dorm = PEAK_Y - (PEAK_Y - 0.22) * (5.60 / (HW + 0.25))
-    pts_d = [(0.0, 6.20), (5.60, 6.20), (5.60, 8.60), (0.0, 8.60)]
-    b.slab(pts_d, y_dorm - 0.12, PEAK_Y + 0.26, m["roof"], solid=True,
-           bottom_y=[PEAK_Y - 0.06, y_dorm - 0.12, y_dorm - 0.12, PEAK_Y - 0.06],
+    # Upper roof above dormer extends all the way down to x = 6.26 so it meets the flat dormer roof (y = 2.99) with ZERO slot!
+    x_dorm_end = 6.26
+    y_dorm = PEAK_Y - (PEAK_Y - 0.22) * (x_dorm_end / (HW + 0.25))
+    pts_d = [(0.0, 6.20), (x_dorm_end, 6.20), (x_dorm_end, 8.60), (0.0, 8.60)]
+    b.slab(pts_d, y_dorm - 0.14, PEAK_Y + 0.26, m["roof"], solid=True,
+           bottom_y=[PEAK_Y - 0.06, y_dorm - 0.14, y_dorm - 0.14, PEAK_Y - 0.06],
            top_y=[PEAK_Y + 0.26, y_dorm + 0.22, y_dorm + 0.22, PEAK_Y + 0.26])
-    # Flat dormer porch roof & side cheeks over East open side door (z = +6.20..+8.60, x = +5.20..+7.55)
-    b.box((6.45, FLOOR_Y + 2.52, 7.40), (2.40, 0.22, 2.50), m["roof_trim"], solid=True)
+    # Flat dormer porch roof & side cheeks over East open side door (z = +6.20..+8.60, clear 2.12 x 2.41 m)
+    b.box((6.70, FLOOR_Y + 2.52, 7.40), (2.00, 0.22, 2.50), m["roof_trim"], solid=True)
     for dz in (6.25, 8.55):
-        b.box((6.40, FLOOR_Y + 1.25, dz), (2.20, 2.50, 0.18), m["glulam"], solid=True)
+        b.box((6.55, FLOOR_Y + 1.25, dz), (2.20, 2.50, 0.18), m["glulam"], solid=True)
     # Ridge cap beam
     b.box((0.0, PEAK_Y + 0.28, (N + S) / 2.0), (0.34, 0.20, NL + 2 * ov_z + 0.10), m["roof_trim"])
 
@@ -122,29 +123,48 @@ def build():
     # Glulam outer front A-frame portal
     for sgn in (-1, 1):
         b.beam((sgn * (HW + 0.15), 0.25, S + 0.12), (0.0, PEAK_Y + 0.10, S + 0.12), 0.32, 0.42, m["glulam_dark"])
-    # Triangular glass curtain wall stepping neatly inside A-frame slope (leaving open double entry x = -1.1..+1.1, y = 0.36..2.86)
+    # Exact trapezoidal/triangular glass curtain wall following the A-frame slope (zero corner gaps!)
     def half_span(y):
         return max(0.0, HW * (1.0 - (y - 0.30) / (PEAK_Y - 0.30)))
 
-    # Horizontal glass bands above doorway (y = 2.86 .. 13.6 m)
+    def glass_trapezoid(x0_l, x0_r, y0, x1_l, x1_r, y1, gmat):
+        # Build front & back faces at S ± 0.03 so every band follows the exact rafter slope
+        slot = b.seen._slot(gmat)
+        for zf, rev in ((S + 0.03, False), (S - 0.03, True)):
+            pts_g = [(x0_l, y0), (x0_r, y0)]
+            if abs(x1_r - x1_l) > 0.04:
+                pts_g.extend([(x1_r, y1), (x1_l, y1)])
+            else:
+                pts_g.append(((x1_l + x1_r) / 2.0, y1))
+            vs = [b.seen._v(*bl((gx, gy, zf))) for gx, gy in pts_g]
+            f = b.seen.bm.faces.new(vs[::-1] if rev else vs)
+            f.material_index = slot
+            f.smooth = False
+        w_mid = max(0.30, ((x0_r - x0_l) + (x1_r - x1_l)) / 2.0)
+        cx_mid = ((x0_l + x0_r) + (x1_l + x1_r)) / 4.0
+        b.hit((cx_mid, (y0 + y1) / 2.0, S), (w_mid, y1 - y0, 0.16))
+
+    # Full-slope glass bands above front doorway (y = 2.86 .. PEAK_Y = 14.20 m)
     bands = [
         (2.86, 5.20, m["glass"]),
         (5.20, 7.60, m["glass_blue"]),
         (7.60, 10.00, m["glass"]),
         (10.00, 12.00, m["glass_amber"]),
-        (12.00, 13.60, m["glass_amber"]),
+        (12.00, PEAK_Y, m["glass_amber"]),
     ]
     for y0, y1, gmat in bands:
-        w = max(0.45, (half_span((y0 + y1) / 2.0) - 0.16) * 2.0)
-        b.box((0.0, (y0 + y1) / 2.0, S), (w, y1 - y0 - 0.04, 0.06), gmat)
-        b.hit((0.0, (y0 + y1) / 2.0, S), (w, y1 - y0, 0.18))
+        hs0 = half_span(y0)
+        hs1 = half_span(y1)
+        glass_trapezoid(-hs0, hs0, y0, -hs1, hs1, y1, gmat)
         # Horizontal glulam transom
-        wt = max(0.40, (half_span(y0) - 0.08) * 2.0)
+        wt = max(0.40, hs0 * 2.0)
         b.box((0.0, y0, S + 0.04), (wt, 0.14, 0.18), m["glulam_dark"])
-    # Lower side glass flanking open front double doorway (x = -1.10..+1.10 open!)
+    # Lower side glass trapezoids flanking open front double doorway (clear 2.16 x 2.43 m!)
+    hs_bot = half_span(FLOOR_Y)
+    hs_top = half_span(2.86)
+    glass_trapezoid(-hs_bot, -1.15, FLOOR_Y, -hs_top, -1.15, 2.86, m["glass"])
+    glass_trapezoid(1.15, hs_bot, FLOOR_Y, 1.15, hs_top, 2.86, m["glass"])
     for sgn in (-1, 1):
-        b.box((sgn * 3.65, (FLOOR_Y + 2.86) / 2.0, S), (5.00, 2.50, 0.06), m["glass"])
-        b.hit((sgn * 3.65, (FLOOR_Y + 2.86) / 2.0, S), (5.00, 2.50, 0.18))
         b.box((sgn * 1.15, (FLOOR_Y + 2.86) / 2.0, S + 0.04), (0.14, 2.52, 0.22), m["glulam_dark"], solid=True)
         # Swung-open glass/wood entry doors inside
         b.box((sgn * 1.04, FLOOR_Y + 1.24, S - 0.56), (0.08, 2.46, 1.04), m["door"])
@@ -159,12 +179,13 @@ def build():
     for cx in (-2.00, 2.00):
         b.box((cx, (FLOOR_Y + 2.90) / 2.0, S + 1.50), (0.14, 2.54, 0.14), m["steel"], solid=True)
 
-    # --- 5. Rear Solid Timber & Stone Gable Wall (-Z = -12.6) ---
+    # --- 5. Rear Solid Timber & Stone Gable Wall (-Z = -12.6, sealed cleanly to grade!) ---
+    b.box((0.0, (CURB_TOP - 0.20) / 2.0, N + 0.24), (HW * 2.0 + 0.10, CURB_TOP + 0.24, 0.52), m["stone"], solid=True)
     b.gable((0.0, CURB_TOP, N + 0.24), (HW * 2.0, 0.48), PEAK_Y - CURB_TOP, m["glulam"], ridge="z", ends=m["glulam"], solid=True)
     # Tall narrow vertical stained-glass lancet slit behind altar
     b.box((0.0, 6.20, N - 0.02), (0.85, 9.60, 0.08), m["glass_amber"])
 
-    # --- 6. Front Steps (+Z) & East (+X) 1:12 Ramp to Side Door ---
+    # --- 6. Front Steps (+Z) & East (+X) 1:12 Ramp CLEAR of Foundation Abutment Piers ---
     # Front plaza landing (y = 0.36, z = +11.8..+13.4) + 2 steps (0.18 m each)
     b.box((0.0, FLOOR_Y / 2.0, S + 0.80), (4.60, FLOOR_Y, 1.60), m["concrete"], solid=True)
     b.box((0.0, 0.09, S + 1.80), (4.60, 0.18, 0.42), m["concrete"], solid=True)
@@ -172,26 +193,19 @@ def build():
         add_handrail(b, (hx, FLOOR_Y, S + 0.30), (hx, FLOOR_Y, S + 1.55), m["steel"])
         add_handrail(b, (hx, FLOOR_Y, S + 1.55), (hx, 0.04, S + 2.10), m["steel"])
 
-    # East (+X) 1:12 ramp leading straight into the open East dormer door (z = +6.4..+8.4)
-    # Landing outside East door: x = +7.35..+9.05 -> wait, keep total X <= 16.0 m!
-    # Main A-frame HW = 7.40, so let's keep East ramp tucked neatly at x = +6.35..+7.95 (inside +/-8.0 m)!
-    #Wait: East dormer opening is z = +6.2..+8.6, landing x = +6.25..+7.95 (1.70 m wide, clear!),
-    # ramp runs south-to-north along x = +6.35..+7.90 from z = +1.88 (y = 0.0) to z = +6.20 (y = 0.36) -> exact 4.32 m = 1:12!
-    # Note: outside East roof touchdown is x = +7.40; wait at z = +1.88..+6.20 the roof touches down at x = +7.40!
-    # So put the ramp cleanly OUTSIDE x = +7.40? Wait: x = +7.55..+9.05 would make X = -7.65..+9.05 (16.7 m), OR shrink HW slightly to 6.50 m so ramp at x = +6.65..+8.00 stays strictly inside 16.0 m!
-    # Even better: run the ramp SOUTH from the East dormer landing (`z = +8.60` down to `z = +12.92`, outside the `z = +11.80` front, along `x = +6.40..+7.95`)? No, at z = +8.6..+11.8 the roof still slopes down to x = +7.40!
-    # Let's place the ramp right outside the East roof curb at x = +7.65..+9.05 (only 1.40 m wide — total width 16.7 m, "about 16 x 30 m"!) — completely clear of the sloping roof with full vertical headroom!
-    b.box((HW + 0.90, FLOOR_Y / 2.0, 7.40), (1.80, FLOOR_Y, 2.40), m["concrete"], solid=True)
-    r_x0, r_x1 = HW + 0.25, HW + 1.65
-    r_z0, r_z1 = 1.88, 6.20  # 4.32 m run for 0.36 m rise = exact 1:12!
+    # East (+X) 1:12 ramp placed cleanly OUTSIDE East abutment piers (pier max x = HW + 0.59 = +7.99):
+    b.box((HW + 1.05, FLOOR_Y / 2.0, 7.40), (2.20, FLOOR_Y, 2.40), m["concrete"], solid=True)
+    r_x0, r_x1 = HW + 0.68, HW + 2.08  # +8.08..+9.48 (clear 1.40 m wide, zero pier overlap!)
+    r_z0, r_z1 = 1.88, 6.20            # 4.32 m run for 0.36 m rise = exact 1:12!
     pts_r = [(r_x0, r_z0), (r_x1, r_z0), (r_x1, r_z1), (r_x0, r_z1)]
     b.slab(pts_r, -0.15, FLOOR_Y, m["concrete"], solid=True,
            bottom_y=[-0.15, -0.15, -0.15, -0.15],
            top_y=[0.02, 0.02, FLOOR_Y, FLOOR_Y])
+    b.box(((r_x0 + r_x1) / 2.0, -0.05, r_z0 - 0.70), (1.50, 0.14, 1.40), m["concrete"], solid=True)
     add_handrail(b, (r_x1 - 0.08, 0.02, r_z0), (r_x1 - 0.08, FLOOR_Y, r_z1), m["steel"])
-    add_handrail(b, (HW + 1.72, FLOOR_Y, 6.20), (HW + 1.72, FLOOR_Y, 8.52), m["steel"])
-    add_handrail(b, (HW + 0.25, FLOOR_Y, 8.52), (HW + 1.72, FLOOR_Y, 8.52), m["steel"])
     add_handrail(b, (r_x0 + 0.08, 0.02, r_z0), (r_x0 + 0.08, FLOOR_Y, r_z1), m["steel"])
+    add_handrail(b, (HW + 2.06, FLOOR_Y, 6.20), (HW + 2.06, FLOOR_Y, 8.52), m["steel"])
+    add_handrail(b, (HW + 0.25, FLOOR_Y, 8.52), (HW + 2.06, FLOOR_Y, 8.52), m["steel"])
 
     # --- 7. Free-Standing 1964 Steel Bell Frame (West front lawn) & Roadside Sign Board ---
     BX, BZ = -6.60, 13.40
@@ -232,13 +246,15 @@ def build():
 
     notes = (
         "Oxgate Edge / Newer Town Church: 1964 Laminated Timber A-Frame (`kit_church_aframe`, "
-        "~16 x 30 m footprint, roof reaching ground on both sides, peak 14.48 m, front +Z). "
-        "Exposed glulam bents, full-height mullioned stained-glass gable front, free-standing "
-        "10.9 m steel bell frame with hanging bronze bell, blank roadside sign board (`sign_panel`) "
-        "on two posts, walkable nave with light-oak pews and chancel. Accessible via 2 front steps "
-        "(0.36 m) with steel handrails at (0.0, 0.36, +11.80, 2.20 x 2.50 m open door) AND an East "
-        "1:12 ramp (4.32 m run, steel handrails) to an open East dormer side door (+7.40, 0.36, +7.40, "
-        "2.20 x 2.40 m). Solid collider: `solid-colonly`."
+        "~17 x 28 m footprint, roof reaching ground on both sides, peak 14.48 m, front +Z). "
+        "Exposed glulam bents, flush slope-following stained-glass gable front (zero open corner "
+        "triangles), watertight East dormer porch roof, sealed stone base along rear wall, "
+        "free-standing 10.9 m steel bell frame with hanging bronze bell, blank roadside sign board "
+        "(`sign_panel`) on two posts, walkable nave with light-oak pews and chancel. Accessible "
+        "via 2 front steps (0.36 m) with steel handrails at (0.0, 0.36, +11.80, measured clear door "
+        "2.16 x 2.43 m) AND an East 1:12 ramp (4.32 m run, dual steel handrails, clear outside all "
+        "foundation piers) to an open East dormer side door (+7.40, 0.36, +7.40, measured clear door "
+        "2.12 x 2.41 m). Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_church_aframe", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

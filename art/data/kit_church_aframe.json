@@ -1,13 +1,13 @@
 {
   "model": "kit_church_aframe",
   "file": "mods/base/models/kit_church_aframe.glb",
-  "bytes": 173032,
+  "bytes": 173544,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.09,
-  "triangles": 2964,
+  "triangles": 2954,
   "size_m": [
-    17.19,
+    17.54,
     27.74,
     15.03
   ],
@@ -30,7 +30,7 @@
     "stone",
     "wood_floor"
   ],
-  "notes": "Oxgate Edge / Newer Town Church: 1964 Laminated Timber A-Frame (`kit_church_aframe`, ~16 x 30 m footprint, roof reaching ground on both sides, peak 14.48 m, front +Z). Exposed glulam bents, full-height mullioned stained-glass gable front, free-standing 10.9 m steel bell frame with hanging bronze bell, blank roadside sign board (`sign_panel`) on two posts, walkable nave with light-oak pews and chancel. Accessible via 2 front steps (0.36 m) with steel handrails at (0.0, 0.36, +11.80, 2.20 x 2.50 m open door) AND an East 1:12 ramp (4.32 m run, steel handrails) to an open East dormer side door (+7.40, 0.36, +7.40, 2.20 x 2.40 m). Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Edge / Newer Town Church: 1964 Laminated Timber A-Frame (`kit_church_aframe`, ~17 x 28 m footprint, roof reaching ground on both sides, peak 14.48 m, front +Z). Exposed glulam bents, flush slope-following stained-glass gable front (zero open corner triangles), watertight East dormer porch roof, sealed stone base along rear wall, free-standing 10.9 m steel bell frame with hanging bronze bell, blank roadside sign board (`sign_panel`) on two posts, walkable nave with light-oak pews and chancel. Accessible via 2 front steps (0.36 m) with steel handrails at (0.0, 0.36, +11.80, measured clear door 2.16 x 2.43 m) AND an East 1:12 ramp (4.32 m run, dual steel handrails, clear outside all foundation piers) to an open East dormer side door (+7.40, 0.36, +7.40, measured clear door 2.12 x 2.41 m). Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1980,
+      "triangles": 1946,
       "roles": [
         "concrete",
         "wood_floor",
@@ -72,7 +72,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 984,
+      "triangles": 1008,
       "roles": [
         "roof"
       ]
