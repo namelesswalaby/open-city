@@ -131,25 +131,32 @@ def build():
     b.box((-22.5, 4.35, 8.0), (4.80, 0.26, 6.20), m["roof"], solid=True)
     for pz in (5.80, 10.20):
         b.box((-22.5, 2.20, pz), (0.22, 4.20, 0.22), m["steel_dark"], solid=True)
-        b.box((-22.5, 0.65, pz + (0.65 if pz > 8 else -0.65)), (0.20, 1.15, 0.20), m["yellow"], solid=True)
+        # Protective yellow bollards grounded cleanly into grade (-0.05..+1.10 m, zero float!)
+        b.box((-22.5, 0.525, pz + (0.65 if pz > 8 else -0.65)), (0.20, 1.15, 0.20), m["yellow"], solid=True)
     # Above-ground cylindrical farm diesel bulk tank behind pump (x = -22.5, z = -3.0)
     b.box((-22.5, 1.45, -3.0), (2.60, 2.30, 5.80), m["steel_wall"], solid=True)
     for tz in (-4.8, -1.2):
         b.box((-22.5, 0.35, tz), (2.80, 0.70, 0.50), m["concrete"], solid=True)
 
-    # Yellow steel-frame propane cylinder exchange cage against West wall (x = -15.4, z = +12.5)
+    # Yellow steel-mesh propane cylinder exchange cage against West wall (x = -15.4, z = +12.5)
     PX, PZ = -15.40, 12.50
     b.box((PX, 0.08, PZ), (2.20, 0.16, 4.40), m["concrete"], solid=True)
     for dx in (-0.95, 0.95):
         for dz in (-2.00, 0.0, 2.00):
-            b.box((PX + dx, 1.10, PZ + dz), (0.08, 2.10, 0.08), m["yellow"])
-    b.box((PX, 2.12, PZ), (2.00, 0.08, 4.10), m["yellow"])
-    b.box((PX, 1.15, PZ), (1.96, 0.06, 4.06), m["yellow"])
-    # Rows of white 20-lb propane cylinders inside the cage!
+            b.box((PX + dx, 1.10, PZ + dz), (0.08, 2.08, 0.08), m["yellow"], solid=True)
+    b.box((PX, 2.12, PZ), (2.00, 0.08, 4.10), m["yellow"], solid=True)
+    b.box((PX, 1.15, PZ), (1.96, 0.06, 4.06), m["yellow"], solid=True)
+    # Actual visible steel-mesh grid bars (>= 3.2 cm) across West front face and ends of cage!
+    for mz in (-1.5, -1.0, -0.5, 0.5, 1.0, 1.5):
+        b.box((PX - 0.95, 1.12, PZ + mz), (0.035, 1.96, 0.035), m["steel_dark"])
+    for my in (0.48, 0.82, 1.48, 1.82):
+        b.box((PX - 0.95, my, PZ), (0.035, 0.035, 4.00), m["steel_dark"])
+        for ez in (-2.00, 2.00):
+            b.box((PX, my, PZ + ez), (1.90, 0.035, 0.035), m["steel_dark"])
+    # Rows of white 20-lb propane cylinders seated DIRECTLY on concrete pad (0.16 m) and middle shelf (1.18 m)!
     for cz in (-1.4, -0.7, 0.0, 0.7, 1.4):
-        for cy in (0.45, 1.45):
-            b.seen.lathe((PX, -(PZ + cz)), [(cy - 0.25, 0.20), (cy + 0.22, 0.20), (cy + 0.32, 0.08)], 8, m["propane_white"])
-    b.hit((PX, 1.10, PZ), (2.10, 2.20, 4.20))
+        for base_y in (0.16, 1.18):
+            b.seen.lathe((PX, -(PZ + cz)), [(base_y, 0.20), (base_y + 0.46, 0.20), (base_y + 0.56, 0.08)], 8, m["propane_white"])
 
     notes = (
         "Oxgate Downtown Freight Row: Farm Co-Op Supply Store (`oxgate_coop_store`, fits inside "
