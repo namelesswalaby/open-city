@@ -1,10 +1,10 @@
 {
   "model": "oxgate_bandshell",
   "file": "mods/base/models/oxgate_bandshell.glb",
-  "bytes": 159248,
+  "bytes": 159264,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.09,
+  "build_seconds": 0.18,
   "triangles": 2808,
   "size_m": [
     20.94,

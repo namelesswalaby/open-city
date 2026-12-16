@@ -123,9 +123,10 @@ def build():
     ]
     for r, z0, z1, th in rings:
         add_arch_ring(b, r, z0, z1, th, m["concrete"], m["shell_inner"])
-    # Art-Deco vertical flanking pylon wings framing the front proscenium arch (x = ±8.45, z = +2.75..+4.65)
+    # Art-Deco vertical flanking pylon wings framing the front proscenium arch (x = ±8.45, z = +2.75..+4.65),
+    # grounded solidly down to -0.45 m so their outer 0.60 m past the ±8.40 stage deck never overhangs bare ground!
     for sgn in (-1, 1):
-        b.box((sgn * 8.45, STAGE_Y + 2.30, 3.70), (1.10, 4.60, 1.90), m["concrete_shade"], solid=True)
+        b.box((sgn * 8.45, (-0.45 + STAGE_Y + 4.60) / 2.0, 3.70), (1.10, STAGE_Y + 4.60 + 0.45, 1.90), m["concrete_shade"], solid=True)
         b.box((sgn * 8.45, STAGE_Y + 4.75, 3.70), (1.28, 0.24, 2.08), m["trim_teal"])
 
     # --- 4. Small Players' Dressing / Green Room Behind the Bandshell (-Z = -8.4..-3.7) ---
