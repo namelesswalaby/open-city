@@ -57,7 +57,7 @@ def build():
     ]
     for bx, bmat in bin_specs:
         b.seen.lathe((bx, 15.0), [(7.50, 4.90), (24.80, 4.90), (26.60, 0.40)], 14, bmat)
-        b.hit((bx, 16.50, -15.0), (9.60, 18.00, 9.60))
+        b.solid.lathe((bx, 15.0), [(7.50, 4.90), (24.80, 4.90), (26.60, 0.40)], 10, bmat)
         # Structural steel ring stiffeners around each silo
         for ry in (11.5, 16.5, 21.5):
             b.seen.lathe((bx, 15.0), [(ry - 0.14, 5.05), (ry + 0.14, 5.05)], 14, m["steel_dark"])
@@ -95,21 +95,26 @@ def build():
     b.beam((EX, 29.60, EZ), (10.5, 27.40, -15.0), 1.10, 1.10, m["steel_light"])
     b.beam((EX, 29.60, EZ), (0.0, 27.60, -15.0), 0.95, 0.95, m["steel_light"])
 
-    # --- 4. Elevated 5.0 m Batch Conveyor Stub Projecting West (-X) Toward Furnace Hall ---
-    b.box((-20.5, 6.20, -11.0), (6.00, 2.60, 3.20), m["steel_light"], solid=True)
-    b.box((-22.8, 2.45, -11.0), (0.40, 4.90, 2.60), m["steel_dark"], solid=True)
+    # --- 4. Elevated 5.0 m Open Batch Conveyor Collar on West (-X) Wall (<= 0.95 m proud, NO outside ground post!) ---
+    # West wall is at local x = -18.0 (world x = -7639.0); collar projects to -18.95 (strictly inside -19.0 lot line!)
+    b.box((-18.475, 4.88, -11.0), (0.95, 0.24, 4.20), m["steel_light"], solid=True)
+    b.box((-18.475, 8.92, -11.0), (0.95, 0.24, 4.20), m["steel_light"], solid=True)
+    for sz_c in (-13.00, -9.00):
+        b.box((-18.475, 6.90, sz_c), (0.95, 4.20, 0.28), m["steel_light"], solid=True)
+    b.box((-18.02, 6.90, -11.0), (0.14, 3.80, 3.72), m["steel_dark"])
 
     # Blank `sign_panel` on South (+Z) receiving shed gable
     b.box((0.0, 7.60, SZ + SD / 2.0 + 0.16), (14.0, 1.60, 0.14), m["sign_panel"])
 
     notes = (
         "Oxgate Glass & Bottling Works: Batch House & Rail Receiving Shed (`oxgate_glass_batch_house`, "
-        "fits combined `batch` + `receiving` lots 38.0 x 62.0 m in `tools/plan_oxgate_flats.py`, "
-        "+Z south). Three tall steel batch bins (sand, soda ash, lime to 26.6 m) over concrete mixing "
-        "house on north half, steel rail receiving shed straddling the E-W siding on south half with "
-        "open 7.6 x 6.8 m track portals, 30.4 m vertical bucket elevator leg + distributor chutes on "
-        "East side, and 5.0 m batch conveyor stub projecting West (-X) toward the furnace hall. "
-        "Blank `sign_panel` on +Z. Solid collider: `solid-colonly`."
+        "strictly inside combined `batch` + `receiving` lots 38.0 x 62.0 m in `tools/plan_oxgate_flats.py`, "
+        "West mixing wall world x = -7639.0, +Z south). Three tall steel batch bins (sand, soda ash, "
+        "lime to 26.6 m) with round 10-sided lathe colliders over concrete mixing house on north half, "
+        "steel rail receiving shed straddling the E-W siding on south half with open 7.6 x 6.8 m track "
+        "portals, 30.4 m vertical bucket elevator leg + distributor chutes on East side, and open 5.0 m "
+        "batch conveyor collar (0.95 m proud, no outside ground post) on West (-X) wall. Blank "
+        "`sign_panel` on +Z. Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_glass_batch_house", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True
