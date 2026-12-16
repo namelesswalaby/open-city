@@ -1,0 +1,71 @@
+{
+  "model": "kit_mailbox_cluster",
+  "file": "mods/base/models/kit_mailbox_cluster.glb",
+  "bytes": 25240,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.15,
+  "triangles": 312,
+  "size_m": [
+    1.95,
+    0.536,
+    1.44
+  ],
+  "roles": [
+    "box_dented",
+    "box_mid",
+    "box_new",
+    "door_dark",
+    "flag_old",
+    "flag_red",
+    "led_cyan",
+    "locker_body",
+    "locker_trim",
+    "paper_tube",
+    "solar",
+    "steel_weld"
+  ],
+  "notes": "Oxgate edge farm-lane mailbox cluster (`kit_mailbox_cluster`): welded steel T-post frame (collider on frame post only) holding three rural mailboxes of different ages (old dented canted rusty box, mid-age black box, new white enamel box), yellow newspaper tube below, and a 2030 solar-capped parcel locker with cyan status strip on its own post at x = +0.78 m. Origin on ground at middle, +Z to road.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_mailbox_cluster",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "steel_weld",
+        "box_dented",
+        "door_dark",
+        "flag_old",
+        "box_mid",
+        "flag_red",
+        "box_new",
+        "paper_tube",
+        "locker_trim",
+        "locker_body",
+        "led_cyan",
+        "solar"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "steel_weld"
+      ]
+    }
+  ]
+}
