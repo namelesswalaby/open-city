@@ -76,28 +76,37 @@ def build():
         b.box((0.0, gy, gz), (RW - 0.30, 0.04, 0.14), m["groove"])
 
     # --- 2. Timber Courtesy Dock Along East (+X) Side on Wooden Piles (Visual-Only) ---
-    # Level wooden walkway deck at y = +0.55 m above waterline, x = +3.35..+5.15 (1.8 m wide), z = -8.5..+3.5 (12 m long)
+    # Level wooden walkway deck at y = +0.55 m (top +0.62 m), x = +3.35..+5.15 (1.8 m wide), z = -8.5..+0.5 (9.0 m long)
     DX, DW = 4.25, 1.80
     D_Y = 0.55
-    b.box((DX, D_Y, -2.50), (DW, 0.14, 12.00), m["dock_wood"])
+    D_TOP = D_Y + 0.07
+    b.box((DX, D_Y, -4.00), (DW, 0.14, 9.00), m["dock_wood"])
     # Plank seam stringers underneath
     for sx in (DX - 0.72, DX + 0.72):
-        b.box((sx, D_Y - 0.14, -2.50), (0.14, 0.18, 11.80), m["pile_wood"])
-    # Round timber dock pilings driven into riverbed along both dock edges (protruding 0.9 m above deck as mooring bollards!)
-    for pz in (-8.1, -4.4, -0.7, 3.1):
+        b.box((sx, D_Y - 0.14, -4.00), (0.14, 0.18, 8.80), m["pile_wood"])
+    # Round timber dock pilings driven into riverbed along both level dock edges (protruding 0.9 m above deck as mooring bollards)
+    for pz in (-8.1, -5.2, -2.3, 0.35):
         for px in (DX - 0.82, DX + 0.82):
             b.seen.lathe((px, -pz), [(-2.20, 0.16), (D_Y + 0.88, 0.15)], 8, m["pile_wood"])
-        # Iron mooring cleats on ramp-facing dock edge
-        b.box((DX - 0.76, D_Y + 0.12, pz + 1.4), (0.14, 0.10, 0.34), m["cleat"])
-    # Sloped timber gangway connecting upper bank (z = +8.5, y = +1.25) down to courtesy dock (z = +3.5, y = +0.55)
-    b.slab([(DX - 0.80, 3.50), (DX + 0.80, 3.50), (DX + 0.80, 8.80), (DX - 0.80, 8.80)],
-           D_Y - 0.10, 1.32, m["dock_wood"],
-           bottom_y=[D_Y - 0.10, D_Y - 0.10, 1.18, 1.18],
-           top_y=[D_Y + 0.06, D_Y + 0.06, 1.32, 1.32])
-    # Timber gangway handrail on outer East edge
-    b.beam((DX + 0.75, D_Y + 0.95, 3.50), (DX + 0.75, 2.22, 8.80), 0.07, 0.07, m["pile_wood"])
-    for gz, gy in ((3.6, D_Y), (6.2, 0.92), (8.7, 1.30)):
-        b.box((DX + 0.75, gy + 0.48, gz), (0.08, 0.96, 0.08), m["pile_wood"])
+        if pz < -1.0:
+            b.box((DX - 0.76, D_Y + 0.12, pz + 1.4), (0.14, 0.10, 0.34), m["cleat"])
+    # Sloped 1:12.2 timber gangway (0.72 m rise over 8.80 m run: z = +0.50 @ y = 0.62 up to z = +9.30 @ y = 1.34)
+    GZ0, GZ1 = 0.50, 9.30
+    GY0, GY1 = D_TOP, 1.34
+    b.slab([(DX - 0.80, GZ0), (DX + 0.80, GZ0), (DX + 0.80, GZ1), (DX - 0.80, GZ1)],
+           GY0 - 0.14, GY1, m["dock_wood"],
+           bottom_y=[GY0 - 0.14, GY0 - 0.14, GY1 - 0.14, GY1 - 0.14],
+           top_y=[GY0, GY0, GY1, GY1])
+    # Level top gangway landing apron meeting upper bank (z = +9.30..+10.00 at y = 1.34)
+    b.box((DX, GY1 - 0.07, 9.65), (1.60, 0.14, 0.70), m["dock_wood"])
+    # Timber gangway handrails on BOTH sides (parallel to gangway at +0.92 m above deck, with mid-rail & posts)
+    for hx in (DX - 0.75, DX + 0.75):
+        b.beam((hx, GY0 + 0.92, GZ0), (hx, GY1 + 0.92, GZ1), 0.07, 0.07, m["pile_wood"])
+        b.beam((hx, GY0 + 0.46, GZ0), (hx, GY1 + 0.46, GZ1), 0.05, 0.05, m["pile_wood"])
+        for t in (0.0, 0.25, 0.50, 0.75, 1.0):
+            gz = GZ0 + (GZ1 - GZ0) * t
+            gy = GY0 + (GY1 - GY0) * t
+            b.box((hx, gy + 0.46, gz), (0.08, 0.92, 0.08), m["pile_wood"])
 
     # --- 3. Car-and-Trailer Launch Sign Post (`sign_panel`) at Top West Approach ---
     SX, SZ = -4.10, 8.80
@@ -110,9 +119,10 @@ def build():
         "Oxgate Riverside Park: Concrete River Boat Ramp & Courtesy Dock (`kit_boat_ramp`, 6.0 m wide "
         "x 20.0 m long concrete ramp at exact 1 in 7 slope, water's edge y = 0.0 at middle z = 0.0, "
         "landward +Z top y = +1.43 m, submerged -Z toe y = -1.43 m). Transverse traction grooves, "
-        "East timber courtesy dock on round pilings with gangway and cleats, and West car-and-trailer "
-        "launch sign post (`sign_panel`). STRICT COLLIDER: `solid-colonly` covers the concrete ramp "
-        "slab ONLY; dock, piles, and sign post are visual-only."
+        "East timber courtesy dock on round pilings with mooring cleats and an 8.80 m 1:12.2 timber "
+        "gangway (0.72 m rise) with handrails on BOTH sides, and West car-and-trailer launch sign "
+        "post (`sign_panel`). STRICT COLLIDER: `solid-colonly` covers the concrete ramp slab ONLY; "
+        "dock, gangway, piles, and sign post are visual-only."
     )
     record = oc.export("kit_boat_ramp", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True
