@@ -71297,6 +71297,27 @@ The second of three batches (walaby: "Yes, the rest").
 - The frame time, with 133 yards now.
 - The last five house blocks: one more batch.
 
+## Windows 398 (2026-12-16 18:17): back yards on the last five flats blocks; every house block of the flats has them (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+The last of three batches (walaby: "Yes, the rest").
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: `YARDS_UPTO` from 16 to 24, every block in the drawing's building order. Both Potash Street blocks, both Furnace Street blocks and the houses on the grocery's block (Bottle Street, east) have yards: 7, 8, 6, 4 and 3. The school's block and the two parks have no houses, so no yards, and their files are as they were. The flats now have **161 back yards** behind their 281 houses. No file of the Mac's.
+
+**Verified**
+
+- The generator's check: all 24 blocks pass (nothing overlapping, nothing in an alley, every house to its street), exit 0.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- A picture (`pictures/windows398/`), looked at: the south end of the flats from 80 m up, the pools and gardens behind both rows of houses on Potash and Furnace Streets, the alleys clear.
+
+**Not verified**
+
+- **The frame time of 161 yards** (at most 474 triangles each), on foot or in a car through the flats, here or with a guest. Not measured.
+- A player walks through every yard: they have no collision part, by Gemini's design for a piece the game stands by the hundred.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
