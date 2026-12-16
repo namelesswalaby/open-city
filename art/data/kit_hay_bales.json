@@ -1,0 +1,39 @@
+{
+  "model": "kit_hay_bales",
+  "file": "mods/base/models/kit_hay_bales.glb",
+  "bytes": 9284,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 144,
+  "size_m": [
+    7.095,
+    5.654,
+    1.427
+  ],
+  "roles": [
+    "hay_cut",
+    "hay_straw",
+    "hay_sun"
+  ],
+  "notes": "Rural Field Kit: Four Scattered Round Hay Bales (`kit_hay_bales`, each 1.50 m across x 1.20 m long, dropped organically over ~7.2 x 5.4 m, not in a row). Zero on ground at group middle; settled 4 cm into stubble. One seen part only, no collision part, <= 300 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_hay_bales",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "hay_straw",
+        "hay_cut",
+        "hay_sun"
+      ]
+    }
+  ]
+}
