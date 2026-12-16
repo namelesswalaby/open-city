@@ -7,7 +7,7 @@ Chosen: Built to fit cleanly inside `FLATS warehouse` (`x = -8030..-7869`, `z = 
 from the bottling hall across Second Street (`+X` East wall at `z_local = +50.0`, world `z = 8590`).
 Features: 158 x 196 m industrial brick-dado & pale ribbed steel hall (10.6 m high), 14 lorry dock
 doors with bumpers, yellow bollards & continuous steel canopy along the South (+Z) truck court
-face, elevated 5.0 m steel conveyor stub on the East (+X) wall (`z = +50.0`), rooftop vent fans,
+face, elevated 5.0..9.3 m open steel conveyor collar on the East (+X) wall (`z = +50.0`), rooftop vent fans,
 and blank `sign_panel` on +Z and +X.
 
 Run with:  python3 art/build.py oxgate_glass_warehouse
