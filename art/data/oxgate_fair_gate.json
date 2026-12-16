@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_fair_gate",
+  "file": "mods/base/models/oxgate_fair_gate.glb",
+  "bytes": 107344,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 1816,
+  "size_m": [
+    21.125,
+    5.33,
+    9.58
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "glass",
+    "globe",
+    "limestone",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_trim",
+    "wood"
+  ],
+  "notes": "Oxgate County Fairgrounds: Main Entrance Gate (`oxgate_fair_gate`, ~19.5 x 4.5 x 9.5 m, +Z approach). Two limestone-capped red-brick masonry piers with vintage lamp globes flanking a 9.6 m clear driveway (overhead clearance >= 5.2 m), spanned by an arched dark-steel lattice truss carrying a double-sided blank name `sign_panel`, plus a brick-and-wood hip-roofed ticket booth beside the East pier. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fair_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1612,
+      "roles": [
+        "limestone",
+        "brick",
+        "steel",
+        "globe",
+        "brick_dark",
+        "steel_trim",
+        "sign_panel",
+        "concrete",
+        "counter",
+        "wood",
+        "glass",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
