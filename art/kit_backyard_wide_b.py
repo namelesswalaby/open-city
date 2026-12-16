@@ -1,5 +1,6 @@
 """Backyard Street Thing (Item 553): Wide Back Yard B — Clutter, Basketball Hoop & Flower Bed
-(`kit_backyard_wide_b`, 13.0 x 9.0 m for 14 m lots; house side -Z, alley side +Z; no grass mesh).
+(`kit_backyard_wide_b`, 13.0 x 9.0 m for 13.0 m lots south of Oak Street with no garage [15.3 m
+house-to-alley; not garage lots with 5.9–6.8 m gap]; house side -Z, alley side +Z; no grass mesh).
 Wheelbarrow, stack of concrete pavers, blue tarp draped over bulky yard clutter, basketball hoop
 on a steel pole at the alley edge, half-dug flower bed with upright shovel, and a 2030 sensor rain
 barrel on the house side.
