@@ -1,14 +1,14 @@
 {
   "model": "oxgate_lumber_yard",
   "file": "mods/base/models/oxgate_lumber_yard.glb",
-  "bytes": 154156,
+  "bytes": 277248,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.11,
-  "triangles": 2676,
+  "build_seconds": 0.09,
+  "triangles": 4944,
   "size_m": [
-    96.0,
-    74.0,
+    141.3,
+    76.0,
     6.7
   ],
   "roles": [
@@ -28,7 +28,7 @@
     "wood_shed",
     "yellow"
   ],
-  "notes": "Oxgate Victorian Quarter / Tracks: Lumber & Coal Yard (`oxgate_lumber_yard`, fits exact 100.0 x 78.0 m lot in `tools/plan_oxgate_quarter.py` item 9 label `lumberyard`, +Z entry). Two 44 m open-fronted timber-post lumber sheds stocked with 2-tier stacked pine boards & plywood, three plank-walled timber coal bins heaped with coal, a walkable frame yard office (open +Z door, blank `sign_panel`), and a 4.2 x 18.0 m steel truck scale weighbridge with yellow curbs beside the office window. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Victorian Quarter / Tracks: Lumber & Coal Yard (`oxgate_lumber_yard`, placed unturned at world (-7333.5, 0, 8300.0) to fit BOTH `tools/plan_oxgate_quarter.py` item 9 rectangles: `lumberyard` 100 x 78 m and `lumber` 38 x 38 m, +Z approach). Three open-fronted timber-post lumber sheds (two 44 m in `lumberyard`, one 33 m in `lumber`) with roof-flush sloped walls and grounded 2-tier rack uprights holding seated pine & plywood stacks, three timber coal bins with sloped conical heap colliders (open fronts clear), walkable 1-storey frame yard office in `lumber` (open +Z door, blank `sign_panel`), and 4.2 x 18.0 m steel truck scale weighbridge. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -40,9 +40,10 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1524,
+      "triangles": 2784,
       "roles": [
         "gravel",
+        "concrete",
         "wood_shed",
         "wood_dark",
         "roof",
@@ -50,11 +51,10 @@
         "plywood",
         "steel",
         "coal",
-        "concrete",
+        "yellow",
         "siding",
         "glass",
-        "sign_panel",
-        "yellow"
+        "sign_panel"
       ]
     },
     {
@@ -66,7 +66,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1152,
+      "triangles": 2160,
       "roles": [
         "wood_shed"
       ]
