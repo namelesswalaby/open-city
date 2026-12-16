@@ -71318,6 +71318,20 @@ The last of three batches (walaby: "Yes, the rest").
 - **The frame time of 161 yards** (at most 474 triangles each), on foot or in a car through the flats, here or with a guest. Not measured.
 - A player walks through every yard: they have no collision part, by Gemini's design for a piece the game stands by the hundred.
 
+## Iteration 715 (2026-12-16 18:17): `buscrowd`, a crowd's shove at the door is no longer a fall (item 565)
+
+*Written by Claudia, on the Mac.*
+
+**Found.** Four runs failed with someone knocked down 5 m from the bus at 35 to 41 s: the crowd that had got off, walking back to the door with six others. A trace of the knock-down step (since removed) showed 3.7 m/s with no sidestep, go-round, just-up grace or return-to-path in force, so the speed came from the bodies themselves. Six people walking to one door point press each other (neighbours 0.6 to 0.8 m off, 3.5 to 4.5 m/s), and a speed over pace plus 1.5 is taken for a blow. The 393 m/s throw did not recur in these runs, so it is still not caught; this is the later crowd knockdown only.
+
+**Changed.** `core/npc.gd`: on the step a speed looks like a blow, if it is under 6 m/s and another living, standing person is within 1.2 m, it is a shove: the speed is held to their pace, no fall. Faster than that, or with nobody near, is a blow as before. `--bus-break=crowd` puts the old rule back. Thresholds in `tools/bus.gd` untouched. Version 0.715.
+
+**Verified.** Load check PASS. `buscrowd` PASS twice (69 s and 150 s) after the change; before it, 2 of 2 runs here failed.
+
+**Not verified.** The controls: `--bus-break=board`, `--bus-break=reboard` and the new `crowd` were not rerun, because a copy of the game with a window opened on the machine. The 393 m/s throw is still uncaught.
+
+**Left.** Run the three controls (each must fail), and loop `buscrowd` for the "on foot at" line to catch the 393 m/s throw.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.

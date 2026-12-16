@@ -175,6 +175,19 @@ var _nudge_said := -100.0
 var _hurt_at := -100.0
 static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip") else 0.7      # metres over their middle a blow is seen from, to 0.3 over the middle of the one struck (=hip: the old line, 0.6 to the middle)
 static var break_aboard_feet := OS.get_cmdline_user_args().has("--metroriders-break=feet")      # made fault: a person aboard posed 0.95 m (FEET) over the floor whatever their height, as before item 210 (tools/metro_riders.gd must FAIL)
+const CROWD_SHOVE_MAX := 6.0      # m/s: a push from the people crowding them up to this is a shove; more is a blow or a car
+static var break_crowd := OS.get_cmdline_user_args().has("--bus-break=crowd")      # made fault: a crowd's shove is a fall again (tools/bus.gd --bus-crowd must FAIL, some runs)
+
+## Item 565: someone on foot within 1.2 m, up and walking, so the speed came from bodies pressing each
+## other at a door. Judged only on the rare step a speed looks like a blow.
+func _crowd_shoved() -> bool:
+	if break_crowd:
+		return false
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o != self and o.global_position.distance_to(global_position) < 1.2 and not o.dead and float(o.get("knocked")) <= 0.0:
+			return true
+	return false
+
 static var break_board_server := OS.get_cmdline_user_args().has("--bus-break=board")      # made fault: the jump inside made through the node alone, as before item 438 (tools/bus.gd --bus-crowd, with --bus-break=reboard, must FAIL)
 static var break_board_sweep :=OS.get_cmdline_user_args().has("--bus-break=sweep")      # made fault: frozen first and then moved inside, as before item 260 (whoever stands by the door may be flung: tools/bus.gd fails some runs, not every one)
 static var crowd_blind :=OS.get_cmdline_user_args().has("--crowd-break=blind")      # tools/crowd.gd must FAIL with it: nobody sees a blow
@@ -1103,6 +1116,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_bump_down(bumper)
 			return
+	elif fast and flat.length() < CROWD_SHOVE_MAX and _crowd_shoved():
+		# Pressed by the people round them (six walking to one door): pushed on, not a fall (item 565).
+		linear_velocity = Vector3(flat.normalized().x * pace, linear_velocity.y, flat.normalized().z * pace)
 	elif fast:
 		_upright(false)
 		knocked = 4.0
