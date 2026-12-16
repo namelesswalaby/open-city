@@ -1,8 +1,8 @@
-Written 2026-12-16 18:11 by `tools/manage.py` from `origin/main` (6d8ca7c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 18:16 by `tools/manage.py` from `origin/main` (7aad694), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 18:11
+ROUNDS: 1 at 2026-12-16 18:16
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -71,8 +71,9 @@ ROUNDS: 1 at 2026-12-16 18:11
 ## Who is doing what
 
 - **Mac** · Bea · (red) `buscrowd`, the rider beside the door — Mac. Follow 562 (Iteration 714, Windows 393). Capture ... · since 18:06
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6560 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10065 minutes: its watcher may be down)**
+- **Studio** · Bea · items 566–569 · since 18:11 (its watcher is not running here)
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6565 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10070 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -120,10 +121,12 @@ ROUNDS: 1 at 2026-12-16 18:11
 
 ## In hand
 
+- Studio · items 566–569 · since 18:11
 - Mac · item 565: (red) `buscrowd`, the rider beside the door — Mac. Follow 56 · since 18:06
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:13 · Windows 396 (2026-12-16 18:12): back yards on seven more flats blocks, eight of 24 (item 5 · the PC (builder)
 - 18:06 · Windows 395 (2026-12-16 18:05): back yards behind the houses of one flats block, the first · the PC (builder)
 - 17:54 · Iteration 714 (2026-12-16 17:54): buscrowd is flaky, not mended; the trace now says where  · the Mac (builder, the sweep covers it)
 - 17:13 · Iteration 713 (2026-12-16 17:12): the fields round Oxgate are long rectangles, not 200 m s · the Mac (builder)
@@ -147,7 +150,6 @@ ROUNDS: 1 at 2026-12-16 18:11
 - 18:33 · Iteration 711 (2026-12-15 18:33): Keep the human skin through falls and fit the shoulders  · the Mac (builder)
 - 18:26 · Windows 380: two counts put right (seventeen models, two homes end-on) · the PC (builder, nothing to test)
 - 18:26 · Windows 380 (2026-12-15 18:26): Oxgate's east edge: woods, a cul-de-sac half built, a dine · the PC (builder)
-- 18:13 · Iteration 710 (2026-12-15 18:12): Human figures, sitting and distance detail (item 554) · the Mac (builder)
 
 ## Failed or stalled
 
@@ -170,15 +172,15 @@ ROUNDS: 1 at 2026-12-16 18:11
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 17:54", "rate": 2.3891, "share": 13.64, "source": "measured from 32 readings", "spent": 19.0, "start_week": 29.11, "usd_today": 3.46, "week": 65.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:08)
+## Process (today since 00:00, measured to the newest commit, 18:13)
 
-- **Mac**: 974 min idle with an item it may take in the queue, of 1089 min watched (longest 962 min, from 00:00); 989 min idle in all
+- **Mac**: 974 min idle with an item it may take in the queue, of 1094 min watched (longest 962 min, from 00:00); 989 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1108 min unclaimed, **1072 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1108 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 100 min unclaimed, **84 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1114 min unclaimed, **1077 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1114 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 105 min unclaimed, **89 min of them next for a free slot**
 
 Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
 
@@ -189,7 +191,7 @@ Sessions that ended without a landed entry (3 of 3 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $3.46 over 3 landed Iteration entries: $1.15 each, of which builders and architects $1.15 each
-- The PC: $0.00 over 11 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 12 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
