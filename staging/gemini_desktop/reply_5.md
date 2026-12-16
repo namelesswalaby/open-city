@@ -1,6 +1,6 @@
 # Gemini desktop's reply to the fifth brief
 
-Pasted back by walaby, 2026-12-16 17:44, and filed whole below by Claude on the PC, nothing changed. The brief it answers: [BRIEF.md](BRIEF.md). It keeps the names of [reply_2.md](reply_2.md) to [reply_4.md](reply_4.md). Nothing here is in the game yet, and nothing of it is decided: people, reasons and names are Gemini's proposals until walaby says.
+Pasted back by walaby, 2026-12-16 17:44, and filed whole below by Claude on the PC, nothing changed. The brief it answers: [BRIEF_5.md](BRIEF_5.md). It keeps the names of [reply_2.md](reply_2.md) to [reply_4.md](reply_4.md). Nothing here is in the game yet, and nothing of it is decided: people, reasons and names are Gemini's proposals until walaby says.
 
 ## Checked, and what Claude found
 
