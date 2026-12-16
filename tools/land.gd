@@ -229,6 +229,7 @@ func run(m: Node) -> void:
 
 	# within
 	_crops()
+	_fencerows()
 	_within()
 	_end()
 
@@ -410,6 +411,72 @@ func _crops() -> void:
 	entry["colors_within"] = kept      # (the squares' lands are left worked out: _within, next, reads their names)
 	_verdict("crops", wrong.is_empty() and inside > 100 and outside > 1000,
 		"%d field squares inside the boxes, by colour %s; %d outside in the entry's own%s" % [inside, seen, outside, (" WRONG: " + "; ".join(wrong)) if not wrong.is_empty() else ""])
+
+
+## Windows 385: a hedge entry's "within" gives the field lines inside its boxes of squares other keys (round Oxgate, a
+## farm's wire fence in 20 m runs where the country has hedges and dry-stone walls). Inside the boxes every piece is
+## one of the things "within" names and neither of its ends is on a way; outside, none is.
+## --land-break=fencerows takes the key off every entry first, so the walls stand there again.
+func _fencerows() -> void:
+	var boxes: Array = []
+	var things: Array = []
+	var kept: Array = []
+	for e in city.country.get("scatter", []):
+		if str(e.get("kind", "")) != "hedge" or (e.get("within", []) as Array).is_empty():
+			continue
+		kept.append([e, e["within"]])
+		for w in e["within"]:
+			boxes.append_array(w.get("squares", []))
+			if w.has("thing") and not things.has(str(w["thing"])):
+				things.append(str(w["thing"]))
+	if kept.is_empty() or things.is_empty():
+		_verdict("fencerows", false, "no hedge entry has a \"within\" that names a thing")
+		return
+	if "--land-break=fencerows" in OS.get_cmdline_user_args():
+		for pair in kept:
+			(pair[0] as Dictionary).erase("within")
+	var kinds: Dictionary = Mods.data("street")
+	var inside := 0
+	var other := 0
+	var on_way := 0
+	var squares_in := 0
+	var outside := 0
+	var wrong: Array = []
+	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
+		for i in range(city._ext_lo.x, city._ext_hi.x + 1):
+			var k := Vector2i(i, j)
+			var within: bool = city._in_boxes(boxes, k)
+			if not city.is_open_country(k) or (not within and (i * 7 + j * 13) % 23 != 0):      # (outside: one square in 23)
+				continue
+			if within:
+				squares_in += 1
+			for e in city.country.get("scatter", []):
+				if str(e.get("kind", "")) != "hedge":
+					continue
+				for t: Dictionary in city._hedge_pieces(k, e, kinds):
+					var is_one: bool = things.has(str(t["id"]))
+					if not within:
+						outside += 1 if is_one else 0
+						continue
+					if not is_one:
+						other += 1
+						if wrong.size() < 3:
+							wrong.append("%s %s" % [k, t["id"]])
+						continue
+					inside += 1
+					var x: Transform3D = t["xform"]
+					var reach: float = float((kinds[t["id"]]["solid"][0]["size"] as Array)[0]) * 0.5
+					for end: float in [-reach, reach]:
+						var p: Vector3 = x.origin + x.basis.x.normalized() * end
+						if city.way_edge_distance(k, p.x, p.z) < 0.5:
+							on_way += 1
+							if wrong.size() < 3:
+								wrong.append("%s an end on a way" % k)
+	for pair in kept:
+		(pair[0] as Dictionary)["within"] = pair[1]
+	_verdict("fencerows", inside > 200 and other == 0 and on_way == 0 and outside == 0,
+		"%d open squares in the boxes: %d pieces of %s, %d of another thing, %d ends on a way; %d of them on the squares sampled outside%s" % [
+			squares_in, inside, things, other, on_way, outside, (" WRONG: " + "; ".join(wrong)) if not wrong.is_empty() else ""])
 
 
 ## Item 348: the map's "lands_within" put back on the city for a moment. Every open square inside its

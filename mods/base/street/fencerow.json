@@ -1,0 +1,9 @@
+{
+  "name": "Farm wire fence",
+  "_about": "Windows 385: a 20 m run of a farm's wire fence, timber posts every 4 m and three wires, one post leaning (art/fencerow.py: Gemini's kit_fencerow_20 as one seen part). The field line of the country round Oxgate (tools/make_region.py, OXGATE_FENCEROWS). A car goes through it.",
+  "model": "models/fencerow.glb",
+  "share": 0,
+  "tilts": 20.0,
+  "solid": [ {"size": [20.0, 1.2, 0.1], "pos": [0, 0.6, 0]} ],
+  "breaks": { "health": 45, "rammed": 4.0, "slows": 0.2, "bits": "#8a8478" }
+}

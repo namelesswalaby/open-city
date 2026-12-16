@@ -1,0 +1,51 @@
+{
+  "model": "fencerow",
+  "file": "mods/base/models/fencerow.glb",
+  "bytes": 16256,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.24,
+  "triangles": 252,
+  "size_m": [
+    20.15,
+    0.51,
+    1.517
+  ],
+  "roles": [
+    "fence_wire",
+    "wood_post",
+    "wood_weathered"
+  ],
+  "notes": "A farm's wire fence, a 20 m run along X, 1.26 m tall, zero on the ground at its middle: six weathered timber posts every 4 m (footings to -0.20 m), three wires 3 cm thick, the post at +2 m leaning about 11 degrees. Gemini's `kit_fencerow_20` as one seen part with no solid of its own: the street thing `base:fencerow`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "fencerow",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "wood_post",
+        "wood_weathered",
+        "fence_wire"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

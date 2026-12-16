@@ -817,7 +817,15 @@ def crescent_squares(spec):
 # {colour: parts in 25}: field corn 48 in 100, soybeans 36, winter wheat cut to straw 12, hay 4.
 # The box is two sections of 16 squares each way, on the fields' own lines (every 4 squares), so no field is cut.
 OXGATE_CROP_PARTS = {"#48663e": 12, "#5f7d49": 9, "#b59e68": 3, "#73845c": 1}
-OXGATE_CROPS = [{"squares": [[-80, 60, -49, 91]], "colors": [c for c, n in OXGATE_CROP_PARTS.items() for _ in range(n)]}]
+OXGATE_COUNTRY = [[-80, 60, -49, 91]]
+OXGATE_CROPS = [{"squares": OXGATE_COUNTRY, "colors": [c for c, n in OXGATE_CROP_PARTS.items() for _ in range(n)]}]
+# The field lines there (walaby, 2026-12-15: "Yes, fencerows"): the country's rule stands hedges below 24 m and
+# dry-stone walls above, and this ground is above, so the prairie had dry-stone walls. Here a line is a farm's wire
+# fence in 20 m runs (mods/base/street/fencerow.json), whatever the height. Fewer of them: most fences came out when
+# the stock went (staging/gemini_desktop/reply_2.md, the farmland table), so 35 lines in 100 where the walls had 70,
+# and one run in seven is down, which is how a tractor gets in: no gate. A run is 20 m, so it keeps 12 m from a way.
+OXGATE_FENCEROWS = {"squares": OXGATE_COUNTRY, "thing": "base:fencerow", "every": 20.0, "share": 0.35, "holes": 0.15, "gate": {},
+                    "where": {"ways": [12, 12], "water": [0.5, 0.5]}}
 TREES = ["models/tree_oak.glb", "models/tree_poplar.glb", {"model": "models/tree_pine.glb", "leaves": ["#27503a", "#2f5a40"]}]
 COUNTRY_RULES = {
     "paint_reach": 50,
@@ -837,12 +845,14 @@ COUNTRY_RULES = {
 
         {"kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
          "gate": {"thing": "base:field_gate", "chance": 0.5}, "holes": 0.06,
-         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [-1000, -1000, 22, 26]}},
+         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [-1000, -1000, 22, 26]},
+         "within": [OXGATE_FENCEROWS]},
         # Item 348: up the slopes the field lines are dry-stone walls (Windows 86's), not hedges: the same share
         # and lands (its own seed, so its own lines); the height bands meet at 24 m, so a piece is one or the other.
         {"kind": "hedge", "seed": 9, "thing": "base:dry_wall", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
          "gate": {"thing": "base:dry_wall_gateposts", "chance": 0.4}, "holes": 0.04,
-         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]}},
+         "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]},
+         "within": [{"squares": OXGATE_COUNTRY, "share": 0.0}]},      # (no dry-stone walls on the prairie: the entry above fences it)
 
         {"kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13], "models": TREES,
          "where": {"patch": "wood", "height": [3, 5, 45, 55], "ways": [6, 15], "water": [0.5, 1.5]}},

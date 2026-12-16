@@ -70784,6 +70784,40 @@ walaby, shown Gemini desktop's six steps for the country (`staging/gemini_deskto
 - **Seen, not mended**: the field lines north of town are dry-stone walls on flat prairie (the country rule turns hedges to walls above 24 m of height). Gemini's rules ask for fencerows and ditches there.
 - **What this step does not do**: the checkerboard's shape. Gemini's next steps join fields into rectangles of 2 by 4 and 4 by 8 squares; the rule makes only square plots, so that is a change to how the game reads the land (the Mac's `land_at`), bigger than three lines.
 
+## Windows 385 (2026-12-15 23:39): the field lines round Oxgate are farm wire fences, not dry-stone walls (item 553, point 7)
+
+*Written by Claude, on the PC.*
+
+Seen in Windows 384's pictures: the fields north of Oxgate were parted by dry-stone walls, on flat prairie. walaby, asked: "Yes, fencerows".
+
+**What changed**
+
+- **Why the walls were there.** The country's rule stands a hedge on a field line below 24 m of height and a dry-stone wall above it (item 348, for the hills). Oxgate's ground is above, so the prairie had walls: 9,732 pieces of 5 m in the box round it, counted by the new check's break.
+- **Round Oxgate a field line is now a farm's wire fence**, in runs of 20 m, whatever the height: the same box as the crops (columns -80 to -49, rows 60 to 91). The rest of the map keeps its hedges and walls.
+- **Fewer of them, and my numbers**: 35 lines in 100 are fenced where the walls had 70, because most fences came out when the stock went (`staging/gemini_desktop/reply_2.md`, the farmland table); one run in seven is down, which is how a tractor gets in, so there is no gate piece. Both are one line of data (`OXGATE_FENCEROWS`, `tools/make_region.py`). 1,102 runs stand in the box.
+- **The fence**: `mods/base/street/fencerow.json`, the street thing `base:fencerow`: 20 m, solid to a person, and a car goes through it (it breaks as the post-and-rail fence does). A run keeps 12 m from a way, where a 5 m piece kept 2: its middle is tested, and its ends reach 10 m.
+- **Its model**: `art/fencerow.py`, Gemini's `kit_fencerow_20` built again as one seen part. A street thing's model is drawn whole, and the kit model's own solid box drew as a dark wall 20 m long: seen in the first pictures, mended before this entry. The wires are 3 cm where the kit's are 1.8, to be seen across a field. `kit_fencerow_20` itself is untouched.
+- **How**: a hedge entry may hold `"within": [{"squares": [box], ...}]`, and inside a box those keys take the entry's place. The hedge entry gives the fence there; the wall entry gives a share of 0.
+- **The Mac's files, kept small**: `core/square.gd`, three lines at the top of `_hedge_pieces`; `tools/check_scatter.py`, one check; `tools/land.gd`, a verdict `fencerows`; `tools/sweep.json`, its break.
+- `mods/base/maps/region.json`: `country.scatter` and its copy under `region_rules` only, compared key by key.
+
+**Verified**
+
+- `LAND: PASS (12 verdicts)`, the new one: `fencerows: 921 open squares in the boxes: 1102 pieces of ["base:fencerow"], 0 of another thing, 0 ends on a way; 0 of them on the squares sampled outside`. It measures both ends of every run against the ways, not the rule's own test of the middle.
+- **It can fail**: `--land-break=fencerows` takes the key off: `0 pieces of ["base:fencerow"], 9732 of another thing ... WRONG: (-80, 60) base:dry_wall`, `LAND: FAIL: fencerows`.
+- `SCATTER: PASS` (26 checks). Its new check broken once (the fence let within 2 m of a way): `FAIL every hedge's "within" ... keeps a piece's ends off the ways`; put back, `PASS`. It also failed once for a fault of its own (it looked for the street things in the wrong folder), mended.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after `--import`.
+- Pictures (`pictures/windows385/`), looked at: a fence from 25 m, posts and three wires, one post leaning; the fields north of town from the same place as Windows 384's picture, a pale line of posts where the wall was; the same fields from 250 m, taken with the first model, so its lines are the dark box and are heavier than what stands now.
+
+**Not verified**
+
+- **A car through a fence, a person stopped by one**: the data says so; neither was tried.
+- From 250 m with the final model; the box's edge, where fences meet walls; a guest; in a window by walaby.
+- The cost: 1,102 runs of 252 triangles where 9,732 pieces of wall stood (a wall piece is 1,080 triangles by its record). Not measured as frame time.
+- The hedged-line count in `check_scatter.py` and the land tool's `table` still count by the first hedge entry's own share over the whole country: they do not know the box has fewer. They passed unchanged, and are no stricter or looser than before.
+- Other sessions' runs came and went in this folder while I worked, one of them with a window. I held my runs while the window was up.
+- **Not done**: Gemini's fencerows are a fence grown over with trees, and its ditches lie on the quarter lines. These are bare fences. Trees along a line need a rule that plants by line, which there is not.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 · walaby approved the Downtime privacy policy and requested activation for replies in #ask-the-bot.

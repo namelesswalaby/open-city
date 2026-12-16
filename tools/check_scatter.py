@@ -296,6 +296,21 @@ check("every tree and thing entry has a \"count\" and an \"area\" of four number
 hedge_ok = all(isinstance(e.get("every"), (int, float)) and abs(CELL / e["every"] - round(CELL / e["every"])) < 1e-9
                and 0 <= e.get("share", -1) <= 1 for e in HEDGES)
 check("a hedge's \"every\" goes a whole number of times into a square's side, and its \"share\" is from 0 to 1", hedge_ok)
+# Windows 385: a hedge entry's "within" gives the field lines of some boxes of squares other keys (another thing,
+# another "every", "share" or "where"). The same two rules hold for what it gives, its thing is one of the base
+# game's street things, and a piece keeps half its length and more from a way, or its end lies across the road.
+street = os.path.join(models, "street")
+bad_lines = []
+for e in HEDGES:
+    for w in e.get("within", []):
+        got = dict(e, **w)
+        every = got.get("every")
+        thing = str(got.get("thing", "")).split(":")[-1]
+        room = got.get("where", {}).get("ways", [0])[0]
+        if not (w.get("squares") and isinstance(every, (int, float)) and abs(CELL / every - round(CELL / every)) < 1e-9 and 0 <= got.get("share", -1) <= 1
+                and (got["share"] == 0 or (os.path.exists(os.path.join(street, thing + ".json")) and room >= every / 2))):
+            bad_lines.append("seed %s: %s" % (e.get("seed"), {k: v for k, v in w.items() if k != "squares"}))
+check("every hedge's \"within\" holds the hedge rules, names a street thing, and keeps a piece's ends off the ways", not bad_lines, "; ".join(bad_lines[:3]))
 check('"country"."scatter" holds the new rules or is still [] (the game reads it, and the reader is not in yet)',
       rules is country or country.get("scatter") == [], json.dumps(country.get("scatter"))[:80])
 

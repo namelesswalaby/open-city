@@ -2232,6 +2232,9 @@ func _scattered_things(k: Vector2i) -> Array:
 ## that thing instead. Returns the same as street_things.
 func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 	var out: Array = []
+	for w in s.get("within", []):      # (the PC's Windows 385: a piece of the country with field lines of its own: its keys take the entry's place there)
+		if w is Dictionary and _in_boxes(w.get("squares", []), k):
+			s = s.merged(w, true)
 	var id := str(s.get("thing", "base:hedge"))
 	if not kinds.has(id) or not is_open_country(k) or not lands_here(k):
 		return out
