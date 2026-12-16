@@ -1,0 +1,57 @@
+{
+  "model": "kit_forest_wall",
+  "file": "mods/base/models/kit_forest_wall.glb",
+  "bytes": 94312,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 1166,
+  "size_m": [
+    54.088,
+    10.584,
+    17.4
+  ],
+  "roles": [
+    "bark",
+    "bark_dark",
+    "brush",
+    "brush_olive",
+    "forest_shade",
+    "leaves",
+    "leaves_dark",
+    "leaves_pine",
+    "leaves_poplar",
+    "leaves_sun",
+    "snag",
+    "understory_dark"
+  ],
+  "notes": "Forest edge wall (`kit_forest_wall`, 50 x 8 m, NO collider, +Z front): stands between individual roadside trees and the far forest blocks so the woods read solid from ground level with zero daylight behind. 15 irregular front-edge bark trunks, 18 dense brush mounds and 10 saplings filling 0..5.5 m, a dark woodland shadow backdrop, and 21 overlapping oak, pine and poplar crowns reaching 11..18 m plus a weathered dead snag. Palette matched to art/street.py.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_forest_wall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1166,
+      "roles": [
+        "forest_shade",
+        "understory_dark",
+        "leaves_dark",
+        "bark_dark",
+        "bark",
+        "leaves",
+        "brush",
+        "brush_olive",
+        "leaves_sun",
+        "leaves_pine",
+        "leaves_poplar",
+        "snag"
+      ]
+    }
+  ]
+}
