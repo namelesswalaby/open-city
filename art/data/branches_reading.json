@@ -1,0 +1,97 @@
+{
+  "model": "branches_reading",
+  "file": "mods/base/models/branches_reading.glb",
+  "bytes": 1209452,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.25,
+  "triangles": 20820,
+  "size_m": [
+    59.68,
+    18.625,
+    3.59
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 13. River lounge seats, bookcase and maple beds.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "RiverReadingRoom",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 19352,
+      "roles": [
+        "walnut",
+        "oak",
+        "brass",
+        "slate",
+        "flax",
+        "rust",
+        "tile",
+        "olive",
+        "green",
+        "rug",
+        "shade",
+        "shadow",
+        "linen",
+        "sage",
+        "ochre",
+        "apricot",
+        "stone",
+        "moss",
+        "leaf",
+        "clay"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1468,
+      "roles": [
+        "walnut"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "model": "branches_crown_s",
+  "file": "mods/base/models/branches_crown_s.glb",
+  "bytes": 221232,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.03,
+  "triangles": 4008,
+  "size_m": [
+    338.662,
+    60.19,
+    31.955
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Crossing roof, +80.07 at level 7.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "CrossingRoof",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3660,
+      "roles": [
+        "stone",
+        "soffit",
+        "green",
+        "brass",
+        "clear"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

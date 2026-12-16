@@ -1,0 +1,83 @@
+{
+  "model": "branches_canopy",
+  "file": "mods/base/models/branches_canopy.glb",
+  "bytes": 3938272,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.33,
+  "triangles": 57660,
+  "size_m": [
+    115.676,
+    57.954,
+    3.793
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "flower",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "terracotta",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "West landing. Retain the brass margins and both stair returns.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "WestCanopy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56164,
+      "roles": [
+        "green",
+        "brass",
+        "oak",
+        "shade",
+        "bark",
+        "holly",
+        "leaf",
+        "sage",
+        "bud",
+        "flower"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1496,
+      "roles": [
+        "green"
+      ]
+    }
+  ]
+}

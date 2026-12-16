@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+
+[node name="branches_w1_flank" type="Node3D"]
+script = ExtResource("block")
+title = "The Branches, West 1 foundations"
+ground_color = Color(0.37, 0.43, 0.28, 1)
+rough = 2.5
+more = {"pavement_ring": false, "roads": false, "roadside": false, "street_mix": false}

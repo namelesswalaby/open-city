@@ -1,0 +1,70 @@
+{
+  "model": "branches_joint_e4",
+  "file": "mods/base/models/branches_joint_e4.glb",
+  "bytes": 1290904,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 23868,
+  "size_m": [
+    173.249,
+    120.0,
+    55.88
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Upper approaches, E4.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "UpperApproachE4",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 22788,
+      "roles": [
+        "stone",
+        "soffit",
+        "lamp",
+        "tile",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1080,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

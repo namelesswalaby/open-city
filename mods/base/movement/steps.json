@@ -12,6 +12,8 @@
   "land": {"after": 0.35, "gain_db": 2.0, "pitch": 0.85},
   "wade": 0.05,
   "surfaces": {
+    "branches_stone": {"files": ["sounds/branches/branches_stone_1.wav", "sounds/branches/branches_stone_2.wav", "sounds/branches/branches_stone_3.wav"], "gain_db": -2.0},
+    "branches_wood": {"files": ["sounds/branches/branches_wood_1.wav", "sounds/branches/branches_wood_2.wav", "sounds/branches/branches_wood_3.wav"], "gain_db": -3.0},
     "asphalt": {"files": ["sounds/steps/step_asphalt_1.wav", "sounds/steps/step_asphalt_2.wav", "sounds/steps/step_asphalt_3.wav"]},
     "pavement": {"files": ["sounds/steps/step_pavement_1.wav", "sounds/steps/step_pavement_2.wav", "sounds/steps/step_pavement_3.wav"]},
     "grass": {"files": ["sounds/steps/step_grass_1.wav", "sounds/steps/step_grass_2.wav", "sounds/steps/step_grass_3.wav"], "gain_db": 1.0},

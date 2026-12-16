@@ -1,0 +1,82 @@
+{
+  "model": "branches_edge_w",
+  "file": "mods/base/models/branches_edge_w.glb",
+  "bytes": 19072484,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 1.06,
+  "triangles": 314624,
+  "size_m": [
+    178.017,
+    709.988,
+    76.46
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "green",
+    "lamp",
+    "laurel",
+    "oak",
+    "plaster",
+    "sage",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Plan contours and return terraces of the four rings.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "BankEdgeW",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 267908,
+      "roles": [
+        "stone",
+        "lamp",
+        "green",
+        "brass",
+        "clear",
+        "tint",
+        "boards",
+        "soffit",
+        "oak",
+        "laurel",
+        "bud",
+        "sage",
+        "tile",
+        "walnut"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 46716,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

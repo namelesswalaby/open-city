@@ -1,0 +1,68 @@
+{
+  "model": "branches_s_end",
+  "file": "mods/base/models/branches_s_end.glb",
+  "bytes": 26564,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.01,
+  "triangles": 432,
+  "size_m": [
+    338.635,
+    60.16,
+    1.84
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Fitted crossing ends at the 84.6 m bank line.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "SpanEnds",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "stone",
+        "green",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

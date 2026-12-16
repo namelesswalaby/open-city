@@ -1,0 +1,1432 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_carts.gd" id="carts"]
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_w1.glb" id="w1"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_gallery_base.glb" id="gallery_base"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_a.glb" id="a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_b.glb" id="b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_cores.glb" id="cores"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_r1.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_r2.glb" id="r2"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_r3.glb" id="r3"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_r4.glb" id="r4"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_waiting.glb" id="waiting"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_reservoir.glb" id="reservoir"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_roots.glb" id="roots"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_lift_vines.glb" id="lift_vines"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_tower_lifts.tscn" id="pair"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_inside_a.tscn" id="inside_a"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_inside_b.tscn" id="inside_b"]
+[ext_resource type="Shader" path="res://mods/base/sets/branches_pond.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="pool"]
+resource_local_to_scene = true
+shader = ExtResource("water")
+
+[sub_resource type="PlaneMesh" id="sheet"]
+size = Vector2(13.68, 35.68)
+
+[node name="branches_w1" type="Node3D"]
+script = ExtResource("block")
+title = "The Branches, West 1"
+ground_color = Color(0.37, 0.43, 0.28, 1)
+more = {"pavement_ring":false,"roads":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-44.279,1,-97.953],"size":[156.955,26.621,54.852],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance1","piece":true,"pad":false,"pos":[-44.279,27.621,-97.953],"size":[162.955,12.44,54.852],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance2","piece":true,"pad":false,"pos":[-44.279,40.061,-97.953],"size":[163.655,2.8,54.852],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance3","piece":true,"pad":false,"pos":[-29.536,1,-60.527],"size":[173.998,37.91,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance4","piece":true,"pad":false,"pos":[-29.536,38.91,-60.527],"size":[179.998,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance5","piece":true,"pad":false,"pos":[-29.536,51.35,-60.527],"size":[180.698,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance6","piece":true,"pad":false,"pos":[-26.086,1,-40.527],"size":[173.993,38.388,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance7","piece":true,"pad":false,"pos":[-86.776,35.27,-40.527],"size":[58.613,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance8","piece":true,"pad":false,"pos":[-86.776,47.71,-40.527],"size":[59.313,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance9","piece":true,"pad":false,"pos":[24.056,43.999,-40.527],"size":[79.709,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance10","piece":true,"pad":false,"pos":[24.056,56.439,-40.527],"size":[80.409,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance11","piece":true,"pad":false,"pos":[-22.637,1,-20.527],"size":[173.995,38.459,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance12","piece":true,"pad":false,"pos":[-83.636,35.407,-20.527],"size":[57.997,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance13","piece":true,"pad":false,"pos":[-83.636,47.847,-20.527],"size":[58.697,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance14","piece":true,"pad":false,"pos":[29.36,44.302,-20.527],"size":[76.002,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance15","piece":true,"pad":false,"pos":[29.36,56.742,-20.527],"size":[76.702,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance16","piece":true,"pad":false,"pos":[-19.188,1,-0.527],"size":[173.998,38.482,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance17","piece":true,"pad":false,"pos":[-80.184,35.525,-0.527],"size":[58.007,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance18","piece":true,"pad":false,"pos":[-80.184,47.965,-0.527],"size":[58.707,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance19","piece":true,"pad":false,"pos":[32.813,44.388,-0.527],"size":[75.995,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance20","piece":true,"pad":false,"pos":[32.813,56.828,-0.527],"size":[76.695,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance21","piece":true,"pad":false,"pos":[-15.738,1,19.473],"size":[173.998,38.515,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance22","piece":true,"pad":false,"pos":[-74.233,35.98,19.473],"size":[63.008,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance23","piece":true,"pad":false,"pos":[-74.233,48.42,19.473],"size":[63.708,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance24","piece":true,"pad":false,"pos":[35.666,44.365,19.473],"size":[77.188,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance25","piece":true,"pad":false,"pos":[35.666,56.805,19.473],"size":[77.888,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance26","piece":true,"pad":false,"pos":[-12.288,1,39.473],"size":[173.993,38.601,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance27","piece":true,"pad":false,"pos":[-12.288,39.601,39.473],"size":[179.993,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance28","piece":true,"pad":false,"pos":[-12.288,52.041,39.473],"size":[180.693,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance29","piece":true,"pad":false,"pos":[-46.065,44.539,-92.511],"size":[141.159,12.44,43.967],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance30","piece":true,"pad":false,"pos":[-46.065,56.979,-92.511],"size":[141.859,2.8,43.967],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance31","piece":true,"pad":false,"pos":[-31.773,53.949,-60.527],"size":[160.45,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance32","piece":true,"pad":false,"pos":[-31.773,66.389,-60.527],"size":[161.15,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance33","piece":true,"pad":false,"pos":[-83.014,51.003,-40.527],"size":[51.089,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance34","piece":true,"pad":false,"pos":[-83.014,63.443,-40.527],"size":[51.789,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance35","piece":true,"pad":false,"pos":[18.051,58.687,-40.527],"size":[67.7,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance36","piece":true,"pad":false,"pos":[18.051,71.127,-40.527],"size":[68.4,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance37","piece":true,"pad":false,"pos":[-79.878,51.142,-20.527],"size":[50.481,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance38","piece":true,"pad":false,"pos":[-79.878,63.582,-20.527],"size":[51.181,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance39","piece":true,"pad":false,"pos":[23.356,58.983,-20.527],"size":[63.995,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance40","piece":true,"pad":false,"pos":[23.356,71.423,-20.527],"size":[64.695,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance41","piece":true,"pad":false,"pos":[-76.429,51.262,-0.527],"size":[50.498,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance42","piece":true,"pad":false,"pos":[-76.429,63.702,-0.527],"size":[51.198,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance43","piece":true,"pad":false,"pos":[26.811,59.074,-0.527],"size":[63.99,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance44","piece":true,"pad":false,"pos":[26.811,71.514,-0.527],"size":[64.69,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance45","piece":true,"pad":false,"pos":[-70.484,51.72,19.473],"size":[55.509,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance46","piece":true,"pad":false,"pos":[-70.484,64.16,19.473],"size":[56.209,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance47","piece":true,"pad":false,"pos":[29.664,59.117,19.473],"size":[65.184,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance48","piece":true,"pad":false,"pos":[29.664,71.557,19.473],"size":[65.884,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance49","piece":true,"pad":false,"pos":[-14.547,54.621,39.473],"size":[160.503,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance50","piece":true,"pad":false,"pos":[-14.547,67.061,39.473],"size":[161.203,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance51","piece":true,"pad":false,"pos":[-48.359,61.456,-87.071],"size":[117.613,12.44,33.087],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance52","piece":true,"pad":false,"pos":[-48.359,73.896,-87.071],"size":[118.313,2.8,33.087],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance53","piece":true,"pad":false,"pos":[-30.692,69.285,-60.527],"size":[157.034,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance54","piece":true,"pad":false,"pos":[-30.692,81.725,-60.527],"size":[157.734,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance55","piece":true,"pad":false,"pos":[-81.619,66.426,-40.527],"size":[48.3,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance56","piece":true,"pad":false,"pos":[-81.619,78.866,-40.527],"size":[49.0,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance57","piece":true,"pad":false,"pos":[13.166,73.477,-40.527],"size":[57.929,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance58","piece":true,"pad":false,"pos":[13.166,85.917,-40.527],"size":[58.629,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance59","piece":true,"pad":false,"pos":[-78.483,66.566,-20.527],"size":[47.692,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance60","piece":true,"pad":false,"pos":[-78.483,79.006,-20.527],"size":[48.392,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance61","piece":true,"pad":false,"pos":[18.464,73.767,-20.527],"size":[54.211,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance62","piece":true,"pad":false,"pos":[18.464,86.207,-20.527],"size":[54.911,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance63","piece":true,"pad":false,"pos":[-75.034,66.687,-0.527],"size":[47.709,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance64","piece":true,"pad":false,"pos":[-75.034,79.127,-0.527],"size":[48.409,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance65","piece":true,"pad":false,"pos":[21.913,73.85,-0.527],"size":[54.194,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance66","piece":true,"pad":false,"pos":[21.913,86.29,-0.527],"size":[54.894,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance67","piece":true,"pad":false,"pos":[-69.089,67.146,19.473],"size":[52.719,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance68","piece":true,"pad":false,"pos":[-69.089,79.586,19.473],"size":[53.419,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance69","piece":true,"pad":false,"pos":[29.329,74.324,19.473],"size":[64.513,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance70","piece":true,"pad":false,"pos":[29.329,86.764,19.473],"size":[65.213,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance71","piece":true,"pad":false,"pos":[-13.492,69.964,39.473],"size":[157.034,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance72","piece":true,"pad":false,"pos":[-13.492,82.404,39.473],"size":[157.734,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance73","piece":true,"pad":false,"pos":[-54.955,78.373,-81.631],"size":[84.787,12.44,22.208],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance74","piece":true,"pad":false,"pos":[-54.955,90.813,-81.631],"size":[85.487,2.8,22.208],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance75","piece":true,"pad":false,"pos":[-29.297,84.652,-60.527],"size":[154.244,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance76","piece":true,"pad":false,"pos":[-29.297,97.092,-60.527],"size":[154.944,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance77","piece":true,"pad":false,"pos":[-36.634,90.951,-40.527],"size":[41.67,6.0,20],"color":"#86aba5","windows":false,"detail":false,"footing":false},
+{"id":"Distance78","piece":true,"pad":false,"pos":[-80.224,81.849,-40.527],"size":[45.51,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance79","piece":true,"pad":false,"pos":[-80.224,94.289,-40.527],"size":[46.21,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance80","piece":true,"pad":false,"pos":[8.854,88.321,-40.527],"size":[49.306,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance81","piece":true,"pad":false,"pos":[8.854,100.761,-40.527],"size":[50.006,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance82","piece":true,"pad":false,"pos":[-31.639,91.032,-20.527],"size":[45.996,6.0,20],"color":"#86aba5","windows":false,"detail":false,"footing":false},
+{"id":"Distance83","piece":true,"pad":false,"pos":[-77.088,81.99,-20.527],"size":[44.902,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance84","piece":true,"pad":false,"pos":[-77.088,94.43,-20.527],"size":[45.602,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance85","piece":true,"pad":false,"pos":[14.153,88.606,-20.527],"size":[45.589,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance86","piece":true,"pad":false,"pos":[14.153,101.046,-20.527],"size":[46.289,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance87","piece":true,"pad":false,"pos":[-28.182,91.041,-0.527],"size":[45.996,6.0,20],"color":"#86aba5","windows":false,"detail":false,"footing":false},
+{"id":"Distance88","piece":true,"pad":false,"pos":[-73.639,82.112,-0.527],"size":[44.919,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance89","piece":true,"pad":false,"pos":[-73.639,94.552,-0.527],"size":[45.619,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance90","piece":true,"pad":false,"pos":[17.602,88.682,-0.527],"size":[45.571,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance91","piece":true,"pad":false,"pos":[17.602,101.122,-0.527],"size":[46.271,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance92","piece":true,"pad":false,"pos":[-22.829,91.244,19.473],"size":[39.802,6.0,20],"color":"#86aba5","windows":false,"detail":false,"footing":false},
+{"id":"Distance93","piece":true,"pad":false,"pos":[-67.694,82.561,19.473],"size":[49.929,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance94","piece":true,"pad":false,"pos":[-67.694,95.001,19.473],"size":[50.629,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance95","piece":true,"pad":false,"pos":[29.329,89.564,19.473],"size":[64.513,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance96","piece":true,"pad":false,"pos":[29.329,102.004,19.473],"size":[65.213,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance97","piece":true,"pad":false,"pos":[-12.097,85.34,39.473],"size":[154.244,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance98","piece":true,"pad":false,"pos":[-12.097,97.78,39.473],"size":[154.944,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false}]}
+
+[node name="Carts" type="Node3D" parent="."]
+transform = Transform3D(0.985528318, 0, 0.169510871, 0, 1, 0, -0.169510871, 0, 0.985528318, -20.697000, 0, -10.527000)
+
+[node name="Cart1" type="Node3D" parent="Carts"]
+position = Vector3(45.5,28.82167,-29.08)
+script = ExtResource("spawn")
+thing = "base:shopping_trolley"
+
+[node name="Cart2" type="Node3D" parent="Carts"]
+position = Vector3(46.7,28.93041,-29.08)
+script = ExtResource("spawn")
+thing = "base:shopping_trolley"
+
+[node name="Cart3" type="Node3D" parent="Carts"]
+position = Vector3(47.9,29.03914,-29.08)
+script = ExtResource("spawn")
+thing = "base:shopping_trolley"
+
+[node name="West1" type="Node3D" parent="."]
+transform = Transform3D(0.985528318, 0, 0.169510871, 0, 1, 0, -0.169510871, 0, 0.985528318, -20.697000, 0, -10.527000)
+script = ExtResource("stand_at")
+height = 0.0
+metadata/pad = false
+
+[node name="Resident1" type="Node3D" parent="West1"]
+position = Vector3(0,49.59,0)
+script = ExtResource("resident")
+number = 1
+outfit = 1
+stops = PackedVector3Array(-26,0,0.6, -7.9,0,0.6, -7.9,0,-18.9, 7.9,0,-18.9, 7.9,0,18.9, -7.9,0,18.9, -7.9,0,-0.65, -32,0,-0.65, -32,0,0.6)
+pauses = {1:7, 4:11}
+
+[node name="Resident2" type="Node3D" parent="West1"]
+position = Vector3(0,49.59,0)
+script = ExtResource("resident")
+number = 2
+outfit = 2
+stops = PackedVector3Array(-32,0,-2.8, -32,0,-0.92, -8.05,0,-0.92, -32,0,-0.92, -32,0,-31.45, -0.8,0,-31.45, -0.8,0,-38, 0.8,0,-38, 0.8,0,-32.65, -32.65,0,-32.65, -32.65,0,-3.3)
+pauses = {2:9, 6:3}
+
+[node name="Resident21" type="Node3D" parent="West1"]
+position = Vector3(0,49.59,0)
+script = ExtResource("resident")
+number = 21
+steward = true
+stops = PackedVector3Array(-58,0,-10.6, -57,0,-10.6, -57,0,9.4, -56.6,0,9.4, -59,0,9.4, -59,0,-10.6)
+pauses = {1:5, 3:7}
+
+[node name="Resident22" type="Node3D" parent="West1"]
+position = Vector3(0,49.59,0)
+script = ExtResource("resident")
+number = 22
+steward = true
+stops = PackedVector3Array(-12,0,5, -10,0,5, -10,0,6.4, -12,0,6.4, -12,0,13, -13.5,0,13, -13.5,0,5)
+pauses = {1:8, 4:4}
+
+[node name="Pond" type="MeshInstance3D" parent="West1" groups=["branches_ponds"]]
+position = Vector3(0,49.5,0)
+mesh = SubResource("sheet")
+material_override = SubResource("pool")
+metadata/water_level = 49.5
+cast_shadow = 0
+
+[node name="BelowLiner" type="Node3D" parent="West1"]
+position = Vector3(0,22.34,0)
+metadata/dry = Vector3(13.71,52.68,35.71)
+
+[node name="Soffit" type="Node3D" parent="West1"]
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+
+[node name="StationBay" parent="West1/Soffit" instance=ExtResource("w1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 10)
+metadata/step = "branches_stone"
+
+[node name="LakeWalk" parent="West1/Soffit" instance=ExtResource("reservoir")]
+transform = Transform3D(0.985528318, 0, -0.169510871, 0, 1, 0, 0.169510871, 0, 0.985528318, 51.34046309262911, 0, -146.89606669632693)
+metadata/step = "branches_stone"
+
+[node name="FootingScreen" parent="West1/Soffit" instance=ExtResource("roots")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="LivingPiers" parent="West1/Soffit" instance=ExtResource("lift_vines")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 49.59, 0)
+
+[node name="Waiting" parent="West1/Soffit" instance=ExtResource("waiting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34.35, 0)
+script = ExtResource("carts")
+
+[node name="Galleries" parent="West1/Soffit" instance=ExtResource("gallery_base")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 49.59, 0)
+
+[node name="WestCores" parent="West1/Soffit" instance=ExtResource("cores")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 49.59, 0)
+
+[node name="EastCores" parent="West1/Soffit" instance=ExtResource("cores")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 49.59, 0)
+
+[node name="Gallery2" parent="West1/Soffit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 54.67, 0)
+
+[node name="Gallery3" parent="West1/Soffit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 59.75, 0)
+
+[node name="Gallery4" parent="West1/Soffit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 64.83, 0)
+
+[node name="Gallery5" parent="West1/Soffit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 69.91, 0)
+
+[node name="Gallery6" parent="West1/Soffit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 74.99, 0)
+
+[node name="Gallery7" parent="West1/Soffit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 80.07, 0)
+
+[node name="Gallery8" parent="West1/Soffit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 85.15, 0)
+
+[node name="Gallery9" parent="West1/Soffit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90.23, 0)
+
+[node name="Gallery10" parent="West1/Soffit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 95.31, 0)
+
+[node name="Gallery11" parent="West1/Soffit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100.39, 0)
+
+[node name="Gallery12" parent="West1/Soffit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 105.47, 0)
+
+[node name="LiftsNW" parent="West1/Soffit" instance=ExtResource("pair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.65, 34.35, -49)
+
+[node name="LiftsSW" parent="West1/Soffit" instance=ExtResource("pair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.65, 34.35, 49)
+
+[node name="WestL2_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, -20)
+
+[node name="WestL2_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, -20)
+
+[node name="WestL2_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, -60)
+
+[node name="WestL2_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, -60)
+
+[node name="WestL2_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 0)
+
+[node name="WestL2_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 0)
+
+[node name="WestL2_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, -30)
+
+[node name="WestL2_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, -30)
+
+[node name="WestL2_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 20)
+
+[node name="WestL2_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 20)
+
+[node name="WestL2_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, 0)
+
+[node name="WestL2_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, 0)
+
+[node name="WestL2_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 40)
+
+[node name="WestL2_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 54.67, 40)
+
+[node name="WestL2_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, 30)
+
+[node name="WestL2_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 54.67, 30)
+
+[node name="WestL3_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, -20)
+
+[node name="WestL3_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, -20)
+
+[node name="WestL3_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, -60)
+
+[node name="WestL3_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, -60)
+
+[node name="WestL3_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 0)
+
+[node name="WestL3_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 0)
+
+[node name="WestL3_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, -30)
+
+[node name="WestL3_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, -30)
+
+[node name="WestL3_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 20)
+
+[node name="WestL3_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 20)
+
+[node name="WestL3_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, 0)
+
+[node name="WestL3_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, 0)
+
+[node name="WestL3_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 40)
+
+[node name="WestL3_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 59.75, 40)
+
+[node name="WestL3_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, 30)
+
+[node name="WestL3_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 59.75, 30)
+
+[node name="WestL4_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, -20)
+
+[node name="WestL4_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, -20)
+
+[node name="WestL4_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, -60)
+
+[node name="WestL4_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, -60)
+
+[node name="WestL4_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 0)
+
+[node name="WestL4_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 0)
+
+[node name="WestL4_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, -30)
+
+[node name="WestL4_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, -30)
+
+[node name="WestL4_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 20)
+
+[node name="WestL4_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 20)
+
+[node name="WestL4_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, 0)
+
+[node name="WestL4_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, 0)
+
+[node name="WestL4_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 40)
+
+[node name="WestL4_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 64.83, 40)
+
+[node name="WestL4_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, 30)
+
+[node name="WestL4_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 64.83, 30)
+
+[node name="WestL5_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, -20)
+
+[node name="WestL5_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, -20)
+
+[node name="WestL5_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, -60)
+
+[node name="WestL5_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, -60)
+
+[node name="WestL5_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 0)
+
+[node name="WestL5_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 0)
+
+[node name="WestL5_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, -30)
+
+[node name="WestL5_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, -30)
+
+[node name="WestL5_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 20)
+
+[node name="WestL5_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 20)
+
+[node name="WestL5_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, 0)
+
+[node name="WestL5_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, 0)
+
+[node name="WestL5_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 40)
+
+[node name="WestL5_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 69.91, 40)
+
+[node name="WestL5_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, 30)
+
+[node name="WestL5_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 69.91, 30)
+
+[node name="WestL6_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, -20)
+
+[node name="WestL6_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, -20)
+
+[node name="WestL6_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, -60)
+
+[node name="WestL6_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, -60)
+
+[node name="WestL6_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 0)
+
+[node name="WestL6_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 0)
+
+[node name="WestL6_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, -30)
+
+[node name="WestL6_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, -30)
+
+[node name="WestL6_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 20)
+
+[node name="WestL6_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 20)
+
+[node name="WestL6_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, 0)
+
+[node name="WestL6_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, 0)
+
+[node name="WestL6_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 40)
+
+[node name="WestL6_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52.5, 74.99, 40)
+
+[node name="WestL6_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, 30)
+
+[node name="WestL6_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62.5, 74.99, 30)
+
+[node name="WestL7_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, -20)
+
+[node name="WestL7_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, -20)
+
+[node name="WestL7_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, -60)
+
+[node name="WestL7_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, -60)
+
+[node name="WestL7_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 0)
+
+[node name="WestL7_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 0)
+
+[node name="WestL7_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, -30)
+
+[node name="WestL7_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, -30)
+
+[node name="WestL7_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 20)
+
+[node name="WestL7_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 20)
+
+[node name="WestL7_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, 0)
+
+[node name="WestL7_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, 0)
+
+[node name="WestL7_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 40)
+
+[node name="WestL7_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 80.07, 40)
+
+[node name="WestL7_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, 30)
+
+[node name="WestL7_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 80.07, 30)
+
+[node name="WestL8_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, -20)
+
+[node name="WestL8_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, -20)
+
+[node name="WestL8_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, -60)
+
+[node name="WestL8_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, -60)
+
+[node name="WestL8_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 0)
+
+[node name="WestL8_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 0)
+
+[node name="WestL8_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, -30)
+
+[node name="WestL8_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, -30)
+
+[node name="WestL8_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 20)
+
+[node name="WestL8_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 20)
+
+[node name="WestL8_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, 0)
+
+[node name="WestL8_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, 0)
+
+[node name="WestL8_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 40)
+
+[node name="WestL8_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 85.15, 40)
+
+[node name="WestL8_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, 30)
+
+[node name="WestL8_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 85.15, 30)
+
+[node name="WestL9_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, -20)
+
+[node name="WestL9_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, -20)
+
+[node name="WestL9_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, -60)
+
+[node name="WestL9_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, -60)
+
+[node name="WestL9_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 0)
+
+[node name="WestL9_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 0)
+
+[node name="WestL9_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, -30)
+
+[node name="WestL9_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, -30)
+
+[node name="WestL9_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 20)
+
+[node name="WestL9_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 20)
+
+[node name="WestL9_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, 0)
+
+[node name="WestL9_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, 0)
+
+[node name="WestL9_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 40)
+
+[node name="WestL9_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49.75, 90.23, 40)
+
+[node name="WestL9_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, 30)
+
+[node name="WestL9_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.75, 90.23, 30)
+
+[node name="WestL10_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, -20)
+
+[node name="WestL10_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, -20)
+
+[node name="WestL10_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, -60)
+
+[node name="WestL10_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, -60)
+
+[node name="WestL10_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 0)
+
+[node name="WestL10_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 0)
+
+[node name="WestL10_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, -30)
+
+[node name="WestL10_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, -30)
+
+[node name="WestL10_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 20)
+
+[node name="WestL10_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 20)
+
+[node name="WestL10_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, 0)
+
+[node name="WestL10_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, 0)
+
+[node name="WestL10_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 40)
+
+[node name="WestL10_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 95.31, 40)
+
+[node name="WestL10_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, 30)
+
+[node name="WestL10_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 95.31, 30)
+
+[node name="WestL11_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, -20)
+
+[node name="WestL11_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, -20)
+
+[node name="WestL11_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, -60)
+
+[node name="WestL11_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, -60)
+
+[node name="WestL11_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 0)
+
+[node name="WestL11_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 0)
+
+[node name="WestL11_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, -30)
+
+[node name="WestL11_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, -30)
+
+[node name="WestL11_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 20)
+
+[node name="WestL11_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 20)
+
+[node name="WestL11_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, 0)
+
+[node name="WestL11_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, 0)
+
+[node name="WestL11_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 40)
+
+[node name="WestL11_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 100.39, 40)
+
+[node name="WestL11_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, 30)
+
+[node name="WestL11_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 100.39, 30)
+
+[node name="WestL12_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, -20)
+
+[node name="WestL12_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, -20)
+
+[node name="WestL12_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, -60)
+
+[node name="WestL12_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, -60)
+
+[node name="WestL12_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 0)
+
+[node name="WestL12_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 0)
+
+[node name="WestL12_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, -30)
+
+[node name="WestL12_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, -30)
+
+[node name="WestL12_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 20)
+
+[node name="WestL12_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 20)
+
+[node name="WestL12_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, 0)
+
+[node name="WestL12_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, 0)
+
+[node name="WestL12_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 40)
+
+[node name="WestL12_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47, 105.47, 40)
+
+[node name="WestL12_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, 30)
+
+[node name="WestL12_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57, 105.47, 30)
+
+[node name="WestGarden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, -20)
+
+[node name="WestGarden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, -20)
+
+[node name="WestFamily1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, -60)
+
+[node name="WestFamily1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, -60)
+
+[node name="WestGarden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 0)
+
+[node name="WestGarden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 0)
+
+[node name="WestFamily2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, -30)
+
+[node name="WestFamily2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, -30)
+
+[node name="WestGarden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 20)
+
+[node name="WestGarden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 20)
+
+[node name="WestFamily3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, 0)
+
+[node name="WestFamily3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, 0)
+
+[node name="WestGarden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 40)
+
+[node name="WestGarden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -55, 49.59, 40)
+
+[node name="WestFamily4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, 30)
+
+[node name="WestFamily4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -65, 49.59, 30)
+
+[node name="LiftsNE" parent="West1/Soffit" instance=ExtResource("pair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.65, 34.35, -49)
+
+[node name="LiftsSE" parent="West1/Soffit" instance=ExtResource("pair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50.65, 34.35, 49)
+
+[node name="EastL2_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, -40)
+
+[node name="EastL2_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, -40)
+
+[node name="EastL2_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, -30)
+
+[node name="EastL2_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, -30)
+
+[node name="EastL2_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, -20)
+
+[node name="EastL2_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, -20)
+
+[node name="EastL2_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 0)
+
+[node name="EastL2_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 0)
+
+[node name="EastL2_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, 0)
+
+[node name="EastL2_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, 0)
+
+[node name="EastL2_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 30)
+
+[node name="EastL2_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 30)
+
+[node name="EastL2_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, 20)
+
+[node name="EastL2_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 54.67, 20)
+
+[node name="EastL2_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 60)
+
+[node name="EastL2_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 54.67, 60)
+
+[node name="EastL3_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, -40)
+
+[node name="EastL3_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, -40)
+
+[node name="EastL3_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, -30)
+
+[node name="EastL3_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, -30)
+
+[node name="EastL3_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, -20)
+
+[node name="EastL3_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, -20)
+
+[node name="EastL3_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 0)
+
+[node name="EastL3_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 0)
+
+[node name="EastL3_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, 0)
+
+[node name="EastL3_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, 0)
+
+[node name="EastL3_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 30)
+
+[node name="EastL3_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 30)
+
+[node name="EastL3_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, 20)
+
+[node name="EastL3_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 59.75, 20)
+
+[node name="EastL3_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 60)
+
+[node name="EastL3_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 59.75, 60)
+
+[node name="EastL4_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, -40)
+
+[node name="EastL4_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, -40)
+
+[node name="EastL4_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, -30)
+
+[node name="EastL4_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, -30)
+
+[node name="EastL4_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, -20)
+
+[node name="EastL4_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, -20)
+
+[node name="EastL4_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 0)
+
+[node name="EastL4_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 0)
+
+[node name="EastL4_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, 0)
+
+[node name="EastL4_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, 0)
+
+[node name="EastL4_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 30)
+
+[node name="EastL4_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 30)
+
+[node name="EastL4_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, 20)
+
+[node name="EastL4_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 64.83, 20)
+
+[node name="EastL4_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 60)
+
+[node name="EastL4_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 64.83, 60)
+
+[node name="EastL5_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, -40)
+
+[node name="EastL5_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, -40)
+
+[node name="EastL5_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, -30)
+
+[node name="EastL5_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, -30)
+
+[node name="EastL5_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, -20)
+
+[node name="EastL5_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, -20)
+
+[node name="EastL5_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 0)
+
+[node name="EastL5_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 0)
+
+[node name="EastL5_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, 0)
+
+[node name="EastL5_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, 0)
+
+[node name="EastL5_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 30)
+
+[node name="EastL5_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 30)
+
+[node name="EastL5_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, 20)
+
+[node name="EastL5_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 69.91, 20)
+
+[node name="EastL5_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 60)
+
+[node name="EastL5_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 69.91, 60)
+
+[node name="EastL6_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, -40)
+
+[node name="EastL6_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, -40)
+
+[node name="EastL6_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, -30)
+
+[node name="EastL6_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, -30)
+
+[node name="EastL6_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, -20)
+
+[node name="EastL6_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, -20)
+
+[node name="EastL6_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 0)
+
+[node name="EastL6_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 0)
+
+[node name="EastL6_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, 0)
+
+[node name="EastL6_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, 0)
+
+[node name="EastL6_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 30)
+
+[node name="EastL6_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 30)
+
+[node name="EastL6_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, 20)
+
+[node name="EastL6_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47, 74.99, 20)
+
+[node name="EastL6_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 60)
+
+[node name="EastL6_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 74.99, 60)
+
+[node name="EastL7_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, -40)
+
+[node name="EastL7_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, -40)
+
+[node name="EastL7_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 80.07, -30)
+
+[node name="EastL7_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 80.07, -30)
+
+[node name="EastL7_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, -20)
+
+[node name="EastL7_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, -20)
+
+[node name="EastL7_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 80.07, 0)
+
+[node name="EastL7_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 80.07, 0)
+
+[node name="EastL7_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, 0)
+
+[node name="EastL7_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, 0)
+
+[node name="EastL7_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 80.07, 30)
+
+[node name="EastL7_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 80.07, 30)
+
+[node name="EastL7_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, 20)
+
+[node name="EastL7_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 80.07, 20)
+
+[node name="EastL7_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 80.07, 60)
+
+[node name="EastL7_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 80.07, 60)
+
+[node name="EastL8_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, -40)
+
+[node name="EastL8_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, -40)
+
+[node name="EastL8_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 85.15, -30)
+
+[node name="EastL8_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 85.15, -30)
+
+[node name="EastL8_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, -20)
+
+[node name="EastL8_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, -20)
+
+[node name="EastL8_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 85.15, 0)
+
+[node name="EastL8_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 85.15, 0)
+
+[node name="EastL8_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, 0)
+
+[node name="EastL8_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, 0)
+
+[node name="EastL8_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 85.15, 30)
+
+[node name="EastL8_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 85.15, 30)
+
+[node name="EastL8_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, 20)
+
+[node name="EastL8_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 85.15, 20)
+
+[node name="EastL8_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 85.15, 60)
+
+[node name="EastL8_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 85.15, 60)
+
+[node name="EastL9_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, -40)
+
+[node name="EastL9_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, -40)
+
+[node name="EastL9_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 90.23, -30)
+
+[node name="EastL9_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 90.23, -30)
+
+[node name="EastL9_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, -20)
+
+[node name="EastL9_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, -20)
+
+[node name="EastL9_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 90.23, 0)
+
+[node name="EastL9_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 90.23, 0)
+
+[node name="EastL9_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, 0)
+
+[node name="EastL9_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, 0)
+
+[node name="EastL9_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 90.23, 30)
+
+[node name="EastL9_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48, 90.23, 30)
+
+[node name="EastL9_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, 20)
+
+[node name="EastL9_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 38, 90.23, 20)
+
+[node name="EastL9_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 90.23, 60)
+
+[node name="EastL9_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 90.23, 60)
+
+[node name="EastL10_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, -40)
+
+[node name="EastL10_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, -40)
+
+[node name="EastL10_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 95.31, -30)
+
+[node name="EastL10_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 95.31, -30)
+
+[node name="EastL10_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, -20)
+
+[node name="EastL10_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, -20)
+
+[node name="EastL10_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 95.31, 0)
+
+[node name="EastL10_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 95.31, 0)
+
+[node name="EastL10_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, 0)
+
+[node name="EastL10_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, 0)
+
+[node name="EastL10_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 95.31, 30)
+
+[node name="EastL10_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 95.31, 30)
+
+[node name="EastL10_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, 20)
+
+[node name="EastL10_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 95.31, 20)
+
+[node name="EastL10_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 95.31, 60)
+
+[node name="EastL10_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 95.31, 60)
+
+[node name="EastL11_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, -40)
+
+[node name="EastL11_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, -40)
+
+[node name="EastL11_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 100.39, -30)
+
+[node name="EastL11_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 100.39, -30)
+
+[node name="EastL11_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, -20)
+
+[node name="EastL11_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, -20)
+
+[node name="EastL11_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 100.39, 0)
+
+[node name="EastL11_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 100.39, 0)
+
+[node name="EastL11_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, 0)
+
+[node name="EastL11_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, 0)
+
+[node name="EastL11_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 100.39, 30)
+
+[node name="EastL11_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 100.39, 30)
+
+[node name="EastL11_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, 20)
+
+[node name="EastL11_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 100.39, 20)
+
+[node name="EastL11_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 100.39, 60)
+
+[node name="EastL11_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 100.39, 60)
+
+[node name="EastL12_Garden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, -40)
+
+[node name="EastL12_Garden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, -40)
+
+[node name="EastL12_Family1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 105.47, -30)
+
+[node name="EastL12_Family1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 105.47, -30)
+
+[node name="EastL12_Garden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, -20)
+
+[node name="EastL12_Garden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, -20)
+
+[node name="EastL12_Family2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 105.47, 0)
+
+[node name="EastL12_Family2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 105.47, 0)
+
+[node name="EastL12_Garden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, 0)
+
+[node name="EastL12_Garden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, 0)
+
+[node name="EastL12_Family3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 105.47, 30)
+
+[node name="EastL12_Family3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.5, 105.47, 30)
+
+[node name="EastL12_Garden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, 20)
+
+[node name="EastL12_Garden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.5, 105.47, 20)
+
+[node name="EastL12_Family4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 105.47, 60)
+
+[node name="EastL12_Family4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 57, 105.47, 60)
+
+[node name="EastGarden1" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, -40)
+
+[node name="EastGarden1Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, -40)
+
+[node name="EastFamily1" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, -30)
+
+[node name="EastFamily1Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, -30)
+
+[node name="EastGarden2" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, -20)
+
+[node name="EastGarden2Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, -20)
+
+[node name="EastFamily2" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 0)
+
+[node name="EastFamily2Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 0)
+
+[node name="EastGarden3" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, 0)
+
+[node name="EastGarden3Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, 0)
+
+[node name="EastFamily3" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 30)
+
+[node name="EastFamily3Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 30)
+
+[node name="EastGarden4" parent="West1/Soffit" instance=ExtResource("a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, 20)
+
+[node name="EastGarden4Rooms" parent="West1/Soffit" instance=ExtResource("inside_a")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 55, 49.59, 20)
+
+[node name="EastFamily4" parent="West1/Soffit" instance=ExtResource("b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 60)
+
+[node name="EastFamily4Rooms" parent="West1/Soffit" instance=ExtResource("inside_b")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 65, 49.59, 60)

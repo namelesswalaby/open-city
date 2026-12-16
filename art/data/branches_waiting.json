@@ -1,0 +1,84 @@
+{
+  "model": "branches_waiting",
+  "file": "mods/base/models/branches_waiting.glb",
+  "bytes": 174020,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.18,
+  "triangles": 3056,
+  "size_m": [
+    9.045,
+    99.708,
+    1.02
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "West 1. Twenty seats facing the track and three open trolley bays.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "PlatformSeating",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2564,
+      "roles": [
+        "shadow",
+        "green",
+        "brass",
+        "boards",
+        "walnut",
+        "tile",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 492,
+      "roles": [
+        "shadow"
+      ]
+    }
+  ]
+}

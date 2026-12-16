@@ -1,0 +1,100 @@
+{
+  "model": "branches_inside_b",
+  "file": "mods/base/models/branches_inside_b.glb",
+  "bytes": 1167064,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.22,
+  "triangles": 14706,
+  "size_m": [
+    29.75,
+    18.677,
+    3.8
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 03 B. Three fitted suites, office, screening room, dining and full terrace.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "FamilyFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 13266,
+      "roles": [
+        "linen",
+        "wash",
+        "shadow",
+        "brass",
+        "silver",
+        "tile",
+        "stone",
+        "oak",
+        "lamp",
+        "walnut",
+        "green",
+        "flax",
+        "sage",
+        "moss",
+        "leaf",
+        "rust",
+        "slate",
+        "olive",
+        "apricot",
+        "clay",
+        "ochre",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1440,
+      "roles": [
+        "linen"
+      ]
+    }
+  ]
+}

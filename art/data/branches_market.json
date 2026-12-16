@@ -1,0 +1,100 @@
+{
+  "model": "branches_market",
+  "file": "mods/base/models/branches_market.glb",
+  "bytes": 2155544,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.28,
+  "triangles": 27208,
+  "size_m": [
+    46.913,
+    19.091,
+    3.62
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 11A. Five counters, produce, shelves, tills and window plants.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "MarketFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 26660,
+      "roles": [
+        "walnut",
+        "tile",
+        "linen",
+        "shadow",
+        "green",
+        "oak",
+        "boards",
+        "sage",
+        "flax",
+        "ochre",
+        "clay",
+        "brass",
+        "lamp",
+        "rug",
+        "rust",
+        "apricot",
+        "leaf",
+        "stone",
+        "wash",
+        "olive",
+        "moss",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 548,
+      "roles": [
+        "walnut"
+      ]
+    }
+  ]
+}

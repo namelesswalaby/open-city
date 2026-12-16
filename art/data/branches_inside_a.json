@@ -1,0 +1,99 @@
+{
+  "model": "branches_inside_a",
+  "file": "mods/base/models/branches_inside_a.glb",
+  "bytes": 682248,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.2,
+  "triangles": 8740,
+  "size_m": [
+    19.771,
+    14.677,
+    3.8
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 08. Garden apartment with a glazed sunroom and two private terraces.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GardenFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7840,
+      "roles": [
+        "linen",
+        "wash",
+        "shadow",
+        "brass",
+        "silver",
+        "tile",
+        "stone",
+        "oak",
+        "lamp",
+        "walnut",
+        "green",
+        "flax",
+        "sage",
+        "moss",
+        "leaf",
+        "rug",
+        "rust",
+        "slate",
+        "olive",
+        "apricot",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 900,
+      "roles": [
+        "linen"
+      ]
+    }
+  ]
+}

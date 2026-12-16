@@ -1,0 +1,68 @@
+{
+  "model": "branches_approach",
+  "file": "mods/base/models/branches_approach.glb",
+  "bytes": 10076,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.01,
+  "triangles": 132,
+  "size_m": [
+    19.6,
+    30.0,
+    5.21
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Half of the 60 m bank landing.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GalleryApproach",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "stone",
+        "soffit",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

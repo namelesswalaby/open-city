@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_private_east.glb" id="model"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_private_lights.tscn" id="light"]
+
+[node name="PrivateRooms" type="Node3D"]
+
+[node name="Furniture" parent="." instance=ExtResource("model")]
+
+[node name="EstateFurniture" parent="Furniture" index="0"]
+visibility_range_end = 82.0
+visibility_range_end_margin = 6.0
+
+[node name="Spots" parent="." instance=ExtResource("light")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 0)
+
+[editable path="Furniture"]

@@ -71064,7 +71064,20 @@ The third batch of three (walaby: "Yes, the rest").
 - The centers have 36 bays each where they had 44: 128 fewer on the strip. Six parked cars a center, as before.
 - From the ground in each center; rain, night; in a window by walaby.
 
+## Main chat (2026-12-16 11:38) — The Branches, playable Grand Hall walkthrough (544)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** The existing Branches build and its source files, including the 32-person Grand Hall, West 1 garden, lift controls, reservoir path, riverwalk and foley. The [solo walkthrough](docs/branches.md) opens on the third floor. Regenerated the current region with its 40 additional cells and one ground cut, keeping every previous placement and earthwork.
+
+**Checked.** Fresh Godot import and host load exited 0, 311 fixed and 77 roaming. All 31 earth checks passed. Grand Hall solo check passed at 1920 by 1080 and exited 0. Walked 253.6 m at 59.05 fps, worst 40.55 ms. All 32 residents stayed on the deck, cleared on the floor change and returned. Hover, landing and walking again passed.
+
+**Open.** The special controls and gathering are for the solo visit. No multiplayer sign-off, change to the train, release packaging or private test history.
+
+**Next.** Marketing can use the four starting points in the guide. Further shared site and train design stays paused.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16, walaby on the current playable Branches, “can you go ahead and push whats here so the marketing side can get a look at it”
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
 - 2026-12-15 · walaby approved the Downtime privacy policy and requested activation for replies in #ask-the-bot.

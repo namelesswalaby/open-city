@@ -1,0 +1,94 @@
+{
+  "model": "branches_w4",
+  "file": "mods/base/models/branches_w4.glb",
+  "bytes": 1675128,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.14,
+  "triangles": 28976,
+  "size_m": [
+    172.0,
+    120.0,
+    57.99
+  ],
+  "roles": [
+    "bark",
+    "bed",
+    "brass",
+    "bud",
+    "cap",
+    "cart",
+    "concrete",
+    "edge",
+    "grass",
+    "green",
+    "holly",
+    "joint",
+    "lamp",
+    "leaf",
+    "liner",
+    "paving",
+    "sage",
+    "shade",
+    "shadow",
+    "sleeper",
+    "soffit",
+    "soil",
+    "steel",
+    "stone",
+    "terracotta",
+    "tile"
+  ],
+  "notes": "W4. Study 35 footings and lower hall +34.35 m. Garden +49.59, pond +49.50 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GardenW4",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 26168,
+      "roles": [
+        "concrete",
+        "cap",
+        "joint",
+        "shadow",
+        "stone",
+        "green",
+        "brass",
+        "tile",
+        "lamp",
+        "soffit",
+        "soil",
+        "grass",
+        "liner",
+        "steel",
+        "terracotta",
+        "leaf",
+        "bark",
+        "shade",
+        "holly",
+        "bud",
+        "sage"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2808,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_reading.glb" id="model"]
+
+[node name="LoungeFurniture" type="Node3D"]
+
+[node name="Furniture" parent="." instance=ExtResource("model")]
+
+[node name="RiverReadingRoom" parent="Furniture" index="0"]
+visibility_range_end = 96.0
+visibility_range_end_margin = 6.0
+
+[node name="Pool0" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -22, 3.68, 17)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[node name="Pool1" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -10, 3.68, 3)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[node name="Pool2" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -10, 3.68, 17)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[node name="Pool3" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 10, 3.68, 3)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[node name="Pool4" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 14, 3.68, 17)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[node name="Pool5" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 22, 3.68, 3)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.4
+spot_range = 6.9
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 24.0
+distance_fade_length = 14.0
+
+[editable path="Furniture"]

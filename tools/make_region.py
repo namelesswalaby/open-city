@@ -164,6 +164,19 @@ LINE_CUT_REACH = 15.0       # no block's square within this of an open stretch t
 SETBACK = 8.0               # ...measured to the square less this: its street's half and pavement, where no building stands
 LEVEL_REACH = 120.0         # corners this near a motorway take the land's height on it: the land is level across it
 RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
+# Study 35, East 1. Only the uphill corner exceeds the underside clearance.
+# Apply a cut inside the eastern family row. Keep the original grade elsewhere.
+BRANCHES_CUT = {
+    "name": "branches_e1", "kind": "works", "face": 1.0, "bare": False,
+    "levels": [{"how": "cut", "y": 33.50,
+                "line": [[round(6679.303 + .985528318*u + .169510871*v,3),
+                          round(-5310.527 - .169510871*u + .985528318*v,3)]
+                         # Keep the 11 m strip by the road on grade at +34 m.
+                         # The cut begins 60.4 m from the service road.
+                         for u,v in ((56,-49),(84.6,-49),(84.6,-8),(56,-8))]}],
+    "ramps": [],
+}
+
 # The hotel rowing shed sits below the crest road, with a dry staff approach
 # and water under the lakeward end of the jetty. Leave the road profile alone.
 ROWING_BANK = {
@@ -314,6 +327,28 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               {"at": [78, -53], "block": "base:damhead_upper"},
               {"at": [75, -61], "block": "base:damhead_terrace"},
               {"at": [75, -60], "block": "base:damhead_promenade"},
+              # The Branches. D6 sets the model's origin. The two pairs of foundation
+              # strips occupy the flanking squares, so field hedges must stop here.
+              {"at": [61, -53], "block": "base:branches_w1_flank"},
+              {"at": [62, -53], "block": "base:branches_w1"},
+              {"at": [63, -53], "block": "base:branches_w1_flank"},
+              {"at": [62, -51], "block": "base:branches_w2"},
+              *[{"at": [x, z], "block": "base:branches_w1_flank"}
+                for x in (61, 62, 63) for z in (-52, -51) if (x,z) != (62,-51)],
+              {"at": [67, -53], "block": "base:branches_e1"},
+              {"at": [67, -51], "block": "base:branches_e2"},
+              *[{"at": [x,z], "block": "base:branches_w1_flank"}
+                for x in (66,67,68) for z in (-53,-52,-51) if (x,z) not in ((67,-53),(67,-51))],
+              {"at": [64, -52], "block": "base:branches_north"},
+              {"at": [65, -49], "block": "base:branches_south"},
+              {"at": [62, -50], "block": "base:branches_w3"},
+              {"at": [67, -50], "block": "base:branches_e3"},
+              {"at": [63, -48], "block": "base:branches_w4"},
+              {"at": [68, -48], "block": "base:branches_e4"},
+              *[{"at": [x,z], "block": "base:branches_w1_flank"}
+                for x in (61,62,63,64,66,67,68,69) for z in (-50,-49,-48)
+                if (x,z) not in ((62,-50),(67,-50),(63,-48),(68,-48))
+                and (x,z) not in ((64,-50),(69,-50),(61,-48),(66,-48))],
               {"at": [65, -55], "block": "base:damhead_boathouse"}]
 # Player homes on the map (the PC's item 65; Ada's design, Iteration 216, S4; core/home.gd reads the
 # map's "homes"). A cottage (base:cottage, mods/base/homes/) stands in the middle of a home plot
@@ -2831,7 +2866,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
                     "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
         "rivers": out_rivers,

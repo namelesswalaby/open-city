@@ -1,0 +1,163 @@
+"""Place each Branches bay on the surveyed C5 point. Run after building the models."""
+from pathlib import Path
+import csv
+import json
+from branches_far import far_boxes
+from branches_walks import WALKS, walkers
+from check_earth import Land
+from branches_layout import OMIT, PITCH, row as setbacks
+
+ROOT = Path(__file__).resolve().parents[1]
+BLOCKS = ROOT/"mods/base/blocks"
+C,S = .985528318,.169510871
+
+
+def write(site,x,z):
+    key = site.lower()
+    east = site[0]=="E"
+    label = ("East" if east else "West")+site[1]
+    cell_x,cell_z = round(x/100),round(z/100)
+    x,z = x-cell_x*100,z-cell_z*100
+    link = {"W2":"school","E2":"shops","W4":"w_shops","E4":"s_shops"}.get(site,"")
+    approach = "approach" if site in OMIT else ""
+    gallery = "school_gallery" if site=="W2" else "gallery"
+    extra = ["cores","r1","r2","r3","r4"]
+    if site=="W1":
+        extra += ["waiting","reservoir","roots","lift_vines"]
+    if site[1]=="2":
+        extra += ["roof_"+key[0],"edge_"+key[0]]
+    if approach:
+        extra.append("joint_"+key)
+    if site=="W2":
+        extra += ["school_r1","canopy"]
+    gallery += "_base"
+    lines = []
+    def add(line=""):
+        lines.append(line)
+
+    sets = ["classroom","care"] if site=="W2" else []
+    shops = ["market","cafe"] if link else []
+    count = 14+bool(link)+bool(approach)+len(extra)+len(sets)+len(shops)+2*(site=="W1")
+    add('[gd_scene load_steps=%d format=3]\n'%(count+(site in WALKS)))
+    if site in WALKS:
+        add('[ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]')
+    if site=="W1":
+        add('[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]')
+        add('[ext_resource type="Script" path="res://mods/base/sets/branches_carts.gd" id="carts"]')
+    for script in ("block","stand_at","glow"):
+        add(f'[ext_resource type="Script" path="res://core/blocks/{script}.gd" id="{script}"]')
+    for model in [key,gallery,"a","b",link,approach]+extra:
+        if model:
+            add(f'[ext_resource type="PackedScene" path="res://mods/base/models/branches_{model}.glb" id="{model}"]')
+    add('[ext_resource type="PackedScene" path="res://mods/base/sets/branches_tower_lifts.tscn" id="pair"]')
+    for inside in ["inside_a","inside_b"]+sets+shops:
+        add(f'[ext_resource type="PackedScene" path="res://mods/base/sets/branches_{inside}.tscn" id="{inside}"]')
+    add('[ext_resource type="Shader" path="res://mods/base/sets/branches_pond.gdshader" id="water"]')
+    add('\n[sub_resource type="ShaderMaterial" id="pool"]')
+    add('resource_local_to_scene = true\nshader = ExtResource("water")')
+    add('\n[sub_resource type="PlaneMesh" id="sheet"]\nsize = Vector2(13.68, 35.68)')
+    add(f'\n[node name="branches_{key}" type="Node3D"]')
+    add('script = ExtResource("block")')
+    add(f'title = "The Branches, {label[:-1]} {site[1]}"')
+    add('ground_color = Color(0.37, 0.43, 0.28, 1)')
+    metadata = dict(pavement_ring=False,roads=False)
+    metadata["buildings"] = far_boxes(site,x+100*cell_x,z+100*cell_z)
+    add("more = "+json.dumps(metadata,separators=(",",":")).replace("},{","},\n{"))
+    if site=="W1":
+        # Block spawns sit on local terrain. Set the three centres relative
+        # to the elevated platform, just north of the 4 m cart lane.
+        land = Land(json.loads((ROOT/"mods/base/maps/region.json").read_text(encoding="utf-8")))
+        add('\n[node name="Carts" type="Node3D" parent="."]')
+        add(f'transform = Transform3D({C}, 0, {S}, 0, 1, 0, {-S}, 0, {C}, {x:.6f}, 0, {z:.6f})')
+        for number,u in enumerate((45.5,46.7,47.9),1):
+            v = -29.08
+            terrain = land.at((x+100*cell_x+C*u+S*v,z+100*cell_z-S*u+C*v))
+            add(f'\n[node name="Cart{number}" type="Node3D" parent="Carts"]')
+            add(f'position = Vector3({u},{34.35+.505-terrain:.5f},{v})')
+            add('script = ExtResource("spawn")\nthing = "base:shopping_trolley"')
+    add(f'\n[node name="{label}" type="Node3D" parent="."]')
+    add(f'transform = Transform3D({C}, 0, {S}, 0, 1, 0, {-S}, 0, {C}, {x:.6f}, 0, {z:.6f})')
+    add('script = ExtResource("stand_at")\nheight = 0.0\nmetadata/pad = false')
+    walkers(site,label,add)
+    # D2. HeldWater and Dry use the real garden transform, including the
+    # bank angle. Keep water out of the platform and the footing bays.
+    add(f'\n[node name="Pond" type="MeshInstance3D" parent="{label}" groups=["branches_ponds"]]')
+    add('position = Vector3(0,49.5,0)\nmesh = SubResource("sheet")')
+    add('material_override = SubResource("pool")\nmetadata/water_level = 49.5')
+    add('cast_shadow = 0')
+    add(f'\n[node name="BelowLiner" type="Node3D" parent="{label}"]')
+    add('position = Vector3(0,22.34,0)\nmetadata/dry = Vector3(13.71,52.68,35.71)')
+    add(f'\n[node name="Soffit" type="Node3D" parent="{label}"]')
+    add('script = ExtResource("glow")\nroles = {"lamp": Color(1, 0.91, 0.74, 1)}\npower = 1.4')
+
+    def put(model,name,u,v,h=49.59,cos=1,sin=0):
+        add(f'\n[node name="{name}" parent="{label}/Soffit" instance=ExtResource("{model}")]')
+        add(f'transform = Transform3D({cos}, 0, {sin}, 0, 1, 0, {-sin}, 0, {cos}, {u}, {h}, {v})')
+        if model in ("a","b"):
+            put("inside_"+model,name+"Rooms",u,v,h,cos,sin)
+
+    put(key,"StationBay" if site=="W1" else "Deck",18,10,0)
+    if site=="W1":
+        add('metadata/step = "branches_stone"')
+        # Station ramp lands at world (6205,-5464), square to the reservoir.
+        dx,dz = 6205-cell_x*100-x,-5464-cell_z*100-z
+        put("reservoir","LakeWalk",dx*C-dz*S,dx*S+dz*C,0,C,-S)
+        add('metadata/step = "branches_stone"')
+        put("roots","FootingScreen",0,0,0)
+        put("lift_vines","LivingPiers",0,0)
+        put("waiting","Waiting",0,0,34.35)
+        add('script = ExtResource("carts")')
+    put(gallery,"Galleries",0,0)
+    if site[1]=="2":
+        put("roof_"+key[0],"Skylights",0,-180)
+        put("edge_"+key[0],"Perimeter",0,-180)
+    put("cores","WestCores",0,0)
+    put("cores","EastCores",0,0,49.59,-1)
+    for n in range(1,12):
+        ring = "school_r1" if site=="W2" and n==1 else "r"+str(n//3+1)
+        put(ring,f"Gallery{n+1}",0,0,round(49.59+n*PITCH,2),-1 if east else 1)
+    if approach:
+        put("joint_"+key,"Approaches",0,0)
+    if site=="W2":
+        put("canopy","WestHallTrees",0,-90,59.75)
+    if link:
+        put(link,"Services",0,-90)
+        for inside in sets:
+            put(inside,inside.capitalize(),0,-90)
+        for shop in shops:
+            put(shop,shop.capitalize()+"West",-28.5,-90)
+            if site!="W2":
+                put(shop,shop.capitalize()+"East",28.5,-90)
+    for side in (-1,1):
+        row = "West" if side<0 else "East"
+        for end in (-1,1):
+            name = row+("North" if end<0 else "South")
+            if site=="W1":
+                name = "Lifts"+("N" if end<0 else "S")+row[0]
+            put("pair",name,side*50.65,end*49,34.35,-side)
+        river = side==(-1 if east else 1)
+        for n in range(1,12):
+            y = round(49.59+n*PITCH,2)
+            _,a,b,last = setbacks(n//3,river)
+            for i in range(4):
+                prefix = f"{row}L{n+1}_"
+                put("a",prefix+"Garden"+str(i+1),side*a,20*i-30-side*10,y,0,-side)
+                if river and i in OMIT.get(site,()):
+                    continue
+                x = b if i in (1,2) else last
+                put("b",prefix+"Family"+str(i+1),side*x,30*i-45+side*15,y,0,side)
+        for i in range(4):
+            put("a",row+"Garden"+str(i+1),side*55,20*i-30-side*10,49.59,0,-side)
+            if side==(-1 if east else 1) and i in OMIT.get(site,()):
+                put("approach",row+"Landing"+str(i+1),side*74.8,30*i-45)
+                continue
+            put("b",row+"Family"+str(i+1),side*65,30*i-45+side*15,49.59,0,side)
+    (BLOCKS/f"branches_{key}.tscn").write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
+    print(site,cell_x,cell_z)
+
+
+if __name__ == "__main__":
+    with (ROOT/"staging/chatgpt/branches_foundation_pads.csv").open(encoding="utf-8") as f:
+        for p in csv.DictReader(f):
+            if p["pad"].endswith("-C5"):
+                write(p["garden"],float(p["map_x_m"]),float(p["map_z_m"]))

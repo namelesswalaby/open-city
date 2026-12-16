@@ -1,0 +1,56 @@
+{
+  "model": "branches_car",
+  "file": "mods/base/models/branches_car.glb",
+  "bytes": 7976,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.01,
+  "triangles": 84,
+  "size_m": [
+    2.1,
+    1.66,
+    2.52
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 15. Collision supplied by the lift.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "PrivateCar",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "boards",
+        "green",
+        "lamp",
+        "walnut",
+        "brass"
+      ]
+    }
+  ]
+}

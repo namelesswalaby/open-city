@@ -1,0 +1,77 @@
+{
+  "model": "branches_r4",
+  "file": "mods/base/models/branches_r4.glb",
+  "bytes": 339176,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.03,
+  "triangles": 5760,
+  "size_m": [
+    114.0,
+    120.0,
+    5.73
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "fern",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "shoot",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 33. Ten metre galleries around the central opening.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GalleryRing",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5136,
+      "roles": [
+        "stone",
+        "soffit",
+        "green",
+        "brass",
+        "tile",
+        "oak",
+        "walnut",
+        "fern",
+        "shoot",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 624,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

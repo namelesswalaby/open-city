@@ -1,0 +1,97 @@
+{
+  "model": "branches_classroom",
+  "file": "mods/base/models/branches_classroom.glb",
+  "bytes": 1726616,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.25,
+  "triangles": 21398,
+  "size_m": [
+    46.788,
+    20.259,
+    2.665
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 11A. Five school bays opening onto the second west garden.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "SchoolFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 19274,
+      "roles": [
+        "oak",
+        "green",
+        "linen",
+        "leaf",
+        "sage",
+        "shadow",
+        "walnut",
+        "flax",
+        "boards",
+        "brass",
+        "rug",
+        "tile",
+        "rust",
+        "ochre",
+        "moss",
+        "lamp",
+        "wash",
+        "apricot",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2124,
+      "roles": [
+        "oak"
+      ]
+    }
+  ]
+}

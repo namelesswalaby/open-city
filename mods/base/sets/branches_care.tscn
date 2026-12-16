@@ -1,0 +1,170 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_care.glb" id="model"]
+
+[ext_resource type="Script" path="res://mods/base/sets/branches_finish.gd" id="finish"]
+
+[node name="ClinicBays" type="Node3D"]
+script = ExtResource("finish")
+
+[node name="Furniture" parent="." instance=ExtResource("model")]
+
+[node name="ClinicFurniture" parent="Furniture" index="0"]
+visibility_range_end = 89.0
+visibility_range_end_margin = 6.0
+
+[node name="Pool0" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.22, 3.68, -21.745)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.41
+spot_range = 6.93
+spot_angle = 64
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool1" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 18.82, 3.68, -21.745)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.41
+spot_range = 6.93
+spot_angle = 64
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool2" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 28.42, 3.68, -21.745)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.41
+spot_range = 6.93
+spot_angle = 64
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool3" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 38.02, 3.68, -21.745)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.41
+spot_range = 6.93
+spot_angle = 64
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool4" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 47.62, 3.68, -21.745)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.41
+spot_range = 6.93
+spot_angle = 64
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool5" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 16.1, 3.68, 0.472)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.925
+spot_range = 7.146
+spot_angle = 61
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool6" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 26.726, 3.68, 0.472)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.925
+spot_range = 7.146
+spot_angle = 61
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool7" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 37.327, 3.68, 0.472)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.925
+spot_range = 7.146
+spot_angle = 61
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool8" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 47.223, 3.68, 0.472)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.925
+spot_range = 7.146
+spot_angle = 61
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool9" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 25.74, 3.68, -9.91)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.518
+spot_range = 7.667
+spot_angle = 63
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool10" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 35.24, 3.68, -9.91)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.518
+spot_range = 7.667
+spot_angle = 63
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool11" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 44.74, 3.68, -9.91)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.518
+spot_range = 7.667
+spot_angle = 63
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool12" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 13.923, 3.68, -11)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.231
+spot_range = 6.72
+spot_angle = 62
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[node name="Pool13" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.805, 3.68, -10.653)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.55
+spot_range = 6.673
+spot_angle = 61
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 9.0
+
+[editable path="Furniture"]

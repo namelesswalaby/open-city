@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/lift.gd" id="lift"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_lift_car.glb" id="car"]
+[ext_resource type="PackedScene" path="res://mods/base/models/station_lift_door.glb" id="leaf"]
+
+[node name="PairedLifts" type="Node3D"]
+
+[node name="A" type="Node3D" parent="."]
+position = Vector3(0, 0, -2.65)
+script = ExtResource("lift")
+travel = 15.24
+speed = 1.905
+door_x = -1.32
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="B" type="Node3D" parent="."]
+position = Vector3(0, 0, 2.65)
+script = ExtResource("lift")
+travel = 15.24
+speed = 1.905
+door_x = -1.32
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")

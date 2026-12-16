@@ -1,0 +1,14 @@
+{
+  "name": "Branches Resident",
+  "shape": "capsule",
+  "radius": 0.30,
+  "height": 1.70,
+  "mass": 70,
+  "speed": 1.47,
+  "figure": "base:branches_resident",
+  "color": "#e6d9be",
+  "build": {"height": [0.96, 1.03], "width": [0.95, 1.05]},
+  "street_looks": true,
+  "own_clothes": true,
+  "no_ambient": true
+}

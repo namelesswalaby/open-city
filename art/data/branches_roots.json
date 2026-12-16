@@ -1,0 +1,79 @@
+{
+  "model": "branches_roots",
+  "file": "mods/base/models/branches_roots.glb",
+  "bytes": 2263608,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.16,
+  "triangles": 39264,
+  "size_m": [
+    172.86,
+    121.86,
+    20.583
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "flower",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "terracotta",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Ventilated planted perimeter at grade, West 1 only.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "WestRootScreen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36936,
+      "roles": [
+        "tile",
+        "brass",
+        "green",
+        "shade",
+        "leaf",
+        "holly"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2328,
+      "roles": [
+        "green"
+      ]
+    }
+  ]
+}

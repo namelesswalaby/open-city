@@ -1,0 +1,85 @@
+{
+  "model": "branches_path_w",
+  "file": "mods/base/models/branches_path_w.glb",
+  "bytes": 1252556,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.25,
+  "triangles": 21268,
+  "size_m": [
+    115.643,
+    643.017,
+    7.779
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "flower",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "terracotta",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Public walk below both crossings. Study 36.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "RiverWalkW",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 18208,
+      "roles": [
+        "stone",
+        "tile",
+        "vein",
+        "brass",
+        "holly",
+        "leaf",
+        "bark",
+        "sage",
+        "shade",
+        "bud",
+        "green",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3060,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

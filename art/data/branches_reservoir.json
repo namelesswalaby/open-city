@@ -1,0 +1,85 @@
+{
+  "model": "branches_reservoir",
+  "file": "mods/base/models/branches_reservoir.glb",
+  "bytes": 534364,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.22,
+  "triangles": 7944,
+  "size_m": [
+    95.0,
+    19.368,
+    6.493
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "flower",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "terracotta",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Station ramp to the upper west apron, 4 m plus lookouts.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ReservoirTurn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7440,
+      "roles": [
+        "stone",
+        "green",
+        "tile",
+        "brass",
+        "vein",
+        "lamp",
+        "holly",
+        "leaf",
+        "bark",
+        "sage",
+        "shade",
+        "bud"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 504,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

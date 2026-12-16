@@ -1,0 +1,756 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_lift.gd" id="lift"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_reading.tscn" id="reading"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_private.tscn" id="private"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_private_east.tscn" id="private_east"]
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_inside_b.tscn" id="inside_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_arch.glb" id="arch"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_walk.glb" id="walk"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_lounge.glb" id="lounge"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_c.glb" id="c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_c_east.glb" id="c_east"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_b.glb" id="b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_stair.glb" id="stair"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_estate_shaft.glb" id="estate_shaft"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_car.glb" id="car"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_n_end.glb" id="n_end"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_crown_n.glb" id="crown_n"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_arrival.glb" id="arrival"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_path_w.glb" id="path_w"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_path_e.glb" id="path_e"]
+
+[node name="branches_north" type="Node3D"]
+script = ExtResource("block")
+title = "The Branches, north crossing"
+more = {"pavement_ring":false,"roads":false,"roadside":false,"street_mix":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-105.53,8.061,-10.0],"size":[16,37.47,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance1","piece":true,"pad":false,"pos":[-89.53,14.569,-10.0],"size":[16,31.71,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance2","piece":true,"pad":false,"pos":[-73.53,20.436,-10.0],"size":[16,26.59,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance3","piece":true,"pad":false,"pos":[-57.53,25.406,-10.0],"size":[16,22.11,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance4","piece":true,"pad":false,"pos":[-41.53,29.254,-10.0],"size":[16,18.27,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance5","piece":true,"pad":false,"pos":[-25.53,33.387,-10.0],"size":[16,15.07,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance6","piece":true,"pad":false,"pos":[-9.53,37.261,-10.0],"size":[16,12.51,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance7","piece":true,"pad":false,"pos":[6.47,40.495,-10.0],"size":[16,10.59,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance8","piece":true,"pad":false,"pos":[22.47,43.089,-10.0],"size":[16,9.31,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance9","piece":true,"pad":false,"pos":[38.47,44.85,-10.0],"size":[16,8.67,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance10","piece":true,"pad":false,"pos":[54.47,44.92,-10.0],"size":[16,8.67,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance11","piece":true,"pad":false,"pos":[70.47,43.653,-10.0],"size":[16,9.31,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance12","piece":true,"pad":false,"pos":[86.47,41.026,-10.0],"size":[16,10.59,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance13","piece":true,"pad":false,"pos":[102.47,37.759,-10.0],"size":[16,12.51,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance14","piece":true,"pad":false,"pos":[118.47,33.851,-10.0],"size":[16,15.07,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance15","piece":true,"pad":false,"pos":[134.47,29.347,-10.0],"size":[16,18.27,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance16","piece":true,"pad":false,"pos":[150.47,25.253,-10.0],"size":[16,22.11,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance17","piece":true,"pad":false,"pos":[166.47,20.573,-10.0],"size":[16,26.59,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance18","piece":true,"pad":false,"pos":[182.47,14.608,-10.0],"size":[16,31.71,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance19","piece":true,"pad":false,"pos":[198.47,7.989,-10.0],"size":[16,37.47,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance20","piece":true,"pad":false,"pos":[-119.53,1,-10.0],"size":[12,43.877,60],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance21","piece":true,"pad":false,"pos":[212.47,1,-10.0],"size":[12,43.707,60],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+{"id":"Distance22","piece":true,"pad":false,"pos":[46.47,53.59,-10.0],"size":[364,7.5,58],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance23","piece":true,"pad":false,"pos":[46.47,61.09,-10.0],"size":[364,2.66,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance24","piece":true,"pad":false,"pos":[46.47,63.75,-10.0],"size":[364,7.5,58],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance25","piece":true,"pad":false,"pos":[46.47,71.25,-10.0],"size":[364,2.66,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+{"id":"Distance26","piece":true,"pad":false,"pos":[46.47,73.91,-10.0],"size":[364,7.5,58],"color":"#506f6d","windows":false,"detail":false,"footing":false},
+{"id":"Distance27","piece":true,"pad":false,"pos":[46.47,81.41,-10.0],"size":[364,2.66,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false}]}
+
+[node name="North" type="Node3D" parent="."]
+position = Vector3(46.470,0,-10.000)
+script = ExtResource("stand_at")
+height = 49.59
+metadata/pad = false
+
+[node name="Resident5" type="Node3D" parent="North"]
+script = ExtResource("resident")
+number = 5
+outfit = 5
+stops = PackedVector3Array(-58,0,1.9, -58,0,0.89, -0.65,0,0.89, -0.65,0,26.94, -17.8,0,26.94, -12,0,26.94, -12,0,18.4, -0.65,0,18.4, -0.65,0,1.89, -58,0,1.89, -60.55,0,1.89, -60.55,0,4.19, -60.55,0,1.89)
+pauses = {3:13, 4:8, 11:12}
+
+[node name="Resident6" type="Node3D" parent="North"]
+script = ExtResource("resident")
+number = 6
+outfit = 6
+stops = PackedVector3Array(58,0,0.18, 1,0,0.18, 1,0,18.4, 24.9,0,18.4, 24.9,0,11.99, 26.7,0,11.99, 26.7,0,18.4, 0.68,0,18.4, 0.68,0,26.96, 0.68,0,1.56, 58,0,1.56, 60.77,0,1.56, 60.77,0,4.36, 60.77,0,1.56)
+pauses = {4:19, 8:10, 12:11}
+
+[node name="Bridge" type="Node3D" parent="North"]
+script = ExtResource("glow")
+roles = {"lamp":Color(1,0.91,0.74,1)}
+power = 1.4
+
+[node name="Arch" parent="North/Bridge" instance=ExtResource("arch")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
+[node name="Roof" parent="North/Bridge" instance=ExtResource("crown_n")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
+[node name="Landings" parent="North/Bridge" instance=ExtResource("arrival")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
+[node name="WestRiverWalk" parent="North/Bridge" instance=ExtResource("path_w")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-142,-49.590,0)
+metadata/step = "branches_stone"
+
+[node name="EastRiverWalk" parent="North/Bridge" instance=ExtResource("path_e")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,142,-49.590,0)
+metadata/step = "branches_stone"
+
+[node name="Ends1" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
+[node name="Walk1" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
+[node name="Up1Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,0.000,-7)
+
+[node name="Up1Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,0.000,-7)
+
+[node name="Up1WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,0.000,-6)
+
+[node name="Up1WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,0.000,-6)
+
+[node name="Up1WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,0.000,-11)
+
+[node name="Up1WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,0.000,-11)
+
+[node name="Up1WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,0.000,-11)
+
+[node name="Up1WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,0.000,-11)
+
+[node name="Up1WestShaft" parent="North/Bridge" instance=ExtResource("estate_shaft")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-58,0.000,-4.5)
+
+[node name="Up1WestPrivate" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,1,0,1,0,-1,0,0,-58,0.000,-4.5)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+through_car = true
+
+[node name="Up1WestStair" parent="North/Bridge" instance=ExtResource("stair")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-147,0.000,-6)
+
+[node name="Up1WestShared" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,1,0,1,0,-1,0,0,-153.5,0.000,-11.19)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="Up1EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,0.000,-6)
+
+[node name="Up1EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,0.000,-6)
+
+[node name="Up1EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,0.000,-11)
+
+[node name="Up1EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,0.000,-11)
+
+[node name="Up1EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,0.000,-11)
+
+[node name="Up1EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,0.000,-11)
+
+[node name="Up1EastShaft" parent="North/Bridge" instance=ExtResource("estate_shaft")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,58,0.000,-4.5)
+
+[node name="Up1EastPrivate" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,1,0,1,0,-1,0,0,58,0.000,-4.5)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+through_car = true
+
+[node name="Up1EastStair" parent="North/Bridge" instance=ExtResource("stair")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,155,0.000,-6)
+
+[node name="Up1EastShared" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,1,0,1,0,-1,0,0,148.5,0.000,-11.19)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="Down1Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,7)
+
+[node name="Down1Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,7)
+
+[node name="Down1WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,0.000,6)
+
+[node name="Down1WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,0.000,6)
+
+[node name="Down1WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,0.000,11)
+
+[node name="Down1WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,0.000,11)
+
+[node name="Down1WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,0.000,11)
+
+[node name="Down1WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,0.000,11)
+
+[node name="Down1WestShaft" parent="North/Bridge" instance=ExtResource("estate_shaft")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-58,0.000,4.5)
+
+[node name="Down1WestPrivate" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,-1,0,1,0,1,0,0,-58,0.000,4.5)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+through_car = true
+
+[node name="Down1WestStair" parent="North/Bridge" instance=ExtResource("stair")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-155,0.000,6)
+
+[node name="Down1WestShared" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,-1,0,1,0,1,0,0,-148.5,0.000,11.19)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="Down1EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,0.000,6)
+
+[node name="Down1EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,0.000,6)
+
+[node name="Down1EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,0.000,11)
+
+[node name="Down1EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,0.000,11)
+
+[node name="Down1EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,0.000,11)
+
+[node name="Down1EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,0.000,11)
+
+[node name="Down1EastShaft" parent="North/Bridge" instance=ExtResource("estate_shaft")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,58,0.000,4.5)
+
+[node name="Down1EastPrivate" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,-1,0,1,0,1,0,0,58,0.000,4.5)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+through_car = true
+
+[node name="Down1EastStair" parent="North/Bridge" instance=ExtResource("stair")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,147,0.000,6)
+
+[node name="Down1EastShared" parent="North/Bridge" type="Node3D"]
+transform = Transform3D(0,0,-1,0,1,0,1,0,0,153.5,0.000,11.19)
+script = ExtResource("lift")
+car_size = Vector3(2.1,2.4,1.6)
+door_x = -1.22
+door_height = 2.1
+speed = 1.27
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="Ends2" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,5.080,0)
+
+[node name="Walk2" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,5.080,0)
+
+[node name="Up2Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,5.080,-7)
+
+[node name="Up2Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,5.080,-7)
+
+[node name="Up2WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,5.080,-6)
+
+[node name="Up2WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,5.080,-6)
+
+[node name="Up2WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,5.080,-11)
+
+[node name="Up2WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,5.080,-11)
+
+[node name="Up2WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,5.080,-11)
+
+[node name="Up2WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,5.080,-11)
+
+[node name="Up2EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,5.080,-6)
+
+[node name="Up2EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,5.080,-6)
+
+[node name="Up2EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,5.080,-11)
+
+[node name="Up2EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,5.080,-11)
+
+[node name="Up2EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,5.080,-11)
+
+[node name="Up2EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,5.080,-11)
+
+[node name="Down2Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,5.080,7)
+
+[node name="Down2Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,5.080,7)
+
+[node name="Down2WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,5.080,6)
+
+[node name="Down2WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,5.080,6)
+
+[node name="Down2WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,5.080,11)
+
+[node name="Down2WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,5.080,11)
+
+[node name="Down2WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,5.080,11)
+
+[node name="Down2WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,5.080,11)
+
+[node name="Down2EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,5.080,6)
+
+[node name="Down2EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,5.080,6)
+
+[node name="Down2EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,5.080,11)
+
+[node name="Down2EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,5.080,11)
+
+[node name="Down2EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,5.080,11)
+
+[node name="Down2EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,5.080,11)
+
+[node name="Ends3" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,10.160,0)
+
+[node name="Walk3" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,10.160,0)
+
+[node name="Up3Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,10.160,-7)
+
+[node name="Up3Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,10.160,-7)
+
+[node name="Up3WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,10.160,-6)
+
+[node name="Up3WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,10.160,-6)
+
+[node name="Up3WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,10.160,-11)
+
+[node name="Up3WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,10.160,-11)
+
+[node name="Up3WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,10.160,-11)
+
+[node name="Up3WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,10.160,-11)
+
+[node name="Up3EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,10.160,-6)
+
+[node name="Up3EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,10.160,-6)
+
+[node name="Up3EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,10.160,-11)
+
+[node name="Up3EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,10.160,-11)
+
+[node name="Up3EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,10.160,-11)
+
+[node name="Up3EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,10.160,-11)
+
+[node name="Down3Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,10.160,7)
+
+[node name="Down3Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,10.160,7)
+
+[node name="Down3WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,10.160,6)
+
+[node name="Down3WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,10.160,6)
+
+[node name="Down3WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,10.160,11)
+
+[node name="Down3WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,10.160,11)
+
+[node name="Down3WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,10.160,11)
+
+[node name="Down3WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,10.160,11)
+
+[node name="Down3EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,10.160,6)
+
+[node name="Down3EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,10.160,6)
+
+[node name="Down3EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,10.160,11)
+
+[node name="Down3EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,10.160,11)
+
+[node name="Down3EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,10.160,11)
+
+[node name="Down3EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,10.160,11)
+
+[node name="Ends4" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,15.240,0)
+
+[node name="Walk4" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,15.240,0)
+
+[node name="Up4Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,15.240,-7)
+
+[node name="Up4Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,15.240,-7)
+
+[node name="Up4WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,15.240,-6)
+
+[node name="Up4WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,15.240,-6)
+
+[node name="Up4WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,15.240,-11)
+
+[node name="Up4WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,15.240,-11)
+
+[node name="Up4WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,15.240,-11)
+
+[node name="Up4WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,15.240,-11)
+
+[node name="Up4EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,15.240,-6)
+
+[node name="Up4EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,15.240,-6)
+
+[node name="Up4EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,15.240,-11)
+
+[node name="Up4EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,15.240,-11)
+
+[node name="Up4EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,15.240,-11)
+
+[node name="Up4EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,15.240,-11)
+
+[node name="Down4Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,15.240,7)
+
+[node name="Down4Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,15.240,7)
+
+[node name="Down4WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,15.240,6)
+
+[node name="Down4WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,15.240,6)
+
+[node name="Down4WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,15.240,11)
+
+[node name="Down4WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,15.240,11)
+
+[node name="Down4WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,15.240,11)
+
+[node name="Down4WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,15.240,11)
+
+[node name="Down4EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,15.240,6)
+
+[node name="Down4EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,15.240,6)
+
+[node name="Down4EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,15.240,11)
+
+[node name="Down4EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,15.240,11)
+
+[node name="Down4EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,15.240,11)
+
+[node name="Down4EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,15.240,11)
+
+[node name="Ends5" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,20.320,0)
+
+[node name="Walk5" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,20.320,0)
+
+[node name="Up5Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,20.320,-7)
+
+[node name="Up5Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,20.320,-7)
+
+[node name="Up5WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,20.320,-6)
+
+[node name="Up5WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,20.320,-6)
+
+[node name="Up5WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,20.320,-11)
+
+[node name="Up5WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,20.320,-11)
+
+[node name="Up5WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,20.320,-11)
+
+[node name="Up5WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,20.320,-11)
+
+[node name="Up5EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,20.320,-6)
+
+[node name="Up5EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,20.320,-6)
+
+[node name="Up5EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,20.320,-11)
+
+[node name="Up5EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,20.320,-11)
+
+[node name="Up5EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,20.320,-11)
+
+[node name="Up5EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,20.320,-11)
+
+[node name="Down5Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,20.320,7)
+
+[node name="Down5Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,20.320,7)
+
+[node name="Down5WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,20.320,6)
+
+[node name="Down5WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,20.320,6)
+
+[node name="Down5WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,20.320,11)
+
+[node name="Down5WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,20.320,11)
+
+[node name="Down5WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,20.320,11)
+
+[node name="Down5WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,20.320,11)
+
+[node name="Down5EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,20.320,6)
+
+[node name="Down5EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,20.320,6)
+
+[node name="Down5EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,20.320,11)
+
+[node name="Down5EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,20.320,11)
+
+[node name="Down5EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,20.320,11)
+
+[node name="Down5EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,20.320,11)
+
+[node name="Ends6" parent="North/Bridge" instance=ExtResource("n_end")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,25.400,0)
+
+[node name="Walk6" parent="North/Bridge" instance=ExtResource("walk")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,25.400,0)
+
+[node name="Up6Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,25.400,-7)
+
+[node name="Up6Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,0,25.400,-7)
+
+[node name="Up6WestEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,25.400,-6)
+
+[node name="Up6WestFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-34,25.400,-6)
+
+[node name="Up6WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,25.400,-11)
+
+[node name="Up6WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-84,25.400,-11)
+
+[node name="Up6WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,25.400,-11)
+
+[node name="Up6WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,-114,25.400,-11)
+
+[node name="Up6EastEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,25.400,-6)
+
+[node name="Up6EastFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,82,25.400,-6)
+
+[node name="Up6EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,25.400,-11)
+
+[node name="Up6EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,114,25.400,-11)
+
+[node name="Up6EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,25.400,-11)
+
+[node name="Up6EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(-1,0,0,0,1,0,0,0,-1,144,25.400,-11)
+
+[node name="Down6Lounge" parent="North/Bridge" instance=ExtResource("lounge")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,25.400,7)
+
+[node name="Down6Reading" parent="North/Bridge" instance=ExtResource("reading")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,25.400,7)
+
+[node name="Down6WestEstate" parent="North/Bridge" instance=ExtResource("c")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,25.400,6)
+
+[node name="Down6WestFurniture" parent="North/Bridge" instance=ExtResource("private")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-82,25.400,6)
+
+[node name="Down6WestFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,25.400,11)
+
+[node name="Down6WestFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-114,25.400,11)
+
+[node name="Down6WestFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,25.400,11)
+
+[node name="Down6WestFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,-144,25.400,11)
+
+[node name="Down6EastEstate" parent="North/Bridge" instance=ExtResource("c_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,25.400,6)
+
+[node name="Down6EastFurniture" parent="North/Bridge" instance=ExtResource("private_east")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,34,25.400,6)
+
+[node name="Down6EastFamily1" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,25.400,11)
+
+[node name="Down6EastFamily1Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,84,25.400,11)
+
+[node name="Down6EastFamily2" parent="North/Bridge" instance=ExtResource("b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,25.400,11)
+
+[node name="Down6EastFamily2Rooms" parent="North/Bridge" instance=ExtResource("inside_b")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,114,25.400,11)

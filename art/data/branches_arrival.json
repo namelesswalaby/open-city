@@ -1,0 +1,72 @@
+{
+  "model": "branches_arrival",
+  "file": "mods/base/models/branches_arrival.glb",
+  "bytes": 133388,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.17,
+  "triangles": 2240,
+  "size_m": [
+    124.42,
+    11.94,
+    1.88
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 26. Oak garden seats and the paired leaves at the timed lift.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GardenLandings",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2096,
+      "roles": [
+        "walnut",
+        "oak",
+        "brass",
+        "green",
+        "shadow",
+        "lamp",
+        "boards"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "walnut"
+      ]
+    }
+  ]
+}

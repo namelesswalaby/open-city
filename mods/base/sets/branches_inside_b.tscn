@@ -1,0 +1,82 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_inside_b.glb" id="model"]
+
+[ext_resource type="Script" path="res://mods/base/sets/branches_finish.gd" id="finish"]
+
+[node name="FamilyRooms" type="Node3D"]
+script = ExtResource("finish")
+
+[node name="Furniture" parent="." instance=ExtResource("model")]
+
+[node name="FamilyFurniture" parent="Furniture" index="0"]
+visibility_range_end = 59.0
+visibility_range_end_margin = 6.0
+
+[node name="Pool0" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 3.6, 3.68, 8.72)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.55
+spot_range = 6.1
+spot_angle = 50
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[node name="Pool1" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 11.56, 3.68, 5.27)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 4.45
+spot_range = 6.5
+spot_angle = 60
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[node name="Pool2" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 12.75, 3.68, 11.8)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.74
+spot_range = 6.17
+spot_angle = 55
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[node name="Pool3" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 21, 3.68, 11.78)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.55
+spot_range = 5.8
+spot_angle = 49
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[node name="Pool4" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 27, 3.68, 11.78)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 3.55
+spot_range = 5.8
+spot_angle = 49
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[node name="Pool5" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 23, 3.68, 1.88)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.7
+spot_range = 5.16
+spot_angle = 41
+spot_attenuation = 1.0
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 6.0
+
+[editable path="Furniture"]

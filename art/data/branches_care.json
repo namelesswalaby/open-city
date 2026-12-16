@@ -1,0 +1,96 @@
+{
+  "model": "branches_care",
+  "file": "mods/base/models/branches_care.glb",
+  "bytes": 1581044,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.25,
+  "triangles": 19362,
+  "size_m": [
+    47.361,
+    27.592,
+    3.8
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 11A. Five screened bays, reception and the former passage.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "ClinicFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 17614,
+      "roles": [
+        "tile",
+        "wash",
+        "walnut",
+        "oak",
+        "linen",
+        "shadow",
+        "stone",
+        "silver",
+        "brass",
+        "lamp",
+        "flax",
+        "olive",
+        "sage",
+        "green",
+        "slate",
+        "moss",
+        "leaf",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1748,
+      "roles": [
+        "tile"
+      ]
+    }
+  ]
+}

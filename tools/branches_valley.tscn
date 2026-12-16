@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://core/main.gd" id="main"]
+[ext_resource type="Script" path="res://tools/branches_valley.gd" id="test"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("main")
+
+[node name="ValleyWalk" type="Node" parent="."]
+script = ExtResource("test")

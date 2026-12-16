@@ -1,0 +1,73 @@
+{
+  "model": "branches_cores",
+  "file": "mods/base/models/branches_cores.glb",
+  "bytes": 2528844,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.15,
+  "triangles": 46488,
+  "size_m": [
+    13.04,
+    110.15,
+    75.14
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Two pairs of lifts. 28 flights from station to L12.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "TwinCores",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 41424,
+      "roles": [
+        "stone",
+        "green",
+        "brass",
+        "lamp",
+        "slate",
+        "silver",
+        "tile",
+        "soffit"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5064,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

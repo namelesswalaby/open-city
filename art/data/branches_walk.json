@@ -1,0 +1,72 @@
+{
+  "model": "branches_walk",
+  "file": "mods/base/models/branches_walk.glb",
+  "bytes": 210740,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.02,
+  "triangles": 3792,
+  "size_m": [
+    288.0,
+    60.0,
+    5.63
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 12. Centre walk with both lounge entrances.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "SharedWalk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3060,
+      "roles": [
+        "soffit",
+        "stone",
+        "green",
+        "brass",
+        "clear",
+        "vein",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 732,
+      "roles": [
+        "soffit"
+      ]
+    }
+  ]
+}

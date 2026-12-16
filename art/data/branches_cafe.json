@@ -1,0 +1,99 @@
+{
+  "model": "branches_cafe",
+  "file": "mods/base/models/branches_cafe.glb",
+  "bytes": 1719340,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.24,
+  "triangles": 22128,
+  "size_m": [
+    46.733,
+    19.142,
+    3.8
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash",
+    "woven"
+  ],
+  "notes": "Study 11A caf\u00e9. Coffee bar, communal tables, window tables and book lounges.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "CafeFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 19792,
+      "roles": [
+        "shadow",
+        "walnut",
+        "oak",
+        "green",
+        "linen",
+        "tile",
+        "brass",
+        "flax",
+        "clay",
+        "lamp",
+        "stone",
+        "slate",
+        "boards",
+        "apricot",
+        "olive",
+        "moss",
+        "leaf",
+        "sage",
+        "rust",
+        "rug",
+        "woven"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2336,
+      "roles": [
+        "shadow"
+      ]
+    }
+  ]
+}

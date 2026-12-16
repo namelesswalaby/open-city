@@ -1,0 +1,79 @@
+{
+  "model": "branches_a",
+  "file": "mods/base/models/branches_a.glb",
+  "bytes": 230112,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.35,
+  "triangles": 4056,
+  "size_m": [
+    20.07,
+    15.1,
+    5.21
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 32 A. Garden apartment, 264 square metres inside, two 18 square metre terraces.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GardenApartment",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2760,
+      "roles": [
+        "boards",
+        "stone",
+        "soffit",
+        "oak",
+        "green",
+        "wash",
+        "vein",
+        "brass",
+        "walnut",
+        "plaster",
+        "clear",
+        "tint",
+        "sky",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1296,
+      "roles": [
+        "boards"
+      ]
+    }
+  ]
+}

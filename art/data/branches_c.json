@@ -1,0 +1,77 @@
+{
+  "model": "branches_c",
+  "file": "mods/base/models/branches_c.glb",
+  "bytes": 252748,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.19,
+  "triangles": 4512,
+  "size_m": [
+    48.216,
+    24.09,
+    5.08
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 32 C. Four suites, private gallery, lift foyer, service door and 48 x 6 m terrace.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "SpanEstate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3408,
+      "roles": [
+        "boards",
+        "stone",
+        "soffit",
+        "wash",
+        "plaster",
+        "walnut",
+        "green",
+        "brass",
+        "lamp",
+        "clear",
+        "tint",
+        "sky"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1104,
+      "roles": [
+        "boards"
+      ]
+    }
+  ]
+}

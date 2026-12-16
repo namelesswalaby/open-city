@@ -1,0 +1,92 @@
+{
+  "model": "branches_school",
+  "file": "mods/base/models/branches_school.glb",
+  "bytes": 501096,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.05,
+  "triangles": 8860,
+  "size_m": [
+    169.2,
+    84.287,
+    23.07
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "grass",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Garden-facing school and clinic, study 11A.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "GardenSchool",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8236,
+      "roles": [
+        "stone",
+        "soffit",
+        "vein",
+        "green",
+        "lamp",
+        "tile",
+        "brass",
+        "clear",
+        "tint",
+        "wash",
+        "boards",
+        "plaster",
+        "walnut",
+        "oak",
+        "grass",
+        "holly",
+        "sage",
+        "bark",
+        "shade",
+        "leaf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 624,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

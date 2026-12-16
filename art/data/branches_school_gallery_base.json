@@ -1,0 +1,78 @@
+{
+  "model": "branches_school_gallery_base",
+  "file": "mods/base/models/branches_school_gallery_base.glb",
+  "bytes": 725688,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.06,
+  "triangles": 13260,
+  "size_m": [
+    169.22,
+    120.0,
+    20.19
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Long galleries, paired lift lobbies and 4 m entrances on the pond axis.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "WestGallery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12432,
+      "roles": [
+        "vein",
+        "slate",
+        "soffit",
+        "stone",
+        "tile",
+        "green",
+        "lamp",
+        "brass",
+        "walnut",
+        "oak",
+        "boards",
+        "wash",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 828,
+      "roles": [
+        "vein"
+      ]
+    }
+  ]
+}

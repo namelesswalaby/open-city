@@ -1,0 +1,71 @@
+{
+  "model": "branches_stair",
+  "file": "mods/base/models/branches_stair.glb",
+  "bytes": 334936,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.03,
+  "triangles": 6084,
+  "size_m": [
+    8.0,
+    12.0,
+    31.16
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 31. Ten flights, six landings and a 3 m shaft.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "SharedStair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5556,
+      "roles": [
+        "stone",
+        "soffit",
+        "green",
+        "slate",
+        "brass",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

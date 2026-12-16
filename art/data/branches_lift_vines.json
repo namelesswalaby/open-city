@@ -1,0 +1,83 @@
+{
+  "model": "branches_lift_vines",
+  "file": "mods/base/models/branches_lift_vines.glb",
+  "bytes": 3960216,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.35,
+  "triangles": 58560,
+  "size_m": [
+    108.931,
+    105.665,
+    59.576
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "bud",
+    "clear",
+    "flower",
+    "green",
+    "holly",
+    "lamp",
+    "leaf",
+    "oak",
+    "plaster",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "terracotta",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "The four twin landings, West 1, floors 1 to 12.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "WestLiftVines",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 57984,
+      "roles": [
+        "green",
+        "brass",
+        "shade",
+        "oak",
+        "bark",
+        "holly",
+        "bud",
+        "sage",
+        "leaf",
+        "flower"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "green"
+      ]
+    }
+  ]
+}

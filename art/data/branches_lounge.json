@@ -1,0 +1,73 @@
+{
+  "model": "branches_lounge",
+  "file": "mods/base/models/branches_lounge.glb",
+  "bytes": 141332,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.02,
+  "triangles": 2496,
+  "size_m": [
+    62.0,
+    21.1,
+    5.08
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 13. Centre sightline and two metre window walk.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "RiverLounge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2400,
+      "roles": [
+        "boards",
+        "soffit",
+        "stone",
+        "green",
+        "brass",
+        "lamp",
+        "clear",
+        "tint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "boards"
+      ]
+    }
+  ]
+}

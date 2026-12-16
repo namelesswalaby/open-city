@@ -1,0 +1,101 @@
+{
+  "model": "branches_private",
+  "file": "mods/base/models/branches_private.glb",
+  "bytes": 2378792,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.34,
+  "triangles": 42466,
+  "size_m": [
+    47.83,
+    23.72,
+    3.8
+  ],
+  "roles": [
+    "apricot",
+    "boards",
+    "brass",
+    "clay",
+    "clear",
+    "flax",
+    "green",
+    "lamp",
+    "leaf",
+    "linen",
+    "moss",
+    "oak",
+    "ochre",
+    "olive",
+    "plaster",
+    "rug",
+    "rust",
+    "sage",
+    "shade",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 22. Furnished estate including the four bedrooms and terrace.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "EstateFurniture",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 38838,
+      "roles": [
+        "green",
+        "brass",
+        "walnut",
+        "oak",
+        "linen",
+        "flax",
+        "tile",
+        "olive",
+        "ochre",
+        "shadow",
+        "wash",
+        "silver",
+        "slate",
+        "stone",
+        "rust",
+        "boards",
+        "rug",
+        "sage",
+        "apricot",
+        "leaf",
+        "moss",
+        "clay",
+        "lamp",
+        "clear"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3628,
+      "roles": [
+        "green"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "model": "branches_roof_w",
+  "file": "mods/base/models/branches_roof_w.glb",
+  "bytes": 1218024,
+  "blender": "5.3.1",
+  "built": "2026-12-15",
+  "build_seconds": 0.23,
+  "triangles": 21744,
+  "size_m": [
+    152.012,
+    642.372,
+    1.28
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "daylight",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Study 33. Four glazed openings at +110.55.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "AtriumRoofW",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 14340,
+      "roles": [
+        "stone",
+        "daylight",
+        "green",
+        "brass",
+        "soffit"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7404,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
