@@ -4,9 +4,9 @@ Beepis Head Offices and Free Cereal Museum (`oxgate_beepis_head_office`).
 Chosen:
 - Footprint & height: Fitted strictly inside the drawing rectangle (`x = -7539.0..-7497.0`,
   `z = 7903.1..7939.0` = `42.0 x 35.9 m`, North side of Main Street facing the Courthouse
-  Green at +Z, Fifth Street corner on -X). Built as 4 tall 1920s commercial storeys (`18.6 m`
-  cornice + `1.6 m` terracotta parapet = `20.2 m`, matching PACK.md's 4-storey brick & terracotta
-  brief while holding proper scale beside the 10-storey bank across Fifth Street).
+  Green at +Z, Fifth Street corner on -X, flush party wall right on the `+X = +21.00 m` party line).
+  Built as **5 storeys** (`20.6 m` cornice + `1.4 m` terracotta parapet = `22.0 m`, matching the
+  drawing and corrections).
 - Original Company Mascot Statue (in lobby): **Toasty the Golden Oat-Sheaf** — an original
   stylized golden-bronze sheaf-of-oats figure wearing a white miller's cap, red neck sash,
   and sturdy boots, waving one arm in welcome from a round marble pedestal right inside the
@@ -15,7 +15,7 @@ Chosen:
   terrazzo floor, 4 oak-and-glass display vitrines, long historical timeline wall along the north
   (-Z) wall, Toasty mascot statue on marble plinth in center lobby, and a giant colorful blank-
   panelled cereal box (`5.2 x 3.4 x 4.4 m`) with a wide walk-in cutout portal (`2.1 x 2.8 m`)!
-- Upper storeys (2F–4F) are shut office shells. Blank terracotta header `sign_panel` over entrance.
+- Upper storeys (2F–5F) are shut office shells. Blank terracotta header `sign_panel` over entrance.
 
 Run with:  python3 art/build.py oxgate_beepis_head_office
 Writes mods/base/models/oxgate_beepis_head_office.glb and art/data/oxgate_beepis_head_office.json.
@@ -52,8 +52,9 @@ COLOURS = {
     "door": "#4d3822",
 }
 
-WX, WZ = 40.60, 34.40  # strictly inside 42.0 x 35.9 m lot (cornices flush on +X party side, max <= 41.2 x 35.5 m)
-W, E = -WX / 2.0, WX / 2.0     # -20.30 .. +20.30
+W, E = -20.40, 21.00           # +X party wall sits right ON the +21.00 party line; -X cornice reaches -20.95 >= -21.00!
+CX = (W + E) / 2.0             # +0.30
+WX, WZ = E - W, 34.40          # 41.40 x 34.40 m masonry core strictly inside 42.0 x 35.9 m lot
 N, S = -WZ / 2.0, WZ / 2.0     # -17.20 .. +17.20
 T = 0.44
 FY = 0.08
@@ -70,8 +71,8 @@ def build():
     b.first = m["brick"]
 
     # --- 1. Foundation & Walkable Terrazzo Museum Floor ---
-    b.box((0.0, (FY - 0.50) / 2.0, 0.0), (WX, FY + 0.50, WZ), m["terracotta_shade"], solid=True)
-    b.box((0.0, FY + 0.02, 0.0), (WX - 2 * T, 0.04, WZ - 2 * T), m["terrazzo"])
+    b.box((CX, (FY - 0.50) / 2.0, 0.0), (WX, FY + 0.50, WZ), m["terracotta_shade"], solid=True)
+    b.box((CX, FY + 0.02, 0.0), (WX - 2 * T, 0.04, WZ - 2 * T), m["terrazzo"])
 
     # --- 2. Ground-Floor Terracotta Base Walls (Walkable Museum, y = 0.08..5.40 m) ---
     # South (+Z, Main St): wide open bronze portal (3.60 x 3.20 m) + 4 big museum display windows
@@ -96,26 +97,26 @@ def build():
     for z in w_win_zs:
         b.box((W + T / 2.0, 2.35, z), (0.08, 3.00, 4.40), m["glass"])
         b.hit((W + T / 2.0, 2.35, z), (0.18, 3.00, 4.40))
-    # East (+X) & North (-Z) ground-floor walls (solid masonry; North wall holds the museum timeline inside!)
+    # East (+X = +21.00 party wall) & North (-Z) ground-floor walls (solid masonry; North wall holds the museum timeline inside!)
     b.box((E - T / 2.0, (FY + GF_H) / 2.0, 0.0), (T, GF_H - FY, WZ - 2 * T), m["brick_dark"], solid=True)
-    b.box((0.0, (FY + GF_H) / 2.0, N + T / 2.0), (WX, GF_H - FY, T), m["brick_dark"], solid=True)
+    b.box((CX, (FY + GF_H) / 2.0, N + T / 2.0), (WX, GF_H - FY, T), m["brick_dark"], solid=True)
     # Interior warm museum plaster lining on North & East walls
-    b.box((0.0, (FY + GF_H) / 2.0, N + T + 0.04), (WX - 2 * T, GF_H - FY, 0.08), m["plaster"])
+    b.box((CX, (FY + GF_H) / 2.0, N + T + 0.04), (WX - 2 * T, GF_H - FY, 0.08), m["plaster"])
     b.box((E - T - 0.04, (FY + GF_H) / 2.0, 0.0), (0.08, GF_H - FY, WZ - 2 * T), m["plaster"])
-    # Terracotta belt cornice separating ground floor museum from 2F-5F offices (flush on +X party wall, projects 0.45 m on -X/+Z/-Z only!)
-    b.box((-0.225, GF_H + 0.16, 0.0), (WX + 0.45, 0.44, WZ + 0.90), m["terracotta"], solid=True)
+    # Terracotta belt cornice separating ground floor museum from 2F-5F offices (flush on +X = +21.00, projects 0.45 m on -X/+Z/-Z!)
+    b.box((CX - 0.225, GF_H + 0.16, 0.0), (WX + 0.45, 0.44, WZ + 0.90), m["terracotta"], solid=True)
 
     # --- 3. Upper 4 Storeys (2F-5F, y = 5.20..22.00 m): Shut 1920s Brick & Terracotta Office Shell ---
-    b.box((0.0, (GF_H + TOP_Y) / 2.0, 0.0), (WX, TOP_Y - GF_H, WZ), m["brick"], solid=True)
-    # Prominent projecting 1920s glazed terracotta cornice (flush on +X party side, 0.55 m overhang on -X/+Z/-Z) + dark roof above!
-    b.box((-0.275, TOP_Y + 0.25, 0.0), (WX + 0.55, 0.68, WZ + 1.10), m["terracotta"], solid=True)
-    b.box((0.0, TOP_Y + 0.72, 0.0), (WX - 1.4, 0.30, WZ - 1.4), m["roof"], solid=True)
+    b.box((CX, (GF_H + TOP_Y) / 2.0, 0.0), (WX, TOP_Y - GF_H, WZ), m["brick"], solid=True)
+    # Prominent projecting 1920s glazed terracotta cornice (flush on +X = +21.00, 0.55 m overhang on -X/+Z/-Z) + dark roof above!
+    b.box((CX - 0.275, TOP_Y + 0.25, 0.0), (WX + 0.55, 0.68, WZ + 1.10), m["terracotta"], solid=True)
+    b.box((CX, TOP_Y + 0.72, 0.0), (WX - 1.4, 0.30, WZ - 1.4), m["roof"], solid=True)
     # Rooftop brick elevator penthouse & HVAC screen so roof reads distinctively from above
     b.box((8.0, TOP_Y + 2.35, -7.0), (9.5, 3.00, 7.5), m["brick_dark"], solid=True)
     b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"])
     b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"])
-    b.box((0.0, TOP_Y + 1.15, S - 0.35), (WX, 1.30, 0.70), m["terracotta"])
-    b.box((0.0, TOP_Y + 1.15, N + 0.35), (WX, 1.30, 0.70), m["brick_dark"])
+    b.box((CX, TOP_Y + 1.15, S - 0.35), (WX, 1.30, 0.70), m["terracotta"])
+    b.box((CX, TOP_Y + 1.15, N + 0.35), (WX, 1.30, 0.70), m["brick_dark"])
     b.box((W + 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["terracotta"])
     b.box((E - 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["brick_dark"])
     # Crown center terracotta crest panel (`sign_panel`) above Main Street cornice
