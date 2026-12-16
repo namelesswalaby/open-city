@@ -71,8 +71,10 @@ def build():
     rz0, rz1 = 12.0, 18.0
     b.slab([(rx0, rz0), (rx1, rz0), (rx1, rz1), (rx0, rz1)], 0.0, 2.60, m["concrete"],
            bottom_y=[0.0, 0.0, 0.0, 0.0], top_y=[2.60, 0.16, 0.16, 2.60])
-    for cz in (rz0 + 0.20, rz1 - 0.20):
-        b.beam((rx1, 0.36, cz), (rx0, 2.86, cz), 0.36, 0.42, m["yellow"])
+    # Sloped yellow safety wheel curbs seated solidly INTO the ramp slope (zero float above ramp!)
+    for cz0, cz1 in ((rz0 + 0.02, rz0 + 0.38), (rz1 - 0.38, rz1 - 0.02)):
+        b.slab([(rx0, cz0), (rx1, cz0), (rx1, cz1), (rx0, cz1)], 0.12, 2.86, m["yellow"],
+               bottom_y=[2.54, 0.12, 0.12, 2.54], top_y=[2.86, 0.44, 0.44, 2.86])
     # Heavy steel cullet receiving hopper at top of ramp (x = -0.3, z = +15.0) & conveyor running West to edge (x = -11.0)
     b.box((-0.3, 1.50, 15.0), (4.60, 2.80, 5.40), m["steel_dark"])
     b.box((-0.3, 2.95, 15.0), (5.00, 0.32, 5.80), m["steel"])

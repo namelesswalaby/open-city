@@ -1,10 +1,10 @@
 {
   "model": "kit_cullet_yard",
   "file": "mods/base/models/kit_cullet_yard.glb",
-  "bytes": 36688,
+  "bytes": 36684,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.09,
+  "build_seconds": 0.08,
   "triangles": 534,
   "size_m": [
     26.0,
