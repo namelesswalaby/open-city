@@ -1,0 +1,65 @@
+{
+  "model": "kit_alley_garage_2",
+  "file": "mods/base/models/kit_alley_garage_2.glb",
+  "bytes": 24580,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.11,
+  "triangles": 326,
+  "size_m": [
+    7.134,
+    7.02,
+    4.64
+  ],
+  "roles": [
+    "concrete",
+    "door",
+    "glass",
+    "roof",
+    "roof_patch",
+    "siding",
+    "siding_line",
+    "trim",
+    "wood_patch"
+  ],
+  "notes": "Back-Alley Yard Kit: Two-Car Detached Alley Garage (`kit_alley_garage_2`, 6.50 x 6.50 m, ridge 4.32 m, zero on ground at middle, wide 5 m lifting door to +Z, East side door, <= 400 tris). Slightly shabbier alley finish with roof repair patch and unpainted back board; game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_alley_garage_2",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 314,
+      "roles": [
+        "concrete",
+        "siding",
+        "roof",
+        "roof_patch",
+        "wood_patch",
+        "door",
+        "siding_line",
+        "glass",
+        "trim"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
