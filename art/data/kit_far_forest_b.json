@@ -1,0 +1,51 @@
+{
+  "model": "kit_far_forest_b",
+  "file": "mods/base/models/kit_far_forest_b.glb",
+  "bytes": 115080,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 1456,
+  "size_m": [
+    201.195,
+    201.382,
+    30.087
+  ],
+  "roles": [
+    "bark",
+    "bark_dark",
+    "forest_shade",
+    "leaves",
+    "leaves_dark",
+    "leaves_pine",
+    "leaves_spruce",
+    "snag",
+    "understory"
+  ],
+  "notes": "Far forest block B (`kit_far_forest_b`, 200 x 200 m, NO collider): pine-heavy, spiky conifer skyline (14..24 m base canopy topped by 24 sharp pine spires and 8 tall two-tier white pines reaching 30 m, plus 2 grey dead snags). Sides show 40 clustered pine trunks over deep shadow and dark brush under a ragged overhanging foliage hem. Shares exact symmetric perimeter profile with `kit_far_forest_a` so A and B tile and rotate cleanly at 400 m. Palette matched to art/street.py.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_far_forest_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1456,
+      "roles": [
+        "leaves_dark",
+        "leaves_pine",
+        "leaves_spruce",
+        "leaves",
+        "forest_shade",
+        "understory",
+        "bark_dark",
+        "bark",
+        "snag"
+      ]
+    }
+  ]
+}
