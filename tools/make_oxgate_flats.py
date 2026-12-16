@@ -85,6 +85,12 @@ def greenery(name):
 CHURCH_WALK = 2.4           # a church's walk, from its stone steps (2.55 m, on its middle line) to the pavement; its notice board stands 3.1 m aside (item 546)
 TAVERN = ("kit_corner_tavern", 5.7, 10.5)
 GARAGE = ("kit_garage", 3.65, 4.8)
+# A back yard behind a house (item 553, point 3: "mostly roofs and green"; Gemini's kit_backyard_a to _c, 9 by 6 m, the house
+# side to -Z): its house side against the house's back wall, in the 6.3 to 7.2 m before the garage or shed. Ground clutter,
+# not a building: no level pad, no box in the far view (metadata pad = false). One in four houses has none.
+YARDS = [("kit_backyard_a", 3.0, 0.0), ("kit_backyard_b", 3.0, 0.0), ("kit_backyard_c", 3.0, 0.0)]
+YARDS_IN = ("oxgate_flats_kiln_1",)
+DEPTH = {"kit_shotgun_house": 17.3, "kit_gable_cottage": 15.4}     # each house's whole depth, porch to back wall (as check() has them)    # the blocks that have them: one first, to look at, then the rest
 SHED = ("kit_shed", 2.35, 3.7)
 # One block: the drawing's column (1: First to Second) and the street on its north side (z, metres), and its square.
 # Every block of the flats that is houses only, in the order they are to be built (walaby, 2026-12-14: "Yes, keep
@@ -169,6 +175,14 @@ def plan(name):
                 bface = FACE_S if sgn < 0 else FACE_N       # its door to the alley
                 pieces.append(("%s%s%d" % ("Garage" if back is GARAGE else "Shed", side, k + 1), back, x + 1.6,
                                sgn * (ALLEY / 2 + 1.0 + back[1]), bface, "back_%s%d" % (side.lower(), k + 1), False))
+            # The yard: its house side against the house's back wall (the house's whole depth back from its front), and only
+            # where it clears the garage or shed behind (a shotgun house with a garage leaves 5.3 m, less than a yard's 6).
+            pick = D.rng(b["col"], b["north"], k, ord(side), 7) % 4
+            house_back = LOT - SETBACK - DEPTH[model[0]]
+            beyond = ALLEY / 2 + 1.0 + 2 * back[1] if back else ALLEY / 2
+            if name in YARDS_IN and pick < len(YARDS) and house_back - 2 * YARDS[pick][1] >= beyond:
+                yard = YARDS[pick]     # its house side to the house: as it stands in the north row, turned in the south
+                pieces.append(("Yard%s%d" % (side, k + 1), yard, x, sgn * (house_back - yard[1]), FACE_S if sgn < 0 else FACE_N, False, False))
     return pieces, empty
 
 
@@ -238,7 +252,8 @@ def write(name):
     out += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for node, model, x, z, face, pad, walk in pieces:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (node, model[0]),
-                'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = "%s"' % pad, 'metadata/height = %s' % model[2]]
+                'transform = ' + face % (round(x, 2), round(z, 2))]
+        out += ['metadata/pad = false'] if pad is False else ['metadata/pad = "%s"' % pad, 'metadata/height = %s' % model[2]]
         if walk:
             out.append('metadata/walk_in = true')
         out.append('')
@@ -248,9 +263,9 @@ def write(name):
                 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(across, 2), round(along, 2)), 'color = %s' % (colour[0] if colour else WALK[1]), '']
     path = os.path.join(OUT, name + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
-    print("OXGATE_FLATS: wrote %s (%d pieces: %d houses, %d outbuildings; %d empty lots)"
+    print("OXGATE_FLATS: wrote %s (%d pieces: %d houses, %d outbuildings, %d back yards; %d empty lots)"
           % (os.path.relpath(path, os.path.join(HERE, "..")), len(pieces), sum(1 for p in pieces if p[1] in (SHOTGUN, COTTAGE)),
-             sum(1 for p in pieces if p[1] in (GARAGE, SHED)), len(empty)))
+             sum(1 for p in pieces if p[1] in (GARAGE, SHED)), sum(1 for p in pieces if p[1] in YARDS), len(empty)))
 
 
 def cells():
@@ -262,7 +277,7 @@ def check():
     """Nothing overlaps, nothing leaves the lot, every house fronts its street, the alley is clear."""
     ok = True
     foot = {"kit_shotgun_house": (5.2, 17.3), "kit_gable_cottage": (8.1, 15.4), "kit_corner_tavern": (13.4, 11.4), "kit_country_church": (11.0, 21.4),
-            "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7),
+            "kit_garage": (4.9, 7.3), "kit_shed": (3.6, 4.7), "kit_backyard_a": (9.0, 6.0), "kit_backyard_b": (9.0, 6.0), "kit_backyard_c": (9.0, 6.0),
             "kit_grocery": (34.0, 30.0), "kit_laundromat_front": (6.0, 14.2), "kit_school_small": (54.0, 37.0),
             "kit_park_shelter": (12.0, 8.0), "kit_bandstand": (9.2, 9.2)}
     for name in BLOCKS:

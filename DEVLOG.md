@@ -71221,6 +71221,29 @@ Walaby approved [A05](staging/chatgpt/forest_edge/README.md) and assigned its fi
 
 **Next.** Independent sweep and walaby's view from the deck. No second reach or placement of 564 here. After 562 left the Mac queue, added 565 for the unresolved bus displacement from Iteration 714. Preserved 537.
 
+## Windows 395 (2026-12-16 18:05): back yards behind the houses of one flats block, the first of 24 (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby (2026-12-16): "I dont want you doing design work, you can place models." Gemini's pack put the yards it made "behind a house, turned to the house", and this places them that way, on one block first so the look can be judged before the rest.
+
+**What changed**
+
+- `tools/make_oxgate_flats.py`: Gemini's `kit_backyard_a` (vegetable garden and clothesline), `_b` (above-ground pool) and `_c` (swing set) stand behind the houses of `oxgate_flats_kiln_1` (Kiln Street, First to Second, square [-79, 89]). Each yard's house side is against the house's back wall, measured by the house's whole depth (17.3 m for a shotgun house, 15.4 m for a cottage), not the distance to its front. One house in four has no yard, chosen by the same lot hash the drawing uses. A yard goes only where it clears the garage or shed behind it: a shotgun house with a garage leaves 5.3 m, less than the yard's 6 m, so those lots have none. A yard is ground clutter, not a building (`metadata/pad = false`): no level pad under it and no box in the far view.
+- `YARDS_IN` names the blocks that have yards; only `oxgate_flats_kiln_1` so far. The other 23 blocks' files are unchanged (written again, the same bytes). No file of the Mac's.
+
+**Verified**
+
+- The generator's check: `oxgate_flats_kiln_1: 12 houses, ... overlapping none, in the alley none, off the street none`; 6 yards; every block passes, exit 0. The first version set each yard against the house's front-to-middle distance, and the same check failed with four yards half a metre into their houses (`overlapping [('HouseN6', 'YardN6'), ...]`, exit 1). So the check catches an overlap.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows395/`), looked at: the block from 70 m up, the yards behind both rows of houses (the pool, the garden rows, the swing set), none in the alley or on a garage; and down the alley at eye level, a garden and clothesline behind the houses, the alley clear.
+
+**Not verified**
+
+- The frame time: six yards of at most 474 triangles each on this block. All 24 blocks would be about 200 yards.
+- Walked through on foot: the yards have no collision part, so a player walks through the clothesline and the swing set.
+- The other 23 blocks wait for walaby's look at this one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
 - 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.
