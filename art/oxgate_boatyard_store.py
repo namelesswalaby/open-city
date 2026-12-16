@@ -74,8 +74,8 @@ def build():
     for wx, ww in ((-13.8, 3.40), (-3.4, 3.00), (13.4, 3.40)):
         b.box((wx, 1.975, S - T / 2.0), (ww, 2.25, 0.08), m["glass"])
         b.hit((wx, 1.975, S - T / 2.0), (ww, 2.25, 0.18))
-    # Steel lintel beam over wide open boat bay (y = 4.18..4.46, front face S + 0.12 — strictly clear of sign_panel!)
-    b.box((3.5, FY + 4.24, S + 0.02), (6.40, 0.28, 0.20), m["iron"])
+    # Steel lintel beam over wide open boat bay (y = 4.16..4.44, 2 cm below 4.18 bay soffit so zero flicker!)
+    b.box((3.5, FY + 4.22, S + 0.02), (6.40, 0.28, 0.20), m["iron"])
     # West, East, North ground walls
     b.box((W + T / 2.0, (FY + GF_H) / 2.0, 0.0), (T, GF_H - FY, WZ - 2 * T), m["stone"], solid=True)
     b.box((E - T / 2.0, (FY + GF_H) / 2.0, 0.0), (T, GF_H - FY, WZ - 2 * T), m["stone"], solid=True)
@@ -84,8 +84,8 @@ def build():
     b.box((-10.4, FY + 0.52, 1.6), (8.6, 1.04, 0.90), m["wood_counter"], solid=True)
     b.box((-15.0, FY + 1.00, 5.4), (1.10, 2.00, 7.6), m["wood_counter"], solid=True)
 
-    # --- 2. Long Blank Painted `sign_panel` Band Mounted Cleanly Above Lintel (y = 4.65..5.75, front face S + 0.25) ---
-    b.box((0.0, 5.20, S + 0.18), (32.4, 1.10, 0.14), m["sign_panel"])
+    # --- 2. Long Blank Painted `sign_panel` Band Seated Flush into Brick Above Lintel (y = 4.60..5.56 <= 5.61, clear of 5.65 hoist sill!) ---
+    b.box((0.0, 5.08, S + 0.07), (32.4, 0.96, 0.18), m["sign_panel"])
 
     # --- 3. Upper 2 Storeys (2F-3F, y = 4.60..13.0 m) + Low Gable Roof & Hoist Beam ---
     b.box((0.0, (GF_H + EAVES) / 2.0, 0.0), (WX, EAVES - GF_H, WZ), m["brick"], solid=True)
