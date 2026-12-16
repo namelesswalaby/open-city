@@ -54,7 +54,7 @@ STOREY = 3.10
 N_FLOORS = 11
 ROOF_Y = FLOOR_Y + N_FLOORS * STOREY  # 34.14 m
 PARAPET_Y = 35.10
-CR_ROOF_Y = 3.90
+CR_ROOF_Y = 2.86              # Common room roof sits below Floor 2 (y = 3.14 m) so all 8 south F2 balconies sit clear
 T = 0.38
 
 
@@ -100,9 +100,17 @@ def build():
     b.box((0.0, FLOOR_Y + 0.015, (SLAB_S + CR_S) / 2.0), (CR_E - CR_W - 2 * T, 0.03, CR_S - SLAB_S - 2 * T), m["terrazzo"])
 
     # --- 2. Plain 11-Storey Brick & Concrete Residential Slab (50.0 x 16.0 m, Floors 2..11 solid upper core) ---
-    # Upper 10 residential storeys (y = 3.14..35.10 m) as one clean solid masonry core
-    b.box((0.0, (FLOOR_Y + STOREY + PARAPET_Y) / 2.0, (SLAB_N + SLAB_S) / 2.0),
-          (E - W, PARAPET_Y - (FLOOR_Y + STOREY), SLAB_S - SLAB_N), m["brick_70s"], solid=True)
+    # Upper 10 residential storeys (y = 3.14..ROOF_Y) as one clean solid masonry core
+    b.box((0.0, (FLOOR_Y + STOREY + ROOF_Y) / 2.0, (SLAB_N + SLAB_S) / 2.0),
+          (E - W, ROOF_Y - (FLOOR_Y + STOREY), SLAB_S - SLAB_N), m["brick_70s"], solid=True)
+    # Recessed perimeter brick parapet walls (ROOF_Y..PARAPET_Y) so the dark roof membrane shows cleanly from above
+    pt = 0.42
+    ph = PARAPET_Y - ROOF_Y
+    py_mid = (ROOF_Y + PARAPET_Y) / 2.0
+    b.box((0.0, py_mid, SLAB_S - pt / 2.0), (E - W, ph, pt), m["brick_70s"], solid=True)
+    b.box((0.0, py_mid, SLAB_N + pt / 2.0), (E - W, ph, pt), m["brick_70s"], solid=True)
+    b.box((W + pt / 2.0, py_mid, (SLAB_N + SLAB_S) / 2.0), (pt, ph, SLAB_S - SLAB_N - 2 * pt), m["brick_70s"], solid=True)
+    b.box((E - pt / 2.0, py_mid, (SLAB_N + SLAB_S) / 2.0), (pt, ph, SLAB_S - SLAB_N - 2 * pt), m["brick_70s"], solid=True)
     # Ground storey of slab: walkable elevator lobby & back garden exit (x = 0.0, z = -10.0)
     b.wall("x", SLAB_N + T / 2.0, W, E, FLOOR_Y + STOREY, m["brick_70s"],
            gaps=[(0.0, 2.00, FLOOR_Y, FLOOR_Y + 2.35)], thick=T, bottom=FLOOR_Y)
@@ -115,12 +123,17 @@ def build():
     b.wall("z", E - T / 2.0, SLAB_N + T, SLAB_S - T, FLOOR_Y + STOREY, m["brick_70s"], thick=T, bottom=FLOOR_Y)
     b.box((0.0, FLOOR_Y + 0.015, (SLAB_N + SLAB_S) / 2.0), (E - W - 2 * T, 0.03, SLAB_S - SLAB_N - 2 * T), m["terrazzo"])
 
-    # Stark continuous horizontal precast concrete floor bands at all 11 storeys + roofline!
+    # Stark continuous horizontal precast concrete floor bands at all 11 storeys + perimeter coping!
     for f_i in range(1, N_FLOORS + 1):
         by = FLOOR_Y + f_i * STOREY
         b.box((0.0, by, (SLAB_N + SLAB_S) / 2.0), (E - W + 0.24, 0.34, SLAB_S - SLAB_N + 0.24), m["concrete_band"])
-    b.box((0.0, PARAPET_Y, (SLAB_N + SLAB_S) / 2.0), (E - W + 0.30, 0.28, SLAB_S - SLAB_N + 0.30), m["concrete_band"])
-    b.box((0.0, ROOF_Y + 0.14, (SLAB_N + SLAB_S) / 2.0), (E - W - 0.60, 0.20, SLAB_S - SLAB_N - 0.60), m["roof"])
+    # Four perimeter concrete coping strips framing the exposed dark roof membrane
+    cw = 0.60
+    b.box((0.0, PARAPET_Y, SLAB_S - cw / 2.0 + 0.15), (E - W + 0.30, 0.28, cw), m["concrete_band"])
+    b.box((0.0, PARAPET_Y, SLAB_N + cw / 2.0 - 0.15), (E - W + 0.30, 0.28, cw), m["concrete_band"])
+    b.box((W + cw / 2.0 - 0.15, PARAPET_Y, (SLAB_N + SLAB_S) / 2.0), (cw, 0.28, SLAB_S - SLAB_N + 0.30), m["concrete_band"])
+    b.box((E - cw / 2.0 + 0.15, PARAPET_Y, (SLAB_N + SLAB_S) / 2.0), (cw, 0.28, SLAB_S - SLAB_N + 0.30), m["concrete_band"])
+    b.box((0.0, ROOF_Y + 0.18, (SLAB_N + SLAB_S) / 2.0), (E - W - 2 * pt, 0.16, SLAB_S - SLAB_N - 2 * pt), m["roof"])
 
     # 8 flats per long face x 10 upper storeys (Floors 2..11): ONE window + ONE small concrete balcony each!
     bay_xs = [-21.0 + i * 6.0 for i in range(8)]  # -21, -15, -9, -3, +3, +9, +15, +21
@@ -135,34 +148,34 @@ def build():
             b.box((sx + sgn * 0.03, fy + 1.60, -2.00), (0.06, 1.80, 1.40), m["glass"])
             b.box((sx + sgn * 0.06, fy + 1.60, -2.00), (0.05, 1.80, 0.07), m["aluminum"])
 
-    # Plain 1972 rooftop concrete elevator machine-room penthouse (rises to 38.6 m)
-    b.box((0.0, PARAPET_Y + 1.75, -2.00), (13.00, 3.50, 7.60), m["concrete_dark"], solid=True)
+    # Plain 1972 rooftop concrete elevator machine-room penthouse (grounded on ROOF_Y, rises to 38.77 m)
+    b.box((0.0, (ROOF_Y + PARAPET_Y + 3.50) / 2.0, -2.00), (13.00, (PARAPET_Y + 3.50) - ROOF_Y, 7.60), m["concrete_dark"], solid=True)
     b.box((0.0, PARAPET_Y + 3.55, -2.00), (13.30, 0.24, 7.90), m["concrete_band"])
 
-    # --- 3. Single-Storey Glazed Common Room Wing (+Z = +6.0..+14.0, 32.0 x 8.0 m, 3.90 m tall) ---
+    # --- 3. Single-Storey Glazed Common Room Wing (+Z = +6.0..+14.0, 32.0 x 8.0 m, top 3.06 m clear of F2 balconies) ---
     # South front wall with grade-level open 2.20 x 2.40 m main entrance at x = 0.0 + broad lounge glazing
     cr_s_gaps = [
         (0.0, 2.20, FLOOR_Y, FLOOR_Y + 2.40),
-        (-9.50, 8.80, FLOOR_Y + 0.65, FLOOR_Y + 2.75),
-        (9.50, 8.80, FLOOR_Y + 0.65, FLOOR_Y + 2.75),
+        (-9.50, 8.80, FLOOR_Y + 0.55, FLOOR_Y + 2.42),
+        (9.50, 8.80, FLOOR_Y + 0.55, FLOOR_Y + 2.42),
     ]
     b.wall("x", CR_S - T / 2.0, CR_W, CR_E, CR_ROOF_Y, m["brick_70s"], gaps=cr_s_gaps, thick=T, bottom=FLOOR_Y)
     b.wall("z", CR_W + T / 2.0, SLAB_S, CR_S - T, CR_ROOF_Y, m["brick_70s"],
-           gaps=[(10.00, 4.40, FLOOR_Y + 0.65, FLOOR_Y + 2.75)], thick=T, bottom=FLOOR_Y)
+           gaps=[(10.00, 4.40, FLOOR_Y + 0.55, FLOOR_Y + 2.42)], thick=T, bottom=FLOOR_Y)
     b.wall("z", CR_E - T / 2.0, SLAB_S, CR_S - T, CR_ROOF_Y, m["brick_70s"],
-           gaps=[(10.00, 4.40, FLOOR_Y + 0.65, FLOOR_Y + 2.75)], thick=T, bottom=FLOOR_Y)
+           gaps=[(10.00, 4.40, FLOOR_Y + 0.55, FLOOR_Y + 2.42)], thick=T, bottom=FLOOR_Y)
     # Common room lounge windows & mullions
     for lx in (-9.50, 9.50):
-        b.box((lx, FLOOR_Y + 1.70, CR_S - T / 2.0), (8.80, 2.10, 0.06), m["glass"])
-        b.hit((lx, FLOOR_Y + 1.70, CR_S - T / 2.0), (8.80, 2.10, 0.16))
+        b.box((lx, FLOOR_Y + 1.485, CR_S - T / 2.0), (8.80, 1.87, 0.06), m["glass"])
+        b.hit((lx, FLOOR_Y + 1.485, CR_S - T / 2.0), (8.80, 1.87, 0.16))
         for mx in (-2.9, 0.0, 2.9):
-            b.box((lx + mx, FLOOR_Y + 1.70, CR_S - 0.08), (0.08, 2.12, 0.08), m["aluminum"])
+            b.box((lx + mx, FLOOR_Y + 1.485, CR_S - 0.08), (0.08, 1.88, 0.08), m["aluminum"])
     for sx, sgn in ((CR_W, -1), (CR_E, 1)):
-        b.box((sx - sgn * T / 2.0, FLOOR_Y + 1.70, 10.00), (0.06, 2.10, 4.40), m["glass"])
-        b.hit((sx - sgn * T / 2.0, FLOOR_Y + 1.70, 10.00), (0.16, 2.10, 4.40))
-    # Flat 1972 precast concrete fascia & roof over Common Room
-    b.box((0.0, CR_ROOF_Y + 0.15, (SLAB_S + CR_S) / 2.0), (CR_E - CR_W + 0.60, 0.42, CR_S - SLAB_S + 0.60), m["concrete_band"], solid=True)
-    b.box((0.0, CR_ROOF_Y + 0.36, (SLAB_S + CR_S) / 2.0), (CR_E - CR_W - 0.40, 0.12, CR_S - SLAB_S - 0.40), m["roof"])
+        b.box((sx - sgn * T / 2.0, FLOOR_Y + 1.485, 10.00), (0.06, 1.87, 4.40), m["glass"])
+        b.hit((sx - sgn * T / 2.0, FLOOR_Y + 1.485, 10.00), (0.16, 1.87, 4.40))
+    # Flat 1972 precast concrete fascia & roof over Common Room (top 3.09 m, cleanly below Floor 2 slab at 3.14 m)
+    b.box((0.0, CR_ROOF_Y + 0.02, (SLAB_S + CR_S) / 2.0), (CR_E - CR_W + 0.60, 0.22, CR_S - SLAB_S + 0.60), m["concrete_band"], solid=True)
+    b.box((0.0, CR_ROOF_Y + 0.19, (SLAB_S + CR_S) / 2.0), (CR_E - CR_W - 0.40, 0.08, CR_S - SLAB_S - 0.40), m["roof"])
     # Swung-in aluminum entry doors + interior community tables & resident mailboxes (clear of central path!)
     for sx in (-1, 1):
         b.box((sx * 1.05, FLOOR_Y + 1.18, CR_S - T - 0.48), (0.06, 2.34, 0.94), m["aluminum"])
@@ -171,7 +184,8 @@ def build():
     b.box((5.20, FLOOR_Y + 1.15, 6.45), (3.40, 1.35, 0.42), m["aluminum"], solid=True)
 
     # --- 4. Canopied Drop-Off Portico at Front Door (+Z = +14.0..+19.2, Borg 220 & shuttle van clear!) ---
-    # Flat 1972 precast concrete canopy (13.4 x 5.2 m, bottom clearance 3.62 m) on twin concrete piers at x = +/-6.20
+    # Raised concrete header over front wall joining canopy to common room (keeps 3.62 m vehicle clearance)
+    b.box((0.0, 3.55, CR_S - 0.10), (13.40, 1.18, 0.44), m["concrete_band"], solid=True)
     b.box((0.0, 3.88, (CR_S + CANOPY_S) / 2.0), (13.40, 0.52, CANOPY_S - CR_S), m["concrete_band"], solid=True)
     for px in (-6.20, 6.20):
         b.box((px, 1.82, CANOPY_S - 0.45), (0.56, 3.88, 0.56), m["concrete_dark"], solid=True)
@@ -184,15 +198,16 @@ def build():
 
     notes = (
         "Oxgate Tall Building (Item 552): 1972 Housing Authority Senior Apartments Slab "
-        "(`oxgate_senior_tower`, 50.0 x 16.0 m 11-storey slab, 38.6 m to elevator penthouse — the "
-        "tallest plain thing in town; overall 50.5 x 29.4 m inside a 78 x 40 m downtown lot; origin "
-        "at ground centre, main street +Z). Plain buff 1972 housing brick banded by 11 stark precast "
-        "concrete floor slabs; 8 flats per long face x 10 upper floors each with ONE aluminum window "
-        "and ONE small projecting precast concrete balcony. Single-storey glazed Common Room wing "
-        "(32 x 8 m, z = +6.0..+14.0) with step-free main entrance at (0.00, 0.04, +14.00) (2.20 x "
-        "2.40 m clear) under a 1972 concrete Drop-Off Canopy (11.8 m clear span x 3.62 m clear height "
-        "— Borg 220 & shuttle clear) and blank `sign_panel` (5.40 x 0.62 m). Rear garden door at "
-        "(0.00, 0.04, -10.00) (2.00 x 2.35 m clear). Solid collider: `solid-colonly`."
+        "(`oxgate_senior_tower`, 50.3 x 31.3 m overall, 39.0 m high to elevator penthouse — the "
+        "tallest plain thing in town; inside a 78 x 40 m downtown lot; origin at ground centre, main "
+        "street +Z). Plain buff 1972 housing brick banded by 11 stark precast concrete floor slabs "
+        "with exposed dark roof membrane inside a recessed parapet; 8 flats per long face x 10 upper "
+        "floors each with ONE aluminum window and ONE projecting precast concrete balcony (all 8 "
+        "south Floor-2 balconies clear above the common room roof). Single-storey glazed Common Room "
+        "wing (32 x 8 m, z = +6.0..+14.0) with step-free main entrance at (0.00, 0.04, +14.00) "
+        "(2.20 x 2.40 m clear) under a 1972 concrete Drop-Off Canopy (11.8 m clear span x 3.62 m "
+        "clear height — Borg 220 & shuttle clear) and blank `sign_panel` (5.40 x 0.62 m). Rear "
+        "garden door at (0.00, 0.04, -10.00) (2.00 x 2.35 m clear). Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_senior_tower", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True
