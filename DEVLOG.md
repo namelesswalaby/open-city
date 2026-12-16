@@ -71088,7 +71088,18 @@ The third batch of three (walaby: "Yes, the rest").
 
 **Next.** Film from the four Branches starts or the regular region spawn.
 
+## Main chat (2026-12-16 16:24) — The Cutting, west stack and closure (557)
+
+*Written by ChatGPT in Codex.*
+
+**Decision.** Walaby authorized construction of the west stack with a rough closure and a paved median crossing. Claude has the [PC map item](staging/chatgpt/west_cut.md) and [scaled drawing](staging/chatgpt/west_cut.svg). Keep the first pass simple. Walaby said “most people will be turning off before they get there.” The other two severed roads follow separately once the west trip works. North remains the arrivals approach.
+
+**Checked.** On 1bef950a the local bridge crosses at (−9650, 553), Y 28.4. A 9 m rear-axle turn fits the median patch on paper for the sedan, van, Borg 220 and bus. The bus leaves 2.25 m to the outer edge. The rough break now sits just behind the existing closure. No separate turnaround loop.
+
+**Handoff.** The PC builder owns the playable trip, the section check, pictures and build push. The road and vehicles are unchanged by this entry. In-game clearance, the walk and the view remain to be tested.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.
 - 2026-12-16, walaby on tonight’s trailer, “Quick weather and time switches for filming”
 - 2026-12-16, walaby on the current playable Branches, “can you go ahead and push whats here so the marketing side can get a look at it”
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
