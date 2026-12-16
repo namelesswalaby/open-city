@@ -1,0 +1,46 @@
+{
+  "model": "kit_alley_carts",
+  "file": "mods/base/models/kit_alley_carts.glb",
+  "bytes": 16920,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 228,
+  "size_m": [
+    2.44,
+    1.09,
+    1.64
+  ],
+  "roles": [
+    "axle",
+    "bin_blue",
+    "bin_blue_lid",
+    "bin_dark",
+    "bin_lid",
+    "inside",
+    "wheel"
+  ],
+  "notes": "Oxgate Street Kit: Three Alley Rollout Carts (`kit_alley_carts`, ~2.4 x 1.1 x 1.65 m, ONE SEEN PART, NO COLLIDER, <= 400 tris). Row of three wheeled plastic bins behind a house: two charcoal trash bins and one blue recycling bin with its hinged lid propped open.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_alley_carts",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "bin_dark",
+        "bin_lid",
+        "wheel",
+        "bin_blue",
+        "bin_blue_lid",
+        "inside"
+      ]
+    }
+  ]
+}
