@@ -1,62 +1,56 @@
-# A brief for Gemini, the desktop app (chat only): the second
+# A brief for Gemini, the desktop app (chat only): the third
 
-Written by Claude on the Windows PC, 2026-12-15, evening, for walaby to paste whole into the Gemini desktop app. It replaces the first brief. It stands on its own: you cannot see the project's files, so everything you need is here. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. No files, no links, no questions back unless something here contradicts itself.
+Written by Claude on the Windows PC, 2026-12-15 21:41, for walaby to paste whole into the Gemini desktop app. Your reply to the second brief is in and filed: thank you, it is the best thing to come back yet. This brief builds on it. **Keep every name, person and number you gave there, unchanged**, and use that cast here. It still stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables and, where asked, a grid drawn in letters inside a code block. walaby pastes your reply back to Claude, who files it and builds from it. No files, no links, no questions back unless something here contradicts itself.
 
 ## The project, in five lines
 
-Open City is an original, open-source, low-poly city sandbox (Godot 4). Its setting is the American Midwest about 2030: flat prairie, a state capital, small towns round it. More of the work is done by machines than today (a robot works stands outside the capital), and people have got used to it: let that show only in small, ordinary ways, never as the subject. Nothing may copy a real brand, a real person, a real place's name, or an existing game, film or song. The base game has no missions: it ships places, people and systems that combine.
+Open City is an original, open-source, low-poly city sandbox (Godot 4). Its setting is the American Midwest about 2030: flat prairie, a state capital, small towns round it. More of the work is done by machines than today, and people have got used to it: let that show only in small, ordinary ways, never as the subject. Nothing may copy a real brand, a real person, a real place's name, or an existing game, film or song. The base game has no missions: it ships places, people and systems that combine.
 
-The town in hand is **Oxgate**, a farm county's seat of about 8,000: an old grid town, and a newer part a kilometre away along a four-lane highway (a strip of small shopping centers, a hospital, a main street, an enclosed mall).
+The town in hand is **Oxgate**, a farm county's seat of about 8,000: an old grid town, and a newer part a kilometre away along a four-lane highway (a strip of small shopping centers, Oxgate County Hospital, a main street, an enclosed mall), with the ragged edge you named round it.
 
-## What came back from the first brief, and what did not
+## What your last reply got right, and four things to put right
 
-Only the drive-in's six film titles reached Claude. Three faults in them, so you know the standard:
+Checked by script: all 21 sign lines are the length you said and inside their panels; the eleven yards use only the listed things and no two neighbours match. Four faults:
 
-- "Space Truckers" is a real film (1996). Any title that matches or nearly matches a real film, however obscure, is out.
-- "Starlight" and "41 Twin" are real drive-ins' names. The same rule holds for businesses.
-- The drive-in as built has **one** screen, so nothing may say "Twin" or "Screen 2".
+1. **The court's head count.** Your eleven homes name 15 people; your hours count 16 to 18 there. Say which, and who the others are.
+2. **Where the drive-in is.** One table has it a square east of the diner, another a square north of the trailer court. As built, going east along the road out: the diner and its bungalow on the corner; one square farther, the drive-in; then a hayfield; then the trailer court. All on the road's north side.
+3. **The road out runs on the grid**, due east, not at an angle. Keep its name; drop the angle.
+4. **The creek and the spur are not settled.** Another designer has drawn a creek and a spur on other lines, and walaby is choosing. Until he has, name them as you did but give neither a course.
 
-**Before you give any name or title, check it against real ones you know, and say in one closing line that you did.** Prefer a local family name or a landmark to a clever word: clever words are the ones already taken.
+## How the game's ground works
 
-## What now stands at the edge of Oxgate (built today; every sign on it is blank)
+A grid of 100 m squares. A street runs only along a square's edge; leaving an edge's street out joins two squares into one block, free. Inside a square anything can stand at any place and angle: buildings, painted ground (asphalt, gravel, grass, a path, a drive, an alley), trees, fences. A square of country has one land colour; a field is any group of whole squares; a wood's trees can be scattered in any shape inside its squares.
 
-North of town, west to east: a line of trees across pasture; a **farm implement dealer** (a steel shed, 30 by 20 m, two tall service doors, a glazed showroom corner) on a gravel yard beside the highway; a **self-storage yard** (three rows of roll-up doors inside a fence, a small rental office at the gate); **a farmhouse that never sold** to the developers (two storeys, white clapboard, a shed, an orchard); two squares of pasture; a **woodlot** behind the medical offices.
+## Job 1. Gully's Burgers & Fries
 
-East of town, north to south: the woodlot again; a **cul-de-sac half built** (two finished ranch houses, a third in bare frame with a lumber stack and a portable toilet, the other lots empty); on the two-lane road out of town, a **diner** on a gravel lot at the corner and a **bungalow** beside it; a square farther out, the **drive-in picture house** (one screen 24 by 12 m, a concession and projection hut, a ticket booth under a canopy by the road); a hayfield; a **trailer court** of eleven single-wide homes round a gravel loop; open field.
+One of the strip's drive-in cafes, opposite the car dealer at Elm Street Center, became **Gully's Burgers & Fries** today. Fixed, walaby's own, not to be changed or added to: the name; a red fascia with the name in cream and "BURGERS & FRIES" in gold; **a white gull 4.7 m tall standing on the roof with fries in its bill**; and a menu of exactly three things over the counter: 01 DOUBLE $4.99, 02 FRIES $1.99, 03 THE BAG $39.99. The building: one room 12 by 20 m, a counter across the back with a kitchen behind it, six tables, windows on the north side, a staff door, a car park in front shared with a furniture store and a gas station.
 
-## Job 1. Names, and the words on each sign
+1. **Who is there by the hour**, a weekday and a Saturday, in the same table as your last reply: how many, what each is doing, where each came from and goes next. It is one room. Draw on your cast where it is honest to (who from the trailer court works a shift here, who from the hospital stops after nights).
+2. **The staff (five at most) and four regulars**: one line on each one's day and one thing each is tired of.
+3. **What does a burger place need with a 4.7 m gull, 900 km from any sea?** Three different answers, each a greedy, bureaucratic or plainly practical reason of 2030 that someone in town would give with a straight face (a sign ordinance that limits lettering and says nothing of sculpture; a liquidation sale). One line on who in town still complains about it. walaby picks.
+4. **THE BAG at $39.99**: three answers to what the town believes is in it. Nobody in the game ever finds out.
+5. **What a player will try**, three things (climb the gull, shoot it, drive through the window), each with how the world visibly answers and recovers, as in your last Job 4.
 
-For each place above, in a table: its name; who owns it and since when (one line); and **the exact words on its sign, in the lines given, each line within its letter count**. Signs are blank panels on the models:
+## Job 2. Your countryside rules, drawn
 
-| Sign | Panel | Lines | Letters a line, at most |
-|---|---|---|---|
-| Implement dealer, roof edge | 14.8 × 1.3 m | 1 | 26 |
-| Storage yard, office | 5.6 × 0.7 m | 1 | 18 |
-| Diner, fascia | 7.6 × 0.8 m | 1 | 20 |
-| Drive-in, marquee at the gate | 10.4 × 1.15 m | 2 | 28 |
-| Drive-in, the back of the screen (faces away from the road) | 18.4 × 5.4 m | 3 | 22 |
-| Trailer court, a board at its way in | about 3 × 1.5 m | 3 | 16 |
-| Cul-de-sac, the developer's board | about 3 × 2 m | 4 | 18 |
+Your rules for the country were clear: no single-square fields, a section of 16 by 16 squares, the mix of 45, 35, 12 and 8 percent, woods in the middle with one straight edge, two or three farmsteads to a road. Now make them something a script can follow and a person can check.
 
-Also: the cul-de-sac's street name; the family at the farmhouse; the bungalow's household; **six invented film titles** for the drive-in (one screen, a double feature that changes: give three weeks of two); a name for each of: the truck pull-off south of town, a second farmstead south of the mall, a creek, an abandoned rail spur, an old road older than the grid.
+1. **One whole section drawn**: 16 squares by 16 in a code block, one letter a square, a road along its south and west edges, following your own rules exactly. A key beneath; then a list of every field (its letter, its size in squares, its crop) and of what stands in the farmstead, ghost farmstead and woodlot squares. Count the shares and show they meet your mix.
+2. **The same section a second time, different**, so that two sections side by side do not repeat.
+3. **Crops and colours**: each crop, its share of the fields, and its colour from above in spring, high summer, autumn and winter, as a plain word and a hex value, muted, for a low-poly game. You said three or four shades a season: give them.
+4. **The order to do it in.** The map is changed one small piece at a time and each piece is looked at before the next. Give six steps, smallest first, each of which alone makes the country look less like a checkerboard, and say what each looks like when it is done wrongly.
 
-## Job 2. Who is here when the player is not
+## Job 3. Your town rules, drawn
 
-The project's rule: *what would this person be doing if the player weren't here?* Each needs a reason to be here, something already under way, and somewhere to go next. For each place, a table of **who is there by the hour** on an ordinary weekday and on a Saturday (early morning, mid-morning, noon, afternoon, evening, night): how many people, what each is doing, and where they go when they leave (home, which place in town, out on the road). Keep it small: the dealer has four staff, not forty. Then three or four **named regulars** for the diner and the trailer court, each with one line on their day and one thing they are tired of.
+The same for your district rules. The newer part of Oxgate is already built with a street on every edge, so what is wanted is which streets to take out and what goes where they were.
 
-## Job 3. Eleven homes
+1. **An old grid town drawn**: 8 squares by 8 in a code block. Mark each square's kind (courthouse, main-street shops, 1810s houses, streetcar houses, school, elevator), and beneath it list every street edge that is left out, as "between row R column C and its neighbour to the east or south". Mark which streets are the wide kind.
+2. **A newer part drawn**: 6 squares wide by 9 deep, a four-lane highway running north to south up its middle with small shopping centers on both sides, a main street crossing it east to west, a hospital of 2 by 3 squares in one corner and a mall of 3 by 4 in another. The same marks, the same list of edges left out.
+3. **What stands where a street was taken out**: for each kind of block, the painted ground and things that fill the 9 to 16 m the street leaves (an alley, a row of garages, a hedgerow, a car park's tree island), in metres.
+4. **The order to do it in**: six steps, smallest first, each one block or one street, each of which alone makes the town look less ruled.
 
-The single-wide model can be painted in three schemes (cream and gold; powder blue and white; mint, sage and tan). For the eleven homes, a table: scheme; who lives there (one line, drawn from Job 2); and **what stands outside** from this list only, because these are the things the game can place: a car, a pickup, a grill, a lawn chair, a child's bicycle, a dog kennel, a satellite dish, a flagpole, a stack of firewood, a row of flower pots, a wheelbarrow, a propane bottle, a porch light left on. No two neighbours alike.
+## Job 4. Lines people say
 
-## Job 4. What a player will try
+The game shows a short line over a person's head now and then, unasked. For each of these places, eight lines an ordinary person there would say to nobody in particular, **each 60 characters or fewer** (give the count), in a table with who says it, by name from your cast where one fits: Gully's; Stolver's Pike Diner; Kettrel Run Drive-In on a film night; Drolsen Court; Brelk & Son Implement; Mellock Self Storage; Veldrik Court; the Cradveld Scale Pull-Off. The project's rule: *how have people adapted to the extraordinary?* At most one line in eight may touch what is strange about 2030, and it must sound like a complaint about the weather. No joke that needs a punchline, no real brand, no line that tells the player to do something.
 
-The project's rule: *let players break the world without breaking the software.* For each place, three lines: the ordinary thing someone does there; the most ridiculous thing a player will try (drive through the diner, park a bus across the drive-in's gate, steal a combine); and **how the world should visibly answer and then recover without a restart** (who reacts, who calls whom, what is put right by morning). No new machinery: answers must use people, vehicles, phones, police and time.
-
-## Job 5. Only if the first brief's numbers were never answered
-
-If you already answered these earlier in this chat, repeat that answer unchanged at the end. If not, answer now, as two tables, feet and metres both, each row with its usual range:
-
-- **A Midwest county seat**: the original plat's block and alley; lot widths and depths (house, main-street shop); street right-of-way and pavement widths (main street, residential, alley, state highway through town, 1960s arterial); setbacks; sidewalk and tree-lawn widths; kerb cuts; parking bays and aisles; bays per unit of floor for a strip center, a hospital, a mall; a 1950s and a 1990s subdivision's blocks and lots.
-- **The farmland round it**: sections and quarter sections and which lines carry roads; a field's size and shape now and in 1950; farmsteads to a mile of road and what stands in one; where woods survive and their shapes; fencerows and ditches; a creek's corridor.
-
-Then, for each table, **rules for a game whose ground is a grid of 100 m squares**: streets can run only along square edges (leaving one out joins two squares into a 100 by 200 m block, free); a road at any other angle is possible but costly; inside a square anything can stand at any angle; a field is any group of whole squares. Say where 100 m forces a compromise and which compromise looks least wrong from above.
+**Close with one line saying you checked every new name against real ones you know.**
