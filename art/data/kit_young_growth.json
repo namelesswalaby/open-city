@@ -1,0 +1,55 @@
+{
+  "model": "kit_young_growth",
+  "file": "mods/base/models/kit_young_growth.glb",
+  "bytes": 68128,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.14,
+  "triangles": 782,
+  "size_m": [
+    20.566,
+    12.388,
+    4.512
+  ],
+  "roles": [
+    "bark",
+    "bark_young",
+    "brush",
+    "crack_moss",
+    "grass_dry",
+    "grass_tall",
+    "leaves",
+    "leaves_dark",
+    "leaves_sumac",
+    "leaves_young",
+    "sumac_berry"
+  ],
+  "notes": "Young growth on a closed road (`kit_young_growth`, 20 x 12 m, NO collider, ragged open edge to +Z game / -Y Blender): pioneer vegetation reclaiming the Cutting's broken asphalt end. Front edge stays raggedly open (game's asphalt shows between 5 mossy crack-seam heaves, tall golden-olive grass tufts, and 2..3 m pioneer saplings), thickening northward into 7 spreading staghorn sumac shrubs with dark-crimson berry cones, 8 low brush mounds, and 14 poplar/oak saplings rising 2.5..5.0 m. Palette matched to art/street.py.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_young_growth",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 782,
+      "roles": [
+        "crack_moss",
+        "bark_young",
+        "leaves_dark",
+        "leaves_young",
+        "bark",
+        "leaves",
+        "leaves_sumac",
+        "sumac_berry",
+        "brush",
+        "grass_dry",
+        "grass_tall"
+      ]
+    }
+  ]
+}
