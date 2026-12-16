@@ -1,15 +1,15 @@
 {
   "model": "oxgate_newspaper",
   "file": "mods/base/models/oxgate_newspaper.glb",
-  "bytes": 90980,
+  "bytes": 108640,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.16,
-  "triangles": 1520,
+  "build_seconds": 0.08,
+  "triangles": 1844,
   "size_m": [
-    40.56,
-    78.15,
-    13.9
+    38.26,
+    76.45,
+    15.3
   ],
   "roles": [
     "brick",
@@ -18,9 +18,9 @@
     "door",
     "floor",
     "glass",
+    "glass_clear",
     "limestone",
     "paper_roll",
-    "plaster",
     "press_green",
     "roof",
     "sign_panel",
@@ -28,7 +28,7 @@
     "steel_dark",
     "wood"
   ],
-  "notes": "Oxgate Downtown: Newspaper Office & Press Hall (`oxgate_newspaper`, fits exact 40.0 x 78.0 m lot in `tools/plan_oxgate_downtown.py` item 23 label `paper`, +Z Cherry St front). Two-storey brick front office (9.6 m) with blank masthead `sign_panel`, walkable front lobby, and a huge 14 m ground-floor viewing window looking straight at the rotary web-press towers and giant newsprint rolls inside the taller plain press hall (11.4 m) behind; roll-up van loading doors on West and North walls. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Downtown: Newspaper Office & Press Hall (`oxgate_newspaper`, strictly inside exact 40.0 x 78.0 m lot in `tools/plan_oxgate_downtown.py` item 23 label `paper`, fronting Elm Street 40 m and Mill Street 78 m west; all canopies inside lot). Three-storey brick front office (12.2 m matching drawing) with blank masthead `sign_panel`, walkable front lobby, and a 14 m glazed viewing window (`glass_clear`) looking straight into the press hall (12.8 m) where all four rotary web-press units and all four giant newsprint rolls stand; roll-up delivery van doors on West (Mill St) and North walls. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -40,12 +40,13 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1148,
+      "triangles": 1376,
       "roles": [
         "concrete",
         "floor",
         "brick",
         "glass",
+        "glass_clear",
         "limestone",
         "steel_dark",
         "door",
@@ -67,9 +68,10 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 372,
+      "triangles": 468,
       "roles": [
-        "brick"
+        "brick",
+        "paper_roll"
       ]
     }
   ]
