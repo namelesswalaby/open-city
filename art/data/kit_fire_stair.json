@@ -1,22 +1,22 @@
 {
   "model": "kit_fire_stair",
   "file": "mods/base/models/kit_fire_stair.glb",
-  "bytes": 88916,
+  "bytes": 82228,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.1,
-  "triangles": 1596,
+  "build_seconds": 0.12,
+  "triangles": 1464,
   "size_m": [
-    2.3,
-    5.8,
-    10.75
+    2.2,
+    8.846,
+    8.182
   ],
   "roles": [
     "rust",
     "steel",
     "steel_grate"
   ],
-  "notes": "Oxgate Victorian Quarter Kit: Outside 3-Storey Steel Fire Stair (`kit_fire_stair`, 2.20 m wide projection x 5.80 m long x 10.75 m tall, house-mounting face -X, ONE SEEN PART, NO COLLIDER \u2014 builder adds collider). Painted dark-iron steel frame with 3 open-grate floor landings (y = 3.30, 6.60, 9.70 m), switchback stair flights with treads, stringers, guardrails, and diagonal bracing (all members >= 0.04 m).",
+  "notes": "Oxgate Victorian Quarter Kit: Outside 3-Storey Steel Fire Stair (`kit_fire_stair`, exact 2.20 m wide x 8.76 m long x 8.17 m tall, house-mounting face -X, ONE SEEN PART, NO COLLIDER \u2014 builder adds collider). Chosen: landings at `kit_victorian_frame`'s exact three measured floor heights (1F 0.72 m, 2F 3.92 m, 3F/attic 7.12 m) with gentle 0.178\u20130.180 m risers (4 + 18 + 18 steps), 1.34 m clear unobstructed entry from the house onto every landing, and wall mounting brackets anchored flush underneath each actual landing.",
   "markers": [],
   "parts": [
     {
@@ -28,11 +28,11 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1596,
+      "triangles": 1464,
       "roles": [
         "steel",
-        "rust",
-        "steel_grate"
+        "steel_grate",
+        "rust"
       ]
     }
   ]

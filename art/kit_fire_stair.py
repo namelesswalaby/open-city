@@ -1,11 +1,12 @@
 """Oxgate Victorian Quarter Kit (Detail Drawing 4, `tools/plan_oxgate_quarter.py` item 2):
 Outside 3-Storey Steel Fire Stair (`kit_fire_stair` — ONE SEEN PART, NO COLLIDER).
 
-To stand against the side of a converted Victorian house that is now flats ("more doorbells,
-a fire stair on"). `2.20 m` wide projection (`x = -1.10..+1.10`, house wall face at `-X`),
-`5.80 m` long along Z, rising through three storeys with open-grate landings at `y = 3.30 m`
-(2F), `6.60 m` (3F), and `9.70 m` (attic/top), painted dark-iron steel stringers, treads,
-support columns, diagonal cross-bracing, and safety guardrails (every bar >= 0.04 m!).
+Chosen: Built to match `kit_victorian_frame`'s exact three measured floor levels (`FLOOR_Y = 0.72 m`,
+`FLOOR2_Y = 3.92 m`, `EAVE_Y = 7.12 m`, vs `kit_victorian_brick` 2-storey `0.80 / 4.40 m`) with
+gentle `0.178–0.180 m` risers (4 steps `0.00 -> 0.72 m`, 18 steps `0.72 -> 3.92 m`, 18 steps
+`3.92 -> 7.12 m`). Exact `2.20 m` overall width (`x = -1.10..+1.10`, house wall face at `-X`),
+with `1.34 m` unobstructed clear doorway entry from the house onto EVERY landing (well above the
+0.70 m player width) and wall mounting brackets anchored strictly underneath each actual landing.
 Strict street-thing rule: ONE seen part ONLY, NO `-colonly` collider part!
 
 Run with:  python3 art/build.py kit_fire_stair
@@ -42,68 +43,71 @@ def build():
     b = Build("kit_fire_stair", solid_name=None)
     b.first = m["steel"]
 
-    # Footprint: 2.20 m wide (x = -1.10..+1.10, -X mounts against house wall) x 5.80 m long (z = -2.90..+2.90)
-    # 4 corner steel H-columns rising from ground (y=0) to top guardrail (y=10.8 m)
-    H_TOP = 9.70
-    for cx in (-1.02, 1.02):
-        for cz in (-2.82, 2.82):
-            b.box((cx, (H_TOP + 1.05) / 2.0, cz), (0.12, H_TOP + 1.05, 0.12), m["steel"])
-    # Wall mounting brackets on house face (-X = -1.10) at each landing level
-    for ly in (3.30, 6.60, 9.70):
-        for cz in (-2.60, 2.60):
-            b.box((-1.10, ly - 0.12, cz), (0.24, 0.24, 0.16), m["rust"])
+    # Exact 2.20 m width: x in [-1.10, +1.10] (house face at -X = -1.10).
+    # Landings at kit_victorian_frame's exact floors: 0.72 m (1F), 3.92 m (2F), 7.12 m (3F/attic).
+    # Landing depth 1.50 m: South z = +2.34..+3.84 (1F & 3F), North z = -3.84..-2.34 (2F).
+    # Clear house-side entry onto every landing = 1.34 m (between corner column at ±3.78 and flight stringer at ±2.34).
+    H_TOP = 7.12
+    for cx in (-1.04, 1.04):
+        # South columns (+3.78) rise to 3F guardrail (8.17 m); North columns (-3.78) terminate cleanly at 2F guardrail (4.97 m)!
+        b.box((cx, (3.92 + 1.05) / 2.0, -3.78), (0.12, 3.92 + 1.05, 0.12), m["steel"])
+        b.box((cx, (H_TOP + 1.05) / 2.0, 3.78), (0.12, H_TOP + 1.05, 0.12), m["steel"])
 
-    # --- 3 Landings (y = 3.30 m, 6.60 m, 9.70 m) + Alternating Switchback Flights! ---
-    # Flight 1 (ground -> 2F): outer side x = +0.52, z = +1.70 (y=0.0) up to z = -1.70 (y=3.30) -> Landing 1 at North (z = -2.85..-1.65)
-    # Flight 2 (2F -> 3F): inner side x = -0.52, z = -1.65 (y=3.30) up to z = +1.65 (y=6.60) -> Landing 2 at South (z = +1.65..+2.85)
-    # Flight 3 (3F -> attic): outer side x = +0.52, z = +1.65 (y=6.60) up to z = -1.65 (y=9.70) -> Landing 3 at North (z = -2.85..-1.65)
     landings = [
-        (3.30, -2.25, 1.25),  # 2F landing at North end
-        (6.60, 2.25, 1.25),   # 3F landing at South end
-        (9.70, -2.25, 1.25),  # Top landing at North end
+        (0.72, 3.09, 1.50, False),   # 1F landing at South end (+2.34..+3.84) — ground flight enters from +Z outer half
+        (3.92, -3.09, 1.50, True),   # 2F landing at North end (-3.84..-2.34)
+        (7.12, 3.09, 1.50, True),    # 3F/attic landing at South end (+2.34..+3.84)
     ]
-    for ly, lcz, ld in landings:
-        b.box((0.0, ly - 0.06, lcz), (2.16, 0.12, ld), m["steel_grate"])
-        # Perimeter beams & outer guardrails around landing
-        z_out = lcz + (-ld / 2.0 if lcz < 0 else ld / 2.0)
-        add_rail(b, (-1.04, ly, z_out), (1.04, ly, z_out), m["steel"])
+    for ly, lcz, ld, close_end in landings:
+        b.box((0.0, ly - 0.06, lcz), (2.18, 0.12, ld), m["steel_grate"])
+        # Wall mounting brackets strictly inside x = -1.10..-0.92 directly beneath THIS actual landing!
+        for dz in (-ld / 2.0 + 0.16, ld / 2.0 - 0.16):
+            b.box((-1.01, ly - 0.16, lcz + dz), (0.18, 0.22, 0.14), m["rust"])
+        # Outer (+X) guardrail along full landing depth
         add_rail(b, (1.04, ly, lcz - ld / 2.0), (1.04, ly, lcz + ld / 2.0), m["steel"])
-        # House-side landing gap open for doorway, short stub guard on far half
-        add_rail(b, (-1.04, ly, z_out), (-1.04, ly, lcz), m["steel"])
+        # Outer end guardrail (on 1F South landing, leave outer +X half open for the ground approach steps!)
+        z_out = lcz + (-ld / 2.0 if lcz < 0 else ld / 2.0)
+        if close_end:
+            add_rail(b, (-1.04, ly, z_out), (1.04, ly, z_out), m["steel"])
+        else:
+            add_rail(b, (-1.04, ly, z_out), (0.02, ly, z_out), m["steel"])
+        # House side (-X = -1.10) stays completely open (1.34 m clear between corner column & flight!)
 
+    # Flights:
+    # 0) Ground -> 1F (0.00 -> 0.72 m): 4 gentle risers x 0.180 m on outer (+X) half from z = +4.92 to +3.84
+    # 1) 1F -> 2F (0.72 -> 3.92 m): 18 gentle risers x 0.178 m on outer (+X) half from z = +2.34 to -2.34
+    # 2) 2F -> 3F (3.92 -> 7.12 m): 18 gentle risers x 0.178 m on inner (-X) half from z = -2.34 to +2.34
     flights = [
-        (0.52, 0.00, 1.75, 3.30, -1.65),
-        (-0.52, 3.30, -1.65, 6.60, 1.65),
-        (0.52, 6.60, 1.65, 9.70, -1.65),
+        (0.50, 0.00, 4.92, 0.72, 3.84, 4),
+        (0.50, 0.72, 2.34, 3.92, -2.34, 18),
+        (-0.48, 3.92, -2.34, 7.12, 2.34, 18),
     ]
-    for fx, y0, z0, y1, z1 in flights:
-        # Twin steel stringer channels flanking flight (1.00 m clear flight width)
-        for dx in (-0.48, 0.48):
+    for fx, y0, z0, y1, z1, n_steps in flights:
+        for dx in (-0.46, 0.46):
             b.beam((fx + dx, y0 + 0.08, z0), (fx + dx, y1 + 0.08, z1), 0.06, 0.22, m["steel"])
-        # 12 visible steel step treads (>= 0.05 m thick!)
-        n_steps = 12
         for s in range(n_steps):
             t = (s + 0.5) / n_steps
             sy = y0 + (y1 - y0) * t
             sz = z0 + (z1 - z0) * t
-            b.box((fx, sy, sz), (0.94, 0.05, 0.28), m["steel_grate"])
-        # Sloped handrails along both sides of each flight
-        add_rail(b, (fx + 0.48, y0, z0), (fx + 0.48, y1, z1), m["steel"])
-        add_rail(b, (fx - 0.48, y0, z0), (fx - 0.48, y1, z1), m["steel"])
+            b.box((fx, sy, sz), (0.90, 0.05, 0.26), m["steel_grate"])
+        add_rail(b, (fx + 0.46, y0, z0), (fx + 0.46, y1, z1), m["steel"])
+        add_rail(b, (fx - 0.46, y0, z0), (fx - 0.46, y1, z1), m["steel"])
 
-    # Diagonal structural X-bracing on the outer (+X) open steel frame for authentic Victorian ironwork silhouette
-    for y_lo, y_hi in ((0.2, 3.2), (3.4, 6.5), (6.7, 9.6)):
-        b.beam((1.02, y_lo, -2.80), (1.02, y_hi, 2.80), 0.05, 0.05, m["rust"])
+    # Diagonal structural X-bracing on the outer (+X = +1.04) steel frame (up to 2F North column height!)
+    b.beam((1.04, 0.72, -3.76), (1.04, 3.86, 3.76), 0.05, 0.05, m["rust"])
+    b.beam((1.04, 3.86, -3.76), (1.04, 0.72, 3.76), 0.05, 0.05, m["rust"])
+    b.beam((1.04, 3.98, -3.76), (1.04, 7.06, 3.76), 0.05, 0.05, m["rust"])
 
     notes = (
-        "Oxgate Victorian Quarter Kit: Outside 3-Storey Steel Fire Stair (`kit_fire_stair`, 2.20 m "
-        "wide projection x 5.80 m long x 10.75 m tall, house-mounting face -X, ONE SEEN PART, NO "
-        "COLLIDER — builder adds collider). Painted dark-iron steel frame with 3 open-grate floor "
-        "landings (y = 3.30, 6.60, 9.70 m), switchback stair flights with treads, stringers, guardrails, "
-        "and diagonal bracing (all members >= 0.04 m)."
+        "Oxgate Victorian Quarter Kit: Outside 3-Storey Steel Fire Stair (`kit_fire_stair`, exact "
+        "2.20 m wide x 8.76 m long x 8.17 m tall, house-mounting face -X, ONE SEEN PART, NO COLLIDER "
+        "— builder adds collider). Chosen: landings at `kit_victorian_frame`'s exact three measured "
+        "floor heights (1F 0.72 m, 2F 3.92 m, 3F/attic 7.12 m) with gentle 0.178–0.180 m risers "
+        "(4 + 18 + 18 steps), 1.34 m clear unobstructed entry from the house onto every landing, and "
+        "wall mounting brackets anchored flush underneath each actual landing."
     )
     record = oc.export("kit_fire_stair", [b.seen], notes=notes)
-    oc.preview("kit_fire_stair", record["size_m"], shots=(("front", 35, 18), ("back", 215, 18)), middle=bl((0.0, 5.2, 0.0)))
+    oc.preview("kit_fire_stair", record["size_m"], shots=(("front", 35, 18), ("back", 215, 18)), middle=bl((0.0, 4.0, 0.0)))
 
 
 if __name__ == "__main__":
