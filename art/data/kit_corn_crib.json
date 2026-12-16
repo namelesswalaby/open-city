@@ -1,0 +1,55 @@
+{
+  "model": "kit_corn_crib",
+  "file": "mods/base/models/kit_corn_crib.glb",
+  "bytes": 23276,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.15,
+  "triangles": 360,
+  "size_m": [
+    4.44,
+    4.44,
+    6.85
+  ],
+  "roles": [
+    "concrete",
+    "steel_dark",
+    "tin_roof",
+    "wire_galv"
+  ],
+  "notes": "Farmstead Yard Kit: Round Wire Corn Crib (`kit_corn_crib`, exact 4.00 m diameter, 5.00 m to eave, 6.65 m to tin cone peak, zero on ground at centre, <= 400 tris). Concrete pad (-0.20..+0.20 m), open see-through galvanized wire-bar cage (10 vertical ribs + 5 horizontal steel hoops), front shovel-out hatch frame, and conical tin roof. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_corn_crib",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 328,
+      "roles": [
+        "concrete",
+        "wire_galv",
+        "steel_dark",
+        "tin_roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 32,
+      "roles": [
+        "wire_galv"
+      ]
+    }
+  ]
+}
