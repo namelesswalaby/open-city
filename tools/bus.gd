@@ -299,7 +299,9 @@ func _trace_crowd() -> void:
 			for o in _was:
 				if is_instance_valid(o) and o != n and o.global_position.distance_to(n.global_position) < 4.0:
 					by += " %s (%.2f m off, aboard '%s', frozen %s, moved %.2f m this step);" % [o.name, o.global_position.distance_to(n.global_position), o.aboard, o.freeze, o.global_position.distance_to(_was[o][0])]
-			print("BUS crowd %.2f s: %s on foot at %.1f m/s (%.1f the step before); near:%s" % [clock, n.name, n.linear_velocity.length(), w[5], by])
+			var lp: Vector3 = bus.global_transform.affine_inverse() * n.global_position
+			var lw: Vector3 = bus.global_transform.affine_inverse() * w[0]
+			print("BUS crowd %.2f s: %s on foot at %.1f m/s (%.1f the step before); near:%s; in the bus's space was (%.2f, %.2f, %.2f) now (%.2f, %.2f, %.2f), moved %.2f m, frozen %s was %s, bus %.1f m/s" % [clock, n.name, n.linear_velocity.length(), w[5], by, lw.x, lw.y, lw.z, lp.x, lp.y, lp.z, n.global_position.distance_to(w[0]), n.freeze, w[2], bus.linear_velocity.length()])
 			if n.linear_velocity.length() > 20.0 and leaps.size() < 6:
 				leaps.append("%s on foot by the bus went from %.1f to %.1f m/s in a step at %.1f s" % [n.name, w[5], n.linear_velocity.length(), clock])
 	_was = now

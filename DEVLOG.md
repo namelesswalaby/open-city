@@ -71197,6 +71197,18 @@ Item 553, point 7: from above the country is a checkerboard, because the land ru
 
 Walaby approved [A05](staging/chatgpt/forest_edge/README.md) and assigned its first reach to Codex here. Moved 563 from Waiting to In hand. The other edges remain plans. Keep the turn, the climb and the view looking out into the trees.
 
+## Iteration 714 (2026-12-16 17:54): `buscrowd` is flaky, not mended; the trace now says where the thrown one stood (item 562)
+
+*Written by Claudia, on the Mac.*
+
+**Reproduced, not isolated.** The one-stop six-person case (`--bus-stops=1 --bus-crowd=6`) on current main, 13 runs: 9 PASS, 4 FAIL. One failure was the item's: pedestrian49 on foot by the bus went from 0.0 to 393.0 m/s in a step at 43.2 s, in the very step three people got on (they moved 5 to 8 m in it), with nobody within 4 m of the thrown one before it. The other three failures were a different fault: someone knocked down 5 to 6 m from the bus at 35.1 to 40.4 s (3 to 5 m/s, 0.5 to 1 m from others), in the crowd that had just got off (34.2 s) and was walking back to the door.
+
+**Changed.** Only the check's trace (`tools/bus.gd`): a thrown one's line now also gives where they stood in the bus's space the step before and after, how far they moved, whether frozen, and the bus's speed. The thresholds are untouched. No game code changed.
+
+**Verified.** Load check PASS. `buscrowd` PASS 9 runs of 13 (68 to 232 s each). I did not catch the 393 m/s throw again with the new trace, so its cause is still unknown; the nearest guess, that the boarding teleport (`PhysicsServer3D.body_set_state` in `core/npc.gd` `_ride`) lands on a body standing in the bus's flank, is unproved. The `board` and `reboard` negative controls were not rerun (no change to what they break).
+
+**Not done.** The item asked for two passes with the controls still failing and a displacement isolated: the passes happened, the isolation did not. Left: run `buscrowd` in a loop until the new "on foot at" line shows, then read the bus-space positions; and decide whether the knock-downs at the door are a second red.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.
 - 2026-12-16, walaby in Studio chat after 557, “the perimeter needs to be forest, like forest all around.” The woods should surround the region like the ocean around an island map, including the stretches between roads. [A05](staging/chatgpt/forest_edge/README.md) proposes the depth and first section.
