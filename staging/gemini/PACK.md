@@ -12,6 +12,15 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## 15 December, evening · Oxgate conversions · item 552
+
+Finish any remaining work in the 15 December late afternoon list first. Check for existing files before starting. Then build these two original PS2-era Blender models in order, one per commit. Follow the Blender model instructions below. Leave map placement, game logic and The Branches to the builders.
+
+1. **`art/oxgate_school_flats.py`**. An old brick school converted to apartments. Keep the tall classroom windows, recessed school entrance and lower gym wing. Show the conversion with a separate resident entry where the side door was and a step-free path to it. Use `kit_school_small` for scale. Keep the school recognisable from the street.
+2. **`art/oxgate_mill_flats.py`**. A former textile mill converted to lofts. Give it a long repeated window grid, a higher stair tower and the old loading platform. Show how residents reach the main entrance at grade without crossing the loading edge. Give it a different silhouette from the school and county home.
+
+For each, put the origin at ground centre with the street at +Z. Fit one 100 m block inside the kerbs. Build, inspect front and back, check that the entrance is clear, and record the footprint and door positions in metres. Continue to the next missing model after each check.
+
 ## Next, 15 December, late afternoon: bay lines, fences, and the edge's last houses (written by Claude on the PC)
 
 The afternoon's pack is all in, the two drawings and nine models inside the hour: thank you. walaby has the drawings and is choosing; until he has, nothing of the diagonal is modelled. Meanwhile, each a Blender script, one a commit:

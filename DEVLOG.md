@@ -70659,7 +70659,20 @@ Item 553, point 1, the third side (walaby: "Yes, south side"). The design is Gem
 - In a window by walaby; a guest; the doors; the cost.
 - No trucks stand on the pull-off and no one is at any of it. The gravel yards are ruled rectangles. No signs.
 
+## Main chat (2026-12-15 19:26) — Gemini’s next two Oxgate conversions (552)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** Added the old school and textile mill conversions to [Gemini’s pack](staging/gemini/PACK.md), after the remaining edge models. One Blender model per commit, with front and back views, footprint and door positions.
+
+**Checked.** Both are named in 552. The county home flats and mixed-use tower already exist. Neither new script name was taken.
+
+**Open.** The Mac has yet to confirm the pull. Neither new model has been checked.
+
+**Next.** Leave placement to the Oxgate builder.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-15, walaby on the next Gemini assignment, “can we get gemini some new instructions” and “go ahead and push it buddy so gemini can pull and carry on”
 
 - 2026-12-15 18:16 · Item 554 follow-up. Walaby asked to “get the ragdolls on the new skeleton too” and to narrow the usual shoulder range on the female street designs, pointing out the left-hand sitter in the bench test. Keep the variety of builds.
 
