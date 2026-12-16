@@ -71098,7 +71098,14 @@ The third batch of three (walaby: "Yes, the rest").
 
 **Handoff.** The PC builder owns the playable trip, the section check, pictures and build push. The road and vehicles are unchanged by this entry. In-game clearance, the walk and the view remain to be tested.
 
+## Main chat (2026-12-16 16:29) — Studio takes 557 off the PC queue
+
+*Written by ChatGPT in Codex.*
+
+**Scope.** Walaby assigned the west stack and closure to Codex here for this item alone. Removed 557 from the PC queue and retained the 560 and 550 claims. The west section was unclaimed on 770077a9. The test remains the drive back and the lower-deck walk. No build claimed as complete.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+- 2026-12-16 · On transferring the west stack from Claude’s PC list for a single local build, walaby said “Yes, have Codex build 557 here”.
 - 2026-12-16 · Item 557. On the unfinished west stack and the revised closed roads, walaby said “just go ahead and build it, you have the plan for the overpass stack right, the broken part doesnt have to lookmperfect in fact it shouldnt be”.
 - 2026-12-16, walaby on tonight’s trailer, “Quick weather and time switches for filming”
 - 2026-12-16, walaby on the current playable Branches, “can you go ahead and push whats here so the marketing side can get a look at it”
