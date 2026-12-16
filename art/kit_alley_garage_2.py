@@ -54,12 +54,18 @@ def build():
         f.material_index = b.seen._slot(m["siding"])
         f.smooth = False
 
-    # Two pitched gable roof planes + ridge cap + weathered shingle patch
+    # Two pitched gable roof planes + ridge cap + proud weathered shingle repair patch on East slope
+    run_x = WX / 2.0 + 0.28
+    y_top, y_bot = RIDGE_Y + 0.06, EAVE_Y - 0.14
     for sx in (-1, 1):
-        b.beam((0.0, RIDGE_Y + 0.06, 0.0), (sx * (WX / 2.0 + 0.28), EAVE_Y - 0.14, 0.0),
-               WZ + 0.50, 0.16, m["roof"])
+        b.beam((0.0, y_top, 0.0), (sx * run_x, y_bot, 0.0), WZ + 0.50, 0.16, m["roof"])
     b.box((0.0, RIDGE_Y + 0.14, 0.0), (0.18, 0.10, WZ + 0.52), m["roof"])
-    b.beam((0.60, RIDGE_Y - 0.22, -1.10), (2.30, EAVE_Y + 0.50, -1.10), 2.30, 0.04, m["roof_patch"])
+    slope_len = (run_x ** 2 + (y_top - y_bot) ** 2) ** 0.5
+    nx, ny = (y_top - y_bot) / slope_len, run_x / slope_len   # outward unit normal of East slope
+    off = 0.08 + 0.025  # half roof thick (0.08) + half patch thick (0.02) + 5 mm proud
+    def _east_pt(t):
+        return (t * run_x + nx * off, y_top + t * (y_bot - y_top) + ny * off, -1.10)
+    b.beam(_east_pt(0.18), _east_pt(0.72), 2.30, 0.04, m["roof_patch"])
     b.box((0.0, 0.85, N - 0.02), (2.40, 0.26, 0.04), m["wood_patch"])
 
     # Wide double overhead lifting door facing +Z (5.00 x 2.16 m) with panel seams & 4 small dusty lights
@@ -87,9 +93,9 @@ def build():
 
     notes = (
         "Back-Alley Yard Kit: Two-Car Detached Alley Garage (`kit_alley_garage_2`, 6.50 x 6.50 m, "
-        "ridge 4.32 m, zero on ground at middle, wide 5 m lifting door to +Z, East side door, <= 400 tris). "
-        "Slightly shabbier alley finish with roof repair patch and unpainted back board; game-painted "
-        "kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`."
+        "ridge 4.44 m, zero on ground at middle, wide 5 m lifting door to +Z, East side door, <= 400 tris). "
+        "Slightly shabbier alley finish with proud roof repair patch on East slope and unpainted back "
+        "board; game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_alley_garage_2", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True
