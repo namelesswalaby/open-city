@@ -102,18 +102,19 @@ def _sun_porch_stack(b, m, side):
         # Floor deck + stone band + low brick apron wall (0.95 m tall)
         b.box((cx, fy + 0.45, cz), (3.40, 0.98, pd), m["brick"], solid=True)
         b.box((cx, fy + 0.96, cz), (3.52, 0.16, pd + 0.18), m["limestone_light"])
-        # Tall continuous wrap-around solarium glass ribbon (y = fy + 1.04 .. fy + 3.25)
-        gh = 2.22
+        # Tall continuous wrap-around solarium glass ribbon meeting next floor slab cleanly (no open band)
+        gh = 2.54
         gy = fy + 1.04 + gh / 2.0
         b.box((x_out - side * 0.16, gy, cz), (0.08, gh, pd - 1.44), m["sun_glass"])
         b.hit((x_out - side * 0.16, gy, cz), (0.18, gh, pd - 1.44))
         for sz in (-1, 1):
             b.box((cx, gy, cz + sz * (pd / 2.0 - 0.16)), (2.70, gh, 0.08), m["sun_glass"])
             b.hit((cx, gy, cz + sz * (pd / 2.0 - 0.16)), (2.70, gh, 0.18))
-        # Steel solarium mullions
+        # Steel solarium mullions and top head bar
         for mz in (-3.0, -1.5, 0.0, 1.5, 3.0):
             b.box((x_out - side * 0.12, gy, cz + mz), (0.10, gh, 0.08), m["steel_bronze"])
         b.box((x_out - side * 0.12, fy + 2.55, cz), (0.10, 0.08, pd - 1.40), m["steel_bronze"])
+        b.box((x_out - side * 0.12, fy + 3.55, cz), (0.10, 0.08, pd - 1.40), m["steel_bronze"])
     # Flat sun porch roof & limestone coping parapet
     b.box((cx, ROOF_Y + 0.05, cz), (3.52, 0.42, pd + 0.18), m["limestone_light"], solid=True)
     b.box((cx, ROOF_Y + 0.28, cz), (3.20, 0.16, pd - 0.30), m["roof"])
@@ -136,7 +137,7 @@ def build():
 
     # --- 2. Main 5-Storey Brick Ward Bar (54 x 16 m, z = +2.0..+18.0) ---
     front_xs = (-23.0, -19.0, -15.0, -11.0, -7.0, 7.0, 11.0, 15.0, 19.0, 23.0)
-    south_gaps = [(0.0, 2.20, FLOOR_Y, FLOOR_Y + 2.50)]  # Historic front doorway!
+    south_gaps = [(0.0, 2.20, FLOOR_Y, FLOOR_Y + 3.30)]  # Historic front doorway (2.50 m door + 0.80 m open transom)
     for f_i, fy in enumerate(FLOORS):
         for wx in front_xs:
             south_gaps.append((wx, 1.70, fy + 0.90, fy + 2.80))
@@ -216,19 +217,27 @@ def build():
     b.box((0.0, ROOF_Y, (STEM_N + BAR_N) / 2.0), (STEM_E - STEM_W - 0.40, 0.28, BAR_N - STEM_N - 0.40), m["roof"], solid=True)
 
     # --- 5. Historic Carved Limestone Front Entrance (+Z = +18.0) with BLANK Stone `sign_panel`! ---
+    # Sits cleanly below Floor 2 window sills (y = 5.08 m): pilasters 0.72..4.08, lintel 4.08..4.94
     for sx in (-3.60, 3.60):
-        b.box((sx, FLOOR_Y + 2.25, BAR_S + 0.20), (0.76, 4.50, 0.44), m["limestone_light"], solid=True)
-    b.box((0.0, FLOOR_Y + 4.30, BAR_S + 0.24), (8.20, 0.96, 0.50), m["limestone_light"], solid=True)
-    # Old hospital stone name tablet left blank (`sign_panel`, 6.80 x 0.72 m)
-    b.box((0.0, FLOOR_Y + 4.30, BAR_S + 0.52), (6.80, 0.72, 0.08), m["sign_panel"])
-    b.box((0.0, FLOOR_Y + 3.05, BAR_S - 0.10), (2.20, 0.75, 0.08), m["glass"])
+        b.box((sx, 2.40, BAR_S + 0.20), (0.76, 3.36, 0.44), m["limestone_light"], solid=True)
+    b.box((0.0, 4.51, BAR_S + 0.24), (8.20, 0.86, 0.50), m["limestone_light"], solid=True)
+    # Old hospital stone name tablet left blank (`sign_panel`, 6.80 x 0.64 m)
+    b.box((0.0, 4.51, BAR_S + 0.52), (6.80, 0.64, 0.08), m["sign_panel"])
+    # Glazed transom cleanly inside the upper 0.80 m of the front opening + transom bar at 2.50 m
+    b.box((0.0, FLOOR_Y + 2.52, BAR_S - T / 2.0), (2.22, 0.08, 0.14), m["steel_bronze"], solid=True)
+    b.box((0.0, FLOOR_Y + 2.93, BAR_S - T / 2.0), (2.20, 0.74, 0.06), m["glass"])
+    b.hit((0.0, FLOOR_Y + 2.93, BAR_S - T / 2.0), (2.20, 0.74, 0.14))
     # Swung-in double doors inside 2.20 x 2.50 m clear front opening
     for sx in (-1, 1):
         b.box((sx * 1.04, FLOOR_Y + 1.24, BAR_S - T - 0.48), (0.07, 2.46, 0.94), m["door"])
-    # 4 wide granite steps down to street grade (z = +18.0..+19.65)
+    # 4 wide granite steps down to street grade (z = +18.0..+19.80) with handrails on both sides
     for st in range(4):
         sh = FLOOR_Y - st * 0.18
         b.box((0.0, sh / 2.0, BAR_S + 0.38 + st * 0.40), (5.80, sh, 0.42), m["limestone"], solid=True)
+    for hx in (-2.80, 2.80):
+        b.beam((hx, FLOOR_Y + 0.92, BAR_S + 0.22), (hx, 0.92, BAR_S + 1.76), 0.055, 0.055, m["steel_bronze"])
+        b.box((hx, FLOOR_Y + 0.46, BAR_S + 0.22), (0.055, 0.92, 0.055), m["steel_bronze"])
+        b.box((hx, 0.46, BAR_S + 1.76), (0.055, 0.92, 0.055), m["steel_bronze"])
 
     # --- 6. CONVERTED OLD AMBULANCE ENTRANCE -> RESIDENTS' DOOR WITH RAMP (East of T-stem, x = +9.0, z = -6.5) ---
     # Preserved historic brick-pier Ambulance Portico Canopy (x = +9.0..+14.0, z = -9.6..-3.4, top 4.25 m)
@@ -243,19 +252,29 @@ def build():
         b.box((STEM_E - T - 0.46, FLOOR_Y + 1.16, -6.50 + sz * 0.94), (0.90, 2.30, 0.06), m["steel_bronze"])
     # Level concrete resident landing under canopy (x = +9.0..+13.2, z = -8.6..-4.4, top y = FLOOR_Y = 0.72)
     b.box((11.10, (FLOOR_Y - 0.25) / 2.0, -6.50), (4.20, FLOOR_Y + 0.25, 4.20), m["concrete_walk"], solid=True)
-    # Smooth step-free 2.20 m concrete ramp descending NORTH from landing (z = -8.60, y = 0.72) to rear yard grade (z = -15.60, y = 0.02)!
+    # Smooth step-free 2.20 m concrete ramp at 1:12.1 (0.72 m rise over 8.70 m run: z = -8.60 to -17.30)
     ramp_x = 11.40
-    b.beam((ramp_x, FLOOR_Y - 0.10, -8.60), (ramp_x, -0.06, -15.60), 2.20, 0.20, m["concrete_walk"], solid=True)
-    for k in range(7):
-        z0 = -8.60 - k * 1.00
-        h = max(0.02, FLOOR_Y * (1.0 - (k + 1.0) / 7.0) - 0.05)
-        b.box((ramp_x, (h - 0.25) / 2.0, z0 - 0.50), (2.16, h + 0.25, 1.00), m["concrete"], solid=True)
-    b.box((ramp_x, -0.04, -16.20), (2.40, 0.14, 1.20), m["concrete_walk"], solid=True)
-    # Dark-bronze steel safety handrails along ramp & landing outer edge (x = +12.46)
-    b.beam((12.46, FLOOR_Y + 0.92, -8.60), (12.46, 0.92, -15.55), 0.055, 0.055, m["steel_bronze"])
-    b.box((12.46, FLOOR_Y + 0.92, -6.50), (0.055, 0.055, 4.20), m["steel_bronze"])
-    for rz, ry in ((-4.45, FLOOR_Y), (-6.50, FLOOR_Y), (-8.60, FLOOR_Y), (-10.90, 0.48), (-13.20, 0.24), (-15.50, 0.02)):
-        b.box((12.46, ry + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
+    ramp_z0, ramp_z1 = -8.60, -17.30
+    ramp_len = ramp_z0 - ramp_z1  # 8.70 m (> 8.64 m for 1:12)
+    b.beam((ramp_x, FLOOR_Y - 0.10, ramp_z0), (ramp_x, -0.09, ramp_z1), 2.20, 0.20, m["concrete_walk"], solid=True)
+    for k in range(9):
+        seg = ramp_len / 9.0
+        z0 = ramp_z0 - k * seg
+        h = max(0.02, FLOOR_Y * (1.0 - (k + 1.0) / 9.0) - 0.05)
+        b.box((ramp_x, (h - 0.25) / 2.0, z0 - seg / 2.0), (2.16, h + 0.25, seg), m["concrete"], solid=True)
+    # Level bottom landing pad at ramp foot (z = -17.30..-18.90, inside lot)
+    b.box((ramp_x, -0.05, -18.10), (2.40, 0.12, 1.60), m["concrete_walk"], solid=True)
+    # Dark-bronze steel safety handrails on BOTH sides of ramp (inner x = 10.34, outer x = 12.46)
+    for rx in (10.34, 12.46):
+        b.beam((rx, FLOOR_Y + 0.92, ramp_z0), (rx, 0.92, ramp_z1), 0.055, 0.055, m["steel_bronze"])
+        for frac in (0.0, 0.25, 0.50, 0.75, 1.0):
+            rz = ramp_z0 - frac * ramp_len
+            ry = FLOOR_Y * (1.0 - frac)
+            b.box((rx, ry + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
+    # Outer landing guardrail (x = 12.46, z = -8.60..-4.45)
+    b.box((12.46, FLOOR_Y + 0.92, -6.52), (0.055, 0.055, 4.18), m["steel_bronze"])
+    for rz in (-4.45, -6.50):
+        b.box((12.46, FLOOR_Y + 0.46, rz), (0.055, 0.92, 0.055), m["steel_bronze"])
 
     # --- 7. NEW MODERN CONVERSION LIFT TOWER ON THE BACK (-Z = -16.0..-19.4, height 22.8 m) ---
     lt_cz = STEM_N - 1.70
@@ -270,15 +289,17 @@ def build():
 
     notes = (
         "Oxgate Tall Building / Conversion (Item 552): Old 1920s Hospital Converted to Apartments "
-        "(`oxgate_old_hospital_flats`, overall 61.2 x 39.2 x 23.1 m inside a 78 x 40 m downtown lot; "
+        "(`oxgate_old_hospital_flats`, overall 60.9 x 39.2 x 23.1 m inside a 78 x 40 m downtown lot; "
         "origin at ground centre, street +Z). Five-storey brick T-plan (front ward bar 54 x 16 m, rear "
         "wing 18 x 18 m, parapet 19.65 m) with Indiana limestone storey bands and stacked 5-storey "
-        "glazed Sun Porches at both ward ends. Historic front street door at (0.00, 0.72, +18.00) "
-        "(2.20 x 2.50 m clear, 4 granite steps) below a blank limestone `sign_panel` (6.80 x 0.72 m). "
-        "Old East ambulance entrance converted to the Residents' Door at (+9.00, 0.72, -6.50) "
-        "(2.00 x 2.35 m clear under preserved brick-pier canopy) with a smooth 2.20 m step-free "
-        "concrete ramp to grade at (+11.40, 0.00, +2.80). New 6-storey charcoal-steel Lift Tower on "
-        "the back (-Z = -16.0..-19.4, height 22.9 m). Solid collider: `solid-colonly`."
+        "glazed Sun Porches at both ward ends (full-height solarium glazing meeting each upper deck). "
+        "Historic front street door at (0.00, 0.72, +18.00) (2.20 x 2.50 m clear with open glazed "
+        "transom above, 4 granite steps with dual handrails) below a blank limestone `sign_panel` "
+        "(6.80 x 0.64 m) clear of Floor 2 windows. Old East ambulance entrance converted to Residents' "
+        "Door at (+9.00, 0.72, -6.50) (2.00 x 2.35 m clear under preserved brick-pier canopy) with a "
+        "1:12.1 concrete ramp (8.70 m run, dual handrails at x=10.34 and 12.46) to grade landing at "
+        "(+11.40, 0.00, -17.30). New 6-storey Lift Tower on back (-Z = -16.0..-19.4, 22.9 m). "
+        "Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_old_hospital_flats", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

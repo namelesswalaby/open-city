@@ -1,11 +1,11 @@
 {
   "model": "oxgate_old_hospital_flats",
   "file": "mods/base/models/oxgate_old_hospital_flats.glb",
-  "bytes": 1004788,
+  "bytes": 1024260,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 1.3,
-  "triangles": 18348,
+  "build_seconds": 0.21,
+  "triangles": 18708,
   "size_m": [
     60.92,
     39.29,
@@ -31,7 +31,7 @@
     "sun_glass",
     "terrazzo"
   ],
-  "notes": "Oxgate Tall Building / Conversion (Item 552): Old 1920s Hospital Converted to Apartments (`oxgate_old_hospital_flats`, overall 61.2 x 39.2 x 23.1 m inside a 78 x 40 m downtown lot; origin at ground centre, street +Z). Five-storey brick T-plan (front ward bar 54 x 16 m, rear wing 18 x 18 m, parapet 19.65 m) with Indiana limestone storey bands and stacked 5-storey glazed Sun Porches at both ward ends. Historic front street door at (0.00, 0.72, +18.00) (2.20 x 2.50 m clear, 4 granite steps) below a blank limestone `sign_panel` (6.80 x 0.72 m). Old East ambulance entrance converted to the Residents' Door at (+9.00, 0.72, -6.50) (2.00 x 2.35 m clear under preserved brick-pier canopy) with a smooth 2.20 m step-free concrete ramp to grade at (+11.40, 0.00, +2.80). New 6-storey charcoal-steel Lift Tower on the back (-Z = -16.0..-19.4, height 22.9 m). Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Tall Building / Conversion (Item 552): Old 1920s Hospital Converted to Apartments (`oxgate_old_hospital_flats`, overall 60.9 x 39.2 x 23.1 m inside a 78 x 40 m downtown lot; origin at ground centre, street +Z). Five-storey brick T-plan (front ward bar 54 x 16 m, rear wing 18 x 18 m, parapet 19.65 m) with Indiana limestone storey bands and stacked 5-storey glazed Sun Porches at both ward ends (full-height solarium glazing meeting each upper deck). Historic front street door at (0.00, 0.72, +18.00) (2.20 x 2.50 m clear with open glazed transom above, 4 granite steps with dual handrails) below a blank limestone `sign_panel` (6.80 x 0.64 m) clear of Floor 2 windows. Old East ambulance entrance converted to Residents' Door at (+9.00, 0.72, -6.50) (2.00 x 2.35 m clear under preserved brick-pier canopy) with a 1:12.1 concrete ramp (8.70 m run, dual handrails at x=10.34 and 12.46) to grade landing at (+11.40, 0.00, -17.30). New 6-storey Lift Tower on back (-Z = -16.0..-19.4, 22.9 m). Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -43,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 13212,
+      "triangles": 13524,
       "roles": [
         "limestone",
         "terrazzo",
@@ -74,7 +74,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 5136,
+      "triangles": 5184,
       "roles": [
         "brick"
       ]
