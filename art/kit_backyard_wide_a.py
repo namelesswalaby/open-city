@@ -51,10 +51,10 @@ def build():
         else:
             b.box((tx + dx, 0.72, tz + dz + bz_off), (0.48, 0.50, 0.07), m["chair"])
 
-    # Black barrel charcoal grill on West patio edge (x = -3.55, z = -2.45)
+    # Black barrel charcoal grill grounded on West patio edge (patio top y = 0.10 m)
     gx, gz = -3.55, -2.45
     b.box((gx, 0.92, gz), (1.05, 0.48, 0.56), m["grill"])
-    b.box((gx, 0.44, gz), (0.92, 0.62, 0.46), m["steel"])
+    b.box((gx, 0.39, gz), (0.92, 0.62, 0.46), m["steel"])
     b.box((gx + 0.38, 1.30, gz - 0.15), (0.08, 0.32, 0.08), m["grill"])
 
     # --- 2. Large Backyard Trampoline with Open Enclosure Net (East/alley half: x = +3.3, z = +1.6, R = 1.90 m) ---
@@ -81,9 +81,10 @@ def build():
 
     notes = (
         "Backyard Street Thing: Wide Patio, Grill & Trampoline (`kit_backyard_wide_a`, 13.0 x 9.0 m "
-        "for 14 m lots, house side -Z, alley +Z, zero on ground at middle, no grass). Concrete "
-        "house-side patio with charcoal grill, table & four chairs, 3.84 m netted trampoline, and "
-        "a 2030 lawn robot charging dock. One seen part only, no collider, <= 600 tris."
+        "for 13.0 m lots south of Oak St without a garage, 15.3 m house-to-alley; house side -Z, "
+        "alley +Z, zero on ground at middle, no grass). Concrete house-side patio with grounded "
+        "charcoal grill, table & four chairs, 3.84 m trampoline with net drawn as open pole/ring "
+        "frame, and a 2030 lawn robot charging dock. One seen part only, no collider, <= 600 tris."
     )
     record = oc.export("kit_backyard_wide_a", [b.seen], notes=notes)
     oc.preview("kit_backyard_wide_a", record["size_m"], shots=(("front", 32, 24), ("back", 212, 24)), middle=bl((0.0, 1.1, 0.0)))

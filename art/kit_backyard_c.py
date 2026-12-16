@@ -62,10 +62,10 @@ def build():
     bx, bz = 3.10, -1.50
     b.box((bx, 0.10, bz), (2.05, 0.22, 2.05), m["timber"])
     b.box((bx, 0.19, bz), (1.82, 0.08, 1.82), m["sand"])
-    # Toys: faded red bucket in sandbox, blue toy truck & red ball out in the grass!
+    # Toys: faded red bucket in sandbox, blue toy truck & red ball grounded on grass!
     b.box((bx - 0.35, 0.34, bz + 0.25), (0.24, 0.24, 0.24), m["toy_red"])
-    b.box((0.25, 0.14, -1.65), (0.42, 0.24, 0.26), m["toy_blue"])
-    b.box((-0.65, 0.16, -1.10), (0.28, 0.28, 0.28), m["toy_red"])
+    b.box((0.25, 0.11, -1.65), (0.42, 0.24, 0.26), m["toy_blue"])
+    b.box((-0.65, 0.13, -1.10), (0.28, 0.28, 0.28), m["toy_red"])
 
     # --- 4. 2030 Detail: Autonomous Lawn Robot Charging Dock + Docked Mower (alley fence edge: x = -3.6, z = +2.35) ---
     b.box((-3.65, 0.04, 2.35), (0.85, 0.08, 0.75), m["dock"])

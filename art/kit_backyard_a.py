@@ -57,11 +57,11 @@ def build():
     # Three 3.2 cm clotheslines so they never vanish across a block
     for lz in (-0.82, -0.30, 0.22):
         b.box((2.30, 1.98, lz), (3.12, 0.032, 0.032), m["steel"])
-    # Four hanging laundry items (sheets & shirts)
-    b.box((1.55, 1.48, -0.82), (0.85, 0.92, 0.045), m["cloth_w"])
-    b.box((2.85, 1.56, -0.82), (0.62, 0.76, 0.045), m["cloth_b"])
-    b.box((2.15, 1.60, 0.22), (0.58, 0.68, 0.045), m["cloth_r"])
-    b.box((3.10, 1.50, 0.22), (0.78, 0.88, 0.045), m["cloth_w"])
+    # Four hanging laundry items (sheets & shirts — top edges meet the y=1.98 clotheslines)
+    b.box((1.55, 1.52, -0.82), (0.85, 0.92, 0.045), m["cloth_w"])
+    b.box((2.85, 1.60, -0.82), (0.62, 0.76, 0.045), m["cloth_b"])
+    b.box((2.15, 1.64, 0.22), (0.58, 0.68, 0.045), m["cloth_r"])
+    b.box((3.10, 1.54, 0.22), (0.78, 0.88, 0.045), m["cloth_w"])
 
     # --- 3. Slatted Timber Compost Bin (SE alley corner: x = +3.5, z = +2.1) ---
     b.box((3.55, 0.44, 2.10), (1.05, 0.92, 1.05), m["timber"])

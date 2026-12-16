@@ -23,7 +23,7 @@
     "tramp_mat",
     "tramp_pad"
   ],
-  "notes": "Backyard Street Thing: Wide Patio, Grill & Trampoline (`kit_backyard_wide_a`, 13.0 x 9.0 m for 14 m lots, house side -Z, alley +Z, zero on ground at middle, no grass). Concrete house-side patio with charcoal grill, table & four chairs, 3.84 m netted trampoline, and a 2030 lawn robot charging dock. One seen part only, no collider, <= 600 tris.",
+  "notes": "Backyard Street Thing: Wide Patio, Grill & Trampoline (`kit_backyard_wide_a`, 13.0 x 9.0 m for 13.0 m lots south of Oak St without a garage, 15.3 m house-to-alley; house side -Z, alley +Z, zero on ground at middle, no grass). Concrete house-side patio with grounded charcoal grill, table & four chairs, 3.84 m trampoline with net drawn as open pole/ring frame, and a 2030 lawn robot charging dock. One seen part only, no collider, <= 600 tris.",
   "markers": [],
   "parts": [
     {
