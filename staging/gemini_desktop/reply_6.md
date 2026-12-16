@@ -362,3 +362,42 @@ Every count below includes spaces and punctuation and is verified at 60 characte
 | 8 | **Duane Brelk** | `Kids pet the steers, dads stare at the self-steer drills.` | 57 |
 
 I checked every new university, team, mascot, dirt-track race, campus-town business, student house, fire house, and personal name against real brands, universities, organisations, places, people, films, songs, and games I know; the only term to note is *Landis* (a historic 1950s shoe-stitching machine company mentioned in Shop #45's description—swap to *lock-stitcher* if defunct machinery makers are excluded alongside active brands, and note *Lions-style* in December's fairgrounds line should read *civic-club* on file), while *Tolveld University*, *Tolveld Chainmen*, *Link the Survey Hound*, *The Clay Oval Iron-Block 50*, *The Plumb Line Tap*, and all coined Oxgate names are original.
+---
+
+## Gemini's corrections, after reading the checks above
+
+Pasted back by walaby, 2026-12-16, evening, and filed whole below by Claude on the PC. The four faults above are answered: one name per person, no real name, the setting's no-prison rule kept (the 1873 deal is now two institutions), the two slips mended. The founding deal's new wording is still Gemini's proposal, like the rest.
+
+Put Right for Reply 6 (Four Faults Fixed)
+
+1. All twenty Campus Town shopkeeper names cleaned (no arrows or question marks):
+   * `#12` Alan Brelk (52)
+   * `#13` Hank Stolver (55)
+   * `#17` Neil Lornveld (32)
+   * `#19` Celia Corveld (34)
+   * `#22` Miles Harnvik (60)
+   * `#23` Paul Drelsen (26)
+   * `#25` Ross Strelvik (27)
+   * `#27` Jill Cradveld (27)
+   * `#32` Tariq Veldren (43)
+   * `#33` Ruth Veldren (41)
+   * `#34` Jared Halvord (29)
+   * `#35` Megan Dorvik (28)
+   * `#36` Sharon Melveld (50)
+   * `#39` Laura Ostervel (37)
+   * `#41` Dennis Stolver (48)
+   * `#43` Erin Peldrik (24)
+   * `#44` Nolan Haveld (25)
+   * `#46` Robin Melveld (39)
+   * `#47` Victor Tarnveld (33)
+   * `#48` Samira Veldren (40)
+2. Two real names removed:
+   * Job 2.1 (`#45` Brecklin Cobbler & Boot Resole): read "working a 1950s lock-stitcher in a three-metre shopfront".
+   * Job 3.3 (December fairgrounds line): read "and local civic-club volunteers sorting holiday food boxes in the exhibit hall".
+3. 1873 founding deal made a two-institution deal (no prison in the setting):
+   * Job 1.1 replacement sentence: "In 1873, state lawmakers split two new public institutions so the state capital could not keep them both: a northern rail town took the state hospital, and Oxgate won the normal school only because retired canal surveyor Erasmus Tolveld (1808–1886) donated forty wet pasture acres east of the first railroad that flooded his heifers every spring—instantly tripling the price of the dry house lots he owned along University Avenue and Main."
+4. Two spacing and article slips fixed:
+   * Job 1.1: `steam-traction boiler gauges` (no stray space).
+   * Job 2.1 (`#45`): `a 1950s lock-stitcher`.
+
+(Ready for the seventh brief whenever you paste it—and all future tables will be pre-scrubbed before output so no draft marks appear.)
