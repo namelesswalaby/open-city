@@ -1,0 +1,70 @@
+{
+  "model": "oxgate_glass_bottling_hall",
+  "file": "mods/base/models/oxgate_glass_bottling_hall.glb",
+  "bytes": 82752,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.14,
+  "triangles": 1380,
+  "size_m": [
+    135.26,
+    94.86,
+    13.0
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "door",
+    "glass",
+    "limestone",
+    "roof",
+    "sawtooth",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light"
+  ],
+  "notes": "Oxgate Glass & Bottling Works: Bottling Hall (`oxgate_glass_bottling_hall`, fits exact 130.0 x 96.0 m rectangle in `tools/plan_oxgate_flats.py` label `bottling`, +Z south). One wide tall industrial storey (8.8 m walls) with 5 full-length E-W saw-tooth north-light roof monitors (to 12.5 m), wide factory windows, and elevated 5.0 m steel conveyor stubs projecting from BOTH ends (-X toward Second St bridge & +X toward works line). Blank `sign_panel` on +Z and -X. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_glass_bottling_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1260,
+      "roles": [
+        "concrete",
+        "brick",
+        "roof",
+        "brick_dark",
+        "limestone",
+        "sawtooth",
+        "glass",
+        "steel_light",
+        "steel_dark",
+        "door",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
