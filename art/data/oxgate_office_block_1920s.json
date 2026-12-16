@@ -1,0 +1,75 @@
+{
+  "model": "oxgate_office_block_1920s",
+  "file": "mods/base/models/oxgate_office_block_1920s.glb",
+  "bytes": 798888,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.16,
+  "triangles": 14592,
+  "size_m": [
+    31.9,
+    38.86,
+    34.61
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bronze",
+    "glass",
+    "lamp_warm",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "plaster",
+    "roof",
+    "shade_warm",
+    "sign_panel",
+    "terrazzo",
+    "wood_oak"
+  ],
+  "notes": "Oxgate Tall Building (Item 552): 1920s Eight-Storey Corner Office Block (`oxgate_office_block_1920s`, 30.0 x 36.0 m footprint, cornice 31.4 m, penthouse 34.3 m, inside a 78 x 40 m downtown corner lot; origin at ground centre, main street +Z, side street +X). Tripartite Beaux-Arts U-plan: two-storey Indiana limestone base (0.04..8.40 m) with tall corner shopfronts, blank `sign_panel` lintels, main office lobby door at (0.00, 0.04, +18.00) (2.40 x 2.80 m clear under bronze marquee) and East shop door at (+15.00, 0.04, +11.00) (1.40 x 2.35 m clear); six-storey brick office shaft carved into a 10 x 22 m recessed rear light court (reads clearly as a U from above); heavy bracketed limestone cornice overhanging 0.95 m. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_office_block_1920s",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 13536,
+      "roles": [
+        "limestone_dark",
+        "terrazzo",
+        "limestone",
+        "glass",
+        "bronze",
+        "sign_panel",
+        "lamp_warm",
+        "wood_oak",
+        "plaster",
+        "limestone_light",
+        "roof",
+        "brick",
+        "shade_warm",
+        "brick_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1056,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
