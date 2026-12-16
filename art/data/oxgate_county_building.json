@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_county_building",
+  "file": "mods/base/models/oxgate_county_building.glb",
+  "bytes": 168140,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 2904,
+  "size_m": [
+    76.32,
+    37.83,
+    15.9
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "bronze",
+    "concrete",
+    "door",
+    "glass",
+    "orange",
+    "plaster",
+    "precast",
+    "precast_shade",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light",
+    "terrazzo",
+    "wood",
+    "yard_floor"
+  ],
+  "notes": "Oxgate Downtown: County Building & Jail (`oxgate_county_building`, fits exact 78.0 x 35.9 m lot in `tools/plan_oxgate_downtown.py` item 12 label `county`, main office front +Z). 3-storey 1970s pale precast concrete office block (12.6 m) with vertical sun-fin piers, walkable public ground-floor lobby (open 3.4 x 2.8 m portal) & blank `sign_panel`; 2-storey dark brick county jail behind (-Z, shut) with narrow vertical slit windows, steel-fenced rooftop exercise yard with basketball hoop, and rear patrol-car sally port showing a closed inner steel security door inside the open garage bay. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_county_building",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2316,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "precast",
+        "glass",
+        "plaster",
+        "bronze",
+        "precast_shade",
+        "sign_panel",
+        "wood",
+        "roof",
+        "brick",
+        "steel_dark",
+        "steel",
+        "orange",
+        "yard_floor",
+        "steel_light"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "precast"
+      ]
+    }
+  ]
+}
