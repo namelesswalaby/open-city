@@ -41,24 +41,20 @@ def build():
         (0.86, 0.03, m["bin_dark"], m["bin_lid"], False),
     ]
     for cx, cz, body_m, lid_m, lid_open in carts:
-        # Tapered rollout bin body (0.64 wide x 0.70 deep x 1.02 tall, raised 0.08 m on wheels!)
-        b.box((cx, 0.56, cz), (0.62, 0.94, 0.66), body_m)
-        # Rim collar at top
-        b.box((cx, 1.02, cz), (0.68, 0.08, 0.72), body_m)
-        # Rear molded push handle bar at -Z edge (y = 1.04)
-        b.box((cx, 1.04, cz - 0.39), (0.52, 0.06, 0.06), lid_m)
-        # Two sturdy rear rubber wheels (y = 0.14, x = cx ± 0.33, z = cz - 0.24, >= 0.06 m wide!)
+        # Tapered rollout bin body seated 1 cm lower so wheels rest firmly at y = 0.00 (zero float!)
+        b.box((cx, 0.55, cz), (0.62, 0.94, 0.66), body_m)
+        b.box((cx, 1.01, cz), (0.68, 0.08, 0.72), body_m)
+        b.box((cx, 1.03, cz - 0.39), (0.52, 0.06, 0.06), lid_m)
+        # Two sturdy rear rubber wheels grounded cleanly at y = 0.00 (0.13 - 0.13 = 0.00!)
         for sgn in (-1, 1):
-            b.box((cx + sgn * 0.33, 0.14, cz - 0.22), (0.08, 0.26, 0.26), m["wheel"])
+            b.box((cx + sgn * 0.33, 0.13, cz - 0.22), (0.08, 0.26, 0.26), m["wheel"])
         if lid_open:
-            # Dark recessed top mouth + hinged lid tilted 65 degrees open toward back (-Z)!
-            b.box((cx, 1.06, cz), (0.56, 0.04, 0.58), m["inside"])
+            b.box((cx, 1.05, cz), (0.56, 0.04, 0.58), m["inside"])
             b.slab([(cx - 0.34, cz - 0.66), (cx + 0.34, cz - 0.66), (cx + 0.34, cz - 0.34), (cx - 0.34, cz - 0.34)],
-                   1.04, 1.66, lid_m,
-                   bottom_y=[1.58, 1.58, 1.04, 1.04], top_y=[1.65, 1.65, 1.11, 1.11])
+                   1.03, 1.65, lid_m,
+                   bottom_y=[1.57, 1.57, 1.03, 1.03], top_y=[1.64, 1.64, 1.10, 1.10])
         else:
-            # Closed flat-domed plastic lid
-            b.box((cx, 1.09, cz), (0.68, 0.07, 0.72), lid_m)
+            b.box((cx, 1.08, cz), (0.68, 0.07, 0.72), lid_m)
 
     notes = (
         "Oxgate Street Kit: Three Alley Rollout Carts (`kit_alley_carts`, ~2.4 x 1.1 x 1.65 m, "

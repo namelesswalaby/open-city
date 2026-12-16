@@ -1,10 +1,10 @@
 {
   "model": "kit_alley_carts",
   "file": "mods/base/models/kit_alley_carts.glb",
-  "bytes": 16920,
+  "bytes": 16880,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.12,
+  "build_seconds": 0.07,
   "triangles": 228,
   "size_m": [
     2.44,
