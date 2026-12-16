@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_church_stone",
+  "file": "mods/base/models/oxgate_church_stone.glb",
+  "bytes": 382908,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 6904,
+  "size_m": [
+    25.8,
+    32.79,
+    24.5
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "carpet",
+    "concrete",
+    "copper",
+    "door",
+    "glass_amber",
+    "glass_blue",
+    "glass_gold",
+    "glass_red",
+    "pew",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "wood_floor"
+  ],
+  "notes": "Oxgate Downtown Church: 1920s Rough Limestone Broad Church (`oxgate_church_stone`, ~26 x 34 m footprint, 24.0 m square SE battlemented tower with NO spire, front +Z). Broad lower slate gable roof, prominent 4.6 m circular stained-glass rose window over the +Z entrance portico, blank front notice board (`sign_panel`), walkable broad nave with pews and organ pipes. Accessible via front stone steps (4 x 0.18 m) with bronze handrails at (-1.20, 0.72, +14.50, 2.60 x 2.90 m open door) AND a West 1:12 ramp (8.64 m run, bronze handrails) to an open West side door (-10.50, 0.72, +9.60, 1.60 x 2.45 m). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_church_stone",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4768,
+      "roles": [
+        "stone_dark",
+        "stone_light",
+        "wood_floor",
+        "carpet",
+        "stone",
+        "glass_blue",
+        "glass_amber",
+        "door",
+        "glass_gold",
+        "slate",
+        "glass_red",
+        "copper",
+        "bronze",
+        "concrete",
+        "sign_panel",
+        "pew",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2136,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
