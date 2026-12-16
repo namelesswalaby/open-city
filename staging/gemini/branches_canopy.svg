@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460">
+  <title>The Branches — West 1 Elevator Landing Canopy Panel (2.4 x 1.2 m) + 256 x 128 Proof</title>
+  <defs>
+    <!-- Reusable 2.4 x 1.2 m horizontal wall panel artwork in local 720 x 360 space (exact 2:1).
+         No lettering. Left and right canopy boughs meet the exact same y = 128..162 seam band
+         so adjacent panels tile continuously; lower foreground stays calm for real lobby plants. -->
+    <clipPath id="panel-clip">
+      <rect x="0" y="0" width="720" height="360"/>
+    </clipPath>
+
+    <g id="canopy-art" clip-path="url(#panel-clip)">
+      <!-- Deep green base panel -->
+      <rect x="0" y="0" width="720" height="360" fill="#254a43"/>
+
+      <!-- Subtle architectural canopy silhouette depth layer (darker pine-green shadow clusters) -->
+      <g fill="#1d3c36">
+        <polygon points="0,84 58,52 134,58 172,96 144,132 54,138 0,126"/>
+        <polygon points="154,32 238,14 338,24 388,68 346,118 228,112 162,78"/>
+        <polygon points="366,40 468,18 576,34 622,86 568,136 446,132 374,94"/>
+        <polygon points="586,62 666,46 720,84 720,126 654,142 590,114"/>
+      </g>
+
+      <!-- Warm ivory shafts of daylight breaking diagonally through the canopy -->
+      <g fill="#ffebbd" fill-opacity="0.16">
+        <polygon points="318,0 388,0 242,360 158,360"/>
+        <polygon points="484,0 544,0 412,360 342,360"/>
+        <polygon points="618,0 662,0 546,360 498,360"/>
+      </g>
+
+      <!-- Mid-tone leaf clusters (PS2-scale bold faceted clusters with clear breathing gaps) -->
+      <g fill="#316158">
+        <!-- Left seam cluster (matches right seam height y = 104..168 for seamless panel continuation) -->
+        <polygon points="0,104 42,88 106,96 132,128 96,158 32,164 0,152"/>
+        <!-- Upper-left crown cluster -->
+        <polygon points="72,48 148,26 220,44 242,82 198,112 118,108 68,80"/>
+        <!-- Central canopy crown -->
+        <polygon points="248,20 344,12 426,38 440,86 382,118 296,110 240,68"/>
+        <!-- Right-arching upper bough cluster -->
+        <polygon points="444,44 534,26 618,52 634,98 582,134 494,126 442,88"/>
+        <!-- Right seam cluster (aligns with left seam y = 104..152 for tiling) -->
+        <polygon points="622,94 678,88 720,104 720,152 676,162 620,136"/>
+        <!-- Lower trailing leaf spray left of trunk (high enough to clear floor plants) -->
+        <polygon points="108,166 172,150 206,178 184,208 124,204"/>
+        <!-- Mid-right airy floating leaf cluster (generous open space below for real plants) -->
+        <polygon points="468,144 536,136 576,162 548,188 482,182"/>
+      </g>
+
+      <!-- Single off-centre architectural trunk (around x = 236) dividing into sweeping branches -->
+      <g fill="#bd944c">
+        <!-- Main trunk tapering up from sill at x = 216..260 -->
+        <polygon points="214,360 226,252 224,186 246,184 252,256 264,360"/>
+        <!-- Primary left bough sweeping cleanly to left panel seam (y = 136..152) -->
+        <polygon points="228,214 148,166 64,146 0,138 0,150 62,158 144,180 226,232"/>
+        <!-- Secondary upper-left branch -->
+        <polygon points="174,178 134,116 112,68 122,64 148,110 188,176"/>
+        <!-- Central crown vertical-right leader dividing high -->
+        <polygon points="234,192 268,128 326,68 338,74 282,136 250,198"/>
+        <polygon points="274,126 244,62 254,58 286,120"/>
+        <!-- Sweeping primary right bough reaching across open space to right panel seam (y = 138..150) -->
+        <polygon points="244,198 346,144 456,118 576,126 720,138 720,150 574,138 458,132 352,158 248,216"/>
+        <!-- Upper right offshoot -->
+        <polygon points="434,124 494,76 544,54 550,64 502,86 448,128"/>
+        <!-- Delicate downward twig over breathing room -->
+        <polygon points="478,128 518,164 510,170 468,132"/>
+      </g>
+
+      <!-- Bright warm-ivory slivers & leaf-gap dapples of sunlight breaking cleanly between foliage clusters -->
+      <g fill="#ffebbd">
+        <polygon points="182,74 214,50 226,64 196,84"/>
+        <polygon points="274,56 308,32 322,44 288,68"/>
+        <polygon points="354,68 394,46 404,58 366,82"/>
+        <polygon points="318,98 348,82 356,92 326,108"/>
+        <polygon points="468,66 504,44 514,56 478,78"/>
+        <polygon points="546,84 580,68 588,78 554,94"/>
+        <polygon points="88,118 118,100 126,110 96,128"/>
+        <polygon points="640,112 672,96 680,106 648,122"/>
+        <!-- Crisp sunlit V-leaf highlights echoing the Branches private-entry leaf motif -->
+        <polygon points="396,108 424,92 414,114"/>
+        <polygon points="524,158 552,144 542,164"/>
+        <polygon points="154,174 178,162 170,180"/>
+      </g>
+
+      <!-- Fine brass perimeter frame (1.2 m x 2.4 m panel edge) -->
+      <rect x="3" y="3" width="714" height="354" fill="none" stroke="#bd944c" stroke-width="6"/>
+    </g>
+  </defs>
+
+  <!-- Neutral archival presentation sheet background -->
+  <rect x="0" y="0" width="1120" height="460" fill="#18201e"/>
+
+  <!-- Main 2.4 x 1.2 m wall panel (720 x 360) -->
+  <use href="#canopy-art" x="40" y="50"/>
+
+  <!-- Reduced 256 x 128 pixel proof beside the art (exact scale 256/720 = 0.355556) -->
+  <rect x="812" y="162" width="264" height="136" fill="#0f1514"/>
+  <g transform="translate(816, 166) scale(0.35555556)">
+    <use href="#canopy-art"/>
+  </g>
+</svg>
