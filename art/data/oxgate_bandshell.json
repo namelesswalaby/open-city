@@ -1,14 +1,14 @@
 {
   "model": "oxgate_bandshell",
   "file": "mods/base/models/oxgate_bandshell.glb",
-  "bytes": 152748,
+  "bytes": 159248,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.11,
-  "triangles": 2688,
+  "build_seconds": 0.09,
+  "triangles": 2808,
   "size_m": [
     20.94,
-    16.75,
+    18.28,
     9.81
   ],
   "roles": [
@@ -23,7 +23,7 @@
     "steel",
     "trim_teal"
   ],
-  "notes": "Oxgate Riverside Park: 1930s Art-Deco Concrete Bandshell (`oxgate_bandshell`, 16.5 m wide quarter-dome proscenium rising to 9.33 m, front +Z toward park lawn). Concentric stepped concrete acoustic shell with teal trim, raised 1.08 m oak-and-concrete stage with 6 x 0.18 m steps and steel handrails at BOTH ends, blank front `sign_panel`, and walkable players' green room behind (-Z) with backstage door and rear steps. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Riverside Park: 1930s Art-Deco Concrete Bandshell (`oxgate_bandshell`, 16.5 m wide quarter-dome proscenium rising to 9.36 m, front +Z toward park lawn). Concentric stepped concrete acoustic shell with teal trim, raised 1.08 m oak-and-concrete stage with unobstructed 1.95 m front-wing landings and 6 x 0.18 m side steps + dual steel handrails at BOTH ends (strictly forward of proscenium pylons), blank front `sign_panel`, and fully enclosed walkable players' green room behind (-Z) with backstage door and rear steps with handrails on both sides. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -35,7 +35,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1500,
+      "triangles": 1620,
       "roles": [
         "concrete_base",
         "stage_wood",
