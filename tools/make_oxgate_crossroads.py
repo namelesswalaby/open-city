@@ -211,6 +211,30 @@ TREES = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_p
          "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0]}
 
 
+# A center's double row as models (item 553, point 3; Windows 390). A center has room for the one double row it has,
+# but its 25 painted lines, 12 cm wide across the camera's view, break up from the air: seen from 105 m, nine showed.
+# Gemini's kit_bay_rows (12 bays a side, 32.4 m) and kit_bay_rows_6 laid along the row, a planted island between the
+# two and one at each end, 54 m of bays and islands in the row's 66 m. "a": the twelve to the north; "b": to the south.
+ROW_MODELS = {(7750, "east"): "a"}
+ROW_KITS = {12: "kit_bay_rows", 6: "kit_bay_rows_6"}
+
+
+def row_models(row, side):
+    """A center's modelled double row: its pieces [(bays a side, z of its middle)] and its islands [(name, z of its
+    middle, its length along z)], or None if its lines are painted."""
+    how = ROW_MODELS.get((row, side))
+    if how is None:
+        return None
+    _, (dx, z0, z1) = center(row, side)
+    t = 1 if how == "a" else -1
+    twelve, six, mid = 12 * STALL_W, 6 * STALL_W, 2 * STALL_W
+    a = -(twelve + mid + six) / 2                           # the twelve's far end
+    end = (z1 - z0 - (twelve + mid + six)) / 2              # each end island's length
+    pieces = [(12, t * (a + twelve / 2)), (6, t * (a + twelve + mid + six / 2))]
+    islands = sorted([("IslandNorth", z0 + end / 2, end), ("IslandMiddle", t * (a + twelve + mid / 2), mid), ("IslandSouth", z1 - end / 2, end)], key=lambda q: q[1])
+    return pieces, islands
+
+
 def green(row, side):
     """A center's grass, in its own metres: [(name, x, z, across x, along z)], and its trees as scatter entries."""
     c = center(row, side)
@@ -220,6 +244,8 @@ def green(row, side):
     x0, x1 = HWY_EDGE - SETBACK_OUT, LOT
     out = [("Verge", m * (x0 + x1) / 2, 0.0, x1 - x0, 2 * (LOT - DRIVEWAY)),
            ("IslandNorth", dx, z0 + STALL_W / 2, DOUBLE, STALL_W), ("IslandSouth", dx, z0 + (n - 0.5) * STALL_W, DOUBLE, STALL_W)]
+    if row_models(row, side):
+        out = out[:1] + [(nm, dx, z, DOUBLE, d) for nm, z, d in row_models(row, side)[1]]
     px, pz = pylon_at(row, side)
     vx = sorted((m * (x0 + 2.5), m * (x1 - 3.0)))
     trees = [dict(TREES, kind="tree", count=3, area=[round(vx[0], 2), -(LOT - DRIVEWAY - 2.0), round(vx[1], 2), LOT - DRIVEWAY - 2.0], gap=9.0,
@@ -239,6 +265,9 @@ def bays(row, side):
         lines = [(dx, z0 + i * STALL_W) for i in range(n + 1)]
         rnd = random.Random(row * 2 + (0 if side == "west" else 1))
         stalls = [(dx + sgn_ * STALL / 2, z0 + (i + 0.5) * STALL_W) for sgn_ in (-1, 1) for i in range(1, n - 1)]   # (the end pairs are islands)
+        if row_models(row, side):                           # (the lines are the models': none painted)
+            lines = []
+            stalls = [(dx + sgn_ * STALL / 2, zc + (i + 0.5 - c / 2) * STALL_W) for sgn_ in (-1, 1) for c, zc in row_models(row, side)[0] for i in range(c)]
         cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < 0.35]
         rnd.shuffle(cars)
         return lines, cars[:CARS_MOST]
@@ -273,7 +302,8 @@ def write_center(row, side):
     builds, _ = center(row, side)
     lines, cars = bays(row, side)
     dress = DRESS.get((row, side), {})
-    models = sorted(set(b[1][0] for b in builds) | {pylon_model(row, side)} | {d[0] for d in dress.values()})
+    rowm = row_models(row, side)
+    models = sorted(set(b[1][0] for b in builds) | {pylon_model(row, side)} | {d[0] for d in dress.values()} | ({ROW_KITS[c] for c, _ in rowm[0]} if rowm else set()))
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
@@ -305,10 +335,13 @@ def write_center(row, side):
     for i, (bx, bz) in enumerate(lines):
         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
                 'script = ExtResource("paint")', 'size = Vector2(%s, 0.12)' % DOUBLE, 'color = %s' % LINE, '']
+    for i, (c, zc) in enumerate(rowm[0] if rowm else []):    # (the kit's length along x, turned along the row; pad false: paint, not a building)
+        out += ['[node name="Row%d" parent="Bays" instance=ExtResource("%s")]' % (i + 1, ROW_KITS[c]),
+                'transform = ' + FACE_E % (round(center(row, side)[1][0], 2), round(zc, 2)), 'metadata/pad = false', '']
     out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for i, (cx, cz, kind, colour) in enumerate(cars):
         out += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (i + 1),
-                'transform = ' + (FACE_E if cx > lines[0][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
+                'transform = ' + (FACE_E if cx > center(row, side)[1][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
@@ -362,10 +395,19 @@ def check_center(row, side):
     least = min((edge - r[3]) if side == "west" else (r[1] - edge) for r in outs) if outs else 0.0
     signed, why = sign_ok(row, side, rects)
     ok = not inside and not hit and not blocked and painted <= 40 and not near and signed and not on_grass
+    rowm = row_models(row, side)
+    if rowm:                                                # a modelled row: its pieces in the row's ground, end to end with its islands, none on another
+        spans = sorted([(zc - c * STALL_W / 2, zc + c * STALL_W / 2, ROW_KITS[c]) for c, zc in rowm[0]] + [(z - d / 2, z + d / 2, nm) for nm, z, d in rowm[1]])
+        gaps = [(a[2], b[2], round(b[0] - a[1], 2)) for a, b in zip(spans, spans[1:]) if abs(b[0] - a[1]) > 0.01]
+        fits = abs(spans[0][0] - z0) < 0.01 and abs(spans[-1][1] - z1) < 0.01
+        ok = ok and not gaps and fits and not lines
+        print("  %s: the double row as models: %s; from end to end of the row's ground: %s; a gap or an overlap: %s; painted lines %d"
+              % (block_name(row, side), ", ".join(q[2] for q in spans), fits, gaps or "none", len(lines)))
     if on_grass:
         print("  %s: ON ITS GRASS: %s" % (block_name(row, side), on_grass))
     print("  %s: %s, %d buildings (%d shops), %d stalls, %d cars; outside the lot or over the highway %s, overlapping %s, in the parking %s; outparcels %.1f m back from the highway's planned edge at least%s; %d of 40 painted rectangles"
-          % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds), 2 * (len(lines) - 1), len(cars),
+          % (block_name(row, side), CENTERS[(row, side)]["title"], len(rects), sum(b[5] for b in builds),
+             2 * sum(c for c, _ in row_models(row, side)[0]) if row_models(row, side) else 2 * (len(lines) - 1), len(cars),
              inside or "none", hit or "none", blocked or "none", least, (" (TOO NEAR: %s)" % near) if near else "", painted))
     print("  %s: %s" % (block_name(row, side), why))
     return ok

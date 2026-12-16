@@ -70961,6 +70961,39 @@ walaby, asked whether the medical offices and the clinic were next after Main St
 - A car turning in from the street, a walker from a car to a door: neither watched. Rain, night, frame time, a guest, in a window by walaby.
 - **Left with one painted row**: the strip's sixteen centers (`tools/make_oxgate_crossroads.py`, another generator).
 
+## Windows 390 (2026-12-16 10:48): the strip's centers have no room for more rows; one center's lines as models, because paint breaks up from the air (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether to start on the strip's centers: "Yes, the strip". I asked on a wrong premise, and say so here.
+
+**What I found first**
+
+- **A center has no room for a second row.** All sixteen are laid the same way: the shops' walk, an aisle of 6.5 m, the double row (10.8 m), an aisle of 6.5 m, the outparcels' lot sides. That 23.8 m is built to the centimetre (`_from_table`, `tools/make_oxgate_crossroads.py`). "One painted row each" was true and was all there could be.
+- **What is wrong with them is how the paint draws from the air.** From 105 m, Elm Street Center's 25 painted lines showed nine, in three clumps (`pictures/windows390/elm_street_center_before.png`). Nothing was skipped: the center paints 29 rectangles of its 40 and the game warned of none. A line is 12 cm wide across the camera's view, and the ground's paint drops what falls between pixels. The modelled rows beside it, at the hospital, drew whole in the same picture.
+
+**What changed: one center, as a trial**
+
+- **Elm Street Center's double row is Gemini's models** (`kit_bay_rows` and `kit_bay_rows_6`, turned along the row): twelve bays a side, a planted island, six bays a side, and an island at each end, 54 m of bays in the row's 66 m.
+- **From the same place it now draws whole** (`elm_street_center_after.png`): the spine and every bay line, the three islands and their trees.
+- **Fewer bays, more green**: 36 where there were 44, three islands with a tree each where there were two. The kit has twelves and sixes, and the row's 22 bays a side do not divide by them.
+- **How**: `ROW_MODELS = {(7750, "east"): "a"}`; "b" puts the twelve to the south, so that two centers side by side need not match. The other fifteen centers are a line each from here.
+- `mods/base/blocks/oxgate_strip_3e.tscn`. The other seventeen pads' scenes are byte for byte what they were. Gully's dress, on this center's cafe, is untouched and its check passes. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`: `oxgate_strip_3e: the double row as models: IslandNorth, kit_bay_rows, IslandMiddle, kit_bay_rows_6, IslandSouth; from end to end of the row's ground: True; a gap or an overlap: none; painted lines 0`; 5 of 40 painted rectangles (29 before).
+- **It can fail**: each end island a metre too long: `a gap or an overlap: [('IslandNorth', 'kit_bay_rows', -1.0), ('kit_bay_rows_6', 'IslandSouth', -1.0)]`, `OXGATE_STRIP: FAIL`; restored, `PASS`, the scenes the same. Regenerated twice the same.
+- `PLAN_CROSSROADS: PASS`, `OXGATE_EDGE: PASS (26 squares)`, `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`: this center is inside its box.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows390/`), looked at: the center from 105 m before and after, the same camera; the row from 14 m, cars in its bays, a tree on each island.
+
+**Not verified**
+
+- **Why the paint drops lines** is my reading of one picture, not a measurement: no line was skipped by the limit, and the lines that showed came in clumps, as sampling does. The ground's shader is the Mac's and was not read.
+- The other fifteen centers still break up from the air, and so do the two car lots' rows. Main Street's, the hospital's, the mall's, the medical offices' and the clinic's are models already.
+- From other heights and angles; rain, night; frame time; a guest; in a window by walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
