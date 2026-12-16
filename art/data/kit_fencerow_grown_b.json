@@ -1,0 +1,49 @@
+{
+  "model": "kit_fencerow_grown_b",
+  "file": "mods/base/models/kit_fencerow_grown_b.glb",
+  "bytes": 38956,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.07,
+  "triangles": 512,
+  "size_m": [
+    20.15,
+    4.308,
+    9.116
+  ],
+  "roles": [
+    "bark",
+    "brush_olive",
+    "fence_wire",
+    "leaf_bright",
+    "leaf_dark",
+    "leaf_mid",
+    "wood_post",
+    "wood_weathered"
+  ],
+  "notes": "Rural Edge Street Thing: Overgrown 20 m Midwest Farm Fencerow \u2014 Variant B (`kit_fencerow_grown_b`, 20 m along X, max height 8.9 m, lateral spread <= 2.4 m). Companion to `kit_fencerow_grown_a` with leaning post at -2 m, shifted brush gaps, and three small faceted trees (4.45\u20138.9 m) so continuous runs do not repeat. One seen part only, no collision part, under 700 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_fencerow_grown_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 512,
+      "roles": [
+        "wood_post",
+        "wood_weathered",
+        "fence_wire",
+        "leaf_dark",
+        "brush_olive",
+        "leaf_mid",
+        "bark",
+        "leaf_bright"
+      ]
+    }
+  ]
+}
