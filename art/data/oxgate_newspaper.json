@@ -1,0 +1,76 @@
+{
+  "model": "oxgate_newspaper",
+  "file": "mods/base/models/oxgate_newspaper.glb",
+  "bytes": 90980,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.16,
+  "triangles": 1520,
+  "size_m": [
+    40.56,
+    78.15,
+    13.9
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "paper_roll",
+    "plaster",
+    "press_green",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "wood"
+  ],
+  "notes": "Oxgate Downtown: Newspaper Office & Press Hall (`oxgate_newspaper`, fits exact 40.0 x 78.0 m lot in `tools/plan_oxgate_downtown.py` item 23 label `paper`, +Z Cherry St front). Two-storey brick front office (9.6 m) with blank masthead `sign_panel`, walkable front lobby, and a huge 14 m ground-floor viewing window looking straight at the rotary web-press towers and giant newsprint rolls inside the taller plain press hall (11.4 m) behind; roll-up van loading doors on West and North walls. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_newspaper",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1148,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick",
+        "glass",
+        "limestone",
+        "steel_dark",
+        "door",
+        "wood",
+        "roof",
+        "sign_panel",
+        "brick_dark",
+        "steel",
+        "press_green",
+        "paper_roll"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 372,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
