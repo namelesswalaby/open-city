@@ -1,0 +1,51 @@
+{
+  "model": "kit_backyard_b",
+  "file": "mods/base/models/kit_backyard_b.glb",
+  "bytes": 27352,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 394,
+  "size_m": [
+    7.58,
+    5.54,
+    1.551
+  ],
+  "roles": [
+    "chair_white",
+    "parcel_box",
+    "parcel_led",
+    "pool_rim",
+    "pool_steel",
+    "pool_water",
+    "steel_galv",
+    "wood_deck",
+    "wood_post"
+  ],
+  "notes": "Backyard Street Thing: Above-Ground Pool & Deck (`kit_backyard_b`, 9.0 x 6.0 m, house side -Z, alley +Z, zero on ground at middle, no grass). Round 4.60 m x 1.20 m above-ground pool with pale blue water, A-frame ladder & filter pump; small cedar deck with two chairs on house side; 2030 smart parcel box on back step. One seen part only, no collider, <= 600 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_backyard_b",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 394,
+      "roles": [
+        "pool_steel",
+        "pool_rim",
+        "pool_water",
+        "steel_galv",
+        "parcel_box",
+        "wood_deck",
+        "wood_post",
+        "chair_white",
+        "parcel_led"
+      ]
+    }
+  ]
+}
