@@ -1,0 +1,53 @@
+{
+  "model": "kit_backyard_c",
+  "file": "mods/base/models/kit_backyard_c.glb",
+  "bytes": 24736,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 324,
+  "size_m": [
+    8.2,
+    5.25,
+    2.354
+  ],
+  "roles": [
+    "plastic_blue",
+    "plastic_red",
+    "plastic_yellow",
+    "robot_dock",
+    "robot_mower",
+    "rubber_black",
+    "sand_pale",
+    "steel_galv",
+    "swing_steel",
+    "wood_sandbox"
+  ],
+  "notes": "Backyard Street Thing: Swing Set, Slide & Sandbox (`kit_backyard_c`, 9.0 x 6.0 m, house side -Z, alley +Z, zero on ground at middle, no grass). Steel A-frame swing set with two swings, faded yellow plastic slide, timber sandbox with scattered toys, and a 2030 autonomous lawn robot charging dock with docked mower. One seen part only, no collider, <= 600 tris.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_backyard_c",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 324,
+      "roles": [
+        "swing_steel",
+        "steel_galv",
+        "rubber_black",
+        "plastic_yellow",
+        "plastic_blue",
+        "wood_sandbox",
+        "sand_pale",
+        "plastic_red",
+        "robot_dock",
+        "robot_mower"
+      ]
+    }
+  ]
+}
