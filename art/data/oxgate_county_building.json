@@ -1,14 +1,14 @@
 {
   "model": "oxgate_county_building",
   "file": "mods/base/models/oxgate_county_building.glb",
-  "bytes": 168140,
+  "bytes": 168192,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.13,
   "triangles": 2904,
   "size_m": [
     76.32,
-    37.83,
+    34.76,
     15.9
   ],
   "roles": [
