@@ -1,10 +1,10 @@
 {
   "model": "oxgate_beepis_warehouse",
   "file": "mods/base/models/oxgate_beepis_warehouse.glb",
-  "bytes": 191548,
+  "bytes": 191552,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.14,
+  "build_seconds": 0.09,
   "triangles": 3360,
   "size_m": [
     123.38,
