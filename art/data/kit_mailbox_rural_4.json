@@ -1,0 +1,59 @@
+{
+  "model": "kit_mailbox_rural_4",
+  "file": "mods/base/models/kit_mailbox_rural_4.glb",
+  "bytes": 17204,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.07,
+  "triangles": 228,
+  "size_m": [
+    2.2,
+    0.56,
+    1.67
+  ],
+  "roles": [
+    "flag_red",
+    "mailbox_black",
+    "mailbox_blue",
+    "mailbox_galv",
+    "mailbox_green",
+    "wood_post"
+  ],
+  "notes": "Rural Edge / Trailer Court Kit: Four Rural Mailboxes on One Rail (`kit_mailbox_rural_4`, 2.20 x 0.56 x 1.42 m, zero on ground at centre, doors facing +Z, <= 400 tris). Two timber posts (-0.25..+1.06 m) and a 2.15 m plank rail holding four varied rural mailboxes (galvanized, black, forest green, slate blue) with red signal flags (one raised). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_mailbox_rural_4",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "wood_post",
+        "mailbox_galv",
+        "flag_red",
+        "mailbox_black",
+        "mailbox_green",
+        "mailbox_blue"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "wood_post"
+      ]
+    }
+  ]
+}
