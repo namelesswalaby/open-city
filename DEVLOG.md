@@ -70830,6 +70830,38 @@ Seen in Windows 384's pictures: the fields north of Oxgate were parted by dry-st
 
 **Next.** Review the signs at walking height in West 1 before repeating them.
 
+## Windows 386 (2026-12-16 09:06): the mall's car parks hold every row they have room for (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+Point 3 (green lots) was done "but for more rows of bays": a square may hold 40 painted rectangles and a bay line is one, so each of the mall's three car parks had a single double row in the middle of 89 m of bare asphalt. walaby, back from testing The Branches: "go ahead".
+
+**What changed**
+
+- **The mall's bay lines are Gemini's models, not paint**: `kit_bay_rows` (a double row of 12 bays, 32.4 m) and `kit_bay_rows_6` (half of it), laid end to end. 70 models in 11 rows, 1,500 bays where there were about 470: four rows in each car park on Court Street's side, three on Maple Street's.
+- **A planted island after every twelve bays**, two bays wide, a tree on each, as before: 55 where there were 21. Every other row starts with a six, so the islands of one row do not stand in line with the next row's.
+- **An aisle everywhere a car needs one**: 7.3 m between two rows, 10 m or more along a car park's long sides, 7.3 m round each row's ends. My first layout put a row 1.5 m from the grass, its north bays with no way in; the check below is what that mistake became.
+- **How**: `tools/make_oxgate_hospital.py`, `"bay_model": True` in a superblock's `"green"`, and each car park's rows by their middle line (`MALL_ROWS_N`, `MALL_ROWS_S`). A model stands in the square that holds its middle, with `pad` false, so it is paint on the ground and no building.
+- **Only the mall.** The hospital, Main Street and the strip's sixteen centers keep their one painted row each: the next, one at a time.
+- The sixteen `mods/base/blocks/oxgate_mall_*.tscn`. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`, with the new line: `Oxgate Mall: bay rows: 70 models in 11 rows (1500 bays), outside a car park none, on an island none, on each other none, an aisle under 7.3 m none`; asphalt 41% of the block (at most 55%); the most painted rectangles in a square 14 of 40.
+- **It can fail**: the first row put back 12 m north: `an aisle under 7.3 m [('kit_bay_rows', -6331, 8076), ...]`, `OXGATE_HOSPITAL: FAIL`; restored, `PASS`.
+- Regenerated twice, the sixteen scenes the same; the other superblocks' scenes unchanged by this.
+- `PLAN_CROSSROADS: PASS`, `OXGATE_EDGE: PASS (26 squares)`, `OXGATE_STRIP: PASS (18 of 18 pads)`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows386/`), looked at: the mall from above, rows across all three car parks; the north car park from 60 m; a row at eye level, the lines lying on the asphalt with cars inside them. No line sinks into the ground or flickers in these.
+
+**Not verified**
+
+- **The lines are flat sheets 1.5 cm above the ground at their middle**, and paint followed the land. The ground here is level enough in the pictures taken; a row was not looked at along its whole 32 m from close by, nor in rain or at night.
+- At least one island in the picture from 60 m shows no tree. Not looked into.
+- **The cars are no more than before**: six a square (the limit of Windows 370), so 1,500 bays hold under a hundred cars. A mall this empty may be right for 2030; it is not a choice anyone made.
+- Frame time with 70 more pieces; a guest; driving the aisles; in a window by walaby.
+- `check_section.py oxgate` does not reach the mall (its box stops at row 78: the Mac's, in item 553).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 

@@ -27,6 +27,11 @@ import plan_oxgate_crossroads as C                          # noqa: E402  (the d
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 CELL = 100.0
+# The mall's rows of bays, by their middle line (z): a double row is 10.8 m across and the aisle between two is 7.3 m,
+# so a row every 18.1 m. Four north of the mall where one was painted, three south where one was, each car park with an
+# aisle of 10 m or more along both its long sides (a double row's outer bays are driven into from there).
+MALL_ROWS_N = (8094.0, 8112.1, 8130.2, 8148.3)
+MALL_ROWS_S = (8344.8, 8362.9, 8381.0)
 # The superblocks: their squares, their title, their buildings (a name, the drawing's label and which of its rectangles,
 # Gemini's model, its height for the far view), their car parks (the drawing's label and the z of each double row of
 # bays: one row a square at most, to keep under the game's 40 painted rectangles) and whether they have the drive and
@@ -63,13 +68,15 @@ SUPER = {
                   "lots": [("dragpark", (7968.1,), 2)], "drive": False, "green": {"back": 8008.0}},
     "mall": {"cols": (-63, -62, -61, -60), "rows": (81, 82, 83, 84), "title": "Oxgate Mall",
              "builds": [("WaterTower", "tower", 0, "kit_water_tower", 29.4), ("Mall", "mall", 0, "oxgate_mall", 17.0)],
-             "lots": [("mallpark", (8100.0,), 0), ("mallpark", (8100.0,), 1), ("mallpark", (8385.0,), 2),
+             "lots": [("mallpark", MALL_ROWS_N, 0), ("mallpark", MALL_ROWS_N, 1), ("mallpark", MALL_ROWS_S, 2),
                       ("mallpark", (), 3), ("mallpark", (), 4), ("mallpark", (), 5)],
              "drive": False, "paint": "mall",
              # (green: the two car parks on Court Street begin 14 m back from it and Maple Street's stops 39 m short,
              # the water tower on the grass there; the strips beside the ring road, west to the highway and east to
              # Seventeenth, had no bays and are lawn; trees wherever a square's ground is not painted)
-             "green": {"trim": {0: (0, 14, 0, 0), 1: (0, 14, 0, 0), 2: (0, 0, 0, -39)}, "grass": (3, 4, 5), "trees": 14}},
+             # (bay_model: the bay lines are Gemini's models laid end to end, not paint, so a car park holds every
+             # row it has room for: Windows 386)
+             "green": {"trim": {0: (0, 14, 0, 0), 1: (0, 14, 0, 0), 2: (0, 0, 0, -39)}, "grass": (3, 4, 5), "trees": 14, "bay_model": True}},
 }
 # The mall (drawing 6, item 10; walaby, 2026-12-15: "Yes, the mall"; asked how to get its building, "Site now, Gemini
 # models it"): its ring road, its two drives in (from the highway's signal along Mall Drive, z 8250, and from Court
@@ -169,6 +176,52 @@ def apron():
     return ex0 + 10.0, C.ER_DOOR[1], ex1 - 10.0, ez0
 
 
+# A row of bays as models (item 553, point 3; Windows 386): a square may hold 40 painted rectangles and a bay line is
+# one, so a painted car park had one row. Gemini's kit_bay_rows is a double row of 12 bays as one flat model (32.4 m),
+# kit_bay_rows_6 half of it; between two models a planted island two bays wide, as before.
+BAY_MODELS = {12: "kit_bay_rows", 6: "kit_bay_rows_6"}
+AISLE = 7.3
+
+
+def row_plan(n, lead):
+    """A modelled row with room for n bays: [(first bay, bays)] of bays and [first bay] of islands (each two bays).
+    Twelve bays then an island, as far as it goes, a six at the end; `lead` starts with the six, so that the islands
+    of the next row do not stand in line with this one's."""
+    segs, isl, i = [], [], 0
+    if lead and n >= 8 + 12:
+        segs.append((0, 6)); isl.append(6); i = 8
+    while n - i >= 12:
+        segs.append((i, 12)); i += 12
+        if n - i < 8:
+            break
+        isl.append(i); i += 2
+    if n - i >= 6:
+        segs.append((i, 6)); i += 6
+    elif isl and isl[-1] == i - 2:
+        isl.pop(); i -= 2                                   # (no island at the row's very end with nothing after it)
+    return segs, isl, i
+
+
+def rows_of(sb):
+    """A bay_model superblock's rows: [(x of bay 0's west line, z, [(first bay, bays)], [island's first bay])]."""
+    S = SUPER[sb]
+    G = S.get("green", {})
+    out = []
+    for lot in S["lots"]:
+        if len(lot) > 2 and lot[2] in G.get("grass", ()):
+            continue
+        r = lot_rect(lot, G.get("back"), G.get("trim"))
+        for k, zc in enumerate(lot[1] if lot[1] is not None else ((r[1] + r[3]) / 2,)):
+            segs, isl, used = row_plan(int((r[2] - r[0] - 2 * AISLE) // STALL_W), k % 2 == 1)   # (an aisle round each end)
+            out.append((round((r[0] + r[2]) / 2 - used * STALL_W / 2, 2), zc, segs, isl))
+    return out
+
+
+def bay_models(sb):
+    """The models of a bay_model superblock's rows: [(model, x, z)], each at its middle."""
+    return [(BAY_MODELS[c], round(x0 + (i + c / 2) * STALL_W, 2), zc) for x0, zc, segs, isl in rows_of(sb) for i, c in segs]
+
+
 def plan(sb):
     """Everything in the superblock, in world metres: buildings [(name, (model, height), x, z, rect)], paint [(name,
     rect, colour)], bay lines [(x, z, length along z)] and cars [(x, z, kind, colour)]."""
@@ -198,6 +251,8 @@ def plan(sb):
         # (each its own name: two nodes of one name side by side in a scene leave the second orphaned, and it leaked at
         # exit, "1 resources still in use", where the mall's car parks met in a square: Windows 369)
         paint.append((lab.title() + "Lot" + (str(lot[2] + 1) if len(lot) > 2 else ""), r, ASPHALT))
+        if G.get("bay_model"):
+            continue                                        # (its rows are below, from rows_of)
         for zc in (rows if rows is not None else ((r[1] + r[3]) / 2,)):   # double rows of bays across it ((): none)
             n = int((r[2] - r[0] - 2.0) // STALL_W)
             x0 = (r[0] + r[2]) / 2 - n * STALL_W / 2
@@ -207,6 +262,13 @@ def plan(sb):
                 for s in (-1, 1):
                     if rnd.random() < (0.8 if S.get("stock") else 0.45) and not in_island(x0 + (i + 0.5) * STALL_W, zc):
                         cars.append((x0 + (i + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
+    for x0, zc, segs, isl in rows_of(sb) if G.get("bay_model") else ():
+        for i, c in segs:                                   # (the lines are the model's: listed for the checks, not painted)
+            lines += [(x0 + (i + q) * STALL_W, zc, 2 * STALL) for q in range(c + 1)]
+            for q in range(c):
+                for s in (-1, 1):
+                    if rnd.random() < 0.45:
+                        cars.append((x0 + (i + q + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
     paint += [("Island%d" % (n + 1), a, GRASS) for n, a in enumerate(islands)]
     return builds, paint, lines, cars
 
@@ -230,6 +292,10 @@ def greens(sb):
         return [], None
     out = []
     back = S["green"].get("back")
+    if S["green"].get("bay_model"):
+        out = [(round(x0 + i * STALL_W, 2), zc - STALL, round(x0 + (i + 2) * STALL_W, 2), zc + STALL)
+               for x0, zc, segs, isl in rows_of(sb) for i in isl]
+        return out, back
     for lot in S["lots"]:
         if len(lot) > 2 and lot[2] in S["green"].get("grass", ()):
             continue
@@ -278,7 +344,9 @@ def write_square(sb, i, j, builds, paint, lines, cars):
     mx, mz = i * CELL, j * CELL
     mine = lambda x, z: square_of(x, z) == (i, j)
     here_b = [b for b in builds if mine(b[2], b[3])]
-    here_l = [l for l in lines if mine(l[0], l[1])]
+    modelled = SUPER[sb].get("green", {}).get("bay_model")
+    here_l = [] if modelled else [l for l in lines if mine(l[0], l[1])]
+    here_m = [m_ for m_ in bay_models(sb) if mine(m_[1], m_[2])] if modelled else []
     # (at most CARS_MOST parked a square, STOCK_MOST on a dealer's lot: each parked car runs its own script every physics
     # step, and the packed lots put 343 in reach at the crossroads, 11 fps; walaby's lag report, Windows 370)
     here_c = [c for c in cars if mine(c[0], c[1])]
@@ -288,7 +356,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
-    out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b))]
+    out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b) | set(m_[0] for m_ in here_m))]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
@@ -323,6 +391,12 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
                 'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
+    if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
+        out += ['[node name="Bays" type="Node3D" parent="."]', '']
+    for n, (model, x, z) in enumerate(here_m):
+        out += ['[node name="Row%d" parent="Bays" instance=ExtResource("%s")]' % (n + 1, model),
+                'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round(x - mx, 2), round(z - mz, 2)),
+                'metadata/pad = false', '']
     if here_c:
         out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for n, (x, z, kind, colour) in enumerate(here_c):
@@ -380,6 +454,25 @@ def check():
                 and (len(islands) >= 2 * len(S["cols"]) or not S["green"].get("islands", True))
             print("  %s: green: asphalt %.0f%% of the block (at most %.0f%%), %d planted islands, cars on one: %s"
                   % (S["title"], share * 100, (STOCK_ASPHALT_MOST if S.get("stock") else ASPHALT_MOST) * 100, len(islands), on_island or "none"))
+        if S.get("green", {}).get("bay_model"):             # rows as models: in their car park, off the islands, an aisle between
+            islands, back = greens(sb)
+            lots = [lot_rect(lot, back, S["green"].get("trim")) for lot in S["lots"] if lot[2] not in S["green"].get("grass", ())]
+            mods = [(m_, (x - c * STALL_W / 2, z - STALL, x + c * STALL_W / 2, z + STALL))
+                    for m_, x, z in bay_models(sb) for c in [k for k, v in BAY_MODELS.items() if v == m_]]
+            out_lot = [(m_, round(r[0]), round(r[1])) for m_, r in mods
+                       if not any(a[0] <= r[0] + 0.01 and a[1] <= r[1] + 0.01 and r[2] - 0.01 <= a[2] and r[3] - 0.01 <= a[3] for a in lots)]
+            on_isl = [(m_, round(r[0]), round(r[1])) for m_, r in mods for a in islands if hit(r, a)]
+            on_each = [(round(a[1][0]), round(a[1][1])) for x, a in enumerate(mods) for b in mods[x + 1:] if hit(a[1], b[1])]
+            zs = sorted({(lot[2], z) for lot in S["lots"] if lot[2] not in S["green"].get("grass", ()) for z in lot[1]})
+            tight = [(a[1], b[1]) for a, b in zip(zs, zs[1:]) if a[0] == b[0] and b[1] - a[1] < 2 * STALL + AISLE - 0.01]
+            # (and round the rows: every bay is driven into from an aisle, the outer rows' from the car park's edge)
+            tight += [(m_, round(r[0]), round(r[1])) for m_, r in mods for a in lots
+                      if a[0] <= r[0] and r[2] <= a[2] and a[1] <= r[1] and r[3] <= a[3]
+                      and min(r[0] - a[0], a[2] - r[2], r[1] - a[1], a[3] - r[3]) < AISLE - 0.01]
+            good = good and not out_lot and not on_isl and not on_each and not tight and len(mods) > 0
+            print("  %s: bay rows: %d models in %d rows (%d bays), outside a car park %s, on an island %s, on each other %s, an aisle under %.1f m %s"
+                  % (S["title"], len(mods), len(rows_of(sb)), sum(2 * c for _, _, segs, _ in rows_of(sb) for _, c in segs),
+                     out_lot or "none", on_isl or "none", on_each or "none", AISLE, tight or "none"))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
         good = good and not heavy
