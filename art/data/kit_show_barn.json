@@ -1,0 +1,67 @@
+{
+  "model": "kit_show_barn",
+  "file": "mods/base/models/kit_show_barn.glb",
+  "bytes": 160656,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.14,
+  "triangles": 2832,
+  "size_m": [
+    21.2,
+    61.2,
+    9.34
+  ],
+  "roles": [
+    "concrete",
+    "concrete_wet",
+    "drain",
+    "gate_red",
+    "roof",
+    "roof_trim",
+    "sign_panel",
+    "steel",
+    "steel_galv",
+    "wood_bed"
+  ],
+  "notes": "Oxgate County Fairgrounds: Open-Sided Steel Show Barn (`kit_show_barn`, exact 20.0 x 60.0 m, +Z front, ridge 8.3 m). Galvanized portal-frame gable steel roof with raised ridge vent and blank South `sign_panel`, wide 6.0 m walkable concrete central show aisle flanked by 20 red-and-galvanized steel livestock pens (10 per side), and a North (-Z) livestock wash rack with concrete splash wall, floor drain, steel tie stalls, and overhead water pipe header. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_show_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2472,
+      "roles": [
+        "concrete",
+        "concrete_wet",
+        "drain",
+        "steel",
+        "roof",
+        "roof_trim",
+        "sign_panel",
+        "wood_bed",
+        "gate_red",
+        "steel_galv"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "roof"
+      ]
+    }
+  ]
+}
