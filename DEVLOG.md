@@ -70749,7 +70749,13 @@ Item 555 (walaby, 2026-12-15: "we just had to place a restaurant in oxford for a
 - The dress is 9,628 triangles, most of them lettering (the cafe is 1,524). One instance; not measured as a cost.
 - The gull is a likeness of the film's, built from the kit's turned shapes: plainer than the film's.
 
+## Main chat (2026-12-15 21:56) — Downtime’s Discord privacy policy
+
+Published the [privacy policy](docs/discord/downtime-privacy.md) for the Open City help bot. Checked the text against the approved copy and verified the bot’s permissions for #ask-the-bot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-15 · walaby approved the Downtime privacy policy and requested activation for replies in #ask-the-bot.
 - 2026-12-15 · Item 555. On making Gully’s Burgers & Fries at Elm Street Center in Oxgate permanent, walaby said “yeah it needs to be a permanent location.”
 
 - 2026-12-15, walaby on the next Gemini assignment, “can we get gemini some new instructions” and “go ahead and push it buddy so gemini can pull and carry on”
