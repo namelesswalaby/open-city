@@ -1,0 +1,53 @@
+{
+  "model": "kit_field_gate",
+  "file": "mods/base/models/kit_field_gate.glb",
+  "bytes": 14632,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.13,
+  "triangles": 216,
+  "size_m": [
+    4.4,
+    0.18,
+    1.71
+  ],
+  "roles": [
+    "gate_steel",
+    "steel_galv",
+    "wood_post"
+  ],
+  "notes": "Rural Edge Kit: 4 m Tubular Steel Field Gate (`kit_field_gate`, 4.00 m clear span, 4.40 m overall across timber gateposts, 1.44 m post height, zero on ground at middle). Two stout treated timber gateposts (footings to -0.25 m) holding a classic Midwest red 5-bar welded tubular steel farm gate with diagonal brace, hinges, and latch. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_field_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "wood_post",
+        "gate_steel",
+        "steel_galv"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "gate_steel"
+      ]
+    }
+  ]
+}
