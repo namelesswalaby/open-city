@@ -6,8 +6,8 @@ side knee-walls 3.2 m, arched barrel-vault roof peaking at 11.4 m):
 - Big open double sliding doors at BOTH North (-Z) and South (+Z) ends (5.6 x 4.4 m clear!),
 - Blank county-fair `sign_panel` prominently mounted over the front (+Z) entrance,
 - Walkable concrete exhibition floor straight through from end to end, furnished with rows of
-  4-H / flea-market exhibit tables draped in cream, blue, and red fair cloths, leaving wide
-  walkable aisles everywhere!
+  the youth livestock club / flea-market exhibit tables draped in cream, blue, and red fair cloths,
+  leaving wide walkable aisles everywhere!
 
 Run with:  python3 art/build.py oxgate_exhibit_hall
 Writes mods/base/models/oxgate_exhibit_hall.glb and art/data/oxgate_exhibit_hall.json.
@@ -143,7 +143,7 @@ def build():
     b.box((0.0, 6.20, S + 0.20), (14.4, 2.00, 0.18), m["trim_blue"])
     b.box((0.0, 6.20, S + 0.30), (13.4, 1.60, 0.06), m["sign_panel"])
 
-    # --- 5. Walkable Interior: Rows of Draped 4-H & Flea-Market Exhibit Tables! ---
+    # --- 5. Walkable Interior: Rows of Draped Youth Livestock Club & Flea-Market Exhibit Tables! ---
     # 3 longitudinal aisles clear: center aisle x = -2.2..+2.2 (4.4 m clear straight between doors!),
     # plus side aisles at x = ±11.2! Tables arranged in 4 neat longitudinal rows (x = -9.0, -4.6, +4.6, +9.0)!
     cloths = (m["table_cream"], m["table_blue"], m["table_red"])
@@ -160,7 +160,7 @@ def build():
         "30.0 x 50.0 m, +Z front, arch crown 11.4 m). Corrugated Quonset barrel-vault steel shell "
         "with external rib bands & 5 ridge turbine vents, wide open double doors (5.6 x 4.4 m) at "
         "BOTH ends, prominent blank `sign_panel` over front (+Z) door, and walkable exhibition floor "
-        "inside lined with 24 draped 4-H / flea-market tables. Solid collider: `solid-colonly`."
+        "inside lined with 24 draped youth livestock club / flea-market tables. Solid collider: `solid-colonly`."
     )
     record = oc.export("oxgate_exhibit_hall", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

@@ -4,7 +4,7 @@
   "bytes": 158916,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.09,
+  "build_seconds": 0.13,
   "triangles": 2816,
   "size_m": [
     30.661,
@@ -26,7 +26,7 @@
     "trim_blue",
     "wall_base"
   ],
-  "notes": "Oxgate County Fairgrounds: 1950s Arched Steel Exhibit Hall (`oxgate_exhibit_hall`, exact 30.0 x 50.0 m, +Z front, arch crown 11.4 m). Corrugated Quonset barrel-vault steel shell with external rib bands & 5 ridge turbine vents, wide open double doors (5.6 x 4.4 m) at BOTH ends, prominent blank `sign_panel` over front (+Z) door, and walkable exhibition floor inside lined with 24 draped 4-H / flea-market tables. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate County Fairgrounds: 1950s Arched Steel Exhibit Hall (`oxgate_exhibit_hall`, exact 30.0 x 50.0 m, +Z front, arch crown 11.4 m). Corrugated Quonset barrel-vault steel shell with external rib bands & 5 ridge turbine vents, wide open double doors (5.6 x 4.4 m) at BOTH ends, prominent blank `sign_panel` over front (+Z) door, and walkable exhibition floor inside lined with 24 draped youth livestock club / flea-market tables. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
