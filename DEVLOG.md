@@ -70718,6 +70718,37 @@ Item 553, point 1, the fourth side (walaby: "Yes, west side"). The design is Gem
 - In a window by walaby; a guest; the doors; the cost of the edge's 46 buildings and 615 trees tried across its 26 squares (the tool's own counts; the cost itself not measured).
 - The three single-wides are the court's one colour. No one lives anywhere on the edge, no cars stand at any house, no signs.
 
+## Windows 383 (2026-12-15 21:31): Gully's Burgers & Fries at Elm Street Center: its sign, the gull on its roof, its menu (item 555); and a red of the edge's mended
+
+*Written by Claude, on the PC.*
+
+Item 555 (walaby, 2026-12-15: "we just had to place a restaurant in oxford for a music video, do you see it?"; then the film itself, to match). The cafe east of the highway opposite the car dealer, square (-64, 78), is Gully's for good. The name, the gull and the prices are walaby's, from his film.
+
+**What changed**
+
+- `art/oxgate_gullys.py` builds `oxgate_gullys`, not a building but one's dress, matched to the film's outside shot and its counter:
+  - a red fascia over the cafe's blank 9.20 by 0.85 m sign face, gold trim, GULLY'S in heavy cream letters, BURGERS & FRIES smaller in gold at its right, a small gull at its left;
+  - the gull on the roof above the name, 4.7 m tall, white, an orange bill, fries held crosswise in it;
+  - three panels over the blank board behind the counter: 01 DOUBLE $4.99 on red, 02 FRIES $1.99 on teal, 03 THE BAG $39.99 on red. The prices are artwork: nothing is sold, no prop of the performance is placed.
+- `tools/make_oxgate_crossroads.py`, `DRESS`: the dress is stood at that one cafe's own place and turn, as a node beside it (`oxgate_strip_3e/Buildings/OutFastFoodGullys`). Only `oxgate_strip_3e.tscn` changed; the shared cafe model, the center's tall sign, its lot and its other tenants are byte for byte as they were.
+- `art/lib/strokes.py`: a `$` in the alphabet; and an upright stroke now has its full weight on a face that looks along Z (it came out 3 cm thin beside level strokes of full weight, which is why GULLY'S first drew hollow). The pylons' models are not rebuilt, so they are unchanged until someone rebuilds them.
+- **A red of mine, mended**: `PLAN_CROSSROADS` had failed since Windows 379 ("no block standing there today: 13 of the map's blocks inside the drawing"): the edge's squares lie inside that drawing's box, and I did not rerun it after the edge. It now leaves the edge's squares out, as it does the strip's and the hospital's; and `tools/make_oxgate_edge.py` checks that no edge square is one of those drawings' own squares. The first check got looser by the edge's squares, the second is new.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)` with a new line: the dress once in all the game's block scenes, on `oxgate_strip_3e`'s `OutFastFood`, at its place and turn. Broken once (the dress given to a second cafe): `in ['oxgate_strip_1e', 'oxgate_strip_3e'] ... NO`, `FAIL`; put back, `PASS`. Regenerated twice: the eighteen scenes' sums the same both times.
+- `PLAN_CROSSROADS: PASS`, `OXGATE_HOSPITAL: PASS`, `OXGATE_EDGE: PASS (26 squares)`; the edge's new rule broken once (a square moved onto the strip's): `[(-65, 76)]`, `FAIL`; put back, `PASS`. `SECTION oxgate: PASS (4 owed)`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after `--import`. No other copy running.
+- Pictures (`pictures/windows383/`), looked at: the sign and the gull from the lot beside the highway, the name readable; the menu from the dining room in front of the counter, all three panels and prices readable. The camera stood inside at the counter.
+
+**Not verified**
+
+- **A player walking in to the counter and back out**: not walked. The dress adds one collider, a box round the roof gull above 4.5 m (the model's record: 12 triangles), and nothing at the door, the aisle or the counter; the cafe's own model is untouched. Owed to walaby's window or a walk tool.
+- The comparison with another cafe: its picture was taken from inside a wall and shows nothing. What stands for it: no other scene and no shared model changed.
+- The sign at night (the dusk picture was taken and not looked at); from the highway's own lanes (looked at once, before the gull was made bigger); a guest; the sweep.
+- The dress is 9,628 triangles, most of them lettering (the cafe is 1,524). One instance; not measured as a cost.
+- The gull is a likeness of the film's, built from the kit's turned shapes: plainer than the film's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15 · Item 555. On making Gully’s Burgers & Fries at Elm Street Center in Oxgate permanent, walaby said “yeah it needs to be a permanent location.”
 

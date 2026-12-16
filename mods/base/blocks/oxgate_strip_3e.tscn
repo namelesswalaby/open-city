@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_furniture_store.glb" id="kit_furniture_store"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station.glb" id="kit_gas_station"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit.glb" id="kit_strip_mall_unit"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gullys.glb" id="oxgate_gullys"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3e.glb" id="oxgate_pylon_3e"]
 
 [node name="oxgate_strip_3e" type="Node3D"]
@@ -98,6 +99,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.8, 0, -12.0)
 metadata/pad = "outfastfood"
 metadata/height = 5.7
 metadata/walk_in = true
+
+[node name="OutFastFoodGullys" parent="Buildings" instance=ExtResource("oxgate_gullys")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.8, 0, -12.0)
+metadata/pad = false
+metadata/height = 9.3
 
 [node name="OutGasStation" parent="Buildings" instance=ExtResource("kit_gas_station")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0, 9.0)

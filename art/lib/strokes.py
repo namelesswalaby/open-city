@@ -47,6 +47,7 @@ GLYPHS = {
     "9": [[4, 0, 4, 6], [4, 6, 0, 6], [0, 6, 0, 3], [0, 3, 4, 3]],
     "&": [[4, 0, 0, 5], [0, 5, 1, 6], [1, 6, 2, 5], [2, 5, 0, 2], [0, 2, 0, 0], [0, 0, 2, 0], [2, 0, 4, 2]],
     "'": [[2, 6, 2, 4.5]],
+    "$": _S + [[2, -0.7, 2, 6.7]],          # (a price: the PC's Windows 383, Gully's menu)
     ".": [[2, 0, 2, 0.7]],
     "-": [[1, 3, 3, 3]],
     " ": [],
@@ -76,7 +77,12 @@ def paint(b, mat, text, centre, right, unit, stroke):
     u0 = 0.0
     for ch in text.upper():
         for x1, y1, x2, y2 in GLYPHS.get(ch, []):
-            b.beam(at(u0 + x1, y1), at(u0 + x2, y2), 0.03, stroke, mat)
+            # (a beam straight up takes X as its across: on a face that looks along Z, an upright stroke's weight is
+            # its width, or it comes out 3 cm thin beside level strokes of the full weight: the PC's Windows 383)
+            if x1 == x2 and abs(right[0]) > 0.5:
+                b.beam(at(u0 + x1, y1), at(u0 + x2, y2), stroke, 0.03, mat)
+            else:
+                b.beam(at(u0 + x1, y1), at(u0 + x2, y2), 0.03, stroke, mat)
             for uu, vv in ((x1, y1), (x2, y2)):
                 b.box(at(u0 + uu, vv), (stroke, stroke, 0.03), mat)
         u0 += 4 + GAP

@@ -260,12 +260,20 @@ def bays(row, side):
     return lines, cars[:STOCK_MOST if name in STOCK else CARS_MOST]
 
 
+# A building's dress: what makes one instance of a shared model a named place, stood at that instance's own place and
+# turn. {(row, side): {the building's label: (the dress's model, its node's suffix, its height)}}. NOW.md item 555
+# (walaby, 2026-12-15): the cafe opposite the car dealer is Gully's Burgers & Fries (art/oxgate_gullys.py): its fascia,
+# the gull on its roof, its menu. The cafe model, the center's sign, its lot and its other tenants are not changed.
+DRESS = {(7750, "east"): {"OutFastFood": ("oxgate_gullys", "Gullys", 9.3)}}
+
+
 def write_center(row, side):
     nm = block_name(row, side)
     spec = CENTERS[(row, side)]
     builds, _ = center(row, side)
     lines, cars = bays(row, side)
-    models = sorted(set(b[1][0] for b in builds) | {pylon_model(row, side)})
+    dress = DRESS.get((row, side), {})
+    models = sorted(set(b[1][0] for b in builds) | {pylon_model(row, side)} | {d[0] for d in dress.values()})
     out = ['[gd_scene format=3]', '',
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
@@ -289,6 +297,9 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, k + 1 if units > 1 else "", model[0]),
                     'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % label.lower(),
                     'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+        if label in dress:
+            out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, dress[label][1], dress[label][0]),
+                    'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
     out += sign_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for i, (bx, bz) in enumerate(lines):
@@ -442,8 +453,26 @@ def check():
         print("  %s: the %s, %.0f by %.0f m, %s, %s the highway, a %.0f m forecourt in the drawing (%.0f wanted) and %.0f m to the kerb today; the pad %s"
               % (block_name(row, side), name, w, d, "in its lot" if inside else "OUTSIDE ITS LOT", "facing" if facing else "NOT FACING",
                  forecourt, fore, LOT - front if side == "west" else front + LOT, "from behind it to the highway" if paved else "WRONG"))
+    ok = dressed() and ok
     print("OXGATE_STRIP: %s (%d of %d pads)" % ("PASS" if ok else "FAIL", BUILT, len(ORDER)))
     return ok
+
+
+def dressed():
+    """Each dress once in all the game's block scenes, in its own pad's scene, at its building's own place and turn."""
+    import glob
+    import re
+    good = True
+    for (row, side), table in DRESS.items():
+        for label, (model, suffix, _) in table.items():
+            use = 'instance=ExtResource("%s")' % model
+            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for _ in range(open(f, encoding="utf-8").read().count(use))]
+            text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
+            at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
+            one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
+            print("  the dress %s: in %s; on %s's %s at its own place and turn: %s" % (model, where or "NO SCENE", block_name(row, side), label, "yes" if one else "NO"))
+            good = good and one
+    return good
 
 
 def last_view():

@@ -216,7 +216,11 @@ def check(svg_path=None):
     # as the flats' drawing leaves out its blocks: Windows 362)
     cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith(("base:oxgate_strip_", "base:oxgate_hospital_", "base:oxgate_medical_", "base:oxgate_clinic_",
                                                                                     "base:oxgate_mainnorth_", "base:oxgate_mainsouth_", "base:oxgate_dealer_",
-                                                                                    "base:oxgate_mall_"))
+                                                                                    "base:oxgate_mall_",
+                                                                                    # the town's ragged edge, built beside this drawing to its own
+                                                                                    # (tools/make_oxgate_edge.py, which checks that none of its
+                                                                                    # squares is one of this drawing's: Windows 383)
+                                                                                    "base:oxgate_edge_"))
              and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
     res("no block standing there today", not cells, "%d of the map's blocks inside the drawing" % len(cells))
     bad = [(t["name"] or t["label"], s["name"] or s["kind"]) for t in B + P for s in S for a, b in zip(s["line"], s["line"][1:])

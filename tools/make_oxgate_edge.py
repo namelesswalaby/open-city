@@ -52,8 +52,10 @@ than it. Every model is levelled on its own pad.
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 CELL = 100.0
 INSIDE = 48.5               # nothing stands farther from a square's middle than this, where its neighbour is open land
@@ -330,6 +332,15 @@ def check():
         print("  the %s side: buildings in %d of its %d squares: %s" % ({"n": "north", "e": "east", "s": "south", "w": "west"}[side], len(built), len(line), "broken up" if ragged else "ONE ROW"))
         ok = ok and ragged
     ok = ok and not twice
+    # no edge square is a square the town's own drawings built (tools/plan_oxgate_crossroads.py leaves the edge out of
+    # its "no block standing there" rule on the strength of this)
+    import make_oxgate_crossroads
+    import make_oxgate_flats
+    import make_oxgate_hospital
+    theirs = {tuple(c["at"]) for t in (make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_flats) for c in t.cells()}
+    shared = sorted(theirs & set(places))
+    print("  on a square of the strip, the hospital quarter, Main, the mall or the flats: %s" % (shared or "none"))
+    ok = ok and not shared
     print("OXGATE_EDGE: %s (%d squares%s)" % ("PASS" if ok else "FAIL", len(EDGE), (", TWICE: %s" % twice) if twice else ""))
     return ok
 
