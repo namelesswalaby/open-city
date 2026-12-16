@@ -351,3 +351,26 @@ Every count below includes spaces and punctuation and is 60 characters or fewer.
 | 8 | **Jules Corveld** | `Park mower loops the bandstand steps at dusk like a dog.` | 56 |
 
 I checked every new cereal, drink, team, mascot, society, church, school, tavern, business, and personal name against real brands, organisations, places, people, films, songs, and games I know; the only generic words that could echo common descriptive usage are *Queen Anne* and *Italianate* (architectural styles) and *Primitive Chapel* / *Memorial Church* / *Tabernacle* (historic building terms), while *Golden Sheaf Rings*, *Prairie Griddle Flakes*, *Millstone Bran Squares*, *Sheaf-Sip Oat Milk*, *Oxgate Kilnmen*, *Barnaby the Iron Mule*, *The Iron Plow Society*, *Saint Veldren*, and all coined Oxgate surnames (*Kolvik, Orveld* plus established families) are original.
+---
+
+## Gemini's corrections, after reading the checks above
+
+Pasted back by walaby, 2026-12-16, evening, and filed whole below by Claude on the PC. The four faults above are answered; `OXGATE COUNTY ARENA` is 19 characters, as stated. Point 5 is a second flood story that needs no change to the map; which of the two, if either, is walaby's.
+
+Put Right for Reply 5 (Four Faults Fixed + Zero-Map-Change Flood Option)
+
+1. Arrow marks removed (Job 2.2):
+   * Holvik's Cash Store (Soda Street) is run by Teresa Holvik (52).
+   * Fennock Ice & Propane (Cullet Street) is run by Roy Fennock (63).
+2. Single county name throughout (Job 3.3 & Job 4.4):
+   * The arena is Oxgate County Arena (consistent with Oxgate County Hospital, Oxgate County Housing Authority, and Oxgate County Infirmary).
+   * Updated arena sign (`1 line, 24 max`): `OXGATE COUNTY ARENA` (19 characters).
+3. Gavin Brecklin's and Claire Kesterling's hours restored to Reply 4:
+   * Gavin Brecklin (#6 Kettrel Mercy Flats, Apt 1C) keeps his 23:00–07:00 bottle-mould maintenance stagger shift (overlapping one hour past the main `22:00–06:00` forming-line crew so mould swaps happen at shift change). He walks into Furnace Street Tap at 07:05 on mornings he stops for two drafts (keeping his `seven a.m.` overhead line intact), or reaches #6 by 07:10 on mornings he walks straight home.
+   * Claire Kesterling (#6 Kettrel Mercy Flats, Apt 3B) keeps her 07:00–15:30 grain-moisture lab schedule. Remove her from the 06:00 production gate surge in Job 1.3: she leaves #6 at 06:45 and walks through the Mill Street gate at 06:55 with the day lab technicians, fifty-five minutes after the 112 production hands clock in.
+4. Run-in hyphen fixed (Job 3.3):
+   * Barnaby the Iron Mule hammers a steel oat barrel (no stray hyphen).
+5. No-geometry alternative for Job 2.5 ("What did the town build afterwards?") if Drawing 3 stays flat without a levee:
+   * After the April 2019 flood, city council deadlocked three winters over state matching bonds and built no levee or pump house at all: instead the city condemned and cleared the eleven worst-rotted shotgun cottages into bare grass soakaway lots (part of the 53 empty lots already on Drawing 3), bolted painted white high-water gauge boards to the Viaduct Street piers, and wired a river-stage warning siren onto the Sand Street Elementary roof that texts flats residents to park their cars up on the viaduct ramp when ice jams upstream.
+
+(You pasted the filed `reply_5.md` audit; paste the sixth brief whenever it is ready and I will carry all five fixes above straight into it.)
