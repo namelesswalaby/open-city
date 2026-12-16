@@ -1,0 +1,66 @@
+{
+  "model": "kit_machine_shed",
+  "file": "mods/base/models/kit_machine_shed.glb",
+  "bytes": 66592,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.08,
+  "triangles": 1088,
+  "size_m": [
+    24.76,
+    13.04,
+    7.38
+  ],
+  "roles": [
+    "barn_red",
+    "barn_rib",
+    "concrete",
+    "door",
+    "roof_galv",
+    "roof_rib",
+    "safety_yellow",
+    "timber",
+    "trim",
+    "wainscot"
+  ],
+  "notes": "Farmstead Edge Kit: Open-Front Pole Barn Machine Shed (`kit_machine_shed`, 24.00 x 12.00 m, ridge 7.05 m, zero on ground at middle, built for gravel/grass at any angle). Long +Z front completely open in three 8.00 m drive-in bays (7.68 m wide x 4.35 m clear height under timber headers \u2014 Borg 220 & implement clear), exposed interior timber roof trusses, corrugated barn-red steel back/end walls with charcoal wainscot, galvanized gable roof, and open East man-door (1.10 x 2.20 m). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_machine_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 892,
+      "roles": [
+        "concrete",
+        "barn_red",
+        "door",
+        "trim",
+        "wainscot",
+        "barn_rib",
+        "timber",
+        "safety_yellow",
+        "roof_galv"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 196,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
