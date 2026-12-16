@@ -1,0 +1,90 @@
+{
+  "model": "oxgate_church_clapboard",
+  "file": "mods/base/models/oxgate_church_clapboard.glb",
+  "bytes": 431684,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.11,
+  "triangles": 7800,
+  "size_m": [
+    11.895,
+    23.868,
+    9.35
+  ],
+  "roles": [
+    "bark",
+    "belfry_louver",
+    "brass",
+    "brick_base",
+    "can_gold",
+    "can_green",
+    "can_red",
+    "clapboard",
+    "concrete",
+    "door",
+    "firewood",
+    "glass_amber",
+    "glass_clear",
+    "globe_light",
+    "iron",
+    "oak_bench",
+    "plank_wall",
+    "shingle",
+    "sign_panel",
+    "timber",
+    "white_trim",
+    "wood_floor"
+  ],
+  "notes": "Walnut Street Gospel Hall (1906/1934, `oxgate_church_clapboard`): 10.0 x 18.0 m white-painted clapboard Carpenter Gothic meetinghouse over low red-brick foundation (FLOOR_Y = 0.54 m), steep shingle gable roof, pale amber pointed-arch lancet windows, short louvered wooden belfry reaching 9.00 m, front gable porch with 3 steps (dual 0.90 m handrails) to double doors (1.70 x 2.30 m), single-flight 1:12.22 east accessible ramp (6.60 m run, >= 1.50 m level landings, dual rails & edge guards) to east side door (1.40 x 2.24 m), plain interior (10 grounded oak benches, lectern, collection box, 6 bare hanging globe lights), walkable rear pantry lean-to with canned-goods shelves & sheltered stacked firewood rack, and 4-line `sign_panel` board. Fits <= 22.0 x 27.9 m lot.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_church_clapboard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5888,
+      "roles": [
+        "brick_base",
+        "wood_floor",
+        "white_trim",
+        "clapboard",
+        "door",
+        "glass_amber",
+        "shingle",
+        "belfry_louver",
+        "brass",
+        "iron",
+        "concrete",
+        "timber",
+        "globe_light",
+        "oak_bench",
+        "glass_clear",
+        "can_red",
+        "can_gold",
+        "can_green",
+        "firewood",
+        "bark",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1912,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
