@@ -57,13 +57,19 @@ def build():
         f.material_index = b.seen._slot(m["siding"])
         f.smooth = False
 
-    # Two pitched gable roof planes overhanging 0.24 m + ridge cap + one darker roof tar-shingle patch
+    # Two pitched gable roof planes overhanging 0.24 m + ridge cap + proud tar-shingle repair patch
+    run_x = WX / 2.0 + 0.24
+    y_top, y_bot = RIDGE_Y + 0.06, EAVE_Y - 0.12
     for sx in (-1, 1):
-        b.beam((0.0, RIDGE_Y + 0.06, 0.0), (sx * (WX / 2.0 + 0.24), EAVE_Y - 0.12, 0.0),
-               WZ + 0.48, 0.14, m["roof"])
+        b.beam((0.0, y_top, 0.0), (sx * run_x, y_bot, 0.0), WZ + 0.48, 0.14, m["roof"])
     b.box((0.0, RIDGE_Y + 0.12, 0.0), (0.16, 0.09, WZ + 0.50), m["roof"])
-    # Shabby back-alley detail: darker asphalt repair patch on West roof slope + unpainted replacement siding board!
-    b.beam((-0.35, RIDGE_Y - 0.18, 0.80), (-1.45, EAVE_Y + 0.36, 0.80), 1.95, 0.04, m["roof_patch"])
+    # Shabby back-alley detail: asphalt repair patch sitting cleanly proud ON TOP of West roof slope
+    slope_len = (run_x ** 2 + (y_top - y_bot) ** 2) ** 0.5
+    nx, ny = -(y_top - y_bot) / slope_len, run_x / slope_len  # outward unit normal of West slope
+    off = 0.07 + 0.025  # half roof thick (0.07) + half patch thick (0.02) + 5 mm proud
+    def _west_pt(t):
+        return (-t * run_x + nx * off, y_top + t * (y_bot - y_top) + ny * off, 0.80)
+    b.beam(_west_pt(0.20), _west_pt(0.76), 1.95, 0.04, m["roof_patch"])
     b.box((W - 0.02, 0.92, -0.90), (0.04, 0.24, 2.20), m["wood_patch"])
 
     # Overhead sectional lifting garage door facing +Z (2.70 x 2.15 m) with horizontal panel lines & dusty windows
@@ -91,9 +97,10 @@ def build():
 
     notes = (
         "Back-Alley Yard Kit: One-Car Detached Alley Garage (`kit_alley_garage_1`, 3.60 x 6.50 m, "
-        "ridge 3.80 m, zero on ground at middle, lifting door to +Z, East side door, <= 400 tris). "
-        "Weathered back-alley character with roof repair patch and unpainted replacement board; "
-        "game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`."
+        "ridge 3.885 m, zero on ground at middle, lifting door to +Z, East side door, <= 400 tris). "
+        "Weathered back-alley character with proud roof repair patch on West slope and unpainted "
+        "replacement board; game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, "
+        "`door`. Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_alley_garage_1", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True

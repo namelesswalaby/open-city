@@ -4,7 +4,7 @@
   "bytes": 23976,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.17,
+  "build_seconds": 0.12,
   "triangles": 314,
   "size_m": [
     4.157,
@@ -22,7 +22,7 @@
     "trim",
     "wood_patch"
   ],
-  "notes": "Back-Alley Yard Kit: One-Car Detached Alley Garage (`kit_alley_garage_1`, 3.60 x 6.50 m, ridge 3.80 m, zero on ground at middle, lifting door to +Z, East side door, <= 400 tris). Weathered back-alley character with roof repair patch and unpainted replacement board; game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`.",
+  "notes": "Back-Alley Yard Kit: One-Car Detached Alley Garage (`kit_alley_garage_1`, 3.60 x 6.50 m, ridge 3.885 m, zero on ground at middle, lifting door to +Z, East side door, <= 400 tris). Weathered back-alley character with proud roof repair patch on West slope and unpainted replacement board; game-painted kit house roles `siding`, `siding_line`, `roof`, `trim`, `door`. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
