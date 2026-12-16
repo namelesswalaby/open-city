@@ -810,6 +810,14 @@ def crescent_squares(spec):
 # These are the keys that join "country" when the Mac's reader is in (part 6, step 3: one line,
 # country.update(COUNTRY_RULES)); until then they are kept under "region_rules"."scatter", which
 # nothing reads. tools/check_scatter.py holds the arithmetic and checks them.
+# The crops of the country round Oxgate (NOW.md item 553, point 7; walaby, 2026-12-15: "Yes, fields"), the first of six
+# steps against the checkerboard (staging/gemini_desktop/reply_3.md, Job 2): the same fields, in four muted colours of
+# a Midwest high summer, by their share of the land, where the country's own four are two greens and two tans a
+# quarter each. The game has no seasons, so one is chosen: high summer, when its trees are in leaf.
+# {colour: parts in 25}: field corn 48 in 100, soybeans 36, winter wheat cut to straw 12, hay 4.
+# The box is two sections of 16 squares each way, on the fields' own lines (every 4 squares), so no field is cut.
+OXGATE_CROP_PARTS = {"#48663e": 12, "#5f7d49": 9, "#b59e68": 3, "#73845c": 1}
+OXGATE_CROPS = [{"squares": [[-80, 60, -49, 91]], "colors": [c for c, n in OXGATE_CROP_PARTS.items() for _ in range(n)]}]
 TREES = ["models/tree_oak.glb", "models/tree_poplar.glb", {"model": "models/tree_pine.glb", "leaves": ["#27503a", "#2f5a40"]}]
 COUNTRY_RULES = {
     "paint_reach": 50,
@@ -823,7 +831,8 @@ COUNTRY_RULES = {
         {"kind": "land", "name": "wood",   "seed": 6, "where": {"patch": "wood", "height": [3, 5, 45, 55]}, "colors": ["#4d6b3c"]},
         {"kind": "land", "name": "meadow", "seed": 7, "where": {"height": [0.3, 0.3, 5, 7]}, "colors": ["#5d7a3e", "#667f42"]},
         {"kind": "land", "name": "field",  "seed": 3, "plot": 2, "join": 0.3, "share": 0.8,
-         "where": {"height": [5, 7, 40, 45]}, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"]},
+         "where": {"height": [5, 7, 40, 45]}, "colors": ["#6b7a45", "#8a8a4a", "#59693d", "#9a8c55"],
+         "colors_within": OXGATE_CROPS},
         {"kind": "land", "name": "moor",   "seed": 8, "where": {"height": [55, 65]}, "colors": ["#6f6e4a"]},
 
         {"kind": "hedge", "seed": 4, "thing": "base:hedge", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],

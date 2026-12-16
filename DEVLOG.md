@@ -70753,6 +70753,37 @@ Item 555 (walaby, 2026-12-15: "we just had to place a restaurant in oxford for a
 
 Published the [privacy policy](docs/discord/downtime-privacy.md) for the Open City help bot. Checked the text against the approved copy and verified the bot’s permissions for #ask-the-bot.
 
+## Windows 384 (2026-12-15 22:48): the fields round Oxgate in four crop colours, the first step against the checkerboard (item 553, point 7)
+
+*Written by Claude, on the PC.*
+
+walaby, shown Gemini desktop's six steps for the country (`staging/gemini_desktop/reply_3.md`, Job 2) and asked whether to begin with the first: "Yes, fields". The first step is colour only: no field changes its shape or its place.
+
+**What changed**
+
+- **What was there.** The country's fields were already by rule (`COUNTRY_RULES`, "field"): plots of 200 m, three in ten joined into 400 m, in four colours a quarter each, two greens and two tans. So half the fields were tan beside green, and from above that is the checkerboard: the squares are 200 m, not 100 as item 553 says.
+- **Round Oxgate, the same fields are now four crops by their share of the land**, in the muted colours of a Midwest high summer from Gemini's table: field corn `#48663e` (12 parts in 25), soybeans `#5f7d49` (9), winter wheat cut to straw `#b59e68` (3), hay `#73845c` (1). The game has no seasons, so one had to be chosen: high summer, when its trees are in leaf. That choice is mine and is one line to change (`OXGATE_CROP_PARTS`, `tools/make_region.py`).
+- **Where**: a box of 32 squares by 32, columns -80 to -49 and rows 60 to 91, two of Gemini's sections each way with the old town and the Crossroads inside it, its sides on the fields' own lines so no field is cut. The rest of the map's country keeps its four colours: it is other country (hills, moor, dry-stone walls), and this is one piece first.
+- **How**: a land entry may hold `"colors_within": [{"squares": [box], "colors": [...]}]`, and a field inside a box takes its colour from that list. Names, plots, hedges, trees and counts are untouched.
+- **The Mac's files, kept small**: `core/square.gd`, three lines in `land_at`; `tools/check_scatter.py`, the same three lines in its copy of the rule and one new check (a box's sides lie on its entry's joined plots' lines); `tools/land.gd`, a new verdict `crops`; `tools/sweep.json`, `--land-break=crops` added to the land check's breaks.
+- `mods/base/maps/region.json`: `country.scatter` and its copy under `region_rules` only, compared key by key against the map before.
+
+**Verified**
+
+- `LAND: PASS (11 verdicts)`, the new one: `crops: 803 field squares inside the boxes, by colour #48663e 395, #5f7d49 301, #b59e68 75, #73845c 32; 22130 outside in the entry's own`. That is corn 49 in 100, soybeans 37, wheat 9, hay 4, against 48, 36, 12 and 4 asked.
+- **It can fail**: `--land-break=crops` takes the key off: `LAND FAIL crops ... by colour #9a8c55 172, #59693d 228, #6b7a45 193, #8a8a4a 210 ... WRONG: (-80, 60) #9a8c55`, `LAND: FAIL: crops`. And my first draft of the verdict broke the next one (`within`: it forgot the squares' lands, which `within` reads): found by the run, mended, and `--land-break=within` still fails as before.
+- `SCATTER: PASS` (25 checks, 0 failed), with the new check.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows384/`), looked at: Oxgate from 1,150 m, the same view as `pictures/windows382/oxgate_whole_from_above.png`: the ground is now two near greens with a straw field here and there; the 200 m squares still show, fainter, because every field is still a square. From a field north of town at eye level: green to the horizon, one straw field far off.
+
+**Not verified**
+
+- In a window by walaby; a guest; the corner map and the big map (they take the same colour by the same function, and the land tool's `colour` verdict passes, but I did not look at them).
+- The box's edge, where these crops meet the old four colours: no picture shows it. One from 2,600 m came out blank grey and is not kept.
+- Another session's headless checks were running in this folder during these runs (`--dump=8`, `--east`, on another port). Not walaby's game; I ran beside them, and did not stop to look the first time the count was not 0.
+- **Seen, not mended**: the field lines north of town are dry-stone walls on flat prairie (the country rule turns hedges to walls above 24 m of height). Gemini's rules ask for fencerows and ditches there.
+- **What this step does not do**: the checkerboard's shape. Gemini's next steps join fields into rectangles of 2 by 4 and 4 by 8 squares; the rule makes only square plots, so that is a change to how the game reads the land (the Mac's `land_at`), bigger than three lines.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-15 · walaby approved the Downtime privacy policy and requested activation for replies in #ask-the-bot.

@@ -228,6 +228,7 @@ func run(m: Node) -> void:
 	_colours(fc)
 
 	# within
+	_crops()
 	_within()
 	_end()
 
@@ -366,6 +367,49 @@ func _colours(fc: Array) -> void:
 		and far_lands == expected_far and far_lands > 0 and map_ok,
 		"field square %s: ground %s (its land %s); rough square %s: ground %s (the block's %s); far sheet: %d squares in their land's colour (want %d); map at %s: %s (want %s)" % [
 			field, got.to_html(false), want.to_html(false), rough, plain.to_html(false), plain_want.to_html(false), far_lands, expected_far, px, on_map.to_html(false), map_want.to_html(false)])
+
+
+## Windows 384: a land entry's "colors_within" gives the fields inside its boxes of squares other colours (the crops
+## of the country round Oxgate), and changes nothing else: every field inside takes one of them, every field outside one
+## of the entry's own. --land-break=crops takes the key off first, so the fields inside keep the old colours.
+func _crops() -> void:
+	var entry: Dictionary = {}
+	for e in city.country.get("scatter", []):
+		if str(e.get("kind", "")) == "land" and not (e.get("colors_within", []) as Array).is_empty():
+			entry = e
+	if entry.is_empty():
+		_verdict("crops", false, "no land entry has \"colors_within\"")
+		return
+	var kept: Array = entry["colors_within"]
+	if "--land-break=crops" in OS.get_cmdline_user_args():
+		entry.erase("colors_within")
+	city._lands.clear()
+	var inside := 0
+	var outside := 0
+	var wrong: Array = []
+	var seen: Dictionary = {}
+	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
+		for i in range(city._ext_lo.x, city._ext_hi.x + 1):
+			var k := Vector2i(i, j)
+			var l: Dictionary = city.land_at(k)
+			if l["name"] != str(entry.get("name", "")):
+				continue
+			var want: Array = entry.get("colors", [])
+			var within := false
+			for w in kept:
+				if city._in_boxes(w.get("squares", []), k):
+					want = w.get("colors", [])
+					within = true
+			if within:
+				inside += 1
+				seen[l["color"]] = int(seen.get(l["color"], 0)) + 1
+			else:
+				outside += 1
+			if not want.has(l["color"]) and wrong.size() < 4:
+				wrong.append("%s %s" % [k, l["color"]])
+	entry["colors_within"] = kept      # (the squares' lands are left worked out: _within, next, reads their names)
+	_verdict("crops", wrong.is_empty() and inside > 100 and outside > 1000,
+		"%d field squares inside the boxes, by colour %s; %d outside in the entry's own%s" % [inside, seen, outside, (" WRONG: " + "; ".join(wrong)) if not wrong.is_empty() else ""])
 
 
 ## Item 348: the map's "lands_within" put back on the city for a moment. Every open square inside its

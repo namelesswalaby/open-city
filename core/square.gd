@@ -242,6 +242,9 @@ func land_at(k: Vector2i) -> Dictionary:
 					col = Land.unit(pu, pv, c + 5)
 				if keep < float(e.get("share", 1.0)):
 					var colours: Array = e.get("colors", ["#5f6e48"])
+					for w in e.get("colors_within", []):      # (the PC's Windows 384: a piece of the country with crops of its own: the same fields, other colours)
+						if w is Dictionary and _in_boxes(w.get("squares", []), k):
+							colours = w.get("colors", colours)
 					out = {"name": str(e.get("name", "")), "plot": plot, "color": str(colours[mini(floori(col * colours.size()), colours.size() - 1)])}
 					break
 	_lands[k] = out

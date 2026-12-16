@@ -179,7 +179,11 @@ def land(i, j):
             pu, pv = down(i, n), down(j, n)
             plot, keep, col = ("plot", pu, pv), unit(pu, pv, c + 4), unit(pu, pv, c + 5)
         if keep < e.get("share", 1):
-            return (e["name"], plot, e["colors"][int(math.floor(col * len(e["colors"])))])
+            colours = e["colors"]
+            for w in e.get("colors_within", []):      # (Windows 384: a piece of the country with crops of its own; core/square.gd, land_at)
+                if any(b[0] <= i <= b[2] and b[1] <= j <= b[3] for b in w["squares"]):
+                    colours = w["colors"]
+            return (e["name"], plot, colours[int(math.floor(col * len(colours)))])
     return ("rough", None, None)
 
 
@@ -260,6 +264,17 @@ for e in ENTRIES:
         elif not is_band(b):
             bad_where.append("%s: %s %s is not 2 or 4 rising numbers" % (e.get("name", e.get("kind")), name, b))
 check("every \"where\" names known bands, each 2 or 4 rising numbers, and patches that exist", not bad_where, "; ".join(bad_where[:4]))
+# Windows 384: "colors_within" gives the fields of some boxes of squares other colours. A box must not cut a field in
+# two, so its sides lie on the lines of the entry's joined plots (every 2 * plot squares).
+bad_within = []
+for e in LANDS:
+    step = 2 * e.get("plot", 1)
+    for w in e.get("colors_within", []):
+        boxes = w.get("squares", [])
+        if not (isinstance(w.get("colors"), list) and w["colors"] and boxes
+                and all(len(b) == 4 and b[0] <= b[2] and b[1] <= b[3] and b[0] % step == 0 and b[1] % step == 0 and (b[2] + 1) % step == 0 and (b[3] + 1) % step == 0 for b in boxes)):
+            bad_within.append("%s: %s" % (e.get("name"), boxes))
+check("every \"colors_within\" has colours and boxes that lie on its entry's joined plots' lines", not bad_within, "; ".join(bad_within[:4]))
 names = [e.get("name") for e in LANDS]
 check("every land entry has a name of its own, \"colors\", and none is called \"rough\" or \"water\"",
       len(set(names)) == len(names) and all(isinstance(n, str) and n not in ("rough", "water") for n in names)
