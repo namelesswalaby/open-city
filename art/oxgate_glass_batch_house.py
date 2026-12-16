@@ -10,8 +10,8 @@ over the siding (`38.0 x 24.0 m`, `z = 8468..8492`) = `38.0 x 62.0 m` footprint 
   wide open 6.0 x 6.4 m pass-through track portals on both -X and +X,
 - A tall vertical steel bucket elevator leg climbing to 29.8 m on the side with distribution
   chutes into all three bins,
-- A 5.0 m-high enclosed batch conveyor stub projecting West (-X) toward the furnace hall
-  (`conveyors`: `[-7662, 8450]` to `[-7638, 8450]`).
+- A 5.0..9.3 m-high open batch conveyor collar on the West (-X) wall toward the furnace hall
+  (`conveyors`: `[-7662, 8450]` to `[-7638, 8450]`, 0.95 m proud, no outside ground post).
 
 Run with:  python3 art/build.py oxgate_glass_batch_house
 Writes mods/base/models/oxgate_glass_batch_house.glb and art/data/oxgate_glass_batch_house.json.
@@ -45,25 +45,23 @@ def build():
     b = Build("oxgate_glass_batch_house")
     b.first = m["steel"]
 
-    # --- 1. Concrete Mixing House Base & Three Tall Steel Batch Bins (North half, z = -30..+2) ---
-    # Base mixing & weigh house (36.0 x 26.0 x 7.5 m, z = -28..-2)
-    b.box((0.0, 3.50, -15.0), (36.0, 8.00, 26.0), m["concrete"], solid=True)
-    b.box((0.0, 7.65, -15.0), (36.6, 0.34, 26.6), m["steel_dark"])
-    # Three tall steel batch silos in an E-W row (sand, soda ash, lime) rising from y = 7.5 to y = 26.5 m!
+    # --- 1. Concrete Mixing House Base (0..9.60 m, clear above 5.0..9.3 m collar!) & Three Tall Steel Batch Bins ---
+    b.box((0.0, 4.55, -15.0), (36.0, 10.10, 26.0), m["concrete"], solid=True)
+    b.box((0.0, 9.75, -15.0), (36.6, 0.34, 26.6), m["steel_dark"])
+    # Three tall steel batch silos in an E-W row (sand, soda ash, lime) rising from y = 9.60 to y = 27.6 m!
     bin_specs = [
         (-11.2, m["bin_sand"]),
         (0.0, m["bin_soda"]),
         (11.2, m["bin_lime"]),
     ]
     for bx, bmat in bin_specs:
-        b.seen.lathe((bx, 15.0), [(7.50, 4.90), (24.80, 4.90), (26.60, 0.40)], 14, bmat)
-        b.solid.lathe((bx, 15.0), [(7.50, 4.90), (24.80, 4.90), (26.60, 0.40)], 10, bmat)
-        # Structural steel ring stiffeners around each silo
-        for ry in (11.5, 16.5, 21.5):
+        b.seen.lathe((bx, 15.0), [(9.60, 4.90), (25.80, 4.90), (27.60, 0.40)], 14, bmat)
+        b.solid.lathe((bx, 15.0), [(9.60, 4.90), (25.80, 4.90), (27.60, 0.40)], 10, bmat)
+        for ry in (13.2, 18.0, 22.8):
             b.seen.lathe((bx, 15.0), [(ry - 0.14, 5.05), (ry + 0.14, 5.05)], 14, m["steel_dark"])
-    # Enclosed steel penthouse gallery bridging across the tops of all three bins (y = 25.6..28.8 m)
-    b.box((0.0, 27.20, -15.0), (28.0, 3.20, 4.40), m["steel"], solid=True)
-    b.box((0.0, 28.95, -15.0), (28.6, 0.30, 5.00), m["roof"])
+    # Enclosed steel penthouse gallery bridging across the tops of all three bins (y = 26.6..29.8 m)
+    b.box((0.0, 28.20, -15.0), (28.0, 3.20, 4.40), m["steel"], solid=True)
+    b.box((0.0, 29.95, -15.0), (28.6, 0.30, 5.00), m["roof"])
 
     # --- 2. Steel Rail Receiving Shed Straddling the Siding (South half, z = +7..+29, E-W track at z = +18!) ---
     SZ = 18.0
@@ -95,16 +93,16 @@ def build():
     b.beam((EX, 29.60, EZ), (10.5, 27.40, -15.0), 1.10, 1.10, m["steel_light"])
     b.beam((EX, 29.60, EZ), (0.0, 27.60, -15.0), 0.95, 0.95, m["steel_light"])
 
-    # --- 4. Elevated 5.0 m Open Batch Conveyor Collar on West (-X) Wall (<= 0.95 m proud, NO outside ground post!) ---
-    # West wall is at local x = -18.0 (world x = -7639.0); collar projects to -18.95 (strictly inside -19.0 lot line!)
-    b.box((-18.475, 4.88, -11.0), (0.95, 0.24, 4.20), m["steel_light"], solid=True)
-    b.box((-18.475, 8.92, -11.0), (0.95, 0.24, 4.20), m["steel_light"], solid=True)
-    for sz_c in (-13.00, -9.00):
-        b.box((-18.475, 6.90, sz_c), (0.95, 4.20, 0.28), m["steel_light"], solid=True)
-    b.box((-18.02, 6.90, -11.0), (0.14, 3.80, 3.72), m["steel_dark"])
+    # --- 4. Elevated 5.0..9.3 m Open Batch Conveyor Collar on West (-X) Wall (<= 0.95 m proud, clear below 9.60 m roof cap!) ---
+    # West wall is at local x = -18.0 (world x = -7639.0); collar opens cleanly 5.00..9.30 m x 3.96 m wide!
+    b.box((-18.475, 4.88, -11.0), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+    b.box((-18.475, 9.42, -11.0), (0.95, 0.24, 4.50), m["steel_light"], solid=True)
+    for sz_c in (-13.12, -8.88):
+        b.box((-18.475, 7.15, sz_c), (0.95, 4.54, 0.28), m["steel_light"], solid=True)
+    b.box((-18.02, 7.15, -11.0), (0.14, 4.30, 3.96), m["steel_dark"])
 
-    # Blank `sign_panel` on South (+Z) receiving shed gable
-    b.box((0.0, 7.60, SZ + SD / 2.0 + 0.16), (14.0, 1.60, 0.14), m["sign_panel"])
+    # Blank `sign_panel` seated cleanly flush on South (+Z) receiving shed wall (zero gap!)
+    b.box((0.0, 7.60, SZ + SD / 2.0 + 0.04), (14.0, 1.60, 0.14), m["sign_panel"])
 
     notes = (
         "Oxgate Glass & Bottling Works: Batch House & Rail Receiving Shed (`oxgate_glass_batch_house`, "

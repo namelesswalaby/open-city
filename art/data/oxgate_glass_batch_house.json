@@ -1,14 +1,14 @@
 {
   "model": "oxgate_glass_batch_house",
   "file": "mods/base/models/oxgate_glass_batch_house.glb",
-  "bytes": 81448,
+  "bytes": 81548,
   "blender": "5.3.0",
   "built": "2026-12-16",
   "build_seconds": 0.09,
   "triangles": 1452,
   "size_m": [
     37.7,
-    57.53,
+    57.41,
     31.4
   ],
   "roles": [
