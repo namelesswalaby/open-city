@@ -45,6 +45,14 @@ HOSP_ROWS = ((7784.7, "n", "way"), 7803.0, (7821.3, "s", "island"))
 # between two of them there is no walk to nose in at: it is the way through to the lane behind.)
 MAIN_N_ROWS = ((7923.7, "n", "island", ((-6180.0, -6140.0),)), (7936.3, "s", "mixed"))
 MAIN_S_ROWS = ((7963.7, "n", "mixed"), (7977.3, "s", "island"))
+# The medical offices' car park, behind them, is 36 m deep: a kerb row each side and the double row between, the aisles
+# 7.2 m (5.4 + 7.2 + 10.8 + 7.2 + 5.4). The street row's gaps are ways in and trees; the offices' side is left open,
+# where people walk through to the doors. The clinic's, between the clinic and the home, is 72 m across and 78 m deep:
+# three double rows where two were, the aisles 10.2 m, and 12.6 m clear before each building's door.
+MED_ROWS = ((7563.7, "n", "mixed"), 7579.0, (7594.3, "s", "way"))
+CLINIC_ROWS = (7724.0, 7745.0, 7766.0)
+PATH_W = 4.0    # a "paths" entry is (x, z0, z1): a paved walk that wide from a car park's edge to a building's door, where
+#                 6 m of grass lay between the two with nothing across it (Windows 389)
 # The superblocks: their squares, their title, their buildings (a name, the drawing's label and which of its rectangles,
 # Gemini's model, its height for the far view), their car parks (the drawing's label and the z of each double row of
 # bays: one row a square at most, to keep under the game's 40 painted rectangles) and whether they have the drive and
@@ -57,10 +65,12 @@ SUPER = {
                  "lots": [("visitors", HOSP_ROWS), ("staff", HOSP_ROWS)], "drive": True, "green": {"back": 7824.0, "bay_model": True}},
     "medical": {"cols": (-63, -62, -61), "rows": (76,), "title": "Station Street Medical Offices",
                 "builds": [("Offices%d" % (n + 1), "medical", n, "kit_medical_offices", 9.7) for n in range(3)],
-                "lots": [("medpark", None)], "drive": False, "green": {}},
+                "lots": [("medpark", MED_ROWS)], "drive": False, "green": {"bay_model": True},
+                "paths": [(-6295.0, 7597.0, 7603.0), (-6200.0, 7597.0, 7603.0), (-6105.0, 7597.0, 7603.0)]},
     "clinic": {"cols": (-60,), "rows": (77, 78), "title": "Oxgate Outpatient Clinic and Prairie View Home",
                "builds": [("Clinic", "medical", 3, "oxgate_clinic", 14.9), ("NursingHome", "nursing", 0, "oxgate_nursing_home", 11.7)],
-               "lots": [("clinicpark", (7724.0, 7766.0))], "drive": False, "green": {}},
+               "lots": [("clinicpark", CLINIC_ROWS)], "drive": False, "green": {"bay_model": True},
+               "paths": [(-6000.0, 7700.0, 7706.0), (-6000.0, 7784.0, 7790.0)]},
     # Main Street's two sides between the crossroads and the hospital's quarter (drawing 6: a drag, its businesses 18 m
     # back behind a car park along Main). Packed as walaby asked of the strip ("the lots are too spacious ... an anchor
     # store and make money renting the rest of it"): the drawing's businesses where it puts them, the gaps between them
@@ -312,6 +322,7 @@ def plan(sb):
                         cars.append((x0 + (i + q + 0.5) * STALL_W, zc + s * STALL / 2, rnd.choice(CARS), rnd.choice(COLOURS)))
     paint += [("Island%d" % (n + 1), a, GRASS) for n, a in enumerate(islands)]
     paint += [("WayIn%d" % (n + 1), a, ASPHALT) for n, a in enumerate(ways_in(sb))]
+    paint += [("Path%d" % (n + 1), (x - PATH_W / 2, z0, x + PATH_W / 2, z1), PAVE_C) for n, (x, z0, z1) in enumerate(S.get("paths", []))]
     return builds, paint, lines, cars
 
 
@@ -541,6 +552,13 @@ def check():
             print("  %s: bay rows: %d models in %d rows (%d bays), outside a car park %s, on an island %s, on each other %s, an aisle under %.1f m or no way in %s; %d ways in from the drive"
                   % (S["title"], len(mods), len(rows_of(sb)), sum((1 if side else 2) * c for _, _, segs, _, side, _ in rows_of(sb) for _, c in segs),
                      out_lot or "none", on_isl or "none", on_each or "none", AISLE, tight or "none", len(ways_in(sb))))
+        if S.get("paths"):                                  # a walk: from a car park's edge to a building's wall, the door's side
+            all_lots = [lot_rect(lot, greens(sb)[1], S.get("green", {}).get("trim")) for lot in S["lots"]]
+            loose = [(x, z0) for x, z0, z1 in S["paths"]
+                     if not (any(a[0] < x < a[2] and (abs(z0 - a[3]) < 0.01 or abs(z1 - a[1]) < 0.01) for a in all_lots)
+                             and any(q[0] < x - PATH_W / 2 and x + PATH_W / 2 < q[2] and (abs(z1 - q[1]) < 0.01 or abs(z0 - q[3]) < 0.01) for _, q in rects))]
+            good = good and not loose
+            print("  %s: %d walks from a car park to a door, not joining the two: %s" % (S["title"], len(S["paths"]), loose or "none"))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
         good = good and not heavy

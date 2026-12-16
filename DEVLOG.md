@@ -70932,6 +70932,35 @@ walaby, asked whether Main Street's car parks were next after the hospital's: "Y
 - Rain, night, frame time, a guest, in a window by walaby. Another session's windowed test came up while I worked; I waited for it.
 - **Left with one painted row**: the medical offices, the clinic and the strip's sixteen centers. The dealer's lot is its stock in rows, and stays.
 
+## Windows 389 (2026-12-16 10:39): the medical offices' and the clinic's car parks, and a walk from each to its door (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether the medical offices and the clinic were next after Main Street: "Yes, medical".
+
+**What changed**
+
+- **Behind the medical offices: three rows where one was painted**, 336 bays where there were about 170. The car park is 36 m deep, which is a kerb row each side and the double row between to the centimetre (5.4 + 7.2 + 10.8 + 7.2 + 5.4). The street row's gaps are two ways in and four trees; the gaps of the row on the offices' side are left open, where people walk through.
+- **The clinic's, between the clinic and the home: three double rows where two were**, 108 bays where there were about 92, the aisles 10.2 m, and 12.6 m clear before each building's door.
+- **A walk from each car park to each door**, 4 m wide, pavement: three to the offices' north doors, one to the clinic's and one to the home's. 6 m of grass lay between every one of these buildings and its car park with nothing across it: the same fault as the hospital's drive (Windows 387), seen here before the pictures this time.
+- **How**: `tools/make_oxgate_hospital.py`: `MED_ROWS`, `CLINIC_ROWS`, and `"paths"` in a superblock, each `(x, z from, z to)`.
+- `mods/base/blocks/oxgate_medical_a1` to `c1`, `oxgate_clinic_a1` and `a2`. Every other superblock's scenes are byte for byte what they were. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_HOSPITAL: PASS`: `Station Street Medical Offices: bay rows: 22 models in 3 rows (336 bays)`, `Oxgate Outpatient Clinic and Prairie View Home: bay rows: 6 models in 3 rows (108 bays)`, each with nothing outside its car park, on an island or on another, no aisle under 7.2 m; `3 walks from a car park to a door, not joining the two: none` and `2 walks ... none`; the most painted rectangles in a square 9 of 40.
+- **The new rule can fail**: the clinic's walk stopped a metre short of the clinic: `not joining the two: [(-6000.0, 7701.0)]`, `OXGATE_HOSPITAL: FAIL`; restored, `PASS`, the scenes the same. Regenerated twice the same.
+- `PLAN_CROSSROADS: PASS`. `SECTION oxgate: PASS (4 owed: K1, S2, D2, A1)`: both blocks are inside its box.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Pictures (`pictures/windows389/`), looked at: each car park from above; the walk to the middle offices' door and the clinic's door from its car park, each walk meeting the door's recess.
+
+**Not verified**
+
+- **Where a door is**: each walk is laid to the middle of its building's wall, where the models' records put the doors, and the two doors pictured are there. The offices' two outer doors and the home's were not pictured from the ground.
+- The middle offices' walk meets the back of two bays, not a gap: a person walks between parked cars there. The outer two meet gaps.
+- A car turning in from the street, a walker from a car to a door: neither watched. Rain, night, frame time, a guest, in a window by walaby.
+- **Left with one painted row**: the strip's sixteen centers (`tools/make_oxgate_crossroads.py`, another generator).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
