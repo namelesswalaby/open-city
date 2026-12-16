@@ -70681,6 +70681,43 @@ Item 553, point 1, the third side (walaby: "Yes, south side"). The design is Gem
 
 **Handoff.** Target the east side of row 7750 in `write_center` and preserve the generated scene on the next run. Recheck the section register before testing. At this revision the town outline includes the square but `square_owner` gives it to `country_south_west`. Check that section and the strip. Walk west door to counter and back after a reload. Photograph the sign from the highway and the menu from the counter. Compare the unbranded café on University Plaza’s west lot.
 
+## Windows 382 (2026-12-15 19:55): Oxgate's west edge, the last side: single-wides, houses on the road west and along Twelfth Street, a wet pocket, a corner farmhouse
+
+*Written by Claude, on the PC.*
+
+Item 553, point 1, the fourth side (walaby: "Yes, west side"). The design is Gemini's (`staging/gemini/oxgate_edge.md`). All four sides of Oxgate's new part now thin out; its crossing (the creek, the spur or the plank road) is still walaby's to pick.
+
+**What changed**
+
+- `tools/make_oxgate_edge.py` writes eight more scenes, `oxgate_edge_w1` to `w8`, west of Twelfth Street, north to south:
+  - `w1` (-66, 76), `w2` (-66, 77): three single-wides (8, 6 and 14 degrees off square) on gravel lanes off the street, scrub behind them.
+  - (-66, 78) is left grass. The drawing's kick-field with its worn diagonal path is not built: paint lies square, and a diagonal path would be a stair.
+  - `w3` (-66, 79): two bungalows and a gable cottage on deep lawns facing the road west, a shed behind, drives to the road.
+  - `w4` (-67, 79): a square farther out on that road, a house in frame.
+  - `w5` (-66, 80), `w6` (-66, 81): six houses along Twelfth Street (a ranch, a bungalow and a cottage in each), set back 10 to 22 m, no two alike, turned up to 6 degrees, each with a drive to the street; three sheds; a hedgerow along the back.
+  - `w7` (-66, 82): a wet pocket gone to brush and trees.
+  - `w8` (-66, 83): a farmhouse on a wide lawn, a shed, three oaks.
+  - (-66, 84) is left field.
+- The drawing's `kit_cape_cod` and `kit_cottage` do not exist: the gable cottage stands in for both (`kit_cape_cod` is in Gemini's pack).
+- `region.json`: `cells` 250 to 258, and `districts`; nothing else, compared key by key.
+- **This entry is a commit behind its change.** The scenes, the tool, the map and the pictures were pushed first, under this heading, without it: the step that writes the entry failed on a quoting mistake and the commit after it ran all the same. Nothing was rewritten; the entry follows in its own commit.
+
+**Verified**
+
+- `OXGATE_EDGE: PASS (26 squares)`: north 3 of 6 built, east 4 of 9, south 3 of 6, west 6 of 9. Broken once (a bungalow moved 18 m toward the road west): `outside or on the highway's side ['BungalowEast']`, `FAIL`; put back, `PASS`. One real fault on the way: the tool used a function before it was written (a `NameError`, no scene written), mended.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0, after `--import`. No other copy running.
+- Pictures (`pictures/windows382/`), looked at: the west side from above, Twelfth Street's houses from the street, and **the whole of Oxgate's new part from 1,150 m up**, the view of Windows 373. Taken and not looked at: Twelfth Street's houses and the road west from above.
+
+**How it reads now, said plainly**
+
+- From 1,150 m the outline is no longer a ruled rectangle against fields: yards, houses, the drive-in, the court and the woods stand outside it on every side. **The middle still reads as a grid**: the same street every 100 m, the same block, and the fields round it a checkerboard of 200 m squares. Those are other points of item 553 and are not begun.
+
+**Not verified**
+
+- The section check does not reach the west side's rows 79 to 83 (Windows 380; the Mac's file), and was not rerun for rows 76 to 77.
+- In a window by walaby; a guest; the doors; the cost of the edge's 46 buildings and 615 trees tried across its 26 squares (the tool's own counts; the cost itself not measured).
+- The three single-wides are the court's one colour. No one lives anywhere on the edge, no cars stand at any house, no signs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-15 · Item 555. On making Gully’s Burgers & Fries at Elm Street Center in Oxgate permanent, walaby said “yeah it needs to be a permanent location.”
 
