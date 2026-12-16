@@ -1,0 +1,65 @@
+{
+  "model": "kit_boat_ramp",
+  "file": "mods/base/models/kit_boat_ramp.glb",
+  "bytes": 48156,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 776,
+  "size_m": [
+    9.88,
+    20.031,
+    5.827
+  ],
+  "roles": [
+    "cleat",
+    "concrete",
+    "concrete_wet",
+    "curb",
+    "dock_wood",
+    "groove",
+    "pile_wood",
+    "post",
+    "sign_panel"
+  ],
+  "notes": "Oxgate Riverside Park: Concrete River Boat Ramp & Courtesy Dock (`kit_boat_ramp`, 6.0 m wide x 20.0 m long concrete ramp at exact 1 in 7 slope, water's edge y = 0.0 at middle z = 0.0, landward +Z top y = +1.43 m, submerged -Z toe y = -1.43 m). Transverse traction grooves, East timber courtesy dock on round pilings with gangway and cleats, and West car-and-trailer launch sign post (`sign_panel`). STRICT COLLIDER: `solid-colonly` covers the concrete ramp slab ONLY; dock, piles, and sign post are visual-only.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_boat_ramp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 752,
+      "roles": [
+        "concrete",
+        "concrete_wet",
+        "curb",
+        "groove",
+        "dock_wood",
+        "pile_wood",
+        "cleat",
+        "post",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
