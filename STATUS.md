@@ -1,8 +1,8 @@
-Written 2026-12-16 18:00 by `tools/manage.py` from `origin/main` (044b980), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 18:07 by `tools/manage.py` from `origin/main` (c14ee0f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 18:00
+ROUNDS: 1 at 2026-12-16 18:07
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -53,6 +53,7 @@ ROUNDS: 1 at 2026-12-16 18:00
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **563. Forest at the west stack** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck and south along the country road. Judge the depth and the skyline before extending either end.
 - **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
 - **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
@@ -69,16 +70,15 @@ ROUNDS: 1 at 2026-12-16 18:00
 
 ## Who is doing what
 
-- **Mac** · idle, nothing queued for it
-- **Studio** · Bea · item 563 · since 17:43 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6549 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10054 minutes: its watcher may be down)**
+- **Mac** · Bea · (red) `buscrowd`, the rider beside the door — Mac. Follow 562 (Iteration 714, W · since 18:06
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6556 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10061 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: idle 5 min · idle since 17:54 (its last session ended)
+- **Mac**: busy · in a session (builder) since 18:06
 
-**Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
+**Next for the Mac:** [sonnet medium] (red) `buscrowd`, the rider beside the door — Mac. Follow 562 (I · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
 
 **Next for the PC:** (red) `cinecam` and `files`, red since Windows 386: `cinecam` is mended (Windows · [sonnet medium] (walaby, 2026-12-15) Gully’s Burgers & Fries, Elm Street Center  · [opus medium] (walaby, 2026-12-15: "theres also a lack of tall office and apartm · [fable high] (walaby, 2026-12-15: "this thing is still kinda looking like it was
 
@@ -100,7 +100,6 @@ ROUNDS: 1 at 2026-12-16 18:00
 - Queue fault: Queue for the PC (Claude), in order: red item 549 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 543 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
-- Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 1
 - Queue warning: high effort with no reason given: 0 line(s)
 - 3 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
@@ -117,11 +116,11 @@ ROUNDS: 1 at 2026-12-16 18:00
 - The sweep: `stepcost` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 122.7 ms, over 40)
 - The sweep: `together` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: TOGETHER FAIL: 10 s after, nobody stuck: walked 22.4, 0.0 m over the next 5 s
 - The sweep: `traffic` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. 0 lines match ^TRAFFIC: PASS, 1 wanted; TRAFFIC: FAIL (1)
-- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 42 h, `flybys` 40 h, `kerbstep_plot` 40 h, `trylist` 40 h, `gates_words` 27 h, `quarry_crusher` 27 h, `twocopy` 27 h, `lore` 22 h, `ways_look` 22 h, `mod_docs` 19 h, `kinds` 13 h, `shove` 13 h, `together_guest` 13 h, `files` 5 h, `buscrowd` 1 h, `carfire` 1 h, `cost_tour` 1 h, `hours_people` 1 h, `runabout_frames` 1 h, `shootout` 1 h, `sluice` 1 h, `sounds` 1 h, `stepcost` 1 h, `together` 1 h, `traffic` 1 h
+- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 43 h, `flybys` 40 h, `kerbstep_plot` 40 h, `trylist` 40 h, `gates_words` 27 h, `quarry_crusher` 27 h, `twocopy` 27 h, `lore` 23 h, `ways_look` 23 h, `mod_docs` 19 h, `kinds` 14 h, `shove` 14 h, `together_guest` 14 h, `files` 5 h, `buscrowd` 1 h, `carfire` 1 h, `cost_tour` 1 h, `hours_people` 1 h, `runabout_frames` 1 h, `shootout` 1 h, `sluice` 1 h, `sounds` 1 h, `stepcost` 1 h, `together` 1 h, `traffic` 1 h
 
 ## In hand
 
-- Studio · item 563 · since 17:43
+- Nothing in hand.
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -170,15 +169,15 @@ ROUNDS: 1 at 2026-12-16 18:00
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 17:54", "rate": 2.3891, "share": 13.64, "source": "measured from 32 readings", "spent": 19.0, "start_week": 29.11, "usd_today": 3.46, "week": 65.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:57)
+## Process (today since 00:00, measured to the newest commit, 18:04)
 
-- **Mac**: 972 min idle with an item it may take in the queue, of 1078 min watched (longest 962 min, from 00:00); 980 min idle in all
+- **Mac**: 972 min idle with an item it may take in the queue, of 1085 min watched (longest 962 min, from 00:00); 987 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1097 min unclaimed, **1061 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1097 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 89 min unclaimed, **73 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1104 min unclaimed, **1068 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1104 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 96 min unclaimed, **80 min of them next for a free slot**
 
 Sessions that ended without a landed entry (3 of 3 builder and architect sessions on the Mac):
 
