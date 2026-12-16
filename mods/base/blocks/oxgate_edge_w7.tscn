@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+
+[node name="oxgate_edge_w7" type="Node3D"]
+script = ExtResource("block")
+title = "A wet pocket gone to brush, Oxgate's west edge"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 46, "area": [-48, -44, 36, 44], "gap": 3.8, "seed": 67, "height": [3, 9], "clear": [[36, -44, 20], [-48, 44, 24], [0, 0, 9]]}]}
+metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."

@@ -31,6 +31,16 @@ The south side (walaby: "Yes, south side"), south of Maple Street and the strip'
   s4 (-61, 85)  a farmstead older than the mall it faces: a farmhouse, a shed, an L of pines
   s5 (-60, 85)  brush below the water tower, unbuilt (the drawing's ditch is not dug)
 
+The west side (walaby: "Yes, west side"), west of Twelfth Street, north to south:
+  w1 (-66, 76), w2 (-66, 77)  three single-wides on gravel lanes off the street, scrub behind them
+  (-66, 78) is left grass (the drawing's kick-field and its worn diagonal path: paint cannot draw a diagonal)
+  w3 (-66, 79)  three houses on deep lawns facing the road west
+  w4 (-67, 79)  a square farther out along that road: a house in frame
+  w5 (-66, 80), w6 (-66, 81)  six houses along Twelfth Street, no two set back alike, sheds behind, a hedgerow at the back
+  w7 (-66, 82)  a wet pocket gone to brush and trees
+  w8 (-66, 83)  a farmhouse on a wide lawn at the corner
+  (-66, 84) is left field
+
 A block here has no streets and no pavement ring of its own: Rail Street and the highway are its neighbours'. Its
 ground is its field's own colour ("land_ground": true, core/square.gd), so the square does not show; the colour
 written here is for where the country has no land by rule. Paint lies
@@ -63,9 +73,11 @@ MODELS = {"dealer": ("oxgate_implement_dealer", 33.4, 25.4, 8.4), "storage": ("o
           "ranch": ("kit_ranch_house", 18.4, 12.7, 6.3), "frame": ("kit_house_frame", 12.0, 14.3, 5.7),
           "diner": ("kit_roadside_diner", 9.1, 18.1, 5.2), "bungalow": ("kit_bungalow", 10.1, 14.8, 8.2),
           "drivein": ("oxgate_drive_in", 36.9, 83.9, 16.9), "trailer": ("kit_mobile_home", 21.4, 6.4, 4.2),
-          "office": ("kit_used_car_office", 14.5, 10.5, 5.0), "garage": ("kit_garage_clear", 5.6, 8.5, 5.0)}
+          "office": ("kit_used_car_office", 14.5, 10.5, 5.0), "garage": ("kit_garage_clear", 5.6, 8.5, 5.0),
+          "cottage": ("kit_gable_cottage", 8.1, 15.4, 8.6)}
 # The lines the town's sides are judged along: every square of each, built or not.
-SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)], "s": [(i, 85) for i in range(-65, -59)]}
+SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)], "s": [(i, 85) for i in range(-65, -59)],
+         "w": [(-66, j) for j in range(76, 85)]}
 PINES = {"models": ["models/tree_pine.glb"], "leaves": ["#2f5a3a", "#35633f", "#2a5236"]}
 
 
@@ -99,6 +111,14 @@ EDGE = {
     "n6": {"at": (-60, 76), "title": "The woodlot behind the clinic, Oxgate", "ground": WOODS_FLOOR, "street": "sw", "models": [], "paint": [],
            "trees": [trees(MIXED, 80, (-36, -48, 48, 36), 3.6, 6, (8, 13), [(48, -48, 24), (10, 36, 14), (-36, 0, 12)])]},
 }
+
+
+def box(model, x, z, deg):
+    """A turned model's bounds square to the block: (x0, z0, x1, z1)."""
+    _, w, d, _ = MODELS[model]
+    c, s = abs(math.cos(math.radians(deg))), abs(math.sin(math.radians(deg)))
+    hx, hz = (w * c + d * s) / 2, (w * s + d * c) / 2
+    return x - hx, z - hz, x + hx, z + hz
 
 
 def fan(apex, deg, sweep=38.0, r0=16.0, r1=76.0, step=8.0, reach=48.0):
@@ -190,16 +210,56 @@ EDGE.update({
 })
 
 
+def street_row(houses):
+    """Houses along Twelfth Street, the square's east side, each facing it: [(label, model, z, setback from the kerb,
+    degrees off square)]. Returns their models and a drive from each front to the street."""
+    models, paint = [], []
+    for label, model, z, setback, tilt in houses:
+        b = box(model, 0.0, z, 90.0 + tilt)
+        x = round(KERB - setback - b[2], 1)
+        models.append((label, model, x, z, 90.0 + tilt))
+        front = round(x + b[2] + 0.1, 1)
+        paint.append(("Drive" + label, round((front + 47.0) / 2, 2), z, round(47.0 - front, 2), 3.0, GRAVEL))
+    return models, paint
+
+
+W5 = street_row([("Ranch", "ranch", -22.0, 12.0, 4.0), ("Bungalow", "bungalow", 6.0, 20.0, -6.0), ("Cottage", "cottage", 30.0, 14.0, 3.0)])
+W6 = street_row([("Cottage", "cottage", -30.0, 22.0, -5.0), ("Ranch", "ranch", 0.0, 10.0, 6.0), ("Bungalow", "bungalow", 30.0, 16.0, -2.0)])
+W8 = street_row([("Farmhouse", "farmhouse", -6.0, 20.0, -3.0)])
+HEDGEROW = lambda seed: trees(MIXED, 16, (-47, -47, -37, 47), 3.5, seed, (5, 9))
+
+EDGE.update({
+    "w1": {"at": (-66, 76), "title": "Two single-wides off Twelfth Street, Oxgate's west edge", "ground": PASTURE, "street": "e",
+           "models": [("HomeNorth", "trailer", 12.0, -14.0, 8.0), ("HomeSouth", "trailer", -2.0, 14.0, -6.0)],
+           "paint": [("Lane", 19.0, 0.0, 62.0, 4.0, GRAVEL)],
+           "trees": [trees(MIXED, 14, (-46, -44, -22, 44), 4.5, 61, (3, 6))]},
+    "w2": {"at": (-66, 77), "title": "A single-wide off Twelfth Street, Oxgate's west edge", "ground": PASTURE, "street": "e",
+           "models": [("Home", "trailer", 8.0, -8.0, 14.0)],
+           "paint": [("Lane", 25.0, 6.0, 50.0, 4.0, GRAVEL)],
+           "trees": [trees(MIXED, 12, (-46, -44, -18, 30), 4.5, 62, (3, 6))]},
+    "w3": {"at": (-66, 79), "title": "Three houses on the road west, Oxgate's west edge", "ground": PASTURE, "street": "e", "way": "s", "way_clear": ROAD_CLEAR,
+           "models": [("BungalowWest", "bungalow", -30.0, 16.0, -4.0), ("Cottage", "cottage", 0.0, 12.0, 2.0), ("BungalowEast", "bungalow", 30.0, 18.0, 3.0),
+                      ("Shed", "shed", -18.0, -12.0, 5.0)],
+           "paint": [("DriveWest", -22.0, 36.0, 3.0, 22.0, GRAVEL), ("DriveMiddle", 7.0, 36.0, 3.0, 22.0, GRAVEL), ("DriveEast", 38.0, 36.0, 3.0, 22.0, GRAVEL)],
+           "trees": [trees(OAKS, 4, (-44, -44, 40, -24), 12.0, 63, (9, 12))]},
+    "w4": {"at": (-67, 79), "title": "A house in frame on the road west, Oxgate's west edge", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
+           "models": [("Frame", "frame", 22.0, 18.0, -5.0)],
+           "paint": [("Drive", 32.0, 36.0, 3.5, 22.0, GRAVEL)],
+           "trees": [trees(MIXED, 3, (-40, -30, 0, 30), 12.0, 64, (7, 10))]},
+    "w5": {"at": (-66, 80), "title": "Twelfth Street's last houses, north, Oxgate's west edge", "ground": PASTURE, "street": "e", "way": "n", "way_clear": ROAD_CLEAR,
+           "models": W5[0] + [("Shed", "shed", -6.0, 14.0, -8.0)], "paint": W5[1], "trees": [HEDGEROW(65)]},
+    "w6": {"at": (-66, 81), "title": "Twelfth Street's last houses, south, Oxgate's west edge", "ground": PASTURE, "street": "e",
+           "models": W6[0] + [("Shed", "shed", -10.0, -22.0, 6.0), ("ShedSouth", "shed", -4.0, 36.0, -4.0)], "paint": W6[1], "trees": [HEDGEROW(66)]},
+    "w7": {"at": (-66, 82), "title": "A wet pocket gone to brush, Oxgate's west edge", "ground": PASTURE, "street": "e", "models": [], "paint": [],
+           "trees": [trees(MIXED, 46, (-48, -44, 36, 44), 3.8, 67, (3, 9), [(36, -44, 20), (-48, 44, 24), (0, 0, 9)])]},
+    "w8": {"at": (-66, 83), "title": "A farmhouse on a wide lawn, Oxgate's west edge", "ground": PASTURE, "street": "e",
+           "models": W8[0] + [("Shed", "shed", -14.0, 16.0, -5.0)], "paint": W8[1],
+           "trees": [trees(OAKS, 3, (-40, -40, 0, -22), 12.0, 68, (10, 13))]},
+})
+
+
 def name_of(key):
     return "oxgate_edge_" + key
-
-
-def box(model, x, z, deg):
-    """A turned model's bounds square to the block: (x0, z0, x1, z1)."""
-    _, w, d, _ = MODELS[model]
-    c, s = abs(math.cos(math.radians(deg))), abs(math.sin(math.radians(deg)))
-    hx, hz = (w * c + d * s) / 2, (w * s + d * c) / 2
-    return x - hx, z - hz, x + hx, z + hz
 
 
 def write(key):
