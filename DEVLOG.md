@@ -71017,6 +71017,28 @@ walaby, shown Elm Street Center before and after (Windows 390) and asked whether
 - Each of the four from the ground; rain, night, frame time, a guest, in a window by walaby.
 - Ten centers still have painted lines: the next two batches.
 
+## Windows 392 (2026-12-16 10:54): six more centers' bay lines as models, University Avenue to Court Street (item 553, point 3)
+
+*Written by Claude, on the PC.*
+
+The second batch of three (walaby: "Yes, the rest").
+
+**What changed**
+
+- **University Plaza, Avenue Shops, Crossroads Center, Main Street Commons, Court Street Plaza and Courtside Shops** (rows 7850, 7950 and 8050, both sides of the highway): the double row as models, as Windows 390 and 391. Eleven of the sixteen centers now.
+- `mods/base/blocks/oxgate_strip_4w` to `6e`; the five done before are byte for byte what they were. No file of the Mac's.
+
+**Verified**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`; eleven centers with `a gap or an overlap: none; painted lines 0`.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- The picture (`pictures/windows392/`), looked at: the strip from 230 m. The six rows are whole ladders; the two centers at the bottom of the picture, not done yet, show a few broken strokes each, in the same frame.
+
+**Not verified**
+
+- Each of the six from the ground; rain, night, frame time, a guest, in a window by walaby.
+- Five centers still have painted lines: the last batch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 - 2026-12-16, walaby assigned signage to Antigravity. Keep the playable build local and include launch instructions with each preview.
 
