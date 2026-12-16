@@ -1,0 +1,77 @@
+{
+  "model": "kit_shopfront_narrow_c",
+  "file": "mods/base/models/kit_shopfront_narrow_c.glb",
+  "bytes": 71256,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.11,
+  "triangles": 1128,
+  "size_m": [
+    7.5,
+    32.39,
+    9.62
+  ],
+  "roles": [
+    "alum_panel",
+    "alum_rib",
+    "alum_trim",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "trim"
+  ],
+  "notes": "Midwest Main Street Kit: 1962 Aluminum-Slipcover Narrow Shopfront (`kit_shopfront_narrow_c`, exact 7.50 x 30.00 m, parapet 9.15 m, blank flat side party walls strictly +/-3.75 m, street +Z). 1890s brick upper front clad in ribbed aluminum slipcover panels with a missing upper-right panel exposing the old brick and one arched Victorian window; 1960s tilted-glass angled ground storefront with open walk-in door (-1.65, 0.08, +13.65, 1.30 x 2.30 m) under a flat metal canopy & blank `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_narrow_c",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 732,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "alum_trim",
+        "door",
+        "sign_panel",
+        "limestone",
+        "alum_panel",
+        "alum_rib",
+        "roof",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
