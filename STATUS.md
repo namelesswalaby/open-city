@@ -1,8 +1,8 @@
-Written 2026-12-16 17:08 by `tools/manage.py` from `origin/main` (a248521), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 17:10 by `tools/manage.py` from `origin/main` (6f3d0cb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 17:08
+ROUNDS: 1 at 2026-12-16 17:10
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
@@ -70,8 +70,8 @@ ROUNDS: 1 at 2026-12-16 17:08
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-15, asked whether the Mac should change the land rule so fields can be long ... · since 17:03
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6497 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10002 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6499 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10004 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -115,7 +115,7 @@ ROUNDS: 1 at 2026-12-16 17:08
 - The sweep: `stepcost` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 122.7 ms, over 40)
 - The sweep: `together` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: TOGETHER FAIL: 10 s after, nobody stuck: walked 22.4, 0.0 m over the next 5 s
 - The sweep: `traffic` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. 0 lines match ^TRAFFIC: PASS, 1 wanted; TRAFFIC: FAIL (1)
-- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 4 days, `tighten` 4 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 42 h, `flybys` 39 h, `kerbstep_plot` 39 h, `trylist` 39 h, `gates_words` 26 h, `quarry_crusher` 26 h, `twocopy` 26 h, `lore` 22 h, `ways_look` 22 h, `mod_docs` 18 h, `kinds` 13 h, `shove` 13 h, `together_guest` 13 h, `files` 4 h, `buscrowd` 19 min, `carfire` 19 min, `cost_tour` 19 min, `hours_people` 19 min, `runabout_frames` 19 min, `shootout` 19 min, `sluice` 19 min, `sounds` 19 min, `stepcost` 19 min, `together` 19 min, `traffic` 19 min
+- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 42 h, `flybys` 39 h, `kerbstep_plot` 39 h, `trylist` 39 h, `gates_words` 26 h, `quarry_crusher` 26 h, `twocopy` 26 h, `lore` 22 h, `ways_look` 22 h, `mod_docs` 18 h, `kinds` 13 h, `shove` 13 h, `together_guest` 13 h, `files` 4 h, `buscrowd` 21 min, `carfire` 21 min, `cost_tour` 21 min, `hours_people` 21 min, `runabout_frames` 21 min, `shootout` 21 min, `sluice` 21 min, `sounds` 21 min, `stepcost` 21 min, `together` 21 min, `traffic` 21 min
 
 ## In hand
 
@@ -166,15 +166,15 @@ ROUNDS: 1 at 2026-12-16 17:08
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 16:59", "rate": 2.0129, "share": 13.64, "source": "measured from 30 readings", "spent": 18.0, "start_week": 29.25, "usd_today": 0.83, "week": 64.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 17:07)
+## Process (today since 00:00, measured to the newest commit, 17:09)
 
-- **Mac**: 966 min idle with an item it may take in the queue, of 1028 min watched (longest 962 min, from 00:00); 966 min idle in all
+- **Mac**: 966 min idle with an item it may take in the queue, of 1030 min watched (longest 962 min, from 00:00); 966 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 15 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1048 min unclaimed, **1011 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1048 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 39 min unclaimed, **23 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1049 min unclaimed, **1013 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1049 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 41 min unclaimed, **25 min of them next for a free slot**
 
 Sessions that ended without a landed entry (1 of 1 builder and architect sessions on the Mac):
 
