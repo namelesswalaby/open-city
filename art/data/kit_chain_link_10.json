@@ -1,0 +1,51 @@
+{
+  "model": "kit_chain_link_10",
+  "file": "mods/base/models/kit_chain_link_10.glb",
+  "bytes": 53052,
+  "blender": "5.3.0",
+  "built": "2026-12-15",
+  "build_seconds": 0.15,
+  "triangles": 936,
+  "size_m": [
+    10.085,
+    0.1,
+    1.99
+  ],
+  "roles": [
+    "fence_post",
+    "fence_wire"
+  ],
+  "notes": "Yard & Lot Kit: 10 m Chain-Link Fence Run (`kit_chain_link_10`, 10.00 m long along X, 1.80 m tall, zero on ground at middle). Galvanized posts every 2.50 m (footings to -0.15 m), top rail, tension wires, and open diamond wire-frame mesh so yards remain visible through the fence. Invisible solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_chain_link_10",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 924,
+      "roles": [
+        "fence_post",
+        "fence_wire"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "fence_post"
+      ]
+    }
+  ]
+}
