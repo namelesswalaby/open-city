@@ -5,7 +5,7 @@ Chosen: Built to the exact right-triangle wedge polygon in `tools/plan_oxgate_wo
 (`[-7461.0, 7258.8]`, `[-7461.0, 7518.0]`, `[-7677.0, 7518.0]`, `216.0 x 259.2 m` bbox,
 centered at `(-7569.0, 7388.4)`). East (+X) runs along Mill Street; South (+Z) is the wide
 end with lorry dock doors and canopies; the NW hypotenuse runs along Market Road with an
-elevated steel conveyor stub at `y = 5.0 m` (`z_local = -68.4`, world `z = 7320`) where
+elevated steel conveyor collar at `y = 5.0..9.3 m` (`z_local = -68.4`, world `z = 7320`) where
 `kit_conveyor_bridge` from the mills meets it. One tall industrial storey (9.0 m) topped by
 saw-tooth north-light roof monitors; blank `sign_panel` on Mill Street (+X) and South (+Z).
 
@@ -118,16 +118,29 @@ def build():
     b.box((14.0, 7.60, Z_WALL_S + 0.42), (28.0, 2.00, 0.16), m["sign_panel"])
 
     # Elevated Conveyor Bridge Collar at y = 5.0..9.3 m on Market Road hypotenuse (world z = 7320 -> local z = -68.4)!
-    # Collar stands <= 0.95 m proud of the slanted wall, 4.20 m wide, open 5.0..9.3 m so `kit_conveyor_bridge` (44.2 m) meets it!
+    # Built STRICTLY SQUARE to the 40-deg slanted hypotenuse wall, 0.95 m proud along the outward wall normal!
     CZ = -68.4
     CX = diag_x(CZ)  # ~ +56.8
-    # Open steel collar frame (bottom sill at 5.00, top lintel at 9.30, left & right jamb cheeks at CZ +/- 2.10, 0.95 m proud)
-    b.box((CX - 0.45, 4.88, CZ), (0.95, 0.24, 4.60), m["steel_light"], solid=True)
-    b.box((CX - 0.45, 9.42, CZ), (0.95, 0.24, 4.60), m["steel_light"], solid=True)
-    for sz in (CZ - 2.20, CZ + 2.20):
-        b.box((CX - 0.45, 7.15, sz), (0.95, 4.54, 0.28), m["steel_light"], solid=True)
-    # Recessed dark conveyor portal opening inside the collar (open 5.00..9.30 x 4.12 m wide!)
-    b.box((CX + 0.05, 7.15, CZ), (0.14, 4.30, 4.12), m["steel"])
+    dx_w, dz_w = X_W - X_E, Z_S - Z_N
+    L_w = math.hypot(dx_w, dz_w)
+    tx, tz = dx_w / L_w, dz_w / L_w      # unit tangent along hypotenuse (NE -> SW)
+    nx, nz = -tz, tx                     # unit outward normal pointing NW into Market Road
+
+    def rot_rect(u0, u1, v0, v1):
+        return [
+            (CX + u0 * tx + v0 * nx, CZ + u0 * tz + v0 * nz),
+            (CX + u1 * tx + v0 * nx, CZ + u1 * tz + v0 * nz),
+            (CX + u1 * tx + v1 * nx, CZ + u1 * tz + v1 * nz),
+            (CX + u0 * tx + v1 * nx, CZ + u0 * tz + v1 * nz),
+        ]
+
+    # Bottom sill (4.76..5.00), top lintel (9.30..9.54), left & right jamb cheeks (u = ±1.90..±2.14, 3.80 m clear wide x 5.00..9.30 m tall!)
+    b.slab(rot_rect(-2.14, 2.14, -0.06, 0.95), 4.76, 5.00, m["steel_light"], solid=True)
+    b.slab(rot_rect(-2.14, 2.14, -0.06, 0.95), 9.30, 9.54, m["steel_light"], solid=True)
+    b.slab(rot_rect(-2.14, -1.90, -0.06, 0.95), 5.00, 9.30, m["steel_light"], solid=True)
+    b.slab(rot_rect(1.90, 2.14, -0.06, 0.95), 5.00, 9.30, m["steel_light"], solid=True)
+    # Recessed dark steel portal backing flush on the slanted wall face (v = -0.04..+0.08)
+    b.slab(rot_rect(-1.90, 1.90, -0.04, 0.08), 5.00, 9.30, m["steel"])
 
     notes = (
         "Oxgate Beepis Cereal Works: Wedge-Shaped Packaging Hall (`oxgate_beepis_packaging`, exact "

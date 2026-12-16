@@ -1,10 +1,10 @@
 {
   "model": "oxgate_beepis_packaging",
   "file": "mods/base/models/oxgate_beepis_packaging.glb",
-  "bytes": 103368,
+  "bytes": 103416,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.08,
+  "build_seconds": 0.18,
   "triangles": 1728,
   "size_m": [
     213.528,
