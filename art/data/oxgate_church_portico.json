@@ -1,0 +1,88 @@
+{
+  "model": "oxgate_church_portico",
+  "file": "mods/base/models/oxgate_church_portico.glb",
+  "bytes": 433784,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.16,
+  "triangles": 7796,
+  "size_m": [
+    17.0,
+    27.547,
+    11.5
+  ],
+  "roles": [
+    "basement_floor",
+    "brass",
+    "brick_buff",
+    "brick_trim",
+    "carpet",
+    "concrete",
+    "copper",
+    "counter",
+    "door",
+    "glass",
+    "glass_warm",
+    "iron",
+    "limestone",
+    "pew",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "steel",
+    "stone_base",
+    "white_wood",
+    "wood_floor"
+  ],
+  "notes": "Grace Chapel on Elm (1923, `oxgate_church_portico`): 14.0 x 24.0 m buff-brick Neo-Classical chapel over a walkable raised limestone basement (floor y = 0.02 m, clear height 2.14 m, west grade door 1.40 x 2.04 m, ground-level windows, fellowship tables & kitchen), 4-column front portico with 13 stone steps (handrails both sides at 0.90 m), 3-flight 1:12.11 east switchback ramp (0.76 m rise per flight, >= 1.50 m landings, continuous rails & guards) to east nave door (1.50 x 2.30 m), walkable nave with 10 grounded pews & organ pipe case, copper-domed cupola to 11.00 m, and 4-line movable-letter `sign_panel` board. Fits <= 22 x 27.9 m lot.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_church_portico",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5532,
+      "roles": [
+        "stone_base",
+        "basement_floor",
+        "wood_floor",
+        "carpet",
+        "plaster",
+        "limestone",
+        "glass",
+        "brick_buff",
+        "white_wood",
+        "door",
+        "glass_warm",
+        "iron",
+        "slate",
+        "copper",
+        "brass",
+        "concrete",
+        "pew",
+        "counter",
+        "steel",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2264,
+      "roles": [
+        "brick_buff"
+      ]
+    }
+  ]
+}
