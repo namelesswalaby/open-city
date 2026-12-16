@@ -1,0 +1,65 @@
+{
+  "model": "kit_fair_stand",
+  "file": "mods/base/models/kit_fair_stand.glb",
+  "bytes": 31644,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 456,
+  "size_m": [
+    5.6,
+    4.48,
+    3.69
+  ],
+  "roles": [
+    "cooler",
+    "counter",
+    "door",
+    "interior",
+    "roof",
+    "sign_panel",
+    "steel",
+    "wood_cream",
+    "wood_red"
+  ],
+  "notes": "Oxgate County Fairgrounds: Wooden Food Stand (`kit_fair_stand`, exact 5.0 x 3.0 m, serving front +Z). Painted red-and-cream wooden fair booth with green shed roof, wooden serving counter shelf, hinged wooden flap propped open overhead on struts, interior cooler & grill silhouettes, and blank rooftop menu/name `sign_panel`. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_fair_stand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "interior",
+        "wood_red",
+        "door",
+        "wood_cream",
+        "steel",
+        "cooler",
+        "counter",
+        "roof",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "wood_red"
+      ]
+    }
+  ]
+}
