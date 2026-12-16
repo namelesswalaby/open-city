@@ -1,0 +1,73 @@
+{
+  "model": "oxgate_beepis_boiler_house",
+  "file": "mods/base/models/oxgate_beepis_boiler_house.glb",
+  "bytes": 163252,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.09,
+  "triangles": 2832,
+  "size_m": [
+    99.5,
+    33.99,
+    20.0
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "coal",
+    "concrete",
+    "door",
+    "glass",
+    "limestone",
+    "pipe",
+    "roof",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "steel_light"
+  ],
+  "notes": "Oxgate Beepis Cereal Works: Boiler House (`oxgate_beepis_boiler_house`, fits exact 99.0 x 38.5 m rectangle in `tools/plan_oxgate_works.py` label `boiler`). Tall 16.5 m brick hall (19.5 m roof monitor) with 7 big arched steel-sash industrial windows along both +Z and -Z walls, external steel coal bunker & inclined coal conveyor on the East side leaving clear space and a flue breeching duct stub for `kit_smokestack` to the East, plus the insulated main steam pipe's first span projecting West (-X) at y = 7.0 m on steel trestles toward Mill Street. Blank `sign_panel` on +Z. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_beepis_boiler_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2628,
+      "roles": [
+        "concrete",
+        "brick",
+        "limestone",
+        "roof",
+        "brick_dark",
+        "steel",
+        "glass",
+        "steel_dark",
+        "door",
+        "sign_panel",
+        "coal",
+        "steel_light",
+        "pipe"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
