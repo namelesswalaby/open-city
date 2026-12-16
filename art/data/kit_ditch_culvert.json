@@ -1,0 +1,51 @@
+{
+  "model": "kit_ditch_culvert",
+  "file": "mods/base/models/kit_ditch_culvert.glb",
+  "bytes": 23952,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.14,
+  "triangles": 340,
+  "size_m": [
+    12.0,
+    3.16,
+    1.14
+  ],
+  "roles": [
+    "cattail_head",
+    "cattail_stalk",
+    "culvert_dark",
+    "culvert_steel",
+    "ditch_silt",
+    "earth",
+    "grass_damp",
+    "grass_upper",
+    "gravel"
+  ],
+  "notes": "Oxgate edge roadside ditch & culvert (`kit_ditch_culvert`): 12.0 m V-shaped ditch lining (upper grass, damp lower grass, dark silty bottom, 5 cattails) meeting an east gravel field entrance over a corrugated steel culvert pipe mouth. Chosen sinking rule: invert sits at y = 0.00 m and shoulders at y = 0.68 m; sink -0.68 m in Y in a cut swale so shoulders and gravel pad sit flush at road grade. One seen part, NO collider.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_ditch_culvert",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 340,
+      "roles": [
+        "ditch_silt",
+        "grass_damp",
+        "grass_upper",
+        "earth",
+        "gravel",
+        "culvert_steel",
+        "culvert_dark",
+        "cattail_stalk",
+        "cattail_head"
+      ]
+    }
+  ]
+}
