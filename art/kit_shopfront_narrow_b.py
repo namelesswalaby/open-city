@@ -8,6 +8,7 @@ windows with projecting hood mouldings, heavy bracketed Italianate cornice with 
 Run with:  python3 art/build.py kit_shopfront_narrow_b
 Writes mods/base/models/kit_shopfront_narrow_b.glb and art/data/kit_shopfront_narrow_b.json.
 """
+import math
 import os
 import sys
 
@@ -64,11 +65,11 @@ def build():
     SHOP_X = -0.55
     STAIR_X = 2.85
     VES_Z = S - 1.15
-    # Four slim cast-iron columns strictly inside +/-3.75 (x = -3.60, -1.32, +0.20, +2.06, +3.60)
-    for cx in (-3.60, -1.32, 0.22, 2.08, 3.60):
+    # Five slim cast-iron columns strictly inside +/-3.75 (max cap reach 3.59 + 0.15 = 3.74 <= 3.75!)
+    for cx in (-3.59, -1.32, 0.22, 2.08, 3.59):
         b.box((cx, (FLOOR_Y + 3.68) / 2.0, S - 0.14), (0.24, 3.60, 0.24), m["trim"], solid=True)
         b.box((cx, FLOOR_Y + 0.34, S - 0.12), (0.30, 0.68, 0.30), m["trim"])
-        b.box((cx, 3.55, S - 0.12), (0.32, 0.22, 0.30), m["trim"])
+        b.box((cx, 3.55, S - 0.12), (0.30, 0.22, 0.30), m["trim"])
 
     # Flanking tall glass display windows + amber transom
     for wx, ww in ((-2.46, 2.04), (1.15, 1.64)):
@@ -101,12 +102,38 @@ def build():
         b.box((wx, 6.65, S - T / 2.0), (1.16, 3.00, 0.06), m["glass"])
         b.hit((wx, 6.65, S - T / 2.0), (1.16, 3.00, 0.16))
         b.box((wx, 6.65, S - 0.08), (1.16, 0.07, 0.06), m["trim"])
-        # Corbelled stone sill & dramatic arched/stepped Italianate hood moulding
+        # Semicircular brick arch spandrels turning the upper opening into a true round arch (r=0.58, spring y=7.57)
+        y_sp, r_in, r_hd = 7.57, 0.58, 0.74
+        segs = 8
+        for side_s in (-1, 1):
+            cx_corner = wx + side_s * r_in
+            for k in range(segs // 2):
+                a0 = (k / (segs // 2)) * (math.pi / 2.0)
+                a1 = ((k + 1) / (segs // 2)) * (math.pi / 2.0)
+                x0 = wx + side_s * math.cos(a0) * r_in
+                y0 = y_sp + math.sin(a0) * r_in
+                x1 = wx + side_s * math.cos(a1) * r_in
+                y1 = y_sp + math.sin(a1) * r_in
+                # Front & back brick spandrel triangles filling corner (cx_corner, y_sp + r_in)
+                for zf, rev in ((S, side_s < 0), (S - T, side_s > 0)):
+                    va = b.seen._v(*bl((cx_corner, y_sp + r_in, zf)))
+                    vb = b.seen._v(*bl((x0, y0, zf)))
+                    vc = b.seen._v(*bl((x1, y1, zf)))
+                    f = b.seen.bm.faces.new((va, vc, vb) if rev else (va, vb, vc))
+                    f.material_index = b.seen._slot(m["brick"])
+                    f.smooth = False
+        # True curved semicircular limestone Italianate hood moulding + keystone
+        for k in range(segs):
+            a0 = math.pi * k / segs
+            a1 = math.pi * (k + 1) / segs
+            p0 = (wx + math.cos(a0) * (r_in + 0.08), y_sp + math.sin(a0) * (r_in + 0.08), S + 0.07)
+            p1 = (wx + math.cos(a1) * (r_in + 0.08), y_sp + math.sin(a1) * (r_in + 0.08), S + 0.07)
+            b.beam(p0, p1, 0.16, 0.18, m["limestone"])
+        b.box((wx, y_sp + r_in + 0.12, S + 0.11), (0.22, 0.30, 0.22), m["limestone"])  # keystone
+        # Corbelled stone sill & hood stops
         b.box((wx, 5.06, S + 0.07), (1.42, 0.18, 0.20), m["limestone"])
-        b.box((wx, 8.22, S + 0.09), (1.48, 0.20, 0.22), m["limestone"])
-        b.box((wx, 8.44, S + 0.09), (1.02, 0.24, 0.20), m["limestone"])
         for sx in (-0.64, 0.64):
-            b.box((wx + sx, 7.82, S + 0.07), (0.16, 0.68, 0.16), m["limestone"])
+            b.box((wx + sx, 7.36, S + 0.07), (0.18, 0.42, 0.18), m["limestone"])
 
     # Heavy Bracketed Italianate Cornice (y = 9.25..10.15) + Central Pediment with Blank Date `sign_panel`!
     b.box((0.0, 9.55, S + 0.14), (WX, 0.54, 0.38), m["trim"], solid=True)
@@ -135,11 +162,11 @@ def build():
 
     notes = (
         "Midwest Main Street Kit: 1884 Italianate Narrow Shopfront (`kit_shopfront_narrow_b`, exact "
-        "7.50 x 30.00 m, crown pediment 11.01 m — ~1.5 m taller than `kit_shopfront_narrow`, blank "
-        "flat side party walls strictly +/-3.75 m, street +Z). Cast-iron columned ground storefront "
-        "with open walk-in door (-0.55, 0.08, +13.85, 1.30 x 2.30 m clear), three tall arched "
-        "upstairs windows with stone hood mouldings, heavy bracketed Italianate cornice with blank "
-        "date `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00, 1.15 x 2.20 m). "
+        "7.50 x 30.00 m, cornice 10.11 m, crown pediment 11.01 m — ~1.5 m taller than `kit_shopfront_narrow`, "
+        "blank flat side party walls strictly +/-3.75 m, street +Z). Cast-iron columned ground storefront "
+        "with open walk-in door (-0.55, 0.08, +13.85, 1.30 x 2.30 m clear), three tall semicircular-arched "
+        "upstairs windows with curved stone hood mouldings & keystones, heavy bracketed Italianate cornice "
+        "with blank date `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00, 1.15 x 2.20 m). "
         "Game-painted roles: `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`."
     )
     record = oc.export("kit_shopfront_narrow_b", [b.seen, b.solid], notes=notes)

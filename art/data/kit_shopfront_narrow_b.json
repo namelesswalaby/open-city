@@ -1,13 +1,13 @@
 {
   "model": "kit_shopfront_narrow_b",
   "file": "mods/base/models/kit_shopfront_narrow_b.glb",
-  "bytes": 109416,
+  "bytes": 126748,
   "blender": "5.3.0",
   "built": "2026-12-16",
-  "build_seconds": 0.13,
-  "triangles": 1848,
+  "build_seconds": 0.16,
+  "triangles": 2148,
   "size_m": [
-    7.52,
+    7.5,
     31.58,
     11.46
   ],
@@ -26,7 +26,7 @@
     "transom",
     "trim"
   ],
-  "notes": "Midwest Main Street Kit: 1884 Italianate Narrow Shopfront (`kit_shopfront_narrow_b`, exact 7.50 x 30.00 m, crown pediment 11.01 m \u2014 ~1.5 m taller than `kit_shopfront_narrow`, blank flat side party walls strictly +/-3.75 m, street +Z). Cast-iron columned ground storefront with open walk-in door (-0.55, 0.08, +13.85, 1.30 x 2.30 m clear), three tall arched upstairs windows with stone hood mouldings, heavy bracketed Italianate cornice with blank date `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00, 1.15 x 2.20 m). Game-painted roles: `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
+  "notes": "Midwest Main Street Kit: 1884 Italianate Narrow Shopfront (`kit_shopfront_narrow_b`, exact 7.50 x 30.00 m, cornice 10.11 m, crown pediment 11.01 m \u2014 ~1.5 m taller than `kit_shopfront_narrow`, blank flat side party walls strictly +/-3.75 m, street +Z). Cast-iron columned ground storefront with open walk-in door (-0.55, 0.08, +13.85, 1.30 x 2.30 m clear), three tall semicircular-arched upstairs windows with curved stone hood mouldings & keystones, heavy bracketed Italianate cornice with blank date `sign_panel`, and open rear alley door (-1.65, 0.08, -15.00, 1.15 x 2.20 m). Game-painted roles: `trim`, `door`, `sign_panel`. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -38,7 +38,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1224,
+      "triangles": 1524,
       "roles": [
         "concrete",
         "floor",
