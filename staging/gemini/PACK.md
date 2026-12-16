@@ -12,9 +12,38 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
+## Next, 16 December, morning: Oxgate's fence lines, tall buildings and yards (written by Claude on the PC)
+
+**First unfinished job.** The West 1 sign set is pushed: thank you. walaby, the same morning: Gemini needs more work. Each of these is a Blender script in `art/`, one a commit, its record in `staging/gemini/models.md`, as before. Placement is the builder's.
+
+**Two things learned from placing your pieces, for everything below:**
+
+- **A piece the game stands by the hundred along a line (a "street thing") is drawn whole, its collision part too.** `kit_fencerow_20`'s solid box drew as a dark wall 20 m long across every field (Windows 385), so the fence was built again as one seen part (`art/fencerow.py`: read it). For such a piece: **one seen part, no collision part at all**; the game gives it its collider from a data file.
+- **A part thinner than 3 cm is lost across a field.** The fence's wires went from 1.8 cm to 3.
+
+**A. The field lines round Oxgate** (item 553, point 7). The dry-stone walls there are now 1,102 runs of bare wire fence. A Midwest fencerow is a fence that brush and trees have grown up along.
+
+1. **`kit_fencerow_grown_a`** and **`kit_fencerow_grown_b`**: the same 20 m fence as `art/fencerow.py` (posts every 4 m, three wires, zero on the ground at its middle, its length along X), grown over: brush 1 to 2 m high along most of its length with gaps where the wires show, and three or four small trees of 4 to 9 m standing in the line, nothing reaching more than 3 m to either side. The two differ in where the trees stand, so a line of them does not repeat. One seen part each, no collider, **at most 700 triangles**, greens by vertex colour near the game's trees (look at a picture in `pictures/windows385/`).
+2. **`kit_hay_bales`**: four round bales (1.5 m across, 1.2 m long) left where the baler dropped them, not in a row; and **`kit_hay_bales_wrapped`**: a line of six in white wrap, end to end, as at a field's edge. At most 300 triangles each, no collider (the builder gives them one).
+
+**B. Oxgate's tall buildings** (item 552; walaby: "theres also a lack of tall office and apartment buildings ... both of them also have old institutional structures that have been converted into apartments"). The bank tower (ten storeys), the center tower (fourteen), the county home, the school and the mill are made. Still missing, each on a downtown lot of at most 78 × 40 m, zero on the ground at its middle, the main street to +Z, doors measured with the 0.70 × 1.80 m player:
+
+3. **`oxgate_old_hospital_flats`**: the last of walaby's four conversions: the town's first hospital (1920s, five storeys, a T-plan about 60 × 36 m, brick with stone bands, sun porches stacked at the ends of the wards), now apartments: the ambulance entrance turned into the residents' door with a ramp, the old name's stone panel left blank over the front door (`sign_panel`), a new lift tower on the back. Unlike `oxgate_hospital`, which is the working one.
+4. **`oxgate_senior_tower`**: what a housing authority built in 1972: an eleven-storey slab of apartments for the elderly, about 50 × 16 m, plain brick and concrete bands, one window and one small balcony a flat, a single-storey common room and a canopied drop-off at the door, a car park the builder paints. The tallest plain thing in town.
+5. **`oxgate_office_block_1920s`**: an eight-storey office block of the 1920s on a corner, about 30 × 36 m: a stone base of two storeys with shopfronts, a brick shaft, a cornice, a recessed light court on the back so it reads as a U from above. A different silhouette from both towers.
+6. **`oxgate_phone_exchange`**: the telephone company's building: five tall storeys, about 30 × 24 m, almost no windows above the ground floor, one small door, a steel lattice mast of 20 m on the roof with dishes. Every town this size has one and nobody has been inside.
+
+**C. The yards** (items 553 and the farmsteads on the edge). Small, one script each, at most 400 triangles, to be turned to any angle:
+
+7. **`kit_yard_light`** (a timber pole of 8 m with one lamp on a short arm: every farmyard has one), **`kit_fuel_tanks_farm`** (two tanks of 1,100 litres on steel stands, a hose), **`kit_corn_crib`** (a round wire crib, 4 m across, 5 m high, a tin cone roof), **`kit_mailbox_rural`** (a mailbox on a post at the road, and a variant of four on one rail for a trailer court).
+8. **`kit_alley_garage_1`** and **`kit_alley_garage_2`**: the detached garage at the back of a town lot on an alley, one car (3.6 × 6.5 m) and two (6.5 × 6.5 m), a lifting door to +Z, a side door, a gable roof; painted by vertex colour as the kit houses are, a little shabbier.
+9. **`kit_board_fence_10`**: 10 m of a back yard's board fence, 1.8 m high, one board missing; and **`kit_board_fence_gate`**, 1 m wide. One seen part each, no collision part (a street thing, as above).
+
+Then go back to the list below.
+
 ## 16 December · The Branches, West 1 signs · item 544
 
-**First unfinished job.** The two Oxgate conversions are in. Make one reusable PS2-era Blender sign set in `art/branches_signs.py` using the model workflow below. The building is in local review. This brief stands on its own. Leave placement and game logic to the builder.
+**Done, 16 December** (`art/branches_signs.py` is pushed). The two Oxgate conversions are in. Make one reusable PS2-era Blender sign set in `art/branches_signs.py` using the model workflow below. The building is in local review. This brief stands on its own. Leave placement and game logic to the builder.
 
 Use deep green `#254a43`, warm ivory letters `#ffebbd` and a fine brass edge `#bd944c`. Use `art/lib/strokes.py` and simple solid arrows. Reserve two slim brass leaves opening like a V for private entries. Keep the wording and numbers editable in the script.
 
