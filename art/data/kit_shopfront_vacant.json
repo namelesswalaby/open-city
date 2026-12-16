@@ -1,0 +1,79 @@
+{
+  "model": "kit_shopfront_vacant",
+  "file": "mods/base/models/kit_shopfront_vacant.glb",
+  "bytes": 95116,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.08,
+  "triangles": 1548,
+  "size_m": [
+    7.5,
+    31.3,
+    9.2
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "door",
+    "floor_dust",
+    "glass",
+    "kraft_paper",
+    "limestone",
+    "mail_manila",
+    "mail_white",
+    "plaster",
+    "plywood",
+    "roof",
+    "sign_panel",
+    "trim"
+  ],
+  "notes": "Midwest Main Street Kit: Vacant Narrow Shopfront (`kit_shopfront_vacant`, exact 7.50 x 30.00 m, parapet 8.75 m matching `kit_shopfront_narrow`, blank flat side party walls strictly +/-3.75 m, street +Z). Kraft-papered display windows, blank 'for lease' `sign_panel` in right front window, shut front door with brass mail slot and heap of scattered mail on dusty interior floor behind it, West upstairs window boarded with plywood; still walkable via unlocked open back alley door (-1.65, 0.08, -15.00, 1.15 x 2.20 m). Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_vacant",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 972,
+      "roles": [
+        "concrete",
+        "floor_dust",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "kraft_paper",
+        "sign_panel",
+        "door",
+        "brass",
+        "mail_white",
+        "mail_manila",
+        "limestone",
+        "plywood",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
