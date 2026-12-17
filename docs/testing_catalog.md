@@ -527,6 +527,7 @@ The other files in `tools/`:
 - `tools/west_cut.gd`: Check (item 557): the Cutting's west end on the streamed map, with real driver inputs and the local walker: `-- --host --map=base:region --west-cut-check`.
 - `tools/forest_edge.gd`: Check (A05, items 563 and 566 to 569): the forest round the region, with `--west-cut-check --whole-forest`.
 - `tools/human_rig.gd` and `tools/human_rig.tscn`: Rendered integration check of the human rig (item 554), solo region; the human rig notes give the command.
+- `tools/light_pair_check.gd` and `tools/light_pair_check.tscn` (592). Run `godot --path . tools/light_pair_check.tscn -- --no-capture` with rendering. Repeat with `--no-lamp` after the separator for the unlit control. The check switches body meshes, detaches a forearm and removes a nearby light. Expect `PAIR PASS unpair errors 0` and exit 0.
 - `tools/panel_overlap.py`: Finds possible z-fighting on building panels in the game's GLBs: `python -B tools/panel_overlap.py <model> ...`.
 - `tools/make_branches.py`: The Branches (item 544): places each bay on its surveyed point; run after building the models.
 - `tools/make_branches_spans.py`: The Branches: assembles the six levels of a crossing on its surveyed map centre.

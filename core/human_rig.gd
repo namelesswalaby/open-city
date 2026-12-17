@@ -73,7 +73,7 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	build_skin(Geometry.material(f.roles, wardrobe, fixed))
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
 		original[node] = node.layers
-		node.layers = 0
+		_set_layers(node, 0)
 	fit_limp(f)
 	f.process_priority = 1 # Read the part transforms after Limp has stepped this frame.
 	walk(0.0, 0.0, false)
@@ -104,7 +104,7 @@ func cabin(model: Node3D, roles: Dictionary, choices: Dictionary) -> bool:
 	name = "CabinRig"
 	for part in model.find_children("*", "MeshInstance3D", true, false):
 		if part.name != "wheel":
-			part.layers = 0
+			_set_layers(part, 0)
 	build_skin(Geometry.material(roles, true))
 	model.add_child(self)
 	position.y = -0.315
@@ -136,6 +136,21 @@ func glow(on: bool, color: Color, power: float) -> void:
 		mat.set_shader_parameter("light_color", color)
 		mat.set_shader_parameter("light_amount", power if on else 0.0)
 
+# Godot 4.7.2 can keep a stale light pair when a live mesh changes layers
+# (godotengine/godot#121989). Unpair it under its old mask first. Only
+# withdraw this mesh from the renderer, leaving its children and the scene
+# tree's visibility flags alone. All three commands precede the next draw.
+static func _set_layers(node: MeshInstance3D, mask: int) -> void:
+	if node.layers == mask:
+		return
+	var live := node.is_visible_in_tree()
+	if live:
+		RenderingServer.instance_set_visible(node.get_instance(), false)
+	node.layers = mask
+	if live:
+		RenderingServer.instance_set_visible(node.get_instance(), true)
+
+
 func show_original(show_body: bool) -> void:
 	if pose_only == show_body:
 		return
@@ -143,7 +158,7 @@ func show_original(show_body: bool) -> void:
 	surface.visible = not show_body
 	for node in original:
 		if is_instance_valid(node):
-			node.layers = original[node] if show_body else 0
+			_set_layers(node, original[node] if show_body else 0)
 	if show_body:
 		surface.set_instance_shader_parameter("seat_plane", -5.0)
 		sitting = 0.0
@@ -182,7 +197,7 @@ func fit_limp(f) -> void:
 func detach(part: Node3D) -> void:
 	for node in original.keys():
 		if is_instance_valid(node) and (node == part or part.is_ancestor_of(node)):
-			node.layers = original[node]
+			_set_layers(node, original[node])
 			original.erase(node)
 
 # Carry the last visible stride into the solver, including a cached far pose.

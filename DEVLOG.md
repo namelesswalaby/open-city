@@ -71975,7 +71975,33 @@ N and leaving the car all passed. Three exits 0. These were clear-road tests.
 Try with traffic on the PC. The testing catalog now lists the trip and the missing
 Borg loop generator. Its check passed for 641 tools and 473 sweep checks.
 
+## Windows 430 (2026-12-17 12:20): Release light pairs before switching human meshes
+*Written by Claude, on the PC.*
+
+Item 592 under 574 and 582. The 0.718 picture froze at 04:52.86 on foot at seven,
+after a launcher blast. The watchdog's last label referred to an earlier respawn.
+The 0.716 school fight froze at 05:26.52 at four, before the dropship change.
+Both logs give the same two light unpair errors followed by signal 11.
+
+The [Godot report](https://github.com/godotengine/godot/issues/121989) suggested a
+way to isolate this. On Windows D3D12 the new rendered check uses the real human rig
+and removes a light after five frames. On the old code all six lit body switches
+gave both errors, with or without a detached forearm. Neither leaving the body alone
+nor detaching alone did, and the unlit control was clean. The process exited normally
+so the regression check also counts those errors with a logger.
+
+In the shared human rig, withdraw just the live render instance under its old mask
+before changing the layer, then show it again. Child attachments keep their state.
+Both runs of twelve cases passed with zero unpair errors. Six rendered launcher
+blasts among eight pedestrians each, three with flash lighting and three without,
+gave 48 hits and 48 sever events. Oxgate passed four five-officer flights, three
+wipes, replacement of a stalled survivor, a car getaway and clearing wanted.
+Load 311 fixed and 77 roaming. All exits 0. The errors reproduced, the native
+crash itself did not. The guest fog report and the look of detached parts are open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, items 592 and 593, after the two recordings. “test this dropship mechanic and make sure it performs properly.”
 
 - 2026-12-17, item 591. “what if instead of just cruise we had full self driving like a tesla” and “push to main”.
 

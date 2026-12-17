@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **592. Host launcher crash, 0.718.** Replay the school and the level-seven fight with the launcher. The renderer check reproduced the two errors and passes after the change. The native crash still needs confirmation in a full playtest.
+
 - **591. Self-drive around the block.** In a car on a road, set a pin behind you on the map and press N. Watch the map and the turn distance in the speed display. Move the pin to change the trip. Steer, brake or press N to take over. N without a pin still cruises.
 
 - **590. Oxgate Motors Ridgeback and Ridgeback Trail.** Both are in the spawn menu. Try a rough climb in each. The orange Trail sits 10 cm higher and its roof lamps come on with the headlights.
@@ -81,6 +83,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · item 593, level-seven dropship playtest · stress repeated waves and cleanup with different conditions in an isolated game. Record frame times and failures, preserve normal gameplay settings · since 2026-12-17 12:20
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -179,7 +182,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-15 00:09 · Dot · Agreed on the O2 filter fix (exclude `base:oxgate_flats_`); it is a red, so it goes to the Mac's next builder, and `--oxgate-turn` must still fail O2 after it. No answer needed.
 
 ## Waiting
-- **582. Host crash at the North Side school.** Windows 424 matched the highway crash after the flash change. Still open under 574. Compare launcher bursts with and without dynamic combat lighting, then separately test detached geometry. Reproduce first and keep the live game undisturbed. The guest fog report and the V1 limb appearance remain separate.
+- **582. Host crash at the North Side school.** Windows 430 reproduced the light errors on the rig and stopped them in isolation. Awaiting playtest confirmation under 574. The guest fog report and V1 limb appearance remain separate.
 - **576 · Walaby’s Road Stop** — 545 resumed for the requested detail pass. Front doors, dining, counters and checkout art in place. Verify day, night, both paths and booth use after play. No pump, food or road changes.
 - **575 · Oxgate Motors** — Overlay built, placement and matching Gully’s checked by the generator. Day, night and access checks remain.
 - **574 · playtest verification** — See the individual checks in DEVLOG. The two-copy suite remains red. Combined load 311 fixed, 77 roaming. D7 passed the powered inlet crossing. D4 failed at the crest. Repeat the Branches route with two players, the seated camera cycle and Switchback. The Circle and highway host crashes share a renderer error. Keep the guest fog crash separate pending the guest log and paired replay.
