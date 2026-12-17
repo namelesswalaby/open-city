@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 06 · KIT_GAS_STATION (oxgate_strip_4w · Cell -65,79 · OutGasStation · Verdict: KEEP · Reuse: 6 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">18.00 × 17.00 m Forecourt · 14.0 × 6.4 m Canopy (4.60 m Clearance) · Walk Past Ice Chest to 2.00 × 2.25 m Door · Rechecked at oxgate_strip_5e</text>
+
+  <!-- PANEL A: LONGITUDINAL SECTION ALONG Z (-8.2 .. +8.8 m = 17.0 m; scale 1m = 32px -> 544 px; ground y=0 at sy=345) -->
+  <rect x="20" y="84" width="660" height="310" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. SECTION ALONG Z — 14.0 × 6.4 m CANOPY (4.60 m CLEAR) TO STORE DOOR</text>
+  <g transform="translate(80, 345)">
+    <line x1="-25" y1="0" x2="575" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Forecourt Pad z=-8.2..+8.8 => x=0..544, top y=0.04 (-1.3) -->
+    <rect x="0" y="-2" width="544" height="10" fill="#7c7b77"/>
+    <!-- Raised Store Apron z=-1.4..+0.2 => x=218..269, top y=0.14 (-4.5) -->
+    <rect x="20" y="-5" width="249" height="5" fill="#9c9a93"/>
+    <!-- Convenience Store Shell (z=-7.6..-1.4 => x=19..218, h=4.15m => -133) -->
+    <rect x="19" y="-133" width="199" height="128" fill="#edeae1" stroke="#2c3136" stroke-width="1.5"/>
+    <!-- Teal + Amber store parapet bands -->
+    <rect x="17" y="-134" width="203" height="23" fill="#1f5966"/>
+    <rect x="17" y="-116" width="203" height="5" fill="#e39a24"/>
+    <!-- Storefront Awning (y=2.86 => -92, depth 0.85m => 27px) -->
+    <rect x="218" y="-94" width="27" height="5" fill="#1f5966"/>
+    <!-- Open 2.0 x 2.25 m Doorway Cutout (y=0.14..2.40 => -4.5..-77) -->
+    <rect x="214" y="-77" width="5" height="72.5" fill="#2b2f33"/>
+    <text x="155" y="-52" fill="#2b2f33" font-size="9.5" font-weight="bold">Door 2.00×2.25 m</text>
+    <!-- Outdoor Ice Chest (z=-1.34..-0.54 => x=220..245, h=1.56 => y=0.14..1.70 => -54) -->
+    <rect x="220" y="-54" width="25" height="49.5" fill="#edeae1" stroke="#3a78a8" stroke-width="1.5"/>
+    <rect x="242" y="-48" width="3" height="12" fill="#3a78a8"/>
+    <text x="234" y="-60" fill="#3a78a8" font-size="9" font-weight="bold" text-anchor="middle">Ice Chest</text>
+    <!-- 1.75 m Standing Customer walking past ice chest into store (z=+0.1 => x=265) -->
+    <g transform="translate(265, -5)">
+      <rect x="-4" y="-22" width="3" height="22" fill="#1d3557"/><rect x="1" y="-22" width="3" height="22" fill="#1d3557"/>
+      <rect x="-6.5" y="-44" width="13" height="22" fill="#1d3557" rx="2"/><circle cx="0" cy="-50" r="4.8" fill="#d9a679"/>
+    </g>
+
+    <!-- TALL FUEL CANOPY (z=+1.70..+8.10 => x=317..522 = 6.40 m deep; bottom y=4.60 => -147.2, top y=5.65 => -180.8) -->
+    <rect x="317" y="-181" width="205" height="34" fill="#edeae1" stroke="#2c3136" stroke-width="1.5"/>
+    <rect x="316" y="-180" width="207" height="13.5" fill="#1f5966"/>
+    <rect x="316" y="-156" width="207" height="6" fill="#e39a24"/>
+    <!-- Soffit LED Panels -->
+    <rect x="355" y="-147" width="21" height="3" fill="#fff6df" stroke="#e39a24" stroke-width="0.6"/>
+    <rect x="454" y="-147" width="21" height="3" fill="#fff6df" stroke="#e39a24" stroke-width="0.6"/>
+    <!-- Pump Island (z=2.0..7.8 => x=326..512, h=0.18 => -6), 2 Columns & 2 Fuel Dispensers -->
+    <rect x="326" y="-6" width="186" height="5" fill="#9c9a93"/>
+    <rect x="358" y="-147" width="13" height="141" fill="#edeae1" stroke="#6c757d" stroke-width="0.8"/>
+    <rect x="467" y="-147" width="13" height="141" fill="#edeae1" stroke="#6c757d" stroke-width="0.8"/>
+    <rect x="383" y="-64" width="29" height="58" fill="#1f5966" stroke="#2c3136" stroke-width="0.8"/>
+    <rect x="429" y="-64" width="29" height="58" fill="#1f5966" stroke="#2c3136" stroke-width="0.8"/>
+    <!-- Yellow crash bollards -->
+    <rect x="331" y="-36" width="5" height="30" fill="#e3b622"/>
+    <rect x="502" y="-36" width="5" height="30" fill="#e3b622"/>
+
+    <!-- 4.60 m Clearance Dimension & Borg 220 (1.90 m tall) -->
+    <line x1="538" y1="-147" x2="538" y2="-2" stroke="#2b8a3e" stroke-width="1.5"/>
+    <text x="544" y="-76" fill="#2b8a3e" font-size="10" font-weight="bold">4.60 m</text>
+    <text x="544" y="-63" fill="#2b8a3e" font-size="9">Clear</text>
+    <text x="419" y="-187" fill="#1f5966" font-size="10" font-weight="bold" text-anchor="middle">14.0 × 6.4 m Canopy (5.65 m top)</text>
+    <text x="419" y="18" fill="#495057" font-size="9.5" text-anchor="middle">2.70 m headroom spare above Borg 220 (1.90 m)</text>
+  </g>
+
+  <!-- PANEL B: PLAN OF ICE CHEST TO DOOR WALKWAY (4w vs 5e Mirror Check; scale 1m = 32px) -->
+  <rect x="696" y="84" width="444" height="310" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="712" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">B. ICE CHEST TO 2.0×2.25 DOOR (4w &amp; 5e)</text>
+  <g transform="translate(918, 250)">
+    <!-- Storefront wall z=-1.4 at y=-45, apron z=-1.4..+0.2 => y=-45..+6 (1.60 m deep) -->
+    <rect x="-185" y="-105" width="370" height="60" fill="#dcd7cb" stroke="#2c3136" stroke-width="2"/>
+    <rect x="-195" y="-45" width="390" height="51" fill="#9c9a93" fill-opacity="0.45" stroke="#6c757d" stroke-width="1"/>
+    <!-- Open 2.00 m Door at x=0 (-32..+32) -->
+    <rect x="-32" y="-49" width="64" height="8" fill="#ffffff" stroke="#2b2f33" stroke-width="2"/>
+    <!-- Ice Chest at x=-2.25 (-72), 1.65 x 0.80 m => w=52.8, d=25.6 -->
+    <rect x="-98.4" y="-43" width="52.8" height="25.6" fill="#edeae1" stroke="#3a78a8" stroke-width="2"/>
+    <text x="-72" y="-26" fill="#3a78a8" font-size="9" font-weight="bold" text-anchor="middle">ICE CHEST</text>
+    <!-- Clearances -->
+    <line x1="-45.6" y1="-28" x2="-32" y2="-28" stroke="#2b8a3e" stroke-width="1.5"/>
+    <text x="-38" y="-12" fill="#2b8a3e" font-size="8.5" font-weight="bold" text-anchor="middle">0.425 m</text>
+    <line x1="-72" y1="-17" x2="-72" y2="6" stroke="#2b8a3e" stroke-width="1.5"/>
+    <text x="-112" y="-2" fill="#2b8a3e" font-size="8.5" font-weight="bold">0.74 m apron</text>
+    <!-- Walk route from pumps past ice chest into 2.0x2.25 door -->
+    <path d="M -80,82 L -80,26 Q -80,14 -55,14 L 0,14 L 0,-78" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-dasharray="5,3"/>
+    <polygon points="0,-82 -4,-73 4,-73" fill="#2b8a3e"/>
+    <text x="0" y="96" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">Clear Walk Past Ice Chest -> 2.00 × 2.25 m Door</text>
+    <!-- Cashier counter & snack aisles inside -->
+    <rect x="-158" y="-92" width="76" height="20" fill="#3b4c54"/>
+    <text x="-120" y="-79" fill="#ffffff" font-size="8.5" text-anchor="middle">Cashier</text>
+    <rect x="26" y="-98" width="24" height="36" fill="#6b655c"/>
+    <rect x="118" y="-98" width="24" height="36" fill="#6b655c"/>
+  </g>
+
+  <!-- PANEL C: VERDICT & 5e RECHECK -->
+  <rect x="20" y="408" width="1120" height="292" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="434" fill="#1f252b" font-size="14" font-weight="bold">C. SURVEY VERDICT: KEEP · RECHECK AT `oxgate_strip_5e`</text>
+  <text x="38" y="462" fill="#2c3136" font-size="11.5">• Primary Site: -65,79 · oxgate_strip_4w · OutGasStation (`Transform3D(0,0,1, 0,1,0, -1,0,0, 14.0,0,-9.0)` — local +Z faces East toward Elm Street).</text>
+  <text x="38" y="484" fill="#2c3136" font-size="11.5">• Recheck at 5e: `oxgate_strip_5e.tscn` · OutGasStation (`Transform3D(0,0,-1, 0,1,0, 1,0,0, -10.0,0,-7.5)` — local +Z faces West toward Elm Street).</text>
+  <text x="48" y="502" fill="#495057" font-size="11">Both orientations place the 14.0 × 6.4 m canopy nearest the highway and the 14.4 × 6.2 m store cleanly behind it. On 5e the ice chest flips from south</text>
+  <text x="48" y="518" fill="#495057" font-size="11">to north of the 2.00 m doorway, preserving the exact 0.425 m jamb clearance, 0.74 m front sidewalk apron, and 1.16 m clearance under the store awning.</text>
+  <text x="38" y="544" fill="#2c3136" font-size="11.5">• Reuse Count: 6 live instances (`2e`, `2w`, `3e`, `4w`, `5e`, `7w`); zero `.gd` script overrides.</text>
+  <text x="38" y="568" fill="#2b8a3e" font-size="12" font-weight="bold">• Verdict — KEEP: Already meets the Elm Street readability and human-scale bar.</text>
+  <text x="48" y="588" fill="#2c3136" font-size="11">The 14.0 × 6.4 m teal/amber canopy with 4.60 m truck clearance, glowing soffit LEDs, dual pump islands (5.2 m central drive lane), yellow bollards,</text>
+  <text x="48" y="604" fill="#2c3136" font-size="11">framed dark-aluminum storefront glazing + framed 2.00 × 2.25 m doorway, ice chest, air/vac kiosk, and walkable store interior all read crisply from</text>
+  <text x="48" y="620" fill="#2c3136" font-size="11">both Elm Street and sidewalk height (1.65 m eye). Optional low-priority polish only if revisited later: add swung-in aluminum door leaves + pull bars</text>
+  <text x="48" y="636" fill="#2c3136" font-size="11">inside the 2.00 × 2.25 m opening and a POS register on the cashier counter (zero new surfaces, zero urgency — current kit passes as KEEP).</text>
+</svg>
