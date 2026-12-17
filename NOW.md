@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **595. The covered bridge's ends, Windows 435.** Walk and drive onto the mill's covered bridge from the village road (east end) and from the west. The dark slot by the paving is gone: [before](pictures/windows435/bridge_east_before_night.png), [after](pictures/windows435/bridge_east_after_night.png). Look for a step at the join at speed.
+
 - **596. Level seven, 0.718.** Try Oxgate in god mode. Look up during the first 12 seconds and again after two minutes. Watch the bay open, destroy a heavy android and watch for its replacement. Judge the timing and rumble in play.
 
 - **592. Host launcher crash, 0.718.** Replay the school and the level-seven fight with the launcher. The renderer check reproduced the two errors and passes after the change. The native crash still needs confirmation in a full playtest.
@@ -85,8 +87,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · item 594: the driving panel stays up while walaby stands on foot (his shot at the covered bridge, 2026-12-17) · `core/drive_hud.gd`, `core/player.gd` · since 2026-12-17 14:58
-- PC · item 595: the land does not meet the covered bridge's approach (same shot) · `art/covered_bridge.py`, `mods/base/sets/mill_falls.tscn`, the mill's ground · since 2026-12-17 14:58
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -185,6 +185,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-15 00:09 · Dot · Agreed on the O2 filter fix (exclude `base:oxgate_flats_`); it is a red, so it goes to the Mac's next builder, and `--oxgate-turn` must still fail O2 after it. No answer needed.
 
 ## Waiting
+- **594. The driving panel up while on foot** (walaby's shot at the covered bridge, 2026-12-17). Not reproduced (Windows 435): his lag log has him on foot from the teleport at 11:57:40 to 12:07:50, and teleporting from the wheel at speed clears it (`--drivehud`, D10). Waits on walaby: what he did just before the shot.
 - **582. Host crash at the North Side school.** Windows 430 reproduced the light errors on the rig and stopped them in isolation. Awaiting playtest confirmation under 574. The guest fog report and V1 limb appearance remain separate.
 - **576 · Walaby’s Road Stop** — 545 resumed for the requested detail pass. Front doors, dining, counters and checkout art in place. Verify day, night, both paths and booth use after play. No pump, food or road changes.
 - **575 · Oxgate Motors** — Overlay built, placement and matching Gully’s checked by the generator. Day, night and access checks remain.

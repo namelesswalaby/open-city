@@ -32,7 +32,8 @@ extends Node3D
 @export var fall_to := 1.0
 ## Embankments: each seven numbers, x0, x1, z0, z1, h0, h1, slope: a rectangle whose top runs
 ## from h0 at x0 to h1 at x1 (a bridge's approach coming down to the street), its edges
-## sloping down to the banks' top over `slope` metres.
+## sloping down to the banks' top over `slope` metres. Inside the rectangle it stands over the
+## water's side of the toe too (under an abutment that stands in the water).
 @export var rises := PackedFloat32Array()
 ## Cuts: each five numbers, x0, x1, z0, z1, floor: the ground inside held at or below the
 ## floor (a wheel pit, a tailrace, a race's channel).
@@ -65,13 +66,17 @@ func height_at(x: float, z: float) -> float:
 		else:
 			var span := maxf(1.0, (absf(reach.x if west else reach.y) - absf(toe)) - shoulder)
 			h = lerpf(top, fall_to, clampf((d - shoulder) / span, 0.0, 1.0))
-		for i in range(0, rises.size() - 6, 7):
-			var xl := minf(rises[i], rises[i + 1])
-			var r := Rect2(xl, rises[i + 2], absf(rises[i + 1] - rises[i]), rises[i + 3] - rises[i + 2])
-			var off := _outside(r, x, z)
-			if off <= rises[i + 6]:
-				var t := clampf((x - rises[i]) / (rises[i + 1] - rises[i]) if rises[i + 1] != rises[i] else 0.0, 0.0, 1.0)
-				h = maxf(h, lerpf(lerpf(rises[i + 4], rises[i + 5], t), top, off / maxf(0.01, rises[i + 6])))
+	# A rise stands over the water's side of the toe too, inside its own rectangle only (its
+	# sloped edges stay on the bank): the ground is drawn on a grid, and a grid point left at
+	# `deep` just inside the toe draws the land past a bridge's abutment down into the creek
+	# (item 595: a slot 1.7 m deep at the mill's covered bridge, where the abutment stands in the pool).
+	for i in range(0, rises.size() - 6, 7):
+		var xl := minf(rises[i], rises[i + 1])
+		var r := Rect2(xl, rises[i + 2], absf(rises[i + 1] - rises[i]), rises[i + 3] - rises[i + 2])
+		var off := _outside(r, x, z)
+		if off <= (rises[i + 6] if d > 0.0 else 0.0):
+			var t := clampf((x - rises[i]) / (rises[i + 1] - rises[i]) if rises[i + 1] != rises[i] else 0.0, 0.0, 1.0)
+			h = maxf(h, lerpf(lerpf(rises[i + 4], rises[i + 5], t), top, off / maxf(0.01, rises[i + 6])))
 	for i in range(0, cuts.size() - 4, 5):
 		if x >= cuts[i] and x <= cuts[i + 1] and z >= cuts[i + 2] and z <= cuts[i + 3]:
 			h = minf(h, cuts[i + 4])

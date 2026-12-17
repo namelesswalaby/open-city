@@ -477,6 +477,23 @@ func _banks(set_node: Node3D, nobanks: bool) -> void:
 	var down := [ground.call(-66.0, -9.5), ground.call(74.0, -9.5)]
 	_say(absf(ap[0] - 6.5) < 0.3 and absf(ap[1] - 6.5) < 0.3 and absf(down[0] - 4.3) < 0.3 and absf(down[1] - 4.3) < 0.3,
 		"the bridge's approaches run on as ground: %.2f west, %.2f east at their ends (the deck 6.50), down to %.2f and %.2f 26 m on (the street 4.30)" % [ap[0], ap[1], down[0], down[1]])
+	# Item 595 (walaby's shot at the east end, 2026-12-17): the land across each end, not only on
+	# its middle line. Printed for the DEVLOG; the abutment's paving runs z -14.8 to -4.2.
+	var worst := {}
+	for end_x in [-40.0, 48.0]:
+		var out: float = signf(end_x - 4.0)
+		var low := 99.0
+		for zz in range(-145, -40, 5):       # across the paving (z -14.8 to -4.2), 0.5 m past its end
+			low = minf(low, float(ground.call(end_x + out * 0.5, zz / 10.0)))
+		worst["west" if out < 0.0 else "east"] = low
+		print("MILLPLACE bridge end at x %.0f stands at %s on the map" % [end_x, set_node.to_global(Vector3(end_x, 6.5, -9.5)).snapped(Vector3.ONE * 0.1)])
+		for dx in [-1.0, 0.5, 2.0, 5.0]:
+			var row := []
+			for zz in [-18.0, -16.0, -15.0, -14.5, -13.0, -9.5, -6.0, -4.5, -4.0, -3.0, -1.0]:
+				row.append("%.2f" % float(ground.call(end_x + out * dx, zz)))
+			print("MILLPLACE   %+.1f m out, z -18 .. -1: %s" % [dx, " ".join(row)])
+	_say(worst["west"] >= 6.3 and worst["east"] >= 6.3,
+		"the land meets each end of the bridge's paving (6.49) across its width, 0.5 m out: at least %.2f west, %.2f east (6.30 wanted; item 595: before it, 4.14 east, a slot into the pool, and 6.03 west)" % [worst["west"], worst["east"]])
 	var porch := [ground.call(66.0, -1.5), ground.call(66.0, 4.5), ground.call(66.0, 10.5)]
 	_say(porch.max() - porch.min() < 0.3, "the street along the mill's front is level: %s" % ", ".join(porch.map(func(v): return "%.2f" % v)))
 	var held := [ground.call(-40.0, -60.0), ground.call(55.0, -60.0), ground.call(-40.0, -115.0), ground.call(55.0, -115.0)]
@@ -549,12 +566,15 @@ func _dress(set_node: Node3D) -> void:
 	var worst := 0.0
 	var wet := 0
 	var trees: Array = feet.call("WaterTrees") + feet.call("BankTrees")
+	var worst_at := Vector3.ZERO
 	for f in trees:
 		var g: float = ground.call(f[0].x, f[0].z, true)
+		if absf(f[0].y - g) > worst:
+			worst_at = Vector3(f[0].x, g, f[0].z)
 		worst = maxf(worst, absf(f[0].y - g))
 		if g < TAIL + 1.0:
 			wet += 1
-	_say(trees.size() > 0 and worst < 0.3 and wet == 0, "the %d trees stand on the banks: their feet at most %.2f m off the ground, %d by or in the water" % [trees.size(), worst, wet])
+	_say(trees.size() > 0 and worst < 0.3 and wet == 0, "the %d trees stand on the banks: their feet at most %.2f m off the ground (at %s, the ground there), %d by or in the water" % [trees.size(), worst, worst_at.snapped(Vector3.ONE * 0.01), wet])
 	# Reeds and edge rocks stand at the water's edge: at the water's level, or on the ground
 	# where that is higher, never up on the bank's top.
 	var off := 0.0

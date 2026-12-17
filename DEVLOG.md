@@ -72090,6 +72090,35 @@ active pursuit owns the carrier and heavy slots. Other targets get teleport
 squads. Tests used dummy audio and one wanted player. Try the sound balance,
 simultaneous pursuits and chase performance in play.
 
+## Windows 435 (2026-12-17 15:48): The land meets the covered bridge's ends
+
+*Written by Claude, on the PC.*
+
+Items 594 and 595, from walaby's shot at the mill's covered bridge at night (2026-12-17, his game 0.718): the driving panel was up while he stood on foot, and a dark band lay between the grass and the bridge's paving. He asked for both. His lag log places him: at 11:57:40 the host put him at (-6527, -6572) from the Borg 220's wheel at 41 km/h (the big map's teleport), and he walked to the bridge's east end, about (-6366, -6700).
+
+**What changed.**
+- **The bridge's east end had a slot 1.7 m deep across its width** (item 595). The banks (`core/blocks/banks.gd`) are drawn on a 2.5 m grid. The east abutment stands in the mill pool, whose edge (the east toe) runs at x 48.5 in the set's frame, half a metre past the paving's end at 48. The grid point just inside the toe (x 46.5) was left at the pool's bed, the next (x 49) on the approach's rise, so the ground between them sloped from the rise down into the pool right where the paving ends: 4.14 m against the paving's 6.49, 0.5 m out. The west end had the same fault at its sides, 6.03 against 6.49.
+  - `core/blocks/banks.gd`: a rise now stands over the water's side of the toe too, inside its own rectangle only (its sloped edges stay on the bank). Only `mods/base/blocks/mill_falls.tscn` uses the script.
+  - `mods/base/blocks/mill_falls.tscn` (the Banks node's `rises`): a level pad at 6.45 (4 cm under the paving, so it never shows through) at each end, from under the abutment to 1.5 m past it, across the paving and its wing walls (east x 44 to 49.5, west -41.5 to -36, z -15.6 to -2.6), its edges sloping down over 2 m. The village's street now runs on up onto the east end's paving.
+  - The Dress node's `clear` for the bridge reaches z -0.6 (was -2), past the pads' sloped sides: a tree drawn on the old west corner stood 0.46 m off the drawn ground there.
+- **A verdict for it** (`tools/mill_place.gd`, `--millplace`): across each end's paving, the land 0.5 m out stands at least 6.30. It prints a survey of each end (where it stands on the map, the land at four distances out across 11 places) for the next look. The tree verdict now says where its worst tree stands.
+- **The driving panel on foot (item 594) is not mended**: it could not be made to happen. The panel exists only while `drive_hud.driving()` finds the local player's `vehicle` set and that car's `driver_id` theirs, and the body is drawn only while `in_car` is false; while driving, the body is held 0.6 m over the car and hidden. His lag log has him "on foot" (no vehicle) at every row from the teleport to his return at 12:07:50. A new case in `tools/drivehud.gd` (D10) drives a sedan to 40 km/h and uses the big map's teleport 2.5 km away: the panel goes, the body is drawn, the car is nobody's (it is taken away), so the teleport from the wheel is not the way in. Asked of walaby what he did just before the shot (below).
+
+**What was verified.**
+- `--millplace --map=base:region`: PASS, 78 verdicts. The new one: 6.43 west, 6.43 east. Run on the old banks and scene (put back from HEAD for the run, then restored): FAIL, 4.14 east, 6.03 west.
+- The east end's survey after: 6.45 across the whole paving width 0.5 m out (z -15 to -4.5), 6.34 to 6.43 at 2 m out; the paving 6.49 on the abutment.
+- Pictures from the same places before and after, day and 22:00 (`tools/shots.gd`, `--views`): [before, at night, from his angle](pictures/windows435/bridge_east_before_night.png) shows his dark band; [after, at night](pictures/windows435/bridge_east_after_night.png), [after, by day](pictures/windows435/bridge_east_after_day.png), [the west end, after](pictures/windows435/bridge_west_after_day.png). The east end's lamp post and the trees follow the ground.
+- `--drivehud`: PASS, 15 verdicts with D10. Not shown to fail on its own: no fault was found to break.
+- The load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no error, exit 0.
+
+**What was not verified.**
+- Walking and driving across both ends in play: the pictures and the ray survey say the land is level, not how a car takes the 4 cm lip at speed.
+- The panel on foot: not reproduced, so not mended. If it comes back, the lag log from that session (its "in" column, at the shot's minute) would show whether a vehicle was still held.
+- The west end has no road onto its approach (grass up to the paving), and the east road's camber at the join was not looked at closely: a map item if wanted.
+- A guest's view of the new ground (the banks are built alike on every machine from the same scene).
+
+**Backlog.** Item 594 waits on walaby's answer. Then the PC queue as it stands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, item 596. Walaby asked for an imposing military vessel that descends and hangs overhead, teleporting humanoids first and dropping fiercer mech androids as the chase continues.

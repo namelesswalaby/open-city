@@ -181,6 +181,34 @@ func _alone() -> void:
 	_verdict(hud.panel != null and str(hud.read.get("gear", "x")) == "" and not hud._gear.visible and not hud._hand.visible and hud.read.has("speed"),
 		"D8 at a plane's controls the HUD shows the speed and health (%.2f), no gear (\"%s\") and no handbrake light" % [float(hud.read.get("health", -1.0)), hud.read.get("gear", "x")])
 	await _leave(plane)
+	await _teleport_from_wheel()
+
+
+## D10 (item 594; walaby's shot at the covered bridge, 2026-12-17): at the wheel at speed, the big
+## map's teleport puts the player far off on foot. The HUD must go with the car, the body be drawn
+## and the car be nobody's.
+func _teleport_from_wheel() -> void:
+	var me: Node3D = main.local_player()
+	var car: Node3D = await _spawn("base:sedan", Vector3(RUNWAY_WEST + 60.0, 0.6, ROAD_Z))
+	if car == null:
+		_verdict(false, "D10 a sedan could be spawned and got into")
+		return
+	await _at_speed(car, 40.0)
+	me.auto_drive = null
+	var was = Rules.get_value("base:teleport", false)
+	Rules.set_value("base:teleport", true)
+	var to := Vector2(RUNWAY_WEST + 400.0, ROAD_Z - 2500.0)
+	main.request_teleport.rpc_id(1, to.x, to.y)
+	for i in 120:                        # two seconds: the jump, the host's answer, the HUD's next frame
+		await get_tree().physics_frame
+		if i % 30 == 0:
+			print("DRIVEHUD D10 at %s: vehicle %s, in_car %s, body %s, the car %s, HUD %s" % [me.global_position.snapped(Vector3.ONE), me.vehicle, me.in_car, me.body_mesh.visible, ("driven by %d" % int(car.driver_id)) if is_instance_valid(car) else "gone", hud.panel != null])
+	await _frame()
+	Rules.set_value("base:teleport", was)
+	var far: bool = Vector2(me.global_position.x, me.global_position.z).distance_to(to) < 60.0
+	var nobodys: bool = not is_instance_valid(car) or int(car.driver_id) != multiplayer.get_unique_id()
+	_verdict(far and hud.panel == null and _panels() == 0 and me.vehicle == null and not me.in_car and me.body_mesh.visible and nobodys,
+		"D10 teleported from the wheel at speed: put there %s, the HUD gone (%d panels), vehicle %s, in_car %s, the body drawn %s, the car nobody's %s" % [far, _panels(), me.vehicle, me.in_car, me.body_mesh.visible, nobodys])
 
 
 func _guest() -> void:
