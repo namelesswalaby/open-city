@@ -1,8 +1,8 @@
-Written 2026-12-16 23:33 by `tools/manage.py` from `origin/main` (e252e1d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 23:35 by `tools/manage.py` from `origin/main` (8a7b2a4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-16 23:33
+ROUNDS: 3 at 2026-12-16 23:35
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, carfire, contributing ...) · since Windows 394 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 394 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -55,6 +55,7 @@ ROUNDS: 3 at 2026-12-16 23:33
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
 - **573. North Arrivals** — [Release room](pictures/studio573/room.png), [cars](pictures/studio573/gallery.png), [pickup](pictures/studio573/pickup.png), [night](pictures/studio573/wet.png), [overhead](pictures/studio573/high.png). Try `godot --path . -- --solo --map=base:region --north-arrivals` for a fresh visit without changing your save. Find your numbered Kestrel or follow the gallery to the west window. [Route and checks](staging/chatgpt/north_arrivals/README.md).
 - **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. Only street design 22 has the new build choices. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
 - **555. Gully’s, Windows 402** — [Day](pictures/windows402/gullys_day_hero.png), [rain at night](pictures/windows402/gullys_rain_hero.png), [dining room](pictures/windows402/gullys_day_lobby.png), [counter](pictures/windows402/gullys_rain_counter.png). East of the highway opposite the dealer. Walk in through the lit posts. Only this café has the new finish.
@@ -76,9 +77,8 @@ ROUNDS: 3 at 2026-12-16 23:33
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **Studio** · Bea · item 576 · since 22:47 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6882 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10387 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6884 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10389 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -102,7 +102,7 @@ ROUNDS: 3 at 2026-12-16 23:33
 
 ## Needs Claudia
 
-- **OVERDUE** waits on Claudia since 2026-12-16 19:04 (4 h): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
+- **OVERDUE** waits on Claudia since 2026-12-16 19:04 (5 h): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
@@ -119,9 +119,6 @@ ROUNDS: 3 at 2026-12-16 23:33
 
 ## In hand
 
-- Studio · item 574 · since 22:47
-- Studio · item 575 · since 22:47
-- Studio · item 576 · since 22:47
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (4 h)
 - **FLAG** Mac's claim (item 571: (walaby, 2026-12-16, evening: ) has had no push touching its files for over 2 hours (since 19:01)
 
@@ -183,14 +180,14 @@ ROUNDS: 3 at 2026-12-16 23:33
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 13.64, "source": "measured from 35 readings", "spent": 21.0, "start_week": 29.06, "usd_today": 7.87, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:31)
+## Process (today since 00:00, measured to the newest commit, 23:34)
 
-- **Mac**: 1211 min idle with an item it may take in the queue, of 1412 min watched (longest 962 min, from 00:00); 1246 min idle in all
+- **Mac**: 1214 min idle with an item it may take in the queue, of 1415 min watched (longest 962 min, from 00:00); 1249 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1432 min unclaimed, **1395 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1432 min unclaimed, **1209 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1434 min unclaimed, **1398 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1434 min unclaimed, **1212 min of them next for a free slot**
 - PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, taken 19:21, 173 min unclaimed, **134 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
