@@ -226,6 +226,12 @@ func pieces() -> Array:
 			continue
 		var root = cell.get("root")
 		if root is Node3D and is_instance_valid(root):
+			# Some blocks own several hundred metres of connected rooms,
+			# each with its own fading lights. Toggling their whole parent at
+			# the nominal cell boundary can hide the floor under the player
+			# and unpair hundreds of lights at once. Let depth fog do its job.
+			if not cell.get("block",{}).get("fog_cull",true):
+				continue
 			out.append([root, "near", k, Rect2(Vector2(k) * cs - Vector2(cs, cs) * 0.5, Vector2(cs, cs))])
 	var tiles: Dictionary = city.middle.get("tiles", {})
 	for t in tiles:

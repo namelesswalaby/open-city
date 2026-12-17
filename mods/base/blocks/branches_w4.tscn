@@ -1,5 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
+[ext_resource type="Script" path="res://mods/base/sets/branches_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
@@ -34,7 +35,7 @@ size = Vector2(13.68, 35.68)
 script = ExtResource("block")
 title = "The Branches, West 4"
 ground_color = Color(0.37, 0.43, 0.28, 1)
-more = {"pavement_ring":false,"roads":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-58.292,1,-147.473],"size":[173.993,40.583,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+more = {"pavement_ring":false,"roads":false,"fog_cull":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-58.292,1,-147.473],"size":[173.993,40.583,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
 {"id":"Distance1","piece":true,"pad":false,"pos":[-58.292,41.583,-147.473],"size":[179.993,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
 {"id":"Distance2","piece":true,"pad":false,"pos":[-58.292,54.023,-147.473],"size":[180.693,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
 {"id":"Distance3","piece":true,"pad":false,"pos":[-54.844,1,-127.473],"size":[173.994,40.474,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
@@ -197,6 +198,10 @@ metadata/dry = Vector3(13.71,52.68,35.71)
 script = ExtResource("glow")
 roles = {"lamp": Color(1, 0.91, 0.74, 1)}
 power = 1.4
+
+[node name="SouthHide" type="Node3D" parent="West4/Soffit"]
+transform = Transform3D(0.985528318, 0, -0.169510871, 0, 1, 0, 0.169510871, 0, 0.985528318, -3.5305, 49.59, 104.4151)
+script = ExtResource("watch")
 
 [node name="Deck" parent="West4/Soffit" instance=ExtResource("w4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 10)

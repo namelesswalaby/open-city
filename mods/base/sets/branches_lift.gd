@@ -61,6 +61,8 @@ func _ready() -> void:
 		car.position = Vector3(0,_height(1 if hall else 0),0)
 		add_to_group("branches_visit_lifts")
 		return
+	if not Engine.is_editor_hint():
+		add_to_group("branches_calls")
 	_ride_time = now()
 	_place(_ride_time)
 
@@ -82,7 +84,58 @@ func _physics_process(delta: float) -> void:
 		_ride_time = t
 	else:
 		_ride_time = clampf(t,_ride_time,_ride_time+1.5*delta)
-	_place(_ride_time)
+	if Engine.is_editor_hint():
+		_place(_ride_time)
+	else:
+		var plan: Dictionary = Net.shared.get("branches_calls",{}).get(service_id(),{})
+		serve(_ride_time,plan)
+
+
+# The block root moves after _ready. Shaft centres survive streaming and late joins.
+func service_id() -> String:
+	var pos := global_position * 10.0
+	return "%d,%d,%d" % [roundi(pos.x),roundi(pos.y),roundi(pos.z)]
+
+
+func landing(at: Vector3) -> Dictionary:
+	var here := to_local(at)
+	if absf(here.z)>door_width*.5+.6 or absf(here.x)<absf(door_x)-.12 or absf(here.x)>absf(door_x)+2.1:
+		return {}
+	for d: Dictionary in doors:
+		var v: Vector3 = here-d.body.position
+		if absf(v.y)<1.25 and Vector2(v.x,v.z).length()<2.1 and signf(here.x)==signf(d.body.position.x):
+			return d
+	return {}
+
+
+# Finish a moving leg and its stop. Run directly to the caller with doors
+# shut, then resume the automatic route at the start of that landing's dwell.
+func dispatch(level: int, t: float, old: float) -> Dictionary:
+	var trip := _step(t+old)
+	var source := _floor_at(int(trip.x))
+	var start := t+dwell-trip.y
+	if trip.y>dwell:
+		var next := _floor_at(int(trip.x)+1)
+		start += absf(_height(source)-_height(next))/speed+dwell
+		source = next
+	var arrival := start+absf(_height(source)-_height(level))/speed
+	var phase := level*(dwell+move_seconds())
+	if hall and level>0:
+		phase += (travel-pitch)/speed
+	if alternate:
+		phase -= cycle()*.5
+	return {"old":old,"start":start,"source":source,"arrival":arrival,
+			"target":level,"shift":phase-arrival}
+
+
+func serve(t: float, plan: Dictionary) -> void:
+	if plan.is_empty() or t<plan.start:
+		_place(t+float(plan.get("old",0.0)))
+	elif t>=plan.arrival:
+		_place(t+plan.shift)
+	else:
+		dock(plan.source,0.0)
+		car.position.y = lerpf(_height(plan.source),_height(plan.target),smoothstep(plan.start,plan.arrival,t))
 
 
 func _door(i: int, x: float) -> void:

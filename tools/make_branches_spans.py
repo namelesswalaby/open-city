@@ -35,7 +35,7 @@ def write(south):
     add('script = ExtResource("block")')
     add(f'title = "The Branches, {key} crossing"')
     metadata = dict(pavement_ring=False,roads=False,roadside=False,street_mix=False,
-                    buildings=far_boxes(key,cx,cz))
+                    fog_cull=False,buildings=far_boxes(key,cx,cz))
     add("more = "+json.dumps(metadata,separators=(",",":")).replace("},{","},\n{"))
     add(f'\n[node name="{label}" type="Node3D" parent="."]')
     add(f'position = Vector3({dx:.3f},0,{dz:.3f})')

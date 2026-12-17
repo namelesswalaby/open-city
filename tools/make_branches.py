@@ -38,7 +38,9 @@ def write(site,x,z):
     sets = ["classroom","care"] if site=="W2" else []
     shops = ["market","cafe"] if link else []
     count = 14+bool(link)+bool(approach)+len(extra)+len(sets)+len(shops)+2*(site=="W1")
-    add('[gd_scene load_steps=%d format=3]\n'%(count+(site in WALKS)))
+    add('[gd_scene load_steps=%d format=3]\n'%(count+(site in WALKS)+(site=="W4")))
+    if site=="W4":
+        add('[ext_resource type="Script" path="res://mods/base/sets/branches_watch.gd" id="watch"]')
     if site in WALKS:
         add('[ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]')
     if site=="W1":
@@ -60,7 +62,7 @@ def write(site,x,z):
     add('script = ExtResource("block")')
     add(f'title = "The Branches, {label[:-1]} {site[1]}"')
     add('ground_color = Color(0.37, 0.43, 0.28, 1)')
-    metadata = dict(pavement_ring=False,roads=False)
+    metadata = dict(pavement_ring=False,roads=False,fog_cull=False)
     metadata["buildings"] = far_boxes(site,x+100*cell_x,z+100*cell_z)
     add("more = "+json.dumps(metadata,separators=(",",":")).replace("},{","},\n{"))
     if site=="W1":
@@ -96,6 +98,8 @@ def write(site,x,z):
         if model in ("a","b"):
             put("inside_"+model,name+"Rooms",u,v,h,cos,sin)
 
+    if site=="W4":
+        add('\n[node name="SouthHide" type="Node3D" parent="West4/Soffit"]\ntransform = Transform3D(0.985528318, 0, -0.169510871, 0, 1, 0, 0.169510871, 0, 0.985528318, -3.5305, 49.59, 104.4151)\nscript = ExtResource("watch")')
     put(key,"StationBay" if site=="W1" else "Deck",18,10,0)
     if site=="W1":
         add('metadata/step = "branches_stone"')

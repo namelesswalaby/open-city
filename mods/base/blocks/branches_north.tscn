@@ -28,7 +28,7 @@
 [node name="branches_north" type="Node3D"]
 script = ExtResource("block")
 title = "The Branches, north crossing"
-more = {"pavement_ring":false,"roads":false,"roadside":false,"street_mix":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-105.53,8.061,-10.0],"size":[16,37.47,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
+more = {"pavement_ring":false,"roads":false,"roadside":false,"street_mix":false,"fog_cull":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[-105.53,8.061,-10.0],"size":[16,37.47,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
 {"id":"Distance1","piece":true,"pad":false,"pos":[-89.53,14.569,-10.0],"size":[16,31.71,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
 {"id":"Distance2","piece":true,"pad":false,"pos":[-73.53,20.436,-10.0],"size":[16,26.59,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
 {"id":"Distance3","piece":true,"pad":false,"pos":[-57.53,25.406,-10.0],"size":[16,22.11,60],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},

@@ -1,0 +1,51 @@
+{
+  "model": "branches_watch",
+  "file": "mods/base/models/branches_watch.glb",
+  "bytes": 102868,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.22,
+  "triangles": 1788,
+  "size_m": [
+    4.838,
+    3.168,
+    3.495
+  ],
+  "roles": [
+    "canvas",
+    "lake",
+    "lamp",
+    "lens",
+    "metal",
+    "oak",
+    "paper",
+    "stand",
+    "strap"
+  ],
+  "notes": "Survey station. South loggia West 4, on the existing four-seat bench bay.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "branches_watch",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1788,
+      "roles": [
+        "stand",
+        "oak",
+        "canvas",
+        "lamp",
+        "paper",
+        "lake",
+        "metal",
+        "lens",
+        "strap"
+      ]
+    }
+  ]
+}

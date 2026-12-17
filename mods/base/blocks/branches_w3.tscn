@@ -29,7 +29,7 @@ size = Vector2(13.68, 35.68)
 script = ExtResource("block")
 title = "The Branches, West 3"
 ground_color = Color(0.37, 0.43, 0.28, 1)
-more = {"pavement_ring":false,"roads":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[21.459,1,-64.868],"size":[173.993,39.987,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
+more = {"pavement_ring":false,"roads":false,"fog_cull":false,"buildings":[{"id":"Distance0","piece":true,"pad":false,"pos":[21.459,1,-64.868],"size":[173.993,39.987,20],"color":"#b3a388","windows":false,"detail":false,"footing":false},
 {"id":"Distance1","piece":true,"pad":false,"pos":[21.459,40.987,-64.868],"size":[179.993,12.44,20],"color":"#506f6d","windows":false,"detail":false,"footing":false},
 {"id":"Distance2","piece":true,"pad":false,"pos":[21.459,53.427,-64.868],"size":[180.693,2.8,20],"color":"#e1d5bc","windows":false,"detail":false,"footing":false},
 {"id":"Distance3","piece":true,"pad":false,"pos":[23.812,1,-51.226],"size":[173.998,40.201,7.285],"color":"#b3a388","windows":false,"detail":false,"footing":false},

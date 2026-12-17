@@ -86,6 +86,11 @@ static func conf() -> Dictionary:
 ## looks (for a seat that says no way, the thing's own -Z). null when there is no such seat (the
 ## thing broken, gone, tipped over, or the name is nonsense).
 func place(seat: String) -> Variant:
+	# A room names its scene-tree group in the seat key. A lookup should
+	# never have to build every cushion in an apartment complex.
+	if seat.begins_with("fixed:room:"):
+		var room := get_tree().get_first_node_in_group("seat_room_"+seat.get_slice(":",2))
+		return room.seat_places.get(seat) if room!=null else null
 	if seat.begins_with("fixed:"):
 		for provider in get_tree().get_nodes_in_group("fixed_seats"):
 			if provider.seat_places.has(seat):
@@ -219,9 +224,17 @@ func near(at: Vector3, reach: float, player_offer := false) -> Array:
 	var out: Array = []
 	if main == null or main.city == null:
 		return out
-	for provider in get_tree().get_nodes_in_group("fixed_seats"):
-		for key in provider.seat_places:
-			var place_at: Transform3D = provider.seat_places[key]
+	var providers := get_tree().get_nodes_in_group("fixed_seats")
+	# A fixed room may have a seat up to one metre above its floor.
+	for y in range(floori(at.y-reach-1.0),ceili(at.y+reach)+1):
+		var rooms := get_tree().get_nodes_in_group("seat_floor_%d" % y)
+		for room: Node3D in rooms:
+			if room.global_position.distance_squared_to(at)<=pow(56.0+reach,2):
+				providers.append(room)
+	for provider in providers:
+		var places: Dictionary = provider.seat_places
+		for key in places:
+			var place_at: Transform3D = places[key]
 			if place_at.origin.distance_squared_to(at) <= reach * reach:
 				out.append([key,place_at])
 	var k0: Vector2i = main.city.cell_of(at)

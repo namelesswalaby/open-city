@@ -1,8 +1,29 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://mods/base/sets/branches_sofas.gd" id="sofas"]
 
 [ext_resource type="PackedScene" path="res://mods/base/models/branches_reading.glb" id="model"]
 
 [node name="LoungeFurniture" type="Node3D"]
+
+[node name="Cushions" type="Node3D" parent="."]
+script = ExtResource("sofas")
+places = [
+[-10.053, 0.478, 4.08, -3.142],
+[-9.1, 0.478, 4.08, -3.142],
+[-8.147, 0.478, 4.08, -3.142],
+[9.07, 0.478, 3.717, -3.072],
+[10.035, 0.478, 3.649, -3.072],
+[10.999, 0.478, 3.582, -3.072],
+[13.7, 0.478, 4.824, 1.641],
+[13.761, 0.478, 5.695, 1.64],
+[13.822, 0.478, 6.566, 1.64],
+[14.873, 0.478, 14.17, -3.142],
+[15.82, 0.478, 14.17, -3.142],
+[16.767, 0.478, 14.17, -3.142],
+[18.25, 0.478, 15.155, 1.571],
+[18.25, 0.478, 16.165, 1.571]
+]
 
 [node name="Furniture" parent="." instance=ExtResource("model")]
 

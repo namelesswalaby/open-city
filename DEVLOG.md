@@ -71797,6 +71797,11 @@ A rider can use a ranged weapon, queue a pop before landing and sprint into a sp
 
 The upstream water and buoyancy now rise together over 48 m. In the local powered crossing, D7 measured 0.000 m level error and reached −44.9 m from the crest. The downstream D4 crest test still failed with a dry hull. Leave the dam suite open.
 
+## Windows 417 (2026-12-17 09:19): Lift calls, seats and the West 4 lookout at the Branches
+*Written by Claude, on the PC.*
+
+The host checks calls at the landing, the lifts follow the shared clock and room seats are indexed by floor. The ten structures keep their individual fades in fog. The generators account for 80 lifts, 928 stops and 20,546 seat positions. West 4 resolved all 23 scene references, and the combined game imported and loaded. Check calls, occupied seats and visibility on two machines in fog.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
