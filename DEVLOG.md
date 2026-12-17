@@ -71802,6 +71802,11 @@ The upstream water and buoyancy now rise together over 48 m. In the local powere
 
 The host checks calls at the landing, the lifts follow the shared clock and room seats are indexed by floor. The ten structures keep their individual fades in fog. The generators account for 80 lifts, 928 stops and 20,546 seat positions. West 4 resolved all 23 scene references, and the combined game imported and loaded. Check calls, occupied seats and visibility on two machines in fog.
 
+## Windows 418 (2026-12-17 09:20): Keep the driver and passenger visible in the cinema camera
+*Written by Claude, on the PC.*
+
+Hide a local head or passenger only when looking through their eyes. The rendered cabin check moved the steering wrist 13.3 cm, hid the driver's head in first person and found the passenger rig. Cycle V as both occupants in the playtest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.

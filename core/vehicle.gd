@@ -1009,13 +1009,13 @@ func _process(_delta: float) -> void:
 	var mine := seat_of(multiplayer.get_unique_id()) if multiplayer.has_multiplayer_peer() else -1
 	if mine >= 0 and is_instance_valid(_rider_shown[mine]):      # your own figure is not drawn over your own eyes
 		var me: Node = get_tree().current_scene.players.get_node_or_null(str(multiplayer.get_unique_id()))
-		_rider_shown[mine].visible = not (me != null and me.get("first_person") == true)
+		_rider_shown[mine].visible = not _looking_from_seat(me)
 	if is_instance_valid(_driver):
 		if _driver_for > 0:
 			# The player driving, looking out through their own eyes, does not see their own
 			# head (or, if the model is all one piece, any of themselves).
 			var player: Node = get_tree().current_scene.players.get_node_or_null(str(_driver_for))
-			var from_seat: bool = player != null and player.get("is_local") == true and player.get("first_person") == true
+			var from_seat := _looking_from_seat(player)
 			if _head_part:
 				if _cabin and _head_part.visible == from_seat:
 					_cabin.surface.set_instance_shader_parameter("hide_head", from_seat)
@@ -1072,6 +1072,12 @@ func _process(_delta: float) -> void:
 		if is_instance_valid(_smoke_node):
 			_smoke_node.queue_free()
 		_add_smoke()
+
+
+# Cinematic view follows the seat view in the camera cycle and preserves
+# first_person for the return trip. Only hide a body at its own eyes.
+func _looking_from_seat(player: Node) -> bool:
+	return player != null and player.get("is_local") == true and player.get("first_person") == true and not player.cine_on()
 
 
 ## Put the right person at the wheel, or nobody. who: a player's id, 0 for the game
@@ -1207,7 +1213,7 @@ func _show_riders() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 140.0
 		fig.position = seats[i]
-		fig.visible = not (player.get("is_local") == true and player.get("first_person") == true)
+		fig.visible = not _looking_from_seat(player)
 		add_child(fig)
 		_rider_shown[i] = fig
 
