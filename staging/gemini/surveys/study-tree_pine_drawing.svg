@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-TREE_PINE — CONIFER SILHOUETTE &amp; SLOPE-CONTACT SECTION (art/street.py · 65564b29)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 75,-60 · base:damhead_promenade · pine1 (17 block + city-wide procedural) · 92 tris, 10.0 m conifer · Verdict: keep</text>
+
+  <!-- Left panel: Full 10.4 m Elevation Silhouette (1:40 -> 1 m = 38 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. FULL CONIFER SILHOUETTE (10.0 m above grade · 1:40)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">3 stacked 6-sided needle skirts (17-deg twist/tier), dark undersides, 92 tris</text>
+
+  <!-- Ground y=0 at SVG y=530; trunk center x=290; scale 37 px/m -> y=10 = 160, y=-0.4 = 544.8 -->
+  <line x1="65" y1="530" x2="545" y2="530" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Underground buried root zone -->
+  <rect x="260" y="530" width="60" height="22" fill="#d6d3cb" fill-opacity="0.6"/>
+  <!-- 5-sided trunk: y=-0.4 (544.8, R=0.26 -> 9.6 px), y=0.6 (507.8, R=0.17 -> 6.3 px), y=4.0 (382, R=0.10 -> 3.7 px) -->
+  <polygon points="280.4,544.8 299.6,544.8 296.3,507.8 293.7,382 286.3,382 283.7,507.8" fill="#5b4632" stroke="#23292f" stroke-width="1.4"/>
+
+  <!-- Skirt 1: low=1.4 (478.2, R=0.12), rim=2.0 (456, R=2.3 -> 85.1 px), top=5.2 (337.6, R=0) -->
+  <polygon points="290,337.6 204.9,456 375.1,456" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.4"/>
+  <polygon points="204.9,456 375.1,456 294.4,478.2 285.6,478.2" fill="#35592f" stroke="#1f3b1e" stroke-width="1.2"/>
+  <!-- Skirt 2: low=3.7 (393.1), rim=4.4 (367.2, R=1.75 -> 64.75 px), top=7.6 (248.8) -->
+  <polygon points="290,248.8 225.25,367.2 354.75,367.2" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.4"/>
+  <polygon points="225.25,367.2 354.75,367.2 294.4,393.1 285.6,393.1" fill="#35592f" stroke="#1f3b1e" stroke-width="1.2"/>
+  <!-- Skirt 3: low=6.2 (300.6), rim=6.8 (278.4, R=1.2 -> 44.4 px), top=10.0 (160) -->
+  <polygon points="290,160 245.6,278.4 334.4,278.4" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.4"/>
+  <polygon points="245.6,278.4 334.4,278.4 294.4,300.6 285.6,300.6" fill="#35592f" stroke="#1f3b1e" stroke-width="1.2"/>
+
+  <!-- Human scale figure at x=430 (1.75 m = 64.75 px -> crown at 465.25, eye 1.65 m = 468.95) -->
+  <circle cx="430" cy="471" r="6" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="430" y1="477" x2="430" y2="508" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="430" y1="508" x2="424" y2="530" stroke="#b45309" stroke-width="2"/>
+  <line x1="430" y1="508" x2="436" y2="530" stroke="#b45309" stroke-width="2"/>
+  <text x="444" y="476" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+  <text x="444" y="489" fill="#92400e" font-size="10">(1.65 m eye)</text>
+
+  <!-- Dimensions -->
+  <line x1="125" y1="160" x2="125" y2="530" stroke="#23292f" stroke-width="1.2"/>
+  <text x="112" y="345" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold" transform="rotate(-90 112 345)">10.00 m height (+0.40 m root)</text>
+  <line x1="204.9" y1="566" x2="375.1" y2="566" stroke="#23292f" stroke-width="1.2"/>
+  <text x="290" y="582" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">4.60 m lower skirt diameter (rim at y = 2.00 m)</text>
+
+  <!-- Right panel: Close Path-Edge & Buried Root Detail (1:20 -> 1 m = 115 px) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. PATH-EDGE CLEARANCE &amp; BURIED ROOT DETAIL (1:20)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">Showing -0.40 m trunk root on sloped bank + 2.00 m rim clearance over 1.65 m eye</text>
+
+  <!-- Ground line (sloped bank showing why -0.40 m root works!) y=0 at 470, scale 115 px/m -->
+  <polygon points="620,455 1146,492 1146,568 620,568" fill="#d9e2d0" stroke="none"/>
+  <line x1="620" y1="455" x2="1146" y2="492" stroke="#23292f" stroke-width="2.5"/>
+  <line x1="620" y1="470" x2="1146" y2="470" stroke="#6b7280" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="1030" y="465" fill="#4b5563" font-size="10">Model y = 0.00</text>
+
+  <!-- Trunk centered at x=820: y=-0.40 (516, R=0.26 -> 30 px), y=0.60 (401, R=0.17 -> 19.5 px), y=2.0 (240, R=0.14 -> 16 px) -->
+  <polygon points="790,516 850,516 839.5,401 836,240 804,240 800.5,401" fill="#5b4632" stroke="#23292f" stroke-width="1.6"/>
+  <!-- Lower needle skirt bottom cone: low=1.40 (309, R=0.12 -> 14 px), rim=2.00 (240, R=2.30 -> 264.5 px -> clipped nicely to x=625..1015) -->
+  <polygon points="625,240 1015,240 834,309 806,309" fill="#35592f" stroke="#1f3b1e" stroke-width="1.6"/>
+  <polygon points="625,240 820,150 1015,240" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.6"/>
+  <text x="820" y="218" text-anchor="middle" fill="#f0fdf4" font-size="12" font-weight="bold">Lower needle skirt (leaves / leaves_dark)</text>
+
+  <!-- Root contact callout -->
+  <line x1="774" y1="470" x2="774" y2="516" stroke="#15803d" stroke-width="2"/>
+  <line x1="768" y1="470" x2="780" y2="470" stroke="#15803d" stroke-width="2"/>
+  <line x1="768" y1="516" x2="780" y2="516" stroke="#15803d" stroke-width="2"/>
+  <text x="760" y="502" text-anchor="end" fill="#15803d" font-size="11" font-weight="bold">-0.40 m buried root</text>
+  <text x="760" y="517" text-anchor="end" fill="#15803d" font-size="10">Never floats on slopes</text>
+  <text x="862" y="538" fill="#374151" font-size="10">damhead_promenade adds -0.18 m (-0.58 m total anchor)</text>
+
+  <!-- Human figure on path edge at x=1065 (ground ~486), 1.75 m = 201 px -> crown 285, eye 1.65 m = 296.5 -->
+  <circle cx="1065" cy="297" r="11.5" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="2"/>
+  <line x1="1065" y1="308.5" x2="1065" y2="412" stroke="#b45309" stroke-width="2.8"/>
+  <line x1="1065" y1="334" x2="1044" y2="378" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1065" y1="334" x2="1086" y2="378" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1065" y1="412" x2="1052" y2="486" stroke="#b45309" stroke-width="2.6"/>
+  <line x1="1065" y1="412" x2="1078" y2="486" stroke="#b45309" stroke-width="2.6"/>
+  <line x1="840" y1="296.5" x2="1125" y2="296.5" stroke="#b45309" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="1085" y="290" fill="#92400e" font-size="10" font-weight="bold">1.65 m eye</text>
+  <text x="1028" y="256" fill="#15803d" font-size="11" font-weight="bold">2.00 m rim</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN 92-TRI CONIFER WITH BURIED SLOPE ROOT (CITY-WIDE PROP)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Trunk extends -0.40 m below origin (-0.58 m on damhead_promenade), preventing floating roots on hills, reservoir banks, and moors.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Three twisted 6-sided needle skirts with darker undersides read crisply from road &amp; path without obstructing 1.65 m eye sightlines.</text>
+</svg>
