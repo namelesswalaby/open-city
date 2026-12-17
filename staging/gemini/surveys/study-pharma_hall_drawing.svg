@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-PHARMA_HALL — FRONT OPERATING BAYS &amp; CANOPY SECTION (art/pharma_works.py · bf1c1289)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell -10,-82 · base:wendwater_b2 · Hall1 (8 live halls) · 80 x 40 x 12 m hall, 3 roller doors + staff entry · Verdict: keep</text>
+
+  <!-- Left panel: Front Operating Bay Elevation (x = -12..+22 m -> 34 m span @ 15 px/m = 510 px) -->
+  <rect x="34" y="88" width="560" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. SOUTH OPERATING ELEVATION (center bay &amp; staff door · 1:65)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">5.00 x 5.50 m roller door (5.75 m between bollards) + 1.20 x 2.20 m staff entry</text>
+
+  <!-- Ground at y=525; x=0 at SVG x=210; scale 15 px/m (vertical scale 26 px/m for readable human/door proportions -> y=12 m = 213) -->
+  <line x1="56" y1="525" x2="574" y2="525" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Cladding wall x=-10..+24 (60..570), y=0..12.6 (197..525) -->
+  <rect x="60" y="213" width="510" height="312" fill="#e5e7eb" stroke="#23292f" stroke-width="1.6"/>
+  <!-- Horizontal panel seams y=3, 6, 9 (447, 369, 291) -->
+  <line x1="60" y1="447" x2="570" y2="447" stroke="#9ca3af" stroke-width="1.2"/>
+  <line x1="60" y1="369" x2="570" y2="369" stroke="#9ca3af" stroke-width="1.2"/>
+  <line x1="60" y1="291" x2="570" y2="291" stroke="#9ca3af" stroke-width="1.2"/>
+  <!-- High ribbon glass y=7.0..8.2 (312..343) -->
+  <rect x="75" y="312" width="480" height="31" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <!-- Navy band (y=10.2..12.0 -> 213..260) & teal stripe (y=9.8..10.1 -> 262..270) -->
+  <rect x="60" y="213" width="510" height="47" fill="#1e3a5f"/>
+  <rect x="60" y="262" width="510" height="8" fill="#0d9488"/>
+
+  <!-- Center roller door x=-2.5..+2.5 (172.5..247.5), y=0..5.5 (382..525) -->
+  <rect x="172.5" y="382" width="75" height="143" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+  <rect x="168" y="372" width="84" height="10" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- Yellow bollards at x=+/-3.0 (165 & 255), h=1.20 (31 px -> 494..525) -->
+  <rect x="161" y="494" width="6" height="31" fill="#eab308" stroke="#713f12" stroke-width="1.2"/>
+  <rect x="253" y="494" width="6" height="31" fill="#eab308" stroke="#713f12" stroke-width="1.2"/>
+  <text x="210" y="458" text-anchor="middle" fill="#334155" font-size="11" font-weight="bold">5.0 x 5.5 m</text>
+  <text x="210" y="472" text-anchor="middle" fill="#334155" font-size="10">Roller Door</text>
+
+  <!-- Staff door at x=+13.0 (405), w=1.20 (18 px -> 396..414), h=2.20 (57 px -> 468..525) + canopy at y=2.45 (461) -->
+  <rect x="396" y="468" width="18" height="57" fill="#64748b" stroke="#1e293b" stroke-width="1.4"/>
+  <rect x="390" y="459" width="30" height="4" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+  <text x="405" y="448" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">Staff Entry (+13 m)</text>
+
+  <!-- Human figure by staff door at x=+16 (450), 1.75 m = 45.5 px -> crown 479.5 -->
+  <circle cx="450" cy="484" r="4.5" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="450" y1="488.5" x2="450" y2="510" stroke="#b45309" stroke-width="2"/>
+  <line x1="450" y1="510" x2="445" y2="525" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="450" y1="510" x2="455" y2="525" stroke="#b45309" stroke-width="1.8"/>
+  <text x="464" y="505" fill="#92400e" font-size="10" font-weight="bold">1.75 m</text>
+
+  <!-- Bollard clearance dimension -->
+  <line x1="167" y1="546" x2="253" y2="546" stroke="#15803d" stroke-width="1.6"/>
+  <text x="210" y="562" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">5.75 m clear between bollards</text>
+
+  <!-- Right panel: Staff Canopy & Bollard Approach Section (1:25 -> 1 m = 115 px) -->
+  <rect x="614" y="88" width="552" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="630" y="112" fill="#23292f" font-size="14" font-weight="bold">B. STAFF DOOR CANOPY &amp; BOLLARD SECTION (1:25)</text>
+  <text x="630" y="130" fill="#5b636b" font-size="11">2.39 m underside canopy headroom (+0.64 m over 1.75 m); bollards at z = +0.60 m</text>
+
+  <!-- Ground at y=525; wall face z=0 at SVG x=775; scale 115 px/m -->
+  <line x1="635" y1="525" x2="1145" y2="525" stroke="#23292f" stroke-width="2.5"/>
+  <text x="960" y="546" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">LORRY YARD / APPROACH APRON (y = 0.00 m flush contact)</text>
+
+  <!-- Main hall wall z=-0.8..0 (683..775), y=0..3.5 (122.5..525) -->
+  <rect x="683" y="150" width="92" height="375" fill="#d1d5db" stroke="#23292f" stroke-width="1.6"/>
+  <!-- Glazed staff door leaf at z=0.07 (775..787), y=0..2.20 (272..525) -->
+  <rect x="775" y="272" width="12" height="253" fill="#64748b" stroke="#1e293b" stroke-width="1.4"/>
+  <!-- Steel canopy projecting z=0..+1.20 (775..913), y=2.39..2.51 (236.3..250.1) -->
+  <rect x="775" y="236.3" width="138" height="13.8" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="844" y="226" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">1.20 m steel canopy</text>
+
+  <!-- Yellow bollard reference (dashed at roller bay) z=+0.60 +/- 0.125 (830..858), y=0..1.20 (387..525) -->
+  <rect x="830" y="387" width="28" height="138" fill="#eab308" fill-opacity="0.35" stroke="#a16207" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="844" y="378" text-anchor="middle" fill="#854d0e" font-size="10" font-weight="bold">Bollard (at doors)</text>
+
+  <!-- Human figure approaching at z=+1.80 (982), 1.75 m = 201.25 px -> crown 323.75, eye 1.65 m = 335.25 -->
+  <circle cx="982" cy="336" r="11.5" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="2"/>
+  <line x1="982" y1="347.5" x2="982" y2="450" stroke="#b45309" stroke-width="2.8"/>
+  <line x1="982" y1="372" x2="960" y2="418" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="982" y1="372" x2="1004" y2="418" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="982" y1="450" x2="968" y2="525" stroke="#b45309" stroke-width="2.6"/>
+  <line x1="982" y1="450" x2="996" y2="525" stroke="#b45309" stroke-width="2.6"/>
+  <text x="1012" y="352" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+  <text x="1012" y="366" fill="#92400e" font-size="10">(1.65 m eye)</text>
+
+  <!-- Canopy headroom dimension -->
+  <line x1="928" y1="250.1" x2="928" y2="525" stroke="#15803d" stroke-width="1.8"/>
+  <line x1="922" y1="250.1" x2="934" y2="250.1" stroke="#15803d" stroke-width="1.8"/>
+  <line x1="922" y1="525" x2="934" y2="525" stroke="#15803d" stroke-width="1.8"/>
+  <text x="942" y="274" fill="#15803d" font-size="11" font-weight="bold">2.39 m underside</text>
+  <text x="942" y="288" fill="#15803d" font-size="10">(+0.64 m headroom)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN 80 x 40 m INDUSTRIAL HALL &amp; OPERATING BAYS (8 LIVE)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Three 5.0 x 5.5 m freight doors framed by 5.75 m clear yellow bollard pairs separate lorries cleanly from the sheltered 1.2 x 2.2 m staff door.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Flush y = 0.00 contact, 2.39 m staff canopy headroom (+0.64 m), crisp navy/teal Wendwater identity in 1,392 triangles.</text>
+</svg>
