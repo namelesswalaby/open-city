@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 13 · KIT_SHOE_OUTLET (oxgate_strip_8e · Cell -64,83 · Anchor · Reuse: 3 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">30.00 × 20.00 × 7.30 m Arch · 1.64 m Shoe Display Against Seated Shopper (0.55 m Bench) · Public Entry (2.40×2.45) vs Stock Doors (2.20×2.35 &amp; 1.60×2.25)</text>
+
+  <!-- PANEL A: MEASURED FLOOR PLAN (30 x 20 m, scale 1m = 16px -> 480 x 320 px; origin cx=310, cy=285) -->
+  <rect x="20" y="84" width="580" height="415" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. MEASURED PLAN (30.00 × 20.00 m) — SEPARATE PUBLIC &amp; STOCK ROUTES</text>
+  <g transform="translate(310, 290)">
+    <rect x="-240" y="-160" width="480" height="320" fill="#827c72" fill-opacity="0.22" stroke="#c6b9a3" stroke-width="4"/>
+    <!-- Central wood promenade (4.20 m wide = 67.2 px) -->
+    <rect x="-33.6" y="-86" width="67.2" height="236" fill="#b6956c" fill-opacity="0.45"/>
+    <!-- Rear Stock Room Partition Wall at z=-5.40 (-86.4) with OPEN 2.20 x 2.35 m Stock-Room Door at x=0 -->
+    <line x1="-235" y1="-86.4" x2="-17.6" y2="-86.4" stroke="#495057" stroke-width="3"/>
+    <line x1="17.6" y1="-86.4" x2="235" y2="-86.4" stroke="#495057" stroke-width="3"/>
+    <!-- Stock Room Shelving (-8.0, +8.0, z=-7.8) & Rear Alley 1.60 x 2.25 m Stock Door (x=0, z=-10) -->
+    <rect x="-189" y="-132" width="121" height="14" fill="#747c84"/>
+    <rect x="68" y="-132" width="121" height="14" fill="#747c84"/>
+    <rect x="-12.8" y="-163" width="25.6" height="6" fill="#ffffff" stroke="#c45a28" stroke-width="1.5"/>
+    <text x="0" y="-167" fill="#c45a28" font-size="9" font-weight="bold" text-anchor="middle">Rear Alley Stock Door 1.60×2.25 m</text>
+    <text x="80" y="-93" fill="#c45a28" font-size="8.5" font-weight="bold">Interior Stock Door 2.20×2.35 m</text>
+
+    <!-- 6 Parallel Shoe-Box Display Racks (x = -12.2, -8.4, -3.6, +3.6, +8.4, +12.2; z = 0.6 +- 4.2 => -57..+77) -->
+    <g fill="#d8d3c8" stroke="#495057" stroke-width="1">
+      <rect x="-202" y="-57" width="14" height="134"/><rect x="-141" y="-57" width="14" height="134"/>
+      <rect x="-64.5" y="-57" width="14" height="134"/><rect x="50.5" y="-57" width="14" height="134"/>
+      <rect x="127" y="-57" width="14" height="134"/><rect x="188" y="-57" width="14" height="134"/>
+    </g>
+    <!-- 4 Padded Fitting Benches (x=+-6.0, z=+2.80 & -1.60 => +-96, +45 & -26) -->
+    <g fill="#26545e">
+      <rect x="-114" y="39" width="36" height="12"/><rect x="-114" y="-32" width="36" height="12"/>
+      <rect x="78" y="39" width="36" height="12"/><rect x="78" y="-32" width="36" height="12"/>
+    </g>
+    <text x="96" y="62" fill="#26545e" font-size="8.5" font-weight="bold" text-anchor="middle">Fitting Benches</text>
+    <!-- Front-West Checkout (-11.2, +6.6) & Front Display Risers -->
+    <rect x="-217" y="98" width="76" height="16" fill="#4c433c"/>
+    <text x="-179" y="94" fill="#4c433c" font-size="8.5" text-anchor="middle">Checkout</text>
+    <rect x="-202" y="138" width="153" height="13" fill="#6b4b32" fill-opacity="0.5"/>
+    <rect x="49" y="138" width="153" height="13" fill="#6b4b32" fill-opacity="0.5"/>
+
+    <!-- Front Public Double Door (+Z at x=0, 2.40 x 2.45 m => -19.2..+19.2) -->
+    <rect x="-19.2" y="156" width="38.4" height="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+
+    <!-- PUBLIC SHOPPER ROUTE (Green, separate from Stock!) -->
+    <path d="M 0,180 L 0,105 L -145,105 M 0,105 L 0,45 L 75,45" fill="none" stroke="#2b8a3e" stroke-width="2.2" stroke-dasharray="5,3"/>
+    <polygon points="77,45 69,41 69,49" fill="#2b8a3e"/>
+    <text x="0" y="191" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">PUBLIC ROUTE (2.40×2.45 Front Door -> Racks / Benches / Checkout)</text>
+
+    <!-- STOCK DELIVERY ROUTE (Orange, rear alley -> stock room -> interior stock door) -->
+    <path d="M 0,-180 L 0,-86" fill="none" stroke="#c45a28" stroke-width="2.4" stroke-dasharray="6,3"/>
+    <polygon points="0,-84 -4,-92 4,-92" fill="#c45a28"/>
+  </g>
+
+  <!-- PANEL B: MEASURED DISPLAY RACK VS SEATED SHOPPER SECTION (scale 1m = 90px for 4.8 m cross-section) -->
+  <rect x="616" y="84" width="524" height="415" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="632" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">B. SECTION: 1.64 m DISPLAY RACK VS SEATED SHOPPER</text>
+  <g transform="translate(650, 445)">
+    <line x1="-15" y1="0" x2="470" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <rect x="0" y="-5" width="455" height="5" fill="#827c72" fill-opacity="0.45"/>
+
+    <!-- Shoe-Box Display Rack at x=+3.60 (centered at px=95; W=0.86m=77px, H=1.64m=148px -> top y=1.70 m above grade!) -->
+    <rect x="56" y="-153" width="77" height="148" fill="#d8d3c8" stroke="#495057" stroke-width="1.5"/>
+    <!-- 3 Stocked Shoe-Box Tiers (y=0.40, 0.86, 1.32 above floor => -41, -83, -124) -->
+    <rect x="52" y="-51" width="85" height="22" fill="#b53f32"/>
+    <rect x="52" y="-93" width="85" height="22" fill="#2f5f87"/>
+    <rect x="52" y="-134" width="85" height="22" fill="#d49a2a"/>
+    <text x="95" y="-160" fill="#495057" font-size="10" font-weight="bold" text-anchor="middle">Display Rack (H = 1.64 m · top 1.70 m)</text>
+
+    <!-- Padded Fitting Bench at x=+6.00 (2.40 m center-to-center -> px=311; base h=0.36m, cushion top y=0.55m => -49.5px) -->
+    <rect x="278" y="-39" width="66" height="34" fill="#6b4b32" stroke="#2c3136" stroke-width="1"/>
+    <rect x="275" y="-49.5" width="72" height="10" fill="#26545e" stroke="#2c3136" stroke-width="1"/>
+    <text x="311" y="18" fill="#26545e" font-size="10" font-weight="bold" text-anchor="middle">Fitting Bench (seat top 0.55 m)</text>
+
+    <!-- Seated Windows 407 Shopper (seated eye ~1.18 m => -106 px, head top ~1.30 m => -117 px) -->
+    <g transform="translate(302, -50)">
+      <rect x="-12" y="-42" width="24" height="42" fill="#1d3557" rx="3"/>
+      <rect x="-38" y="-7" width="32" height="11" fill="#1d3557"/>
+      <rect x="-42" y="-2" width="11" height="47" fill="#1d3557"/>
+      <circle cx="0" cy="-54" r="11" fill="#d9a679"/>
+    </g>
+    <!-- Sightline & Reach Dimensions -->
+    <line x1="292" y1="-104" x2="138" y2="-104" stroke="#2b8a3e" stroke-width="1.8" stroke-dasharray="5,3"/>
+    <text x="215" y="-112" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">Seated eye ~1.18 m</text>
+    <line x1="138" y1="-22" x2="274" y2="-22" stroke="#1e5684" stroke-width="1.5"/>
+    <text x="206" y="-28" fill="#1e5684" font-size="9.5" font-weight="bold" text-anchor="middle">1.60 m clear aisle</text>
+    <text x="375" y="-128" fill="#1d3557" font-size="9.5" font-weight="bold">Seated head 1.30 m</text>
+    <text x="375" y="-114" fill="#495057" font-size="9">(0.40 m below rack top;</text>
+    <text x="375" y="-101" fill="#495057" font-size="9">middle tier at eye height)</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES -->
+  <rect x="20" y="512" width="1120" height="188" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="538" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH — ROW 13 (`kit_shoe_outlet`)</text>
+  <text x="38" y="564" fill="#2c3136" font-size="11.5">• Site &amp; Reuse: -64,83 · oxgate_strip_8e · Anchor (local +Z faces West to Elm St). Reuse: 3 live scenes (`4e`, `7w`, `8e`); zero script overrides.</text>
+  <text x="38" y="586" fill="#2c3136" font-size="11.5">• Door Audit &amp; Display Proportions: Front public double door is `2.40 × 2.45 m` (wider/taller than `2.20 × 2.35 m`), interior stock partition double door is exact</text>
+  <text x="48" y="602" fill="#495057" font-size="11">`2.20 × 2.35 m`, and rear alley stock door is exact `1.60 × 2.25 m`. Seated shopper on the `0.55 m` padded bench (eye `~1.18 m`) faces the middle/upper shoe tiers</text>
+  <text x="48" y="618" fill="#495057" font-size="11">across a comfortable `1.60 m` fitting aisle, `0.40 m` below the `1.70 m` rack top — cleanly keeping seated &amp; standing scale believable.</text>
+  <text x="38" y="644" fill="#1e5684" font-size="11.5" font-weight="bold">• Human Contact Finding: The front `2.40 × 2.45 m` public door sits in bare cream stucco jambs (no vertical `bronze` frame returns or pull/push hardware),</text>
+  <text x="48" y="660" fill="#2c3136" font-size="11">the teal `0.70 m` entry canopy has no soffit downlights, and the fitting benches lack angled floor shoe mirrors beside them.</text>
+  <text x="38" y="684" fill="#2b8a3e" font-size="12" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces): Wrap the front `2.40 × 2.45 m` public entry in full-depth `bronze` jambs + `aluminum` pulls +</text>
+  <text x="48" y="700" fill="#2c3136" font-size="11">recessed `lamp_shop` soffit discs under the teal eyebrow so the public threshold reads warmly distinct from the rear stock corridor.</text>
+</svg>
