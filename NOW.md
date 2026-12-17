@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **0.716 shared Windows playtest, Windows 422.** Restart both games on the same main revision before joining. Try the Switchback opposite Gully’s, V as a passenger, a lift call from a different floor at the Branches and the Road Stop window booths. Check whether a guest can see the driver and hear the engine. For a crash, keep the log from each machine and note the weather and place. The two-machine replay is still open.
+
 - **Elm Street 3w, Oxgate.** [Compare the lot and showroom locally](staging/chatgpt/elm_review/index.html) in daylight and rain. Four parked cars moved for the test. A Borg entered straight and reversed out intact. [Measured plan and remaining checks](staging/chatgpt/elm_review/README.md). The finish and parking changes await review.
 
 - **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
@@ -69,7 +71,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · Prepare the shared 0.716 playtest. Combine the pending PC changes with the race build, keep main’s handling and tune the Switchback separately. Check startup and a guest, record open issues, then push to main. No release or tag · since 2026-12-17 09:16
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.

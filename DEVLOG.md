@@ -71847,6 +71847,15 @@ Each of these outfits has its own reference dimensions for the shared fitting co
 | 21 | 0.22 | 0.64 | 19 | 19 |
 | 23 | 0.57 | 0.24 | 19 | 19 |
 
+## Windows 422 (2026-12-17 09:22): Four builds per outfit and the shared 0.716 playtest
+*Written by Claude, on the PC.*
+
+All 23 street outfits now use four builds each. In the rendered Windows check, all 23 switched to the lighter mesh at 19 m, returned at 10 m and handed off to nine-body ragdolls. Bench, recovery and cabin checks passed. The first cost run incorrectly used fixed 30 fps. At 0.028 m per frame the walkers fell below the speed for distant detail and all four cost comparisons failed. The documented uncapped run passed, measuring 135.5 fps at full detail and 191.2 fps with automatic detail over 480 frames per mode. The viewport reported 3268 × 1853 despite the 1080p request. Wet street and resident memory checks remain open.
+
+**Shared playtest.** Imported a clean main snapshot with the PC changes. The standalone host loaded 311 fixed and 77 roaming with exit 0. A local guest confirmed matching mods, drove and completed the scenario. Both sides reported 453 objects, with eight still moving excluded from position comparisons. Worst recorded stalls were 582 ms on the host and 100 ms on the guest. The separate missing-mod scenario identified the omitted mod.
+
+**Still red.** The aircraft, sound set, engine playback, driver model, weapon pose and front damage checks all failed on both this build and unchanged main at 6b023223. All twelve board checks passed but the known physics error described in Windows 415 remains. No remote guest or crash replay here. Keep these items open for live play. The updater follows the main commit and the game version remains 0.716.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.

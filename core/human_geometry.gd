@@ -8,6 +8,12 @@ const BONES := ["hips", "waist", "chest", "neck", "head",
 const ROLES := ["", "skin", "shirt", "trousers", "shoes", "hair", "hat"]
 const HEAD_OFFSET := Vector3(0, 0.0667, 0.024)
 const AUTHORED := Vector2(-1, -1)
+
+static func shoulder_width(pair: Vector2) -> float:
+	return 0.79 + 0.21 * pair.x + 0.17 * pair.y
+
+static func hip_width(pair: Vector2) -> float:
+	return 0.78 + 0.22 * pair.x + 0.055 * pair.y
 const CODE := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -97,18 +103,26 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		sleeve = float(fit[1])
 		item.span = float(fit[0])
 		item.slope = 0.14
+	# Some outfits were drawn on a lean figure, others on a broader one.
+	# Measure from that cut. A design without a cut uses the full-size
+	# pattern, as on the original navy suit.
+	var cut := AUTHORED
 	if build != AUTHORED:
-		# Relative to the full-size pattern. Share the same sockets and
-		# proportions between both meshes and their cached walk poses.
-		item.span *= 0.79 + 0.21 * build.x + 0.17 * build.y
-		item.hips *= 0.78 + 0.22 * build.x + 0.055 * build.y
-		item.slope = 0.105
-		item.clearance += 0.024 * build.x + 0.012 * build.y
+		var dims = item.get("cut")
+		if dims is Array and dims.size() == 2:
+			cut = Vector2(clampf(float(dims[0]), 0, 1), clampf(float(dims[1]), 0, 1))
+		item.span *= shoulder_width(build) / (shoulder_width(cut) if cut != AUTHORED else 1.0)
+		item.hips *= hip_width(build) / (hip_width(cut) if cut != AUTHORED else 1.0)
+		if fit.is_empty():
+			item.slope = 0.105
+		var gain := build if cut == AUTHORED else (build - cut).max(Vector2.ZERO)
+		item.clearance += 0.024 * gain.x + 0.012 * gain.y
 	for level in ["near", "far"]:
 		var builder = new()
 		builder.span_ratio = span_ratio
 		builder.sleeve = sleeve
 		builder.shape = build
+		builder.cut_from = cut
 		var names := BONES.duplicate()
 		if cabin:
 			for side in ["_l", "_r"]:
@@ -127,6 +141,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 var span_ratio := 1.0
 var sleeve := 1.0
 var shape := AUTHORED
+var cut_from := AUTHORED
 var bounds := {}
 var points := PackedVector3Array()
 var normals := PackedVector3Array()
@@ -137,14 +152,14 @@ var weights := PackedFloat32Array()
 
 # Fit in joint space once, before normals and bounds. Waist and chest
 # share a height axis across the belt. Keep the wrists and ankles fixed.
-func tailor(part: String, v: Vector3) -> Vector3:
-	var fat := shape.x
-	var muscle := shape.y
+func dimensions(part: String, y: float, pair: Vector2) -> Vector2:
+	var fat := pair.x
+	var muscle := pair.y
 	var width := 1.0
 	var depth := 1.0
 	match part:
 		"waist", "chest":
-			var h := v.y + (0.18 if part == "chest" else 0.0)
+			var h := y + (0.18 if part == "chest" else 0.0)
 			var ribs := smoothstep(0.14, 0.42, h)
 			var collar := smoothstep(0.41, 0.49, h)
 			width = lerpf(0.63 + 0.37 * fat + 0.045 * muscle, 0.75 + 0.23 * fat + 0.19 * muscle, ribs)
@@ -152,25 +167,25 @@ func tailor(part: String, v: Vector3) -> Vector3:
 			width = lerpf(width, 1.0, collar)
 			depth = lerpf(depth, 1.0, collar)
 		"hips":
-			width = 0.78 + 0.22 * fat + 0.055 * muscle
+			width = hip_width(pair)
 			depth = 0.80 + 0.20 * fat + 0.09 * muscle
 		"collar":
-			width = 0.79 + 0.21 * fat + 0.17 * muscle
+			width = shoulder_width(pair)
 			depth = 0.80 + 0.20 * fat + 0.14 * muscle
 		"upper", "fore":
-			var t := smoothstep(-0.26, 0.0, v.y) if part == "fore" else 1.0
+			var t := smoothstep(-0.26, 0.0, y) if part == "fore" else 1.0
 			width = lerpf(0.92, 0.69 + 0.24 * fat + 0.25 * muscle, t)
 			depth = width
 		"thigh", "shin":
-			var t := smoothstep(-0.36, 0.0, v.y) if part == "shin" else 1.0
+			var t := smoothstep(-0.36, 0.0, y) if part == "shin" else 1.0
 			width = lerpf(1.0, 0.78 + 0.21 * fat + 0.12 * muscle, t)
 			depth = lerpf(1.0, 0.80 + 0.20 * fat + 0.18 * muscle, t)
 		"neck":
 			width = 0.76 + 0.22 * fat + 0.16 * muscle
 			depth = width
 		"head":
-			width = lerpf(0.88 + 0.12 * fat + 0.04 * muscle, 1.0, smoothstep(0.03, 0.125, v.y))
-	return Vector3(v.x * width, v.y, v.z * depth)
+			width = lerpf(0.88 + 0.12 * fat + 0.04 * muscle, 1.0, smoothstep(0.03, 0.125, y))
+	return Vector2(width, depth)
 
 # The visible neck is a rigid part. A short sleeve inside it follows the
 # skull at its upper edge, even where the far mesh cuts the nape short.
@@ -220,8 +235,12 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 						var width := sleeve if part == "upper" else lerpf(1.0, sleeve, smoothstep(-0.26, 0.0, v.y))
 						v.x *= width
 						v.z *= width
-			if shape != AUTHORED:
-				v = tailor(part, v)
+			if shape != AUTHORED and shape != cut_from:
+				var scale_xz := dimensions(part, v.y, shape)
+				if cut_from != AUTHORED:
+					scale_xz /= dimensions(part, v.y, cut_from)
+				v.x *= scale_xz.x
+				v.z *= scale_xz.y
 			vertices.append(v)
 			box = AABB(v, Vector3.ZERO) if i == 0 else box.expand(v)
 		bounds[name] = box
