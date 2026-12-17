@@ -1,8 +1,8 @@
-Written 2026-12-16 19:48 by `tools/manage.py` from `origin/main` (4a85f90), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 19:55 by `tools/manage.py` from `origin/main` (69e5804), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 19:48
+ROUNDS: 1 at 2026-12-16 19:55
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
@@ -53,6 +53,7 @@ ROUNDS: 1 at 2026-12-16 19:48
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. Only street design 22 has the new build choices. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
 - **555. Gully’s, Windows 402** — [Day](pictures/windows402/gullys_day_hero.png), [rain at night](pictures/windows402/gullys_rain_hero.png), [dining room](pictures/windows402/gullys_day_lobby.png), [counter](pictures/windows402/gullys_rain_counter.png). East of the highway opposite the dealer. Walk in through the lit posts. Only this café has the new finish.
 - **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
 - **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
@@ -73,8 +74,8 @@ ROUNDS: 1 at 2026-12-16 19:48
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
 - **Studio** · Bea · item 573 · since 19:28 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6657 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10162 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6664 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10169 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -98,7 +99,7 @@ ROUNDS: 1 at 2026-12-16 19:48
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-16 19:04 (41 min): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
+- waits on Claudia since 2026-12-16 19:04 (50 min): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
@@ -116,16 +117,16 @@ ROUNDS: 1 at 2026-12-16 19:48
 - The sweep: `stepcost` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 122.7 ms, over 40)
 - The sweep: `together` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: TOGETHER FAIL: 10 s after, nobody stuck: walked 22.4, 0.0 m over the next 5 s
 - The sweep: `traffic` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. 0 lines match ^TRAFFIC: PASS, 1 wanted; TRAFFIC: FAIL (1)
-- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 44 h, `flybys` 41 h, `kerbstep_plot` 41 h, `trylist` 41 h, `gates_words` 28 h, `quarry_crusher` 28 h, `twocopy` 28 h, `lore` 24 h, `ways_look` 24 h, `mod_docs` 21 h, `kinds` 15 h, `shove` 15 h, `together_guest` 15 h, `files` 6 h, `buscrowd` 2 h, `carfire` 2 h, `cost_tour` 2 h, `hours_people` 2 h, `runabout_frames` 2 h, `shootout` 2 h, `sluice` 2 h, `sounds` 2 h, `stepcost` 2 h, `together` 2 h, `traffic` 2 h
+- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 44 h, `flybys` 42 h, `kerbstep_plot` 42 h, `trylist` 42 h, `gates_words` 29 h, `quarry_crusher` 29 h, `twocopy` 29 h, `lore` 24 h, `ways_look` 24 h, `mod_docs` 21 h, `kinds` 15 h, `shove` 15 h, `together_guest` 15 h, `files` 6 h, `buscrowd` 3 h, `carfire` 3 h, `cost_tour` 3 h, `hours_people` 3 h, `runabout_frames` 3 h, `shootout` 3 h, `sluice` 3 h, `sounds` 3 h, `stepcost` 3 h, `together` 3 h, `traffic` 3 h
 
 ## In hand
 
-- PC · Preserve Gully’s as the common art direction, then improve one existin · since 19:25
 - Studio · item 573 · since 19:28
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:54 · Windows 407 (2026-12-16 19:51): four builds for the navy suit and joined necks on the stre · the PC (builder)
 - 19:48 · Windows 406 (2026-12-16 19:48): landsolid: the quarry's turning parts are not floors, as t · the PC (builder, the sweep covers it)
 - 19:44 · Windows 405 (2026-12-16 19:45): ways_look green: the edge district's era and floors, and a · the PC (builder)
 - 19:27 · Windows 404 (2026-12-16 19:26): Gully’s sets the art direction for the city · the PC (builder, nothing to test)
@@ -157,7 +158,6 @@ ROUNDS: 1 at 2026-12-16 19:48
 - 22:48 · Windows 384 (2026-12-15 22:48): the fields round Oxgate in four crop colours, the first st · the PC (builder)
 - 21:31 · Windows 383 (2026-12-15 21:31): Gully's Burgers & Fries at Elm Street Center: its sign, th · the PC (builder)
 - 19:55 · Windows 382: its DEVLOG entry and the list's note, a commit behind the change · the PC (builder, nothing to test)
-- 19:54 · Windows 382 (2026-12-15 19:54): Oxgate's west edge, the last side: single-wides, houses on · the PC (builder)
 
 ## Failed or stalled
 
@@ -174,20 +174,20 @@ ROUNDS: 1 at 2026-12-16 19:48
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 21.0% ($7.87); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 25.3% (4.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 55.2% of it gone; at this pace the week ends at 98%.
-- Pace, Fable: 0.0% of the week spent at 55.2% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 55.3% of it gone; at this pace the week ends at 98%.
+- Pace, Fable: 0.0% of the week spent at 55.3% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 13.64, "source": "measured from 35 readings", "spent": 21.0, "start_week": 29.06, "usd_today": 7.87, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:45)
+## Process (today since 00:00, measured to the newest commit, 19:54)
 
-- **Mac**: 985 min idle with an item it may take in the queue, of 1186 min watched (longest 962 min, from 00:00); 1020 min idle in all
+- **Mac**: 994 min idle with an item it may take in the queue, of 1195 min watched (longest 962 min, from 00:00); 1029 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1206 min unclaimed, **1169 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1206 min unclaimed, **992 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1215 min unclaimed, **1178 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1215 min unclaimed, **992 min of them next for a free slot**
 - PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, taken 19:21, 173 min unclaimed, **134 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
@@ -202,7 +202,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $7.87 over 5 landed Iteration entries: $1.57 each, of which builders and architects $1.57 each
-- The PC: $0.00 over 21 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 23 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
