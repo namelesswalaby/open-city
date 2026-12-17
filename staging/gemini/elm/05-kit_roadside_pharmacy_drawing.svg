@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 740" width="1160" height="740" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="740" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 05 · KIT_ROADSIDE_PHARMACY (oxgate_strip_2e · Cell -64,77 · Anchor · Reuse: 1 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">30.00 × 24.00 × 7.45 m SW Tower · Two Legible Corner Entries Under Burgundy Brow · 2.40 × 2.45 m Opening Traced Through All Five Aisles</text>
+
+  <!-- PANEL A: MEASURED FLOOR PLAN (30x24 m, scale 1m = 16px; origin cx=320, cy=325 -> X=-15..+15 => -240..+240, Z=-12..+12 => -192..+192) -->
+  <rect x="20" y="84" width="600" height="450" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. MEASURED PLAN (30.00 × 24.00 m) — 2.40×2.45 ENTRY TO ALL 5 AISLES</text>
+  <g transform="translate(320, 320)">
+    <rect x="-240" y="-192" width="480" height="384" fill="#e6e2d8" stroke="#9e5942" stroke-width="4"/>
+    <!-- Tile cross-aisles -->
+    <rect x="-208" y="126" width="416" height="22" fill="#d4cbc0"/>
+    <rect x="-208" y="-110" width="336" height="22" fill="#d4cbc0"/>
+    <!-- Raised SW Corner Tower footprint dashed -->
+    <rect x="-240" y="80" width="147" height="112" fill="none" stroke="#802830" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="-166" y="96" fill="#802830" font-size="9" font-weight="bold" text-anchor="middle">SW Corner Tower (7.45 m)</text>
+
+    <!-- Front Checkout Counter (-9.0, +4.2 => -144, +67, 4.56 x 1.04 m) -->
+    <rect x="-180" y="59" width="73" height="16.6" fill="#584c45"/>
+    <text x="-144" y="54" fill="#584c45" font-size="9" font-weight="bold" text-anchor="middle">Checkout</text>
+
+    <!-- 5 Parallel Stocked Retail Aisles (x = -4.0, -0.2, +3.6, +7.4, +11.2; z = 1.2 +- 5.6 => -70..+109) -->
+    <g fill="#dad6cc" stroke="#495057" stroke-width="1">
+      <rect x="-71" y="-70" width="14" height="179"/>
+      <rect x="-10" y="-70" width="14" height="179"/>
+      <rect x="51" y="-70" width="14" height="179"/>
+      <rect x="111" y="-70" width="14" height="179"/>
+      <rect x="172" y="-70" width="14" height="179"/>
+    </g>
+    <text x="-33" y="22" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">Aisle 1</text>
+    <text x="27" y="22" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">Aisle 2</text>
+    <text x="88" y="22" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">Aisle 3</text>
+    <text x="148" y="22" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">Aisle 4</text>
+    <text x="210" y="22" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">Aisle 5</text>
+    <text x="58" y="122" fill="#495057" font-size="9" text-anchor="middle">2.94 m clear aisles between gondolas</text>
+
+    <!-- Elevated Back Rx Counter (z=-8.2 => -131, x=-11.4..+3.0 => -182..+48) -->
+    <rect x="-182" y="-140" width="230" height="17" fill="#f3f5f6" stroke="#802830" stroke-width="1.5"/>
+    <text x="-67" y="-128" fill="#802830" font-size="9.5" font-weight="bold" text-anchor="middle">Back Prescription Counter (z=-8.20)</text>
+    <!-- Rear Delivery Door (+11.0, -12.0) & West Drive-Thru Rx (-15.0, -9.2) -->
+    <rect x="163" y="-195" width="26" height="6" fill="#ffffff" stroke="#1e5684" stroke-width="1.2"/>
+    <text x="176" y="-199" fill="#495057" font-size="8.5" text-anchor="middle">Rear 1.60×2.25</text>
+    <rect x="-252" y="-174" width="12" height="54" fill="#802830"/>
+    <text x="-234" y="-144" fill="#802830" font-size="8.5">Drive-Thru Rx (y=2.98 hood)</text>
+
+    <!-- TWO CORNER OPENINGS: South +Z (x=-10.5, 2.40 m => -187..-149, y=192) & West -X (z=+8.5, 2.00 m => y=120..152, x=-240) -->
+    <rect x="-187" y="188" width="38.4" height="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+    <rect x="-244" y="120" width="8" height="32" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+    <!-- Burgundy Brows Dashed -->
+    <rect x="-235" y="192" width="134" height="10" fill="#802830" fill-opacity="0.3"/>
+    <rect x="-250" y="86" width="10" height="99" fill="#802830" fill-opacity="0.3"/>
+
+    <!-- Traced Customer Route from 2.40x2.45 Opening Through to All 5 Aisles & Back Rx -->
+    <path d="M -168,212 L -168,137 L 208,137 M -260,137 L -168,137 M -33,137 L -33,-96 M 27,137 L 27,-96 M 88,137 L 88,-96 M 148,137 L 148,-96 M 208,137 L 208,-96 M -33,-96 L -120,-96 L -120,-120" fill="none" stroke="#2b8a3e" stroke-width="2" stroke-dasharray="5,3"/>
+    <polygon points="-120,-123 -124,-115 -116,-115" fill="#2b8a3e"/>
+    <text x="-168" y="220" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">South Entry 2.40×2.45 m</text>
+    <text x="-255" y="114" fill="#2b8a3e" font-size="9" font-weight="bold" text-anchor="middle">West 2.0×2.45</text>
+  </g>
+
+  <!-- PANEL B: SW CORNER ELEVATION UNDER BURGUNDY BROW (x=-15..-5, scale 1m = 36px) -->
+  <rect x="636" y="84" width="504" height="320" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="652" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">B. SW CORNER ELEVATION UNDER 0.65 m BROW</text>
+  <g transform="translate(690, 380)">
+    <line x1="-25" y1="0" x2="420" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Brick base & Stucco SW Tower (w=10m => 360px, h=7.45m => 268px) -->
+    <rect x="0" y="-151" width="360" height="151" fill="#9e5942" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="0" y="-268" width="331" height="117" fill="#eae3d4" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="-4" y="-268" width="339" height="9" fill="#802830"/>
+    <!-- Corner Sign Panel (7.80 x 1.15 m) -->
+    <rect x="25" y="-231" width="281" height="41" fill="#f6f2e8" stroke="#802830" stroke-width="1.2"/>
+    <text x="165" y="-207" fill="#802830" font-size="10.5" font-weight="bold" text-anchor="middle">Corner sign_panel (7.80 × 1.15 m)</text>
+    <!-- Burgundy Entry Brow (y=3.85 => -139, h=0.24 => 9px) -->
+    <rect x="11" y="-143" width="302" height="9" fill="#802830"/>
+    <!-- Proposed soffit downlights under brow -->
+    <circle cx="130" cy="-133" r="3" fill="#ffd43b" stroke="#e67700" stroke-width="0.8"/>
+    <circle cx="162" cy="-133" r="3" fill="#ffd43b" stroke="#e67700" stroke-width="0.8"/>
+    <circle cx="194" cy="-133" r="3" fill="#ffd43b" stroke="#e67700" stroke-width="0.8"/>
+    <!-- Flanking Corner Glass & 2.40 x 2.45 m South Opening (x=-10.5 => px=162, w=86.4, h=88.2) -->
+    <rect x="18" y="-130" width="90" height="110" fill="#74c0fc" fill-opacity="0.4" stroke="#3a3632" stroke-width="2"/>
+    <rect x="216" y="-130" width="101" height="110" fill="#74c0fc" fill-opacity="0.4" stroke="#3a3632" stroke-width="2"/>
+    <rect x="119" y="-90" width="86.4" height="88.2" fill="#e6e2d8" stroke="#3a3632" stroke-width="3"/>
+    <rect x="119" y="-130" width="86.4" height="35" fill="#74c0fc" fill-opacity="0.4" stroke="#3a3632" stroke-width="1.5"/>
+    <!-- 1.75 m customer (63 px) -->
+    <g transform="translate(162, -2)">
+      <rect x="-5" y="-25" width="4" height="25" fill="#1d3557"/><rect x="1" y="-25" width="4" height="25" fill="#1d3557"/>
+      <rect x="-7.5" y="-49" width="15" height="24" fill="#1d3557" rx="2"/><circle cx="0" cy="-56" r="5.5" fill="#d9a679"/>
+    </g>
+    <text x="162" y="18" fill="#1d3557" font-size="10" font-weight="bold" text-anchor="middle">2.40×2.45 m Entry + Proposed Bronze Jambs &amp; Brow Lights</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES -->
+  <rect x="20" y="548" width="1120" height="172" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="574" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH — ROW 05 (`kit_roadside_pharmacy`)</text>
+  <text x="38" y="598" fill="#2c3136" font-size="11">• Site &amp; Reuse: -64,77 · oxgate_strip_2e · Anchor (local +Z faces West to Elm St). Reuse: 1 live instance (`oxgate_strip_2e.tscn` only).</text>
+  <text x="38" y="618" fill="#2c3136" font-size="11">• Aisles &amp; Clearances: Both corner doors (2.40×2.45 +Z, 2.00×2.45 -X) open into a >3.6 m cross-aisle serving all 5 retail aisles (2.94 m clear) &amp; rear Rx counter.</text>
+  <text x="38" y="638" fill="#1e5684" font-size="11" font-weight="bold">• Human Contact Finding (1.75 m / 1.65 m eye): Both open doorway jambs are bare brick without vertical bronze storefront frames or pull/push bars, and the</text>
+  <text x="48" y="654" fill="#2c3136" font-size="11">burgundy eyebrows carry no underside soffit lighting — making the two open doors blend into the adjacent corner windows from the street in wet night rain.</text>
+  <text x="38" y="678" fill="#2b8a3e" font-size="11.5" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces): Wrap BOTH corner entries in full-depth `bronze` jambs/headers + brushed `aluminum` pull/push bars</text>
+  <text x="48" y="694" fill="#2c3136" font-size="11">and add recessed `lamp_rx` downlight discs directly over each opening beneath the two burgundy brows so drivers pick out both entries immediately.</text>
+</svg>
