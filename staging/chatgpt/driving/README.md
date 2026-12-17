@@ -22,6 +22,10 @@ N starts self-drive on an open road. On a straight multi-lane stretch, a stopped
 
 [Starting grid](../../../pictures/studio574/grid.png) · [Finish](../../../pictures/studio574/result.png)
 
+## December 17 tests
+
+[North Arrivals through all 33 gates](first_trip.md) · [Guest join, sound and parked-car hitches](join.md) · [A Borg through the Elm Street showroom](../elm_review/README.md)
+
 ## Check the changes
 
 Use the [test catalogue](../../../docs/testing_catalog.md) for the physical comparisons. On an ordinary drive check whether a new player can spot the start without the coordinates, whether tapping the handbrake leaves enough momentum for the next bend and whether a camera cut loses the road. Record the place, car, weather and control used.

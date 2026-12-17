@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elm Street · Open City</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f6ee;color:#142c41;margin:0 auto;padding:26px clamp(14px,4vw,66px) 50px;max-width:1550px;font:16px/1.48 system-ui,sans-serif}
+header,nav,.line,.captions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header{font:700 13px ui-monospace,monospace;letter-spacing:.06em;color:#006757;border-bottom:1px solid #bdc7c3;padding-bottom:12px}
+h1{font-size:clamp(32px,4.2vw,64px);letter-spacing:-.045em;margin:14px 0 2px;line-height:1.1}
+p{margin:6px 0 20px;max-width:69ch}button,select{color:inherit;font:600 15px system-ui,sans-serif;border:1px solid #aec1bc;border-radius:6px;padding:9px 13px;background:transparent;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#006757;border-color:#006757}button:hover,select:hover{border-color:#006757}
+nav>div{display:flex;flex-wrap:wrap;gap:6px}section{margin-top:18px}img{display:block;width:100%}
+main{position:relative;aspect-ratio:16/9;overflow:hidden;background:#142c41}
+main img{position:absolute;inset:0;pointer-events:none}#left{clip-path:inset(0 50% 0 0)}
+input{margin:0;width:100%;position:absolute;inset:0;height:100%;cursor:ew-resize;opacity:0}
+main:focus-within{outline:3px solid #006757;outline-offset:3px}
+#bar{position:absolute;inset:0 auto 0 50%;background:#fff;width:2px;pointer-events:none;box-shadow:0 0 8px #0006}
+#bar:before{position:absolute;content:'↔';left:1px;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:30px;padding:4px 9px;font-size:21px}
+.captions{padding:10px 0 6px;font-weight:650;font-size:15px}.line{margin-top:10px;font-size:14px;color:#486071}
+a{color:#006757}summary{font-size:20px;font-weight:700;cursor:pointer;padding:12px 0}details{border-top:1px solid #bdc7c3;margin-top:18px}
+#route{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+</style>
+<header><span>OPEN CITY &nbsp; / &nbsp; OXGATE &nbsp; / &nbsp; ELM STREET 3W</span><span>17 DEC 2026 &nbsp; · &nbsp; REVIEW ONLY</span></header>
+<h1>Can you get a truck inside?</h1>
+<p>Three parked cars sit across the bay. A fourth blocks the walk to reception. Compare the four parking moves, then look at the same opening with the new trim.</p>
+<nav>
+<div><button id="lot">Parking</button><button id="finish">Showroom</button><select aria-label="Camera" id="view"></select></div>
+<div><button id="day">Noon</button><button id="rain">21:00 rain</button></div>
+</nav>
+<section>
+<div class="captions"><span id="l"></span><span id="r"></span></div>
+<main><img id="right" alt=""><img id="left" alt=""><div id="bar"></div><input id="split" type="range" min="0" max="100" value="50" aria-label="Amount of left view visible"></main>
+<div class="line"><a id="a" target="_blank">Open left</a><span>Drag across the view or use the arrow keys</span><a id="b" target="_blank">Open right</a></div>
+</section>
+<details open><summary>Vehicle test · Borg 220</summary><p>The truck crossed the sill, parked on the showroom floor and reversed back through both rows. Health stayed at 440. The drive started straight in line with the opening.</p><div id="route"></div></details>
+<details><summary>Parking plan · Same twelve cars</summary><img src="forecourt.svg" alt="Current parking beside a scaled trial with cars 1, 5, 8 and 11 moved."></details>
+<details><summary>Across Elm · Gully’s</summary><img id="gully" alt="The unchanged restaurant across the street"></details>
+<script>
+const el=id=>document.getElementById(id)
+let lot=true,day=true
+const parking=[['Truck path','forecourt','open'],['At the sill','bay','clear']]
+const finish=[['Open bay','clear'],['Door','entrance'],['Reception','inside'],['Across the lot','street'],['With parked cars','bay'],['Approach','approach'],['From Elm · 40 m','elm-0'],['From Elm · 20 m','elm-50'],['From Elm · abreast','elm-100']]
+function draw(reset=false){
+ const rows=lot?parking:finish
+ if(reset)el('view').replaceChildren(...rows.map(([name],i)=>new Option(name,i)))
+ const [,first,second]=rows[Number(el('view').value)]
+ const dir='views/'+(day?'day':'rain')+'-'
+ const left=dir+first+(lot?'-trial':'-current')+'.jpg',right=dir+(second||first)+'-trial.jpg'
+ const name=el('view').selectedOptions[0].text
+ el('l').textContent=lot?'Stock positions':'Current model'
+ el('r').textContent=lot?'Four cars moved':'Agy’s trial'
+ el('left').alt=name+' · '+el('l').textContent
+ el('right').alt=name+' · '+el('r').textContent
+ el('left').src=el('a').href=left
+ el('right').src=el('b').href=right
+ el('gully').src=dir+'across-current.jpg'
+ for(const [key,pressed] of Object.entries({lot,finish:!lot,day,rain:!day}))el(key).setAttribute('aria-pressed',String(pressed))
+}
+for(const key of ['lot','finish'])el(key).onclick=()=>{lot=key==='lot';draw(true)}
+for(const key of ['day','rain'])el(key).onclick=()=>{day=key==='day';draw()}
+el('view').onchange=()=>draw()
+el('split').oninput=e=>{const x=e.target.value;el('left').style.clipPath='inset(0 '+(100-x)+'% 0 0)';el('bar').style.left=x+'%'}
+for(const [file,alt] of [['in','Entering the bay'],['parked','Inside the showroom']]){
+ const a=document.createElement('a'),img=document.createElement('img')
+ a.href=img.src='views/day-borg-'+file+'.jpg';a.target='_blank';img.alt=alt;a.append(img);el('route').append(a)
+}
+draw(true)
+</script>
+</html>

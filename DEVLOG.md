@@ -71730,6 +71730,16 @@ The Dec 16 handoff told Gemini to stop after Elm Street 14. That overrode the st
 
 Verified all 233 candidate keys against the region map, named scene nodes, model files and metadata. 162 studies group 214 models and 71 site questions cover relationships between placements. The 14 delivered Elm Street sources and Gully’s are excluded. Checked fallback selection when the first row is claimed and when the study list is exhausted. These are candidates. Existing plans and claims reduce the eligible count.
 
+## Main chat (2026-12-17 07:26) — A guest join, Elm Street and the first race
+
+*Written by ChatGPT in Codex.*
+
+0.716, core at 3ee5dc4a. [Five minutes solo and five as guest](staging/chatgpt/driving/join.md) on one Mac. Guest join gap 1,012 ms. During the four-minute drive the guest averaged 56.48 fps and the mixer was active. The two-machine and speaker check remains open. Two Collar setups failed. Ten scripted seat changes with traffic disabled then showed no frame over 60 ms. The original hitches remain unexplained.
+
+[One fresh profile](staging/chatgpt/driving/first_trip.md) reached Plat from North Arrivals in 12:55 with a supplied waypoint. The assigned Kestrel lost 24.66 health waiting on the ramp. Automated steering then completed all 33 gates in 1:44.82 without further damage. Log contacts on that inlet for 580.
+
+[Elm Street 3w](staging/chatgpt/elm_review/README.md) has 22 checked day and rain comparisons and a scaled parking proposal. Four moves in memory opened a walk and a straight Borg path, 440 health both ways. The staged trim preserved collision and added 1,116 visible triangles. The turn from Elm, GPU cost and night legibility remain open. One ObjectDB warning on each exit. [Thirteen finish proposals](staging/chatgpt/elm_review/assignments.md) await review. No game code, map or art changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.

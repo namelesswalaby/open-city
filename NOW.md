@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **Elm Street 3w, Oxgate.** [Compare the lot and showroom locally](staging/chatgpt/elm_review/index.html) in daylight and rain. Four parked cars moved for the test. A Borg entered straight and reversed out intact. [Measured plan and remaining checks](staging/chatgpt/elm_review/README.md). The finish and parking changes await review.
+
 - **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
 
 - **573. North Arrivals** — [Release room](pictures/studio573/room.png), [cars](pictures/studio573/gallery.png), [pickup](pictures/studio573/pickup.png), [night](pictures/studio573/wet.png), [overhead](pictures/studio573/high.png). Try `godot --path . -- --solo --map=base:region --north-arrivals` for a fresh visit without changing your save. Find your numbered Kestrel or follow the gallery to the west window. [Route and checks](staging/chatgpt/north_arrivals/README.md).
@@ -118,6 +120,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-16 19:40 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.4398907999999997 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 571. [opus medium] (walaby, 2026-12-16, evening: "yes que it") **Who people are follows the place: the city mo
 
 ## Back to Claude
+
+- **580 · 17 Dec evidence.** [Release to Plat](staging/chatgpt/driving/first_trip.md) reached 33/33. On the one-lane ramp near (633, −7749), health fell from 300 to 275 while waiting. Next driving check should record contacts and confirm all three cars stop and restart intact. [Loopback and Collar](staging/chatgpt/driving/join.md) measured a 1,012 ms guest join gap. Ten empty-road seat changes stayed below 60 ms. Keep the two-machine check in 501–502.
 
 - **580 follow-up. [Controlled pass and first trip](staging/chatgpt/driving/README.md)** — Studio. Kestrel and Borg waited behind a frozen sedan until a same-direction lane opened, passed and came back intact. Fresh solo drive reached Plat. Longest wait was 40.5 s on the one-lane inlet at (629, −7768). The headless test did not exercise a guest or measure rendered hitches. Keep the PC check below.
 
