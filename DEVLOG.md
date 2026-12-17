@@ -71694,6 +71694,41 @@ The first approach grade buried a road and failed the ways check. The corrected 
 
 The trip test walked to the car and drove 11.2 km to the Plat with 300/300 health, maximum route error 1.09 m. Separate legs checked the walk, phone, seats, curb and both halves of the loop with 400/400 van health. These are controlled runs with street traffic off. Early route checks exposed a repeated waypoint and a turn taken too early. Corrected the test path. The first run also logged the existing Mega Mart paint-slab warning. The final trip passed without that warning. The parked row now shares its meshes until cars are issued. At 1080p the full scene took 746 draw calls near release and 596 overhead. GPU timing was unavailable. Independent sweep and walaby's play verdict remain open.
 
+## PC work in progress (2026-12-16 20:35): The remaining street figures, item 554
+*Written by Claude, on the PC.*
+
+The local source has a fitting pass on 01–21 and 23. Each has its own reference dimensions and four options in the [figure file](mods/base/figures/person.json). These preserve the original clothing and skeleton. The navy-shirt civilian now wears a cream blouse and rust shop apron. The runner keeps the shorts in the distant mesh, which previously had only the hem. No new textures, gameplay state, diet, exercise or player changes.
+
+**Checked offline.** The local 3D viewer assembled 23 original and 92 fitted figures at both levels. Each outfit has four distinct waist depths with at least 91 mm between the extremes. All 19 parts and the neck joints are present. The 22 revised source meshes add 339,515 bytes. Triangles total 168,215 → 173,830 near and 29,229 → 31,265 far, counting one of each of those outfits. At the measured suit buffer stride of 48 bytes per vertex, storing all four versions of every revised outfit would add about 85.5 MiB of mesh buffers compared with the previous single version of each. This is an estimate, excluding the walk cache and driver overhead.
+
+**Owed.** The separate load passed on the fitting code before installation of the 22 meshes. A packaged game was in use when the meshes were ready. Repeat the host load on the integrated source, run the rendered rig, check motion and the detail switch outside Gully’s by day and in wet darkness, then measure the 1080p crowd and resident buffer costs. Keep each outfit in its own commit with its evidence when those checks pass. Windows 412 is local pending publication approval.
+
+## PC work in progress (2026-12-16 21:58): 0.716 playtest, Oxford and Exit 204
+*Written by Claude, on the PC.*
+
+574. Two reports, with separate evidence. The earlier host log ended in signal 11 after two renderer errors about geometries still paired to a light. The last death was at the Circle near (-201,-557). Combat flashes now reuse up to twelve lights. A 1080p render there recycled those same twelve instances over 196 flashes and shut them off between bursts. Replaying the exact two-player failure is still owed.
+
+The second report was a guest crash in fog. The packaged host first logged fog at 21:41:31 near (6261,-5048), 95 m up, with a 129.7 ms frame there and a 157.9 ms frame thirteen seconds later. The host kept running. The guest's earlier 50 Hz report covers a different session. No guest crash trace yet. The ten Branches scenes reference 877 to 960 light nodes apiece when expanded, including lights outside the recorder's two counted groups. These are authored counts, not lights drawn per frame. The weather keeper could hide the entire parent of the West 4 terrace because the bank edge belongs to West 2. Skip whole-square fog switches for the ten structures. Keep depth fog and the individual lights' range fades. Check the GPU cost and repeat the transition on both peers before calling either crash fixed.
+
+The host can use personal God mode and Restore limbs in Q without opening Testers to guests. Restore is a full heal for a living player. Jump when down requests a stand after the minimum stun, keeping the wounds. A local host and guest check took each from 500 to 366 with a simulated blast, checked the stun, both getting up, guest permissions, and each player's own recovery. The skateboard now accepts the ranged trigger, buffers a pop, and has steering and landing help for spins. Sprint and steer in the air. Let the steering return towards centre to catch a handbrake slide. The existing skate check, including the changed trigger check, and all 24 handbrake verdicts passed. The load checks at those steps gave 311 fixed, 77 roaming. The final combined load is still owed.
+
+Branches has landing calls on the shared clock in regular play, and the same Use action as a street bench on the upholstered seats. The solo tour keeps its own panel. The West 4 south loggia has field glasses, a guide and four places looking out. Counted 80 lifts, 928 stops and 20,546 seat positions across the authored sections including the lookout. Seat lookup is indexed by floor and room. The cinematic camera now restores the local driver's head and the passenger model. The mill inlet's 2.32 m step has a 48 m continuous transition on the drawn water and the buoyancy surface, with a new D7 check in `--boatdam`. The crest and the gate keep their collisions.
+
+575 and 576. The Oxford detail pass starts with Oxgate Motors opposite Gully's. Its enamel fascia, delivery portal, numbered light rails, sales desks and reception are local to that building. One existing stock bay now has the original Switchback 86, with its own drift tune and 19 production joints. The generator found one matching overlay at each business. Walaby's Road Stop has its entrance and exit marked, window awnings, lit till numbers, stocked shelves, food counter boards and seats at its four window tables. The roads, pumps and store plan are unchanged. Blender inspections only so far.
+
+Work held locally. The editor parsed the changed scenes and scripts. The packaged game was running, so no further game launches. Owed after play closes — standalone load, boatdam, the two-player Branches calls and seats, the seated camera cycle, fog at 04:50 at (6273,-4739) and the 08:01 transition, the Circle replay, and both shop approaches, interiors and doors by day and night at 1080p. Reconcile upstream edits before landing. No release, version change or push.
+
+## PC work in progress (2026-12-16 22:22): What the multiplayer recording and rainy starts show
+*Written by Claude, on the PC.*
+
+**574.** On the host recording of 0.716 the weather turned to fog around 14:42 at West 1. The host kept playing. At 42:35.46 near (-9709,557) on the highway, the image stopped during a launcher flash in overcast weather. The last host samples were at 60 fps. At 42:38.68 the crash dialog appeared. As at the Circle, the engine logged two failures to unpair geometries from a light, then signal 11. Both captures predate the local flash changes. This identifies a failure path in the renderer. Which light triggered it and what crashed the guest are still open. The clips and logs stay private.
+
+The isolated combined load gave 311 fixed and 77 roaming. The boat crossed the upstream inlet under power with no measured seam error (D7). At the downstream crest it perched with its hull dry (D4), so the suite remains red. The fog camera check ended at height 10.1 instead of 50 and gives no verdict on the terrace.
+
+**575 to 578.** Both business frontages use the same four-by-six stroke alphabet for primary and secondary signs. The five West 1 sign parts have a source and model but no direct placement found in the regular block scenes. The 32-person hall crowd is started by the solo visit. In two host sessions the median on foot at the Branches was two NPCs within 120 m, including other floors. The earlier session had zero in 130 of 563 samples. In the recorded session 142 of 148 samples had two and the remaining six had one. Check navigation and visible company on the player's floor in normal multiplayer.
+
+**579.** Both starts at the Circle in rain had finished the title preparation. The second samples in the play logs showed worst frames of 355.9 and 353.5 ms. The lag recorder ignores the first five seconds and treats the first minute separately. Its later 144.2 and 233.6 ms hitches each mention a recent 110 ms pedestrian network build. That label can persist for five seconds, so it cannot assign the whole hitch to the build. The pavement graph is built synchronously on demand. Puddle rings read the weather immediately. The streaks start empty, ease up and fall 16 m at 11 m/s to eye height. Check starting with rain already falling at the chosen camera. No change to the running game, spawn, crowd or artwork in this review.
+
 ## Windows 413 (2026-12-16 22:41): N drives to a waypoint or keeps cruising the Collar
 *Written by Claude, on the PC.*
 
@@ -71747,7 +71782,21 @@ Verified all 233 candidate keys against the region map, named scene nodes, model
 
 [Elm Street 3w](staging/chatgpt/elm_review/README.md) has 22 checked day and rain comparisons and a scaled parking proposal. Four moves in memory opened a walk and a straight Borg path, 440 health both ways. The staged trim preserved collision and added 1,116 visible triangles. The turn from Elm, GPU cost and night legibility remain open. One ObjectDB warning on each exit. [Thirteen finish proposals](staging/chatgpt/elm_review/assignments.md) await review. No game code, map or art changed.
 
+## Windows 414 (2026-12-17 09:19): Getting up after a stun, personal recovery and combat lights
+*Written by Claude, on the PC.*
+
+The host can heal or use God mode without enabling Testers for guests. Jump requests a stand after the stun. Combat flashes reuse up to twelve lights. The earlier paired check confirmed that the guest still needed permission, both players could stand and standing preserved wounds. The light check reused all twelve. The Circle, highway and guest fog crashes still need a live replay. The three PC notes above record the original reports and checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
+
+- 2026-12-16, lettering and the Branches. “text should be an image most of the time, when its always in those boxy letters it looks cheap.” “we really need signage and more decorations around the branches to be able to tell different places apart.” “there also aren't nearly enough npcs to feel like anywhere, it feels like a ghost town.”
+- 2026-12-16, starting in rain. “I could hear the rain and see splashes in puddles before I saw the rain coming down.” Two ideas for investigation, “load the scene properly before the player jumps in” and “load the player in a low density place to give everything more time to stage”.
+
+- 2026-12-16 · walaby on Branches and riding, “Wouldn’t open or come when called” and “Easy arcade handling by default, with room to master tricks”.
+- 2026-12-16 · walaby on the art order, “once youre done with that can we use your sweet detail skills on oxford before they continue finishing it out” and “and if you finish that overnight you can do walabys”.
+- 2026-12-16 · walaby on the separate guest failure, “playing multiplayer and my buddy lagged out super hard when fog started, his game crashed”.
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.
 

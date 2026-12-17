@@ -24,7 +24,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - **573. North Arrivals** — [Release room](pictures/studio573/room.png), [cars](pictures/studio573/gallery.png), [pickup](pictures/studio573/pickup.png), [night](pictures/studio573/wet.png), [overhead](pictures/studio573/high.png). Try `godot --path . -- --solo --map=base:region --north-arrivals` for a fresh visit without changing your save. Find your numbered Kestrel or follow the gallery to the west window. [Route and checks](staging/chatgpt/north_arrivals/README.md).
 
-- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. Only street design 22 has the new build choices. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
+- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. All 23 street designs now have four builds. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
 
 - **555. Gully’s, Windows 402** — [Day](pictures/windows402/gullys_day_hero.png), [rain at night](pictures/windows402/gullys_rain_hero.png), [dining room](pictures/windows402/gullys_day_lobby.png), [counter](pictures/windows402/gullys_rain_counter.png). East of the highway opposite the dealer. Walk in through the lit posts. Only this café has the new finish.
 
@@ -69,7 +69,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- PC · 554, finish the street set after Windows 407. Fit the remaining 22 outfits to four builds, refine their details individually and keep the neck joins. Done with matched near and far pictures, rendered rig check and 1080p crowd costs. Use male officers in the human police roster and distinguish the navy-shirt civilian. Leave the player, civilian distribution (571), eating and exercise rules alone · people meshes, visual fit and checks · since 2026-12-16 20:01
+- PC · Prepare the shared 0.716 playtest. Combine the pending PC changes with the race build, keep main’s handling and tune the Switchback separately. Check startup and a guest, record open issues, then push to main. No release or tag · since 2026-12-17 09:16
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -82,6 +82,21 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 **Both slots.** Before each job check the newest sweep, later DEVLOG fixes, live claims and files in hand. Close an already resolved item with the evidence. A claim marked left is a handoff. Keep jobs marked alone isolated. Work one cause at a time, retain the negative controls and log any remaining red. No new features. If a slot runs low, its landing session adds the next eligible unclaimed failure for that slot, core first. Slot 2 takes items marked `(alongside)` with a diagnosis in `staging/chatgpt/`. Leave the names listed for overnight work in `staging/claude_ag/PACK.md` to that terminal while it works through them.
 
 ## Queue for the PC (Claude), in order
+
+574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated checks only. Guest fault log and paired replay required for crash closure. See verification below.
+
+581. [sonnet medium] **Aircraft shadows in rain** — PC. Compare the same flyby in sun, drizzle, rain and storm, on foot and driving. Check the shadow from the road and plane visibility looking up. Leave pilots and traffic unchanged.
+
+579. [sonnet medium] (walaby, 2026-12-16) **Rain at first sight** — PC weather and start-up diagnosis. At the Circle compare a dry start, an existing rainstorm and a guest joining in rain. Include the first five seconds. Check actual first rendered drops against puddle rings, sound, the local camera, ground and roof cover, then walk under cover and back out. Preserve gradual weather changes during play. Check pedestrian network build times separately before increasing crowd sizes. Moving the spawn or adding a fixed delay remains undecided.
+
+575. [opus medium] (walaby, 2026-12-16) **Oxford detail pass, Oxgate in game** — PC art. After 574, match the existing Gully’s standard on the built highway strip, starting opposite Gully’s. Preserve the other builders’ layouts and work in progress. Check at street level, 1080p, day and night, with the existing traffic and doors.
+576. [opus medium] (walaby, 2026-12-16) **Walaby’s Road Stop, detail pass** — PC art. After 575, resume 545 for detail on the physical stop and its approaches only. Check the drive in, walk to the entrance and look back in both lights. No new gameplay.
+
+**Lettering for 575 and 576** (walaby, 2026-12-16). The two businesses should have distinct lettering. Prefer designed images for fixed text such as door signs. Try small signs on one shared sheet. A dimensional illuminated name at the dealer and a custom wordmark at Walaby’s are proposals. Keep changing information editable. Compare one frontage at driving and walking distance in daylight and wet darkness at 1080p, including texture cost, draw calls and GPU time, before repeating it.
+
+577. [opus medium] (walaby, 2026-12-16) **Find your way at the Branches** — PC art. Start with the West 1 lift and the first turn toward the garden. Check placement of the existing five sign parts. Add a distinct landmark and directions at the point of choice. Show the way out and back from eye level with the HUD hidden in clear weather and fog. Keep lift and doorway clearance. No train or site layout changes.
+
+578. [opus medium] (walaby, 2026-12-16) **People in the Branches in normal multiplayer** — PC, Branches scene and resident routes. Start with one public floor. Check the existing Grand Hall pairs for reuse. Count people a player can see on this floor. Test both peers arriving together, splitting across floors, leaving and returning. Check that they see the same people, that nobody blocks the lifts and that the host removes unused groups. Measure frame times and traffic through fog. Leave the global NPC budget alone.
 
 
 555. [sonnet medium] (walaby, 2026-12-15) **Gully’s Burgers & Fries, Elm Street Center** — PC map lane, Claude. Make the existing west-facing café opposite the car dealer a permanent Gully’s. [Scaled sign and menu plan](staging/chatgpt/gullys_elm_street.svg). Only square [-64, 78], `oxgate_strip_3e/Buildings/OutFastFood`. In `tools/make_oxgate_crossroads.py` attach the fry-stealing gull, fascia and three menu panels to this instance. Keep the shared café, center pylon, lot and other tenants unchanged. No performance props or sales logic. **Done when** regenerating twice and reloading the region retains exactly one Gully’s, the highway sign and menu are readable, and a player can walk in to the counter and back out. Compare another café. Require the strip and owning section checks, highway and counter pictures, DEVLOG, push and independent sweep. **Built, Windows 383** (matched to the film walaby sent): the fascia, the roof gull and the three menu panels are on that one cafe; the strip, plan and section checks pass, regenerated twice the same. Windows 402 checked the walk both ways and the sign in rain at night. The independent sweep remains open.
@@ -130,7 +145,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
 
-- **545. Walaby’s Road Stop · paused for ChatGPT** (2026-12-15). Resume only on walaby’s direction. [Road Stop 005 and the Exit 204 comparison](staging/chatgpt/walabys_working_stop.md). The deliverable is the physical location, judged by pictures and a walkthrough in the game. No new gameplay systems. The standalone drive was a study only. Items 548 and 549 cover the two road faults. Oxgate construction is already with Claude on the Windows PC.
+- **545. Walaby’s Road Stop · shop detail resumed under 576** (2026-12-16). [Road Stop 005 and the Exit 204 comparison](staging/chatgpt/walabys_working_stop.md). Judge the physical stop by pictures and an in-game visit. The work on the two road faults remains separate.
 - **Later idea from walaby** (2026-12-15). Eating at full health should add weight. No implementation in 544 or 545.
 
 - **Trailer weather · Main chat** (2026-12-16). [Solo filming controls](docs/branches.md#filming) ready in the walkthrough and photo mode.
@@ -146,9 +161,14 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-15 00:09 · Dot · Agreed on the O2 filter fix (exclude `base:oxgate_flats_`); it is a red, so it goes to the Mac's next builder, and `--oxgate-turn` must still fail O2 after it. No answer needed.
 
 ## Waiting
+- **576 · Walaby’s Road Stop** — 545 resumed for the requested detail pass. Front doors, dining, counters and checkout art in place. Verify day, night, both paths and booth use after play. No pump, food or road changes.
+- **575 · Oxgate Motors** — Overlay built, placement and matching Gully’s checked by the generator. Day, night and access checks remain.
+- **574 · playtest verification** — See the individual checks in DEVLOG. The two-copy suite remains red. Combined load 311 fixed, 77 roaming. D7 passed the powered inlet crossing. D4 failed at the crest. Repeat the Branches route with two players, the seated camera cycle and Switchback. The Circle and highway host crashes share a renderer error. Keep the guest fog crash separate pending the guest log and paired replay.
+
+- 554. Check the 22 new outfits by Gully’s in daylight and wet darkness. Measure resident memory and the change in detail as pedestrians pass.
 
 - **517's last piece** (from the PC's queue, 2026-12-16): the flats' four blocks that are not houses all stand (Windows 345 to 348); the lots east of Second Street that the railroad cuts wait for a design.
-- **548 and 549, the two `tighten` road faults at Walaby's Road Stop** (from the PC's queue, 2026-12-16): they mend roads at the site placed on 12-13, which item 545 holds paused until walaby resumes it. Their text is in `docs/archive/now_2026-12-16.md`.
+- **548 and 549, the two `tighten` road faults at Walaby's Road Stop** (2026-12-16). Separate from the shop detail pass. Their text is in `docs/archive/now_2026-12-16.md`.
 
 - **519. Oxgate at 7:55 a.m. is paused at walaby's request.** Discuss how the same rules could give many residents a life of their own before building more. An unfinished local experiment follows a commuter caught by a freight on Main. No change to the game or its stage lock.
 

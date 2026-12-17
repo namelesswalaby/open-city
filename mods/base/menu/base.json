@@ -1,5 +1,5 @@
 {
-  "about": "The one menu (Q; core/trainer.gd, item 357): its categories and what is in each. A mod adds a file to its own menu/ folder: a category of the same id adds to it (a name or order given replaces this one's), a new id adds a category. A row is one of: {rule: id} (a switch or a number, the rule's own name and help), {all_rules: true} (every rule, a mod's too), {spawn_group: group} (one row a thing of that group of the spawn menu, a mod's too), {helper: name} (the testers' helpers, core/debug_menu.gd: god, freeze, step, slow, traffic, hour, clock, weather, save_place), {overlays: true} (the testers' overlays, core/debug/ and each mod's debug/), {do: name} (undo, waypoint, options, classic_menus, keys), {mode: true} (the game mode). Any row may give its own name and help. A spawn group no row names gets a category of its own.",
+  "about": "The one menu (Q; core/trainer.gd, item 357): its categories and what is in each. A mod adds a file to its own menu/ folder: a category of the same id adds to it (a name or order given replaces this one's), a new id adds a category. A row is one of: {rule: id} (a switch or a number, the rule's own name and help), {all_rules: true} (every rule, a mod's too), {spawn_group: group} (one row a thing of that group of the spawn menu, a mod's too), {helper: name} (the testers' helpers, core/debug_menu.gd: god, restore, freeze, step, slow, traffic, hour, clock, weather, save_place), {overlays: true} (the testers' overlays, core/debug/ and each mod's debug/), {do: name} (undo, waypoint, options, classic_menus, keys), {mode: true} (the game mode). Any row may give its own name and help. A spawn group no row names gets a category of its own.",
   "categories": [
     {"id": "player",   "name": "Player",   "order": 10, "help": "You: god mode, health, getting about."},
     {"id": "vehicles", "name": "Vehicles", "order": 20, "help": "Cars, aircraft, boats and rides, spawned in front of you."},
@@ -14,6 +14,7 @@
   ],
   "rows": [
     {"cat": "player", "helper": "god"},
+    {"cat": "player", "helper": "restore"},
     {"cat": "player", "rule": "base:player_health"},
     {"cat": "player", "rule": "base:health_regen"},
     {"cat": "player", "rule": "base:player_speed"},

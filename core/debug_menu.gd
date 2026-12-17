@@ -169,6 +169,33 @@ func _on_rule(id: String, value) -> void:
 
 # --- helpers for playing a test (item 294) ---
 
+## Q personal controls. A local host does not have to open the shared
+## testers' menu to everyone. Guest requests still pass through ask().
+func personal(what: String, value) -> void:
+	if what not in ["god", "restore"]:
+		return
+	if multiplayer.is_server():
+		_personal(multiplayer.get_unique_id(), what, value)
+	elif allowed():
+		help(what, value)
+	else:
+		main.toast("Ask the host to enable Testers in Rules")
+
+
+func _personal(who: int, what: String, value) -> void:
+	if not multiplayer.is_server():
+		return
+	if what == "restore":
+		if main.combat != null and not main.combat.is_dead(who):
+			main.combat.heal(who)
+	elif what == "god":
+		if bool(value):
+			god[who] = true
+		else:
+			god.erase(who)
+		Net.share("debug_god", god.keys())
+
+
 ## Ask the host for a helper. what: "time" scale (0 stands, 1 full), "step" n frames (while
 ## standing), "god" bool, "traffic" bool, "spawn" [id, xform], "hour" h, "clock" times faster
 ## (1: the rule's own), "weather" 0..6 (0: turns by itself; mods/base/rules/weather_hold.json).
@@ -191,12 +218,8 @@ func ask(what: String, value) -> void:
 		"step":
 			if float(t.get("scale", 1.0)) == 0.0:
 				Net.share("debug_time", {"scale": 0.0, "steps": int(t.get("steps", 0)) + clampi(int(value), 1, 600)})
-		"god":
-			if bool(value):
-				god[who] = true
-			else:
-				god.erase(who)
-			Net.share("debug_god", god.keys())
+		"god", "restore":
+			_personal(who, what, value)
 		"traffic":
 			if not bool(value) and was_traffic == null:
 				was_traffic = Rules.get_value("base:traffic", 16)

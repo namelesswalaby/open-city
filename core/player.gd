@@ -939,6 +939,11 @@ func _physics_process(delta: float) -> void:
 		var fresh: bool = Time.get_ticks_msec() >= Net.look_from
 		var pressed := fresh and Input.is_action_just_pressed("jump")
 		var catching: bool = not is_on_floor() and Input.is_action_pressed("jump") and velocity.y > -float(moves["climb"]["catch_falling"])
+		if downed_now():
+			if pressed:
+				_main.combat.try_stand.rpc_id(1)
+			pressed = false
+			catching = false
 		if (pressed or catching) and try_climb():
 			return
 		if pressed and is_on_floor():
@@ -949,7 +954,7 @@ func _physics_process(delta: float) -> void:
 		# Crouch: the key takes you down, and up again. Running stands you up as well.
 		if is_on_floor() and stance == "crouch" and _run_held() and input != Vector2.ZERO:
 			stand_up()
-		elif fresh and is_on_floor() and Input.is_action_just_pressed("crouch"):
+		elif fresh and is_on_floor() and not downed_now() and Input.is_action_just_pressed("crouch"):
 			if stance == "crouch":
 				stand_up()
 			elif stance == "":

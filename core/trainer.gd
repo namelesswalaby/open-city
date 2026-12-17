@@ -212,11 +212,16 @@ func _spawn_row(def: Dictionary) -> Dictionary:
 
 func _helper_row(h: String) -> Dictionary:
 	var dm: Node = main.debug_menu
+	var personal_need := "" if multiplayer.is_server() else " The host must enable Testers for guests."
 	var need := " Needs the testers' cheat on (Testers)."
 	match h:
 		"god":
-			return {"key": "helper:god", "kind": "switch", "name": "God mode", "help": "You take no harm." + need,
-				"get": func(): return dm.has_god(multiplayer.get_unique_id()), "set": func(v): _help("god", bool(v))}
+			return {"key": "helper:god", "kind": "switch", "name": "God mode", "help": "You take no harm." + personal_need,
+				"get": func(): return dm.has_god(multiplayer.get_unique_id()), "set": func(v): dm.personal("god", bool(v))}
+		"restore":
+			return {"key": "helper:restore", "kind": "action", "name": "Restore limbs",
+				"help": "Restore lost limbs, stop bleeding and return to full health while alive." + personal_need,
+				"do": func(): dm.personal("restore", true)}
 		"freeze":
 			return {"key": "helper:freeze", "kind": "switch", "name": "Freeze", "help": "Everything stands still (Testers has Step a frame)." + need,
 				"get": func(): return dm.time_scale() == 0.0, "set": func(v): _help("time", 0.0 if v else 1.0)}

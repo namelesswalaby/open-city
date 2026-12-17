@@ -185,6 +185,10 @@ var _hit_at: Dictionary = {}       # peer id -> when a car last hit them
 var _next_shot: Dictionary = {}    # peer id -> earliest time of their next shot
 var _felt_due: Dictionary = {}     # peer id -> what to tell them they felt this tick: {amount, from (summed, by weight), weight, quiet}
 var _fx: Node3D
+# Keep a bounded set of lights in one scenario. Destroying a transient light
+# alongside disappearing geometry can trip the renderer's unpair path.
+const MAX_FLASHES := 12
+var _flashes: Array[OmniLight3D] = []
 var hud_weapons: Array = []         # the names in the row of weapons on the screen, hands first (for tests)
 var hud_current := 0               # which of them is lifted
 var _health_bar: Ui.Bar
@@ -390,6 +394,7 @@ func _whole_again(peer: int) -> void:
 	_wear.erase(peer)
 	bodies.erase(peer)
 	_bleed.erase(peer)
+	_bled_by.erase(peer)
 	_cuts.erase(peer)
 	if lost.has(peer):
 		lost.erase(peer)
@@ -480,6 +485,7 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	# Bleeding is not a fresh attack: nobody is blamed for each drop, only for the death.
 	Hooks.emit("player_hurt", {"id": peer, "by": 0 if info.has("bleeding") else by, "amount": amount, "health": health[peer]})
 	if shocked and float(health[peer]) > 0.0:
+		bodies[peer].erase("stand_requested")
 		BodyHealth.go_down(bodies[peer])
 		Hooks.emit("player_downed", {"id": peer, "by": by})
 	if float(health[peer]) <= 0.0:
@@ -892,6 +898,19 @@ func _regenerate(step: float) -> void:
 		_share()
 
 
+## A press while down queues one attempt for this injury only. The host
+## observes the same minimum recovery time as waking without help.
+@rpc("any_peer", "call_local", "reliable")
+func try_stand() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer := Net.sender()
+	var state: Dictionary = bodies.get(peer, {})
+	if not health.has(peer) or _dead.has(peer) or not bool(state.get("downed", false)):
+		return
+	state["stand_requested"] = true
+
+
 ## Host, every half second (item 319): each player's pain fades and wounds bleed; a downed one
 ## bleeds more, comes round once the pain is low, or is helped up by another player who stands by
 ## them ("help_reach", "help_secs"). What a guest needs (their pace and hands, downed) is shared.
@@ -922,8 +941,14 @@ func _body_step(step: float) -> void:
 			health[peer] = maxf(float(health[peer]), BodyHealth.help_up(s))
 			helps += 1
 			Hooks.emit("player_helped_up", {"id": peer, "by": by_them})
+		elif bool(s.get("stand_requested", false)) and float(s["down_for"]) >= float(d.get("least_secs", 6.0)):
+			# No free HP or regrown limbs. Get ordinary wound clotting moving again.
+			s["pain"] = minf(float(s["pain"]), float(d.get("wake_pain", 30.0)))
+			BodyHealth.wake(s)
 		elif BodyHealth.comes_round(s):
 			BodyHealth.wake(s)
+		if not bool(s["downed"]):
+			s.erase("stand_requested")
 	_share()
 
 
@@ -1404,6 +1429,34 @@ func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	_show_shot(weapon_id, from, ends, by, move)
 
 
+## A busy frame can skip the extra light. The visible effect still plays.
+## Only borrow idle lights so an older timer cannot turn off a later flash.
+func _flash(at: Vector3, reach: float, energy: float, tint: Color, seconds: float, fade: bool) -> void:
+	var lamp: OmniLight3D
+	for candidate in _flashes:
+		if not candidate.visible:
+			lamp = candidate
+			break
+	if lamp == null:
+		if _flashes.size() >= MAX_FLASHES:
+			return
+		lamp = OmniLight3D.new()
+		lamp.hide()
+		_fx.add_child(lamp)
+		_flashes.append(lamp)
+	lamp.position = at
+	lamp.omni_range = reach
+	lamp.light_color = tint
+	lamp.light_energy = energy
+	lamp.show()
+	var life := lamp.create_tween()
+	if fade:
+		life.tween_property(lamp, "light_energy", 0.0, seconds)
+	else:
+		life.tween_interval(seconds)
+	life.tween_callback(lamp.hide)
+
+
 ## The flash, the tracer, the dust and the bang, on this machine.
 func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "") -> void:
 	stats["seen"] += 1
@@ -1429,13 +1482,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	if shooter != null and shooter.has_method("kicked"):
 		shooter.kicked(def, move)
 	if gun:
-		var flash := OmniLight3D.new()
-		flash.position = start
-		flash.omni_range = 7.0
-		flash.light_energy = 3.0
-		flash.light_color = Color(1.0, 0.85, 0.55)
-		_fx.add_child(flash)
-		get_tree().create_timer(0.05).timeout.connect(flash.queue_free)
+		_flash(start, 7.0, 3.0, Color(1.0, 0.85, 0.55), 0.05, false)
 		if not ends.is_empty() and (launcher or ends[0].distance_to(start) > 0.3):
 			# The flame at the muzzle: a small bright block, a different size and turn each shot.
 			var flame := MeshInstance3D.new()
@@ -1716,15 +1763,7 @@ func _exploded(at: Vector3, radius: float, weapon_id: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var b := _blast_of(weapon_id)
-	var flash := OmniLight3D.new()
-	flash.position = at + Vector3.UP * 0.5
-	flash.omni_range = radius * 3.0
-	flash.light_energy = 8.0
-	flash.light_color = Color(1.0, 0.72, 0.35)
-	_fx.add_child(flash)
-	var dim := flash.create_tween()
-	dim.tween_property(flash, "light_energy", 0.0, 0.35)
-	dim.tween_callback(flash.queue_free)
+	_flash(at + Vector3.UP * 0.5, radius * 3.0, 8.0, Color(1.0, 0.72, 0.35), 0.35, true)
 	# The ball of fire: bright, then orange, then gone, in a quarter of a second.
 	for layer in [[0.5, Color(1.0, 0.93, 0.6), 0.16], [0.75, Color(1.0, 0.55, 0.15), 0.26]]:
 		var fire := MeshInstance3D.new()
@@ -1862,6 +1901,8 @@ func _back_prompt(me: Node, at: int) -> void:
 	var text := ""
 	if me.dead and waits_for_click() and at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
 		text = ("Press %s (jump) to come back" % Controls.plain("{a}")) if Controls.pad else "Click to come back"      # (the pad's own name for the button: a stranger does not know which is jump)
+	elif not me.dead and is_downed(me.peer_id):
+		text = Controls.say_keys("Downed   ·   Press <jump> to get up after the stun, or have a friend stand nearby")
 	if _back_label.text != text:
 		_back_label.text = text
 		_back_label.visible = text != ""
