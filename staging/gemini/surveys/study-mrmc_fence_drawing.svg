@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="1092" height="592" fill="none" stroke="#2c2a26" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <rect x="14" y="14" width="1092" height="50" fill="#2c2a26"/>
+  <text x="30" y="36" fill="#f7f5ef" font-size="15" font-weight="700">STUDY-MRMC_FENCE — PERIMETER PALISADE PLAN &amp; SIGHTLINE SECTION (KEEP)</text>
+  <text x="30" y="54" fill="#d8d2c5" font-size="11">Site: cell (-74, 0) · base:mrmc_a1 · Fence1 (-40, 0, -45) · Source: art/mrmc.py (f302daab) · 271 live instances</text>
+
+  <!-- LEFT PANEL: SITE PLAN ON mrmc_a1 -->
+  <rect x="28" y="80" width="560" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="42" y="102" fill="#2c2a26" font-size="13" font-weight="700">A. PERIMETER CORNER PLAN (MRMC_A1) &amp; BAR SPACING</text>
+  <text x="42" y="118" fill="#635d52" font-size="10">Top: 100 m cell corner (-45, -45) · Bottom: 1:10 bar-spacing detail (0.50 m pitch)</text>
+
+  <!-- Top sub-diagram: corner of mrmc_a1 (scale 1 m = 3.6 px, corner (-45,-45) at (120, 165)) -->
+  <rect x="120" y="165" width="380" height="180" fill="#e6eedc" stroke="#8aa378" stroke-width="1"/>
+  <text x="310" y="255" fill="#3a522a" font-size="11" font-weight="700" text-anchor="middle">MRMC LAWN (INSIDE FENCE)</text>
+  <text x="310" y="272" fill="#5e7350" font-size="9" text-anchor="middle">Open view east/south toward MRMC sheds &amp; test track</text>
+
+  <!-- Fence1..9 along North (z=-45, x=-45..+45) & Fence10..18 along West (x=-45, z=-45..+45) -->
+  <line x1="120" y1="165" x2="480" y2="165" stroke="#4a5054" stroke-width="4"/>
+  <line x1="120" y1="165" x2="120" y2="345" stroke="#4a5054" stroke-width="4"/>
+  <!-- Highlight Fence1 (x=-45..-35, z=-45) -->
+  <line x1="120" y1="165" x2="160" y2="165" stroke="#1f6f50" stroke-width="6"/>
+  <text x="140" y="154" fill="#1f6f50" font-size="9" font-weight="700" text-anchor="middle">Fence1 (10 m)</text>
+  <text x="310" y="154" fill="#4a5054" font-size="9" text-anchor="middle">Fence2..Fence9 (continuous 90 m north run, 0 gaps)</text>
+  <text x="98" y="255" fill="#4a5054" font-size="9" text-anchor="middle" transform="rotate(-90 98 255)">Fence10..18 (west)</text>
+
+  <!-- Outside verge (5 m strip outside fence to cell boundary -50) -->
+  <rect x="65" y="132" width="465" height="33" fill="#f0eee8" fill-opacity="0.7" stroke="#b9b2a4" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="310" y="143" fill="#635d52" font-size="8.5" text-anchor="middle">5.0 m outer perimeter verge outside z = -45 m</text>
+
+  <!-- Bottom sub-diagram: Enlarged bar-spacing plan (scale 1 m = 180 px -> 0.50 m pitch = 90 px) -->
+  <rect x="44" y="375" width="528" height="175" fill="#f9f8f4" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="58" y="396" fill="#2c2a26" font-size="10.5" font-weight="700">BAR-SPACING DETAIL (PLAN VIEW — 0.43 m CLEAR SIGHTLINE SLOTS)</text>
+  <!-- Horizontal rail z=+0.06 -->
+  <rect x="70" y="458" width="476" height="9" fill="#4a5054"/>
+  <!-- End post at x=-5.0 (70) -->
+  <rect x="62" y="446" width="25" height="25" fill="#2f3336" stroke="#181a1c" stroke-width="1.2"/>
+  <!-- 5 Vertical pales (0.07 x 0.03 -> 12.6 x 5.4 px) at 90 px pitch -->
+  <g fill="#5b6266" stroke="#2f3336" stroke-width="1">
+    <rect x="115" y="467" width="12.6" height="6"/>
+    <rect x="205" y="467" width="12.6" height="6"/>
+    <rect x="295" y="467" width="12.6" height="6"/>
+    <rect x="385" y="467" width="12.6" height="6"/>
+    <rect x="475" y="467" width="12.6" height="6"/>
+  </g>
+  <!-- Sightline arrows passing cleanly through 0.43 m slots -->
+  <path d="M 166 530 L 166 418" fill="none" stroke="#1f6f50" stroke-width="2" stroke-dasharray="5 3"/>
+  <polygon points="166,420 161,430 171,430" fill="#1f6f50"/>
+  <path d="M 256 530 L 256 418" fill="none" stroke="#1f6f50" stroke-width="2" stroke-dasharray="5 3"/>
+  <polygon points="256,420 251,430 261,430" fill="#1f6f50"/>
+  <path d="M 346 530 L 346 418" fill="none" stroke="#1f6f50" stroke-width="2" stroke-dasharray="5 3"/>
+  <polygon points="346,420 341,430 351,430" fill="#1f6f50"/>
+  <!-- Clear slot dimension -->
+  <line x1="217.6" y1="494" x2="295.0" y2="494" stroke="#1f6f50" stroke-width="1.4"/>
+  <text x="256" y="510" fill="#184d38" font-size="9.5" font-weight="700" text-anchor="middle">0.43 m clear slot (86% open)</text>
+  <text x="440" y="510" fill="#4a5054" font-size="8.5" text-anchor="middle">0.07 m steel pale @ 0.50 m</text>
+
+  <rect x="34" y="562" width="548" height="22" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="44" y="577" fill="#184d38" font-size="9.8" font-weight="700">Closed perimeter barrier (solid-colonly 10×3×0.2 m) · 86% open sightline through 0.43 m slots</text>
+
+  <!-- RIGHT PANEL: CROSS-SECTION & FRONT ELEVATION -->
+  <rect x="602" y="80" width="490" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="616" y="102" fill="#2c2a26" font-size="13" font-weight="700">B. PALISADE PROFILE, EYE-HEIGHT SIGHTLINE &amp; GROUND CONTACT</text>
+  <text x="616" y="118" fill="#635d52" font-size="10">Scale 1 m = 95 px · Grade y = 0.00 m · Human 1.75 m (eye 1.65 m)</text>
+
+  <!-- Grade at y_svg = 485, fence at x_svg = 835, scale = 95 px/m -->
+  <rect x="610" y="485" width="474" height="44" fill="#e8e2d5"/>
+  <line x1="610" y1="485" x2="1084" y2="485" stroke="#3b5e35" stroke-width="2"/>
+  <text x="1076" y="479" fill="#3b5e35" font-size="9" font-weight="700" text-anchor="end">GRADE y = 0.00 m</text>
+
+  <!-- Solid-colonly envelope dashed (y=0..3.00 -> 485..200, z=-0.1..+0.1 -> 825.5..844.5) -->
+  <rect x="825.5" y="200.0" width="19.0" height="285.0" fill="#4a5054" fill-opacity="0.12" stroke="#b85d19" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- End post: 0.14 x 3.00 (828.3..841.7, 200..485) -->
+  <rect x="828.3" y="200.0" width="13.3" height="285.0" fill="#4a5054" stroke="#222528" stroke-width="1.3"/>
+  <!-- Horizontal rails at y=0.40 (447.0) and y=2.60 (238.0), z=+0.06 (840.7) -->
+  <rect x="838.3" y="443.2" width="4.8" height="7.6" fill="#2f3336"/>
+  <rect x="838.3" y="234.2" width="4.8" height="7.6" fill="#2f3336"/>
+  <!-- Vertical pale (z=+0.10 -> 844.5, y=0..2.80 -> 485..219.0) + cranked top to (z=-0.15 -> 820.8, y=3.15 -> 185.8) -->
+  <rect x="843.1" y="219.0" width="3.2" height="266.0" fill="#5b6266"/>
+  <line x1="844.5" y1="219.0" x2="820.8" y2="185.8" stroke="#5b6266" stroke-width="4.5"/>
+  <text x="804" y="182" fill="#4a5054" font-size="9" font-weight="700" text-anchor="end">Cranked security tip +3.16 m</text>
+  <text x="804" y="194" fill="#635d52" font-size="8.5" text-anchor="end">(bends -0.15 m outward)</text>
+  <text x="858" y="242" fill="#4a5054" font-size="8.5">Upper rail +2.60 m</text>
+  <text x="858" y="450" fill="#4a5054" font-size="8.5">Lower rail +0.40 m</text>
+
+  <!-- Human figure standing outside fence (z=+1.35 -> 963, h=1.75 -> 166.3 -> head 318.7, eye 1.65 -> 328.3) -->
+  <circle cx="963" cy="328.3" r="10.5" fill="#1f6f50"/>
+  <line x1="963" y1="338.8" x2="963" y2="416" stroke="#1f6f50" stroke-width="3.6"/>
+  <line x1="963" y1="416" x2="952" y2="485" stroke="#1f6f50" stroke-width="3.2"/>
+  <line x1="963" y1="416" x2="974" y2="485" stroke="#1f6f50" stroke-width="3.2"/>
+  <text x="982" y="325" fill="#1f6f50" font-size="9" font-weight="700">1.75 m</text>
+  <text x="982" y="337" fill="#635d52" font-size="8.5">eye 1.65 m</text>
+
+  <!-- Unobstructed eye-height sightline straight through the open palisade -->
+  <line x1="635" y1="328.3" x2="952" y2="328.3" stroke="#1f6f50" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <polygon points="635,328.3 645,323.3 645,333.3" fill="#1f6f50"/>
+  <text x="720" y="318" fill="#184d38" font-size="9" font-weight="700" text-anchor="middle">Clear view into MRMC</text>
+  <text x="720" y="344" fill="#635d52" font-size="8.5" text-anchor="middle">(between 0.40 &amp; 2.60 m rails)</text>
+
+  <!-- Ground contact marker -->
+  <circle cx="835" cy="485" r="4.5" fill="#1f6f50"/>
+  <text x="835" y="505" fill="#184d38" font-size="8.5" font-weight="700" text-anchor="middle">End posts &amp; all 20 pales touch grade flush at y = 0.00 m</text>
+
+  <!-- Ground contact & verdict box -->
+  <rect x="616" y="542" width="462" height="40" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="626" y="558" fill="#184d38" font-size="9.5" font-weight="700">GROUND CONTACT &amp; VERDICT: KEEP</text>
+  <text x="626" y="573" fill="#2c2a26" font-size="9">Crisp 540-tri open palisade; 86% see-through slots, cranked tips, clean collider.</text>
+</svg>
