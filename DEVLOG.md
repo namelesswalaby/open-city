@@ -71584,6 +71584,29 @@ Item 543, the last place of `landsolid` (red since Windows 339 to 344 brought it
 
 **Open.** This measures rendering only. Live frame rate and the extra resident memory of the cache are unmeasured. A full bench can still put one sleeve through a neighbour’s arm. Faces are dark against the lit diner in night rain. The other outfits await individual passes. No change to body shape over time yet.
 
+## Windows 407 (2026-12-16 19:58): `oxgate` green: O2 counts the old village's blocks by name, not everything called Oxgate
+
+*Written by Claude, on the PC.*
+
+The first of Antigravity Claude's reds taken on the PC while its usage is out (walaby, "in the order you please"). Claude on the PC diagnosed it on 2026-12-15 (Windows 329: O2 counted the flats), and the flats' exclusion landed since; it stayed red.
+
+**What was found**
+
+- O2 wants the old village's 16 squares and took every block whose id begins `base:oxgate_`, less the flats. Since 2026-12-14 the new Oxgate is `base:oxgate_` too: the edge (26), the mall (16), the strip (18), the hospital, the clinic, the medical offices, Main's two sides and the dealer, 79 squares with the flats. So it counted 95.
+
+**What changed**
+
+- `tools/oxgate.gd` (a Mac-lane check, a small change, said here): `OLD_VILLAGE`, the old village's own blocks by name (`oxgate_row`, `oxgate_paddock`, `oxgate_sale_yard`, `oxgate_steves`, the 16 squares of `TOWN_PLANS` farm_town), is what O2 counts. As strict as before for the village; it no longer sees the new town at all.
+
+**Verified**
+
+- `OXGATE: PASS`: "O2 the map holds Oxgate's blocks on 16 squares (16 wanted)" and "on 16 of its 16 squares" for the town's letter. Before: `FAIL (1)`, 95 squares.
+- The three made faults still fail it: `--oxgate-turn` `FAIL (1)`, `--oxgate-fat` `FAIL (4)`, `--oxgate-steves-shut` `FAIL (2)`.
+
+**Not verified**
+
+- Nothing in the new Oxgate is checked by `oxgate`; its own checks are `OXGATE_FLATS`, `OXGATE_EDGE`, `OXGATE_STRIP` and the plan checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.

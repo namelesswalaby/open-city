@@ -23,6 +23,7 @@ extends Node
 ## Ends with OXGATE: PASS or FAIL. To see it fail: --oxgate-turn reads the map's turns as if every
 ## square had none (O2), --oxgate-steves-shut sets a pane across Steve's doorway (O5), --oxgate-fat walks a person too wide for the doorway and the gate (O4).
 
+const OLD_VILLAGE := ["base:oxgate_row", "base:oxgate_paddock", "base:oxgate_sale_yard", "base:oxgate_steves"]   # O2: the old village's blocks (TOWN_PLANS farm_town)
 const BlockScene := preload("res://core/block_scene.gd")
 const MAP := "res://mods/base/maps/region.json"
 const DISTRICT := "res://mods/base/districts/farm_town.json"
@@ -120,7 +121,9 @@ func run(m: Node) -> void:
 	var cells := {}
 	for c in map.get("cells", []):
 		var sq: Array = c.get("at", [])
-		if sq.size() == 2 and str(c.get("block", "")).begins_with("base:oxgate_") and not str(c["block"]).begins_with("base:oxgate_flats_"):
+		# (the old village's own blocks only: since 2026-12-14 the new Oxgate's are base:oxgate_ too, the flats, the edge,
+		# the strip, the mall and the rest, 79 squares; counting by "base:oxgate_" made O2 count 95. Windows 407.)
+		if sq.size() == 2 and OLD_VILLAGE.any(func(o: String) -> bool: return str(c.get("block", "")).begins_with(o)):
 			cells[Vector2i(int(sq[0]), int(sq[1]))] = [str(c["block"]), 0 if no_turn else int(c.get("turn", 0))]
 	var facing_ok := runs.size() == 2 and cells.size() == 16
 	var notes2: Array = []
