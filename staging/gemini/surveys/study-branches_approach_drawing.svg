@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-BRANCHES_APPROACH — BANK LANDING PLAN &amp; SECTION (art/branches_banks.py · e13fa849)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 67,-53 · base:branches_e1 · WestLanding4 (8 live landings) · 19.6 x 30.0 m open landing · Verdict: keep</text>
+
+  <!-- Left panel: Plan (19.6 x 30.0 m -> 1 m = 12 px -> 235.2 x 360 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. BANK LANDING PLAN (19.60 x 30.00 m · 1:85)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Column-free flush stone slab linking tower gallery &amp; river bridge end</text>
+
+  <!-- Landing rect centered at (304, 355): w=235.2 (186.4..421.6), h=360 (175..535) -->
+  <rect x="186.4" y="175" width="235.2" height="360" fill="#e5e7eb" stroke="#23292f" stroke-width="1.8"/>
+  <!-- 7 overhead linear lamps dashed every 4.0 m (48 px) from z=-12 to +12 -> y=211, 259, 307, 355, 403, 451, 499 -->
+  <g fill="#fef08a" stroke="#ca8a04" stroke-width="1.2">
+    <rect x="284.8" y="209" width="38.4" height="4"/>
+    <rect x="284.8" y="257" width="38.4" height="4"/>
+    <rect x="284.8" y="305" width="38.4" height="4"/>
+    <rect x="284.8" y="353" width="38.4" height="4"/>
+    <rect x="284.8" y="401" width="38.4" height="4"/>
+    <rect x="284.8" y="449" width="38.4" height="4"/>
+    <rect x="284.8" y="497" width="38.4" height="4"/>
+  </g>
+  <!-- Open passage & sightline arrows -->
+  <line x1="120" y1="355" x2="488" y2="355" stroke="#15803d" stroke-width="2.2" stroke-dasharray="7,4"/>
+  <polygon points="114,355 126,349 126,361" fill="#15803d"/>
+  <polygon points="494,355 482,349 482,361" fill="#15803d"/>
+  <text x="115" y="338" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">River Span</text>
+  <text x="492" y="338" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">Tower Gallery</text>
+
+  <!-- Dimensions -->
+  <line x1="186.4" y1="158" x2="421.6" y2="158" stroke="#23292f" stroke-width="1.3"/>
+  <text x="304" y="152" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">19.60 m clear width (zero columns)</text>
+  <line x1="164" y1="175" x2="164" y2="535" stroke="#23292f" stroke-width="1.3"/>
+  <text x="150" y="355" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold" transform="rotate(-90 150 355)">30.00 m length (half of 60 m bank bay)</text>
+  <text x="304" y="558" text-anchor="middle" fill="#374151" font-size="11">7 ceiling lamps (3.20 x 0.20 m @ 4.0 m pitch)</text>
+
+  <!-- Right panel: Cross-Section (1:60 -> 1 m = 24 px) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. CROSS-SECTION &amp; EYE-LEVEL SIGHTLINE (5.08 m stack)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">Flush -0.13..0.00 stone slab + H..5.08 soffit -> 4.10 m clear headroom</text>
+
+  <!-- Scale: x: 19.6 m = 430 px (665..1095 -> 21.9 px/m); y: 1 m = 42 px, y=0 at 490 -> H=4.10 at 317.8, STOREY=5.08 at 276.6 -->
+  <rect x="665" y="490" width="430" height="6" fill="#d1d5db" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="665" y="276.6" width="430" height="41.2" fill="#d6d3cb" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="845" y="317.8" width="70" height="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+  <text x="880" y="302" text-anchor="middle" fill="#374151" font-size="11" font-weight="bold">SOFFIT SLAB (y = 4.10..5.08 m)</text>
+
+  <!-- Human figure centered at x=880 (1.75 m = 73.5 px -> crown 416.5, eye 1.65 m = 420.7) -->
+  <circle cx="880" cy="424" r="7" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="880" y1="431" x2="880" y2="464" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="880" y1="464" x2="873" y2="490" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="880" y1="464" x2="887" y2="490" stroke="#b45309" stroke-width="2.2"/>
+
+  <!-- Full-width 1.65 m sightlines both ways -->
+  <line x1="620" y1="420.7" x2="1140" y2="420.7" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <polygon points="615,420.7 627,415.5 627,426" fill="#15803d"/>
+  <polygon points="1145,420.7 1133,415.5 1133,426" fill="#15803d"/>
+  <text x="880" y="408" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">1.65 m eye: unbroken sightline across full 19.6 m width</text>
+
+  <!-- Height dimensions -->
+  <line x1="1115" y1="317.8" x2="1115" y2="490" stroke="#23292f" stroke-width="1.3"/>
+  <text x="1132" y="404" text-anchor="middle" fill="#23292f" font-size="10" font-weight="bold" transform="rotate(-90 1132 404)">4.10 m clear height</text>
+  <text x="880" y="528" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">Flush y = 0.00 deck seam (132 tris total, 24 solid-colonly)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN FLUSH BANK-LANDING JOINT INFILL (8 LIVE LANDINGS)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• 19.60 x 30.00 m column-free landing connects tower galleries to river crossings with zero steps, zero obstructions, and 4.10 m headroom.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Exact -0.13..0.00 floor and H..5.08 soffit match the Branches modular stack cleanly at just 132 triangles.</text>
+</svg>
