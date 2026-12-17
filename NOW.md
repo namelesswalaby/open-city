@@ -60,6 +60,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · Gully’s on Elm Street (follow-up to 555, walaby, 16 December). Codex on the Windows PC to improve the existing café exterior, counter, sign and paving, measure the cost and show day and rainy night film references at 1080p. Keep other branches, the shared kit, layout and gameplay unchanged. Done with a walk to the counter and back plus matched views and a highway comparison. No video reshoot in this pass. · Gully’s art and its placement only · since 2026-12-16 18:55
+- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
