@@ -1,11 +1,12 @@
-Written 2026-12-17 00:05 by `tools/manage.py` from `origin/main` (5d01ae4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 00:17 by `tools/manage.py` from `origin/main` (e772280), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 00:05
+ROUNDS: 4 at 2026-12-17 00:17
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **36 reds in the Mac's lane** (more than 5: ahead, arrive, carfire, contributing ...) · since Windows 394 · Claudia's · fallback: the Mac's first slot takes reds only · at once
-- **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 394 · Claudia's · fallback: the PC's first slot takes reds only · at once
+- **6 checks went red at the sweep** (places, policeguns, quarry_station, shove) · since Windows 411 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+- **24 reds in the Mac's lane** (more than 5: ahead, arrive, crowd_cap, files ...) · since Windows 411 · Claudia's · fallback: the Mac's first slot takes reds only · at once
+- **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 411 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
 ## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
 
@@ -77,8 +78,8 @@ ROUNDS: 3 at 2026-12-17 00:05
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6914 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10419 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6926 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10431 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -92,7 +93,7 @@ ROUNDS: 3 at 2026-12-17 00:05
 
 **NOW.md's size:** 39 KB at the last look (2026-12-17 00:05); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 394 (9d6e034), 424 of 466 passing, 248 min; **went red: `model_holes`, `portlessons_sound`, `remap`, `sound_rates`, `squarejoins`, `waytraffic`**; also red: `ahead`, `arrive`, `carfire`, `contributing`, `crowd_cap`, `files`, `flybys`, `gates_words`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `hours_people`, `junctionsolid`, `kerbstep_plot`, `kinds`, `landsolid`, `lanes`, `lines`, `lockdown`, `lore`, `mod_docs`, `oxgate`, `quarry_crusher`, `shootout`, `sluice`, `sound_files`, `sounds`, `tighten`, `together`, `together_guest`, `traffic`, `trylist`, `twocopy`, `walknet_region`, `ways_look`; flaky (failed once, passed again): `alive_searchlight`, `bankwalk`, `controlfeel_exit`, `crashclasses`, `firsthints`, `guestsees`, `helikeys`, `helimix`, `helipops`, `hours_police`, `hudbars`, `kerbstep`, `lagrec`, `looklessons_air`, `mall`, `megacorp`, `milldrive`, `motel`, `netinterest`, `nightten`, `offers`, `perimeter`, `playinfo`, `popin`, `quarry_bench`, `quarrydrive`, `rainlook`, `ridecheck`, `roam`, `scenery_shots`, `slopes`, `stanehollow_chapel`, `stillguest`, `storm`, `takecar`, `wardrobe`, `weathers_bolt`, `weathers_people`, `wheelie`; now sweeping 01357bd.
+**The sweep:** at Windows 411 (01357bd), 436 of 466 passing, 187 min; **went red: `places`, `policeguns`, `quarry_station`, `shove`, `streets`, `walkabout`**; also red: `ahead`, `arrive`, `crowd_cap`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `lockdown`, `model_holes`, `quarry_crusher`, `remap`, `sound_files`, `sound_rates`, `squarejoins`, `tighten`, `together_guest`, `twocopy`, `walknet_region`; flaky (failed once, passed again): `busside`, `cost_tour`, `keptback_stale`, `netinterest`, `popin`, `station`, `train_apart`, `train_beat`, `weathers_bolt`; now sweeping faf9b6c.
 
 **Where it runs:** this Mac (the mini cannot be reached).
 
@@ -109,13 +110,13 @@ ROUNDS: 3 at 2026-12-17 00:05
 
 ## Needs attention
 
-- The sweep: `model_holes` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^MODEL_HOLES: PASS, 1 wanted; MODEL_HOLES: FAIL (5 of 556 models have faces that point the wrong way)
-- The sweep: `portlessons_sound` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. over its 180 s
-- The sweep: `remap` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^REMAP: PASS, 1 wanted; REMAP: FAIL (1)
-- The sweep: `sound_rates` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^SOUND_RATES: PASS, 1 wanted; SOUND_RATES: FAIL (16)
-- The sweep: `squarejoins` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^SQJOINS: PASS, 1 wanted; SQJOINS: FAIL (55)
-- The sweep: `waytraffic` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 2 days, `flybys` 46 h, `kerbstep_plot` 46 h, `trylist` 46 h, `gates_words` 33 h, `quarry_crusher` 33 h, `twocopy` 33 h, `lore` 29 h, `ways_look` 29 h, `mod_docs` 25 h, `kinds` 19 h, `together_guest` 19 h, `files` 11 h, `carfire` 7 h, `hours_people` 7 h, `shootout` 7 h, `sluice` 7 h, `sounds` 7 h, `together` 7 h, `traffic` 7 h, `model_holes` 3 h, `portlessons_sound` 3 h, `remap` 3 h, `sound_rates` 3 h, `squarejoins` 3 h, `waytraffic` 3 h
+- The sweep: `places` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^PLACES: PASS, 1 wanted; PLACES: FAIL (1)
+- The sweep: `policeguns` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^POLICEGUNS: PASS, 1 wanted; POLICEGUNS: FAIL (1)
+- The sweep: `quarry_station` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^QUARRY_STATION: PASS, 1 wanted; QUARRY_STATION: FAIL: town_platforms; town_lit
+- The sweep: `shove` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^SHOVE: PASS, 1 wanted; SHOVE: FAIL (1)
+- The sweep: `streets` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^STREETS: PASS, 1 wanted; STREETS: FAIL (1)
+- The sweep: `walkabout` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `flybys` 46 h, `quarry_crusher` 33 h, `twocopy` 33 h, `together_guest` 20 h, `files` 11 h, `model_holes` 3 h, `remap` 3 h, `sound_rates` 3 h, `squarejoins` 3 h, `places` 10 min, `policeguns` 10 min, `quarry_station` 10 min, `shove` 10 min, `streets` 10 min, `walkabout` 10 min
 
 ## In hand
 
@@ -172,35 +173,28 @@ ROUNDS: 3 at 2026-12-17 00:05
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 57.8% of it gone; at this pace the week ends at 95%.
-- Pace, Fable: 0.0% of the week spent at 57.8% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 57.9% of it gone; at this pace the week ends at 95%.
+- Pace, Fable: 0.0% of the week spent at 57.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:54)
+## Process (today since 00:00, measured to the newest commit, 00:05)
 
-- **Mac**: 1234 min idle with an item it may take in the queue, of 1435 min watched (longest 962 min, from 00:00); 1269 min idle in all
+- **Mac**: 6 min idle with an item it may take in the queue, of 6 min watched (longest 6 min, from 00:00); 6 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 9 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1454 min unclaimed, **1418 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1454 min unclaimed, **1232 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, taken 19:21, 173 min unclaimed, **134 min of them next for a free slot**
+- None.
 
-Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac, 16:01-16:59, builder: `kerbstep_plot`, north wall of `shop_s4`
-- Mac, 17:03-17:13, builder: (walaby, 2026-12-15, asked whether the Mac should change the land rule so ...
-- Mac, 17:24-17:54, builder: `buscrowd`, the pedestrian beside the bus
-- Mac, 18:06-18:18, builder: `buscrowd`, the rider beside the door
-- Mac, 18:42-18:59, builder: `buscrowd`, verify the shove at the door
-- Mac, 19:01-19:40, builder: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: ...
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $7.87 over 5 landed Iteration entries: $1.57 each, of which builders and architects $1.57 each
-- The PC: $0.00 over 28 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $0.00 over 0 landed Iteration entries
+- The PC: $0.00 over 0 landed Windows entries
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
