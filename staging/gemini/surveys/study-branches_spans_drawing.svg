@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-BRANCHES_SPANS — GALLERY RING PLAN &amp; STEPPED SECTION (art/branches_rings.py · db5fe988)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 67,-53 · base:branches_e1 · Gallery4 (12-model family, 95 live; 24 branches_r2) · 120 x 120 m ring · Verdict: keep</text>
+
+  <!-- Left panel: Schematic 120 x 120 m Gallery Ring Plan (1:350 -> 1 m = 3.5 px -> 120 m = 420 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. GALLERY RING PLAN (120 x 120 m · branches_r2)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">10 m perimeter galleries, central 80 m open court, and 4 twin-core bays</text>
+
+  <!-- Center at (304, 355); scale 3.4 px/m -> +/-60 m = +/-204 px (100..508, 151..559) -->
+  <!-- Outer stone gallery footprint -->
+  <rect x="100" y="151" width="408" height="408" fill="#e5e7eb" stroke="#23292f" stroke-width="1.8"/>
+  <!-- Central 80 m garden opening: z=-40..+40 (+/-136 px -> y=219..491), x inner court ~ +/-38 m (129 px -> 175..433) -->
+  <rect x="175" y="219" width="258" height="272" fill="#edf4ea" stroke="#173b40" stroke-width="2.5"/>
+  <text x="304" y="346" text-anchor="middle" fill="#15803d" font-size="13" font-weight="bold">OPEN CENTRAL COURT</text>
+  <text x="304" y="365" text-anchor="middle" fill="#15803d" font-size="11">(80 m N-S span · stepped decks)</text>
+
+  <!-- Planter / brass rail bands at z=+/-40 (y=219 & 491) -->
+  <line x1="175" y1="219" x2="433" y2="219" stroke="#b8913a" stroke-width="3"/>
+  <line x1="175" y1="491" x2="433" y2="491" stroke="#b8913a" stroke-width="3"/>
+  <text x="304" y="211" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.18 m rail + recessed fern planters</text>
+
+  <!-- 4 Twin lift-core cutouts at x=+/-41..54 (139..184 px from center), z=+/-43..55 (146..187 px from center) -->
+  <g fill="#475569" stroke="#1f2937" stroke-width="1.3">
+    <rect x="120" y="168" width="44" height="41"/>
+    <rect x="444" y="168" width="44" height="41"/>
+    <rect x="120" y="501" width="44" height="41"/>
+    <rect x="444" y="501" width="44" height="41"/>
+  </g>
+  <text x="142" y="192" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">CORE</text>
+  <text x="466" y="192" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">CORE</text>
+  <text x="142" y="525" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">CORE</text>
+  <text x="466" y="525" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">CORE</text>
+
+  <!-- Residence bays along east & west wings -->
+  <rect x="108" y="219" width="60" height="272" fill="#f3eadb" stroke="#6b5038" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="440" y="219" width="60" height="272" fill="#f3eadb" stroke="#6b5038" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="138" y="355" text-anchor="middle" fill="#6b5038" font-size="10" font-weight="bold" transform="rotate(-90 138 355)">HOMES + 10 m GALLERY</text>
+  <text x="470" y="355" text-anchor="middle" fill="#6b5038" font-size="10" font-weight="bold" transform="rotate(-90 470 355)">HOMES + 10 m GALLERY</text>
+
+  <!-- Circulation path arrows -->
+  <line x1="190" y1="530" x2="418" y2="530" stroke="#15803d" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="304" y="546" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">Continuous 10 m ring walk (120 m wide)</text>
+
+  <!-- Right panel: Stepped Court Edge Section (1:80) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. COURT-EDGE GALLERY SECTION (5.08 m stack)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">1.18 m rail + fern planter, 1.65 m eye sightline across court to upper levels</text>
+
+  <!-- Two stacked levels: L1 floor at y=490, L2 floor at y=327.4 (scale 32 px/m -> 5.08 m = 162.6 px) -->
+  <!-- Gallery edge at x=835 (z=40), gallery runs right to x=1135 (z=50..60); court open left to x=625 -->
+  <!-- L1 Gallery floor & soffit -->
+  <rect x="835" y="490" width="300" height="16" fill="#d1d5db" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="835" y="332" width="300" height="30" fill="#d6d3cb" stroke="#23292f" stroke-width="1.4"/>
+  <!-- L1 Oak/walnut/brass/green fascia band at court edge x=835 -->
+  <rect x="831" y="332" width="6" height="30" fill="#8b5a2b"/>
+  <!-- L1 Rail: 1.18 m = 37.8 px -> 452.2..490 -->
+  <rect x="835" y="454.8" width="5" height="35.2" fill="#173b40" stroke="#111827" stroke-width="1"/>
+  <rect x="834" y="452.2" width="7" height="3" fill="#b8913a"/>
+  <!-- Recessed planter box + fern silhouette outside rail -->
+  <rect x="815" y="470" width="20" height="14" fill="#9ca3af" stroke="#23292f" stroke-width="1"/>
+  <polygon points="825,454 816,470 834,470" fill="#557b47"/>
+
+  <!-- L2 Gallery floor (stepped back or stacked cleanly) & soffit -->
+  <rect x="835" y="327.4" width="300" height="12" fill="#d1d5db" stroke="#23292f" stroke-width="1.4"/>
+  <rect x="835" y="169.4" width="300" height="30" fill="#d6d3cb" stroke="#23292f" stroke-width="1.4"/>
+  <rect x="831" y="169.4" width="6" height="30" fill="#8b5a2b"/>
+  <rect x="835" y="292.2" width="5" height="35.2" fill="#173b40" stroke="#111827" stroke-width="1"/>
+  <rect x="834" y="289.6" width="7" height="3" fill="#b8913a"/>
+  <rect x="815" y="307.4" width="20" height="14" fill="#9ca3af" stroke="#23292f" stroke-width="1"/>
+  <polygon points="825,291.4 816,307.4 834,307.4" fill="#557b47"/>
+
+  <!-- Human figure on L1 gallery at x=890 (1.75 m = 56 px -> crown 434, eye 1.65 m = 437.2) -->
+  <circle cx="890" cy="440" r="5" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="890" y1="445" x2="890" y2="472" stroke="#b45309" stroke-width="2"/>
+  <line x1="890" y1="472" x2="885" y2="490" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="890" y1="472" x2="895" y2="490" stroke="#b45309" stroke-width="1.8"/>
+  <text x="904" y="458" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+  <text x="904" y="472" fill="#92400e" font-size="10">(+0.47 m over rail)</text>
+
+  <!-- Sightlines from 1.65 m eye into court & up to next level -->
+  <line x1="890" y1="437.2" x2="625" y2="437.2" stroke="#15803d" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <line x1="890" y1="437.2" x2="625" y2="305" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="890" y1="437.2" x2="625" y2="545" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <text x="635" y="428" fill="#15803d" font-size="11" font-weight="bold">Horizontal court view</text>
+  <text x="635" y="298" fill="#1d4ed8" font-size="10" font-weight="bold">Next upper levels visible</text>
+  <text x="635" y="542" fill="#1d4ed8" font-size="10">Lower garden court visible</text>
+
+  <!-- Stack dimension -->
+  <line x1="1144" y1="327.4" x2="1144" y2="490" stroke="#23292f" stroke-width="1.3"/>
+  <text x="1156" y="410" text-anchor="middle" fill="#23292f" font-size="10" font-weight="bold" transform="rotate(-90 1156 410)">5.08 m stack</text>
+  <text x="985" y="535" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">10.0 m wide stone-paved gallery (flush y = 0.00)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN 120 x 120 m GALLERY RING &amp; STEPPED COURT SIGHTLINES (95 LIVE)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Four reusable gallery rings (r1–r4) deliver flush 10 m walkways, solid 1.18 m rails with fern planters, and exact 5.08 m vertical stack.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Open air between 1.18 m rail and soffit keeps opposite wings and stacked decks clearly legible across the 80 m central court.</text>
+</svg>
