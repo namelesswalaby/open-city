@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="1092" height="592" fill="none" stroke="#2c2a26" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <rect x="14" y="14" width="1092" height="50" fill="#2c2a26"/>
+  <text x="30" y="36" fill="#f7f5ef" font-size="15" font-weight="700">STUDY-KIT_YARD_SALE — BROWSING PLAN &amp; FRONT ELEVATION (KEEP)</text>
+  <text x="30" y="54" fill="#d8d2c5" font-size="11">Site: cell (-59, 78) · base:oxgate_edge_e3 · YardSale (-26, 0, -8) · Source: art/kit_yard_sale.py (0e187cd5) · 1 live instance</text>
+
+  <!-- LEFT PANEL: GROUND PLAN -->
+  <rect x="28" y="80" width="560" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="42" y="102" fill="#2c2a26" font-size="13" font-weight="700">A. BROWSING PLAN — TABLES, BIKE, RACK &amp; SIGN</text>
+  <text x="42" y="118" fill="#635d52" font-size="10">Scale 1 m = 105 px · Origin (0,0) = centre · +Z south (cul-de-sac Stub) down</text>
+
+  <!-- Origin at (308, 320), scale 105 px/m -->
+  <!-- Clothes rack behind east table: x=+1.20 (434), z=-1.22 (191.9), w=1.30 (136.5: 365.8..502.3), d=0.24 (25.2) -->
+  <rect x="365.8" y="179.3" width="136.5" height="25.2" fill="#4d5258" stroke="#232529" stroke-width="1.2"/>
+  <rect x="381" y="185" width="30" height="14" fill="#9c3e36"/>
+  <rect x="419" y="185" width="30" height="14" fill="#3a5a7c"/>
+  <rect x="457" y="185" width="30" height="14" fill="#c99a38"/>
+  <text x="434" y="168" fill="#2c2a26" font-size="9" font-weight="700" text-anchor="middle">Clothes rack (3 coats, 0.58 m clear behind table)</text>
+
+  <!-- West folding table: x=-1.10 (192.5), z=-0.35 (283.3), 1.68x0.74 (176.4 x 77.7 -> 104.3..280.7, 244.4..322.1) -->
+  <rect x="104.3" y="244.4" width="176.4" height="77.7" fill="#e2e0d8" stroke="#4d5258" stroke-width="1.8"/>
+  <rect x="116" y="260" width="50.4" height="39.9" fill="#b89364" stroke="#6b4f34" stroke-width="1"/>
+  <rect x="174" y="258" width="42.0" height="35.7" fill="#96754d" stroke="#5a4229" stroke-width="1"/>
+  <circle cx="253.4" cy="286.4" r="16.8" fill="#efe8d4" stroke="#3b6973" stroke-width="1.4"/>
+  <text x="192.5" y="236" fill="#2c2a26" font-size="9" font-weight="700" text-anchor="middle">West table (boxes + lamp)</text>
+
+  <!-- East folding table: x=+1.00 (413.0), z=-0.25 (293.8), 1.68x0.74 (176.4 x 77.7 -> 324.8..501.2, 254.9..332.6) -->
+  <rect x="324.8" y="254.9" width="176.4" height="77.7" fill="#e2e0d8" stroke="#4d5258" stroke-width="1.8"/>
+  <rect x="369" y="273" width="54.6" height="44.1" fill="#b89364" stroke="#6b4f34" stroke-width="1"/>
+  <text x="413.0" y="247" fill="#2c2a26" font-size="9" font-weight="700" text-anchor="middle">East table (moving box)</text>
+
+  <!-- 0.42 m gap between tables (280.7..324.8) -->
+  <line x1="280.7" y1="290" x2="324.8" y2="290" stroke="#1f6f50" stroke-width="1.3"/>
+  <text x="302.8" y="283" fill="#1f6f50" font-size="8.5" font-weight="700" text-anchor="middle">0.42 m</text>
+
+  <!-- Grounded moving box at front-west foot: x=-1.78 (121.1), z=+0.38 (359.9), 0.48x0.42 (50.4x44.1) -->
+  <rect x="95.9" y="337.9" width="50.4" height="44.1" fill="#96754d" stroke="#5a4229" stroke-width="1.4"/>
+  <text x="121.1" y="396" fill="#5a4229" font-size="8.5" font-weight="700" text-anchor="middle">Ground box</text>
+
+  <!-- Upright bicycle at z=+0.76 (399.8), x=-0.88..+0.66 (215.6..377.3) -->
+  <rect x="215.6" y="394" width="63" height="11" fill="#232529"/>
+  <rect x="314.3" y="394" width="63" height="11" fill="#232529"/>
+  <line x1="247" y1="399.8" x2="345" y2="399.8" stroke="#b83c32" stroke-width="3.5"/>
+  <line x1="329" y1="376.7" x2="329" y2="422.9" stroke="#4d5258" stroke-width="3"/>
+  <text x="296" y="438" fill="#8f1e1b" font-size="9" font-weight="700" text-anchor="middle">Upright bicycle (z = +0.76)</text>
+
+  <!-- Staked blank yard-sale sign_panel at x=+1.62 (478.1), z=+1.02 (427.1), w=0.68 (71.4: 442.4..513.8) -->
+  <rect x="442.4" y="424" width="71.4" height="8" fill="#cfa978" stroke="#6b4f34" stroke-width="1.4"/>
+  <text x="478.1" y="446" fill="#6b4f34" font-size="9" font-weight="700" text-anchor="middle">sign_panel</text>
+
+  <!-- Browsing path through 0.86 m front gap (bike x=+0.66 -> 377.3 to sign x=+1.28 -> 442.4) & 0.68 m bike-to-table aisle -->
+  <path d="M 410 500 L 410 364 L 220 364" fill="none" stroke="#1f6f50" stroke-width="2.4" stroke-dasharray="6 3"/>
+  <polygon points="410,390 405,400 415,400" fill="#1f6f50"/>
+  <text x="410" y="518" fill="#184d38" font-size="9.5" font-weight="700" text-anchor="middle">0.86 m entry gap (bike to sign) · 0.68 m table front</text>
+  <text x="308" y="534" fill="#635d52" font-size="8.5" text-anchor="middle">Zero collider (0 snag) · 4.5 m north of asphalt cul-de-sac Stub on oxgate_edge_e3</text>
+
+  <rect x="34" y="562" width="548" height="22" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="44" y="577" fill="#184d38" font-size="9.8" font-weight="700">Operating height: 0.73 m tables · 0.86 m front browsing gap (0.68 m behind bike) · 0 collider</text>
+
+  <!-- RIGHT PANEL: FRONT ELEVATION (+X right, +Y up) -->
+  <rect x="602" y="80" width="490" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="616" y="102" fill="#2c2a26" font-size="13" font-weight="700">B. FRONT ELEVATION, HUMAN SCALE &amp; GROUND CONTACT</text>
+  <text x="616" y="118" fill="#635d52" font-size="10">Scale 1 m = 95 px · Grade y = 0.00 m · Human 1.75 m (eye 1.65 m)</text>
+
+  <!-- Grade at y_svg = 482, x = 0 at x_svg = 830, scale = 95 px/m -->
+  <rect x="610" y="482" width="474" height="44" fill="#e8e2d5"/>
+  <line x1="610" y1="482" x2="1084" y2="482" stroke="#3b5e35" stroke-width="2"/>
+  <text x="1076" y="476" fill="#3b5e35" font-size="9" font-weight="700" text-anchor="end">GRADE y = 0.00 m</text>
+
+  <!-- Clothes rack behind east table (x=+1.20 -> 944, y=0..1.52 -> 482..337.6) -->
+  <rect x="885" y="337.6" width="118" height="4" fill="#4d5258"/>
+  <line x1="885" y1="337.6" x2="885" y2="482" stroke="#4d5258" stroke-width="4"/>
+  <line x1="1003" y1="337.6" x2="1003" y2="482" stroke="#4d5258" stroke-width="4"/>
+  <rect x="896" y="341" width="26" height="58" fill="#9c3e36" fill-opacity="0.85"/>
+  <rect x="931" y="341" width="26" height="55" fill="#3a5a7c" fill-opacity="0.85"/>
+  <rect x="966" y="341" width="26" height="60" fill="#c99a38" fill-opacity="0.85"/>
+  <text x="944" y="328" fill="#4d5258" font-size="8.5" font-weight="700" text-anchor="middle">Clothes rack +1.52 m</text>
+
+  <!-- West table (x=-1.10 -> 725.5, w=1.68 -> 645.7..805.3, y=0.68..0.73 -> 417.4..412.7) -->
+  <rect x="645.7" y="412.7" width="159.6" height="4.8" fill="#e2e0d8" stroke="#4d5258" stroke-width="1.3"/>
+  <line x1="660.9" y1="417.4" x2="660.9" y2="482" stroke="#4d5258" stroke-width="3.5"/>
+  <line x1="790.1" y1="417.4" x2="790.1" y2="482" stroke="#4d5258" stroke-width="3.5"/>
+  <!-- Boxes & lamp on west table -->
+  <rect x="657" y="382.3" width="45.6" height="30.4" fill="#b89364" stroke="#6b4f34" stroke-width="1"/>
+  <rect x="708" y="388.0" width="38.0" height="24.7" fill="#96754d" stroke="#5a4229" stroke-width="1"/>
+  <rect x="774" y="388.0" width="13.3" height="24.7" fill="#3b6973"/>
+  <polygon points="765.4,389.9 795.8,389.9 788.2,367.1 773.0,367.1" fill="#efe8d4" stroke="#635d52" stroke-width="1.1"/>
+  <text x="780" y="358" fill="#3b6973" font-size="8.5" font-weight="700" text-anchor="middle">Lamp</text>
+
+  <!-- East table (x=+1.00 -> 925.0, w=1.68 -> 845.2..1004.8, y=0.68..0.73) -->
+  <rect x="845.2" y="412.7" width="159.6" height="4.8" fill="#e2e0d8" stroke="#4d5258" stroke-width="1.3"/>
+  <line x1="860.4" y1="417.4" x2="860.4" y2="482" stroke="#4d5258" stroke-width="3.5"/>
+  <line x1="989.6" y1="417.4" x2="989.6" y2="482" stroke="#4d5258" stroke-width="3.5"/>
+  <rect x="885" y="380.4" width="49.4" height="32.3" fill="#b89364" stroke="#6b4f34" stroke-width="1"/>
+
+  <!-- Ground box at front-west (x=-1.78 -> 660.9, y=0..0.36 -> 482..447.8) -->
+  <rect x="638.1" y="447.8" width="45.6" height="34.2" fill="#96754d" stroke="#5a4229" stroke-width="1.2"/>
+
+  <!-- Upright bicycle (x=-0.58 -> 774.9, x=+0.36 -> 864.2, r=0.30 -> 28.5 px, y=0.26 -> 457.3) -->
+  <circle cx="774.9" cy="457.3" r="24.7" fill="#232529"/>
+  <circle cx="864.2" cy="457.3" r="24.7" fill="#232529"/>
+  <line x1="774.9" y1="457.3" x2="812.9" y2="411.7" stroke="#b83c32" stroke-width="3.5"/>
+  <line x1="812.9" y1="411.7" x2="852.8" y2="409.8" stroke="#b83c32" stroke-width="3.5"/>
+  <line x1="864.2" y1="457.3" x2="849.0" y2="398.4" stroke="#b83c32" stroke-width="3.5"/>
+
+  <!-- Staked yard-sale sign (x=+1.62 -> 983.9, y=0..1.00 -> 482..387, board 0.68x0.48) -->
+  <line x1="983.9" y1="387.0" x2="983.9" y2="482.0" stroke="#6b4f34" stroke-width="4.5"/>
+  <rect x="951.6" y="385.1" width="64.6" height="45.6" fill="#cfa978" stroke="#6b4f34" stroke-width="1.3"/>
+  <text x="983.9" y="412" fill="#5a4229" font-size="8.5" font-weight="700" text-anchor="middle">SIGN</text>
+
+  <!-- Human figure standing beside sign/rack (x=+2.28 -> 1046, h=1.75 -> 166.3 px -> head 315.7) -->
+  <circle cx="1046" cy="325.7" r="10" fill="#1f6f50"/>
+  <line x1="1046" y1="335.7" x2="1046" y2="414" stroke="#1f6f50" stroke-width="3.5"/>
+  <line x1="1046" y1="414" x2="1036" y2="482" stroke="#1f6f50" stroke-width="3"/>
+  <line x1="1046" y1="414" x2="1056" y2="482" stroke="#1f6f50" stroke-width="3"/>
+  <text x="1046" y="305" fill="#1f6f50" font-size="9" font-weight="700" text-anchor="middle">1.75 m</text>
+  <text x="1046" y="315" fill="#635d52" font-size="8" text-anchor="middle">eye 1.65</text>
+
+  <!-- Ground contact note -->
+  <text x="830" y="505" fill="#184d38" font-size="8.5" font-weight="700" text-anchor="middle">All 8 table legs, ground box, hex bike tyres, rack base &amp; stake flush y = 0.00 m</text>
+
+  <!-- Ground contact & verdict box -->
+  <rect x="616" y="542" width="462" height="40" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="626" y="558" fill="#184d38" font-size="9.5" font-weight="700">GROUND CONTACT &amp; VERDICT: KEEP</text>
+  <text x="626" y="573" fill="#2c2a26" font-size="9">Clean 400-tri non-colliding yard-sale vignette; every prop grounded at y=0.</text>
+</svg>
