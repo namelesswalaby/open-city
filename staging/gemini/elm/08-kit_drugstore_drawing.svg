@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 08 · KIT_DRUGSTORE (oxgate_strip_5w · Cell -65,80 · Anchor · Reuse: 4 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">30.00 × 22.00 × 6.80 m Stepped Crest · Central 2.20 × 2.35 m Entry Visible From Lot · Standing 1.75 m Customer at First 1.28 m Shelf End · Wide Aisles Retained</text>
+
+  <!-- PANEL A: MEASURED FLOOR PLAN (30x22 m, scale 1m = 16px; origin cx=310, cy=300) -->
+  <rect x="20" y="84" width="580" height="430" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. MEASURED PLAN (30.00 × 22.00 m) — RECESSED ENTRY &amp; LOW SHELVES</text>
+  <g transform="translate(310, 300)">
+    <!-- Shell 30 x 22 m (-240..+240, -176..+176) -->
+    <rect x="-240" y="-176" width="480" height="352" fill="#e2ddd0" stroke="#b5744a" stroke-width="4"/>
+    <!-- Central sage runner (3.20 m wide => 51.2 px) -->
+    <rect x="-25.6" y="-110" width="51.2" height="256" fill="#c8d2c8"/>
+    <!-- Recessed Central Vestibule Cutout (x=-3.2..+3.2 => -51.2..+51.2, z=+9.4..+11.0 => +150.4..+176) -->
+    <rect x="-51.2" y="150.4" width="102.4" height="28" fill="#f8f9fa" stroke="#224e3b" stroke-width="2"/>
+    <!-- Open 2.20 m Double Door at z=+9.40 -->
+    <rect x="-17.6" y="147" width="35.2" height="7" fill="#ffffff" stroke="#1e5684" stroke-width="1.5"/>
+
+    <!-- 5 Low Shelving Gondolas (1.28 m tall; x=-11.4, -7.8, -4.2, +3.8, +7.4; z=-4.0..+5.6 => -64..+90) -->
+    <g fill="#d4cec2" stroke="#495057" stroke-width="1">
+      <rect x="-189" y="-64" width="13.4" height="154"/>
+      <rect x="-131.5" y="-64" width="13.4" height="154"/>
+      <rect x="-74" y="-64" width="13.4" height="154"/>
+      <rect x="54" y="-64" width="13.4" height="154"/>
+      <rect x="111.7" y="-64" width="13.4" height="154"/>
+    </g>
+    <!-- Front-East Soda / Sundries Counter (x=+12.4, z=+1.8) + 5 Red Stools -->
+    <rect x="190" y="-22" width="17" height="101" fill="#64442e"/>
+    <g fill="#96342c">
+      <circle cx="183" cy="-10" r="3.2"/><circle cx="183" cy="9" r="3.2"/><circle cx="183" cy="28" r="3.2"/><circle cx="183" cy="47" r="3.2"/><circle cx="183" cy="66" r="3.2"/>
+    </g>
+    <text x="186" y="96" fill="#64442e" font-size="8.5" text-anchor="middle">Fountain + 5 stools</text>
+
+    <!-- Rear Walnut Apothecary Counter (z=-7.20 => -115, 13.8 m wide) -->
+    <rect x="-134" y="-124" width="221" height="17" fill="#64442e"/>
+    <text x="-24" y="-112" fill="#f4efe0" font-size="9" font-weight="bold" text-anchor="middle">Rear Walnut Apothecary Counter</text>
+    <!-- Rear Alley Door (+10.5, -11.0) -->
+    <rect x="156" y="-179" width="24" height="6" fill="#ffffff" stroke="#1e5684" stroke-width="1.2"/>
+
+    <!-- Customer Placed at First Shelf End (x=+3.80, z=+5.90 => +61, +94) -->
+    <circle cx="61" cy="96" r="5" fill="#1d3557"/>
+    <text x="72" y="100" fill="#1d3557" font-size="9" font-weight="bold">1.75 m Customer at 1st shelf end</text>
+    <!-- Sightline & Walk Route from Lot through 2.20x2.35 Vestibule -->
+    <path d="M 0,196 L 0,115 L 55,98 M 0,115 L 0,-102" fill="none" stroke="#2b8a3e" stroke-width="2" stroke-dasharray="5,3"/>
+    <polygon points="0,-106 -4,-97 4,-97" fill="#2b8a3e"/>
+    <!-- Aisle Width Annotations -->
+    <text x="-10" y="25" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">7.16 m Center (3.20 m runner)</text>
+    <text x="-158" y="18" fill="#495057" font-size="8.5" text-anchor="middle">2.76 m clear</text>
+    <text x="0" y="206" fill="#1e5684" font-size="9.5" font-weight="bold" text-anchor="middle">Central 2.20 × 2.35 m Entry (1.60 m Recessed Vestibule)</text>
+  </g>
+
+  <!-- PANEL B: MEASURED FRONT ELEVATION & SIGHTLINE OVER 1.28 m SHELF (scale 1m = 36px for center 14 m) -->
+  <rect x="616" y="84" width="524" height="430" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="632" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">B. CENTRAL ELEVATION &amp; 1.75 m CUSTOMER AT 1.28 m SHELF</text>
+  <g transform="translate(878, 465)">
+    <line x1="-245" y1="0" x2="245" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Stepped Central Crest (x=-6.5..+6.5 => -234..+234, y=5.80..6.80 => -209..-245) -->
+    <rect x="-234" y="-245" width="468" height="36" fill="#b5744a" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="-239" y="-251" width="478" height="6" fill="#dfd8c8"/>
+    <!-- Main Brick Front (y=0..5.80 => -209) -->
+    <rect x="-240" y="-209" width="480" height="209" fill="#b5744a" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="-240" y="-194" width="480" height="5" fill="#bec4c8"/>
+    <!-- Blank Sign Panel (22.0 x 1.15 m cropped center) -->
+    <rect x="-235" y="-188" width="470" height="41" fill="#f4efe0" stroke="#224e3b" stroke-width="1.2"/>
+    <text x="0" y="-164" fill="#224e3b" font-size="10.5" font-weight="bold" text-anchor="middle">Blank sign_panel (22.0 × 1.15 m · stepped crest 6.80 m)</text>
+    <rect x="-240" y="-145" width="480" height="6.5" fill="#224e3b"/>
+
+    <!-- Hunter-Green Bulkheads & Flanking Showcase Windows -->
+    <rect x="-240" y="-25" width="125" height="22" fill="#224e3b"/>
+    <rect x="115" y="-25" width="125" height="22" fill="#224e3b"/>
+    <rect x="-235" y="-119" width="115" height="93" fill="#74c0fc" fill-opacity="0.35" stroke="#bec4c8" stroke-width="2"/>
+    <rect x="120" y="-119" width="115" height="93" fill="#74c0fc" fill-opacity="0.35" stroke="#bec4c8" stroke-width="2"/>
+
+    <!-- Recessed Central Vestibule (-3.2..+3.2 => -115..+115, soffit y=3.60 => -130) -->
+    <rect x="-115" y="-130" width="230" height="127" fill="#e2ddd0" stroke="#224e3b" stroke-width="2"/>
+    <!-- 2.20 x 2.35 m Central Double Door (-40..+40, h=84.6) -->
+    <rect x="-40" y="-87.5" width="80" height="84.6" fill="#ffffff" stroke="#bec4c8" stroke-width="3"/>
+    <!-- First Low Shelf End (1.28 m = 46 px tall) & Standing 1.75 m Customer (63 px tall) visible cleanly above shelf! -->
+    <rect x="128" y="-49" width="32" height="46" fill="#d4cec2" stroke="#495057" stroke-width="1"/>
+    <text x="144" y="-54" fill="#495057" font-size="8.5" text-anchor="middle">1.28 m shelf</text>
+    <g transform="translate(172, -3)">
+      <rect x="-4.5" y="-25" width="3.5" height="25" fill="#1d3557"/><rect x="1" y="-25" width="3.5" height="25" fill="#1d3557"/>
+      <rect x="-7" y="-49" width="14" height="24" fill="#1d3557" rx="2"/><circle cx="0" cy="-56" r="5" fill="#d9a679"/>
+    </g>
+    <line x1="-180" y1="-49" x2="220" y2="-49" stroke="#d9480f" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="172" y="-68" fill="#1d3557" font-size="9" font-weight="bold" text-anchor="middle">1.75 m person</text>
+    <text x="0" y="20" fill="#1f252b" font-size="10" font-weight="bold" text-anchor="middle">Central 2.20 × 2.35 m Vestibule + Unobstructed Over-Shelf Sightlines</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES -->
+  <rect x="20" y="528" width="1120" height="172" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="554" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH — ROW 08 (`kit_drugstore`)</text>
+  <text x="38" y="578" fill="#2c3136" font-size="11">• Site &amp; Reuse: -65,80 · oxgate_strip_5w · Anchor (local +Z faces East to Elm St). Reuse: 4 live scenes (`1w`, `5w`, `6e`, `9e`); zero script overrides.</text>
+  <text x="38" y="598" fill="#2c3136" font-size="11">• Lot Legibility &amp; Aisles: The 6.80 m stepped brick crest, hunter-green vitrolite bulkheads, and lit 1.60 m recessed central vestibule make the 2.20 × 2.35 m</text>
+  <text x="48" y="614" fill="#495057" font-size="10.5">entry unmistakable from the lot; the 3.20 m sage center runner sits inside a 7.16 m central aisle flanked by 1.28 m low shelves (2.76 m clear side aisles).</text>
+  <text x="38" y="638" fill="#1e5684" font-size="11" font-weight="bold">• Human Contact Finding (1.75 m / 1.65 m eye): Inside the recessed vestibule, the 2.20 × 2.35 m doorway jambs are bare brick without vertical `aluminum`</text>
+  <text x="48" y="654" fill="#2c3136" font-size="10.5">door frames or push/pull bars, and the vestibule entry floor lacks a dark walk-off mat separating outdoor concrete from vintage linoleum.</text>
+  <text x="38" y="678" fill="#2b8a3e" font-size="11.5" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces): Frame the recessed 2.20 × 2.35 m vestibule doorway &amp; sidelights in ribbed `aluminum` jambs</text>
+  <text x="48" y="694" fill="#2c3136" font-size="10.5">+ pull/push bars + a flush dark walk-off mat (preserving the 1.28 m shelf height, 3.20 m runner, and fountain stools).</text>
+</svg>
