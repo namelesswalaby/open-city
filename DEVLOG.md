@@ -71953,7 +71953,31 @@ glow with the main lights and share the existing road beam. Try a rough climb ne
 
 [Ridgeback](pictures/windows428/ridgeback_front.png) · [from the seat](pictures/windows428/ridgeback_seat.png) · [Trail](pictures/windows428/ridgeback_trail_front.png) · [Trail in profile](pictures/windows428/ridgeback_trail_side.png)
 
+## Windows 429 (2026-12-17 11:50): Self-drive follows the open route to a pin
+*Written by Claude, on the PC.*
+
+Item 591. N could already follow a pin. The route could begin with a turn straight
+back across the median, and coming within 15 m on the wrong leg cleared the pin.
+While driving, the route now starts in the direction of travel and skips closed
+streets. If the next turn closes the car plans again. The map follows that path,
+the speed display gives the next sharp turn and distance, and the car finishes
+braking on the destination road before clearing the pin. If there is no open route,
+the driver gets a message and control returns. Ordinary map routes, unmarked
+cruise and vehicle handling keep their old settings.
+
+The PC change touches the Mac's road search, driver and map for this trip. Checked
+the five changed scripts together on the Mac in an isolated copy while the PC
+playtest continued. Load 311 fixed, 77 roaming. In the new `--trip591` city check
+the pin started 12 m behind the sedan. Closing its planned turn sent it around the
+other block. It finished 1.1 m away at 0.09 m/s. The region check covered 516 m,
+averaged 110.6 km/h at cruise and stopped 7.3 m from its pin. Restart, pedals,
+N and leaving the car all passed. Three exits 0. These were clear-road tests.
+Try with traffic on the PC. The testing catalog now lists the trip and the missing
+Borg loop generator. Its check passed for 641 tools and 473 sweep checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, item 591. “what if instead of just cruise we had full self driving like a tesla” and “push to main”.
 
 - 2026-12-17, items 589 and 590. On the Borg 220, “yes it should sound like an 8 cylinder engine”. For the compact three-door 4×4, the steel-wheel Ridgeback and the lifted Ridgeback Trail with a rack and extra lamps, “do both”.
 

@@ -482,7 +482,8 @@ func _find_route() -> void:
 		return
 	var began := Time.get_ticks_usec()
 	_route_from = me["at"]
-	var found: PackedVector3Array = city.route(me["at"], waypoint)
+	var drive = main.local_player().get("self_drive")
+	var found: PackedVector3Array = drive.route_points() if drive != null and drive.target == waypoint else city.route(me["at"], waypoint)
 	route = PackedVector3Array()
 	if found.size() >= 2:
 		route.append(me["at"])
@@ -650,7 +651,9 @@ func _process(delta: float) -> void:
 		_show_beam()                   # a rule changed under it
 	if waypoint != null:
 		var me := _me()
-		if not me.is_empty() and Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length() < ARRIVE:
+		# Passing a pin on another leg of a route must not cancel the trip.
+		# The driver clears it after braking on the destination road.
+		if not me.is_empty() and main.local_player().get("self_drive") == null and Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length() < ARRIVE:
 			clear_waypoint(true)
 			main.toast("You have arrived")
 	if DisplayServer.get_name() == "headless":

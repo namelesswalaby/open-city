@@ -1,6 +1,7 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
 ## Add --lead588 to check braking behind a blocked lane instead of the pin.
+## Or run -- --solo --map=base:city --trip591 --no-capture --seed=716 --weather=clear
 ## Physical car, real entrance, N and map pin. Both directions on every
 ## segment are also checked without having to wait for two full laps.
 var failures := 0
@@ -23,6 +24,9 @@ func _run() -> void:
 		await get_tree().process_frame
 	var me: Node = main.local_player()
 	var city: Node = main.city
+	if "--trip591" in OS.get_cmdline_user_args():
+		await _trip(main, city, me)
+		return
 	var ring: Dictionary = {}
 	for way: Dictionary in city.ways.list:
 		if way.name == "ring":
@@ -136,6 +140,57 @@ func _run() -> void:
 	me._use()
 	_check(me.self_drive == null, "leaving ends cruise")
 	print("SELFDRIVE: ", "PASS" if failures == 0 else "FAIL")
+	get_tree().quit(0 if failures == 0 else 2)
+
+
+# Start facing east with a pin just behind us, then close the first turn.
+# The route must go around the block without clearing the nearby pin early.
+func _trip(main: Node, city: Node, me: Node) -> void:
+	for rule in ["base:pedestrians", "base:police", "base:traffic"]:
+		Rules.set_value(rule, 0)
+	await get_tree().create_timer(1.5).timeout
+	var at: Vector3 = main.ground(Vector3(-5, 0.6, 53.5))
+	var xf := Transform3D(Basis(Vector3.UP, PI / 2), at)
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
+	await get_tree().create_timer(1.0).timeout
+	me.global_position = car.global_position + Vector3(0, 0, 2.3)
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await get_tree().create_timer(0.8).timeout
+	if me.cam == null:
+		me.make_view()
+	var pin := car.global_position - Vector3(12, 0, 0)
+	main.map_view.set_waypoint(pin)
+	var n := InputEventKey.new()
+	n.keycode = KEY_N
+	n.physical_keycode = KEY_N
+	n.pressed = true
+	me._unhandled_input(n)
+	var d = me.self_drive
+	if d == null or d.onward == null or d.onward == d.a:
+		_check(false, "N plans a forward trip to the pin behind us")
+		get_tree().quit(2)
+		return
+	var closed: Vector2i = d.onward
+	var key := Vector4i(d.b.x, d.b.y, closed.x, closed.y)
+	city.traffic_closures[key] = true
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(me.self_drive == d and d.onward != closed and d.onward != d.a and main.map_view.waypoint != null, "pin retained, rerouted at closure")
+	var far := 0.0
+	var last := -1
+	for tick in 60 * 145:
+		await get_tree().physics_frame
+		if me.self_drive == null:
+			break
+		far = maxf(far, car.global_position.distance_to(pin))
+		if last != d.index or tick % 600 == 0:
+			print("TRIP ", tick, " ", d.state, " ", car.global_position, " ", d.a, " -> ", d.b, " route ", d.path)
+			last = d.index
+	city.traffic_closures.erase(key)
+	var gap := pin.distance_to(car.global_position)
+	_check(far > 80 and d.ended == "Waypoint reached" and gap < 8.0 and car.linear_velocity.length() < 0.5 and main.map_view.waypoint == null, "drove around the block, %s, %.1f m from pin, %.2f m/s" % [d.ended, gap, car.linear_velocity.length()])
+	print("SELFDRIVE TRIP: ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 2)
 
 

@@ -404,6 +404,8 @@ func _toggle_drive() -> void:
 		_main.toast(assist.ended)
 		return
 	self_drive = assist
+	if assist.target != null:
+		_main.map_view._find_route()
 	assist.releasing_throttle = Input.is_action_pressed("drive_fwd")
 	auto_move = false
 	var mode := "Cruising" if assist.target == null else "Driving to waypoint"
@@ -853,6 +855,8 @@ func _physics_process(delta: float) -> void:
 					steer = controls.y
 					braking = controls.z
 					self_drive.sample(_main)
+					if self_drive.ended == "Waypoint reached":
+						_main.map_view.clear_waypoint(true)
 					if self_drive.ended != "":
 						_stop_drive(self_drive.ended)
 			if stop_to_leave:            # tapped use at speed (item 297): the brakes, and out once it has slowed

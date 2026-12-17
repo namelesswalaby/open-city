@@ -895,7 +895,9 @@ func _on_road_every(pos: Vector3) -> Dictionary:
 ## every machine. The map draws it to the waypoint (core/map_view.gd); a script's driver
 ## could follow it.
 ## A driver also needs the directed junction IDs for signals and lane widths.
-func route(from: Vector3, to: Vector3, shortest: bool = false, junctions = null) -> PackedVector3Array:
+## An engaged driver supplies the junction ahead. Only that search has to
+## honour traffic closures and approach the first junction facing forwards.
+func route(from: Vector3, to: Vector3, shortest: bool = false, junctions = null, ahead = null) -> PackedVector3Array:
 	if junctions != null:
 		junctions.clear()
 	var out := PackedVector3Array()
@@ -912,6 +914,19 @@ func route(from: Vector3, to: Vector3, shortest: bool = false, junctions = null)
 	var a_back: bool = roads.get(a_ends[1], []).has(a_ends[0])
 	var b_on: bool = roads.get(b_ends[0], []).has(b_ends[1])
 	var b_back: bool = roads.get(b_ends[1], []).has(b_ends[0])
+	var behind = null
+	if ahead != null:
+		a_on = a_on and ahead == a_ends[1]
+		a_back = a_back and ahead == a_ends[0]
+		if not a_on and not a_back:
+			return out
+		behind = a_ends[0] if a_on else a_ends[1]
+		if traffic_closed(behind, ahead):
+			return out
+		# A pin behind us on this stretch requires a trip around the block.
+		# The last partial stretch must obey the same rules as a full one.
+		b_on = b_on and not traffic_closed(b_ends[0], b_ends[1]) and not (b_ends[0] == ahead and b_ends[1] == behind)
+		b_back = b_back and not traffic_closed(b_ends[1], b_ends[0]) and not (b_ends[1] == ahead and b_ends[0] == behind)
 	# The cost of reaching each end of the stretch the way finishes on, from that end to the finish.
 	var last := {}
 	if b_on:
@@ -938,6 +953,8 @@ func route(from: Vector3, to: Vector3, shortest: bool = false, junctions = null)
 			left -= 1                # (both ends of the finish are reached: nothing further off can be quicker)
 		for n: Vector2i in roads.get(j, []):
 			if done.has(n):
+				continue
+			if ahead != null and ((j == ahead and n == behind) or traffic_closed(j, n)):
 				continue
 			var step := _road_length(j, n) * (1.0 if shortest else 1.0 / maxf(1.0, road_speed(j, n)))
 			if not cost.has(n) or cost[j] + step < cost[n]:

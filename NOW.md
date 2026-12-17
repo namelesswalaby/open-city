@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **591. Self-drive around the block.** In a car on a road, set a pin behind you on the map and press N. Watch the map and the turn distance in the speed display. Move the pin to change the trip. Steer, brake or press N to take over. N without a pin still cruises.
+
 - **590. Oxgate Motors Ridgeback and Ridgeback Trail.** Both are in the spawn menu. Try a rough climb in each. The orange Trail sits 10 cm higher and its roof lamps come on with the headlights.
 
 - **589. Borg 220.** Spawn the pickup and listen at idle, on the first upshift and from outside. It now has its own V8.

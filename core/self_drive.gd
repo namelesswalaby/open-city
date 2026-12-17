@@ -40,6 +40,7 @@ static func eligible(v: Node, who: int) -> bool:
 
 
 func start(world: Node, vehicle: Node3D, mark) -> bool:
+	ended = ""
 	_pass_lane = 0.0
 	_stationary = 0.0
 	_passing = null
@@ -76,45 +77,28 @@ func start(world: Node, vehicle: Node3D, mark) -> bool:
 	path.clear()
 	index = 0
 	if mark != null:
-		var points: PackedVector3Array = city.route(origin, mark, false, path)
+		var points: PackedVector3Array = city.route(origin, mark, false, path, b)
 		if points.is_empty():
 			ended = "No road route to waypoint"
 			return false
 		finish = points[-1]
 		if path.is_empty():
-			if (finish - road.point).dot(_dir(a, b)) < 0:
-				path.assign([b, a])
-			else:
-				path.append(b)
+			path.append(b)
 		else:
-			# A destination behind us is approached by turning at the junction.
-			if path[0] == a:
-				path.push_front(b)
 			var dest: Dictionary = city.on_road(mark)
 			if finish.distance_to(city.corner_pos(path[-1])) > 0.5:
 				path.append(dest.ends[1] if dest.ends[0] == path[-1] else dest.ends[0])
-		# On a divided loop, never follow a shorter route across the median.
-		var w = city.way_of(a, b)
-		if w != null and w.closed and path.size() > 1 and path[1] == a:
-			var goal: Dictionary = city.on_road(mark)
-			var dest_way = city.way_of(goal.ends[0], goal.ends[1])
-			if dest_way != null and w.index == dest_way.index:
-				var loop: Array = w["keys"]
-				var count := loop.size() - 1
-				var i := loop.find(b)
-				var along := 1 if loop[posmod(i - 1, count)] == a else -1
-				path.assign([b])
-				for j in count:
-					var n = loop[posmod(i + along, count)]
-					path.append(n)
-					if goal.ends.has(n) and goal.ends.has(loop[i]):
-						break
-					i = posmod(i + along, count)
-			else:
-				ended = "Face the route before starting"
-				return false
 	_new_edge()
 	return true
+
+
+## Draw the actual remaining junctions, including the final partial stretch.
+func route_points() -> PackedVector3Array:
+	var points := PackedVector3Array([car.global_position])
+	for i in range(index, path.size() - 1):
+		points.append(city.corner_pos(path[i]))
+	points.append(finish)
+	return points
 
 
 func _dir(u: Vector2i, v: Vector2i) -> Vector3:
@@ -382,9 +366,8 @@ func _overtake(dt: float, fwd: Vector3, off: float, lane: float, left: float, tu
 
 func step(dt: float, mark, advanced := false) -> Vector3:
 	var pos := car.global_position
-	# The map clears a reached pin within 15 m. Finish braking to its road
-	# projection even when that happens before the car has come to rest.
-	if mark != target and not (mark == null and target != null and ((target - pos) * FLAT).length() < 18.0):
+	# Replan before committing to a turn. Never steer through a closure.
+	if mark != target or (target != null and onward != null and city.traffic_closed(b, onward)):
 		if not start(city, car, mark):
 			return STOP
 	var vel: Vector3 = car.net_vel if car.freeze and not car.multiplayer.is_server() else car.linear_velocity
@@ -426,6 +409,8 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		if left < look + 4.0:
 			var blend := 1.0 - smoothstep(0.0, look + 4.0, left)
 			aim = aim.lerp(exit_point + next * maxf(5.0, look - left), blend)
+		if target != null and left < 75.0 and turn < 0.8:
+			state = ("LEFT" if fwd.cross(next).y > 0 else "RIGHT") + " %dm" % maxi(0, roundi(left))
 	else:
 		var remaining := (finish - pos).dot(fwd) if target != null else left - 5.0
 		want = minf(want, sqrt(6.0 * maxf(0.0, remaining - 1.0)))
