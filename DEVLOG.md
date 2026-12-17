@@ -71895,7 +71895,18 @@ The detached limb has a concrete visual explanation. `core/figure.gd` calls `hum
 
 **Next.** Try seven in Oxgate on matching builds with an uninterrupted drive. Independent sweep pending.
 
+## Windows 426 (2026-12-17 10:57): Self-drive drops to 73 km/h on the motorway
+*Written by Claude, on the PC.*
+
+**588, playtest.** The East-West motorway log shows 109.2 km/h when N engaged and 73.0 three seconds later. The median of the 264 cruise samples after the first five seconds was 73.0 km/h. The run covered 5.51 km. It also spent 14.7 seconds stationary at the end in WAIT. The log does not say what was ahead.
+
+**Checked.** The ring and both cross-country motorways give 31 m/s in the region map. Self-drive caps its target at 21 m/s and looks for obstructions up to 78 m ahead. Its own braking formula for a stationary leader at 31 m/s calls for about 160 m before adding a gap. No game code changed in this entry.
+
+**Still to verify on the Mac.** Measure the free-road speed and the stop behind another car. Retain lower speeds elsewhere, braking for bends and signals, the driver's takeover and a complete stop at a map pin. Keep the live PC session undisturbed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, self-drive, item 588. “also the cruise control isnt fast enough” and “Yes, use the 112 km/h motorway setting and keep town speeds”.
 
 - 2026-12-17, level seven in the live playtest, item 587. “one wave is not sufficient.” “Bring every squad by dropship, including the first”.
 
