@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 12 · KIT_TUNNEL_WASH (oxgate_strip_8w · Cell -65,83 · OutCarWash · Reuse: 1 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">10.00 × 26.00 × 5.85 m Sideways Tunnel Wash · Both Ends of 4.20 × 3.40 m Bore Centred at local x = +1.55 · Borg 220 Mirror Clearance (735 mm/side) &amp; Wet Reveal</text>
+
+  <!-- PANEL A: BOTH ENDS ELEVATIONS (+Z WET ENTRANCE LEFT, -Z DRY EXIT RIGHT; scale 1m = 36px -> 10m = 360px each) -->
+  <rect x="20" y="84" width="1120" height="295" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. BOTH ENDS OF THE 4.20 × 3.40 m BORE (LOCAL x = +1.55) WITH BORG 220 MIRROR CLEARANCE</text>
+
+  <!-- +Z WET ENTRANCE (left, center at cx=280, ground at cy=348; x=-5..+5 => -180..+180) -->
+  <g transform="translate(280, 348)">
+    <line x1="-215" y1="0" x2="215" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <rect x="-180" y="-211" width="360" height="211" fill="#e5e6e1" stroke="#2c3136" stroke-width="1.5"/>
+    <rect x="-182" y="-215" width="364" height="4" fill="#b8bfc4"/>
+    <rect x="-181" y="-206" width="362" height="7" fill="#1f5f8b"/>
+    <rect x="-158" y="-197" width="316" height="40" fill="#f5f2e8" stroke="#1f5f8b" stroke-width="1.2"/>
+    <text x="0" y="-173" fill="#1f5f8b" font-size="10" font-weight="bold" text-anchor="middle">sign_panel (8.80 × 1.10 m)</text>
+    <rect x="-181" y="-152" width="362" height="8.5" fill="#1f5f8b"/>
+    <rect x="-181" y="-143" width="362" height="3.5" fill="#d9a528"/>
+
+    <!-- West Attendant Office Door (x=-3.30 => -118.8, 1.15 x 2.20 m => 41.4 x 79.2 px) -->
+    <rect x="-139.5" y="-81.4" width="41.4" height="79.2" fill="#dcd9cf" stroke="#424a52" stroke-width="1.5"/>
+    <rect x="-144" y="-117" width="50.4" height="28.8" fill="#74c0fc" fill-opacity="0.45" stroke="#424a52" stroke-width="1"/>
+
+    <!-- 4.20 x 3.40 m WET ENTRANCE BORE AT x = +1.55 (+55.8; spans -19.8..+131.4, h=122.4) -->
+    <rect x="-19.8" y="-124.6" width="151.2" height="122.4" fill="#4a5259"/>
+    <!-- Proposed Deep Wet-Entrance Reveal Hood & Jambs -->
+    <rect x="-25.6" y="-132" width="162.8" height="7.5" fill="#d9a528"/>
+    <rect x="-25.6" y="-124.6" width="5.8" height="122.4" fill="#1f5f8b"/>
+    <rect x="131.4" y="-124.6" width="5.8" height="122.4" fill="#1f5f8b"/>
+    <!-- Yellow safety bollards outside clear width -->
+    <rect x="-32" y="-42" width="6.5" height="40" fill="#d9a528" stroke="#855f00" stroke-width="0.7"/>
+    <rect x="137" y="-42" width="6.5" height="40" fill="#d9a528" stroke="#855f00" stroke-width="0.7"/>
+    <!-- Suspended mitter curtains high inside bore (y>=2.55 => -92) -->
+    <rect x="-10" y="-122" width="132" height="28" fill="#2b7cb3" fill-opacity="0.65"/>
+
+    <!-- Borg 220 Centred at x=+1.55 (+55.8; body 1.98m=71.3px, mirrors 2.73m=98.3px, H=1.90m=68.4px) -->
+    <rect x="20.1" y="-70.6" width="71.3" height="62" fill="#1d2024" rx="3"/>
+    <rect x="6.6" y="-52" width="98.3" height="5.5" fill="#c92a2a"/>
+    <!-- 735 mm mirror spare callouts each side -->
+    <line x1="-19.8" y1="-49" x2="6.6" y2="-49" stroke="#ffd43b" stroke-width="1.8"/>
+    <line x1="104.9" y1="-49" x2="131.4" y2="-49" stroke="#ffd43b" stroke-width="1.8"/>
+    <text x="55.8" y="-80" fill="#ffd43b" font-size="9" font-weight="bold" text-anchor="middle">0.735 m mirror spare/side</text>
+    <text x="55.8" y="-34" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle">Borg 220</text>
+    <text x="0" y="18" fill="#1f5f8b" font-size="10.5" font-weight="bold" text-anchor="middle">+Z WET ENTRANCE (x=+1.55 · 4.20×3.40 m Bore)</text>
+  </g>
+
+  <!-- -Z DRY EXIT (right, center at cx=860, ground at cy=348; viewed from North so x=+1.55 is at -55.8!) -->
+  <g transform="translate(860, 348)">
+    <line x1="-215" y1="0" x2="215" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <rect x="-180" y="-211" width="360" height="211" fill="#e5e6e1" stroke="#2c3136" stroke-width="1.5"/>
+    <rect x="-182" y="-215" width="364" height="4" fill="#b8bfc4"/>
+    <rect x="-181" y="-206" width="362" height="7" fill="#1f5f8b"/>
+    <rect x="-181" y="-152" width="362" height="8.5" fill="#1f5f8b"/>
+    <rect x="-181" y="-143" width="362" height="3.5" fill="#d9a528"/>
+
+    <!-- Closed Rear Equipment Door (local x=-3.30 => +118.8 from North view) -->
+    <rect x="97" y="-81.4" width="43.2" height="79.2" fill="#424a52"/>
+    <text x="118.8" y="-90" fill="#495057" font-size="8.5" text-anchor="middle">Equip Door</text>
+
+    <!-- 4.20 x 3.40 m EXIT BORE AT local x = +1.55 (-55.8 from North view) -->
+    <rect x="-131.4" y="-124.6" width="151.2" height="122.4" fill="#4a5259"/>
+    <rect x="-137.2" y="-132" width="162.8" height="7.5" fill="#d9a528"/>
+    <rect x="-137.2" y="-124.6" width="5.8" height="122.4" fill="#1f5f8b"/>
+    <rect x="19.8" y="-124.6" width="5.8" height="122.4" fill="#1f5f8b"/>
+    <!-- Overhead Dryer Blower Nozzles (y=2.66..3.55 => -96..-124, 0.75 m above Borg roof!) -->
+    <rect x="-112" y="-122" width="27" height="28" fill="#646d75" stroke="#d9a528" stroke-width="1"/>
+    <rect x="-69" y="-122" width="27" height="28" fill="#646d75" stroke="#d9a528" stroke-width="1"/>
+    <rect x="-26" y="-122" width="27" height="28" fill="#646d75" stroke="#d9a528" stroke-width="1"/>
+    <!-- Borg 220 exiting -->
+    <rect x="-91.4" y="-70.6" width="71.3" height="62" fill="#1d2024" rx="3"/>
+    <rect x="-104.9" y="-52" width="98.3" height="5.5" fill="#c92a2a"/>
+    <text x="-55.8" y="-80" fill="#ffd43b" font-size="9" font-weight="bold" text-anchor="middle">0.75 m blower headroom spare</text>
+    <text x="-55.8" y="-34" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle">Borg 220</text>
+    <text x="0" y="18" fill="#495057" font-size="10.5" font-weight="bold" text-anchor="middle">-Z DRY EXIT (Matching 4.20×3.40 m Bore · Blower Nozzles)</text>
+  </g>
+
+  <!-- PANEL B: MEASURED TUNNEL PLAN (26.00 m long x 10.00 m wide; horizontal Z axis; scale 1m = 20px -> 520 x 200 px) -->
+  <rect x="20" y="392" width="600" height="308" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="414" fill="#1f252b" font-size="13.5" font-weight="bold">B. TUNNEL PLAN (26.00 × 10.00 m) — RAILS, BRUSHES &amp; CLEAR ENVELOPE</text>
+  <g transform="translate(320, 560)">
+    <!-- Shell 26 m along horizontal (-260..+260 = z -13..+13), 10 m vertical (-100..+100 = x +5..-5) -->
+    <rect x="-260" y="-100" width="520" height="200" fill="#e5e6e1" stroke="#2c3136" stroke-width="3"/>
+    <!-- Wet lane centered at x=+1.55 (y = -31, width 4.6 m => 92 px) -->
+    <rect x="-256" y="-77" width="512" height="92" fill="#676c70" fill-opacity="0.35"/>
+    <!-- Partition wall x=-1.65 (y = +33) & West Office -->
+    <line x1="-260" y1="33" x2="260" y2="33" stroke="#2c3136" stroke-width="3"/>
+    <text x="120" y="72" fill="#495057" font-size="9.5" text-anchor="middle">West Attendant Office (1.15×2.20 door)</text>
+    <!-- Non-solid conveyor rails (2.36 m clear = 47 px) -->
+    <line x1="-252" y1="-55" x2="252" y2="-55" stroke="#d9a528" stroke-width="2"/>
+    <line x1="-252" y1="-7" x2="252" y2="-7" stroke="#d9a528" stroke-width="2"/>
+    <!-- Outboard side rotary brushes (3.36 m clear between faces) -->
+    <circle cx="8" cy="-71" r="6.8" fill="#358f74"/><circle cx="8" cy="9" r="6.8" fill="#358f74"/>
+    <circle cx="-104" cy="-71" r="6.8" fill="#358f74"/><circle cx="-104" cy="9" r="6.8" fill="#358f74"/>
+    <!-- Borg 220 driving -Z through tunnel -->
+    <rect x="100" y="-51" width="118" height="40" fill="#1d2024" rx="3"/>
+    <rect x="132" y="-58" width="6" height="54" fill="#c92a2a"/>
+    <path d="M 278,-31 L -278,-31" fill="none" stroke="#1f5f8b" stroke-width="2" stroke-dasharray="6,4"/>
+    <polygon points="-282,-31 -272,-35 -272,-27" fill="#1f5f8b"/>
+    <text x="0" y="-84" fill="#1f5f8b" font-size="9" font-weight="bold" text-anchor="middle">5 East Observation Windows (facing Elm St on 8w)</text>
+    <text x="260" y="-108" fill="#1f5f8b" font-size="9.5" font-weight="bold" text-anchor="end">+Z Wet Entry --&gt;</text>
+    <text x="-260" y="-108" fill="#495057" font-size="9.5" font-weight="bold">&lt;-- -Z Dry Exit</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES -->
+  <rect x="636" y="392" width="504" height="308" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="654" y="418" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH</text>
+  <text x="654" y="444" fill="#2c3136" font-size="11">• Site &amp; Reuse: -65,83 · oxgate_strip_8w · OutCarWash (1 live).</text>
+  <text x="654" y="464" fill="#2c3136" font-size="11">• Orientation: Placed SIDEWAYS (`Transform3D(1,0,0...)`), so the</text>
+  <text x="664" y="480" fill="#495057" font-size="10.5">26 m tunnel runs N–S parallel to Elm St with 5 East glass bays.</text>
+  <text x="654" y="502" fill="#2c3136" font-size="11">• Bore Clearances (`x=+1.55`, `4.20×3.40 m` both ends): Borg 220</text>
+  <text x="664" y="518" fill="#495057" font-size="10.5">clears mirrors by `0.735 m`/side, rails (`2.36 m`), brushes (`3.36 m`),</text>
+  <text x="664" y="534" fill="#495057" font-size="10.5">mitter curtains (`+0.65 m`), and exit blowers (`+0.75 m` headroom).</text>
+  <text x="654" y="560" fill="#1e5684" font-size="11.5" font-weight="bold">• Human &amp; Driver Contact Finding:</text>
+  <text x="654" y="578" fill="#2c3136" font-size="10.5">Both `+Z` wet entrance and `-Z` dry exit currently share identical</text>
+  <text x="654" y="593" fill="#2c3136" font-size="10.5">shallow `0.14 m` blue/yellow trim bars (not wrapping the `0.28 m`</text>
+  <text x="654" y="608" fill="#2c3136" font-size="10.5">masonry depth), and the West office door has bare block jambs.</text>
+  <text x="654" y="636" fill="#2b8a3e" font-size="11.5" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces):</text>
+  <text x="654" y="654" fill="#2c3136" font-size="10.5">Mark the `+Z` wet entrance unmistakably with a full-depth (`0.42 m`)</text>
+  <text x="654" y="669" fill="#2c3136" font-size="10.5">blue/yellow entrance reveal hood + rubber splash-curtain header and</text>
+  <text x="654" y="684" fill="#2c3136" font-size="10.5">flush wet-apron drain grate strictly on `+Z` (keeping `-Z` clean exit).</text>
+</svg>
