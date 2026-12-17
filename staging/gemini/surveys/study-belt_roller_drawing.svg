@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-BELT_ROLLER — WORKING ENVELOPE &amp; OVERHEAD CLEARANCE (art/quarry_machines.py · 722b77f9)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 75,53 · base:quarry_bench · quarry_roller (12 live idlers) · 1.60 m span, 0.215 m sweep · Verdict: keep</text>
+
+  <!-- Left panel: Front Profile & Rotating Cross-Section (1:5 -> 1 m = 300 px) -->
+  <rect x="34" y="88" width="600" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. IDLER ELEVATION &amp; ROTATING ENVELOPE (1:5)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Local origin (0, 0, 0) on rotational x-axle; spins live under QuarryDrive</text>
+
+  <!-- Longitudinal elevation centered at (334, 250), scale 280 px/m -> 1.60 m = 448 px (110..558) -->
+  <!-- Spindles: x=-0.80..+0.80 (110..558), h=0.04 (11.2 px -> 244.4..255.6) -->
+  <rect x="110" y="244.4" width="448" height="11.2" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
+  <!-- Drum: 1.30 m (364 px -> 152..516), dia 0.18 m (50.4 px -> 224.8..275.2) -->
+  <rect x="152" y="224.8" width="364" height="50.4" fill="#64748b" stroke="#1e293b" stroke-width="1.6"/>
+  <!-- Two pale longitudinal turning strakes: 1.20 m (336 px -> 166..502) at y=+/-0.09 -->
+  <rect x="166" y="219.9" width="336" height="9.8" fill="#ece9e0" stroke="#475569" stroke-width="1.2"/>
+  <rect x="166" y="270.3" width="336" height="9.8" fill="#ece9e0" stroke="#475569" stroke-width="1.2"/>
+  <!-- Dark iron end caps: x=+/-0.70, w=0.10 (28 px -> 124..152 and 516..544), h=0.20 (56 px -> 222..278) -->
+  <rect x="124" y="222" width="28" height="56" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="516" y="222" width="28" height="56" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Rotational axle centerline -->
+  <line x1="80" y1="250" x2="588" y2="250" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="8,4"/>
+  <text x="586" y="242" text-anchor="end" fill="#b91c1c" font-size="10" font-weight="bold">x-axle (spin axis)</text>
+
+  <!-- Dimensions for elevation -->
+  <line x1="110" y1="184" x2="558" y2="184" stroke="#23292f" stroke-width="1.2"/>
+  <line x1="110" y1="178" x2="110" y2="190" stroke="#23292f" stroke-width="1.2"/>
+  <line x1="558" y1="178" x2="558" y2="190" stroke="#23292f" stroke-width="1.2"/>
+  <text x="334" y="177" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">1.60 m total spindle span (1.30 m drum)</text>
+
+  <!-- End cross-section of rotating envelope at (334, 445), scale 500 px/m -> R=0.1075 = 53.75 px -->
+  <circle cx="334" cy="445" r="54" fill="#fef3c7" fill-opacity="0.45" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3"/>
+  <circle cx="334" cy="445" r="45" fill="#64748b" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="321.5" y="391" width="25" height="17.5" fill="#ece9e0" stroke="#334155" stroke-width="1.2"/>
+  <rect x="321.5" y="481.5" width="25" height="17.5" fill="#ece9e0" stroke="#334155" stroke-width="1.2"/>
+  <circle cx="334" cy="445" r="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="404" y="422" fill="#92400e" font-size="11" font-weight="bold">0.215 m swept dia</text>
+  <text x="404" y="438" fill="#374151" font-size="10">0.18 m 12-sided steel drum</text>
+  <text x="404" y="454" fill="#374151" font-size="10">2 pale strakes (+17.5 mm)</text>
+  <text x="404" y="470" fill="#374151" font-size="10">Non-solid (rotates live)</text>
+
+  <!-- Right panel: Live Overhead Context on quarry_bench (y = 6.03 m vs 1.75 m human) -->
+  <rect x="654" y="88" width="512" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="670" y="112" fill="#23292f" font-size="14" font-weight="bold">B. QUARRY_BENCH MOUNTED CLEARANCE (y = 6.03 m)</text>
+  <text x="670" y="130" fill="#5b636b" font-size="11">Mounted beneath elevated conveyor; +4.17 m clear over 1.75 m human</text>
+
+  <!-- Ground at y=535; scale 52 px/m -> y=6.03 = 535 - 313.6 = 221.4 -->
+  <line x1="680" y1="535" x2="1140" y2="535" stroke="#23292f" stroke-width="2.5"/>
+  <text x="910" y="555" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">QUARRY BENCH YARD GRADE (y = 0.00 m)</text>
+
+  <!-- Overhead conveyor truss & belt at y=6.2..7.0 (171..213) -->
+  <rect x="720" y="176" width="380" height="36" fill="#475569" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="910" y="199" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">QUARRY CONVEYOR BELT &amp; STRINGERS</text>
+
+  <!-- Suspended belt_roller at y=6.03 (221.4) -->
+  <circle cx="910" cy="221.4" r="7" fill="#ece9e0" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="910" y1="228.4" x2="1030" y2="255" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="1036" y="253" fill="#1d4ed8" font-size="11" font-weight="bold">belt_roller</text>
+  <text x="1036" y="267" fill="#1d4ed8" font-size="10">y = 6.03 m</text>
+
+  <!-- Vertical clearance dimension from head (y=1.75 -> 444) to roller bottom (y=5.92 -> 227) -->
+  <line x1="810" y1="227" x2="810" y2="444" stroke="#15803d" stroke-width="2"/>
+  <line x1="804" y1="227" x2="816" y2="227" stroke="#15803d" stroke-width="2"/>
+  <line x1="804" y1="444" x2="816" y2="444" stroke="#15803d" stroke-width="2"/>
+  <text x="798" y="340" text-anchor="end" fill="#15803d" font-size="12" font-weight="bold">+4.17 m clear</text>
+  <text x="798" y="356" text-anchor="end" fill="#15803d" font-size="10">overhead headroom</text>
+
+  <!-- Human scale figure at x=910, 1.75 m = 91 px -> crown 444, eye 1.65 m = 449 -->
+  <circle cx="910" cy="451" r="7.5" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="910" y1="458.5" x2="910" y2="502" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="910" y1="502" x2="902" y2="535" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="910" y1="502" x2="918" y2="535" stroke="#b45309" stroke-width="2.2"/>
+  <!-- Sightline up to spinning roller -->
+  <line x1="910" y1="449" x2="910" y2="232" stroke="#b45309" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <text x="932" y="485" fill="#92400e" font-size="11" font-weight="bold">1.75 m human</text>
+  <text x="932" y="500" fill="#92400e" font-size="10">Spinning strakes visible</text>
+  <text x="932" y="514" fill="#92400e" font-size="10">from yard (0 obstruction)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN ROTATING QUARRY CONVEYOR IDLER (12 LIVE INSTANCES)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• 140-tri steel drum centered cleanly on its rotational x-axle with twin pale strakes so QuarryDrive's spin reads clearly from yard level.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Mounted at y = 6.03 m (+4.17 m clear overhead); visual-only mesh avoids unnecessary physics collision on a high spinning component.</text>
+</svg>
