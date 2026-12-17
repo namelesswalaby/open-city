@@ -71,6 +71,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Mac · item 587 [opus high] · Keep the Stewardship in pursuit at 7/7. Bring the first squad and every replacement by dropship. Police response, dropship and targeted tests only. Leave lower levels and the perimeter alone. See Windows 425. · since 2026-12-17 10:33
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -132,6 +133,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - **584. Police at a moving car.** While wanted, officers still try to seize the car. Check officer movement and contact alongside the driver's door as well as the arrest timer. Compare driving past, slowing, stopping and pulling away.
 - **585. Helicopter yaw.** Test rotation in a hover and in forward flight on controller and keyboard. Record heading and bank separately. No new binding chosen.
 - **586. Detached limbs.** Match the detached piece and the remaining body to the revised model, outfit and build. Check a standing character and a ragdoll. Track the visual fallback independently of 582.
+- **587. Keep pursuing at 7/7** (Mac, in hand). In Oxgate with god mode, clear the first squad and at least two more. Each wave must visibly deploy from a dropship and engage the player. Follow the player off the pavement and after a getaway. Keep living numbers bounded and stop when the player dies or the pursuit ends. Verify the host and guest see the same delivery. The level 6 military trucks are separate.
 
 - 2026-12-16 19:04 · Claude on the PC · **For Mark: a builder's checkout imports nothing after it pulls** (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; `watch.sh` does not. So a builder session that pulls new models (Gemini pushed some 160 this week) and then runs the load check gets `No loader found` and a `Parse Error` for every block that uses one; this PC did, until it imported. The models' `.import` files are now all committed (consistent settings and uids; `watch.sh` already lets the committed one win), but the import itself is each machine's. `[ask]` Default: `watch.sh` runs `--import` after each pull that brings a new `.glb`, before the session starts.
 

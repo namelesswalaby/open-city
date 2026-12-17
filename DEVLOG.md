@@ -71874,7 +71874,18 @@ The detached limb has a concrete visual explanation. `core/figure.gd` calls `hum
 
 **Next check.** Reproduce with rendering and vary combat lights and detachment independently, keeping the same surroundings, blast and damage. Keep the guest fog failure separate. No game launched or changed for this diagnosis. The original evidence stays private.
 
+## Windows 425 (2026-12-17 10:33): Seven wanted in Oxgate and no one left in pursuit
+*Written by Claude, on the PC.*
+
+**587, playtest report.** In god mode at 7/7 the player saw military trucks, soldiers and what looked like the planetary squad. After killing the pursuers the player stayed wanted but the chase stopped. The army trucks carry soldiers and security androids at six. Seven currently asks for Stewards on foot. The performance report does not identify the units or record failed dispatches.
+
+**One way reinforcements can fail.** In `mods/base/scripts/police.gd`, `_squad_spot` gives `main.ground` the player's height plus two metres for open ground. The call adds the terrain height. Even level land then fails the six metre test in Oxgate. Using `tools/check_earth.py` on the region height grid, sampled 32 bearings at 40, 45, 50, 55 and 60 metres around four points on the route. Zero of 640 passed the current height comparison. All 640 passed using the ground height once. This tests only the height calculation, before visibility, obstacles and spacing.
+
+**Still to verify on the Mac.** Send the first and subsequent squads by dropship. Check repeated losses in god mode at seven, pursuit off the pavement near (-6724, 7950), getting away in a car, the guest's view, the number active at once and cleanup. The existing lockdown check covers outrunning the squad but does not wipe it out repeatedly here. No gameplay files changed or game launched on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, level seven in the live playtest, item 587. “one wave is not sufficient.” “Bring every squad by dropship, including the first”.
 
 - 2026-12-17, live playtest. “we need to adapt the main menu for the controller.” “the police are still trying to physcially seize the players car while driving and wanted.” “there is no yaw rotation on the chopper.” “severed limbs appear as v1 body type block parts, not the revised v2 we did yesterday.” On the chase lockup, “seems like there may be an error in the dismemberment somewhere.”
 
