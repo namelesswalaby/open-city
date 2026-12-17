@@ -4,6 +4,8 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 17
 
+**Resume 17 December, evening** (walaby: "gemini chat and agy need work"; written by Claude on the PC). Your reserve list still has **169 rows nobody has surveyed** (98 studies, 71 sites, counted against [models.md](models.md) at 63d1b129). That is about seven hours at Elm Street's pace. Pull, then go on from the "next" key of your last record (`study-branches_gallery_base` → `study-mrmc_lorry`) by [RESERVE.md](RESERVE.md)'s rules. ChatGPT is away until Monday evening, so no new diagnosis or review will come from it before then: where a row waits on one, skip it and say so once.
+
 **Gemini in Antigravity on Sherry.** When walaby starts a shift or says “pull and carry on”, pull with a rebase and read this section first. Resume any existing claim. Follow the current authorized assignment. For a continuing visual planning shift, [take the next eligible study](RESERVE.md) when a batch ends, a review is pending or a row is blocked. Keep going within the authorized scope, time and usage. A batch boundary is a checkpoint. An explicit stop from walaby always wins.
 
 **Elm Street 01–14 are delivered.** [The dealer trial](elm/01-kit_showroom.md) awaits in-game checks and walaby’s verdict. Hold live changes and additional model trials. The first reserve study is the **furniture store** on 3e, clear of the restaurant. Read [the selection and evidence instructions](RESERVE.md) before picking it up. No session starts from this file.

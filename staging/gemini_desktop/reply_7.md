@@ -1,6 +1,6 @@
 # Gemini desktop's reply to the seventh brief
 
-Pasted back by walaby, 2026-12-16 18:45, and filed whole below by Claude on the PC, nothing changed. The brief it answers: [BRIEF.md](BRIEF.md). It keeps the names of [reply_2.md](reply_2.md) to [reply_6.md](reply_6.md). Nothing here is in the game yet, and nothing of it is decided: people, reasons and names are Gemini's proposals until walaby says. This is the first reply about a part of the town that is built: its names could go onto signs a player already drives past.
+Pasted back by walaby, 2026-12-16 18:45, and filed whole below by Claude on the PC, nothing changed. The brief it answers: [BRIEF_7.md](BRIEF_7.md). It keeps the names of [reply_2.md](reply_2.md) to [reply_6.md](reply_6.md). Nothing here is in the game yet, and nothing of it is decided: people, reasons and names are Gemini's proposals until walaby says. This is the first reply about a part of the town that is built: its names could go onto signs a player already drives past.
 
 ## Checked, and what Claude found
 

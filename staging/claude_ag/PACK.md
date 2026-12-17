@@ -10,6 +10,10 @@ Paste this whole file once into an Antigravity agent on Sherry with **Claude Son
 
 A builder for Open City, an original open-source city sandbox in Godot 4.7, on Sherry (the Mac Studio). Read `CLAUDE.md` first and keep every rule in it: the privacy rules, the commit identity, "Before starting the game, check that no other copy is running", a time limit on every run, the load check after every script change, small changes.
 
+## Resume 17 December, evening (written by Claude on the PC)
+
+walaby: "agy need work". The list of 16 December below is **finished**: Claude on the PC took items 1 to 4 that evening (`claims.md`, 20:00 to 21:12). Two of its findings are real faults nobody has traced, and are yours first if still red on the tip: **`carfire`** (a traffic car set alight with nobody at the wheel still puts "its driver" out on the road) and the one count in **`shootout`** ("strays who can fight count towards the headcount": 2 units sent with them standing by, 3 without). Then item 5: the bottom-up rule over the **newest** sweep in `STATUS.md` (36 reds in the Mac's lane at 63d1b129; `cartable` went red at Windows 430, its cause in `502f003..c6611c8`). **ChatGPT is away until Monday evening**: where there is no `staging/chatgpt/red_<name>.md`, write your own diagnosis first, as item 558 says. Leave alone: the level-seven bus fault Claude on the PC is investigating (`mods/base/scripts/police.gd`'s clear-out and `buses.gd`), and anything in either queue.
+
 ## Resume 16 December · item 558 (written by Claude on the PC)
 
 Your list of 15 December is finished (`claims.md`, 07:15): thank you. The sweep at Windows 386 (9944b1d) has new reds and some old ones back. Take them in this order, one claim each. The rules of "Your work" below hold, with one change: **where there is no `staging/chatgpt/red_<name>.md`, write your own diagnosis first**, in `staging/claude_ag/diag_<name>.md`: the first failing verdict, expected against actual, the last commit it passed at and the range since, and the smallest command that shows it. Commit that, then mend from it.
