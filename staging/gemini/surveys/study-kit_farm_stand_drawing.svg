@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="1092" height="592" fill="none" stroke="#2c2a26" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <rect x="14" y="14" width="1092" height="50" fill="#2c2a26"/>
+  <text x="30" y="36" fill="#f7f5ef" font-size="15" font-weight="700">STUDY-KIT_FARM_STAND — ROAD SILHOUETTE, PLAN &amp; GROUND CONTACT (KEEP)</text>
+  <text x="30" y="54" fill="#d8d2c5" font-size="11">Site: cell (-61, 85) · base:oxgate_edge_s4 · FarmStand (22, 0, -38, rot 180°) · Source: art/kit_farm_stand.py (4e976568) · 1 live instance</text>
+
+  <!-- LEFT PANEL: PLAN & ROAD-EDGE PLACEMENT -->
+  <rect x="28" y="80" width="560" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="42" y="102" fill="#2c2a26" font-size="13" font-weight="700">A. COUNTER PLAN &amp; ROAD-EDGE FOOTPRINT</text>
+  <text x="42" y="118" fill="#635d52" font-size="10">Scale 1 m = 110 px · Origin (0,0) = counter centre · Local +Z (road side) down (faces North on s4)</text>
+
+  <!-- Origin at (308, 300), scale 110 px/m -->
+  <!-- Tin roof overhang dashed: x=-1.56..+1.56 (136.4..479.6), z=-0.78..+0.78 (214.2..385.8) -->
+  <rect x="136.4" y="214.2" width="343.2" height="171.6" fill="#7a8085" fill-opacity="0.14" stroke="#5e6469" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="474" y="208" fill="#5e6469" font-size="9" text-anchor="end">Sloped tin roof overhang 3.12 × 1.56 m</text>
+
+  <!-- Plank counter top (solid collider box): 2.72 x 0.98 m (158.4..457.6, 246.1..353.9) -->
+  <rect x="158.4" y="246.1" width="299.2" height="107.8" fill="#a88764" stroke="#5c422c" stroke-width="2.2"/>
+  <!-- 4 corner posts at x=±1.22 (173.8 & 442.2), z=±0.39 (257.1 & 342.9) -->
+  <rect x="168.8" y="252.1" width="10" height="10" fill="#3a2819"/>
+  <rect x="437.2" y="252.1" width="10" height="10" fill="#3a2819"/>
+  <rect x="168.8" y="337.9" width="10" height="10" fill="#3a2819"/>
+  <rect x="437.2" y="337.9" width="10" height="10" fill="#3a2819"/>
+
+  <!-- West corn crate: x=-0.84 (215.6), z=+0.04 (304.4), 0.64x0.50 -->
+  <rect x="180.4" y="276.9" width="70.4" height="55.0" fill="#c79f6d" stroke="#5c422c" stroke-width="1.2"/>
+  <rect x="190" y="288" width="12" height="30" fill="#e0b83a"/>
+  <rect x="208" y="294" width="12" height="26" fill="#e0b83a"/>
+  <rect x="226" y="288" width="12" height="28" fill="#e0b83a"/>
+  <text x="215.6" y="271" fill="#4a311e" font-size="9" font-weight="700" text-anchor="middle">Sweet corn</text>
+
+  <!-- Middle squash crate: x=-0.08 (299.2), z=+0.04 (304.4), 0.64x0.50 -->
+  <rect x="264.0" y="276.9" width="70.4" height="55.0" fill="#c79f6d" stroke="#5c422c" stroke-width="1.2"/>
+  <rect x="274" y="286" width="22" height="22" fill="#cf6c2a"/>
+  <rect x="303" y="300" width="24" height="20" fill="#395932"/>
+  <text x="299.2" y="271" fill="#4a311e" font-size="9" font-weight="700" text-anchor="middle">Squash crate</text>
+
+  <!-- Honour cash box + 2030 card reader + solar at x=+0.90 (407.0), z=+0.08 (308.8) -->
+  <rect x="390.5" y="295.6" width="33.0" height="26.4" fill="#2d4c39" stroke="#182b20" stroke-width="1.3"/>
+  <rect x="399.8" y="322.0" width="14.3" height="6.6" fill="#d9dde0" stroke="#1d2024" stroke-width="1"/>
+  <rect x="402.0" y="328.0" width="9.9" height="3.5" fill="#36c9c2"/>
+  <text x="407.0" y="288" fill="#184d38" font-size="9" font-weight="700" text-anchor="middle">Honour box +</text>
+  <text x="407.0" y="346" fill="#184d38" font-size="8.5" text-anchor="middle">2030 tap + solar</text>
+
+  <!-- Ground-level squash crate at front-west foot: x=-0.88 (211.2), z=+0.72 (379.2), 0.60x0.44 -->
+  <rect x="178.2" y="355.0" width="66.0" height="48.4" fill="#b89062" stroke="#5c422c" stroke-width="1.4"/>
+  <rect x="186" y="368" width="24" height="22" fill="#cf6c2a"/>
+  <rect x="215" y="368" width="22" height="22" fill="#395932"/>
+  <text x="211.2" y="418" fill="#4a311e" font-size="9" font-weight="700" text-anchor="middle">Ground crate (0 collider)</text>
+
+  <!-- Customer standing zone & path along road edge -->
+  <rect x="108" y="428" width="400" height="82" fill="#eef5f1" stroke="#1f6f50" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="308" y="458" fill="#184d38" font-size="10" font-weight="700" text-anchor="middle">OPEN ROADSIDE CUSTOMER APPROACH (+Z)</text>
+  <text x="308" y="474" fill="#4a453b" font-size="9" text-anchor="middle">6.25 m east of gravel Drive (x = 14.0) · 12 m east of Mailboxes</text>
+  <text x="308" y="490" fill="#635d52" font-size="8.5" text-anchor="middle">Clear front access to counter &amp; card reader (ground crate tucks under west roof eave)</text>
+
+  <!-- Dimensions -->
+  <line x1="158.4" y1="184" x2="457.6" y2="184" stroke="#2c2a26" stroke-width="1"/>
+  <text x="308" y="178" fill="#2c2a26" font-size="9.5" text-anchor="middle">Counter 2.72 m (collider box only) · Roof 3.12 m</text>
+
+  <rect x="34" y="562" width="548" height="22" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="44" y="577" fill="#184d38" font-size="9.8" font-weight="700">Operating point: 0.91 m counter &amp; 1.02 m tap reader · 1.87 m clear under sign · 360 tris</text>
+
+  <!-- RIGHT PANEL: SIDE SECTION (+Z right = road side) -->
+  <rect x="602" y="80" width="490" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="616" y="102" fill="#2c2a26" font-size="13" font-weight="700">B. SIDE PROFILE, HUMAN SCALE &amp; GROUND CONTACT</text>
+  <text x="616" y="118" fill="#635d52" font-size="10">Scale 1 m = 115 px · Grade y = 0.00 m · Human 1.75 m (eye 1.65 m)</text>
+
+  <!-- Grade at y_svg = 485, z = 0 at x_svg = 790, scale = 115 px/m -->
+  <rect x="610" y="485" width="474" height="44" fill="#e8e2d5"/>
+  <line x1="610" y1="485" x2="1084" y2="485" stroke="#3b5e35" stroke-width="2"/>
+  <text x="1076" y="479" fill="#3b5e35" font-size="9" font-weight="700" text-anchor="end">GRADE y = 0.00 m</text>
+
+  <!-- Counter box: z=-0.43..+0.43 (740.6..839.4), y=0..0.85 (485..387.3) + top 0.85..0.91 (387.3..380.4) -->
+  <rect x="740.6" y="387.3" width="98.9" height="97.7" fill="#8c6947" stroke="#5c422c" stroke-width="1.5"/>
+  <rect x="733.6" y="380.4" width="112.7" height="6.9" fill="#5c422c"/>
+
+  <!-- Rear post (z=-0.39 -> 745.2, y=0..2.02 -> 485..252.7) & Front post (z=+0.39 -> 834.8, y=0..2.38 -> 485..211.3) -->
+  <rect x="740.0" y="252.7" width="10.4" height="232.3" fill="#5c422c" stroke="#2e2014" stroke-width="1"/>
+  <rect x="829.6" y="211.3" width="10.4" height="273.7" fill="#5c422c" stroke="#2e2014" stroke-width="1"/>
+
+  <!-- Sloped corrugated-tin roof: z=-0.78 (700.3, y=1.96 -> 259.6) to z=+0.78 (879.7, y=2.48 -> 199.8) -->
+  <polygon points="700.3,259.6 879.7,199.8 879.7,194.0 700.3,253.8" fill="#7a8085" stroke="#3a3f42" stroke-width="1.5"/>
+  <text x="790" y="185" fill="#3a3f42" font-size="9.5" font-weight="700" text-anchor="middle">Corrugated tin roof (+2.53 m peak)</text>
+
+  <!-- Price sign_panel board at z=+0.455..+0.515 (842..849), y=1.87..2.29 (270..221.7) -->
+  <rect x="841.5" y="221.7" width="7.5" height="48.3" fill="#f2eee0" stroke="#5c422c" stroke-width="1.4"/>
+  <text x="856" y="242" fill="#2c2a26" font-size="9" font-weight="700">sign_panel</text>
+  <text x="856" y="254" fill="#635d52" font-size="8.5">y = 1.87..2.29 m</text>
+
+  <!-- Cash box + card reader + tilted solar panel on counter (y=0.91 -> 380.4) -->
+  <rect x="785" y="355.1" width="27.6" height="25.3" fill="#2d4c39" stroke="#182b20" stroke-width="1.1"/>
+  <rect x="812.6" y="360" width="7" height="17" fill="#d9dde0" stroke="#1d2024" stroke-width="0.9"/>
+  <line x1="798" y1="355.1" x2="798" y2="339" stroke="#1d2024" stroke-width="3"/>
+  <line x1="788" y1="334" x2="808" y2="345" stroke="#1d2d45" stroke-width="4.5"/>
+  <text x="724" y="346" fill="#184d38" font-size="8.5" font-weight="700" text-anchor="end">Solar + tap</text>
+
+  <!-- Ground-level squash crate at front-west foot (z=+0.50..+0.94 -> 847.5..898.1, y=0..0.24 -> 485..457.4) -->
+  <rect x="847.5" y="457.4" width="50.6" height="27.6" fill="#a68054" stroke="#5c422c" stroke-width="1.2"/>
+  <rect x="858" y="440" width="22" height="17.4" fill="#cf6c2a"/>
+
+  <!-- Human figure standing at counter (z=+1.35 -> 945, h=1.75 m = 201 px -> head 284, eye 1.65 -> 295) -->
+  <circle cx="945" cy="296" r="12" fill="#1f6f50"/>
+  <line x1="945" y1="308" x2="945" y2="404" stroke="#1f6f50" stroke-width="4"/>
+  <line x1="945" y1="404" x2="932" y2="485" stroke="#1f6f50" stroke-width="3.5"/>
+  <line x1="945" y1="404" x2="958" y2="485" stroke="#1f6f50" stroke-width="3.5"/>
+  <line x1="945" y1="336" x2="875" y2="365" stroke="#1f6f50" stroke-width="3"/>
+  <text x="972" y="302" fill="#1f6f50" font-size="9.5" font-weight="700">1.75 m</text>
+  <text x="972" y="314" fill="#635d52" font-size="8.5">eye 1.65 m</text>
+  <text x="972" y="366" fill="#184d38" font-size="8.5">Counter 0.91 m</text>
+
+  <!-- Ground contact marker -->
+  <circle cx="834.8" cy="485" r="5" fill="#1f6f50"/>
+  <line x1="834.8" y1="485" x2="834.8" y2="515" stroke="#1f6f50" stroke-width="1.4"/>
+  <text x="834.8" y="527" fill="#184d38" font-size="8.5" font-weight="700" text-anchor="middle">Ground contact: 4 posts + counter + crate flush at y = 0.00 m</text>
+
+  <!-- Ground contact & verdict box -->
+  <rect x="616" y="542" width="462" height="40" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="626" y="558" fill="#184d38" font-size="9.5" font-weight="700">GROUND CONTACT &amp; VERDICT: KEEP</text>
+  <text x="626" y="573" fill="#2c2a26" font-size="9">4 posts, plank counter &amp; ground crate sit flush at y=0; clean road silhouette.</text>
+</svg>
