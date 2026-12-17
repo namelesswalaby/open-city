@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 07 · KIT_BRANCH_BANK (oxgate_strip_4e · Cell -64,79 · OutBank · Reuse: 6 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">20.00 × 18.00 × 6.10 m Limestone Portico · Bronze Frame Return Against Limestone &amp; 3.08 m (3.05 doc) Drive-Up Brow · 2.20 × 2.45 m Entry &amp; Clear ATM Approach</text>
+
+  <!-- PANEL A: MEASURED FRONT ELEVATION (+Z facing West toward Elm St; scale 1m = 36px; x=-10..+10 => -360..+360) -->
+  <rect x="20" y="84" width="760" height="310" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. FRONT ELEVATION (+Z) — 2.20 × 2.45 m BRONZE ENTRY &amp; ATM APPROACH</text>
+  <g transform="translate(400, 365)">
+    <line x1="-380" y1="0" x2="380" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Brick shell behind portico (-360..+360, h=6.10m => -220) -->
+    <rect x="-360" y="-220" width="720" height="220" fill="#8c4a38" stroke="#2c3136" stroke-width="1.2"/>
+    <!-- Upper Limestone Portico Entablature (y=4.35..6.10 => -157..-220) + Coping -->
+    <rect x="-360" y="-220" width="720" height="63" fill="#dcd5c5" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="-364" y="-226" width="728" height="6" fill="#b4ac9c"/>
+    <!-- Blank Sign Panel (13.60 x 1.05 m => 490 x 38 px) -->
+    <rect x="-245" y="-207" width="490" height="38" fill="#f2ede2" stroke="#b4ac9c" stroke-width="1.2"/>
+    <text x="0" y="-184" fill="#495057" font-size="11" font-weight="bold" text-anchor="middle">Blank sign_panel (13.60 × 1.05 m)</text>
+
+    <!-- Lobby Glazing Left & Right (x=-5.2, +5.2, w=6.2m=223px, y=0.42..3.85 => -15..-139) -->
+    <rect x="-299" y="-139" width="223" height="124" fill="#74c0fc" fill-opacity="0.35" stroke="#3a3228" stroke-width="2.5"/>
+    <rect x="76" y="-139" width="223" height="124" fill="#74c0fc" fill-opacity="0.35" stroke="#3a3228" stroke-width="2.5"/>
+    <!-- Bronze Mullions -->
+    <line x1="-243" y1="-139" x2="-243" y2="-15" stroke="#3a3228" stroke-width="2.5"/>
+    <line x1="-131" y1="-139" x2="-131" y2="-15" stroke="#3a3228" stroke-width="2.5"/>
+    <line x1="131" y1="-139" x2="131" y2="-15" stroke="#3a3228" stroke-width="2.5"/>
+    <line x1="243" y1="-139" x2="243" y2="-15" stroke="#3a3228" stroke-width="2.5"/>
+
+    <!-- CENTRAL 2.20 x 2.45 m BRONZE DOUBLE OPENING (x=0 => -39.6..+39.6, y=0.08..2.53 => -3..-91) -->
+    <rect x="-39.6" y="-91" width="79.2" height="88" fill="#e5e0d4" stroke="#3a3228" stroke-width="3.5"/>
+    <rect x="-39.6" y="-139" width="79.2" height="44" fill="#74c0fc" fill-opacity="0.35" stroke="#3a3228" stroke-width="2"/>
+    <!-- Teller line & Vault door faintly visible straight through -->
+    <rect x="-36" y="-42" width="72" height="39" fill="#5b3626" fill-opacity="0.5"/>
+    <rect x="-15" y="-65" width="30" height="32" fill="#9aa2a8" stroke="#6c747c" stroke-width="1"/>
+
+    <!-- Walk-up ATM Alcove on West front pier (x=-9.10 => -328, w=0.95m=34px, y=0.78..2.02 => -28..-73) -->
+    <rect x="-344" y="-73" width="32" height="45" fill="#3a3228"/>
+    <rect x="-338" y="-64" width="20" height="15" fill="#74c0fc"/>
+    <text x="-328" y="-80" fill="#1e5684" font-size="9" font-weight="bold" text-anchor="middle">ATM</text>
+
+    <!-- 4 Indiana-Limestone Portico Piers (x=-9.65, -3.40, +3.40, +9.65 => -347, -122, +122, +347; w=0.68m=24.5px) -->
+    <g fill="#dcd5c5" stroke="#b4ac9c" stroke-width="1">
+      <rect x="-360" y="-157" width="24" height="154"/>
+      <rect x="-134" y="-157" width="24" height="154"/>
+      <rect x="110" y="-157" width="24" height="154"/>
+      <rect x="336" y="-157" width="24" height="154"/>
+    </g>
+    <!-- 1.75 m Standing Customer at ATM & Entry -->
+    <g transform="translate(0, -3)">
+      <rect x="-4.5" y="-24" width="3.5" height="24" fill="#1d3557"/><rect x="1" y="-24" width="3.5" height="24" fill="#1d3557"/>
+      <rect x="-7" y="-48" width="14" height="24" fill="#1d3557" rx="2"/><circle cx="0" cy="-55" r="5" fill="#d9a679"/>
+    </g>
+    <text x="0" y="18" fill="#1d3557" font-size="10" font-weight="bold" text-anchor="middle">2.20 × 2.45 m Bronze Opening (proposed jamb return) · Clear ATM Approach Inside 1.60 m Portico</text>
+  </g>
+
+  <!-- PANEL B: DETAIL SECTION — BRONZE FRAME RETURN AGAINST LIMESTONE & 3.08 m DRIVE-UP BROW (scale 1m = 46px) -->
+  <rect x="796" y="84" width="344" height="310" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="812" y="106" fill="#1f252b" font-size="13" font-weight="bold">B. DETAIL: BRONZE RETURN &amp; 3.08 BROW</text>
+  <g transform="translate(955, 360)">
+    <line x1="-145" y1="0" x2="150" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Brick wall (T=0.34m => 16px) -->
+    <rect x="-8" y="-235" width="16" height="232" fill="#8c4a38" stroke="#2c3136" stroke-width="1"/>
+    <!-- Upper Limestone Cornice (y=4.35..6.10) -->
+    <rect x="-12" y="-235" width="24" height="45" fill="#dcd5c5" stroke="#2c3136" stroke-width="1"/>
+    <!-- West Drive-Up Brow (y=3.08 => -142, proj 0.72m => 33px, bottom 2.98 m => -137) -->
+    <rect x="-41" y="-146" width="33" height="9" fill="#dcd5c5" stroke="#2c3136" stroke-width="1.2"/>
+    <text x="-46" y="-140" fill="#1e5684" font-size="9.5" font-weight="bold" text-anchor="end">3.08 m Brow</text>
+    <text x="-46" y="-128" fill="#495057" font-size="8.5" text-anchor="end">(3.05 doc; 2.98 clear)</text>
+
+    <!-- Bronze Frame Return Detail (0.34m wall depth wrapping glass at mid-wall) -->
+    <rect x="-10" y="-114" width="20" height="62" fill="#3a3228"/>
+    <rect x="-2" y="-110" width="4" height="54" fill="#74c0fc"/>
+    <text x="16" y="-92" fill="#3a3228" font-size="9.5" font-weight="bold">Bronze frame return</text>
+    <text x="16" y="-79" fill="#495057" font-size="8.5">(full 0.34 m jamb wrap</text>
+    <text x="16" y="-67" fill="#495057" font-size="8.5">engaging mid-wall glass)</text>
+    <!-- Stainless Deal Drawer (y=1.10 => -51, proj 0.36m => 17px) -->
+    <rect x="-25" y="-54" width="17" height="7" fill="#9aa2a8" stroke="#2c3136" stroke-width="1"/>
+    <text x="-30" y="-48" fill="#495057" font-size="8.5" text-anchor="end">Deal drawer 1.10 m</text>
+    <!-- Borg 220 clearance line under brow (H=1.90 m => -87) -->
+    <line x1="-130" y1="-87" x2="-12" y2="-87" stroke="#2b8a3e" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <text x="-130" y="-93" fill="#2b8a3e" font-size="9" font-weight="bold">Borg 1.90 m (+1.08 m spare)</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES & HUMAN CONTACT -->
+  <rect x="20" y="408" width="1120" height="292" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="434" fill="#1f252b" font-size="14" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH — ROW 07 (`kit_branch_bank`)</text>
+  <text x="38" y="462" fill="#2c3136" font-size="11.5">• Site &amp; Reuse: -64,79 · oxgate_strip_4e · OutBank (local +Z faces West to Elm St). Reuse: 6 live instances (`1e`, `4e`, `5w`, `6e`, `8e`, `oxgate_mainnorth_b1`).</text>
+  <text x="38" y="484" fill="#2c3136" font-size="11.5">• Portico, Brow &amp; ATM Approach: The 1.60 m recessed limestone portico leaves 1.00 m clear walk directly in front of the West-pier walk-up ATM (`x=-9.10`,</text>
+  <text x="48" y="500" fill="#495057" font-size="11">height `0.78..2.02 m`, screen centered at `1.55 m` eye level for a 1.75 m person). West drive-up limestone brow (`y=3.08 m` center / `2.98 m` clear underside)</text>
+  <text x="48" y="516" fill="#495057" font-size="11">clears Borg 220 (`1.90 m`) by `1.08 m`. Lobby check stand (`z=+3.20`), 4-station mahogany/marble teller line, and rear vault door read crisply through the glass.</text>
+  <text x="38" y="544" fill="#1e5684" font-size="11.5" font-weight="bold">• Human Contact Finding (1.75 m / 1.65 m eye): The 2.20 × 2.45 m central doorway currently has bare brick jambs with no vertical bronze frame return</text>
+  <text x="48" y="560" fill="#2c3136" font-size="11">or door pull/push hardware (only the flanking lobby windows carry bronze sills/mullions), and the walk-up ATM box lacks a keypad/card-slot ledge.</text>
+  <text x="38" y="588" fill="#2b8a3e" font-size="12" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces): Wrap the 2.20 × 2.45 m doorway and West drive-up opening in full-depth `bronze` jamb</text>
+  <text x="48" y="606" fill="#2c3136" font-size="11">returns (`0.34 m` wall depth meeting the limestone/brick edge cleanly), add `brass` pull handles on the swung-in bronze door leaves + a flush stainless</text>
+  <text x="48" y="622" fill="#2c3136" font-size="11">`vault_steel` keypad shelf on the front walk-up ATM at `y = 1.12 m` hand height.</text>
+</svg>
