@@ -1,8 +1,8 @@
-Written 2026-12-16 19:59 by `tools/manage.py` from `origin/main` (4616339), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 20:01 by `tools/manage.py` from `origin/main` (153295d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 19:59
+ROUNDS: 1 at 2026-12-16 20:01
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
@@ -74,8 +74,8 @@ ROUNDS: 1 at 2026-12-16 19:59
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
 - **Studio** · Bea · item 573 · since 19:28 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6668 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10173 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6670 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10175 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -99,7 +99,7 @@ ROUNDS: 1 at 2026-12-16 19:59
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-16 19:04 (54 min): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
+- waits on Claudia since 2026-12-16 19:04 (56 min): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
@@ -122,10 +122,11 @@ ROUNDS: 1 at 2026-12-16 19:59
 ## In hand
 
 - Studio · item 573 · since 19:28
-- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01
+- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (1 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 20:00 · Windows 409 (2026-12-16 20:00): contributing and mod_docs green: 24 new tools named, and o · the PC (builder, nothing to test)
 - 19:58 · Windows 407 (2026-12-16 19:58): oxgate green: O2 counts the old village's blocks by name,  · the PC (builder, the sweep covers it)
 - 19:54 · Windows 407 (2026-12-16 19:51): four builds for the navy suit and joined necks on the stre · the PC (builder)
 - 19:48 · Windows 406 (2026-12-16 19:48): landsolid: the quarry's turning parts are not floors, as t · the PC (builder, the sweep covers it)
@@ -180,14 +181,14 @@ ROUNDS: 1 at 2026-12-16 19:59
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 13.64, "source": "measured from 35 readings", "spent": 21.0, "start_week": 29.06, "usd_today": 7.87, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:58)
+## Process (today since 00:00, measured to the newest commit, 20:00)
 
-- **Mac**: 998 min idle with an item it may take in the queue, of 1199 min watched (longest 962 min, from 00:00); 1033 min idle in all
+- **Mac**: 1000 min idle with an item it may take in the queue, of 1201 min watched (longest 962 min, from 00:00); 1035 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1218 min unclaimed, **1182 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1218 min unclaimed, **996 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1220 min unclaimed, **1184 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1220 min unclaimed, **998 min of them next for a free slot**
 - PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, taken 19:21, 173 min unclaimed, **134 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
@@ -202,7 +203,7 @@ Sessions that ended without a landed entry (6 of 6 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $7.87 over 5 landed Iteration entries: $1.57 each, of which builders and architects $1.57 each
-- The PC: $0.00 over 24 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 25 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
