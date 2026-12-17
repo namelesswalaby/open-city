@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-TREE_OAK — BROADLEAF SILHOUETTE &amp; PATH-EDGE SECTION (art/street.py · 65564b29)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 75,-60 · base:damhead_promenade · oak0 (9 block + city-wide procedural) · 94 tris, 8.0 m oak · Verdict: keep</text>
+
+  <!-- Left panel: Full 8.4 m Broadleaf Elevation (1:35 -> 1 m = 44 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. FULL BROADLEAF SILHOUETTE (8.0 m above grade · 1:35)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Squashed 6-sided main crown + offset 5-sided side clump, 94 tris</text>
+
+  <!-- Ground at y=530; trunk base center x=304; scale 44 px/m -> y=8.0 = 178, y=-0.4 = 547.6 -->
+  <line x1="65" y1="530" x2="545" y2="530" stroke="#23292f" stroke-width="2.5"/>
+  <rect x="268" y="530" width="72" height="22" fill="#d6d3cb" fill-opacity="0.6"/>
+
+  <!-- Flared 5-sided trunk with lean: y=-0.4 (547.6, R=0.42 -> 18.5px), y=0.5 (508, R=0.27 -> 11.9px), y=3.4 (380.4, R=0.19 -> 8.4px) -->
+  <polygon points="285.5,547.6 322.5,547.6 316,508 317,380.4 300,380.4 292,508" fill="#5b4632" stroke="#23292f" stroke-width="1.5"/>
+
+  <!-- Side clump at x=-1.5 (304-66=238), y=2.9..5.5 (288..402.4), R=1.45 (63.8 px) -->
+  <polygon points="238,288 183,328 174,376 238,402.4 295,376 290,328" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.3"/>
+  <polygon points="174,376 295,376 238,402.4" fill="#35592f" stroke="#1f3b1e" stroke-width="1"/>
+
+  <!-- Main crown at x=+0.1 (308), y=2.5..8.0 (178..420), max R=2.75 (121 px) -->
+  <polygon points="308,178 253,204.4 207,257.2 187,332 220,393.6 308,420 396,393.6 429,332 409,257.2 363,204.4" fill="#4a7a40" stroke="#1f3b1e" stroke-width="1.5"/>
+  <!-- Shaded underside facets -->
+  <polygon points="187,332 429,332 396,393.6 308,420 220,393.6" fill="#35592f" fill-opacity="0.88" stroke="#1f3b1e" stroke-width="1.2"/>
+
+  <!-- Human scale figure at x=450 (1.75 m = 77 px -> crown 453) -->
+  <circle cx="450" cy="460" r="6.5" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="450" y1="466.5" x2="450" y2="503" stroke="#b45309" stroke-width="2.4"/>
+  <line x1="450" y1="503" x2="443" y2="530" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="450" y1="503" x2="457" y2="530" stroke="#b45309" stroke-width="2.2"/>
+  <text x="466" y="476" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+
+  <!-- Dimensions -->
+  <line x1="120" y1="178" x2="120" y2="530" stroke="#23292f" stroke-width="1.2"/>
+  <text x="108" y="354" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold" transform="rotate(-90 108 354)">8.00 m height (+0.40 m root)</text>
+  <line x1="174" y1="568" x2="429" y2="568" stroke="#23292f" stroke-width="1.2"/>
+  <text x="301" y="582" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">5.675 m asymmetric canopy span</text>
+
+  <!-- Right panel: Path-Edge Headroom & Flared Root Detail (1:25 -> 1 m = 100 px) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. UNDER-CROWN CLEARANCE &amp; FLARED ROOT DETAIL (1:25)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">Lowest crown tip at y = 2.50 m (+0.75 m over 1.75 m head) · -0.40 m root skirt</text>
+
+  <!-- Sloped bank ground around y=480; scale 100 px/m -> y=2.50 = 230, y=-0.40 = 520 -->
+  <polygon points="620,466 1146,500 1146,568 620,568" fill="#d9e2d0" stroke="none"/>
+  <line x1="620" y1="466" x2="1146" y2="500" stroke="#23292f" stroke-width="2.5"/>
+  <line x1="620" y1="480" x2="1146" y2="480" stroke="#6b7280" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="1040" y="474" fill="#4b5563" font-size="10">Model y = 0.00</text>
+
+  <!-- Flared trunk at x=810: y=-0.4 (520, R=42px), y=0.5 (430, R=27px), y=2.5 (230, R=21px) -->
+  <polygon points="768,520 852,520 837,430 831,230 789,230 783,430" fill="#5b4632" stroke="#23292f" stroke-width="1.6"/>
+  <!-- Lower crown underside sweeping down to y=2.50 (230) -->
+  <polygon points="635,160 985,160 950,200 810,230 670,200" fill="#35592f" stroke="#1f3b1e" stroke-width="1.6"/>
+  <text x="810" y="185" text-anchor="middle" fill="#f0fdf4" font-size="12" font-weight="bold">Shaded oak crown underside (y = 2.50 m low point)</text>
+
+  <!-- Root burial dimension -->
+  <line x1="746" y1="480" x2="746" y2="520" stroke="#15803d" stroke-width="2"/>
+  <line x1="740" y1="480" x2="752" y2="480" stroke="#15803d" stroke-width="2"/>
+  <line x1="740" y1="520" x2="752" y2="520" stroke="#15803d" stroke-width="2"/>
+  <text x="734" y="505" text-anchor="end" fill="#15803d" font-size="11" font-weight="bold">-0.40 m flared root</text>
+  <text x="734" y="520" text-anchor="end" fill="#15803d" font-size="10">(-0.58 m at Damhead)</text>
+
+  <!-- Human figure on path edge at x=1025 (ground ~492), 1.75 m = 175 px -> crown 317, eye 1.65 m = 327 -->
+  <circle cx="1025" cy="328" r="10.5" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="2"/>
+  <line x1="1025" y1="338.5" x2="1025" y2="428" stroke="#b45309" stroke-width="2.8"/>
+  <line x1="1025" y1="362" x2="1005" y2="402" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1025" y1="362" x2="1045" y2="402" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1025" y1="428" x2="1012" y2="492" stroke="#b45309" stroke-width="2.6"/>
+  <line x1="1025" y1="428" x2="1038" y2="492" stroke="#b45309" stroke-width="2.6"/>
+
+  <!-- Headroom clearance arrow from crown (317) to foliage (230) -->
+  <line x1="935" y1="230" x2="935" y2="317" stroke="#15803d" stroke-width="2"/>
+  <line x1="929" y1="230" x2="941" y2="230" stroke="#15803d" stroke-width="2"/>
+  <line x1="929" y1="317" x2="941" y2="317" stroke="#15803d" stroke-width="2"/>
+  <text x="950" y="274" fill="#15803d" font-size="11" font-weight="bold">+0.75 m headroom</text>
+  <text x="950" y="288" fill="#15803d" font-size="10">(2.50 m vs 1.75 m)</text>
+  <text x="1048" y="340" fill="#92400e" font-size="10" font-weight="bold">1.65 m eye</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — ASYMMETRIC 94-TRI BROADLEAF OAK WITH FLARED SLOPE ROOT (CITY-WIDE)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Flared 5-sided trunk buries -0.40 m below origin (-0.58 m on damhead_promenade), preventing floating roots on sloped verges.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Squashed main canopy + offset side bough break lollipop symmetry while clearing path headroom at 2.50 m (+0.75 m over 1.75 m).</text>
+</svg>
