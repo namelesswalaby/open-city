@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-PHARMA_TANK — WORKING ENVELOPE PLAN &amp; LADDER ELEVATION (art/pharma_works.py · bf1c1289)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell -10,-83 · base:wendwater_b3 · Tank1 (20 live) · 7.0 m dia x 14.7 m tank on 8.6 m plinth · Verdict: survey-done</text>
+
+  <!-- Left panel: Tank Farm Working Envelope Plan (1:250 -> 1 m = 18 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. WENDWATER_B3 TANK FARM ENVELOPE PLAN (1:250)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">6 tanks on 17.0 x 21.0 m grid -> 8.40 m E-W &amp; 12.40 m N-S clear maintenance aisles</text>
+
+  <!-- Tank1 (-25,-15), Tank2 (-8,-15), Tank3 (9,-15); Tank4 (-25,6), Tank5 (-8,6), Tank6 (9,6) -->
+  <!-- Map x=-25 -> 160, x=-8 -> 313, x=+9 -> 466 (9 px/m); z=-15 -> 240, z=+6 -> 429 -->
+  <!-- Plinth R=4.3 m -> 38.7 px; Tank R=3.5 m -> 31.5 px -->
+  <g stroke="#23292f" stroke-width="1.4">
+    <!-- Row 1 -->
+    <circle cx="160" cy="240" r="38.7" fill="#d1d5db"/><circle cx="160" cy="240" r="31.5" fill="#9ca3af"/>
+    <circle cx="313" cy="240" r="38.7" fill="#d1d5db"/><circle cx="313" cy="240" r="31.5" fill="#9ca3af"/>
+    <circle cx="466" cy="240" r="38.7" fill="#d1d5db"/><circle cx="466" cy="240" r="31.5" fill="#9ca3af"/>
+    <!-- Row 2 -->
+    <circle cx="160" cy="429" r="38.7" fill="#d1d5db"/><circle cx="160" cy="429" r="31.5" fill="#9ca3af"/>
+    <circle cx="313" cy="429" r="38.7" fill="#d1d5db"/><circle cx="313" cy="429" r="31.5" fill="#9ca3af"/>
+    <circle cx="466" cy="429" r="38.7" fill="#d1d5db"/><circle cx="466" cy="429" r="31.5" fill="#9ca3af"/>
+  </g>
+  <!-- Ladder & floating cage indicators on +z (bottom) of each tank -->
+  <g fill="#eab308" stroke="#713f12" stroke-width="1">
+    <rect x="156" y="273" width="8" height="7"/><rect x="309" y="273" width="8" height="7"/><rect x="462" y="273" width="8" height="7"/>
+    <rect x="156" y="462" width="8" height="7"/><rect x="309" y="462" width="8" height="7"/><rect x="462" y="462" width="8" height="7"/>
+  </g>
+  <text x="160" y="244" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank1</text>
+  <text x="313" y="244" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank2</text>
+  <text x="466" y="244" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank3</text>
+  <text x="160" y="433" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank4</text>
+  <text x="313" y="433" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank5</text>
+  <text x="466" y="433" text-anchor="middle" fill="#111827" font-size="11" font-weight="bold">Tank6</text>
+
+  <!-- Clear maintenance aisle dimensions -->
+  <line x1="198.7" y1="240" x2="274.3" y2="240" stroke="#15803d" stroke-width="2"/>
+  <text x="236.5" y="232" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">8.40 m clear</text>
+  <line x1="313" y1="278.7" x2="313" y2="390.3" stroke="#15803d" stroke-width="2"/>
+  <text x="372" y="338" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">12.40 m N-S aisle</text>
+  <!-- Human walk path -->
+  <line x1="72" y1="334" x2="544" y2="334" stroke="#15803d" stroke-width="2" stroke-dasharray="7,4"/>
+  <text x="180" y="324" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">Maintenance walk (unobstructed)</text>
+  <text x="304" y="530" text-anchor="middle" fill="#374151" font-size="11">Nearest contact: 0.60 m concrete plinth (R = 4.30 m) &amp; +z ladder foot</text>
+  <text x="304" y="548" text-anchor="middle" fill="#374151" font-size="11">Piperack1 stands 14.20 m south of Tank4–Tank6</text>
+
+  <!-- Right panel: Side Elevation showing floating cage sticks & floating top rail (1:50 -> 1 m = 24 px) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. SIDE ELEVATION (+z LADDER PROFILE · 1:50)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">Demonstrating 6 floating ladder-cage sticks &amp; 1 unsupported roof rail</text>
+
+  <!-- Ground at y=535; tank center at x=820; scale 23 px/m -->
+  <!-- Plinth: R=4.3 (98.9 px -> 721..919), y=0..0.60 (521.2..535) -->
+  <line x1="620" y1="535" x2="1145" y2="535" stroke="#23292f" stroke-width="2.5"/>
+  <rect x="721" y="521.2" width="198" height="13.8" fill="#b5b2aa" stroke="#23292f" stroke-width="1.5"/>
+  <!-- Tank cylinder: R=3.5 (80.5 px -> 739.5..900.5), y=0.60..14.00 (213..521.2) -->
+  <rect x="739.5" y="213" width="161" height="308.2" fill="#cbd5e1" stroke="#23292f" stroke-width="1.6"/>
+  <!-- Top cap: R=3.1 (71.3 px -> 748.7..891.3), y=14.0..14.7 (196.9..213) -->
+  <rect x="748.7" y="196.9" width="142.6" height="16.1" fill="#dbe2ea" stroke="#23292f" stroke-width="1.4"/>
+  <!-- 3 Stiffener bands at y=4, 8, 12 (443, 351, 259) -->
+  <rect x="738" y="439.5" width="164" height="3.5" fill="#475569"/>
+  <rect x="738" y="347.5" width="164" height="3.5" fill="#475569"/>
+  <rect x="738" y="255.5" width="164" height="3.5" fill="#475569"/>
+
+  <!-- Ladder on +z (right side): z=3.85 -> 820 + 88.55 = 908.55, y=0..15.6 (176.2..535) -->
+  <rect x="907.5" y="176.2" width="3" height="358.8" fill="#eab308" stroke="#854d0e" stroke-width="0.8"/>
+
+  <!-- DEFECT 1: 6 FLOATING CAGE STICKS at z=4.30 -> 820 + 98.9 = 918.9 (10.35 px = 0.45 m detached right of ladder!) at y=3,5,7,9,11,13 -->
+  <g fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4">
+    <rect x="918" y="464" width="6" height="4"/>
+    <rect x="918" y="418" width="6" height="4"/>
+    <rect x="918" y="372" width="6" height="4"/>
+    <rect x="918" y="326" width="6" height="4"/>
+    <rect x="918" y="280" width="6" height="4"/>
+    <rect x="918" y="234" width="6" height="4"/>
+  </g>
+  <!-- Air-gap red dashed zone between ladder (910.5) and floating sticks (918) -->
+  <rect x="911" y="230" width="16" height="242" fill="#ef4444" fill-opacity="0.18" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+  <!-- DEFECT 2: FLOATING TOP RAIL at z=0 (820), y=15.40 (180.8), 0.70 m ABOVE cap top (196.9) with ZERO posts! -->
+  <rect x="816" y="178" width="8" height="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+  <line x1="820" y1="183" x2="820" y2="196.9" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="2,2"/>
+
+  <!-- Defect callouts -->
+  <line x1="824" y1="180" x2="945" y2="158" stroke="#b91c1c" stroke-width="1.4"/>
+  <rect x="945" y="138" width="208" height="44" rx="4" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="953" y="155" fill="#991b1b" font-size="10" font-weight="bold">DEFECT A: Floating roof bar</text>
+  <text x="953" y="170" fill="#991b1b" font-size="10">0.70 m above cap · 0 posts</text>
+
+  <line x1="927" y1="328" x2="950" y2="328" stroke="#b91c1c" stroke-width="1.4"/>
+  <rect x="950" y="295" width="202" height="64" rx="4" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="958" y="313" fill="#991b1b" font-size="10" font-weight="bold">DEFECT B: 6 floating cage bars</text>
+  <text x="958" y="328" fill="#991b1b" font-size="10">0.45 m in front of ladder (z=4.30)</text>
+  <text x="958" y="343" fill="#991b1b" font-size="10">Zero side hoops or vertical straps</text>
+
+  <!-- Human scale figure at z=+6.0 (958), 1.75 m = 40.25 px -> crown at 494.75 -->
+  <circle cx="980" cy="499" r="4" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.5"/>
+  <line x1="980" y1="503" x2="980" y2="522" stroke="#b45309" stroke-width="2"/>
+  <line x1="980" y1="522" x2="976" y2="535" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="980" y1="522" x2="984" y2="535" stroke="#b45309" stroke-width="1.8"/>
+  <text x="992" y="514" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+  <text x="992" y="527" fill="#92400e" font-size="10">(plinth = 0.60 m)</text>
+
+  <!-- Height dimension -->
+  <line x1="695" y1="196.9" x2="695" y2="535" stroke="#23292f" stroke-width="1.2"/>
+  <text x="683" y="366" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold" transform="rotate(-90 683 366)">14.70 m tank top (15.60 m ladder)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">SUMMARY &amp; STAGED FIX NOTE (WENDWATER PROCESS TANK · 20 LIVE INSTANCES)</text>
+  <text x="52" y="650" fill="#d1d5db" font-size="12">• Grounded 0.60 m plinth &amp; 8.40 m / 12.40 m tank-farm aisles provide clean industrial maintenance circulation around all 6 tanks.</text>
+  <text x="52" y="670" fill="#fca5a5" font-size="12">• Demonstrated defect: art/pharma_works.py:230-232 leaves 6 cage bars floating 0.45 m off the ladder &amp; top rail hovering 0.70 m above dome.</text>
+</svg>
