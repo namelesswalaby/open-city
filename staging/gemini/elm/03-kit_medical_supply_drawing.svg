@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 03 · KIT_MEDICAL_SUPPLY (oxgate_strip_1e · Cell -64,76 · Anchor · Reuse: 3 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">30.00 × 16.00 × 5.85 m Parapet · 20.00 × 1.15 m Fascia · 2.60 × 2.45 m Zero-Step Double Entry Between Display Cases · Standing 1.75 m Customer Visible</text>
+
+  <!-- PANEL A: MEASURED FRONT ELEVATION (+Z facing West toward Elm St; scale 1m = 32px; x=-15..+15 => -480..+480, y=0 at ey=320) -->
+  <rect x="20" y="84" width="1120" height="270" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. MEASURED FRONT ELEVATION (+Z) — 20.00 × 1.15 m FASCIA &amp; DOUBLE ENTRY BETWEEN DISPLAY CASES</text>
+  <g transform="translate(580, 320)">
+    <line x1="-510" y1="0" x2="510" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Main Stucco Wall 30.0 x 5.85 m (-480..+480, y=0..-187) -->
+    <rect x="-480" y="-187" width="960" height="187" fill="#eae8e2" stroke="#2c3136" stroke-width="1.5"/>
+    <!-- Aluminum coping -->
+    <rect x="-482" y="-191" width="964" height="4" fill="#bcc2c7" stroke="#6c757d" stroke-width="0.6"/>
+    <!-- Blue top accent & Teal mid band -->
+    <rect x="-481" y="-183" width="962" height="6" fill="#2b638a"/>
+    <rect x="-481" y="-134" width="962" height="4.5" fill="#3d858c"/>
+    <!-- Retained Blank Sign Panel (20.00 x 1.15 m = 640 x 36.8 px at y=4.92 => -157.4) -->
+    <rect x="-320" y="-175.8" width="640" height="36.8" fill="#f7f5f0" stroke="#2b638a" stroke-width="1.5"/>
+    <text x="0" y="-154" fill="#2b638a" font-size="11.5" font-weight="bold" text-anchor="middle">RETAINED BLANK FASCIA sign_panel: 20.00 × 1.15 m (y = 4.34 .. 5.50 m)</text>
+
+    <!-- Flush 1.40 m Cantilevered Canopy Beam (y=3.68 => -118) + 4 Columns (x=-14.75, -2.90, +2.90, +14.75) -->
+    <rect x="-480" y="-123" width="960" height="11.5" fill="#2b638a"/>
+    <rect x="-476" y="-112" width="10" height="111" fill="#b8bcc0" stroke="#6c757d" stroke-width="0.8"/>
+    <rect x="-98" y="-112" width="10" height="111" fill="#b8bcc0" stroke="#6c757d" stroke-width="0.8"/>
+    <rect x="88" y="-112" width="10" height="111" fill="#b8bcc0" stroke="#6c757d" stroke-width="0.8"/>
+    <rect x="466" y="-112" width="10" height="111" fill="#b8bcc0" stroke="#6c757d" stroke-width="0.8"/>
+
+    <!-- Split-face block bulkhead (y=0..0.48) -->
+    <rect x="-480" y="-15.4" width="437" height="15" fill="#b8bcc0"/>
+    <rect x="43" y="-15.4" width="437" height="15" fill="#b8bcc0"/>
+
+    <!-- 4 Broad Display Windows with Interior Display Cases Visible Behind Glass (y=0.02..1.43 m => 46 px tall) -->
+    <g>
+      <rect x="-432" y="-101" width="172.8" height="85.5" fill="#74c0fc" fill-opacity="0.35" stroke="#bcc2c7" stroke-width="2"/>
+      <rect x="-230.4" y="-101" width="166.4" height="85.5" fill="#74c0fc" fill-opacity="0.35" stroke="#bcc2c7" stroke-width="2"/>
+      <rect x="64" y="-101" width="166.4" height="85.5" fill="#74c0fc" fill-opacity="0.35" stroke="#bcc2c7" stroke-width="2"/>
+      <rect x="259.2" y="-101" width="172.8" height="85.5" fill="#74c0fc" fill-opacity="0.35" stroke="#bcc2c7" stroke-width="2"/>
+      <!-- Low display cases (x=-10.4, -5.2, +5.2, +10.4; top y=1.43 m => -46 px) visible cleanly through glass -->
+      <rect x="-387" y="-46" width="108" height="30" fill="#d4d8dc" stroke="#3b76a3" stroke-width="1"/>
+      <rect x="-220" y="-46" width="108" height="30" fill="#d4d8dc" stroke="#3b76a3" stroke-width="1"/>
+      <rect x="112" y="-46" width="108" height="30" fill="#d4d8dc" stroke="#3b76a3" stroke-width="1"/>
+      <rect x="279" y="-46" width="108" height="30" fill="#d4d8dc" stroke="#3b76a3" stroke-width="1"/>
+    </g>
+
+    <!-- CENTRAL ZERO-STEP DOUBLE ENTRY (x=0.0, 2.60 x 2.45 m => -41.6..+41.6, y=0..-79) -->
+    <rect x="-41.6" y="-79" width="83.2" height="78.4" fill="#e6e8e6" stroke="#2b638a" stroke-width="2.5"/>
+    <rect x="-41.6" y="-101" width="83.2" height="18" fill="#74c0fc" fill-opacity="0.35" stroke="#bcc2c7" stroke-width="1.5"/>
+    <!-- Rear 7.60 m fitting counter visible through doorway (y=1.08 m => -34.5 px) -->
+    <rect x="-40" y="-34.5" width="80" height="33.5" fill="#3e596e" fill-opacity="0.65"/>
+    <rect x="-40" y="-36" width="80" height="3" fill="#e4e6e4"/>
+
+    <!-- Windows 407 Standing 1.75 m Customer (56 px tall, eye 53 px) visible right inside double doorway! -->
+    <g transform="translate(0, -1)">
+      <rect x="-4.5" y="-23" width="3.5" height="23" fill="#1d3557"/>
+      <rect x="1" y="-23" width="3.5" height="23" fill="#1d3557"/>
+      <rect x="-7" y="-45" width="14" height="22" fill="#1d3557" rx="2"/>
+      <line x1="0" y1="-44" x2="0" y2="-33" stroke="#c92a2a" stroke-width="1.4"/>
+      <circle cx="0" cy="-51" r="5" fill="#d9a679"/>
+    </g>
+    <text x="0" y="18" fill="#1d3557" font-size="10.5" font-weight="bold" text-anchor="middle">2.60 × 2.45 m Zero-Step Entry · Standing 1.75 m Customer Visible (5.6 m Clear Between Columns)</text>
+  </g>
+
+  <!-- PANEL B: MEASURED SECTION THROUGH ENTRY, DISPLAY CASES & COUNTER (scale 1m = 32px) -->
+  <rect x="20" y="368" width="600" height="332" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="390" fill="#1f252b" font-size="13.5" font-weight="bold">B. ENTRY-TO-COUNTER SECTION (x = 0.0 · 16.00 m Depth)</text>
+  <g transform="translate(50, 645)">
+    <!-- Ground y=0 (0..520 px = 16.25 m; rear N=-8 at x=20, front canopy S=+8 at x=532) -->
+    <line x1="0" y1="0" x2="545" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Zero-step slab FLOOR_Y = 0.02 m -->
+    <rect x="20" y="-2" width="512" height="10" fill="#959691"/>
+    <!-- Rear Wall z=-8 (x=20) & Stock Partition z=-3.8 (x=154) -->
+    <rect x="20" y="-187" width="10" height="186" fill="#b8bcc0" stroke="#2c3136" stroke-width="1"/>
+    <rect x="154" y="-136" width="7" height="135" fill="#f0f0ec" stroke="#6c757d" stroke-width="1"/>
+    <!-- Roof deck y=4.45 (-142) -->
+    <rect x="30" y="-143" width="457" height="8" fill="#3e4347"/>
+    <!-- Storefront Wall z=+6.60 (x=487) + 1.40 m Canopy to z=+8.00 (x=532) -->
+    <rect x="487" y="-187" width="10" height="108" fill="#eae8e2" stroke="#2c3136" stroke-width="1"/>
+    <rect x="497" y="-123" width="35" height="12" fill="#2b638a"/>
+    <rect x="524" y="-111" width="7" height="110" fill="#b8bcc0"/>
+    <!-- Blank sign_panel at z=+6.64 -->
+    <rect x="497" y="-176" width="4" height="37" fill="#f7f5f0" stroke="#2b638a" stroke-width="1"/>
+
+    <!-- Service / Fitting Counter at z=-1.90 (x=215, top y=1.08 m => -34.5 px) -->
+    <rect x="200" y="-34.5" width="33" height="33.5" fill="#3e596e"/>
+    <rect x="198" y="-36.5" width="37" height="3" fill="#e4e6e4" stroke="#6c757d" stroke-width="0.6"/>
+    <text x="216" y="-44" fill="#3e596e" font-size="9.5" font-weight="bold" text-anchor="middle">Fitting Counter (1.08 m)</text>
+
+    <!-- Display Case Profile (adjacent aisle at z=+3.20 => x=378, top y=1.43 m => -46 px, dashed behind sightline) -->
+    <rect x="357" y="-46" width="42" height="45" fill="#d4d8dc" fill-opacity="0.5" stroke="#3b76a3" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="378" y="-52" fill="#3b76a3" font-size="9" text-anchor="middle">Display Case (1.43 m max)</text>
+
+    <!-- Standing 1.75 m Customer inside entry at z=+4.80 (x=430) -->
+    <g transform="translate(430, -1)">
+      <rect x="-4" y="-23" width="3.5" height="23" fill="#1d3557"/>
+      <rect x="1" y="-23" width="3.5" height="23" fill="#1d3557"/>
+      <rect x="-6.5" y="-45" width="13" height="22" fill="#1d3557" rx="2"/>
+      <circle cx="0" cy="-51" r="4.8" fill="#d9a679"/>
+    </g>
+    <!-- Unobstructed 1.65 m eye sightline from outside through 2.45 m entry to customer & counter -->
+    <line x1="542" y1="-53" x2="220" y2="-40" stroke="#2b8a3e" stroke-width="1.3" stroke-dasharray="5,3"/>
+    <text x="415" y="-82" fill="#2b8a3e" font-size="9.5" font-weight="bold">Clear 1.65 m eye sightline</text>
+    <text x="492" y="18" fill="#1f252b" font-size="9.5" text-anchor="middle">Zero-step (0.02 m) · 1.40 m Canopy</text>
+  </g>
+
+  <!-- Right Survey Box -->
+  <rect x="636" y="368" width="504" height="332" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="654" y="394" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH</text>
+  <text x="654" y="422" fill="#2c3136" font-size="11">• Site: -64,76 · oxgate_strip_1e · Anchor (faces West to Elm St)</text>
+  <text x="654" y="442" fill="#2c3136" font-size="11">• Reuse: 3 live scenes (1e, 5e, 8w); zero script overrides.</text>
+  <text x="654" y="462" fill="#2c3136" font-size="11">• Fascia: 20.00 × 1.15 m blank sign_panel cleanly centered above</text>
+  <text x="664" y="478" fill="#495057" font-size="10.5">1.40 m blue canopy; teal/blue bands frame it with crisp contrast.</text>
+  <text x="654" y="498" fill="#2c3136" font-size="11">• Entry &amp; Visibility: 2.60 × 2.45 m level (0.02 m) double door sits</text>
+  <text x="664" y="514" fill="#495057" font-size="10.5">symmetrically between 5.2 m display windows &amp; low 1.43 m cases;</text>
+  <text x="664" y="530" fill="#495057" font-size="10.5">standing 1.75 m customer (1.65 m eye) reads clearly through entry.</text>
+  <text x="654" y="554" fill="#1e5684" font-size="11.5" font-weight="bold">Human Contact Finding:</text>
+  <text x="654" y="572" fill="#2c3136" font-size="10.5">The 2.60 × 2.45 m entry opening has bare stucco wall jambs (no</text>
+  <text x="654" y="587" fill="#2c3136" font-size="10.5">vertical aluminum door frame or push/pull bars), and the 7.60 m</text>
+  <text x="654" y="602" fill="#2c3136" font-size="10.5">fitting counter directly facing the door is completely bare.</text>
+  <text x="654" y="628" fill="#2b8a3e" font-size="11.5" font-weight="bold">One Concrete Finish Improvement (zero new surfaces):</text>
+  <text x="654" y="646" fill="#2c3136" font-size="10.5">Add full-depth brushed aluminum vertical jambs + steel pull/push</text>
+  <text x="654" y="661" fill="#2c3136" font-size="10.5">bars + recessed dark walk-off mat at the 2.60 × 2.45 m entry, plus</text>
+  <text x="654" y="676" fill="#2c3136" font-size="10.5">two compact counter POS monitors on the 7.60 m fitting counter.</text>
+</svg>
