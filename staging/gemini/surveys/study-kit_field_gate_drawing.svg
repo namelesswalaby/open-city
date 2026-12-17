@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="1092" height="592" fill="none" stroke="#2c2a26" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <rect x="14" y="14" width="1092" height="50" fill="#2c2a26"/>
+  <text x="30" y="36" fill="#f7f5ef" font-size="15" font-weight="700">STUDY-KIT_FIELD_GATE — PASSAGE SWEEP PLAN &amp; GATE ELEVATION (KEEP)</text>
+  <text x="30" y="54" fill="#d8d2c5" font-size="11">Site: cell (-60, 85) · base:oxgate_edge_s5 · FieldGate (-4.7, 0, -35, rot 180°) · Source: art/kit_field_gate.py (ba318b17) · 1 live instance</text>
+
+  <!-- LEFT PANEL: PLAN & GATE SWING ARC -->
+  <rect x="28" y="80" width="560" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="42" y="102" fill="#2c2a26" font-size="13" font-weight="700">A. GATE PASSAGE PLAN &amp; 90° HINGE SWING</text>
+  <text x="42" y="118" fill="#635d52" font-size="10">Scale 1 m = 58 px · Origin (0,0) = gate centre · Local +Z (road apron) down (faces North on s5)</text>
+
+  <!-- Origin at (308, 340), scale 58 px/m -->
+  <!-- Gravel apron (+Z): w=5.60 (324.8: 145.6..470.4), z=+0.10..+2.80 (345.8..502.4) -->
+  <rect x="145.6" y="345.8" width="324.8" height="156.6" fill="#d8d4c8" stroke="#7d796e" stroke-width="1.5"/>
+  <rect x="160.1" y="325.5" width="295.8" height="34.8" fill="#c7c2b4" stroke="#7d796e" stroke-width="1"/>
+  <text x="308" y="458" fill="#4a453b" font-size="9.5" font-weight="700" text-anchor="middle">Non-colliding gravel apron (5.60 × 2.70 m, y = 0.04 m)</text>
+  <text x="308" y="472" fill="#635d52" font-size="8.5" text-anchor="middle">(0.62 m gap to Ditch south edge on oxgate_edge_s5)</text>
+
+  <!-- Two grounded timber posts at x=±2.56 (159.5 & 456.5), 0.22x0.22 (12.8x12.8) -->
+  <rect x="153.1" y="333.6" width="12.8" height="12.8" fill="#5e4632" stroke="#2c2016" stroke-width="1.5"/>
+  <rect x="450.1" y="333.6" width="12.8" height="12.8" fill="#5e4632" stroke="#2c2016" stroke-width="1.5"/>
+  <text x="146" y="334" fill="#4a311e" font-size="9" font-weight="700" text-anchor="end">Hinge post</text>
+  <text x="146" y="346" fill="#635d52" font-size="8.5" text-anchor="end">(-2.56, 0)</text>
+  <text x="468" y="334" fill="#4a311e" font-size="9" font-weight="700">Latch post</text>
+  <text x="468" y="346" fill="#8a6a1c" font-size="8.5">Chain + padlock</text>
+
+  <!-- Gate closed: x=-2.45..+2.45 (165.9..450.1) at z=0 (340) -->
+  <line x1="165.9" y1="340" x2="450.1" y2="340" stroke="#4c5258" stroke-width="4.5"/>
+  <circle cx="165.9" cy="340" r="4.5" fill="#1f6f50"/>
+  <text x="308" y="330" fill="#2c2a26" font-size="9.5" font-weight="700" text-anchor="middle">Shut 5-bar steel gate (4.90 m clear span, gate-colonly)</text>
+
+  <!-- 90° inward swing arc of separate `gate` part around pivot (-2.45, 0) -> (165.9, 340), r = 4.90 m = 284.2 px (draw 185 px field swing indicator scaled accurately: 340 - 284 = 56 too high, show 55° arc cleanly inside panel!) -->
+  <path d="M 450.1 340 A 284.2 284.2 0 0 0 328.9 107.2" fill="none" stroke="#1f6f50" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <line x1="165.9" y1="340" x2="328.9" y2="107.2" stroke="#1f6f50" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="336" y="138" fill="#1f6f50" font-size="9" font-weight="700">Separate `gate` part</text>
+  <text x="336" y="150" fill="#1f6f50" font-size="8.5">pivoted at (-2.45, 0.80, 0)</text>
+  <text x="336" y="162" fill="#1f6f50" font-size="8.5">with child `gate-colonly`</text>
+
+  <!-- Borg 220 clearance check through open 4.90 m gate (2.73 m mirrors = 158.3 px) -->
+  <rect x="228.8" y="210" width="158.3" height="220" fill="#1f6f50" fill-opacity="0.08" stroke="#1f6f50" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="308" y="264" fill="#184d38" font-size="9" font-weight="700" text-anchor="middle">Borg 220 (2.73 m mirrors)</text>
+  <text x="308" y="277" fill="#184d38" font-size="8.5" text-anchor="middle">1.085 m spare/side when open</text>
+
+  <!-- Clear span dimension -->
+  <line x1="165.9" y1="518" x2="450.1" y2="518" stroke="#2c2a26" stroke-width="1.2"/>
+  <text x="308" y="534" fill="#2c2a26" font-size="10" font-weight="700" text-anchor="middle">4.90 m clear between timber posts</text>
+
+  <rect x="34" y="562" width="548" height="22" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="44" y="577" fill="#184d38" font-size="9.8" font-weight="700">Narrowest passage (when open): 4.90 m between posts (shut gate blocks passage via gate-colonly)</text>
+
+  <!-- RIGHT PANEL: FRONT ELEVATION (+X right, +Y up) -->
+  <rect x="602" y="80" width="490" height="510" fill="#ffffff" stroke="#b9b2a4" stroke-width="1"/>
+  <text x="616" y="102" fill="#2c2a26" font-size="13" font-weight="700">B. FRONT ELEVATION, HARDWARE &amp; GROUND CONTACT</text>
+  <text x="616" y="118" fill="#635d52" font-size="10">Scale 1 m = 66 px · Grade y = 0.00 m · Human 1.75 m (eye 1.65 m)</text>
+
+  <!-- Grade at y_svg = 468, x = 0 at x_svg = 835, scale = 66 px/m -->
+  <rect x="610" y="468" width="474" height="56" fill="#e8e2d5"/>
+  <line x1="610" y1="468" x2="1084" y2="468" stroke="#3b5e35" stroke-width="2"/>
+  <text x="1076" y="462" fill="#3b5e35" font-size="9" font-weight="700" text-anchor="end">GRADE y = 0.00 m</text>
+
+  <!-- Gravel apron slab: y=0..0.04 (468..465.4), w=5.60 (650.2..1019.8) -->
+  <rect x="650.2" y="465.4" width="369.6" height="2.6" fill="#989386" stroke="#5e5b54" stroke-width="0.8"/>
+
+  <!-- Two timber posts: x=±2.56 (666.0 & 1004.0), w=0.22 (14.5), y=0..1.69 (468..356.5) -->
+  <rect x="658.8" y="359.1" width="14.5" height="108.9" fill="#5e4632" stroke="#2c2016" stroke-width="1.3"/>
+  <rect x="658.0" y="356.5" width="16.0" height="2.6" fill="#473424"/>
+  <rect x="996.7" y="359.1" width="14.5" height="108.9" fill="#5e4632" stroke="#2c2016" stroke-width="1.3"/>
+  <rect x="996.0" y="356.5" width="16.0" height="2.6" fill="#473424"/>
+
+  <!-- 5 horizontal galvanised rails: x=-2.45..+2.45 (673.3..996.7), y=0.24,0.52,0.80,1.08,1.38 -->
+  <g stroke="#7d858a" stroke-width="3.2">
+    <line x1="673.3" y1="452.2" x2="996.7" y2="452.2"/>
+    <line x1="673.3" y1="433.7" x2="996.7" y2="433.7"/>
+    <line x1="673.3" y1="415.2" x2="996.7" y2="415.2"/>
+    <line x1="673.3" y1="396.7" x2="996.7" y2="396.7"/>
+    <line x1="673.3" y1="376.9" x2="996.7" y2="376.9"/>
+    <!-- Vertical stiles & braces -->
+    <line x1="675.0" y1="376.9" x2="675.0" y2="452.2"/>
+    <line x1="780.9" y1="376.9" x2="780.9" y2="452.2"/>
+    <line x1="889.1" y1="376.9" x2="889.1" y2="452.2"/>
+    <line x1="995.0" y1="376.9" x2="995.0" y2="452.2"/>
+    <!-- Diagonal stiffening brace (-2.40,0.26) -> (+0.80,1.36) -->
+    <line x1="676.6" y1="450.8" x2="887.8" y2="378.2"/>
+  </g>
+  <!-- Hinge eyes on west post -->
+  <rect x="669" y="442" width="8" height="4" fill="#2d3136"/>
+  <rect x="669" y="384" width="8" height="4" fill="#2d3136"/>
+  <!-- Chain + brass padlock on east latch post -->
+  <rect x="988" y="404" width="22" height="4" fill="#2d3136"/>
+  <rect x="996" y="413" width="7" height="8" fill="#c9a03c" stroke="#6b5218" stroke-width="0.9"/>
+  <text x="980" y="346" fill="#8a6a1c" font-size="8.5" font-weight="700" text-anchor="end">Chain + brass padlock</text>
+
+  <!-- Human figure standing beside latch post (x=+3.15 -> 1043, h=1.75 m = 115.5 px -> head 352.5, eye 1.65 -> 359.1) -->
+  <circle cx="1043" cy="360" r="7.5" fill="#1f6f50"/>
+  <line x1="1043" y1="367.5" x2="1043" y2="424" stroke="#1f6f50" stroke-width="3"/>
+  <line x1="1043" y1="424" x2="1036" y2="468" stroke="#1f6f50" stroke-width="2.5"/>
+  <line x1="1043" y1="424" x2="1050" y2="468" stroke="#1f6f50" stroke-width="2.5"/>
+  <text x="1043" y="344" fill="#1f6f50" font-size="8.5" font-weight="700" text-anchor="middle">1.75 m</text>
+  <!-- Eye-line across open 5-bar gate -->
+  <line x1="630" y1="359.1" x2="1035" y2="359.1" stroke="#1f6f50" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="835" y="330" fill="#184d38" font-size="9.5" font-weight="700" text-anchor="middle">Open 5-bar steel rail (top +1.38 m): 100% clear sightline at 1.65 m eye height</text>
+
+  <!-- Ground contact marker -->
+  <circle cx="666" cy="468" r="4.5" fill="#1f6f50"/>
+  <text x="666" y="486" fill="#184d38" font-size="8.5" font-weight="700" text-anchor="middle">Posts &amp; gravel apron flush y = 0.00 m</text>
+  <text x="835" y="504" fill="#635d52" font-size="8.5" text-anchor="middle">0.24 m bottom clearance under lowest tube</text>
+
+  <!-- Ground contact & verdict box -->
+  <rect x="616" y="542" width="462" height="40" fill="#eef5f1" stroke="#1f6f50" stroke-width="1"/>
+  <text x="626" y="558" fill="#184d38" font-size="9.5" font-weight="700">GROUND CONTACT &amp; VERDICT: KEEP</text>
+  <text x="626" y="573" fill="#2c2a26" font-size="9">4.90 m span, hinge-pivoted `gate` + `gate-colonly`, grounded posts &amp; apron.</text>
+</svg>
