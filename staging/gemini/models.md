@@ -238,3 +238,9 @@
 | 12 | `-65,83 · 8w · OutCarWash · kit_tunnel_wash` | `513acdb4` (`art/kit_tunnel_wash.py`) | `survey-done` | [12-kit_tunnel_wash.md](elm/12-kit_tunnel_wash.md), [drawing.svg](elm/12-kit_tunnel_wash_drawing.svg), [current.jpg](elm/12-kit_tunnel_wash_current.jpg) | Hold for Row 01 verdict; deepen +Z wet-entrance reveal hood + flush trench grate vs clean -Z exit (1 live use) |
 | 13 | `-64,83 · 8e · Anchor · kit_shoe_outlet` | `9af6fc00` (`art/kit_shoe_outlet.py`) | `survey-done` | [13-kit_shoe_outlet.md](elm/13-kit_shoe_outlet.md), [drawing.svg](elm/13-kit_shoe_outlet_drawing.svg), [current.jpg](elm/13-kit_shoe_outlet_current.jpg) | Hold for Row 01 verdict; add bronze public-entry jambs/pulls, mat & eyebrow downlights (3 live uses) |
 | 14 | `-65,84 · 9w · UsedCars · kit_used_car_office` | `47fc03ef` (`art/kit_used_car_office.py`) | `survey-done` | [14-kit_used_car_office.md](elm/14-kit_used_car_office.md), [drawing.svg](elm/14-kit_used_car_office_drawing.svg), [current.jpg](elm/14-kit_used_car_office_current.jpg) | Hold for Row 01 verdict; add yellow stoop step nosing, aluminum jambs + 1.05 m lever latch & chair legs (2 live uses) |
+
+## Reserve visual planning pass (`staging/gemini/surveys/`, staged surveys & drawings only)
+
+| Key | Site · model | Source blob | Status | Proof & files | Next eligible key |
+|---|---|---|---|---|---|
+| `study-kit_furniture_store` | `-64,78 · oxgate_strip_3e · Anchor` | `fd58ea1e` (`art/kit_furniture_store.py`) | `survey-done` | [study-kit_furniture_store.md](surveys/study-kit_furniture_store.md), [drawing.svg](surveys/study-kit_furniture_store_drawing.svg), [current.jpg](surveys/study-kit_furniture_store_current.jpg) | `study-kit_tire_centre` |

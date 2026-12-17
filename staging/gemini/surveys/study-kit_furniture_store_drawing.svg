@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5f0"/>
+  <text x="24" y="30" font-size="16" font-weight="700" fill="#1d242b">STUDY · kit_furniture_store (-64,78 · oxgate_strip_3e · Anchor · blob fd58ea1e)</text>
+  <text x="24" y="50" font-size="12" fill="#4f5a65">Measured plan (left) + entry recess section (right) · Scale 1 m = 20 px (plan) / 68 px (section) · 3 live instances</text>
+
+  <!-- LEFT PANEL: PLAN VIEW -->
+  <rect x="20" y="66" width="670" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="34" y="88" font-size="13" font-weight="700" fill="#1d242b">PLAN · Front half of 30.00 × 20.00 m showroom (block +X = east, model +Z faces west toward Elm St)</text>
+
+  <!-- Plan origin: model (x=0, z=0) at (355, 220). Scale: 20 px/m. Model X -> right (+x), Model Z -> down (+z = front) -->
+  <!-- Exterior lot/apron (+Z > 10 => y > 420) -->
+  <rect x="55" y="420" width="600" height="165" fill="#e9ecef"/>
+  <text x="355" y="572" font-size="11" text-anchor="middle" fill="#5b6570">Shared shopping-center parking apron (51 m west to Elm St verge · clear of Gully's)</text>
+
+  <!-- Interior showroom slab: x=-15..+15 (55..655), z=-6..+10 (100..420) -->
+  <rect x="55" y="100" width="600" height="320" fill="#f4f1ea" stroke="#454d55" stroke-width="2"/>
+
+  <!-- Central oak promenade: x=-2.4..+2.4 (307..403), z=-5.2..+8.8 (116..396) -->
+  <rect x="307" y="116" width="96" height="280" fill="#dfc49c" stroke="#9e7f54" stroke-width="1"/>
+  <text x="355" y="255" font-size="10" text-anchor="middle" fill="#5e4728">Oak promenade</text>
+  <text x="355" y="269" font-size="10" text-anchor="middle" fill="#5e4728">4.80 m wide</text>
+
+  <!-- Vignette backdrop walls at z=+1.30 (y=246): x=-14.2..-4.4 (71..267) and +4.4..+14.2 (443..639) -->
+  <rect x="71" y="242" width="196" height="8" fill="#8d8a84"/>
+  <rect x="443" y="242" width="196" height="8" fill="#8d8a84"/>
+  <text x="169" y="236" font-size="10" text-anchor="middle" fill="#4f5a65">Backdrop divider z=+1.30</text>
+  <text x="541" y="236" font-size="10" text-anchor="middle" fill="#4f5a65">Backdrop divider z=+1.30</text>
+
+  <!-- Front-West Living vignette (rug + sofa + table) -->
+  <rect x="115" y="286" width="128" height="76" fill="#d9a6a2" opacity="0.55" stroke="#9d5d58" stroke-width="1"/>
+  <rect x="135" y="294" width="88" height="24" fill="#9c4c47"/>
+  <rect x="155" y="330" width="44" height="20" fill="#6b5241"/>
+  <text x="179" y="378" font-size="10" text-anchor="middle" fill="#5b2d2a">Living vignette</text>
+
+  <!-- Front-East Dining vignette (rug + table + chairs) -->
+  <rect x="467" y="286" width="128" height="76" fill="#9ec2b8" opacity="0.55" stroke="#4f7c70" stroke-width="1"/>
+  <rect x="495" y="308" width="72" height="32" fill="#70513b"/>
+  <text x="531" y="378" font-size="10" text-anchor="middle" fill="#2e544a">Dining vignette</text>
+
+  <!-- Rear sales desk: x=-2.2..+2.2 (311..399), z=-6.0..-5.2 (100..116) -->
+  <rect x="311" y="100" width="88" height="16" fill="#8f633e" stroke="#4f3520" stroke-width="1"/>
+  <text x="355" y="132" font-size="10" text-anchor="middle" fill="#5e4728">Sales desk (z=-5.20)</text>
+
+  <!-- Recessed entry bay cutout: x=-3.2..+3.2 (291..419), z=+8.8..+10.0 (396..420) -->
+  <rect x="291" y="396" width="128" height="24" fill="#dee2e6" stroke="#454d55" stroke-width="1.5"/>
+  <!-- Cheek walls -->
+  <rect x="285" y="396" width="6" height="24" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+  <rect x="419" y="396" width="6" height="24" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+
+  <!-- Outer front display walls & 10.00 m glass windows at z=+10.0 (y=420) -->
+  <!-- Solid piers x=-15..-14.2 (55..71), -4.2..-3.2 (271..291), +3.2..+4.2 (419..439), +14.2..+15 (639..655) -->
+  <rect x="55" y="414" width="16" height="8" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+  <rect x="271" y="414" width="20" height="8" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+  <rect x="419" y="414" width="20" height="8" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+  <rect x="639" y="414" width="16" height="8" fill="#b8aa93" stroke="#454d55" stroke-width="1"/>
+  <!-- 10.00 m display glass -->
+  <line x1="71" y1="418" x2="271" y2="418" stroke="#2c7da0" stroke-width="4"/>
+  <line x1="439" y1="418" x2="639" y2="418" stroke="#2c7da0" stroke-width="4"/>
+  <!-- Bronze mullions at -10.85,-7.55 and +7.55,+10.85 -->
+  <rect x="136" y="414" width="4" height="8" fill="#3a2f29"/>
+  <rect x="202" y="414" width="4" height="8" fill="#3a2f29"/>
+  <rect x="504" y="414" width="4" height="8" fill="#3a2f29"/>
+  <rect x="570" y="414" width="4" height="8" fill="#3a2f29"/>
+
+  <!-- Vestibule back wall at z=+8.80 (y=396): sidelights + open 2.40 m door -->
+  <line x1="298" y1="396" x2="326" y2="396" stroke="#2c7da0" stroke-width="3.5"/>
+  <line x1="384" y1="396" x2="412" y2="396" stroke="#2c7da0" stroke-width="3.5"/>
+  <!-- Open swung-in door leaves at x=±1.17 (331.6, 378.4), z=+7.5..+8.7 (370..394) -->
+  <rect x="330" y="370" width="3" height="24" fill="#3a2f29"/>
+  <rect x="377" y="370" width="3" height="24" fill="#3a2f29"/>
+  <!-- Unframed limestone jamb callout markers -->
+  <circle cx="331" cy="396" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+  <circle cx="379" cy="396" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+
+  <!-- Customer path arrows -->
+  <path d="M 355 536 L 355 200" fill="none" stroke="#1864ab" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <path d="M 355 324 L 246 324" fill="none" stroke="#1864ab" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 355 324 L 464 324" fill="none" stroke="#1864ab" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="355,190 349,202 361,202" fill="#1864ab"/>
+  <polygon points="236,324 248,318 248,330" fill="#1864ab"/>
+  <polygon points="474,324 462,318 462,330" fill="#1864ab"/>
+
+  <!-- Plan dimensions -->
+  <line x1="71" y1="444" x2="271" y2="444" stroke="#2b3035" stroke-width="1.2"/>
+  <text x="171" y="460" font-size="11" text-anchor="middle" fill="#1d242b">10.00 m display window (bronze mullions)</text>
+  <line x1="439" y1="444" x2="639" y2="444" stroke="#2b3035" stroke-width="1.2"/>
+  <text x="539" y="460" font-size="11" text-anchor="middle" fill="#1d242b">10.00 m display window (bronze mullions)</text>
+
+  <line x1="291" y1="484" x2="419" y2="484" stroke="#2b3035" stroke-width="1.2"/>
+  <text x="355" y="500" font-size="11" font-weight="700" text-anchor="middle" fill="#1d242b">6.40 m recess × 1.20 m deep</text>
+
+  <text x="355" y="362" font-size="11" font-weight="700" text-anchor="middle" fill="#c92a2a">2.30 m leaf-to-leaf (2.40 m frame)</text>
+  <text x="355" y="520" font-size="10.5" text-anchor="middle" fill="#c92a2a">Problem: bare pale-stone jambs &amp; no mat/pulls inside recess</text>
+
+  <!-- RIGHT PANEL: ENTRY RECESS SECTION -->
+  <rect x="706" y="66" width="394" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="720" y="88" font-size="13" font-weight="700" fill="#1d242b">SECTION · Centerline X=0 (Z=+6.8 to +11.6 m)</text>
+
+  <!-- Section coords: z=+11.6 (outside) on right x=1060, z=+6.8 (inside) on left x=734. Scale: 68 px/m! -->
+  <!-- Wait: z=+10.0 -> x = 1060 - 1.6*68 = 951; z=+8.8 -> x = 951 - 1.2*68 = 869; z=+7.5 -> 781 -->
+  <!-- Ground y=0 at sy=490. Scale: 68 px/m up. -->
+  <!-- Ground line -->
+  <rect x="720" y="490" width="366" height="36" fill="#d8dce0"/>
+  <line x1="720" y1="490" x2="1086" y2="490" stroke="#343a40" stroke-width="2"/>
+  <text x="1015" y="514" font-size="10.5" text-anchor="middle" fill="#495057">Lot grade y=0.00</text>
+
+  <!-- Concrete floor slab y=0.00..0.06 (4 px) from interior to z=+10.0 (x=951) -->
+  <rect x="720" y="485" width="231" height="5" fill="#9ea6ae" stroke="#495057" stroke-width="1"/>
+  <!-- Oak promenade inside z<=+8.8 -->
+  <rect x="720" y="482" width="149" height="3" fill="#c99e67"/>
+
+  <!-- Upper parapet / fascia & cedar soffit: outer wall at z=+10.0 (x=951), parapet y=7.16 -> clipped top at y=5.5 (sy=116) -->
+  <!-- Cedar soffit y=3.90..4.05 (sy=225..215) across recess x=869..951 -->
+  <rect x="869" y="130" width="88" height="95" fill="#d8cbb5" stroke="#495057" stroke-width="1.5"/>
+  <rect x="869" y="215" width="82" height="10" fill="#8c5838"/>
+  <!-- Warm soffit lamp y=3.88 (sy=226) -->
+  <rect x="886" y="225" width="48" height="5" fill="#fff3bf" stroke="#d99a00" stroke-width="1"/>
+  <text x="910" y="185" font-size="10" text-anchor="middle" fill="#495057">Cedar beam</text>
+  <text x="910" y="199" font-size="10" text-anchor="middle" fill="#495057">&amp; soffit</text>
+
+  <!-- Vestibule back wall at z=+8.80 (x=869): transom + open 2.55 m door -->
+  <rect x="859" y="130" width="16" height="122" fill="#e6e1d8" stroke="#495057" stroke-width="1.2"/>
+  <!-- Transom glass y=2.80..3.50 (sy=300..252) -->
+  <rect x="864" y="252" width="6" height="48" fill="#a5d8ff" stroke="#1c7ed6" stroke-width="1"/>
+  <!-- Door lintel y=2.55..2.80 (sy=317..300) -->
+  <rect x="859" y="300" width="16" height="17" fill="#e6e1d8" stroke="#495057" stroke-width="1.2"/>
+  <!-- Open door leaf profile y=0.06..2.55 (sy=485..317), z=+7.5..+8.7 (x=781..862) -->
+  <rect x="781" y="317" width="81" height="168" fill="#5c4a42" fill-opacity="0.22" stroke="#3a2f29" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="821" y="398" font-size="10" text-anchor="middle" fill="#3a2f29">Open leaf</text>
+  <text x="821" y="412" font-size="10" text-anchor="middle" fill="#3a2f29">2.55 m tall</text>
+
+  <!-- 1.75 m human silhouette (1.65 m eye) standing inside 1.20 m recess at z=+9.40 (x=910) -->
+  <circle cx="910" cy="381" r="9" fill="#1864ab"/>
+  <line x1="910" y1="390" x2="910" y2="444" stroke="#1864ab" stroke-width="4"/>
+  <line x1="910" y1="406" x2="896" y2="430" stroke="#1864ab" stroke-width="3"/>
+  <line x1="910" y1="406" x2="924" y2="430" stroke="#1864ab" stroke-width="3"/>
+  <line x1="910" y1="444" x2="900" y2="485" stroke="#1864ab" stroke-width="3.5"/>
+  <line x1="910" y1="444" x2="920" y2="485" stroke="#1864ab" stroke-width="3.5"/>
+  <!-- Eye-level dashed sightline y=1.65 (sy=378) -->
+  <line x1="734" y1="378" x2="1040" y2="378" stroke="#1864ab" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="1038" y="372" font-size="10" text-anchor="end" fill="#1864ab">Eye 1.65 m (person 1.75 m)</text>
+
+  <!-- Contact point callout at z=+10.0 (x=951, y=0..0.06) -->
+  <circle cx="951" cy="488" r="7" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <line x1="958" y1="484" x2="990" y2="455" stroke="#c92a2a" stroke-width="1.3"/>
+  <text x="992" y="451" font-size="10.5" font-weight="700" fill="#c92a2a">Contact: 6 cm step</text>
+  <text x="992" y="465" font-size="10" fill="#c92a2a">at z=+10.00 (no mat)</text>
+
+  <!-- Section dimensions -->
+  <line x1="869" y1="544" x2="951" y2="544" stroke="#1d242b" stroke-width="1.4"/>
+  <text x="910" y="560" font-size="11" font-weight="700" text-anchor="middle" fill="#1d242b">1.20 m recess</text>
+  <text x="910" y="576" font-size="10" text-anchor="middle" fill="#4f5a65">Lamp 3.88 m · Door head 2.55 m</text>
+  <text x="728" y="312" font-size="10" fill="#1d242b">2.55 m</text>
+  <text x="728" y="325" font-size="10" fill="#1d242b">head</text>
+</svg>
