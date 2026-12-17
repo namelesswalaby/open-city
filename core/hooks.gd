@@ -8,6 +8,8 @@ extends Node
 ##         Hooks.on("player_joined", func(info): print("hello ", info.id))
 ##
 ## Events are raised on the host unless noted. Each passes one Dictionary.
+##   world_opened    {map, save}  after reading a world, before the host takes its mark
+##   new_resident    {id, record}  once, before the mark's first joined signal
 ##   player_joined   {id, player}
 ##   player_left     {id}
 ##   entity_spawned  {entity, def, by}      by = peer id, 0 for the map itself

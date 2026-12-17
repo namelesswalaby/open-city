@@ -2883,7 +2883,11 @@ static var _board_said := 0           # (ms) when a refusal was last printed: on
 ## Host: a guest gets in only from near it (the guest looks within 4 m, core/player.gd; the host's
 ## picture of the guest is a little behind, and a long vehicle's middle is far from its doors),
 ## and only if it is not already in another vehicle (one player at fifty wheels).
+var reserved_for := 0  # host sets a peer id for a keyed car, -1 for unissued stock
+
 func _may_board(peer: int) -> bool:
+	if reserved_for != 0 and reserved_for != peer:
+		return false
 	if peer == multiplayer.get_unique_id() or Net.hole("board"):
 		return true
 	var main := get_tree().current_scene

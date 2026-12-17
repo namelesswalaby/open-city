@@ -171,8 +171,10 @@ func _physics_process(_delta: float) -> void:
 func eligible(k: Vector2i) -> bool:
 	if not city.is_open_country(k) or West.SITE.has_point(Vector2(k) * 100):
 		return false
-	if city.earth != null and not city.earth.bare_square(k).is_empty():
-		return false
+	if city.earth != null:
+		var pad: Dictionary = city.earth.bare_square(k)
+		if not pad.is_empty() and pad.name != "north_arrivals":
+			return false
 	for entry in city.country.get("scatter", []):
 		for area in entry.get("fields_within", []):
 			for box in area.squares:
@@ -182,6 +184,15 @@ func eligible(k: Vector2i) -> bool:
 
 
 func clear_at(k: Vector2i, p: Vector2) -> bool:
+	# North Arrivals. Keep the visitor loop's island wooded.
+	if p.y < -10070 and p.x > 731 and p.x < 881:
+		var z := p.y + 10450
+		if (z > 36 and z < 104) or (z >= 104 and z < 228 and (p.x > 801 or p.x < 763 or z < 114)):
+			return false
+		if (z >= 228 and z < 270 and p.x < 826) or (z >= 225 and z < 301 and p.x > 855):
+			return false
+		if (z >= 264 and z < 348 and absf(p.x-806) < 7) or (z >= 299 and z < 342 and p.x > 775):
+			return false
 	for band in banks.get(k, []):
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) < band[2]:
 			return false

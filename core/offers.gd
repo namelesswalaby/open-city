@@ -136,6 +136,8 @@ func collect(me: Node3D) -> Array:
 	# A vehicle that names its "drive_doors" (a bus, item 230) gives the wheel only from those: at its
 	# other doors the offer is a passenger seat ("Ride"), whoever drives.
 	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.get("reserved_for") and v.reserved_for != me.get("peer_id"):
+			continue
 		var d: float = v.reach_from(pos)
 		if d >= float(c["car_reach"]):
 			continue

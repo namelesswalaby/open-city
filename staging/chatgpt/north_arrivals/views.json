@@ -1,0 +1,370 @@
+[
+ {
+  "name": "room",
+  "from": [
+   843,
+   31.16,
+   -10358
+  ],
+  "at": [
+   843,
+   31.24,
+   -10349
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 4,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "desk",
+  "from": [
+   845.4,
+   31.14,
+   -10358
+  ],
+  "at": [
+   832.5,
+   31.17,
+   -10360.8
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "gallery",
+  "from": [
+   843,
+   31.19,
+   -10344
+  ],
+  "at": [
+   848.2,
+   30.95,
+   -10331
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "bays",
+  "from": [
+   846.2,
+   31.25,
+   -10328.8
+  ],
+  "at": [
+   853,
+   30.53,
+   -10324
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "hall",
+  "from": [
+   824.5,
+   31.23,
+   -10287.3
+  ],
+  "at": [
+   822.8,
+   30.95,
+   -10295.9
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "pickup",
+  "from": [
+   811.2,
+   31.3,
+   -10277
+  ],
+  "at": [
+   822,
+   31.35,
+   -10294
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "high",
+  "from": [
+   922,
+   142,
+   -10218
+  ],
+  "at": [
+   814,
+   29,
+   -10309
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "entry",
+  "from": [
+   739.2,
+   30.25,
+   -10384
+  ],
+  "at": [
+   747,
+   30,
+   -10371
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "twilight",
+  "from": [
+   810,
+   31.36,
+   -10276
+  ],
+  "at": [
+   822,
+   31.7,
+   -10294
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 20.5,
+  "rules": {
+   "base:weather_hold": 3,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "wet",
+  "from": [
+   844,
+   31.21,
+   -10343.6
+  ],
+  "at": [
+   850,
+   31,
+   -10331
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 22,
+  "rules": {
+   "base:weather_hold": 3,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "crossing",
+  "from": [
+   827,
+   31.03,
+   -10133
+  ],
+  "at": [
+   805,
+   31,
+   -10133
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "turn",
+  "from": [
+   814,
+   31.04,
+   -10133
+  ],
+  "at": [
+   791,
+   31.25,
+   -10133
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "road",
+  "from": [
+   948,
+   37.65,
+   -9708
+  ],
+  "at": [
+   950,
+   37,
+   -9676
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 4,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "bridge",
+  "from": [
+   901,
+   36.9,
+   -9652
+  ],
+  "at": [
+   810,
+   39.8,
+   -9652
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "counter",
+  "from": [
+   836.5,
+   31.16,
+   -10360.1
+  ],
+  "at": [
+   830.5,
+   31,
+   -10358.7
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ },
+ {
+  "name": "return",
+  "from": [
+   845,
+   31.42,
+   -10293
+  ],
+  "at": [
+   839.3,
+   31,
+   -10304
+  ],
+  "abs_from": true,
+  "abs_at": true,
+  "settle": 1.6,
+  "hour": 14,
+  "rules": {
+   "base:weather_hold": 0,
+   "base:pedestrians": 0,
+   "base:traffic": 0,
+   "base:police": 0
+  }
+ }
+]

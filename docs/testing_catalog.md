@@ -519,6 +519,9 @@ The other files in `tools/`:
 - `tools/make_oxgate_crossroads.py`: Oxgate's crossroads strip, a pad at a time, as Godot scenes (`docs/towns/oxgate.md`, detail drawing 6): the shopping centers, their tall signs, car parks and bay rows; ends `OXGATE_STRIP: PASS` or `FAIL`.
 - `tools/make_oxgate_hospital.py`: Oxgate's hospital, its medical blocks, Main Street's two sides and the mall, as Godot scenes, from detail drawing 6.
 - `tools/make_oxgate_edge.py`: Oxgate's ragged edge, the squares just outside the built ones, where the town thins out; ends `OXGATE_EDGE: PASS` or `FAIL`.
+- `tools/north_arrivals.py` supplies the approach, court levels and North Arrivals map pin to the region generator (573).
+- `tools/north_arrivals.gd` exercises the release room, keyed Kestrel and pickup loop in Godot. Use `--north-check` with a test region, or see the [drive and camera notes](../staging/chatgpt/north_arrivals/README.md).
+- `tools/check_north_arrivals.py` runs the bounded check on the region. Add `--trip` for the drive to the Plat or `--pair` for a host and guest, pickup and save/reconnect.
 - `tools/west_cut.gd`: Check (item 557): the Cutting's west end on the streamed map, with real driver inputs and the local walker: `-- --host --map=base:region --west-cut-check`.
 - `tools/forest_edge.gd`: Check (A05, items 563 and 566 to 569): the forest round the region, with `--west-cut-check --whole-forest`.
 - `tools/human_rig.gd` and `tools/human_rig.tscn`: Rendered integration check of the human rig (item 554), solo region; the human rig notes give the command.

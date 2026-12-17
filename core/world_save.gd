@@ -50,7 +50,7 @@ extends Node
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
 	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys"],
-	"record": ["seen", "home", "more", "door", "chest", "berths"],
+	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival"],
 }
 const RENAMED := {"top": {}, "record": {}}
 const DROPPED := {"top": {}, "record": {}}
@@ -85,6 +85,7 @@ var _secret := PackedByteArray()
 var _dirty := false
 var _last_write := -1000.0
 var _begun := false
+var wait_for_identity := false      # maps can choose a first-visit start at world_opened
 
 
 func setup(m: Node) -> void:
@@ -110,6 +111,8 @@ func begin(map: String) -> void:
 	data = _read(map)
 	if str(data.get("map", "")) != map:
 		data["map"] = map
+	wait_for_identity = false
+	Hooks.emit("world_opened", {"map": map, "save": self})
 	take(multiplayer.get_unique_id(), mark_for(_secret, str(data["world"])))
 
 
@@ -186,6 +189,7 @@ func take(peer: int, mark: PackedByteArray) -> String:
 	var players: Dictionary = data["players"]
 	if not players.has(key) or not players[key] is Dictionary:
 		players[key] = {}
+		Hooks.emit("new_resident", {"id": peer, "record": players[key]})
 	players[key]["seen"] = Time.get_date_string_from_system()
 	_dirty = true
 	joined.emit(peer, key)

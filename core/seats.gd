@@ -86,6 +86,11 @@ static func conf() -> Dictionary:
 ## looks (for a seat that says no way, the thing's own -Z). null when there is no such seat (the
 ## thing broken, gone, tipped over, or the name is nonsense).
 func place(seat: String) -> Variant:
+	if seat.begins_with("fixed:"):
+		for provider in get_tree().get_nodes_in_group("fixed_seats"):
+			if provider.seat_places.has(seat):
+				return provider.seat_places[seat]
+		return null
 	var first := seat.find(":")
 	var last := seat.rfind(":")
 	if first != 1 or last <= first + 1 or main == null:
@@ -214,6 +219,11 @@ func near(at: Vector3, reach: float, player_offer := false) -> Array:
 	var out: Array = []
 	if main == null or main.city == null:
 		return out
+	for provider in get_tree().get_nodes_in_group("fixed_seats"):
+		for key in provider.seat_places:
+			var place_at: Transform3D = provider.seat_places[key]
+			if place_at.origin.distance_squared_to(at) <= reach * reach:
+				out.append([key,place_at])
 	var k0: Vector2i = main.city.cell_of(at)
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):

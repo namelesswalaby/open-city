@@ -324,6 +324,7 @@ func _ready() -> void:
 	homes.name = "Homes"                     # (the same path on every machine, for its RPCs)
 	add_child(homes)
 	homes.setup(self)
+	world_save.joined.connect(_spawn_identified)
 	hours_keeper = HoursKeeper.new()         # the people's day T5: shops and the pub, open and shut (core/hours_keeper.gd)
 	hours_keeper.name = "HoursKeeper"
 	add_child(hours_keeper)
@@ -421,7 +422,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg in ["--west-cut", "--west-cut-check"]:
+		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--spike" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -556,6 +557,11 @@ func _ready() -> void:
 			var ahead_tool: Node = load("res://tools/police_ahead.gd").new()
 			add_child(ahead_tool)
 			ahead_tool.run(self)
+		elif arg == "--north-check":
+			var north: Node = load("res://tools/north_arrivals.gd").new()
+			north.name = "NorthTool"
+			add_child(north)
+			north.run(self)
 		elif arg == "--west-cut-check" or (arg == "--west-cut" and solo_arg):
 			var cut_tool: Node = load("res://tools/west_cut.gd").new()
 			add_child(cut_tool)
@@ -2043,11 +2049,24 @@ func _on_joined() -> void:
 		bot.run(self)
 
 
+# A map with a first-visit start needs a mark before choosing the spawn.
+var _waiting_for_mark := {}
+
+func _spawn_identified(id: int, _key: String) -> void:
+	if _waiting_for_mark.erase(id) and is_inside_tree() and multiplayer.is_server():
+		_add_player(id)
+
+
 func _on_peer_connected(id: int) -> void:
 	if multiplayer.is_server():
+		if world_save.wait_for_identity:
+			_waiting_for_mark[id] = true
+			# A client without a mark can still play as a visitor.
+			get_tree().create_timer(15).timeout.connect(_spawn_identified.bind(id, ""))
 		world_save.greet(id)
 		lore.greet(id)            # the host's district names (core/lore.gd)
-		_add_player(id)
+		if not world_save.wait_for_identity:
+			_add_player(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -2057,6 +2076,7 @@ func _on_peer_disconnected(id: int) -> void:
 	var p := players.get_node_or_null(str(id))
 	if p and not Net.hole("keep"):          # (tools/churn.gd --churn-break=keep: the leaver's body kept, L and M must FAIL)
 		p.queue_free()
+	_waiting_for_mark.erase(id)
 	world_save.left(id)
 	_spawned_left(id)
 	city.note_guest_left()          # (item 495: the squares only its disc built go, not kept in the margin)
