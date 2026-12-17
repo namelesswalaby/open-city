@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
 [ext_resource type="PackedScene" path="res://mods/base/models/walabys_store.glb" id="store"]
 
+[ext_resource type="PackedScene" path="res://mods/base/models/walabys_detail.glb" id="detail"]
+[ext_resource type="Script" path="res://mods/base/sets/walabys_booths.gd" id="booths"]
+
 [node name="WalabysStore" type="Node3D"]
 script = ExtResource("block")
 title = "Walaby's Road Stop"
@@ -20,6 +23,11 @@ metadata/walk_in = true
 metadata/pad = false
 
 [node name="Model" parent="Store" instance=ExtResource("store")]
+
+[node name="Fittings" parent="Store" instance=ExtResource("detail")]
+
+[node name="Dining" type="Node3D" parent="Store"]
+script = ExtResource("booths")
 
 [node name="Name" type="Label3D" parent="Store"]
 position = Vector3(0, 5.5, 36.4)

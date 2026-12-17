@@ -1,0 +1,53 @@
+{
+  "model": "walabys_detail",
+  "file": "mods/base/models/walabys_detail.glb",
+  "bytes": 1265368,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.38,
+  "triangles": 23220,
+  "size_m": [
+    86.34,
+    51.761,
+    13.069
+  ],
+  "roles": [
+    "chilli",
+    "cream",
+    "gold",
+    "lake",
+    "lamp",
+    "oak",
+    "oxblood",
+    "rail",
+    "sage",
+    "steel"
+  ],
+  "notes": "Exit 204 flagship only. Enamel fascia, arrival lamps, six till numbers, stock, food counters and four window booths.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "walabys_detail",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 23220,
+      "roles": [
+        "oxblood",
+        "gold",
+        "chilli",
+        "cream",
+        "lamp",
+        "rail",
+        "steel",
+        "lake",
+        "sage",
+        "oak"
+      ]
+    }
+  ]
+}
