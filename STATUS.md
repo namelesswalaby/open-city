@@ -1,8 +1,8 @@
-Written 2026-12-17 09:21 by `tools/manage.py` from `origin/main` (4567f3d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 09:23 by `tools/manage.py` from `origin/main` (502f003), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 09:21
+ROUNDS: 3 at 2026-12-17 09:23
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **24 reds in the Mac's lane** (more than 5: ahead, arrive, check_earth, crowd_cap ...) · since Windows 413 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 413 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -55,10 +55,11 @@ ROUNDS: 3 at 2026-12-17 09:21
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **0.716 shared Windows playtest, Windows 422.** Restart both games on the same main revision before joining. Try the Switchback opposite Gully’s, V as a passenger, a lift call from a different floor at the Branches and the Road Stop window booths. Check whether a guest can see the driver and hear the engine. For a crash, keep the log from each machine and note the weather and place. The two-machine replay is still open.
 - **Elm Street 3w, Oxgate.** [Compare the lot and showroom locally](staging/chatgpt/elm_review/index.html) in daylight and rain. Four parked cars moved for the test. A Borg entered straight and reversed out intact. [Measured plan and remaining checks](staging/chatgpt/elm_review/README.md). The finish and parking changes await review.
 - **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
 - **573. North Arrivals** — [Release room](pictures/studio573/room.png), [cars](pictures/studio573/gallery.png), [pickup](pictures/studio573/pickup.png), [night](pictures/studio573/wet.png), [overhead](pictures/studio573/high.png). Try `godot --path . -- --solo --map=base:region --north-arrivals` for a fresh visit without changing your save. Find your numbered Kestrel or follow the gallery to the west window. [Route and checks](staging/chatgpt/north_arrivals/README.md).
-- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. Only street design 22 has the new build choices. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
+- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. All 23 street designs now have four builds. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
 - **555. Gully’s, Windows 402** — [Day](pictures/windows402/gullys_day_hero.png), [rain at night](pictures/windows402/gullys_rain_hero.png), [dining room](pictures/windows402/gullys_day_lobby.png), [counter](pictures/windows402/gullys_rain_counter.png). East of the highway opposite the dealer. Walk in through the lit posts. Only this café has the new finish.
 - **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
 - **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
@@ -78,8 +79,8 @@ ROUNDS: 3 at 2026-12-17 09:21
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7470 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10975 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7472 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10977 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -87,13 +88,13 @@ ROUNDS: 3 at 2026-12-17 09:21
 
 **Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st · [opus medium] (walaby, 2026-12-16, evening: "yes que it") Who people are follows
 
-**Next for the PC:** [sonnet medium] (walaby, 2026-12-15) Gully’s Burgers & Fries, Elm Street Center  · [opus medium] (walaby, 2026-12-15: "theres also a lack of tall office and apartm · [fable high] (walaby, 2026-12-15: "this thing is still kinda looking like it was · [opus medium] (walaby, 2026-12-15: "Yes, start Crossroads") Oxgate's highway str
+**Next for the PC:** [opus medium] 0.716 multiplayer crash and upstream inlet — PC. Resume after 580. · [sonnet medium] Aircraft shadows in rain — PC. Compare the same flyby in sun, dr · [sonnet medium] (walaby, 2026-12-16) Rain at first sight — PC weather and start- · [opus medium] (walaby, 2026-12-16) Oxford detail pass, Oxgate in game — PC art. 
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
 **NOW.md's size:** 39 KB at the last look (2026-12-17 06:09); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 413 (faf9b6c), 436 of 466 passing, 176 min; **went red: `check_earth`, `roam`, `shootout`**; also red: `ahead`, `arrive`, `crowd_cap`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `lockdown`, `model_holes`, `places`, `quarry_crusher`, `quarry_station`, `remap`, `sound_files`, `sound_rates`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walkabout`, `walknet_region`; flaky (failed once, passed again): `aboardleave`, `buscrowd`, `cardrops`, `hours_drunk`, `hours_people`, `metropeople`, `playinfo_guest`, `popin`, `wanted`.
+**The sweep:** at Windows 413 (faf9b6c), 436 of 466 passing, 176 min; **went red: `check_earth`, `roam`, `shootout`**; also red: `ahead`, `arrive`, `crowd_cap`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `lockdown`, `model_holes`, `places`, `quarry_crusher`, `quarry_station`, `remap`, `sound_files`, `sound_rates`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walkabout`, `walknet_region`; flaky (failed once, passed again): `aboardleave`, `buscrowd`, `cardrops`, `hours_drunk`, `hours_people`, `metropeople`, `playinfo_guest`, `popin`, `wanted`; now sweeping 502f003.
 
 **Where it runs:** this Mac (the mini cannot be reached).
 
@@ -104,7 +105,7 @@ ROUNDS: 3 at 2026-12-17 09:21
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-16 19:04 (14 h): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
-- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 574) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
@@ -122,6 +123,37 @@ ROUNDS: 3 at 2026-12-17 09:21
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:22 · Windows 422 (2026-12-17 09:22): Four builds per outfit and the shared 0.716 playtest · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 23) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 21) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 20) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 19) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 18) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 17) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 16) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 15) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 14) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 13) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 12) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 11) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 10) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 09) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 08) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 07) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 06) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 05) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 04) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 03) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 02) · the PC (builder)
+- 09:22 · Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances (outfit 01) · the PC (builder)
+- 09:22 · Windows 420 (2026-12-17 09:20): Window tables and shop fittings at Walaby's Road Stop · the PC (builder)
+- 09:22 · Windows 419 (2026-12-17 09:20): Oxgate Motors and the Switchback 86 · the PC (builder)
+- 09:22 · Windows 418 (2026-12-17 09:20): Keep the driver and passenger visible in the cinema camera · the PC (builder)
+- 09:22 · Windows 417 (2026-12-17 09:19): Lift calls, seats and the West 4 lookout at the Branches · the PC (builder)
+- 09:22 · Windows 416 (2026-12-17 09:19): A continuous approach to the mill pool · the PC (builder)
+- 09:22 · Windows 415 (2026-12-17 09:19): Skateboard trigger, buffered ollies and spin landings · the PC (builder)
+- 09:22 · Windows 414 (2026-12-17 09:19): Getting up after a stun, personal recovery and combat ligh · the PC (builder)
+- 09:22 · Windows 412 (2026-12-16 20:15): Male officers across the five human police roles · the PC (builder)
 - 22:42 · Windows 413 (2026-12-16 22:41): N drives to a waypoint or keeps cruising the Collar · the PC (builder)
 - 20:13 · Windows 411 (2026-12-16 20:13): kinds, gates_words and lore green: the farm fence, the pri · the PC (builder)
 - 20:06 · Windows 410 (2026-12-16 20:06): trylist green: its South Ditch distance is the list's agai · the PC (builder, the sweep covers it)
@@ -175,14 +207,14 @@ ROUNDS: 3 at 2026-12-17 09:21
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:19)
+## Process (today since 00:00, measured to the newest commit, 09:22)
 
-- **Mac**: 560 min idle with an item it may take in the queue, of 560 min watched (longest 560 min, from 00:00); 560 min idle in all
+- **Mac**: 563 min idle with an item it may take in the queue, of 563 min watched (longest 563 min, from 00:00); 563 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 9 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 586 min unclaimed, **560 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 586 min unclaimed, **560 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 589 min unclaimed, **563 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 589 min unclaimed, **563 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -191,7 +223,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $0.00 over 31 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
