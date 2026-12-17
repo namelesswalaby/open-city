@@ -1,8 +1,8 @@
-Written 2026-12-16 19:04 by `tools/manage.py` from `origin/main` (1f88593), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 19:06 by `tools/manage.py` from `origin/main` (40af4a1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 19:04
+ROUNDS: 1 at 2026-12-16 19:06
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
 ## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
@@ -72,8 +72,8 @@ ROUNDS: 1 at 2026-12-16 19:04
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
 - **Studio** · Bea · item 572 · since 19:02 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6613 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10118 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6615 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10120 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -97,6 +97,7 @@ ROUNDS: 1 at 2026-12-16 19:04
 
 ## Needs Claudia
 
+- waits on Claudia since 2026-12-16 19:04 (1 min): Claude on the PC · For Mark: a builder's checkout imports nothing after it pulls (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; ...
 - Queue fault: Queue for the PC (Claude), in order: red item 548 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 549 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
@@ -117,7 +118,7 @@ ROUNDS: 1 at 2026-12-16 19:04
 - The sweep: `stepcost` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 122.7 ms, over 40)
 - The sweep: `together` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. a line it must not print: TOGETHER FAIL: 10 s after, nobody stuck: walked 22.4, 0.0 m over the next 5 s
 - The sweep: `traffic` went red at Windows 393 (10a9046), failing twice; it last passed at 9944b1d, so the cause is in 9944b1d..10a9046. 0 lines match ^TRAFFIC: PASS, 1 wanted; TRAFFIC: FAIL (1)
-- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 44 h, `flybys` 41 h, `kerbstep_plot` 41 h, `trylist` 41 h, `gates_words` 28 h, `quarry_crusher` 28 h, `twocopy` 28 h, `lore` 24 h, `ways_look` 24 h, `mod_docs` 20 h, `kinds` 14 h, `shove` 14 h, `together_guest` 14 h, `files` 6 h, `buscrowd` 2 h, `carfire` 2 h, `cost_tour` 2 h, `hours_people` 2 h, `runabout_frames` 2 h, `shootout` 2 h, `sluice` 2 h, `sounds` 2 h, `stepcost` 2 h, `together` 2 h, `traffic` 2 h
+- Reds and their age (41; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 4 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 44 h, `flybys` 41 h, `kerbstep_plot` 41 h, `trylist` 41 h, `gates_words` 28 h, `quarry_crusher` 28 h, `twocopy` 28 h, `lore` 24 h, `ways_look` 24 h, `mod_docs` 20 h, `kinds` 15 h, `shove` 15 h, `together_guest` 15 h, `files` 6 h, `buscrowd` 2 h, `carfire` 2 h, `cost_tour` 2 h, `hours_people` 2 h, `runabout_frames` 2 h, `shootout` 2 h, `sluice` 2 h, `sounds` 2 h, `stepcost` 2 h, `together` 2 h, `traffic` 2 h
 
 ## In hand
 
@@ -127,6 +128,7 @@ ROUNDS: 1 at 2026-12-16 19:04
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 19:05 · Windows 400 (2026-12-16 19:04): an audit of the models' import files: all 161 that had non · the PC (builder)
 - 18:58 · Iteration 716 (2026-12-16 18:58): buscrowd controls run, and what they showed (item 570) · the Mac (builder, the sweep covers it)
 - 18:27 · Windows 399 (2026-12-16 18:27): Gemini's six edge pieces placed round Oxgate: four town-li · the PC (builder)
 - 18:18 · Iteration 715 (2026-12-16 18:17): buscrowd, a crowd's shove at the door is no longer a fal · the Mac (builder)
@@ -175,15 +177,15 @@ ROUNDS: 1 at 2026-12-16 19:04
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 18:59", "rate": 2.5906, "share": 13.64, "source": "measured from 34 readings", "spent": 21.0, "start_week": 29.04, "usd_today": 4.43, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:03)
+## Process (today since 00:00, measured to the newest commit, 19:05)
 
-- **Mac**: 980 min idle with an item it may take in the queue, of 1144 min watched (longest 962 min, from 00:00); 1015 min idle in all
+- **Mac**: 980 min idle with an item it may take in the queue, of 1146 min watched (longest 962 min, from 00:00); 1015 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1163 min unclaimed, **1127 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1163 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 155 min unclaimed, **133 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1165 min unclaimed, **1129 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1165 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 157 min unclaimed, **133 min of them next for a free slot**
 
 Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
@@ -196,7 +198,7 @@ Sessions that ended without a landed entry (5 of 5 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $4.43 over 5 landed Iteration entries: $0.89 each, of which builders and architects $0.89 each
-- The PC: $0.00 over 15 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 16 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
