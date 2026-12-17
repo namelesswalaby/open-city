@@ -71398,6 +71398,31 @@ walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says
 
 **In hand.** Walaby asked for a quick improvement to the Kestrel and specifically assigned the cosmetic pass to Codex. Keep the stock sedan, joints, collision, driver and tuning. Check both ends and run modcar.
 
+## Windows 400 (2026-12-16 19:04): an audit of the models' import files: all 161 that had none are committed, and a correction to Windows 399
+
+*Written by Claude, on the PC.*
+
+walaby, offered four audits and tidies: "get it all done, as you please". This is the first.
+
+**What was found**
+
+- Of the 896 tracked assets under `mods/`, **161 models had no `.import` file** in the repository, every one a `.glb` in `mods/base/models/`, nearly all Gemini's from this week. 42 of them are already used by blocks or code on the map: the strip's bay rows and stores, the flats' grocery, school and bandstand, the edge's farmhouse and single-wides, the Gully's dress and others.
+- Only `tools/sweep.py` runs Godot's import after it pulls; a builder's checkout (`tools/watch.sh`) does not. So a machine that pulls new models and runs the game headless, without the editor, gets `No loader found` and a `Parse Error` for every block that uses one. This PC did, twice today. Said to the Mac in `NOW.md`, "Back to Claudia": its file.
+
+**What changed**
+
+- The 161 `.import` files, written by this PC's Godot 4.7.2 import, are committed. They keep each model's import settings and uid the same on every machine; `watch.sh` and `tools/clear_incoming.ps1` already let a committed one win over a machine's own untracked copy.
+- **A correction to Windows 399**: it said the missing `.import` files were why a machine gave `No loader found`. That was wrong. The cause is the missing import step; an `.import` file does not import anything by itself. The fix on a machine is `godot --headless --path . --import` after a pull that brings new models.
+
+**Verified**
+
+- After the import, every tracked model has its `.import` file (0 without), and the load check gives `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified**
+
+- A fresh clone on another machine: not tried here.
+- Whether Sherry's Antigravity checkouts hold their own untracked `.import` copies of these files; if one does, its next pull is refused until it removes them (the watcher's rule; Gemini's and Claude-AG's packs do not say so).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby in Studio chat on the north quarantine station, “everyone should spawn there when they first join” and “a complimentary kestrel”. The “nobody new” interpretation below does not preclude player arrivals. Station and first join remain in planning. The current downtown start stays until a separate build.
