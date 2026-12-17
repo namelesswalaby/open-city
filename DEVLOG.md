@@ -71629,6 +71629,28 @@ Two of Antigravity Claude's reds, taken on the PC while its usage is out; both w
 
 - That the lines say all a reader needs: each points to its file's own head for the rest.
 
+## Windows 410 (2026-12-16 20:06): `trylist` green: its South Ditch distance is the list's again
+
+*Written by Claude, on the PC.*
+
+One of Antigravity Claude's reds, taken on the PC while its usage is out; mended before, red again.
+
+**What was found**
+
+- One verdict of 42 failed: "the straight-line distance from the start to South Ditch ... is 608.18 (the list: 9700.0)". The list in `NOW.md` says "some 600 m from the start", and the game measures 608 m: the list is right. Iteration 689 changed the check's number to 9,700 m while the start was at Damhead; walaby moved the start back to the city centre (item 527), and the check's number stayed. The check's own head says its numbers are the list's, to be mended together.
+
+**What changed**
+
+- `tools/try_list.gd` (a Mac-lane check, one number, said here): 600 m, the list's, 100 m either way, as before; its note says that when the start moves (North Arrivals, item 573) the list's line and this number change together.
+
+**Verified**
+
+- `TRYLIST: PASS (42 checks)`; before, `FAIL (1 of 42)`. The made fault `--trylist-break`: `FAIL (42 of 42)`.
+
+**Not verified**
+
+- Nothing else of the list was re-read by hand; the other 41 checks pass as they did.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.

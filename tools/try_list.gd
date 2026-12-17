@@ -226,8 +226,10 @@ func _facts(start: Vector3) -> void:
 	_key_is(0, "map", "M")
 	# 1: the metro.
 	var sd := Vector3(-17, 0, 21)
-	# The start is Damhead now (7f5d1f08), about 9.7 km from South Ditch in a straight line; the old list said 600 m, from the old start.
-	_number(1, "the straight-line distance from the start to South Ditch, in metres (100 either way)", Vector2(sd.x - start.x, sd.z - start.z).length(), 9700.0, 100.0)
+	# The list's own "some 600 m from the start". Iteration 689 made this 9,700 m while the start was at Damhead (7f5d1f08);
+	# walaby moved it back to the city centre (NOW.md item 527, 629d9a15), so the list is right again (Windows 410). When the
+	# start moves (North Arrivals, item 573), the list's line and this number change together.
+	_number(1, "the straight-line distance from the start to South Ditch, in metres (100 either way)", Vector2(sd.x - start.x, sd.z - start.z).length(), 600.0, 100.0)
 	var lines: Array = main.map.get("lines", [])
 	var ditch: Dictionary = {}
 	var branch: Dictionary = {}
