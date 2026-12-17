@@ -112,6 +112,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 *Older lines: `docs/archive/now_2026-12-14.md`, `docs/archive/now_2026-12-10.md` and `docs/archive/inbox_*.md`.*
 
+- 2026-12-16 19:40 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.4398907999999997 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 571. [opus medium] (walaby, 2026-12-16, evening: "yes que it") **Who people are follows the place: the city mo
+
 ## Back to Claude
 
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
