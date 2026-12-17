@@ -21,6 +21,17 @@ var releasing_throttle := false
 var _sense_in := 0.0
 var _room := INF
 var _leader := 0.0
+var _ahead: Node3D
+var _stationary := 0.0
+var _pass_lane := 0.0
+var _passing: Node3D
+var _pass_start := Vector3.ZERO
+var _pass_fwd := Vector3.ZERO
+var _returning := false
+var _blocked := false
+var _scan := 0.0
+var _box := BoxShape3D.new()
+var _query := PhysicsShapeQueryParameters3D.new()
 
 
 static func eligible(v: Node, who: int) -> bool:
@@ -29,6 +40,11 @@ static func eligible(v: Node, who: int) -> bool:
 
 
 func start(world: Node, vehicle: Node3D, mark) -> bool:
+	_pass_lane = 0.0
+	_stationary = 0.0
+	_passing = null
+	_ahead = null
+	_sense_in = 0
 	city = world
 	car = vehicle
 	var road: Dictionary = city.on_road(car.global_position)
@@ -130,15 +146,17 @@ func _new_edge() -> void:
 
 ## Sample across the bonnet. The rays follow the body's pitch on slopes.
 func _sense(speed: float, nose: float) -> void:
+	var last := _ahead
+	_ahead = null
 	_room = INF
 	_leader = 0.0
 	var space := car.get_world_3d().direct_space_state
-	var reach := clampf(6.0 + speed * 0.6 + speed * speed / 7.0, 8.0, 78.0)
+	var reach := clampf(15.0 + speed * 0.6 + speed * speed / 7.0, 16.0, 78.0)
 	var width: float = car.body_size.x * 0.44
 	for x: float in [-width, 0.0, width]:
 		var from := car.to_global(Vector3(x, 0.45, nose - 0.4))
 		var q := PhysicsRayQueryParameters3D.create(from, from + car.global_basis.z * reach)
-		q.exclude = [car.get_rid()]
+		q.exclude = [car.get_rid(), _passing.get_rid()] if is_instance_valid(_passing) else [car.get_rid()]
 		var hit := space.intersect_ray(q)
 		if hit.is_empty() or hit.normal.y > 0.7:
 			continue
@@ -146,7 +164,116 @@ func _sense(speed: float, nose: float) -> void:
 		if gap < _room:
 			_room = gap
 			var other = hit.collider
+			_ahead = other if other is VehicleBody3D else null
 			_leader = maxf(0.0, other.linear_velocity.dot(car.global_basis.z)) if other is RigidBody3D else 0.0
+
+	# A high bonnet or a dip can send all three rays over a low car.
+	# Check nearby vehicles in the same road plane, including frozen guest cars.
+	var forward := (car.global_basis.z * FLAT).normalized()
+	var side := forward.cross(Vector3.UP)
+	for v in car.get_tree().get_nodes_in_group("vehicles"):
+		if v == car or (is_instance_valid(_passing) and v == _passing) or car.global_position.distance_squared_to(v.global_position) > (reach+10.0)**2:
+			continue
+		var offset: Vector3 = v.global_position-car.global_position
+		var ahead := offset.dot(forward)
+		if ahead <= 0.0 or absf(offset.dot(car.global_basis.y))>2.0:
+			continue
+		var radius := absf(side.dot(v.global_basis.x))*float(v.body_size.x)*0.5 + absf(side.dot(v.global_basis.z))*float(v.body_size.z)*0.5
+		if absf(offset.dot(side)) > width+radius:
+			continue
+		var depth := absf(forward.dot(v.global_basis.z))*float(v.body_size.z)*0.5 + absf(forward.dot(v.global_basis.x))*float(v.body_size.x)*0.5
+		var gap := maxf(0.0,ahead - nose - depth)
+		if gap < _room and gap < reach:
+			_room = gap
+			_ahead = v
+			var vel: Vector3 = v.net_vel if v.freeze and not v.multiplayer.is_server() else v.linear_velocity
+			_leader = maxf(0.0,vel.dot(forward))
+	if _ahead != last:
+		_stationary = 0.0
+
+
+# A swept lane-sized volume, including the blind spot. Never count the car
+# being passed as empty space in a neighbouring lane (it may straddle both).
+func _empty(fwd: Vector3, side: float, back: float, front: float) -> bool:
+	# Follow the carriageway, not suspension pitch. A long query cast
+	# from the bonnet would cut through the asphalt under braking.
+	var along: Vector3 = (city.corner_pos(b)-city.corner_pos(a)).normalized()
+	var at := car.global_position + fwd.cross(Vector3.UP)*side + along*((front-back)*0.5)
+	at.y = city.road_height(a,b,car.global_position.x,car.global_position.z) + 0.95 + along.y*((front-back)*0.5)
+	_box.size = Vector3(car.body_size.x+0.65, 0.86, front+back)
+	_query.shape = _box
+	_query.transform = Transform3D(Basis.looking_at(along, Vector3.UP), at)
+	_query.exclude = [car.get_rid()]
+	return car.get_world_3d().direct_space_state.intersect_shape(_query,1).is_empty()
+
+
+func _stationary_car() -> bool:
+	if not is_instance_valid(_ahead):
+		return false
+	var v: Vector3 = _ahead.net_vel if _ahead.freeze and not _ahead.multiplayer.is_server() else _ahead.linear_velocity
+	return v.length() < 0.5
+
+
+func _overtake(dt: float, fwd: Vector3, off: float, lane: float, left: float, turn: float, speed: float) -> void:
+	_scan -= dt
+	if _pass_lane == 0.0:
+		if not _stationary_car() or _room > 14.0 or _room < 6.5 or speed > 3.5:
+			_stationary = 0.0
+			return
+		_stationary += dt
+		if _stationary < 1.6 or _scan > 0.0:
+			return
+		_scan = 0.25
+		var w = city.way_of(a, b)
+		# No borrowing the opposing lane, cutting a queue at a signal or
+		# passing into an exit. Short spans may continue on the same road.
+		if w == null or city.ways.lanes_each_way(w)<2 or turn<0.985 or absf(off)>0.9 or car.body_size.x>2.4:
+			return
+		if left < 48.0:
+			if onward == null or city.line_at(a,b)!="" or city.traffic_closed(b,onward):
+				return
+			var next = city.way_of(b,onward)
+			if next == null or next.index != w.index or city.arms(b).size() > 2:
+				return
+		if target != null and car.global_position.distance_to(finish) < 55.0:
+			return
+		if not city.solid_at(car.global_position+fwd*38.0) or not _empty(fwd,-off,-22,38):
+			return
+		for i in range(city.ways.lanes_each_way(w)-1,-1,-1):
+			var shift: float = city.ways.lane_offset(w,i)-lane
+			if absf(shift)<2.8 or absf(shift)>4.0 or not _empty(fwd,shift-off,30.0,39.0):
+				continue
+			_pass_lane = shift
+			_pass_start = _ahead.global_position
+			_pass_fwd = fwd
+			_passing = _ahead
+			_returning = false
+			_sense_in = 0.0
+			_blocked = false
+			return
+		return
+	var passed := (car.global_position-_pass_start).dot(_pass_fwd)
+	if is_instance_valid(_passing):
+		var lead := (_passing.global_position-car.global_position).dot(fwd)
+		# If the queue moves off, reacquire the leader and merge back behind it.
+		if lead > 22.0 and not _returning:
+			_passing = null
+			_sense_in = 0.0
+			_returning = _empty(fwd,-off,6,20)
+		else:
+			passed = minf(passed, -lead)
+	if _returning and absf(off)<0.38:
+		_pass_lane = 0.0
+		_passing = null
+		_stationary = 0
+		_sense_in = 0
+	elif _scan <= 0.0:
+		_scan = 0.1
+		if not _returning and passed > 10.5 and _empty(fwd,-off,6,20):
+			_returning = true
+		_blocked = not _empty(fwd, -off if _returning else _pass_lane-off, 2.8, 12.0)
+		if not _returning and passed > 20.0:
+			_blocked = true
 
 
 func step(dt: float, mark, advanced := false) -> Vector3:
@@ -221,6 +348,15 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 				state = "STOP"
 		elif line == "give_way" and left < setback + 6.0:
 			want = minf(want, 5.0)
+	_overtake(dt, fwd, off, lane, left, turn, speed)
+	if _pass_lane != 0:
+		state = "MERGE" if _returning else "PASS"
+		want = minf(want, 5.5 if absf(off) < 2.8 else 8.0)
+		if _blocked:
+			state = "WAIT"
+			return STOP
+		if not _returning:
+			aim += fwd.cross(Vector3.UP) * _pass_lane
 	var local := car.to_local(Vector3(aim.x, pos.y, aim.z))
 	var angle := atan2(local.x, local.z)
 	var steer := clampf(angle * 1.65, -1.0, 1.0)
@@ -231,7 +367,12 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		_sense_in = 0.085
 		_sense(speed, nose)
 	if _room < INF:
-		var limit := minf(sqrt(_leader * _leader + 6.0 * maxf(0.0, _room - 3.0)), maxf(0.0, (_room - 2.5) / 1.2))
+		var gap := 2.5
+		if _pass_lane == 0.0 and _stationary_car():
+			var w = city.way_of(a,b)
+			if w != null and city.ways.lanes_each_way(w) >= 2:
+				gap = 10.0
+		var limit := minf(sqrt(_leader * _leader + 6.0 * maxf(0.0, _room - gap - 0.5)), maxf(0.0, (_room - gap) / 1.2))
 		if limit < want:
 			state = "FOLLOW" if limit > 0.3 else "WAIT"
 			want = limit

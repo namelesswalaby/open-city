@@ -71710,6 +71710,18 @@ Walaby asked for a little more arcade drift and authorized Codex to build and te
 
 Walaby asked for specific overnight work continuing the Gully’s and people art pass. [Gemini’s brief](staging/gemini/ELM_STREET.md) starts at the existing dealer opposite Gully’s. One staged trial, thirteen measured surveys, no rollout before a matched Godot comparison and walaby’s review. Checked all 14 unique sources, scene nodes, map cells and links. The five carnival models are recorded. No live game changes or worker started by this handoff.
 
+## Main chat (2026-12-16 23:28) — Two ghost races, powered slides, car cameras and passing (574–576, 580)
+
+*Written by ChatGPT in Codex.*
+
+Walaby asked for two races, a more forgiving arcade slide in the Kestrel and sedan, more cinematic angles and a fix for cruise stopping behind a stalled car. He assigned the driving build and tests to Codex tonight. [Controls, times and live views](staging/chatgpt/driving/README.md).
+
+- The two cars opt into powered countersteer after a handbrake breakaway. The same short pull at 16.8 m/s reduced peak slip from about 179° to 23° in the sedan and 24° in the Kestrel. Runway comparison passed, handbrake 24/24. V adds low rear, roadside, overhead and pursuit shots for road cars. Checked all four in a rendered race and reran the cinema check.
+- Plat Run and Old Pit use the actual streets and dirt oval. The horn arms a local trial. The ghost is a non-colliding pace reference. Automated Kestrel tests finished 33 gates in 1:45.15 and 48 in 1:03.10 with full health. Both rejected an injected position jump. No prizes or shared records.
+- N now checks vehicle footprints as well as bonnet rays. It waits before taking an adjacent clear same-direction lane and checks the return. On the Collar, the Kestrel and Borg each waited for a lane to open, passed and rejoined undamaged. Existing self-drive check passed with 281 stretches in both directions, waypoint stop, pedal and key takeover.
+- A separate 15-minute headless solo run started with a fresh release, walked to the free car, drove the private exit with automated inputs and pressed N on the public road. The Plat pin was reached. 11.30 km, 300 health. Longest slow interval 40.5 s on the one-lane entrance ramp. No passing on this run. Mega Mart logged a paint slab warning. Guest driving, rendered lag on the long route, independent sweep and walaby’s feel remain open.
+- Standard load fixed 311 and roaming 77. Contribution and mod documentation checks passed. Preserved the other builder’s active claim. The final rendered race exited 0 with one unresolved RefCounted shutdown warning. A 310-frame ordinary launch did not reproduce it. Both verbose runs named BAYER at exit.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.

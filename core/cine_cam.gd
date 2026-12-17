@@ -25,6 +25,8 @@ extends Node3D
 
 const Aboard := preload("res://core/aboard.gd")
 const RULE := "base:cinema_camera"
+# Extra cuts for road cars. Keep train, aircraft, motorcycle and hull bags intact.
+const CAR_KINDS := ["tail", "apex", "boom", "pursuit"]
 const KINDS := ["trackside", "high", "alongside", "front", "platform", "portal"]
 const DEFAULT := {"hold_min": 3.0, "hold_max": 5.0, "fov": 62.0, "trackside_ahead_s": 2.0, "trackside_side": 4.6,
 	"trackside_up": 0.7, "high_up": 42.0, "high_side": 55.0, "high_back": 25.0, "alongside_side": 6.5, "alongside_up": 2.2,
@@ -142,6 +144,8 @@ func _step(delta: float) -> void:
 			left = 0.5
 		stats["cuts"] += 1
 		stats["kinds"][shot["kind"]] = int(stats["kinds"].get(shot["kind"], 0)) + 1
+		# Restore the base lens on cuts to an ordinary shot.
+		cam.fov = float(shot.get("lens", c["fov"]))
 	# The train camera sits 70 cm behind a solid end panel. Clip past it.
 	cam.near = 1.1 if shot.get("look") == "ahead" else 0.05
 	if shot.has("seat"):
@@ -156,6 +160,13 @@ func _step(delta: float) -> void:
 
 
 static func where(s: Dictionary, info: Dictionary) -> Vector3:
+	if s.get("kind") == "pursuit":
+		# Hold behind the car's path as it yaws, letting the tail swing across the frame.
+		var face: Vector3 = info["fwd"]
+		var speed: Vector3 = info["body"].linear_velocity * Vector3(1, 0, 1)
+		if speed.dot(face) > 2.0:
+			face = face.lerp(speed.normalized(), smoothstep(2.0, 10.0, speed.length())).normalized()
+		return focus(info) - face * float(info["reach"]) * 1.27 + Vector3.UP * 1.18
 	if s.has("offset"):
 		# Stay level in a bank. A body-space offset can swing under the ground.
 		var f: Vector3 = info["fwd"]
@@ -197,7 +208,8 @@ func subject() -> Dictionary:
 	var reach := maxf(size.z * 1.15, size.x * 1.5)
 	if car == "":
 		reach = maxf(reach, float(body.get("chase")))
-	return {"xf": body.global_transform, "fwd": Vector3(fwd.x, 0.0, fwd.z).normalized() if Vector2(fwd.x, fwd.z).length() > 0.01 else Vector3.FORWARD,
+	var road_car: bool = car == "" and body is VehicleBody3D and body.get("fly").is_empty() and body.get("boat").is_empty() and body.get("bike").is_empty() and body.get("tank").is_empty()
+	return {"road_car": road_car, "xf": body.global_transform, "fwd": Vector3(fwd.x, 0.0, fwd.z).normalized() if Vector2(fwd.x, fwd.z).length() > 0.01 else Vector3.FORWARD,
 		"dir": 1.0, "mid": body.global_position, "length": maxf(size.z, 4.0),
 		"aim_height": clampf(size.y * 0.65 + 0.35, 0.7, 1.8), "reach": maxf(reach, 5.0),
 		"half_w": maxf(size.x / 2.0, 1.0), "train": false, "body": body, "speed": (body as RigidBody3D).linear_velocity.length() if body is RigidBody3D else 8.0}
@@ -226,7 +238,10 @@ func pick(info: Dictionary, need_loaded: bool, last: String) -> Dictionary:
 	var c := conf()
 	var w: Dictionary = c["weights"]
 	var bag: Array = []
-	for k: String in KINDS:
+	var kinds := KINDS
+	if info.get("road_car", false):
+		kinds = KINDS + CAR_KINDS
+	for k: String in kinds:
 		if k != last and float(w.get(k, 0.0)) > 0.0:
 			bag.append(k)
 	var order: Array = []
@@ -267,7 +282,25 @@ func shot_at(kind: String, info: Dictionary, need_loaded: bool) -> Dictionary:
 	var reach := float(info.get("reach", 0.0))
 	if kind in ["trackside", "high", "alongside"] and main != null and main.get("city") != null and not main.city.under_at((info["mid"] as Vector3) + Vector3.UP * 1.5).is_empty():
 		return {"kind": kind, "why": "the train is under the land"}
+	if kind in CAR_KINDS and not info.get("road_car", false):
+		return {"kind": kind, "why": "road cars only"}
 	match kind:
+		"tail":
+			# Low, on the left rear quarter, above the road even on the small coupe.
+			var low := Vector3(-0.48 * reach, 0.58 - float(info.aim_height), -1.08 * reach)
+			return _vet({"kind": kind, "offset": low, "lens": 48.0}, info, need_loaded)
+		"apex":
+			# A fixed long lens, on the outside of a turn. Rechecked every frame.
+			var f: Vector3 = info.fwd
+			var outside := -1.0 if info.body.angular_velocity.y < 0 else 1.0
+			var p := focus(info) + f * clampf(float(info.speed) * 1.35, reach, reach * 3.3)
+			p += f.cross(Vector3.UP) * outside * reach * 1.35 + Vector3.UP * 1.6
+			return _vet({"kind": kind, "pos": p, "lens": 36.0}, info, need_loaded)
+		"boom":
+			# Moving near-overhead, enough trailing distance to keep the horizon axis stable.
+			return _vet({"kind": kind, "offset": Vector3(0.26, 2.4, -0.86) * reach, "lens": 47.0}, info, need_loaded)
+		"pursuit":
+			return _vet({"kind": kind, "lens": 57.0}, info, need_loaded)
 		"front":
 			if not is_train:
 				return _vet({"kind": kind, "offset": Vector3(0.45, 0.18, 1.15) * reach}, info, need_loaded)

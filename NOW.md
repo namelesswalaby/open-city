@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
+
 - **573. North Arrivals** — [Release room](pictures/studio573/room.png), [cars](pictures/studio573/gallery.png), [pickup](pictures/studio573/pickup.png), [night](pictures/studio573/wet.png), [overhead](pictures/studio573/high.png). Try `godot --path . -- --solo --map=base:region --north-arrivals` for a fresh visit without changing your save. Find your numbered Kestrel or follow the gallery to the west window. [Route and checks](staging/chatgpt/north_arrivals/README.md).
 
 - **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. Only street design 22 has the new build choices. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
@@ -65,9 +67,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Studio · item 574 · walaby authorized Codex tonight. Driving lane, handbrake assistance on the Kestrel and sedan only. Compare slip, exit speed and recovery, run handbrake checks · since 2026-12-16 22:47
-- Studio · item 575 · Plat, X −3..2 Z −9..−5. Race on existing streets near the arrival exit. Drive every gate and finish, refuse shortcuts · since 2026-12-16 22:47
-- Studio · item 576 · Old Pit, X 58..62 Z 44..48. Two laps on the dirt oval. Drive and verify both laps · since 2026-12-16 22:47
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -119,6 +118,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-16 19:40 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.4398907999999997 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 571. [opus medium] (walaby, 2026-12-16, evening: "yes que it") **Who people are follows the place: the city mo
 
 ## Back to Claude
+
+- **580 follow-up. [Controlled pass and first trip](staging/chatgpt/driving/README.md)** — Studio. Kestrel and Borg waited behind a frozen sedan until a same-direction lane opened, passed and came back intact. Fresh solo drive reached Plat. Longest wait was 40.5 s on the one-lane inlet at (629, −7768). The headless test did not exercise a guest or measure rendered hitches. Keep the PC check below.
 
 - **580. Collar self-drive, Windows 413** — PC. In a road car with no waypoint, N cruises the ring. The 1080p check covered 571 m. Await the overnight run and check stationary periods, frame spikes and memory against the local drive CSV. Verify a guest driver separately.
 

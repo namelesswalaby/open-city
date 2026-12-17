@@ -270,6 +270,8 @@ var in_hand := 0.0                # the handbrake: 0 off, 1 pulled (locks the ba
 ##                      off while it drifts, so they turn and push and the drift carries on
 ##     "scrub": 3       the most speed a drift held with counter-steer loses (m/s, per second):
 ##                      the tyres sliding sideways would stop it in a second and a half
+##     "assist": 0    optional share of counter-steer supplied on a powered slide.
+##                    Let the wheel centre to catch the tail, or keep steering to deepen it.
 ##     "lost": 100      degrees out past which it is a spin and nothing catches it
 ##     "min_speed": 4   m/s under which there is no drift (a slide at walking pace just stops)
 var handbrake := {}
@@ -3384,6 +3386,14 @@ func _drift(delta: float) -> void:
 	if not drifting or absf(slip) > deg_to_rad(float(d["lost"])):
 		return
 	var counter := clampf(-steering / maxf(max_steer, 0.01) * signf(slip), 0.0, 1.0)
+	# Only after a real handbrake breakaway. Give keyboard drivers a little of
+	# the catch between full lock and the opposite key, then unwind on release.
+	var assist := clampf(float(d.get("assist", 0.0)), 0.0, 1.0)
+	if assist > 0.0 and in_throttle > 0.0 and v.dot(fwd) > 0.0 and global_basis.y.y > 0.8:
+		var into := clampf(steering * signf(slip) / maxf(max_steer, 0.01), 0.0, 1.0)
+		var power := smoothstep(0.32, 0.66, in_throttle)
+		var catch := lerpf(1.0, assist, maxf(into, hand_seen))
+		counter = maxf(counter, catch * power)
 	if counter <= 0.0:
 		return
 	var aim := signf(slip) * deg_to_rad(float(d["angle"])) * (1.0 - counter)
