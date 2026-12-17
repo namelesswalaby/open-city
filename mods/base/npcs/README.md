@@ -35,6 +35,7 @@ draws the same, on every machine. A single number is that number for all of them
 | `own_clothes` | true/false | false | true: they wear their own `colors`, `looks` and `pieces` everywhere. false: the wardrobe (`mods/base/people/clothes.json`) dresses them for the place, the hour, the job and the weather, over their own colours |
 | `pieces` | {group: piece} | {} | with `own_clothes`, the figure's pieces they always wear: `{"hair": "hat"}` is a hat (the groups and pieces are the figure's: `mods/base/figures/person.json`, "variants") |
 | `figure` | id | none | the model in parts they are drawn with, `"base:person"`; left out, a capsule with a head |
+| `street_looks` | true/false | false | true: drawn with the human rig's street bodies, one picked by their own number, and a build (body type) from its list, instead of being dressed by the wardrobe (Iteration 710, item 554) |
 | `shape` | `capsule` or `box` | `box` | the body's shape for physics |
 | `radius` | m | 0.4 | the body's radius |
 | `height` | m | 1.7 | how tall the body is |

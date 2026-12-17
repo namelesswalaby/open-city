@@ -516,3 +516,17 @@ The other files in `tools/`:
 - `tools/prop_seen.gd`: Check and measure (item 371; docs/lessons/what_we_missed.md row 2): every small thing a block places is drawn only as far as its "seen_to", read where the block is built, and fades out over its "seen_margin": `-- --host --prop-seen --map=base:region`.
 - `tools/rail_look.gd`: Check: the motorway's guard rails drawn as one run along the road's curve (item 236): `-- --host --rail-look`, no window, under a minute.
 - `tools/runabout_frames.gd`: Check (item 229): what a car costs a frame, the runabout against the sedan: `-- --host --runabout-frames`, no window, under a minute.
+- `tools/make_oxgate_crossroads.py`: Oxgate's crossroads strip, a pad at a time, as Godot scenes (`docs/towns/oxgate.md`, detail drawing 6): the shopping centers, their tall signs, car parks and bay rows; ends `OXGATE_STRIP: PASS` or `FAIL`.
+- `tools/make_oxgate_hospital.py`: Oxgate's hospital, its medical blocks, Main Street's two sides and the mall, as Godot scenes, from detail drawing 6.
+- `tools/make_oxgate_edge.py`: Oxgate's ragged edge, the squares just outside the built ones, where the town thins out; ends `OXGATE_EDGE: PASS` or `FAIL`.
+- `tools/west_cut.gd`: Check (item 557): the Cutting's west end on the streamed map, with real driver inputs and the local walker: `-- --host --map=base:region --west-cut-check`.
+- `tools/forest_edge.gd`: Check (A05, items 563 and 566 to 569): the forest round the region, with `--west-cut-check --whole-forest`.
+- `tools/human_rig.gd` and `tools/human_rig.tscn`: Rendered integration check of the human rig (item 554), solo region; the human rig notes give the command.
+- `tools/panel_overlap.py`: Finds possible z-fighting on building panels in the game's GLBs: `python -B tools/panel_overlap.py <model> ...`.
+- `tools/make_branches.py`: The Branches (item 544): places each bay on its surveyed point; run after building the models.
+- `tools/make_branches_spans.py`: The Branches: assembles the six levels of a crossing on its surveyed map centre.
+- `tools/make_branches_sounds.py`: The Branches, West 1: original mono stand-in sounds, no samples; any file under `sounds/branches` can be replaced by a WAV of the same name.
+- `tools/branches_layout.py`, `tools/branches_outline.py`, `tools/branches_walks.py`, `tools/branches_far.py`: The Branches' study 33 layout, its surveyed contours, its local walks, and how it is drawn from outside the active squares.
+- `tools/branches_visit.gd`: The Branches' local, single-player walkthrough: doors open on approach, the lift's passenger picks a floor (`docs/branches.md`).
+- `tools/branches_hall_test.gd`, `tools/branches_shore_test.gd`: Checks: one camera and one live region through the Grand Hall's crowd (`--solo --map=base:region --visit --visit-check --visit-hall`); both ends of the station link walked at grade.
+- `tools/branches_people.gd` and `tools/branches_people.tscn`, `tools/branches_valley.gd` and `tools/branches_valley.tscn`, `tools/branches_w1.gd` and `tools/branches_w1.tscn`: The Branches' residents, its valley (sheet 03) and West 1, each run as a scene in the live region, as host or guest.

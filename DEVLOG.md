@@ -71609,6 +71609,26 @@ The first of Antigravity Claude's reds taken on the PC while its usage is out (w
 
 - Nothing in the new Oxgate is checked by `oxgate`; its own checks are `OXGATE_FLATS`, `OXGATE_EDGE`, `OXGATE_STRIP` and the plan checks.
 
+## Windows 409 (2026-12-16 20:00): `contributing` and `mod_docs` green: 24 new tools named, and one modder's key written down
+
+*Written by Claude, on the PC.*
+
+Two of Antigravity Claude's reds, taken on the PC while its usage is out; both were mended before (Iterations 703 and earlier) and went red again as the week's new tools and keys landed undocumented.
+
+**What changed**
+
+- `docs/testing_catalog.md`, "Every tool and check, in a line": a line for each of the 24 tools this week added without one, its words from the head of its own file: The Branches' scripts and scenes (item 544), the forest (`forest_edge.gd`) and the Cutting (`west_cut.gd`), the human rig's check (item 554), `panel_overlap.py`, and Oxgate's three generators (`make_oxgate_crossroads.py`, `make_oxgate_hospital.py`, `make_oxgate_edge.py`).
+- `mods/base/npcs/README.md`, "Every key": a row for `street_looks` (Iteration 710, item 554: drawn with the human rig's street bodies and builds instead of the wardrobe's dress), which `core/figure.gd` reads and no table named.
+
+**Verified**
+
+- `CONTRIBUTING: PASS` (it was `FAIL (24)`); its made faults `--break=R1`, `R2`, `R3` each `FAIL (1)`.
+- `MOD_DOCS: PASS` (it was `FAIL (1)`, "missing ['street_looks']"); `--break=row` `FAIL (1)`, `--break=ghost` `FAIL (2)`.
+
+**Not verified**
+
+- That the lines say all a reader needs: each points to its file's own head for the rest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.
