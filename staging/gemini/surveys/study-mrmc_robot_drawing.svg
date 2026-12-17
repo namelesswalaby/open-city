@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-MRMC_ROBOT — FRONT ELEVATION &amp; TEST-TRACK ENVELOPE (art/mrmc.py · f302daab)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell -73,3 · base:mrmc_b4 · Robot1 (9 live robots) · 1.75 x 1.30 x 2.45 m tracked robot · Verdict: keep</text>
+
+  <!-- Left panel: Front Elevation + Human Scale (1:20 -> 1 m = 135 px) -->
+  <rect x="34" y="88" width="560" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. FRONT ELEVATION &amp; HUMAN SCALE (1:20 · +z face)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Flush y = 0.00 rubber tracks, single 1.70 x 2.30 m solid collider, visor at y = 2.07 m</text>
+
+  <!-- Ground at y=525; robot center x=270; scale 135 px/m -> 2.445 m = 330 px -> top at 195 -->
+  <line x1="56" y1="525" x2="572" y2="525" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Solid-colonly envelope dashed box: 1.70 x 2.30 m (229.5 x 310.5 px -> x=155.25..384.75, y=214.5..525) -->
+  <rect x="155.25" y="214.5" width="229.5" height="310.5" fill="none" stroke="#15803d" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="162" y="208" fill="#15803d" font-size="10" font-weight="bold">solid-colonly (1.70 x 2.30 x 1.30 m)</text>
+
+  <!-- Tracks at x=+/-0.55 (+/-74.25 -> 195.75 & 344.25), w=0.35 (47.25 px), h=0.60 (81 px -> 444..525) -->
+  <rect x="172.1" y="444" width="47.25" height="81" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="320.6" y="444" width="47.25" height="81" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Chassis waist: w=1.0 (135 px -> 202.5..337.5), y=0.55..0.95 (396.75..450.75) -->
+  <rect x="202.5" y="396.75" width="135" height="54" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Torso: w=1.20 (162 px -> 189..351), y=0.95..1.85 (275.25..396.75) -->
+  <rect x="189" y="275.25" width="162" height="121.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+  <!-- Amber corporate stripe y=1.30 +/- 0.09 (337.3..361.6) + red chest plate -->
+  <rect x="187.5" y="337.3" width="165" height="24.3" fill="#d97706" stroke="#78350f" stroke-width="1"/>
+  <rect x="303.75" y="288.75" width="27" height="27" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
+  <!-- Head: w=0.70 (94.5 px -> 222.75..317.25), y=1.84..2.26 (219.9..276.6) -->
+  <rect x="222.75" y="219.9" width="94.5" height="56.7" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+  <!-- Lit visor: w=0.55 (74.25 px -> 232.9..307.1), y=2.07 (236.8..254.3) -->
+  <rect x="232.9" y="236.8" width="74.25" height="17.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/>
+  <!-- Antenna: y=2.20..2.445 (195..228) -->
+  <rect x="266" y="195" width="8" height="25" fill="#475569" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Left & right arms (x=+/-0.75 -> 168.75 & 371.25) -->
+  <rect x="151.9" y="305.6" width="33.75" height="33.75" fill="#475569" stroke="#1e293b" stroke-width="1.3"/>
+  <rect x="354.4" y="305.6" width="33.75" height="33.75" fill="#475569" stroke="#1e293b" stroke-width="1.3"/>
+  <rect x="153.9" y="322.5" width="29.7" height="81" fill="#d97706" stroke="#78350f" stroke-width="1.3"/>
+  <rect x="356.4" y="322.5" width="29.7" height="81" fill="#d97706" stroke="#78350f" stroke-width="1.3"/>
+  <!-- Claws -->
+  <rect x="154" y="400" width="8" height="34" fill="#94a3b8" stroke="#334155"/><rect x="175" y="400" width="8" height="34" fill="#94a3b8" stroke="#334155"/>
+  <rect x="357" y="400" width="8" height="34" fill="#94a3b8" stroke="#334155"/><rect x="378" y="400" width="8" height="34" fill="#94a3b8" stroke="#334155"/>
+
+  <!-- Human scale figure at x=475 (1.75 m = 236.25 px -> crown 288.75, eye 1.65 m = 302.25) -->
+  <circle cx="475" cy="302" r="13.5" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="2"/>
+  <line x1="475" y1="315.5" x2="475" y2="438" stroke="#b45309" stroke-width="3"/>
+  <line x1="475" y1="342" x2="452" y2="394" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="475" y1="342" x2="498" y2="394" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="475" y1="438" x2="460" y2="525" stroke="#b45309" stroke-width="2.8"/>
+  <line x1="475" y1="438" x2="490" y2="525" stroke="#b45309" stroke-width="2.8"/>
+  <line x1="335" y1="302.25" x2="535" y2="302.25" stroke="#b45309" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="502" y="296" fill="#92400e" font-size="10" font-weight="bold">1.65 m eye</text>
+  <text x="502" y="282" fill="#92400e" font-size="10">1.75 m crown</text>
+
+  <!-- Height dimension -->
+  <line x1="110" y1="195" x2="110" y2="525" stroke="#23292f" stroke-width="1.3"/>
+  <text x="98" y="360" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold" transform="rotate(-90 98 360)">2.445 m total height</text>
+
+  <!-- Right panel: Test-Track Live Context Plan (mrmc_b4.tscn) -->
+  <rect x="614" y="88" width="552" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="630" y="112" fill="#23292f" font-size="14" font-weight="bold">B. MRMC_B4 TEST-TRACK ENVELOPE PLAN (z = 26 m straight)</text>
+  <text x="630" y="130" fill="#5b636b" font-size="11">Robot1 (6, 0, 26) &amp; Van1 (-14, 0, 26) on 8.0 m tarmac track -> 3.12 m flank clear</text>
+
+  <!-- 8.0 m track straight: y=260..420 (160 px -> 20 px/m); x=-20..+12 -> SVG x=640..1140 (15.6 px/m) -->
+  <rect x="640" y="260" width="500" height="160" fill="#4b5563" stroke="#1f2937" stroke-width="1.8"/>
+  <line x1="640" y1="268" x2="1140" y2="268" stroke="#f8fafc" stroke-width="2.5"/>
+  <line x1="640" y1="412" x2="1140" y2="412" stroke="#f8fafc" stroke-width="2.5"/>
+  <line x1="640" y1="340" x2="1140" y2="340" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="8,6"/>
+
+  <!-- Van1 at x=-14 (734), length 5.6 m (87 px -> 690.5..777.5), width 2.1 m (42 px -> 319..361) -->
+  <rect x="690.5" y="319" width="87" height="42" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="734" y="344" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold">Van1</text>
+
+  <!-- Robot1 at x=+6 (1046), depth 1.3 m (20 px -> 1036..1056), width 1.75 m (35 px -> 322.5..357.5) -->
+  <rect x="1036" y="322.5" width="20" height="35" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+  <text x="1046" y="312" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">Robot1</text>
+
+  <!-- Separation & flank clearances -->
+  <line x1="777.5" y1="340" x2="1036" y2="340" stroke="#86efac" stroke-width="2"/>
+  <text x="907" y="330" text-anchor="middle" fill="#dcfce7" font-size="12" font-weight="bold">16.5 m clear headway to Van1</text>
+
+  <line x1="1046" y1="260" x2="1046" y2="322.5" stroke="#86efac" stroke-width="2"/>
+  <text x="985" y="290" text-anchor="middle" fill="#dcfce7" font-size="10" font-weight="bold">3.12 m flank</text>
+  <line x1="1046" y1="357.5" x2="1046" y2="420" stroke="#86efac" stroke-width="2"/>
+  <text x="985" y="395" text-anchor="middle" fill="#dcfce7" font-size="10" font-weight="bold">3.12 m flank</text>
+
+  <text x="890" y="475" text-anchor="middle" fill="#23292f" font-size="12" font-weight="bold">8.00 m test-track width (mrmc_track)</text>
+  <text x="890" y="502" text-anchor="middle" fill="#374151" font-size="11">• NightGlass child node illuminates visor automatically at night across all 9 robots.</text>
+  <text x="890" y="520" text-anchor="middle" fill="#374151" font-size="11">• Tracks rest cleanly on y = 0.00; zero floating parts or stray collision snags.</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN INDUSTRIAL ROBOT SILHOUETTE &amp; COLLIDER (9 LIVE)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• 240-tri tracked robot sits flush on y = 0.00 with crisp corporate stripe, lit visor (NightGlass), and clean single-box solid-colonly.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Generous 3.12 m lateral track clearance &amp; 16.5 m longitudinal separation on mrmc_b4 / mrmc_c4 / mrmc_i3.</text>
+</svg>
