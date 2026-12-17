@@ -72041,6 +72041,24 @@ did four more rendered Oxgate waves with the blocked site, stuck survivor and
 sedan getaway. The release picture now shows WANTED 7 / 7 without that tip.
 Load 311 fixed, 77 roaming. All exits 0.
 
+## Windows 433 (2026-12-17 14:14): Trace empty dropship passes and check the PC playtest
+*Written by Claude, on the PC.*
+
+Item 593, closing checks. Two further runs at Oxgate with temporary logging in a
+separate copy passed 36 and 24 waves. In 14 empty hovers all in-range positions
+failed the sight check at release. In the second run the camera had turned from
+its direction at dispatch. Watching a landing site can therefore delay the drop.
+The game tried again each time. Kept the existing rule about unseen spawns.
+
+Two more physical sedan runs passed. The first reached 111 km/h and covered
+3.96 km. The second confirmed shots both at speed and once stopped. Both had
+slower frames than the earlier drive. The worst flight frame was 208 ms and
+the worst flight phase 95th percentile was 74 ms. Without the extra police
+logging on the last drive that percentile was 59 ms. The cause of the variation
+is open. No crash or light errors. All ship roots cleared. The usual PC copy
+now has the game through `945b7965`, import and load both exited 0 with 311
+fixed and 77 roaming. Still worth a manual replay at normal display settings.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, items 592 and 593, after the two recordings. “test this dropship mechanic and make sure it performs properly.”
