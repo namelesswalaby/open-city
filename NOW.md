@@ -62,6 +62,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · Preserve Gully’s as the common art direction, then improve one existing pedestrian (554) with several builds. Done with a shared brief, matched 1080p near and far pictures, rig checks and cost. Other outfits, population (571) and eating or exercise rules stay out of this pass · art notes, agent packs, street figure art and its visual loader · since 2026-12-16 19:25
+- Studio · item 573 · walaby requested the A06 build now. North Arrivals, country_north_east [7..10, -104..-96], including first join and Kestrel handoff. Check distinct bays, drive, pickup, return and reconnect · since 2026-12-16 19:28
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
