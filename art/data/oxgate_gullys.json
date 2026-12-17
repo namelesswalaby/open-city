@@ -1,28 +1,34 @@
 {
   "model": "oxgate_gullys",
   "file": "mods/base/models/oxgate_gullys.glb",
-  "bytes": 530536,
+  "bytes": 725948,
   "blender": "5.3.1",
-  "built": "2026-12-15",
-  "build_seconds": 0.3,
-  "triangles": 9628,
+  "built": "2026-12-16",
+  "build_seconds": 0.17,
+  "triangles": 13260,
   "size_m": [
-    9.2,
-    12.665,
-    7.147
+    17.015,
+    33.37,
+    9.272
   ],
   "roles": [
+    "apron",
+    "blacktop",
+    "cherry",
+    "chrome",
+    "enamel",
     "fries",
     "gull",
     "gull_bill",
     "gull_eye",
     "gull_wing",
     "lamp_sign",
+    "lamp_trim",
     "sign_gold",
     "sign_red",
     "sign_teal"
   ],
-  "notes": "Oxgate's highway strip: the dress that makes one `kit_drive_in_cafe` Gully's Burgers & Fries (walaby's name, from his film): a red fascia over the cafe's blank 9.20 x 0.85 m sign face with GULLY'S in cream and BURGERS & FRIES in gold, a small gull at its left; a gull 4.7 m tall on the roof above it with fries in its bill; three menu panels over the blank board behind the counter (01 DOUBLE $4.99, 02 FRIES $1.99, 03 THE BAG $39.99; artwork, nothing is sold). Stood at the cafe's own place and turn (front +Z, zero on the ground at the cafe's middle). Only the roof gull is solid.",
+  "notes": "Oxgate's highway strip: the dress that makes one `kit_drive_in_cafe` Gully's Burgers & Fries (walaby's name, from his film): a red fascia over the cafe's blank 9.20 x 0.85 m sign face with GULLY'S in cream and BURGERS & FRIES in gold, a small gull at its left; a gull 4.7 m tall on the roof above it with fries in its bill; three menu panels over the blank board behind the counter (01 DOUBLE $4.99, 02 FRIES $1.99, 03 THE BAG $39.99; artwork, nothing is sold). Stood at the cafe's own place and turn (front +Z, zero on the ground at the cafe's middle). Lit trim, pendants, booth backs, table service, counter trim and a path across its own verge. Only the roof gull is solid.",
   "markers": [],
   "parts": [
     {
@@ -34,16 +40,22 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 9616,
+      "triangles": 13248,
       "roles": [
+        "cherry",
+        "chrome",
+        "lamp_trim",
+        "enamel",
+        "gull_eye",
+        "fries",
+        "apron",
+        "blacktop",
         "sign_red",
         "sign_gold",
         "lamp_sign",
         "gull",
         "gull_wing",
-        "gull_eye",
         "gull_bill",
-        "fries",
         "sign_teal"
       ]
     },
@@ -58,7 +70,7 @@
       "lean_deg": 0.0,
       "triangles": 12,
       "roles": [
-        "sign_red"
+        "cherry"
       ]
     }
   ]

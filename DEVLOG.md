@@ -71463,7 +71463,33 @@ The second of the audits walaby left to me ("get it all done, as you please"). W
 - The car-park models' own share, and the forest of items 563 to 569 still to come.
 - One run each: no repeat to give a spread, beyond the flats' two.
 
+## Windows 402 (2026-12-16 19:19): Gully’s on Elm Street, the dining room and the lit sign at 1080p (555)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- At Elm Street Center, the same drive-in café, gull, lettering, prices and counter. The one branch has brickwork, clear dining windows, lit trim, a walk from the street, red booths and pendants, a tiled aisle and a counter with trays and cups. [Outside](pictures/windows402/gullys_day_hero.png), [in rain after dark](pictures/windows402/gullys_rain_hero.png), [inside](pictures/windows402/gullys_day_lobby.png), [menu](pictures/windows402/gullys_rain_counter.png).
+- Rebuild with `python art/build.py oxgate_gullys`. The visible model gained 3,632 triangles and the file grew 195,412 bytes. There are no new texture maps or real-time lights. The materials calculate patterns, shading, a sky highlight in the glass and warm spill on the paving. No changes to the shared kit, streets, collision or gameplay.
+- The first pass attached a script directly to each half. That stopped the square’s buildings being cached. Now `mods/base/scripts/gullys_finish.gd` applies the finish on `cell_loaded` after the ordinary block is built or read back. The two original scene nodes and their placement are unchanged.
+
+**What was checked**
+
+- Load 311 fixed, 77 roaming, exit 0. Strip 18 of 18, crossroads plan and Oxgate section passed. The GLB collision positions and indices match byte for byte. In solo, walked through the door to the counter and back in daylight and night rain. Restored the saved block’s 52 records and checked the 18 café surfaces and 14 sign and fixture surfaces on load and again from memory. No other tenant took the finish.
+- RTX 3060, Godot 4.7.2 tools, D3D12, 1920 × 1080, seed 716, region, clear at 13 and rain at 22. Paused the same scene, alternated the old and new GLBs loaded at runtime with the matching café materials, four 1.5 s samples each per view. Extra mean viewport GPU time, day / rain in ms, was 0.07 / 0.07 at the street, 0.12 / 0.16 closer, 0.24 / 0.24 inside and 0.21 / 0.21 at the counter. Extra draw calls ranged from 30 to 36 by day and 6 by night.
+- With ambient activity running, two 7 s samples pooled at the same street camera went from 52.4 to 53.2 fps by day and 76.1 to 77.6 in rain. A moving camera along 600 m of the strip went from 51.9 to 54.6 by day and 77.3 to 73.2 in rain. The last pass had three frames over 50 ms. These short live runs include differences in traffic, cache state and other work landed between the control and the change. They do not isolate a cause for the highway change.
+
+**Not verified**
+
+- A recorded performance, an exported build, multiplayer and a street full of similarly dressed shops. The section tool still lists K1, S2, D2 and A1 as owed.
+
+**Backlog**
+
+- Walaby to judge the film angles. The independent sweep and the wider section checks remain open. No other café changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-16, walaby on Gully’s, “alright lets go ahead and give gullys a makeover and see what it costs us, because if we can get it looking a lot better then id like to redo the music video”. For the benchmark, “yeah 1080p should be the top I think”.
 
 - 2026-12-16, walaby in Studio chat on the north quarantine station, “everyone should spawn there when they first join” and “a complimentary kestrel”. The “nobody new” interpretation below does not preclude player arrivals. Station and first join remain in planning. The current downtown start stays until a separate build.
 

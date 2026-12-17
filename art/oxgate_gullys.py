@@ -1,6 +1,6 @@
-"""Oxgate's highway strip: what makes one drive-in cafe Gully's Burgers & Fries (NOW.md item 555; walaby, 2026-12-15:
-"we just had to place a restaurant in oxford for a music video"). Not a building: the dress of one, stood at the same
-place and turn as a `kit_drive_in_cafe` (tools/make_oxgate_crossroads.py, DRESS), over that model's two blank panels.
+"""Oxgate's highway strip. What makes one drive-in cafe Gully's Burgers & Fries (NOW.md item 555).
+The sign, menu and fixtures stand at the same place and turn as a `kit_drive_in_cafe`
+(tools/make_oxgate_crossroads.py, DRESS). The finish is in mods/base/scripts/gullys_finish.gd.
 
 Run with:  python art/build.py oxgate_gullys
 Writes mods/base/models/oxgate_gullys.glb and art/data/oxgate_gullys.json.
@@ -60,9 +60,87 @@ def gull(b, m, at, k, solid=False):
         b.hit(g(0, 1.9, 0.1), (2.2 * k, 3.6 * k, 2.0 * k))
 
 
+def diner(b, m):
+    """Fixtures and finishes on this branch only. Keep the kit's walls, booths, windows and collision."""
+    red, light = m["cherry"], m["lamp_trim"]
+    steel, cream, black = m["chrome"], m["enamel"], m["gull_eye"]
+
+    # A fluted fascia with a warm tube below it, a row of recessed lamps over the walk.
+    b.box((0, 3.35, 10.19), (12.59, .23, .14), red)
+    b.box((0, 3.42, 10.265), (12.59, .029, .035), steel)
+    b.box((0, 3.27, 10.27), (12.59, .045, .043), light)
+    for i in range(-8, 9):
+        b.seen.disc(bl((i * .72, 3.255, 10.06)), .073, .058, light, axis="z", sides=8)
+    for side in (-1, 1):
+        # The corner posts and the existing bronze frames stay where they were.
+        x = side * 5.75
+        b.box((x, 1.68, 9.82), (.26, 3.21, .26), red)
+        b.box((x, 1.69, 9.961), (.069, 2.88, .035), light)
+        for h in (.19, 3.15):
+            b.box((x, h, 9.82), (.32, .19, .31), steel)
+        b.box((side * 6.31, 3.31, 0), (.08, .068, 20.38), light)
+        b.box((side * 3.55, .80, 9), (4.0, .12, .31), cream)
+        b.box((side * 3.55, 2.53, 8.97), (3.8, .049, .10), steel)
+        b.box((side * .958, 1.28, 9), (.115, 2.44, .09), steel)
+        b.box((side * .816, 1.12, 8.56), (.039, .63, .045), steel)
+        # A warm pendant between each pair of seats, a piped backrest and table service.
+        for z in (1.6, 4.2, 6.8):
+            cx = side * 4.45
+            b.box((cx, 2.88, z), (.024, .84, .024), black)
+            b.seen.lathe((cx, -z), [(2.36,.23), (2.43,.22), (2.57,.077), (2.61,.074)], 10, red)
+            b.seen.disc(bl((cx, 2.35, z)), .226, .04, light, axis="z", sides=10)
+            for d in (-1, 1):
+                b.box((cx,.765,z+.893*d), (1.16,.51,.092), red)
+                b.box((cx,1.021,z+.893*d), (1.165,.037,.098), cream)
+            b.box((cx + side * .42,.976,z), (.17,.24,.17), steel)
+            b.box((cx + side * .42,1.104,z), (.10,.043,.026), cream)
+            for j, condiment in enumerate([red,m["fries"]]):
+                b.seen.lathe((cx + side * (.32+j*.10), -z-.185),
+                             [(.855,.04), (1.00,.04), (1.04,.012), (1.081,.008)], 7, condiment)
+    b.box((0, 2.392, 9), (1.98, .104, .09), steel)
+    b.box((0, 2.977, 9.04), (11.41, .094, .13), red)
+    b.box((0, 3.048, 9.056), (11.41, .04, .13), cream)
+    # Wrap the order desk, cap the menu cabinet and put customer displays on both tills.
+    for y, h, mat in [(.193,.16,black), (.294,.045,steel), (1.026,.055,light), (1.102,.072,steel)]:
+        b.box((-.1, y, .11), (7.43,h,.074), mat)
+    for x in (-1.6, 1.4):
+        b.box((x,1.42,-.126), (.385,.098,.034), steel)
+        b.box((x,1.42,-.102), (.345,.063,.02), black)
+        for i in range(4):
+            b.box((x+.116-i*.04,1.42,-.088), (.023,.036,.012), light)
+    for y in (2.025, 2.939):
+        b.box((-.10,y,-2.16), (6.51,.078,.245), steel)
+    for x in (-3.16, 2.96):
+        b.box((x,3.136,-2.18), (.064,.325,.081), black)
+    # Tray return and cup stacks at the ends of the counter. Keep both tills in view.
+    for i in range(6):
+        b.box((-2.72,1.204+i*.029,-.36), (.51,.023,.34), red if i%2 else cream)
+    for i, x in enumerate((2.26, 2.41, 2.56)):
+        h = 1.42 + i*.044
+        b.seen.lathe((x,.43), [(1.18,.048),(h,.063)], 10, cream)
+        b.seen.disc(bl((x,1.282,-.43)), .056, .061, red, axis="z", sides=10)
+        for j in range(4):
+            b.seen.disc(bl((x,h-j*.018,-.43)), .067, .009, cream, axis="z", sides=10)
+    # A heat lamp shelf and ticket rail under the kitchen hood.
+    b.box((-1.6,2.041,-3.74), (4.55,.035,.135), light)
+    b.box((-1.6,1.527,-3.82), (4.42,.065,.43), steel)
+    for x in (-3.73,.53):
+        b.box((x,1.246,-3.82), (.05,.51,.05), steel)
+    # The sidewalk meets the existing level verge at the edge of this tenant's frontage.
+    b.box((0,.01,11.55), (13.6,.126,3.1), m["apron"])
+    b.box((0,.001,18.14), (2.42,.095,10.08), m["apron"])
+    for side in (-1,1):
+        b.box((side*6.38,.004, 1.5), (.76,.115,17), m["apron"])
+    b.box((-8.49,-.017,1.15), (3.45,.076,20.0), m["blacktop"])
+
+
 oc.reset()
+COLOURS.update(cherry="#bb2821", lamp_trim="#ffe4a6", enamel="#ffe6b5", chrome="#afbdc2",
+               apron="#aba391", blacktop="#49464a")
 m = {role: oc.mat(role, colour, rough=0.4 if role == "lamp_sign" else 0.85) for role, colour in COLOURS.items()}
 b = Build("oxgate_gullys")
+
+diner(b, m)
 
 # The fascia.
 b.box((0, SIGN_Y, SIGN_Z + 0.02), (SIGN_W, SIGN_H, 0.04), m["sign_red"])
@@ -91,5 +169,6 @@ b.done("Oxgate's highway strip: the dress that makes one `kit_drive_in_cafe` Gul
        "film): a red fascia over the cafe's blank 9.20 x 0.85 m sign face with GULLY'S in cream and BURGERS & FRIES in gold, a "
        "small gull at its left; a gull 4.7 m tall on the roof above it with fries in its bill; three menu panels over the blank "
        "board behind the counter (01 DOUBLE $4.99, 02 FRIES $1.99, 03 THE BAG $39.99; artwork, nothing is sold). Stood at the "
-       "cafe's own place and turn (front +Z, zero on the ground at the cafe's middle). Only the roof gull is solid.",
+       "cafe's own place and turn (front +Z, zero on the ground at the cafe's middle). Lit trim, pendants, booth backs, "
+       "table service, counter trim and a path across its own verge. Only the roof gull is solid.",
        shots=(("front", 12, 8), ("back", 192, 8)), middle=bl((0, 4.5, 6.0)))
