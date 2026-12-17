@@ -1,0 +1,302 @@
+{
+  "model": "ridgeback_trail",
+  "file": "mods/base/models/ridgeback_trail.glb",
+  "bytes": 204108,
+  "blender": "5.3.1",
+  "built": "2026-12-17",
+  "build_seconds": 0.22,
+  "triangles": 3612,
+  "size_m": [
+    2.055,
+    3.802,
+    1.991
+  ],
+  "roles": [
+    "amber",
+    "glass",
+    "headlight",
+    "paint",
+    "roof",
+    "seat",
+    "steel",
+    "taillight",
+    "trim",
+    "tyre"
+  ],
+  "notes": "Oxgate Motors three-door 4x4 with steel wheels and removable panels. Trail with lugged tyres, sill steps, a roof basket and extra lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.28
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1252,
+      "roles": [
+        "trim",
+        "paint",
+        "seat",
+        "steel",
+        "roof",
+        "glass",
+        "headlight"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.726,
+        0.972
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.73,
+        0.99
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "glass",
+        "trim"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.5,
+        1.56
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "trim",
+        "steel"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.75,
+        0.997
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "glass",
+        "trim"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.79,
+        0.457
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "trim",
+        "steel"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.79,
+        0.457
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "trim",
+        "steel"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.755,
+        -1.12,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "tyre",
+        "steel",
+        "trim"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.755,
+        1.12,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "tyre",
+        "steel",
+        "trim"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.843,
+        -0.607,
+        0.72
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "steel"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.59,
+        -1.766,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 100,
+      "roles": [
+        "steel",
+        "headlight",
+        "amber"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.732,
+        1.771,
+        0.75
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "trim",
+        "taillight",
+        "amber"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.755,
+        -1.12,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "tyre",
+        "steel",
+        "trim"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.755,
+        1.12,
+        0.31
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "tyre",
+        "steel",
+        "trim"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.843,
+        -0.607,
+        0.72
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "steel"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.59,
+        -1.766,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 100,
+      "roles": [
+        "steel",
+        "headlight",
+        "amber"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.732,
+        1.771,
+        0.75
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "trim",
+        "taillight",
+        "amber"
+      ]
+    }
+  ]
+}

@@ -783,7 +783,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			w.use_as_steering = end > 0.0
 			if end > 0.0:
 				_steered.append(w)
-			w.use_as_traction = end < 0.0
+			# Engine force is per driven wheel. Four-wheelers set it for both axles.
+			w.use_as_traction = end < 0.0 or bool(def.get("all_wheel_drive", false))
 			# The model's wheel rides on the physics wheel, so it follows the suspension and steering.
 			var modelled := ""
 			if figure:

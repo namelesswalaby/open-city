@@ -71931,6 +71931,28 @@ ten-rpm test missed the small load at rest, so the check now uses the existing c
 60 rpm tolerance. Compared both loops at the same speeds using the drive trace. Hearing
 it on the road with the rest of the mix is for walaby.
 
+## Windows 428 (2026-12-17 11:30): Oxgate Motors Ridgeback and Ridgeback Trail
+*Written by Claude, on the PC.*
+
+Item 590. Both three-doors are in the spawn menu only. The green Ridgeback has a cream
+roof, steel wheels, soft springs and short shift points. The orange Trail has a wider track,
+lugged tyres, sill steps, a roof basket and two extra lenses on the headlight switch.
+Both use the four-cylinder. The only change in the Mac's vehicle code is an opt-in
+`all_wheel_drive` flag on the existing wheels. Each car sets its force per driven wheel.
+Existing cars keep their drive and drift settings.
+
+Rebuild with `python art/build.py ridgeback ridgeback_trail`. The two models have
+17 parts each, 2,500 and 3,612 triangles, 50 and 51 surfaces before batching, and
+147,164 and 204,108 bytes. Each wheel pivot and crash list matches its model.
+On the same road the Trail stood 10.1 cm higher. Both spawned, took a driver, drove
+on all four wheels, steered on two, shifted twice, reached 14.1 and 14.2 m/s and
+braked to under 0.06 m/s upright. The sedan still drove on two. Load passed with
+311 fixed, 77 roaming, 72 spawnable, none refused and exit 0. Both repeated the drive
+in rain after dark. The [Trail's roof lamps](pictures/windows428/ridgeback_trail_rain_front.png)
+glow with the main lights and share the existing road beam. Try a rough climb next.
+
+[Ridgeback](pictures/windows428/ridgeback_front.png) · [from the seat](pictures/windows428/ridgeback_seat.png) · [Trail](pictures/windows428/ridgeback_trail_front.png) · [Trail in profile](pictures/windows428/ridgeback_trail_side.png)
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, items 589 and 590. On the Borg 220, “yes it should sound like an 8 cylinder engine”. For the compact three-door 4×4, the steel-wheel Ridgeback and the lifted Ridgeback Trail with a rack and extra lamps, “do both”.

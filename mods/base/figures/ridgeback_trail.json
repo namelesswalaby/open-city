@@ -1,0 +1,34 @@
+{
+  "name": "Oxgate Motors Ridgeback Trail",
+  "model": "models/ridgeback_trail.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
+  "debris_time": 40,
+  "debris_mass": 12,
+  "crash": {
+    "front": ["bumper_f", "headlight_l", "headlight_r", "bonnet", "windscreen"],
+    "back":  ["bumper_r", "taillight_l", "taillight_r", "boot", "rear_window"],
+    "left":  ["door_fl", "wheel_fl", "wheel_rl"],
+    "right": ["door_fr", "wheel_fr", "wheel_rr"]
+  },
+  "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+  "parts": {
+    "chassis":     { "scale": 1.0 },
+    "bonnet":      { "scale": 0.8, "health": 70 },
+    "boot":        { "scale": 0.5, "health": 70 },
+    "door_fl":     { "scale": 0.6, "health": 80 },
+    "door_fr":     { "scale": 0.6, "health": 80 },
+    "bumper_f":    { "scale": 0.3, "health": 45 },
+    "bumper_r":    { "scale": 0.3, "health": 45 },
+    "windscreen":  { "scale": 0.4, "health": 40, "glass": true },
+    "rear_window": { "scale": 0.4, "health": 40, "glass": true },
+    "headlight_l": { "scale": 0.2, "health": 10 },
+    "headlight_r": { "scale": 0.2, "health": 10 },
+    "taillight_l": { "scale": 0.2, "health": 10 },
+    "taillight_r": { "scale": 0.2, "health": 10 },
+    "wheel_fl":    { "scale": 0.3, "health": 90 },
+    "wheel_fr":    { "scale": 0.3, "health": 90 },
+    "wheel_rl":    { "scale": 0.3, "health": 90 },
+    "wheel_rr":    { "scale": 0.3, "health": 90 }
+  }
+}
