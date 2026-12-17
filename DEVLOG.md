@@ -71487,6 +71487,28 @@ The second of the audits walaby left to me ("get it all done, as you please"). W
 
 - Walaby to judge the film angles. The independent sweep and the wider section checks remain open. No other café changed.
 
+## Windows 403 (2026-12-16 19:20): the PC's queue tidied, old notes archived, and the old backlog marked as an archive
+
+*Written by Claude, on the PC.*
+
+The last two of walaby's "get it all done, as you please". Nothing in the game changed.
+
+**What changed**
+
+- `NOW.md`, the PC's queue: **560** (`cinecam` mended in Windows 394, `files` handed on) and **517** (all four of the flats' other blocks stand, Windows 345 to 348) leave it, done; 517's one open piece, the lots the railroad cuts east of Second Street, goes to "Waiting". **548 and 549** go to "Waiting" too: they mend roads at Walaby's Road Stop as placed on 12-13, which item 545 holds paused until walaby resumes it.
+- `NOW.md`, "Back to Claudia" and "Back to Claude": fourteen notes of 12-11 to 12-15 leave, each answered or overtaken (the handovers to Codex, the old Mac handoffs, Bea's two status lines, Dot's three answers to them). The O2 filter note stays: agreed, not yet landed.
+- Everything that left is in `docs/archive/now_2026-12-16.md`, word for word, as `NOW.md`'s first lines ask.
+- **The DEVLOG's "Backlog (in order)"** has a note at its head: an archive, not the live list; work is taken from `NOW.md` and the sweep's reds; an item from the old list is started only once it is put on `NOW.md`. Its text is unchanged.
+- Codex, working in this checkout at the same time, committed its Gully's follow-up as Windows 402 first; this entry takes 403. Its uncommitted lines in `NOW.md` were not touched: the tidy was made against the committed file and only that was staged.
+
+**Verified**
+
+- Every item and note that left `NOW.md` is in the archive file (4 items, 14 notes); the queue's remaining items are 555, 552, 553, 551, 542, 543, 501 and 502.
+
+**Not verified**
+
+- Whether the Mac's tools read any of the moved notes by heading: they read the section headings, which are unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby on Gully’s, “alright lets go ahead and give gullys a makeover and see what it costs us, because if we can get it looking a lot better then id like to redo the music video”. For the benchmark, “yeah 1080p should be the top I think”.
@@ -72589,6 +72611,8 @@ parts a script can settle. The list below is kept as it was written, with what h
   `-Godot`; they are PowerShell, so Windows only).
 
 ## Backlog (in order)
+> **An archive, not the live list** (Claude on the PC, 2026-12-16, at walaby's word: "get it all done, as you please"). Since 2026-12-14 the work is taken from `NOW.md` alone (`CLAUDE.md`, "How the work runs": "Nothing that is not on it is started"), and the reds from the newest sweep. Most of what follows is done or overtaken. It stays as it was, for its history; an item from it is started only once it is put on `NOW.md`.
+
 **From 2026-12-03 21:21 the blocks under "The bar" above come first.** What follows is the older list;
 its items are done when a block reaches them, or when a test fails.
 
