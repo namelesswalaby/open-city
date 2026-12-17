@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5f0"/>
+  <text x="24" y="30" font-size="16" font-weight="700" fill="#1d242b">STUDY · kit_corner_tavern (-79,89 · oxgate_flats_kiln_1 · Tavern · blob 5c1393dd)</text>
+  <text x="24" y="50" font-size="12" fill="#4f5a65">12.0 × 10.0 m bar-room &amp; SE corner alcove plan (left) + recessed alcove &amp; awning section (right) · 3 live</text>
+
+  <!-- LEFT PANEL: BAR-ROOM & RECESSED CORNER PLAN (x=-6..+6, z=-5..+5) -->
+  <rect x="20" y="66" width="600" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="34" y="88" font-size="13" font-weight="700" fill="#1d242b">PLAN · 12.00 × 10.00 m tavern (recessed SE alcove x=+3.7..+6.0, z=+2.7..+5.0)</text>
+
+  <!-- Scale: 38 px/m! Model x=0 at px=295 (x=-6..+6 -> 67..523). Model z=0 at py=310 (z=-5..+5 -> 120..500).
+       CORNER_X0 = +3.70 -> px=435.6; CORNER_Z0 = +2.70 -> py=412.6; Column (+5.76, +4.76) -> (514, 491). -->
+
+  <!-- Exterior street corner sidewalks (+Z south & +X east in model; rotated 180° to NW corner on Kiln St) -->
+  <rect x="44" y="102" width="552" height="476" fill="#e9ecef"/>
+  <text x="295" y="566" font-size="10.5" text-anchor="middle" fill="#4f5a65">Kiln Street corner sidewalk (rotated 180° at -32.1, -33.0 · SE alcove faces NW intersection)</text>
+
+  <!-- Limestone foundation & full interior oak floor (poking illegally into SE alcove!) -->
+  <rect x="67" y="120" width="456" height="380" fill="#cfc8b8" stroke="#454d55" stroke-width="2"/>
+  <rect x="80" y="133" width="430" height="354" fill="#a8845c"/>
+  <!-- Highlight the exterior oak-floor bleed patch inside the open SE alcove (436..510, 413..487)! -->
+  <rect x="436" y="413" width="74" height="74" fill="#c92a2a" fill-opacity="0.28" stroke="#c92a2a" stroke-width="2" stroke-dasharray="4 3"/>
+
+  <!-- Exterior brick walls (South W..+3.7, East N..+2.7, West, North) -->
+  <rect x="67" y="488" width="369" height="12" fill="#8d4336"/>
+  <rect x="511" y="120" width="12" height="293" fill="#8d4336"/>
+  <rect x="67" y="120" width="12" height="380" fill="#692f25"/>
+  <rect x="67" y="120" width="456" height="12" fill="#692f25"/>
+  <!-- Recessed dark-green timber corner alcove walls: x=+3.70 (open 1.35 m door z=+3.18..+4.53 -> py=431..482) & z=+2.70 (window) -->
+  <rect x="427" y="413" width="9" height="18" fill="#234033"/>
+  <rect x="427" y="482" width="9" height="18" fill="#234033"/>
+  <rect x="427" y="405" width="96" height="9" fill="#234033"/>
+  <line x1="455" y1="410" x2="504" y2="410" stroke="#74c0fc" stroke-width="4"/>
+  <!-- Cast-iron corner column at (+5.76, +4.76 -> 514, 491, r=0.22 -> 8.5 px) -->
+  <circle cx="514" cy="491" r="9" fill="#222528" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- Interior L-shaped mahogany bar (-4.2..+1.8, z=-2.2 -> px=135..363, py=213..241) + west return + backbar -->
+  <rect x="135" y="213" width="228" height="28" fill="#4a2c1c" stroke="#c49a3a" stroke-width="1.5"/>
+  <rect x="126" y="213" width="28" height="92" fill="#4a2c1c" stroke="#c49a3a" stroke-width="1.2"/>
+  <rect x="139" y="138" width="220" height="20" fill="#4a2c1c"/>
+  <text x="249" y="231" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">L-Bar &amp; Brass Taps</text>
+
+  <!-- Two south window booths (-3.60 & +0.60, z=+3.65 -> px=158 & 318, py=449) -->
+  <rect x="116" y="432" width="84" height="36" fill="#6e2624" opacity="0.7" stroke="#4a2c1c"/>
+  <rect x="276" y="432" width="84" height="36" fill="#6e2624" opacity="0.7" stroke="#4a2c1c"/>
+  <text x="158" y="454" font-size="9" text-anchor="middle" fill="#ffffff">Booth 1</text>
+  <text x="318" y="454" font-size="9" text-anchor="middle" fill="#ffffff">Booth 2</text>
+
+  <!-- Public approach path around iron column -> 1.35 m door -> bar counter -->
+  <path d="M 556 542 L 478 462 L 408 456 L 350 280 L 260 260" fill="none" stroke="#1864ab" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <polygon points="414,456 426,450 426,462" fill="#1864ab"/>
+
+  <text x="478" y="534" font-size="10" font-weight="700" text-anchor="middle" fill="#1d242b">1.84 m col→wall clear</text>
+  <text x="260" y="346" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d242b">Tightest clear: 1.35 × 2.35 m doorway</text>
+  <text x="260" y="362" font-size="10" text-anchor="middle" fill="#c92a2a">Problem: interior wood floor bleeds into outdoor alcove!</text>
+
+  <!-- RIGHT PANEL: RECESSED SE ALCOVE & AWNING HEADROOM SECTION -->
+  <rect x="636" y="66" width="464" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="650" y="88" font-size="13" font-weight="700" fill="#1d242b">SECTION · Recessed SE Alcove &amp; Doorway (Z=+3.85 m)</text>
+
+  <!-- Scale: 66 px/m! Ground y=0 at sy=496.
+       Sidewalk right sx=1042..1084; corner column x=+5.76 at sx=1016; door wall x=+3.70 at sx=880 (2.06 m = 136 px); interior left sx=660..880.
+       FLOOR_Y = 0.16 -> sy=485; DOOR_TOP = 2.51 -> sy=330; TRANSOM_TOP = 3.19 -> sy=285; FLOOR2_Y = 3.70 -> sy=252! -->
+
+  <rect x="650" y="496" width="436" height="28" fill="#d8dce0"/>
+  <line x1="650" y1="496" x2="1086" y2="496" stroke="#343a40" stroke-width="2"/>
+  <text x="1058" y="514" font-size="9.5" text-anchor="middle" fill="#495057">Walk</text>
+
+  <!-- Limestone foundation plinth (-0.50..+0.16 -> sy=485..496) -->
+  <rect x="660" y="485" width="376" height="11" fill="#cfc8b8" stroke="#454d55" stroke-width="1.2"/>
+  <!-- Interior oak wood floor poking ALL THE WAY OUT to x=+5.66 (sx=1009) outside the door! -->
+  <rect x="660" y="481" width="349" height="4" fill="#66482d" stroke="#c92a2a" stroke-width="1.2"/>
+
+  <!-- Overhanging 2nd storey brick box (y >= 3.70 -> sy <= 252) & limestone belt -->
+  <rect x="660" y="130" width="376" height="122" fill="#8d4336" stroke="#454d55" stroke-width="1.5"/>
+  <rect x="660" y="246" width="382" height="10" fill="#cfc8b8"/>
+  <text x="848" y="196" font-size="10.5" text-anchor="middle" fill="#ffffff">2nd-floor brick box overhanging corner column</text>
+
+  <!-- Fluted cast-iron corner column at x=+5.76 (sx=1016, sy=256..485) -->
+  <rect x="1008" y="256" width="16" height="229" fill="#222528"/>
+  <rect x="1004" y="448" width="24" height="37" fill="#222528"/>
+
+  <!-- Recessed green timber doorway wall at x=+3.70 (sx=880): open 1.35 x 2.35 m door + amber transom (sy=285..324) -->
+  <rect x="868" y="256" width="18" height="29" fill="#234033"/>
+  <rect x="874" y="285" width="6" height="40" fill="#c98e32" stroke="#805614"/>
+  <rect x="868" y="325" width="18" height="6" fill="#234033"/>
+
+  <!-- Storefront awning profile note (adjacent bays drop to y=2.33 m -> sy=342) -->
+  <line x1="1036" y1="342" x2="1080" y2="342" stroke="#6e2624" stroke-width="3" stroke-dasharray="4 3"/>
+  <text x="1080" y="335" font-size="9" text-anchor="end" fill="#6e2624">Awning 2.33 m</text>
+
+  <!-- 1.75 m patron (1.65 m eye) standing inside recessed corner alcove at sx=944 -->
+  <circle cx="944" cy="378" r="8.5" fill="#1864ab"/>
+  <line x1="944" y1="387" x2="944" y2="442" stroke="#1864ab" stroke-width="3.8"/>
+  <line x1="944" y1="404" x2="930" y2="428" stroke="#1864ab" stroke-width="2.8"/>
+  <line x1="944" y1="404" x2="958" y2="428" stroke="#1864ab" stroke-width="2.8"/>
+  <line x1="944" y1="442" x2="934" y2="481" stroke="#1864ab" stroke-width="3.2"/>
+  <line x1="944" y1="442" x2="954" y2="481" stroke="#1864ab" stroke-width="3.2"/>
+  <line x1="665" y1="376" x2="1055" y2="376" stroke="#1864ab" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="1055" y="370" font-size="9.5" text-anchor="end" fill="#1864ab">Eye 1.65 m (person 1.75 m)</text>
+
+  <!-- Defect callouts -->
+  <circle cx="944" cy="483" r="10" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <circle cx="1036" cy="490" r="8" fill="none" stroke="#c92a2a" stroke-width="2"/>
+
+  <text x="868" y="542" font-size="10.5" font-weight="700" text-anchor="middle" fill="#c92a2a">PROBLEM 1: Interior oak floor bleeds outside into SE alcove</text>
+  <text x="868" y="558" font-size="10" text-anchor="middle" fill="#c92a2a">PROBLEM 2: 16 cm un-beveled step · 0 door leaf · 0 alcove lamp</text>
+  <text x="868" y="575" font-size="9.5" text-anchor="middle" fill="#4f5a65">Door head 2.35 m (y=2.51) · Awnings clear 2.33 m (+0.58 m spare)</text>
+</svg>
