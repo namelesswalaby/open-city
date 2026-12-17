@@ -1,10 +1,9 @@
-Written 2026-12-17 00:17 by `tools/manage.py` from `origin/main` (e772280), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 00:27 by `tools/manage.py` from `origin/main` (be339b3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 4 at 2026-12-17 00:17
+ROUNDS: 3 at 2026-12-17 00:27
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
-- **6 checks went red at the sweep** (places, policeguns, quarry_station, shove) · since Windows 411 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
 - **24 reds in the Mac's lane** (more than 5: ahead, arrive, crowd_cap, files ...) · since Windows 411 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 411 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -78,8 +77,8 @@ ROUNDS: 4 at 2026-12-17 00:17
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6926 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10431 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6936 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10441 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -116,7 +115,7 @@ ROUNDS: 4 at 2026-12-17 00:17
 - The sweep: `shove` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^SHOVE: PASS, 1 wanted; SHOVE: FAIL (1)
 - The sweep: `streets` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^STREETS: PASS, 1 wanted; STREETS: FAIL (1)
 - The sweep: `walkabout` went red at Windows 411 (01357bd), failing twice; it last passed at 9d6e034, so the cause is in 9d6e034..01357bd. 0 lines match ^WALKABOUT: PASS, 1 wanted; WALKABOUT: FAIL (1)
-- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `flybys` 46 h, `quarry_crusher` 33 h, `twocopy` 33 h, `together_guest` 20 h, `files` 11 h, `model_holes` 3 h, `remap` 3 h, `sound_rates` 3 h, `squarejoins` 3 h, `places` 10 min, `policeguns` 10 min, `quarry_station` 10 min, `shove` 10 min, `streets` 10 min, `walkabout` 10 min
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `flybys` 46 h, `quarry_crusher` 33 h, `twocopy` 33 h, `together_guest` 20 h, `files` 11 h, `model_holes` 3 h, `remap` 3 h, `sound_rates` 3 h, `squarejoins` 3 h, `places` 20 min, `policeguns` 20 min, `quarry_station` 20 min, `shove` 20 min, `streets` 20 min, `walkabout` 20 min
 
 ## In hand
 
@@ -173,19 +172,20 @@ ROUNDS: 4 at 2026-12-17 00:17
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 57.9% of it gone; at this pace the week ends at 95%.
-- Pace, Fable: 0.0% of the week spent at 57.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 58.0% of it gone; at this pace the week ends at 94%.
+- Pace, Fable: 0.0% of the week spent at 58.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:05)
+## Process (today since 00:00, measured to the newest commit, 00:17)
 
-- **Mac**: 6 min idle with an item it may take in the queue, of 6 min watched (longest 6 min, from 00:00); 6 min idle in all
+- **Mac**: 18 min idle with an item it may take in the queue, of 18 min watched (longest 18 min, from 00:00); 18 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 9 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 9 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- None.
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 44 min unclaimed, **18 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 44 min unclaimed, **18 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
