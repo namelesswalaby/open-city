@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="720" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 14 · KIT_USED_CAR_OFFICE (oxgate_strip_9w · Cell -65,84 · UsedCars · Reuse: 2 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">14.00 × 10.00 × 4.55 m Roof · Picking Out the Stoop Between Parked Cars on 9w · 0.10 m Step &amp; Latch Against the Hand at 1.40 × 2.25 m Entry</text>
+
+  <!-- PANEL A: ELEVATION THROUGH PARKED STOCK ROW ON 9w (scale 1m = 42px; 14.00 m wide = 588 px) -->
+  <rect x="20" y="84" width="660" height="390" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. ELEVATION BEHIND PARKED CARS ON `9w` (x = -7.0 .. +7.0 m)</text>
+  <g transform="translate(350, 440)">
+    <line x1="-315" y1="0" x2="315" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Hipped Navy Roof (eave y=3.25 => -136.5, ridge y=4.55 => -191) -->
+    <polygon points="-304,-144 -168,-191 168,-191 304,-144" fill="#224163" stroke="#2c3136" stroke-width="1.2"/>
+    <!-- Roof-Edge Blank Sign Panel (11.20 x 0.82 m => 470 x 34 px at y=3.87 => -162.5) -->
+    <rect x="-235" y="-180" width="470" height="34.5" fill="#f6f3ea" stroke="#224163" stroke-width="1.5"/>
+    <text x="0" y="-159" fill="#224163" font-size="11" font-weight="bold" text-anchor="middle">sign_panel (11.20 × 0.82 m) — CLEAR ABOVE ALL CAR ROOFS</text>
+    <!-- Eave fascia & Bright Yellow Stoop Stripe (y=3.35 => -141) -->
+    <rect x="-304" y="-144" width="608" height="7" fill="#d8a42b"/>
+    <rect x="-303" y="-137" width="606" height="4" fill="#e6e0d0"/>
+    <!-- Recessed Stoop Ceiling Light Strip (3.40 m wide) -->
+    <rect x="-71" y="-134" width="142" height="3.5" fill="#fff6dc" stroke="#d8a42b" stroke-width="0.6"/>
+
+    <!-- Cream Office Wall + Lower Brick Plinth + 270-deg Glass Windows -->
+    <rect x="-294" y="-134" width="588" height="130" fill="#e6e0d0" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="-294" y="-30" width="263" height="26" fill="#8d4e39"/>
+    <rect x="31" y="-30" width="263" height="26" fill="#8d4e39"/>
+    <rect x="-271" y="-116" width="218" height="85" fill="#74c0fc" fill-opacity="0.35" stroke="#bec4c8" stroke-width="2"/>
+    <rect x="53" y="-116" width="218" height="85" fill="#74c0fc" fill-opacity="0.35" stroke="#bec4c8" stroke-width="2"/>
+
+    <!-- OPEN 1.40 x 2.25 m CENTER DOORWAY (-29.4..+29.4, h=94.5) -->
+    <rect x="-29.4" y="-98.7" width="58.8" height="94.5" fill="#dfdacf" stroke="#224163" stroke-width="2.5"/>
+    <rect x="-29.4" y="-116" width="58.8" height="15" fill="#74c0fc" fill-opacity="0.35" stroke="#bec4c8" stroke-width="1.5"/>
+
+    <!-- 4 Navy Stoop Posts (-6.75, -2.25, +2.25, +6.75 => -283, -94.5, +94.5, +283) -->
+    <g fill="#224163">
+      <rect x="-287" y="-136" width="7.5" height="132"/><rect x="-98" y="-136" width="7.5" height="132"/>
+      <rect x="91" y="-136" width="7.5" height="132"/><rect x="280" y="-136" width="7.5" height="132"/>
+    </g>
+    <!-- 0.10 m Concrete Stoop Slab Edge -->
+    <rect x="-294" y="-4.5" width="588" height="4.5" fill="#95948d" stroke="#2c3136" stroke-width="1"/>
+
+    <!-- FOREGROUND PARKED CARS SILHOUETTES FROM `oxgate_strip_9w.tscn` (3.2 m in front of stoop!) -->
+    <!-- Car5 pickup (z=+2.7 => local x=-2.7 => -113; H=1.90 m => -80px) & Car1 sedan (local x=+2.7 => +113; H=1.45 m => -61px) -->
+    <rect x="-185" y="-80" width="90" height="74" fill="#343a40" fill-opacity="0.45" stroke="#212529" stroke-width="1.2" stroke-dasharray="4,2" rx="4"/>
+    <text x="-140" y="-40" fill="#1f252b" font-size="8.5" font-weight="bold" text-anchor="middle">Car5 Pickup (1.90 m)</text>
+    <rect x="95" y="-61" width="84" height="55" fill="#343a40" fill-opacity="0.45" stroke="#212529" stroke-width="1.2" stroke-dasharray="4,2" rx="4"/>
+    <text x="137" y="-30" fill="#1f252b" font-size="8.5" font-weight="bold" text-anchor="middle">Car1 Sedan (1.45 m)</text>
+    <!-- Survey note: Car2 (block z=0.0) parked right on stoop axis -->
+    <rect x="-42" y="-61" width="84" height="55" fill="#fff3bf" fill-opacity="0.45" stroke="#d9480f" stroke-width="1.4" stroke-dasharray="3,2" rx="4"/>
+    <text x="0" y="-66" fill="#d9480f" font-size="8.5" font-weight="bold" text-anchor="middle">9w note: Car2 (z=0.0) screens lower door</text>
+    <text x="0" y="18" fill="#1f252b" font-size="10" font-weight="bold" text-anchor="middle">Yellow Fascia + Lit Stoop + Roof Sign Read Cleanly Above Parked Stock Cars</text>
+  </g>
+
+  <!-- PANEL B: HUMAN-CONTACT DETAIL SECTION — 0.10 m STEP & LATCH AGAINST THE HAND AT 1.40 x 2.25 ENTRY (scale 1m = 95px) -->
+  <rect x="696" y="84" width="444" height="390" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="712" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">B. STEP &amp; LATCH AGAINST HAND (1.40×2.25)</text>
+  <g transform="translate(755, 435)">
+    <line x1="-35" y1="0" x2="365" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- 0.10 m Concrete Stoop Step (y=0.00..0.10 => -9.5 px; z=+3.0..+5.0 => x=100..290) -->
+    <rect x="-15" y="-9.5" width="305" height="9.5" fill="#95948d" stroke="#2c3136" stroke-width="1.2"/>
+    <!-- Proposed yellow/navy contrast edge nosing at stoop step (z=+5.00 => x=290) -->
+    <rect x="284" y="-10" width="7" height="10" fill="#d8a42b"/>
+    <text x="290" y="16" fill="#d8a42b" font-size="9.5" font-weight="bold" text-anchor="middle">0.10 m Step + Proposed Nosing</text>
+
+    <!-- Front Door Wall z=+3.00 (x=100; door height 2.25 m => y=0.10..2.35 => -9.5..-223) -->
+    <rect x="85" y="-308" width="22" height="85" fill="#e6e0d0" stroke="#2c3136" stroke-width="1.2"/>
+    <!-- Stoop Roof Soffit (y=3.25 => -309) & Post at z=+4.82 (x=273) -->
+    <rect x="107" y="-309" width="195" height="14" fill="#e6e0d0" stroke="#2c3136" stroke-width="1"/>
+    <rect x="270" y="-295" width="15" height="285" fill="#224163"/>
+
+    <!-- Swung-in Aluminum Door Leaf (x=10..85, h=2.18 m => -216) + PROPOSED LEVER LATCH AT y = 1.05 m (-100 px) -->
+    <rect x="10" y="-218" width="75" height="206" fill="#bec4c8" fill-opacity="0.45" stroke="#424a52" stroke-width="1.5"/>
+    <!-- Proposed aluminum vertical jamb return & lever latch at hand height (y=1.05 m = -100 px) -->
+    <rect x="83" y="-223" width="26" height="213.5" fill="none" stroke="#224163" stroke-width="2" stroke-dasharray="4,2"/>
+    <circle cx="24" cy="-100" r="5" fill="#c92a2a"/>
+    <line x1="24" y1="-100" x2="40" y2="-100" stroke="#c92a2a" stroke-width="3"/>
+    <text x="58" y="-120" fill="#c92a2a" font-size="9" font-weight="bold" text-anchor="middle">Proposed Lever Latch</text>
+    <text x="58" y="-108" fill="#c92a2a" font-size="8.5" text-anchor="middle">(y = 1.05 m hand ht)</text>
+
+    <!-- Windows 407 1.75 m Standing Customer (166 px tall, eye 157 px, hand height ~0.95-1.05 m => -95 px) on stoop -->
+    <g transform="translate(195, -9.5)">
+      <rect x="-11" y="-76" width="9" height="76" fill="#1d3557"/><rect x="2" y="-76" width="9" height="76" fill="#1d3557"/>
+      <rect x="-16" y="-140" width="32" height="65" fill="#1d3557" rx="4"/>
+      <!-- Outstretched arm/hand reaching latch at y=1.05 m -->
+      <line x1="-14" y1="-126" x2="-48" y2="-91" stroke="#1d3557" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="-50" cy="-90" r="5" fill="#d9a679"/>
+      <circle cx="0" cy="-154" r="13" fill="#d9a679"/>
+    </g>
+    <line x1="28" y1="-100" x2="180" y2="-100" stroke="#c92a2a" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="195" y="-182" fill="#1d3557" font-size="9.5" font-weight="bold" text-anchor="middle">1.75 m Person (1.65 m eye)</text>
+    <text x="195" y="16" fill="#495057" font-size="9.5" text-anchor="middle">2.00 m Covered Stoop</text>
+  </g>
+
+  <!-- PANEL C: SURVEY NOTES -->
+  <rect x="20" y="488" width="1120" height="212" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="38" y="514" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH — ROW 14 (`kit_used_car_office`)</text>
+  <text x="38" y="540" fill="#2c3136" font-size="11.5">• Site &amp; Reuse: -65,84 · oxgate_strip_9w · UsedCars (local +Z stoop faces East to Elm St). Reuse: 2 live scenes (`oxgate_strip_9w`, `oxgate_edge_s1`).</text>
+  <text x="38" y="562" fill="#2c3136" font-size="11.5">• Picking Out the Stoop Between Parked Cars: On `9w`, parked sedans &amp; pickups (`Car1` z=-2.7, `Car2` z=0.0, `Car5` z=+2.7 at 3.2 m out) screen the lower</text>
+  <text x="48" y="578" fill="#495057" font-size="11">doorway (`y &lt; 1.90 m`), while the `11.20 × 0.82 m` roof-edge `sign_panel`, bright yellow stoop fascia stripe (`y=3.35 m`), navy posts, and `3.40 m` soffit</text>
+  <text x="48" y="594" fill="#495057" font-size="11">lamp strip rise cleanly above every parked vehicle roof. (Map note: moving `Car2` off `z=0.0` would open a straight walking gap to the stoop.)</text>
+  <text x="38" y="620" fill="#1e5684" font-size="11.5" font-weight="bold">• Human Contact Finding (`0.10 m` step &amp; `1.40 × 2.25 m` door): The `0.10 m` concrete stoop step blends into grey asphalt with no step-edge nosing,</text>
+  <text x="48" y="636" fill="#2c3136" font-size="11">the `1.40 × 2.25 m` opening has bare cream siding jambs, the swung-in aluminum leaf has NO lever latch/pull at hand height (`y=1.05 m`), and the 3 chairs float.</text>
+  <text x="38" y="664" fill="#2b8a3e" font-size="12" font-weight="bold">• One Concrete Finish Improvement (zero new surfaces): Add a yellow/navy safety nosing strip along the `0.10 m` stoop step edge, wrap the `1.40 × 2.25 m`</text>
+  <text x="48" y="682" fill="#2c3136" font-size="11">doorway in full-depth `aluminum` jambs with a `steel` lever latch &amp; push plate at `y = 1.05 m` hand height, and ground the 3 waiting chairs with legs &amp; backs.</text>
+</svg>
