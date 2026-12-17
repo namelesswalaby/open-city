@@ -1,0 +1,77 @@
+{
+  "model": "kit_carnival_food",
+  "file": "mods/base/models/kit_carnival_food.glb",
+  "bytes": 77228,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.12,
+  "triangles": 1260,
+  "size_m": [
+    9.72,
+    5.17,
+    3.986
+  ],
+  "roles": [
+    "bulb_warm",
+    "condiment_red",
+    "condiment_yel",
+    "gen_red",
+    "interior_dark",
+    "picnic_wood",
+    "propane_white",
+    "rubber",
+    "sign_panel",
+    "stainless",
+    "steel_dark",
+    "timber_block",
+    "trailer_cream",
+    "trailer_gold",
+    "trailer_red"
+  ],
+  "notes": "Travelling carnival food trailer (`kit_carnival_food`, 8.0 x 2.5 m trailer + east tongue + front picnic table, +Z to midway): tandem-axle concession trailer on timber-blocked corner jacks, wide front serving hatch propped open on twin hydraulic struts over a fold-down stainless counter shelf with condiments and visible fry hood, rooftop marquee (`sign_panel`) plus window-side menu board (`sign_panel`), portable generator and twin LP propane cylinders on the east A-frame tongue, and a grounded wooden picnic table in front. `solid-colonly` covers the trailer, tongue/generator, and picnic table.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carnival_food",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1212,
+      "roles": [
+        "steel_dark",
+        "rubber",
+        "stainless",
+        "timber_block",
+        "trailer_cream",
+        "trailer_red",
+        "trailer_gold",
+        "interior_dark",
+        "bulb_warm",
+        "condiment_red",
+        "condiment_yel",
+        "sign_panel",
+        "gen_red",
+        "propane_white",
+        "picnic_wood"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "trailer_cream"
+      ]
+    }
+  ]
+}
