@@ -1,8 +1,8 @@
-Written 2026-12-17 10:59 by `tools/manage.py` from `origin/main` (85b7ecc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 11:06 by `tools/manage.py` from `origin/main` (3e301c4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 10:59
+ROUNDS: 3 at 2026-12-17 11:06
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **24 reds in the Mac's lane** (more than 5: ahead, arrive, check_earth, crowd_cap ...) · since Windows 413 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 413 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -55,6 +55,7 @@ ROUNDS: 3 at 2026-12-17 10:59
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **588. Motorway cruise, 0.718.** N averaged 110.6 km/h in the clear on the Collar. Try East-West with traffic, set a pin, then take over. Town limits unchanged.
 - **587. Oxgate at 7/7, 0.717.** Cleared on the Mac. In god mode wipe three squads and drive away. Look for a ship delivering each new group, including the first. Try with a guest on the same build.
 - **0.716 shared Windows playtest, Windows 422.** Restart both games on the same main revision before joining. Try the Switchback opposite Gully’s, V as a passenger, a lift call from a different floor at the Branches and the Road Stop window booths. Check whether a guest can see the driver and hear the engine. For a crash, keep the log from each machine and note the weather and place. The two-machine replay is still open.
 - **Elm Street 3w, Oxgate.** [Compare the lot and showroom locally](staging/chatgpt/elm_review/index.html) in daylight and rain. Four parked cars moved for the test. A Borg entered straight and reversed out intact. [Measured plan and remaining checks](staging/chatgpt/elm_review/README.md). The finish and parking changes await review.
@@ -80,8 +81,8 @@ ROUNDS: 3 at 2026-12-17 10:59
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7568 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11073 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7575 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11080 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -115,15 +116,15 @@ ROUNDS: 3 at 2026-12-17 10:59
 - The sweep: `check_earth` went red at Windows 413 (faf9b6c), failing twice; it last passed at 01357bd, so the cause is in 01357bd..faf9b6c. 0 lines match ^CHECK_EARTH: PASS, 1 wanted; CHECK_EARTH: FAIL (36 verdicts, 7 earthworks)
 - The sweep: `roam` went red at Windows 413 (faf9b6c), failing twice; it last passed at 01357bd, so the cause is in 01357bd..faf9b6c. 0 lines match ^ROAM: PASS, 1 wanted; ROAM: FAIL (1)
 - The sweep: `shootout` went red at Windows 413 (faf9b6c), failing twice; it last passed at 01357bd, so the cause is in 01357bd..faf9b6c. a line it must not print: SHOOTOUT: FAIL (1)
-- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 5 days, `sound_files` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 44 h, `twocopy` 44 h, `files` 22 h, `model_holes` 14 h, `remap` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `places` 10 h, `quarry_station` 10 h, `streets` 10 h, `walkabout` 10 h, `check_earth` 7 h, `roam` 7 h, `shootout` 7 h
+- Reds and their age (30; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 5 days, `sound_files` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 44 h, `twocopy` 44 h, `files` 22 h, `model_holes` 14 h, `remap` 14 h, `sound_rates` 14 h, `squarejoins` 14 h, `places` 10 h, `quarry_station` 10 h, `streets` 10 h, `walkabout` 10 h, `check_earth` 8 h, `roam` 8 h, `shootout` 8 h
 
 ## In hand
 
-- Mac · item 588 [opus high] · since 10:57
-- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (15 h)
+- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (16 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:04 · Iteration 718 (2026-12-17 11:04): N follows the motorway speed setting (item 588) · the Mac (builder)
 - 10:58 · Windows 426 (2026-12-17 10:57): Self-drive drops to 73 km/h on the motorway · the PC (builder, nothing to test)
 - 10:46 · Iteration 717 (2026-12-17 10:45): The Stewardship returns by dropship at seven (item 587) · the Mac (builder)
 - 10:34 · Windows 425 (2026-12-17 10:33): Seven wanted in Oxgate and no one left in pursuit · the PC (builder, nothing to test)
@@ -199,21 +200,21 @@ ROUNDS: 3 at 2026-12-17 10:59
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 64.3% of it gone; at this pace the week ends at 88%.
-- Pace, Fable: 0.0% of the week spent at 64.3% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 64.4% of it gone; at this pace the week ends at 88%.
+- Pace, Fable: 0.0% of the week spent at 64.4% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:58)
+## Process (today since 00:00, measured to the newest commit, 11:04)
 
-- **Mac**: 659 min idle with an item it may take in the queue, of 659 min watched (longest 659 min, from 00:00); 659 min idle in all
+- **Mac**: 665 min idle with an item it may take in the queue, of 665 min watched (longest 665 min, from 00:00); 665 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 685 min unclaimed, **659 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 685 min unclaimed, **563 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 96 min unclaimed, **91 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 691 min unclaimed, **665 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 691 min unclaimed, **563 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 102 min unclaimed, **97 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -221,7 +222,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.00 over 1 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $0.00 over 2 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
 - The PC: $0.00 over 35 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
