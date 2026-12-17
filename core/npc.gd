@@ -2197,6 +2197,13 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		info.erase("bleeds")             # (a robot has nothing in it to bleed: core/robot.gd)
 		info.erase("opens_trunk")
 		info["opens"] = false
+		# Keep a plated chassis intact until the killing blow. A close blast
+		# otherwise destroys the whole figure before health is considered.
+		if robot.get("armored", false) and not dead and amount < health:
+			info.erase("pulp")
+			info["sever"] = false
+			if info.get("blast", false):
+				_up_grace = maxf(_up_grace, .2)  # brace against the blast impulse
 	if figure and info.has("at") and combat_here != null:
 		var r: Dictionary = combat_here.hit_body(self, figure, _wear, amount, info)
 		if not robot.is_empty() and multiplayer.is_server() and not dead:

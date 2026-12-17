@@ -2,8 +2,9 @@
   "name": "Stewardship heavy android", "shape": "capsule", "height": 3.2, "radius": 0.77,
   "figure": "base:steward_mech", "build": { "height": [1.84, 1.84] },
   "own_clothes": true, "no_ambient": true, "mass": 680, "speed": 2.3, "run_speed": 7,
-  "blocks": 0, "fights_back": 1, "flees": false, "health": 3400, "fights_with": "base:shotgun",
+  "blocks": 0, "fights_back": 1, "flees": false, "health": 15600, "fights_with": "base:shotgun",
   "strike_every": 1.15, "shoots_from": 29, "aim_spread": 0.48, "aim_damage": 1.7,
   "stands_blows": 4500, "anger_time": 600, "corpse_time": 16,
-  "robot": { "core_stop": 1100, "chance": 0.03 }, "nerve": 1.0, "sees_harm": 0
+  "robot": { "armored": true, "core_scale": 1, "core_stop": 15600, "reel": 0, "chance": 0 },
+  "nerve": 1.0, "sees_harm": 0
 }

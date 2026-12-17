@@ -72142,7 +72142,34 @@ Cover stopped the jet. Five pulses each way did 55 damage each way despite
 ground fire. The tests loaded the sounds on a dummy audio device. Check their
 balance and the sustained trigger in play.
 
+## Windows 437 (2026-12-17 16:08): Armor level seven heavy mechs against direct launcher hits
+*Written by Claude, on the PC.*
+
+**Changed.** Item 598 follows the PC carrier playtest in 596. A point-blank
+blast could break the whole figure and kill the mech regardless of health.
+Only the heavy gets armor. It braces against blast knockback and keeps its
+limbs until a lethal hit. Repeated hits cannot lock it in a stagger or start
+a random malfunction. The NPC damage path, mech data and drop check touch
+the Mac lane for this fix.
+
+**Balance.** At default damage, 15,600 health takes 60 full 260-point chest
+hits, or 36 full hits at the head's 1.7 multiplier. The launcher fires 0.8
+times a second. Splash falloff can stretch those numbers.
+
+**Checked.** The PC compiled both scripts. Only the heavy opts into armor.
+In the Mac's isolated copy of 24cadd27, standalone load gave 311 fixed,
+77 roaming before and after. The stricter Oxgate drop check failed as
+intended on the old game with 3,400 health going to zero. With armor the
+real chest blast took 15,600 to 15,362. The same mech fired back, then
+fell after 57 more simulated launcher hits across its head, weapon arm,
+leg and torso. Its replacement landed. The drop and ordinary robot checks passed, both exit 0.
+
+**Left to judge.** The test protects its target player and compresses the
+extra hits into one frame. The one-in-a-thousand goal needs unaided playtests.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, item 598. On the big mechs, walaby said "they need to be damn near indestructible.  defeating one should feel like a challenge only .1 percent of non cheating players could achieve."
 
 - 2026-12-17, item 597. Walaby asked for a flamethrower instead of the rivet gun and an M4 instead of the Uzi.
 

@@ -389,6 +389,8 @@ func _check_heavy(vessel: Node3D, spec: Dictionary, squad: Dictionary) -> void:
 	var pictured := false
 	var landed_at := -1.0
 	var captured_bay := false
+	var struck: Node
+	var shots_before := 0
 	var frames := "--frames587" in OS.get_cmdline_user_args()
 	while _now() < deadline and not failed:
 		await _wait(.1)
@@ -417,21 +419,50 @@ func _check_heavy(vessel: Node3D, spec: Dictionary, squad: Dictionary) -> void:
 					var head: Node3D = o.figure.parts.get("head")
 					_say(o.knocked <= 0 and not o.limp and is_instance_valid(head) and head.global_position.y > o.global_position.y + .8,
 						"mech upright and armed after touchdown")
-					if not frames:
-						continue
 					var front: Vector3 = ((me.global_position - o.global_position) * Vector3(1, 0, 1)).normalized()
+					struck = o
+					shots_before = o.shots
+					var before: float = o.health
+					main.combat.explode(o.global_position + Vector3.UP * .45 + front * .78, {}, 1, "base:grenade_launcher")
+					_say(not o.dead and o.health < before and o.health > before * .97 and o.lost == "",
+						"launcher to the chest, health %.0f to %.0f" % [before, o.health])
+					if not frames or failed:
+						continue
 					await _picture(o.global_position + front * 3.6 + front.cross(Vector3.UP) * 1.6, o.global_position, "mech")
 					await _wait(.75)
 					if is_instance_valid(o):
 						await _picture(o.global_position + front * 4.5 - front.cross(Vector3.UP) * 3, o.global_position, "mech_side")
-		if not removed and peak == cfg.limit and shots > 0 and cops.stats.get("heavy_landed", 0) >= 2:
-			squad.mechs[0].hurt(100000, 1, {})
+		if not removed and peak == cfg.limit and is_instance_valid(struck) and struck.shots > shots_before and cops.stats.get("heavy_landed", 0) >= 2:
+			_say(not struck.dead and struck.knocked <= 0, "same mech still firing after direct hit")
+			_check_armor(struck)
 			removed = true
 		if removed and cops.stats.get("heavy_landed", 0) >= 3:
 			replaced = true
 			break
 	_say(airborne and pictured and shots > 0 and peak == cfg.limit and replaced and vessel.opening > .99,
 		"heavy drop airborne %s, shots %d, peak %d, landed %d, replacement %s" % [airborne, shots, peak, cops.stats.get("heavy_landed", 0), replaced])
+
+
+# The first burst above includes the real blast, impulse and body-part lookup.
+# Count more full-power hits without setting off dozens of explosions in one frame.
+func _check_armor(o: Node) -> void:
+	var power: float = main.combat.weapons["base:grenade_launcher"].blast.damage
+	var hits := 0
+	for part in ["head", "forearm_r", "shin_l", "torso"]:
+		var mesh: MeshInstance3D = o.figure.parts[part]
+		var at := mesh.to_global(mesh.mesh.get_aabb().get_center())
+		var count := 70 if part == "torso" else 4
+		for i in count:
+			main.combat.damage(o, power, 1, {"weapon": "base:grenade_launcher", "at": at, "blast": true, "pulp": at})
+			hits += 1
+			if o.dead:
+				break
+			if o.legless or o.lost != "" or o._stun > 0:
+				_say(false, "disarmed, disabled or stunned at hit %d" % hits)
+				return
+		if o.dead:
+			break
+	_say(hits >= 50 and o.dead, "armor held through sustained fire then failed after %d more launcher hits" % hits)
 
 
 func _frame(ship: Dictionary) -> void:
