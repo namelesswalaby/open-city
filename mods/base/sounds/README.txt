@@ -44,6 +44,10 @@ Mono files are placed in the world (louder when closer). 44.1 kHz or 48 kHz, 16-
 
 The car files, and what a replacement needs to be:
 
+  borg_v8.wav   The Borg 220 alone. Three seconds at 1800 rpm, eight pulses in two
+                turns. Run python tools/make_borg_v8.py to rebuild this loop.
+                Its idle, red line and shifts live in ../car_sounds/v8_borg.json.
+
   engine.wav    A loop of an engine held at one steady speed, under light load. The
                 placeholder is 3000 rpm (a four-cylinder firing 100 times a second);
                 say what yours is with "engine_rpm" in car.json. The game plays the

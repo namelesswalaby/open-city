@@ -71916,7 +71916,24 @@ The detached limb has a concrete visual explanation. `core/figure.gd` calls `hum
 
 **Next.** Try the East-West drive with live traffic. These runs used the Collar and controlled obstacles. No Windows, race or multiplayer run here.
 
+## Windows 427 (2026-12-17 11:23): A V8 for the Borg 220
+*Written by Claude, on the PC.*
+
+Item 589. The pickup shared the small car's four-cylinder loop and lowered it twice outside.
+The Borg now has a three-second V8 loop at 1800 rpm. Each bank has its own exhaust timing.
+The gearbox takes it from a 690 rpm idle to a 4600 rpm red line. Kept its horn, outside
+gain, tyre effects and impacts. Rebuild with `python tools/make_borg_v8.py`.
+
+On an isolated player copy, import and load passed with 311 fixed and 77 roaming, exit 0.
+The headless driving check saw 690 to 707 rpm at rest, then 3933 down to 2813 across
+the first shift, and heard the horn flag. The sedan kept its own loop. The initial
+ten-rpm test missed the small load at rest, so the check now uses the existing car test's
+60 rpm tolerance. Compared both loops at the same speeds using the drive trace. Hearing
+it on the road with the rest of the mix is for walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, items 589 and 590. On the Borg 220, “yes it should sound like an 8 cylinder engine”. For the compact three-door 4×4, the steel-wheel Ridgeback and the lifted Ridgeback Trail with a rack and extra lamps, “do both”.
 
 - 2026-12-17, self-drive, item 588. “also the cruise control isnt fast enough” and “Yes, use the 112 km/h motorway setting and keep town speeds”.
 
