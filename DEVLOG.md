@@ -71584,9 +71584,11 @@ Item 543, the last place of `landsolid` (red since Windows 339 to 344 brought it
 
 **Open.** This measures rendering only. Live frame rate and the extra resident memory of the cache are unmeasured. A full bench can still put one sleeve through a neighbour’s arm. Faces are dark against the lit diner in night rain. The other outfits await individual passes. No change to body shape over time yet.
 
-## Windows 407 (2026-12-16 19:58): `oxgate` green: O2 counts the old village's blocks by name, not everything called Oxgate
+## Windows 408 (2026-12-16 19:58): `oxgate` green: O2 counts the old village's blocks by name, not everything called Oxgate
 
 *Written by Claude, on the PC.*
+
+(Pushed first as a second "Windows 407", in commit 92d8e047, seven minutes after Codex's own 407: renumbered here, the commit's message unchanged.)
 
 The first of Antigravity Claude's reds taken on the PC while its usage is out (walaby, "in the order you please"). Claude on the PC diagnosed it on 2026-12-15 (Windows 329: O2 counted the flats), and the flats' exclusion landed since; it stayed red.
 
