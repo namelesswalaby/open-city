@@ -253,7 +253,7 @@ func _look_and_sound() -> void:
 
 
 ## S13: on and off by the use key, and the host's say: a held board, a ridden one grabbed,
-## the board removed under the rider, the rule off; and a rider does not fire or grab.
+## the board removed under the rider, the rule off; and a rider can use the selected ranged action but cannot grab.
 func _on_off() -> void:
 	# The use key by a board: riding inside 0.5 s.
 	await _place(-40.0, 60.0, 0.0, 0.0)
@@ -299,7 +299,7 @@ func _on_off() -> void:
 	_say(me.board == null and board.rider == 0 and board.board_stats["refused"] == refused + 1, "S13 a board someone holds: refused (%d), riding %s" % [board.board_stats["refused"] - refused, me.board != null])
 	board.holder = 0
 	me.pending_board = null
-	# A ridden board grabbed: refused, still riding. And the rider's own button does nothing.
+	# A ridden board grabbed: refused, still riding. Also check the rider's action and release.
 	await _remount()
 	refused = board.board_stats["refused"]
 	board.grab_begin()
@@ -312,12 +312,13 @@ func _on_off() -> void:
 	me._primary(true)
 	var fired: bool = me._trigger
 	me._primary(false)
+	var released: bool = not me._trigger
 	me.weapon = ""
 	me._primary(true)
 	var grabbed: bool = me.held != null
 	me._primary(false)
 	me.weapon = weapon_was
-	_say(gun != "" and not fired and not grabbed and me.board == board, "S13 a rider cannot fire ('%s' in hand: trigger %s) or grab (holding %s)" % [gun, fired, grabbed])
+	_say(gun != "" and fired and released and not grabbed and me.board == board, "S13 a rider can fire and release ('%s' in hand: trigger %s) but cannot grab (holding %s)" % [gun, fired, grabbed])
 	# The board removed under the rider: on foot.
 	board.queue_free()
 	await _wait(0.2)

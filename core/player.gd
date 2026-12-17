@@ -250,6 +250,8 @@ var _board_asked := 0           # when it was asked for (ms)
 var auto_ride = null            # a script can ride for this player: Vector3(push, steer, brake); null = the keys
 var auto_ollie := false         # ...and pop one ollie (true for one step)
 var auto_fast := false          # ...with the run key held
+var _pop_buffer := 0.0          # jump pressed just before landing
+var _air_turn := 0.0             # signed rotation of the deck during this jump
 var _riding_board := false      # on a board (board may read null once the board is freed)
 var skate_v := 0.0              # the speed along the nose (m/s; below 0 rolling tail first). Its own machine's.
 var skate_stats := {"rides": 0, "ollies": 0, "landed": 0, "met": 0}      # for the tests
@@ -1688,8 +1690,11 @@ func _run_held() -> bool:
 
 ## The left mouse button, or the pad's right trigger: fire, punch, or pick up and let go.
 func _primary(pressed: bool) -> void:
-	if board != null or on_board():  # a rider cannot fire, punch or grab in this round (Iteration 147, part 8)
-		_trigger = false
+	if board != null or on_board():
+		# Free hands stay on the board. The ordinary action still goes
+		# through the same server checks as it does on foot.
+		var item: Dictionary = _main.combat.weapons.get(weapon, {})
+		_trigger = pressed and not dead and not downed_now() and not item.is_empty() and item.get("kind", "") != "melee"
 		return
 	if vehicle != null:        # (only the mouse comes here in a vehicle: the pad's trigger drives)
 		_gun_click = pressed and riding < 0 and not dead and not vehicle.tank.is_empty()
@@ -2293,7 +2298,9 @@ func _begin_ride(b: Node3D) -> void:
 	board = b
 	_riding_board = true
 	pending_board = null
-	_trigger = false                 # a rider does not fire (part 8)
+	_trigger = false                 # mounting never carries over a held button
+	_pop_buffer = 0.0
+	_air_turn = 0.0
 	guard(false)
 	# The nose is whichever end of the board is nearer the way the player faces; the speed
 	# the player had along that line is kept (run at a board, press the key, roll away).
@@ -2382,9 +2389,18 @@ func _skate_step(delta: float) -> void:
 	if auto_ollie:
 		pop = true
 		auto_ollie = false
+	if _trigger and weapon != "" and cam and not Net.ui_open and not dead and not downed_now():
+		_fire()
+	if Net.ui_open or downed_now():
+		_trigger = false
+		_pop_buffer = 0.0
+		pop = false
+	_pop_buffer = maxf(0.0, _pop_buffer - delta)
+	if pop:
+		_pop_buffer = float(c["ollie"].get("buffer", 0.0))
 	# The view: looked around with the mouse, swinging back behind after a moment (as in a car).
 	_look_idle += delta
-	if _look_idle > 1.2:
+	if _look_idle > 1.2 and not _trigger:
 		car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
 	if pivot:
 		pivot.rotation.y = car_look
@@ -2393,6 +2409,7 @@ func _skate_step(delta: float) -> void:
 	_kick_wait -= delta
 	_grind_wait -= delta
 	if not _grind.is_empty():
+		_pop_buffer = 0.0
 		_grind_step(c, delta, steer, pop, g)
 		return
 	var grounded := is_on_floor()
@@ -2411,7 +2428,9 @@ func _skate_step(delta: float) -> void:
 			_working = fast and not winded and kick > 0.0 and skate_v > float(c["push"]["top"]) - 0.5      # pushing past a run's pace spends stamina
 		skate_v = Skate.step(c, skate_v, t.y, g, delta, kick, brake > 0.5)
 		velocity = t * skate_v
-		if pop and _ollie_wait <= 0.0:
+		_air_turn = 0.0
+		if (pop or _pop_buffer > 0.0) and _ollie_wait <= 0.0:
+			_pop_buffer = 0.0
 			velocity.y = float(c["ollie"]["speed"])
 			_ollie_wait = float(c["ollie"]["again"])
 			skate_stats["ollies"] += 1
@@ -2430,7 +2449,11 @@ func _skate_step(delta: float) -> void:
 	var was_at := global_position
 	move_and_slide()
 	if not grounded and not is_on_floor():
-		rotation.y += steer * float(c["turn"]["air"]) * delta      # (turned in the air: not on the step that comes down)
+		# Normal steering trims the landing. Sprint and steer commits to a spin.
+		var spin := float(c["turn"].get("spin", c["turn"]["air"])) if fast else float(c["turn"]["air"])
+		var change := steer * spin * delta
+		rotation.y += change
+		_air_turn += change
 	if _skate_meet(c, before, was_at):
 		return
 	if not grounded and is_on_floor():
@@ -2648,7 +2671,18 @@ func _skate_land(c: Dictionary, before: Vector3) -> void:
 		angle = rad_to_deg(flat.normalized().angle_to(nf))
 		angle = minf(absf(angle), 180.0 - absf(angle))      # (tail first is a landing too)
 	if Skate.lands(c, angle, -before.y):
+		var backwards := flat.dot(nf) < 0.0
+		var align := clampf(float(c["land"].get("assist", 0.0)), 0.0, 1.0)
+		if flat.length() > 0.3 and align > 0.0:
+			var along := -flat if backwards else flat
+			rotation.y = lerp_angle(rotation.y, atan2(-along.x, -along.y), align)
+			nf = Vector2(-global_basis.z.x, -global_basis.z.z).normalized()
 		skate_v = flat.dot(nf)
+		var halves := roundi(absf(_air_turn) / PI)
+		if halves > 0 and absf(absf(_air_turn) - halves * PI) < deg_to_rad(32):
+			skate_stats["spins"] = int(skate_stats.get("spins", 0)) + 1
+			_main.toast("Landed %d°" % (halves * 180))
+		_air_turn = 0.0
 		skate_stats["landed"] += 1
 		stance = "skate"
 	else:

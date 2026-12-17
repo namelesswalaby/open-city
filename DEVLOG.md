@@ -71787,6 +71787,11 @@ Verified all 233 candidate keys against the region map, named scene nodes, model
 
 The host can heal or use God mode without enabling Testers for guests. Jump requests a stand after the stun. Combat flashes reuse up to twelve lights. The earlier paired check confirmed that the guest still needed permission, both players could stand and standing preserved wounds. The light check reused all twelve. The Circle, highway and guest fog crashes still need a live replay. The three PC notes above record the original reports and checks.
 
+## Windows 415 (2026-12-17 09:19): Skateboard trigger, buffered ollies and spin landings
+*Written by Claude, on the PC.*
+
+A rider can use a ranged weapon, queue a pop before landing and sprint into a spin. The solo skate check passed on this change. In the combined test all six host and six guest board checks passed. The host still logged the known singular skateboard transform at net_body.gd:145 during the run. Keep the multiplayer check open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
