@@ -1,8 +1,8 @@
-Written 2026-12-17 11:26 by `tools/manage.py` from `origin/main` (6187692), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 11:32 by `tools/manage.py` from `origin/main` (9bd5edb), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 11:26
+ROUNDS: 3 at 2026-12-17 11:32
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **24 reds in the Mac's lane** (more than 5: ahead, arrive, check_earth, crowd_cap ...) · since Windows 413 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 413 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -55,6 +55,7 @@ ROUNDS: 3 at 2026-12-17 11:26
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **590. Oxgate Motors Ridgeback and Ridgeback Trail.** Both are in the spawn menu. Try a rough climb in each. The orange Trail sits 10 cm higher and its roof lamps come on with the headlights.
 - **589. Borg 220.** Spawn the pickup and listen at idle, on the first upshift and from outside. It now has its own V8.
 - **588. Motorway cruise, 0.718.** N averaged 110.6 km/h in the clear on the Collar. Try East-West with traffic, set a pin, then take over. Town limits unchanged.
 - **587. Oxgate at 7/7, 0.717.** Cleared on the Mac. In god mode wipe three squads and drive away. Look for a ship delivering each new group, including the first. Try with a guest on the same build.
@@ -82,8 +83,8 @@ ROUNDS: 3 at 2026-12-17 11:26
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7595 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11100 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7601 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11106 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -121,11 +122,11 @@ ROUNDS: 3 at 2026-12-17 11:26
 
 ## In hand
 
-- PC · item 590, walaby's playtest · since 11:16
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (16 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 11:31 · Windows 428 (2026-12-17 11:30): Oxgate Motors Ridgeback and Ridgeback Trail · the PC (builder)
 - 11:24 · Windows 427 (2026-12-17 11:23): A V8 for the Borg 220 · the PC (builder)
 - 11:04 · Iteration 718 (2026-12-17 11:04): N follows the motorway speed setting (item 588) · the Mac (builder)
 - 10:58 · Windows 426 (2026-12-17 10:57): Self-drive drops to 73 km/h on the motorway · the PC (builder, nothing to test)
@@ -209,15 +210,15 @@ ROUNDS: 3 at 2026-12-17 11:26
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 11:24)
+## Process (today since 00:00, measured to the newest commit, 11:31)
 
-- **Mac**: 685 min idle with an item it may take in the queue, of 685 min watched (longest 685 min, from 00:00); 685 min idle in all
+- **Mac**: 692 min idle with an item it may take in the queue, of 692 min watched (longest 692 min, from 00:00); 692 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 711 min unclaimed, **685 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 711 min unclaimed, **563 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 122 min unclaimed, **117 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 718 min unclaimed, **692 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 718 min unclaimed, **563 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 129 min unclaimed, **117 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -226,7 +227,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 2 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
-- The PC: $0.00 over 36 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 37 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
