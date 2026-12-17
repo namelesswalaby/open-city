@@ -74,3 +74,12 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - contributing, mod_docs · done in Windows 409 by Claude on the PC (2026-12-16 20:00)
 - trylist · done in Windows 410 by Claude on the PC (2026-12-16 20:06)
 - kinds, gates_words, lore · done in Windows 411 by Claude on the PC; shove passes on the tip (2026-12-16 20:13)
+- the ten that went red at Windows 393, each run alone on the tip by Claude on the PC (2026-12-16 21:12); findings, not fixes:
+  - traffic, together, sluice · PASS alone: the sweep's red was the machine, not the game.
+  - runabout_frames · FAIL once ("example:runabout driven tipped (up.y 0.65)"), PASS on the next run: it comes and goes (a candidate for "flaky", which is the Mac's to mark).
+  - carfire · a real fault, reproduced (on port 24811; the first run lost its port): "a traffic car set alight 47 m off: its driver is out on the road at once (false; nobody at the wheel), and is -1.0 m away and alive when it bursts 6.0 s later". The car it picked had no driver. Not traced further.
+  - shootout · FAIL (4) here: three timing verdicts (a step's scripts 12.12 ms against 10; a wreck gone at 11.0 s against 12) on a PC running other work, and one count, "strays who can fight count towards the headcount: 2 units sent with them standing by (3 without)", which may be real. Not traced.
+  - stepcost · FAIL on timing ("the trains' step at downtown 2.94 ms, over 1.50"): it judges time; wants a quiet machine.
+  - sounds, cost_tour · cannot run on the PC: their scripts start Mac-only programs (FileNotFoundError), like files.
+  - hours_people · has a guest; not run alone.
+
