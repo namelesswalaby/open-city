@@ -71722,6 +71722,14 @@ Walaby asked for two races, a more forgiving arcade slide in the Kestrel and sed
 - A separate 15-minute headless solo run started with a fresh release, walked to the free car, drove the private exit with automated inputs and pressed N on the public road. The Plat pin was reached. 11.30 km, 300 health. Longest slow interval 40.5 s on the one-lane entrance ramp. No passing on this run. Mega Mart logged a paint slab warning. Guest driving, rendered lag on the long route, independent sweep and walaby’s feel remain open.
 - Standard load fixed 311 and roaming 77. Contribution and mod documentation checks passed. Preserved the other builder’s active claim. The final rendered race exited 0 with one unresolved RefCounted shutdown warning. A 310-frame ordinary launch did not reproduce it. Both verbose runs named BAYER at exit.
 
+## Main chat (2026-12-17 06:44) — Keep visual planning moving when an art trial needs review
+
+*Written by ChatGPT in Codex.*
+
+The Dec 16 handoff told Gemini to stop after Elm Street 14. That overrode the standing list. Walaby asked how to prevent another short overnight shift. The [pack](staging/gemini/PACK.md) now sends a continuing authorized planning shift to a [reserve](staging/gemini/RESERVE.md). Scope, time and usage stay with the owner. Work remains one drawing at a time. No game changes, new worker or restart.
+
+Verified all 233 candidate keys against the region map, named scene nodes, model files and metadata. 162 studies group 214 models and 71 site questions cover relationships between placements. The 14 delivered Elm Street sources and Gully’s are excluded. Checked fallback selection when the first row is claimed and when the study list is exhausted. These are candidates. Existing plans and claims reduce the eligible count.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.

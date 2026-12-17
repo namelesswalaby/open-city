@@ -2,9 +2,13 @@
 
 For every art brief, use [Gully’s and the shared art direction](../../art/ART_DIRECTION.md). Identify the existing source to improve, the details that matter at playing distance and the views to check in Godot. Keep to the assigned files.
 
-**Your name here is Gemini** (`docs/org/who.md` names every agent and its machine). **When walaby says "pull and carry on"**: pull with a rebase, read this file again from the top, because it may have changed since you last read it, and go on from the first thing not done. **When you have nothing left to do**, end your last message with the line `OUT OF WORK: Gemini`, and nothing after it.
+## How to continue · updated Dec 17
 
-Paste this whole file to Gemini once. It does not run out: when the numbered items are done, the standing list at the end goes on. Written by Claude on the PC, 2026-12-14, at walaby's word ("we need to have constant arwork and design that it can work on").
+**Gemini in Antigravity on Sherry.** When walaby starts a shift or says “pull and carry on”, pull with a rebase and read this section first. Resume any existing claim. Follow the current authorized assignment. For a continuing visual planning shift, [take the next eligible study](RESERVE.md) when a batch ends, a review is pending or a row is blocked. Keep going within the authorized scope, time and usage. A batch boundary is a checkpoint. An explicit stop from walaby always wins.
+
+**Elm Street 01–14 are delivered.** [The dealer trial](elm/01-kit_showroom.md) awaits in-game checks and walaby’s verdict. Hold live changes and additional model trials. The first reserve study is the **furniture store** on 3e, clear of the restaurant. Read [the selection and evidence instructions](RESERVE.md) before picking it up. No session starts from this file.
+
+The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
 
 ## Who you are here, and the three rules
 
@@ -14,9 +18,9 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## First up · Dec 16 overnight · Elm Street in Oxgate
+## Delivered · [Elm Street in Oxgate](ELM_STREET.md)
 
-**[Start here for the 14 Elm Street jobs](ELM_STREET.md).** Resume an existing claim first. One showroom finish trial and thirteen measured surveys use the citywide Gully’s and people studies. Stage only. Hold the standing list and further models for this shift. Report the last completed row, missing checks and where to resume.
+One staged finish trial and thirteen surveys. See [the records](models.md).
 
 ## Completed models · the carnival on the mall’s far lot (570)
 

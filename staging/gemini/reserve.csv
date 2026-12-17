@@ -1,0 +1,234 @@
+work,key,cell_x,cell_z,block,scene_nodes,model_ids,question
+study,kit_furniture_store,-64,78,oxgate_strip_3e,Anchor,kit_furniture_store,Find the recessed entrance between both display windows
+study,kit_tire_centre,-65,79,oxgate_strip_4w,Anchor,kit_tire_centre,Trace the middle bay through to the rear exit
+study,kit_medical_offices,-63,76,oxgate_medical_a1,Offices1,kit_medical_offices,Compare the parking and street approaches
+study,kit_family_restaurant,-62,79,oxgate_mainnorth_b1,Restaurant,kit_family_restaurant,Trace the door to the host stand and first table
+study,kit_road_hotel,-63,79,oxgate_mainnorth_a1,Hotel,kit_road_hotel,Follow luggage from the front door to the desk
+study,kit_grocery,-79,95,oxgate_flats_bottle_1,Grocery,kit_grocery,Find a basket route from entry through checkout
+study,kit_laundromat_front,-79,95,oxgate_flats_bottle_1,Laundromat,kit_laundromat_front,Draw the window section and mark what a passerby can actually see
+study,kit_large_showroom,-60,79,oxgate_dealer_a1,Showroom,kit_large_showroom,Distinguish public entry and vehicle display from the approach
+study,kit_shotgun_house,-80,93,oxgate_flats_ash_0,HouseN3,kit_shotgun_house,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_shed,-63,75,oxgate_edge_n4,Shed,kit_shed,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,kit_garage,-80,93,oxgate_flats_ash_0,GarageN1,kit_garage,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,kit_bays,-60,77,oxgate_clinic_a1,Row1,kit_bay_rows kit_bay_row_single_12 kit_bay_rows_6,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,kit_gable_cottage,-66,79,oxgate_edge_w3,Cottage,kit_gable_cottage,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_backyards,-80,93,oxgate_flats_ash_0,YardN3,kit_backyard_a kit_backyard_c kit_backyard_b,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_mobile_home,-59,81,oxgate_edge_e6,HomeA,kit_mobile_home,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_bungalow,-59,79,oxgate_edge_e4,Bungalow,kit_bungalow,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_ranch_house,-59,78,oxgate_edge_e3,RanchNorth,kit_ranch_house,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_town_limit_sign,-58,79,oxgate_edge_e5,TownLimit,kit_town_limit_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,kit_corner_tavern,-79,89,oxgate_flats_kiln_1,Tavern,kit_corner_tavern,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_farmhouse,-63,75,oxgate_edge_n4,Farmhouse,kit_farmhouse,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_house_frame,-59,78,oxgate_edge_e3,Frame,kit_house_frame,Trace the address from the street to the threshold and identify the first sign of habitation
+study,kit_country_church,-79,93,oxgate_flats_ash_1,Church,kit_country_church,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_bandstand,-80,97,oxgate_flats_soda_0,Bandstand,kit_bandstand,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_ditch_culvert,-60,85,oxgate_edge_s5,Ditch,kit_ditch_culvert,Measure the narrowest passage and trace what a traveller can see on both sides
+study,kit_farm_stand,-61,85,oxgate_edge_s4,FarmStand,kit_farm_stand,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,kit_field_gate,-60,85,oxgate_edge_s5,FieldGate,kit_field_gate,Measure the narrowest passage and trace what a traveller can see on both sides
+study,kit_florist_uniforms,-61,79,oxgate_mainnorth_c1,Florist,kit_florist_uniforms,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_garage_clear,-65,85,oxgate_edge_s1,Garage,kit_garage_clear,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,kit_mailbox_cluster,-61,85,oxgate_edge_s4,Mailboxes,kit_mailbox_cluster,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_park_shelter,-80,91,oxgate_flats_flint_0,Shelter,kit_park_shelter,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_school_small,-80,92,oxgate_flats_lime_0,School,kit_school_small,Locate the public approach or operating point and measure its tightest clearance at human height
+study,kit_water_tower,-60,84,oxgate_mall_d4,WaterTower,kit_water_tower,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,kit_yard_sale,-59,78,oxgate_edge_e3,YardSale,kit_yard_sale,Locate the public approach or operating point and measure its tightest clearance at human height
+study,branches_a,67,-53,branches_e1,WestL2_Garden1,branches_a,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_b,67,-53,branches_e1,WestL2_Family1,branches_b,Trace one actual connection in section and check how the next level is visible at eye height
+study,mrmc_fence,-74,0,mrmc_a1,Fence1,mrmc_fence,Measure the narrowest passage and trace what a traveller can see on both sides
+study,pharma_fence,-11,-81,wendwater_a1,Fence1,pharma_fence,Measure the narrowest passage and trace what a traveller can see on both sides
+study,oxgate_rails,-70,66,oxgate_paddock,North1,oxgate_rails,Measure the narrowest passage and trace what a traveller can see on both sides
+study,quarry_fence,75,53,quarry_bench,FenceNorth1,quarry_fence,Measure the narrowest passage and trace what a traveller can see on both sides
+study,stone_privy,70,54,stone_row,Shed1,stone_privy,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_cottage,71,54,stanehollow_pub,Cottage1,stone_cottage,Trace the address from the street to the threshold and identify the first sign of habitation
+study,washing_line,70,54,stone_row,Washing1,washing_line,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,oxgate_life_cycle,-70,68,oxgate_row_a,Shed1,oxgate_shed_old oxgate_house_old oxgate_gate_old oxgate_house_new oxgate_shed_derelict oxgate_shed_new oxgate_gate_derelict oxgate_house_derelict oxgate_gate_new,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,ferry_walk,-22,-26,ferry_coldacre,Walk1,ferry_walk,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_c,64,-52,branches_north,Up1EastEstate,branches_c,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_c_east,64,-52,branches_north,Up1WestEstate,branches_c_east,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_lounge,64,-52,branches_north,Up1Lounge,branches_lounge,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_spans,67,-53,branches_e1,Gallery4,branches_r2 branches_r3 branches_r4 branches_r1 branches_e1 branches_e2 branches_e3 branches_e4 branches_w1 branches_w2 branches_w3 branches_w4,Trace one actual connection in section and check how the next level is visible at eye height
+study,pharma_tank,-10,-83,wendwater_b3,Tank1,pharma_tank,Draw the working envelope and locate the nearest human contact or obstruction
+study,pharma_car_park,-68,0,mrmc_g1,CarPark1,pharma_car_park,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,tree_pine,75,-60,damhead_promenade,pine1,tree_pine,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,branches_cores,67,-53,branches_e1,WestCores,branches_cores,Trace one actual connection in section and check how the next level is visible at eye height
+study,belt_roller,75,53,quarry_bench,quarry_roller,belt_roller,Draw the working envelope and locate the nearest human contact or obstruction
+study,branches_walk,64,-52,branches_north,Walk1,branches_walk,Measure the narrowest passage and trace what a traveller can see on both sides
+study,pharma_piperack,-10,-82,wendwater_b2,Piperack1,pharma_piperack,Draw the working envelope and locate the nearest human contact or obstruction
+study,mrmc_robot,-73,3,mrmc_b4,Robot1,mrmc_robot,Draw the working envelope and locate the nearest human contact or obstruction
+study,tree_oak,75,-60,damhead_promenade,oak0,tree_oak,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,branches_approach,67,-53,branches_e1,WestLanding4,branches_approach,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_estate_shaft,64,-52,branches_north,Up1WestShaft,branches_estate_shaft,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_stair,64,-52,branches_north,Up1WestStair,branches_stair,Measure the narrowest passage and trace what a traveller can see on both sides
+study,pharma_hall,-10,-82,wendwater_b2,Hall1,pharma_hall,Locate the public approach or operating point and measure its tightest clearance at human height
+study,pharma_yard,-73,0,mrmc_b1,Yard1,pharma_yard,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,branches_gallery_base,67,-53,branches_e1,Galleries,branches_gallery_base,Trace one actual connection in section and check how the next level is visible at eye height
+study,mrmc_lorry,-73,0,mrmc_b1,Lorry1,mrmc_lorry,Draw the working envelope and locate the nearest human contact or obstruction
+study,mrmc_van,-73,3,mrmc_b4,Van1,mrmc_van,Draw the working envelope and locate the nearest human contact or obstruction
+study,stone_cottage_open,70,54,stone_row,Cottage3,stone_cottage_open,Trace the address from the street to the threshold and identify the first sign of habitation
+study,branches_edges,64,-52,branches_north,Ends1,branches_n_end branches_s_end branches_crown_n branches_crown_s branches_edge_e branches_edge_w branches_roof_e branches_roof_w,Trace one actual connection in section and check how the next level is visible at eye height
+study,mrmc_shed_saw,-73,1,mrmc_b2,ShedSaw1,mrmc_shed_saw,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,pharma_trailer,-3,-82,wendwater_i2,Trailer1,pharma_trailer,Locate the public approach or operating point and measure its tightest clearance at human height
+study,field_barn,70,53,walled_field,FieldBarn,field_barn,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,haul_road,74,54,quarry_gate,HaulRoad1,haul_road,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,mrmc_assembly,-70,1,mrmc_e2,Assembly1,mrmc_assembly,Draw the working envelope and locate the nearest human contact or obstruction
+study,mrmc_shed_vault,-68,1,mrmc_g2,ShedVault1,mrmc_shed_vault,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,pharma_barrier,-72,0,mrmc_c1,Barrier1,pharma_barrier,Measure the narrowest passage and trace what a traveller can see on both sides
+study,quarry_sign,78,56,quarry_leap,LeapSign1,quarry_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,ferry_board,-22,-26,ferry_coldacre,Board,ferry_board,Mark the first point the correct turn is legible and identify any obstruction
+study,ferry_shelter,-22,-26,ferry_coldacre,Shelter,ferry_shelter,Locate the public approach or operating point and measure its tightest clearance at human height
+study,ferry_sign,-22,-26,ferry_coldacre,Sign,ferry_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,ferry_stage,-22,-26,ferry_coldacre,Stage,ferry_stage,Measure the narrowest passage and trace what a traveller can see on both sides
+study,quarry_lorry,76,55,quarry_slip,DrownedLorry,quarry_lorry,Draw the working envelope and locate the nearest human contact or obstruction
+study,stone_wagon,74,53,quarry_crusher,Wagon1,stone_wagon,Draw the working envelope and locate the nearest human contact or obstruction
+study,branches_arch,64,-52,branches_north,Arch,branches_arch,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_arrival,64,-52,branches_north,Landings,branches_arrival,Trace one actual connection in section and check how the next level is visible at eye height
+study,crusher_flywheel,74,53,quarry_crusher,quarry_flywheel,crusher_flywheel,Draw the working envelope and locate the nearest human contact or obstruction
+study,mrmc_hut,-72,0,mrmc_c1,Hut1,mrmc_hut,Locate the public approach or operating point and measure its tightest clearance at human height
+study,mrmc_track,-73,3,mrmc_b4,Track1,mrmc_track,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,pharma_gatehouse,-7,-81,wendwater_e1,Gatehouse1,pharma_gatehouse,Measure the narrowest passage and trace what a traveller can see on both sides
+study,pharma_stack,-7,-83,wendwater_e3,Stack1,pharma_stack,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,weighbridge_hut,60,46,old_pit_track,Hut,weighbridge_hut,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_canopy,62,-51,branches_w2,WestHallTrees,branches_canopy,Check the canopy silhouette from the lower path and measure clearance above the nearest landing
+study,branches_joints,67,-53,branches_e1,Approaches,branches_joint_e1 branches_joint_e2 branches_joint_e4 branches_joint_w2 branches_joint_w4,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_lift_vines,62,-53,branches_w1,LivingPiers,branches_lift_vines,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_path_e,64,-52,branches_north,EastRiverWalk,branches_path_e,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_path_w,64,-52,branches_north,WestRiverWalk,branches_path_w,Measure the narrowest passage and trace what a traveller can see on both sides
+study,branches_reservoir,62,-53,branches_w1,LakeWalk,branches_reservoir,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,branches_roots,62,-53,branches_w1,FootingScreen,branches_roots,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,branches_shop_wings,68,-48,branches_e4,Services,branches_s_shops branches_w_shops,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_school,62,-51,branches_w2,Services,branches_school,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_school_gallery_base,62,-51,branches_w2,Galleries,branches_school_gallery_base,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_school_r1,62,-51,branches_w2,Gallery2,branches_school_r1,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_shops,67,-51,branches_e2,Services,branches_shops,Trace one actual connection in section and check how the next level is visible at eye height
+study,branches_waiting,62,-53,branches_w1,Waiting,branches_waiting,Trace one actual connection in section and check how the next level is visible at eye height
+study,conveyor_foot,75,53,quarry_bench,ConveyorFoot,conveyor_foot,Draw the working envelope and locate the nearest human contact or obstruction
+study,crusher_jaw,74,53,quarry_crusher,quarry_jaw,crusher_jaw,Draw the working envelope and locate the nearest human contact or obstruction
+study,damhead_bakery,78,-53,damhead_upper,Model,damhead_bakery,Locate the public approach or operating point and measure its tightest clearance at human height
+study,damhead_boathouse,65,-55,damhead_boathouse,Shed,damhead_boathouse,Trace the address from the street to the threshold and identify the first sign of habitation
+study,damhead_boutique_inn,75,-60,damhead_promenade,Model,damhead_boutique_inn,Locate the public approach or operating point and measure its tightest clearance at human height
+study,damhead_fine_dining_terrace,75,-60,damhead_promenade,Model,damhead_fine_dining_terrace,Locate the public approach or operating point and measure its tightest clearance at human height
+study,damhead_glass_courtyard_home,75,-61,damhead_terrace,Model,damhead_glass_courtyard_home,Trace the address from the street to the threshold and identify the first sign of habitation
+study,damhead_hillside_duplex,75,-61,damhead_terrace,Model,damhead_hillside_duplex,Trace the address from the street to the threshold and identify the first sign of habitation
+study,damhead_penthouse_flats,75,-61,damhead_terrace,Model,damhead_penthouse_flats,Trace the address from the street to the threshold and identify the first sign of habitation
+study,damhead_realty_office,75,-60,damhead_promenade,Model,damhead_realty_office,Locate the public approach or operating point and measure its tightest clearance at human height
+study,damhead_spa,75,-60,damhead_promenade,Model,damhead_spa,Locate the public approach or operating point and measure its tightest clearance at human height
+study,damhead_terraced_villa,75,-61,damhead_terrace,Model,damhead_terraced_villa,Trace the address from the street to the threshold and identify the first sign of habitation
+study,derrick,77,53,quarry_crane,Derrick,derrick,Draw the working envelope and locate the nearest human contact or obstruction
+study,derrick_hook,77,53,quarry_crane,quarry_hook,derrick_hook,Draw the working envelope and locate the nearest human contact or obstruction
+study,derrick_jib,77,53,quarry_crane,quarry_jib,derrick_jib,Draw the working envelope and locate the nearest human contact or obstruction
+study,drill_rig,75,53,quarry_bench,DrillRig,drill_rig,Draw the working envelope and locate the nearest human contact or obstruction
+study,headstones,72,54,stanehollow_chapel,Headstones,headstones,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,leap_lip,78,56,quarry_leap,Ledge,leap_lip,Locate the public approach or operating point and measure its tightest clearance at human height
+study,loading_bank,74,53,quarry_crusher,LoadingBank,loading_bank,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,mason_shed,71,55,stanehollow_works,MasonShed,mason_shed,Draw the working envelope and locate the nearest human contact or obstruction
+study,mason_stones,71,55,stanehollow_works,MasonStones,mason_stones,Draw the working envelope and locate the nearest human contact or obstruction
+study,mrmc_office,-66,1,mrmc_i2,Office1,mrmc_office,Locate the public approach or operating point and measure its tightest clearance at human height
+study,mrmc_showroom,-66,2,mrmc_i3,Showroom1,mrmc_showroom,Locate the public approach or operating point and measure its tightest clearance at human height
+study,mrmc_sign,-65,1,mrmc_j2,Sign1,mrmc_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,omni_mart_canopy,22,16,omni_mart_quarry_road,Model,omni_mart_canopy,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,omni_mart_forecourt,22,16,omni_mart_quarry_road,Model,omni_mart_forecourt,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,omni_mart_shop,22,16,omni_mart_quarry_road,Model,omni_mart_shop,Locate the public approach or operating point and measure its tightest clearance at human height
+study,omni_mart_sign,22,16,omni_mart_quarry_road,Model,omni_mart_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,oxgate_clinic,-60,77,oxgate_clinic_a1,Clinic,oxgate_clinic,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_drive_in,-58,79,oxgate_edge_e5,DriveIn,oxgate_drive_in,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_emergency,-61,77,oxgate_hospital_c1,Emergency,oxgate_emergency,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_hospital,-62,77,oxgate_hospital_b1,Hospital,oxgate_hospital,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_hospital_wing,-61,78,oxgate_hospital_c2,Wing,oxgate_hospital_wing,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_implement_dealer,-65,75,oxgate_edge_n2,Dealer,oxgate_implement_dealer,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_mall,-62,82,oxgate_mall_b2,Mall,oxgate_mall,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_nursing_home,-60,78,oxgate_clinic_a2,NursingHome,oxgate_nursing_home,Trace the address from the street to the threshold and identify the first sign of habitation
+study,oxgate_pylon,-64,76,oxgate_strip_1e,Sign,oxgate_pylon_1e oxgate_pylon_1w oxgate_pylon_2e oxgate_pylon_2w oxgate_pylon_3e oxgate_pylon_3w oxgate_pylon_4e oxgate_pylon_4w oxgate_pylon_5e oxgate_pylon_5w oxgate_pylon_6e oxgate_pylon_6w oxgate_pylon_7e oxgate_pylon_7w oxgate_pylon_8e oxgate_pylon_8w oxgate_pylon_9e oxgate_pylon_9w,Mark the first point the correct turn is legible and identify any obstruction
+study,oxgate_sale_ring,-68,69,oxgate_sale_yard,SaleRing,oxgate_sale_ring,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_self_storage,-64,75,oxgate_edge_n3,Storage,oxgate_self_storage,Locate the public approach or operating point and measure its tightest clearance at human height
+study,oxgate_silo,-68,69,oxgate_sale_yard,Silo,oxgate_silo,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,pharma_lab,-8,-81,wendwater_d1,Lab1,pharma_lab,Locate the public approach or operating point and measure its tightest clearance at human height
+study,pharma_sign,-7,-81,wendwater_e1,Sign1,pharma_sign,Mark the first point the correct turn is legible and identify any obstruction
+study,pump_house,76,55,quarry_slip,PumpHouse,pump_house,Trace the address from the street to the threshold and identify the first sign of habitation
+study,quarry_crusher,74,53,quarry_crusher,Crusher,quarry_crusher,Draw the working envelope and locate the nearest human contact or obstruction
+study,quarry_gates,74,54,quarry_gate,Gates,quarry_gates,Measure the narrowest passage and trace what a traveller can see on both sides
+study,quarry_magazine,75,53,quarry_bench,Magazine,quarry_magazine,Locate the public approach or operating point and measure its tightest clearance at human height
+study,quarry_shed,74,55,quarry_yard,Shed,quarry_shed,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,quarry_slip,76,55,quarry_slip,Slip,quarry_slip,Draw the vehicle sweep and nearest pedestrian crossing with the tightest clearance
+study,quarry_workshop,74,55,quarry_yard,Workshop,quarry_workshop,Locate the public approach or operating point and measure its tightest clearance at human height
+study,steves_store,-69,67,oxgate_steves,Steves,steves_store,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_barn,70,55,stone_farm,Barn,stone_barn,Compare the road silhouette with the path edge and measure one point of contact with the ground
+study,stone_chapel,72,54,stanehollow_chapel,Chapel,stone_chapel,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_coop,72,55,stanehollow_shops,Coop,stone_coop,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_farmhouse,70,55,stone_farm,Farmhouse,stone_farmhouse,Trace the address from the street to the threshold and identify the first sign of habitation
+study,stone_hall,71,55,stanehollow_works,Hall,stone_hall,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_manse,72,54,stanehollow_chapel,Manse,stone_manse,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_office,71,55,stanehollow_works,Office,stone_office,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_post_office,72,55,stanehollow_shops,PostOffice,stone_post_office,Locate the public approach or operating point and measure its tightest clearance at human height
+study,stone_pub,71,54,stanehollow_pub,Pub,stone_pub,Locate the public approach or operating point and measure its tightest clearance at human height
+study,weighbridge,74,54,quarry_gate,Weighbridge,weighbridge,Measure the narrowest passage and trace what a traveller can see on both sides
+site,branches_e1,67,-53,branches_e1,Deck + Approaches,branches_e1 branches_joint_e1,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_e2,67,-51,branches_e2,Deck + Perimeter,branches_e2 branches_edge_e,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_e3,67,-50,branches_e3,Deck + Galleries,branches_e3 branches_gallery_base,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_e4,68,-48,branches_e4,Deck + Approaches,branches_e4 branches_joint_e4,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_north,64,-52,branches_north,Roof + EastRiverWalk,branches_crown_n branches_path_e,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_south,65,-49,branches_south,Roof + Arch,branches_crown_s branches_arch,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_w1,62,-53,branches_w1,LivingPiers + LakeWalk,branches_lift_vines branches_reservoir,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,branches_w2,62,-51,branches_w2,WestHallTrees + Perimeter,branches_canopy branches_edge_w,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,damhead_promenade,75,-60,damhead_promenade,Model + Model,damhead_boutique_inn damhead_fine_dining_terrace,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,damhead_terrace,75,-61,damhead_terrace,Model + Model,damhead_glass_courtyard_home damhead_hillside_duplex,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,ferry_coldacre,-22,-26,ferry_coldacre,Board + Shelter,ferry_board ferry_shelter,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_b1,-73,0,mrmc_b1,Lorry1 + Yard1,mrmc_lorry pharma_yard,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_b4,-73,3,mrmc_b4,Track1 + Van1,mrmc_track mrmc_van,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_c1,-72,0,mrmc_c1,Hut1 + Barrier1,mrmc_hut pharma_barrier,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_g1,-68,0,mrmc_g1,CarPark1 + Fence1,pharma_car_park mrmc_fence,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_i2,-66,1,mrmc_i2,Office1 + CarPark1,mrmc_office pharma_car_park,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_i3,-66,2,mrmc_i3,Showroom1 + Van1,mrmc_showroom mrmc_van,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,mrmc_j2,-65,1,mrmc_j2,Sign1 + Hut1,mrmc_sign mrmc_hut,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,omni_mart_quarry_road,22,16,omni_mart_quarry_road,Model + Model,omni_mart_canopy omni_mart_forecourt,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_clinic_a1,-60,77,oxgate_clinic_a1,Clinic + Row2,oxgate_clinic kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_clinic_a2,-60,78,oxgate_clinic_a2,NursingHome + Row2,oxgate_nursing_home kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_e3,-59,78,oxgate_edge_e3,YardSale + Frame,kit_yard_sale kit_house_frame,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_e5,-58,79,oxgate_edge_e5,DriveIn + TownLimit,oxgate_drive_in kit_town_limit_sign,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_n2,-65,75,oxgate_edge_n2,Dealer + TownLimit,oxgate_implement_dealer kit_town_limit_sign,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_n4,-63,75,oxgate_edge_n4,Farmhouse + Shed,kit_farmhouse kit_shed,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_s3,-64,85,oxgate_edge_s3,Frame + TownLimit,kit_house_frame kit_town_limit_sign,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_s4,-61,85,oxgate_edge_s4,FarmStand + Mailboxes,kit_farm_stand kit_mailbox_cluster,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_s5,-60,85,oxgate_edge_s5,Ditch + FieldGate,kit_ditch_culvert kit_field_gate,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_w3,-66,79,oxgate_edge_w3,BungalowWest + Cottage,kit_bungalow kit_gable_cottage,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_w5,-66,80,oxgate_edge_w5,TownLimit + Bungalow,kit_town_limit_sign kit_bungalow,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_edge_w6,-66,81,oxgate_edge_w6,Bungalow + Ranch,kit_bungalow kit_ranch_house,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_flats_ash_0,-80,93,oxgate_flats_ash_0,YardS3 + HouseN1,kit_backyard_b kit_gable_cottage,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_flats_ash_1,-79,93,oxgate_flats_ash_1,Church + YardN1,kit_country_church kit_backyard_b,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_flats_bottle_1,-79,95,oxgate_flats_bottle_1,Laundromat + Grocery,kit_laundromat_front kit_grocery,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_flats_kiln_1,-79,89,oxgate_flats_kiln_1,Tavern + YardS4,kit_corner_tavern kit_backyard_b,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_hospital_c2,-61,78,oxgate_hospital_c2,Wing + Row3,oxgate_hospital_wing kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainnorth_a1,-63,79,oxgate_mainnorth_a1,Hotel + Row1,kit_road_hotel kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainnorth_b1,-62,79,oxgate_mainnorth_b1,Restaurant + Row1,kit_family_restaurant kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainnorth_c1,-61,79,oxgate_mainnorth_c1,Florist + Row1,kit_florist_uniforms kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainsouth_a1,-63,80,oxgate_mainsouth_a1,TireCentre + Row1,kit_tire_centre kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainsouth_b1,-62,80,oxgate_mainsouth_b1,Grocery + Row1,kit_grocery kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mainsouth_d1,-60,80,oxgate_mainsouth_d1,Furniture + Row1,kit_furniture_store kit_bay_row_single_12,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_mall_d4,-60,84,oxgate_mall_d4,WaterTower + Row5,kit_water_tower kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_medical_a1,-63,76,oxgate_medical_a1,Offices1 + Row3,kit_medical_offices kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_paddock,-70,66,oxgate_paddock,Barn + North1,oxgate_shed_derelict oxgate_rails,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_sale_yard,-68,69,oxgate_sale_yard,SaleRing + Silo,oxgate_sale_ring oxgate_silo,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_steves,-69,67,oxgate_steves,Steves + House4,steves_store oxgate_house_new,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_strip_1e,-64,76,oxgate_strip_1e,Row2 + Sign,kit_bay_rows_6 oxgate_pylon_1e,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_strip_3e,-64,78,oxgate_strip_3e,Anchor + Row2,kit_furniture_store kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,oxgate_strip_4w,-65,79,oxgate_strip_4w,Anchor + Row2,kit_tire_centre kit_bay_rows_6,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_bench,75,53,quarry_bench,ConveyorFoot + DrillRig,conveyor_foot drill_rig,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_crane,77,53,quarry_crane,Derrick + quarry_hook,derrick derrick_hook,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_crusher,74,53,quarry_crusher,quarry_jaw + LoadingBank,crusher_jaw loading_bank,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_gate,74,54,quarry_gate,Gates + Weighbridge,quarry_gates weighbridge,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_leap,78,56,quarry_leap,Ledge + LeapSign1,leap_lip quarry_sign,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_slip,76,55,quarry_slip,PumpHouse + Slip,pump_house quarry_slip,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,quarry_yard,74,55,quarry_yard,Shed + Workshop,quarry_shed quarry_workshop,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stanehollow_chapel,72,54,stanehollow_chapel,Headstones + Chapel,headstones stone_chapel,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stanehollow_pub,71,54,stanehollow_pub,Pub + Cottage1,stone_pub stone_cottage,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stanehollow_shops,72,55,stanehollow_shops,Coop + PostOffice,stone_coop stone_post_office,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stanehollow_works,71,55,stanehollow_works,MasonShed + MasonStones,mason_shed mason_stones,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stone_farm,70,55,stone_farm,Barn + Farmhouse,stone_barn stone_farmhouse,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,stone_row,70,54,stone_row,Cottage3 + Washing1,stone_cottage_open washing_line,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_b1,-10,-81,wendwater_b1,CarPark1 + Fence1,pharma_car_park pharma_fence,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_b2,-10,-82,wendwater_b2,Hall1 + Piperack1,pharma_hall pharma_piperack,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_b3,-10,-83,wendwater_b3,Piperack1 + Tank1,pharma_piperack pharma_tank,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_d1,-8,-81,wendwater_d1,Lab1 + CarPark1,pharma_lab pharma_car_park,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_e1,-7,-81,wendwater_e1,Sign1 + Gatehouse1,pharma_sign pharma_gatehouse,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_e3,-7,-83,wendwater_e3,Stack1 + Piperack1,pharma_stack pharma_piperack,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_i1,-3,-81,wendwater_i1,Gatehouse1 + Barrier1,pharma_gatehouse pharma_barrier,Trace the nearest public route past both and mark any obstruction or loss of sightline
+site,wendwater_i2,-3,-82,wendwater_i2,Trailer1 + Yard1,pharma_trailer pharma_yard,Trace the nearest public route past both and mark any obstruction or loss of sightline
