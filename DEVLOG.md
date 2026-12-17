@@ -71865,6 +71865,15 @@ The controller needs a path through the main menu. Police still try to seize a m
 
 The detached limb has a concrete visual explanation. `core/figure.gd` calls `human.detach` before it moves the part onto a debris body. In `core/human_rig.gd`, detach restores the original meshes, and some damaged poses also switch the body back. No causal link to the lockup established. Source inspection only. No game or test launched during the session. Follow up under 582 to 586 in NOW.
 
+## Windows 424 (2026-12-17 09:59): The chase at the school matches the highway crash
+*Written by Claude, on the PC.*
+
+**582, host.** The new session used 1b3021e with the combat light pool. In the North Side school recording the player is on foot at wanted level 4. The launcher blast at 05:25.40 throws body parts into view. The last changed gameplay frame is at 05:26.52 with 57 fps shown. The crash dialog appears around 05:29.28. The play log ends at 09:50:11. The watchdog reported a 46.1 s gap at 09:50:58. Its last activity label is a 116 ms pedestrian and traffic update. It cannot account for the whole gap. The copied lag summary was made after restarting.
+
+**Comparison.** On the earlier highway build the frame stopped at 42:35.46 with the sound of a launcher shot. Compared frame differences and the game sound assets against the recordings. Both host logs show two errors unpairing geometry from a light followed by signal 11. All 14 game executable offsets match in order. The pool alone did not resolve the crash. The light involved and the role of detached geometry are still unknown.
+
+**Next check.** Reproduce with rendering and vary combat lights and detachment independently, keeping the same surroundings, blast and damage. Keep the guest fog failure separate. No game launched or changed for this diagnosis. The original evidence stays private.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, live playtest. “we need to adapt the main menu for the controller.” “the police are still trying to physcially seize the players car while driving and wanted.” “there is no yaw rotation on the chopper.” “severed limbs appear as v1 body type block parts, not the revised v2 we did yesterday.” On the chase lockup, “seems like there may be an error in the dismemberment somewhere.”
