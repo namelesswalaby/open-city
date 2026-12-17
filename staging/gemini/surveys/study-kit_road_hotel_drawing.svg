@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5f0"/>
+  <text x="24" y="30" font-size="16" font-weight="700" fill="#1d242b">STUDY · kit_road_hotel (-63,79 · oxgate_mainnorth_a1 · Hotel · blob 763a8c87)</text>
+  <text x="24" y="50" font-size="12" fill="#4f5a65">Central 24 × 14 m lobby plan: luggage route from front door to desk &amp; cart (left) + entry &amp; bench section (right)</text>
+
+  <!-- LEFT PANEL: LOBBY PLAN (x=-12..+12, z=-7..+7 m) -->
+  <rect x="20" y="66" width="660" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="34" y="88" font-size="13" font-weight="700" fill="#1d242b">PLAN · Central 24.0 × 14.0 m lobby core (x=-12..+12, z=-7..+7; full hotel 60.0 × 14.0 m)</text>
+
+  <!-- Scale: 24 px/m! Model x=0 at px=350 (x=-12..+12 -> 62..638). Model z=0 at py=310 (z=-7..+7 -> 142..478)!
+       Let's verify: z=-7 -> 142; z=-2.4 (desk) -> 252.4; z=+0.4 (cart) -> 319.6; z=+4.4 (door wall) -> 415.6; z=+7.0 (loggia edge) -> 478! -->
+
+  <!-- Exterior Main St North drop-off / DragparkLot1 (+Z > 7 -> py > 478) -->
+  <rect x="48" y="478" width="604" height="106" fill="#e9ecef"/>
+  <text x="350" y="568" font-size="11" text-anchor="middle" fill="#4f5a65">Main St North DragparkLot1 · Front loggia at block z=+21.0 (Row1 bays at z=+23.7)</text>
+
+  <!-- Lobby rear & floor slab (62..638, 142..416) -->
+  <rect x="62" y="142" width="576" height="274" fill="#f2efe8" stroke="#454d55" stroke-width="2"/>
+  <!-- Sheltered 2.60 m entry loggia (62..638, 416..478) -->
+  <rect x="62" y="416" width="576" height="62" fill="#dee2e6" stroke="#454d55" stroke-width="1.5"/>
+  <!-- 4 loggia brick/limestone piers at x=±11.6 (72,628), ±3.4 (268,432), z=+6.66 (py=470) -->
+  <rect x="64" y="462" width="16" height="16" fill="#8d4d3a" stroke="#d8d0c0" stroke-width="2"/>
+  <rect x="260" y="462" width="16" height="16" fill="#8d4d3a" stroke="#d8d0c0" stroke-width="2"/>
+  <rect x="424" y="462" width="16" height="16" fill="#8d4d3a" stroke="#d8d0c0" stroke-width="2"/>
+  <rect x="620" y="462" width="16" height="16" fill="#8d4d3a" stroke="#d8d0c0" stroke-width="2"/>
+  <text x="166" y="452" font-size="10" text-anchor="middle" fill="#495057">2.60 m loggia</text>
+  <text x="350" y="498" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d242b">6.02 m clear between inner piers · 2.24 m door clear</text>
+
+  <!-- Front lobby wall at z=+4.40 (py=416): glass ±7.2 (w=6.2), open 2.40 m double door at x=0 (321..379) -->
+  <line x1="103" y1="416" x2="251" y2="416" stroke="#2c7da0" stroke-width="4"/>
+  <line x1="449" y1="416" x2="597" y2="416" stroke="#2c7da0" stroke-width="4"/>
+  <rect x="321" y="388" width="3" height="24" fill="#3a342e"/>
+  <rect x="376" y="388" width="3" height="24" fill="#3a342e"/>
+  <circle cx="321" cy="416" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+  <circle cx="379" cy="416" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+
+  <!-- Central Reception Desk: x=-3.8..+3.8 (259..441), z=-2.40±0.54 (py=239..265) -->
+  <rect x="259" y="239" width="182" height="26" fill="#5d3d2b" stroke="#26180f" stroke-width="1.5"/>
+  <text x="350" y="256" font-size="10.5" font-weight="700" text-anchor="middle" fill="#ffffff">Reception Desk (7.60 m · z=-2.40)</text>
+
+  <!-- West Luggage Holding Zone: cart (-7.60,+0.40 -> px=168, py=320), bench (-10.80,+0.80 -> px=91, py=329), elevators (-8.8,-6.6 -> 139,192) -->
+  <rect x="154" y="311" width="29" height="17" fill="#c29c46" stroke="#c92a2a" stroke-width="1.6"/>
+  <text x="168" y="305" font-size="9.5" font-weight="700" text-anchor="middle" fill="#c92a2a">Bellman cart</text>
+  <rect x="77" y="296" width="29" height="67" fill="#5d3d2b" stroke="#c92a2a" stroke-width="1.6"/>
+  <text x="112" y="376" font-size="9.5" font-weight="700" fill="#c92a2a">Bench (floats 34 cm!)</text>
+  <!-- Shut elevators at z=-6.58 (py=152) -->
+  <rect x="122" y="146" width="32" height="10" fill="#8c939a" stroke="#343a40"/>
+  <rect x="175" y="146" width="32" height="10" fill="#8c939a" stroke="#343a40"/>
+  <text x="165" y="170" font-size="9.5" text-anchor="middle" fill="#495057">Shut elevators</text>
+
+  <!-- East Lounge & Breakfast Sideboard + Rear exit (+8.20, z=-7.0 -> px=547, py=142) -->
+  <rect x="487" y="209" width="130" height="173" fill="#384f63" fill-opacity="0.22" stroke="#384f63"/>
+  <rect x="528" y="338" width="57" height="21" fill="#253e59" stroke="#c92a2a" stroke-width="1.2"/>
+  <rect x="610" y="202" width="20" height="101" fill="#5d3d2b"/>
+  <text x="552" y="280" font-size="9.5" text-anchor="middle" fill="#253e59">East lounge</text>
+  <rect x="528" y="138" width="38" height="8" fill="#d0ebff" stroke="#1864ab" stroke-width="1"/>
+  <text x="547" y="132" font-size="9.5" text-anchor="middle" fill="#1864ab">Rear exit 1.60 m</text>
+
+  <!-- Luggage rolling route arrows -->
+  <path d="M 350 536 L 350 274" fill="none" stroke="#1864ab" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polygon points="350,266 344,278 356,278" fill="#1864ab"/>
+  <path d="M 350 364 L 194 324 L 165 182" fill="none" stroke="#1864ab" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="163,173 159,186 171,183" fill="#1864ab"/>
+
+  <text x="364" y="340" font-size="10.5" font-weight="700" fill="#1864ab">5.94 m straight roll</text>
+  <text x="364" y="354" font-size="10" fill="#1864ab">door → reception desk</text>
+  <text x="350" y="518" font-size="10.5" font-weight="700" text-anchor="middle" fill="#c92a2a">Contact: 8 cm vertical curb at z=+7.00 (no roll-in luggage ramp!)</text>
+
+  <!-- RIGHT PANEL: ENTRY CURB & HOVERING LUGGAGE FIXTURES SECTION -->
+  <rect x="696" y="66" width="404" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="710" y="88" font-size="13" font-weight="700" fill="#1d242b">SECTION · Loggia Curb (z=+7) &amp; Luggage Bench/Cart</text>
+
+  <!-- Scale: 66 px/m! Ground y=0 at sy=496.
+       Loggia outer edge z=+7.0 at sx=1052; entry wall z=+4.4 at sx=880 (2.60 m = 172 px); interior left sx=718..880 (cart + bench profile). -->
+  <rect x="710" y="496" width="378" height="28" fill="#d8dce0"/>
+  <line x1="710" y1="496" x2="1088" y2="496" stroke="#343a40" stroke-width="2"/>
+  <!-- 8 cm concrete slab (y=0..0.08 -> 6 px) & 2.8 cm tile overlay inside z=+4.08 (sx=860) -->
+  <rect x="716" y="490" width="336" height="6" fill="#9ea6ae" stroke="#495057" stroke-width="1"/>
+  <rect x="716" y="486" width="144" height="4" fill="#e3ded2" stroke="#868e96" stroke-width="1"/>
+
+  <!-- Upper 2nd floor overhang (F2_Y = 3.80 -> sy=245) -->
+  <rect x="874" y="130" width="182" height="115" fill="#e6dfd0" stroke="#495057" stroke-width="1.5"/>
+  <rect x="920" y="245" width="90" height="5" fill="#fff4d6" stroke="#d99a00"/>
+  <rect x="1018" y="245" width="34" height="245" fill="#8d4d3a" opacity="0.35" stroke="#8d4d3a" stroke-dasharray="4 3"/>
+  <text x="965" y="192" font-size="10.5" text-anchor="middle" fill="#495057">Upper storeys overhang</text>
+  <text x="965" y="206" font-size="10" text-anchor="middle" fill="#495057">(F2_Y = 3.80 m)</text>
+
+  <!-- Entry wall at z=+4.40 (sx=880): door head y=2.58 (sy=326), transom y=2.67..3.17 (sy=320..287) -->
+  <rect x="872" y="245" width="16" height="42" fill="#8d4d3a"/>
+  <rect x="877" y="287" width="6" height="33" fill="#a5d8ff" stroke="#1c7ed6"/>
+  <rect x="872" y="320" width="16" height="6" fill="#8d4d3a"/>
+
+  <!-- 1.75 m guest pulling wheeled suitcase across loggia at sx=968 -->
+  <circle cx="968" cy="382" r="8.5" fill="#1864ab"/>
+  <line x1="968" y1="391" x2="968" y2="447" stroke="#1864ab" stroke-width="3.8"/>
+  <line x1="968" y1="408" x2="998" y2="440" stroke="#1864ab" stroke-width="2.8"/>
+  <line x1="968" y1="447" x2="958" y2="490" stroke="#1864ab" stroke-width="3.2"/>
+  <line x1="968" y1="447" x2="978" y2="490" stroke="#1864ab" stroke-width="3.2"/>
+  <!-- Wheeled suitcase behind guest -->
+  <rect x="996" y="454" width="22" height="32" rx="2" fill="#384f63"/>
+  <circle cx="1001" cy="488" r="3" fill="#212529"/>
+  <circle cx="1013" cy="488" r="3" fill="#212529"/>
+  <line x1="720" y1="380" x2="1055" y2="380" stroke="#1864ab" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="1055" y="373" font-size="10" text-anchor="end" fill="#1864ab">Eye 1.65 m (person 1.75 m)</text>
+
+  <!-- Interior West fixtures (profile inset): hovering luggage bench (34 cm gap!) & cart (6 cm gap!) -->
+  <!-- Bench: y=0.34..0.50 above F1_Y -> sy=453..464, 34 cm air gap under it! -->
+  <rect x="724" y="453" width="52" height="11" fill="#5d3d2b"/>
+  <!-- Bellman cart: deck y=0.06..0.22 above F1_Y -> sy=471..482, brass frame up to 1.76 m (sy=370) -->
+  <rect x="794" y="471" width="50" height="11" fill="#384f63"/>
+  <line x1="798" y1="471" x2="798" y2="372" stroke="#c29c46" stroke-width="3"/>
+  <line x1="840" y1="471" x2="840" y2="372" stroke="#c29c46" stroke-width="3"/>
+  <line x1="798" y1="372" x2="840" y2="372" stroke="#c29c46" stroke-width="3"/>
+
+  <!-- Defect callouts -->
+  <circle cx="750" cy="474" r="10" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <line x1="750" y1="464" x2="750" y2="328" stroke="#c92a2a" stroke-width="1.3"/>
+  <text x="718" y="308" font-size="10" font-weight="700" fill="#c92a2a">PROBLEM 1: Luggage bench</text>
+  <text x="718" y="321" font-size="9.5" fill="#c92a2a">floats 34 cm (0 legs); cart</text>
+  <text x="718" y="334" font-size="9.5" fill="#c92a2a">hovers 6 cm (0 casters)</text>
+
+  <circle cx="1052" cy="493" r="7" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <text x="1084" y="544" font-size="10.5" font-weight="700" text-anchor="end" fill="#c92a2a">PROBLEM 2: 8 cm curb + 2.8 cm tile lip</text>
+  <text x="1084" y="560" font-size="10" text-anchor="end" fill="#c92a2a">No roll-in luggage ramp · bare brick jambs</text>
+  <text x="1084" y="576" font-size="10" text-anchor="end" fill="#4f5a65">2.60 m loggia · 2.50 m door head</text>
+</svg>
