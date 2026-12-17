@@ -113,7 +113,7 @@
     "foot": { "order": 10, "title": "On foot", "with": ["hands", "build"], "actions": [
       ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
       ["look_left", "Look left"], ["look_right", "Look right"], ["look_up", "Look up"], ["look_down", "Look down"],
-      ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Walk on by itself"],
+      ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Auto-walk or self-drive"],
       ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["talk", "Talk to someone"], ["view", "Camera"]
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "with": ["foot", "build"], "actions": [
@@ -219,6 +219,7 @@
       { "what": "brake, reverse", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["handbrake"] },
+      { "what": "self-drive to waypoint or cruise", "keys": "[N]", "actions": ["auto_move"] },
       { "what": "on a bike: wheelie (with the throttle; ease off or brake to come down)", "keys": "[Shift]", "actions": ["wheelie"] },
       { "what": "horn", "keys": "[H] or [Left mouse]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },

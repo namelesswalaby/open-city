@@ -894,7 +894,10 @@ func _on_road_every(pos: Vector3) -> Dictionary:
 ## pays; with `shortest` it is the shortest instead. Empty if there is no way. The same on
 ## every machine. The map draws it to the waypoint (core/map_view.gd); a script's driver
 ## could follow it.
-func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3Array:
+## A driver also needs the directed junction IDs for signals and lane widths.
+func route(from: Vector3, to: Vector3, shortest: bool = false, junctions = null) -> PackedVector3Array:
+	if junctions != null:
+		junctions.clear()
 	var out := PackedVector3Array()
 	var a := on_road(from)
 	var b := on_road(to)
@@ -961,6 +964,8 @@ func route(from: Vector3, to: Vector3, shortest: bool = false) -> PackedVector3A
 	while came.has(back[-1]):
 		back.append(came[back[-1]])
 	back.reverse()
+	if junctions != null:
+		junctions.append_array(back)
 	out.append(a["point"])
 	for j: Vector2i in back:
 		out.append(corner_pos(j))

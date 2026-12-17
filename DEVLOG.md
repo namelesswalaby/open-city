@@ -71687,7 +71687,20 @@ The first approach grade buried a road and failed the ways check. The corrected 
 
 The trip test walked to the car and drove 11.2 km to the Plat with 300/300 health, maximum route error 1.09 m. Separate legs checked the walk, phone, seats, curb and both halves of the loop with 400/400 van health. These are controlled runs with street traffic off. Early route checks exposed a repeated waypoint and a turn taken too early. Corrected the test path. The first run also logged the existing Mega Mart paint-slab warning. The final trip passed without that warning. The parked row now shares its meshes until cars are issued. At 1080p the full scene took 746 draw calls near release and 596 overhead. GPU timing was unavailable. Independent sweep and walaby's play verdict remain open.
 
+## Windows 413 (2026-12-16 22:41): N drives to a waypoint or keeps cruising the Collar
+*Written by Claude, on the PC.*
+
+**Changed.** Item 580, requested on the PC. A road car's local driver presses the auto-walk key (N by default) to cruise. The driver follows an existing waypoint or one set along the way and stops near its road projection. Without a pin, a through lane on the same named way wins over its exit ramps. N again, steering, pedals or leaving return control. The helicopter engine and walking controls keep their bindings. The assist sends normal driving inputs, including for a guest. The host still owns the physics. This touches the shared player, routing, driving HUD and controls.
+
+**Measured.** Each activation saves a local CSV under `user://logs/self_drive_*.csv`, flushed about once a second and on disengagement. The columns include UTC, elapsed time, state, road, distance, position, speed, time stationary, car health, weather, hour, fps, worst frame, draw calls, static and video memory and pending city work. Nothing is uploaded.
+
+**Checked.** The isolated change loaded with 311 fixed and 77 roaming. In the 1080p local playtest checkout the sedan covered 368 m under cruise, then stopped 7.3 m from the pin. The 571.3 m drive kept all 300 health and wrote 34 samples. The test checked the next road at every one of the Collar's 281 stretches in both directions, with zero misses. Restart, brake takeover, N off and exit passed. See `tools/self_drive_check.tscn`.
+
+**Still to check.** The physical run used clear weather and traffic off. A full night in traffic, a guest driver, traffic queues, sharp junctions and weather changes remain. A blocked car may wait indefinitely. The driver does not teleport or repair it. Review stationary intervals and the last good sample with the lag log.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.
 

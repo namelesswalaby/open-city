@@ -318,7 +318,8 @@ func _refresh(car: Node, delta: float) -> void:
 		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "artist": artist, "key": key}
 	# Put it on the screen.
 	_speed.text = "%d" % roundi(shown)
-	_unit.text = u
+	var me: Node = main.local_player()
+	_unit.text = u + ("  AUTO · " + me.self_drive.state if me != null and me.get("self_drive") != null else "")
 	_gear.text = gear
 	_needle.value = read["needle"]
 	_health.value = health

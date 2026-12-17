@@ -59,6 +59,7 @@ extends CharacterBody3D
 
 const Prop := preload("res://core/prop.gd")
 const Vehicle := preload("res://core/vehicle.gd")
+const SelfDrive := preload("res://core/self_drive.gd")
 const Look := preload("res://core/look.gd")
 const Figure := preload("res://core/figure.gd")
 const Footsteps := preload("res://core/footsteps.gd")
@@ -162,6 +163,7 @@ var _car_state_applied := false
 var weld_first := ""
 var auto_aim = null            # ...and aim a tank's gun: Vector2(turret to the left, gun up), radians from the hull
 var auto_drive = null          # a script can drive for this player: Vector3(throttle, steer, brake); null = the keyboard
+var self_drive: SelfDrive
 var auto_hand := 0.0          # with auto_drive: the handbrake (0 to 1)
 var car_look := 0.0            # how far the view is turned away from straight behind the car
 var _look_idle := 0.0
@@ -380,6 +382,32 @@ func _slot_of(event: InputEvent) -> int:
 	return -1
 
 
+func _stop_drive(reason: String) -> void:
+	if self_drive == null:
+		return
+	self_drive.sample(_main, reason)
+	self_drive = null
+	if _main and not dead:
+		_main.toast(reason)
+
+
+func _toggle_drive() -> void:
+	if self_drive != null:
+		_stop_drive("Self-drive off")
+		return
+	if not is_local or dead or riding >= 0 or not SelfDrive.eligible(vehicle, peer_id) or stop_to_leave or auto_drive != null:
+		return
+	var assist := SelfDrive.new()
+	if not assist.start(_main.city, vehicle, _main.map_view.waypoint):
+		_main.toast(assist.ended)
+		return
+	self_drive = assist
+	assist.releasing_throttle = Input.is_action_pressed("drive_fwd")
+	auto_move = false
+	var mode := "Cruising" if assist.target == null else "Driving to waypoint"
+	_main.toast(mode + ("  ·  recording" if assist.record(_main) else "  ·  log unavailable"))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local or cam == null or Net.ui_open:
 		return
@@ -429,6 +457,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select(_slot_of(event))      # slot_1 = hands, slot_2 and up = weapons (keys 1 to 9 as shipped)
 	elif dead:
 		return
+	elif vehicle != null and InputMap.has_action("auto_move") and event.is_action_pressed("auto_move"):
+		_toggle_drive()
 	elif auto_move and (event.is_action_pressed("move_fwd") or event.is_action_pressed("move_back")):
 		auto_move = false               # (as an event too, so the quickest tap stops it)
 	elif event.is_action_pressed("sprint") and Options.run_toggle and vehicle == null:
@@ -440,6 +470,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (event.is_action_pressed("weapon_next") or event.is_action_pressed("weapon_prev")) and vehicle == null:
 		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
 	elif event.is_action_pressed("use"):
+		_stop_drive("Self-drive off")
 		if vehicle != null and vehicle.leave_hold() > 0.0:
 			_leave_held = maxf(_leave_held, 0.001)      # in the air: held, not tapped, gets out (_leave_step); a press again while held does not start it over
 		elif vehicle != null and _too_fast_to_step_out():
@@ -490,6 +521,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if self_drive != null and (dead or not in_car or riding >= 0 or not SelfDrive.eligible(vehicle, peer_id) or self_drive.car != vehicle):
+		_stop_drive("Self-drive ended")
 	_foot_step(delta)
 	if in_car != _car_state_applied:
 		_car_state_applied = in_car
@@ -806,6 +839,20 @@ func _physics_process(delta: float) -> void:
 					pitch = pad_in["pitch"]
 				elif not vehicle.bike.is_empty():      # the wheelie key, or the stick pulled back (core/vehicle.gd _wheelie)
 					pitch = maxf(Input.get_action_strength("wheelie"), pad_in["pitch"])
+			if self_drive != null:
+				if throttle <= 0.01:
+					self_drive.releasing_throttle = false
+				if stop_to_leave or _leave_held > 0 or auto_drive != null or absf(steer) + braking + hand > 0.01 \
+						or (absf(throttle) > 0.01 and not self_drive.releasing_throttle):
+					_stop_drive("Manual control")
+				else:
+					var controls := self_drive.step(delta, _main.map_view.waypoint)
+					throttle = controls.x
+					steer = controls.y
+					braking = controls.z
+					self_drive.sample(_main)
+					if self_drive.ended != "":
+						_stop_drive(self_drive.ended)
 			if stop_to_leave:            # tapped use at speed (item 297): the brakes, and out once it has slowed
 				throttle = minf(throttle, 0.0)
 				braking = 1.0
@@ -1946,6 +1993,7 @@ func _leave_mark_show(share: float) -> void:
 
 
 func _use() -> void:
+	_stop_drive("Self-drive off")
 	_leave_held = 0.0
 	_leave_fast = false
 	stop_to_leave = false

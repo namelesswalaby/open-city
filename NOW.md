@@ -117,6 +117,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- **580. Collar self-drive, Windows 413** — PC. In a road car with no waypoint, N cruises the ring. The 1080p check covered 571 m. Await the overnight run and check stationary periods, frame spikes and memory against the local drive CSV. Verify a guest driver separately.
+
 - **526. Oxgate garages and living spaces** (walaby, 2026-12-14) — [Open the measured plans locally](staging/chatgpt/oxgate_clearance.html). The Borg 220 body needs 61 cm more depth past the bench in all 11 garages on the first two blocks. The [lot measurements](staging/chatgpt/oxgate_clearance.html#lots) leave 6.27 to 7.65 m between house and garage. Check upstairs access separately. The gable cottage has attic windows over a solid slab with no stairs. Actual turns, stepping out and walking the thresholds still need playtesting. Keep every model and source as a candidate for low-detail use. Building and placement changes stay with the PC. No redraw agreed.
 
 - **545. Walaby’s Road Stop · paused for ChatGPT** (2026-12-15). Resume only on walaby’s direction. [Road Stop 005 and the Exit 204 comparison](staging/chatgpt/walabys_working_stop.md). The deliverable is the physical location, judged by pictures and a walkthrough in the game. No new gameplay systems. The standalone drive was a study only. Items 548 and 549 cover the two road faults. Oxgate construction is already with Claude on the Windows PC.
