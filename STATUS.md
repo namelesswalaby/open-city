@@ -1,8 +1,8 @@
-Written 2026-12-16 23:47 by `tools/manage.py` from `origin/main` (eef816f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 23:50 by `tools/manage.py` from `origin/main` (776a414), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-16 23:47
+ROUNDS: 3 at 2026-12-16 23:50
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, carfire, contributing ...) · since Windows 394 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 394 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -77,8 +77,8 @@ ROUNDS: 3 at 2026-12-16 23:47
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6896 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10401 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6899 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10404 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -115,7 +115,7 @@ ROUNDS: 3 at 2026-12-16 23:47
 - The sweep: `sound_rates` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^SOUND_RATES: PASS, 1 wanted; SOUND_RATES: FAIL (16)
 - The sweep: `squarejoins` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^SQJOINS: PASS, 1 wanted; SQJOINS: FAIL (55)
 - The sweep: `waytraffic` went red at Windows 394 (9d6e034), failing twice; it last passed at 10a9046, so the cause is in 10a9046..9d6e034. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 2 days, `flybys` 45 h, `kerbstep_plot` 45 h, `trylist` 45 h, `gates_words` 32 h, `quarry_crusher` 32 h, `twocopy` 32 h, `lore` 28 h, `ways_look` 28 h, `mod_docs` 25 h, `kinds` 19 h, `together_guest` 19 h, `files` 10 h, `carfire` 6 h, `hours_people` 6 h, `shootout` 6 h, `sluice` 6 h, `sounds` 6 h, `together` 6 h, `traffic` 6 h, `model_holes` 2 h, `portlessons_sound` 2 h, `remap` 2 h, `sound_rates` 2 h, `squarejoins` 2 h, `waytraffic` 2 h
+- Reds and their age (42; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 6 days, `crowd_cap` 6 days, `helland` 6 days, `junctionsolid` 6 days, `landsolid` 6 days, `lanes` 6 days, `lines` 6 days, `ahead` 5 days, `sound_files` 5 days, `contributing` 5 days, `tighten` 5 days, `lockdown` 5 days, `homes_py` 2 days, `homes_selftest` 2 days, `homes_walk` 2 days, `walknet_region` 2 days, `oxgate` 2 days, `flybys` 46 h, `kerbstep_plot` 46 h, `trylist` 46 h, `gates_words` 33 h, `quarry_crusher` 33 h, `twocopy` 33 h, `lore` 28 h, `ways_look` 28 h, `mod_docs` 25 h, `kinds` 19 h, `together_guest` 19 h, `files` 10 h, `carfire` 7 h, `hours_people` 7 h, `shootout` 7 h, `sluice` 7 h, `sounds` 7 h, `together` 7 h, `traffic` 7 h, `model_holes` 2 h, `portlessons_sound` 2 h, `remap` 2 h, `sound_rates` 2 h, `squarejoins` 2 h, `waytraffic` 2 h
 
 ## In hand
 
@@ -179,14 +179,14 @@ ROUNDS: 3 at 2026-12-16 23:47
 
 <!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 13.64, "source": "measured from 35 readings", "spent": 21.0, "start_week": 29.06, "usd_today": 7.87, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:46)
+## Process (today since 00:00, measured to the newest commit, 23:49)
 
-- **Mac**: 1226 min idle with an item it may take in the queue, of 1427 min watched (longest 962 min, from 00:00); 1261 min idle in all
+- **Mac**: 1229 min idle with an item it may take in the queue, of 1430 min watched (longest 962 min, from 00:00); 1264 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1446 min unclaimed, **1410 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1446 min unclaimed, **1224 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1449 min unclaimed, **1413 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1449 min unclaimed, **1227 min of them next for a free slot**
 - PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, taken 19:21, 173 min unclaimed, **134 min of them next for a free slot**
 
 Sessions that ended without a landed entry (6 of 6 builder and architect sessions on the Mac):
