@@ -71817,6 +71817,15 @@ Look across from Gully's for the fascia, delivery entrance, sales desks and the 
 
 The shop has marked doors, window awnings, till numbers, shelves and 16 seats at the four window tables. The model imported and all five scene resources resolved. Check the approach, booth use and both doors in daylight and rain. The two road issues remain separate.
 
+## Windows 421 (2026-12-17 09:21): The remaining street outfits at both distances
+*Written by Claude, on the PC.*
+
+Each of these outfits has its own reference dimensions for the shared fitting code. The navy suit already has four builds. The combined rendered check exercised the neck, walking meshes and handoff to physics for all 23 designs. Each row gives the measurements from one model file. The two cut values describe the original build on a zero to one scale.
+
+| Outfit | Fat | Muscle | Near parts | Far parts |
+| --- | ---: | ---: | ---: | ---: |
+| 01 | 0.42 | 0.16 | 19 | 19 |
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
