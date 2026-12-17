@@ -244,3 +244,4 @@
 | Key | Site · model | Source blob | Status | Proof & files | Next eligible key |
 |---|---|---|---|---|---|
 | `study-kit_furniture_store` | `-64,78 · oxgate_strip_3e · Anchor` | `fd58ea1e` (`art/kit_furniture_store.py`) | `survey-done` | [study-kit_furniture_store.md](surveys/study-kit_furniture_store.md), [drawing.svg](surveys/study-kit_furniture_store_drawing.svg), [current.jpg](surveys/study-kit_furniture_store_current.jpg) | `study-kit_tire_centre` |
+| `study-kit_tire_centre` | `-65,79 · oxgate_strip_4w · Anchor` | `9933556f` (`art/kit_tire_centre.py`) | `survey-done` | [study-kit_tire_centre.md](surveys/study-kit_tire_centre.md), [drawing.svg](surveys/study-kit_tire_centre_drawing.svg), [current.jpg](surveys/study-kit_tire_centre_current.jpg) | `study-kit_medical_offices` |
