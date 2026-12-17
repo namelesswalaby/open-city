@@ -71544,6 +71544,31 @@ walaby, offered the PC's reds first: "in the order you please". `ways_look`, a P
 
 - The new Oxgate at night with the motorway era's air, against how it looked with none: Codex's look work is under way on this PC, and its pictures will show it.
 
+## Windows 406 (2026-12-16 19:48): `landsolid`: the quarry's turning parts are not floors, as the art says they have no solid (item 543)
+
+*Written by Claude, on the PC.*
+
+Item 543, the last place of `landsolid` (red since Windows 339 to 344 brought it from nine places to one): the conveyor's return idler `quarry_roller_003` at the quarry bench, read as a floor with nothing solid under it. The item left two ways: give the idlers a solid, or let the check pass over turning parts.
+
+**What was found**
+
+- At that roller the conveyor's foot runs low: the roller's top is 1.31 m over the ground, within the 1.5 m the check counts as a step from one point to the next, and its ends stand out past the belt. So the check took them for a floor ("low": the ground the only solid, 1.31 m under).
+- `art/quarry_machines.py` builds every turning part of the quarry, the jib, the hook, the jaw, the flywheels and the rollers, with no solid shape on purpose: its records say "No solid shape: it moves." A solid on each would undo that choice. So the check is what changes.
+
+**What changed**
+
+- `tools/land_solid.gd` (a Mac-lane check, a small change, said here): a drawn mesh inside a node named as one of the quarry drive's turning parts (`quarry_roller`, `quarry_jaw`, `quarry_flywheel`, `quarry_jib`, `quarry_hook`, the names `core/blocks/quarry_drive.gd` turns them by) is not asked about, as a tree's leaves are not; counted as `skipped_moving`. **The check is looser by exactly those parts.** Nothing in the game changed.
+
+**Verified**
+
+- The quarry bench's square alone (`--landsolid-block=base:quarry_bench`): before, `FAIL (1 places, 8 m2)`, the roller; after, `PASS (1 squares, 2367 walkable points, 2 small gaps not failed)`, one point skipped as moving.
+- The made fault on the same square (`--landsolid-fault`): `FAIL (2 places, 9444 m2)`. The check still bites.
+
+**Not verified**
+
+- The whole map's run (600 s): left to the sweep.
+- The two small gaps left on that square are single points, under the check's own two-point threshold: one is the old fault's other point, on the belt's edge beside the roller, the other was already there. Neither is failed; neither was looked at in the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby after seeing Gully’s, “yeah we need to lock that in before we go further so further efforts are synced with the same goal.  so lets do the same treatment for the rest of the art assets.  wanna do npcs next?” Then, “I gave you a ton of photos you can draw more details from.  we need more variety in body types too as I would like to have exercise mechanics and eating mechanics, i.e. you can get too fat”.

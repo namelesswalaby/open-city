@@ -59,7 +59,7 @@ var show_meshes := false
 var mesh_tops := {}         # --landsolid-meshes: the topmost drawn mesh at each point, counted, and why it was not asked
 var max_slope := cos(deg_to_rad(50.0))
 var places: Array = []      # every bad place: {block, k, kind, n, mid, mesh}
-var stats := {"squares": 0, "rays": 0, "walkable": 0, "bad": 0, "small": 0, "skipped_roof": 0, "skipped_steep": 0, "skipped_water": 0, "skipped_tree": 0, "nothing_drawn": 0}
+var stats := {"squares": 0, "rays": 0, "walkable": 0, "bad": 0, "small": 0, "skipped_roof": 0, "skipped_steep": 0, "skipped_water": 0, "skipped_tree": 0, "skipped_moving": 0, "nothing_drawn": 0}
 
 
 func run(m: Node) -> void:
@@ -288,6 +288,8 @@ func _drawn_copy(k: Vector2i) -> Array:
 			water[names.size()] = "water"
 		elif _is_tree(mi):
 			water[names.size()] = "tree"
+		elif _is_moving(mi):
+			water[names.size()] = "moving"
 		else:
 			for f in faces.size():
 				var q := Vector2(faces[f].x, faces[f].z)
@@ -346,6 +348,25 @@ func _name_of(n: Node, root: Node) -> String:
 		parts.push_front(str(p.name))
 		p = p.get_parent()
 	return "/".join(parts)
+
+
+## A machine's turning part (Windows 406, item 543): not ground. art/quarry_machines.py builds the jib, the hook,
+## the jaw, the flywheels and the rollers with "No solid shape: it moves", on purpose, and the quarry's drive turns
+## them by these names (core/blocks/quarry_drive.gd); a roller's end standing 1.3 m over the ground is not a floor.
+const MOVING := ["quarry_roller", "quarry_jaw", "quarry_flywheel", "quarry_jib", "quarry_hook"]
+
+
+func _is_moving(mi: MeshInstance3D) -> bool:
+	var n: Node = mi
+	for _i in 3:
+		if n == null:
+			break
+		var s := str(n.name).to_lower()
+		for m: String in MOVING:
+			if s.begins_with(m):
+				return true
+		n = n.get_parent()
+	return false
 
 
 ## A tree's or a bush's leaves: not ground (its trunk is solid or not by its own file).
