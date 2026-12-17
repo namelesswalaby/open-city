@@ -19,6 +19,8 @@ var previous := ""
 var root_ref: WeakRef
 var roots_left := []
 var recording := false
+var max_mechs := 0
+var carrier_ref: WeakRef
 
 
 func _ready() -> void:
@@ -35,6 +37,11 @@ func _process(_dt: float) -> void:
 	var now := Time.get_ticks_usec()
 	var ship: Dictionary = cops.ships.get(1, {})
 	var phase: String = ship.get("phase", "street")
+	if is_instance_valid(cops.carrier):
+		if carrier_ref == null:
+			carrier_ref = weakref(cops.carrier)
+		elif carrier_ref.get_ref() != cops.carrier:
+			_say(false, "carrier replaced during a continuous pursuit")
 	if last_frame > 0:
 		var ms := (now - last_frame) / 1000.0
 		if not per_phase.has(phase):
@@ -97,6 +104,10 @@ func _play() -> void:
 				_say(false, "lost level seven or died")
 				break
 			alive.clear()
+			max_mechs = maxi(max_mechs, cops._squad.get(1, {}).get("mechs", []).size())
+			if max_mechs > int(spec.carrier.limit):
+				_say(false, "heavy cap exceeded")
+				break
 			var on_ground := 0
 			fired = 0
 			for o in cops._squad.get(1, {}).get("members", []):
@@ -158,6 +169,8 @@ func _play() -> void:
 	recording = false
 	var leaked := roots_left.filter(func(w): return w.get_ref() != null).size()
 	print("SOAK longest wait for a replacement shot %.1f s" % worst_shot)
+	_say(carrier_ref != null and carrier_ref.get_ref() == null, "carrier cleared")
+	print("SOAK heavy peak %d landed %d" % [max_mechs, cops.stats.get("heavy_landed", 0)])
 	_say(inbound and leaked == 0 and cops.ships.is_empty() and not cops._squad.has(1)
 		and cops.clear_zones.is_empty(), "cancel inbound, ship roots left %d" % leaked)
 	print("SOAK deployments %d from %d loaded flights, %d hovers" % [deployed, loaded_flights, releases])

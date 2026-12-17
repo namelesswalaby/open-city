@@ -72059,7 +72059,40 @@ is open. No crash or light errors. All ship roots cleared. The usual PC copy
 now has the game through `945b7965`, import and load both exited 0 with 311
 fixed and 77 roaming. Still worth a manual replay at normal display settings.
 
+## Windows 434 (2026-12-17 15:35): Bring the Stewardship carrier and heavy androids to level seven
+*Written by Claude, on the PC.*
+
+**Changed.** Item 596 under 479 and 593. One carrier descends from 1,450 to
+185 metres over 12 seconds and stays above the quarry while androids teleport
+in. After two minutes its doors open. Heavy shotgun androids drop under physics
+through a checked shaft, one every 15 seconds up to two live alongside the
+ordinary squad. Includes changes to the police script, response data and tests
+in the Mac's lane for the PC playtest. Levels one to six stay as before.
+
+**Seen.** Built with `python art/build.py stewardship`, 3,992 triangles for the
+hull and 1,024 per mech. The first pictures caught a short figure and a sideways
+landing. Corrected the build range and guarded against counting the landing as
+a knockdown. In a fixed paused 1080p D3D12 view, 168 frames each with the hull
+hidden and shown, median GPU time went from 6.51 to 6.89 ms and draw calls
+from 1,492 to 1,505.
+
+**Checked.** Oxgate passed the two-minute timer with `--lockdown --dropcheck
+--full-siege`. After the landing guard the short run passed four waves, the
+upright 3.2 m firing pose, three landings including a replacement, a getaway
+and cleanup. Paired lockdown passed, including the guest's carrier and beam.
+The downtown storm before the landing guard passed 21 waves, 11 blasts and
+two heavy landings. The longest interval was 201 ms and the slowest phase's
+95th percentile 67 ms. Load 311 fixed, 77 roaming, 73 spawnables, 0 refused.
+Catalog passed. All exits 0.
+
+**Left to judge.** The descent simulates an arrival from orbit. The first
+active pursuit owns the carrier and heavy slots. Other targets get teleport
+squads. Tests used dummy audio and one wanted player. Try the sound balance,
+simultaneous pursuits and chase performance in play.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, item 596. Walaby asked for an imposing military vessel that descends and hangs overhead, teleporting humanoids first and dropping fiercer mech androids as the chase continues.
 
 - 2026-12-17, items 592 and 593, after the two recordings. “test this dropship mechanic and make sure it performs properly.”
 

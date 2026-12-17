@@ -1,0 +1,207 @@
+{
+  "model": "steward_mech",
+  "file": "mods/base/models/steward_mech.glb",
+  "bytes": 69676,
+  "blender": "5.3.1",
+  "built": "2026-12-17",
+  "build_seconds": 0.04,
+  "triangles": 1024,
+  "size_m": [
+    1.124,
+    0.63,
+    1.735
+  ],
+  "roles": [
+    "arc",
+    "mark",
+    "plate",
+    "recess",
+    "rescue",
+    "rim",
+    "warning"
+  ],
+  "notes": "Heavy shotgun android, paired shoulder engines, armoured shins and a red optic.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "hips",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.97
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "recess",
+        "plate"
+      ]
+    },
+    {
+      "name": "torso",
+      "hangs_from": "hips",
+      "joint_m": [
+        0,
+        0,
+        1.04
+      ],
+      "lean_deg": 0.0,
+      "triangles": 260,
+      "roles": [
+        "recess",
+        "plate",
+        "rescue",
+        "warning",
+        "rim",
+        "arc"
+      ]
+    },
+    {
+      "name": "head",
+      "hangs_from": "torso",
+      "joint_m": [
+        0,
+        0,
+        1.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "recess",
+        "plate",
+        "warning"
+      ]
+    },
+    {
+      "name": "upper_arm_l",
+      "hangs_from": "torso",
+      "joint_m": [
+        0.397,
+        0,
+        1.44
+      ],
+      "lean_deg": 0.0,
+      "triangles": 124,
+      "roles": [
+        "recess",
+        "rim",
+        "plate",
+        "rescue"
+      ]
+    },
+    {
+      "name": "forearm_l",
+      "hangs_from": "upper_arm_l",
+      "joint_m": [
+        0.397,
+        0,
+        1.14
+      ],
+      "lean_deg": 0.0,
+      "triangles": 112,
+      "roles": [
+        "plate",
+        "recess",
+        "rim"
+      ]
+    },
+    {
+      "name": "thigh_l",
+      "hangs_from": "hips",
+      "joint_m": [
+        0.15,
+        0,
+        0.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "plate",
+        "recess",
+        "rim"
+      ]
+    },
+    {
+      "name": "shin_l",
+      "hangs_from": "thigh_l",
+      "joint_m": [
+        0.15,
+        0,
+        0.48
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "recess",
+        "plate",
+        "rescue"
+      ]
+    },
+    {
+      "name": "upper_arm_r",
+      "hangs_from": "torso",
+      "joint_m": [
+        -0.397,
+        0,
+        1.44
+      ],
+      "lean_deg": 0.0,
+      "triangles": 124,
+      "roles": [
+        "recess",
+        "rim",
+        "plate",
+        "rescue"
+      ]
+    },
+    {
+      "name": "forearm_r",
+      "hangs_from": "upper_arm_r",
+      "joint_m": [
+        -0.397,
+        0,
+        1.14
+      ],
+      "lean_deg": 0.0,
+      "triangles": 112,
+      "roles": [
+        "plate",
+        "recess",
+        "rim"
+      ]
+    },
+    {
+      "name": "thigh_r",
+      "hangs_from": "hips",
+      "joint_m": [
+        -0.15,
+        0,
+        0.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 56,
+      "roles": [
+        "plate",
+        "recess",
+        "rim"
+      ]
+    },
+    {
+      "name": "shin_r",
+      "hangs_from": "thigh_r",
+      "joint_m": [
+        -0.15,
+        0,
+        0.48
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "recess",
+        "plate",
+        "rescue"
+      ]
+    }
+  ]
+}

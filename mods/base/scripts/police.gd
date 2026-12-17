@@ -1290,6 +1290,13 @@ func _share_levels() -> void:
 ## Runs on every player's machine: this player's own wanted level, an officer's hold on
 ## them, and being caught.
 func _on_shared(key: String, value) -> void:
+	if key == "steward_carrier":
+		_sync_carrier(value)
+		return
+	if key == "steward_land":
+		if not value.is_empty() and is_instance_valid(carrier):
+			carrier.burst(value.at, true, true)
+		return
 	if key == "dropships":
 		_sync_ships(value)
 		return
@@ -1602,7 +1609,7 @@ func cleared(at: Vector3) -> bool:
 func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float) -> void:
 	var sq: Dictionary = _squad.get(peer, {})
 	if sq.is_empty():
-		sq = {"since": _now(), "members": [], "last": -1000.0, "spotted": {}}
+		sq = {"since": _now(), "members": [], "last": -1000.0, "spotted": {}, "mechs": [], "next_mech": 0.0}
 		_squad[peer] = sq
 		stats["clear_outs"] = int(stats.get("clear_outs", 0)) + 1
 	var here := p.global_position
@@ -1637,6 +1644,7 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 					v.queue_free()
 					stats["cleared_cars"] = int(stats.get("cleared_cars", 0)) + 1
 	var spec: Dictionary = row["squad"]
+	_orbital(main, peer, here, sq, spec)
 	if _now() - float(sq["since"]) < float(spec.get("after", 12.0)):
 		return
 	# Keep a slot while closing or firing. A stranded survivor cannot hold it forever.
@@ -1698,7 +1706,7 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 				return
 			if shift.length() > 0.1:
 				at = main.ground(Vector3(at.x + shift.x, 0, at.z + shift.z)) + Vector3.UP * 0.95
-			_phase(sq, "hover", at, here)
+			var points := []
 			for i in range(7):
 				if sq.members.size() >= want:
 					break
@@ -1707,7 +1715,11 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 					q += Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6) * float(drop.radius)
 				var ground = _landing(main, here, spec, q)
 				if ground != null:
+					var before: int = sq.members.size()
 					_squad_put(main, peer, row, ground, here)
+					if sq.members.size() > before:
+						points.append(ground)
+			_phase(sq, "hover", at, here, points)
 		"hover":
 			_phase(sq, "exit", flight.at, here)
 		"exit":
@@ -1715,8 +1727,8 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 			_publish_ships()
 
 
-func _phase(sq: Dictionary, phase: String, at: Vector3, here: Vector3) -> void:
-	sq.flight = {"phase": phase, "at": at, "target": here, "start": _now()}
+func _phase(sq: Dictionary, phase: String, at: Vector3, here: Vector3, points := []) -> void:
+	sq.flight = {"phase": phase, "at": at, "target": here, "start": _now(), "points": points}
 	_publish_ships()
 
 
@@ -1728,17 +1740,15 @@ func _publish_ships() -> void:
 	Net.share("dropships", flights)
 
 
-# The same Stewardship hull and lamp as the perimeter. Only the host releases NPCs.
+# Per-target teleport cycles. Only the host releases NPCs.
 var ships := {}
 
 
 func _sync_ships(flights: Dictionary) -> void:
 	for peer in ships.keys():
 		if not flights.has(peer):
-			if is_instance_valid(ships[peer].root):
-				ships[peer].root.queue_free()
+			ships[peer].root.queue_free()
 			ships.erase(peer)
-	var per := Hooks.get_node("base_perimeter")
 	for peer in flights:
 		var f: Dictionary = flights[peer]
 		if ships.has(peer) and ships[peer].start == f.start and ships[peer].phase == f.phase:
@@ -1747,42 +1757,132 @@ func _sync_ships(flights: Dictionary) -> void:
 		if not is_instance_valid(root):
 			root = Node3D.new()
 			get_tree().current_scene.world.add_child(root)
-			var hull := StandardMaterial3D.new()
-			hull.albedo_color = Color(per.beam.get("ship_color", "#2a2f3a"))
-			hull.metallic = 0.7
-			var wide := float(per.beam.get("ship_wide", 26))
-			var thick := float(per.beam.get("ship_thick", 4))
-			per._disc(root, "Ship", wide * 0.3, wide * 0.5, thick, thick * 0.5, hull)
-			var light := StandardMaterial3D.new()
-			light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			light.albedo_color = Color(per.beam.get("lamp_color", "#9fe8ff"))
-			per._disc(root, "Lamp", wide * 0.34, wide * 0.34, 0.3, 0, light)
 		ships[peer] = f.duplicate()
 		ships[peer].root = root
+		root.global_position = f.at
 		ships[peer].elapsed = 0.0
 		stats[f.phase] = int(stats.get(f.phase, 0)) + 1
-	_fly_ships(0.0)
+		var first := true
+		for point in f.get("points", []):
+			if is_instance_valid(carrier):
+				carrier.burst(point - Vector3.UP * .9, false, first)
+			first = false
 
 
 func _fly_ships(delta: float) -> void:
-	if ships.is_empty():
-		return
-	var drop: Dictionary = row_of(7).squad.drop
-	for peer in ships:
-		var f: Dictionary = ships[peer]
-		if not is_instance_valid(f.root):
-			continue
+	for f in ships.values():
 		f.elapsed += delta
-		var t := clampf(f.elapsed / drop[f.phase], 0, 1)
-		var climb := 1.0 - t if f.phase == "approach" else (t if f.phase == "exit" else 0.0)
-		var site: Vector3 = f.at
-		if f.phase == "approach":
-			var player: Node3D = get_tree().current_scene.players.get_node_or_null(str(peer))
-			if player != null:
-				var shift := player.global_position - (f.target as Vector3)
-				if shift.length() <= row_of(7).squad.outrun:
-					site += shift
-		f.root.global_position = site + Vector3.UP * (drop.release + 1.1 + drop.altitude * climb * climb)
+
+
+# The carrier is shared by all clients. One pursuit owns the two heavy slots.
+const Carrier := preload("res://mods/base/police/carrier.gd")
+var carrier: Node3D
+var _carrier_peer := 0
+var _carrier_update := 0.0
+
+
+func _sync_carrier(value: Dictionary) -> void:
+	if is_instance_valid(carrier) and carrier.peer != int(value.get("peer", 0)):
+		carrier.queue_free()
+		carrier = null
+	if value.is_empty():
+		return
+	if not is_instance_valid(carrier):
+		carrier = Carrier.new()
+		get_tree().current_scene.world.add_child(carrier)
+		carrier.setup(row_of(7).squad.carrier, value)
+	carrier.heavy = value.heavy
+	carrier.elapsed = maxf(carrier.elapsed, value.age)
+
+
+func _orbital(main: Node, peer: int, here: Vector3, sq: Dictionary, spec: Dictionary) -> void:
+	if not spec.has("carrier") or (_carrier_peer != 0 and _carrier_peer != peer):
+		return
+	var cfg: Dictionary = spec.carrier
+	var age := _now() - float(sq.since)
+	var heavy := age >= maxf(cfg.heavy_after, cfg.descend)
+	if _carrier_peer == 0 or _now() >= _carrier_update or heavy != sq.get("heavy", false):
+		_carrier_peer = peer
+		_carrier_update = _now() + 3.0
+		sq.heavy = heavy
+		Net.share("steward_carrier", {"peer": peer, "at": here, "age": age, "heavy": heavy})
+	if not heavy or not is_instance_valid(carrier) or carrier.opening < .99:
+		return
+	for o in sq.mechs.duplicate():
+		if not is_instance_valid(o) or o.dead:
+			sq.mechs.erase(o)
+			continue
+		if o.has_meta("drop_floor"):
+			var floor_y := float(o.get_meta("drop_floor"))
+			if o.global_position.y > floor_y + 2.0 and _now() - float(o.get_meta("launched")) < 8.0:
+				continue
+			o.remove_meta("drop_floor")
+			o.continuous_cd = false
+			o._up_grace = .2
+			if absf(o.global_position.y - floor_y - 1.6) > 1.8:
+				sq.mechs.erase(o)
+				o.queue_free()
+				continue
+			stats["heavy_landed"] = int(stats.get("heavy_landed", 0)) + 1
+			Net.share("steward_land", {"at": o.global_position - Vector3.UP * 1.53})
+			Net.share("steward_land", {})
+		var distance: float = o.global_position.distance_to(here)
+		if o.shots > o.get_meta("shots") or distance < float(o.get_meta("distance")) - spec.progress:
+			o.set_meta("advanced", _now())
+			o.set_meta("distance", distance)
+			o.set_meta("shots", o.shots)
+		if distance > spec.outrun or _now() - float(o.get_meta("advanced")) > spec.stalled:
+			sq.mechs.erase(o)
+			o.hold_fire = true
+			o.queue_free()
+			continue
+		o.hold_fire = false
+		o.go_after(peer, 5.0)
+	if sq.mechs.size() >= int(cfg.limit) or _now() < sq.next_mech:
+		return
+	sq.next_mech = _now() + spec.every
+	# Drop through the open bay. Check the whole shaft and room for both shoulders.
+	for attempt in 12:
+		var offset := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * randf_range(19, 27)
+		var at := main.ground(Vector3(here.x + offset.x, 0, here.z + offset.z)) as Vector3
+		if absf(at.y - here.y) > spec.rise or main.city.water_depth_at(at) > 0:
+			continue
+		var release := Vector3(at.x, carrier.global_position.y - 21.0, at.z)
+		var local := carrier.to_local(release)
+		if absf(local.x) > 38 or absf(local.z) > 60:
+			continue
+		var clear := true
+		var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+		for side in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+			var ray := PhysicsRayQueryParameters3D.create(release + side, at + side - Vector3.UP)
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or hit.normal.y < .8 or absf(hit.position.y - at.y) > .55:
+				clear = false
+				break
+		if not clear:
+			continue
+		var xf := Transform3D(Basis.looking_at(offset.normalized(), Vector3.UP), release)
+		var o: Node = main.spawn_entity({"id": cfg.mech, "xform": xf, "transient": true,
+			"fighter": true, "armed": true, "pick": randi() % 100000})
+		if o == null:
+			return
+		o.set_meta("police_unit", true)
+		o.set_meta("squad", peer)
+		o.set_meta("drop_floor", at.y)
+		o.set_meta("launched", _now())
+		o.set_meta("advanced", _now())
+		o.set_meta("distance", INF)
+		o.set_meta("shots", 0)
+		o.hold_fire = true
+		o.continuous_cd = true
+		# The slope can turn the landing velocity sideways. Use the standing
+		# recovery guard through touchdown so it isn't counted as a car strike.
+		o._up_grace = 8.0
+		o.linear_velocity = Vector3.DOWN * float(cfg.launch_speed)
+		sq.mechs.append(o)
+		sq.next_mech = _now() + cfg.heavy_every
+		stats["heavy_launched"] = int(stats.get("heavy_launched", 0)) + 1
+		return
 
 
 func _squad_put(main: Node, peer: int, row: Dictionary, at: Vector3, here: Vector3) -> void:
@@ -1889,6 +1989,13 @@ func _line(o: Node3D, p: Node3D) -> bool:
 func _squad_off(peer) -> void:
 	var sq: Dictionary = _squad.get(peer, {})
 	_squad.erase(peer)
+	if _carrier_peer == peer:
+		_carrier_peer = 0
+		Net.share("steward_carrier", {})
+	for o in sq.get("mechs", []):
+		if is_instance_valid(o) and not o.dead:
+			o.hold_fire = true
+			o.queue_free()
 	if sq.has("flight"):
 		_publish_ships()
 	for o in sq.get("members", []):

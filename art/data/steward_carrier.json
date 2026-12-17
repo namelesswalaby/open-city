@@ -1,0 +1,79 @@
+{
+  "model": "steward_carrier",
+  "file": "mods/base/models/steward_carrier.glb",
+  "bytes": 202476,
+  "blender": "5.3.1",
+  "built": "2026-12-17",
+  "build_seconds": 0.15,
+  "triangles": 3992,
+  "size_m": [
+    216.0,
+    318.0,
+    79.5
+  ],
+  "roles": [
+    "arc",
+    "mark",
+    "plate",
+    "recess",
+    "rescue",
+    "rim",
+    "warning"
+  ],
+  "notes": "Stewardship military carrier. Two sliding bay doors and six lift turbines.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "Keel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3440,
+      "roles": [
+        "plate",
+        "recess",
+        "arc",
+        "rim",
+        "rescue"
+      ]
+    },
+    {
+      "name": "BayL",
+      "hangs_from": null,
+      "joint_m": [
+        -20,
+        0,
+        -19
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "plate",
+        "rescue",
+        "recess",
+        "warning"
+      ]
+    },
+    {
+      "name": "BayR",
+      "hangs_from": null,
+      "joint_m": [
+        20,
+        0,
+        -19
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "plate",
+        "rescue",
+        "recess",
+        "warning"
+      ]
+    }
+  ]
+}

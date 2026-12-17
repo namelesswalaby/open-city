@@ -253,7 +253,8 @@ func _guest() -> void:
 			break
 	_say(cops.cues_seen > 0 and cops._own_level == 7, "G1 guest: the lock-on cue shown here (%d), its line at WANTED %d" % [cops.cues_seen, cops._own_level])
 	await _wait(3.0)
-	_say(delivered and cops.stats.get("approach", 0) > 0 and cops.stats.get("exit", 0) > 0, "G2 guest saw approach, release and exit")
+	_say(delivered and is_instance_valid(cops.carrier) and cops.stats.get("approach", 0) > 0 and cops.stats.get("exit", 0) > 0,
+		"G2 guest saw carrier, teleport and beam fade")
 	print("LOCKDOWN guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
@@ -289,11 +290,18 @@ func _oxgate() -> void:
 		var last_ship := 0
 		var taken := {}
 		var car: Node3D
+		var vessel: Node3D
+		await _wait(2.5)
+		vessel = cops.carrier
+		_say(is_instance_valid(vessel) and vessel.global_position.y > here.y + spec.carrier.height + 100, "high approach before the clear-out")
+		if not is_instance_valid(vessel):
+			get_tree().quit(1)
+			return
 		for wave in range(1, 5):
 			var limit := _now() + 46
 			var fired := 0
 			var landed := 0
-			var airborne := false
+			var beamed := false
 			while _now() < limit and cops.level_of(1) == 7:
 				await _wait(0.1)
 				var ship: Dictionary = cops.ships.get(1, {})
@@ -308,14 +316,15 @@ func _oxgate() -> void:
 						continue
 					fired += o.shots
 					var h: float = o.global_position.y - main.city.height(o.global_position.x, o.global_position.z)
-					if h > 2 and ship.get("phase") == "hover" and o.global_position.distance_to(ship.root.global_position) < 11:
-						airborne = true
+					if h < 2 and ship.get("phase") == "hover" and ship.get("points", []).any(func(q): return o.global_position.distance_to(q) < 3):
+						beamed = true
 					if absf(h - 0.95) < 0.6:
 						landed += 1
 				if fired > 0 and landed >= spec.least and ship.is_empty():
 					break
-			_say(airborne and landed >= spec.least and fired > 0 and cops.stats.get("approach", 0) > last_ship and cops.level_of(1) == 7 and main.debug_menu.god[1] and peak <= spec.most and cops.stats.units_spawned == 0,
-				"wave %d airborne %s landed %d shots %d peak %d ships %s at %s level %d" % [wave, airborne, landed, fired, peak, cops.stats.get("approach"), me.global_position, cops.level_of(1)])
+			_say(beamed and landed >= spec.least and fired > 0 and cops.stats.get("approach", 0) > last_ship and cops.level_of(1) == 7 and main.debug_menu.god[1] and peak <= spec.most and cops.stats.units_spawned == 0,
+				"wave %d beamed %s landed %d shots %d peak %d cycles %s at %s level %d" % [wave, beamed, landed, fired, peak, cops.stats.get("approach"), me.global_position, cops.level_of(1)])
+			_say(cops.carrier == vessel and absf(vessel.global_position.y - me.global_position.y - spec.carrier.height) < 3, "one persistent carrier")
 			last_ship = int(cops.stats.get("approach", 0))
 			if failed:
 				break
@@ -328,6 +337,7 @@ func _oxgate() -> void:
 				var count: int = cops.stats.squad_put
 				await _wait(7)
 				_say((not is_instance_valid(stuck) or stuck.hold_fire) and cops.stats.squad_put > count and _members() <= spec.most, "stalled survivor replaced by ship")
+				await _check_heavy(vessel, spec, squad)
 				last_ship = int(cops.stats.get("approach", 0))
 				car = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3.RIGHT * 2), "transient": true})
 				await _wait(0.6)
@@ -360,19 +370,85 @@ func _oxgate() -> void:
 					await _wait(0.1)
 		cops.heat.erase(1)
 		await _wait(2)
-		_say(not cops._squad.has(1) and cops.ships.is_empty() and cops.clear_zones.is_empty(), "wanted loss clears flights, squad and zone")
+		_say(not cops._squad.has(1) and cops.ships.is_empty() and cops.clear_zones.is_empty() and not is_instance_valid(vessel), "wanted loss clears carrier, beams, squad and zone")
 	print("DROPCHECK: ", "PASS" if failed == 0 else "FAIL")
 	get_tree().quit(0 if failed == 0 else 1)
 
 
+func _check_heavy(vessel: Node3D, spec: Dictionary, squad: Dictionary) -> void:
+	var cfg: Dictionary = spec.carrier
+	_say(squad.mechs.is_empty() and not vessel.heavy, "ordinary androids first")
+	if "--full-siege" not in OS.get_cmdline_user_args():
+		squad.since = _now() - cfg.heavy_after + 1.0
+	var deadline: float = squad.since + cfg.heavy_after + 62.0
+	var airborne := false
+	var shots := 0
+	var peak := 0
+	var replaced := false
+	var removed := false
+	var pictured := false
+	var landed_at := -1.0
+	var captured_bay := false
+	var frames := "--frames587" in OS.get_cmdline_user_args()
+	while _now() < deadline and not failed:
+		await _wait(.1)
+		if cops.carrier != vessel or cops.level_of(1) != 7 or squad.mechs.size() > int(cfg.limit):
+			_say(false, "carrier, heat or heavy cap lost")
+			break
+		peak = maxi(peak, squad.mechs.size())
+		for o in squad.mechs:
+			if not is_instance_valid(o) or o.dead:
+				continue
+			var height: float = o.global_position.y - main.city.height(o.global_position.x, o.global_position.z)
+			if height > 70:
+				airborne = true
+				if frames and not captured_bay and height > 125 and height < 150:
+					captured_bay = true
+					await _picture(o.global_position + Vector3(6, -5, 7), o.global_position + Vector3.UP * 2, "launch")
+				if o.shots > 0 or _now() - squad.since < cfg.heavy_after:
+					_say(false, "early drop or airborne fire")
+			elif height < 2.5 and o.figure != null:
+				if landed_at < 0:
+					landed_at = _now()
+					_say(absf(1.735 * o.figure.size.y - 3.2) < .05, "mech figure fits 3.2 m capsule")
+				shots = maxi(shots, o.shots)
+				if not pictured and o.shots > 0 and o.drawn != "" and _now() - landed_at > 1.0:
+					pictured = true
+					var head: Node3D = o.figure.parts.get("head")
+					_say(o.knocked <= 0 and not o.limp and is_instance_valid(head) and head.global_position.y > o.global_position.y + .8,
+						"mech upright and armed after touchdown")
+					if not frames:
+						continue
+					var front: Vector3 = ((me.global_position - o.global_position) * Vector3(1, 0, 1)).normalized()
+					await _picture(o.global_position + front * 3.6 + front.cross(Vector3.UP) * 1.6, o.global_position, "mech")
+					await _wait(.75)
+					if is_instance_valid(o):
+						await _picture(o.global_position + front * 4.5 - front.cross(Vector3.UP) * 3, o.global_position, "mech_side")
+		if not removed and peak == cfg.limit and shots > 0 and cops.stats.get("heavy_landed", 0) >= 2:
+			squad.mechs[0].hurt(100000, 1, {})
+			removed = true
+		if removed and cops.stats.get("heavy_landed", 0) >= 3:
+			replaced = true
+			break
+	_say(airborne and pictured and shots > 0 and peak == cfg.limit and replaced and vessel.opening > .99,
+		"heavy drop airborne %s, shots %d, peak %d, landed %d, replacement %s" % [airborne, shots, peak, cops.stats.get("heavy_landed", 0), replaced])
+
+
 func _frame(ship: Dictionary) -> void:
+	if ship.phase == "approach":
+		await _picture(me.global_position + Vector3(165, 3, -220), cops.carrier.global_position - Vector3.UP * 17, "carrier")
+	else:
+		await _picture(ship.at + Vector3(12, 3, 15), ship.at + Vector3.UP * 1.8, "beam_" + str(ship.phase))
+
+
+func _picture(from: Vector3, target: Vector3, file: String) -> void:
 	var old := get_viewport().get_camera_3d()
 	var camera := Camera3D.new()
 	add_child(camera)
-	camera.global_position = ship.at + Vector3(24, 6, 21)
-	camera.look_at(ship.at + Vector3.UP * 10)
+	camera.global_position = from
+	camera.look_at(target)
 	camera.make_current()
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("user://%s.png" % ship.phase)
+	get_viewport().get_texture().get_image().save_png("user://orbit596_%s.png" % file)
 	old.make_current()
 	camera.queue_free()

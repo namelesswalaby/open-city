@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **596. Level seven, 0.718.** Try Oxgate in god mode. Look up during the first 12 seconds and again after two minutes. Watch the bay open, destroy a heavy android and watch for its replacement. Judge the timing and rumble in play.
+
 - **592. Host launcher crash, 0.718.** Replay the school and the level-seven fight with the launcher. The renderer check reproduced the two errors and passes after the change. The native crash still needs confirmation in a full playtest.
 
 - **591. Self-drive around the block.** In a car on a road, set a pin behind you on the map and press N. Watch the map and the turn distance in the speed display. Move the pin to change the trip. Steer, brake or press N to take over. N without a pin still cruises.
