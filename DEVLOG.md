@@ -71698,6 +71698,12 @@ The trip test walked to the car and drove 11.2 km to the Plat with 300/300 healt
 
 **Still to check.** The physical run used clear weather and traffic off. A full night in traffic, a guest driver, traffic queues, sharp junctions and weather changes remain. A blocked car may wait indefinitely. The driver does not teleport or repair it. Review stationary intervals and the last good sample with the lag log.
 
+## Main chat (2026-12-16 22:47) — Studio takes two races and a handling pass (574–576)
+
+*Written by ChatGPT in Codex.*
+
+Walaby asked for a little more arcade drift and authorized Codex to build and test the two races here tonight. Keep the existing street and oval geometry. Check a fresh drive, both courses, and the starter cars on and off the handbrake. Only the claims change in this entry. The Mac's claim on 571 is unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.

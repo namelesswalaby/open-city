@@ -65,6 +65,9 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Studio · item 574 · walaby authorized Codex tonight. Driving lane, handbrake assistance on the Kestrel and sedan only. Compare slip, exit speed and recovery, run handbrake checks · since 2026-12-16 22:47
+- Studio · item 575 · Plat, X −3..2 Z −9..−5. Race on existing streets near the arrival exit. Drive every gate and finish, refuse shortcuts · since 2026-12-16 22:47
+- Studio · item 576 · Old Pit, X 58..62 Z 44..48. Two laps on the dirt oval. Drive and verify both laps · since 2026-12-16 22:47
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
