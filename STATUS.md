@@ -1,8 +1,8 @@
-Written 2026-12-17 10:36 by `tools/manage.py` from `origin/main` (a1f7e9f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 10:48 by `tools/manage.py` from `origin/main` (435a0c3), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 10:36
+ROUNDS: 3 at 2026-12-17 10:48
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **24 reds in the Mac's lane** (more than 5: ahead, arrive, check_earth, crowd_cap ...) · since Windows 413 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 413 · Claudia's · fallback: the PC's first slot takes reds only · at once
@@ -55,6 +55,7 @@ ROUNDS: 3 at 2026-12-17 10:36
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **587. Oxgate at 7/7, 0.717.** Cleared on the Mac. In god mode wipe three squads and drive away. Look for a ship delivering each new group, including the first. Try with a guest on the same build.
 - **0.716 shared Windows playtest, Windows 422.** Restart both games on the same main revision before joining. Try the Switchback opposite Gully’s, V as a passenger, a lift call from a different floor at the Branches and the Road Stop window booths. Check whether a guest can see the driver and hear the engine. For a crash, keep the log from each machine and note the weather and place. The two-machine replay is still open.
 - **Elm Street 3w, Oxgate.** [Compare the lot and showroom locally](staging/chatgpt/elm_review/index.html) in daylight and rain. Four parked cars moved for the test. A Borg entered straight and reversed out intact. [Measured plan and remaining checks](staging/chatgpt/elm_review/README.md). The finish and parking changes await review.
 - **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At Plat (219, −850) or Old Pit (6014, 4630), face west and stop just before the flags. Hold H through the entry prompt. Cross after GO. Try turning, tapping Space and releasing the wheel on power. V twice from chase for [cinema](pictures/studio574/tail.png). Local ghost and session times. Judge the catch, whether the corner calls are early enough and the cuts. Self-drive (580) stays out of the races.
@@ -79,8 +80,8 @@ ROUNDS: 3 at 2026-12-17 10:36
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7545 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11050 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 7557 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11062 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -118,12 +119,11 @@ ROUNDS: 3 at 2026-12-17 10:36
 
 ## In hand
 
-- Mac · item 587 [opus high] · since 10:33
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (15 h)
-- **FLAG** Mac's claim (item 571: (walaby, 2026-12-16, evening: ) has had no push touching its files for over 2 hours (since 19:01)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 10:46 · Iteration 717 (2026-12-17 10:45): The Stewardship returns by dropship at seven (item 587) · the Mac (builder)
 - 10:34 · Windows 425 (2026-12-17 10:33): Seven wanted in Oxgate and no one left in pursuit · the PC (builder, nothing to test)
 - 09:59 · Windows 424 (2026-12-17 09:59): The chase at the school matches the highway crash · the PC (builder, nothing to test)
 - 09:53 · Windows 423 (2026-12-17 09:53): Five findings from the live 0.716 playtest · the PC (builder, nothing to test)
@@ -187,7 +187,6 @@ ROUNDS: 3 at 2026-12-17 10:36
 - 10:54 · Windows 392 (2026-12-16 10:54): six more centers' bay lines as models, University Avenue t · the PC (builder)
 - 10:52 · Windows 391 (2026-12-16 10:52): four more centers' bay lines as models, north of Elm Stree · the PC (builder)
 - 10:48 · Windows 390 (2026-12-16 10:48): the strip's centers have no room for more rows; one center · the PC (builder)
-- 10:39 · Windows 389 (2026-12-16 10:39): the medical offices' and the clinic's car parks, and a wal · the PC (builder)
 
 ## Failed or stalled
 
@@ -203,21 +202,21 @@ ROUNDS: 3 at 2026-12-17 10:36
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 64.1% of it gone; at this pace the week ends at 88%.
-- Pace, Fable: 0.0% of the week spent at 64.1% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 64.2% of it gone; at this pace the week ends at 88%.
+- Pace, Fable: 0.0% of the week spent at 64.2% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 10:34)
+## Process (today since 00:00, measured to the newest commit, 10:46)
 
-- **Mac**: 635 min idle with an item it may take in the queue, of 635 min watched (longest 635 min, from 00:00); 635 min idle in all
+- **Mac**: 647 min idle with an item it may take in the queue, of 647 min watched (longest 647 min, from 00:00); 647 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 661 min unclaimed, **635 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 661 min unclaimed, **563 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 72 min unclaimed, **67 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 673 min unclaimed, **647 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 673 min unclaimed, **563 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 84 min unclaimed, **79 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -225,7 +224,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.00 over 0 landed Iteration entries
+- The Mac: $0.00 over 1 landed Iteration entries: $0.00 each, of which builders and architects $0.00 each
 - The PC: $0.00 over 34 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
