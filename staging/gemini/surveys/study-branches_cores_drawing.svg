@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-BRANCHES_CORES — VERTICAL SECTION &amp; 13 x 12 m CORE PLAN (art/branches_rings.py · db5fe988)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 67,-53 · base:branches_e1 · WestCores (16 live cores) · 75.14 m twin shafts, 28 flights · Verdict: keep</text>
+
+  <!-- Left panel: Vertical Switchback Connection Section (2 stacked 5.08 m storeys + station rise) -->
+  <rect x="34" y="88" width="560" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. SWITCHBACK STAIR CONNECTION SECTION (5.08 m pitch)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Showing 4.38 x 3.22 m gallery portal &amp; eye-level visibility to next deck</text>
+
+  <!-- L1 floor at y=490, L2 floor at y=310 (scale 35.4 px/m -> 5.08 m = 180 px); L0 below dashed -->
+  <!-- Gallery landing on right x=395..565, core x=105..395 (12 m deep -> ~24 px/m) -->
+  <rect x="395" y="490" width="170" height="14" fill="#d1d5db" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="395" y="310" width="170" height="14" fill="#d1d5db" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="395" y="150" width="170" height="14" fill="#d1d5db" stroke="#23292f" stroke-width="1.4"/>
+  <!-- Core outer walls x=105 (back) and x=395 (portal wall with 3.22 m = 114 px opening -> y=376..490 and 196..310) -->
+  <rect x="105" y="150" width="10" height="390" fill="#9ca3af" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="387" y="310" width="10" height="66" fill="#9ca3af" stroke="#23292f" stroke-width="1.4"/>
+  <rect x="387" y="150" width="10" height="46" fill="#9ca3af" stroke="#23292f" stroke-width="1.4"/>
+  <!-- Green & brass portal headers -->
+  <rect x="385" y="368" width="14" height="10" fill="#173b40"/>
+  <rect x="385" y="374" width="14" height="3" fill="#b8913a"/>
+  <rect x="385" y="188" width="14" height="10" fill="#173b40"/>
+  <rect x="385" y="194" width="14" height="3" fill="#b8913a"/>
+
+  <!-- Mid-landing at y=2.54 m (400) & lower flight + upper flight -->
+  <rect x="115" y="400" width="75" height="10" fill="#cbd5e1" stroke="#23292f" stroke-width="1.4"/>
+  <rect x="115" y="220" width="75" height="10" fill="#cbd5e1" stroke="#23292f" stroke-width="1.4"/>
+  <!-- L1 to mid-landing flight (ascending left) -->
+  <polygon points="365,490 190,400 190,412 365,502" fill="#94a3b8" stroke="#23292f" stroke-width="1.4"/>
+  <line x1="365" y1="458" x2="190" y2="368" stroke="#b8913a" stroke-width="3"/>
+  <!-- Mid-landing to L2 flight (ascending right) -->
+  <polygon points="190,400 365,310 365,322 190,412" fill="#cbd5e1" stroke="#23292f" stroke-width="1.4"/>
+  <line x1="190" y1="368" x2="365" y2="278" stroke="#b8913a" stroke-width="3"/>
+  <!-- L2 to L3 flight -->
+  <polygon points="365,310 190,220 190,232 365,322" fill="#94a3b8" stroke="#23292f" stroke-width="1.4"/>
+  <line x1="365" y1="278" x2="190" y2="188" stroke="#b8913a" stroke-width="3"/>
+
+  <!-- Human figure on L1 gallery at x=450 (1.75 m = 62 px -> crown 428, eye 1.65 m = 431.6) -->
+  <circle cx="450" cy="435" r="6" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="450" y1="441" x2="450" y2="470" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="450" y1="470" x2="444" y2="490" stroke="#b45309" stroke-width="2"/>
+  <line x1="450" y1="470" x2="456" y2="490" stroke="#b45309" stroke-width="2"/>
+  <text x="466" y="452" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+
+  <!-- Sightlines from 1.65 m eye through 3.22 m portal to ascending & descending flights -->
+  <line x1="450" y1="431.6" x2="215" y2="385" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <line x1="450" y1="431.6" x2="265" y2="528" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <text x="278" y="346" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">Brass rails &amp; next level clearly visible</text>
+  <text x="240" y="546" text-anchor="middle" fill="#1d4ed8" font-size="10">Downward flight to station (-15.24 m)</text>
+
+  <!-- Pitch & portal height dimensions -->
+  <line x1="540" y1="310" x2="540" y2="490" stroke="#23292f" stroke-width="1.3"/>
+  <text x="554" y="400" text-anchor="middle" fill="#23292f" font-size="10" font-weight="bold" transform="rotate(-90 554 400)">5.08 m exact pitch</text>
+  <text x="475" y="395" text-anchor="middle" fill="#173b40" font-size="10" font-weight="bold">3.22 m portal</text>
+
+  <!-- Right panel: 13 x 12 m Core Bay Plan (1:60 -> 1 m = 32 px) -->
+  <rect x="614" y="88" width="552" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="630" y="112" fill="#23292f" font-size="14" font-weight="bold">B. SINGLE CORE FOOTPRINT (13.0 x 12.0 m · TwinCores x2)</text>
+  <text x="630" y="130" fill="#5b636b" font-size="11">Twin lift shafts separated from 4.38 m wide stair bay; zero platform encroachment</text>
+
+  <!-- Core plate 13 x 12 m -> 416 x 384 px? Use 28 px/m -> 364 x 336 px at (705, 195)..(1069, 531) -->
+  <rect x="705" y="195" width="364" height="336" fill="#f3f4f6" stroke="#23292f" stroke-width="2"/>
+  <!-- Lift bay x=0..7.0 m (705..901) divided into lift shaft + queue -->
+  <rect x="705" y="195" width="152" height="336" fill="#d1d5db" stroke="#23292f" stroke-width="1.5"/>
+  <rect x="857" y="195" width="44" height="336" fill="#173b40" stroke="#111827" stroke-width="1.4"/>
+  <text x="781" y="355" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="bold">TWIN LIFT</text>
+  <text x="781" y="373" text-anchor="middle" fill="#1f2937" font-size="11">SHAFTS &amp; LOBBY</text>
+
+  <!-- Switchback stair bay x=7.12..11.50 (904..1027) -->
+  <rect x="904" y="202" width="123" height="322" fill="#e2e8f0" stroke="#23292f" stroke-width="1.4"/>
+  <!-- Steps graphic -->
+  <g stroke="#64748b" stroke-width="1">
+    <line x1="908" y1="270" x2="962" y2="270"/><line x1="908" y1="286" x2="962" y2="286"/><line x1="908" y1="302" x2="962" y2="302"/><line x1="908" y1="318" x2="962" y2="318"/><line x1="908" y1="334" x2="962" y2="334"/><line x1="908" y1="350" x2="962" y2="350"/><line x1="908" y1="366" x2="962" y2="366"/><line x1="908" y1="382" x2="962" y2="382"/>
+    <line x1="968" y1="270" x2="1023" y2="270"/><line x1="968" y1="286" x2="1023" y2="286"/><line x1="968" y1="302" x2="1023" y2="302"/><line x1="968" y1="318" x2="1023" y2="318"/><line x1="968" y1="334" x2="1023" y2="334"/><line x1="968" y1="350" x2="1023" y2="350"/><line x1="968" y1="366" x2="1023" y2="366"/><line x1="968" y1="382" x2="1023" y2="382"/>
+  </g>
+  <line x1="965" y1="260" x2="965" y2="410" stroke="#173b40" stroke-width="4"/>
+
+  <!-- 4.38 m open gallery portal along bottom edge z=0 (y=531) -->
+  <line x1="904" y1="531" x2="1027" y2="531" stroke="#ffffff" stroke-width="6"/>
+  <line x1="965" y1="560" x2="965" y2="440" stroke="#15803d" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <polygon points="965,432 959,444 971,444" fill="#15803d"/>
+  <text x="965" y="574" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">4.38 m gallery entry (clear of lift queues)</text>
+
+  <!-- Platform clearance note at x=13 (right wall 1069) -->
+  <line x1="1084" y1="195" x2="1084" y2="531" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="1102" y="363" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="bold" transform="rotate(-90 1102 363)">500 mm station platform clearance preserved</text>
+
+  <!-- Width dimension -->
+  <line x1="705" y1="175" x2="1069" y2="175" stroke="#23292f" stroke-width="1.3"/>
+  <text x="887" y="168" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">13.00 m wide x 12.00 m deep (2 cores per TwinCores, 110.15 m apart)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CRISP 12-STOREY SWITCHBACK &amp; LIFT CORES (16 LIVE INSTANCES)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• 28 walkable flights connect the station (-15.24 m) to L12 (+55.88 m) on an exact 5.08 m pitch with zero positive-scale mirror glitches.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• 4.38 x 3.22 m green-and-brass stair portals keep ascending/descending flights visible at 1.65 m eye height, clear of lift lobbies.</text>
+</svg>
