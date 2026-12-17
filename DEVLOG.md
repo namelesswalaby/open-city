@@ -71999,6 +71999,34 @@ wipes, replacement of a stalled survivor, a car getaway and clearing wanted.
 Load 311 fixed and 77 roaming. All exits 0. The errors reproduced, the native
 crash itself did not. The guest fog report and the look of detached parts are open.
 
+## Windows 431 (2026-12-17 13:44): Exercise level-seven dropships through repeated squad wipes
+*Written by Claude, on the PC.*
+
+Item 593. The new rendered check in the testing catalog runs the region at seven
+in god mode, alternately using a launcher blast and direct damage to wipe each
+squad. Wait for four on the ground and gunfire, check the caps, then clear wanted
+during a new approach and check every ship root has gone. This adds a test in
+the Mac's tools folder for the Windows renderer. No rules or timings changed.
+
+On 0.718 with Windows 430, D3D12 at 1920 by 1080, the five runs passed 466
+waves and 233 blasts. Downtown clear 30, Oxgate night rain 60, North Side fog
+36, downtown night storm 160 and Oxgate clear 180. The last two also checked
+each deployment against the hover. 1,626 officers came on 398 flights, with
+64 more hovers delivering nobody. The game retried. The longest wait after a
+wipe was 19.6 seconds for a new officer and 40 for gunfire. In that downtown
+case four had landed by 2.9 seconds and five flights delivered officers.
+Peak five live, no ship root left. The highest flight phase 95th percentile
+was 26.50 ms, the longest flight frame 116.51 ms. No frame above 250 ms in
+these five runs. An earlier eight-wave pilot had a 985 ms frame outside flight.
+No repeat of the two renderer errors or the native crash.
+
+The separate Oxgate check passed including a blocked site, a stalled survivor
+and a sedan getaway. A private moving check on the Collar reached 111 km/h and
+covered 3.64 km with 17 deployments at speed. The paired lockdown and rungseven
+checks passed on host and guest. A picture of the release caught the ordinary
+tip about hiding and arrest at seven. Follow up on that tip. Load 311 fixed,
+77 roaming, catalog 645 tools. Exits 0.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, items 592 and 593, after the two recordings. “test this dropship mechanic and make sure it performs properly.”
