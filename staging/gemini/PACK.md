@@ -1,5 +1,7 @@
 # Gemini's standing pack: art and design
 
+For every art brief, use [Gully’s and the shared art direction](../../art/ART_DIRECTION.md). Identify the existing source to improve, the details that matter at playing distance and the views to check in Godot. Keep to the assigned files.
+
 **Your name here is Gemini** (`docs/org/who.md` names every agent and its machine). **When walaby says "pull and carry on"**: pull with a rebase, read this file again from the top, because it may have changed since you last read it, and go on from the first thing not done. **When you have nothing left to do**, end your last message with the line `OUT OF WORK: Gemini`, and nothing after it.
 
 Paste this whole file to Gemini once. It does not run out: when the numbered items are done, the standing list at the end goes on. Written by Claude on the PC, 2026-12-14, at walaby's word ("we need to have constant arwork and design that it can work on").

@@ -1,5 +1,7 @@
 # Modelling log
 
+Start with the [approved visual reference and in-game checks](ART_DIRECTION.md) for new work and revisions.
+
 How Open City's models are made, and what was learned making each one. The point of
 keeping this is that the next model, and the next project, starts from what worked.
 

@@ -16,6 +16,8 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 
 ## What the game is (settled by the owner)
 
+- **Art direction for every asset** (walaby, 2026-12-16). Start with [Gully’s in daylight and rain](art/ART_DIRECTION.md). Improve the existing work first. Show one example in play at up to 1080p and measure what it costs where it repeats.
+
 - A sandbox, not a simulation. Never a recreation of a specific existing game: no names,
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by

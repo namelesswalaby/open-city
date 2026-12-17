@@ -1,5 +1,7 @@
 # art/
 
+Start with [Gully’s and the shared art direction](ART_DIRECTION.md) before making or revising an asset.
+
 Scripts that build Open City's models in Blender. See [MODELLING.md](MODELLING.md) for the
 rules, the helpers and the log of what was learned.
 

@@ -71509,7 +71509,17 @@ The last two of walaby's "get it all done, as you please". Nothing in the game c
 
 - Whether the Mac's tools read any of the moved notes by heading: they read the section headings, which are unchanged.
 
+## Windows 404 (2026-12-16 19:26): Gully’s sets the art direction for the city
+
+*Written by Claude, on the PC.*
+
+**Changed.** [The art brief](art/ART_DIRECTION.md) puts the four Windows 402 pictures beside the approach to reusing assets and checking their cost in play. The project notes, Blender guides and all three standing packs point there. NPCs come first, with body shape independent of identity and outfit.
+
+**Checked.** Local links, including the four tracked pictures, and the pointers from the guides and packs. Documentation only. No new game run or claim about other assets. One pedestrian is in hand. Other assets follow in small pieces. Eating and exercise rules are still open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-16, walaby after seeing Gully’s, “yeah we need to lock that in before we go further so further efforts are synced with the same goal.  so lets do the same treatment for the rest of the art assets.  wanna do npcs next?” Then, “I gave you a ton of photos you can draw more details from.  we need more variety in body types too as I would like to have exercise mechanics and eating mechanics, i.e. you can get too fat”.
 
 - 2026-12-16, walaby on Gully’s, “alright lets go ahead and give gullys a makeover and see what it costs us, because if we can get it looking a lot better then id like to redo the music video”. For the benchmark, “yeah 1080p should be the top I think”.
 
