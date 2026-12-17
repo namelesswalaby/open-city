@@ -71392,7 +71392,16 @@ walaby: "Place the edge pieces." Each stands where Gemini's pack (item 559) says
 
 **Left.** Loop `--bus-break=crowd` a few runs and record the count; if it never fails with six in the crowd, raise `--bus-crowd` for that control only.
 
+## Main chat (2026-12-16 19:02) — Studio takes the Kestrel trim (572)
+
+*Written by ChatGPT in Codex.*
+
+**In hand.** Walaby asked for a quick improvement to the Kestrel and specifically assigned the cosmetic pass to Codex. Keep the stock sedan, joints, collision, driver and tuning. Check both ends and run modcar.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-16, walaby in Studio chat on the north quarantine station, “everyone should spawn there when they first join” and “a complimentary kestrel”. The “nobody new” interpretation below does not preclude player arrivals. Station and first join remain in planning. The current downtown start stays until a separate build.
+
 - 2026-12-16, evening, walaby on the people of the region, reading the Gemini desktop chat's seventh reply: "I think there would be very few immigrant business owners in this scenario. when catastrophic events occur people tend to stick with their own." Then, shown what the data and the cast hold: "I think we're more likely to see racial diversity in the city than the countryside. although many rural communities will have some loved community members that come from other places but they are rare in real life. I can recall a polish man that ran a restaurant back home." So: the city is the most mixed; a small town is mostly long-settled families, with a rare, well-loved few from elsewhere. (An earlier reading here, "nobody new comes in from outside", was Claude's, not his, and is withdrawn.) For the Gemini briefs from the eighth on, and for the people in the streets (NOW.md item 571): asked what share of a small town's people come from elsewhere, "About 1 in 10".
 - 2026-12-16, walaby in Studio chat on the A05 forest, “Yes, have Codex finish and push the full forest here”.
 - 2026-12-16, walaby in Studio chat, “start with the forest around the west stack” and “Have Codex build #563 here now”. This one reach only.

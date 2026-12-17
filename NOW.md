@@ -59,6 +59,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Studio · item 572 · Codex by walaby’s request, Kestrel cosmetic trim only, preserve sedan and driving, check modcar and both ends in game · since 2026-12-16 19:02
 - PC · Gully’s on Elm Street (follow-up to 555, walaby, 16 December). Codex on the Windows PC to improve the existing café exterior, counter, sign and paving, measure the cost and show day and rainy night film references at 1080p. Keep other branches, the shared kit, layout and gameplay unchanged. Done with a walk to the counter and back plus matched views and a highway comparison. No video reshoot in this pass. · Gully’s art and its placement only · since 2026-12-16 18:55
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
