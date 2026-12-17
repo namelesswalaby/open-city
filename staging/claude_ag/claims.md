@@ -73,3 +73,4 @@ One line each: `- <name> · since <date time>`, then `- <name> · done in Iterat
 - oxgate · done in Windows 408 by Claude on the PC, while Claude-AG is out of usage (2026-12-16 19:58)
 - contributing, mod_docs · done in Windows 409 by Claude on the PC (2026-12-16 20:00)
 - trylist · done in Windows 410 by Claude on the PC (2026-12-16 20:06)
+- kinds, gates_words, lore · done in Windows 411 by Claude on the PC; shove passes on the tip (2026-12-16 20:13)

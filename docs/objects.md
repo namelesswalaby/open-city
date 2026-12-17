@@ -221,7 +221,7 @@ Fixed things, with the estimate:
 | Heft | Things |
 |---|---|
 | `anchored` | marker post 4 kg, sign 11, hydrant 23, bin 66, post box 96, ticket machine 126, bench 150, telegraph pole 154, field gate 205; the fence (198) keeps its own `breaks` and is driven through, not knocked loose |
-| `static` | crash barrier 270, trolley bay 290, rock C 382 (stone), gateposts 405, bus shelter 410, median barrier 492, parapet 518, boat 663, stile 1088, dry wall 1092, jetty 1530, rock B 2184, hedge 2250, rock A 9152 |
+| `static` | crash barrier 270, trolley bay 290, rock C 382 (stone), gateposts 405, bus shelter 410, median barrier 492, parapet 518, boat 663, farm wire fence 720 (Windows 385), stile 1088, dry wall 1092, jetty 1530, rock B 2184, hedge 2250, rock A 9152 |
 | none | reeds (no solid: walked through) |
 
 What the trial showed:

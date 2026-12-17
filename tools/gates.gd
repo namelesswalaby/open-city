@@ -55,7 +55,8 @@ func _words(gates: Node, talk: Node) -> void:
 	me.position = main.ground(Vector3(RUNWAY_WEST, 1.0, ROAD_Z - 14.0))
 	await _wait(2.5)
 	gates.set_physics_process(false)      # (no block here: the gates' own round would take these guards away)
-	_say(gates.gates.size() >= 7, "the gates are read from the data (%d)" % gates.gates.size())
+	# (six since Windows 339 took the prison's gate off with the prison: walaby, 2026-12-14, "there is no prison", NOW.md item 521)
+	_say(gates.gates.size() >= 6, "the gates are read from the data (%d)" % gates.gates.size())
 	var peer := int(str(me.name))
 	var x := 0.0
 	for key in gates.gates:

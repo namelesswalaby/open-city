@@ -71651,6 +71651,30 @@ One of Antigravity Claude's reds, taken on the PC while its usage is out; mended
 
 - Nothing else of the list was re-read by hand; the other 41 checks pass as they did.
 
+## Windows 411 (2026-12-16 20:13): `kinds`, `gates_words` and `lore` green: the farm fence, the prison's gate, and a lore entry for the Crossroads
+
+*Written by Claude, on the PC.*
+
+Three of Antigravity Claude's undiagnosed reds, taken on the PC while its usage is out (walaby, "in the order you please"). Each went red when the week changed the world and the check's own copy of it did not follow. `shove`, the fourth, passes on the tip (`SHOVE: PASS`): the sweep's red was not reproduced here.
+
+**What changed**
+
+- **`kinds`**: the farm wire fence (`mods/base/street/fencerow.json`, Windows 385, 720 kg, static) was in neither `docs/objects.md` section 3's table of static things nor the check's copy of it (`tools/kinds.gd`, `FIXED`). Both now name it, between the boat and the stile by mass.
+- **`gates_words`**: Windows 339 took the prison's gate off with the prison (walaby, 2026-12-14: there is no prison, item 521), leaving six gates; the check still wanted seven. Its verdict only asks that the gates are read from the data, so it now wants six (`tools/gates.gd`). **Looser by one gate**, the one that no longer exists.
+- **`lore`**: the new Oxgate's district (`oxgate_edge`, Windows 372) had no lore entry, and every district needs one (`mods/base/lore/README.md`). `mods/base/lore/city.json` gets one: "the Crossroads", the motorway era, and a one-line story in the words of detail drawing 6 (signed off), its `_about` saying so. **The name and the words are walaby's to change**; nothing was invented beyond "built by the county, and the highway's merchants".
+- `tools/kinds.gd` and `tools/gates.gd` are Mac-lane checks: small changes, said here.
+
+**Verified**
+
+- `KINDS: PASS (10 verdicts)`; its made faults `--kinds-break=bound` `FAIL (1 of 10)`, `--kinds-break=kind` `FAIL (2 of 10)`.
+- `GATES WORDS: PASS`; its made fault `--gates-break=mute` `FAIL (7)`.
+- `LORE: PASS`, host and a guest joined; its own negative test (a lore missing downtown and naming a district that does not exist) still found out.
+
+**Not verified**
+
+- The Crossroads' card in a window, entering the district.
+- `flybys` (400 s) and `shove`'s red in the sweep: not looked at further here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.

@@ -66,7 +66,8 @@
     { "id": "race_oval", "name": "the Oval", "era": "streetcar", "built_by": "a racing club", "story": "The race oval, the fairground and the allotments, on the west edge." },
     { "id": "north_west", "name": "Wendbank", "era": "motorway", "built_by": "the city's housing office", "story": "The last wedge to fill: slab blocks and estates between the Old Highway and Northcar, with the cemetery and the river meadows left green." },
     { "id": "north_east", "name": "Lakegate", "era": "motorway", "built_by": "developers", "story": "Wide lots, curved streets, car parks; glass offices and a mall where Lake Road meets the Collar." },
-    { "id": "out_roads", "name": "the Strips", "era": "motorway", "built_by": "whoever bought a lot on the old roads", "card": false, "story": "Past the Collar the old roads keep a row of houses on each side, one lot deep, and on the Old Highway motels and car dealers. Nobody says they live in the Strips; they say which road." }
+    { "id": "out_roads", "name": "the Strips", "era": "motorway", "built_by": "whoever bought a lot on the old roads", "card": false, "story": "Past the Collar the old roads keep a row of houses on each side, one lot deep, and on the Old Highway motels and car dealers. Nobody says they live in the Strips; they say which road." },
+    { "id": "oxgate_edge", "name": "the Crossroads", "era": "motorway", "built_by": "the county, and the highway's merchants", "story": "Oxgate out on the four-lane highway: a strip of shopping centers, the county hospital, Main Street out to the crossroads, and a mall built for a boom, half its parking empty.", "_about": "Windows 411: the words are detail drawing 6's (docs/towns/oxgate.md, signed off); walaby's to change." }
   ],
   "villages": [
     { "id": "pennow", "name": "Pennow", "on": "lake_road", "swallowed": 1934, "inside_ring": true, "story": "A green, a chapel and six old houses in the middle of Northcar's edge." },

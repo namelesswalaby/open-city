@@ -32,7 +32,7 @@ const LOOSE := {
 }
 const FIXED := {
 	"anchored": ["marker_post", "sign", "hydrant", "bin", "post_box", "ticket_machine", "bench", "telegraph_pole", "field_gate", "fence"],
-	"static": ["crash_barrier", "trolley_bay", "rock_c", "dry_wall_gateposts", "bus_shelter", "median_barrier", "parapet", "boat", "dry_wall_stile", "dry_wall", "jetty", "rock_b", "hedge", "rock_a"],
+	"static": ["crash_barrier", "trolley_bay", "rock_c", "dry_wall_gateposts", "bus_shelter", "median_barrier", "parapet", "boat", "fencerow", "dry_wall_stile", "dry_wall", "jetty", "rock_b", "hedge", "rock_a"],
 	"none": ["reeds"],
 }
 ## Section 3: "Seats found from tops alone".
