@@ -71675,6 +71675,13 @@ Three of Antigravity Claude's undiagnosed reds, taken on the PC while its usage 
 - The Crossroads' card in a window, entering the district.
 - `flybys` (400 s) and `shove`'s red in the sweep: not looked at further here.
 
+## Windows 412 (2026-12-16 20:15): Male officers across the five human police roles
+*Written by Claude, on the PC.*
+
+Police now use their own uniform and a male name from the police roster. A cap goes with each patrol uniform and short hair with the two agency outfits. A stable person number keeps the name the same on a second lookup. Civilian names and police behaviour are unchanged.
+
+The separate host load passed (311 fixed, 77 roaming). In a solo region, 100,000 dispatch picks gave 64 distinct eligible first names and repeated consistently. Spawned [all five together](pictures/windows412/officers.jpg) and checked their names and clothes. Street outfit 08 still reads as a uniform and gets its own civilian pass next.
+
 ## Main chat (2026-12-16 20:20) — North Arrivals and the first Kestrel (573)
 
 *Written by ChatGPT in Codex.*
@@ -71743,6 +71750,8 @@ Verified all 233 candidate keys against the region map, named scene nodes, model
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.
+
+- 2026-12-16, on finishing the street figures after the suit, “do the same for the rest of them thanks” and “get rid of the lady cop too.  there shouldnt be lady cops.”
 
 - 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.
 

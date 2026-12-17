@@ -53,6 +53,7 @@ const FIRST := 1_000_000_000      # numbers from here up are residents
 const MOST_IN_A_BLOCK := 99       # a block's places are numbered 0 to 98
 
 static var first_names: Array = []
+static var rosters: Dictionary = {}
 static var last_names: Array = []
 static var homes: Dictionary = {}          # block id -> how many live in one
 static var household: Array = [1, 4]
@@ -91,6 +92,7 @@ static var settlers_ignored := false       # tests only (tools/oxgate_folk.gd --
 ## core/districts.gd (its of_square), or null for the current scene's city's, if there is one.
 static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	first_names = []
+	rosters.clear()
 	last_names = []
 	homes = {}
 	household = [1, 4]
@@ -110,6 +112,8 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	var evening_by_name: Dictionary = {}
 	for file in Mods.data("people").values():
 		first_names.append_array(file.get("first", []))
+		for key in file.get("rosters", {}):
+			rosters[key] = file.rosters[key]
 		last_names.append_array(file.get("last", []))
 		for kind in file.get("homes", {}):
 			homes[str(kind)] = 0 if homes_ignored.has(str(kind)) else clampi(int(file["homes"][kind]), 0, MOST_IN_A_BLOCK)
@@ -304,6 +308,26 @@ static func _households_of(cell: Vector2i) -> Array:
 			address += 1
 		_households[cell] = out
 	return _households[cell]
+
+
+## Select an eligible nonresident at spawn. Keep the same number for
+## clothes, cards, dialogue, repeat spawns and lookups that only have an ID.
+static func roster_pick(pick: int, roster: String) -> int:
+	if first_names.is_empty():
+		learn_map({})
+	var allowed: Array = rosters.get(roster, [])
+	if allowed.is_empty():
+		return pick
+	var candidate := pick
+	for i in 64:
+		if candidate > 0 and candidate < FIRST and first_names[Figure.number_for(candidate, "first name") % first_names.size()] in allowed:
+			return candidate
+		candidate = 1 + Figure.number_for(pick, roster + str(i)) % (FIRST - 1)
+	# A mod can supply a very short list. Use a known match if one exists.
+	for who in range(1, 4097):
+		if first_names[Figure.number_for(who, "first name") % first_names.size()] in allowed:
+			return who
+	return pick
 
 
 ## Everything about one person. `job` is used for somebody with no address (an officer's

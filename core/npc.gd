@@ -420,6 +420,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# who was seen at the wheel. data "colors": {role: "#rrggbb"} fixes single colours: a uniform.)
 	var at: Vector3 = data.get("xform", Transform3D.IDENTITY).origin
 	var pick := int(data["pick"]) if data.has("pick") else absi(int(at.x * 7.0 + at.z * 13.0))
+	if def.has("roster"):
+		pick = People.roster_pick(pick, str(def.roster))
 	person = pick
 	manner = str(data.get("manner", ""))
 	_manner = People.manners.get(manner, {}) if manner != "" else {}

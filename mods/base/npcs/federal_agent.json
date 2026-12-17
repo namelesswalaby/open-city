@@ -1,6 +1,9 @@
 {
   "sits": 0,
   "name": "Federal Tactical Agent",
+  "roster": "police",
+  "own_clothes": true,
+  "pieces": {"hair": "hair_short"},
   "shape": "capsule",
   "radius": 0.3,
   "height": 1.72,

@@ -69,6 +69,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · 554, finish the street set after Windows 407. Fit the remaining 22 outfits to four builds, refine their details individually and keep the neck joins. Done with matched near and far pictures, rendered rig check and 1080p crowd costs. Use male officers in the human police roster and distinguish the navy-shirt civilian. Leave the player, civilian distribution (571), eating and exercise rules alone · people meshes, visual fit and checks · since 2026-12-16 20:01
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.

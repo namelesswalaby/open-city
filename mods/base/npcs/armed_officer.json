@@ -1,6 +1,9 @@
 {
   "sits": 0,
   "name": "Armed Response Officer",
+  "roster": "police",
+  "own_clothes": true,
+  "pieces": {"hair": "hat"},
   "shape": "capsule",
   "radius": 0.3,
   "height": 1.7,
