@@ -71,6 +71,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- PC · 582, live 0.716 playtest. Investigate the early police chase lockup first. Await the private lag report and recording. Match the last moving frame to the log and identify what happened immediately before the stop, or state what cannot be established. Leave the active game alone. Keep the four other findings separate below · since 2026-12-17 09:53
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
@@ -125,6 +126,13 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 *In `docs/archive/now_2026-12-10.md`.*
 
 ## Back to Claudia
+
+**Live playtest, 17 December.** These are reports for review after the session. The chase lockup (582) is being investigated separately.
+
+- **583. Controller on the main menu.** Follow the first focus through the desktop, game menu, multiplayer and settings. Check select, back and returning focus without a mouse.
+- **584. Police at a moving car.** While wanted, officers still try to seize the car. Check officer movement and contact alongside the driver's door as well as the arrest timer. Compare driving past, slowing, stopping and pulling away.
+- **585. Helicopter yaw.** Test rotation in a hover and in forward flight on controller and keyboard. Record heading and bank separately. No new binding chosen.
+- **586. Detached limbs.** Match the detached piece and the remaining body to the revised model, outfit and build. Check a standing character and a ragdoll. Track the visual fallback independently of 582.
 
 - 2026-12-16 19:04 · Claude on the PC · **For Mark: a builder's checkout imports nothing after it pulls** (Windows 400). Of `tools/`, only `sweep.py` runs `godot --headless --import`; `watch.sh` does not. So a builder session that pulls new models (Gemini pushed some 160 this week) and then runs the load check gets `No loader found` and a `Parse Error` for every block that uses one; this PC did, until it imported. The models' `.import` files are now all committed (consistent settings and uids; `watch.sh` already lets the committed one win), but the import itself is each machine's. `[ask]` Default: `watch.sh` runs `--import` after each pull that brings a new `.glb`, before the session starts.
 

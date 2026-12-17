@@ -71856,7 +71856,18 @@ All 23 street outfits now use four builds each. In the rendered Windows check, a
 
 **Still red.** The aircraft, sound set, engine playback, driver model, weapon pose and front damage checks all failed on both this build and unchanged main at 6b023223. All twelve board checks passed but the known physics error described in Windows 415 remains. No remote guest or crash replay here. Keep these items open for live play. The updater follows the main commit and the game version remains 0.716.
 
+## Windows 423 (2026-12-17 09:53): Five findings from the live 0.716 playtest
+*Written by Claude, on the PC.*
+
+The game locked up early in a police chase. The report and recording are pending. Compare the last moving frame with the final log samples before attributing the freeze to damage, rendering or any other system. Keep the raw evidence private.
+
+The controller needs a path through the main menu. Police still try to seize a moving car. The arrest rule in `mods/base/scripts/police.gd` refuses a hold at or above 1 m/s. That check alone says nothing about an officer running into the car. In `core/vehicle.gd` the same input drives helicopter yaw and bank. The tester reported no yaw.
+
+The detached limb has a concrete visual explanation. `core/figure.gd` calls `human.detach` before it moves the part onto a debris body. In `core/human_rig.gd`, detach restores the original meshes, and some damaged poses also switch the body back. No causal link to the lockup established. Source inspection only. No game or test launched during the session. Follow up under 582 to 586 in NOW.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, live playtest. “we need to adapt the main menu for the controller.” “the police are still trying to physcially seize the players car while driving and wanted.” “there is no yaw rotation on the chopper.” “severed limbs appear as v1 body type block parts, not the revised v2 we did yesterday.” On the chase lockup, “seems like there may be an error in the dismemberment somewhere.”
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
 
