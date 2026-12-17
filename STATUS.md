@@ -1,32 +1,32 @@
-Written 2026-12-16 18:58 by `tools/manage.py` from `origin/main` (cb2531e), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-16 19:01 by `tools/manage.py` from `origin/main` (eab0490), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-16 18:58
+ROUNDS: 1 at 2026-12-16 19:01
 - **36 reds in the Mac's lane** (more than 5: ahead, arrive, buscrowd, carfire ...) · since Windows 393 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 
-## The daily note (2026-12-15 19:00; drafted by `tools/manage.py` at 2026-12-15 19:08, kept until tomorrow's)
+## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
 
 ### What landed
 
-- 107 items in the 24 hours to 19:00: 24 from the Mac, 83 from the PC.
+- 26 items in the 24 hours to 19:00: 5 from the Mac, 21 from the PC.
 
 ### To play (`NOW.md`, "For walaby to try")
 
+- **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
+- **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
 - **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
-- **527. Back to the city centre for the street playtest** (walaby, 2026-12-14) — New arrivals on the region map start on the offices' south pavement by the Circle, facing south. No change to home wake points. Temporary during the test. Damhead was (7540, 1, -6031) at 90 degrees. Also follow up the 561 ms hitch while standing at (-39.5, -167) downtown, separate from how many friends pass.
-- **525. After work, Living Street 0.2** (2026-12-14) — Walaby found a pair in the capital. They talked to him, got separated and caught up. Preserve that sequence when checking companions. [One downtown sample](staging/chatgpt/capital_friends.md) shows why it took a while to spot them. No crowd change requested. Which lines were heard and the rain comparison remain unconfirmed.
-- And 3 more, cut to the first 5: the list is in `NOW.md`.
+- And 5 more, cut to the first 5: the list is in `NOW.md`.
 
 ### The budget's pace
 
-- 46.0% of the week spent at 40.6% of it gone; at this pace the week ends at 70%.
+- 67.0% of the week spent at 54.8% of it gone; at this pace the week ends at 98%.
 
 ### Reds
 
-- 27 in the Mac's lane: ahead, arrive, contributing, crowd_cap, flybys, gates_words, helland, junctionsolid and 19 more
+- 36 in the Mac's lane: ahead, arrive, buscrowd, carfire, contributing, cost_tour, crowd_cap, files and 28 more
 - 5 in the PC's lane: homes_py, homes_selftest, homes_walk, tighten, ways_look
 
 ### Say no by tomorrow if you disagree
@@ -70,15 +70,15 @@ ROUNDS: 1 at 2026-12-16 18:58
 
 ## Who is doing what
 
-- **Mac** · Bea · (red) `buscrowd`, verify the shove at the door — Mac. Finish the controls left by Iteration 715. ... · since 18:42
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6607 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10112 minutes: its watcher may be down)**
+- **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the · since 19:01
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 6610 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 10115 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: busy · in hand: (red) `buscrowd`, verify the shove at the door — Mac. ...
+- **Mac**: busy · in a session (builder) since 19:01
 
-**Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st · [opus medium] (walaby, 2026-12-16, evening: "yes que it") Who people are follows · [sonnet medium] (red) `buscrowd`, verify the shove at the door — Mac. Finish the
+**Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st · [opus medium] (walaby, 2026-12-16, evening: "yes que it") Who people are follows
 
 **Next for the PC:** (red) `cinecam` and `files`, red since Windows 386: `cinecam` is mended (Windows · [sonnet medium] (walaby, 2026-12-15) Gully’s Burgers & Fries, Elm Street Center  · [opus medium] (walaby, 2026-12-15: "theres also a lack of tall office and apartm · [fable high] (walaby, 2026-12-15: "this thing is still kinda looking like it was
 
@@ -96,7 +96,6 @@ ROUNDS: 1 at 2026-12-16 18:58
 
 ## Needs Claudia
 
-- Queue fault: Queue for the Mac (Claudia), in order: red item 570 sits below new work (item 571) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 548 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 549 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 555) (mend: move it above, plan step 6: reds first)
@@ -122,10 +121,10 @@ ROUNDS: 1 at 2026-12-16 18:58
 ## In hand
 
 - PC · Gully’s on Elm Street (follow-up to 555, walaby, 16 December). Codex o · since 18:55
-- Mac · item 570: (red) `buscrowd`, verify the shove at the door — Mac. Finish · since 18:42
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 18:58 · Iteration 716 (2026-12-16 18:58): buscrowd controls run, and what they showed (item 570) · the Mac (builder, the sweep covers it)
 - 18:27 · Windows 399 (2026-12-16 18:27): Gemini's six edge pieces placed round Oxgate: four town-li · the PC (builder)
 - 18:18 · Iteration 715 (2026-12-16 18:17): buscrowd, a crowd's shove at the door is no longer a fal · the Mac (builder)
 - 18:17 · Windows 398 (2026-12-16 18:17): back yards on the last five flats blocks; every house bloc · the PC (builder)
@@ -160,39 +159,40 @@ ROUNDS: 1 at 2026-12-16 18:58
 ## Cost today (list price)
 
 - Bea (opus, mac): $2.16
-- Bea (sonnet, mac): $1.82
-- In all: $3.98, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $2.27
+- In all: $4.43, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 66.0% used (last reading 2026-12-16 18:18); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 20.0% ($3.98); rate 2.503% a dollar, measured from 33 readings.
+- Weekly, all models: about 67.0% used (last reading 2026-12-16 18:59); today's share 13.6% (4.0 days to the reset, 0% kept back), spent 21.0% ($4.43); rate 2.591% a dollar, measured from 34 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 25.3% (4.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 66.0% of the week spent at 54.8% of it gone; at this pace the week ends at 96%.
+- Pace, all models: 67.0% of the week spent at 54.8% of it gone; at this pace the week ends at 98%.
 - Pace, Fable: 0.0% of the week spent at 54.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 18:18", "rate": 2.5033, "share": 13.64, "source": "measured from 33 readings", "spent": 20.0, "start_week": 29.07, "usd_today": 3.98, "week": 66.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 3.96, "last_reading": "2026-12-16 18:59", "rate": 2.5906, "share": 13.64, "source": "measured from 34 readings", "spent": 21.0, "start_week": 29.04, "usd_today": 4.43, "week": 67.0}, "day": "2026-12-16", "fable": {"days": 3.96, "last_reading": "", "rate": 0.25, "share": 25.27, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:57)
+## Process (today since 00:00, measured to the newest commit, 18:59)
 
-- **Mac**: 978 min idle with an item it may take in the queue, of 1138 min watched (longest 962 min, from 00:00); 1013 min idle in all
+- **Mac**: 978 min idle with an item it may take in the queue, of 1140 min watched (longest 962 min, from 00:00); 1013 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1157 min unclaimed, **1121 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1157 min unclaimed, **986 min of them next for a free slot**
-- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 149 min unclaimed, **133 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:39, still waiting, 1159 min unclaimed, **1123 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:39, still waiting, 1159 min unclaimed, **986 min of them next for a free slot**
+- PC 560. `cinecam` and `files`, red since Windows 386 (slot 1): queued 16:27, still waiting, 151 min unclaimed, **133 min of them next for a free slot**
 
-Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
 - Mac, 16:01-16:59, builder: `kerbstep_plot`, north wall of `shop_s4`
 - Mac, 17:03-17:13, builder: (walaby, 2026-12-15, asked whether the Mac should change the land rule so ...
 - Mac, 17:24-17:54, builder: `buscrowd`, the pedestrian beside the bus
 - Mac, 18:06-18:18, builder: `buscrowd`, the rider beside the door
+- Mac, 18:42-18:59, builder: `buscrowd`, verify the shove at the door
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $3.98 over 4 landed Iteration entries: $1.00 each, of which builders and architects $1.00 each
+- The Mac: $4.43 over 5 landed Iteration entries: $0.89 each, of which builders and architects $0.89 each
 - The PC: $0.00 over 15 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
