@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 740" width="1160" height="740" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1160" height="740" fill="#f8f7f3"/>
+  <rect x="20" y="16" width="1120" height="54" fill="#1f252b" rx="4"/>
+  <text x="36" y="40" fill="#f6f5f2" font-size="17" font-weight="bold">ROW 04 · KIT_MOTOR_COURT (oxgate_strip_2w · Cell -65,77 · Anchor · Reuse: 1 live)</text>
+  <text x="36" y="58" fill="#b8c4cf" font-size="11.5">60.00 × 12.00 × 8.05 m Hipped Roof · West Registration Office Before Repeating Rooms · 1.40 × 2.25 m Clear Door &amp; 3.20 m Outside Gallery Section</text>
+
+  <!-- PANEL A: WEST-END FRONT ELEVATION (x = -30 .. -4 m, showing Registration Office -> Stair -> Room 101 -> Repeating Rooms; scale 1m = 36px) -->
+  <rect x="20" y="84" width="1120" height="275" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="106" fill="#1f252b" font-size="13.5" font-weight="bold">A. WEST-END ELEVATION (x = -30.0 .. -3.0 m) — REGISTRATION OFFICE BEFORE REPEATING ROOMS</text>
+  <!-- x=-30 at px=70, scale 1m=36px -> x=-3 at px=1042; ground y=0 at py=326 -->
+  <g transform="translate(70, 326)">
+    <line x1="-20" y1="0" x2="995" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Hipped roof (eave y=6.30 => -227, ridge y=8.05 => -290? Use 1m = 26px vertically so 8.05m = 209px! Let's use uniform 1m = 26px! x=-30..+8 => 38m*26=988px!) -->
+  </g>
+  <!-- Uniform scale 1m = 25px, x=-30 at px=65, x=+10 at px=1065 (40m shown of 60m), ground y=0 at py=330 -->
+  <g transform="translate(65, 330)">
+    <line x1="-15" y1="0" x2="1015" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Roof prism (eaves y=6.30 => -157.5, top y=8.05 => -201) -->
+    <polygon points="-7,-162 125,-201 1005,-201 1005,-162" fill="#4f4640" stroke="#2c3136" stroke-width="1.2"/>
+    <!-- Eave fascia & teal trim -->
+    <rect x="-7" y="-162.5" width="1012" height="5" fill="#f2eee4" stroke="#2c3136" stroke-width="0.6"/>
+    <rect x="-7" y="-162.5" width="1012" height="3.5" fill="#2c6b70"/>
+    <!-- Blank Registration Sign Panel over West Office (x=-29.8..-22.2 => 5..195, y=6.5..7.4 => -162..-185) -->
+    <rect x="5" y="-185" width="190" height="22.5" fill="#f5f1e6" stroke="#2c6b70" stroke-width="1.5"/>
+    <text x="100" y="-170" fill="#2c6b70" font-size="10" font-weight="bold" text-anchor="middle">sign_panel (7.60 × 0.90 m)</text>
+
+    <!-- Upper Floor Wall (y=3.20..6.30 => -80..-157.5) -->
+    <rect x="0" y="-157.5" width="1000" height="77.5" fill="#e6dcc8" stroke="#2c3136" stroke-width="1"/>
+    <!-- Upper repeating room doors & windows (every 4.95m) -->
+    <g fill="#a84a36">
+      <rect x="30" y="-134" width="24" height="54"/><rect x="154" y="-134" width="24" height="54"/>
+      <rect x="278" y="-134" width="24" height="54"/><rect x="401" y="-134" width="24" height="54"/>
+      <rect x="525" y="-134" width="24" height="54"/><rect x="649" y="-134" width="24" height="54"/>
+      <rect x="773" y="-134" width="24" height="54"/><rect x="896" y="-134" width="24" height="54"/>
+    </g>
+    <g fill="#74c0fc" fill-opacity="0.45" stroke="#f2eee4" stroke-width="1.2">
+      <rect x="68" y="-135" width="44" height="31"/><rect x="192" y="-135" width="44" height="31"/>
+      <rect x="316" y="-135" width="44" height="31"/><rect x="439" y="-135" width="44" height="31"/>
+      <rect x="563" y="-135" width="44" height="31"/><rect x="687" y="-135" width="44" height="31"/>
+      <rect x="811" y="-135" width="44" height="31"/><rect x="934" y="-135" width="44" height="31"/>
+    </g>
+
+    <!-- Ground Floor West Registration Office (x=-30..-22 => 0..200, brick!) -->
+    <rect x="0" y="-80" width="200" height="77.5" fill="#9d5a42" stroke="#2c3136" stroke-width="1"/>
+    <!-- Office windows & OPEN 1.40 x 2.25 m door at x=-25.80 (px=105, w=35, h=56.25) -->
+    <rect x="20" y="-61" width="55" height="40" fill="#74c0fc" fill-opacity="0.45" stroke="#f2eee4" stroke-width="1.5"/>
+    <rect x="87.5" y="-58.8" width="35" height="56.3" fill="#dfd8ca" stroke="#1e5684" stroke-width="2"/>
+    <rect x="135" y="-61" width="50" height="40" fill="#74c0fc" fill-opacity="0.45" stroke="#f2eee4" stroke-width="1.5"/>
+    <!-- 1.75 m standing guest (43.8 px) at Registration Door -->
+    <g transform="translate(105, -2.5)">
+      <rect x="-3.5" y="-18" width="2.8" height="18" fill="#1d3557"/>
+      <rect x="0.7" y="-18" width="2.8" height="18" fill="#1d3557"/>
+      <rect x="-5.5" y="-35" width="11" height="17" fill="#1d3557" rx="1.5"/>
+      <circle cx="0" cy="-40" r="4" fill="#d9a679"/>
+    </g>
+
+    <!-- Stair Alcove (-22..-15 => 200..375) + Open Guest Room 101 (-15..-9 => 375..525) + Repeating Rooms (-9..+10 => 525..1000) -->
+    <rect x="200" y="-80" width="800" height="77.5" fill="#e6dcc8" stroke="#2c3136" stroke-width="1"/>
+    <!-- Stair diagonal line from x=-20.8 (230) to x=-16.0 (350) -->
+    <line x1="230" y1="-2.5" x2="350" y2="-80" stroke="#353c42" stroke-width="4"/>
+    <line x1="230" y1="-26" x2="350" y2="-104" stroke="#2c6b70" stroke-width="2.5"/>
+    <!-- Open Guest Room 101 door (1.10 x 2.15 m) & window -->
+    <rect x="396" y="-56" width="27.5" height="53.5" fill="#6d7873" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="455" y="-56" width="50" height="32.5" fill="#74c0fc" fill-opacity="0.45" stroke="#f2eee4" stroke-width="1.2"/>
+    <!-- Repeating shut ground rooms -->
+    <g fill="#a84a36">
+      <rect x="548" y="-56.5" width="24" height="54"/><rect x="660" y="-56.5" width="24" height="54"/>
+      <rect x="773" y="-56.5" width="24" height="54"/><rect x="885" y="-56.5" width="24" height="54"/>
+    </g>
+    <g fill="#74c0fc" fill-opacity="0.45" stroke="#f2eee4" stroke-width="1.2">
+      <rect x="586" y="-58" width="44" height="31"/><rect x="698" y="-58" width="44" height="31"/>
+      <rect x="811" y="-58" width="44" height="31"/><rect x="923" y="-58" width="44" height="31"/>
+    </g>
+
+    <!-- 2nd-floor outside gallery deck (y=3.20 => -80) & teal handrail (y=4.20 => -105) -->
+    <rect x="0" y="-80" width="230" height="4.5" fill="#2c6b70"/>
+    <rect x="350" y="-80" width="650" height="4.5" fill="#2c6b70"/>
+    <line x1="0" y1="-105" x2="230" y2="-105" stroke="#2c6b70" stroke-width="2.5"/>
+    <line x1="350" y1="-105" x2="1000" y2="-105" stroke="#2c6b70" stroke-width="2.5"/>
+    <!-- Labels -->
+    <text x="100" y="18" fill="#9d5a42" font-size="10.5" font-weight="bold" text-anchor="middle">WEST REGISTRATION (brick, 1.40×2.25)</text>
+    <text x="290" y="18" fill="#353c42" font-size="9.5" text-anchor="middle">16-step Stair</text>
+    <text x="450" y="18" fill="#2b8a3e" font-size="9.5" font-weight="bold" text-anchor="middle">Open Room 101</text>
+    <text x="760" y="18" fill="#495057" font-size="10" text-anchor="middle">Repeating Guest Rooms (continuing to x=+30 m) ---&gt;</text>
+  </g>
+
+  <!-- PANEL B: MEASURED CROSS-SECTION AT WEST REGISTRATION OFFICE (x = -25.80; 12.00 m depth; scale 1m = 32px) -->
+  <rect x="20" y="372" width="585" height="348" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="36" y="394" fill="#1f252b" font-size="13.5" font-weight="bold">B. CROSS-SECTION AT x = -25.80 (1.40×2.25 DOOR &amp; 3.20 GALLERY)</text>
+  <!-- z=-6.0 at px=95, z=+6.0 at px=479 (12m*32=384px); ground y=0 at py=675 -->
+  <g transform="translate(95, 675)">
+    <line x1="-25" y1="0" x2="440" y2="0" stroke="#2c3136" stroke-width="2"/>
+    <!-- Ground slab F1_Y=0.10 (-3) -->
+    <rect x="0" y="-3" width="384" height="12" fill="#9c9a92"/>
+    <!-- Rear Wall z=-6 (x=0) & Front Room Wall z=+3.60 (x=307) -->
+    <rect x="0" y="-202" width="8" height="199" fill="#e6dcc8" stroke="#2c3136" stroke-width="1"/>
+    <!-- Upper floor room block (y=3.20..6.30 => -102.4..-201.6) -->
+    <rect x="8" y="-202" width="300" height="99" fill="#e6dcc8" stroke="#2c3136" stroke-width="1"/>
+    <text x="158" y="-148" fill="#495057" font-size="10.5" text-anchor="middle">2nd Floor Room Block (9.60 m deep)</text>
+    <!-- Ground floor office front wall above 2.25 m door (y=2.35..3.20 => -75..-102) -->
+    <rect x="300" y="-102" width="8" height="27" fill="#9d5a42" stroke="#2c3136" stroke-width="1"/>
+    <!-- Clear 1.40 x 2.25 m doorway callout -->
+    <line x1="296" y1="-3" x2="296" y2="-75" stroke="#1e5684" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="290" y="-40" fill="#1e5684" font-size="9.5" font-weight="bold" text-anchor="end">2.25 m clear door</text>
+
+    <!-- 2nd-Floor Outside Gallery Slab at y = 3.20 m (z=+3.60..+6.00 => x=307..384, depth 2.40 m = 77 px) -->
+    <rect x="307" y="-102" width="77" height="6" fill="#9c9a92" stroke="#2c3136" stroke-width="1"/>
+    <!-- Teal Gallery Railing (y=3.20..4.20 => -102..-134) & Steel Column at z=+5.86 (x=378) -->
+    <rect x="377" y="-202" width="6" height="199" fill="#353c42"/>
+    <line x1="380" y1="-102" x2="380" y2="-134" stroke="#2c6b70" stroke-width="3"/>
+    <text x="392" y="-118" fill="#2c6b70" font-size="9.5" font-weight="bold">Gallery F2 = 3.20 m</text>
+    <text x="392" y="-104" fill="#495057" font-size="9">2.40 m wide walk</text>
+
+    <!-- Hipped Roof (y=6.30..8.05 => -202..-258) & Sign Panel over Office -->
+    <polygon points="-8,-202 184,-258 394,-202" fill="#4f4640" stroke="#2c3136" stroke-width="1.2"/>
+    <rect x="386" y="-235" width="6" height="29" fill="#f5f1e6" stroke="#2c6b70" stroke-width="1.2"/>
+    <text x="396" y="-220" fill="#2c6b70" font-size="9" font-weight="bold">sign_panel (6.95 m)</text>
+
+    <!-- Office Reception Desk inside (z=-1.60 => x=141, h=1.10 m => -35) + Key Rack on rear wall -->
+    <rect x="125" y="-38" width="32" height="35" fill="#6b4c35"/>
+    <rect x="123" y="-40" width="36" height="3" fill="#f2eee4"/>
+    <rect x="8" y="-76" width="4" height="35" fill="#6b4c35"/>
+    <text x="141" y="-48" fill="#6b4c35" font-size="9.5" font-weight="bold" text-anchor="middle">Desk (1.14 m)</text>
+
+    <!-- 1.75 m Standing Guest (56 px) on ground walk + on 2nd floor gallery -->
+    <g transform="translate(345, -3)">
+      <rect x="-4" y="-22" width="3" height="22" fill="#1d3557"/><rect x="1" y="-22" width="3" height="22" fill="#1d3557"/>
+      <rect x="-6" y="-44" width="12" height="22" fill="#1d3557" rx="2"/><circle cx="0" cy="-50" r="4.5" fill="#d9a679"/>
+    </g>
+    <g transform="translate(345, -102)">
+      <rect x="-4" y="-22" width="3" height="22" fill="#1d3557"/><rect x="1" y="-22" width="3" height="22" fill="#1d3557"/>
+      <rect x="-6" y="-44" width="12" height="22" fill="#1d3557" rx="2"/><circle cx="0" cy="-50" r="4.5" fill="#d9a679"/>
+    </g>
+    <text x="345" y="18" fill="#1f252b" font-size="9.5" text-anchor="middle">2.40 m Covered Walk</text>
+  </g>
+
+  <!-- Right Survey Box -->
+  <rect x="620" y="372" width="520" height="348" fill="#ffffff" stroke="#c8ccd0" stroke-width="1.5" rx="4"/>
+  <text x="638" y="398" fill="#1f252b" font-size="13.5" font-weight="bold">C. SURVEY FINDINGS &amp; PROPOSED FINISH</text>
+  <text x="638" y="424" fill="#2c3136" font-size="11">• Site: -65,77 · oxgate_strip_2w · Anchor (local +Z faces East)</text>
+  <text x="638" y="444" fill="#2c3136" font-size="11">• Reuse: 1 live instance (`oxgate_strip_2w.tscn` only).</text>
+  <text x="638" y="464" fill="#2c3136" font-size="11">• Finding Registration: West office (x=-30..-22) uses red brick</text>
+  <text x="648" y="480" fill="#495057" font-size="10.5">vs stucco rooms &amp; carries the 7.60 × 0.90 m sign_panel above.</text>
+  <text x="648" y="496" fill="#495057" font-size="10.5">NOTE: On 2w (rotated +90° Y), local -X sits at the SOUTH end,</text>
+  <text x="648" y="512" fill="#495057" font-size="10.5">so southbound drivers pass rooms first before reaching office.</text>
+  <text x="638" y="534" fill="#2c3136" font-size="11">• Clearances: 1.40 × 2.25 m office door, 3.20 m gallery deck</text>
+  <text x="648" y="550" fill="#495057" font-size="10.5">(2.40 m deep), twin walkable 16-step stairs, open Room 101.</text>
+  <text x="638" y="574" fill="#1e5684" font-size="11.5" font-weight="bold">Human Contact Finding (1.75 m / 1.65 m eye):</text>
+  <text x="638" y="592" fill="#2c3136" font-size="10.5">Office door (1.40×2.25) has bare brick jambs with no door trim</text>
+  <text x="638" y="607" fill="#2c3136" font-size="10.5">or projecting under-gallery entry canopy/blade; lobby waiting</text>
+  <text x="638" y="622" fill="#2c3136" font-size="10.5">bench (x=-29.1) floats without legs and desk top is bare.</text>
+  <text x="638" y="648" fill="#2b8a3e" font-size="11.5" font-weight="bold">One Concrete Finish Improvement (zero new surfaces):</text>
+  <text x="638" y="666" fill="#2c3136" font-size="10.5">Frame the 1.40 × 2.25 m registration door in white trim with a</text>
+  <text x="638" y="681" fill="#2c3136" font-size="10.5">low teal-and-lamp_motel entry blade projecting at gallery edge</text>
+  <text x="638" y="696" fill="#2c3136" font-size="10.5">(y=2.85 m) so drivers spot Registration from both directions;</text>
+  <text x="638" y="711" fill="#2c3136" font-size="10.5">add legs to the lobby bench + check-in bell/monitor on desk.</text>
+</svg>
