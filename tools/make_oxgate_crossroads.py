@@ -290,6 +290,9 @@ def bays(row, side):
     full = 0.8 if name in STOCK else 0.25
     cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < full]
     rnd.shuffle(cars)
+    if (row, side) == (7750, "west") and cars:
+        # Demonstrator faces the highway. Reuse one stock bay and its simulation slot.
+        cars[0] = (*cars[0][:2], "base:switchback", "Color(0.957, 0.945, 0.91, 1)")
     return lines, cars[:STOCK_MOST if name in STOCK else CARS_MOST]
 
 
@@ -297,7 +300,8 @@ def bays(row, side):
 # turn. {(row, side): {the building's label: (the dress's model, its node's suffix, its height)}}. NOW.md item 555
 # (walaby, 2026-12-15): the cafe opposite the car dealer is Gully's Burgers & Fries (art/oxgate_gullys.py): its fascia,
 # the gull on its roof, its menu. The cafe model, the center's sign, its lot and its other tenants are not changed.
-DRESS = {(7750, "east"): {"OutFastFood": ("oxgate_gullys", "Gullys", 9.3)}}
+DRESS = {(7750, "west"): {"CarDealer": ("oxgate_motors", "Trim", 8.2)},
+         (7750, "east"): {"OutFastFood": ("oxgate_gullys", "Gullys", 9.3)}}
 
 
 def write_center(row, side):
@@ -435,12 +439,18 @@ def write(row, side):
            '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (round((pad[0] + pad[1]) / 2, 2), 0.0),
            'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(pad[1] - pad[0], 2), 2 * LOT), 'color = %s' % ASPHALT, '',
            '[node name="Buildings" type="Node3D" parent="."]', '']
+    dress = DRESS.get((row, side), {})
+    for asset, _, _ in dress.values():
+        out.insert(1, '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (asset, asset))
     units = model[5] if len(model) > 5 else 1
     for k in range(units):                                  # a strip mall's bays along the front, every BAY metres
         along = (k - (units - 1) / 2) * BAY
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
                 'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
                 'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+    for label, (asset, suffix, height) in dress.items():
+        out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, suffix, asset),
+                'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']
     out += sign_nodes(row, side)
     lines, cars = bays(row, side)
     if lines:

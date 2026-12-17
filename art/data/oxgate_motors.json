@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_motors",
+  "file": "mods/base/models/oxgate_motors.glb",
+  "bytes": 428908,
+  "blender": "5.3.1",
+  "built": "2026-12-16",
+  "build_seconds": 0.28,
+  "triangles": 7800,
+  "size_m": [
+    33.77,
+    20.476,
+    7.971
+  ],
+  "roles": [
+    "ash",
+    "blue",
+    "lamp",
+    "lamp_show",
+    "marine",
+    "monitor",
+    "porcelain",
+    "rubber",
+    "saffron",
+    "satin"
+  ],
+  "notes": "Oxgate Motors. Split diamond, enamel fascia, delivery portal, three numbered light rails, desk accessories. All existing openings kept.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_motors",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7800,
+      "roles": [
+        "satin",
+        "marine",
+        "saffron",
+        "blue",
+        "lamp_show",
+        "lamp",
+        "rubber",
+        "monitor",
+        "porcelain",
+        "ash"
+      ]
+    }
+  ]
+}

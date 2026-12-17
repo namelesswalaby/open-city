@@ -71807,6 +71807,11 @@ The host checks calls at the landing, the lifts follow the shared clock and room
 
 Hide a local head or passenger only when looking through their eyes. The rendered cabin check moved the steering wrist 13.3 cm, hid the driver's head in first person and found the passenger rig. Cycle V as both occupants in the playtest.
 
+## Windows 419 (2026-12-17 09:20): Oxgate Motors and the Switchback 86
+*Written by Claude, on the PC.*
+
+Look across from Gully's for the fascia, delivery entrance, sales desks and the Switchback. All six scene resources resolved. Per walaby, the race handling stays on main and the Switchback alone gets 0.55 assist. A local copy of the runway comparison included all three cars. All six checks passed. Switchback peak slip fell from 179.4° to 22.8° and speed after release rose from 4.61 to 12.59 m/s. Check the showroom doors, wet lighting and feel on the road.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.
