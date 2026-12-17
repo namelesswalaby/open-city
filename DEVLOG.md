@@ -71825,6 +71825,7 @@ Each of these outfits has its own reference dimensions for the shared fitting co
 | Outfit | Fat | Muscle | Near parts | Far parts |
 | --- | ---: | ---: | ---: | ---: |
 | 01 | 0.42 | 0.16 | 19 | 19 |
+| 02 | 0.21 | 0.32 | 19 | 19 |
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
