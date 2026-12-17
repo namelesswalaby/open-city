@@ -16,8 +16,12 @@ roughness = 0.08
 
 [sub_resource type="PlaneMesh" id="ArrayMesh_70iir"]
 material = SubResource("StandardMaterial3D_qlhj8")
-size = Vector2(81.5, 124.4)
-center_offset = Vector3(7.75, 0, -62.8)
+size = Vector2(81.5, 76.4)
+center_offset = Vector3(7.75, 0, -38.8)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_inlet"]
+material = SubResource("StandardMaterial3D_qlhj8")
+size = Vector2(81.5, 48.05603396)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vo7fx"]
 albedo_color = Color(0.35686275, 0.2901961, 0.21960784, 1)
@@ -90,6 +94,12 @@ height = 2.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
 mesh = SubResource("ArrayMesh_70iir")
 metadata/water_level = 2.62
+
+[node name="Inlet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9988339870, 0.0482769760, 0, -0.0482769760, 0.9988339870, 7.75, 1.46, -101)
+mesh = SubResource("PlaneMesh_inlet")
+metadata/water_level = 1.46
+metadata/sloped_water = true
 
 [node name="Bridge" type="Node3D" parent="." unique_id=628736037 instance=ExtResource("3_clk2c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.5, -9.5)

@@ -71792,6 +71792,11 @@ The host can heal or use God mode without enabling Testers for guests. Jump requ
 
 A rider can use a ranged weapon, queue a pop before landing and sprint into a spin. The solo skate check passed on this change. In the combined test all six host and six guest board checks passed. The host still logged the known singular skateboard transform at net_body.gd:145 during the run. Keep the multiplayer check open.
 
+## Windows 416 (2026-12-17 09:19): A continuous approach to the mill pool
+*Written by Claude, on the PC.*
+
+The upstream water and buoyancy now rise together over 48 m. In the local powered crossing, D7 measured 0.000 m level error and reached −44.9 m from the crest. The downstream D4 crest test still failed with a dry hull. Leave the dam suite open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, the shared playtest. “no lets go ahead and push it all to main” and “we're going to do a playtest”. Handling choice, “Keep main’s race-tested handling and tune the Switchback separately”.

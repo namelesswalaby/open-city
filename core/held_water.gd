@@ -34,8 +34,18 @@ static func level_at(x: float, z: float, base: float) -> float:
 			continue
 		var box: AABB = (n as MeshInstance3D).mesh.get_aabb()
 		var xf: Transform3D = (n as Node3D).global_transform
-		var p: Vector3 = xf.affine_inverse() * Vector3(x, xf.origin.y, z)
-		if p.x < box.position.x or p.x > box.end.x or p.z < box.position.z or p.z > box.end.z:
+		var point := Vector3(x,xf.origin.y,z)
+		var margin := 0.0
+		if n.has_meta("sloped_water"):
+			# Intersect a vertical line with the drawn plane, then test its
+			# footprint. A horizontal sample would shorten the inclined end.
+			var normal := xf.basis.y
+			if absf(normal.y)<.001:
+				continue
+			point.y -= normal.dot(point-xf.origin)/normal.y
+			margin = .003  # shared seam at kilometre-scale world coordinates
+		var p: Vector3 = xf.affine_inverse() * point
+		if p.x < box.position.x-margin or p.x > box.end.x+margin or p.z < box.position.z-margin or p.z > box.end.z+margin:
 			continue
 		top = maxf(top, (xf * Vector3(p.x, box.end.y, p.z)).y)
 	return top

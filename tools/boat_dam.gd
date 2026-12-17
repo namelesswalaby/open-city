@@ -15,7 +15,8 @@ extends Node
 ##      over and lands in the creek below, afloat and the right way up; never perched on the crest
 ##   D5 driven across the pool at a bank at full throttle, it stays in the water, upright
 ##   D6 E out of the boat on the pool: the driver swims at the pool's surface
-## Then prints, not judged: the boat below the dam, and where the pool's sheet ends upstream.
+##   D7 the inlet rises continuously and can be crossed under power without capsizing.
+## Then prints the depth below the dam.
 ## Ends with BOATDAM: PASS or FAIL.
 
 const ID := "base:motorboat"
@@ -173,8 +174,13 @@ func run(m: Node) -> void:
 	me._use()                         # (back in, for the crossing below)
 	await _wait(1.0)
 
-	# Not judged: the pool's sheet ends upstream with the river 2.3 m lower (the map's rivers stand at
-	# the sea's level). A boat driven downstream from the river below that end, into the pool.
+	# D7. Sample both seams as well as the full-throttle trip. The old
+	# 2.32 m step threw a boat out of the water on entering the pool.
+	var max_error := 0.0
+	for i in range(-126,-75):
+		var sample := _at(8.0,float(i))
+		var level := lerpf(zero.y+TAIL,pool_y,clampf((i+125)/48.0,0.0,1.0))
+		max_error = maxf(max_error,absf(city.water_at(sample.x,sample.z)-level))
 	_put(v, _at(8.0, -165.0), along, zero.y + 0.6)
 	await _wait(2.0)
 	var low_y: float = v.global_position.y
@@ -188,12 +194,14 @@ func run(m: Node) -> void:
 		upright = minf(upright, v.global_basis.y.dot(Vector3.UP))
 		most_z = maxf(most_z, (v.global_position - zero).dot(along))
 	me.auto_drive = Vector3(0, 0, 0)
-	print("BOATDAM (not judged) from the river 40 m above the pool's end, full throttle downstream for 10 s: it got to %.0f m from the crest (the sheet ends at -125), rose %.2f m at most over the river, leaned to %.0f degrees, now %.2f m higher than it floated on the river, in %s, health %.0f" % [
+	_say(max_error<.04 and most_z>=-77.0 and upright>.5 and me.vehicle==v,
+		"D7 river to pool under power, level error %.3f m, reached z %.1f m, least up %.2f" % [max_error,most_z,upright])
+	print("BOATDAM from the river 40 m above the pool's end, full throttle downstream for 10 s: it got to %.0f m from the crest (the sheet ends at -125), rose %.2f m at most over the river, leaned to %.0f degrees, now %.2f m higher than it floated on the river, in %s, health %.0f" % [
 		most_z, rise, rad_to_deg(acos(clampf(upright, -1.0, 1.0))), v.global_position.y - low_y, "the boat" if me.vehicle == v else "no boat", v.health])
 	me._use()
 	await _wait(1.0)
 
-	# Not judged: a boat below the dam, and the pool's upstream end.
+	# Below the dam, and the water levels along the channel.
 	var v2 := await _boat(below, along)
 	await _wait(6.0)
 	var wb: Vector2 = Buoyancy.water(city, below.x, below.z)
