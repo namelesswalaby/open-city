@@ -71433,6 +71433,36 @@ walaby, offered four audits and tidies: "get it all done, as you please". This i
 
 **Still open.** Guest appearance and crash separation in play were not checked here. The independent sweep and walaby judge the result. Keep 537 and 571 in place. North Arrivals, first join and the car handoff remain a plan.
 
+## Windows 401 (2026-12-16 19:18): what the new Oxgate costs to draw, measured at three places, and the yards' own share
+
+*Written by Claude, on the PC.*
+
+The second of the audits walaby left to me ("get it all done, as you please"). Windows 386 to 399 put 181 car-park models, 161 back yards and the edge's pieces into Oxgate without measuring the frame.
+
+**What changed**
+
+- `tools/oxgate_cost.gd` (a Mac-lane tool, a small change, said here): an earlier PC session's uncommitted `--oxgate-at=X,Z` and `--oxgate-look=X,Z`, which stand the player anywhere in town and look from 12 m up at a fixed point with the tool's own camera, so two runs see the same view. Committed as it was, its comment mended. Nothing in the game changed.
+
+**Measured** (this PC, a window, vsync off, police, walkers and traffic off, after the squares are built; one run each)
+
+| Where | fps | frame | GPU | CPU draw | objects | draw calls |
+|---|---|---|---|---|---|---|
+| The flats, Kiln Street, looking north | 227 | 4.4 ms | 1.82 ms | 1.07 ms | 2,369 | 907 |
+| The strip at Main, looking north | 130 | 7.7 ms | 1.85 ms | 1.93 ms | 3,025 | 1,973 |
+| The mall's car park, looking at the mall | 102 | 9.8 ms | 2.30 ms | 3.16 ms | 6,748 | 3,573 |
+| The flats again, **yards off** (`YARDS_UPTO = 0`) | 227 | 4.4 ms | 1.81 ms | 0.99 ms | 1,994 | 763 |
+| The flats again, yards back on | 216 | 4.6 ms | 1.80 ms | 1.08 ms | 2,369 | 908 |
+
+- **The yards** add 375 objects and 145 draw calls in that view (about a fifth), and the frame moves within the noise of two runs (4.4 to 4.6 ms). Not a cost worth acting on here.
+- **The mall's car park is the heaviest place in the new Oxgate**: 3,573 draw calls, its CPU draw time three times the flats'. The car-park models of Windows 386 are part of it; how much was not measured (no switch turns them off). `core/block_merge.gd` (`--oxgate-merge=on`) is the existing tool for draw calls; not tried here.
+
+**Not verified**
+
+- On a weaker machine: this PC has the big card; a tester's laptop may sit far lower.
+- With people, cars and police on, or with a guest.
+- The car-park models' own share, and the forest of items 563 to 569 still to come.
+- One run each: no repeat to give a spread, beyond the flats' two.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby in Studio chat on the north quarantine station, “everyone should spawn there when they first join” and “a complimentary kestrel”. The “nobody new” interpretation below does not preclude player arrivals. Station and first join remain in planning. The current downtown start stays until a separate build.
