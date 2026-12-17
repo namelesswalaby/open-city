@@ -412,13 +412,14 @@ def check_corners(kinds, breaks=()):
     with_squares = [s for s in secs if s.get("squares")]
     done = [s["name"] for s in with_squares if CORNERS_ITEM in (s.get("done") or {})]
     have = (region.get("junctions") or {}).get("corners")
-    if "gate" in breaks:         # --break=gate: one box turned on that no section's state allows
+    if "gate" in breaks:         # --break=gate: boxes turned on that no section's state allows (two: the rule allows one in hand)
         have = [list(b) for b in have or []]
+        turned = 0
         for b in have:
-            if b[4] == 0:
+            if b[4] == 0 and turned < 2:
                 b[4] = 1
-                break
-        else:
+                turned += 1
+        if turned == 0:
             have = have[:-1]
     if len(done) == len(with_squares):
         for n in kinds:

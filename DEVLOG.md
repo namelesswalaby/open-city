@@ -71523,6 +71523,27 @@ The last two of walaby's "get it all done, as you please". Nothing in the game c
 
 Walaby in Studio after reviewing the A06 proposal, “alright keep goin I bet you can have this done and built in an hour”. Taking this station and its first-join trip here. Land in country_north_east [7..10, -104..-96]. Preserve the Spine and the separate work on people. Check the host, joining player, complimentary Kestrel, pickup, way out and return. No station change in this claim.
 
+## Windows 405 (2026-12-16 19:45): `ways_look` green: the edge district's era and floors, and a made fault that had stopped biting
+
+*Written by Claude, on the PC.*
+
+walaby, offered the PC's reds first: "in the order you please". `ways_look`, a PC-lane red since the sweep at Windows 386, with no diagnosis.
+
+**What changed**
+
+- `mods/base/districts/oxgate_edge.json` (the PC's, Windows 372): its `"era"` was `"edge"`, which is not one of the map's eras (`art/map/layout.json`: towns, plat, rail, works, streetcar, motorway), and it had no `"floors"`. It is now `"era": "motorway"`, the layout's era for 1951 to 1985 (the district's own year is 1962, the same era as `north_west` and `out_roads`), and `"floors": [1, 5]`, from the mall's one storey to the hospital's five. The era also picks the district's night air (`core/night_look.gd`, `air_by_era`) and the era named on its card (`core/lore.gd`); "edge" matched neither, so both now read the motorway era's.
+- `tools/check_ways_look.py` (a Mac-lane tool, a small change, said here): its made fault `--break=gate` turned one section's corners box on beyond those done, but the rule allows one section in hand, so with no section in hand it passed and the fault no longer showed the check could fail. It now turns two on.
+
+**Verified**
+
+- `WAYS_LOOK: PASS (27 kinds, 0 faults)`; before, `FAIL (27 kinds, 2 faults)`, both on this district.
+- `--break=look`: `FAIL (2 faults)`. `--break=gate`: `FAIL (1 faults)` ("corners on in centre, plat, more than the one section in hand"); before the change it passed.
+- The load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified**
+
+- The new Oxgate at night with the motorway era's air, against how it looked with none: Codex's look work is under way on this PC, and its pictures will show it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby after seeing Gully’s, “yeah we need to lock that in before we go further so further efforts are synced with the same goal.  so lets do the same treatment for the rest of the art assets.  wanna do npcs next?” Then, “I gave you a ton of photos you can draw more details from.  we need more variety in body types too as I would like to have exercise mechanics and eating mechanics, i.e. you can get too fat”.
