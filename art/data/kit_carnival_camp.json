@@ -1,0 +1,95 @@
+{
+  "model": "kit_carnival_camp",
+  "file": "mods/base/models/kit_carnival_camp.glb",
+  "bytes": 169120,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.16,
+  "triangles": 2932,
+  "size_m": [
+    11.625,
+    9.54,
+    3.02
+  ],
+  "roles": [
+    "awning_cream",
+    "awning_gold",
+    "bulb_warm",
+    "camper_cream",
+    "camper_tan",
+    "chair_gold",
+    "chair_navy",
+    "chair_orange",
+    "chair_teal",
+    "cooler_red",
+    "cooler_white",
+    "cord_dark",
+    "glass_dark",
+    "propane_white",
+    "rubber",
+    "steel_dark",
+    "stripe_brown",
+    "stripe_rust",
+    "stripe_teal",
+    "table_top",
+    "timber_block",
+    "toolbox_red",
+    "truck_blue",
+    "truck_trim"
+  ],
+  "notes": "Travelling carnival crew camp (`kit_carnival_camp`, +Z toward midway): two worn lived-in camper trailers (6.40 m rust-striped west camper with rolled-out awning & 5.60 m teal-striped east camper, both on tyres and timber-blocked jacks with propane tongues) plus a worn steel-blue crew pickup loaded with spare cribbing and a red toolbox along the north edge. Between them: folding table with thermos & mugs, red-and-white cooler, 4 webbed folding lawn chairs, and two catenary string-light cables with 14 warm glowing bulbs. `solid-colonly` covers the two campers and the pickup.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carnival_camp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2896,
+      "roles": [
+        "steel_dark",
+        "timber_block",
+        "rubber",
+        "truck_trim",
+        "camper_cream",
+        "stripe_rust",
+        "stripe_brown",
+        "cooler_white",
+        "glass_dark",
+        "propane_white",
+        "awning_gold",
+        "awning_cream",
+        "camper_tan",
+        "stripe_teal",
+        "truck_blue",
+        "toolbox_red",
+        "table_top",
+        "cooler_red",
+        "chair_teal",
+        "chair_orange",
+        "chair_gold",
+        "chair_navy",
+        "cord_dark",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "camper_cream"
+      ]
+    }
+  ]
+}
