@@ -1,17 +1,17 @@
 extends Node
 ## Check: a weapon made by a modder from mods/base/weapons/README.md alone (mods/example_weapon/, the
-## Rivet Gun) loads beside the base game and is fired by a host and by a guest (P97).
+## Flamethrower) loads beside the base game and is fired by a host and by a guest (P97).
 ##     host:  godot --headless --path . -- --host --modweapon --port=24611
 ##     guest: godot --headless --path . -- --join=127.0.0.1 --modweapon --port=24611
 ## The guest fires when told and reports what it saw; the host leads and checks:
 ##   W1 loaded   example_weapon:rivet_gun is in the game with the numbers of its file, in the list
 ##               one picks from, and no file it names is missing (combat.missing)
-##   W2 sound    its stand-in sound loads, from the mod's own folder (not the base game's)
-##   W3 model    the base game's SMG model it borrows ("base:models/smg.glb") loads
-##   W4 host     the host fires it at the guest: the shot is the Rivet Gun's, it hits, the guest is
+##   W2 sound    its jet sound loads, from the mod's own folder (not the base game's)
+##   W3 model    the base game's flamethrower model it borrows ("base:models/flamethrower.glb") loads
+##   W4 host     the host fires it at the guest: the shot is the Flamethrower's, it hits, the guest is
 ##               hurt, by no more than the file's damage a hit (times the figure's largest part
 ##               share, the head's), and the guest sees its own health fall
-##   W5 guest    the guest fires it at the host: the host takes the guest's shot as the Rivet Gun's,
+##   W5 guest    the guest fires it at the host: the host takes the guest's shot as the Flamethrower's,
 ##               it hits and the host is hurt; the guest showed the shot at once on its own machine
 ## Each prints one MODWEAPON line; the last is MODWEAPON: PASS or MODWEAPON: FAIL (n).
 ## To show it can fail: --skip-mod=example_weapon (W1 to W5 fail).
@@ -63,6 +63,10 @@ func run(m: Node) -> void:
 	var same := not def.is_empty() and not file.is_empty()
 	for k in ["name", "damage", "range", "rate", "spread", "push", "auto", "noise", "loudness"]:
 		same = same and file.has(k) and def.get(k) == file[k]
+	var m4: Dictionary = combat.weapons.get("base:smg", {})
+	_say(m4.get("name") == "M4" and m4.get("auto") and m4.get("pose") == "aim_long"
+		and combat.order.find(ID) == combat.order.find("base:smg") + 1 and def.get("kind") == "flame",
+		"automatic M4 followed by flame weapon in the original slots")
 	var its_missing: Array = combat.missing.filter(func(e): return str(e[0]) == ID)
 	_say(same and ID in combat.order and its_missing.is_empty(), "W1 loaded: %s is in the game (%s), with its file's numbers (%s: damage %s, rate %s, range %s), in the list one picks from (%s), every file it names there (%s missing)" % [
 		ID, not def.is_empty(), same, def.get("damage"), def.get("rate"), def.get("range"), ID in combat.order, its_missing.size()])
@@ -78,8 +82,8 @@ func run(m: Node) -> void:
 		model.free()
 
 	if guest == 0 or def.is_empty():
-		_say(false, "W4 host: no guest joined, or no Rivet Gun" if guest == 0 else "W4 host: no Rivet Gun to fire")
-		_say(false, "W5 guest: no guest joined, or no Rivet Gun")
+		_say(false, "W4 host: no guest joined, or no Flamethrower" if guest == 0 else "W4 host: no Flamethrower to fire")
+		_say(false, "W5 guest: no guest joined, or no Flamethrower")
 		await _end()
 		return
 
@@ -101,6 +105,21 @@ func run(m: Node) -> void:
 	# --- W4: the host fires at the guest ---
 	var full: float = combat.health_of(guest)
 	me.weapon = ID
+	# The whole cone should stop on a wall, including the edges.
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 4, .2)
+	shape.shape = box
+	wall.add_child(shape)
+	main.world.add_child(wall)
+	wall.global_position = me.global_position.lerp(them.global_position, .5) + Vector3.UP
+	await _wait(.2)
+	combat.pull_trigger(ID, them.global_position + Vector3.UP * CHEST)
+	await _wait(.25)
+	_say(is_equal_approx(full, combat.health_of(guest)), "no flame damage through cover")
+	wall.queue_free()
+	await _wait(.25)
 	_host_shots.clear()
 	for i in 5:
 		combat._next_shot[1] = 0.0
@@ -123,8 +142,8 @@ func run(m: Node) -> void:
 	if them.get("figure") != null:
 		for part in them.figure.def.get("parts", {}).values():
 			most = maxf(most, float(part.get("scale", 1.0)))
-	_say(mine.size() == 5 and hits >= 1 and lost > 0.0 and lost <= float(def["damage"]) * most * hits + 0.01 and is_equal_approx(guest_sees, combat.health_of(guest)),
-		"W4 host: the host fired it 5 times at the guest (%d shots seen as the Rivet Gun, %d hits); the guest lost %.1f health (at most %.0f a hit: the file's damage, by the part's share up to %.1f), and sees %.1f of the host's %.1f" % [mine.size(), hits, lost, float(def["damage"]) * most, most, guest_sees, combat.health_of(guest)])
+	_say(mine.size() == 5 and hits >= 1 and lost > 0.0 and lost <= float(def["damage"]) * most * mine.size() + 0.01 and is_equal_approx(guest_sees, combat.health_of(guest)),
+		"W4 host: the host fired it 5 times at the guest (%d shots seen as the Flamethrower, %d hits); the guest lost %.1f health (at most %.0f a hit: the file's damage, by the part's share up to %.1f), and sees %.1f of the host's %.1f" % [mine.size(), hits, lost, float(def["damage"]) * most, most, guest_sees, combat.health_of(guest)])
 	combat.heal(guest)
 	me.weapon = ""
 
@@ -145,7 +164,7 @@ func run(m: Node) -> void:
 	var host_lost: float = host_full - combat.health_of(1)
 	var shown := int(_guest_report.get("shown", 0))
 	_say(theirs.size() == 5 and their_hits >= 1 and host_lost > 0.0 and shown == 5,
-		"W5 guest: the guest fired it 5 times at the host (the host took %d as the Rivet Gun's, %d hits; the host lost %.1f health); the guest showed %d of its own shots at once" % [theirs.size(), their_hits, host_lost, shown])
+		"W5 guest: the guest fired it 5 times at the host (the host took %d as the Flamethrower's, %d hits; the host lost %.1f health); the guest showed %d of its own shots at once" % [theirs.size(), their_hits, host_lost, shown])
 	combat.heal(1)
 	await _end()
 
@@ -212,7 +231,7 @@ func _guest_half() -> void:
 	while (not main.in_game or main.local_player() == null) and waited < 60.0:
 		await _wait(0.25)
 		waited += 0.25
-	print("MODWEAPON guest: in the game after %.1f s; the Rivet Gun %s" % [waited, "loaded" if combat.weapons.has(ID) else "missing"])
+	print("MODWEAPON guest: in the game after %.1f s; the Flamethrower %s" % [waited, "loaded" if combat.weapons.has(ID) else "missing"])
 	waited = 0.0
 	while multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and waited < 200.0:
 		await _wait(0.5)

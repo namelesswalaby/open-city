@@ -72119,7 +72119,32 @@ Items 594 and 595, from walaby's shot at the mill's covered bridge at night (202
 
 **Backlog.** Item 594 waits on walaby's answer. Then the PC queue as it stands.
 
+## Windows 436 (2026-12-17 15:51): Replace the SMG and rivet gun with the M4 and flamethrower
+*Written by Claude, on the PC.*
+
+**Changed.** Item 597. Kept the two IDs and key order, so the people carrying
+the old SMG get the M4 too. New models and synthesized sounds from
+`python art/build.py arsenal`. The shared combat code adds a flame cone with
+one burn per target per pulse. Its seven rays stop at cover. On every client
+one short-lived MultiMesh per pulse follows the hit endpoints without bullet
+tracers, wound channels or a light per flame.
+
+**Seen.** The rendered weapon check showed 3 M4 and 4 Flamethrower. Checked
+both from the side and through the player's eyes, including the jet starting
+at the nozzle. The two models have 1,004 and 852 triangles.
+
+**Checked.** Load 311 fixed, 77 roaming. Host and guest modweapon passed.
+Cover stopped the jet. Five pulses each way did 55 damage each way despite
+25 and 23 ray contacts. Sights passed 15 verdicts, with M4 aimed spread
+0.35 of hip spread at 20 m. All exits 0.
+
+**Left to judge.** The jet reaches 11 m and burns on contact only. No lasting
+ground fire. The tests loaded the sounds on a dummy audio device. Check their
+balance and the sustained trigger in play.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, item 597. Walaby asked for a flamethrower instead of the rivet gun and an M4 instead of the Uzi.
 
 - 2026-12-17, item 596. Walaby asked for an imposing military vessel that descends and hangs overhead, teleporting humanoids first and dropping fiercer mech androids as the chase continues.
 

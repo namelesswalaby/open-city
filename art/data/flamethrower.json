@@ -1,0 +1,45 @@
+{
+  "model": "flamethrower",
+  "file": "mods/base/models/flamethrower.glb",
+  "bytes": 45252,
+  "blender": "5.3.1",
+  "built": "2026-12-17",
+  "build_seconds": 0.01,
+  "triangles": 852,
+  "size_m": [
+    0.192,
+    0.866,
+    0.279
+  ],
+  "roles": [
+    "gauge",
+    "paint",
+    "rail",
+    "rim",
+    "rubber",
+    "tank"
+  ],
+  "notes": "Short industrial flame projector with enamel tank, pressure dial and shielded nozzle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "torch",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 852,
+      "roles": [
+        "paint",
+        "rubber",
+        "tank",
+        "rail",
+        "rim",
+        "gauge"
+      ]
+    }
+  ]
+}

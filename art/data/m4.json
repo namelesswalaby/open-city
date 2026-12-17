@@ -1,0 +1,41 @@
+{
+  "model": "m4",
+  "file": "mods/base/models/m4.glb",
+  "bytes": 51540,
+  "blender": "5.3.1",
+  "built": "2026-12-17",
+  "build_seconds": 0.14,
+  "triangles": 1004,
+  "size_m": [
+    0.098,
+    0.927,
+    0.374
+  ],
+  "roles": [
+    "glass",
+    "rail",
+    "rim",
+    "rubber"
+  ],
+  "notes": "Carbine with ribbed handguard, tapered stock, curved magazine and optic.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "carbine",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1004,
+      "roles": [
+        "rail",
+        "rubber",
+        "glass",
+        "rim"
+      ]
+    }
+  ]
+}

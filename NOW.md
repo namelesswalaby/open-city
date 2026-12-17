@@ -20,6 +20,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - **595. The covered bridge's ends, Windows 435.** Walk and drive onto the mill's covered bridge from the village road (east end) and from the west. The dark slot by the paving is gone: [before](pictures/windows435/bridge_east_before_night.png), [after](pictures/windows435/bridge_east_after_night.png). Look for a step at the join at speed.
 
+- **597. Weapon swap, 0.718.** Try 3 for the M4 and 4 for the flamethrower. Hold fire against cover, then sweep past two nearby targets. Check the feel and sound.
+
 - **596. Level seven, 0.718.** Try Oxgate in god mode. Look up during the first 12 seconds and again after two minutes. Watch the bay open, destroy a heavy android and watch for its replacement. Judge the timing and rumble in play.
 
 - **592. Host launcher crash, 0.718.** Replay the school and the level-seven fight with the launcher. The renderer check reproduced the two errors and passes after the change. The native crash still needs confirmation in a full playtest.

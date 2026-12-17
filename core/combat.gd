@@ -7,7 +7,8 @@ extends Node
 ##       "rate": 3.5, "spread": 0.6, "pellets": 1, "push": 250, "auto": false,
 ##       "sound": "sounds/pistol.wav", "size": [0.07, 0.14, 0.3], "color": "#2a2a2e",
 ##       "model": "models/pistol.glb", "muzzle": [0, 0.078, 0.17], "pose": "aim", "view": [0.2, -0.19, -0.42] }
-##   kind     "hitscan" (a gun), "melee" (no tracer, short reach) or "launcher" (throws a shell
+##   kind     "hitscan" (a gun), "flame" (a short cone, one burn per body per pulse),
+##            "melee" (no tracer, short reach) or "launcher" (throws a shell
 ##            that bursts where it lands: see below)
 ##   rate     shots per second        spread   degrees        pellets  rays per shot
 ##   push     how hard a hit shoves a loose object            auto     hold to keep firing
@@ -1158,6 +1159,16 @@ func _spray(def: Dictionary, from: Vector3, aim: Vector3, extra_spread: float, n
 	var up := side.cross(dir)
 	var cone := tan(deg_to_rad(float(def.get("spread", 0.0)) + extra_spread))
 	var out: Array = []
+	if def.get("kind") == "flame":
+		# A solid centre for accurate close work and evenly spaced edge samples.
+		# The host and the predicting guest use the same ring for a shot number.
+		out.append(dir)
+		var count := clampi(int(def.get("pellets", 7)) - 1, 3, 12)
+		var angle := rng.randf() * TAU
+		for i in count:
+			var a := angle + TAU * i / count
+			out.append((dir + (side * cos(a) + up * sin(a)) * cone).normalized())
+		return out
 	for i in maxi(1, int(def.get("pellets", 1))):
 		var d := dir
 		if cone > 0.0:
@@ -1242,6 +1253,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	var hits := 0
 	var wounds: Dictionary = def["wounds"] if def.get("wounds") is Dictionary else {}
 	var blows: Dictionary = {}           # body -> {part: harm}: this one shot's harm to each body (see figure.hit_part, "opens")
+	var burning := str(def.get("kind", "")) == "flame"
 	for d: Vector3 in _spray(def, from, aim, extra_spread, number):
 		var start := from
 		var skip: Array = exclude.duplicate()
@@ -1259,6 +1271,8 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				hits += 1
 			end = hit.position
 			var target: Node = hit.collider
+			if burning and blows.has(target):
+				break   # repeated samples still stop at the same wall
 			if def.get("ground") is Dictionary and target.get("limp") == true:
 				move = "ground"
 			elif def.get("behind") is Dictionary and _unaware(target, from, def["behind"]):
@@ -1287,7 +1301,9 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				details["wound"] = {"part": fig.part_at(hit.position), "in": hit.position, "out": hit.position + d * depth, "through": through, "depth": depth}
 				if through:
 					left -= depth
-			if target is RigidBody3D and not target.freeze:
+			if burning:
+				details["burn"] = true
+			if target is RigidBody3D and not target.freeze and not burning:
 				var shove := push * float(how.get("push", 1.0)) * keep
 				if def.has("throw"):                 # no faster than this, whatever it weighs
 					shove = minf(shove, target.mass * float(def["throw"]))
@@ -1295,7 +1311,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				target.sleeping = false
 				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
 			damage(target, amount * float(how.get("damage", 1.0)) * keep * _falloff(wounds, gap), by, details)
-			if target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
+			if not burning and target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
 				main.windows.shot(hit.position)
 			if not through:
 				break
@@ -1481,7 +1497,10 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		start = shooter.muzzle()
 	if shooter != null and shooter.has_method("kicked"):
 		shooter.kicked(def, move)
-	if gun:
+	var burning := str(def.get("kind", "")) == "flame"
+	if burning:
+		_flame_jet(start, ends)
+	elif gun:
 		_flash(start, 7.0, 3.0, Color(1.0, 0.85, 0.55), 0.05, false)
 		if not ends.is_empty() and (launcher or ends[0].distance_to(start) > 0.3):
 			# The flame at the muzzle: a small bright block, a different size and turn each shot.
@@ -1497,7 +1516,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 			flame.rotate(along, randf() * TAU)
 			get_tree().create_timer(0.05).timeout.connect(flame.queue_free)
 	for end in ends:
-		if launcher:
+		if launcher or burning:
 			break
 		if gun:
 			_tracer(start, end)
@@ -1515,6 +1534,58 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		_fx.add_child(player)
 		player.finished.connect(player.queue_free)
 		player.play()
+
+
+# A single batched, short-lived plume per pulse. The sampled endpoints already
+# include any cover, so both predicted and replicated fire stop at the hit.
+var _ember: SphereMesh
+
+
+func _flame_jet(start: Vector3, ends: PackedVector3Array) -> void:
+	if ends.is_empty():
+		return
+	if _ember == null:
+		_ember = SphereMesh.new()
+		_ember.radial_segments = 7
+		_ember.rings = 3
+		_ember.height = 1.0
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ember.material = mat
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = _ember
+	batch.instance_count = ends.size() * 12
+	var index := 0
+	for ray in ends.size():
+		var axis := ends[ray] - start
+		var reach := axis.length()
+		if reach < .05:
+			continue
+		var basis := Basis.looking_at(axis.normalized(), Vector3.RIGHT if absf(axis.y) > .98 * reach else Vector3.UP)
+		for i in 12:
+			var t := (i + .5) / 12.0
+			var width := minf(.09 + t * reach * .115, reach * .44)
+			var length := minf(reach * .18, reach * 2.0 * minf(t, 1.0 - t))
+			var hot := Color(1, .93, .35, .94) if ray == 0 else Color(1, .56, .06, .64)
+			var c := hot.lerp(Color(1, .10, .01, .18), t * t)
+			var shape := basis * Basis.from_scale(Vector3(width, width, length))
+			batch.set_instance_transform(index, Transform3D(shape, axis * t))
+			batch.set_instance_color(index, c)
+			index += 1
+	batch.visible_instance_count = index
+	var jet := MultiMeshInstance3D.new()
+	jet.multimesh = batch
+	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fx.add_child(jet)
+	jet.global_position = start
+	var tw := jet.create_tween().set_parallel()
+	tw.tween_property(jet, "position:y", jet.position.y + .28, .19)
+	tw.tween_property(jet, "transparency", 1.0, .15).set_delay(.04)
+	tw.chain().tween_callback(jet.queue_free)
 
 
 # --- shells and bursts ---
