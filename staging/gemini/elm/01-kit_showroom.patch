@@ -1,0 +1,117 @@
+--- a/art/kit_showroom.py
++++ b/art/kit_showroom.py
+@@ -92,16 +92,44 @@
+                            (8.90, 14.40, 0.30, 4.95)):
+         b.box((wx, (y0 + y1) / 2.0, S - T / 2.0), (ww, y1 - y0, 0.05), m["glass"])
+         b.hit((wx, (y0 + y1) / 2.0, S - T / 2.0), (ww, y1 - y0, 0.12))
+-    # Horizontal transoms & rhythmic vertical mullions (never crossing open doors!)
+-    b.box((0.0, 4.96, S - 0.02), (WX - 0.80, 0.10, 0.14), m["charcoal"])
+-    for mx in (-16.40, -13.68, -9.32, -5.30, -1.28, 1.28, 5.20, 8.90, 12.60, 16.20):
+-        b.box((mx, 2.62, S - 0.02), (0.10, 4.70, 0.14), m["charcoal"])
+-    # Swung-in aluminum pedestrian doors & stowed glass sectional car door overhead at y = 4.65 m
+-    for ds in (-1, 1):
+-        b.box((PED_X + ds * 1.15, FLOOR_Y + 1.26, S - T - 0.56), (0.06, 2.48, 1.05), m["aluminum"])
++    # Deepened curtain-wall head, sills, mid-transoms & vertical mullions engaging glass at z = S - 0.15
++    b.box((0.0, 4.96, S - 0.10), (WX - 0.80, 0.10, 0.24), m["charcoal"])
++    for wx, ww in ((-15.05, 2.68), (-5.30, 7.48), (8.90, 14.48)):
++        b.box((wx, 0.30, S - 0.10), (ww, 0.08, 0.28), m["charcoal"])       # Window sill ledges
++        b.box((wx, 3.55, S - 0.10), (ww, 0.08, 0.22), m["charcoal"])       # Aligned mid-transom bar
++    for mx in (-16.40, -5.30, 5.20, 8.90, 12.60, 16.20):
++        b.box((mx, 2.62, S - 0.10), (0.10, 4.70, 0.24), m["charcoal"])
++    # Deep charcoal customer-door frame return (x = +-1.26, clear inside 2.40 x 2.55 m) & entry threshold/mat
++    for ds in (-1, 1):
++        b.box((PED_X + ds * 1.26, FLOOR_Y + 1.32, S - 0.13), (0.12, 2.64, 0.32), m["charcoal"])
++    b.box((PED_X, FLOOR_Y + PED_H + 0.06, S - 0.13), (PED_W + 0.24, 0.12, 0.32), m["charcoal"])
++    b.box((PED_X, FLOOR_Y + 0.012, S - 0.15), (PED_W, 0.024, 0.26), m["aluminum"])
++    b.box((PED_X, FLOOR_Y + 0.028, 8.95), (2.20, 0.008, 1.20), m["charcoal"])   # Flush walk-off mat
++    # Swung-in aluminum pedestrian doors with pull handles/push bars & stowed glass sectional car door + tracks
++    for ds in (-1, 1):
++        lx = PED_X + ds * 1.15
++        b.box((lx, FLOOR_Y + 1.26, S - T - 0.56), (0.06, 2.48, 1.05), m["aluminum"])
++        b.box((lx - ds * 0.055, FLOOR_Y + 1.05, S - T - 0.88), (0.04, 0.56, 0.04), m["steel"])
++        b.box((lx + ds * 0.05, FLOOR_Y + 1.05, S - T - 0.56), (0.04, 0.05, 0.78), m["steel"])
+     b.box((CAR_X, 4.65, 7.50), (CAR_W - 0.10, 0.08, 3.20), m["aluminum"])
+-    # Highlighted steel portal frame around clear car entrance (-11.50)
+-    b.box((CAR_X, FLOOR_Y + CAR_H + 0.07, S + 0.02), (CAR_W + 0.24, 0.14, 0.18), m["accent"])
++    for tz in (6.40, 7.50, 8.60):
++        b.box((CAR_X, 4.60, tz), (CAR_W - 0.14, 0.04, 0.06), m["charcoal"])
++    for ds in (-1, 1):
++        tx = CAR_X + ds * (CAR_W / 2.0 - 0.08)
++        b.box((tx, 4.65, 7.72), (0.08, 0.08, 3.84), m["steel"])            # Overhead sectional tracks
++        b.box((tx, 4.10, 9.60), (0.08, 1.16, 0.08), m["steel"])            # Vertical track drop to lintel
++    # Full 3-sided cobalt steel portal surround around clear 4.20 x 3.40 m car bay + flush sill & wheel guides
++    for ds in (-1, 1):
++        b.box((CAR_X + ds * (CAR_W / 2.0 + 0.18), FLOOR_Y + 1.79, S - 0.11), (0.26, 3.58, 0.34), m["accent"])
++        # Grounded bay-jamb bumper bollards clear outside the 4.20 m portal (4.83 m clear between edges)
++        bx = CAR_X + ds * (CAR_W / 2.0 + 0.40)
++        b.seen.lathe((bx, -(S + 0.24)), [(0.0, 0.085), (0.72, 0.085)], 10, m["charcoal"])
++        b.seen.lathe((bx, -(S + 0.24)), [(0.72, 0.088), (0.90, 0.088), (0.94, 0.0)], 10, m["accent"])
++    b.box((CAR_X, FLOOR_Y + CAR_H + 0.11, S - 0.10), (CAR_W + 0.62, 0.22, 0.36), m["accent"])
++    b.box((CAR_X, FLOOR_Y + 0.012, S - T / 2.0 + 0.02), (CAR_W, 0.024, T + 0.06), m["steel"])  # Flush sill plate
++    b.box((CAR_X, 0.014, S + 0.11), (CAR_W, 0.028, 0.22), m["steel"])                          # Tapered entry apron
++    for ds in (-1, 1):
++        b.box((CAR_X + ds * 1.05, FLOOR_Y + 0.026, 7.60), (0.09, 0.004, 4.10), m["accent"])    # Wheel guide stripes
+ 
+     # --- 3. Side Walls (Glazed Front Halves, Solid Rear Office Halves) & Rear Service Wall ---
+     for sgn, xf in ((-1, W), (1, E)):
+@@ -109,8 +137,11 @@
+                gaps=[(4.20, 9.60, 0.30, 4.95)], thick=T, bottom=FLOOR_Y)
+         b.box((xf - sgn * (T / 2.0), 2.625, 4.20), (0.05, 4.65, 9.60), m["glass"])
+         b.hit((xf - sgn * (T / 2.0), 2.625, 4.20), (0.12, 4.65, 9.60))
++        b.box((xf - sgn * 0.10, 0.30, 4.20), (0.28, 0.08, 9.68), m["charcoal"])
++        b.box((xf - sgn * 0.10, 3.55, 4.20), (0.22, 0.08, 9.68), m["charcoal"])
++        b.box((xf - sgn * 0.10, 4.96, 4.20), (0.24, 0.10, 9.68), m["charcoal"])
+         for mz in (1.00, 4.20, 7.40):
+-            b.box((xf + sgn * 0.02, 2.625, mz), (0.12, 4.65, 0.09), m["charcoal"])
++            b.box((xf - sgn * 0.10, 2.625, mz), (0.24, 4.65, 0.09), m["charcoal"])
+     # North Rear Wall (-10.00): inset between side walls (W+T..E-T) for zero corner z-fighting!
+     b.wall("x", N + T / 2.0, W + T, E - T, PARAPET_Y, m["charcoal"],
+            gaps=[(-11.50, 3.80, FLOOR_Y, FLOOR_Y + 3.20), (11.50, 1.60, FLOOR_Y, FLOOR_Y + 2.30)],
+@@ -123,11 +154,19 @@
+     # Raised central silver-aluminum dealership portal arch over the pedestrian entrance (x = -4.2 .. +4.2)
+     b.box((0.0, (PARAPET_Y + PORTAL_Y) / 2.0, S - 0.16), (8.40, PORTAL_Y - PARAPET_Y, 0.42), m["cladding"], solid=True)
+     b.box((0.0, PORTAL_Y - 0.12, S + 0.06), (8.60, 0.22, 0.14), m["accent"])
++    b.box((0.0, PORTAL_Y - 0.04, S - 0.16), (8.52, 0.08, 0.46), m["charcoal"])  # Portal arch coping
+     b.box((0.0, 3.25, S + 0.36), (6.40, 0.22, 0.72), m["charcoal"])           # Sleek entry eyebrow canopy
++    for dlx in (-2.40, -1.20, 0.00, 1.20, 2.40):
++        b.seen.disc(bl((dlx, 3.135, S + 0.36)), 0.09, 0.03, m["lamp_show"], axis="z", sides=8)  # Walk downlights
+     # Prominent BLANK SIGN PANEL (`sign_panel`, 22.00 x 1.30 m) across the upper South showroom fascia!
+     b.box((0.0, 6.08, S + 0.06), (22.00, 1.30, 0.12), m["sign_panel"])
+     b.box((0.0, 5.26, S + 0.04), (WX + 0.08, 0.18, 0.08), m["accent"])
+     b.box((0.0, PARAPET_Y - 0.10, S + 0.04), (WX + 0.08, 0.18, 0.08), m["charcoal"])
++    # Crisp roof-edge parapet coping flush within the 34.08 x 20.00 m envelope
++    b.box((0.0, PARAPET_Y + 0.03, S - T / 2.0), (WX + 0.08, 0.08, T + 0.06), m["charcoal"])
++    b.box((0.0, PARAPET_Y + 0.03, N + T / 2.0), (WX + 0.08, 0.08, T + 0.06), m["charcoal"])
++    for sgn, xf in ((-1, W), (1, E)):
++        b.box((xf - sgn * (T / 2.0), PARAPET_Y + 0.03, 0.0), (T + 0.06, 0.08, WZ), m["charcoal"])
+     # Flat dark roof inside parapets & rooftop HVAC units
+     b.box((0.0, ROOF_Y - 0.10, 0.0), (WX - 2 * T, 0.24, WZ - 2 * T), m["roof"], solid=True)
+     for rx in (-8.0, 8.0):
+@@ -138,12 +177,26 @@
+     for dx in (-11.50, -6.20, -0.90, 4.40):
+         b.box((dx, FLOOR_Y + 0.38, -6.60), (1.90, 0.76, 0.90), m["desk"], solid=True)
+         b.box((dx, FLOOR_Y + 0.78, -6.60), (2.00, 0.06, 0.98), m["desk_top"])
+-        # Low office partition screen behind desk + customer chair
++        # Slim desk monitor facing salesperson/customer
++        b.box((dx - 0.35, FLOOR_Y + 0.89, -6.78), (0.06, 0.16, 0.06), m["steel"])
++        b.box((dx - 0.35, FLOOR_Y + 1.07, -6.78), (0.48, 0.30, 0.04), m["charcoal"])
++        # Low office partition screen behind desk + grounded customer chair with backrest
+         b.box((dx, FLOOR_Y + 0.65, -7.80), (2.40, 1.30, 0.10), m["plaster"], solid=True)
+         b.box((dx, FLOOR_Y + 0.44, -5.45), (0.60, 0.12, 0.56), m["chair"], solid=True)
++        b.box((dx, FLOOR_Y + 0.68, -5.20), (0.58, 0.42, 0.08), m["chair"])
++        for lx in (-0.24, 0.24):
++            for lz in (-0.22, 0.22):
++                b.box((dx + lx, FLOOR_Y + 0.21, -5.45 + lz), (0.04, 0.42, 0.04), m["steel"])
+     # Central Reception Podium tucked cleanly at x = +3.20, z = +4.20 (clear of both entrances!)
+     b.box((3.20, FLOOR_Y + 0.54, 4.20), (2.60, 1.08, 0.76), m["desk"], solid=True)
+     b.box((3.20, FLOOR_Y + 1.10, 4.20), (2.76, 0.08, 0.90), m["desk_top"])
++    # Hand-sized reception desk details at 1.18 m counter height: monitor, brochure rack, warm desk lamp
++    b.box((2.65, FLOOR_Y + 1.22, 4.02), (0.06, 0.16, 0.06), m["steel"])
++    b.box((2.65, FLOOR_Y + 1.40, 4.02), (0.52, 0.32, 0.04), m["charcoal"])
++    b.box((3.55, FLOOR_Y + 1.24, 4.42), (0.34, 0.20, 0.14), m["charcoal"])
++    b.box((3.55, FLOOR_Y + 1.29, 4.44), (0.28, 0.24, 0.06), m["sign_panel"])
++    b.box((4.18, FLOOR_Y + 1.30, 4.30), (0.05, 0.32, 0.05), m["aluminum"])
++    b.box((4.18, FLOOR_Y + 1.48, 4.30), (0.24, 0.10, 0.16), m["lamp_show"])
+     # Glazed Finance / Manager Office in NE corner (x = +8.5 .. +16.7, z = -9.7 .. -4.8) with open doorway!
+     b.wall("x", -4.80, 8.50, E - T, 3.40, m["plaster"],
+            gaps=[(10.20, 1.25, FLOOR_Y, FLOOR_Y + 2.25), (13.60, 3.60, 1.00, 2.65)], thick=0.16, bottom=FLOOR_Y)
