@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1120" height="620" fill="#f7f5f0"/>
+  <text x="24" y="30" font-size="16" font-weight="700" fill="#1d242b">STUDY · kit_family_restaurant (-62,79 · oxgate_mainnorth_b1 · Restaurant · blob 395bc7de)</text>
+  <text x="24" y="50" font-size="12" fill="#4f5a65">Front-half dining plan: door → host stand → first tables (left) + entry &amp; table section (right) · 2 live instances</text>
+
+  <!-- LEFT PANEL: DINING PLAN (x=-7..+7, z=-3..+11 m) -->
+  <rect x="20" y="66" width="660" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="34" y="88" font-size="13" font-weight="700" fill="#1d242b">PLAN · 14.00 × 20.00 m restaurant (front porch z=+8.2..+10.0, dining hall z=-6.6..+8.2)</text>
+
+  <!-- Scale: 30 px/m! Model x=0 at px=350 (x=-7..+7 -> 140..560). Model z=+10 (porch front) at py=520; z=-4 at py=100!
+       py(z) = 220 + z*30! Wait: z=-4 -> 100; z=0 -> 220; z=+4.5 -> 355; z=+6.35 -> 410.5; z=+8.2 -> 466; z=+10.0 -> 520! Perfect! -->
+
+  <!-- Exterior DragparkLot1 (+Z > 10 -> py > 520) -->
+  <rect x="70" y="520" width="560" height="68" fill="#e9ecef"/>
+  <text x="350" y="574" font-size="11" text-anchor="middle" fill="#4f5a65">Main Street North DragparkLot1 · Front porch edge at block z=+21.0 (Row1 bays at z=+23.7)</text>
+
+  <!-- Covered timber front porch (x=-7..+7 -> 140..560, z=+8.2..+10.0 -> 466..520) -->
+  <rect x="140" y="466" width="420" height="54" fill="#dee2e6" stroke="#454d55" stroke-width="1.5"/>
+  <!-- 4 timber posts on brick bases at x=±6.72 (148,552) and ±2.35 (280,420) -->
+  <rect x="144" y="509" width="9" height="9" fill="#543824"/>
+  <rect x="275" y="509" width="9" height="9" fill="#543824"/>
+  <rect x="416" y="509" width="9" height="9" fill="#543824"/>
+  <rect x="547" y="509" width="9" height="9" fill="#543824"/>
+  <text x="214" y="497" font-size="10" text-anchor="middle" fill="#495057">1.80 m porch</text>
+
+  <!-- Dining hall floor (x=-7..+7 -> 140..560, z=-4..+8.2 -> 100..466) -->
+  <rect x="140" y="100" width="420" height="366" fill="#f3e6d3" stroke="#454d55" stroke-width="2"/>
+  <!-- Central carpet runner (x=-1.3..+1.3 -> 311..389, z=-5.5..+7.5 -> 100..445) -->
+  <rect x="311" y="100" width="78" height="345" fill="#b08474" fill-opacity="0.45" stroke="#6b473a" stroke-width="1"/>
+  <text x="350" y="218" font-size="10.5" text-anchor="middle" fill="#523226">Carpet runner</text>
+  <text x="350" y="232" font-size="10" text-anchor="middle" fill="#523226">2.60 m wide</text>
+
+  <!-- Front brick wall at z=+8.2 (py=466) with 3.80 m windows (±4.00) & open 1.80 m door (x=-0.9..+0.9 -> 323..377) -->
+  <rect x="140" y="462" width="33" height="8" fill="#9a503a"/>
+  <line x1="173" y1="466" x2="287" y2="466" stroke="#2c7da0" stroke-width="4"/>
+  <rect x="287" y="462" width="36" height="8" fill="#9a503a"/>
+  <rect x="377" y="462" width="36" height="8" fill="#9a503a"/>
+  <line x1="413" y1="466" x2="527" y2="466" stroke="#2c7da0" stroke-width="4"/>
+  <rect x="527" y="462" width="33" height="8" fill="#9a503a"/>
+  <!-- Open swung-in doors at x=±0.85 (324.5, 375.5), z=7.05..7.89 (431..457) -->
+  <rect x="323" y="431" width="3" height="26" fill="#4c3525"/>
+  <rect x="374" y="431" width="3" height="26" fill="#4c3525"/>
+  <!-- Unframed brick jamb callouts -->
+  <circle cx="323" cy="466" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+  <circle cx="377" cy="466" r="5" fill="none" stroke="#c92a2a" stroke-width="1.8"/>
+
+  <!-- Timber Host Stand: cx=+2.10 (413), cz=+6.35 (410.5), size 1.10 x 0.62 m (33 x 19 px -> 396..430, 401..420) -->
+  <rect x="396" y="401" width="34" height="19" fill="#543824" stroke="#26180f" stroke-width="1.2"/>
+  <text x="413" y="395" font-size="10.5" font-weight="700" text-anchor="middle" fill="#543824">Host stand</text>
+
+  <!-- Dining tables at x=±4.75 (207.5, 492.5), z=+4.5, +1.5, -1.5 (py=355, 265, 175) -->
+  <!-- Table 1.35 x 0.95 m (40.5 x 28.5 px); chairs at z±0.76 (py±23), 0.90 x 0.44 m (27 x 13 px) -->
+  <!-- Front-West table (+4.5) -->
+  <rect x="194" y="325" width="27" height="13" fill="#345946" stroke="#c92a2a" stroke-width="1.2"/>
+  <rect x="194" y="372" width="27" height="13" fill="#345946" stroke="#c92a2a" stroke-width="1.2"/>
+  <rect x="187" y="341" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.5"/>
+  <!-- Front-East table (+4.5) -->
+  <rect x="479" y="325" width="27" height="13" fill="#345946" stroke="#c92a2a" stroke-width="1.2"/>
+  <rect x="479" y="372" width="27" height="13" fill="#345946" stroke="#c92a2a" stroke-width="1.2"/>
+  <rect x="472" y="341" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.5"/>
+  <text x="492" y="317" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d242b">First East table</text>
+  <!-- Second row (+1.5) -->
+  <rect x="194" y="235" width="27" height="13" fill="#345946" opacity="0.65"/>
+  <rect x="194" y="282" width="27" height="13" fill="#345946" opacity="0.65"/>
+  <rect x="187" y="251" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.2"/>
+  <rect x="479" y="235" width="27" height="13" fill="#345946" opacity="0.65"/>
+  <rect x="479" y="282" width="27" height="13" fill="#345946" opacity="0.65"/>
+  <rect x="472" y="251" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.2"/>
+  <!-- Third row (-1.5) -->
+  <rect x="187" y="161" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.2"/>
+  <rect x="472" y="161" width="41" height="28" fill="#eee8dc" stroke="#7d5336" stroke-width="1.2"/>
+
+  <!-- Guest path: entry -> host stand -> first East table (and straight central lane) -->
+  <path d="M 350 546 L 350 432 L 385 412 L 456 355" fill="none" stroke="#1864ab" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <polygon points="463,349 450,352 458,361" fill="#1864ab"/>
+  <path d="M 350 432 L 350 132" fill="none" stroke="#1864ab" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.6"/>
+
+  <!-- Measured dimensions -->
+  <line x1="430" y1="412" x2="472" y2="412" stroke="#c92a2a" stroke-width="1.4"/>
+  <text x="451" y="427" font-size="10" font-weight="700" text-anchor="middle" fill="#c92a2a">1.43 m</text>
+  <text x="350" y="541" font-size="11" font-weight="700" text-anchor="middle" fill="#1d242b">1.64 m leaf-to-leaf (1.80 m opening) · 4.46 m between porch posts</text>
+  <text x="208" y="410" font-size="10" text-anchor="middle" fill="#495057">8.15 m between</text>
+  <text x="208" y="423" font-size="10" text-anchor="middle" fill="#495057">E &amp; W table rows</text>
+
+  <!-- RIGHT PANEL: ENTRY & FLOATING CHAIR SECTION -->
+  <rect x="696" y="66" width="404" height="534" fill="#ffffff" stroke="#c8c2b8" stroke-width="1.5"/>
+  <text x="710" y="88" font-size="13" font-weight="700" fill="#1d242b">SECTION · Porch Step, Door &amp; Floating Chair (1:14)</text>
+
+  <!-- Scale: 72 px/m! Ground y=0 at sy=496.
+       Right half = porch & door (z=+7.5..+10.5); Left half = dining table & chair inset!
+       Actually let's draw continuous section from first table (sx=748) through host stand (sx=845) & door (sx=918) to porch edge (sx=1048)!
+       Wait: scale 66 px/m -> 1.80 m porch = 119 px (930..1049); interior 720..930 = 3.18 m showing table + floating chair! -->
+
+  <!-- Ground & concrete slab y=0.00..0.08 (5 px) -->
+  <rect x="710" y="496" width="378" height="28" fill="#d8dce0"/>
+  <line x1="710" y1="496" x2="1088" y2="496" stroke="#343a40" stroke-width="2"/>
+  <rect x="716" y="490" width="333" height="6" fill="#9ea6ae" stroke="#495057" stroke-width="1"/>
+  <rect x="716" y="487" width="214" height="3" fill="#a67d54"/>
+
+  <!-- Porch roof & beam y=3.65 (sy=255) -->
+  <rect x="920" y="242" width="136" height="14" fill="#f2eee4" stroke="#495057" stroke-width="1.2"/>
+  <polygon points="920,242 1068,242 1068,145 920,145" fill="#ebe4d4" stroke="#495057" stroke-width="1.2"/>
+  <rect x="1032" y="256" width="16" height="234" fill="#543824" opacity="0.5"/>
+  <text x="990" y="196" font-size="10.5" text-anchor="middle" fill="#495057">Front gable &amp; blank</text>
+  <text x="990" y="210" font-size="10.5" text-anchor="middle" fill="#495057">6.60 × 0.78 m sign</text>
+
+  <!-- Front brick wall at sx=926: door head y=2.43 (sy=336), transom y=2.53..2.93 (sy=329..303) -->
+  <rect x="920" y="256" width="14" height="47" fill="#9a503a"/>
+  <rect x="925" y="303" width="5" height="26" fill="#a5d8ff" stroke="#1c7ed6" stroke-width="1"/>
+  <rect x="920" y="329" width="14" height="7" fill="#9a503a"/>
+
+  <!-- 1.75 m guest (1.65 m eye) entering porch at sx=984 -->
+  <circle cx="984" cy="382" r="8.5" fill="#1864ab"/>
+  <line x1="984" y1="391" x2="984" y2="447" stroke="#1864ab" stroke-width="3.8"/>
+  <line x1="984" y1="408" x2="970" y2="432" stroke="#1864ab" stroke-width="2.8"/>
+  <line x1="984" y1="408" x2="998" y2="432" stroke="#1864ab" stroke-width="2.8"/>
+  <line x1="984" y1="447" x2="974" y2="490" stroke="#1864ab" stroke-width="3.2"/>
+  <line x1="984" y1="447" x2="994" y2="490" stroke="#1864ab" stroke-width="3.2"/>
+  <line x1="720" y1="380" x2="1062" y2="380" stroke="#1864ab" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="1062" y="374" font-size="10" text-anchor="end" fill="#1864ab">Eye 1.65 m (person 1.75 m)</text>
+
+  <!-- Host stand profile inside at sx=860 (h=1.16 m -> 77 px: sy=410..487) -->
+  <rect x="844" y="410" width="32" height="77" fill="#543824" stroke="#26180f" stroke-width="1"/>
+  <text x="860" y="403" font-size="9.5" text-anchor="middle" fill="#543824">Host</text>
+
+  <!-- First dining table & FLOATING CHAIRS (no legs!) at sx=735..815 -->
+  <!-- Table top y=0.74 (49 px above floor -> sy=438), pedestal grounded cleanly -->
+  <rect x="752" y="435" width="44" height="6" fill="#7d5336"/>
+  <rect x="770" y="441" width="8" height="46" fill="#543824"/>
+  <!-- Floating chairs: seat at y=+0.39..0.49 (26..32 px above floor -> sy=455..461), backrest sy=420..457 -> 39 cm AIR GAP! -->
+  <rect x="724" y="454" width="22" height="7" fill="#345946"/>
+  <rect x="724" y="422" width="6" height="36" fill="#345946"/>
+  <rect x="802" y="454" width="22" height="7" fill="#345946"/>
+  <rect x="818" y="422" width="6" height="36" fill="#345946"/>
+
+  <!-- Red defect callouts -->
+  <circle cx="812" cy="474" r="11" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <line x1="812" y1="463" x2="812" y2="335" stroke="#c92a2a" stroke-width="1.3"/>
+  <text x="720" y="316" font-size="10.5" font-weight="700" fill="#c92a2a">PROBLEM 1: 16 dining chairs</text>
+  <text x="720" y="330" font-size="10" fill="#c92a2a">float 39 cm above floor (0 legs)</text>
+
+  <circle cx="1049" cy="493" r="7" fill="none" stroke="#c92a2a" stroke-width="2"/>
+  <text x="1084" y="544" font-size="10.5" font-weight="700" text-anchor="end" fill="#c92a2a">Contact: 8 cm porch step at z=+10.00</text>
+  <text x="1084" y="560" font-size="10" text-anchor="end" fill="#c92a2a">Problem 2: bare brick front door jambs</text>
+  <text x="1084" y="576" font-size="10" text-anchor="end" fill="#4f5a65">Door head 2.35 m · Porch 1.80 m deep</text>
+</svg>
