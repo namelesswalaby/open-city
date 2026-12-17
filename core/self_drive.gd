@@ -47,7 +47,18 @@ func start(world: Node, vehicle: Node3D, mark) -> bool:
 	_sense_in = 0
 	city = world
 	car = vehicle
-	var road: Dictionary = city.on_road(car.global_position)
+	var origin := car.global_position
+	# Setting a pin in a through lane at a fork must not snap us onto the
+	# diverging ramp just because its centre is nearer than the median.
+	if way_name != "" and _limit(a, b) > 21:
+		var fwd := _dir(a, b)
+		var first: Vector3 = city.corner_pos(a)
+		var length: float = (city.corner_pos(b) - first).dot(fwd)
+		var along := (origin - first).dot(fwd)
+		var off := (origin - first).dot(fwd.cross(Vector3.UP)) - _lane(a, b)
+		if absf(off) < 2 and along >= 0 and along <= length and car.global_basis.z.dot(fwd) > 0.95:
+			origin = first + fwd * clampf(along, 0.1, length - 0.1)
+	var road: Dictionary = city.on_road(origin)
 	if road.is_empty() or road.off > 16.0:
 		ended = "Move onto a road first"
 		return false
@@ -65,7 +76,7 @@ func start(world: Node, vehicle: Node3D, mark) -> bool:
 	path.clear()
 	index = 0
 	if mark != null:
-		var points: PackedVector3Array = city.route(car.global_position, mark, false, path)
+		var points: PackedVector3Array = city.route(origin, mark, false, path)
 		if points.is_empty():
 			ended = "No road route to waypoint"
 			return false
@@ -128,20 +139,110 @@ func _new_edge() -> void:
 		if index + 1 < path.size():
 			onward = path[index + 1]
 		return
+	onward = _continuation(a, b)
+
+
+func _continuation(u: Vector2i, v: Vector2i):
+	var w = city.way_of(u, v)
+	var choice = null
 	var best := -INF
-	var incoming := _dir(a, b)
-	for n: Vector2i in city.roads.get(b, []):
-		if city.traffic_closed(b, n):
+	var incoming := _dir(u, v)
+	for n: Vector2i in city.roads.get(v, []):
+		if city.traffic_closed(v, n):
 			continue
-		var candidate = city.way_of(b, n)
-		var score := incoming.dot(_dir(b, n))
-		if n == a:
+		var candidate = city.way_of(v, n)
+		var score := incoming.dot(_dir(v, n))
+		if n == u:
 			score = -10.0
 		elif w != null and candidate != null and candidate.index == w.index:
 			score += 3.0
 		if score > best:
 			best = score
-			onward = n
+			choice = n
+	return choice
+
+
+func _limit(u: Vector2i, v: Vector2i) -> float:
+	var w = city.way_of(u, v)
+	return clampf(city.road_speed(u, v), 4.0, 31.0 if w != null and w.kind == "motorway" else 21.0)
+
+
+func _setback(u: Vector2i, v: Vector2i) -> float:
+	return maxf(11.6, city.ways.mouth(v, u) + 4.5) if city.ways != null and city.ways.half_width_at(v) > 0 else 11.6
+
+
+# 31 m/s at 3 m/s² needs 160 m plus sampling time and following gap.
+# Walk the selected route without advancing the driver's actual junction state.
+var _preview_limit := INF
+
+
+func _preview(nose: float, reach: float) -> float:
+	var u := a
+	var v := b
+	var distance := 0.0
+	var limit := INF
+	var pos := car.global_position
+	var space := car.get_world_3d().direct_space_state
+	for i in 16:
+		var fwd := _dir(u, v)
+		var side := fwd.cross(Vector3.UP)
+		var end: Vector3 = city.corner_pos(v) + side * _lane(u, v)
+		var length := maxf(0, (end - pos).dot(fwd))
+		var start := end - fwd * length
+		var along := 0.0
+		# Follow the road surface over crests and bends rather than projecting
+		# the current pitch and heading through several different road cells.
+		var span := minf(length, reach - distance)
+		while along < span:
+			var to := minf(along + 25.0, span)
+			var q := start + fwd * to
+			if not city.solid_at(q):
+				return minf(limit, sqrt(6.0 * maxf(0, distance + along - nose - 5.0)))
+			var p := start + fwd * along
+			p.y = city.road_height(u, v, p.x, p.z) + 0.85
+			q.y = city.road_height(u, v, q.x, q.z) + 0.85
+			var width: float = car.body_size.x * 0.44
+			for x: float in [-width, 0.0, width]:
+				var ray := PhysicsRayQueryParameters3D.create(p + side * x, q + side * x, 0xFFFFFFFF, [car.get_rid()])
+				var hit := space.intersect_ray(ray)
+				if hit.is_empty() or hit.normal.y > 0.7:
+					continue
+				var gap := distance + along + (p + side * x).distance_to(hit.position) - nose
+				if gap < _room:
+					_room = maxf(0, gap)
+					var other = hit.collider
+					_ahead = other if other is VehicleBody3D else null
+					_leader = maxf(0, other.linear_velocity.dot(fwd)) if other is RigidBody3D else 0.0
+			along = to
+		distance += length
+		var n = onward if i == 0 else null
+		if i > 0:
+			if target == null:
+				n = _continuation(u, v)
+			elif index + i + 1 < path.size():
+				n = path[index + i + 1]
+		if n == null:
+			var remaining := distance - ((end - finish).dot(fwd) if target != null else 5.0)
+			return minf(limit, sqrt(6.0 * maxf(0, remaining - 1.0)))
+		if i > 0 or not line_passed:
+			var line: String = city.line_at(u, v)
+			if i > 0 and (line == "stop" or (line != "" and city.light_for(u, v) in ["red", "amber"])):
+				limit = minf(limit, sqrt(6.0 * maxf(0, distance - _setback(u, v) - nose - 1.0)))
+			elif line == "give_way":
+				limit = minf(limit, sqrt(25.0 + 6.0 * maxf(0, distance - _setback(u, v) - 6.0)))
+		if distance >= reach:
+			break
+		var turn := fwd.dot(_dir(v, n))
+		var cap := minf(_limit(v, n), lerpf(4.5, _limit(u, v), smoothstep(0.45, 0.99, turn)))
+		if city.traffic_closed(v, n):
+			cap = 0.0
+		limit = minf(limit, sqrt(cap * cap + 6.0 * maxf(0, distance - 9.0)))
+		if turn < 0.7 or cap == 0.0:
+			break
+		pos = end
+		u = v
+		v = n
+	return limit
 
 
 ## Sample across the bonnet. The rays follow the body's pitch on slopes.
@@ -188,6 +289,9 @@ func _sense(speed: float, nose: float) -> void:
 			_ahead = v
 			var vel: Vector3 = v.net_vel if v.freeze and not v.multiplayer.is_server() else v.linear_velocity
 			_leader = maxf(0.0,vel.dot(forward))
+	_preview_limit = INF
+	if (_limit(a, b) > 21 or speed > 21) and _pass_lane == 0:
+		_preview_limit = _preview(nose, 25.0 + maxf(speed, 31.0) ** 2 / 6.0)
 	if _ahead != last:
 		_stationary = 0.0
 
@@ -308,7 +412,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	if absf(off) > 19.0 or car.global_basis.y.y < 0.4 or city.traffic_closed(a, b):
 		ended = "Self-drive lost the road"
 		return STOP
-	var cruise := clampf(city.road_speed(a, b), 4.0, 21.0)
+	var cruise := _limit(a, b)
 	var look := clampf(5.0 + speed * 0.62, 6.0, 19.0)
 	var aim := end + fwd.cross(Vector3.UP) * lane + fwd * (look - left)
 	var want := cruise
@@ -332,9 +436,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 				return STOP
 	var line: String = city.line_at(a, b)
 	if line != "" and not line_passed:
-		var setback := 11.6
-		if city.ways != null and city.ways.half_width_at(b) > 0:
-			setback = maxf(setback, city.ways.mouth(b, a) + 4.5)
+		var setback := _setback(a, b)
 		var to_line := left - setback - nose
 		var light: String = city.light_for(a, b)
 		if to_line < -1.0 or (light == "amber" and to_line < speed * speed / 8.0):
@@ -366,6 +468,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	if _sense_in <= 0:
 		_sense_in = 0.085
 		_sense(speed, nose)
+	want = minf(want, _preview_limit)
 	if _room < INF:
 		var gap := 2.5
 		if _pass_lane == 0.0 and _stationary_car():
@@ -381,7 +484,10 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		want = 0.0
 	if want < 0.3:
 		return STOP
-	return Vector3(clampf((want - speed) * 0.55, 0, 1), steer, clampf((speed - want - 0.25) * 0.75, 0, 1))
+	# Near motorway cruise the sedan needs more pedal to balance drag.
+	# Leave the braking controller and lower speed manoeuvres alone.
+	var gain := 2.0 if want > 21.0 and want == cruise else 0.55
+	return Vector3(clampf((want - speed) * gain, 0, 1), steer, clampf((speed - want - 0.25) * 0.75, 0, 1))
 
 
 ## One file per activation. Flush at each wall-clock second so the preceding

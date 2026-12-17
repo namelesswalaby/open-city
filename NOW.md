@@ -18,6 +18,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## For walaby to try
 
+- **588. Motorway cruise, 0.718.** N averaged 110.6 km/h in the clear on the Collar. Try East-West with traffic, set a pin, then take over. Town limits unchanged.
+
 - **587. Oxgate at 7/7, 0.717.** Cleared on the Mac. In god mode wipe three squads and drive away. Look for a ship delivering each new group, including the first. Try with a guest on the same build.
 
 - **0.716 shared Windows playtest, Windows 422.** Restart both games on the same main revision before joining. Try the Switchback opposite Gully’s, V as a passenger, a lift call from a different floor at the Branches and the Road Stop window booths. Check whether a guest can see the driver and hear the engine. For a crash, keep the log from each machine and note the weather and place. The two-machine replay is still open.
@@ -73,7 +75,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac · item 588 [opus high] · Self-drive at motorway speed. Use each motorway’s 31 m/s setting in free flow and preserve town speeds. Only self-drive and focused checks. Verify speed, safe following, braking behind a stopped car, a waypoint stop and manual takeover. See Windows 426. · since 2026-12-17 10:57
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.

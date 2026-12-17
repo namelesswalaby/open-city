@@ -71904,6 +71904,18 @@ The detached limb has a concrete visual explanation. `core/figure.gd` calls `hum
 
 **Still to verify on the Mac.** Measure the free-road speed and the stop behind another car. Retain lower speeds elsewhere, braking for bends and signals, the driver's takeover and a complete stop at a map pin. Keep the live PC session undisturbed.
 
+## Iteration 718 (2026-12-17 11:04): N follows the motorway speed setting (item 588)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** Self-drive now follows each motorway's own speed up to 31 m/s. At 31 it checks 185 m of the intended lane, across bends and changes of grade, for obstacles, signals, lower limits, turns, pins and road still loading. The short bonnet checks remain. At the higher speed, setting a pin at the Collar fork exposed a snap to the adjacent ramp. An aligned through driver now routes from the current stretch. No edits to the car, race or traffic systems.
+
+**Checked.** Separate host load 311 fixed, 77 roaming. Godot 4.7.2 headless, `tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0`. The old cap failed at 73.5 km/h. The physical sedan under N averaged 110.6 km/h over the last four seconds of 20, covering 516 m overall with 300 health. It stopped 7.3 m from the pin. Restart, pedal takeover, N off and exit passed. All three motorway targets checked at 31 m/s and all 12,528 other directed targets unchanged. Both directions across 281 Collar stretches passed.
+
+**Braking.** Add `--lead588` for a parked sedan with both passing lanes occupied. Measured lead seen 178.3 m, slowing 161.4 m, gap 10.5 m at 0.08 m/s, health 300/300. Required a full second below 0.1 m/s. With an open neighbouring lane the initial trial attempted a pass instead.
+
+**Next.** Try the East-West drive with live traffic. These runs used the Collar and controlled obstacles. No Windows, race or multiplayer run here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, self-drive, item 588. “also the cruise control isnt fast enough” and “Yes, use the 112 km/h motorway setting and keep town speeds”.

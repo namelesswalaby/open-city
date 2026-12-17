@@ -1,5 +1,6 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
+## Add --lead588 to check braking behind a blocked lane instead of the pin.
 ## Physical car, real entrance, N and map pin. Both directions on every
 ## segment are also checked without having to wait for two full laps.
 var failures := 0
@@ -64,6 +65,21 @@ func _run() -> void:
 		get_tree().quit(2)
 		return
 	var drive = me.self_drive
+	var wrong := 0
+	var motorways := {}
+	var other := 0
+	for u in city.roads:
+		for v in city.roads[u]:
+			var way = city.way_of(u, v)
+			var expected := clampf(city.road_speed(u, v), 4, 21)
+			if way != null and way.kind == "motorway":
+				motorways[way.name] = true
+				expected = 31
+			else:
+				other += 1
+			if not is_equal_approx(drive._limit(u, v), expected):
+				wrong += 1
+	_check(wrong == 0 and motorways.size() == 3 and other > 0, "motorways %s at 31, %d other directed edges unchanged, %d wrong" % [motorways.keys(), other, wrong])
 	var misses := 0
 	for direction in [1, -1]:
 		for j in keys.size() - 1:
@@ -74,12 +90,27 @@ func _run() -> void:
 				misses += 1
 	_check(misses == 0, "both directions across %d stretches, %d misses" % [keys.size() - 1, misses])
 	drive.start(city, car, null)
+	var samples := 0
+	var total := 0.0
+	var peak := 0.0
 	for step in 60 * 20:
 		await get_tree().physics_frame
 		if me.self_drive == null:
 			break
+		var speed: float = car.linear_velocity.length()
+		peak = maxf(peak, speed)
+		if step >= 60 * 16:
+			samples += 1
+			total += speed
+	var mean := total / maxi(1, samples)
+	_check(samples == 240 and mean >= 30.3 and peak < 33 and car.health >= 300, "Collar last four seconds %.2f m/s (%.1f km/h), peak %.2f, health %.0f" % [mean, mean * 3.6, peak, car.health])
 	var metres := spawn.distance_to(car.global_position)
 	_check(metres > 145 and drive.way_name == "ring" and me.self_drive != null, "cruise %.0f m" % metres)
+	if "--lead588" in OS.get_cmdline_user_args():
+		await _stopped_lead(main, car, drive, ring)
+		print("SELFDRIVE LEAD: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
 	var destination: Vector3 = city.corner_pos(keys[keys.find(drive.b) + 2])
 	main.map_view.set_waypoint(destination)
 	for step in 60 * 36:
@@ -106,3 +137,54 @@ func _run() -> void:
 	_check(me.self_drive == null, "leaving ends cruise")
 	print("SELFDRIVE: ", "PASS" if failures == 0 else "FAIL")
 	get_tree().quit(0 if failures == 0 else 2)
+
+
+# --lead588: a parked sedan beyond the old sensor range, around the bend.
+func _stopped_lead(main: Node, car: Node3D, drive, ring: Dictionary) -> void:
+	var city: Node = main.city
+	var keys: Array = ring["keys"]
+	var i := keys.find(drive.b)
+	var distance := 205.0
+	var pos := car.global_position
+	var fwd := Vector3.ZERO
+	while distance > 0:
+		var u: Vector2i = keys[i - 1]
+		var v: Vector2i = keys[i]
+		fwd = drive._dir(u, v)
+		var end: Vector3 = city.corner_pos(v) + fwd.cross(Vector3.UP) * drive._lane(u, v)
+		var left := (end - pos).dot(fwd)
+		if distance <= left:
+			pos = end - fwd * (left - distance)
+			pos.y = city.road_height(u, v, pos.x, pos.z) + 0.65
+			break
+		distance -= left
+		pos = end
+		i += 1
+	var xf := Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos)
+	var lead: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
+	lead.freeze = true
+	# Close both passing lanes. An isolated parked car can be overtaken.
+	for lane in [0, 2]:
+		var side := fwd.cross(Vector3.UP)
+		var offset: float = city.ways.lane_offset(ring, lane) - city.ways.lane_offset(ring, 1)
+		var parked: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf.translated(side * offset), "transient": true})
+		parked.freeze = true
+	var detected := 0.0
+	var braking := 0.0
+	var gap := INF
+	var speed: float = car.linear_velocity.length()
+	var initial := speed
+	var stopped := 0
+	for tick in 60 * 18:
+		await get_tree().physics_frame
+		gap = car.global_position.distance_to(lead.global_position) - car.body_size.z
+		speed = car.linear_velocity.length()
+		if drive._ahead == lead and detected == 0:
+			detected = gap
+		if detected > 0 and braking == 0 and speed < initial - 0.4:
+			braking = gap
+		stopped = stopped + 1 if speed < 0.1 else 0
+		if stopped >= 60 or gap < 0 or main.local_player().self_drive == null:
+			break
+	_check(detected > 160 and braking > 120 and gap > 2 and gap < 14 and stopped >= 60 and car.health == 300 and lead.health == 300 and main.local_player().self_drive == drive,
+		"lead seen %.1f m, slowing %.1f m, gap %.1f m at %.2f m/s, health %d/%d" % [detected, braking, gap, speed, car.health, lead.health])
