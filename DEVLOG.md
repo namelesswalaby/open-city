@@ -71423,6 +71423,16 @@ walaby, offered four audits and tidies: "get it all done, as you please". This i
 - A fresh clone on another machine: not tried here.
 - Whether Sherry's Antigravity checkouts hold their own untracked `.import` copies of these files; if one does, its next pull is refused until it removes them (the watcher's rule; Gemini's and Claude-AG's packs do not say so).
 
+## Main chat (2026-12-16 19:12) — A face for the Kestrel (572)
+
+*Written by ChatGPT in Codex.*
+
+**Changed.** The green Kestrel has its own four lamps, wing badge, twin champagne lines, turbine wheels, rear lettering and short boot lip. Its base figure reuses the saloon joints and damage settings. The example mod supplies the colours and points to the new figure. Build with `python3 art/build.py kestrel`. Importing the shell leaves the stock saloon export alone.
+
+**Checked on Studio.** Blender exported 3,756 triangles. Compared all 19 part names, parents, pivots and lean values with the saloon, and the same 2.040 × 4.379 × 1.543 m envelope. The two figures agree apart from name and model. The vehicle data agrees with the previous Kestrel apart from figure and two colours. Godot loaded 311 fixed things, 0 refused. Viewed front, back and side before and after. The modcar run passed 3 verdicts, 83.5 m/s top, 2.8 seconds to 20 m/s, 17.0 m to stop, 51.7 seconds for the lap.
+
+**Still open.** Guest appearance and crash separation in play were not checked here. The independent sweep and walaby judge the result. Keep 537 and 571 in place. North Arrivals, first join and the car handoff remain a plan.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, walaby in Studio chat on the north quarantine station, “everyone should spawn there when they first join” and “a complimentary kestrel”. The “nobody new” interpretation below does not preclude player arrivals. Station and first join remain in planning. The current downtown start stays until a separate build.

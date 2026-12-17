@@ -1,7 +1,7 @@
 {
   "name": "Kestrel",
-  "color": "#2f7a4a",
-  "roof_color": "#1d2a22",
+  "color": "#187358",
+  "roof_color": "#142927",
   "mass": 980,
   "center_of_mass": [0, 0.1, 0],
   "engine_force": 4100,
@@ -13,7 +13,7 @@
   "wheel_radius": 0.34,
   "wheel_base": 2.6,
   "track": 1.6,
-  "figure": "base:sedan",
+  "figure": "base:kestrel",
   "sounds": "base:car",
   "sound_pitch": 1.12,
   "horn_pitch": 1.2,

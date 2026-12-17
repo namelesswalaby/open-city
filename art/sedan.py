@@ -218,5 +218,7 @@ bumper_r = part("bumper_r", (0, TAIL + 0.07, 0.42), chassis)
 bumper_r.loft((TAIL - 0.02, 0.30, 0.58, HALF + 0.02), (TAIL + 0.12, 0.32, 0.56, TAIL_HALF - 0.01), paint, {"bottom": trim})
 bumper_r.box((0, TAIL + 0.118, 0.36), (1.28, 0.025, 0.08), trim)
 
-record = oc.export("sedan", parts, notes="Third pass: smooth low-poly saloon with tapered nose/tail, crowned bonnet and roof, recessed slatted grille, arch flares, aero mirrors, and 6-spoke wheels. Same 19 parts and joints.")
-oc.preview("sedan", (5.0, 0, record["size_m"][2]), shots=(("front", 35, 18), ("back", 215, 18), ("side", 90, 6)))
+# A trim variant can import this shell without rebuilding the stock file.
+if __name__ == "__main__":
+    record = oc.export("sedan", parts, notes="Third pass: smooth low-poly saloon with tapered nose/tail, crowned bonnet and roof, recessed slatted grille, arch flares, aero mirrors, and 6-spoke wheels. Same 19 parts and joints.")
+    oc.preview("sedan", (5.0, 0, record["size_m"][2]), shots=(("front", 35, 18), ("back", 215, 18), ("side", 90, 6)))

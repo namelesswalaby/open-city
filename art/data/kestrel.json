@@ -1,0 +1,355 @@
+{
+  "model": "kestrel",
+  "file": "mods/base/models/kestrel.glb",
+  "bytes": 226028,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.2,
+  "triangles": 3756,
+  "size_m": [
+    2.04,
+    4.379,
+    1.543
+  ],
+  "roles": [
+    "amber",
+    "champagne",
+    "dial",
+    "glass",
+    "headlight",
+    "hub",
+    "interior",
+    "paint",
+    "plate",
+    "roof",
+    "satin",
+    "seat",
+    "taillight",
+    "trim",
+    "tyre"
+  ],
+  "notes": "Kestrel twin lamps, champagne lines, turbine wheels and short lip. Saloon joints.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.25
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1436,
+      "roles": [
+        "paint",
+        "trim",
+        "interior",
+        "dial",
+        "plate",
+        "seat",
+        "roof",
+        "glass",
+        "hub",
+        "champagne",
+        "satin"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.92,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.22,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "trim"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.9,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.2,
+        0.95
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.9,
+        -0.88,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "champagne"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.9,
+        0.17,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "champagne"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.62,
+        -2.05,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 200,
+      "roles": [
+        "trim",
+        "headlight",
+        "amber",
+        "hub"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.62,
+        2.05,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "trim",
+        "taillight",
+        "headlight",
+        "amber"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.8,
+        -1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "tyre",
+        "hub",
+        "satin",
+        "trim",
+        "champagne"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.8,
+        1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "tyre",
+        "hub",
+        "satin",
+        "trim",
+        "champagne"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.9,
+        -0.88,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "champagne"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.9,
+        0.17,
+        0.62
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "paint",
+        "trim",
+        "glass",
+        "champagne"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.62,
+        -2.05,
+        0.7
+      ],
+      "lean_deg": 0.0,
+      "triangles": 200,
+      "roles": [
+        "trim",
+        "headlight",
+        "amber",
+        "hub"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.62,
+        2.05,
+        0.74
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "trim",
+        "taillight",
+        "headlight",
+        "amber"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.8,
+        -1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "tyre",
+        "hub",
+        "satin",
+        "trim",
+        "champagne"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.8,
+        1.3,
+        0.34
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "tyre",
+        "hub",
+        "satin",
+        "trim",
+        "champagne"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.12,
+        0.42
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "paint",
+        "trim",
+        "plate"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.12,
+        0.42
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "paint",
+        "trim"
+      ]
+    }
+  ]
+}
