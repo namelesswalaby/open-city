@@ -13,6 +13,7 @@
     { "name": "the Stewardship", "units": 5, "npc": "base:planetary_android",
       "clear_out": { "within": 150, "bolt_within": 60, "bolt_secs": 8 },
       "squad": { "after": 12, "least": 4, "most": 6, "from": 40, "to": 60, "every": 1.5, "outrun": 90, "apart": 6, "rise": 6, "spots_within": 60,
+        "stalled": 18, "progress": 3, "drop": { "approach": 2, "hover": 1, "exit": 2, "altitude": 65, "release": 4, "radius": 7 },
                  "cue": { "sound": "sounds/lockon.wav", "secs": 1.2, "colour": "#ff2a2a", "light": 3.0, "light_range": 3.0, "loudness": 18 } } }
   ],
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,

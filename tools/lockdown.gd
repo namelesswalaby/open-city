@@ -38,6 +38,9 @@ func run(m: Node) -> void:
 	me = main.local_player()
 	cops = Hooks.get_node("base_police")
 	amb = Hooks.get_node_or_null("base_ambient")
+	if "--dropcheck" in OS.get_cmdline_user_args():
+		await _oxgate()
+		return
 	if multiplayer.is_server():
 		await _host()
 	else:
@@ -140,7 +143,7 @@ func _host() -> void:
 		"L4 the squad: %d androids (%d to %d), put at %s m, seen %s, height %s m; wrong %d; view known %s" % [_members(), least, most, puts.map(func(x): return snappedf(x["d"], 0.1)), puts.map(func(x): return x["seen"]), puts.map(func(x): return snappedf(x["rise"], 0.1)), bad.size(), me.get("view_lens")])
 	_say(int(cops.stats["units_spawned"]) == sent0 and cops.units.filter(func(u): return u["target"] == 1).is_empty(), "L5 no road vehicle sent at rung seven (sent %d)" % [int(cops.stats["units_spawned"]) - sent0])
 	var t_cue := _now()
-	while _now() - t_cue < 40.0 and int(cops.stats.get("spotted", 0)) == 0:
+	while _now() - t_cue < 40.0 and cops.cues_seen == cues0:
 		await _wait(0.25)
 	await _wait(0.5)
 	_say(int(cops.stats.get("spotted", 0)) > 0 and cops.cues_seen > cues0, "L6 an android spotted the player and the cue was shown (spotted %d, cues %d)" % [int(cops.stats.get("spotted", 0)), cops.cues_seen - cues0])
@@ -240,12 +243,17 @@ func _clear_squad() -> void:
 
 func _guest() -> void:
 	var began := _now()
-	while _now() - began < 90.0 and cops.cues_seen == 0:
+	var delivered := false
+	while _now() - began < 90.0 and (cops.cues_seen == 0 or not delivered):
+		var ship: Dictionary = cops.ships.get(multiplayer.get_unique_id(), {})
+		if ship.get("phase") == "hover" and main.find_entity(cops.row_of(7).npc, ship.at, 12) != null:
+			delivered = true
 		await _wait(0.25)
 		if not multiplayer.has_multiplayer_peer() or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 			break
 	_say(cops.cues_seen > 0 and cops._own_level == 7, "G1 guest: the lock-on cue shown here (%d), its line at WANTED %d" % [cops.cues_seen, cops._own_level])
 	await _wait(3.0)
+	_say(delivered and cops.stats.get("approach", 0) > 0 and cops.stats.get("exit", 0) > 0, "G2 guest saw approach, release and exit")
 	print("LOCKDOWN guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
@@ -264,3 +272,107 @@ func _wait(seconds: float) -> void:
 
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+# --solo --map=base:region --at=-6724,7950 --seed=587 --lockdown --dropcheck
+# Restore the old double elevation with --lockdown-break=height.
+func _oxgate() -> void:
+	main.debug_menu.god[1] = true
+	await _wait(2.0)
+	var spec: Dictionary = cops.row_of(7).squad
+	var here: Vector3 = me.global_position
+	var site = cops._squad_spot(main, here, spec)
+	_say(here.y > 25 and here.distance_to(Vector3(-6724, 31.4, 7950)) < 10 and site != null, "Oxgate elevated ground %s, site %s" % [here, site])
+	if failed == 0:
+		cops.raise_rungs(1, 0, 7, "")
+		var peak := 0
+		var last_ship := 0
+		var taken := {}
+		var car: Node3D
+		for wave in range(1, 5):
+			var limit := _now() + 46
+			var fired := 0
+			var landed := 0
+			var airborne := false
+			while _now() < limit and cops.level_of(1) == 7:
+				await _wait(0.1)
+				var ship: Dictionary = cops.ships.get(1, {})
+				if not ship.is_empty() and "--frames587" in OS.get_cmdline_user_args() and not taken.has(ship.phase) and ship.elapsed >= (0.2 if ship.phase == "hover" else 0.9):
+					taken[ship.phase] = true
+					await _frame(ship)
+				peak = maxi(peak, _members())
+				fired = 0
+				landed = 0
+				for o in cops._squad.get(1, {}).get("members", []):
+					if not is_instance_valid(o) or o.dead:
+						continue
+					fired += o.shots
+					var h: float = o.global_position.y - main.city.height(o.global_position.x, o.global_position.z)
+					if h > 2 and ship.get("phase") == "hover" and o.global_position.distance_to(ship.root.global_position) < 11:
+						airborne = true
+					if absf(h - 0.95) < 0.6:
+						landed += 1
+				if fired > 0 and landed >= spec.least and ship.is_empty():
+					break
+			_say(airborne and landed >= spec.least and fired > 0 and cops.stats.get("approach", 0) > last_ship and cops.level_of(1) == 7 and main.debug_menu.god[1] and peak <= spec.most and cops.stats.units_spawned == 0,
+				"wave %d airborne %s landed %d shots %d peak %d ships %s at %s level %d" % [wave, airborne, landed, fired, peak, cops.stats.get("approach"), me.global_position, cops.level_of(1)])
+			last_ship = int(cops.stats.get("approach", 0))
+			if failed:
+				break
+			if wave == 4:
+				# Leave a living officer unable to fight past the grace period.
+				var squad: Dictionary = cops._squad[1]
+				var stuck: Node = squad.members[0]
+				stuck.knocked = 60.0
+				squad.progress[stuck.get_instance_id()].time -= spec.stalled
+				var count: int = cops.stats.squad_put
+				await _wait(7)
+				_say((not is_instance_valid(stuck) or stuck.hold_fire) and cops.stats.squad_put > count and _members() <= spec.most, "stalled survivor replaced by ship")
+				last_ship = int(cops.stats.get("approach", 0))
+				car = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3.RIGHT * 2), "transient": true})
+				await _wait(0.6)
+				me.pending_vehicle = car
+				car.request_enter()
+				await _wait(0.6)
+				var away: Vector3 = me.global_position + Vector3(0, 0, 220)
+				car.global_position = main.ground(Vector3(away.x, 1, away.z))
+				var until := _now() + 16
+				while _now() < until:
+					await _wait(0.25)
+					if cops.stats.get("approach", 0) > last_ship and _members() >= spec.least and _dists().all(func(d): return d < spec.outrun):
+						break
+				_say(car.driver_id == 1 and cops.stats.get("approach", 0) > last_ship and me.global_position.distance_to(away) < 20 and _members() >= spec.least and _dists().all(func(d): return d < spec.outrun), "sedan getaway, new flights %s, distances %s" % [int(cops.stats.get("approach", 0)) - last_ship, _dists()])
+				break
+			for o in cops._squad[1].members.duplicate():
+				if is_instance_valid(o) and not o.dead:
+					o.hurt(100000, 1, {})
+			_say(_members() == 0, "wipe %d leaves %d" % [wave, _members()])
+			if wave == 1:
+				# No legal ground for a dispatch interval. It must keep trying.
+				var rise: float = spec.rise
+				spec.rise = -1.0
+				await _wait(spec.every + 1)
+				_say(_members() == 0 and not cops.ships.has(1), "no release without a site")
+				spec.rise = rise
+			if wave == 2:
+				for i in 20:
+					_move(me, me.global_position + Vector3.RIGHT * 0.6)
+					await _wait(0.1)
+		cops.heat.erase(1)
+		await _wait(2)
+		_say(not cops._squad.has(1) and cops.ships.is_empty() and cops.clear_zones.is_empty(), "wanted loss clears flights, squad and zone")
+	print("DROPCHECK: ", "PASS" if failed == 0 else "FAIL")
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _frame(ship: Dictionary) -> void:
+	var old := get_viewport().get_camera_3d()
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.global_position = ship.at + Vector3(24, 6, 21)
+	camera.look_at(ship.at + Vector3.UP * 10)
+	camera.make_current()
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://%s.png" % ship.phase)
+	old.make_current()
+	camera.queue_free()

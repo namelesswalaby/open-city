@@ -71883,6 +71883,18 @@ The detached limb has a concrete visual explanation. `core/figure.gd` calls `hum
 
 **Still to verify on the Mac.** Send the first and subsequent squads by dropship. Check repeated losses in god mode at seven, pursuit off the pavement near (-6724, 7950), getting away in a car, the guest's view, the number active at once and cleanup. The existing lockdown check covers outrunning the squad but does not wipe it out repeatedly here. No gameplay files changed or game launched on the PC.
 
+## Iteration 717 (2026-12-17 10:45): The Stewardship returns by dropship at seven (item 587)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** On the open ground around Oxgate the old calculation added the land height twice. Sample once and check the surface, slope, water, spacing, sight and overhead clearance again at release. The host sends the first and replacement androids from a descending Stewardship hull, sharing each flight by quarry. Active slots refill after kills, a getaway or a survivor unable to close or fight. Keep the clear-out and the existing squad limit. Six keeps its trucks.
+
+**Checked.** Godot 4.7.2, separate headless load (311 fixed, 77 roaming), lockdown and rungseven host and guest. The guest found an android under its own hovering ship and saw arrival and departure. Run the new sweep case with `--solo --map=base:region --at=-6724,7950 --seed=587 --lockdown --dropcheck`. At 31.43 m, `--lockdown-break=height` restored the failure. Normal play in god mode passed three wipes, four armed deployments, blocked placement and retry, a stalled survivor, a getaway and wanted loss.
+
+**Seen on Metal.** With a test camera over the real region, checked approach, release and exit. Four waves landed five each, fired 67, 67, 126 and 38 shots before sampling, peak five active. Five pursuers were 29–39 m away after the getaway. The test moves the player in steps and relocates an occupied sedan 220 m. Two ObjectDB instances warned at rendered shutdown. No Windows run here.
+
+**Next.** Try seven in Oxgate on matching builds with an uninterrupted drive. Independent sweep pending.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, level seven in the live playtest, item 587. “one wave is not sufficient.” “Bring every squad by dropship, including the first”.

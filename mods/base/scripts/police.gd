@@ -1290,6 +1290,9 @@ func _share_levels() -> void:
 ## Runs on every player's machine: this player's own wanted level, an officer's hold on
 ## them, and being caught.
 func _on_shared(key: String, value) -> void:
+	if key == "dropships":
+		_sync_ships(value)
+		return
 	if key == "lockon":
 		_cue(value)
 		return
@@ -1426,6 +1429,7 @@ func _text(main: Node, at: Vector2, size: int, colour: Color) -> Label:
 
 
 func _process(delta: float) -> void:
+	_fly_ships(delta)
 	_parts_tick -= delta
 	if _parts_tick <= 0.0:
 		_parts_tick = 0.5
@@ -1560,7 +1564,7 @@ func _now() -> float:
 #     "squad": {"after": 12, "least": 4, "most": 6, "from": 40, "to": 60, "every": 1.5, "outrun": 90,
 #               "apart": 6, "rise": 6, "spots_within": 60, "cue": {"sound": "sounds/lockon.wav", "secs": 1.2, "colour": "#ff2a2a", ...}}
 #         `after` seconds into the rung (the clear-out's time), the row's "npc" are put down on foot,
-#         one each `every` seconds, the row's "units" of them (times the police rule) but at least
+#         by dropship, retrying every configured interval, the row's "units" of them (times the police rule) but at least
 #         `least` and at most `most`, `from` to `to` metres off on a pavement no player's camera sees
 #         (or sees only through a wall), `apart` metres from a squad-mate and, off the pavements, within `rise` metres of their height (no roofs): never a vehicle. One farther than `outrun` whom no player
 #         sees is put down again, near. One that first has a clear line to its quarry within
@@ -1630,18 +1634,33 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 					v.queue_free()
 					stats["cleared_cars"] = int(stats.get("cleared_cars", 0)) + 1
 	var spec: Dictionary = row["squad"]
-	sq["members"] = (sq["members"] as Array).filter(func(o): return is_instance_valid(o) and not o.dead)
 	if _now() - float(sq["since"]) < float(spec.get("after", 12.0)):
 		return
-	# Outrun: one far off whom nobody sees is put down again, near.
-	for o: Node3D in (sq["members"] as Array).duplicate():
-		if o.global_position.distance_to(here) > float(spec.get("outrun", 90.0)) and not watched(main, o):
-			var again = _squad_spot(main, here, spec)
-			if again != null:
-				sq["members"].erase(o)
+	# Keep a slot while closing or firing. A stranded survivor cannot hold it forever.
+	var active := {}
+	for o in sq["members"].duplicate():
+		if not is_instance_valid(o) or o.dead:
+			sq["members"].erase(o)
+			continue
+		var id: int = o.get_instance_id()
+		var d: float = o.global_position.distance_to(here)
+		var last: Dictionary = sq.get("progress", {}).get(id, {})
+		if last.is_empty() or (_able(o) and not o.downed and (o.shots > last.shots or d < last.d - spec.progress)):
+			last = {"time": _now(), "shots": o.shots, "d": d}
+		if d > spec.outrun or _now() - last.time >= spec.stalled:
+			sq["members"].erase(o)
+			o.hold_fire = true
+			if watched(main, o):
+				strays.append([o, _now() + 30.0])
+			else:
 				o.queue_free()
-				_squad_put(main, peer, row, again, here)
-				stats["squad_again"] = int(stats.get("squad_again", 0)) + 1
+			stats["squad_again"] = int(stats.get("squad_again", 0)) + 1
+		else:
+			active[id] = last
+	sq["progress"] = active
+	for id in sq.spotted.keys():
+		if not active.has(id):
+			sq.spotted.erase(id)
 	for o: Node3D in sq["members"]:
 		o.hold_fire = false
 		o.go_after(peer, 5.0)
@@ -1654,19 +1673,120 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 				Net.share("lockon", {"n": _cue_n, "at": o.global_position, "path": str(o.get_path()), "peer": peer})
 	var want := clampi(int(ceil(float(row.get("units", 4)) * strength)), int(spec.get("least", 4)), int(spec.get("most", 6)))
 	stats["squad_want"] = want
-	if (sq["members"] as Array).size() >= want or _now() - float(sq["last"]) < float(spec.get("every", 1.5)):
+	var drop: Dictionary = spec.drop
+	if not sq.has("flight"):
+		if sq.members.size() >= want or _now() - sq.last < spec.every:
+			return
+		sq.last = _now()
+		var site = _squad_spot(main, here, spec)
+		if site != null:
+			_phase(sq, "approach", site, here)
 		return
-	var spot = _squad_spot(main, here, spec)
-	if spot != null:
-		_squad_put(main, peer, row, spot, here)
-		sq["last"] = _now()
+	var flight: Dictionary = sq.flight
+	if _now() - flight.start < drop[flight.phase]:
+		return
+	match flight.phase:
+		"approach":
+			# Check again at release. A moving quarry may have left the landing ring.
+			var at: Vector3 = flight.at
+			var shift := here - (flight.target as Vector3)
+			if shift.length() > spec.outrun:
+				_phase(sq, "exit", at, here)
+				return
+			if shift.length() > 0.1:
+				at = main.ground(Vector3(at.x + shift.x, 0, at.z + shift.z)) + Vector3.UP * 0.95
+			_phase(sq, "hover", at, here)
+			for i in range(7):
+				if sq.members.size() >= want:
+					break
+				var q := at
+				if i > 0:
+					q += Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6) * float(drop.radius)
+				var ground = _landing(main, here, spec, q)
+				if ground != null:
+					_squad_put(main, peer, row, ground, here)
+		"hover":
+			_phase(sq, "exit", flight.at, here)
+		"exit":
+			sq.erase("flight")
+			_publish_ships()
+
+
+func _phase(sq: Dictionary, phase: String, at: Vector3, here: Vector3) -> void:
+	sq.flight = {"phase": phase, "at": at, "target": here, "start": _now()}
+	_publish_ships()
+
+
+func _publish_ships() -> void:
+	var flights := {}
+	for peer in _squad:
+		if _squad[peer].has("flight"):
+			flights[peer] = _squad[peer].flight
+	Net.share("dropships", flights)
+
+
+# The same Stewardship hull and lamp as the perimeter. Only the host releases NPCs.
+var ships := {}
+
+
+func _sync_ships(flights: Dictionary) -> void:
+	for peer in ships.keys():
+		if not flights.has(peer):
+			if is_instance_valid(ships[peer].root):
+				ships[peer].root.queue_free()
+			ships.erase(peer)
+	var per := Hooks.get_node("base_perimeter")
+	for peer in flights:
+		var f: Dictionary = flights[peer]
+		if ships.has(peer) and ships[peer].start == f.start and ships[peer].phase == f.phase:
+			continue
+		var root: Node3D = ships.get(peer, {}).get("root")
+		if not is_instance_valid(root):
+			root = Node3D.new()
+			get_tree().current_scene.world.add_child(root)
+			var hull := StandardMaterial3D.new()
+			hull.albedo_color = Color(per.beam.get("ship_color", "#2a2f3a"))
+			hull.metallic = 0.7
+			var wide := float(per.beam.get("ship_wide", 26))
+			var thick := float(per.beam.get("ship_thick", 4))
+			per._disc(root, "Ship", wide * 0.3, wide * 0.5, thick, thick * 0.5, hull)
+			var light := StandardMaterial3D.new()
+			light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			light.albedo_color = Color(per.beam.get("lamp_color", "#9fe8ff"))
+			per._disc(root, "Lamp", wide * 0.34, wide * 0.34, 0.3, 0, light)
+		ships[peer] = f.duplicate()
+		ships[peer].root = root
+		ships[peer].elapsed = 0.0
+		stats[f.phase] = int(stats.get(f.phase, 0)) + 1
+	_fly_ships(0.0)
+
+
+func _fly_ships(delta: float) -> void:
+	if ships.is_empty():
+		return
+	var drop: Dictionary = row_of(7).squad.drop
+	for peer in ships:
+		var f: Dictionary = ships[peer]
+		if not is_instance_valid(f.root):
+			continue
+		f.elapsed += delta
+		var t := clampf(f.elapsed / drop[f.phase], 0, 1)
+		var climb := 1.0 - t if f.phase == "approach" else (t if f.phase == "exit" else 0.0)
+		var site: Vector3 = f.at
+		if f.phase == "approach":
+			var player: Node3D = get_tree().current_scene.players.get_node_or_null(str(peer))
+			if player != null:
+				var shift := player.global_position - (f.target as Vector3)
+				if shift.length() <= row_of(7).squad.outrun:
+					site += shift
+		f.root.global_position = site + Vector3.UP * (drop.release + 1.1 + drop.altitude * climb * climb)
 
 
 func _squad_put(main: Node, peer: int, row: Dictionary, at: Vector3, here: Vector3) -> void:
 	var toward := here - at
 	toward.y = 0.0
 	var facing := Basis.looking_at(-toward.normalized(), Vector3.UP) if toward.length() > 0.1 else Basis()
-	var o: Node = main.spawn_entity({"id": str(row.get("npc", "base:android_officer")), "xform": Transform3D(facing, at),
+	var o: Node = main.spawn_entity({"id": str(row.get("npc", "base:android_officer")), "xform": Transform3D(facing, at + Vector3.UP * float(row.squad.drop.release)),
 		"transient": true, "fighter": true, "armed": true, "pick": randi() % 100000})
 	if o == null:
 		return
@@ -1704,24 +1824,33 @@ func _squad_spot(main: Node, here: Vector3, spec: Dictionary):
 		var ang := randf() * TAU
 		var r := randf_range(lo, hi)
 		ring.append(here + Vector3(cos(ang) * r, 0.0, sin(ang) * r))
-	var paved := mini(near.size(), 40)
-	near = near.slice(0, 40) + ring
-	var mates: Array = []
-	for sq in _squad.values():
-		for o in sq["members"]:
-			if is_instance_valid(o):
-				mates.append((o as Node3D).global_position)
-	var apart := float(spec.get("apart", 6.0))
-	for k in near.size():
-		var q: Vector3 = near[k]
-		if mates.any(func(m): return Vector2(m.x - q.x, m.z - q.z).length() < apart):
-			continue              # (not stacked on a squad-mate)
-		var at: Vector3 = (city.ground(Vector3(q.x, 0.0, q.z)) if k < paved else main.ground(Vector3(q.x, here.y + 2.0, q.z))) + Vector3.UP * 0.95      # (a pavement's own height, as ambient.gd puts walkers)
-		if k >= paved and absf(at.y - 0.95 - here.y) > float(spec.get("rise", 6.0)):
-			continue              # (open ground: not on a roof, nor down a cutting; a pavement is walkable as it is)
-		if _squad_break("seen") or not _spot_seen(main, at):
+	for q in near.slice(0, 40) + ring:
+		var at = _landing(main, here, spec, q)
+		if at != null:
 			return at
 	return null
+
+
+func _landing(main: Node, here: Vector3, spec: Dictionary, q: Vector3):
+	var d := Vector2(q.x - here.x, q.z - here.z).length()
+	if d < spec.from or d > spec.to:
+		return null
+	for sq in _squad.values():
+		for o in sq.members:
+			if is_instance_valid(o) and Vector2(o.global_position.x - q.x, o.global_position.z - q.z).length() < spec.apart:
+				return null
+	# ground adds terrain height to the supplied offset, including in the uplands.
+	var floor_at: Vector3 = main.ground(Vector3(q.x, here.y + 2 if _squad_break("height") else 0, q.z))
+	if absf(floor_at.y - here.y) > spec.rise or main.city.water_depth_at(floor_at) > 0:
+		return null
+	var at := floor_at + Vector3.UP * 0.95
+	if not _squad_break("seen") and _spot_seen(main, at):
+		return null
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * spec.drop.altitude, floor_at - Vector3.UP))
+	if hit.is_empty() or hit.normal.y < 0.8 or absf(hit.position.y - floor_at.y) > 0.5:
+		return null
+	return hit.position + Vector3.UP * 0.95
 
 
 ## Whether any player sees `at`: in their camera's view with nothing in the way, or within stray_unseen.
@@ -1757,6 +1886,8 @@ func _line(o: Node3D, p: Node3D) -> bool:
 func _squad_off(peer) -> void:
 	var sq: Dictionary = _squad.get(peer, {})
 	_squad.erase(peer)
+	if sq.has("flight"):
+		_publish_ships()
 	for o in sq.get("members", []):
 		if is_instance_valid(o) and not o.dead:
 			o.hold_fire = true
