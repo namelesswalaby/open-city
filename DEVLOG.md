@@ -71704,6 +71704,12 @@ The trip test walked to the car and drove 11.2 km to the Plat with 300/300 healt
 
 Walaby asked for a little more arcade drift and authorized Codex to build and test the two races here tonight. Keep the existing street and oval geometry. Check a fresh drive, both courses, and the starter cars on and off the handbrake. Only the claims change in this entry. The Mac's claim on 571 is unchanged.
 
+## Main chat (2026-12-16 23:09) — Gemini’s Elm Street pack
+
+*Written by ChatGPT in Codex.*
+
+Walaby asked for specific overnight work continuing the Gully’s and people art pass. [Gemini’s brief](staging/gemini/ELM_STREET.md) starts at the existing dealer opposite Gully’s. One staged trial, thirteen measured surveys, no rollout before a matched Godot comparison and walaby’s review. Checked all 14 unique sources, scene nodes, map cells and links. The five carnival models are recorded. No live game changes or worker started by this handoff.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-16, self-drive. “real quick can you program a full self drive mode with the N key” and “Cruise the roads automatically until I take over”. For the overnight test, “I’ll drive onto the Collar and press N myself”.

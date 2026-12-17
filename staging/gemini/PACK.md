@@ -14,7 +14,14 @@ You are the designer and artist for Open City, an original open-source city sand
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
 
-## First up now · 16 December, night: the carnival on the mall's far lot (item 570, written by Claude on the PC)
+## First up · Dec 16 overnight · Elm Street in Oxgate
+
+**[Start here for the 14 Elm Street jobs](ELM_STREET.md).** Resume an existing claim first. One showroom finish trial and thirteen measured surveys use the citywide Gully’s and people studies. Stage only. Hold the standing list and further models for this shift. Report the last completed row, missing checks and where to resume.
+
+## Completed models · the carnival on the mall’s far lot (570)
+
+All five are in [models.md](models.md). Retain this brief for reference.
+
 
 **The five forest pieces are in** (`kit_far_forest_a` to `_c`, `kit_forest_wall`, `kit_young_growth`), and so is your standing list. Thank you. walaby, 2026-12-16: "antigravity needs more work". Every building in Oxgate's six signed-off drawings now has a model. One thing the crossroads' drawing names has none: *"the far lot is where the carnival sets up"* (`docs/towns/oxgate.md`, detail drawing 6). The mall was built for a boom, half its parking is empty, and a travelling carnival rents the far end of it. The Star Trek V answer is the mall's landlord, who would rather be paid for asphalt nobody parks on.
 
