@@ -213,6 +213,32 @@ func proportions(a: String, front: Vector3, side: Vector3) -> void:
 	for actor in group:
 		actor.queue_free()
 
+# Look for a complete band of triangles spanning the neck and head.
+# A distance mesh with two separate caps can look fine until the chin lifts.
+func check_neck(rig, mesh: ArrayMesh) -> void:
+	var neck: int = rig.find_bone("neck")
+	var head: int = rig.find_bone("head")
+	var data := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = data[Mesh.ARRAY_BONES]
+	var edges := {}
+	for i in range(0, vertices.size(), 3):
+		if bones[i*4] != neck and bones[i*4] != head:
+			continue
+		var high := []
+		var low := []
+		for j in range(i, i+3):
+			if bones[j*4] == head:
+				high.append(vertices[j])
+			elif bones[j*4] == neck:
+				low.append(vertices[j])
+		if high.size() == 2 and low.size() == 1:
+			for p in high:
+				edges[p] = edges.get(p, 0) + 1
+				check(p.y > 0.045 and low[0].y < 0.03, "join reaches skull and collar")
+	check(edges.size() >= 6 and edges.values().all(func(n): return n == 2),
+		"continuous neck ring for style " + str(rig.style))
+
 func crowd(me: Node) -> void:
 	var origin: Vector3 = main.ground(Vector3(-213, 0, -550))
 	me.global_position = origin + Vector3.RIGHT * 12
@@ -238,6 +264,8 @@ func crowd(me: Node) -> void:
 		if ready_body(p):
 			check(p.figure.human.style == id, "stable look " + str(id))
 			var design: Dictionary = p.figure.human.design
+			check_neck(p.figure.human, design.near)
+			check_neck(p.figure.human, design.far)
 			check(design.far.surface_get_array_len(0) < design.near.surface_get_array_len(0), "fewer distant vertices")
 		if people.size() == 23:
 			break

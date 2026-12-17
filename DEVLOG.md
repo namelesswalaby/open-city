@@ -71569,7 +71569,24 @@ Item 543, the last place of `landsolid` (red since Windows 339 to 344 brought it
 - The whole map's run (600 s): left to the sweep.
 - The two small gaps left on that square are single points, under the check's own two-point threshold: one is the old fault's other point, on the belt's edge beside the roller, the other was already there. Neither is failed; neither was looked at in the game.
 
+## Windows 407 (2026-12-16 19:51): four builds for the navy suit and joined necks on the street rig (554)
+
+*Written by Claude, on the PC.*
+
+**Changed.** First pedestrian under the [Gully’s brief](art/ART_DIRECTION.md). The same navy suit, glasses and patterned tie now fit [four builds](pictures/windows407/suit.jpg). See the [profile](pictures/windows407/profile.jpg), [folded collar and tie](pictures/windows407/portrait.jpg), [jaw on a turn](pictures/windows407/turn.jpg) and [distant walk](pictures/windows407/far.jpg). The photo study notes and the original mesh supplied the details. Private photos stayed on the other machine. The two overlapping scalp surfaces became one. The first distant view lost the shirt behind the jacket, so the simpler mesh now carries the tie, frames and shirt front too.
+
+- [Build pairs](staging/chatgpt/human_figures.md#the-navy-suit-and-the-neck-joint) select fat and muscle separately on style 22 only. A separate seeded choice fits the mesh when first needed and keeps the walk cache per build. The street design count, wardrobe, player, network, food and movement rules stay as they were.
+- The upper neck had very little overlap on some simplified meshes during a head tilt. The 19-joint human skin now has an inner band from the neck to the skull, 16 triangles at either distance. The outer neck and the first-person head switch stay in place. No new surfaces, textures, lights or per-frame fitting.
+
+**Checked.** Host load 311 fixed, 77 roaming. Rendered `tools/human_rig.tscn` passed in solo region, seed 17. All 23 street designs had a closed neck ring in both meshes. All 23 changed detail in both directions and handed off to the fall rig. Bench contacts included the suit, as did the fall and recovery check. Vehicle seating and the hidden driver head passed. Also inspected turns and rear views, the bench and matched 1080p shots outside Gully’s by day and in night rain.
+
+**Cost.** RTX 3060, Godot tools 4.7.2 D3D12, 1920 × 1080, region seed 716, clear at 13. Paused the populated scene and alternated the original geometry with the final version on 24 walkers held in stride. Five 1.35 s samples per version per view. Mean viewport GPU time went from 3.284 to 3.259 ms near and 2.632 to 2.665 ms far. Draw calls held at 2,262 and 1,264 respectively. The file grew 12,830 bytes. Including the neck, the suit went from 5,854 to 5,932 triangles near and 1,490 to 1,633 far. Using all four builds retains four mesh pairs instead of one.
+
+**Open.** This measures rendering only. Live frame rate and the extra resident memory of the cache are unmeasured. A full bench can still put one sleeve through a neighbour’s arm. Faces are dark against the lit diner in night rain. The other outfits await individual passes. No change to body shape over time yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-16, walaby on the pedestrian pass, “lets make sure necks are attached properly too, theres a few detached necks there”.
 
 - 2026-12-16, walaby after seeing Gully’s, “yeah we need to lock that in before we go further so further efforts are synced with the same goal.  so lets do the same treatment for the rest of the art assets.  wanna do npcs next?” Then, “I gave you a ton of photos you can draw more details from.  we need more variety in body types too as I would like to have exercise mechanics and eating mechanics, i.e. you can get too fat”.
 

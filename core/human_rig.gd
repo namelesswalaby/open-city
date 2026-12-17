@@ -50,7 +50,13 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
 	var path: String = f.mod_dir.path_join(config.folder)
 	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
-	design = Geometry.load_design(path, style, f.look, false, fit)
+	var builds: Array = config.get("builds", {}).get("%02d" % style, [])
+	var build := Geometry.AUTHORED
+	if street and not builds.is_empty():
+		var pair = builds[f.number_for(f.pick, "street build") % builds.size()]
+		if pair is Array and pair.size() == 2:
+			build = Vector2(clampf(float(pair[0]), 0, 1), clampf(float(pair[1]), 0, 1))
+	design = Geometry.load_design(path, style, f.look, false, fit, build)
 	if design.is_empty():
 		surface.free()
 		return false
@@ -425,7 +431,7 @@ func spine(root: Vector3, hip: Basis, waist: Basis, chest: Basis, head: Basis, b
 	put("waist", belt, waist)
 	put("chest", ribs, chest)
 	put("neck", neck, n)
-	put("head", neck + n * Vector3(0, 0.0667, 0.024), head)
+	put("head", neck + n * Geometry.HEAD_OFFSET, head)
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var at := ribs + chest * Vector3(s * 0.068 * design.span, 0.26, 0.005)

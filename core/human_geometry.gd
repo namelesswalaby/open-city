@@ -6,6 +6,8 @@ const BONES := ["hips", "waist", "chest", "neck", "head",
 	"collar_l", "upper_l", "fore_l", "hand_l", "thigh_l", "shin_l", "shoe_l",
 	"collar_r", "upper_r", "fore_r", "hand_r", "thigh_r", "shin_r", "shoe_r"]
 const ROLES := ["", "skin", "shirt", "trousers", "shoes", "hair", "hat"]
+const HEAD_OFFSET := Vector3(0, 0.0667, 0.024)
+const AUTHORED := Vector2(-1, -1)
 const CODE := """
 shader_type spatial;
 render_mode cull_disabled;
@@ -64,7 +66,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = []) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -74,6 +76,8 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 	var key_name := stem + "|" + ",".join(pieces) + ("|cab" if cabin else "")
 	if not fit.is_empty():
 		key_name += str(fit)
+	if build != AUTHORED:
+		key_name += "|build" + str(build)
 	if cache.has(key_name):
 		return cache[key_name]
 	if not FileAccess.file_exists(stem):
@@ -93,10 +97,18 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		sleeve = float(fit[1])
 		item.span = float(fit[0])
 		item.slope = 0.14
+	if build != AUTHORED:
+		# Relative to the full-size pattern. Share the same sockets and
+		# proportions between both meshes and their cached walk poses.
+		item.span *= 0.79 + 0.21 * build.x + 0.17 * build.y
+		item.hips *= 0.78 + 0.22 * build.x + 0.055 * build.y
+		item.slope = 0.105
+		item.clearance += 0.024 * build.x + 0.012 * build.y
 	for level in ["near", "far"]:
 		var builder = new()
 		builder.span_ratio = span_ratio
 		builder.sleeve = sleeve
+		builder.shape = build
 		var names := BONES.duplicate()
 		if cabin:
 			for side in ["_l", "_r"]:
@@ -114,6 +126,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 
 var span_ratio := 1.0
 var sleeve := 1.0
+var shape := AUTHORED
 var bounds := {}
 var points := PackedVector3Array()
 var normals := PackedVector3Array()
@@ -121,6 +134,60 @@ var colors := PackedColorArray()
 var tags := PackedVector2Array()
 var bones := PackedInt32Array()
 var weights := PackedFloat32Array()
+
+# Fit in joint space once, before normals and bounds. Waist and chest
+# share a height axis across the belt. Keep the wrists and ankles fixed.
+func tailor(part: String, v: Vector3) -> Vector3:
+	var fat := shape.x
+	var muscle := shape.y
+	var width := 1.0
+	var depth := 1.0
+	match part:
+		"waist", "chest":
+			var h := v.y + (0.18 if part == "chest" else 0.0)
+			var ribs := smoothstep(0.14, 0.42, h)
+			var collar := smoothstep(0.41, 0.49, h)
+			width = lerpf(0.63 + 0.37 * fat + 0.045 * muscle, 0.75 + 0.23 * fat + 0.19 * muscle, ribs)
+			depth = lerpf(0.53 + 0.49 * fat + 0.06 * muscle, 0.72 + 0.27 * fat + 0.21 * muscle, ribs)
+			width = lerpf(width, 1.0, collar)
+			depth = lerpf(depth, 1.0, collar)
+		"hips":
+			width = 0.78 + 0.22 * fat + 0.055 * muscle
+			depth = 0.80 + 0.20 * fat + 0.09 * muscle
+		"collar":
+			width = 0.79 + 0.21 * fat + 0.17 * muscle
+			depth = 0.80 + 0.20 * fat + 0.14 * muscle
+		"upper", "fore":
+			var t := smoothstep(-0.26, 0.0, v.y) if part == "fore" else 1.0
+			width = lerpf(0.92, 0.69 + 0.24 * fat + 0.25 * muscle, t)
+			depth = width
+		"thigh", "shin":
+			var t := smoothstep(-0.36, 0.0, v.y) if part == "shin" else 1.0
+			width = lerpf(1.0, 0.78 + 0.21 * fat + 0.12 * muscle, t)
+			depth = lerpf(1.0, 0.80 + 0.20 * fat + 0.18 * muscle, t)
+		"neck":
+			width = 0.76 + 0.22 * fat + 0.16 * muscle
+			depth = width
+		"head":
+			width = lerpf(0.88 + 0.12 * fat + 0.04 * muscle, 1.0, smoothstep(0.03, 0.125, v.y))
+	return Vector3(v.x * width, v.y, v.z * depth)
+
+# The visible neck is a rigid part. A short sleeve inside it follows the
+# skull at its upper edge, even where the far mesh cuts the nape short.
+func join_neck(tone: Color, tag: Vector2) -> void:
+	for i in 8:
+		for corner in [0, 2, 1, 1, 2, 3]:
+			var top: bool = corner >= 2
+			var a := ((i + int(corner) % 2) % 8) * TAU / 8.0
+			var radial := Vector3(sin(a), 0, cos(a))
+			var point := radial * (0.055 if top else 0.046)
+			point += Vector3(0, 0.156, 0.012) - HEAD_OFFSET if top else Vector3(0, 0.012, 0)
+			points.append(point)
+			normals.append(radial)
+			colors.append(tone)
+			tags.append(tag + Vector2(16, 0))
+			bones.append_array(PackedInt32Array([BONES.find("head" if top else "neck"), 0, 0, 0]))
+			weights.append_array(PackedFloat32Array([1, 0, 0, 0]))
 
 func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 	var palette := []
@@ -153,6 +220,8 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 						var width := sleeve if part == "upper" else lerpf(1.0, sleeve, smoothstep(-0.26, 0.0, v.y))
 						v.x *= width
 						v.z *= width
+			if shape != AUTHORED:
+				v = tailor(part, v)
 			vertices.append(v)
 			box = AABB(v, Vector3.ZERO) if i == 0 else box.expand(v)
 		bounds[name] = box
@@ -165,6 +234,10 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 		bones.resize(end * 4)
 		weights.resize(end * 4)
 		var k := first
+		var rounded := shape != AUTHORED and part in ["head", "neck", "chest", "waist", "upper", "fore", "thigh", "shin"]
+		var sums := PackedVector3Array()
+		if rounded:
+			sums.resize(vertices.size())
 		for j in range(0, triangles.size(), 4):
 			var material_id := int(triangles[j])
 			var a := vertices[int(triangles[j+1])]
@@ -175,12 +248,28 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 			points[k+1] = b
 			points[k+2] = c
 			for t in 3:
+				if rounded:
+					sums[int(triangles[j+1+t])] += normal
 				normals[k] = normal
 				colors[k] = palette[material_id]
 				tags[k] = uv[material_id] + plane
 				bones[4*k] = joint
 				weights[4*k] = 1.0
 				k += 1
+		if rounded:
+			# Keep hard folds, rims and facial details. Only soften shallow
+			# angles sharing an authored vertex, once on the cached skin.
+			k = first
+			for j in range(0, triangles.size(), 4):
+				var skin: bool = uv[int(triangles[j])].x == 1
+				for t in 3:
+					var avg := sums[int(triangles[j+1+t])].normalized()
+					if normals[k].dot(avg) > 0.72 and (part != "head" or skin):
+						normals[k] = normals[k].lerp(avg, 0.85 if skin else 0.54).normalized()
+					k += 1
+		if name == "neck" and mount < 0 and not triangles.is_empty():
+			var tone := int(triangles[0])
+			join_neck(palette[tone], uv[tone])
 	return true
 
 func finish() -> ArrayMesh:

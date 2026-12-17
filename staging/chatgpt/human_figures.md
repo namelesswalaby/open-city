@@ -26,6 +26,16 @@ A walker switches to the simpler mesh past 15 m and back inside 14.55 m. Both me
 
 The optional `human_rig.shoulder_fit` entry for a design is a pair of numbers. The first sets shoulder spacing as a fraction of the standard span. The second scales upper arm thickness, tapering toward the wrist. Fitted collars slope down about eight degrees. The loader shapes the upper chest, sleeves and arms once for both meshes and retains the design’s original waist, hips, legs and height. Style 09 on the left of the test bench has 27.8 cm between joint centres before character scaling.
 
+## The navy suit and the neck joint
+
+The [street art reference](../../art/ART_DIRECTION.md) starts with what is already in the game. Compare the suit [from the front](../../pictures/windows407/suit.jpg), [from the side](../../pictures/windows407/profile.jpg), [close up](../../pictures/windows407/portrait.jpg), [on a turn](../../pictures/windows407/turn.jpg) and [at walking distance](../../pictures/windows407/far.jpg).
+
+Only street design 22 opts into `human_rig.builds` in `mods/base/figures/person.json`. Each pair is a relative amount of fat and muscle, both from 0 to 1, for a pattern drawn at its full size. These are visual controls. The existing pick uses a separate “street build” draw, so the design number and clothes stay put. The loader fits the same joints, suit and limbs at both detail levels. It computes normals and bounds after fitting. The cached entry includes the build, so walkers with different dimensions cannot share a set of stride transforms by mistake. Use a small list of pairs because each used pair keeps two meshes and its own walk poses.
+
+The player and uniforms still use 00. There is no food, exercise, fitness effect or new saved or networked value. To use this for changes over time, a future system would supply the selected pair and refit the visual body when it changes.
+
+The shared 19-joint skin includes a short inner ring at the neck, with the bottom on the neck and the top inside the head. The original outer neck, jaw and shirt collar stay in place. The rendered check looks for a closed ring of triangles crossing the two joints in all 23 street looks, near and far. For a visual check, watch the back of the jaw as someone looks down or leans to sit.
+
 ## Repeat the rendered check
 
 Run the standard host load first. In a checkout with imported assets run the following in a window.
