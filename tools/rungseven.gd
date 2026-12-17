@@ -7,6 +7,7 @@ extends Node
 ## alone out of everybody's sight past the grace.
 ##   G1 (guest) its own line said WANTED 7 the whole time, never "out of sight";   (=cool must FAIL)
 ##   G2 (guest) no "has hold of you" was ever shown on its screen.                  (=arrest must FAIL)
+##   G3 (guest) the ordinary escape and arrest hint is off at seven (item 593).
 ## Then the host, alone (its controls first, to show the set-up can catch what it looks for):
 ##   R1 at rung six an officer at the player's side makes the arrest (the control);
 ##   R2 a hold part-built at six is cleared on reaching seven;                       (=arrest)
@@ -123,6 +124,7 @@ func _host() -> void:
 	# --- R4: the control, out of sight at six ---
 	_wanted(1, six)
 	var out := await _alone(cops.GRACE + 3.0)
+	_say(preload("res://core/hints.gd").flags.get("wanted", false), "R4 normal wanted hint allowed below seven")
 	_say(out["heat"] < six - 0.1 and out["lost"], "R4 at rung six, alone past the grace: heat %.2f from %.2f, out of sight shared %s" % [out["heat"], six, out["lost"]])
 	cops._forget(1)
 	await _wait(1.0)
@@ -130,6 +132,7 @@ func _host() -> void:
 	# --- R5: out of sight at seven ---
 	_wanted(1, seven)
 	out = await _alone(cops.GRACE + 3.0)
+	_say(not preload("res://core/hints.gd").flags.get("wanted", false), "R5 ordinary escape and arrest hint off at seven")
 	_say(out["heat"] >= seven - 0.001 and not out["lost"] and cops.level_of(1) == 7,
 		"R5 at rung seven, alone past the grace: heat %.2f from %.2f, out of sight shared %s, rung %d" % [out["heat"], seven, out["lost"], cops.level_of(1)])
 
@@ -221,11 +224,13 @@ func _guest() -> void:
 	var dropped := false
 	var lost_seen := false
 	var held_seen := ""
+	var hint_seen := false
 	var watch := _now()
 	while _now() - watch < 3.0 + cops.GRACE + 2.0:
 		if cops._own_level != 7:
 			dropped = true
 		lost_seen = lost_seen or cops._own_lost
+		hint_seen = hint_seen or preload("res://core/hints.gd").flags.get("wanted", false)
 		if cops._held != null and cops._held.text != "":
 			held_seen = cops._held.text
 		await get_tree().physics_frame
@@ -233,6 +238,7 @@ func _guest() -> void:
 			break
 	_say(top_seen and not dropped and not lost_seen, "G1 guest: its line said WANTED 7 throughout (reached %s, dropped %s), never out of sight (%s)" % [top_seen, dropped, lost_seen])
 	_say(top_seen and held_seen == "", "G2 guest: no hold shown on its screen ('%s')" % held_seen)
+	_say(top_seen and not hint_seen, "G3 guest: ordinary escape and arrest hint off throughout seven")
 	await _wait(4.0)        # (still here while the host writes its line about this guest)
 	print("RUNGSEVEN guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()

@@ -72027,6 +72027,20 @@ checks passed on host and guest. A picture of the release caught the ordinary
 tip about hiding and arrest at seven. Follow up on that tip. Load 311 fixed,
 77 roaming, catalog 645 tools. Exits 0.
 
+## Windows 432 (2026-12-17 13:51): Hide the ordinary arrest and escape tip during a dropship pursuit
+*Written by Claude, on the PC.*
+
+Item 593, follow-up to the release picture. At seven the wanted panel was right
+but a separate tutorial tip still promised arrest and escape by hiding. In the
+Mac's police HUD code show that ordinary tip only where both rules apply, using
+the mod's two thresholds. The wanted panel and the pursuit are unchanged.
+
+The new rungseven checks failed on the old host and guest at seven, with the
+lower control passing. Both peers passed after the change. Hints passed, as
+did four more rendered Oxgate waves with the blocked site, stuck survivor and
+sedan getaway. The release picture now shows WANTED 7 / 7 without that tip.
+Load 311 fixed, 77 roaming. All exits 0.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, items 592 and 593, after the two recordings. “test this dropship mechanic and make sure it performs properly.”
