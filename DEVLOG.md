@@ -71841,6 +71841,7 @@ Each of these outfits has its own reference dimensions for the shared fitting co
 | 15 | 0.46 | 0.26 | 19 | 19 |
 | 16 | 0.6 | 0.2 | 19 | 19 |
 | 17 | 0.35 | 0.44 | 19 | 19 |
+| 18 | 0.26 | 0.26 | 19 | 19 |
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
