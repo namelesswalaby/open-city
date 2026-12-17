@@ -1,0 +1,91 @@
+{
+  "model": "kit_carnival_booths",
+  "file": "mods/base/models/kit_carnival_booths.glb",
+  "bytes": 212976,
+  "blender": "5.3.0",
+  "built": "2026-12-16",
+  "build_seconds": 0.13,
+  "triangles": 3852,
+  "size_m": [
+    12.49,
+    3.466,
+    3.285
+  ],
+  "roles": [
+    "awning_cream",
+    "awning_red",
+    "balloon_blue",
+    "balloon_gold",
+    "balloon_green",
+    "balloon_pink",
+    "balloon_red",
+    "booth_navy",
+    "booth_wood",
+    "bottle_amber",
+    "bottle_green",
+    "bulb_warm",
+    "counter_top",
+    "duck_bill",
+    "duck_yellow",
+    "plush_brown",
+    "plush_pink",
+    "plush_teal",
+    "pond_water",
+    "sign_panel",
+    "steel_frame",
+    "timber_block"
+  ],
+  "notes": "Travelling carnival game booths (`kit_carnival_booths`, 12.0 x 3.0 m, +Z to midway): three booths under one red-and-cream striped canvas awning on folding steel frames and timber blocking \u2014 Ring Toss (18 soda bottles + plastic rings), Duck Pond (turquoise trough + 9 yellow ducks + fishing poles), and Balloon-Dart Wall (24 inflated balloons on pegboard + dart cups) \u2014 with 6 hanging plush bear prizes and a blank `sign_panel` over each booth. `solid-colonly` covers the front counters.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_carnival_booths",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3840,
+      "roles": [
+        "timber_block",
+        "steel_frame",
+        "booth_navy",
+        "booth_wood",
+        "awning_red",
+        "counter_top",
+        "awning_cream",
+        "sign_panel",
+        "bulb_warm",
+        "bottle_green",
+        "bottle_amber",
+        "balloon_red",
+        "balloon_gold",
+        "balloon_blue",
+        "pond_water",
+        "duck_yellow",
+        "duck_bill",
+        "balloon_pink",
+        "balloon_green",
+        "plush_brown",
+        "plush_pink",
+        "plush_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "booth_navy"
+      ]
+    }
+  ]
+}
