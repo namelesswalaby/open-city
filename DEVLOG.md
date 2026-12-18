@@ -72226,6 +72226,92 @@ published.
 
 **Backlog.** Unchanged. Item 599 (the roof and the helicopter at seven) carries on.
 
+## Windows 439 (2026-12-18 06:38): The overnight speed work joins main
+*Written by Claude, on the PC.*
+
+**Changed.** This merges the branch `perf/overnight` into main. walaby, 2026-12-17, evening: a friend with experience
+in engine design said the game could be made "at least 10x faster without cutting a single feature". walaby asked for an
+overnight try in a separate branch. On 2026-12-18 he agreed to merge all of it, the traffic beat included.
+
+The branch has nine speed changes and their tools, each its own commit. `docs/perf_overnight.md` is the full report.
+- **The metro's `under_at()` looks only at nearby stretches** (`core/lines.gd`, a 64 m grid). Every car asks it each step,
+  and it went through all 452 tunnel stretches, about 1 ms of a 9 ms step. The new check is `--underindex`.
+- **People out of view are not posed that frame** (`core/figure.gd`). This applies to people more than 4 m outside the
+  camera's view who are walking, standing or seated. The skipped time goes to their next pose, and nobody goes more than
+  a second unposed. Anyone hurt, limp, acting, holding something or getting up is still posed every frame.
+  `--figure-cull-off` turns it off. The new check is `tools/figure_cull.tscn`.
+- **Work done once instead of many times a frame:**
+  - the water check's ground height (`core/buoyancy.gd`);
+  - the seat tables (`core/kinds.gd`, `core/seats.gd`), kept read-only. `Seats.conf()` copies them before filling in a
+    mod's missing keys.
+  - the platform announcements' lateness (`core/metro_voice.gd`);
+  - the middle level's file paths (`core/middle.gd`);
+  - the trains' step cache, keyed by line and number instead of by text (`core/trains.gd`).
+- **Traffic far from every player decides on a beat** (`mods/base/scripts/ambient.gd`, `mods/base/traffic/reach.json`,
+  lessons row 5, "cheap when far"). This is the one change that alters behaviour.
+  - A car more than 60 m from every player decides every second physics step. Its body still moves every step.
+  - It still decides every step near a junction, at lights or a line, while queued, and while backing, dodging, going
+    round, fleeing or raging.
+  - `think_every: 1` in reach.json, or `--think-all`, turns it off.
+  - `ambient.gd` is the Mac's lane. This is a small change to it.
+- **New tools:**
+  - `tools/prof_listen.py`, Godot's script profiler without the editor;
+  - `--stepsplit`, which splits a step into scripts and everything after them;
+  - `--bench-all` in `tools/release_bench.gd`;
+  - `--playercrowd` (`tools/players_crowd.gd`), guests that walk about by themselves;
+  - a `spawn` place in `tools/step_cost.gd`.
+
+**The result.** About 20 to 30% more frames a second in the busy places, not 10x. The frame there is mostly GDScript: Jolt
+is 0.4 ms of a 9 ms step. On this PC the graphics card's 6 to 9 ms caps those places near 110 to 160 fps even if every
+script were free.
+
+Benchmark setup: 1080p, vsync off, the debug program players run. `main` (at `aed7fc1e`) and the branch were each
+measured twice back to back; these are the means.
+
+| place | main | branch | gain |
+|---|---|---|---|
+| start | 50.3 fps | 64.4 | +28% |
+| station | 37.0 | 48.2 | +30% |
+| pickup | 46.7 | 55.6 | +19% |
+| hover | 185.4 | 219.7 | +19% |
+| crossroads | 294.6 | 365.9 | +24% |
+
+The headless step at downtown went from 8.51 to 7.24 ms. A first, cold measure of `main` had made the gains look like
++31% to +62%; the table above is the fair one.
+
+**Multiplayer.** All players were on this PC; Sherry and Mark were not reachable from this session.
+- It held 17 players, the cap (16 guests and the host), with no crash.
+- The host's frame (headless) was 7 ms with 1 to 5 players, 19 ms at 8, 55 ms at 10, and about 150 ms at 15 to 17.
+  The world runs slower than the clock from about 11 players.
+- At the busiest, 3 of 16 guests were dropped by ENet's timeout. Such a guest is told "The host left the game.", which
+  is wrong.
+- A full game says only "Could not connect."
+
+**Checked**, on the merged tree:
+- The load check: 311 fixed, 77 roaming, 389 DUMP lines, exit 0, no errors. This was after a fresh import, because main brought two new models.
+- The core set (`tools/sweep.json`): **36 of 38 PASS**.
+  - 34 ran through `tools/check.py`, four at a time.
+  - `mod` and `broken_mods` PASS when run with `python`. This PC has no `python3`, so check.py cannot start them.
+  - `worldkeeps` FAILs: its guest never gets in (save 0, host 0, guest 1). On this PC it fails the same way with main's `core/` and `mods/`.
+- On the branch last night:
+  - each change's own checks passed: under_index, figure_cull, sitpeople, sit, metro_voice, trains, traffic, carsnear, longdrive and roadlife;
+  - the new checks, under_index and figure_cull, fail when their breaks are on;
+  - `train_apart` was red, as it is on main.
+- The merge with main joined cleanly. Main had changed nothing the branch touches, only two models.
+
+**Not checked.**
+- A guest's view in a window.
+- walaby's machine, and the Mac (Metal) at all.
+- A long play session.
+- Players on more than one machine.
+- `worldkeeps` and `train_apart` fail the same way on main on this PC. They are not from this branch, and the cause is
+  not traced.
+
+**Backlog.** Unchanged. From this work, each a design choice for walaby, not queued:
+- tell a dropped or refused guest why;
+- thin the host's per-player work for players far apart;
+- a release build for the player's zip, whose scripts measured about 16% faster.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, item 598. On the big mechs, walaby said "they need to be damn near indestructible.  defeating one should feel like a challenge only .1 percent of non cheating players could achieve."
