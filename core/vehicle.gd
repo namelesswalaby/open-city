@@ -64,6 +64,8 @@ extends VehicleBody3D
 ##               "strip": [0.5, 1.3],   each panel takes between these shares of what it can
 ##                                      stand: over 1 it comes off, under it stays on, crumpled
 ##               "scare": 16,           people within about this many metres run when it catches
+##               "roof": 5,             seconds on its roof before it catches fire (item 606; none: the
+##                                      rules/vehicle_fire.json "roof_secs"; 0: never)
 ##               "sound": "sounds/fire.wav", "gain_db": -3, "reach": 9 }      the fire, a loop
 ## `fire` is shared with everyone: 0 not alight, 1 burning, 2 burnt out. Water puts it out
 ## (douse()). The rule "Cars burn" (base:vehicle_fire) off: a wreck just dies, as before.
@@ -1455,6 +1457,31 @@ func _warn() -> void:
 	get_tree().call_group("npcs", "back_off", global_position, float(burn.get("blast", {}).get("radius", 8.0)) + 3.0)
 
 
+## Host only (item 606): a vehicle left on its roof catches fire. Upside down (its up below ROOF_UP)
+## for "roof" seconds ("burn" in its file, else rules/vehicle_fire.json's "roof_secs"; 0: never) with
+## the rule "Cars burn" on, it is wrecked and alight, as a car run out of health is, and bursts in
+## its turn. Not a boat, an aircraft, a frozen one, nor one under water. Made fault --roof-break.
+const ROOF_UP := -0.3
+var _roof_for := 0.0
+static var roof_break := OS.get_cmdline_user_args().has("--roof-break")
+func _roof_step(delta: float) -> void:
+	if fire != 0 or not burns or freeze or not boat.is_empty() or not fly.is_empty() or roof_break or global_basis.y.y >= ROOF_UP or _wet > 0.3:
+		_roof_for = 0.0
+		return
+	_roof_for += delta
+	var secs := float(burn.get("roof", Mods.rules.get("base:vehicle_fire", {}).get("roof_secs", 5.0)))
+	if secs <= 0.0 or _roof_for < secs or not bool(Rules.get_value("base:vehicle_fire", true)):
+		return
+	_roof_for = 0.0
+	if wrecked:                       # (a wreck that has not burned yet: alight now)
+		fire = 1
+		_burn_left = float(burn.get("time", 6.0))
+		_warn()
+	else:
+		hurt(health + 1.0, driver_id, {"roof": true})
+	Hooks.emit("vehicle_roof_fire", {"vehicle": self})
+
+
 ## Host only: put the fire out (water does it). It does not burst; it is a burnt-out wreck.
 func douse() -> void:
 	if multiplayer.is_server() and fire == 1:
@@ -2080,6 +2107,7 @@ func _physics_process(delta: float) -> void:
 			flooded = true
 			horn = false
 			Hooks.emit("vehicle_flooded", {"vehicle": self, "driver": driver_id})
+	_roof_step(delta)
 	if fire == 1:
 		if _wet > 0.3:
 			douse()

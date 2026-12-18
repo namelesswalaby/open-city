@@ -8,7 +8,8 @@ extends Node
 ## someone who does not run from gunfire has backed off all the same;
 ## the car parked beside it catches fire from the burst and bursts in its turn, the one
 ## further off does not; with the rule off nothing burns; a fire put out never bursts;
-## whoever is at the wheel when it bursts is killed.
+## whoever is at the wheel when it bursts is killed; a car left on its roof catches fire after its
+## roof seconds, one on its wheels does not (item 606; --carfire=roof does only that; --roof-break: FAIL).
 ## With a window it saves pictures in .test/carfire/. Ends with CARFIRE: PASS or FAIL.
 
 const AT := Vector3(0, 0, 0)       # the stage: a floor of its own, high over the map, with nothing else on it
@@ -40,6 +41,13 @@ func run(m: Node) -> void:
 	var truck: Dictionary = Mods.defs.get("base:army_truck", {})
 	_say(Rules.get_value("base:vehicle_fire", null) == true and Mods.sound(Mods.dir_of("base").path_join("sounds/fire.wav")) != null and not sedan.has("burn") and truck.get("burn") is Dictionary,
 		"the rule 'Cars burn' is on, the fire's sound loads, a saloon burns as any car does and the army truck's file says how it burns (%s)" % [truck.get("burn")])
+
+	if only == "roof":
+		await _make_stage()
+		await _roof_part()
+		print("CARFIRE (roof only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
 
 	# --- on the street: a traffic car's driver gets out and runs ---
 	Rules.set_value("base:traffic", 2)
@@ -187,6 +195,8 @@ func run(m: Node) -> void:
 		thing.queue_free()
 	await _wait(0.4)
 
+	await _roof_part()
+
 	# --- the rule off; and a fire put out ---
 	Rules.set_value("base:vehicle_fire", false)
 	car = await _car(Vector3.ZERO)
@@ -219,6 +229,44 @@ func run(m: Node) -> void:
 
 	print("CARFIRE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Item 606: a car left on its roof catches fire after its "roof" seconds (rules/vehicle_fire.json
+## roof_secs, a file's burn.roof); one on its wheels beside it does not. Made fault --roof-break: FAIL.
+func _roof_part() -> void:
+	var secs := float(Mods.rules.get("base:vehicle_fire", {}).get("roof_secs", 5.0))
+	var flipped: Node3D = await _car(Vector3(-40, 0, -30))
+	var upright: Node3D = await _car(Vector3(40, 0, -30))
+	flipped.global_transform = Transform3D(Basis(Vector3.FORWARD, PI), _on(Vector3(-40, 0, -30), 1.2))
+	flipped.linear_velocity = Vector3.ZERO
+	flipped.angular_velocity = Vector3.ZERO
+	flipped.sleeping = false
+	var took := 0.0
+	while flipped.fire == 0 and took < secs + 2.0:
+		await get_tree().physics_frame
+		took += 1.0 / Engine.physics_ticks_per_second
+	_say(flipped.fire == 1 and flipped.wrecked and took >= secs - 0.3 and took <= secs + 1.0 and upright.fire == 0 and not upright.wrecked,
+		"a sedan on its roof (up %.2f) catches fire %.1f s later (roof_secs %.0f), wrecked %s; one on its wheels does not (fire %d)" % [flipped.global_basis.y.y, took, secs, flipped.wrecked, upright.fire])
+	await _until_burnt(flipped, 12.0)
+	for c in [flipped, upright]:
+		if is_instance_valid(c):
+			c.queue_free()
+	await _wait(0.4)
+
+
+func _make_stage() -> void:
+	var stage := StaticBody3D.new()
+	var stage_shape := CollisionShape3D.new()
+	var stage_box := BoxShape3D.new()
+	stage_box.size = Vector3(200, 1, 200)
+	stage_shape.shape = stage_box
+	stage.add_child(stage_shape)
+	main.add_child(stage)
+	stage.global_position = AT + Vector3(0, FLOOR - 0.5, 0)
+	await _wait(0.3)
+	me.velocity = Vector3.ZERO
+	me.global_position = _on(Vector3(0, 0, 30), 0.05)
+	await _wait(0.5)
 
 
 func ran_short(driver, car) -> bool:

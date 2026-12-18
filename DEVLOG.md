@@ -73402,6 +73402,32 @@ Item 604. walaby, asked by the fun audit whether a killing nobody saw should wai
 
 **Try it.** At night on an empty street, knife someone from behind with nobody within 25 m: no stars. Walk off and come back within the minute and a half: whoever finds the body may phone it in.
 
+## Windows 491 (2026-12-18 14:56): A car left on its roof catches fire
+
+*Written by Claude, on the PC.*
+
+Item 606, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A car that rolled onto its roof just lay there for good. Nothing rights it, and it never burned. A rollover had no ending.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/vehicle.gd` `_roof_step` (the host): a vehicle upside down (its up below −0.3) for its "roof" seconds is wrecked and set alight, exactly as a car run out of health is. So it burns, the people near run, and it bursts when its burn time is up. A wreck already on its roof that has not burned catches fire too. Boats, aircraft, frozen cars and cars under water are left out. With the rule "Cars burn" off, nothing happens. The event is `vehicle_roof_fire`.
+- `mods/base/rules/vehicle_fire.json`: `"roof_secs": 5`, every vehicle's default. A vehicle's own `burn.roof` wins, and 0 means never.
+- Made fault `--roof-break`.
+- `tools/carfire.gd`: a roof part, in the full run and alone as `--carfire=roof`. A sedan put on its roof must catch fire after its 5 s, and one on its wheels must not.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--carfire=roof`: PASS. "a sedan on its roof (up -1.00) catches fire 5.0 s later (roof_secs 5), wrecked true; one on its wheels does not (fire 0)".
+- With `--roof-break`: FAIL (1). Not alight after 7 s.
+- The full `--carfire`: 12 of 13 ok, the roof part among them. The one FAIL is the street part ("its driver is out on the road at once (false...)"). It is not this change: run twice with the roof code switched off (`--carfire=street --roof-break`), it passed once and failed once. It is flaky on the tip, and it is reported here, not mended.
+
+**Not checked.**
+- `--cardrops` (7 minutes) was not run. It flips cars off drops, but it measures 3 s after the let-go, under the 5 s.
+- A car tipped on its side (up about 0) does not count. Only past upside down does.
+- A player still inside when it bursts dies, as at any burst. Not tried by hand, and not seen on screen or as a guest.
+
+**Try it.** Roll a car at speed off a ramp or a bank until it lands on its roof, and get out. About 5 s later it catches fire, and 6 s after that it bursts.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
