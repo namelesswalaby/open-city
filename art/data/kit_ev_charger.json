@@ -1,0 +1,47 @@
+{
+  "model": "kit_ev_charger",
+  "file": "mods/base/models/kit_ev_charger.glb",
+  "bytes": 25596,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.19,
+  "triangles": 384,
+  "size_m": [
+    1.12,
+    0.78,
+    1.625
+  ],
+  "roles": [
+    "body",
+    "cable",
+    "concrete",
+    "frame",
+    "holster",
+    "sign_panel",
+    "status_teal"
+  ],
+  "notes": "Trailhead Lot Kit (7/10): 2030 dual-port public EV charging pedestal (`kit_ev_charger`, ~1.12 x 0.78 x 1.63 m, +Z front, <= 800 tris). Light-silver & dark-charcoal tower with teal crown status bar, blank 0.20 x 0.15 m screen panel (`sign_panel`), looped heavy charging cable & docked handle holstered on each side, on a low chamfered concrete curb.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_ev_charger",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 384,
+      "roles": [
+        "concrete",
+        "frame",
+        "body",
+        "status_teal",
+        "sign_panel",
+        "holster",
+        "cable"
+      ]
+    }
+  ]
+}
