@@ -72801,6 +72801,47 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 
 **Backlog.** Item 577 next: the West 1 signs placed, and more decoration (walaby, 2026-12-18). After that, more of the public floors peopled.
 
+## Windows 469 (2026-12-18 11:03): West 1's way from the lifts to the garden: signs, a brass line, banners and trees
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 577's first piece. walaby, 2026-12-16: "we really need signage and more decorations around the branches to be able to tell different places apart"; 2026-12-18: "we also need to do some more decoration on top of the signs. go ahead". Gemini's West 1 sign set (`art/branches_signs.py`, 2026-12-16) had a model but no placement.
+- **`mods/base/sets/branches_signage.gd`** (new) takes named parts out of `branches_signs.glb` and sets each on its wall from data (`places`). It also builds simple decoration in the signs' green, ivory and brass (`decor`):
+  - a potted tree on a brass-rimmed planter;
+  - a brass line set in the floor;
+  - a hanging cloth banner with an ivory leaf.
+- **`mods/base/blocks/branches_w1.tscn`**, a `Signs` node under `West1`. Every position was measured with rays in the live block first:
+  - **WEST 1 / GARDEN** on the wall beside the 4 m garden opening (face at v = −55.5). The gallery's ceiling, at 53.39, leaves no room above the opening.
+  - **1 / WEST 1 / GARDEN** beside lift car B's door at the garden level, on the lobby's front wall (u = −54.0). Above the door, the vine canopy over the planted panel hid it.
+  - **0 / WEST 1 / STATION** over car B's door at the station level.
+  - **A brass line** from the north-west lift lobby, along the north gallery, turning in at the garden opening.
+  - **Three banners** across the gallery, every 15 m, at u = −45, −30 and −15.
+  - **Two potted trees** each side of the garden opening: the landmark at the point of choice.
+- The south exit sign and the apartment plaque are not placed yet: where the clinic and school are from this turn is not settled.
+- **`tools/branches_wayfinding.tscn`** (new) takes the eight pictures again: four views from eye level, in clear weather and fog.
+- Pictures:
+  - [all four views, clear (top) and fog (bottom)](pictures/windows469/west1_way_clear_fog.jpg);
+  - [the turn into the garden](pictures/windows469/west1_garden_turn.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- Four rounds of pictures from eye level:
+  - The lift signs were first hidden behind the lobby's front wall, then behind the vines.
+  - The left tree first hid the garden sign from the approach.
+  - All three are mended in the last round.
+- Every sign reads in fog at the distances pictured.
+
+**Not checked.**
+- walking the way with the HUD off: the pictures are taken from a camera, not the player;
+- that the trees and banners leave the lift doors and the 4 m opening clear for a player and a cart (they were placed outside both by measurement, not walked);
+- a guest;
+- the frame cost of the new pieces (about 40 small meshes);
+- the other cores and blocks, which have none of this yet.
+
+**Backlog.** Item 577 continues:
+- the south exit sign and the apartment plaque, once their places are settled;
+- the same treatment at the other West 1 lifts, then the other blocks, one at a time;
+- Gemini's three drawings (canopy, lift glass, waterfront) as finishes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
