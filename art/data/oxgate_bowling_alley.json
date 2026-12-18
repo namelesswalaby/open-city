@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_bowling_alley",
+  "file": "mods/base/models/oxgate_bowling_alley.glb",
+  "bytes": 206024,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 3708,
+  "size_m": [
+    14.48,
+    18.52,
+    8.05
+  ],
+  "roles": [
+    "ball_black",
+    "ball_blue",
+    "ball_gold",
+    "ball_red",
+    "brick_tan",
+    "bulb_warm",
+    "chrome",
+    "coral_red",
+    "cream",
+    "glass_warm",
+    "gutter_dark",
+    "maple_lane",
+    "pin_white",
+    "plaster",
+    "roof_dark",
+    "sign_panel",
+    "steel_dark",
+    "terrazzo",
+    "turquoise"
+  ],
+  "notes": "Oxgate Mid-Century Bowling Alley (`oxgate_bowling_alley`, 14.0 x 16.0 m + 2.20 m Googie front canopy + 7.60 m roadside marquee pylon, +Z front): 1958 tan-brick hall with turquoise porcelain-enamel trim, coral fins, bowed central roof crown (5.75 m), step-free 1.80 x 2.30 m front double doors & 1.10 x 2.15 m rear pinsetter door, two blank `sign_panel`s (canopy fascia & pylon marquee crowned by a bowling-pin finial), walkable 4-lane maple bowling floor with dark gutters, upright red-neck pins, twin ball returns loaded with bowling balls, scoring tables & grounded settees, west shoe counter, and east snack bar with 4 stools. `solid-colonly` covers structure & fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_bowling_alley",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2868,
+      "roles": [
+        "steel_dark",
+        "terrazzo",
+        "plaster",
+        "brick_tan",
+        "turquoise",
+        "cream",
+        "glass_warm",
+        "chrome",
+        "coral_red",
+        "roof_dark",
+        "sign_panel",
+        "bulb_warm",
+        "pin_white",
+        "gutter_dark",
+        "maple_lane",
+        "ball_blue",
+        "ball_red",
+        "ball_gold",
+        "ball_black"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 840,
+      "roles": [
+        "brick_tan"
+      ]
+    }
+  ]
+}
