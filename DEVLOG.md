@@ -72552,6 +72552,25 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The rollout goes on with the next design.
 
+## Windows 456 (2026-12-18 09:17): The body rollout's closing checks
+*Written by Claude, on the PC.*
+
+**Changed.** This closes the rollout of the woman's body shape, Windows 441 to 455. Fifteen street designs now have a form: 01, 04, 07, 08, 09, 10, 11, 12, 15, 16, 18, 19, 20 and 21, each with its own commit and picture. Design 17 (curly hair, satchel) reads as a man or as neither, so it is left as drawn; that is walaby's to say. The other eight designs are men and unchanged.
+- Pictures: [all 23 from the front](pictures/windows456/all_23_front.jpg) and [in profile](pictures/windows456/all_23_side.jpg), in design order, build 0.
+
+**Checked**, at the end of the rollout:
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- `tools/figure_lineup.tscn`: all 23 designs drawn.
+
+**Not checked.**
+- The heavier builds of each woman's design.
+- Walking, sitting and falling in play.
+- A guest's view.
+- The Mac (Metal).
+
+**Backlog.** Next, the body sizes are to come from measured data, as walaby asked on 2026-12-18 ("use ANSUR II data for the body sizes after this"). Checked so far: the US Army's ANSUR II survey files are public at openlab.psu.edu. They hold 93 measures for 4,082 men and 1,986 women, with chest depth, buttock depth and hip breadth. The survey's own site says it "is still not an approximation of the US Civilian population". Its terms of use are not yet confirmed, so nothing is downloaded until they are.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
