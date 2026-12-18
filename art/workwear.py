@@ -485,6 +485,81 @@ def food_coat(s, b, o):
     sleeves(s, b, cloth, trim)
 
 
+def rolled_sleeves(s, b, cloth, trim=None, collar=None):
+    """Work sleeves rolled up just below the elbow: cloth upper arm, thick cuff roll, bare forearm."""
+    span = b["span"]
+    skin = skin_of(s)
+    cuff = trim or tint(cloth, 0.86)
+    for side, k in (("_l", 1), ("_r", -1)):
+        s.part("collar" + side).rings(
+            [(-.067, .114, .080, 0), (.028, .106, .076, 0), (.040, .072, .056, 0)],
+            collar or cloth, 9, k * .068 * span,
+        )
+        s.part("upper" + side).rings(
+            [(-.354, .062, .068, 0), (-.200, .070, .078, 0),
+             (-.040, .084, .090, 0), (.037, .064, .072, 0)],
+            cloth,
+        )
+        s.part("fore" + side).rings(
+            [(-.264, .038, .043, 0), (-.165, .048, .053, 0),
+             (-.078, .058, .060, 0), (-.074, .071, .073, 0),
+             (-.022, .072, .074, 0), (-.016, .064, .066, 0),
+             (.040, .060, .062, 0)],
+            [skin, skin, cuff, cuff, cloth, cloth],
+        )
+
+
+def work_shirt_rolled(s, b, o):
+    """Button-front factory work shirt with twin chest pockets and rolled-up sleeves."""
+    _, cloth, trim, _, pants, _, metal = o
+    hip, span = b["hips"], b["span"]
+    s.part("hips").rings(
+        [(-.055, .162 * hip, .116, 0), (.040, .180 * hip, .127, -.004),
+         (.125, .170 * hip, .121, 0)],
+        pants, 12,
+    )
+    s.part("waist").rings(
+        [(-.045, .182 * hip, .128, 0), (-.020, .182 * hip, .128, 0),
+         (-.008, .180 * hip, .129, 0), (.060, .172 * span, .130, 0),
+         (.210, .182 * span, .135, 0)],
+        ["2a2420", "2a2420", cloth, cloth], 12,
+    )
+    s.part("chest").rings(
+        [(-.035, .178 * span, .133, .003), (.060, .190 * span, .143, .006),
+         (.130, .198 * span, .149, .008), (.205, .205 * span, .139, 0),
+         (.276, .214 * span, .125, 0), (.296, .175 * span, .103, 0),
+         (.310, .080, .074, 0)],
+        cloth, 14,
+    )
+    s.part("chest")
+    for k in (-1, 1):
+        panel(s, k, trim, (.0, .292, .112), (.070, .318, .084),
+              (.062, .300, .104), (.020, .282, .122))
+    if not s.far:
+        for (y0, y1) in ((-.030, .060), (.060, .130), (.130, .205), (.205, .280)):
+            s.cut(trim, (-.007, y0, front_z(y0, .007)), (.007, y0, front_z(y0, .007)),
+                  (.007, y1, front_z(y1, .007)), (-.007, y1, front_z(y1, .007)))
+        for y in (.00, .07, .14, .21):
+            s.disc(0, y, front_z(y, .009), .006, metal)
+        for k in (-1, 1):
+            panel(s, k, trim, (.060, .145, front_z(.145, .008) - .006),
+                  (.060, .198, front_z(.198, .008) - .006),
+                  (.122, .198, front_z(.198, .008) - .018),
+                  (.122, .145, front_z(.145, .008) - .018))
+    rolled_sleeves(s, b, cloth, trim)
+
+
+def ear_defenders(s, cup="dfb424", pad="22252a", band="2c3036"):
+    """Industrial ear defenders resting round the neck (yellow cups & black headband)."""
+    s.part("chest")
+    # Headband collar arc running cleanly round the back/sides of the neck.
+    s.rings([(.284, .106, .096, -.002), (.308, .102, .092, -.002)], band, 10)
+    # Twin chunky safety-yellow ear cups resting on upper front chest/collarbones.
+    for k in (-1, 1):
+        box_part(s, cup, .096 * k, .248, .130, .048, .086, .064)
+        box_part(s, pad, .074 * k, .248, .128, .016, .076, .054)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -549,6 +624,14 @@ LOOKS = {
         build=("food_coat", "hairnet", "safety_glasses"),
         trousers=dict(width=1.04, ankle=.084, shoe_style="boot", sole="191715"),
     ),
+    # 37, man: factory assembly: work shirt with rolled sleeves, safety glasses, ear defenders, steel-toe boots.
+    37: dict(
+        outfit=(2, "627585", "465766", "", "2f3845", "4a3322", "b8c0c7"),
+        hair="4b3322",
+        body=dict(hips=1.04, span=1.08, leg=.98, lean=2, clearance=.04),
+        build=("work_shirt_rolled", "belt", "safety_glasses", "ear_defenders"),
+        trousers=dict(width=1.04, ankle=.085, shoe_style="boot", sole="1a1715"),
+    ),
 }
 
 
@@ -567,16 +650,22 @@ def make(number, look):
             polo_top(s, body, o, tucked=look.get("tucked", True))
         elif "food_coat" in bld:
             food_coat(s, body, o)
+        elif "work_shirt_rolled" in bld:
+            work_shirt_rolled(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
             bib_apron(s, body, **look.get("apron", {}))
         if "tape_gun_belt" in bld:
             tape_gun_belt(s, body, **look.get("belt", {}))
+        elif "belt" in bld:
+            belt_with_buckle(s, body, **look.get("belt", {}))
         if "name_badge" in bld:
             name_badge(s, **look.get("badge", {}))
         if "lanyard" in bld:
             lanyard(s, **look.get("lanyard", {}))
+        if "ear_defenders" in bld:
+            ear_defenders(s, **look.get("ears", {}))
         if "visor" in bld:
             visor(s, **look.get("visor", {}))
         if "cap" in bld:
