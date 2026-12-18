@@ -245,6 +245,11 @@ func run(m: Node) -> void:
 		if Figure.number_for(pick, "armed") % 1000 < int(float(Mods.defs["base:pedestrian"].get("armed", 0.0)) * 1000.0):
 			share += 1
 	fired = 0
+	# (Back where the check began: since Windows 492 the arrest above leaves the player outside the
+	# police station, not at the spawn, and the gunman is made beside home.)
+	me.global_position = main.ground(home) + Vector3.UP
+	me.velocity = Vector3.ZERO
+	await _wait(0.5)
 	var at: Vector3 = main.ground(Vector3(home.x + 7.0, 0.95, home.z))
 	var gunman: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "transient": true, "armed": true})
 	var plain: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at + Vector3(0, 0, 4)), "transient": true, "armed": false, "fighter": false})

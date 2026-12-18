@@ -73741,6 +73741,17 @@ Found while surveying item 602's walk to the water (walaby: "the reservoir needs
 **Not verified.**
 - The ground across the service road now rises about 0.6 m over its width at the junction, where the cutting's bank meets it. The test cars drove over it unhurt; not watched with traffic.
 - Not seen in a picture yet.
+## Windows 502 (2026-12-18 16:01): The police check puts the player back after its arrest (red `police`, from Windows 492)
+
+*Written by Claude, on the PC.*
+
+**Cause.** Windows 492 (item 607) wakes an arrested player outside the nearest police station. `tools/police.gd` arrests the player early on, then later makes an armed passer-by 7 m from where the check began and shoots at them, expecting them to fire back at the player. The player now stood by the station, out of their reach, so they never fired: "0 shots after 12.1 s", and the core check `police` went red at the tip. Found while checking item 623: red with the helicopter on and off, red on the remote's tip, and green at the tip with `--wake-break=off`, so the cause was 492, not the newer work.
+
+**Changed** (`tools/police.gd` only): before the armed passer-by is made, the player is put back where the check began. The case asks what it asked before 492: no looser, no stricter. The game is unchanged: an arrest still wakes you at the station.
+
+**Checked.** At the tip with this change, `--police` PASS. The passer-by drew and fired back after 3.9 s, and 193 in 2000 people carry a pistol, as before. Before it, at the same tip, FAIL (1).
+
+**Not checked.** The other checks that arrest the player and then go on (`court`, `arrest` and `wanted` passed after 492; nothing else was searched for).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
