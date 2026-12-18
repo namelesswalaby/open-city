@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #118: drill_rig — Wrecked Footprint Plan & Side Profile</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 75,53 (quarry_bench · DrillRig) · 15.0 x 4.66 x 3.0 m · keep (grounded tracks & fallen mast on stone)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=26px, x=-3..+13 -> 52..468, z=0 at 320) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Plan Envelope (15.0 x 4.66 m, 1:120)</text>
+  <!-- Tracks x:-2.6..+2.6 -> 62..198, z=±1.1 -> 291 & 349, w=0.7 -> 18px -->
+  <rect x="62" y="282" width="136" height="18" fill="#1b1b1c"/>
+  <rect x="62" y="340" width="136" height="18" fill="#1b1b1c"/>
+  <!-- Body x:-2.3..+2.3 -> 70..190, z:-1..+1 -> 294..346 -->
+  <rect x="70" y="294" width="120" height="52" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Cab x:-2.1..-0.5 -> 75..117, z:-0.4..+1.0 -> 310..346 -->
+  <rect x="75" y="310" width="42" height="36" fill="#c98f26" stroke="#2c3136"/>
+  <!-- Engine box x:+0.3..+2.1 -> 138..185 -->
+  <rect x="138" y="299" width="47" height="42" fill="#5e3b28"/>
+  <!-- Fallen mast from (2.2,-0.2)->(187,315) to (11.5,-2.6)->(429,252) -->
+  <line x1="187" y1="315" x2="429" y2="252" stroke="#c98f26" stroke-width="15"/>
+  <!-- Stone block at (11.8,-2.7)->(437,250) -->
+  <rect x="421" y="237" width="31" height="26" fill="#7f7c74" stroke="#2c3136"/>
+  <path d="M 45 385 L 460 385 L 460 215 L 45 215 Z" fill="none" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="150" y="405" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Solid obstruction envelope: 15.0 x 4.66 m</text>
+
+  <!-- RIGHT: SIDE ELEVATION (1m=26px, x=-3 -> 510, ground y=420) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Side Elevation Along +X</text>
+  <line x1="495" y1="420" x2="930" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <!-- Tracks y=0..0.9 -> 420..397 -->
+  <rect x="520" y="397" width="136" height="23" fill="#1b1b1c"/>
+  <!-- Body y=0.9..1.6 -> 397..378 -->
+  <rect x="528" y="378" width="120" height="19" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Cab y=1.6..3.0 -> 378..342 -->
+  <rect x="533" y="342" width="42" height="36" fill="#c98f26" stroke="#2c3136"/>
+  <!-- Engine y=1.6..2.2 -> 378..363 -->
+  <rect x="596" y="363" width="47" height="15" fill="#5e3b28"/>
+  <!-- Fallen mast (2.2,1.6)->(645,378) to (11.5,0.35)->(887,411) -->
+  <line x1="645" y1="378" x2="887" y2="411" stroke="#c98f26" stroke-width="14"/>
+  <!-- Rest stone at (11.8,0.25)->(895,413), h=0.5->13px -->
+  <rect x="879" y="407" width="31" height="13" fill="#7f7c74" stroke="#2c3136"/>
+  <text x="695" y="362" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Fallen mast slopes 1.60 → 0.35 m</text>
+  <circle cx="770.0" cy="377.4" r="2.9" fill="#2b5d73"/>
+  <line x1="770.0" y1="381.5" x2="770.0" y2="397.9" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="770.0" y1="397.9" x2="765.3" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="770.0" y1="397.9" x2="774.7" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="764.0" y1="377.1" x2="780.0" y2="377.1" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="782.0" y="380.1" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
