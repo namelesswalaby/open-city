@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #114: damhead_terraced_villa — Plan & Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 75,-61 (damhead_terrace · Villa/Model) · 11.0 x 9.0 m · survey-done (42 cm open roof wedge + hood lamp atop canopy)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=26px, origin 245, 290) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Ground Floor &amp; Loggia Plan (1:120, Street -Z Top)</text>
+  <!-- 11x9m -> 286x234, x:102..388, z:-4.5..+4.5 -> y:173..407 -->
+  <rect x="102" y="173" width="286" height="234" fill="#dcd6c8" stroke="#6d6860" stroke-width="2"/>
+  <!-- Enclosed z:-4.5..+3.0 -> y:173..368 -->
+  <rect x="102" y="173" width="286" height="195" fill="#efeae0" stroke="#3c4043" stroke-width="7"/>
+  <!-- REAR_DOOR x=+3.2 (328), w=1.44 (37); LOGGIA_DOOR x=-0.8 (224), w=2.2 (57); TERRACE_EXIT x=+3.4 (333), w=1.5 (39) -->
+  <rect x="309" y="168" width="37" height="10" fill="#f7f5ef"/>
+  <rect x="195" y="363" width="57" height="10" fill="#f7f5ef"/>
+  <rect x="314" y="401" width="39" height="12" fill="#f7f5ef"/>
+  <!-- Hearth west, window seat, kitchen island -->
+  <rect x="112" y="229" width="18" height="39" fill="#7a7367"/>
+  <rect x="131" y="278" width="61" height="22" fill="#516f71"/>
+  <rect x="233" y="231" width="64" height="21" fill="#4a5352"/>
+  <rect x="206" y="182" width="68" height="16" fill="#8c633e"/>
+  <!-- Walk path -->
+  <path d="M 328 140 L 328 290 L 224 290 L 224 388 L 333 388 L 333 438" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="268" y="156" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">REAR 1.44 x 2.30 m</text>
+  <text x="270" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">TERRACE_EXIT 1.50 m</text>
+
+  <!-- RIGHT: SECTION Z=-4.5..+4.5 (1m=30px, y=0 at 420) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Longitudinal Section (Open 42 cm Upper Roof Wedge)</text>
+  <line x1="490" y1="420" x2="925" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <rect x="550" y="420" width="270" height="45" fill="#8b8477" stroke="#2c3136"/>
+  <!-- Ground floor z:-4.5..+3.0 -> 550..775, GF=3.15 -> y=325.5 -->
+  <rect x="550" y="326" width="225" height="94" fill="#efeae0" stroke="#3c4043" stroke-width="2"/>
+  <!-- Loggia roof slab z:-4.8..+4.8 -> 541..829, y=3.15..3.39 -> 318..326 -->
+  <rect x="541" y="318" width="288" height="8" fill="#bfb8aa" stroke="#3c4043"/>
+  <rect x="812" y="326" width="7" height="94" fill="#9a9386"/>
+  <!-- Upper cedar box z:-4.2..+0.8 -> 559..709, y=3.39..6.04 -> 239..318 -->
+  <rect x="559" y="239" width="150" height="79" fill="#8c633e" stroke="#3c4043" stroke-width="1.5"/>
+  <!-- Tilted upper roof slab z:-4.48..+1.15 -> 551..720: bottom_y at back=6.04 (239), front=6.46 (226) -->
+  <polygon points="551,239 720,226 720,222 551,235" fill="#3a4148"/>
+  <!-- HIGHLIGHT 42 cm OPEN WEDGE GAP between y=239 and y=226! -->
+  <polygon points="559,239 709,239 709,227" fill="#c93b2b" fill-opacity="0.35" stroke="#c93b2b" stroke-width="1.5"/>
+  <text x="724" y="234" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">42 cm open air wedge</text>
+  <text x="724" y="246" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">(sky shines through!)</text>
+  <!-- Rear hood z:-4.5..-5.2 -> 529..550, y=2.47..2.57 -> 343..346 + lamp on top -->
+  <rect x="529" y="343" width="21" height="3.5" fill="#bfb8aa" stroke="#3c4043"/>
+  <rect x="537" y="339" width="6" height="4" fill="#c93b2b"/>
+  <!-- Floating interior + loggia lights y=2.96..3.025 -> 330..332 (gap to 326 = 12.5cm) -->
+  <rect x="640" y="330" width="8" height="3" fill="#c93b2b"/>
+  <rect x="786" y="330" width="8" height="3" fill="#c93b2b"/>
+  <text x="492" y="362" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="bold" fill="#c93b2b">Lamp atop</text>
+  <text x="492" y="373" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">rear hood</text>
+  <text x="642" y="348" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="bold" fill="#c93b2b">12.5 cm ceiling gap</text>
+  <circle cx="745.0" cy="370.8" r="3.3" fill="#2b5d73"/>
+  <line x1="745.0" y1="375.6" x2="745.0" y2="394.5" stroke="#2b5d73" stroke-width="2.2"/>
+  <line x1="745.0" y1="394.5" x2="739.6" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="745.0" y1="394.5" x2="750.4" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="737.5" y1="370.5" x2="755.5" y2="370.5" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="756.4" y="373.5" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (eye 1.65 m)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
