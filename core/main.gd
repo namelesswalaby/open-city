@@ -1440,6 +1440,8 @@ func _ready() -> void:
 			var underindex: Node = load("res://tools/under_index.gd").new()
 			add_child(underindex)
 			underindex.run(self)
+		elif arg == "--branchescrowd":  # check: the Grand Hall at The Branches gathers its crowd round a player in normal play and lets it go (tools/branches_crowd.gd; item 578), then quit
+			add_child(load("res://tools/branches_crowd.gd").new())
 		elif arg == "--playercrowd":    # tool, host or guest: how many players a session holds; a guest walks about by itself, both print their frame (tools/players_crowd.gd; perf/overnight)
 			var playercrowd: Node = load("res://tools/players_crowd.gd").new()
 			add_child(playercrowd)

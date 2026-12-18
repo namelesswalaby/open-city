@@ -1,5 +1,6 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
+[ext_resource type="Script" path="res://mods/base/sets/branches_hall.gd" id="hall"]
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://mods/base/sets/branches_carts.gd" id="carts"]
@@ -190,6 +191,10 @@ number = 22
 steward = true
 stops = PackedVector3Array(-12,0,5, -10,0,5, -10,0,6.4, -12,0,6.4, -12,0,13, -13.5,0,13, -13.5,0,5)
 pauses = {1:8, 4:4}
+
+[node name="Hall" type="Node3D" parent="West1"]
+position = Vector3(0, 59.75, 90)
+script = ExtResource("hall")
 
 [node name="Pond" type="MeshInstance3D" parent="West1" groups=["branches_ponds"]]
 position = Vector3(0,49.5,0)

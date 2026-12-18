@@ -72775,6 +72775,32 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 
 **Backlog.** From `docs/people_looks.md`, Part 4: coats next, then food service and retail uniforms, scrubs, factory and trades wear, office wear, and children (a smaller rig). The cane would want its own walk.
 
+## Windows 468 (2026-12-18 10:47): The Grand Hall at The Branches has its crowd in normal play
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 578's first piece. walaby, 2026-12-16: "it feels like a ghost town"; 2026-12-18, approving the Branches: "go ahead". The Grand Hall's 32 residents, walking and talking in pairs (`mods/base/sets/branches_hall.gd`), were made only by the solo visit tool. In normal play the median was two people on foot within 120 m.
+- **`mods/base/blocks/branches_w1.tscn`** carries the hall crowd: a `Hall` node under `West1`, at (0, 59.75, 90), the visit tool's own `_court(0, 90, 59.75)`.
+- **`branches_hall.gd`** now runs without a given player:
+  - On the host it gathers the crowd round whichever player is nearest, within 82 m and 2 m of the deck's height, and lets it go past 95 m, as before.
+  - The residents are ordinary NPCs, so guests receive them through the usual spawner.
+  - A crowd driven for one player (the solo visit's) makes the block's stand down, so there are never two crowds.
+- **`tools/branches_people.gd`** (the solo visit) uses the block's hall when it has loaded, and its own only before that.
+- **New check, `tools/branches_crowd.gd`** (`-- --solo --map=base:region --branchescrowd`, or `tools/branches_crowd.tscn`, headless; in the sweep as `branchescrowd`). It puts the player on the hall's floor, wants 24 residents, then moves the player 300 m away and wants them gone.
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `branchescrowd`: PASS through `tools/check.py` (24 of 24 in 6 s; 0 left after the player moved away).
+- **It can fail**: with W1 as it was before this change, `BRANCHESCROWD FAIL the W1 block's Hall node loaded`.
+- The solo visit's hall test (`tools/branches_people.tscn -- --solo --map=base:region --visit --visit-check --visit-hall`, windowed): PASS, 7 of 7 crowd sizes (0, 20, 32, 40, 0, 32, 32). The first version of this change failed it ("hall ready with 0 of 0") because two crowds ran at once, which is why a driven crowd now takes the hall. The same test on the unchanged files also passed, 7 of 7.
+
+**Not checked.**
+- A guest's view of the hall crowd.
+- The other public floors and the station level. Only the Grand Hall has a crowd; the rest of the arcology still has its two to four residents a block.
+- The frame cost in fog. The visit's own measure stands: 59 fps over the hall walk at 1080p (DEVLOG, item 544).
+- The visit hall test needs a window, so it stays hand-run, not in the sweep.
+
+**Backlog.** Item 577 next: the West 1 signs placed, and more decoration (walaby, 2026-12-18). After that, more of the public floors peopled.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

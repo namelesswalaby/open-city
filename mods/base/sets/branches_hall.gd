@@ -27,18 +27,48 @@ const PAIRS := [
 	[Vector2(-45,9),Vector2(-33,11),Vector2(-24,13.5),Vector2(-52,8),14],
 	[Vector2(-17,-19),Vector2(-24,-10),Vector2(-11,-5),Vector2(-10,-16),0]
 ]
+## The player the crowd gathers for. In normal play (a node in branches_w1.tscn)
+## it is left empty and the host takes whichever player is nearest.
 var player: CharacterBody3D
 var limit := 32
 var elapsed := 0.0
 var active := false
 
 
+func _ready() -> void:
+	add_to_group("branches_hall")
+
+
 func _physics_process(dt: float) -> void:
 	elapsed -= dt
-	if elapsed>0 or not is_instance_valid(player):
+	if elapsed>0:
 		return
 	elapsed = .12
-	var pos := to_local(player.global_position)
+	var who := player
+	if not is_instance_valid(who):
+		# Normal play: the host gathers the crowd for the nearest player; guests
+		# see the residents through the ordinary NPC spawner.
+		if not multiplayer.is_server():
+			return
+		# A crowd driven for one player (the solo visit's) takes the hall:
+		# this one stands down, so there are never two crowds.
+		for other in get_tree().get_nodes_in_group("branches_hall"):
+			if other != self and is_instance_valid(other.player):
+				while get_child_count() > 0:
+					get_child(-1).free()
+				return
+		var main := get_tree().current_scene
+		if main == null or main.get("players") == null or not main.get("in_game"):
+			return
+		var best := INF
+		for p in main.players.get_children():
+			var d: float = to_local(p.global_position).length()
+			if d < best:
+				best = d
+				who = p
+		if not is_instance_valid(who):
+			return
+	var pos := to_local(who.global_position)
 	active = absf(pos.y)<(3.7 if active else 2.0) and pos.length()<(95 if active else 82)
 	var wanted := clampi(limit,0,PAIRS.size()*2) if active else 0
 	while get_child_count()>wanted:

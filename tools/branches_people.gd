@@ -1045,10 +1045,14 @@ func _run() -> void:
 			visit = preload("res://tools/branches_visit.gd").new()
 			add_child(visit)
 			visit.start(main,me)
-			var gathering = preload("res://mods/base/sets/branches_hall.gd").new()
+			# The block carries the hall crowd now (branches_w1.tscn, Hall). Use it
+			# when it has loaded, so there is never a second crowd.
+			var gathering = get_tree().get_first_node_in_group("branches_hall")
+			if gathering == null:
+				gathering = preload("res://mods/base/sets/branches_hall.gd").new()
+				add_child(gathering)
+				gathering.global_transform = Transform3D(Basis(X,Vector3.UP,Z),_court(0,90,59.75))
 			gathering.player = me
-			add_child(gathering)
-			gathering.global_transform = Transform3D(Basis(X,Vector3.UP,Z),_court(0,90,59.75))
 			if "--visit-hall" in OS.get_cmdline_user_args():
 				hall = gathering
 		var listen := check and "--visit-sound" in OS.get_cmdline_user_args()
