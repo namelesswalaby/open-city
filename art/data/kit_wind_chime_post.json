@@ -1,0 +1,49 @@
+{
+  "model": "kit_wind_chime_post",
+  "file": "mods/base/models/kit_wind_chime_post.glb",
+  "bytes": 26968,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 400,
+  "size_m": [
+    1.02,
+    0.34,
+    2.42
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "bronze",
+    "cedar",
+    "cedar_dark",
+    "concrete",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Branches Roof Forest & Pond (34/36): Wind-gate warning post (`kit_wind_chime_post`, ~1.02 x 0.34 x 2.42 m, +Z visitor front, <= 1500 tris). 2.40 m weathered cedar post with concrete collar, steel base shoe, knee-braced gallows arm suspending a five-tube brass & bronze wind chime set with clapper and green wind sail, plus eye-level blank sign plate.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_wind_chime_post",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 400,
+      "roles": [
+        "concrete",
+        "steel",
+        "cedar",
+        "brass",
+        "cedar_dark",
+        "bronze",
+        "branches_green",
+        "sign_panel"
+      ]
+    }
+  ]
+}
