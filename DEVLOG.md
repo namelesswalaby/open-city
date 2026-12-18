@@ -72660,6 +72660,24 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The older people go on with the next design.
 
+## Windows 461 (2026-12-18 10:15): A fuller bust grows round, not long
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18, of the strong vixens (Windows 458): "the lady on teh far right, her bust is way too long, it would be rounder at that size. she looks goofy". Above the standard size, the bust grew only forward, so on a top with few edges, such as design 04's black tank, it came out as a long cone.
+- `core/human_geometry.gd` `shaped`: past bust 1.0, the forward push grows at under half the rate (0.45 a step). The rest goes into width (up to 7% at the bust's band), a lower centre and a wider, taller band. Up to the standard size nothing changes, so the ordinary women look as they did.
+- Picture: [the strong vixens with the rounder bust, front and side](pictures/windows461/strong_vixen_round.jpg). Compare [Windows 458's](pictures/windows458/strong_vixen.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- The seven women's designs pictured as strong vixens.
+
+**Not checked.**
+- walaby's verdict on the new shape.
+- The ordinary vixen step (1.9) beside the strong one in play.
+
+**Backlog.** The older people go on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".

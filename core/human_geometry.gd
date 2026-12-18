@@ -236,10 +236,16 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			v.x *= lerpf(1.0, 1.0 - 0.14 * curves.z, f * (1.0 - smoothstep(-0.04, 0.09, v.y)))
 			if v.z > 0.0:
 				# A wide, soft band: low-poly fronts have few rings, so a narrow
-				# one pulls single points into cones.
-				var band := bell(v.y, 0.12, 0.12)
-				var side := 1.0 - smoothstep(0.06, 0.2, absf(v.x)) * 0.85
-				v.z += f * 0.052 * curves.x * band * side * clampf(v.z / 0.11, 0.0, 1.0)
+				# one pulls single points into cones. Past the standard size a
+				# fuller bust grows round, wider and a little lower, rather than
+				# further forward (walaby: "way too long, it would be rounder").
+				var more := maxf(0.0, curves.x - 1.0)
+				var band := bell(v.y, 0.12 - 0.018 * more, 0.12 + 0.03 * more)
+				var side := 1.0 - smoothstep(0.06 + 0.02 * more, 0.2 + 0.02 * more, absf(v.x)) * 0.85
+				var depth := minf(curves.x, 1.0) + 0.45 * more
+				var on_front := clampf(v.z / 0.11, 0.0, 1.0)
+				v.z += f * 0.052 * depth * band * side * on_front
+				v.x *= 1.0 + f * 0.07 * more * band * on_front
 		"waist":
 			# In at the natural waist, out again towards the hips.
 			var w := 1.0 - smoothstep(0.02, 0.2, v.y)
