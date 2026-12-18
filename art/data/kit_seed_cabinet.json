@@ -1,0 +1,45 @@
+{
+  "model": "kit_seed_cabinet",
+  "file": "mods/base/models/kit_seed_cabinet.glb",
+  "bytes": 41016,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 668,
+  "size_m": [
+    1.24,
+    0.643,
+    1.45
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "cedar",
+    "kraft",
+    "oak",
+    "sign_panel"
+  ],
+  "notes": "Branches Garden (27/36): Wooden seed-exchange cabinet (`kit_seed_cabinet`, 1.24 x 0.64 x 1.45 m, +Z visitor front, <= 1500 tris). 1.20 m wide oak & cedar cabinet with 16 small drawers (brass cup pulls), slanted writing top with front stop lip, open blank logbook, and rear cubby shelf holding blank paper seed packets & pencil cup.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_seed_cabinet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 668,
+      "roles": [
+        "cedar",
+        "branches_green",
+        "oak",
+        "brass",
+        "sign_panel",
+        "kraft"
+      ]
+    }
+  ]
+}
