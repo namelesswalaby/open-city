@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #141: oxgate_self_storage — Compound Plan & Drive-Aisle Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -64,75 (oxgate_edge_n3 · Storage) · 73.1 x 62.28 x 4.43 m · keep (6 m gate, 9 m aisles, open bays)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=5.0px, origin 245, 290; 73x61m -> 365x305, x:62..427, z:-30..+31 -> y:140..445) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Fenced Compound Plan (73.1 x 62.3 m, 1:620)</text>
+  <rect x="62" y="140" width="365" height="305" fill="#eae6dc" stroke="#7c838a" stroke-width="2" stroke-dasharray="4,2"/>
+  <!-- 3 rows 60x9m -> 300x45 at z=-20.5 (188), -2.5 (278), +15.5 (368) -->
+  <rect x="95" y="165" width="300" height="45" fill="#dcd7cc" stroke="#c95f28" stroke-width="2"/>
+  <rect x="95" y="255" width="300" height="45" fill="#dcd7cc" stroke="#c95f28" stroke-width="2"/>
+  <rect x="95" y="345" width="300" height="45" fill="#dcd7cc" stroke="#c95f28" stroke-width="2"/>
+  <!-- Rental office at x=+24 (365), z=+27.5 (428), 8x6m -> 40x30 -->
+  <rect x="345" y="413" width="40" height="30" fill="#efeae0" stroke="#b85220" stroke-width="2"/>
+  <!-- Open 6m gate x:+10..+16 -> 295..325 at y=445 -->
+  <rect x="295" y="440" width="30" height="10" fill="#f7f5ef"/>
+  <path d="M 310 470 L 310 415 L 408 415 L 408 232 L 80 232" fill="none" stroke="#2b5d73" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="155" y="236" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">9.00 m gravel drive aisles</text>
+  <text x="235" y="464" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">6.0 m gate · Office door 1.20 x 2.20 m</text>
+
+  <!-- RIGHT: AISLE SECTION (1m=20px, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Cross-Section Across Unit Rows &amp; 9.0 m Drive Aisle</text>
+  <line x1="495" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Row A 9m -> 180px (510..620 cropped), Aisle 9m -> 180px (620..800), Row B (800..910) -->
+  <rect x="510" y="373" width="110" height="57" fill="#dcd7cc" stroke="#3c4043"/>
+  <rect x="510" y="365" width="114" height="8" fill="#7c838a"/><rect x="617" y="378" width="5" height="48" fill="#c95f28"/>
+  <rect x="800" y="373" width="110" height="57" fill="#dcd7cc" stroke="#3c4043"/>
+  <rect x="796" y="365" width="114" height="8" fill="#7c838a"/><rect x="798" y="378" width="5" height="48" fill="#c95f28"/>
+  <!-- Drive aisle 9.0 m (620..800) with Borg 220 box -->
+  <rect x="688" y="392" width="42" height="38" fill="#2b5d73" fill-opacity="0.18" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="622" y1="355" x2="798" y2="355" stroke="#2b5d73" stroke-width="1.5"/>
+  <text x="668" y="348" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">9.00 m clear aisle</text>
+  <text x="520" y="356" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Eave 2.86 m / Ridge 3.46 m</text>
+  <circle cx="650.0" cy="397.2" r="2.2" fill="#2b5d73"/>
+  <line x1="650.0" y1="400.4" x2="650.0" y2="413.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="650.0" y1="413.0" x2="646.4" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="650.0" y1="413.0" x2="653.6" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="644.0" y1="397.0" x2="660.0" y2="397.0" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="662.0" y="400.0" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
