@@ -1,8 +1,8 @@
-Written 2026-12-18 18:25 by `tools/manage.py` from `origin/main` (7b97722), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 18:31 by `tools/manage.py` from `origin/main` (e47c247), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 18:25
+ROUNDS: 2 at 2026-12-18 18:31
 - **33 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 477 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 477 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,20 +88,20 @@ ROUNDS: 2 at 2026-12-18 18:25
 ## Who is doing what
 
 - **Mac** · Bea · Police cars keep up, and walking doesn't beat an arrest — `mods/base/scripts/police.gd:1224` caps a ... · since 17:05 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9454 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12959 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9460 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12965 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - No watcher is running on this Mac, and no PC heartbeat is seen.
 
-**Next for the Mac:** [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
+**Next for the Mac:** [opus medium] (walaby, 2026-12-18 18:29: "we need to fix the steering as it exis · [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
 
 **Next for the PC:** [opus medium] (walaby, 2026-12-18: "I was hoping we would build public shop spac · [opus medium] (walaby, 2026-12-18: "this should be parking under here for the pu · [sonnet medium] (walaby, 2026-12-18, the fun audit: "I love all of your recommen · [sonnet low] (the same) Five more places named on the big map — PC map: `map_vie
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 52 KB at the last look (2026-12-18 12:30); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 69 KB at the last look (2026-12-18 18:31); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
 **The sweep:** at Windows 477 (f71bbfc), 432 of 471 passing, 218 min; **went red: `hours_drunk`, `hudfocus`, `perimeter`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `contributing`, `crowd_cap`, `debughelp`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `model_holes`, `places`, `playinfo`, `playinfo_guest`, `popin`, `quarry_crusher`, `quarry_station`, `remap`, `shootout`, `shove`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walkabout`, `walknet_region`; flaky (failed once, passed again): `boat`, `busclear`, `buscrowd`, `carnight`, `churn`, `crashclasses`, `crowd_fight`, `errands`, `helikeys`, `helipops`, `hudbars`, `lagrec`, `meets`, `megacorp`, `quarrydrive`, `roam`, `slopes`, `sluice`, `train_apart`; now sweeping 43395d0.
 
@@ -219,20 +219,20 @@ ROUNDS: 2 at 2026-12-18 18:25
 
 - Weekly, all models: about 81.0% used (last reading 2026-12-18 17:04); today's share 16.9% (2.0 days to the reset, 0% kept back), spent 14.0% ($0.10); rate 2.683% a dollar, measured from 36 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 81.0% of the week spent at 83.0% of it gone; at this pace the week ends at 92%.
-- Pace, Fable: 0.0% of the week spent at 83.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 81.0% of the week spent at 83.1% of it gone; at this pace the week ends at 92%.
+- Pace, Fable: 0.0% of the week spent at 83.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 17:04", "rate": 2.6825, "share": 16.86, "source": "measured from 36 readings", "spent": 14.0, "start_week": 29.0, "usd_today": 0.1, "week": 81.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:24)
+## Process (today since 00:00, measured to the newest commit, 18:29)
 
-- **Mac**: 1105 min idle with an item it may take in the queue, of 1105 min watched (longest 1105 min, from 00:00); 1105 min idle in all
+- **Mac**: 1110 min idle with an item it may take in the queue, of 1110 min watched (longest 1110 min, from 00:00); 1110 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 44 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1222 min unclaimed, **1105 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1222 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1227 min unclaimed, **1110 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1227 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
