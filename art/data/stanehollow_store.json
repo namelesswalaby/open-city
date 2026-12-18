@@ -1,0 +1,91 @@
+{
+  "model": "stanehollow_store",
+  "file": "mods/base/models/stanehollow_store.glb",
+  "bytes": 177784,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 3012,
+  "size_m": [
+    8.84,
+    9.795,
+    5.685
+  ],
+  "roles": [
+    "apple_red",
+    "brass",
+    "can_blue",
+    "can_gold",
+    "cheese_yel",
+    "clapboard_cream",
+    "deli_white",
+    "forest_green",
+    "glass_dark",
+    "ice_white",
+    "iron_dark",
+    "lamp_glow",
+    "limestone_quarry",
+    "oak_floor",
+    "oak_wood",
+    "plaster_in",
+    "porch_wood",
+    "roof_green",
+    "screen_teal",
+    "sign_panel",
+    "squash_org",
+    "stainless"
+  ],
+  "notes": "stanehollow_store: 8.4x7.0m (+1.5m covered porch) 1898 quarry-limestone & cream-clapboard general store with stepped false-front parapet, blank fascia & notice signs, step-free entry, butcher/lunch deli case, grocery gondola, dairy cooler, 2030 quarry-tab terminal & porch props",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2340,
+      "roles": [
+        "iron_dark",
+        "porch_wood",
+        "limestone_quarry",
+        "oak_floor",
+        "plaster_in",
+        "clapboard_cream",
+        "forest_green",
+        "roof_green",
+        "sign_panel",
+        "lamp_glow",
+        "glass_dark",
+        "brass",
+        "deli_white",
+        "oak_wood",
+        "stainless",
+        "cheese_yel",
+        "apple_red",
+        "can_blue",
+        "can_gold",
+        "screen_teal",
+        "squash_org",
+        "ice_white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 672,
+      "roles": [
+        "clapboard_cream"
+      ]
+    }
+  ]
+}
