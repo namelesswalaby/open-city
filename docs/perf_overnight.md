@@ -29,8 +29,8 @@ version and an unwarmed disk. The table above is the fair one.
 Not 10x. The frame in the busy places is mostly the game's own scripts (GDScript), run twice in a slow frame (once
 for each 60 Hz physics step). The physics engine itself is 0.4 ms of a 9 ms step, and the graphics card's 6 to 9 ms
 a frame caps those places near 110 to 160 fps even if every script cost nothing. What could be done without cutting
-anything, and without changing how anything behaves, was done one change at a time, each its own commit; the
-numbers are below.
+anything was done one change at a time, each its own commit; all but one (the traffic's beat, 7 below) leave what the
+game does exactly as it was.
 
 ## How it was measured
 
