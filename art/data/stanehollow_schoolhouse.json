@@ -1,0 +1,91 @@
+{
+  "model": "stanehollow_schoolhouse",
+  "file": "mods/base/models/stanehollow_schoolhouse.glb",
+  "bytes": 159768,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 2666,
+  "size_m": [
+    9.39,
+    9.8,
+    7.92
+  ],
+  "roles": [
+    "book_blue",
+    "book_drop_navy",
+    "book_green",
+    "book_ochre",
+    "book_red",
+    "brass",
+    "bronze_bell",
+    "burgundy_door",
+    "cast_iron",
+    "chalk_green",
+    "copper_cap",
+    "glass_dark",
+    "limestone",
+    "limestone_dk",
+    "oak_dark",
+    "oak_desk",
+    "oak_floor",
+    "plaster_in",
+    "screen_glow",
+    "sign_panel",
+    "slate_roof",
+    "stone_wall"
+  ],
+  "notes": "Stanehollow Stone Schoolhouse & County Branch Library (`stanehollow_schoolhouse`, 8.5 x 7.5 m, +Z lane front): 1894 coursed-stone one-room schoolhouse with dressed limestone quoins, plinth, tall mullioned windows, steep Welsh-slate gable roof (6.05 m ridge), and open front-ridge timber-and-copper bell turret (7.34 m finial) holding a bronze school bell. Step-free open 1.30 x 2.25 m burgundy front door under bracketed slate rain hood and 1.10 x 2.15 m rear door. Walkable interior holds north green-slate blackboard, oak circulation desk, stocked east oak bookstacks, and west oak reading table with chairs & two public terminals. Exterior features carved limestone header `sign_panel`, navy steel book-return drop box, and grounded oak reading bench.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_schoolhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2030,
+      "roles": [
+        "limestone_dk",
+        "oak_floor",
+        "stone_wall",
+        "limestone",
+        "glass_dark",
+        "cast_iron",
+        "burgundy_door",
+        "slate_roof",
+        "oak_dark",
+        "sign_panel",
+        "book_drop_navy",
+        "brass",
+        "plaster_in",
+        "copper_cap",
+        "bronze_bell",
+        "chalk_green",
+        "oak_desk",
+        "book_red",
+        "book_blue",
+        "book_ochre",
+        "book_green",
+        "screen_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "stone_wall"
+      ]
+    }
+  ]
+}
