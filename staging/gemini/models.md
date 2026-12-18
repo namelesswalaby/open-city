@@ -270,6 +270,7 @@
 - `kit_trail_milepost` (`mods/base/models/kit_trail_milepost.glb`, `0.20 × 0.20 × 1.22 m`, `+Z` front, 1 part, `84` tris `<= 150`): Slant-cut cedar timber trail milepost on a concrete base collar with a forest-green trail blaze band and blank routed `0.12 × 0.30 m` panels (`sign_panel`) on both `+Z` and `-Z` faces (pass 1 clean).
 - `kit_wheel_stop` (`mods/base/models/kit_wheel_stop.glb`, `1.80 × 0.22 × 0.15 m`, `+Z` front, 1 part, `52` tris `<= 60`): Precast concrete parking wheel stop with chamfered trapezoidal profile and two dark anchor pin holes at `x = ±0.55 m` (pass 1 clean).
 - `kit_lot_bollard` (`mods/base/models/kit_lot_bollard.glb`, `0.85 × 3.76 × 1.04 m`, `+Z` front, 2 parts `Bollard` + `Gate`, `304` tris `<= 400`): `Bollard` (`48` tris, origin `(0,0,0)`) is a `0.90 m` cedar timber bollard with chamfered cap, concrete collar and white reflective top band; `Gate` (`256` tris, hinge pivot `(0.60,0,0)`) is a lockable `3.60 m` safety-yellow tubular steel swing gate open by default along `-Z` with truss bracing, red/white reflective stripes, and steel padlock latch box (pass 1 clean).
+- `kit_bike_rack` (`mods/base/models/kit_bike_rack.glb`, `4.00 × 0.77 × 0.86 m`, `+Z` front, 1 part, `348` tris `<= 400`): Row of five dark park-green tubular steel inverted-U bicycle racks spaced `0.80 m` on center along two shared galvanized steel base rails with end cross-ties (pass 1 clean).
 
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 

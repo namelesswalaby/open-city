@@ -1,10 +1,9 @@
-"""Oxgate Street Kit (Section H, <= 400 tris, ONE SEEN PART, NO COLLIDER):
-Five-Loop Inverted-U Galvanized Steel Bike Rack (`kit_bike_rack`).
+"""Trailhead Lot Kit (5/10, <= 400 tris, ONE SEEN PART):
+Row of five inverted-U bicycle racks on a shared steel base rail (`kit_bike_rack`).
 
-For downtown sidewalks and the Oxgate University campus: five sturdy galvanized tubular steel
-inverted-U hoops bolted onto two parallel steel base rails (3.4 m long x 0.85 m tall, pipe
-thickness 0.06 m so nothing vanishes from across the street).
-Strict street-thing rules: ONE seen part ONLY, NO collider, <= 400 tris, nothing < 3 cm.
+4.00 m long along X, 0.78 m deep along Z, 0.86 m high. Five powder-coated dark steel
+inverted-U staple hoops spaced 0.80 m on center, welded onto two continuous galvanized
+steel base rails with end cross-ties. Origin on ground at middle, +Z front.
 
 Run with:  python3 art/build.py kit_bike_rack
 Writes mods/base/models/kit_bike_rack.glb and art/data/kit_bike_rack.json.
@@ -19,8 +18,8 @@ import oc_build as oc
 from oc_game import Build, bl
 
 COLOURS = {
-    "steel": "#8e969e",
-    "steel_dark": "#545b62",
+    "rack_steel": "#2e463b",   # dark park-green powder-coated steel hoops
+    "base_rail": "#6c7378",    # galvanized steel shared base channel rails
 }
 
 
@@ -28,30 +27,35 @@ def build():
     oc.reset()
     m = {role: oc.mat(role, c, rough=0.45) for role, c in COLOURS.items()}
     b = Build("kit_bike_rack", solid_name=None)
-    b.first = m["steel"]
+    b.first = m["rack_steel"]
 
-    # Two parallel bolted base rails along X (3.40 m long, z = ±0.34 m)
-    for rz in (-0.34, 0.34):
-        b.box((0.0, 0.025, rz), (3.40, 0.05, 0.10), m["steel_dark"])
+    # Shared galvanized steel base rails (4.00 m long along X) + end tie plates (48 tris).
+    for sz in (-1, 1):
+        b.box((0.0, 0.018, sz * 0.34), (4.00, 0.036, 0.09), m["base_rail"])
+    for sx in (-1, 1):
+        b.box((sx * 1.94, 0.018, 0.0), (0.09, 0.036, 0.62), m["base_rail"])
 
-    # Five sturdy inverted-U steel hoops spaced 0.75 m apart along X (x = -1.50..+1.50)
-    for i in range(5):
-        hx = -1.50 + i * 0.75
-        # Two vertical legs (z = ±0.34, y = 0.05..0.72)
-        for rz in (-0.34, 0.34):
-            b.box((hx, 0.38, rz), (0.06, 0.68, 0.06), m["steel"])
-        # Beveled shoulder corners + horizontal top bar (y = 0.82) for crisp inverted-U arch!
-        b.beam((hx, 0.70, -0.34), (hx, 0.82, -0.22), 0.06, 0.06, m["steel"])
-        b.beam((hx, 0.70, 0.34), (hx, 0.82, 0.22), 0.06, 0.06, m["steel"])
-        b.box((hx, 0.82, 0.0), (0.06, 0.06, 0.48), m["steel"])
+    # Five inverted-U tubular steel hoops spaced 0.80 m apart (60 tris each = 300 tris).
+    T = 0.052  # 5.2 cm square-tube section (>= 3 cm)
+    for x in (-1.60, -0.80, 0.0, 0.80, 1.60):
+        # Vertical front and back legs rising from base rails to shoulder bend (y = 0.03..0.72).
+        for sz in (-1, 1):
+            b.box((x, 0.375, sz * 0.34), (T, 0.69, T), m["rack_steel"])
+            # 45-degree bent shoulder elbows connecting legs to top horizontal bar.
+            b.beam((x, 0.70, sz * 0.34), (x, 0.83, sz * 0.21), T, T, m["rack_steel"])
+        # Top horizontal crossbar (y = 0.835, z = -0.22..+0.22).
+        b.box((x, 0.835, 0.0), (T, T, 0.45), m["rack_steel"])
 
     notes = (
-        "Oxgate Street Kit: Inverted-U Bike Rack of Five (`kit_bike_rack`, 3.40 x 0.78 x 0.85 m, "
-        "ONE SEEN PART, NO COLLIDER, <= 400 tris). Five galvanized steel inverted-U loops (0.06 m "
-        "tubing) bolted onto twin steel base rails for downtown and campus."
+        "Trailhead Lot Kit (5/10): Row of five inverted-U bicycle racks on a shared base rail "
+        "(`kit_bike_rack`, 4.00 x 0.77 x 0.86 m, +Z front, <= 400 tris). Five dark park-green "
+        "tubular steel inverted-U hoops at 0.80 m pitch welded to two continuous galvanized "
+        "steel base rails."
     )
     record = oc.export("kit_bike_rack", [b.seen], notes=notes)
-    oc.preview("kit_bike_rack", record["size_m"], shots=(("front", 35, 20), ("back", 215, 20)), middle=bl((0.0, 0.42, 0.0)))
+    oc.preview("kit_bike_rack", record["size_m"],
+               shots=(("front", 32, 18), ("back", 212, 18)),
+               middle=bl((0.0, 0.42, 0.0)))
 
 
 if __name__ == "__main__":
