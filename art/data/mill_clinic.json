@@ -1,0 +1,85 @@
+{
+  "model": "mill_clinic",
+  "file": "mods/base/models/mill_clinic.glb",
+  "bytes": 168588,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2880,
+  "size_m": [
+    11.74,
+    14.3,
+    5.7
+  ],
+  "roles": [
+    "alum_frame",
+    "birch_wood",
+    "brick_cap",
+    "buff_brick",
+    "cabinet_white",
+    "concrete",
+    "dark_metal",
+    "glass_dark",
+    "kiosk_cyan",
+    "lamp_glow",
+    "oak_desk",
+    "sage_siding",
+    "shingle_roof",
+    "sign_panel",
+    "stainless",
+    "teal_accent",
+    "teal_vinyl",
+    "vinyl_floor",
+    "white_trim"
+  ],
+  "notes": "Tolvermill Valley Walk-In Clinic (`mill_clinic`, 11.0 x 10.0 m + 5.4 x 2.4 m covered front drop-off canopy, +Z front): buff-brick wainscot, pale-sage clapboard siding, white trim, hipped charcoal-shingle roof (5.25 m ridge) with rear HVAC unit, zero-step 1.50 x 2.30 m open front glazed door and flush 1.20 x 2.20 m rear supply/ambulance door. Walkable interior holds a front-east waiting room (6 grounded teal clinical chairs, birch pamphlet table, 2030 automated blood-pressure kiosk), L-shaped oak reception desk with wheelchair wing, NW open exam bay (teal exam table, stool, stainless sink counter, eye chart `sign_panel`), and NE blood-draw alcove & vaccine refrigerator. Exterior carries front canopy fascia `sign_panel`, front-west hours post (`sign_panel`), and grounded waiting bench.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_clinic",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1980,
+      "roles": [
+        "concrete",
+        "vinyl_floor",
+        "buff_brick",
+        "sage_siding",
+        "brick_cap",
+        "white_trim",
+        "glass_dark",
+        "alum_frame",
+        "shingle_roof",
+        "teal_accent",
+        "sign_panel",
+        "oak_desk",
+        "dark_metal",
+        "teal_vinyl",
+        "birch_wood",
+        "cabinet_white",
+        "kiosk_cyan",
+        "stainless",
+        "lamp_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 900,
+      "roles": [
+        "sage_siding"
+      ]
+    }
+  ]
+}
