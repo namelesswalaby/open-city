@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #147: quarry_gates — 11.0 m Gateway Plan & Detached Hinge Detail</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 74,54 (quarry_gate · Gates) · 8.1 x 16.1 x 3.11 m · survey-done (both gate leaves float unhinged)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=20px, origin (0,0) at (220, 300)) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Gateway Plan (11.0 m Clear Opening, 1:160)</text>
+  <!-- North & South concrete posts at (0, ±5.8) -> (220, 184) & (220, 416), 0.6x0.6 -> 12x12 -->
+  <rect x="214" y="178" width="12" height="12" fill="#9a978f" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="214" y="410" width="12" height="12" fill="#9a978f" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Open leaves at zl=±6.25 -> 175 & 425, x:+0.3..+5.5 -> 226..330 (detached from posts!) -->
+  <rect x="226" y="173" width="104" height="4" fill="#c93b2b"/>
+  <rect x="226" y="423" width="104" height="4" fill="#c93b2b"/>
+  <!-- Blank board at (-2.5, -8.5) -> (170, 130), 2.6m along Z -> 52px -->
+  <rect x="168" y="104" width="4" height="52" fill="#d9d4c6" stroke="#2c3136"/>
+  <text x="88" y="132" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Blank board</text>
+  <!-- Haul road sweep -->
+  <path d="M 75 300 L 420 300" fill="none" stroke="#2b5d73" stroke-width="2.5" stroke-dasharray="8,5"/>
+  <line x1="220" y1="190" x2="220" y2="410" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="230" y="294" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#2b5d73">11.00 m clear passage (open sky)</text>
+  <text x="230" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">Red: 5.2 m leaves detached from posts</text>
+
+  <!-- RIGHT: ELEVATION AT SOUTH POST (1m=52px, post x=0 at 590, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Elevation at South Post (+Z, Zero Hinges, 1:60)</text>
+  <line x1="505" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Post x:-0.3..+0.3 -> 574..606, h=3.0 -> 156px -> y=274..430 -->
+  <rect x="574" y="274" width="32" height="156" fill="#9a978f" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="570" y="268" width="40" height="6" fill="#6d6a64"/>
+  <!-- Gate leaf x:+0.3..+5.5 -> 606..876, y=0.20..2.40 -> 305..420 (10px = 20 cm above ground + 15 cm out in Z!) -->
+  <rect x="614" y="305" width="262" height="115" fill="#c98f26" fill-opacity="0.18" stroke="#c93b2b" stroke-width="2.5"/>
+  <line x1="614" y1="420" x2="876" y2="305" stroke="#c98f26" stroke-width="2"/>
+  <line x1="606" y1="350" x2="614" y2="350" stroke="#c93b2b" stroke-width="2"/>
+  <text x="630" y="295" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">11.5–15 cm Z gap to post (ZERO hinges) + 20 cm off ground</text>
+  <circle cx="535.0" cy="344.7" r="5.7" fill="#2b5d73"/>
+  <line x1="535.0" y1="353.0" x2="535.0" y2="385.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="535.0" y1="385.8" x2="525.6" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="535.0" y1="385.8" x2="544.4" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="529.0" y1="344.2" x2="545.0" y2="344.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="547.0" y="347.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
