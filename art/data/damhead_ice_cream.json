@@ -1,0 +1,90 @@
+{
+  "model": "damhead_ice_cream",
+  "file": "mods/base/models/damhead_ice_cream.glb",
+  "bytes": 204256,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.1,
+  "triangles": 3532,
+  "size_m": [
+    7.2,
+    8.8,
+    5.145
+  ],
+  "roles": [
+    "awning_cream",
+    "awning_teal",
+    "brass",
+    "brick_cream",
+    "cone_tan",
+    "custard_berry",
+    "custard_choc",
+    "custard_mint",
+    "custard_van",
+    "glass_dark",
+    "iron_dark",
+    "lamp_glow",
+    "limestone",
+    "marble_top",
+    "plaster_in",
+    "roof_dark",
+    "screen_teal",
+    "sign_panel",
+    "stainless",
+    "teal_trim",
+    "terrazzo_floor",
+    "tile_teal"
+  ],
+  "notes": "damhead_ice_cream: 7.0x6.0m (+1.6m patio) Upper Street frozen custard & ice cream parlor, step-free entry, walk-up hatch, striped awning, glass dipping case, batch freezers, booths, 2030 silent trail-pager & patio bistro tables",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_ice_cream",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2872,
+      "roles": [
+        "iron_dark",
+        "limestone",
+        "terrazzo_floor",
+        "plaster_in",
+        "roof_dark",
+        "brick_cream",
+        "stainless",
+        "teal_trim",
+        "sign_panel",
+        "brass",
+        "lamp_glow",
+        "glass_dark",
+        "awning_teal",
+        "awning_cream",
+        "marble_top",
+        "custard_van",
+        "custard_choc",
+        "custard_berry",
+        "custard_mint",
+        "screen_teal",
+        "cone_tan"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 660,
+      "roles": [
+        "brick_cream"
+      ]
+    }
+  ]
+}
