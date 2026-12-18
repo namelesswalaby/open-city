@@ -1,8 +1,8 @@
-Written 2026-12-18 12:49 by `tools/manage.py` from `origin/main` (6b05f14), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 12:54 by `tools/manage.py` from `origin/main` (f71bbfc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 12:49
+ROUNDS: 2 at 2026-12-18 12:54
 - **28 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 439 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 439 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 12:49
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9118 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12623 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9123 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12628 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -121,7 +121,7 @@ ROUNDS: 2 at 2026-12-18 12:49
 
 - The sweep: `contributing` went red at Windows 439 (8ad4ab4), failing twice; it last passed at 046830b, so the cause is in 046830b..8ad4ab4. 0 lines match ^CONTRIBUTING: PASS, 1 wanted; CONTRIBUTING: FAIL (7)
 - The sweep: `quarrydrive` went red at Windows 439 (8ad4ab4), failing twice; it last passed at 046830b, so the cause is in 046830b..8ad4ab4. 0 lines match ^QUARRYDRIVE: PASS, 1 wanted; QUARRYDRIVE: FAIL (2)
-- Reds and their age (34; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 47 h, `model_holes` 39 h, `remap` 39 h, `sound_rates` 39 h, `squarejoins` 39 h, `places` 36 h, `quarry_station` 36 h, `streets` 36 h, `check_earth` 33 h, `shootout` 33 h, `sounds` 23 h, `cartable` 20 h, `debughelp` 20 h, `playinfo_guest` 17 h, `train_apart` 13 h, `contributing` 2 h, `quarrydrive` 2 h
+- Reds and their age (34; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 47 h, `model_holes` 39 h, `remap` 39 h, `sound_rates` 39 h, `squarejoins` 39 h, `places` 36 h, `quarry_station` 36 h, `streets` 36 h, `check_earth` 33 h, `shootout` 33 h, `sounds` 23 h, `cartable` 20 h, `debughelp` 20 h, `playinfo_guest` 17 h, `train_apart` 14 h, `contributing` 3 h, `quarrydrive` 3 h
 
 ## In hand
 
@@ -131,6 +131,7 @@ ROUNDS: 2 at 2026-12-18 12:49
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 12:52 · Windows 477 (2026-12-18 12:52): Self-drive drives like the traffic: careful, steady or in  · the PC (builder)
 - 12:40 · Windows 476 (2026-12-18 12:39): A car's height no longer builds a whole height grid on the · the PC (builder)
 - 12:00 · Windows 475 (2026-12-18 12:00): The checks owed for the American wording, run · the PC (builder, nothing to test)
 - 11:34 · Windows 474 (2026-12-18 11:34): The Rules menu and the title screen in American English · the PC (builder)
@@ -199,14 +200,14 @@ ROUNDS: 2 at 2026-12-18 12:49
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 12:48)
+## Process (today since 00:00, measured to the newest commit, 12:52)
 
-- **Mac**: 769 min idle with an item it may take in the queue, of 769 min watched (longest 769 min, from 00:00); 769 min idle in all
+- **Mac**: 773 min idle with an item it may take in the queue, of 773 min watched (longest 773 min, from 00:00); 773 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 18 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 887 min unclaimed, **769 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 887 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 891 min unclaimed, **773 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 891 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -215,7 +216,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 39 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 40 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
