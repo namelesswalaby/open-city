@@ -1,8 +1,8 @@
-Written 2026-12-18 06:38 by `tools/manage.py` from `origin/main` (06a15b1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 06:40 by `tools/manage.py` from `origin/main` (8ad4ab4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 06:38
+ROUNDS: 2 at 2026-12-18 06:40
 - **29 reds in the Mac's lane** (more than 5: ahead, arrive, carfire, cartable ...) · since Windows 438 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 438 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 06:38
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8747 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12252 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8749 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12254 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -103,7 +103,7 @@ ROUNDS: 2 at 2026-12-18 06:38
 
 **NOW.md's size:** 49 KB at the last look (2026-12-18 06:26); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
-**The sweep:** at Windows 438 (046830b), 433 of 468 passing, 194 min; **went red: `carfire`, `runabout_frames`, `train_apart`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `crowd_cap`, `debughelp`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `model_holes`, `places`, `playinfo_guest`, `quarry_crusher`, `quarry_station`, `remap`, `shootout`, `shove`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walknet_region`; flaky (failed once, passed again): `crowd_fight`, `cutlip`, `helikeys`, `hours_drunk`, `lagrec`, `looklessons`, `meets`, `metropeople`, `perimeter`, `portlessons_sound`, `quarrydrive`, `scenery_shots`, `weathers_people`.
+**The sweep:** at Windows 438 (046830b), 433 of 468 passing, 194 min; **went red: `carfire`, `runabout_frames`, `train_apart`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `crowd_cap`, `debughelp`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `model_holes`, `places`, `playinfo_guest`, `quarry_crusher`, `quarry_station`, `remap`, `shootout`, `shove`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walknet_region`; flaky (failed once, passed again): `crowd_fight`, `cutlip`, `helikeys`, `hours_drunk`, `lagrec`, `looklessons`, `meets`, `metropeople`, `perimeter`, `portlessons_sound`, `quarrydrive`, `scenery_shots`, `weathers_people`; now sweeping 8ad4ab4.
 
 **Where it runs:** this Mac (the mini cannot be reached).
 
@@ -131,6 +131,7 @@ ROUNDS: 2 at 2026-12-18 06:38
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 06:38 · Windows 439 (2026-12-18 06:38): The overnight speed work joins main · the PC (builder, nothing to test)
 - 19:23 · Windows 438 (2026-12-17 19:18): Level seven's clear-out takes a bus with its riders · the PC (builder)
 - 16:17 · Windows 437 (2026-12-17 16:08): Armor level seven heavy mechs against direct launcher hits · the PC (builder)
 - 15:53 · Windows 436 (2026-12-17 15:51): Replace the SMG and rivet gun with the M4 and flamethrower · the PC (builder)
@@ -201,14 +202,14 @@ ROUNDS: 2 at 2026-12-18 06:38
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:26)
+## Process (today since 00:00, measured to the newest commit, 06:38)
 
-- **Mac**: 387 min idle with an item it may take in the queue, of 387 min watched (longest 387 min, from 00:00); 387 min idle in all
+- **Mac**: 399 min idle with an item it may take in the queue, of 399 min watched (longest 399 min, from 00:00); 399 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 505 min unclaimed, **387 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 505 min unclaimed, **387 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 517 min unclaimed, **399 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 517 min unclaimed, **399 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -217,7 +218,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $0.00 over 1 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
