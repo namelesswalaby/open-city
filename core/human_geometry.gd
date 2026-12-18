@@ -221,8 +221,10 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			v.x *= lerpf(1.0, 0.94, f * (1.0 - smoothstep(0.18, 0.28, v.y)))
 			v.x *= lerpf(1.0, 0.86, f * (1.0 - smoothstep(-0.04, 0.09, v.y)))
 			if v.z > 0.0:
-				var band := bell(v.y, 0.125, 0.085)
-				var side := 1.0 - smoothstep(0.1, 0.19, absf(v.x))
+				# A wide, soft band: low-poly fronts have few rings, so a narrow
+				# one pulls single points into cones.
+				var band := bell(v.y, 0.12, 0.12)
+				var side := 1.0 - smoothstep(0.06, 0.2, absf(v.x)) * 0.85
 				v.z += f * 0.052 * curves.x * band * side * clampf(v.z / 0.11, 0.0, 1.0)
 		"waist":
 			# In at the natural waist, out again towards the hips.

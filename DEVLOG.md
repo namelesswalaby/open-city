@@ -72396,7 +72396,23 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** Next, the other designs dressed as women, one at a time.
 
+## Windows 443 (2026-12-18 08:58): Design 01 gets a woman's shape
+*Written by Claude, on the PC.*
+
+**Changed.** Design 01, the beanie, glasses and denim jacket, now has `"forms": 1.0` in `mods/base/figures/person.json`, as walaby asked on 2026-12-18 ("yeah roll it out"). It is one design of the rollout of Windows 441 and 442. With it, the bust is spread over a wider, softer band (`core/human_geometry.gd` `shaped`): on her open jacket a narrow band pulled single points into cones. The fullest step on an open jacket is still a little pointed, because the jacket has few edges there.
+- Picture: [all nine bust and seat steps, front and side](pictures/windows443/form_01.jpg).
+
+**Checked:** the nine steps pictured with `tools/figure_lineup.gd --lineup-vary=1`, build 0. The load check and `tools/human_rig.tscn` run at the end of the rollout and are reported there.
+
+**Not checked.** The design's heavier builds, and the design walking and sitting in play.
+
+**Backlog.** The rollout goes on with the next design.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
+
+- 2026-12-18, item 601. walaby: "in a lot of ways this game feels decidedly british.  things are in metric, the elevators are called lifts, and many other things im forgetting.  i think we need to give a look round the place and make sure it feels midwestern".
 
 - 2026-12-17, item 599. walaby reported that after a launcher jump onto a roof "the planetary police can no longer locate him" and a helicopter escaped at seven. The roof half landed as Windows 440; the air pursuit's design is his.
 
