@@ -1,0 +1,83 @@
+{
+  "model": "mill_post_office",
+  "file": "mods/base/models/mill_post_office.glb",
+  "bytes": 165000,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2796,
+  "size_m": [
+    8.24,
+    8.9,
+    6.77
+  ],
+  "roles": [
+    "brass",
+    "brick_red",
+    "canvas_tan",
+    "glass_dark",
+    "iron_dark",
+    "lamp_glow",
+    "limestone",
+    "mailbox_blue",
+    "oak_wood",
+    "plaster_in",
+    "postal_navy",
+    "roof_slate",
+    "screen_teal",
+    "sign_panel",
+    "steel_locker",
+    "steel_pole",
+    "terrazzo_floor",
+    "trim_cream"
+  ],
+  "notes": "mill_post_office: 7.6x6.4m (+1.3m apron) 1938 brick & limestone rural post office with cupola, step-free entry, blank fascia & notice signs, oak teller counter, PO boxes, 2030 24-hour shift-worker PIN parcel lockers, blue mail drop box & flagpole",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_post_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2256,
+      "roles": [
+        "iron_dark",
+        "limestone",
+        "terrazzo_floor",
+        "plaster_in",
+        "brick_red",
+        "sign_panel",
+        "brass",
+        "lamp_glow",
+        "postal_navy",
+        "trim_cream",
+        "roof_slate",
+        "glass_dark",
+        "oak_wood",
+        "steel_locker",
+        "screen_teal",
+        "canvas_tan",
+        "mailbox_blue",
+        "steel_pole"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "brick_red"
+      ]
+    }
+  ]
+}
