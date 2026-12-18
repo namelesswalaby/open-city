@@ -1,0 +1,85 @@
+{
+  "model": "stanehollow_garage",
+  "file": "mods/base/models/stanehollow_garage.glb",
+  "bytes": 107876,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 1760,
+  "size_m": [
+    11.64,
+    11.394,
+    6.81
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "crate",
+    "cream",
+    "drum",
+    "glass",
+    "iron_dark",
+    "iron_roof",
+    "lamp",
+    "plinth",
+    "red_paint",
+    "rubber",
+    "screen_teal",
+    "sign_panel",
+    "stone",
+    "trim",
+    "trolley",
+    "wood"
+  ],
+  "notes": "Stanehollow Old Hole Garage (Sven Borg's 1908 forge shed): 11.0 x 9.0 m quarry-stone single-bay motor repair shed with 4.20 x 3.40 m open drive-in bay, 1.20 x 2.25 m flush parts-office door, 1.10 x 2.20 m flush rear yard door, west 1908 brick forge chimney, walkable workshop & parts office with 2030 OBD-cloud diagnostic trolley, blank front `sign_panel`, and front-east diesel + fast-charge island. Origin on ground at centre; +Z front; `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_garage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1060,
+      "roles": [
+        "plinth",
+        "concrete",
+        "concrete_dark",
+        "cream",
+        "stone",
+        "iron_dark",
+        "iron_roof",
+        "red_paint",
+        "trim",
+        "glass",
+        "brick",
+        "sign_panel",
+        "wood",
+        "drum",
+        "rubber",
+        "trolley",
+        "screen_teal",
+        "crate",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 700,
+      "roles": [
+        "plinth"
+      ]
+    }
+  ]
+}
