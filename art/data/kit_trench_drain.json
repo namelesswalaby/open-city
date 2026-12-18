@@ -1,0 +1,52 @@
+{
+  "model": "kit_trench_drain",
+  "file": "mods/base/models/kit_trench_drain.glb",
+  "bytes": 9284,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 120,
+  "size_m": [
+    4.0,
+    1.1,
+    0.04
+  ],
+  "roles": [
+    "iron",
+    "sump_dark"
+  ],
+  "notes": "Garage Fittings Kit (16/18): Flush parking-deck floor drains (`kit_trench_drain`, two parts `kit_trench_drain` + `Round`, <= 120 tris). 4.00 x 0.30 m cast-iron linear slotted trench drain grate and 0.40 m diameter round floor drain, both set flush at y = 0.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_trench_drain",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "sump_dark",
+        "iron"
+      ]
+    },
+    {
+      "name": "Round",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "iron",
+        "sump_dark"
+      ]
+    }
+  ]
+}
