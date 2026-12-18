@@ -1,0 +1,41 @@
+{
+  "model": "kit_porch_rocker",
+  "file": "mods/base/models/kit_porch_rocker.glb",
+  "bytes": 28416,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 464,
+  "size_m": [
+    1.399,
+    1.015,
+    1.102
+  ],
+  "roles": [
+    "branches_green",
+    "cedar",
+    "oak",
+    "sign_panel"
+  ],
+  "notes": "Branches Garden / North Porch (28/36): Wooden rocking chair & small side table (`kit_porch_rocker`, ~1.38 x 1.03 x 1.10 m, +Z front, <= 600 tris). Slatted-back wooden porch rocker on curved runners with green seat cushion paired with a square wooden side table holding an enamel mug and blank book.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_porch_rocker",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 464,
+      "roles": [
+        "cedar",
+        "oak",
+        "branches_green",
+        "sign_panel"
+      ]
+    }
+  ]
+}
