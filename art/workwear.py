@@ -635,6 +635,62 @@ def hard_hat(s, shell="ebbf24", ridge="f7d24a"):
     box_part(s, ridge, 0.0, .298, .002, .036, .026, .140)
 
 
+def coverall(s, b, o, rag="a8322c"):
+    """One-piece mechanic's navy coverall with brass front zip, rolled sleeves & back-pocket shop rag."""
+    _, cloth, trim, under, _, _, brass = o
+    hip, span = b["hips"], b["span"]
+    # Continuous navy coverall body across hips, waist and chest (sewn waist band, no belt).
+    s.part("hips").rings(
+        [(-.055, .168 * hip, .120, 0), (.040, .184 * hip, .130, -.004),
+         (.125, .174 * hip, .124, 0)],
+        cloth, 12,
+    )
+    # Back-right pocket + folded red shop rag hanging cleanly out behind the right hip (-X, -Z).
+    box_part(s, trim, -.088 * hip, .015, -.126, .095, .090, .022)
+    box_part(s, rag, -.092 * hip, -.045, -.144, .062, .148, .028)
+    box_part(s, tint(rag, 0.78), -.074 * hip, -.062, -.150, .040, .120, .022)
+
+    s.part("waist").rings(
+        [(-.048, .186 * hip, .132, 0), (-.018, .188 * hip, .134, 0),
+         (.012, .188 * hip, .134, 0), (.075, .176 * span, .132, 0),
+         (.210, .184 * span, .136, 0)],
+        [cloth, trim, cloth, cloth], 12,
+    )
+    if not s.far:
+        # Brass zipper continuing down the waist.
+        s.cut(brass, (-.005, -.035, .138), (.005, -.035, .138),
+              (.005, .210, .141), (-.005, .210, .141))
+    s.part("chest").rings(
+        [(-.035, .180 * span, .134, .003), (.060, .192 * span, .144, .006),
+         (.130, .200 * span, .150, .008), (.205, .207 * span, .140, 0),
+         (.276, .216 * span, .126, 0), (.296, .177 * span, .104, 0),
+         (.310, .080, .074, 0)],
+        cloth, 14,
+    )
+    # Open mechanic's collar showing grey undershirt V + continuous brass front zip + chest pockets.
+    s.part("chest")
+    for k in (-1, 1):
+        panel(s, k, under, (0, .225, front_z(.225, .007)), (0, .308, .088),
+              (.052, .306, .096), (.036, .265, front_z(.265, .007) - .004))
+        panel(s, k, trim, (.018, .258, front_z(.258, .009)), (.068, .318, .086),
+              (.090, .286, .112), (.042, .236, front_z(.236, .009) - .005))
+    for (y0, y1) in ((-.035, .060), (.060, .130), (.130, .205), (.205, .235)):
+        s.cut(brass, (-.006, y0, front_z(y0, .009)), (.006, y0, front_z(y0, .009)),
+              (.006, y1, front_z(y1, .009)), (-.006, y1, front_z(y1, .009)))
+    if not s.far:
+        for k in (-1, 1):
+            panel(s, k, trim, (.060, .135, front_z(.135, .008) - .006),
+                  (.060, .192, front_z(.192, .008) - .006),
+                  (.122, .192, front_z(.192, .008) - .018),
+                  (.122, .135, front_z(.135, .008) - .018))
+        # Blank light stitched shop patch above left chest pocket (no text/logo).
+        y0, y1 = .200, .224
+        z0, z1 = front_z(y0, .010), front_z(y1, .010)
+        s.cut("ebe6da", (.064, y0, z0 - .006), (.118, y0, z0 - .016),
+              (.118, y1, z1 - .016), (.064, y1, z1 - .006))
+    rolled_sleeves(s, b, cloth, trim)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -715,6 +771,14 @@ LOOKS = {
         build=("hivis_vest", "hard_hat"),
         trousers=dict(width=1.06, ankle=.086, shoe_style="boot", sole="1f1c1a"),
     ),
+    # 39, man: mechanic: navy coverall, sleeves rolled, a rag in the back pocket.
+    39: dict(
+        outfit=(5, "243248", "182233", "8a8e92", "243248", "2b211c", "c9a855"),
+        hair="2e2119",
+        body=dict(hips=1.06, span=1.08, leg=.98, lean=2, clearance=.04),
+        build=("coverall",),
+        trousers=dict(width=1.07, ankle=.088, shoe_style="boot", sole="151312"),
+    ),
 }
 
 
@@ -737,6 +801,8 @@ def make(number, look):
             work_shirt_rolled(s, body, o)
         elif "hivis_vest" in bld:
             hivis_vest(s, body, o)
+        elif "coverall" in bld:
+            coverall(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
