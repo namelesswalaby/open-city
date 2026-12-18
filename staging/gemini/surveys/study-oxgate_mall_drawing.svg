@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #137: oxgate_mall — 240 x 110 m Concourse Plan & Skylight Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -62,82 (oxgate_mall_b2 · Mall) · 240.0 x 110.0 x 16.97 m · keep (4-sided portals & skylit concourse)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=1.65px, origin 245, 290; 240x110 -> 396x182, x:47..443, y:199..381) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Mall Superblock Plan (240 x 110 m, 1:1850)</text>
+  <!-- West Anchor x:-120..-70 -> 47..130 -->
+  <rect x="47" y="199" width="83" height="182" fill="#d9d2c5" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- East Anchor x:+70..+120 -> 360..443 -->
+  <rect x="360" y="199" width="83" height="182" fill="#8d4b3a" fill-opacity="0.7" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Central inline block x:-70..+70 -> 130..360 -->
+  <rect x="130" y="199" width="230" height="182" fill="#dcd6c8" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Concourse spine (16m wide -> 26px) + Food Court (44x40m -> 73x66) + N/S entry galleries -->
+  <rect x="130" y="277" width="230" height="26" fill="#efeae0" stroke="#6d92a8"/>
+  <rect x="208" y="257" width="74" height="66" fill="#efeae0" stroke="#6d92a8" stroke-width="2"/>
+  <rect x="235" y="199" width="20" height="182" fill="#efeae0"/>
+  <!-- Cardinal walk axes -->
+  <path d="M 35 290 L 455 290 M 245 182 L 245 398" fill="none" stroke="#2b5d73" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="58" y="220" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#1e2226">West Anchor</text>
+  <text x="372" y="220" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#fff">East Anchor</text>
+  <text x="215" y="294" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#2b5d73">Food Court</text>
+  <text x="140" y="415" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">4.80 m N/S portals · 4.20 m W/E anchors · 3.20 m shops</text>
+
+  <!-- RIGHT: LONGITUDINAL SECTION X=-120..+120 (1m=1.65px, x=0 at 710, ground y=430; vertical 1m=6px) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Longitudinal Profile (Anchors &amp; Central Lantern)</text>
+  <line x1="495" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- West Anchor h=13.2 -> 79px -->
+  <rect x="512" y="351" width="83" height="79" fill="#d9d2c5" stroke="#3c4043"/>
+  <!-- Inline mall h=10.6 -> 64px -->
+  <rect x="595" y="366" width="230" height="64" fill="#e3dcd0" stroke="#3c4043"/>
+  <!-- Skylight lantern to 16.4m -> 98px -> y=332 -->
+  <polygon points="673,366 688,332 732,332 747,366" fill="#6d92a8" stroke="#3c4043"/>
+  <!-- East Anchor h=12.8 -> 77px -->
+  <rect x="825" y="353" width="83" height="77" fill="#8d4b3a" fill-opacity="0.7" stroke="#3c4043"/>
+  <text x="640" y="322" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Central glass lantern (16.40 m)</text>
+  <text x="520" y="344" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#525a62">13.2 m</text>
+  <text x="842" y="346" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#525a62">12.8 m</text>
+  <circle cx="710.0" cy="411.0" r="2.0" fill="#2b5d73"/>
+  <line x1="710.0" y1="412.2" x2="710.0" y2="419.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="710.0" y1="419.8" x2="707.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="710.0" y1="419.8" x2="713.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="704.0" y1="410.2" x2="720.0" y2="410.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="722.0" y="413.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (2x)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
