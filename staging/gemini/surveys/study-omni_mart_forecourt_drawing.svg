@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #128: omni_mart_forecourt — 32 x 32 m Apron Plan & Profile</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 22,16 (omni_mart_quarry_road · Forecourt/Model) · 32.0 x 32.0 x 0.07 m · keep (aligned arrows & bays)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=10.5px, x=0 at 245, z=-10 at 285 -> z:-26..+6 is y:117..453) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Forecourt Plan (32.0 x 32.0 m, 1:300)</text>
+  <rect x="77" y="117" width="336" height="336" fill="#c7c4bc" stroke="#2c3136" stroke-width="2"/>
+  <!-- Dashed reference shop (-8..+8, -24..-14 -> x:161..329, y:138..243) & canopy (-11..+11, -5.5..+5.5 -> x:130..360, y:332..448) -->
+  <rect x="161" y="138" width="168" height="105" fill="none" stroke="#5e3a66" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="208" y="194" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#5e3a66">Shop footprint (ref)</text>
+  <rect x="130" y="332" width="230" height="116" fill="none" stroke="#5e3a66" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="195" y="394" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#5e3a66">Canopy footprint (ref)</text>
+  <!-- 7 parking stripes x=-9..+9 (150..340, step 31.5), z=-13.75..-9.25 -> y:246..293 -->
+  <g stroke="#fff" stroke-width="2">
+    <line x1="150" y1="246" x2="150" y2="293"/><line x1="182" y1="246" x2="182" y2="293"/>
+    <line x1="213" y1="246" x2="213" y2="293"/><line x1="245" y1="246" x2="245" y2="293"/>
+    <line x1="276" y1="246" x2="276" y2="293"/><line x1="308" y1="246" x2="308" y2="293"/>
+    <line x1="340" y1="246" x2="340" y2="293"/>
+  </g>
+  <!-- 2 entry arrows at x=±8 (161, 329), z=+3.2..+5.5 -> y:424..448 -->
+  <path d="M 161 448 L 161 424 M 155 430 L 161 424 L 167 430" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M 329 448 L 329 424 M 323 430 L 329 424 L 335 430" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <text x="150" y="314" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">6 parking bays (3.0 x 4.5 m each)</text>
+  <text x="165" y="470" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Road entry arrows (+Z Quarry Road)</text>
+
+  <!-- RIGHT: SLAB SECTION & CLEARANCE SUMMARY -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Pad Profile &amp; Circulation Clearances</text>
+  <line x1="505" y1="420" x2="920" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <!-- Concrete slab 0.06 m exaggerated for legibility -->
+  <rect x="530" y="408" width="365" height="12" fill="#a7a49c" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="650" y="405" width="40" height="3" fill="#fff" stroke="#525a62" stroke-width="0.6"/>
+  <text x="535" y="440" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Solid concrete slab: y = 0.00..0.06 m (lines at y = 0.06..0.07 m)</text>
+  <text x="535" y="180" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#1e2226">Shared station origin (0, 0, 0) under canopy center:</text>
+  <text x="535" y="202" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">- Road edge at z = +6.0 m (two entry arrows at x = +/-8.0 m)</text>
+  <text x="535" y="222" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">- Apron circulation between canopy &amp; bays: 3.75 m clear</text>
+  <text x="535" y="242" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">- 6 parking bays: 3.00 m wide x 4.50 m deep (z = -13.75..-9.25)</text>
+  <text x="535" y="262" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">- Back service apron behind shop: z = -26.0..-24.0 m (2.0 m)</text>
+  <circle cx="715.0" cy="339.1" r="4.6" fill="#2b5d73"/>
+  <line x1="715.0" y1="345.8" x2="715.0" y2="372.3" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="715.0" y1="372.3" x2="707.4" y2="408.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="715.0" y1="372.3" x2="722.6" y2="408.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="709.0" y1="338.7" x2="725.0" y2="338.7" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="727.0" y="341.7" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
