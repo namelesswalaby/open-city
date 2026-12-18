@@ -691,6 +691,30 @@ def coverall(s, b, o, rag="a8322c"):
     rolled_sleeves(s, b, cloth, trim)
 
 
+def office_cardigan(s, b, o):
+    """Tailored button-front office cardigan over a cream blouse, ribbed cuffs & wide hip hem."""
+    _, cloth, rib, blouse, pants, _, metal = o
+    body_rings(s, b, cloth, rib, pants, waist_from=-.068)
+    # Segmented blouse V-front and cardigan rib trim so all 9 bust sizes deform cleanly.
+    s.part("chest")
+    v_pts = [(.060, .016), (.130, .028), (.205, .044), (.276, .054)]
+    for k in (-1, 1):
+        for (y0, w0), (y1, w1) in zip(v_pts, v_pts[1:]):
+            z0, z1 = front_z(y0, .007), front_z(y1, .007)
+            panel(s, k, blouse, (0, y0, z0), (0, y1, z1),
+                  (w1, y1, z1 - .003), (w0, y0, z0 - .003))
+            panel(s, k, rib, (w0, y0, z0 - .002), (w1, y1, z1 - .002),
+                  (w1 + .016, y1, z1 - .006), (w0 + .016, y0, z0 - .006))
+        panel(s, k, blouse, (0, .276, front_z(.276, .007)), (0, .310, .086),
+              (.060, .308, .094), (.054, .276, front_z(.276, .006) - .003))
+        panel(s, k, rib, (.014, -.035, front_z(-.035, .007)), (.016, .060, front_z(.060, .007)),
+              (.032, .060, front_z(.060, .007) - .003), (.030, -.035, front_z(-.035, .007) - .003))
+    if not s.far:
+        for y in (-.010, .040, .090):
+            s.disc(.022, y, front_z(y, .009), .006, metal)
+    sleeves(s, b, cloth, rib)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -779,6 +803,16 @@ LOOKS = {
         build=("coverall",),
         trousers=dict(width=1.07, ankle=.088, shoe_style="boot", sole="151312"),
     ),
+    # 40, woman: office: a blouse under a cardigan, slacks, flats, a handbag, a lanyard.
+    40: dict(
+        outfit=(18, "6e4a58", "513440", "efe9dc", "3b3f46", "2a2220", "c9a85a"),
+        hair="7a3922",
+        body=dict(hips=1.08, span=.92, leg=.98, lean=1, clearance=.03),
+        build=("office_cardigan", "lanyard", "handbag"),
+        trousers=dict(width=1.00, ankle=.078, shoe_style="flat", sole="1a1615"),
+        lanyard=dict(strap="28384a", edge="28384a"),
+        bag=("4a3123", "c9a85a"),
+    ),
 }
 
 
@@ -803,6 +837,8 @@ def make(number, look):
             hivis_vest(s, body, o)
         elif "coverall" in bld:
             coverall(s, body, o)
+        elif "office_cardigan" in bld:
+            office_cardigan(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
@@ -827,9 +863,15 @@ def make(number, look):
             hairnet(s, **look.get("hairnet", {}))
         if "safety_glasses" in bld:
             safety_glasses(s, **look.get("glasses", {}))
+        if "handbag" in bld:
+            bag_c, bag_m = look.get("bag", (o[5], o[6]))
+            handbag(s, bag_c, bag_m)
         tr = look.get("trousers")
         if tr is not None:
-            work_trousers(s, body, o[4], o[5], **tr)
+            tr_kw = dict(tr)
+            if tr_kw.get("shoe_style") == "flat" and "trim" not in tr_kw:
+                tr_kw["trim"] = skin_of(s)
+            work_trousers(s, body, o[4], o[5], **tr_kw)
         else:
             trousers(s, body, o)
         assert set(s.data["parts"]) == set(body[level]["parts"]), (
