@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-MRMC_VAN — SIDE ELEVATION &amp; TRACK ENVELOPE (art/mrmc.py · f302daab)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell -73,3 · base:mrmc_b4 · Van1 (7 live vans) · 5.60 x 2.10 x 2.75 m autonomous van · Verdict: keep</text>
+
+  <!-- Left panel: Side Elevation + Human Scale (1:20 -> 1 m = 75 px -> 5.6 m = 420 px) -->
+  <rect x="34" y="88" width="600" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. SIDE ELEVATION &amp; HUMAN SCALE (5.60 m long · +z right · 1:20)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Wheels tuck 0.25 m into body (0 floating gap); lidar dome at y = 2.45..2.75 m</text>
+
+  <!-- Ground at y=515; center z=0 at x=290; scale 75 px/m -> z=-2.8 = 80, z=+2.8 = 500 -->
+  <line x1="56" y1="515" x2="612" y2="515" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Solid-colonly envelope: 5.6 x 2.6 m (420 x 195 px -> 80..500, 320..515) -->
+  <rect x="80" y="320" width="420" height="195" fill="none" stroke="#15803d" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="88" y="313" fill="#15803d" font-size="10" font-weight="bold">solid-colonly (2.10 x 2.60 x 5.60 m)</text>
+
+  <!-- Wheels at z=-1.8 (155) & +1.8 (425), dia 0.70 (52.5 px -> y=462.5..515) -->
+  <rect x="128.75" y="462.5" width="52.5" height="52.5" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="398.75" y="462.5" width="52.5" height="52.5" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Van body: z=-2.8..+2.8 (80..500), y=0.45..2.45 (331.25..481.25) -->
+  <rect x="80" y="331.25" width="420" height="150" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+  <!-- Roof fairing: z=+0.5..+2.7 (327.5..492.5), y=2.45..2.55 (323.75..331.25) -->
+  <rect x="327.5" y="323.75" width="165" height="7.5" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+  <!-- Roof lidar: z=+0.3 +/- 0.3 (290..335), y=2.45..2.75 (308.75..331.25) -->
+  <rect x="290" y="308.75" width="45" height="22.5" fill="#111827" stroke="#000000" stroke-width="1.2"/>
+  <text x="312" y="298" text-anchor="middle" fill="#111827" font-size="10" font-weight="bold">Lidar (2.75 m)</text>
+  <!-- Rear amber roof beacon at z=-2.2 (116..135) -->
+  <rect x="116" y="323.75" width="19" height="7.5" fill="#d97706" stroke="#78350f" stroke-width="1"/>
+  <!-- Corporate navy & amber stripes -->
+  <rect x="95" y="427" width="390" height="26.25" fill="#1e3a5f"/>
+  <rect x="95" y="451" width="390" height="7.5" fill="#d97706"/>
+  <circle cx="230" cy="380" r="22" fill="#1e3a5f" stroke="#d97706" stroke-width="2.5"/>
+  <text x="230" y="387" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="bold">M</text>
+  <!-- Sensor windscreen + lamps -->
+  <rect x="498" y="346" width="4" height="52.5" fill="#64748b"/>
+  <rect x="78" y="440" width="4" height="15" fill="#dc2626"/>
+
+  <!-- Human figure in front at z=+3.6 (560), 1.75 m = 131.25 px -> crown 383.75, eye 1.65 m = 391.25 -->
+  <circle cx="560" cy="392" r="9" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="560" y1="401" x2="560" y2="465" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="560" y1="465" x2="551" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="560" y1="465" x2="569" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <text x="560" y="374" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.75 m human</text>
+
+  <!-- Dimensions -->
+  <line x1="80" y1="544" x2="500" y2="544" stroke="#23292f" stroke-width="1.3"/>
+  <text x="290" y="560" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">5.60 m overall length (wheels flush on y = 0.00)</text>
+
+  <!-- Right panel: Track Cross-Section Clearance (mrmc_b4.tscn) -->
+  <rect x="654" y="88" width="512" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="670" y="112" fill="#23292f" font-size="14" font-weight="bold">B. MRMC_B4 TRACK CLEARANCE SECTION (8.0 m track)</text>
+  <text x="670" y="130" fill="#5b636b" font-size="11">2.95 m clear tarmac on both flanks of 2.10 m driverless van</text>
+
+  <!-- Ground/track y=0 at 515; center x=910; scale 52 px/m -> 8.0 m = 416 px (702..1118) -->
+  <rect x="702" y="515" width="416" height="14" fill="#4b5563" stroke="#1f2937" stroke-width="1.5"/>
+  <!-- Van front elevation: w=2.10 (109.2 px -> 855.4..964.6), body y=0.45..2.45 (387.6..491.6), wheels y=0..0.70 (478.6..515) -->
+  <rect x="858" y="478.6" width="15.6" height="36.4" fill="#1f2937" stroke="#0f172a"/>
+  <rect x="946.4" y="478.6" width="15.6" height="36.4" fill="#1f2937" stroke="#0f172a"/>
+  <rect x="855.4" y="387.6" width="109.2" height="104" fill="#f1f5f9" stroke="#334155" stroke-width="1.6"/>
+  <rect x="863.2" y="398" width="93.6" height="36.4" fill="#64748b" stroke="#334155" stroke-width="1"/>
+  <!-- Lidar centered on roof -->
+  <rect x="894.4" y="372" width="31.2" height="15.6" fill="#111827"/>
+  <text x="910" y="362" text-anchor="middle" fill="#111827" font-size="10" font-weight="bold">2.75 m Lidar</text>
+
+  <!-- Human standing on right flank at x=1045 (1.75 m = 91 px -> crown 424) -->
+  <circle cx="1045" cy="431" r="7" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="1045" y1="438" x2="1045" y2="482" stroke="#b45309" stroke-width="2.4"/>
+  <line x1="1045" y1="482" x2="1038" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1045" y1="482" x2="1052" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <text x="1045" y="416" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.75 m</text>
+
+  <!-- Flank clearance dimensions -->
+  <line x1="702" y1="470" x2="855.4" y2="470" stroke="#15803d" stroke-width="1.8"/>
+  <text x="778" y="462" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">2.95 m clear</text>
+  <line x1="964.6" y1="470" x2="1118" y2="470" stroke="#15803d" stroke-width="1.8"/>
+  <text x="1041" y="462" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">2.95 m clear</text>
+
+  <text x="910" y="556" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">8.00 m MRMC test track (16.5 m clear headway to Robot1)</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — CLEAN DRIVERLESS VAN ENVELOPE &amp; GROUND CONTACT (7 LIVE)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Four grounded rubber wheels tuck 0.25 m into the body with zero floating parts; roof lidar &amp; dark windscreen read sharply at 1.65 m eye.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• Clean 2.10 x 2.60 x 5.60 m single-box collider with 2.95 m flank clearance on mrmc_b4 / mrmc_c4 test tracks.</text>
+</svg>
