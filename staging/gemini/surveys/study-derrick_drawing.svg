@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #115: derrick — Rim Plan & Working Envelope Elevation</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 77,53 (quarry_crane · Derrick) · 20.4 x 14.4 x 18.0 m · keep (grounded mast, weighted legs, winch house)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=14px, origin 245, 360) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. North-Rim Footprint Plan (1:220)</text>
+  <!-- Mast plinth 2.4x2.4 -> 34x34 at (245,360) -->
+  <rect x="228" y="343" width="34" height="34" fill="#9a978f" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Stiff legs to (±9,-12) -> (119,192) and (371,192) -->
+  <line x1="245" y1="360" x2="119" y2="192" stroke="#c98f26" stroke-width="4"/>
+  <line x1="245" y1="360" x2="371" y2="192" stroke="#c98f26" stroke-width="4"/>
+  <line x1="119" y1="192" x2="371" y2="192" stroke="#4c5156" stroke-width="3.5"/>
+  <rect x="102" y="175" width="34" height="34" fill="#9a978f" stroke="#2c3136"/>
+  <rect x="354" y="175" width="34" height="34" fill="#9a978f" stroke="#2c3136"/>
+  <!-- Winch house (-2.2,-2.6) -> (214,324), 2.2x2.6 -> 31x36 -->
+  <rect x="198" y="306" width="31" height="36" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Jib slew arc dashed (south +Z = down) -->
+  <path d="M 150 420 A 110 110 0 0 0 340 420" fill="none" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="245" y1="360" x2="245" y2="455" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="165" y="165" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">18.0 m steel tie beam (y = 0.90 m)</text>
+  <text x="115" y="330" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Winch house</text>
+  <text x="175" y="470" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Jib working slew (+Z over pit)</text>
+
+  <!-- RIGHT: SIDE ELEVATION (1m=16px, mast at x=760, ground at y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Side Elevation (18.0 m Lattice Mast &amp; Stiff Legs)</text>
+  <line x1="490" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Mast x=760, h=18m -> 288px -> y=142..430 -->
+  <rect x="753" y="142" width="14" height="288" fill="none" stroke="#c98f26" stroke-width="2.5"/>
+  <rect x="741" y="417" width="38" height="13" fill="#9a978f" stroke="#2c3136"/>
+  <!-- Stiff leg to z=-12 -> x=760-192=568 -->
+  <line x1="760" y1="147" x2="568" y2="420" stroke="#c98f26" stroke-width="4"/>
+  <rect x="549" y="414" width="38" height="16" fill="#9a978f" stroke="#2c3136"/>
+  <rect x="552" y="406" width="32" height="8" fill="#7f7c74" stroke="#2c3136"/>
+  <!-- Winch house z=-2.6 -> x=718, h=3.1m -> 50px -->
+  <rect x="698" y="388" width="40" height="42" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Jib pin at y=1.5m -> y=406 -->
+  <rect x="766" y="402" width="8" height="8" fill="#2f3133"/>
+  <!-- Dashed jib projection -->
+  <line x1="768" y1="406" x2="915" y2="320" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="778" y="160" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">18.0 m mast top</text>
+  <text x="780" y="410" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Jib pin (y=1.5 m)</text>
+  <circle cx="655.0" cy="404.2" r="2.2" fill="#2b5d73"/>
+  <line x1="655.0" y1="406.3" x2="655.0" y2="416.4" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="655.0" y1="416.4" x2="652.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="655.0" y1="416.4" x2="658.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="649.0" y1="403.6" x2="665.0" y2="403.6" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="667.0" y="406.6" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
