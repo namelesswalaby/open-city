@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #132: oxgate_drive_in — Viewing Field Plan & Screen-to-Hut Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -58,79 (oxgate_edge_e5 · DriveIn) · 36.86 x 83.88 x 16.87 m · keep (screen tower, hut & ticket gate)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: SITE PLAN (1m=4.2px, x=0 at 245, z=0 at 275 -> z:-39..+45 is y:111..464) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Drive-In Compound Plan (36.9 x 83.9 m, 1:720)</text>
+  <!-- Screen tower at z=-34 -> y=132, w=24m -> 101px -->
+  <rect x="195" y="130" width="101" height="8" fill="#b83a32" stroke="#2c3136"/>
+  <rect x="195" y="112" width="101" height="18" fill="#4c535a" fill-opacity="0.35"/>
+  <text x="198" y="106" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">24 x 12 m Screen (z=-34)</text>
+  <!-- Speaker arc R=24m from (245,132) -> radius 101px -->
+  <path d="M 183 212 A 101 101 0 0 0 307 212" fill="none" stroke="#498f8c" stroke-width="2" stroke-dasharray="3,6"/>
+  <text x="200" y="246" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#498f8c">R = 24 m speaker post arc</text>
+  <!-- Concession & projection hut at z=+18 -> y=351, 14x9m -> 59x38 -->
+  <rect x="215" y="332" width="59" height="38" fill="#c9c0b1" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="180" y="384" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Concession Hut (14 x 9 m)</text>
+  <!-- Ticket booth canopy near z=+40 -> y=443 -->
+  <rect x="198" y="432" width="94" height="20" fill="#e8e0cf" stroke="#b83a32" stroke-width="1.5"/>
+  <rect x="236" y="436" width="18" height="12" fill="#396e75"/>
+  <path d="M 218 470 L 218 351 L 274 351" fill="none" stroke="#2b5d73" stroke-width="1.8" stroke-dasharray="5,4"/>
+  <text x="298" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Ticket gate (+Z)</text>
+
+  <!-- RIGHT: LONGITUDINAL SECTION Z=-39..+45 (1m=5.0px, z=-39 at 505, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Longitudinal Sightline Section (1:600)</text>
+  <line x1="495" y1="430" x2="930" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Screen tower at z=-34 -> x=530, h=16.6m -> 83px -> y=347..430 -->
+  <rect x="528" y="347" width="6" height="60" fill="#b83a32"/>
+  <line x1="530" y1="407" x2="530" y2="430" stroke="#4c535a" stroke-width="3"/>
+  <line x1="506" y1="430" x2="528" y2="388" stroke="#4c535a" stroke-width="3"/>
+  <!-- Hut at z=+18 -> x=790, 9m=45px, h=3.6+1.6 -> y=404..430 -->
+  <rect x="768" y="412" width="45" height="18" fill="#c9c0b1" stroke="#2c3136"/>
+  <rect x="772" y="405" width="17" height="7" fill="#c9c0b1" stroke="#2c3136"/>
+  <!-- Projection beam dashed from booth to screen center -->
+  <line x1="772" y1="408" x2="534" y2="377" stroke="#dba82a" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <!-- Ticket gate at z=+40 -> x=900 -->
+  <rect x="890" y="410" width="20" height="20" fill="#e8e0cf" stroke="#b83a32"/>
+  <text x="546" y="366" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Screen 4.6–16.6 m (52 m throw)</text>
+  <text x="748" y="448" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">2.00 x 2.30 m snack doors</text>
+  <circle cx="650.0" cy="411.0" r="2.0" fill="#2b5d73"/>
+  <line x1="650.0" y1="412.2" x2="650.0" y2="419.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="650.0" y1="419.8" x2="647.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="650.0" y1="419.8" x2="653.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="644.0" y1="410.2" x2="660.0" y2="410.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="662.0" y="413.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (2x)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
