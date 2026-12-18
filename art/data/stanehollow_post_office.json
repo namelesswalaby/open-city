@@ -1,0 +1,81 @@
+{
+  "model": "stanehollow_post_office",
+  "file": "mods/base/models/stanehollow_post_office.glb",
+  "bytes": 107692,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 1752,
+  "size_m": [
+    8.72,
+    10.337,
+    5.84
+  ],
+  "roles": [
+    "brass",
+    "canvas_hamper",
+    "clapboard",
+    "concrete",
+    "dropbox_blue",
+    "fieldstone",
+    "glass",
+    "lamp",
+    "navy_trim",
+    "oak_counter",
+    "plaster",
+    "porch_roof",
+    "shingle",
+    "sign_panel",
+    "steel",
+    "white_trim",
+    "wood_floor"
+  ],
+  "notes": "Stanehollow Rural Post Office & Township Annex (`stanehollow_post_office`, 8.0 x 7.0 m + 1.50 m covered front porch, +Z front): fieldstone wainscot, white clapboard walls, weathered shingle gable roof (5.20 m ridge), step-free 1.20 x 2.25 m front door and 1.10 x 2.15 m rear mail-van loading door, walkable vestibule with brass PO-box bank, L-shaped oak service counter, rear sorting case & canvas hamper, blue postal collection drop box, glazed notice board (`sign_panel`), and front fascia `sign_panel`. `solid-colonly` covers walls, roof, and fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_post_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1136,
+      "roles": [
+        "fieldstone",
+        "concrete",
+        "wood_floor",
+        "plaster",
+        "clapboard",
+        "white_trim",
+        "glass",
+        "navy_trim",
+        "porch_roof",
+        "shingle",
+        "sign_panel",
+        "steel",
+        "lamp",
+        "dropbox_blue",
+        "oak_counter",
+        "brass",
+        "canvas_hamper"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 616,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
