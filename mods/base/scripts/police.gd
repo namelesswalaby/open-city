@@ -24,6 +24,8 @@ extends Node
 ##                      (one star from a shot, however many; it holds their heat as a fresh crime does)
 ##     "heard": 45      nothing unless somebody was within that many metres of the event's "at" (a
 ##                      shop's bell): a person, an officer, a unit or a patrol, no clear line needed
+##     "unless": "fatal" nothing when the event carries that flag set (item 604: the blow that kills
+##                      is murder, crimes/murder.json, which is "seen", not an assault as well)
 ## A crime against a person (hurt, knocked down, killed, a car taken from its driver) needs
 ## neither: the victim suffers it.
 ##
@@ -348,6 +350,11 @@ func _seen_share() -> float:
 
 ## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
 func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
+	# "unless": the name of a flag in the event that makes it some other crime (item 604: a blow
+	# that kills is "fatal", so it is murder, not an assault as well, and waits for a witness as
+	# murder does).
+	if crime.has("unless") and bool(info.get(str(crime["unless"]), false)):
+		return "%s: another crime" % str(crime["unless"])
 	var thing = info.get("entity", info.get("vehicle"))
 	if not is_instance_valid(thing):
 		thing = null

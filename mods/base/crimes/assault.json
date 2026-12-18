@@ -1,1 +1,1 @@
-{ "name": "Assault", "event": "npc_hurt", "heat": 1.0, "cooldown": 4 }
+{ "name": "Assault", "event": "npc_hurt", "heat": 1.0, "cooldown": 4, "unless": "fatal" }

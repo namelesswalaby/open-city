@@ -133,10 +133,14 @@ func _host() -> void:
 
 
 ## Crimes by their file's name, as the police take them (each passes their witness test: these need none).
+## Each charge as a witnessed crime: the event carries no victim or place, so a crime file's
+## "seen" is taken off here (murder's since item 604; who saw what is tools/police.gd's).
 func _charge(peer: int, names: Array) -> void:
 	for n in names:
 		cops._crime_at.clear()
-		cops._on_crime({"by": peer}, crimes[n])
+		var crime: Dictionary = (crimes[n] as Dictionary).duplicate()
+		crime.erase("seen")
+		cops._on_crime({"by": peer}, crime)
 
 
 ## The heat held at `h` for `seconds`, nobody sent.

@@ -2254,7 +2254,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		knocked = 4.0
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
-	Hooks.emit("npc_hurt", {"entity": self, "by": by, "by_who": by_who, "amount": amount})
+	Hooks.emit("npc_hurt", {"entity": self, "by": by, "by_who": by_who, "amount": amount, "fatal": fatal or health <= 0.0})     # ("fatal": this blow kills: crimes/assault.json, item 604)
 	if multiplayer.is_server() and robot.is_empty():
 		Mood.feel(self, "hurt")
 		_friends_feel()

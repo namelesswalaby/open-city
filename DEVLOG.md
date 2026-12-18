@@ -73375,6 +73375,34 @@ The audit found that a car chase was won by driving away: a unit drove at most 1
 **Try it.** Get to three stars, take a fast car and drive off down a long road: the vans should come up beside you instead of falling away. At one or two stars, walk away from an officer instead of running: they should take hold of you within a second and a half.
 
 
+## Windows 490 (2026-12-18 14:53): A killing nobody saw waits for the body to be found
+
+*Written by Claude, on the PC.*
+
+Item 604. walaby, asked by the fun audit whether a killing nobody saw should wait until the body is found: "yes". The crime files and `mods/base/scripts/police.gd` are **in the Mac's lane**, changed here on his word; `core/npc.gd` by one field.
+
+**Changed.**
+- `mods/base/crimes/murder.json`: `"seen": true`. A killing counts only if somebody alive saw it: a person, an officer or a patrol within 25 m with a clear line (12.5 m in fog), as trespass and vandalism already were.
+- `mods/base/crimes/assault.json`: `"unless": "fatal"`. Without it the killing blow was an assault as well, which needs no witness, so an unseen killing still gave a star at once (the check below found heat 1.0 with murder seen). Now the blow that kills is murder only. Every other blow is still an assault, seen or not.
+- `core/npc.gd`: `npc_hurt` carries `"fatal"`, true when the blow kills.
+- `mods/base/scripts/police.gd`: a crime file may say `"unless"`: a flag in the event that makes it another crime.
+- `tools/police.gd`: two cases. With the only passer-by 40 m off, killing somebody 4 m away brings no heat. With the passer-by 6 m off, the same killing is murder.
+- `tools/court.gd`: its made-up charges carry no victim or place, so they are fed in as witnessed (murder's `"seen"` taken off there). This is no looser on what the court check guards, the counting and the trial; who saw what is the police check's.
+- So killing a pedestrian in front of a witness now adds 2 heat, not 3, and killing an officer adds 3, not 4.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--police` before the change: FAIL (1), the unseen killing 3.0 heat. After: PASS. Unseen 0.0 ("unseen: nobody within 25 m saw player 1"), seen 2.0. Killing an officer, 6.5 to 9.5.
+- `--court` PASS; `--court --court-break=count` FAIL (3). `--wanted` PASS, `--arrest` PASS.
+
+**Not checked.**
+- The tail in play: a body found by a passer-by and phoned in, bringing the police later. Windows 480 keeps a body 90 s and looks again for whoever finds it. The call sets the heat to at least `called_heat` (1).
+- Gunfire still gives a star when police are within 40 m, so a shot killing near them is still seen.
+- What a guest sees.
+
+**Try it.** At night on an empty street, knife someone from behind with nobody within 25 m: no stars. Walk off and come back within the minute and a half: whoever finds the body may phone it in.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

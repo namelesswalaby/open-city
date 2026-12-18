@@ -1,1 +1,1 @@
-{ "name": "Murder", "event": "npc_killed", "heat": 2.0 }
+{ "name": "Murder", "event": "npc_killed", "heat": 2.0, "seen": true }

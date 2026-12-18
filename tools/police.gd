@@ -294,6 +294,25 @@ func _break_one(me: Node3D, id: String, whose: String, off: Vector3) -> Dictiona
 	return out
 
 
+## A passer-by spawned 4 m from the player and killed by them; the heat it brought and why not.
+func _kill_one(me: Node3D) -> Dictionary:
+	var at: Vector3 = main.ground(me.global_position + Vector3(4, 0, 0))
+	var victim: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at], "transient": true, "armed": false})
+	await _wait(0.4)
+	var heat_was := float(cops.heat.get(1, 0.0))
+	cops.stats["last_unseen"] = ""
+	if victim != null and is_instance_valid(victim):
+		victim.hurt(100000.0, 1, {})
+	await _wait(0.4)
+	var out := {"dead": victim != null and is_instance_valid(victim) and victim.dead, "heat": float(cops.heat.get(1, 0.0)) - heat_was, "why": str(cops.stats.get("last_unseen", ""))}
+	if victim != null and is_instance_valid(victim):
+		victim.queue_free()
+	cops.heat.erase(1)
+	cops._crime_at.clear()
+	cops.stats["last_unseen"] = ""
+	return out
+
+
 func _breaking(me: Node3D) -> void:
 	Hooks.on("prop_broken", func(_info): _broken += 1)
 	Hooks.on("vehicle_wrecked", func(_info): _broken += 1)
@@ -321,6 +340,16 @@ func _breaking(me: Node3D) -> void:
 		await _wait(0.4)
 	var g := await _break_one(me, "base:crate", "town", Vector3(4, 0, 0))
 	_say(g["broke"] >= 1 and g["heat"] == 0.0 and str(g["why"]).begins_with("unseen"), "with that person 40 m off it is unseen again, no crime (%s)" % [g])
+	# Item 604 (walaby, 2026-12-18, "yes"): a killing nobody saw waits for the body to be found.
+	# With the witness still 40 m off, killing somebody 4 m away brings no heat; 6 m off with a
+	# clear sight of it, the same killing is murder at once (crimes/murder.json, "heat": 2).
+	var h := await _kill_one(me)
+	_say(h["dead"] and h["heat"] == 0.0 and str(h["why"]).begins_with("unseen"), "a killing with nobody within sight is no crime yet (%s)" % [h])
+	if who != null and is_instance_valid(who):
+		who.global_position = main.ground(me.global_position + Vector3(-6, 0, 0))
+		await _wait(0.4)
+	var k := await _kill_one(me)
+	_say(k["dead"] and k["heat"] >= 2.0, "the same killing in front of somebody 6 m off is murder (%s)" % [k])
 	if who != null and is_instance_valid(who):
 		who.queue_free()
 	Rules.set_value("base:vehicle_fire", fire_was)
