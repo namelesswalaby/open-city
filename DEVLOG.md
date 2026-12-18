@@ -72908,6 +72908,35 @@ The gates are now "Wendwater Laboratories, truck gate" and "Megacorp Robot Manuf
 
 **Backlog.** Item 601: the lore next, then the signs in the models.
 
+## Windows 473 (2026-12-18 11:33): The city's and the streets' lore in American English
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 601, the fourth piece: `mods/base/lore/streets.json` (78 lines) and `mods/base/lore/city.json` (26 lines).
+- **Words**:
+  - apartments for flats, parking lots for car parks, sidewalks for pavements, interstates for motorways ("The Interstate Years"), trucks for lorries;
+  - a drugstore for a chemist, vacation cabins and apartments for holiday ones, a strip for a parade of shops, the exit ramp for the slip road;
+  - gray stucco and siding for grey render and boards, linden trees on tree lawns for lime trees on verges, the lobby's guarded elevator.
+  - "Flat" is kept where it means level ground.
+- **Distances**: what someone there would say, not a straight conversion:
+  - a wall "three feet thick";
+  - "every quarter mile" for four hundred metres;
+  - "thirty-foot lots";
+  - a race track's walls "a hundred feet high";
+  - "for twelve miles" for twenty kilometres;
+  - "two hundred and fifty acres" for a square kilometre;
+  - signs "built to be read at fifty miles an hour";
+  - "five miles of tunnel".
+- Words inside quotes, keys and file notes are unchanged.
+
+**Checked:**
+- Both files parse.
+- Every changed phrase was read.
+- Owed, with Windows 471 and 472's, because walaby's game was open: `load`, `lore`.
+
+**Not checked.** The lore in play.
+
+**Backlog.** Item 601: the lettering on signs in the models (`art/*.py` sign words), the menus and hints, then the radio.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
