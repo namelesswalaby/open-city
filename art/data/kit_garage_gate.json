@@ -1,0 +1,64 @@
+{
+  "model": "kit_garage_gate",
+  "file": "mods/base/models/kit_garage_gate.glb",
+  "bytes": 21556,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.18,
+  "triangles": 280,
+  "size_m": [
+    4.23,
+    2.2,
+    1.16
+  ],
+  "roles": [
+    "accent",
+    "arm_red",
+    "arm_white",
+    "cabinet",
+    "concrete",
+    "reader_pad",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Garage Fittings Kit (11/18): Residents' parking-deck barrier gate (`kit_garage_gate`, ~4.23 x 2.20 x 1.16 m, +Z approach front, two parts `kit_garage_gate` + `Arm`, <= 500 tris). Low 0.15 m chamfered concrete island holding the operator cabinet and 1.12 m driver-side card-reader pedestal (blank 0.15 x 0.20 m `sign_panel` facing +X lane); `Arm` pivots on (0.20, 0.96, -0.58) extending 3.60 m along +X and rotates up 85 deg about Z.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_garage_gate",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 172,
+      "roles": [
+        "concrete",
+        "steel",
+        "cabinet",
+        "accent",
+        "sign_panel",
+        "reader_pad"
+      ]
+    },
+    {
+      "name": "Arm",
+      "hangs_from": null,
+      "joint_m": [
+        0.2,
+        0.58,
+        0.96
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "steel",
+        "arm_white",
+        "arm_red",
+        "reader_pad"
+      ]
+    }
+  ]
+}
