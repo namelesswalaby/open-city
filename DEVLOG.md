@@ -72777,6 +72777,8 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
+
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
 
 - 2026-12-18, item 601. walaby: "in a lot of ways this game feels decidedly british.  things are in metric, the elevators are called lifts, and many other things im forgetting.  i think we need to give a look round the place and make sure it feels midwestern".

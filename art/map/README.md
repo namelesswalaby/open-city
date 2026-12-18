@@ -23,7 +23,10 @@ northwest of the parcel. Recheck sightlines from the road and the roof toward
 downtown before settling on a height. This is a planning hold only. Revisit
 with walaby before developing or reassigning the site.
 
-### The Branches (walaby, 2026-12-14: the design for this site, not yet built)
+### The Branches (walaby, 2026-12-14: the design; built at the Damhead dam, approved 2026-12-18)
+
+Built at the Damhead dam, cells 61 to 69 by −53 to −48 (`tools/make_region.py`), not on the hold above. walaby,
+2026-12-18: "I aprroved the plans and construction". Whether the hold above is freed for something else is his to say.
 
 The arcology is called **The Branches**: "oh, we live at the branches. we just came down for the festival".
 

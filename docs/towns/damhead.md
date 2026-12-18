@@ -78,7 +78,7 @@ Still open from that review: One Note Different in the drawing itself (the statu
 
 - **Lake Road** (1802) from the city, north-east. Its arrival at Damhead (five arms at 7950, -4850) fails the section check's R2; walaby chose a roundabout of the US guide's size, plan only (2026-12-14).
 - The town's own streets: `lake_town_street_ew`, `lake_town_street_ns`, `lake_town_link`, `damhead_terrace`, `damhead_service` (the dam road).
-- **The train:** none today. The proposed Lake Line passes the Branches' site to the west.
+- **The train:** none today. The Lake Line is to loop through the station inside the Branches, at the dam; its route and stops are still open (`NOW.md`, item 544).
 
 **Q3.** Does Damhead get a station, as the car line of 1927 would have left one?
 
