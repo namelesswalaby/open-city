@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="440" fill="#faf9f6"/>
+  <rect x="12" y="12" width="896" height="416" fill="none" stroke="#c8c4bc" stroke-width="1.5"/>
+  <text x="28" y="38" font-size="16" font-weight="bold" fill="#222">entrance-mall-Buildings_Anchor — Public Entrance Plan &amp; Section (mall · Buildings/Anchor)</text>
+  <text x="28" y="56" font-size="11" fill="#555">Model: mall_anchor · Source: art/mall.py (67b4cb77) · 1248 tris · BBox: 24.20 x 11.40 x 25.83 m · Status: keep</text>
+  <rect x="45" y="80" width="420" height="295" fill="#eeeae2" stroke="#555" stroke-width="2"/>
+  <rect x="105" y="125" width="300" height="175" fill="#d9e4ec" stroke="#2c4a6a" stroke-width="2.5"/>
+  <text x="255" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#1c344d">mall_anchor</text>
+  <text x="255" y="230" text-anchor="middle" font-size="11" fill="#334">Footprint 24.2 m x 25.8 m (H 11.4 m)</text>
+  <rect x="220" y="294" width="70" height="14" fill="#d9f0dc" stroke="#1f7a3a" stroke-width="2"/>
+  <path d="M255,360 L255,260" fill="none" stroke="#1f7a3a" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <text x="255" y="346" text-anchor="middle" font-size="11" fill="#1f7a3a">Public approach · Buildings/Anchor</text>
+  <rect x="490" y="80" width="385" height="295" fill="#fff" stroke="#bbb" stroke-width="1.5"/>
+  <text x="510" y="110" font-size="13" font-weight="bold" fill="#1f7a3a">Status: KEEP</text>
+  <text x="510" y="138" font-size="11" fill="#222">Placement: block:mall (mall.tscn)</text>
+  <text x="510" y="160" font-size="11" fill="#222">Bounds X: -12.10 .. 12.10 m</text>
+  <text x="510" y="180" font-size="11" fill="#222">Bounds Y: 0.00 .. 11.40 m</text>
+  <text x="510" y="200" font-size="11" fill="#222">Bounds Z: -12.10 .. 13.73 m</text>
+  <line x1="510" y1="315" x2="855" y2="315" stroke="#333" stroke-width="2"/>
+  <rect x="545" y="255" width="12" height="60" fill="#1565c0" rx="3"/>
+  <circle cx="551" cy="249" r="5" fill="#1565c0"/>
+  <text x="568" y="280" font-size="11" fill="#1565c0">Pedestrian 1.75m (eye 1.65m)</text>
+  <text x="568" y="298" font-size="10" fill="#555">Seated driver eye 1.20m · ground y=0.00m</text>
+  <text x="28" y="416" font-size="10" fill="#666">Staged visual planning entrance drawing — no live model or scene edits.</text>
+</svg>
