@@ -19,6 +19,7 @@ const PLACES := {
 	"yards": Vector2(-800.0, -300.0),
 	"portal": Vector2(-220.6, 41.8),       # walaby's 70 to 474 ms single steps, beside items 460 and 461's portal
 	"country": Vector2(-120.0, -1050.0),   # item 348's country (tools/cost_tour.gd's hover)
+	"spawn": Vector2(-201.0, -558.0),      # perf/overnight: region.json's start, where a player first stands (only when asked: --stepcost-at=spawn)
 }
 const WAIT_CAP_MS := 90000
 
