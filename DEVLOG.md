@@ -72962,6 +72962,28 @@ The rules' `note` fields are modders' notes, so they keep their units. The model
 - GROCER to GROCERY;
 - the radio's spoken words, which are made on the Mac.
 
+## Windows 475 (2026-12-18 12:00): The checks owed for the American wording, run
+*Written by Claude, on the PC.*
+
+**Changed.** Nothing in the game. These are the checks Windows 471 to 474 owed, run after walaby's game closed.
+
+**Checked**, through `tools/check.py`, four at a time:
+- PASS: `load` (311 fixed, 77 roaming), `barks`, `folk`, `oxgate_folk`, `megacorp_jobs`, `people_errands`, `lore`.
+- `talk` FAILed on two verdicts:
+  - "the same person asked 8 times: 5 different lines" (blanks between them);
+  - "the key again shuts the box (false)".
+- Finding out why, not rerunning until green:
+  - with the talk and job files as they were before the changes (at Windows 470), alone: PASS;
+  - with the current files, alone: PASS, twice.
+- So the words did not cause it. The check's open-and-shut timing misses when four checks share the PC.
+- That is a finding about the check: `talk` is sensitive to a busy machine. It is not marked flaky here; that is the Mac's to judge from the sweep.
+
+**Not checked.**
+- `ui` (the menu tool), for Windows 474's title screen names.
+- The words in a window.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
