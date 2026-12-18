@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-pharma_stack (Wendwater 32.0 m industrial flue stack)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell -7,-83 · base:wendwater_e3 · Stack1 &amp; Stack2 · art/pharma_works.py (blob bf1c1289) · 2 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: FULL 32 m ELEVATION SILHOUETTE -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. ROAD SILHOUETTE — 32.0 m STACK &amp; AVIATION BANDS</text>
+  <rect x="40" y="120" width="460" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 10 px/m -> 32m = 320px, grade y=0 at py=485, top y=32m at py=165; center x=255 -->
+  <line x1="65" y1="485" x2="475" y2="485" stroke="#2f353b" stroke-width="2"/>
+  <text x="72" y="502" font-size="9.5" fill="#4f5a65">Works apron y = 0.00 m</text>
+
+  <!-- Octagonal plinth 4.8 x 1.0 m (48 x 10 px -> x=231..279, y=475..485) -->
+  <rect x="231" y="475" width="48" height="10" fill="#c7c4bc" stroke="#3c464f" stroke-width="1.2"/>
+  <!-- Steel flue shaft 2.4 x 31.0 m (24 x 310 px -> x=243..267, y=165..475) -->
+  <rect x="243" y="165" width="24" height="310" fill="#d8dde2" stroke="#3c464f" stroke-width="1.3"/>
+  <!-- Collar at y=26.0..26.2m (py=223..225), w=2.9m (29px) -->
+  <rect x="240.5" y="223" width="29" height="3" fill="#49525a"/>
+  <!-- Twin red warning bands: y=28..29 (py=195..205) and y=30.5..31.5 (py=170..180) -->
+  <rect x="242.5" y="195" width="25" height="10" fill="#d63a2f"/>
+  <rect x="242.5" y="170" width="25" height="10" fill="#d63a2f"/>
+  <text x="285" y="185" font-size="9.5" font-weight="700" fill="#a93226">Red bands (28–29 &amp; 30.5–31.5 m)</text>
+  <text x="285" y="227" font-size="9" fill="#4f5a65">Steel collar (26.0 m)</text>
+
+  <!-- Adjacent 14.7 m tank silhouette comparison -->
+  <rect x="345" y="338" width="70" height="147" fill="#dfe4e8" fill-opacity="0.5" stroke="#7f8c96" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="380" y="415" font-size="9" text-anchor="middle" fill="#4f5a65">pharma_tank</text>
+  <text x="380" y="427" font-size="8.5" text-anchor="middle" fill="#4f5a65">(14.7 m)</text>
+
+  <!-- Human scale 1.75 m (17.5 px) at x=185 -->
+  <g transform="translate(185,485)">
+    <line x1="0" y1="0" x2="0" y2="-13" stroke="#1c2329" stroke-width="2.5"/>
+    <circle cx="0" cy="-16" r="2.5" fill="#1c2329"/>
+  </g>
+  <text x="185" y="463" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+
+  <!-- Height arrow -->
+  <line x1="130" y1="165" x2="130" y2="485" stroke="#1c2329" stroke-width="1.2"/>
+  <text x="122" y="325" font-size="10.5" font-weight="700" text-anchor="middle" transform="rotate(-90 122 325)" fill="#1c2329">32.00 m total height</text>
+
+  <!-- RIGHT: BASE GROUND CONTACT DETAIL & SITE PLAN -->
+  <text x="520" y="108" font-size="13" font-weight="700" fill="#1c2329">B. GROUND CONTACT DETAIL (y = 0.00) &amp; wendwater_e3 PLAN</text>
+  <rect x="520" y="120" width="540" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Base detail scale: 45 px/m -> plinth 4.8 x 1.0 m = 216 x 45 px at x=665..881, y=265..310; shaft 2.4m = 108px at x=719..827, y=145..265 -->
+  <line x1="560" y1="310" x2="1020" y2="310" stroke="#2f353b" stroke-width="2"/>
+  <rect x="665" y="265" width="216" height="45" fill="#c7c4bc" stroke="#3c464f" stroke-width="1.5"/>
+  <rect x="719" y="145" width="108" height="120" fill="#d8dde2" stroke="#3c464f" stroke-width="1.5"/>
+  <text x="773" y="292" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2f353b">4.80 m octagonal plinth (y = 0.00..1.00 m)</text>
+  <text x="773" y="210" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2f353b">2.40 m steel flue</text>
+
+  <!-- Human scale 1.75 m = 78.75 px at x=615 -->
+  <g transform="translate(615,310)">
+    <line x1="0" y1="0" x2="0" y2="-61" stroke="#1c2329" stroke-width="3"/>
+    <circle cx="0" cy="-70" r="7" fill="#1c2329"/>
+  </g>
+  <text x="615" y="232" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+
+  <!-- Site context card -->
+  <rect x="555" y="345" width="470" height="165" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="570" y="368" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED GROUND CONTACT &amp; wendwater_e3 LAYOUT</text>
+  <text x="570" y="389" font-size="10" fill="#1c2329">• Octagonal concrete plinth (r = 2.4 m) seats flush at y = 0.00 (zero float)</text>
+  <text x="570" y="407" font-size="10" fill="#1c2329">• 12-sided steel stack seats cleanly on plinth top at y = 1.00 m</text>
+  <text x="570" y="425" font-size="10" fill="#1c2329">• Stack1 (-15, -12) &amp; Stack2 (+15, -12) sit 25.2 m clear edge-to-edge</text>
+  <text x="570" y="443" font-size="10" fill="#1c2329">• 13.1 m clear south to Piperack1 (z = +5.0) &amp; 34 m to Tank1/Tank2</text>
+  <text x="570" y="461" font-size="10" fill="#1c2329">• Solid-colonly fitted to both plinth and full 32 m shaft</text>
+  <text x="570" y="485" font-size="9.5" fill="#4f5a65">276 triangles total · 2 live instances on wendwater_e3.tscn</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 32.0 m red-banded steel stack grounds cleanly on its 4.8 m octagonal concrete plinth across both Wendwater stacks. Verdict: KEEP.</text>
+</svg>
