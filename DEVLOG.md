@@ -73706,6 +73706,42 @@ Item 620, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** With a friend joined, pick Tag in the mode menu: the line at the top says "Player 2 is IT" and who has been IT longest. On the region map, drive PLAT RUN (the flags at the Plat): your finish shows at the flags as the record for everyone, with your player number.
 
+## Windows 501 (2026-12-18 15:59): No cut wall in a junction's mouth: the lake-side ramp's wall stood on the service road
+
+*Written by Claude, on the PC.*
+
+Found while surveying item 602's walk to the water (walaby: "the reservoir needs to be accessible to the public too"). **A fault in Windows 479, mended here.**
+
+**What was wrong.**
+- The Branches' lake-side ramp is a road cut from its very first place, its junction with the Damhead service road.
+- A cut's wall stands 6.5 to 11.5 m out from the road's middle, wherever the land is 0.5 m or more above the road.
+- The ramp falls away at once, and the service road's own levelled band beside it is higher. So the ramp's east wall began on the service road itself: a block 1–2 m high across its middle and north half, about 8 m east of the junction.
+- A sedan driven along the service road over the junction hit it both ways: east, stopped after 51 m with health 263; west, after 34 m with health 260.
+- The ragged wall tops in Windows 479's picture from the top of the ramp were partly this.
+
+**Changed.**
+- `core/ways.gd`, **in the Mac's lane** (small): a road cut's wall is left out within 12 m (`MOUTH_CLEAR`) of a junction of three ways or more at the cut stretch's end. Its first metres lie in the other ways' paving.
+  - On the whole map, the only junction of three ways or more on a road cut is this one. The ring's and the east-west motorway's cuts have none, so nothing else changes.
+  - `--mouth-break=walls` puts the old walls back.
+- New check `cutmouth` (`tools/cut_mouth.tscn`, in the sweep). It casts 117 rays down across the service road within 12 m of the junction and wants no wall under any of them, then drives a sedan 90 m along the service road over the junction, each way.
+- `tools/make_region.py`: a comment only. Two tries that did not work were taken out again:
+  - starting the cut one place down the ramp, which put the road under the land beside it, so `check_ways` failed R1;
+  - an earthwork setting the land beside the ramp's top to its height, which changed nothing, because a wall's top is read from the land as the ways have shaped it.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- `cutmouth`: 0 of 117 points under a wall; both drives 85 m with health 300; **PASS**. With `--mouth-break=walls`: 21 of 117 under a wall and both cars crashed, **FAIL**.
+- `trench` (the ring's cut, walls and parapets): PASS, 5 verdicts.
+- `tools/check_section.py country_north_east`: unchanged, R1 ok, and R2 FAILs on the same two old junctions only.
+- Self-drive down the ramp: "Waypoint reached", 8.2 m from the pin, health 300.
+- Two dead ends in testing:
+  - My own check's first car hit the player, whom the check had stood in the junction to keep it loaded.
+  - The ramp test pressed N 0.6 s after getting in and self-drive did not engage. Pressed after 1.5 s, it did; `SELFDRIVE` (the standard check) engages at once. Not looked into further.
+
+**Not verified.**
+- The ground across the service road now rises about 0.6 m over its width at the junction, where the cutting's bank meets it. The test cars drove over it unhurt; not watched with traffic.
+- Not seen in a picture yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

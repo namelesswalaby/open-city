@@ -2733,7 +2733,7 @@ def build():
             top = land(places[0])
             for q, s_ in zip(places, along):
                 q.append(round(top + (BRANCHES_RAMP_FOOT - top) * s_ / along[-1], 1))
-            entry["cut"] = [[0, len(places) - 1]]
+            entry["cut"] = [[0, len(places) - 1]]      # (no wall in the service road's mouth: core/ways.gd MOUTH_CLEAR)
         if w is ring and trenches:          # the ring's cut (RING_CUT_RAMP): heights on its places, and a "cut" span
             spans_ = []
             for st in trenches:

@@ -63,6 +63,7 @@ const DECK_THICK := 0.6
 const CUT_BANK := 2.0       # beside a cut the land comes back to its own height over this (one step of the ground's mesh)
 const WALL_THICK := 5.0     # a cut's wall reaches this far from the floor's edge: past the bank and the ground's next triangles, so no gap shows behind its top
 const WALL_LEAST := 0.5     # a wall is drawn where the land stands at least this far above the road
+const MOUTH_CLEAR := 12.0   # ...but none within this of a junction of three ways or more at a cut's end: its first metres lie in the other ways' paving (item 602: the Branches' lake-side ramp stood a wall on the Damhead service road)
 const WALL_FOOT := 0.5      # its solid reaches this far below the road
 const WALL_LIP := 0.15      # its top (a coping) stands this far above the land, which may rise between two of its stations
 const CUT_PARAPET := 1.0    # and a parapet this high on its edge over the road (item 269: walaby's photos, cars over the metro cut's lip); a look's "cut_parapet" says its own, 0 none
@@ -133,6 +134,7 @@ var cut_into_land := not OS.get_cmdline_user_args().has("--trench-break=deck")  
 var cut_walls := not OS.get_cmdline_user_args().has("--trench-break=walls")        # a cut has its walls (tools/trench.gd's made fault leaves them out)
 var cut_parapets := not OS.get_cmdline_user_args().has("--trench-break=parapet")   # and a parapet on them (item 269; tools/trench.gd's made fault leaves it out)
 var cross_gaps := not OS.get_cmdline_user_args().has("--bridges-break=parapet")      # and a gap in it where a road crosses over (item 208; the bridges check's made fault leaves the gap out)
+var mouth_walls := OS.get_cmdline_user_args().has("--mouth-break=walls")           # a road cut's walls stand in a junction's mouth too (item 602's made fault: the wall comes back on the service road)
 var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 # Item 28 (Windows 49: "A thin green line across the whole road marks where the deck meets the
 # bank: the grass shows through"): a deck's paving is drawn LIFT above its road, as a way on the
@@ -1517,11 +1519,17 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		decks.add_child(cs)
 		if look.get("piers") is Dictionary:
 			_piers(p, look["piers"], st, outer, off, mesh, decks)
-	# A cut's walls: from the floor's edge over the bank, level with the land behind.
+	# A cut's walls: from the floor's edge over the bank, level with the land behind; none in a junction's mouth.
 	if p["cut"] and cut_walls:
 		var wall_col := Color.from_string(str(look.get("wall_color", "#8a877f")), Color.GRAY)
+		var mouths: Array = []
+		if not mouth_walls:
+			for e in p["ends"]:
+				if city.arms(e).size() > 2:
+					var c: Vector3 = city.corner_pos(e) - off
+					mouths.append(Vector2(c.x, c.z))
 		for s: float in [-1.0, 1.0]:
-			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0)):
+			for shape in _cut_wall(mesh, st, s, float(p["levelled"]), off, wall_col, (float(look.get("cut_parapet", CUT_PARAPET)) if cut_parapets else 0.0), [], STATION_CLEAR, [], mouths):
 				if walls == null:
 					walls = StaticBody3D.new()
 					walls.name = "WayWalls"
@@ -3608,7 +3616,7 @@ func _wall(mesh: Dictionary, st: Array, o: float, y0: float, y1: float, col: Col
 # solid, so nothing on the land beside drives or walks over the edge; 0: none.
 # No parapet stands within `clear_reach` of a point of `clear` (the line's stations, square-local
 # x and z: item 204, the parapet stood across Stanehollow's ramp onto its platform).
-func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET, clear: Array = [], clear_reach := STATION_CLEAR, crossings: Array = []) -> Array:
+func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vector3, col: Color, parapet: float = CUT_PARAPET, clear: Array = [], clear_reach := STATION_CLEAR, crossings: Array = [], mouths: Array = []) -> Array:
 	var shapes: Array = []
 	var before: Array = []
 	for e: Array in st:
@@ -3621,7 +3629,13 @@ func _cut_wall(mesh: Dictionary, st: Array, s: float, levelled: float, off: Vect
 		var half := (bank + back) * 0.5
 		var top := maxf(maxf(city.height(back.x + off.x, back.z + off.z), city.height(bank.x + off.x, bank.z + off.z)), city.height(half.x + off.x, half.z + off.z)) - off.y + WALL_LIP
 		var now := [Vector3(inner.x, road - WALL_FOOT, inner.z), Vector3(inner.x, top, inner.z), Vector3(back.x, top, back.z), Vector3(back.x, road - WALL_FOOT, back.z), top - road, side]
-		if not before.is_empty() and maxf(float(before[4]), float(now[4])) >= WALL_LEAST:
+		var in_mouth := false
+		if not before.is_empty():
+			var mid_at := Vector2((before[1].x + now[1].x) * 0.5, (before[1].z + now[1].z) * 0.5)
+			for c: Vector2 in mouths:
+				if mid_at.distance_to(c) < MOUTH_CLEAR:
+					in_mouth = true
+		if not before.is_empty() and not in_mouth and maxf(float(before[4]), float(now[4])) >= WALL_LEAST:
 			_quad(mesh, before[0], before[1], now[0], now[1], col, -side)
 			_quad(mesh, before[1], before[2], now[1], now[2], col.lightened(0.1), Vector3.UP)
 			var shape := ConvexPolygonShape3D.new()
