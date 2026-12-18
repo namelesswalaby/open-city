@@ -577,14 +577,13 @@ static func update(city: Node, st: Dictionary, anchors: Array, plan: bool = true
 		var t: Vector2i = w[1]
 		if st["tiles"].has(t) or st["loading"].has(t) or st["checked"].get(t, true) == false:
 			continue
-		var path := path_of(city, t)
 		if not st.has("exists"):
 			st["exists"] = {}
 		if not st["exists"].has(t):
-			st["exists"][t] = FileAccess.file_exists(path)
+			st["exists"][t] = FileAccess.file_exists(path_of(city, t))
 		if not st["exists"][t]:
-			continue
-		st["loading"][t] = WorkerThreadPool.add_task(_read_job.bind(st, t, path))
+			continue                   # (perf/overnight: known missing, so no path made for it each frame: some 100 a frame downtown)
+		st["loading"][t] = WorkerThreadPool.add_task(_read_job.bind(st, t, path_of(city, t)))
 
 
 static func drop(city: Node, st: Dictionary, t: Vector2i) -> void:
