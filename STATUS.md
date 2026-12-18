@@ -1,8 +1,8 @@
-Written 2026-12-18 14:13 by `tools/manage.py` from `origin/main` (afde9a0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 14:18 by `tools/manage.py` from `origin/main` (d6ba72a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 14:13
+ROUNDS: 2 at 2026-12-18 14:18
 - **31 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 458 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 458 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 14:13
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9202 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12707 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9207 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12712 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -128,7 +128,8 @@ ROUNDS: 2 at 2026-12-18 14:13
 
 ## In hand
 
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (21 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (22 h)
+- PC · items 603 to 625, the fun audit's changes, ready for walaby to test th · since 14:12
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (43 h)
 - **FLAG** Mac's claim (item 571: (walaby, 2026-12-16, evening: ) has had no push touching its files for over 2 hours (since 11:04)
 
@@ -181,7 +182,6 @@ ROUNDS: 2 at 2026-12-18 14:13
 - 15:53 · Windows 436 (2026-12-17 15:51): Replace the SMG and rivet gun with the M4 and flamethrower · the PC (builder)
 - 15:49 · Windows 435 (2026-12-17 15:48): The land meets the covered bridge's ends · the PC (builder)
 - 15:36 · Windows 434 (2026-12-17 15:35): Bring the Stewardship carrier and heavy androids to level  · the PC (builder)
-- 14:14 · Windows 433 (2026-12-17 14:14): Trace empty dropship passes and check the PC playtest · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
@@ -203,14 +203,14 @@ ROUNDS: 2 at 2026-12-18 14:13
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 14:09)
+## Process (today since 00:00, measured to the newest commit, 14:16)
 
-- **Mac**: 850 min idle with an item it may take in the queue, of 850 min watched (longest 850 min, from 00:00); 850 min idle in all
+- **Mac**: 857 min idle with an item it may take in the queue, of 857 min watched (longest 857 min, from 00:00); 857 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 19 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 968 min unclaimed, **850 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 968 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 975 min unclaimed, **857 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 975 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
