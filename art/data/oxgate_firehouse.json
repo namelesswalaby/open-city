@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_firehouse",
+  "file": "mods/base/models/oxgate_firehouse.glb",
+  "bytes": 286524,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 5028,
+  "size_m": [
+    12.72,
+    13.52,
+    11.1
+  ],
+  "roles": [
+    "apron_concrete",
+    "beacon_red",
+    "brass",
+    "brick_red",
+    "concrete_floor",
+    "dark_green",
+    "fire_red",
+    "glass_dark",
+    "hose_tan",
+    "iron_dark",
+    "lamp_glow",
+    "limestone",
+    "oak_wood",
+    "plaster_in",
+    "roof_dark",
+    "safety_yellow",
+    "screen_teal",
+    "sign_panel",
+    "steel_grey"
+  ],
+  "notes": "oxgate_firehouse: 12.4x10.4m (+1.8m apron) 1924 two-bay brick & limestone neighborhood fire house with rear-east hose tower, stepped parapet & blank fascia sign, open drive-in bays with rolled-up red doors, turnout lockers, brass fire pole, 2030 rail-crossing preemption board, hydrant & alarm box",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_firehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3804,
+      "roles": [
+        "iron_dark",
+        "apron_concrete",
+        "concrete_floor",
+        "safety_yellow",
+        "plaster_in",
+        "roof_dark",
+        "brick_red",
+        "limestone",
+        "sign_panel",
+        "fire_red",
+        "lamp_glow",
+        "glass_dark",
+        "beacon_red",
+        "dark_green",
+        "brass",
+        "hose_tan",
+        "steel_grey",
+        "oak_wood",
+        "screen_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1224,
+      "roles": [
+        "brick_red"
+      ]
+    }
+  ]
+}
