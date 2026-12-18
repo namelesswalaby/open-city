@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #134: oxgate_hospital — Podium Plan & 5-Storey Tower Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -62,77 (oxgate_hospital_b1 · Hospital) · 160.0 x 68.0 x 26.05 m · keep (porte-cochere, grand lobby, helipad)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=2.4px, origin 245, 290; 160x68m -> 384x163, x:53..437, z:-34..+34 -> y:208..372) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Podium &amp; Grand Lobby Plan (160 x 68 m, 1:1250)</text>
+  <rect x="53" y="208" width="384" height="164" fill="#dcd9d0" stroke="#2c3136" stroke-width="2"/>
+  <!-- 5-storey tower dashed outline 136x36m -> 326x86, x:82..408, y:247..333 -->
+  <rect x="82" y="247" width="326" height="86" fill="none" stroke="#234f78" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <!-- Walkable central grand lobby 52x58 -> 125x139 -->
+  <rect x="182" y="212" width="126" height="142" fill="#efeae0" stroke="#3c4043" stroke-width="1.2"/>
+  <!-- South porte-cochere x:-24..+24 -> 187..303, z:+26.5..+34 -> 354..372 -->
+  <rect x="187" y="354" width="116" height="18" fill="#234f78" fill-opacity="0.16" stroke="#234f78" stroke-width="1.5"/>
+  <!-- Info desk -->
+  <rect x="230" y="295" width="30" height="6" fill="#6b492e"/>
+  <path d="M 160 363 L 330 363" fill="none" stroke="#234f78" stroke-width="2" stroke-dasharray="6,4"/>
+  <path d="M 245 395 L 245 190 M 245 290 L 455 290" fill="none" stroke="#2b5d73" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="155" y="408" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#234f78">South porte-cochere (6.6 x 4.4 m) &amp; twin 3.2 m doors</text>
+  <text x="175" y="188" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">North 2.8 m door · East 2.6 m campus door</text>
+
+  <!-- RIGHT: CROSS-SECTION Z=-34..+34 (1m=5.6px, z=0 at 710, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Cross-Section: Podium, 5-Storey Tower &amp; Helipad</text>
+  <line x1="495" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Podium z:-34..+34 -> 520..900, h=9.4 -> 53px -> y=377..430 -->
+  <rect x="520" y="377" width="338" height="53" fill="#e4e1d8" stroke="#3c4043" stroke-width="1.5"/>
+  <!-- Porte-cochere canopy z:+26.5..+34 -> 858..900, clear 4.4 -> 25px -> y=405..430 -->
+  <rect x="858" y="395" width="42" height="10" fill="#e4e1d8" stroke="#234f78"/>
+  <rect x="893" y="405" width="5" height="25" fill="#234f78"/>
+  <!-- 5-storey tower z:-18..+18 -> 609..811, h=22.8 -> 128px -> y=302..377 -->
+  <rect x="609" y="302" width="202" height="75" fill="#e4e1d8" stroke="#3c4043" stroke-width="1.5"/>
+  <line x1="609" y1="308" x2="811" y2="308" stroke="#234f78" stroke-width="3"/>
+  <!-- Helipad deck y=24.4 -> y=293 -->
+  <rect x="665" y="293" width="76" height="9" fill="#4a5056" stroke="#e8c43a" stroke-width="2"/>
+  <text x="650" y="285" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Helipad deck (24.4 m) · Tower 22.8 m</text>
+  <text x="802" y="388" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#234f78">Porte-cochere</text>
+  <circle cx="875.0" cy="411.0" r="2.0" fill="#2b5d73"/>
+  <line x1="875.0" y1="412.2" x2="875.0" y2="419.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="875.0" y1="419.8" x2="872.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="875.0" y1="419.8" x2="878.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="869.0" y1="410.2" x2="885.0" y2="410.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="887.0" y="413.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (2x)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
