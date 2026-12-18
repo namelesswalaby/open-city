@@ -265,6 +265,9 @@
 - `people/44` (`mods/base/models/people/44.json`, head `16`, `art/workwear.py`, `4800` near / `1213` far tris): Woman teacher — warm ochre knit crewneck sweater with ribbed hem and cuffs over a collared ivory blouse, tailored dark navy slacks, dark chestnut low flats, and a cream-and-navy canvas book tote with a burgundy textbook carried in the left hand; `LOAD fixed=311` clean, verified in `.test/lineup/` (`44,40` and all 9 bust/seat sizes `--lineup-vary=44` after tuning hips/waist clearance for head `16` and angling the tote straps into the palm).
 - `people/45` (`mods/base/models/people/45.json`, head `06`, `art/workwear.py`, `4366` near / `1174` far tris): Man farm worker — long-sleeve rust-red flannel work shirt with woven stripe accents under indigo denim bib overalls with stitched chest pocket, brass buckle buttons, front/back shoulder braces and rear yoke, weathered brown leather work boots, and a forest-green-and-cream seed cap; `LOAD fixed=311` clean, verified in `.test/lineup/` (`45,28`). All 16 workwear street people (`30`–`45`) complete.
 
+### Late Afternoon — Trailhead Lot Kit (18 December)
+- `kit_trailhead_kiosk` (`mods/base/models/kit_trailhead_kiosk.glb`, `2.56 × 1.50 × 3.07 m`, `+Z` front, 2 parts `kit_trailhead_kiosk` + `solid-colonly`, `684` tris `<= 1500`): Three-sided cedar trailhead kiosk on concrete pier footings beneath a shallow forest-green standing-seam gabled roof with exposed knee braces and rear battens; carries a blank `1.60 × 1.00 m` map board (`sign_panel`) under the roof's front shade, a weatherproof leaflet box beside it with blank brochures, and a blank `1.80 × 0.30 m` name panel (`sign_panel`) on the roof's front edge (pass 2 added rear vertical battens and angled the front shot to verify the leaflet box).
+
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 
 | Row | Site · kit | Source blob | Status | Proof & files | Next action |

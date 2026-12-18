@@ -1,0 +1,65 @@
+{
+  "model": "kit_trailhead_kiosk",
+  "file": "mods/base/models/kit_trailhead_kiosk.glb",
+  "bytes": 44996,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 684,
+  "size_m": [
+    2.56,
+    1.5,
+    3.065
+  ],
+  "roles": [
+    "concrete",
+    "paper",
+    "plank",
+    "roof",
+    "roof_rib",
+    "sign_panel",
+    "steel",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "Trailhead Lot Kit (1/10): Three-sided cedar trailhead kiosk (`kit_trailhead_kiosk`, ~2.52 x 1.50 x 3.06 m, +Z front, <= 1500 tris, collider on posts & walls). Shallow standing-seam gable roof shading a blank 1.60 x 1.00 m map board (`sign_panel`), weatherproof leaflet box beside it, and a blank 1.80 x 0.30 m name panel (`sign_panel`) on the front eave.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_trailhead_kiosk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "concrete",
+        "timber",
+        "plank",
+        "timber_dark",
+        "steel",
+        "sign_panel",
+        "paper",
+        "roof",
+        "roof_rib"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "timber"
+      ]
+    }
+  ]
+}
