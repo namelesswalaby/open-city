@@ -73638,6 +73638,39 @@ Item 625, from the fun audit ("I love all of your recommendations"). The big map
 
 **Try it.** Press M: the five new names should be on the map. Put a pin on one and drive there with N.
 
+## Windows 499 (2026-12-18 15:34): A bad day can be seen: the cry and sulk poses
+
+*Written by Claude, on the PC.*
+
+Item 614, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back"). It goes with 609 (Windows 484), which gave a bad day its words.
+
+**What was wrong.** A bad day sets a person's pose to "cry" or "sulk" (`core/npc.gd` `start_break`), and neither pose existed. The person just stood there.
+
+**Changed.**
+- `mods/base/people/poses.json`, two new poses. The hands were placed with `tools/arm_pose.py`, then the sulk's arms were tuned by eye in pictures, three tries.
+  - **cry:** both hands up to the face, the head well down and the shoulders a little forward.
+  - **sulk:** arms folded across the chest, the head down and turned aside, the weight off the right leg.
+- A new check, `tools/bad_day_poses.gd` (`-- --host --baddaypose`), in the sweep as `bad_day_poses`. Two people on the sidewalk by the start at 1 p.m.: one starts a sulk, one a cry. Each must take its pose, the pose must be in `poses.json`, and the head and both arms must be turned well off standing and most of the way there. With a window it takes three pictures of the game alone, with the menus and HUD hidden.
+- Made fault `--pose-break=bare` takes the two poses out.
+- `core/main.gd` has the switch; `docs/testing_catalog.md` has the line. These are Mac-lane files.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--baddaypose` headless: PASS. The sulk asks 8 joints and the cry 6; head, both upper arms and both forearms turned and reached for each.
+- With `--pose-break=bare`: FAIL (2), "0 joints asked".
+- In a window at 1920×1080, daylight. Both from 6 m: [the two, from 6 m](pictures/item614/sulk_and_cry_day.png). Each from 3 m: [the sulk](pictures/item614/sulk_day.png), [the cry](pictures/item614/cry_day.png).
+  - The 6 m picture shows the 609 bark over the crying one's head: "Don't look at me."
+  - At 6 m both read: arms folded and hands to the face.
+
+**Not checked.**
+- Rain was not pictured.
+- At 6 m the cry's head-down reads less than its hands; the hands carry it.
+- The sulk's weight on one leg is small and hardly shows.
+- A figure's own "poses" would win over these. The person figure has none for cry or sulk.
+- How they look on the Mac's Metal renderer.
+
+**Try it.** Bad days come from a low mood, so try a busy sidewalk at night in the rain with a few shots fired. Someone who breaks may stand with their arms folded and their head turned away, or with their hands over their face, saying a line from Windows 484.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

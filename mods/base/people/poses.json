@@ -1,5 +1,5 @@
 {
-  "about": "Poses any person may take (docs/people.md, P5; core/figure.gd pose_turns): part name -> its turn from rest, one number (about x) or [x, y, z] in radians, as a figure's own 'poses' (mods/base/figures/person.json), which win over these for that figure. The host sets a person's shared 'pose' (core/npc.gd) and every machine shows it. Stand-in looks until the PC's are better.",
+  "about": "Poses any person may take (docs/people.md, P5; core/figure.gd pose_turns): part name -> its turn from rest, one number (about x) or [x, y, z] in radians, as a figure's own 'poses' (mods/base/figures/person.json), which win over these for that figure. The host sets a person's shared 'pose' (core/npc.gd) and every machine shows it. Stand-in looks until the PC's are better. cry and sulk (item 614, a bad day: mods/base/people/moods.json) have their hands put by tools/arm_pose.py: both hands to the face, the head down; arms folded across the chest, the head down and aside, the weight off the right leg.",
   "poses": {
     "hands_up": { "upper_arm_l": [-2.75, 0.0, -0.18], "upper_arm_r": [-2.75, 0.0, 0.18], "forearm_l": -0.25, "forearm_r": -0.25 },
     "cower": { "upper_arm_l": [-1.6, -0.3, 0], "upper_arm_r": [-1.6, 0.3, 0], "forearm_l": -2.0, "forearm_r": -2.0, "head": 0.5 },
@@ -8,6 +8,8 @@
     "kneel": { "thigh_l": -1.5, "shin_l": 1.5, "shin_r": 1.55, "upper_arm_l": [-0.6, 0, 0], "upper_arm_r": [-0.6, 0, 0] },
     "talk": { "upper_arm_r": [-0.35, 0.15, 0], "forearm_r": -0.9 },
     "carry": { "upper_arm_r": [0.0, 0.0, 0.12], "forearm_r": -0.3 },
-    "lean": { "upper_arm_l": [0.35, 0.0, -0.12], "upper_arm_r": [0.35, 0.0, 0.12], "forearm_l": -0.5, "forearm_r": -0.5 }
+    "lean": { "upper_arm_l": [0.35, 0.0, -0.12], "upper_arm_r": [0.35, 0.0, 0.12], "forearm_l": -0.5, "forearm_r": -0.5 },
+    "cry": { "head": 0.5, "torso": 0.18, "upper_arm_l": [-0.787, -0.854, 0], "forearm_l": -2.212, "upper_arm_r": [-0.787, 0.854, 0], "forearm_r": -2.212 },
+    "sulk": { "head": [0.3, 0.45, 0], "upper_arm_r": [-0.2, 0.8, 0], "forearm_r": -1.55, "upper_arm_l": [-0.25, -0.8, 0], "forearm_l": -1.5, "hips": [0, 0, 0.05], "thigh_r": -0.1, "shin_r": 0.22 }
   }
 }

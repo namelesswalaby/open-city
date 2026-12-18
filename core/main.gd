@@ -1276,6 +1276,10 @@ func _ready() -> void:
 			var burn_tool: Node = load("res://tools/afterburn.gd").new()
 			add_child(burn_tool)
 			burn_tool.run(self)
+		elif arg == "--baddaypose":         # check: a bad day's cry and sulk poses (tools/bad_day_poses.gd, item 614; with a window, a picture), then quit
+			var pose_tool: Node = load("res://tools/bad_day_poses.gd").new()
+			add_child(pose_tool)
+			pose_tool.run(self)
 		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
 			var home_tool: Node = load("res://tools/goes_home.gd").new()
 			add_child(home_tool)
