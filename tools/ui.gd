@@ -144,7 +144,7 @@ func run(m: Node) -> void:
 	main.hints.set_process(false)
 	main.hints.modulate.a = 1.0
 	main.hints.show()
-	main.flight_view._words.text = "Airspeed  62 m/s    Height  240 m    Climb  +3.5 m/s    Throttle 100%    STALL: let the nose down"
+	main.flight_view._words.text = "Airspeed 121 knots    Height  787 ft    Climb  +689 ft/min    Throttle 100%    STALL: let the nose down"
 	main.flight_view._panel.show()
 	main.toast("Caught by the police: back to the start, patched up, your slate clean")
 	var longest := {}

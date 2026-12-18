@@ -7,8 +7,9 @@ extends Control
 ##
 ## The settings are a data file, hud/flight.json in a mod. A later mod's file of the same
 ## name replaces an earlier one's:
-##     { "units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15 }
-##   units     "m/s", "km/h" or "knots" for the airspeed (height is always metres)
+##     { "units": "knots", "height_units": "ft", "climb_units": "ft/min", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15 }
+##   units         "knots", "mph", "m/s" or "km/h" for the airspeed (American by default: item 601)
+##   height_units  "ft" or "m"           climb_units   "ft/min" or "m/s"
 ##   text      the readout's colour     warn, stall   its colour when slow, and when stalled
 ##   back      what is behind it        warn_at       "slow" is under this many times the stall speed, off the ground
 ##
@@ -18,9 +19,11 @@ extends Control
 ##     flight_view.shown_climb   the climb as shown (smoothed; under 0.05 m/s it reads "0.0")
 ##     flight_view.panel_rect()  where the panel is on the screen (it keeps one size while the numbers change)
 
-const DEFAULTS := {"units": "m/s", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15}
+const DEFAULTS := {"units": "knots", "height_units": "ft", "climb_units": "ft/min", "text": "#ffffff", "warn": "#ffcf5a", "stall": "#ff5a4a", "back": "#0d0f1499", "font_size": 15, "warn_at": 1.15}
 const Ui := preload("res://core/ui.gd")
-const PER := {"m/s": 1.0, "km/h": 3.6, "knots": 1.944}
+const PER := {"m/s": 1.0, "km/h": 3.6, "knots": 1.944, "mph": 2.236936}
+const HEIGHT_PER := {"m": 1.0, "ft": 3.28084}
+const CLIMB_PER := {"m/s": 1.0, "ft/min": 196.850}
 
 var main: Node
 var conf: Dictionary = DEFAULTS.duplicate()
@@ -82,7 +85,9 @@ func _measure(units: String, heli: bool) -> void:
 		if w > most:
 			most = w
 			wide = d
-	var plates := ["Airspeed 8888 %s" % units, GAP + "Height 8888 m", GAP + "Climb +88.8 m/s",
+	var hu := _height_units()
+	var cu := _climb_units()
+	var plates := ["Airspeed 8888 %s" % units, GAP + "Height 88888 %s" % hu, GAP + ("Climb +8888 %s" % cu if cu == "ft/min" else "Climb +88.8 %s" % cu),
 		GAP + ("Engine OFF" if heli else "Throttle 888%"), GAP + "Rotor 888%", GAP + "STALL: let the nose down"]
 	for i in plates.size():
 		var w := font.get_string_size(plates[i].replace("8", wide), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -93,6 +98,16 @@ func _measure(units: String, heli: bool) -> void:
 
 func panel_rect() -> Rect2:
 	return _panel.get_global_rect()
+
+
+func _height_units() -> String:
+	var u := str(conf.get("height_units", "ft"))
+	return u if HEIGHT_PER.has(u) else "ft"
+
+
+func _climb_units() -> String:
+	var u := str(conf.get("climb_units", "ft/min"))
+	return u if CLIMB_PER.has(u) else "ft/min"
 
 
 ## A climb as the readout shows it: one decimal, signed, but 0.0 with no sign near zero.
@@ -134,8 +149,13 @@ func _process(delta: float) -> void:
 			now = "slow"
 	var units := str(conf["units"]) if PER.has(str(conf["units"])) else "m/s"
 	var heli: bool = craft.fly.has("rotor")
+	var hu := _height_units()
+	var cu := _climb_units()
+	var climb := ("%+.1f" % shown_climb if unsteady else climb_text(shown_climb))
+	if cu == "ft/min":
+		climb = "%+.0f" % (shown_climb * CLIMB_PER[cu]) if unsteady or absf(shown_climb) >= DEAD else "0"
 	var parts := ["Airspeed %3.0f %s" % [shown_speed * float(PER[units]) if shown_speed > 0.25 or unsteady else 0.0, units],
-		GAP + "Height %4.0f m" % shown_height, GAP + "Climb %s m/s" % ("%+.1f" % shown_climb if unsteady else climb_text(shown_climb)), "", "", ""]
+		GAP + "Height %4.0f %s" % [shown_height * HEIGHT_PER[hu], hu], GAP + "Climb %s %s" % [climb, cu], "", "", ""]
 	if heli:                           # a helicopter (item 240): its engine switch and the rotor's revs, not a throttle
 		parts[3] = GAP + "Engine %s" % ("on" if bool(craft.get("engine_on")) else "OFF")
 		if live:

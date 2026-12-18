@@ -1,5 +1,5 @@
 {
-  "units": "km/h",
+  "units": "mph",
   "h": "end",
   "needle_top_kmh": 200,
   "font_size": 15,

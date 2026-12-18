@@ -72842,6 +72842,30 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 - the same treatment at the other West 1 lifts, then the other blocks, one at a time;
 - Gemini's three drawings (canopy, lift glass, waterfront) as finishes.
 
+## Windows 470 (2026-12-18 11:29): The HUD's units are American: mph, knots, feet
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 601's first piece. walaby, 2026-12-18: "do the american facelift".
+- **Driving**: the speed is in mph by default (`mods/base/hud/driving.json` `"units": "mph"`, and `core/drive_hud.gd`'s own default). The options' box is now "Speed in kilometers an hour (instead of mph) while driving", the way back to metric.
+- **Flying** (`core/flight_view.gd`): the airspeed is in knots, the height in feet and the climb in feet a minute. These are new data settings, `"height_units"` (`ft` or `m`) and `"climb_units"` (`ft/min` or `m/s`), and the airspeed can also be `mph`, so a mod's `hud/flight.json` can go back to metric.
+- Inside, the game still works in metres and metres a second, which is Godot's unit; only what the player is shown changes.
+- `tools/heli_still.gd` reads the readout's numbers in metric, so it now sets metric for itself at its start. The verdicts are unchanged: neither stricter nor looser.
+- `tools/ui.gd`'s sample flight line is in the new units.
+
+**Checked**, through `tools/check.py`:
+- `load`: PASS.
+- `drivehud`: PASS (15 verdicts; it sets km/h and mph itself).
+- `flight`: PASS.
+- `helistill`: PASS.
+- `helikeys`: PASS.
+
+**Not checked.**
+- Looking at the readouts in a window.
+- The options' box in the menu.
+- The words a player reads (menus, hints, signs, lines over people's heads), which are next.
+
+**Backlog.** Item 601 continues: a list of every British word a player meets, then each area changed, one commit each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

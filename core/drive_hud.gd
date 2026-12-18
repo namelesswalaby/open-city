@@ -39,7 +39,7 @@ const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
 const PER := {"km/h": 3.6, "mph": 2.236936}
-const DEFAULTS := {"units": "km/h", "h": "end", "needle_top_kmh": 200.0, "font_size": 15, "speed_size": 30,
+const DEFAULTS := {"units": "mph", "h": "end", "needle_top_kmh": 200.0, "font_size": 15, "speed_size": 30,
 	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "bar_linger": 5.0, "bar_fade": 0.6, "still_kmh": 1.5, "radio_action": "radio_next",
 	"colours": {"text": "#ffffff", "dim": "#ffffff8c", "back": "#0d0f1499", "needle": "#ffd866", "needle_back": "#ffffff24",
 		"health": "#6cd06a", "health_low": "#ff5a4a", "hand_on": "#ff5a4a", "hand_off": "#ffffff30", "fire": "#ff7a2a"},

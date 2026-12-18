@@ -21,6 +21,9 @@ var failed := 0
 
 func run(m: Node) -> void:
 	main = m
+	# This check reads the readout's numbers in metric (item 601 made the default US units).
+	if main.get("flight_view") != null:
+		main.flight_view.conf.merge({"units": "m/s", "height_units": "m", "climb_units": "m/s"}, true)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()

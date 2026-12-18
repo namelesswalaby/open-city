@@ -668,11 +668,11 @@ func _ready() -> void:
 	_run_box.toggled.connect(func(on: bool): set_run_toggle(on))
 	list.add_child(_run_box)
 	_mph_box = CheckBox.new()
-	_mph_box.text = "Speed in miles an hour (instead of km/h) while driving"
+	_mph_box.text = "Speed in kilometers an hour (instead of mph) while driving"
 	_mph_box.focus_mode = Control.FOCUS_ALL
 	_mph_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_mph_box.custom_minimum_size.x = WRAP_WIDE
-	_mph_box.toggled.connect(func(on: bool): set_speed_unit("mph" if on else "km/h"))
+	_mph_box.toggled.connect(func(on: bool): set_speed_unit("km/h" if on else "mph"))
 	list.add_child(_mph_box)
 	var flash_row := HBoxContainer.new()
 	var flash_label := Label.new()
@@ -904,7 +904,7 @@ func refresh() -> void:
 	if _run_box != null:
 		_run_box.set_pressed_no_signal(run_toggle)
 	if _mph_box != null:
-		_mph_box.set_pressed_no_signal(speed_unit == "mph")
+		_mph_box.set_pressed_no_signal(speed_unit == "km/h")
 	if _flash_pick != null:
 		_flash_pick.select(FLASHES.find(flashes))
 	if _bars_pick != null:
