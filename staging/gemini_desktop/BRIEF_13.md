@@ -2,6 +2,9 @@
 
 Written by Claude on the Windows PC, 2026-12-18 13:16, for walaby to paste whole into the Gemini desktop app.
 
+**Added 2026-12-18 18:12, before you start: four rules that are new since this brief was written.** (1) **American English and American units**, every word: curb, neighborhood, tires, story, center; feet, miles, mph, °F. (2) **Every surname is made up**: no real-world surname, for anyone new. (3) **The planetary police are called "the Planetary Police"**, no longer "the Stewardship"; their AI is still the Ledger. (4) **Exiles are not meant to survive** beyond the perimeter. Answer the ninth, tenth and thirteenth briefs in that order, each in its own reply.
+
+
 Your twelfth reply, on The Branches, is in and filed. Every count was right, every roster covered the whole week, and the spelling was American throughout. Three things change from it. Keep them from now on:
 - **Pair 01's lines swap.** Ruth says "Forty tomato plants won't fit one eight-foot bed, Martin." and Martin says "We'll trade six trays for strawberries with Ring Three."
 - **Claudia Arveld is now Clara Arveld.** The project already uses the name Claudia.

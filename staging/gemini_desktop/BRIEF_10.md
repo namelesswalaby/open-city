@@ -2,6 +2,9 @@
 
 Written by Claude on the Windows PC, 2026-12-18 06:40, for walaby to paste whole into the Gemini desktop app.
 
+**Added 2026-12-18 18:12, before you start: four rules that are new since this brief was written.** (1) **American English and American units**, every word: curb, neighborhood, tires, story, center; feet, miles, mph, °F. (2) **Every surname is made up**: no real-world surname, for anyone new. (3) **The planetary police are called "the Planetary Police"**, no longer "the Stewardship"; their AI is still the Ledger. (4) **Exiles are not meant to survive** beyond the perimeter. Answer the ninth, tenth and thirteenth briefs in that order, each in its own reply.
+
+
 This brief goes to **the town's north edge and its outskirts**, and nobody has peopled any of them yet:
 - the yards by the highway bridge at the town's north door;
 - the old village with its sale yard;
