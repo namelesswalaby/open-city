@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-STONE_COTTAGE_OPEN — GROUND FLOOR PLAN &amp; WALK-IN SECTION (art/stone_row.py · b7535482)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell 70,54 · base:stone_row · Cottage3 (1 walk-in cottage) · 6.0 x 6.5 m stone cottage, open door · Verdict: keep</text>
+
+  <!-- Left panel: Ground Floor Plan (6.0 x 6.5 m -> 1 m = 55 px -> 330 x 357.5 px) -->
+  <rect x="34" y="88" width="540" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. WALK-IN GROUND FLOOR PLAN (6.00 x 6.50 m · 1:20)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">0.50 m stone walls, 0.94 m clear open door, solid table/range, non-solid stools</text>
+
+  <!-- Origin (0,0) at front wall center (304, 510); x = -3..+3 -> 139..469; z = -6.5..0 -> 152.5..510 -->
+  <!-- Outer stone walls: 0.50 m = 27.5 px -->
+  <rect x="139" y="152.5" width="330" height="357.5" fill="#8e8c86" stroke="#23292f" stroke-width="1.8"/>
+  <!-- Interior boarded floor: x=-2.5..+2.5 (166.5..441.5), z=-6.0..-0.5 (180..482.5) -->
+  <rect x="166.5" y="180" width="275" height="302.5" fill="#d8c3a5" stroke="#23292f" stroke-width="1.4"/>
+
+  <!-- Front open doorway at x=-1.40 (227), w=1.00 (55 px -> 199.5..254.5), z=-0.5..0 (482.5..510) -->
+  <rect x="199.5" y="482" width="55" height="29" fill="#d8c3a5" stroke="none"/>
+  <!-- Swung-back open green door leaf inside west jamb: x=-1.85 (202), z=-0.5..-1.45 (430..482.5) -->
+  <rect x="200.5" y="430" width="4" height="52.5" fill="#2f4a3a" stroke="#111827" stroke-width="1.2"/>
+  <!-- Low stone step z=0..+0.40 (510..532), w=1.30 (191..262.5) -->
+  <rect x="191" y="510" width="71.5" height="22" fill="#d0cdc5" stroke="#23292f" stroke-width="1.4"/>
+  <!-- Front parlour window at x=+1.30 (375.5), w=1.10 (60.5 px -> 345..405.5) -->
+  <rect x="345" y="493" width="60.5" height="8" fill="#38bdf8" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- Shut back door at x=+0.80 (348), w=0.90 (323..373) & back window at x=-1.60 (216) -->
+  <rect x="323" y="162" width="50" height="8" fill="#2f4a3a" stroke="#111827" stroke-width="1.2"/>
+  <rect x="191" y="162" width="50" height="8" fill="#38bdf8" stroke="#1e293b" stroke-width="1.2"/>
+
+  <!-- East gable chimney breast & black iron range: breast x=+1.80..+2.50 (403..441.5), z=-4.35..-2.15 (271..392) -->
+  <rect x="403" y="271" width="38.5" height="121" fill="#8e8c86" stroke="#23292f" stroke-width="1.4"/>
+  <rect x="398" y="287" width="38.5" height="88" fill="#1b1b1c" stroke="#000000" stroke-width="1.4"/>
+  <line x1="396" y1="292" x2="396" y2="370" stroke="#b8913a" stroke-width="3"/>
+  <text x="390" y="334" text-anchor="end" fill="#1b1b1c" font-size="10" font-weight="bold">Iron Range</text>
+
+  <!-- Kitchen table at (-0.6, -3.6 -> 271, 312), 1.4 x 0.9 m (77 x 49.5 px -> 232.5..309.5, 287..336.5) + 2 stools -->
+  <rect x="232.5" y="287" width="77" height="49.5" fill="#9c7853" stroke="#3b2c1f" stroke-width="1.5"/>
+  <text x="271" y="316" text-anchor="middle" fill="#f7f5ef" font-size="10" font-weight="bold">Table</text>
+  <rect x="238" y="348" width="16.5" height="16.5" fill="#b89872" stroke="#3b2c1f" stroke-width="1" stroke-dasharray="2,2"/>
+  <rect x="287.5" y="348" width="16.5" height="16.5" fill="#b89872" stroke="#3b2c1f" stroke-width="1" stroke-dasharray="2,2"/>
+
+  <!-- Walk-in path arrow from street across step & door around table -->
+  <path d="M 227 568 L 227 420 Q 227 380 340 380 L 340 245" fill="none" stroke="#15803d" stroke-width="2.4" stroke-dasharray="6,4"/>
+  <polygon points="340,237 334,249 346,249" fill="#15803d"/>
+  <text x="295" y="564" fill="#15803d" font-size="11" font-weight="bold">Street entry (0.94 m clear past open leaf)</text>
+
+  <!-- Right panel: Section through Front Threshold & Beamed Kitchen-Living Room (1:35 -> 1 m = 65 px) -->
+  <rect x="594" y="88" width="572" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="610" y="112" fill="#23292f" font-size="14" font-weight="bold">B. LONGITUDINAL WALK-IN SECTION (z = -6.5..+1.5 m · 1:35)</text>
+  <text x="610" y="130" fill="#5b636b" font-size="11">0.08 m doorstep -> 2.10 m open portal -> 2.40 m beamed ceiling &amp; table</text>
+
+  <!-- Ground at y=515; front face z=0 at SVG x=1045; -z goes left @ 62 px/m -> z=-6.5 = 642, z=-0.5 = 1014 -->
+  <line x1="615" y1="515" x2="1150" y2="515" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Back stone wall z=-6.5..-6.0 (642..673), y=0..4.9 (211..515) -->
+  <rect x="642" y="211" width="31" height="304" fill="#8e8c86" stroke="#23292f" stroke-width="1.5"/>
+  <!-- Front stone wall above open 2.10 m door (y=2.10..4.90 -> 211..384.8) -->
+  <rect x="1014" y="211" width="31" height="173.8" fill="#8e8c86" stroke="#23292f" stroke-width="1.5"/>
+  <!-- Dressed lintel & low 0.08 m step -->
+  <rect x="1040" y="362" width="8" height="22" fill="#b7b4ac" stroke="#23292f" stroke-width="1"/>
+  <rect x="1045" y="510" width="25" height="5" fill="#d0cdc5" stroke="#23292f" stroke-width="1.2"/>
+
+  <!-- Interior floorboards y=0..0.04 & upper floor slab y=2.60..2.80 (341.4..353.8) + 4 dark beams y=2.40..2.60 (353.8..366.2) -->
+  <rect x="673" y="512" width="341" height="3" fill="#6b5038"/>
+  <rect x="673" y="341.4" width="341" height="12.4" fill="#6b5038" stroke="#23292f" stroke-width="1.2"/>
+  <g fill="#3b2c1f">
+    <rect x="716" y="353.8" width="12" height="12.4"/>
+    <rect x="794" y="353.8" width="12" height="12.4"/>
+    <rect x="872" y="353.8" width="12" height="12.4"/>
+    <rect x="950" y="353.8" width="12" height="12.4"/>
+  </g>
+  <text x="843" y="332" text-anchor="middle" fill="#3b2c1f" font-size="11" font-weight="bold">Upper floor &amp; 4 ceiling beams (2.40 m clear)</text>
+
+  <!-- Swung-back open green door leaf at z=-0.5..-1.45 (955..1014), y=0..2.10 (384.8..515) -->
+  <rect x="955" y="384.8" width="59" height="130.2" fill="#2f4a3a" fill-opacity="0.35" stroke="#1f3b2e" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="985" y="456" text-anchor="middle" fill="#1f3b2e" font-size="9" font-weight="bold">Open leaf</text>
+
+  <!-- Table (z=-3.6 -> 822, h=0.80 -> 465.4) & range silhouette -->
+  <rect x="794" y="465.4" width="56" height="4" fill="#7a5a3c" stroke="#3b2c1f"/>
+  <line x1="800" y1="469.4" x2="800" y2="512" stroke="#7a5a3c" stroke-width="3"/>
+  <line x1="844" y1="469.4" x2="844" y2="512" stroke="#7a5a3c" stroke-width="3"/>
+  <text x="822" y="456" text-anchor="middle" fill="#7a5a3c" font-size="10" font-weight="bold">Table</text>
+
+  <!-- Human figure stepping across threshold at z=+0.75 (1091), 1.75 m = 108.5 px -> crown 406.5, eye 1.65 m = 412.7 -->
+  <circle cx="1091" cy="414" r="8" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="1091" y1="422" x2="1091" y2="474" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="1091" y1="474" x2="1083" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1091" y1="474" x2="1099" y2="515" stroke="#b45309" stroke-width="2.2"/>
+  <!-- Sightline from street straight into room & rear window -->
+  <line x1="1091" y1="412.7" x2="675" y2="412.7" stroke="#15803d" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="875" y="405" text-anchor="middle" fill="#15803d" font-size="10" font-weight="bold">1.65 m eye: table, beams &amp; rear window visible from street</text>
+  <text x="1091" y="396" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.75 m</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">VERDICT: KEEP — COMPLETE WALK-IN STANEHOLLOW TERRACE COTTAGE (Cottage3)</text>
+  <text x="52" y="650" fill="#bbf7d0" font-size="12">• Open 0.94 m clear doorway (solid swung-back leaf) leads over a 0.08 m doorstep into a 5.0 x 5.5 m beamed kitchen-living room.</text>
+  <text x="52" y="670" fill="#d1d5db" font-size="12">• First habitation cues read immediately from the street: open green door, timber table/stools, ceiling beams, and iron range in east breast.</text>
+</svg>
