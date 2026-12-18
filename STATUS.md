@@ -1,35 +1,35 @@
-Written 2026-12-17 18:50 by `tools/manage.py` from `origin/main` (14e2b0f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 19:01 by `tools/manage.py` from `origin/main` (5916613), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 18:50
+ROUNDS: 3 at 2026-12-17 19:01
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · For Mark: a builder's checkout imports nothing ...) · since 2026-12-16 19:04 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 - **27 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 430 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 430 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
-## The daily note (2026-12-16 19:00; drafted by `tools/manage.py` at 2026-12-16 19:01, kept until tomorrow's)
+## The daily note (2026-12-17 19:00; drafted by `tools/manage.py` at 2026-12-17 19:01, kept until tomorrow's)
 
 ### What landed
 
-- 26 items in the 24 hours to 19:00: 5 from the Mac, 21 from the PC.
+- 61 items in the 24 hours to 19:00: 2 from the Mac, 59 from the PC.
 
 ### To play (`NOW.md`, "For walaby to try")
 
-- **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
-- **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
-- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
-- **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
-- **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
-- And 5 more, cut to the first 5: the list is in `NOW.md`.
+- **598. Heavy armor, 0.718.** At seven, hit the 3.2 m mech in the chest with the launcher. Check that it keeps shooting. Try to bring one down without god mode.
+- **595. The covered bridge's ends, Windows 435.** Walk and drive onto the mill's covered bridge from the village road (east end) and from the west. The dark slot by the paving is gone: [before](pictures/windows435/bridge_east_before_night.png), [after](pictures/windows435/bridge_east_after_night.png). Look for a step at the join at speed.
+- **597. Weapon swap, 0.718.** Try 3 for the M4 and 4 for the flamethrower. Hold fire against cover, then sweep past two nearby targets. Check the feel and sound.
+- **596. Level seven, 0.718.** Try Oxgate in god mode. Look up during the first 12 seconds and again after two minutes. Watch the bay open, destroy a heavy android and watch for its replacement. Judge the timing and rumble in play.
+- **592. Host launcher crash, 0.718.** Replay the school and the level-seven fight with the launcher. The renderer check reproduced the two errors and passes after the change. The native crash still needs confirmation in a full playtest.
+- And 21 more, cut to the first 5: the list is in `NOW.md`.
 
 ### The budget's pace
 
-- 67.0% of the week spent at 54.8% of it gone; at this pace the week ends at 98%.
+- 67.0% of the week spent at 69.1% of it gone; at this pace the week ends at 84%.
 
 ### Reds
 
-- 36 in the Mac's lane: ahead, arrive, buscrowd, carfire, contributing, cost_tour, crowd_cap, files and 28 more
-- 5 in the PC's lane: homes_py, homes_selftest, homes_walk, tighten, ways_look
+- 27 in the Mac's lane: ahead, arrive, cartable, check_earth, crowd_cap, debughelp, files, flybys and 19 more
+- 6 in the PC's lane: homes_py, homes_selftest, homes_walk, model_holes, streets, tighten
 
 ### Say no by tomorrow if you disagree
 
@@ -89,8 +89,8 @@ ROUNDS: 3 at 2026-12-17 18:50
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8039 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11544 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8050 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11555 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -125,11 +125,11 @@ ROUNDS: 3 at 2026-12-17 18:50
 - The sweep: `debughelp` went red at Windows 430 (c6611c8), failing twice; it last passed at 502f003, so the cause is in 502f003..c6611c8. a line it must not print: DEBUGHELP: FAIL (1)
 - The sweep: `homelife` went red at Windows 430 (c6611c8), failing twice; it last passed at 502f003, so the cause is in 502f003..c6611c8. 0 lines match ^HOMELIFE: PASS, 1 wanted; HOMELIFE: FAIL (1)
 - The sweep: `perimeter` went red at Windows 430 (c6611c8), failing twice; it last passed at 502f003, so the cause is in 502f003..c6611c8. a line it must not print: PERIMETER FAIL: A1 at the spawn (9849 m from the edge) nothing stands and nothing runs: awake true, 7 steps awake of 120, 3 made
-- Reds and their age (33; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 29 h, `model_holes` 21 h, `remap` 21 h, `sound_rates` 21 h, `squarejoins` 21 h, `places` 18 h, `quarry_station` 18 h, `streets` 18 h, `check_earth` 15 h, `shootout` 15 h, `popin` 5 h, `sounds` 5 h, `cartable` 2 h, `debughelp` 2 h, `homelife` 2 h, `perimeter` 2 h
+- Reds and their age (33; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 30 h, `model_holes` 22 h, `remap` 22 h, `sound_rates` 22 h, `squarejoins` 22 h, `places` 18 h, `quarry_station` 18 h, `streets` 18 h, `check_earth` 15 h, `shootout` 15 h, `popin` 6 h, `sounds` 6 h, `cartable` 2 h, `debughelp` 2 h, `homelife` 2 h, `perimeter` 2 h
 
 ## In hand
 
-- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (23 h)
+- Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (24 h)
 - **FLAG** Mac's claim (item 571: (walaby, 2026-12-16, evening: ) has had no push touching its files for over 2 hours (since 11:04)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -195,7 +195,6 @@ ROUNDS: 3 at 2026-12-17 18:50
 - 19:20 · Windows 402 (2026-12-16 19:19): Gully’s on Elm Street, the dining room and the lit sign at · the PC (builder)
 - 19:19 · Windows 401 (2026-12-16 19:18): what the new Oxgate costs to draw, measured at three place · the PC (builder, the sweep covers it)
 - 19:05 · Windows 400 (2026-12-16 19:04): an audit of the models' import files: all 161 that had non · the PC (builder)
-- 18:58 · Iteration 716 (2026-12-16 18:58): buscrowd controls run, and what they showed (item 570) · the Mac (builder, the sweep covers it)
 
 ## Failed or stalled
 
@@ -211,21 +210,21 @@ ROUNDS: 3 at 2026-12-17 18:50
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 69.0% of it gone; at this pace the week ends at 84%.
-- Pace, Fable: 0.0% of the week spent at 69.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 69.1% of it gone; at this pace the week ends at 84%.
+- Pace, Fable: 0.0% of the week spent at 69.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:39)
+## Process (today since 00:00, measured to the newest commit, 18:50)
 
-- **Mac**: 1120 min idle with an item it may take in the queue, of 1120 min watched (longest 1120 min, from 00:00); 1120 min idle in all
+- **Mac**: 1131 min idle with an item it may take in the queue, of 1131 min watched (longest 1131 min, from 00:00); 1131 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1146 min unclaimed, **1120 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1146 min unclaimed, **563 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 557 min unclaimed, **380 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1157 min unclaimed, **1131 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1157 min unclaimed, **563 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 568 min unclaimed, **391 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
