@@ -1,0 +1,55 @@
+{
+  "model": "kit_water_edge_rail",
+  "file": "mods/base/models/kit_water_edge_rail.glb",
+  "bytes": 23540,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 360,
+  "size_m": [
+    4.06,
+    1.08,
+    1.06
+  ],
+  "roles": [
+    "cable",
+    "steel",
+    "timber"
+  ],
+  "notes": "Trailhead Lot Kit (9/10): Reservoir edge guard rail (`kit_water_edge_rail`, 4.00 m long, 1.06 m high, two parts `kit_water_edge_rail` + `Gap`, <= 500 tris). Steel posts on base plates, cedar timber top rail, two galvanized cables; second part `Gap` has an exact 1.20 m clear walk-through opening.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_edge_rail",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "steel",
+        "timber",
+        "cable"
+      ]
+    },
+    {
+      "name": "Gap",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 216,
+      "roles": [
+        "steel",
+        "timber",
+        "cable"
+      ]
+    }
+  ]
+}
