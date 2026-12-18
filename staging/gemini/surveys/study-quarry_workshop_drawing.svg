@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #151: quarry_workshop — Front Elevation & Rib-Door Clash Detail</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 74,55 (quarry_yard · Workshop) · 12.5 x 8.5 x 5.7 m · survey-done (wall rib slices through green side door)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FRONT ELEVATION (+Z, 1m=28px, center 245, ground y=430) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Front Elevation (+Z, 12.0 x 5.7 m, 1:110)</text>
+  <line x1="45" y1="430" x2="455" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Building 12x4.5m -> 336x126, x:77..413, y:304..430 -->
+  <rect x="77" y="304" width="336" height="126" fill="#7f8a86" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Roof gable 1.2m -> 34px -> y=270 -->
+  <polygon points="70,304 245,270 420,304" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Yellow band y=4.05..4.35 -> 308..317 -->
+  <rect x="77" y="308" width="336" height="9" fill="#c98f26"/>
+  <!-- Roller door x=-2 (189), 4.0x3.6m -> 112x101, x:133..245, y:329..430 -->
+  <rect x="133" y="329" width="112" height="101" fill="#7b8186" stroke="#2c3136"/>
+  <!-- Green side door x=+3.5 (343), 0.9x2.1m -> 25x59, x:330..355, y:371..430 -->
+  <rect x="330" y="371" width="25" height="59" fill="#3e4a3c" stroke="#2c3136"/>
+  <!-- VERTICAL WALL RIB SLICING DOOR at x=+3.462 (342)! -->
+  <rect x="341" y="304" width="3" height="126" fill="#c93b2b"/>
+  <circle cx="343" cy="400" r="22" fill="none" stroke="#c93b2b" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="275" y="452" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">Rib at x=+3.46 slices door!</text>
+  <circle cx="285.0" cy="384.1" r="3.1" fill="#2b5d73"/>
+  <line x1="285.0" y1="388.6" x2="285.0" y2="406.2" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="285.0" y1="406.2" x2="280.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="285.0" y1="406.2" x2="290.0" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="279.0" y1="383.8" x2="295.0" y2="383.8" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="297.0" y="386.8" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: ZOOMED PLAN SECTION AT DOOR (z = -0.12..+0.08, 1cm = 3px) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Horizontal Section at Side Door (x = +3.05..+3.95 m)</text>
+  <!-- Main wall sheet z:-0.12..0.00 -> y:240..276 -->
+  <rect x="530" y="240" width="360" height="36" fill="#7f8a86" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Green door x:+3.05..+3.95 -> 560..860, z:-0.01..+0.05 -> y:273..291 -->
+  <rect x="560" y="273" width="300" height="18" fill="#3e4a3c" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Protruding light-grey rib at x=+3.462 -> center 700, w=8cm=26px, z:0.00..+0.06 -> y:276..294 -->
+  <rect x="687" y="276" width="26" height="18" fill="#c93b2b" stroke="#2c3136" stroke-width="2"/>
+  <text x="550" y="228" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Corrugated wall sheet (z = -0.12..0.00 m)</text>
+  <text x="575" y="318" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">Wall rib (z = +0.06 m) protrudes 1 cm proud of green door (z = +0.05 m)</text>
+  <text x="575" y="338" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Fix: step door z to +0.065 m or notch ribs across x = +3.05..+3.95 m.</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
