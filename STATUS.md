@@ -1,8 +1,8 @@
-Written 2026-12-18 18:02 by `tools/manage.py` from `origin/main` (32735b6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 18:06 by `tools/manage.py` from `origin/main` (2d83c57), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 18:02
+ROUNDS: 2 at 2026-12-18 18:06
 - **33 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 477 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 477 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 18:02
 ## Who is doing what
 
 - **Mac** · Bea · Police cars keep up, and walking doesn't beat an arrest — `mods/base/scripts/police.gd:1224` caps a ... · since 17:05 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9431 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12936 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9435 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12940 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -123,13 +123,13 @@ ROUNDS: 2 at 2026-12-18 18:02
 - The sweep: `hours_drunk` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 5 verdicts)
 - The sweep: `hudfocus` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. 0 lines match ^HUDFOCUS: PASS, 1 wanted; HUDFOCUS: FAIL (11 verdicts, 1 failed)
 - The sweep: `perimeter` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. a line it must not print: PERIMETER FAIL: A1 at the spawn (9848 m from the edge) nothing stands and nothing runs: awake true, 4 steps awake of 120, 3 made
-- Reds and their age (39; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 7 days, `sound_files` 7 days, `tighten` 7 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 3 days, `twocopy` 3 days, `files` 2 days, `model_holes` 45 h, `remap` 45 h, `sound_rates` 45 h, `squarejoins` 45 h, `places` 41 h, `quarry_station` 41 h, `streets` 41 h, `check_earth` 38 h, `shootout` 38 h, `sounds` 29 h, `cartable` 25 h, `debughelp` 25 h, `playinfo_guest` 22 h, `contributing` 8 h, `playinfo` 4 h, `popin` 4 h, `shove` 4 h, `walkabout` 4 h, `hours_drunk` 1 h, `hudfocus` 1 h, `perimeter` 1 h
+- Reds and their age (39; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 7 days, `sound_files` 7 days, `tighten` 7 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 3 days, `twocopy` 3 days, `files` 2 days, `model_holes` 45 h, `remap` 45 h, `sound_rates` 45 h, `squarejoins` 45 h, `places` 41 h, `quarry_station` 41 h, `streets` 41 h, `check_earth` 39 h, `shootout` 39 h, `sounds` 29 h, `cartable` 25 h, `debughelp` 25 h, `playinfo_guest` 22 h, `contributing` 8 h, `playinfo` 4 h, `popin` 4 h, `shove` 4 h, `walkabout` 4 h, `hours_drunk` 1 h, `hudfocus` 1 h, `perimeter` 1 h
 
 ## In hand
 
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (25 h)
 - PC · items 603 to 625, the fun audit's changes · since 14:12 (3 h)
-- Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `m · since 17:05
+- Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `m · since 17:05 (1 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -225,14 +225,14 @@ ROUNDS: 2 at 2026-12-18 18:02
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 17:04", "rate": 2.6825, "share": 16.86, "source": "measured from 36 readings", "spent": 14.0, "start_week": 29.0, "usd_today": 0.1, "week": 81.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:00)
+## Process (today since 00:00, measured to the newest commit, 18:04)
 
-- **Mac**: 1081 min idle with an item it may take in the queue, of 1081 min watched (longest 1081 min, from 00:00); 1081 min idle in all
+- **Mac**: 1085 min idle with an item it may take in the queue, of 1085 min watched (longest 1085 min, from 00:00); 1085 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 43 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1198 min unclaimed, **1081 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1198 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1203 min unclaimed, **1085 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1203 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
