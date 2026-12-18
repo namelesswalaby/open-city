@@ -1,0 +1,84 @@
+{
+  "model": "oxgate_cemetery_lodge",
+  "file": "mods/base/models/oxgate_cemetery_lodge.glb",
+  "bytes": 159764,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2718,
+  "size_m": [
+    13.972,
+    10.0,
+    10.95
+  ],
+  "roles": [
+    "brass",
+    "bronze_bell",
+    "flagstone",
+    "glass_dark",
+    "gravel_drive",
+    "hose_green",
+    "lamp_glow",
+    "ledger_red",
+    "limestone",
+    "limestone_dk",
+    "limestone_lt",
+    "map_paper",
+    "oak_dark",
+    "oak_mid",
+    "plaster_in",
+    "rope_hemp",
+    "sign_panel",
+    "slate_roof",
+    "wrought_iron"
+  ],
+  "notes": "Oxgate Old Cemetery Gatehouse & Caretaker Lodge (`oxgate_cemetery_lodge`, 13.0 x 10.0 m, +Z road out of town, -Z cemetery grounds; docs/towns/oxgate.md item 31): 1888 Indiana-limestone Gothic-Revival carriage gatehouse with wide 4.20 x 3.85 m drive-through central arch, pinned-open wrought-iron carriage gates (3.96 m clear drive width), carved blank arch `sign_panel`, walkable west caretaker's ledger & plot-map office (oak ledger desk, hearth & potbelly stove, chimney, register bookcase, front-west section map `sign_panel` & stone bench), east 1.80 x 2.85 m arched pedestrian passage with tolling rope, stone grounds-tool alcove, and a proud open limestone bellcote (10.45 m finial) housing a weathered bronze tolling bell.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_cemetery_lodge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2046,
+      "roles": [
+        "gravel_drive",
+        "limestone_dk",
+        "flagstone",
+        "limestone",
+        "limestone_lt",
+        "sign_panel",
+        "slate_roof",
+        "wrought_iron",
+        "glass_dark",
+        "oak_dark",
+        "plaster_in",
+        "oak_mid",
+        "ledger_red",
+        "map_paper",
+        "brass",
+        "rope_hemp",
+        "hose_green",
+        "bronze_bell"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 672,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
