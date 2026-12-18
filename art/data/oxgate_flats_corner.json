@@ -1,0 +1,89 @@
+{
+  "model": "oxgate_flats_corner",
+  "file": "mods/base/models/oxgate_flats_corner.glb",
+  "bytes": 118000,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 1968,
+  "size_m": [
+    12.45,
+    11.23,
+    5.41
+  ],
+  "roles": [
+    "block",
+    "bollard",
+    "brick",
+    "canopy",
+    "coping",
+    "crate",
+    "floor",
+    "glass",
+    "hvac",
+    "kiosk_body",
+    "lamp",
+    "led_cyan",
+    "plaster",
+    "plinth",
+    "sign_grocery",
+    "sign_panel",
+    "sign_wash",
+    "steel",
+    "tar_roof",
+    "trim_dark",
+    "wood"
+  ],
+  "notes": "Oxgate River Flats Bottom Road Grocery & Laundromat (`oxgate_flats_corner`): 12.0 x 10.0 m single-storey brick-and-block corner block with 4.60 m parapet, 1.10 m cantilevered front canopy, step-free twin 1.40 x 2.30 m front doors, 1.20 x 2.20 m interior pass-through, and 1.10 x 2.20 m rear alley stock door. West half: Bottom Road Market (ochre-framed blank `sign_panel`); east half: 24-hour Flats Wash (teal-framed blank `sign_panel`, six front-load machines, folding table, and 2030 tap-to-wash/water-refill kiosk). Origin on ground at centre; +Z front; `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_flats_corner",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1200,
+      "roles": [
+        "plinth",
+        "floor",
+        "plaster",
+        "tar_roof",
+        "brick",
+        "block",
+        "coping",
+        "glass",
+        "trim_dark",
+        "canopy",
+        "bollard",
+        "sign_grocery",
+        "sign_panel",
+        "sign_wash",
+        "hvac",
+        "steel",
+        "wood",
+        "crate",
+        "kiosk_body",
+        "led_cyan",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 768,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
