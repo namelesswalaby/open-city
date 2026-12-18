@@ -54,7 +54,20 @@ The lot is built now, and it is not what the thirteenth brief described. Use the
     - **The hotel**: Kira Branveld works Saturday 15:00–23:00 and then Saturday night: 16 hours straight. Close that.
     - **The arena**: nobody is in on Saturday and Sunday 06:00–07:00, or on Monday and Tuesday 22:00–22:30.
 
-Two other things are walaby's to decide: whether the hotel is your three-story inn or a bigger building, and whether the library is wedge-shaped. Leave both as they are for now.
+12. **The hotel is the building already made for it** (walaby, 2026-12-18: "The built eight stories"). It is **eight stories**, a 1910s Beaux-Arts railroad hotel, 130 × 100 feet:
+    - a two-story limestone base;
+    - five stories of buff-brick guest rooms in a U round a light court facing the street;
+    - a limestone eighth story under a deep cornice, with a sign frame on the roof;
+    - inside: a marble lobby with columns, a mahogany front desk, a lounge and brass elevators.
+
+    Keep `THE DEPOT HOUSE`, its owners, Lydia Harnveld and the staff, with their hours and Kira's fix. Redo the rest:
+    - when and why so big a hotel was built in a town of 8,000;
+    - how many rooms it has now, and which floors are open and which are shut;
+    - whether Lydia still lives behind a parlor;
+    - who fills it on an ordinary Tuesday;
+    - one or two more staff, if a building this size needs them.
+
+Whether the library is wedge-shaped is still walaby's to decide. Leave it as it is for now.
 
 ## Part C. Shops and an events space on The Branches' riverwalk
 
