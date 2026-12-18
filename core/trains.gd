@@ -412,11 +412,16 @@ func _late_of(line: String, n: int) -> Array:
 ## (`late`: the check's, a lateness of its own instead of the host's word.)
 func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictionary:
 	if _step_on and is_nan(t) and is_nan(late):
-		var key := "%s/%d" % [line, n]
-		var kept: Dictionary = _step_at.get(key, {})
+		# (perf/overnight: kept by line, then by number; a key made as text, "line/n", was most of the cost of the
+		# 280 asks a step that find one already worked out)
+		var by_n: Dictionary = _step_at.get(line, {})
+		if by_n.is_empty():
+			by_n = {}
+			_step_at[line] = by_n
+		var kept: Dictionary = by_n.get(n, {})
 		if kept.is_empty():
 			kept = _train_at(line, n, NAN, NAN)
-			_step_at[key] = kept
+			by_n[n] = kept
 		return kept
 	return _train_at(line, n, t, late)
 
