@@ -1,0 +1,163 @@
+{
+  "model": "oxgate_dump",
+  "file": "mods/base/models/oxgate_dump.glb",
+  "bytes": 327740,
+  "blender": "5.3.0",
+  "built": "2026-12-17",
+  "build_seconds": 0.12,
+  "triangles": 5434,
+  "size_m": [
+    108.0,
+    68.0,
+    7.07
+  ],
+  "roles": [
+    "bark_dark",
+    "bark_grey",
+    "berm_grass",
+    "bin_blue",
+    "bin_green",
+    "bin_olive",
+    "bin_rust",
+    "brush_dry",
+    "bulky_wood",
+    "cardboard",
+    "cardboard_dk",
+    "concrete",
+    "concrete_dark",
+    "concrete_kerb",
+    "earth_berm",
+    "glass_dark",
+    "gravel_lane",
+    "gravel_pad",
+    "gravel_rut",
+    "hopper_yel",
+    "mattress",
+    "mulch_dark",
+    "pit_dark",
+    "roof_galv",
+    "roof_rust",
+    "safety_red",
+    "safety_yellow",
+    "sand_dry",
+    "scale_steel",
+    "scrap_iron",
+    "scrap_rust",
+    "shack_floor",
+    "shack_trim",
+    "shingle_brn",
+    "shingle_char",
+    "sign_panel",
+    "steel_beam",
+    "thermos_red",
+    "tin_green",
+    "tin_green_dk",
+    "wood_counter",
+    "wood_split",
+    "yard_dirt"
+  ],
+  "notes": "Oxgate Municipal Transfer & Brush Yard (`oxgate_dump`, 110 x 70 m, +Z gate on Bottom Road): south-east gate lane with swung-open movable iron pipe gate (`gate` + `gate-colonly` pivoted at east hinge post (43.60, 0.85, 32.50)), flush 3.6 x 12.0 m platform truck scale, walkable green corrugated-tin gate shack (3.2 x 4.2 m, open 1.02 x 2.12 m south door with concrete step, driver-side east sliding receipt window, interior counter & scale terminal, blank `sign_panel`), and two concrete Jersey barriers narrowing the exit throat to 4.6 m. South-west 34 x 12 m concrete tipping deck (1.50 m up) climbed by a 17.0 m earth ramp (1:11.33 slope, smooth walkable & drivable) with yellow tipping kerb and four hollow open-top 6.5 x 2.4 x 1.8 m roll-off bins (scrap iron, asphalt shingles, flattened cardboard, bulky waste). North-west three covered concrete transfer hoppers (2.05 m mouth height) under one sloped steel roof (6.8 m front clearance). North-east wide brush hollow behind a 2.55 m U-shaped earth berm filled with wind-split limbs, opening onto the compacted gravel loader push-pad and the elevated emergency sand hopper on four braced steel legs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_dump",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3870,
+      "roles": [
+        "yard_dirt",
+        "gravel_lane",
+        "gravel_pad",
+        "gravel_rut",
+        "concrete",
+        "concrete_dark",
+        "steel_beam",
+        "safety_yellow",
+        "scale_steel",
+        "shack_floor",
+        "tin_green",
+        "shack_trim",
+        "glass_dark",
+        "tin_green_dk",
+        "roof_galv",
+        "sign_panel",
+        "wood_counter",
+        "thermos_red",
+        "concrete_kerb",
+        "earth_berm",
+        "berm_grass",
+        "bin_blue",
+        "scrap_iron",
+        "scrap_rust",
+        "roof_rust",
+        "bin_olive",
+        "shingle_char",
+        "shingle_brn",
+        "bin_green",
+        "cardboard_dk",
+        "cardboard",
+        "bin_rust",
+        "bulky_wood",
+        "mattress",
+        "pit_dark",
+        "mulch_dark",
+        "brush_dry",
+        "bark_dark",
+        "bark_grey",
+        "wood_split",
+        "hopper_yel",
+        "safety_red",
+        "sand_dry"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1456,
+      "roles": [
+        "concrete"
+      ]
+    },
+    {
+      "name": "gate",
+      "hangs_from": "oxgate_dump",
+      "joint_m": [
+        43.6,
+        -32.5,
+        0.85
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "safety_yellow",
+        "safety_red",
+        "steel_beam"
+      ]
+    },
+    {
+      "name": "gate-colonly",
+      "hangs_from": "gate",
+      "joint_m": [
+        43.6,
+        -32.5,
+        0.85
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
