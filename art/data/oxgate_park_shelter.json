@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_park_shelter",
+  "file": "mods/base/models/oxgate_park_shelter.glb",
+  "bytes": 154996,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 2628,
+  "size_m": [
+    12.18,
+    9.31,
+    6.8
+  ],
+  "roles": [
+    "cedar",
+    "concrete",
+    "cooler_blue",
+    "copper_patina",
+    "firebrick",
+    "glass_frosted",
+    "iron",
+    "lamp_warm",
+    "limestone",
+    "limestone_dark",
+    "oak_dark",
+    "plaster_in",
+    "roof_shingle",
+    "roof_trim",
+    "screen_teal",
+    "sign_panel",
+    "stainless"
+  ],
+  "notes": "Oxgate Neighbourhood Park Shelter House (`oxgate_park_shelter`, 12.0 x 9.0 m, +Z park walk and ballfield front): 1936 WPA Indiana-limestone and heavy-timber pavilion combining a west coursed-limestone outdoor hearth fireplace and battered chimney (6.26 m) flanked by twin grounded cast-iron pedestal grills, an open-sided heavy-timber picnic pavilion on oak posts with limestone pier bases and four grounded timber picnic tables, and an east limestone restroom and ballfield concession core (open snack hatch with oak shelf, blank menu `sign_panel`, rear park-crew door, step-free public restroom alcove with privacy baffle, and a pavilion-side 2030 solar drinking fountain & bottle-filler / AQI kiosk) under one continuous hipped dark-shingle roof with oxidized-copper cupola and front blank park-name `sign_panel`. `solid-colonly` covers slab, piers, hearth, walls, roof & grounded fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_park_shelter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1860,
+      "roles": [
+        "limestone_dark",
+        "concrete",
+        "limestone",
+        "firebrick",
+        "iron",
+        "stainless",
+        "oak_dark",
+        "lamp_warm",
+        "cedar",
+        "plaster_in",
+        "glass_frosted",
+        "sign_panel",
+        "cooler_blue",
+        "screen_teal",
+        "roof_shingle",
+        "roof_trim",
+        "copper_patina"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 768,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
