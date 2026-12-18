@@ -9,7 +9,7 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4), set in t
 ## How to work
 
 - **Use published sources and say which.** Agricultural census figures, state and university extension pages, county histories, land-survey references. After every number, the source's name and its address. Where sources disagree, give both.
-- **Pictures come from walaby.** You cannot browse satellite or Street View yourself. walaby will paste screenshots of places he chooses. For each picture, describe what you see in numbers you can estimate (distances in feet, counts, sizes), and say what you are unsure of.
+- **Pictures come from walaby.** You cannot browse aerial or street imagery yourself. walaby will paste screenshots of places he chooses, from open sources: **NAIP** aerial photographs (USDA, public domain) for the view from above, and **Mapillary** street photos (CC BY-SA 4.0) for the view from the road. You may also point him to records in the Library of Congress's **Historic American Buildings Survey** for measured farm buildings. For each picture, describe what you see in numbers you can estimate (distances in feet, counts, sizes), and say what you are unsure of.
 - **Say plainly what you could not find**, and never fill a gap with a guess dressed as a fact.
 
 ## Job 1. How the land is divided
