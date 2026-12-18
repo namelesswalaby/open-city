@@ -1,0 +1,47 @@
+{
+  "model": "kit_compost_bins",
+  "file": "mods/base/models/kit_compost_bins.glb",
+  "bytes": 50480,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.19,
+  "triangles": 786,
+  "size_m": [
+    3.837,
+    1.105,
+    1.235
+  ],
+  "roles": [
+    "cedar",
+    "cedar_light",
+    "compost_dark",
+    "green_scraps",
+    "leaf_litter",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Branches Garden (29/36): Three slatted timber compost bins (`kit_compost_bins`, 3.80 x 1.10 x 1.24 m, +Z front, <= 1500 tris). Three 1.20 m aerated cedar bays in a row with removable front slats, blank bay marker plaques, an active layered compost heap in the left bay, cured humus in the center bay, and spare slats leaning at right.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_compost_bins",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 786,
+      "roles": [
+        "cedar",
+        "steel",
+        "cedar_light",
+        "sign_panel",
+        "compost_dark",
+        "leaf_litter",
+        "green_scraps"
+      ]
+    }
+  ]
+}
