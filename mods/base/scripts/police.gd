@@ -65,9 +65,16 @@ extends Node
 ##                                    arrest (item 250, walaby 2026-12-07: "Only if armed at 2")
 ##     "called_heat": 1.0             somebody who watched a fight called it in: the player is at this heat
 ##                                    at least (see _called; 0: calls do nothing)
-##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5
+##     "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 5.5
 ##                                    an officer on foot this close (metres) to someone moving slower
-##                                    than this (m/s), for this long, has caught them
+##                                    than this (m/s), for this long, has caught them (5.5 from item 603:
+##                                    walking is 5.0, so only a sprint gets away; it was 3.5)
+##     "chase": {"speed": [16, 20, 26, 29, 31, 33, 33], "corner_angle": 0.4, "corner": 9, "close": 12, "pace_from": 3, "pace_over": 1.5}
+##                                    how a unit drives (item 603): "speed" m/s at each level from 1,
+##                                    "corner" m/s when the way turns more than "corner_angle" radians,
+##                                    and within "close" metres of a car moving faster than "pace_from"
+##                                    m/s it keeps pace "pace_over" m/s over it instead of crawling.
+##                                    Without the record: 10 m/s and 2 a level, 5 in a corner
 ##     "arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3}
 ##                                    someone in a vehicle is caught only when it moves slower than
 ##                                    stopped_below (m/s) and the officer stands within door_reach
@@ -158,7 +165,7 @@ var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armo
 var response := {
 	"shoot_level": 3, "shoot_armed_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
 	"level_at": [1, 2, 6, 14, 26], "heat_most": 30.0, "cool": 0.15,
-	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 3.5,
+	"arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 5.5,
 	"arrest_from_vehicle": {"stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40.0, "call_level": 3},
 	"dismount_at": 14.0, "remount_beyond": 40.0, "bail_at": 0.4, "stray_unseen": 30.0, "stray_seen_within": 200.0,
 	"reinforce_every": 5.0, "arrive_from": 45.0, "arrive_within": 170.0, "clear_of": 15.0,
@@ -1215,15 +1222,19 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_steer = -signf(angle)
 			v.in_brake = 0.0
 			continue
-		if dist < 4.5:                   # pulled up next to the target
+		# How fast a unit drives is the police's data ("chase", item 603): a speed for each level, a
+		# corner speed, and close to a car on the move it keeps pace with it (a little over) instead
+		# of falling back to a crawl, so a car chase is not won by driving away.
+		var chase: Dictionary = response.get("chase", {})
+		var quarry_speed: float = quarry_car.linear_velocity.length() if quarry_car != null else 0.0
+		var pacing: bool = quarry_car != null and chase.has("pace_over") and quarry_speed >= float(chase.get("pace_from", 3.0))
+		if dist < 4.5 and not pacing:    # pulled up next to the target
 			v.in_throttle = 0.0
 			v.in_steer = 0.0
 			v.in_brake = 1.0
 			u["stuck"] = 0.0
 			continue
-		var want := (10.0 + 2.0 * level_of(u["target"])) if absf(angle) < 0.4 else 5.0
-		if dist < 12.0:
-			want = minf(want, 4.0)
+		var want := want_speed(level_of(u["target"]), angle, dist, quarry_speed, quarry_car != null, float(Mods.defs.get(str(v.def_id), {}).get("chase_corner", INF)))
 		# Coming up on someone on foot: no faster than it can stop from before the place it stops at.
 		# (It used to arrive at full speed and run its quarry down: seen in a window, iteration 89.)
 		if quarry_car == null:
@@ -1235,6 +1246,30 @@ func _drive(main: Node, delta: float) -> void:
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
+
+
+## How fast a unit wants to go (item 603, tools/pursuit.gd): its level's chase speed on the
+## straight, the corner speed when the way turns more than corner_angle, and within "close" of
+## its quarry a crawl of 4 m/s, unless the quarry is in a car moving at pace_from or more: then
+## pace_over m/s faster than the car, so the unit comes up beside it.
+## A vehicle's own file may slow its corners ("chase_corner", m/s: the army truck's 5, a heavy
+## thing that rolled into a wall at 9 and stayed there, tools/wanted.gd W1 at six).
+func want_speed(level: int, angle: float, dist: float, quarry_speed: float, quarry_in_car: bool, corner_most: float = INF) -> float:
+	var chase: Dictionary = response.get("chase", {})
+	var want := _chase_speed(level) if absf(angle) < float(chase.get("corner_angle", 0.4)) else minf(float(chase.get("corner", 5.0)), corner_most)
+	if dist < float(chase.get("close", 12.0)):
+		var pacing := quarry_in_car and quarry_speed >= float(chase.get("pace_from", 3.0)) and chase.has("pace_over")
+		want = minf(want, quarry_speed + float(chase["pace_over"])) if pacing else minf(want, 4.0)
+	return want
+
+
+## The speed a unit drives at for a quarry at `level` ("chase.speed", one a level from 1; item 603).
+## Without the record, the old rule: 10 m/s and 2 more a level.
+func _chase_speed(level: int) -> float:
+	var list = response.get("chase", {}).get("speed")
+	if list is Array and not list.is_empty():
+		return float(list[clampi(level - 1, 0, list.size() - 1)])
+	return 10.0 + 2.0 * level
 
 
 ## One shot from a vehicle at a player, if nothing is in the way. Returns true if it fired.

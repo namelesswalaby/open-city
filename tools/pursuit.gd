@@ -11,6 +11,10 @@ extends Node
 ##   - wanted at three and moving fast along a road, a roadblock is put up across the road
 ##     ahead: two vehicles side by side, broadside to the road, crews out beside them and
 ##     staying there; once the player has come by, they give chase.
+##   - item 603: a unit drives at its level's "chase" speed, and close to a car on the move it
+##     keeps pace with it rather than crawling; an officer can hold someone walking (5.0 m/s)
+##     but not someone sprinting. (--pursuit-old also takes "chase" away and puts the arrest
+##     speed back to 3.5, so these fail too.)
 ## Ends with PURSUIT: PASS or FAIL.
 
 var main: Node
@@ -40,7 +44,9 @@ func run(m: Node) -> void:
 		cops.response["lose_seconds"] = []
 		cops.response["sight"] = 0.0
 		cops.response["roadblock"] = {}
-		print("PURSUIT the old response: no lose_seconds, no sight, no roadblock")
+		cops.response.erase("chase")
+		cops.response["arrest_speed"] = 3.5
+		print("PURSUIT the old response: no lose_seconds, no sight, no roadblock, no chase speeds, arrest below 3.5 m/s")
 	Hooks.on("npc_fired", func(info):
 		if info.get("entity") != null and info["entity"].has_meta("police_unit"):
 			shots += 1)
@@ -112,6 +118,9 @@ func run(m: Node) -> void:
 
 	# --- a roadblock ahead of a fast quarry ---
 	await _roadblock()
+
+	# --- item 603: units keep up, and walking is no escape ---
+	await _keep_up()
 
 	_clear()
 	cops.heat.clear()
@@ -234,6 +243,50 @@ func _roadblock() -> void:
 		main.combat.heal(1)
 		chase = ours.any(func(u): return u["met"] and (int(u["crew_in"]) > 0 or u["crew"].any(func(o): return is_instance_valid(o) and o.angry > 0.0)))
 	_say(chase, "once the player has come by it, the roadblock gives chase (after %.1f s)" % waited)
+
+
+## Item 603. The speed a unit wants, from the police's own function: on the straight at three
+## it is faster than a car fleeing at 25 m/s; 8 m behind that car it keeps pace a little over
+## it (before item 603 it fell to 4 m/s there and was left behind); 8 m from someone on foot it
+## still crawls; in a corner it slows. Then a real officer beside the player: walking pace
+## (5.0 m/s, movement/on_foot.json) can be held, a sprint cannot.
+func _keep_up() -> void:
+	var straight: float = cops.want_speed(3, 0.0, 60.0, 25.0, true)
+	var beside: float = cops.want_speed(3, 0.0, 8.0, 25.0, true)
+	var on_foot: float = cops.want_speed(3, 0.0, 8.0, 0.0, false)
+	var corner: float = cops.want_speed(3, 1.0, 60.0, 25.0, true)
+	print("PURSUIT a unit's wanted speed at three: %.1f on the straight, %.1f 8 m behind a car at 25 m/s, %.1f 8 m from someone on foot, %.1f in a corner" % [straight, beside, on_foot, corner])
+	_say(straight > 25.0, "on the straight at level three a unit drives faster than a car fleeing at 25 m/s (%.1f m/s)" % straight)
+	_say(beside > 25.0 and beside < 30.0, "8 m behind a car at 25 m/s it keeps pace a little over it (%.1f m/s), not a crawl" % beside)
+	_say(on_foot <= 4.0, "8 m from someone on foot it still crawls (%.1f m/s)" % on_foot)
+	_say(corner < straight, "it slows for a corner (%.1f m/s)" % corner)
+	var feet = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/movement/on_foot.json"))
+	var walk := float(feet.get("walk", 5.0)) if feet is Dictionary else 5.0
+	_driving = false
+	cops.heat.clear()
+	_clear()
+	me.global_position = main.ground(me.global_position) + Vector3.UP
+	me.velocity = Vector3.ZERO
+	await _wait(0.5)
+	var officer = _an_officer(me.global_position + Vector3(1.2, 0.0, 0.0))
+	if officer == null:
+		_say(false, "an officer to stand beside the player")
+		return
+	officer.global_position = me.global_position + Vector3(1.2, 0.0, 0.0)
+	officer.freeze = true
+	print("PURSUIT the officer stands %.2f m off, %.2f m higher" % [Vector2(officer.global_position.x - me.global_position.x, officer.global_position.z - me.global_position.z).length(), officer.global_position.y - me.global_position.y])
+	var walking: String = cops.hold_refused(officer, me, walk)
+	var sprinting: String = cops.hold_refused(officer, me, 8.5)
+	_say(walking == "" and sprinting == "too fast", "an officer at arm's length can hold a player walking at %.1f m/s (%s) but not one sprinting at 8.5 (%s)" % [walk, "yes" if walking == "" else walking, "no" if sprinting != "" else "yes"])
+	officer.queue_free()
+
+
+func _an_officer(at: Vector3) -> Node3D:
+	var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), main.ground(at)), "transient": true, "fighter": true, "armed": true, "pick": 7})
+	if o != null:
+		o.set_meta("police_unit", true)
+		o.hold_fire = true
+	return o
 
 
 func _physics_process(delta: float) -> void:

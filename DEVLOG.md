@@ -73343,6 +73343,38 @@ Item 619, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Press R, set the Object limit to 10, then spawn things from the menu (Q). The eleventh says the limit is reached; Z takes one back.
 
+## Windows 489 (2026-12-18 14:53): Police cars keep up, and walking no longer beats an arrest
+
+*Written by Claude, on the PC.*
+
+Item 603, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; the stage lock lifted for it, and "get it all ready for me to test when I get back"). The police's files are **in the Mac's lane**, changed here on walaby's word.
+
+The audit found that a car chase was won by driving away: a unit drove at most 10 m/s plus 2 a level (12 to 24 m/s), took every corner at 5 m/s, and within 12 m of its quarry fell to a crawl of 4 m/s even when the quarry was a car doing 25. And an officer could hold someone only below 3.5 m/s, while walking is 5.0, so at one and two stars you could walk away from an arrest.
+
+**Changed.**
+- `mods/base/police/response.json`:
+  - a new `"chase"` record: speeds of 16, 20, 26, 29, 31, 33 and 33 m/s at levels 1 to 7; corners at 9 m/s; and within 12 m of a car moving at 3 m/s or more, a unit keeps pace 1.5 m/s over it instead of crawling;
+  - `"arrest_speed"` 5.5 (was 3.5). Walking is 5.0, so only a sprint (8.5) gets away, and stamina matters.
+- `mods/base/scripts/police.gd`: `want_speed()` reads the record; without it the old rule stands (a mod that leaves it out drives as before). A vehicle's own file may slow its corners with `"chase_corner"`.
+- `mods/base/vehicles/army_truck.json`: `"chase_corner": 5`. At 9 m/s round a corner the truck ran into a wall at level six and stayed there.
+- `tools/pursuit.gd`: four cases on a unit's speed and one on the hold; `--pursuit-old` now also takes the chase record away and puts the arrest speed back to 3.5.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--pursuit` PASS. At level three a unit wants 26 m/s on the straight, 26 m/s 8 m behind a car at 25 m/s (it was 4), 4 m/s 8 m from someone on foot, and 9 m/s in a corner. A real officer 1.2 m from the player can hold them at walking pace (5.0 m/s) but not sprinting (8.5).
+- `--pursuit --pursuit-old` FAIL (6), with the new cases among them: 16 m/s on the straight, 4 m/s behind the car, and "too fast" at a walk.
+- `--wanted` PASS: at level six a unit reaches the player in 8.6 s. Without the truck's corner limit it FAILED W1 (the truck 47 m off at 1 m/s against a wall). With the old speeds it passed, so the cause was the new corner speed, and the limit mends it.
+- `--police` PASS, `--arrest` PASS.
+
+**Not checked.**
+- A real car chase. No check drives a car with units after it: pursuit's moving case carries a player on foot along the road.
+- Whether units at 26 to 33 m/s crash into the traffic more often, and what that costs a frame.
+- Other heavy vehicles' corners (the van and the county cruiser passed `wanted`; the SPI car and the tank were not looked at).
+- What a guest sees.
+
+**Try it.** Get to three stars, take a fast car and drive off down a long road: the vans should come up beside you instead of falling away. At one or two stars, walk away from an officer instead of running: they should take hold of you within a second and a half.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
