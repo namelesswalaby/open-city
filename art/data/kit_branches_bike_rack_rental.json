@@ -1,0 +1,53 @@
+{
+  "model": "kit_branches_bike_rack_rental",
+  "file": "mods/base/models/kit_branches_bike_rack_rental.glb",
+  "bytes": 72600,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.87,
+  "triangles": 1256,
+  "size_m": [
+    5.3,
+    1.84,
+    1.31
+  ],
+  "roles": [
+    "bike_green",
+    "branches_green",
+    "brass",
+    "charge_teal",
+    "helmet",
+    "oak",
+    "rail_silver",
+    "steel",
+    "terrazzo",
+    "tire"
+  ],
+  "notes": "Branches Station Level (22/36): Trail outfitter's rental e-bike rack and counter (`kit_branches_bike_rack_rental`, ~5.30 x 1.84 x 1.31 m, +Z visitor front, <= 1500 tris). Six low-poly green step-through e-bikes docked in a 3.60 m steel charging rail with teal status strip, paired with a compact oak-and-green rental counter, tablet & helmets.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_bike_rack_rental",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1256,
+      "roles": [
+        "rail_silver",
+        "steel",
+        "charge_teal",
+        "tire",
+        "bike_green",
+        "branches_green",
+        "oak",
+        "brass",
+        "terrazzo",
+        "helmet"
+      ]
+    }
+  ]
+}
