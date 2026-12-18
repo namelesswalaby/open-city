@@ -175,7 +175,11 @@ func nearest_rel(pf: Dictionary) -> float:
 
 
 func _rel(trains: Node, c: Dictionary, pf: Dictionary, n: int, t: float, period: float) -> float:
-	var lh: Array = trains._late_of(pf["ride"], n)
+	return _rel_late(trains._late_of(pf["ride"], n), c, pf, n, t, period)
+
+
+## _rel with train n's [lateness, held since] already read.
+static func _rel_late(lh: Array, c: Dictionary, pf: Dictionary, n: int, t: float, period: float) -> float:
 	var te := t if float(lh[1]) < 0.0 else minf(t, float(lh[1]))
 	var tm := fposmod(te - n * float(c["headway"]) - float(lh[0]), period)
 	return fposmod(tm - float(pf["ts"]) + period / 2.0, period) - period / 2.0
@@ -235,14 +239,23 @@ func _process(delta: float) -> void:
 	var t: float = trains.now()
 	_inside_step()
 	_play_due()
+	var lates := {}                  # (perf/overnight: each ride's trains' [lateness, held since] read once a frame, not once a platform)
 	for key: String in platforms:
 		var pf: Dictionary = platforms[key]
 		var c: Dictionary = trains.circuits[pf["ride"]]
 		var period := float(c["period"])
-		var m := moments(pf)
+		if not pf.has("moments"):
+			pf["moments"] = moments(pf)          # (its stop's moments: from the platform's own conf, which does not change)
+		var m: Dictionary = pf["moments"]
 		var prev: Dictionary = pf["prev"]
+		if not lates.has(pf["ride"]):
+			var l: Array = []
+			for n in int(c["n"]):
+				l.append(trains._late_of(pf["ride"], n))
+			lates[pf["ride"]] = l
+		var late: Array = lates[pf["ride"]]
 		for n in int(c["n"]):
-			var rel := _rel(trains, c, pf, n, t, period)
+			var rel := _rel_late(late[n], c, pf, n, t, period)
 			if prev.has(n) and rel > float(prev[n]) and rel - float(prev[n]) < 1.0:
 				for ev: String in EVENTS:
 					if float(prev[n]) < float(m[ev]) and rel >= float(m[ev]):
