@@ -1,10 +1,10 @@
-# A brief for Gemini, the desktop app (chat only): the fifteenth
+# A brief for Gemini, the desktop app (chat only): the sixteenth
 
-Written by Claude on the Windows PC, 2026-12-18 16:59, for walaby to paste whole into the Gemini desktop app.
+Written by Claude on the Windows PC, 2026-12-18 18:38, for walaby to paste whole into the Gemini desktop app (the chat that answered the ninth and tenth briefs).
 
-**If the thirteenth or fourteenth brief is still unanswered, answer it first, in full, then this one in another reply.** Keep every name, person and number you have given before, unchanged.
+Your replies to the ninth and tenth briefs are in and filed. Every count was right. The police week and the market's till have no holes now. The truck stop matches the building already made for it almost exactly: four diesel lanes, six stools at the grill, the showers, the 70-foot scale.
 
-This brief has two parts. **Part A** is something new in the game today: **the police helicopter**. It flies, but it has no identity yet: it borrows a red civilian helicopter's body, and nobody aboard says anything. **Part B** is an idea walaby has not decided on yet: **a gate in the quarantine**. Your answer helps him decide, so treat Part B as a proposal.
+**First, answer the thirteenth brief (the public lot under The Branches) in full, in its own reply, with the changes in Part A below. Then answer this one in another reply.** Keep every name, person and number you have given before, unchanged, except where Part B changes them.
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -22,71 +22,85 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 ## The standing rules
 
 - **American English and American units**, every word.
-- **One name per person**, no editing marks, no question marks in a name.
-- **No real organization and no trademark.**
+- **Every surname is made up**: no real-world surname, for anyone new.
+- **One name per person across the whole setting.** **New names must not sound like ones already used**: no new surname beginning Krel-, Skol-, Skerv-, Hrel-, Trand- or Tolv-, and none ending -veld or -vik. Vary first names too: no new Toby, Tessa, Owen, Devon, Vernon, Curtis, Hector, Nora, Wally, Caleb, Sonia, Renee, Tammy, Dennis, Greg, Chloe, Irene or Marissa.
+- **No real organization and no trademark**, including sports leagues.
 - **"The police"**, with no badge. **No prison** anywhere, past or present, and no cells.
-- **Hours stay as given**, and **a whole week for anything open every day**: no day or shift without someone.
+- **Hours stay as given**, and **a whole week for anything open every day**: no day or shift without someone, and nobody on two shifts back to back.
 - **No new towns.** Only Oxgate, Damhead, Tolvermill, Stanehollow, the city of Port Accord and places already in your replies.
 - **Only the finished answer**, each name written once, as chosen.
 
-## What is already true (use only these facts)
+## Part A. What has changed for the thirteenth brief (the public lot)
 
-- **The police come in seven levels.** Levels 1 and 2 are the local police in patrol cars. Level 3 is the local armed response in vans. Level 4 is **the county** (deputies in cruisers). Level 5 is **SPI, Special Police and Investigations** (agents in black cars). Level 6 is **the military** (soldiers in trucks, some of them androids). Level 7 is **the Stewardship**, the planetary police, whose AI is called **the Ledger**; it comes with androids dropped from ships, and nobody is arrested at seven.
-- **The helicopter flies at levels 4, 5 and 6 only.** It comes from about 300 m away and hangs about 45 m above and a little behind whoever is wanted. At night its searchlight stays on them. It keeps them "seen", so outrunning the cars no longer shakes the heat while it can see you. **It carries no gun.** It can be shot down; the next one comes a minute later.
-- **The setting:** there is no prison. The sentence for the worst crimes is **exile beyond the perimeter**, the edge of the whole region. Outside it, something has made most of humanity feral; walaby calls them **the infected**. **What caused it is not decided: do not explain it.** People inside mostly pretend life is normal; the further from the edge they live, the easier that is.
-- **The perimeter today:** a spike strip at the end of every road out, a warning at the treeline, sentinel machines that come out of the trees, and a ship's beam that pulls back anyone who flies or sails out.
-- **Weather** in the game is clear, rain, storm or fog. A day lasts 24 real minutes.
+The lot is built now, and it is not what the thirteenth brief described. Use these facts in place of its "Where" and its residents' lots:
+- **Two decks, one above the other, in a cutting under the tower's overhang.** The lower deck is the **public's**, near the ground, about 160 spaces. The upper deck is the **residents'**, about 160 spaces, reached by a ramp inside. There is no gate on the residents' deck. This replaces your twelfth reply's "numbered lots beyond the ring road": residents park on the upper deck now.
+- **The way in** is a ramp cut down from **the Damhead service road**, not from the ring road.
+- **To the water**: a sidewalk up the ramp inside the cutting, a crosswalk on the service road, then about 360 feet of path across grass to the reservoir's edge.
+- Everything else in the thirteenth brief stands. Give the residents' deck a name and a sign as well (18 characters or fewer, with the count), and say who may park there and how that is checked without a gate.
 
-## Part A · The police helicopter
+## Part B. Put right from your ninth and tenth replies
 
-### Job 1. Whose it is
+1. **"Prairie Junior Hockey League" is a real league.** Give the arena's junior hockey a made-up league name, and its home team a name.
+2. **Miriam Calveld is already somebody**: the Rev. Miriam Calveld (51), the hospital chaplain. Rename the illustrator in Oat Mill Lofts, Apt 1C.
+3. **Greg Drelsen lives at 416 Meadowlark Lane**, not at the hotel. Rewrite his levee line.
+4. **`OXGATE FREIGHT HS`**: "HS" reads as "high school". Give the freight house a new sign.
+5. **The old village is called Yard End**, from 1921. Its silo is **the co-op's poured-concrete grain silo from 1924**, 79 feet tall, with an elevator leg up its side. It is not a stave silo for silage. Keep your sawdust, and say when it stopped holding grain. **The sale ring** is a twelve-sided wooden building, 46 feet across, with a tin roof and a raised lantern. Fit the bleachers and the auctioneer's box inside that.
+6. **The self-storage** has **120 units, all one size (about 10 × 15 feet)**, in three rows, and a **one-story** office 26 × 20 feet. Gail Trandock cannot live above it: say where she lives.
+7. **The station** is built in **red brick and pale limestone**, with **a clock tower**, an iron-and-glass carriage canopy over three street doors, 12 oak benches, a brass-grilled ticket counter and a long steel train shed over the platforms. Redo its first line to fit.
+8. **The newspaper's Mill Street building** is a **three-story brick office with a front lobby**. Behind a long viewing window is a press hall with four press units and their newsprint rolls. It is no cheap annex. Say what the building was before the paper took it, and what each of its two buildings does now.
+9. **Farmers on two farms**: the Brelks' home section is on the east county road, and the Durnocks' Creek-Bottom Place is on a north-east county road. Say whether they also rent ground on the west bank, or give the west bank its own farmers. Lester Durnock is 62.
+10. **Rename these surnames**, which sound too like others: Krelven, Krelk, Krelm, Krevik, Skolvard, Hrelvik, Trandvik, Kolvard, Tolvard and Darnvik. Also rename **three of the four unrelated Krelviks** (keep Raymond). Give two of the three Tobys new first names. Give the new name for each, once.
+11. **Two shifts**:
+    - **The hotel**: Kira Branveld works Saturday 15:00–23:00 and then Saturday night: 16 hours straight. Close that.
+    - **The arena**: nobody is in on Saturday and Sunday 06:00–07:00, or on Monday and Tuesday 22:00–22:30.
 
-The helicopter serves levels 4 to 6, so three agencies share it, or one owns it and lends it. Decide which, with the motive: who paid for it, who fuels it, and why. Give it a **unit name or callsign**, 18 characters or fewer, with the count, as a proposal for walaby.
+Two other things are walaby's to decide: whether the hotel is your three-story inn or a bigger building, and whether the library is wedge-shaped. Leave both as they are for now.
 
-### Job 2. How it looks, for a modeler
+## Part C. Shops and an events space on The Branches' riverwalk
 
-In words a 3D modeler can follow: its size beside an ordinary small helicopter; its colors; its markings (words only, **no badge or seal**, each 18 characters or fewer, with counts); its lights (the searchlight under the nose is already there); and one thing that makes it look as if it has worked for years. Say what differs from a red civilian helicopter of the same size.
+walaby, 2026-12-18: "I was hoping we would build public shop space into the branches riverwalk too, like some restaurants and swimwear or whatever", and "the riverwalk should be a public part of the branches in order to draw in residents and to host events".
 
-### Job 3. The loudspeaker
+**The place (use only these facts)**: The Branches' two crossings span the river below the old dam above Damhead. Under their arches, a **public walk runs along both banks**: the riverwalk. Walkers reach it from the public lot and from the public trail. **Bays under the arches** can hold shops. Claude is measuring how many and how big, so propose more than will fit, ranked, and Claude fits the top of your list. The station level above already has `OVERLOOK CAFE`, `TRAIL & E-BIKE`, `BAGGAGE & LOCKERS`, `BRANCHES GIFTS` and `HOUSING OFFICE`: do not duplicate them. **This is a proposal for walaby**: nothing is built until he approves a drawing.
 
-**Twelve lines, each 50 characters or fewer**, with counts, said from the air. Two for each of these: it has just spotted you; you are in a car; you are on foot; you are on a roof; you shot at it; it is leaving (fuel, weather, or the chase handed on). Plain police voice; the joke, if any, is in what they have learned to expect.
+### Job 1. The line-up
 
-### Job 4. The crew
+Propose **eight to twelve shops**, ranked, with **two or three restaurants** and **a swimwear shop** among them. For each:
+- its sign, 18 characters or fewer, with the count;
+- what it sells, and to whom: residents, trail walkers, anglers, day-trippers, people at an event;
+- why it is on the riverwalk and not at the station level or in Damhead, with a straight face;
+- who owns it and who keeps it: two to four people, each with a name, a job and hours, covering a whole week if it opens every day;
+- **summer against January**: its hours in each, and what it does in a Midwest winter on a riverbank;
+- one thing under way there this week.
 
-Two to four people who fly it, each with a name, an age, a role (pilot, observer...), their shifts as `HH:MM–HH:MM` and days, and one thing under way for them this week. **Cover the whole week**, or say plainly when it is grounded and why: storms, fog, maintenance. The game's weather could ground it, and a player who learns that will use it.
+**For the swimwear shop alone**: where do people swim near The Branches, who allows it and on what terms? Give it a motive someone would state with a straight face. Mark anything that needs a new place to swim as a proposal.
 
-### Job 5. Before you, after you
+### Job 2. The events space
 
-Where it lives when nobody is wanted: whose roof or pad, in which of the existing places. What it does on an ordinary day: traffic, a lost hiker at the reservoir, a farmer's loose cattle. Give a weekday and a Saturday, morning to night, in one table each.
+- what it is and where on the riverwalk: an open plaza, a covered bay, a landing on the water; its name, 18 characters or fewer, with the count;
+- how many people it holds, standing and seated;
+- who books it, who runs it, and who sets it up and clears it away, each with a name and hours;
+- what plays there through a year, as a table by month;
+- what an event night changes: who comes, where they park, what the shops do.
 
-### Job 6. What a player will try
+### Job 3. Who is here when the player is not
 
-Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers), for:
-- hiding from it;
-- shooting it down;
-- leading it into a storm;
-- climbing something tall to get at it;
-- finding it parked on its pad when nobody is wanted.
+The same table as before, six times of day, on a weekday and a Saturday. Do it for **the riverwalk in July** and **the riverwalk in January**.
 
-## Part B · A gate in the quarantine (a proposal for walaby)
+### Job 4. What a player will try
 
-walaby, today: "there should be a gate where military vehicles come and go but no civilian vehicles unless they are exiled." Today the perimeter has no gate at all.
+Three lines each (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers), for:
+- **a riverwalk restaurant's patio**;
+- **the swimwear shop**;
+- **the events space during an event**;
+- **the riverbank itself**, in summer and in ice.
 
-### Job 7. The gate
+### Job 5. Lines people say
 
-- **Where** on the edge it stands, and the motive for that place (which road, and why there).
-- **What it is like:** lanes, barriers, buildings, lights, how big. A modeler's level of detail, no badge or seal.
-- **Who staffs it**, by agency (the military? the Stewardship? both?), and a week's roster covering every hour: 6 to 10 people, each with a name, an age, the job, `HH:MM–HH:MM` hours and days, and one thing under way.
-- **The military traffic in and out:** what goes out and comes back, how often, and why: a motive for each, with a straight face, without explaining the infected.
-- **A civilian who drives up:** what they meet, step by step, and how they are turned back.
-- **An exile carried out:** how it is done, plainly and without cruelty for its own sake, in three to five steps. Who drives, who watches, what the gate's people say.
+**Eight lines each, every one 60 characters or fewer**, with each count, for:
+- the riverwalk on a summer evening;
+- the riverwalk in January;
+- an event night.
 
-### Job 8. One note different
-
-Three ordinary details of how the nearest town lives with the gate, such as a diner's hours or a school bus's route. People mostly pretend.
-
-### Job 9. What a player will try
-
-Three lines each, as before, for: driving at the gate; following a military truck through; trying to be exiled on purpose; watching from a hill.
+Say who says each, by name from your cast where one fits.
 
 **Close with one line saying you checked every new name against real ones you know**, and list any you were unsure of.
