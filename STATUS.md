@@ -1,9 +1,8 @@
-Written 2026-12-17 19:44 by `tools/manage.py` from `origin/main` (bd98afe), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 19:49 by `tools/manage.py` from `origin/main` (aeb98cd), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 3 at 2026-12-17 19:44
-- **5 checks went red at the sweep** (cost_tour, playinfo_guest, shove, stepcost) · since Windows 437 · Claudia's · fallback: the manager queues each one (`sweep_moves`) · at its next write
+ROUNDS: 2 at 2026-12-17 19:49
 - **31 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 437 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 437 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -89,8 +88,8 @@ ROUNDS: 3 at 2026-12-17 19:44
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8093 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11598 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8098 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11603 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -125,7 +124,7 @@ ROUNDS: 3 at 2026-12-17 19:44
 - The sweep: `shove` went red at Windows 437 (5cc72e9), failing twice; it last passed at c6611c8, so the cause is in c6611c8..5cc72e9. 0 lines match ^SHOVE: PASS, 1 wanted; SHOVE: FAIL (1)
 - The sweep: `stepcost` went red at Windows 437 (5cc72e9), failing twice; it last passed at c6611c8, so the cause is in c6611c8..5cc72e9. a line it must not print: STEPCOST: FAIL (the idle bake's slowest piece 117.6 ms, over 40)
 - The sweep: `waytraffic` went red at Windows 437 (5cc72e9), failing twice; it last passed at c6611c8, so the cause is in c6611c8..5cc72e9. 0 lines match ^WAYTRAFFIC: PASS, 1 wanted; WAYTRAFFIC: FAIL: off the ring
-- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 30 h, `model_holes` 22 h, `remap` 22 h, `sound_rates` 22 h, `squarejoins` 22 h, `places` 19 h, `quarry_station` 19 h, `streets` 19 h, `check_earth` 16 h, `shootout` 16 h, `popin` 6 h, `sounds` 6 h, `cartable` 3 h, `debughelp` 3 h, `homelife` 3 h, `cost_tour` 8 min, `playinfo_guest` 8 min, `shove` 8 min, `stepcost` 8 min, `waytraffic` 8 min
+- Reds and their age (37; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 7 days, `crowd_cap` 7 days, `helland` 7 days, `junctionsolid` 7 days, `landsolid` 7 days, `lanes` 7 days, `lines` 7 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 2 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 30 h, `model_holes` 22 h, `remap` 22 h, `sound_rates` 22 h, `squarejoins` 22 h, `places` 19 h, `quarry_station` 19 h, `streets` 19 h, `check_earth` 16 h, `shootout` 16 h, `popin` 6 h, `sounds` 6 h, `cartable` 3 h, `debughelp` 3 h, `homelife` 3 h, `cost_tour` 13 min, `playinfo_guest` 13 min, `shove` 13 min, `stepcost` 13 min, `waytraffic` 13 min
 
 ## In hand
 
@@ -189,8 +188,6 @@ ROUNDS: 3 at 2026-12-17 19:44
 - 20:00 · Windows 409 (2026-12-16 20:00): contributing and mod_docs green: 24 new tools named, and o · the PC (builder, nothing to test)
 - 19:58 · Windows 407 (2026-12-16 19:58): oxgate green: O2 counts the old village's blocks by name,  · the PC (builder, the sweep covers it)
 - 19:54 · Windows 407 (2026-12-16 19:51): four builds for the navy suit and joined necks on the stre · the PC (builder)
-- 19:48 · Windows 406 (2026-12-16 19:48): landsolid: the quarry's turning parts are not floors, as t · the PC (builder, the sweep covers it)
-- 19:44 · Windows 405 (2026-12-16 19:45): ways_look green: the edge district's era and floors, and a · the PC (builder)
 
 ## Failed or stalled
 
@@ -212,15 +209,15 @@ ROUNDS: 3 at 2026-12-17 19:44
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:38)
+## Process (today since 00:00, measured to the newest commit, 19:47)
 
-- **Mac**: 1179 min idle with an item it may take in the queue, of 1179 min watched (longest 1179 min, from 00:00); 1179 min idle in all
+- **Mac**: 1188 min idle with an item it may take in the queue, of 1188 min watched (longest 1188 min, from 00:00); 1188 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 16 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1205 min unclaimed, **1179 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1205 min unclaimed, **563 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 616 min unclaimed, **439 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1214 min unclaimed, **1188 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1214 min unclaimed, **563 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 625 min unclaimed, **448 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
