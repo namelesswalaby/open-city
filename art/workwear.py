@@ -921,6 +921,105 @@ def tote_bag(s, canvas="ded5c2", trim="293a4d", book="8c3832"):
         s.band(-.068, .009, .010, .030, trim, x=x_top)
 
 
+def farm_overalls(s, b, o):
+    """Long-sleeve flannel work shirt under indigo denim bib overalls with braces and brass clips."""
+    _, shirt_c, trim, denim_hi, denim, _, brass = o
+    hip, span = b["hips"], b["span"]
+    # Denim seat on hips.
+    s.part("hips").rings(
+        [(-.055, .168 * hip, .120, 0), (.040, .184 * hip, .130, -.004),
+         (.125, .174 * hip, .124, 0)],
+        denim, 12,
+    )
+    # Waist: denim lower waist up to side-button line, flannel sides above, front bib & back yoke in denim.
+    s.part("waist").rings(
+        [(-.052, .190 * hip, .136, 0), (.058, max(.184 * span, .190 * hip), .136, 0),
+         (.076, max(.178 * span, .186 * hip), .134, 0), (.210, .184 * span, .136, 0)],
+        [denim, denim, shirt_c], 12,
+    )
+    # Front denim bib rising across waist + back denim high-back rising behind waist.
+    half_shell(s, [(.052, .190 * hip, .142, .004), (.212, .186 * span, .142, .005)],
+               denim, n_arc=6, a0=-0.34 * pi, a1=0.34 * pi)
+    half_shell(s, [(.052, .190 * hip, .142, -.004), (.212, .186 * span, .142, -.005)],
+               denim, n_arc=6, a0=0.72 * pi, a1=1.28 * pi)
+    if not s.far:
+        # Gold contrast side-button detail on hips/waist & topstitch bar.
+        for k in (-1, 1):
+            s.disc(k * .184 * hip, .062, .012, .008, brass)
+    # Chest: flannel work shirt base with collar & placket.
+    s.part("chest").rings(
+        [(-.035, .178 * span, .133, .003), (.060, .190 * span, .143, .006),
+         (.130, .198 * span, .149, .008), (.205, .205 * span, .139, 0),
+         (.276, .214 * span, .125, 0), (.296, .175 * span, .103, 0),
+         (.310, .080, .074, 0)],
+        shirt_c, 14,
+    )
+    s.part("chest")
+    # Flannel shirt collar at neck.
+    for k in (-1, 1):
+        panel(s, k, trim, (.0, .292, .112), (.070, .318, .084),
+              (.062, .300, .104), (.020, .282, .122))
+    # Segmented front denim overall bib (y = -.035 .. .242) with chest bib pocket and brass hardware.
+    bib_ys = [(-.035, .130 * span), (.060, .132 * span), (.130, .128 * span),
+              (.205, .116 * span), (.242, .108 * span)]
+    for k in (-1, 1):
+        for (y0, w0), (y1, w1) in zip(bib_ys, bib_ys[1:]):
+            z0, z1 = front_z(y0, .012), front_z(y1, .012)
+            m0, m1 = w0 * 0.55, w1 * 0.55
+            panel(s, k, denim, (0, y0, z0), (0, y1, z1),
+                  (m1, y1, z1 - .005), (m0, y0, z0 - .005))
+            panel(s, k, denim, (m0, y0, z0 - .005), (m1, y1, z1 - .005),
+                  (w1, y1, z1 - .022), (w0, y0, z0 - .022))
+        # Wide denim front brace straps rising from top bib corners over the shoulders.
+        z_b = front_z(.236, .013) - .014
+        z_t = front_z(.296, .012) - .010
+        panel(s, k, denim, (.070 * span, .236, z_b), (.074 * span, .298, z_t),
+              (.104 * span, .298, z_t - .009), (.102 * span, .236, z_b - .009))
+        # Matching denim back straps dropping down the rear of the chest to the rear overall yoke.
+        for (y0, y1) in ((-.035, .100), (.100, .220), (.220, .296)):
+            zb0, zb1 = -front_z(y0, .004), -front_z(y1, .004)
+            panel(s, k, denim, (.104 * span, y0, zb0 + .018), (.104 * span, y1, zb1 + .018),
+                  (.066 * span, y1, zb1 + .008), (.066 * span, y0, zb0 + .008))
+    # Rear triangular denim yoke bridging the two back straps at mid-back.
+    for k in (-1, 1):
+        panel(s, k, denim, (.096 * span, -.035, -front_z(-.035, .004) + .014),
+              (.086 * span, .120, -front_z(.120, .004) + .012),
+              (0, .120, -front_z(.120, .004) + .002), (0, -.035, -front_z(-.035, .004) + .002))
+    # Front bib chest pocket + brass overall buckle clips & buttons.
+    z_p0, z_p1 = front_z(.118, .014), front_z(.196, .014)
+    s.cut(denim_hi, (-.066, .118, z_p0 - .004), (.066, .118, z_p0 - .004),
+          (.066, .196, z_p1 - .004), (-.066, .196, z_p1 - .004))
+    if not s.far:
+        # Gold-stitch bib top hem & pocket flap line.
+        z_t = front_z(.242, .014)
+        s.cut(brass, (-.098 * span, .236, z_t - .016), (.098 * span, .236, z_t - .016),
+              (.098 * span, .243, z_t - .016), (-.098 * span, .243, z_t - .016))
+        s.cut(brass, (-.066, .192, z_p1 - .002), (.066, .192, z_p1 - .002),
+              (.066, .198, z_p1 - .002), (-.066, .198, z_p1 - .002))
+        for k in (-1, 1):
+            s.disc(k * .086 * span, .232, front_z(.232, .015) - .014, .011, brass)
+    # Long flannel work sleeves with subtle woven check/stripe bands & buttoned cuffs.
+    for side, k in (("_l", 1), ("_r", -1)):
+        s.part("collar" + side).rings(
+            [(-.067, .114, .080, 0), (.028, .106, .076, 0), (.040, .072, .056, 0)],
+            shirt_c, 9, k * .068 * span,
+        )
+        s.part("upper" + side).rings(
+            [(-.354, .058, .064, 0), (-.270, .064, .072, 0),
+             (-.240, .067, .075, 0), (-.165, .074, .082, 0),
+             (-.135, .077, .084, 0), (-.040, .084, .090, 0),
+             (.037, .064, .072, 0)],
+            [shirt_c, trim, shirt_c, trim, shirt_c, shirt_c],
+        )
+        s.part("fore" + side).rings(
+            [(-.262, .043, .047, 0), (-.234, .045, .049, 0),
+             (-.222, .052, .056, 0), (-.130, .058, .060, 0),
+             (-.102, .061, .063, 0), (-.060, .064, .066, 0),
+             (.040, .058, .060, 0)],
+            [trim, trim, shirt_c, trim, shirt_c, shirt_c],
+        )
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -1055,6 +1154,15 @@ LOOKS = {
         trousers=dict(width=1.00, ankle=.078, shoe_style="flat", sole="1a1512"),
         tote=dict(canvas="ded5c2", trim="293a4d", book="8c3832"),
     ),
+    # 45, man: farm: long sleeves, overalls (bib and braces), a seed cap.
+    45: dict(
+        outfit=(6, "8e3b2e", "5f251d", "263952", "324966", "6e4c2e", "d2ad52"),
+        hair="6d5c4c",
+        body=dict(hips=1.06, span=1.08, leg=.98, lean=2, clearance=.04),
+        build=("farm_overalls", "cap"),
+        trousers=dict(width=1.08, ankle=.088, shoe_style="boot", sole="1f1a16"),
+        cap=dict(crown="2f5932", brim="224324", front="ece3c6"),
+    ),
 }
 
 
@@ -1089,6 +1197,8 @@ def make(number, look):
             quilted_vest_tee(s, body, o)
         elif "teacher_sweater" in bld:
             teacher_sweater(s, body, o)
+        elif "farm_overalls" in bld:
+            farm_overalls(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
