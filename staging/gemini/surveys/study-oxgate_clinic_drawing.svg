@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #131: oxgate_clinic — Ground Lobby Plan & Recessed Portal Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -60,77 (oxgate_clinic_a1 · Clinic) · 72.0 x 36.0 x 14.85 m · keep (zero-step portals & flush lobby)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=5.2px, origin 245, 290; 72x36m -> 374x187) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Ground Floor Plan (72.0 x 36.0 m, 1:580)</text>
+  <rect x="58" y="196" width="374" height="187" fill="#dcd9d0" stroke="#2c3136" stroke-width="2"/>
+  <!-- Walkable central lobby x:-14..+14 -> 172..318 -->
+  <rect x="172" y="206" width="146" height="167" fill="#efeae0" stroke="#3c4043" stroke-width="1.5"/>
+  <!-- Recessed N/S portals x:-7.5..+7.5 -> 206..284 -->
+  <rect x="206" y="196" width="78" height="10" fill="#d4e0e8"/><rect x="206" y="373" width="78" height="10" fill="#d4e0e8"/>
+  <!-- Registration desk (+9.6, +1.0) -> 295, 295 -->
+  <rect x="292" y="270" width="7" height="50" fill="#b68c60"/>
+  <!-- 4 waiting clusters -->
+  <rect x="190" y="240" width="22" height="22" fill="#5c6d7d"/><rect x="190" y="318" width="22" height="22" fill="#5c6d7d"/>
+  <rect x="276" y="224" width="22" height="22" fill="#5c6d7d"/><rect x="276" y="334" width="22" height="22" fill="#5c6d7d"/>
+  <path d="M 245 415 L 245 168" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="165" y="428" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">South portal 2.80 x 2.55 m (0.04 m threshold)</text>
+  <text x="170" y="185" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">North Station St portal 2.60 x 2.50 m</text>
+
+  <!-- RIGHT: SECTION THROUGH SOUTH PORTAL (1m=24px, z=+18 at 820, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Section Through South Recessed Portal (1:130)</text>
+  <line x1="495" y1="430" x2="920" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <rect x="520" y="430" width="300" height="12" fill="#90918e"/>
+  <!-- Main 3-storey shell y=0.04..14.2 -> 429..89 -->
+  <rect x="520" y="324" width="257" height="105" fill="#efeae0" stroke="#3c4043" stroke-width="1.5"/>
+  <rect x="520" y="118" width="300" height="206" fill="#e5e3dc" stroke="#3c4043" stroke-width="1.5"/>
+  <rect x="777" y="324" width="43" height="8" fill="#e5e3dc" stroke="#3c4043"/>
+  <rect x="812" y="332" width="11" height="97" fill="#c5c2b8" stroke="#3c4043"/>
+  <rect x="818" y="322" width="4" height="7" fill="#26527a"/>
+  <text x="560" y="230" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Closed upper storeys (parapet 13.0 m / crest 14.2 m)</text>
+  <text x="720" y="352" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.80 m recess</text>
+  <circle cx="740.0" cy="389.6" r="2.6" fill="#2b5d73"/>
+  <line x1="740.0" y1="393.5" x2="740.0" y2="408.6" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="740.0" y1="408.6" x2="735.7" y2="429.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="740.0" y1="408.6" x2="744.3" y2="429.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="734.0" y1="389.4" x2="750.0" y2="389.4" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="752.0" y="392.4" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
