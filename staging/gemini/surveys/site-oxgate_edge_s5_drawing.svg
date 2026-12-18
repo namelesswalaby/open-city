@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="440" fill="#faf9f6"/>
+  <rect x="12" y="12" width="896" height="416" fill="none" stroke="#c8c4bc" stroke-width="1.5"/>
+  <text x="28" y="38" font-size="16" font-weight="bold" fill="#222">site-oxgate_edge_s5 — Live Scene Plan (-60, 85 · oxgate_edge_s5 · Buildings/Ditch + Buildings/FieldGate)</text>
+  <text x="28" y="56" font-size="11" fill="#555">Models: kit_ditch_culvert + kit_field_gate · gapXZ=0.62m · cdist=6.9m · overlap=(+4.10, +1.14, -0.62)m · Status: survey-done</text>
+  <rect x="45" y="75" width="590" height="310" fill="#f0eee8" stroke="#bbb" stroke-width="1"/>
+  <rect x="234.1" y="136.7" width="310.2" height="81.7" fill="#3a6ea5" fill-opacity="0.32" stroke="#1f4d7a" stroke-width="2"/>
+  <text x="389.3" y="177.6" text-anchor="middle" font-size="11" font-weight="bold" fill="#123250">kit_ditch_culvert</text>
+  <rect x="135.6" y="234.4" width="204.5" height="78.9" fill="#d97a2b" fill-opacity="0.32" stroke="#8f4610" stroke-width="2"/>
+  <text x="237.9" y="273.9" text-anchor="middle" font-size="11" font-weight="bold" fill="#5a2906">kit_field_gate</text>
+  <rect x="655" y="75" width="235" height="310" fill="#fff" stroke="#ccc" stroke-width="1.2"/>
+  <text x="670" y="102" font-size="13" font-weight="bold" fill="#c62828">OVERLAP / SITE DEFECT</text>
+  <text x="670" y="128" font-size="11" fill="#222">Obj 1: Buildings/Ditch</text>
+  <text x="670" y="144" font-size="10" fill="#555">  model: kit_ditch_culvert</text>
+  <text x="670" y="166" font-size="11" fill="#222">Obj 2: Buildings/FieldGate</text>
+  <text x="670" y="182" font-size="10" fill="#555">  model: kit_field_gate</text>
+  <text x="670" y="210" font-size="11" fill="#222">Measured gapXZ: 0.62 m</text>
+  <text x="670" y="228" font-size="11" fill="#222">Centre distance: 6.9 m</text>
+  <text x="670" y="246" font-size="11" fill="#222">Overlap XYZ (m):</text>
+  <text x="670" y="262" font-size="10" fill="#c62828">  (+4.10, +1.14, -0.62)</text>
+  <line x1="670" y1="295" x2="875" y2="295" stroke="#333" stroke-width="1.5"/>
+  <rect x="758" y="295" width="12" height="52" fill="#1565c0" rx="3"/>
+  <circle cx="764" cy="289" r="5" fill="#1565c0"/>
+  <text x="778" y="326" font-size="10" fill="#1565c0">Human 1.75m</text>
+  <text x="778" y="340" font-size="10" fill="#1565c0">(eye 1.65m)</text>
+  <text x="28" y="416" font-size="10" fill="#666">Staged visual planning site drawing from live mods/base/blocks/oxgate_edge_s5.tscn — no live edits.</text>
+</svg>
