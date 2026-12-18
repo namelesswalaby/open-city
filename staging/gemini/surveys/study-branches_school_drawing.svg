@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-branches_school (West 2 Garden School &amp; Clinic hub)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 62,-51 · base:branches_w2 · Services · art/branches_school.py / branches_banks.py (blob 55163780) · Verdict: KEEP</text>
+
+  <!-- LEFT: FLOOR PLAN OF CIVIC HUB & COURTYARD LAWN -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. PLAN — CLINIC, SCHOOL, WAYFINDING RUNNERS &amp; COURTYARD LAWN</text>
+  <rect x="40" y="120" width="540" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 2.9 px/m -> X -84.6..+84.6 (490px at 65..555, x=0 at 310); Z -30..+51 (81m=235px at 155..390, z=0 at 242) -->
+  <rect x="65" y="155" width="490" height="174" fill="#e9e6de" stroke="#3c464f" stroke-width="1.5"/>
+  <!-- West GROCER (-53..-4, -25..-4) & CAFE (-53..-4, +4..+25) -->
+  <rect x="156" y="170" width="142" height="61" fill="#d3e3dc" stroke="#1f5a4a" stroke-width="1.3"/>
+  <text x="227" y="204" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">GROCER</text>
+  <rect x="156" y="254" width="142" height="61" fill="#e8ddd2" stroke="#6b4e38" stroke-width="1.3"/>
+  <text x="227" y="288" font-size="9.5" font-weight="700" text-anchor="middle" fill="#6b4e38">CAFE</text>
+
+  <!-- East CLINIC (+4..+53, -25..+4) & SCHOOL (+4..+53, +4..+25) -->
+  <rect x="322" y="170" width="142" height="84" fill="#d6e6ee" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="393" y="216" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1b4f72">CLINIC (49 x 29 m)</text>
+  <rect x="322" y="254" width="142" height="61" fill="#d3e3dc" stroke="#1f5a4a" stroke-width="1.5"/>
+  <text x="393" y="288" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">SCHOOL (49 x 21 m)</text>
+
+  <!-- Oak floor runner to CLINIC door (x=4, z=-11 -> px 322, py 210) -->
+  <line x1="310" y1="156" x2="310" y2="242" stroke="#d2a882" stroke-width="5"/>
+  <line x1="310" y1="210" x2="324" y2="210" stroke="#d2a882" stroke-width="5"/>
+  <!-- Blue-tile runner south to SCHOOL door (x=10, z=+25 -> px 339, py 315) -->
+  <line x1="310" y1="242" x2="310" y2="335" stroke="#5e877c" stroke-width="5"/>
+  <line x1="310" y1="335" x2="339" y2="335" stroke="#5e877c" stroke-width="5"/>
+  <line x1="339" y1="315" x2="339" y2="337" stroke="#5e877c" stroke-width="5"/>
+
+  <!-- Asymmetric open-sky school courtyard lawn (z=+34.5..+50.8 -> py=342..390, x=+2.2..+40 -> px=316..426) -->
+  <polygon points="316,342 394,342 418,354 426,374 426,390 316,390" fill="#b7d4a8" stroke="#4a6e3c" stroke-width="1.5"/>
+  <circle cx="381" cy="354" r="6" fill="#4f825e"/>
+  <circle cx="398" cy="360" r="7" fill="#4f825e"/>
+  <circle cx="364" cy="386" r="8" fill="#4f825e"/>
+  <text x="372" y="408" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2c4f36">Open-sky school lawn &amp; 3 trees</text>
+
+  <text x="310" y="444" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c2329">Oak runner → CLINIC (4 m door) · Blue-tile runner → SCHOOL (4 m door)</text>
+  <text x="310" y="462" font-size="9.5" text-anchor="middle" fill="#4f5a65">169.2 m total width · 8.0 m central mall · 3.80 m clear soffit</text>
+
+  <!-- RIGHT: SECTION OUT FROM SCHOOL DOOR ONTO OPEN COURTYARD LAWN -->
+  <text x="600" y="108" font-size="13" font-weight="700" fill="#1c2329">B. SECTION (N-S) — SCHOOL PORTAL TO OPEN-SKY LAWN</text>
+  <rect x="600" y="120" width="460" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 22 px/m -> floor y=0 at py=430, H=3.80m at py=346.4, upper deck +5.08m at py=318 -->
+  <rect x="620" y="430" width="420" height="16" fill="#d9d4c7" stroke="#5a554c" stroke-width="1.3"/>
+  <!-- Covered deck & soffit over school z <= +30 (x=620..825) -->
+  <rect x="620" y="318" width="205" height="28" fill="#cfd6dc" stroke="#5a554c" stroke-width="1.3"/>
+  <text x="722" y="336" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2f353b">Next deck (+5.08 m · H = 3.80 m)</text>
+
+  <!-- School portal at z=+25 (x=765), door open 2.85 m (63px -> 367..430), SCHOOL header 2.85..3.80 -->
+  <rect x="760" y="346" width="12" height="22" fill="#1f5a4a"/>
+  <text x="766" y="360" font-size="7.5" font-weight="700" text-anchor="middle" fill="#ffffff">SCH</text>
+  <text x="692" y="395" font-size="10" font-weight="700" text-anchor="middle" fill="#1f5a4a">SCHOOL Interior</text>
+
+  <!-- Open lawn z=+34.5..+50.8 (x=850..1030) with tree to 7.5 m (py=265) -->
+  <rect x="850" y="426" width="180" height="5" fill="#7aa66b"/>
+  <rect x="955" y="332" width="8" height="94" fill="#6b4e38"/>
+  <ellipse cx="959" cy="312" rx="44" ry="30" fill="#5c9469" stroke="#2c4f36" stroke-width="1.2"/>
+  <text x="959" y="274" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2c4f36">Court trees &amp; open sky</text>
+
+  <!-- Human scale 1.75 m (38.5 px) stepping onto lawn at x=870 -->
+  <g transform="translate(870,426)">
+    <line x1="0" y1="0" x2="0" y2="-30" stroke="#1c2329" stroke-width="2.6"/>
+    <circle cx="0" cy="-35" r="4.5" fill="#1c2329"/>
+  </g>
+  <line x1="870" y1="391" x2="800" y2="230" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="820" y="218" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1b4f72">Stepped upper galleries visible overhead</text>
+
+  <!-- Verification card -->
+  <rect x="625" y="465" width="410" height="52" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.1"/>
+  <text x="640" y="485" font-size="10.5" font-weight="700" fill="#1b5e20">VERIFIED CIVIC HUB (8,860 tris · branches_w2)</text>
+  <text x="640" y="503" font-size="9.5" fill="#1c2329">• Crisp CLINIC &amp; SCHOOL signage, 4.0 x 2.85 m doors, colour-coded runners</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Garden School &amp; Clinic hub links 4 walk-in civic rooms to an open-sky lawn with colour-coded runners. Verdict: KEEP.</text>
+</svg>
