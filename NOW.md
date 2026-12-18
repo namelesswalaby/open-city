@@ -123,6 +123,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 610. [sonnet low] **A followed walker goes in** — `_errands` (`mods/base/scripts/ambient.gd:949`): someone arriving at their own place goes in even in a player's sight.
    - **Built, Windows 482:** follow someone walking alone downtown; when their errand ends at their own home, work or evening place, they stop a second or two and go in, even with you right behind them.
 611. [sonnet medium] **Crashes jolt, and throw a rider** — a camera kick scaled by the crash's strength (nothing in `core/` shakes today); on a bike a hard side hit runs the bail-out (`player.gd:1975`) and the rider falls.
+   - **Built, Windows 494:** drive into a wall: the view jolts, harder the harder you hit; ride a motorcycle into something at about 20 mph or more and you are thrown off, lie a moment, and stand up.
 612. [sonnet medium] **A car knocks the player down** — over a speed, `run_over_player` (`combat.gd:854`) uses the skateboard bail's tip-over and stand-up (`player.gd:2641-2687`).
 613. [sonnet low] **The first hint** — `hints.gd:128`: the punch hint only when armed, and a free-hands hint, "[K] fists up".
    - **Built, Windows 486:** start with hints on (Options, show them all again): with empty hands the hint says "[K] fists up, [Left mouse] pick up or use"; press K and the punch hint follows.

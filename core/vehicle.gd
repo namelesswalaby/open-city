@@ -129,6 +129,7 @@ const Look := preload("res://core/look.gd")
 const Daylight := preload("res://core/daylight.gd")
 const HumanRig := preload("res://core/human_rig.gd")
 const Figure := preload("res://core/figure.gd")
+const Movement := preload("res://core/movement.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
@@ -1485,6 +1486,22 @@ func _roof_step(delta: float) -> void:
 	Hooks.emit("vehicle_roof_fire", {"vehicle": self})
 
 
+## Host only (item 611): a crash past "throw_from" m/s ("bike" in the file) throws the rider of a two-wheeler
+## off, on with movement "knocked_down" "keep" of the speed it had before the blow and "lift" m/s up; they
+## lie down as after a skateboard bail and get up (core/player.gd knock_down). Made fault --bikethrow-break.
+static var bike_throw_break := OS.get_cmdline_user_args().has("--bikethrow-break")
+func _throw_rider(dv: Vector3) -> void:
+	var main := get_tree().current_scene
+	var rider: Node = main.players.get_node_or_null(str(driver_id)) if main != null and main.get("players") != null else null
+	if rider == null or not rider.has_method("knock_down"):
+		return
+	var k: Dictionary = Movement.conf()["knocked_down"]
+	var before := linear_velocity - dv
+	var v := Vector3(before.x, 0.0, before.z) * float(k["keep"]) + Vector3.UP * float(k["lift"])
+	rider.knock_down.rpc_id(driver_id, v)
+	Hooks.emit("rider_thrown", {"vehicle": self, "id": driver_id, "speed": dv.length()})
+
+
 ## Host only (item 616): a fire engine with its siren on puts out every vehicle alight whose middle is within
 ## the hose's "reach" metres of its front and "half_angle" degrees of straight ahead. Four times a second.
 func _hose_step() -> void:
@@ -1781,6 +1798,8 @@ func _crash(dv: Vector3, from: float = -1.0, per: float = -1.0, ground: bool = f
 		at = global_transform * Vector3(0, 0.3, 0)
 	damage *= float(Rules.get_value("base:damage", 1.0))
 	Hooks.emit("vehicle_crashed", {"vehicle": self, "speed": dv.length(), "damage": damage, "side": side, "by": _bumped_by})
+	if not bike.is_empty() and not ground and driver_id > 0 and not bike_throw_break and dv.length() >= float(bike.get("throw_from", 9.0)):
+		_throw_rider(dv)
 	# The blow works through the parts on that side in the order the data file lists them
 	# (bumper, lamps, bonnet): each takes what it can stand and comes off, the rest carries on.
 	# A light knock stops at the bumper; a hard one strips the nose. What is left over reaches the body.
@@ -2404,6 +2423,7 @@ func _fly(throttle: float, pitch: float, roll: float) -> void:
 ##             "lean_time": 0.45,    seconds the steering (and so the lean, which follows it) takes to go
 ##                                   all the way over on a key, easing in and out (a playtester: "the
 ##                                   tilting on the bike should be a little bit more gradual"); 0: at once
+##             "throw_from": 9,      m/s: a crash this hard throws the rider off (item 611; _throw_rider)
 ##             "wheelie": { ... } }  the front wheel up on the wheelie key: see _wheelie
 func _balance() -> void:
 	var b := global_basis.orthonormalized()

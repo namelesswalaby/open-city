@@ -60,6 +60,7 @@
     "wheel_turn": 22
   },
   "bike": {
+    "throw_from": 9,
     "lean": 0.6,
     "upright": [
       9,

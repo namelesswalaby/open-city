@@ -120,6 +120,12 @@ var _duck := 0.0               # how far down the body is now, 0 standing .. 1 c
 var _eye := 1.6                # how high the camera's pivot sits above the feet now
 var climbs := 0                # how many climbs and vaults this player has finished on this machine (its own)
 var bails_out := 0             # times this player bailed out of a fast vehicle, the use key held (item 297)
+var knocked_downs := 0         # times the host knocked this player off their feet (knock_down; items 611, 612)
+var crash_kicks := 0           # crashes that jolted this player's camera (item 611), and the last one's size in metres
+var last_crash_kick := 0.0
+var _crash_kick := 0.0
+var _crash_kick_t := 0.0
+static var crash_kick_break := OS.get_cmdline_user_args().has("--crashkick-break")
 var _stance_shown := ""
 var _climb: Dictionary = {}    # the climb under way: {from, top, target, height, vault, into, t, time}
 var _probe: CapsuleShape3D     # a body a little smaller than our own, for asking whether there is room
@@ -332,6 +338,8 @@ func _ready() -> void:
 	if multiplayer.is_server() and not is_local:       # see core/vehicle.gd _ready
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			v.add_collision_exception_with(self)
+	if is_local:
+		Hooks.on("vehicle_crash_heard", _crash_heard)     # (the camera's jolt, item 611)
 	if not is_local or DisplayServer.get_name() == "headless":
 		return
 	make_view()
@@ -1669,6 +1677,7 @@ func _process(delta: float) -> void:
 		_seat_draw()
 	if is_local and cam != null:
 		_pad_step(delta)
+		_crash_kick_step(delta)
 	_sight_step(delta)
 	_seat_view()         # (every frame as well as every physics step, so the mouse is felt at once)
 	if is_local:
@@ -3315,6 +3324,60 @@ func shove(v: Vector3) -> void:
 		if seat != "":
 			unseat(true)                # thrown off a seat: from where there is room by it (core/seats.gd)
 		_knock = v
+
+
+## The host knocks this player off their feet (items 611, 612): out of a vehicle first if in one (thrown off a
+## bike), then down as after a skateboard bail, thrown on at `v`, and up again by themselves (movement
+## "knocked_down": slide, down, up). Event player_knocked_down {id, v} on their own machine.
+@rpc("any_peer", "call_local", "reliable")
+func knock_down(v: Vector3) -> void:
+	if Net.sender() != 1 or not is_local or dead:
+		return
+	if vehicle != null:
+		_use()
+	if seat != "":
+		unseat(true)
+	if is_instance_valid(board):
+		_skate_bail("knocked")
+	_bail_conf = Movement.conf()["knocked_down"]
+	_bail_t = 0.0
+	_bail_up = 0.0
+	_knock = Vector3.ZERO
+	_ride_v = Vector3.ZERO
+	velocity = v
+	stance = "bail"
+	knocked_downs += 1
+	Hooks.emit("player_knocked_down", {"id": peer_id, "v": v})
+
+
+## The camera's jolt for a crash heard (item 611; movement "crash_kick"): the car this player is in, or one
+## near, scaled by how hard (m/s). Shaken through the camera's offsets, so nothing else that places it is
+## fought. Made fault --crashkick-break.
+func _crash_heard(info: Dictionary) -> void:
+	if not is_local or dead or crash_kick_break:
+		return
+	var car = info.get("vehicle")
+	if not (car is Node3D) or not is_instance_valid(car):
+		return
+	var k: Dictionary = Movement.conf()["crash_kick"]
+	var share := 1.0 if car == vehicle else (float(k["near_share"]) if (car as Node3D).global_position.distance_to(global_position) <= float(k["near"]) else 0.0)
+	var hard := clampf((float(info.get("strength", 0.0)) - float(k["from"])) / maxf(0.1, float(k["top"]) - float(k["from"])), 0.0, 1.0)
+	var amp := float(k["most"]) * hard * share
+	if amp <= 0.0:
+		return
+	_crash_kick = maxf(_crash_kick * (_crash_kick_t / maxf(0.01, float(k["time"]))), amp)
+	_crash_kick_t = float(k["time"])
+	crash_kicks += 1
+	last_crash_kick = amp
+
+
+func _crash_kick_step(delta: float) -> void:
+	if cam == null or (_crash_kick_t <= 0.0 and cam.h_offset == 0.0 and cam.v_offset == 0.0):
+		return
+	_crash_kick_t = maxf(0.0, _crash_kick_t - delta)
+	var a := _crash_kick * _crash_kick_t / maxf(0.01, float(Movement.conf()["crash_kick"]["time"]))
+	cam.h_offset = randf_range(-a, a)
+	cam.v_offset = randf_range(-a, a) * 0.7
 
 
 ## The host moves this player somewhere (caught by police, respawn, mode rules).

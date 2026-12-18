@@ -108,6 +108,8 @@ const DEFAULTS := {
 	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},
 	"sights": {"zoom": 1.2, "speed": 0.7, "spread": 0.75, "time": 0.2, "shoulder": [0.6, 2.2], "cross": 0.8},
 	"exit": {"stop_above": 8.0, "bail_hold": 0.4, "out_below": 1.5, "bail_keep": 0.5},
+	"crash_kick": {"from": 4.0, "top": 20.0, "most": 0.22, "time": 0.4, "near": 10.0, "near_share": 0.5},
+	"knocked_down": {"car_from": 9.0, "keep": 0.6, "lift": 2.5, "slide": 6.0, "down": 2.0, "up": 0.8},
 	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0},
 	"hands": {"start": "free", "hit": 20.0, "chase": 30.0, "own_wait": 1.5, "fists_up": 0.5}}
 

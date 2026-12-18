@@ -1255,6 +1255,10 @@ func _ready() -> void:
 			var limit_tool: Node = load("res://tools/spawn_limit.gd").new()
 			add_child(limit_tool)
 			limit_tool.run(self)
+		elif arg == "--crashjolt":         # check: crashes are felt: the camera's jolt, thrown off a bike, knocked down by a car (tools/crash_jolt.gd, items 611 and 612), then quit
+			var jolt_tool: Node = load("res://tools/crash_jolt.gd").new()
+			add_child(jolt_tool)
+			jolt_tool.run(self)
 		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
 			var home_tool: Node = load("res://tools/goes_home.gd").new()
 			add_child(home_tool)

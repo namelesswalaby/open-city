@@ -73486,6 +73486,36 @@ Item 616, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Spawn a fire engine and a car (Q), shoot the car until it burns, then drive the fire engine up nose first with the siren on. It goes out within a quarter of a second of being in reach. With the siren off it burns on.
 
+## Windows 494 (2026-12-18 15:13): Crashes jolt the camera, and a hard crash throws a rider off a bike
+
+*Written by Claude, on the PC.*
+
+Item 611, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A crash was heard and dented the car, but the camera never moved. On a motorcycle, a crash into a wall at any speed left the rider sitting on it.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/player.gd`: the camera jolts when a crash is heard (`vehicle_crash_heard`, from `core/car_sound.gd`). The car you are in gives the full jolt; one within 10 m gives half. The size goes from nothing at 4 m/s to 0.22 m at 20 m/s and dies away over 0.4 s. It shakes the camera's offsets, so nothing else that places the camera is fought.
+- `core/player.gd` `knock_down(v)`: a new call from the host. Out of any vehicle or seat, then down as after a skateboard bail, thrown on at `v`, and up again by yourself. Item 612 uses it too.
+- `core/vehicle.gd` `_throw_rider` (the host): a two-wheeler's crash at its `bike.throw_from` m/s or harder throws the rider off. They keep 0.6 of the bike's speed before the blow and are lifted 2.5 m/s. Landings do not count.
+- The numbers are data. `mods/base/movement/on_foot.json` has "crash_kick" and "knocked_down" (with `core/movement.gd`'s defaults). `"throw_from": 9` is in `motorcycle.json` and `dirtbike.json`.
+- Made faults `--crashkick-break` and `--bikethrow-break`.
+- A new check, `tools/crash_jolt.gd` (`-- --host --crashjolt`). It calls the vehicle's own crash handler (`_crash`) with a given blow, rather than driving into a wall.
+- There is no reduced-motion option in the game to respect. The jolt's `most` set to 0 turns it off.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--crashjolt`: PASS. At the wheel of a sedan, a 3 m/s knock jolts nothing; a 15 m/s crash moved the camera up to 0.17 m (a kick of 0.15 m) and it settled. On a motorcycle, a 6 m/s knock left the rider on; a 15 m/s crash threw them off and down, and they were up 3.7 s later.
+- With `--crashkick-break`: FAIL (1). With `--bikethrow-break`: FAIL (1).
+
+**Not checked.**
+- The size of the jolt by eye. The check ran headless; whether 0.22 m at the top is too much or too little is walaby's to say, in `on_foot.json`.
+- A guest. The jolt is worked out on each player's own machine from the crash it hears. The throw is sent to the rider's machine.
+- A real crash into a wall on a bike, by hand.
+- A passenger on a bike stays on; only the rider is thrown.
+
+**Try it.** Drive a car into a wall at speed: the view jolts, harder the harder the hit. Ride a motorcycle into a wall or a car at about 35 km/h (20 mph) or more: you are thrown over and lie on the road a moment, then stand up.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

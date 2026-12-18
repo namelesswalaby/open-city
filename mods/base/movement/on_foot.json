@@ -97,6 +97,14 @@
     "leave": 0.6,
     "ground_drag": 20.0
   },
+  "crash_kick": {
+    "about": "The camera's jolt when a crash is heard (core/player.gd, item 611): the car you are in, or one within near metres at near_share of it. A crash of from m/s or less does nothing; top or more, the most metres of shake, dying away over time seconds. most 0: never.",
+    "from": 4.0, "top": 20.0, "most": 0.22, "time": 0.4, "near": 10.0, "near_share": 0.5
+  },
+  "knocked_down": {
+    "about": "Knocked off your feet (core/player.gd knock_down; items 611, 612): by a car at car_from m/s or more (core/combat.gd run_over_player), or thrown off a bike by a crash past its bike.throw_from (core/vehicle.gd). Thrown on with keep of the speed and lift m/s up, you slide (slide m/s each second), lie down seconds and take up seconds to stand, as after a skateboard bail.",
+    "car_from": 9.0, "keep": 0.6, "lift": 2.5, "slide": 6.0, "down": 2.0, "up": 0.8
+  },
   "hands": {
     "start": "free",
     "hit": 20.0,
