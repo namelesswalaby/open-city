@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="720" fill="#f7f5ef"/>
+  <rect x="16" y="16" width="1168" height="688" fill="none" stroke="#2f353b" stroke-width="2"/>
+  <rect x="16" y="16" width="1168" height="54" fill="#23292f"/>
+  <text x="34" y="42" fill="#f7f5ef" font-size="18" font-weight="bold">STUDY-MRMC_LORRY — SIDE PROFILE &amp; FLOATING TRAILER SECTION (art/mrmc.py · f302daab)</text>
+  <text x="34" y="61" fill="#c7d0d9" font-size="12">Live anchor: cell -73,0 · base:mrmc_b1 · Lorry1 (7 live lorries) · 16.5 x 2.55 x 4.00 m lorry · Verdict: survey-done</text>
+
+  <!-- Left panel: Full 16.5 m Side Elevation (scale 1 m = 32 px -> 16.5 m = 528 px) -->
+  <rect x="34" y="88" width="660" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="50" y="112" fill="#23292f" font-size="14" font-weight="bold">A. SIDE ELEVATION (16.50 m long · +z front to right · 1:32)</text>
+  <text x="50" y="130" fill="#5b636b" font-size="11">Highlighting continuous 0.25 m daylight air gap under entire 12.5 m navy trailer</text>
+
+  <!-- Ground at y=500; center z=0 at x=364; scale 32 px/m -> z=-8.25 = 100, z=+8.25 = 628 -->
+  <line x1="56" y1="500" x2="674" y2="500" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Solid-colonly envelope: 16.5 x 4.0 m (528 x 128 px -> 100..628, 372..500) -->
+  <rect x="100" y="372" width="528" height="128" fill="none" stroke="#15803d" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="108" y="365" fill="#15803d" font-size="10" font-weight="bold">solid-colonly (2.55 x 4.00 x 16.50 m)</text>
+
+  <!-- 5 Axles (wheels 1.0 x 1.0 m = 32 x 32 px -> y=468..500) at z=-6.65(151), -5.35(193), -4.05(234), +3.85(487), +7.05(590) -->
+  <g fill="#1f2937" stroke="#0f172a" stroke-width="1.2">
+    <rect x="135" y="468" width="32" height="32"/>
+    <rect x="177" y="468" width="32" height="32"/>
+    <rect x="218" y="468" width="32" height="32"/>
+    <rect x="471" y="468" width="32" height="32"/>
+    <rect x="574" y="468" width="32" height="32"/>
+  </g>
+  <!-- Steel chassis beam: z=-8.05..+8.05 (106..622), y=0.75..1.05 (466.4..476) -->
+  <rect x="106" y="466.4" width="516" height="9.6" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
+
+  <!-- White tractor cab: z=+6.15..+8.15 (561..625), y=0.80..3.00 (404..474.4) -->
+  <rect x="561" y="404" width="64" height="70.4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <rect x="622" y="410" width="4" height="28.8" fill="#64748b"/>
+  <rect x="625" y="463" width="6" height="9.6" fill="#475569"/>
+
+  <!-- Navy box trailer: z=-7.75..+4.75 (116..516 -> 400 px), y=1.30..4.00 (372..458.4) -->
+  <rect x="116" y="372" width="400" height="86.4" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="119" y="448" width="394" height="8" fill="#d97706"/>
+  <circle cx="316" cy="410" r="18" fill="#1e3a5f" stroke="#d97706" stroke-width="2.5"/>
+  <text x="316" y="416" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="bold">M</text>
+
+  <!-- DEFECT HIGHLIGHT: 0.25 m floating daylight gap between chassis top (466.4) and trailer bottom (458.4) -->
+  <rect x="116" y="458.4" width="400" height="8" fill="#ef4444" fill-opacity="0.55" stroke="#b91c1c" stroke-width="1.5"/>
+  <line x1="316" y1="458.4" x2="316" y2="305" stroke="#b91c1c" stroke-width="1.5"/>
+  <rect x="135" y="254" width="360" height="52" rx="4" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="315" y="274" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="bold">DEFECT: 12.5 m trailer floats 0.25 m above chassis</text>
+  <text x="315" y="292" text-anchor="middle" fill="#991b1b" font-size="10">Chassis top y = 1.05 m vs trailer bottom y = 1.30 m (0 supports)</text>
+
+  <!-- Human figure in front at z=+9.4 (660), 1.75 m = 56 px -> crown 444 -->
+  <circle cx="655" cy="449" r="5" fill="#d97706" fill-opacity="0.3" stroke="#b45309" stroke-width="1.6"/>
+  <line x1="655" y1="454" x2="655" y2="480" stroke="#b45309" stroke-width="2"/>
+  <line x1="655" y1="480" x2="650" y2="500" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="655" y1="480" x2="660" y2="500" stroke="#b45309" stroke-width="1.8"/>
+  <text x="655" y="438" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.75 m</text>
+
+  <!-- Length dimension -->
+  <line x1="100" y1="532" x2="628" y2="532" stroke="#23292f" stroke-width="1.3"/>
+  <text x="364" y="548" text-anchor="middle" fill="#23292f" font-size="11" font-weight="bold">16.50 m total length (12.50 m trailer + 2.00 m cab)</text>
+
+  <!-- Right panel: Enlarged Rear Cross-Section Detail (1:25 -> 1 m = 90 px) -->
+  <rect x="714" y="88" width="452" height="500" fill="#ffffff" stroke="#b9b5aa" stroke-width="1.2"/>
+  <text x="730" y="112" fill="#23292f" font-size="14" font-weight="bold">B. TRAILER CROSS-SECTION DETAIL (1:25)</text>
+  <text x="730" y="130" fill="#5b636b" font-size="11">Showing exact 0.25 m vertical detachment above chassis &amp; wheels</text>
+
+  <!-- Ground at y=530; center x=910; scale 90 px/m -> 4.0 m = 360 px (170..530); width 2.55 m = 229.5 px (795..1025) -->
+  <line x1="735" y1="530" x2="1145" y2="530" stroke="#23292f" stroke-width="2.5"/>
+  <!-- Wheels at x=+/-1.0 (820 & 1000), w=0.45 (40.5 px), h=1.00 (90 px -> 440..530) -->
+  <rect x="799.75" y="440" width="40.5" height="90" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="979.75" y="440" width="40.5" height="90" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Chassis frame: w=1.00 (90 px -> 865..955), y=0.75..1.05 (435.5..462.5) -->
+  <rect x="865" y="435.5" width="90" height="27" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Floating navy trailer box: w=2.55 (229.5 px -> 795.25..1024.75), y=1.30..4.00 (170..413) -->
+  <rect x="795.25" y="170" width="229.5" height="243" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="910" y="295" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">NAVY BOX TRAILER</text>
+  <text x="910" y="313" text-anchor="middle" fill="#cbd5e1" font-size="11">(2.55 m wide x 2.70 m tall)</text>
+
+  <!-- Enlarged red gap highlight y=1.05..1.30 (413..435.5 = 22.5 px!) -->
+  <rect x="795.25" y="413" width="229.5" height="22.5" fill="#ef4444" fill-opacity="0.35" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="1038" y1="413" x2="1038" y2="435.5" stroke="#b91c1c" stroke-width="2"/>
+  <text x="1046" y="428" fill="#991b1b" font-size="11" font-weight="bold">0.25 m GAP</text>
+  <text x="1046" y="442" fill="#991b1b" font-size="10">(1.05 -> 1.30 m)</text>
+
+  <!-- Human figure standing next to lorry at x=1095 (1.75 m = 157.5 px -> crown 372.5, eye 1.65 m = 381.5) -->
+  <circle cx="1095" cy="382" r="9" fill="#d97706" fill-opacity="0.25" stroke="#b45309" stroke-width="1.8"/>
+  <line x1="1095" y1="391" x2="1095" y2="466" stroke="#b45309" stroke-width="2.5"/>
+  <line x1="1095" y1="466" x2="1086" y2="530" stroke="#b45309" stroke-width="2.2"/>
+  <line x1="1095" y1="466" x2="1104" y2="530" stroke="#b45309" stroke-width="2.2"/>
+  <text x="1095" y="364" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">1.75 m</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="34" y="604" width="1132" height="82" fill="#23292f" rx="4"/>
+  <text x="52" y="628" fill="#f7f5ef" font-size="13" font-weight="bold">SUMMARY &amp; STAGED FIX NOTE (MRMC ARTICULATED LORRY · 7 LIVE TRUCKS)</text>
+  <text x="52" y="650" fill="#d1d5db" font-size="12">• Wheels sit flush on y = 0.00 with clean single-box solid-colonly and generous 31.5 m yard spacing on mrmc_b1.</text>
+  <text x="52" y="670" fill="#fca5a5" font-size="12">• Demonstrated defect: art/mrmc.py:454 places trailer bottom at y = 1.30 m above chassis top y = 1.05 m (0.25 m floating daylight gap).</text>
+</svg>
