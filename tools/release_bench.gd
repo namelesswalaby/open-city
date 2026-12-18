@@ -5,6 +5,7 @@ extends "res://tools/cost_tour.gd"
 ## The places are tools/cost_tour.gd's, held 30 s each once nothing waits to be built:
 ##   station  on foot on the Ditch Line's Yards platform (Warehouses' underground station), a train in
 ##   hover    a helicopter held at 95 m near (-120, -1050)
+## With --bench-all also the spawn (start), the pickup at 6 km/h and Oxgate's crossroads, in the cost tour's order.
 ## The frame rate is not capped (Engine.max_fps 0; start it with --disable-vsync), so the frame rate
 ## is what the machine can do. One line each:
 ##   BENCH: <place> build=<debug|release> fps=F mean_ms=M p99_ms=P worst_ms=W script_ms=S
@@ -33,8 +34,15 @@ func run(m: Node) -> void:
 	print("BENCH: version %s, build %s, renderer %s, %s" % [ProjectSettings.get_setting("application/config/version"),
 		"debug" if OS.is_debug_build() else "release", RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_video_adapter_name()])
-	await _station()
-	await _hover()
+	if "--bench-all" in OS.get_cmdline_user_args():    # perf/overnight: every one of the cost tour's places, not two
+		await _sample("start", BENCH_SECS, 0.0)
+		await _station()
+		await _pickup()
+		await _hover()
+		await _crossroads()
+	else:
+		await _station()
+		await _hover()
 	print("BENCH: DONE")
 	main.quit_quietly()
 
