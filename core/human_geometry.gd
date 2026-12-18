@@ -72,7 +72,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector2.ONE) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -86,7 +86,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		key_name += "|build" + str(build)
 	form = clampf(form, 0.0, 1.0)
 	if form > 0.0:
-		key_name += "|form%.2f|%.2f,%.2f" % [form, curves.x, curves.y]
+		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
 	if cache.has(key_name):
 		return cache[key_name]
 	if not FileAccess.file_exists(stem):
@@ -128,8 +128,17 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		span_ratio *= narrower
 		item.span *= narrower
 		item.hips *= lerpf(1.0, HIPS_OUT, form)
+	# An athlete: high muscle and little fat (a build pair such as [0.12, 0.94]).
+	# Broader at the shoulders, narrower at the waist; the arms go out with the
+	# shoulders so they stay on. The skin is shaped to match in `athletic`.
+	var ath := athlete(build)
+	if ath > 0.0:
+		var broader := 1.0 + 0.12 * ath
+		span_ratio *= broader
+		item.span *= broader
 	for level in ["near", "far"]:
 		var builder = new()
+		builder.ath = ath
 		builder.span_ratio = span_ratio
 		builder.sleeve = sleeve
 		builder.shape = build
@@ -156,8 +165,11 @@ const HIPS_OUT := 1.07
 var span_ratio := 1.0
 var sleeve := 1.0
 var form := 0.0
-## Bust (x) and seat (y) against the standard shape: 1 is as at form 1, 0.6 smaller, 1.5 fuller.
-var curves := Vector2.ONE
+## Bust (x), seat (y) and waist cinch (z) against the standard shape: 1 is as at form 1,
+## 0.6 smaller, 1.5 fuller; a vixen (human_rig.curves.vixen) is fuller still and more cinched.
+var curves := Vector3.ONE
+## How much of an athlete's shape (0 to 1), from the build: see `athlete`.
+var ath := 0.0
 var shape := AUTHORED
 var cut_from := AUTHORED
 var bounds := {}
@@ -219,7 +231,7 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			# A narrower ribcage under the shoulders, tapering in towards the
 			# waist at its foot, and a bust on the front.
 			v.x *= lerpf(1.0, 0.94, f * (1.0 - smoothstep(0.18, 0.28, v.y)))
-			v.x *= lerpf(1.0, 0.86, f * (1.0 - smoothstep(-0.04, 0.09, v.y)))
+			v.x *= lerpf(1.0, 1.0 - 0.14 * curves.z, f * (1.0 - smoothstep(-0.04, 0.09, v.y)))
 			if v.z > 0.0:
 				# A wide, soft band: low-poly fronts have few rings, so a narrow
 				# one pulls single points into cones.
@@ -230,8 +242,8 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			# In at the natural waist, out again towards the hips.
 			var w := 1.0 - smoothstep(0.02, 0.2, v.y)
 			var low := 1.0 - smoothstep(-0.08, 0.0, v.y)
-			v.x *= lerpf(1.0, 0.82, f * w * (1.0 - low))
-			v.z *= lerpf(1.0, 0.92, f * w * (1.0 - low))
+			v.x *= lerpf(1.0, 1.0 - 0.18 * curves.z, f * w * (1.0 - low))
+			v.z *= lerpf(1.0, 1.0 - 0.08 * curves.z, f * w * (1.0 - low))
 			v.x *= lerpf(1.0, 1.06, f * low)
 		"hips":
 			# Wider, and fuller behind low down, nothing at the belt.
@@ -250,6 +262,47 @@ func shaped(part: String, v: Vector3) -> Vector3:
 		"neck":
 			v.x *= lerpf(1.0, 0.85, f)
 			v.z *= lerpf(1.0, 0.88, f)
+	return v
+
+## 0 to 1: how much of an athlete a build is. Muscle above about 0.6 counts,
+## and fat takes it away again (a strong heavy man is not a jock).
+static func athlete(build: Vector2) -> float:
+	if build == AUTHORED:
+		return 0.0
+	return smoothstep(0.6, 0.95, build.y) * clampf(1.0 - 1.4 * build.x, 0.0, 1.0)
+
+# An athlete's shape, by `ath`, in each part's joint space, as `shaped` is.
+# The V from shoulders to waist, a chest, arms and neck: no change at all
+# below muscle 0.6, so the other builds are as they were.
+func athletic(part: String, v: Vector3) -> Vector3:
+	var a := ath
+	match part:
+		"chest":
+			v.x *= 1.0 + 0.14 * a * smoothstep(0.06, 0.24, v.y)
+			v.x *= 1.0 - 0.12 * a * (1.0 - smoothstep(-0.04, 0.12, v.y))
+			if v.z > 0.0:
+				var side := 1.0 - smoothstep(0.1, 0.21, absf(v.x)) * 0.8
+				v.z += 0.04 * a * (1.0 - form) * bell(v.y, 0.17, 0.1) * side * clampf(v.z / 0.11, 0.0, 1.0)
+		"waist":
+			var w := bell(v.y, 0.08, 0.16)
+			v.x *= 1.0 - 0.16 * a * w
+			v.z *= 1.0 - 0.05 * a * w
+		"upper":
+			var arm := 1.0 + 0.3 * a * bell(v.y, -0.17, 0.15)
+			v.x *= arm
+			v.z *= arm
+		"fore":
+			var fore := 1.0 + 0.14 * a * smoothstep(-0.22, 0.0, v.y)
+			v.x *= fore
+			v.z *= fore
+		"neck":
+			v.x *= 1.0 + 0.2 * a
+			v.z *= 1.0 + 0.15 * a
+		"thigh":
+			var top := smoothstep(-0.3, 0.0, v.y)
+			v.x *= 1.0 + 0.12 * a * top
+			if v.z > 0.0:
+				v.z += 0.02 * a * bell(v.y, -0.15, 0.15) * clampf(v.z / 0.09, 0.0, 1.0)
 	return v
 
 # The visible neck is a rigid part. A short sleeve inside it follows the
@@ -306,6 +359,8 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 					scale_xz /= dimensions(part, v.y, cut_from)
 				v.x *= scale_xz.x
 				v.z *= scale_xz.y
+			if ath > 0.0:
+				v = athletic(part, v)
 			if form > 0.0:
 				v = shaped(part, v)
 			vertices.append(v)

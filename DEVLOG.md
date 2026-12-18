@@ -72571,6 +72571,34 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** Next, the body sizes are to come from measured data, as walaby asked on 2026-12-18 ("use ANSUR II data for the body sizes after this"). Checked so far: the US Army's ANSUR II survey files are public at openlab.psu.edu. They hold 93 measures for 4,082 men and 1,986 women, with chest depth, buttock depth and hip breadth. The survey's own site says it "is still not an approximation of the US Civilian population". Its terms of use are not yet confirmed, so nothing is downloaded until they are.
 
+## Windows 457 (2026-12-18 09:28): Two more body types, the jock and the vixen
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18, of the women's shapes: "the woman shapes look good, but we still need a vixen type and we still need a muscular jock type".
+- **The jock** (`core/human_geometry.gd`, `athlete` and `athletic`) reshapes the build that is high in muscle and low in fat. Each design's four builds already have one, such as `[0.12, 0.94]`, so about one person in four.
+  - Before, that build only made a wider box.
+  - Now the shoulders and back are broader (the arms go out with them at the joints), the waist is narrower, there is a chest, and the upper arms have a biceps bulge. The forearms, neck and the fronts of the thighs are fuller.
+  - Fat takes it away again: a heavy strong man is not a jock.
+  - Women on that build become athletic. Their bust is not added to.
+  - Nothing changes below muscle 0.6, so the other builds are as they were.
+- **The vixen** is `human_rig.curves.vixen` in `mods/base/figures/person.json`: `share` 0.15, bust 1.9, seat 1.9, cinch 1.6.
+  - 15% of women with a form get the fullest bust and seat, and a more cinched waist, in place of their own steps.
+  - The cinch (`curves.z`) deepens the waist; it is 1.0 for everyone else.
+- `tools/figure_lineup.gd --lineup-vixen` draws only vixens.
+- Pictures: [the jock build on seven men's designs, front and side](pictures/windows457/jock.jpg); [seven women's designs as vixens](pictures/windows457/vixen.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- Both types pictured. The first jock was too faint and was made about twice as strong.
+
+**Not checked.**
+- walaby's verdict on how strong each is, and on the vixen's share.
+- Both types walking, sitting and falling in play.
+- The fullest bust is a little pointed on a few tops, such as the grey tee of design 10, where the shirt has few edges.
+
+**Backlog.** Outfits that show the jock (a fitted tee or a tank) and the vixen are art for later, if walaby wants them. The body sizes from measured data (ANSUR II) wait on its terms of use being confirmed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".

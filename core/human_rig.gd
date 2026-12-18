@@ -58,13 +58,17 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 			build = Vector2(clampf(float(pair[0]), 0, 1), clampf(float(pair[1]), 0, 1))
 	var form := float(config.get("forms", {}).get("%02d" % style, 0.0)) if street else 0.0
 	# Each person's own bust and seat, one step of each from human_rig.curves.
-	var curves := Vector2.ONE
+	var curves := Vector3.ONE
 	if form > 0.0:
 		var steps: Dictionary = config.get("curves", {})
 		var bust: Array = steps.get("bust", [1.0])
 		var seat: Array = steps.get("seat", [1.0])
 		if not bust.is_empty() and not seat.is_empty():
-			curves = Vector2(float(bust[f.number_for(f.pick, "bust") % bust.size()]), float(seat[f.number_for(f.pick, "seat") % seat.size()]))
+			curves = Vector3(float(bust[f.number_for(f.pick, "bust") % bust.size()]), float(seat[f.number_for(f.pick, "seat") % seat.size()]), 1.0)
+		# A share of the women are a vixen: fuller still, and more cinched at the waist.
+		var vixen: Dictionary = steps.get("vixen", {})
+		if f.number_for(f.pick, "vixen") % 1000 < int(float(vixen.get("share", 0.0)) * 1000.0):
+			curves = Vector3(float(vixen.get("bust", 1.0)), float(vixen.get("seat", 1.0)), float(vixen.get("cinch", 1.0)))
 	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves)
 	if design.is_empty():
 		surface.free()

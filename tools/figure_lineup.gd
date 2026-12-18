@@ -13,6 +13,8 @@ const GROUP := 9
 var main: Node
 var cam := Camera3D.new()
 var out := "res://.test/lineup"
+## Picks below this (of 1000) are a vixen: human_rig.curves.vixen.share.
+var vixen_cut := 0
 
 
 func _ready() -> void:
@@ -38,8 +40,10 @@ func arg(name: String, fallback: String) -> String:
 
 ## A pick whose street body is `style` and whose build is the `build`th pair of its list.
 ## With `curve` a Vector2i, also its bust and seat steps (human_rig.curves) out of `steps`.
-func pick_for(style: int, count: int, build: int, builds: int, curve := Vector2i(-1, -1), steps := Vector2i.ONE) -> int:
+func pick_for(style: int, count: int, build: int, builds: int, curve := Vector2i(-1, -1), steps := Vector2i.ONE, vixen := -1) -> int:
 	for p in 400000:
+		if vixen >= 0 and int(Figure.number_for(p, "vixen") % 1000 < vixen_cut) != vixen:
+			continue
 		if 1 + Figure.number_for(p, "street body") % count != style:
 			continue
 		if builds > 0 and Figure.number_for(p, "street build") % builds != build:
@@ -73,6 +77,9 @@ func run() -> void:
 		return
 	var count := int(conf.get("count", 23))
 	var build := int(arg("lineup-build", "0"))
+	vixen_cut = int(float(conf.get("curves", {}).get("vixen", {}).get("share", 0.0)) * 1000.0)
+	# --lineup-vixen: every one drawn is a vixen (only designs with a form show it).
+	var vixen := 1 if "--lineup-vixen" in OS.get_cmdline_user_args() else -1
 	var only := []
 	for s in arg("lineup-only", "").split(",", false):
 		only.append(int(s))
@@ -97,7 +104,7 @@ func run() -> void:
 	for i in styles.size():
 		var s: int = styles[i]
 		var builds: Array = conf.get("builds", {}).get("%02d" % s, [])
-		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size(), curve_of[i], steps)
+		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size(), curve_of[i], steps, vixen)
 		if p < 0:
 			print("LINEUP: FAIL no pick for design %02d" % s)
 			main.quit_quietly()
