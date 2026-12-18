@@ -1246,6 +1246,10 @@ func _ready() -> void:
 			var body_tool: Node = load("res://tools/body_found.gd").new()
 			add_child(body_tool)
 			body_tool.run(self, "guest" if arg.contains("=") else "")
+		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
+			var home_tool: Node = load("res://tools/goes_home.gd").new()
+			add_child(home_tool)
+			home_tool.run(self, "")
 		elif arg == "--peopleerrands" or arg == "--peopleerrands=guest":         # check: the errand slot and the first street errands (tools/people_errands.gd, docs/people.md Job 6; =guest both halves), then quit
 			var errands_tool: Node = load("res://tools/people_errands.gd").new()
 			add_child(errands_tool)

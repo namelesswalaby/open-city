@@ -117,6 +117,7 @@ const TAKE_EACH := 3            # at most this many taken off each look (every h
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
+var home_break := OS.get_cmdline_user_args().has("--home-break=view")      # made fault (item 610): nobody goes in at their own place in sight, as before
 ## Item 399: tools/alive.gd --alive=crowd --alive-break=crowd sets it: the districts' "crowd" unread,
 ## one number each for the whole map as before.
 var crowd_old := false
@@ -937,13 +938,22 @@ func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
 		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "" or _following(w):
 			continue                 # (busy; or in a party behind a leader, whose errand it is)
 		if node.arrived:
+			var own_place := str(w.get("own", "")) != "" and not home_break
 			if not w.has("stay"):
-				w["stay"] = randf_range(float(stay[0]), float(stay[1]))
+				var span: Array = c.get("own_stay", [1, 4]) if own_place else stay
+				w["stay"] = randf_range(float(span[0]), float(span[1]))
 				stats["errands_done"] = int(stats.get("errands_done", 0)) + 1
 			w["stay"] = float(w["stay"]) - 0.5
 			if w["stay"] > 0.0:
 				continue
 			w.erase("stay")
+			if own_place:            # at their own place (home, work, their evening's): in they go, seen or not (item 610)
+				walkers.erase(w)
+				node.queue_free()
+				_party_off(node)
+				stats["errands_went_in"] = int(stats.get("errands_went_in", 0)) + 1
+				stats["went_in_own"] = int(stats.get("went_in_own", 0)) + 1
+				continue
 			if randf() < float(c["go_in"]) and d > WALKER_NEAR and _in_view(main, node.global_position) == INF:
 				walkers.erase(w)
 				node.queue_free()
@@ -970,6 +980,20 @@ func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
 		stats["route_us_all"] = int(stats.get("route_us_all", 0)) + us
 
 
+## Where a walker is headed, when it is one of their own places (items 608, 610): "work", "evening_at",
+## "home", or "" (anywhere else). Kept on the walker's record (they go in when they get there, seen or
+## not) and on the person as the meta "heading" (the person card says it).
+func _set_heading(w: Dictionary, kind: String) -> void:
+	var node: Node = w["node"]
+	if kind == "":
+		w.erase("own")
+		if node.has_meta("heading"):
+			node.remove_meta("heading")
+	else:
+		w["own"] = kind
+		node.set_meta("heading", kind)
+
+
 ## A destination for this walker and the way there; true when they were given one.
 func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: Dictionary) -> bool:
 	var node: Node = w["node"]
@@ -979,15 +1003,20 @@ func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: D
 	var near := float(c["near"])
 	var far := float(c["far"])
 	var own = null
+	var own_kind := ""
 	var who := int(w.get("who", 0))
 	if who > 0 and randf() < 0.6:
-		own = People.place(who, float(Rules.get_value("base:time_of_day", 13.0)))
+		var hour := float(Rules.get_value("base:time_of_day", 13.0))
+		own = People.place(who, hour)
+		own_kind = People.place_kind(who, hour)
 	for attempt in 6:
 		var li := -1
+		var to_own := false
 		if own is Vector2i and attempt < 2:
 			for i in loops.size():
 				if city.cell_of(loops[i][0]) == own:
 					li = i
+					to_own = true
 					break
 		if li < 0:
 			var loop: Array = _drawn(loops, weights)
@@ -1017,6 +1046,7 @@ func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: D
 		node.one_way = true
 		node.arrived = false
 		node._back_to = null
+		_set_heading(w, own_kind if to_own else "")
 		stats["errands_given"] = int(stats.get("errands_given", 0)) + 1
 		return true
 	stats["errands_none"] = int(stats.get("errands_none", 0)) + 1

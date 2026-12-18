@@ -535,13 +535,22 @@ static func place(who: int, hour: float) -> Variant:
 	var d := describe(who)
 	if not d["resident"]:
 		return null
+	return d[place_kind(who, hour)]
+
+
+## Which of their places `place` gives at `hour`: "work", "evening_at" or "home" (items 608, 610:
+## somebody on the way to it, and arriving there). "" for somebody with no address.
+static func place_kind(who: int, hour: float) -> String:
+	var d := describe(who)
+	if not d["resident"]:
+		return ""
 	if in_hours(d["hours"], hour):
-		return d["work"]
+		return "work"
 	if d["evening_at"] != null and in_hours(d["evening_hours"], hour):
-		return d["evening_at"]
+		return "evening_at"
 	if d["evening_at"] != null and manner(who, hour) != "":
-		return d["evening_at"]           # (the drunk, still about the streets by the pub: step T6)
-	return d["home"]
+		return "evening_at"              # (the drunk, still about the streets by the pub: step T6)
+	return "home"
 
 
 ## The manner somebody is in at `hour` (manners.json), or "": a resident whose pastime matches

@@ -73158,6 +73158,33 @@ Item 602, piece two, after the lake-side ramp (Windows 479). walaby: "build draf
 - **Not watched:** traffic or people in the garage. Self-drive cannot route into it: the decks are not ways.
 - Not driven by hand, not seen in rain or at night, not tried as a guest. The section check is unchanged from Windows 479 (the model is no map change; the cut is inside the same earthwork).
 
+## Windows 482 (2026-12-18 14:30): A walker you follow home goes in
+
+*Written by Claude, on the PC.*
+
+Item 610, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** People on foot go in at the end of an errand only when no player can see them. So if you followed someone home, they reached their block, stood 4 to 30 s, then picked somewhere else to walk to. Nobody you watched ever got home.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/scripts/ambient.gd`: when a walker's errand is sent to one of their own places (home, work, or their evening's place, as `People.place` gives it for the hour), the walker's record says so. When they get there they stand `own_stay` seconds and go in, seen or not, near or not. Everyone else is unchanged: they go in only out of sight.
+- The person carries the meta `heading` ("home", "work", "evening_at") while on such an errand. Item 608's card will read it.
+- `mods/base/people/errands.json`: `"own_stay": [1, 4]`, and its "about" says the rule.
+- `core/people.gd`: `place_kind(who, hour)`, which of the three places `place` gives. `place` now uses it, so the two cannot disagree.
+- A new check, `tools/goes_home.gd` (`-- --host --goeshome`), in the sweep as `goes_home`. Made fault `--home-break=view` puts back the old rule.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--goeshome`: PASS. `place_kind` names the block `place` gives, 300 of 300 (100 residents at 8:00, 13:00 and 21:00). A walker sent 3 m home, watched from 8 m, went in 3.8 s after setting off, seen the whole time. A second walker, sent somewhere else and watched, was still out at 14 s.
+- With `--home-break=view`: FAIL (1), "they went in (-1.0 s ...)".
+
+**Not checked.**
+- They go in where they stop, on the sidewalk by their block. Homes have no doors the walkers know of, so there is no walk through a door. You see them disappear, a step from the building.
+- How often a walker is headed to their own place in normal play. It is the existing roll: a resident picks their own place 60 % of the time. The 5-minute `--errands` check was not run; the sweep runs it.
+- Not seen in play, not tried as a guest. A guest sees the person removed, as with any walker who goes in.
+
+**Try it.** Downtown around 5 p.m., pick someone walking alone and follow them on foot. When they reach their own block they stop for a second or two and go in, even with you right behind them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
