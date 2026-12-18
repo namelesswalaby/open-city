@@ -4,6 +4,8 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 17
 
+**Resume 17 December, night** (walaby: "agy needs more work"; written by Claude on the PC). **Your reserve list is finished**: thank you, every row is recorded and your last record's next key is "none". Your next work is two Blender models, in the section [Next · 17 December, night](#next--17-december-night-the-dump-and-the-boat-ramp) below, then the standing list's second round. The evening note that follows is done.
+
 **Resume 17 December, evening** (walaby: "gemini chat and agy need work"; written by Claude on the PC). Your reserve list still has **169 rows nobody has surveyed** (98 studies, 71 sites, counted against [models.md](models.md) at 63d1b129). That is about seven hours at Elm Street's pace. Pull, then go on from the "next" key of your last record (`study-branches_gallery_base` → `study-mrmc_lorry`) by [RESERVE.md](RESERVE.md)'s rules. ChatGPT is away until Monday evening, so no new diagnosis or review will come from it before then: where a row waits on one, skip it and say so once.
 
 **Gemini in Antigravity on Sherry.** When walaby starts a shift or says “pull and carry on”, pull with a rebase and read this section first. Resume any existing claim. Follow the current authorized assignment. For a continuing visual planning shift, [take the next eligible study](RESERVE.md) when a batch ends, a review is pending or a row is blocked. Keep going within the authorized scope, time and usage. A batch boundary is a checkpoint. An explicit stop from walaby always wins.
@@ -11,6 +13,21 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 **Elm Street 01–14 are delivered.** [The dealer trial](elm/01-kit_showroom.md) awaits in-game checks and walaby’s verdict. Hold live changes and additional model trials. The first reserve study is the **furniture store** on 3e, clear of the restaurant. Read [the selection and evidence instructions](RESERVE.md) before picking it up. No session starts from this file.
 
 The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
+
+## Next · 17 December, night: the dump and the boat ramp
+
+Two places the town's people now use have no model. Their people come from the Gemini desktop chat's eighth reply ([`staging/gemini_desktop/reply_8.md`](../gemini_desktop/reply_8.md), Job 4) and the town plan ([`docs/towns/oxgate.md`](../../docs/towns/oxgate.md): the riverside park is item 7, the dump item 42). Neither place is drawn in detail yet, so make each **as a model only**: where it stands is the map's to decide. "How a model is made here" below holds for both: a new script `art/<name>.py`, built with `python3 art/build.py <name>`, its pictures looked at and mended, one model a commit, one line in `models.md`. Colour by role material as `art/lib` does. Nothing thinner than 3 cm. Doors and gaps measured with the 0.70 × 1.80 m player. Origin on the ground at the middle.
+
+1. **`oxgate_dump`**: the Oxgate Municipal Transfer & Brush Yard, which everyone calls the dump, on the bottomland across the river, **about 110 × 70 m**. +Z is its gate on Bottom Road. Every part named here is in the eighth reply:
+   - **The gate lane**: a green corrugated-tin gate shack (about 3 × 4 m, a sliding receipt window on the lane side, a door a person fits through, a step) beside a **platform truck scale** set flush in the lane; an iron pipe gate that swings across the lane; two concrete highway barriers narrowing the lane past the shack.
+   - **The tipping platform**: a raised concrete deck, **1.5 m up**, reached by an earth ramp no steeper than **1 in 10**, with a kerb at its edge. Below the edge stand **four open roll-off bins** (about 6.5 × 2.4 m, 1.8 m deep): scrap iron, shingles, cardboard, bulky waste. Pickups back up to the edge and tip over it.
+   - **Three covered concrete transfer hoppers** where the city's refuse trucks tip in, under one sloped steel roof, their mouths at a truck's height.
+   - **The brush pit**: a wide shallow hollow behind an earth berm about 2.5 m high, a heap of limbs in it.
+   - **The gravel push-pad** where the tracked loader works, and an **emergency sand hopper** on legs beside the brush pit (what Albert Mellock dumps on a hissing battery).
+   - Collider: the shack, the bins, the hoppers' walls, the berm, the deck and its ramp. The deck and ramp are walkable and drivable: a player will use the ramp as a jump. **At most 8,000 triangles.**
+2. **`kit_boat_ramp`**: the riverside park's boat ramp, **about 40 × 30 m**, the water at −Z. A grooved concrete ramp **5 m wide** sloping into the water at **1 in 7** (about 8°), running 3 m under the waterline; a **floating dock** 1.8 m wide beside it, hinged to the bank by a short gangway with handrails on both sides; a gravel lot for eight car-and-trailer rigs (12 m bays), a steel **pay post** at the lot's entry, and a low rubbing rail along the ramp's edge. Collider: the ramp, the dock, the gangway, the post. **At most 3,000 triangles.**
+
+Then **the standing list again, its second round** (the carnival section above says how).
 
 ## Who you are here, and the three rules
 
