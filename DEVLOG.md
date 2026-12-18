@@ -72312,7 +72312,39 @@ The headless step at downtown went from 8.51 to 7.24 ms. A first, cold measure o
 - thin the host's per-player work for players far apart;
 - a release build for the player's zip, whose scripts measured about 16% faster.
 
+## Windows 440 (2026-12-18 08:25): Level seven finds you on a roof
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 599's roof half, from walaby's playtest of 2026-12-17. After a launcher jump onto a roof, "the planetary police can no longer locate him". Every landing spot at seven was looked for at street level, on the map's bare ground, so a player on a roof was out of reach. The work was written in another session on 2026-12-17 and left uncommitted; walaby asked for it to be pushed.
+- `police.gd` `_contain` marks the squad as on a roof when the player stands on flat static ground more than 2.5 m above the terrain (`_on_roof`).
+- On a roof:
+  - the androids beam onto the roof itself (`_squad_spot`), up to 18 m from the player;
+  - the heavy mechs drop 7 to 19 m away instead of 19 to 27 m;
+  - each spot is checked by `_roof_floor`: flat within 35 cm across both shoulders, within 1.5 m of the player's height, and with no taller parapet or plant room between it and the player.
+- A spot on the roof's edge is refused. A player who leaves the drop ring before release sends the carrier away, as on the street.
+- `police.gd` is the Mac's lane; this is a small change in one place.
+- New check: `tools/lockdown.gd --roofcheck` (`-- --solo --map=base:region --lockdown --roofcheck`). It puts a 42 m roof 42 m above the street, raises the player to seven on it, and checks four things:
+  - an edge spot is refused;
+  - an android lands on the roof and fires;
+  - a heavy lands on the roof and fires;
+  - the pursuit clears when the heat ends.
+
+**Checked**, rebased onto main at 8ad4ab46 (Windows 438 and 439 included):
+- Load check: 311 fixed, 76 roaming, 388 DUMP lines, exit 0, no errors.
+- `--roofcheck`: PASS (4 of 4).
+- With main's `police.gd` it does not pass: the check calls the roof form of `_landing`, which the old code does not have, so it stops with a script error and times out. That shows it cannot pass without the change. It is a weaker failure than a wrong verdict.
+- `lockdown`, host and guest: PASS. `dropcheck`: PASS. `busclear`: PASS.
+
+**Not checked.**
+- A rendered playtest on a real roof in the city. The check's roof is a plain box; a real roof's parapets, plant rooms and slopes were not tried.
+- The helicopter half of item 599 (pursuit in the air). Its design is walaby's to decide, and nothing is built for it.
+- The roof check is not in the sweep yet.
+
+**Backlog.** Item 599 stays in hand for the helicopter half.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-17, item 599. walaby reported that after a launcher jump onto a roof "the planetary police can no longer locate him" and a helicopter escaped at seven. The roof half landed as Windows 440; the air pursuit's design is his.
 
 - 2026-12-17, item 598. On the big mechs, walaby said "they need to be damn near indestructible.  defeating one should feel like a challenge only .1 percent of non cheating players could achieve."
 

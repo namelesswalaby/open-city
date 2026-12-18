@@ -1648,6 +1648,8 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 					v.queue_free()
 					stats["cleared_cars"] = int(stats.get("cleared_cars", 0)) + 1
 	var spec: Dictionary = row["squad"]
+	# Roofs have their own landing surface. The map height is bare terrain.
+	sq.roof = here.y - main.city.height(here.x, here.z) > 2.5 and _on_roof(main, p, here)
 	_orbital(main, peer, here, sq, spec)
 	if _now() - float(sq["since"]) < float(spec.get("after", 12.0)):
 		return
@@ -1693,7 +1695,7 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 		if sq.members.size() >= want or _now() - sq.last < spec.every:
 			return
 		sq.last = _now()
-		var site = _squad_spot(main, here, spec)
+		var site = _squad_spot(main, here, spec, sq.roof)
 		if site != null:
 			_phase(sq, "approach", site, here)
 		return
@@ -1705,11 +1707,11 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 			# Check again at release. A moving quarry may have left the landing ring.
 			var at: Vector3 = flight.at
 			var shift := here - (flight.target as Vector3)
-			if shift.length() > spec.outrun:
+			if shift.length() > spec.outrun or (sq.roof and shift.length() > spec.drop.radius):
 				_phase(sq, "exit", at, here)
 				return
 			if shift.length() > 0.1:
-				at = main.ground(Vector3(at.x + shift.x, 0, at.z + shift.z)) + Vector3.UP * 0.95
+				at = at + shift if sq.roof else main.ground(Vector3(at.x + shift.x, 0, at.z + shift.z)) + Vector3.UP * 0.95
 			var points := []
 			for i in range(7):
 				if sq.members.size() >= want:
@@ -1717,7 +1719,7 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 				var q := at
 				if i > 0:
 					q += Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6) * float(drop.radius)
-				var ground = _landing(main, here, spec, q)
+				var ground = _landing(main, here, spec, q, sq.roof)
 				if ground != null:
 					var before: int = sq.members.size()
 					_squad_put(main, peer, row, ground, here)
@@ -1847,9 +1849,14 @@ func _orbital(main: Node, peer: int, here: Vector3, sq: Dictionary, spec: Dictio
 	sq.next_mech = _now() + spec.every
 	# Drop through the open bay. Check the whole shaft and room for both shoulders.
 	for attempt in 12:
-		var offset := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * randf_range(19, 27)
+		var offset := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * (randf_range(7, 19) if sq.roof else randf_range(19, 27))
 		var at := main.ground(Vector3(here.x + offset.x, 0, here.z + offset.z)) as Vector3
-		if absf(at.y - here.y) > spec.rise or main.city.water_depth_at(at) > 0:
+		if sq.roof:
+			var roof = _roof_floor(main, here, at, spec)
+			if roof == null:
+				continue
+			at = roof
+		elif absf(at.y - here.y) > spec.rise or main.city.water_depth_at(at) > 0:
 			continue
 		var release := Vector3(at.x, carrier.global_position.y - 21.0, at.z)
 		var local := carrier.to_local(release)
@@ -1910,7 +1917,17 @@ func _squad_put(main: Node, peer: int, row: Dictionary, at: Vector3, here: Vecto
 
 ## A place `from` to `to` metres off on a pavement that no player sees, or null. (Pavements are out
 ## of doors and walkable; "seen" is in a player's camera with a clear line, so round a corner is not.)
-func _squad_spot(main: Node, here: Vector3, spec: Dictionary):
+func _squad_spot(main: Node, here: Vector3, spec: Dictionary, roof := false):
+	if roof:
+		# The teleport effect announces the arrival. There may be no unseen
+		# pavement anywhere on this storey, so seek room on the roof itself.
+		var start := randf() * TAU
+		for i in 24:
+			var offset := Vector3.RIGHT.rotated(Vector3.UP, start + i * TAU / 8) * (18 - 6 * floori(i / 8.0))
+			var site = _landing(main, here, spec, here + offset, true)
+			if site != null:
+				return site
+		return null
 	var lo := float(spec.get("from", 40.0))
 	var hi := float(spec.get("to", 60.0))
 	var city = main.get("city")
@@ -1938,14 +1955,45 @@ func _squad_spot(main: Node, here: Vector3, spec: Dictionary):
 	return null
 
 
-func _landing(main: Node, here: Vector3, spec: Dictionary, q: Vector3):
+func _on_roof(main: Node, p: Node3D, here: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(here + Vector3.UP * .5, here - Vector3.UP * 2)
+	ray.exclude = [p.get_rid()]
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(ray)
+	return not hit.is_empty() and hit.collider is StaticBody3D and hit.normal.y >= .8
+
+
+func _roof_floor(main: Node, here: Vector3, q: Vector3, spec: Dictionary):
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var point := Vector3(q.x, here.y, q.z)
+	var floor_at: Vector3
+	for side in [Vector3.ZERO, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var probe: Vector3 = point + side * .6
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(probe + Vector3.UP * spec.drop.altitude, probe - Vector3.UP * 2))
+		if hit.is_empty() or not hit.collider is StaticBody3D or hit.normal.y < .8 or absf(hit.position.y - here.y) > 1.5:
+			return null
+		if side == Vector3.ZERO:
+			floor_at = hit.position
+		elif absf(hit.position.y - floor_at.y) > .35:
+			return null
+	# Do not put an officer behind a taller parapet or on the far side of a plant room.
+	var line := PhysicsRayQueryParameters3D.create(floor_at + Vector3.UP * 1.45, here + Vector3.UP)
+	var obstruction := space.intersect_ray(line)
+	if not obstruction.is_empty() and obstruction.collider is StaticBody3D:
+		return null
+	return floor_at
+
+
+func _landing(main: Node, here: Vector3, spec: Dictionary, q: Vector3, roof := false):
 	var d := Vector2(q.x - here.x, q.z - here.z).length()
-	if d < spec.from or d > spec.to:
+	if d < (spec.apart if roof else spec.from) or d > (spec.drop.radius * 4 if roof else spec.to):
 		return null
 	for sq in _squad.values():
 		for o in sq.members:
 			if is_instance_valid(o) and Vector2(o.global_position.x - q.x, o.global_position.z - q.z).length() < spec.apart:
 				return null
+	if roof:
+		var top = _roof_floor(main, here, q, spec)
+		return null if top == null else top + Vector3.UP * .95
 	# ground adds terrain height to the supplied offset, including in the uplands.
 	var floor_at: Vector3 = main.ground(Vector3(q.x, here.y + 2 if _squad_break("height") else 0, q.z))
 	if absf(floor_at.y - here.y) > spec.rise or main.city.water_depth_at(floor_at) > 0:

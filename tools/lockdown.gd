@@ -38,6 +38,9 @@ func run(m: Node) -> void:
 	me = main.local_player()
 	cops = Hooks.get_node("base_police")
 	amb = Hooks.get_node_or_null("base_ambient")
+	if "--roofcheck" in OS.get_cmdline_user_args():
+		await _roof_check()
+		return
 	if "--dropcheck" in OS.get_cmdline_user_args():
 		await _oxgate()
 		return
@@ -273,6 +276,52 @@ func _wait(seconds: float) -> void:
 
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+# A known flat roof above the loaded street. Exercise the real host pursuit,
+# including the switch from beaming officers to dropping heavy units.
+func _roof_check() -> void:
+	main.debug_menu.god[1] = true
+	await _wait(2)
+	var street: Vector3 = me.global_position
+	var here := street + Vector3.UP * 42
+	var roof := StaticBody3D.new()
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(42, 1, 42)
+	collision.shape = box
+	roof.add_child(collision)
+	main.world.add_child(roof)
+	roof.global_position = here - Vector3.UP * .5
+	me.global_position = here + Vector3.UP * .2
+	me.velocity = Vector3.ZERO
+	await _wait(.8)
+	var spec: Dictionary = cops.row_of(7).squad
+	_say(cops._landing(main, here, spec, here + Vector3.RIGHT * 20.8, true) == null, "roof edge rejected")
+	cops.raise_rungs(1, 0, 7, "")
+	var end := _now() + 30
+	var fired := false
+	while _now() < end and not fired:
+		await _wait(.25)
+		for o in cops._squad.get(1, {}).get("members", []):
+			if is_instance_valid(o) and o.shots > 0 and absf(o.global_position.y - here.y - .95) < .6:
+				fired = true
+	_say(fired and cops.level_of(1) == 7, "android on roof found player and fired")
+	if fired:
+		cops._squad[1].since = _now() - spec.carrier.heavy_after
+		end = _now() + 18
+		var armed := false
+		while _now() < end and not armed:
+			await _wait(.25)
+			for o in cops._squad.get(1, {}).get("mechs", []):
+				if is_instance_valid(o) and o.shots > 0 and absf(o.global_position.y - here.y - 1.6) < .6:
+					armed = true
+		_say(armed, "heavy touched down on roof and fired")
+	cops.heat.erase(1)
+	await _wait(2)
+	_say(not cops._squad.has(1) and not is_instance_valid(cops.carrier), "roof pursuit cleared")
+	print("ROOFCHECK: ", "PASS" if failed == 0 else "FAIL")
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 # --solo --map=base:region --at=-6724,7950 --seed=587 --lockdown --dropcheck
