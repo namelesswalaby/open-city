@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-field_barn (Stanehollow 8.0 x 5.0 m stone field barn)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 70,53 · base:walled_field · FieldBarn · art/stone_farm.py (blob 4d2f8399) · 1 live instance · Verdict: KEEP</text>
+
+  <!-- LEFT: FRONT ELEVATION (+Z approach) -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. FRONT ELEVATION — SILHOUETTE &amp; OPEN THRESHOLD (z = 0.00)</text>
+  <rect x="40" y="120" width="500" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 45 px/m, grade y=0 at py=465, center x=0 at px=290 -->
+  <line x1="65" y1="465" x2="515" y2="465" stroke="#2f353b" stroke-width="2"/>
+  <text x="72" y="482" font-size="9.5" fill="#4f5a65">Pasture grade y = 0.00 m</text>
+
+  <!-- Main stone wall: x=-4..+4 (110..470, w=360), y=0..3.4m (py=312..465, h=153) -->
+  <rect x="110" y="312" width="360" height="153" fill="#b4b8b9" stroke="#3c464f" stroke-width="1.5"/>
+  <!-- Slate roof front slope: x=-4.2..+4.2 (101..479), y=3.4..5.4 (py=222..312) + ridge cap 5.51 (py=217) -->
+  <polygon points="101,312 479,312 479,222 101,222" fill="#5b6770" stroke="#2f353b" stroke-width="1.5"/>
+  <rect x="101" y="216" width="378" height="7" fill="#3b434a"/>
+
+  <!-- Corner quoins (5 courses each side) -->
+  <g fill="#cfd3d4" stroke="#666d72" stroke-width="0.8">
+    <rect x="110" y="435" width="24" height="30"/>
+    <rect x="110" y="405" width="16" height="30"/>
+    <rect x="110" y="375" width="24" height="30"/>
+    <rect x="110" y="345" width="16" height="30"/>
+    <rect x="110" y="315" width="24" height="30"/>
+    <rect x="446" y="435" width="24" height="30"/>
+    <rect x="454" y="405" width="16" height="30"/>
+    <rect x="446" y="375" width="24" height="30"/>
+    <rect x="454" y="345" width="16" height="30"/>
+    <rect x="446" y="315" width="24" height="30"/>
+  </g>
+
+  <!-- Ventilation slits at x=±2.6m (px=173, 407), y=2.2m center -->
+  <g>
+    <rect x="169" y="339" width="8" height="54" fill="#3b434a"/>
+    <rect x="162" y="331" width="22" height="8" fill="#d8dcdd" stroke="#666" stroke-width="0.6"/>
+    <rect x="162" y="393" width="22" height="8" fill="#d8dcdd" stroke="#666" stroke-width="0.6"/>
+    <rect x="403" y="339" width="8" height="54" fill="#3b434a"/>
+    <rect x="396" y="331" width="22" height="8" fill="#d8dcdd" stroke="#666" stroke-width="0.6"/>
+    <rect x="396" y="393" width="22" height="8" fill="#d8dcdd" stroke="#666" stroke-width="0.6"/>
+  </g>
+
+  <!-- Open doorway 2.0 x 2.4 m (w=90, h=108 -> x=245..335, y=357..465) -->
+  <rect x="245" y="357" width="90" height="108" fill="#e8e5dc" stroke="#3c464f" stroke-width="1.5"/>
+  <!-- Hay visible inside y=0..1.6m (py=393..465) -->
+  <rect x="247" y="393" width="86" height="70" fill="#dfc475"/>
+  <!-- Flagstone floor 4 cm (2 px) -->
+  <rect x="245" y="462" width="90" height="3" fill="#8b8e8f"/>
+  <!-- Pale stone lintel 2.6 x 0.3 m (w=117, h=13.5 -> x=231.5..348.5, y=343.5..357) -->
+  <rect x="231.5" y="343.5" width="117" height="13.5" fill="#d8dcdd" stroke="#5a6065" stroke-width="1"/>
+  <text x="290" y="337" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">2.00 x 2.40 m clear doorway</text>
+
+  <!-- Human figure 1.75 m = 78.75 px at x=215 -->
+  <g transform="translate(215,465)">
+    <line x1="0" y1="0" x2="0" y2="-61" stroke="#1c2329" stroke-width="3"/>
+    <circle cx="0" cy="-70" r="7" fill="#1c2329"/>
+    <line x1="-10" y1="-44" x2="10" y2="-44" stroke="#1c2329" stroke-width="2.2"/>
+  </g>
+  <text x="215" y="384" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+  <text x="215" y="395" font-size="8.5" text-anchor="middle" fill="#4f5a65">1.65 m eye</text>
+
+  <!-- Dimensions -->
+  <line x1="110" y1="505" x2="470" y2="505" stroke="#1c2329" stroke-width="1"/>
+  <text x="290" y="520" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c2329">8.00 m width (8.40 m across slate eaves)</text>
+  <line x1="82" y1="216" x2="82" y2="465" stroke="#1c2329" stroke-width="1"/>
+  <text x="74" y="340" font-size="10" font-weight="700" text-anchor="middle" transform="rotate(-90 74 340)" fill="#1c2329">5.51 m ridge cap</text>
+
+  <!-- RIGHT: WALKABLE INTERIOR PLAN (8.0 x 5.0 m) -->
+  <text x="560" y="108" font-size="13" font-weight="700" fill="#1c2329">B. FLOOR PLAN — WALK-IN INTERIOR &amp; GROUND CONTACT</text>
+  <rect x="560" y="120" width="500" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 45 px/m -> 8.0x5.0 m = 360x225 px at x=630..990, y=165..390 -->
+  <!-- Outer stone walls 0.50m thick (22.5 px) -->
+  <rect x="630" y="165" width="360" height="225" fill="#8b8e8f" stroke="#2f353b" stroke-width="1.5"/>
+  <!-- Interior flagstone room 7.0x4.0m (315x180 px -> x=652.5..967.5, y=187.5..367.5) -->
+  <rect x="652.5" y="187.5" width="315" height="180" fill="#e6e3da" stroke="#5a6065" stroke-width="1"/>
+  <!-- Open doorway cutout in south wall (w=90 -> x=765..855, y=367.5..390) -->
+  <rect x="765" y="366" width="90" height="25" fill="#ffffff" stroke="none"/>
+  <line x1="765" y1="367.5" x2="765" y2="390" stroke="#2f353b" stroke-width="1.5"/>
+  <line x1="855" y1="367.5" x2="855" y2="390" stroke="#2f353b" stroke-width="1.5"/>
+
+  <!-- Solid hay block at back (6.6 x 1.4 m -> 297 x 63 px, centered at y=187.5+33.75=221.25 -> y=190..253) -->
+  <rect x="661.5" y="190" width="297" height="63" fill="#dfc475" stroke="#8a7024" stroke-width="1.5"/>
+  <text x="810" y="226" font-size="11" font-weight="700" text-anchor="middle" fill="#634f14">SOLID HAY STACK (6.6 x 1.4 x 1.6 m)</text>
+
+  <!-- Clear walkable floor depth arrow: 2.55 m -->
+  <line x1="810" y1="255" x2="810" y2="367" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="888" y="314" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.55 m clear floor</text>
+  <text x="888" y="328" font-size="9.5" text-anchor="middle" fill="#1f5a4a">(7.0 m wide flags)</text>
+
+  <!-- Entry path arrow -->
+  <line x1="810" y1="418" x2="810" y2="372" stroke="#2471a3" stroke-width="2.5"/>
+  <polygon points="810,367 805,376 815,376" fill="#2471a3"/>
+  <text x="810" y="432" font-size="10" font-weight="700" text-anchor="middle" fill="#2471a3">Walk-in approach (4 cm flagstone lip, 2.00 m clear)</text>
+
+  <!-- Ground contact badge -->
+  <rect x="590" y="448" width="440" height="72" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="605" y="468" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED GROUND CONTACT &amp; COLLIDERS</text>
+  <text x="605" y="486" font-size="10" fill="#1c2329">• All four 0.50 m stone walls grounded flush at y = 0.00 (solid-colonly)</text>
+  <text x="605" y="502" font-size="10" fill="#1c2329">• Flagstone slab y = 0.00..0.04 m; 2.00 x 2.40 m portal cleanly open</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Walkable 8.0 x 5.0 m stone field barn with 0.00 m wall contact, 4 cm flag threshold, and 2.55 m clear room ahead of hay. Verdict: KEEP.</text>
+</svg>
