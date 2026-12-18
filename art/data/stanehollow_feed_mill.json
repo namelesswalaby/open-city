@@ -1,0 +1,103 @@
+{
+  "model": "stanehollow_feed_mill",
+  "file": "mods/base/models/stanehollow_feed_mill.glb",
+  "bytes": 253376,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 4384,
+  "size_m": [
+    10.31,
+    9.004,
+    6.64
+  ],
+  "roles": [
+    "barn_red",
+    "barn_red_dark",
+    "brass",
+    "cedar",
+    "concrete",
+    "concrete_dark",
+    "cream_trim",
+    "glass",
+    "interior_ceil",
+    "iron",
+    "lamp_amber",
+    "oak_worn",
+    "pallet_wood",
+    "roof_dark",
+    "roof_galv",
+    "sack_cream",
+    "sack_sage",
+    "sack_tan",
+    "salt_pink",
+    "screen_teal",
+    "sign_panel",
+    "silo_ring",
+    "silo_steel",
+    "slate_tech",
+    "stone_plinth",
+    "stone_trim",
+    "truck_red",
+    "wire_galv"
+  ],
+  "notes": "Stanehollow Feed & Seed Mill (`stanehollow_feed_mill`, 10.0 x 8.5 m, +Z Station Street): barn-red vertical board-and-batten timber hall over Stanehollow quarry-stone plinth and hillside footing skirt, galvanized corrugated gable roof with front hay-hoist gable dormer, timber hoist beam and cast-iron pulley, step-free covered front porch with blank fascia `sign_panel` and community notice board, open 1.60 x 2.25 m front sliding barn doorway and open 2.20 x 2.35 m rear loading bay, east-side elevated galvanized bulk-feed hopper bin with auger tube, ladder, and salt-block/fencing rack, plus walkable interior (cast-iron platform sack scale, bulk grain scoop bins, feed-sack pallets, oak counter, seed shelving, and 2030 county soil-probe charging cradle). `solid-colonly` covers walls, roof, bin & fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_feed_mill",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3404,
+      "roles": [
+        "stone_trim",
+        "concrete",
+        "concrete_dark",
+        "interior_ceil",
+        "stone_plinth",
+        "barn_red",
+        "cream_trim",
+        "barn_red_dark",
+        "glass",
+        "iron",
+        "oak_worn",
+        "sign_panel",
+        "lamp_amber",
+        "roof_galv",
+        "roof_dark",
+        "sack_tan",
+        "silo_steel",
+        "truck_red",
+        "silo_ring",
+        "pallet_wood",
+        "salt_pink",
+        "wire_galv",
+        "sack_cream",
+        "sack_sage",
+        "cedar",
+        "brass",
+        "slate_tech",
+        "screen_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 980,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
