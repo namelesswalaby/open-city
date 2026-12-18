@@ -1,0 +1,39 @@
+{
+  "model": "kit_sketch_boulder",
+  "file": "mods/base/models/kit_sketch_boulder.glb",
+  "bytes": 15636,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 182,
+  "size_m": [
+    2.428,
+    1.069,
+    0.46
+  ],
+  "roles": [
+    "granite_base",
+    "granite_mid",
+    "granite_top"
+  ],
+  "notes": "Branches Roof Forest & Pond (33/36): Two flat-topped granite sitting boulders (`kit_sketch_boulder`, ~2.22 x 1.10 x 0.46 m, +Z front, <= 300 tris). Faceted low-poly glacial granite boulders (10 and 9 sides, flat 0.46 m and 0.42 m seats) for resting or sketching beside the roof pond.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_sketch_boulder",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 182,
+      "roles": [
+        "granite_base",
+        "granite_mid",
+        "granite_top"
+      ]
+    }
+  ]
+}
