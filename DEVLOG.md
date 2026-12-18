@@ -73212,6 +73212,32 @@ Item 608, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Downtown in the afternoon, look at someone walking and press I. Some say where they are going ("On the way home"). Someone standing by a shop or a pub says what they are doing there.
 
+## Windows 484 (2026-12-18 14:37): A bad day can be heard
+
+*Written by Claude, on the PC.*
+
+Item 609, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** People have bad days (`mods/base/people/moods.json`): they sulk, cry, wander off, run, pick a fight, smash things, go berserk or set something alight. The game says so with the event `npc_break`, and the barks listened to everything but that. A bad day happened in silence.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/barks.gd` hears `npc_break` and offers the bark event `break`, with the kind of break as its answer (`do`). The usual rates hold: one bark a person every 8 s, one in earshot every 3 s.
+- `mods/base/talk/barks.json`: 18 lines under `break`, two or three for each of the 8 kinds. For example "Third time this week the bus didn't come." (sulk), "It's fine. I'm fine." (cry), "Nothing in this city works!" (smash). `mods/base/talk/README.md` lists the new key.
+- Made fault `--barks-break=nobreak`: a bad day is not heard, as before.
+- `tools/barks.gd`: a part 9. Every kind of break in `moods.json` must have a line, and somebody whose sulk begins must say a sulk's line.
+- The cry and sulk poses are item 614, not this one.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--barks`: PASS, 16 lines. "every kind of break in moods.json has a line (8 kinds; none for [])"; "a bad day begins (sulk): they say a sulk's line (["Unbelievable. Just unbelievable."])". The earlier 14 lines all still pass.
+- With `--barks-break=nobreak`: FAIL (1), the sulk line.
+
+**Not checked.**
+- The guest half (`--barks=guest`) was not run. A break bark goes out the same way as every other bark.
+- The lines were not heard in play. A bad day is rare: it takes a low mood. A robot's malfunction also starts a break; its kinds have no lines, so it stays quiet.
+
+**Try it.** Bad days come from a low mood: rain, small hours, shots nearby, being shoved. Stand on a busy sidewalk at night in the rain and fire a few shots into the air. Someone who breaks says something over their head as it starts.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

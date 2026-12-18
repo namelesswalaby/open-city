@@ -57,6 +57,26 @@
       {"text": "Somebody stop them.", "temper_below": 0.5},
       {"text": "Not again.", "hours": [20, 4]}
     ],
+    "break": [
+      {"text": "Why does this always happen to me?", "do": "sulk"},
+      {"text": "Unbelievable. Just unbelievable.", "do": "sulk"},
+      {"text": "Third time this week the bus didn't come.", "do": "sulk"},
+      {"text": "Don't look at me.", "do": "cry"},
+      {"text": "It's fine. I'm fine.", "do": "cry"},
+      {"text": "I just wanted one good day.", "do": "cry"},
+      {"text": "I need some air.", "do": "wander"},
+      {"text": "Forget it. Forget all of it.", "do": "wander"},
+      {"text": "I can't. I can't do this!", "do": "run_off"},
+      {"text": "I'm done! I'm done!", "do": "run_off"},
+      {"text": "You want some? Come on!", "do": "fight"},
+      {"text": "That's it. That's it!", "do": "fight"},
+      {"text": "Stupid thing! Stupid!", "do": "smash"},
+      {"text": "Nothing in this city works!", "do": "smash"},
+      {"text": "I've had it with all of you!", "do": "berserk"},
+      {"text": "Get out of my way!", "do": "berserk"},
+      {"text": "Let it burn.", "do": "set_alight"},
+      {"text": "Nobody listens. Fine.", "do": "set_alight"}
+    ],
     "greeting": [
       {"text": "Morning, {other}.", "hours": [5, 12]},
       {"text": "Afternoon, {other}.", "hours": [12, 18]},
