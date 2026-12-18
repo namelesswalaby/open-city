@@ -73581,6 +73581,37 @@ A second, shorter run (15 s a level, 30 s at seven) gave 22.3 s from full to dea
 
 **Try it.** Turn on the cheat, then F7, then god mode. Get wanted at any level and stand, hide or drive. Then Esc, Copy harm report, and paste it: it says how fast you would have died at each level.
 
+## Windows 497 (2026-12-18 15:25): The flamethrower leaves a burn, and the burned run
+
+*Written by Claude, on the PC.*
+
+Item 618, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** The flamethrower (Windows 436) burned on contact only. Let go of the trigger and the harm stopped at once. Someone set alight behaved as after any hit: an armed, hot-tempered person turned and drew on you.
+
+**Changed.** These are Mac-lane files, changed on walaby's word. The first two are data in the example weapon mod.
+- `mods/example_weapon/weapons/rivet_gun.json`: `"bleeds": {"rate": 3.0, "time": 5.0}`. Whoever is hit goes on losing 3 health a second for 5 s, the base game's lasting cut (the rule Bleeding scales it; 0 is no afterburn).
+- The same file: `"scares": [5, 8]`.
+- `core/npc.gd` `_burned_run`: a person hurt by a weapon with `scares` runs from whoever fired, for that many seconds, fighter or not, armed or not. Robots are left out.
+- `core/npc.gd` `hear_shot`: for a second after a burn, the jet's own noise does not overwrite that run. It had cut 5 s down to under 2, or sent an armed one to draw.
+- `mods/example_weapon/README.md` says both keys; any weapon file may carry them.
+- Made fault `--burn-break=stay`.
+- A new check, `tools/afterburn.gd` (`-- --host --afterburn`), in the sweep as `afterburn`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--afterburn`: PASS. One pulse hit an armed fighter (nerve and temper 0.9) for 12 health. 0.3 s later they were running, scared 5.1 s, angry 0. Over the next 2 s they lost 6 more health with no more fire, and nothing once the 5 s were up.
+- With `--burn-break=stay`: FAIL (1). The same fighter was angry (28 s) and not running, which is how it was before.
+- With `--rule=base:bleeding=0`: FAIL (1), no afterburn.
+- `--modweapon`, host and guest: PASS (W1 to W5, no harm through cover). The check sets Bleeding to 0, so its harm numbers are as before.
+
+**Not checked.**
+- A player burned. Players take the same `bleeds` through the combat code, which was not changed. Not tried, and a player is not made to run.
+- There is no lasting flame on the body or the ground; the burn is felt, not seen. A look would be the PC's, later.
+- Not tried in play, and not as a guest beyond `--modweapon`.
+
+**Try it.** Take the Flamethrower (4) and give someone on a sidewalk a short burst. They run, even the tough ones, and keep losing health for a few seconds after you stop.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

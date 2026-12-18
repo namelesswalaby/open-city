@@ -1984,6 +1984,8 @@ func hear_shot(from: Vector3, radius: float, by: int = 0, missed_by: float = 0.0
 		Mood.note_shot(from)
 	if away <= radius:
 		Mood.feel(self, "heard_shot")
+	if scared > 0.0 and Time.get_ticks_msec() / 1000.0 - _burnt_at < 1.0:
+		return                       # (burned a moment ago: the jet's own noise does not undo the run, item 618)
 	if carries != "" and by != 0 and temper >= draws_at and angry <= 0.0 and knocked <= 0.0 and not legless and away <= radius * 0.6 and bool(Rules.get_value("base:fight_back", true)):
 		Hooks.emit("npc_angry", {"entity": self, "at": by, "why": "shots"})
 		angry = anger_time
@@ -2276,6 +2278,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 		Robot.after_hit(self)
 		if by != 0 and breaking == "":
 			_provoked(by, info)
+	elif not downed and multiplayer.is_server() and _burned_run(info, by):
+		pass                         # (burned: they run, whatever their temper: item 618)
 	elif by != 0 and not downed:
 		_provoked(by, info)
 	elif by == 0 and not downed and info.get("by_body") is Node3D:
@@ -2473,6 +2477,32 @@ func _provoked(by: int, info: Dictionary) -> void:
 		scared = randf_range(6.0, 9.0)
 		_danger = who.global_position
 		_haven = null
+
+
+## Hurt by a weapon whose file has "scares" (seconds, a span: the flamethrower, item 618), anyone not a robot
+## runs from where it came, fighter or not, so many seconds. True when they did. Made fault --burn-break=stay.
+static var burn_break := OS.get_cmdline_user_args().has("--burn-break=stay")
+var _burnt_at := -INF            # host: when a weapon that "scares" last sent them running
+func _burned_run(info: Dictionary, by: int) -> bool:
+	var combat = get_tree().current_scene.get("combat")
+	var weapon: Dictionary = combat.weapons.get(str(info.get("weapon", "")), {}) if combat else {}
+	if not weapon.has("scares") or burn_break or freeze or not robot.is_empty():
+		return false
+	var from: Vector3 = info["from"] if info.get("from") is Vector3 else global_position - Vector3.FORWARD
+	var who: Node3D = get_tree().current_scene.players.get_node_or_null(str(by)) if by != 0 else null
+	if who != null:
+		from = who.global_position
+	if scared <= 0.0:
+		Hooks.emit("npc_scared", {"entity": self, "from": from})
+	angry = 0.0
+	foe = 0
+	foe_body = null
+	scared = _span(weapon["scares"], randf())
+	_burnt_at = Time.get_ticks_msec() / 1000.0
+	_danger = from
+	_haven = null
+	reaction = "fled"
+	return true
 
 
 ## A person hurt this one and they lived (docs/people.md Job 2): they answer as they answer a

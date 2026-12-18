@@ -2,4 +2,5 @@
   "sound": "sounds/flame.wav", "loudness": 13, "noise": 35, "size": [0.19, 0.24, 0.88], "color": "#e59324",
   "model": "base:models/flamethrower.glb", "muzzle": [0, 0.09, 0.583], "pose": "aim_long", "kick": 0.06, "view": [0.21, -0.225, -0.66],
   "severs": false, "wounds": { "severs": false },
+  "bleeds": { "rate": 3.0, "time": 5.0 }, "scares": [5, 8],
   "sights": { "zoom": 1.14, "speed": 0.65, "spread": 0.75, "time": 0.2, "shoulder": [0.55, 1.6], "cross": 0.7 } }

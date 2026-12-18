@@ -1272,6 +1272,10 @@ func _ready() -> void:
 			var jolt_tool: Node = load("res://tools/crash_jolt.gd").new()
 			add_child(jolt_tool)
 			jolt_tool.run(self)
+		elif arg == "--afterburn":         # check: the flamethrower's burn lasts and the burned run (tools/afterburn.gd, item 618), then quit
+			var burn_tool: Node = load("res://tools/afterburn.gd").new()
+			add_child(burn_tool)
+			burn_tool.run(self)
 		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
 			var home_tool: Node = load("res://tools/goes_home.gd").new()
 			add_child(home_tool)

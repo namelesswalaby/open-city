@@ -135,6 +135,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 617. [sonnet low] **"I know you"** — a bark when a grudge is recognised (`mods/base/scripts/people.gd:325`), about four lines.
    - **Built, Windows 485:** punch someone, walk off, then come back up to them: they come at you with "I know you." or back away with "Oh no. Not you again."
 618. [sonnet low] **The flamethrower leaves a burn** — an afterburn (`"bleeds"`) in `mods/example_weapon/weapons/rivet_gun.json`, and the burned flee.
+   - **Built, Windows 497:** give someone a short burst of the Flamethrower (4): they run, even the armed and tough ones, and keep losing health for 5 s after you stop.
 619. [sonnet low] **The spawn limit says so** — `core/main.gd:2346` returns in silence: a toast naming the limit.
    - **Built, Windows 488:** set the Object limit to 10 in the rules (R) and spawn things (Q): the eleventh says the limit is reached, how many are out, and that Z takes one back.
 620. [sonnet medium] **Tag and races with names** — tag shows names and counts the seconds each player was IT (`mods/base/modes/tag/mode.gd:35`); the host keeps each course's best time per player (`races.gd`).
