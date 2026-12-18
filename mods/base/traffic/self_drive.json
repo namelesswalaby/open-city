@@ -1,10 +1,10 @@
 {
 	"id": "base:self_drive",
-	"_about": "Self-drive's ways of driving (core/self_drive.gd), switched with the drive_profile key while it drives and kept for the next time. Each is one of the traffic's own drivers (mods/base/drivers/), so the player's car drives as that kind of driver does: its share of the road's speed (the middle of the driver's range), its room to the car in front, its corners, its stops and its care in the wet. A profile may set any of the driver's fields to its own value: 'speed' is a share of the road's speed, 'gap' a share of the 1.2 s self-drive leaves to the car in front. A mod's traffic/ file with this id replaces this one whole.",
+	"_about": "Self-drive's ways of driving (core/self_drive.gd), switched with the drive_profile key while it drives and kept for the next time. Each is one of the traffic's own drivers (mods/base/drivers/), so the player's car drives as that kind of driver does: its share of the road's speed (the middle of the driver's range), its room to the car in front, its corners, its stops and its care in the wet. A profile may set any of the driver's fields to its own value: 'speed' is a share of the road's speed, 'gap' a share of the 1.2 s self-drive leaves to the car in front. 'pass_below': on a road with two or more lanes its way it goes round a moving car slower than this share of its own speed, nearer the middle line first, and back in once clear (0 or left out: never; Careful never does). A car standing still is gone round by every profile, at walking pace, as before. A mod's traffic/ file with this id replaces this one whole.",
 	"profiles": [
 		{"driver": "base:careful"},
-		{"driver": "base:steady", "speed": 1.0, "_speed": "the flow of traffic: the steady drivers take 0.92 to 1.06 of the road's speed, and the motorway check holds self-drive to 31 m/s"},
-		{"driver": "base:hurried"}
+		{"driver": "base:steady", "speed": 1.0, "pass_below": 0.8, "_speed": "the flow of traffic: the steady drivers take 0.92 to 1.06 of the road's speed, and the motorway check holds self-drive to 31 m/s"},
+		{"driver": "base:hurried", "pass_below": 0.92}
 	],
 	"default": 1
 }

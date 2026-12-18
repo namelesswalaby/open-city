@@ -2,11 +2,14 @@ extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
 ## Add --profiles to check the ways of driving (J): careful slower, in a hurry faster, as the traffic's drivers.
 ## --selfdrive-break=profiles makes them all drive alike, and --profiles must FAIL.
+## Add --pass to check passing a slower moving car (item 604): in a hurry gets by and back in, careful stays behind.
+## --selfdrive-break=pass turns passing off, and --pass must FAIL.
 ## Add --lead588 to check braking behind a blocked lane instead of the pin.
 ## Or run -- --solo --map=base:city --trip591 --no-capture --seed=716 --weather=clear
 ## Physical car, real entrance, N and map pin. Both directions on every
 ## segment are also checked without having to wait for two full laps.
 var failures := 0
+const SelfDrive := preload("res://core/self_drive.gd")
 
 
 func _ready() -> void:
@@ -115,6 +118,11 @@ func _run() -> void:
 	if "--profiles" in OS.get_cmdline_user_args():
 		await _profiles(me, car, drive, mean)
 		print("SELFDRIVE PROFILES: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
+	if "--pass" in OS.get_cmdline_user_args():
+		await _pass_slower(main, me, car, drive, ring)
+		print("SELFDRIVE PASS: ", "PASS" if failures == 0 else "FAIL")
 		get_tree().quit(0 if failures == 0 else 2)
 		return
 	if "--lead588" in OS.get_cmdline_user_args():
@@ -291,3 +299,75 @@ func _profiles(me: Node, car: Node3D, drive, steady: float) -> void:
 	_check(car.health >= 300 and me.self_drive == drive, "no damage, still driving (health %.0f)" % car.health)
 	me._unhandled_input(j)
 	_check(me.drive_profile == 1 and drive.profile_name == "Steady", "J round to steady again")
+
+
+## A point on the ring this far ahead of the car, in self-drive's lane, facing along the ring.
+func _ring_ahead(main: Node, car: Node3D, drive, ring: Dictionary, distance: float) -> Transform3D:
+	var city: Node = main.city
+	var keys: Array = ring["keys"]
+	var i := keys.find(drive.b)
+	var pos := car.global_position
+	var fwd := Vector3.ZERO
+	while distance > 0:
+		var u: Vector2i = keys[posmod(i - 1, keys.size() - 1)]
+		var v: Vector2i = keys[posmod(i, keys.size() - 1)]
+		fwd = drive._dir(u, v)
+		var end: Vector3 = city.corner_pos(v) + fwd.cross(Vector3.UP) * drive._lane(u, v)
+		var left := (end - pos).dot(fwd)
+		if distance <= left:
+			pos = end - fwd * (left - distance)
+			pos.y = city.road_height(u, v, pos.x, pos.z) + 0.65
+			break
+		distance -= left
+		pos = end
+		i += 1
+	return Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos)
+
+
+## Item 604: a car driven at 20 m/s in the same lane ahead. In a hurry goes round it and back in;
+## careful follows it.
+func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) -> void:
+	for round in 2:
+		var hurried := round == 0
+		me.drive_profile = 1 if hurried else 2     # J once from here: in a hurry; the second time round: careful
+		me.next_drive_profile()
+		_check(drive.profile_name == ("In a hurry" if hurried else "Careful"), "driving as %s" % drive.profile_name)
+		var lead: Node3D = main.spawn_entity({"id": "base:sedan", "xform": _ring_ahead(main, car, drive, ring, 160.0), "transient": true})
+		lead.autopilot = true
+		var other := SelfDrive.new()
+		other.use_profile(1)
+		other._speed = 20.0 / 31.0
+		await get_tree().physics_frame
+		_check(other.start(main.city, lead, null), "the slow car drives (%s)" % other.ended)
+		var passed_at := -1.0
+		var back_in := false
+		var behind_most := INF
+		var states := {}
+		for tick in 60 * 45:
+			await get_tree().physics_frame
+			var c: Vector3 = other.step(1.0 / 60.0, null)
+			lead.in_throttle = c.x
+			lead.in_steer = c.y
+			lead.in_brake = c.z
+			if me.self_drive == null:
+				break
+			states[drive.state] = true
+			var fwd: Vector3 = (car.global_basis.z * Vector3(1, 0, 1)).normalized()
+			var ahead_of := (car.global_position - lead.global_position).dot(fwd)
+			behind_most = minf(behind_most, -ahead_of)
+			if ahead_of > 15.0 and passed_at < 0:
+				passed_at = tick / 60.0
+			if passed_at > 0 and drive._pass_lane == 0.0 and absf((car.global_position - lead.global_position).dot(fwd.cross(Vector3.UP))) < 1.2:
+				back_in = true
+				break
+			if not hurried and tick > 60 * 30:
+				break
+		var speed: float = lead.linear_velocity.length()
+		print("SELFDRIVE %s: slow car at %.1f m/s, states %s, passed at %.1f s, back in %s, health %d/%d" % [drive.profile_name, speed, states.keys(), passed_at, back_in, car.health, lead.health])
+		if hurried:
+			_check(passed_at > 0 and back_in and states.has("PASS") and states.has("MERGE"), "in a hurry went round the slower car and back into its lane")
+		else:
+			_check(passed_at < 0 and not states.has("PASS") and behind_most > 3.0, "careful stayed behind it (%.1f m at the nearest)" % behind_most)
+		_check(car.health >= 300 and lead.health >= 300 and me.self_drive == drive and speed > 15.0, "nobody touched, still driving")
+		lead.queue_free()
+		await get_tree().create_timer(1.0).timeout

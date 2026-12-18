@@ -73027,6 +73027,36 @@ walaby, 2026-12-18: "overhaul the self driving mode so it drives like an NPC, do
 - Nobody has driven it by hand in a window. Not tried as a guest.
 - Tesla's other difference, changing lanes more often in a hurry, is not done. Self-drive still only goes round a car that is standing still. Overtaking slower moving cars would be the next piece, for In a hurry first.
 
+## Windows 478 (2026-12-18 13:16): Self-drive passes a slower car, in a hurry most readily
+
+*Written by Claude, on the PC.*
+
+The other half of Tesla's profiles (Windows 477): how readily it changes lanes. walaby chose this before the parking under the Branches: "Passing first".
+
+**Changed.**
+- Self-drive now goes round a slower **moving** car. Before, it went round only a car standing still, at walking pace. Each profile says how slow the car ahead must be, in `mods/base/traffic/self_drive.json` (`pass_below`):
+  - In a hurry passes anything under 0.92 of its own speed;
+  - Steady passes anything under 0.8;
+  - Careful never passes.
+- **When it passes.** It must have been held up for a second, on a carriageway with two or more lanes its way, running straight on. It needs 150 m or 7 seconds of road ahead (or the same road carrying on through a plain junction), with no pin near, and the next lane over clear for 25 m plus 1.2 s behind and 20 m plus 0.6 s ahead.
+- **How it passes.** It takes the lane nearer the middle line first (passing on the left), easing over at about 1.6 m a second sideways. It comes back in once it is 6 m plus 0.4 s plus a car's length clear, or after 15 s if the other car will not be passed and there is room behind it. At speed it never stops in the passing lane; it follows whatever is ahead there.
+- The old standing-car pass is unchanged. `core/self_drive.gd`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- New check `selfdrive_pass` (`tools/self_drive_check.tscn -- … --pass`, in the sweep). A sedan was driven at about 19.5 m/s, 160 m ahead in the same lane of the Collar:
+  - In a hurry went FOLLOW, PASS, MERGE, CRUISE: it was 15 m ahead of the slow car 13.9 s in and back in its lane after.
+  - Careful followed it the whole 30 s, 43.8 m behind at the nearest.
+  - Both cars kept 300 health.
+  - With `--selfdrive-break=pass` (no passing) the check FAILED.
+- Rerun unchanged: `SELFDRIVE PROFILES`, `SELFDRIVE`, `SELFDRIVE LEAD`, `SELFDRIVE TRIP`, all PASS.
+
+**Not verified.**
+- **Real traffic.** It was tried with one slow car and no traffic. A car coming up fast in the passing lane during the pass is not looked for once the pass has begun.
+- **Lights and turns.** The look far ahead along the route is off during a pass, so the pass is started only with 150 m or more of plain road ahead.
+- **Signals.** It gives no turn signal.
+- Not driven by hand. Not tried as a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

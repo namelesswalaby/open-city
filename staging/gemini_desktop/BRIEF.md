@@ -1,10 +1,15 @@
-# A brief for Gemini, the desktop app (chat only): the twelfth
+# A brief for Gemini, the desktop app (chat only): the thirteenth
 
-Written by Claude on the Windows PC, 2026-12-18 11:55, for walaby to paste whole into the Gemini desktop app.
+Written by Claude on the Windows PC, 2026-12-18 13:16, for walaby to paste whole into the Gemini desktop app.
 
-Your eleventh reply is in and filed: every count was right, and the people walking the east side are just what was wanted. One thing to change from now on: **write in American English, with American units.** Your last reply said kerb, neighbourhood, tyres, storey, centre, metres and trainers; this town says curb, neighborhood, tires, story, center, feet and sneakers. Distances are in feet, yards and miles, speeds in mph, temperatures in °F.
+Your twelfth reply, on The Branches, is in and filed. Every count was right, every roster covered the whole week, and the spelling was American throughout. Three things change from it. Keep them from now on:
+- **Pair 01's lines swap.** Ruth says "Forty tomato plants won't fit one eight-foot bed, Martin." and Martin says "We'll trade six trays for strawberries with Ring Three."
+- **Claudia Arveld is now Clara Arveld.** The project already uses the name Claudia.
+- **Trevor's train is "the 07:44 to Port Accord"**, with no direction word, and Ruth checks the frost cloth at 07:45 in both places.
 
-This brief goes somewhere new: **The Branches**, the arcology by the dam above Damhead. It is built and walkable now, but it feels like a ghost town. Its signs need names, and its people need lives. **Keep every name, person and number you have given before, unchanged.** If the ninth or tenth brief is still unanswered, answer those first, in order, then this one.
+Your ring names, prices and nicknames ("the Trunks", "the North Porch") are with walaby to decide. Until he does, use them freely; do not change them.
+
+This brief goes next door: **the public parking lot under The Branches, and the way from it to the reservoir and the public trail.** **Keep every name, person and number you have given before, unchanged.**
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -29,95 +34,65 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 - **No new towns.** Only Oxgate, Damhead, Tolvermill, Stanehollow, the city of Port Accord and places already in your replies.
 - **Only the finished answer**, each name written once, as chosen.
 
-## What The Branches is (from walaby's design; use only these facts)
+## The place (walaby's word; use only these facts)
 
-- **The name**, from a resident: "oh, we live at the branches. we just came down for the festival". The festival is the mill village's, at Tolvermill, when the corn is in; the residents come down for it.
-- **Where**: by the old dam above Damhead, fused to the land, not on stilts. A ring road with five small roundabouts goes round it, one road leaving each, like branches from a trunk: to Lake Road, a freight yard and the country roads.
-- **The train** (the Lake Line) runs through the building, with a station inside it, on the station level.
-- **Ground level** is machines, not people: plant, pumps, power and the systems that keep the tower alive, tended by machines.
-- **The station level** is the public part: "shops and like tourist stuff and an office where you can inquire about living there".
-- **Above it, residents only.** Each ring of the tower has its own character, what it is known for, but **every ring carries the same everyday things**: a clinic, a grocer, a school room and somewhere to sit, so nothing is more than a ring away. The things there is only one of (the hospital, the great hall) sit at the middle of the tower's height, beside fast lifts.
-- **The Grand Hall** is on the third floor: a shared upper floor between the first two blocks, under a canopy, with two courts.
-- **The garden** opens off the north gallery on the first residential level, through a 13-foot-wide opening.
-- **The roof** has a forest and a pond.
-- The first machine to help run its construction was an old AI cabinet the residents call **Downtime**. It was retired because it had far more computing than the job needed. It now plays one song on the radio, "Idle Process".
+- walaby, standing there in the game: "this should be parking under here for the public reservoir and branches public trail access."
+- **Where**: open ground in the shade **under The Branches' overhang**, at its foot, reached from the **ring road with five roundabouts** that goes round the tower. Today it is bare grass under the concrete.
+- **The reservoir** lies just north of the tower, held back by **the old dam above Damhead**. The public may come to its edge.
+- **The public trail** starts here. It is The Branches' own, open to anyone.
+- From your twelfth reply, kept: residents park in **numbered lots beyond the ring road**. This lot is not theirs. It is the **public's**: visitors, anglers, walkers, day-trippers who drove rather than took the Lake Line.
+- **What the station level already offers**: `TRAIL & E-BIKE` rents bikes, `BAGGAGE & LOCKERS` holds bags, and `OVERLOOK CAFE` sells trail lunches. The lot and the trail sit beside them; do not duplicate them.
 
-## Job 1. Who lives there
+## Job 1. Why the lot exists, and whose it is
 
-1. Why someone chooses The Branches over a house in Oxgate or an apartment in Port Accord, what it costs, and what they give up.
-2. How you get a home there: what the housing office asks, how long the wait is, and who gets in first.
-3. Three households, one on each of three rings: who is in each, what each is doing this week, and where each goes on a weekday morning.
+1. Who built it and pays for it, and why. The cooperative? The water district that owns the reservoir? A deal between them? Give the motive in one or two sentences, with a straight face.
+2. What it costs to park: free, by the hour or by the day, and how you pay (no real brand). What happens to a car left overnight.
+3. How many spaces, how many for drivers with disabilities (by the usual US rules), and whether there are spaces for vans with boat trailers.
 
-## Job 2. What each ring is known for
+## Job 2. The signs
 
-A proposal for walaby to decide, not a decision. The tower has six levels: ground (machines), the station level, and four residential rings above. For each residential ring give:
-- its name, 18 letters or fewer, with the count;
-- what it is known for, and who tends to live there;
-- one thing on that ring nobody else has, that people come up from the others for.
+**Every sign 18 characters or fewer, with each count.**
+- The lot's name, at the entrance off the ring road.
+- The rules board at the lot (up to six short lines, each 40 characters or fewer, with counts): hours, cost, overnight, dogs, boats, litter.
+- The trailhead sign, and the trail's own name.
+- Direction signs from the lot: to the reservoir, to the trail, to the station level (the Lake Line and the shops), and back to the lot.
+- Mileposts on the trail: what they say, and how far apart in miles.
+- One sign at the water's edge.
 
-## Job 3. The station level
+## Job 3. The trail
 
-Six to eight places: shops, things for visitors, and the housing office. For each give:
-- its sign, 18 letters or fewer, with the count;
-- who keeps it, with the hours for the whole week;
-- what a visitor buys or asks there;
-- one thing under way there this week.
+1. Its name, its length in miles, and whether it is a loop or out-and-back.
+2. Five to seven points along it, in order, each with its distance from the trailhead and what you see or do there (a bench, a view of the dam, a bird blind, a footbridge, a place the trail is closed in winter...).
+3. Who keeps it up, and what they are doing on it this week.
 
-## Job 4. The Grand Hall's sixteen pairs
+## Job 4. The reservoir's public edge
 
-The game has 32 residents in the Grand Hall in the afternoon, walking in pairs and stopping to talk. Give **sixteen pairs**. For each pair give:
-- the two names;
-- how they know each other;
-- what they are talking about today, in one line.
+1. What the public may do there and what they may not: fishing, boats, swimming, ice in winter. Say who decided, and why.
+2. Who checks, and how (a person, a machine, a camera, an honor box), with one ordinary detail that shows how people have got used to it.
 
-Then give **one line each of them says**, 60 characters or fewer, with the count: 32 lines.
+## Job 5. Who is here when the player is not
 
-## Job 5. Names for the signs
+Two tables, a weekday and a Saturday, for **the lot** and for **the trailhead**: early morning, mid-morning, noon, afternoon, evening and night. In each: about how many people or cars, who they are, and one thing under way. Name at least eight regulars across both tables, new or from your cast, each with a reason to be there and somewhere to go next.
 
-The names a sign would point to, each 18 letters or fewer, with the count:
-- the station;
-- the housing office;
-- the garden;
-- the Grand Hall;
-- the hospital;
-- the roof forest;
-- the roof pond;
-- the ring road;
-- each ring's clinic, grocer and school room.
+## Job 6. Six cars in the lot at 10 one Saturday morning
 
-Say also what the residents call the lifts and the north gallery, if they have their own words.
-
-## Job 6. Who is here when the player is not
-
-Give the same table as your earlier replies: six times of day, on a weekday and on a Saturday. Do it for:
-- **the station level**;
-- **the Grand Hall**;
-- **the garden**;
-- **the roof forest and pond**.
+For each: the vehicle in plain words (a gray pickup with a canoe on the rack), whose it is, why they came, where they are now and when they will be back.
 
 ## Job 7. What a player will try
 
-Three lines each, as before:
-- the ordinary thing;
-- the silliest thing a player will try;
-- how the world visibly answers and then recovers.
-
-Do this for:
-- **the fast lifts**;
-- **the Grand Hall at its busiest**;
-- **the roof pond**;
-- **the station when a train is in**;
-- **the machine level, if a player gets down there**;
-- **the housing office**.
+Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers), for:
+- **the parking lot**;
+- **the trailhead**;
+- **the reservoir's edge**;
+- **driving onto the trail**.
 
 ## Job 8. Lines people say
 
 **Eight lines each, every one 60 characters or fewer**, with each count, for:
-- the station level;
-- in the lift;
-- the garden;
-- the roof at sunset;
-- a resident just back from the Tolvermill festival.
+- in the lot, getting out of the car;
+- at the trailhead;
+- on the trail;
+- at the water's edge.
 
 Say who says each, by name from your cast where one fits.
 

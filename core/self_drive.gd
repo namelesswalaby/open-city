@@ -45,6 +45,11 @@ var _pace := 1.0              # _speed as the road is now (wet or dry)
 var _hang := 1.0              # _gap as the road is now
 var _bend := 1.0              # _corner as the road is now
 var _pause := 0.65            # seconds it stands at this stop line
+var _pass_below := 0.0        # passes a moving car going slower than this share of its own speed (0 never)
+var _moving_pass := false     # this pass is round a moving car (at speed), not one standing still
+var _pass_shown := 0.0        # how far over it is steering now, eased toward the lane it wants
+var _pass_time := 0.0
+var _slower := 0.0            # seconds held up behind a slower moving car
 
 
 ## The ways self-drive can drive, each a traffic driver with the profile's own fields on top.
@@ -83,6 +88,9 @@ func use_profile(i: int) -> void:
 	_roll = str(p.get("stop", "full")) == "roll"
 	var pause = p.get("pause", [0.65, 0.65])
 	_pause_range = pause if pause is Array and pause.size() == 2 else [0.65, 0.65]
+	_pass_below = float(p.get("pass_below", 0.0))
+	if "--selfdrive-break=pass" in OS.get_cmdline_user_args():
+		_pass_below = 0.0          # (tools/self_drive_check.gd --pass must then FAIL)
 	var wet: Dictionary = p.get("wet", {}) if p.get("wet") is Dictionary else {}
 	_wet_speed = float(wet.get("speed", 1.0))
 	_wet_gap = float(wet.get("gap", 1.0))
@@ -99,6 +107,9 @@ static func eligible(v: Node, who: int) -> bool:
 func start(world: Node, vehicle: Node3D, mark) -> bool:
 	ended = ""
 	_pass_lane = 0.0
+	_moving_pass = false
+	_pass_shown = 0.0
+	_slower = 0.0
 	_stationary = 0.0
 	_passing = null
 	_ahead = null
@@ -368,6 +379,8 @@ func _stationary_car() -> bool:
 func _overtake(dt: float, fwd: Vector3, off: float, lane: float, left: float, turn: float, speed: float) -> void:
 	_scan -= dt
 	if _pass_lane == 0.0:
+		if _pass_below > 0.0 and _start_moving_pass(dt, fwd, off, lane, left, turn, speed):
+			return
 		if not _stationary_car() or _room > 14.0 or _room < 6.5 or speed > 3.5:
 			_stationary = 0.0
 			return
@@ -403,6 +416,9 @@ func _overtake(dt: float, fwd: Vector3, off: float, lane: float, left: float, tu
 			_blocked = false
 			return
 		return
+	if _moving_pass:
+		_moving_pass_step(dt, fwd, off, speed)
+		return
 	var passed := (car.global_position-_pass_start).dot(_pass_fwd)
 	if is_instance_valid(_passing):
 		var lead := (_passing.global_position-car.global_position).dot(fwd)
@@ -425,6 +441,82 @@ func _overtake(dt: float, fwd: Vector3, off: float, lane: float, left: float, tu
 		_blocked = not _empty(fwd, -off if _returning else _pass_lane-off, 2.8, 12.0)
 		if not _returning and passed > 20.0:
 			_blocked = true
+
+
+## Item 604: round a slower car that is moving, as a driver in a hurry does (profile "pass_below").
+## True while it is held up behind one (the standing-car pass is then not tried).
+func _start_moving_pass(dt: float, fwd: Vector3, off: float, lane: float, left: float, turn: float, speed: float) -> bool:
+	if not is_instance_valid(_ahead) or _stationary_car():
+		_slower = 0.0
+		return false
+	if speed < 8.0 or _leader < 3.0 or _leader > _cruise(a, b) * _pass_below or _room > maxf(30.0, speed * 2.2) or _room < 5.0:
+		_slower = 0.0
+		return false
+	_slower += dt
+	if _slower < 1.0 or _scan > 0.0:
+		return true
+	_scan = 0.25
+	var w = city.way_of(a, b)
+	# Only on a carriageway with lanes its way, running straight on, with room to get by and back.
+	if w == null or city.ways.lanes_each_way(w) < 2 or turn < 0.985 or absf(off) > 0.9 or car.body_size.x > 2.4:
+		return true
+	var need := maxf(150.0, speed * 7.0)
+	if left < need:
+		if onward == null or city.line_at(a, b) != "" or city.traffic_closed(b, onward):
+			return true
+		var next = city.way_of(b, onward)
+		if next == null or next.index != w.index or city.arms(b).size() > 2:
+			return true
+	if target != null and car.global_position.distance_to(finish) < need + 50.0:
+		return true
+	if not city.solid_at(car.global_position + fwd * 60.0):
+		return true
+	var best := INF
+	var chosen := 0.0
+	for i in city.ways.lanes_each_way(w):
+		var to: float = city.ways.lane_offset(w, i)
+		var shift: float = to - lane
+		# The next lane over, nearer the middle line first (passing on the left), clear behind for what comes up faster.
+		if absf(shift) < 2.8 or absf(shift) > 4.0 or absf(to) >= best:
+			continue
+		if not _empty(fwd, shift - off, 25.0 + speed * 1.2, 20.0 + speed * 0.6):
+			continue
+		best = absf(to)
+		chosen = shift
+	if best == INF:
+		return true
+	_pass_lane = chosen
+	_passing = _ahead
+	_moving_pass = true
+	_pass_start = _ahead.global_position
+	_pass_fwd = fwd
+	_returning = false
+	_blocked = false
+	_sense_in = 0.0
+	_pass_shown = 0.0
+	_pass_time = 0.0
+	_slower = 0.0
+	return true
+
+
+func _moving_pass_step(dt: float, fwd: Vector3, off: float, speed: float) -> void:
+	_pass_time += dt
+	_blocked = false               # (at speed it never stands in the lane: it follows what is ahead there instead)
+	if _returning:
+		if absf(off) < 0.38 and absf(_pass_shown) < 0.05:
+			_pass_lane = 0.0
+			_moving_pass = false
+			_passing = null
+			_sense_in = 0.0
+		return
+	if _scan > 0.0:
+		return
+	_scan = 0.1
+	var lead := (_passing.global_position - car.global_position).dot(fwd) if is_instance_valid(_passing) else -INF
+	var by: float = 6.0 + speed * 0.4 + float(car.body_size.z)
+	# Back in once well clear of it, or, if it would not be passed, when there is room behind it.
+	if (lead < -by and _empty(fwd, -off, 8.0, 20.0 + speed * 0.5)) or (_pass_time > 15.0 and _empty(fwd, -off, 10.0, 15.0)):
+		_returning = true
 
 
 func step(dt: float, mark, advanced := false) -> Vector3:
@@ -511,12 +603,17 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	_overtake(dt, fwd, off, lane, left, turn, speed)
 	if _pass_lane != 0:
 		state = "MERGE" if _returning else "PASS"
-		want = minf(want, 5.5 if absf(off) < 2.8 else 8.0)
-		if _blocked:
-			state = "WAIT"
-			return STOP
-		if not _returning:
-			aim += fwd.cross(Vector3.UP) * _pass_lane
+		if _moving_pass:
+			# Over and back gradually at speed: about 1.6 m a second sideways.
+			_pass_shown = move_toward(_pass_shown, 0.0 if _returning else _pass_lane, dt * 1.6)
+			aim += fwd.cross(Vector3.UP) * _pass_shown
+		else:
+			want = minf(want, 5.5 if absf(off) < 2.8 else 8.0)
+			if _blocked:
+				state = "WAIT"
+				return STOP
+			if not _returning:
+				aim += fwd.cross(Vector3.UP) * _pass_lane
 	var local := car.to_local(Vector3(aim.x, pos.y, aim.z))
 	var angle := atan2(local.x, local.z)
 	var steer := clampf(angle * 1.65, -1.0, 1.0)
