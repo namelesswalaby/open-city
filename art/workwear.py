@@ -409,6 +409,82 @@ def tape_gun_belt(s, b, leather="3c281c", buckle="b8c0c7", frame="b83828", tape=
     box_part(s, "23262b", hx - .016, .128, hz - .015, .036, .076, .036)  # rubber handle
 
 
+def hairnet(s, cloth="a8cde0", band="7ba6c0"):
+    """Pleated food-plant bouffant hairnet enclosing the crown and bun cleanly."""
+    s.part("head")
+    # Elastic headband rim + puffed pleated bouffant crown (fully encloses head 12's bun).
+    s.rings(
+        [(.148, .122, .130, .002), (.172, .130, .142, -.006),
+         (.216, .138, .156, -.018), (.262, .130, .152, -.026),
+         (.302, .100, .118, -.026), (.326, .052, .062, -.024)],
+        [band, cloth, tint(cloth, 0.94), cloth, tint(cloth, 0.94)], 12,
+    )
+
+
+def safety_glasses(s, frame="3e4a56", lens="c2dce8"):
+    """Wrap-around industrial safety glasses with brow bar, clear-tinted lenses & side shields."""
+    s.part("head")
+    for k in (-1, 1):
+        def bar(*pts):
+            p = [(x * k, y, z) for x, y, z in pts]
+            s.cut(frame, *(p if k > 0 else p[::-1]))
+        def pane(*pts):
+            p = [(x * k, y, z) for x, y, z in pts]
+            s.cut(lens, *(p if k > 0 else p[::-1]))
+        # Protective lens shield in front of each eye.
+        pane((.012, .128, .138), (.082, .131, .112), (.080, .086, .114), (.014, .085, .139))
+        # Thick upper brow bar + wrap-around temple side shield back to ear.
+        bar((.010, .135, .139), (.086, .137, .111), (.085, .126, .112), (.010, .126, .139))
+        bar((.082, .134, .111), (.086, .134, .108), (.098, .122, .012), (.096, .102, .014))
+        bar((.082, .134, .111), (.086, .100, .108), (.096, .102, .014), (.096, .122, .012))
+    # Nose bridge.
+    s.cut(frame, (-.014, .122, .141), (-.014, .133, .141), (.014, .133, .141), (.014, .122, .141))
+
+
+def food_coat(s, b, o):
+    """White food-plant work coat buttoned to the collar, long sleeves with knit cuffs."""
+    _, cloth, trim, under, pants, _, metal = o
+    hip, span = b["hips"], b["span"]
+    # Coat hem wraps hips cleanly down over top of dark thighs so trousers never poke through.
+    s.part("hips").rings(
+        [(-.090, .186 * hip, .140, -.004), (-.070, .188 * hip, .142, -.004),
+         (.040, .192 * hip, .142, -.004), (.125, .180 * hip, .134, 0)],
+        [trim, cloth, cloth], 12,
+    )
+    s.part("waist").rings(
+        [(-.052, .198 * hip, .146, -.004), (.060, max(.176 * span, .190 * hip), .138, 0),
+         (.210, .186 * span, .138, 0)],
+        cloth, 12,
+    )
+    s.part("chest").rings(
+        [(-.035, .180 * span, .135, .003), (.060, .192 * span, .145, .006),
+         (.130, .200 * span, .151, .008), (.205, .207 * span, .141, 0),
+         (.276, .216 * span, .127, 0), (.296, .177 * span, .105, 0),
+         (.310, .080, .074, 0)],
+        cloth, 14,
+    )
+    # Notched food-coat collar over a small V of pale undershirt, plus snap placket.
+    s.part("chest")
+    for k in (-1, 1):
+        panel(s, k, under, (0, .235, front_z(.235, .007)), (0, .308, .088),
+              (.052, .306, .096), (.034, .270, front_z(.270, .007) - .004))
+        panel(s, k, trim, (.018, .258, front_z(.258, .009)), (.062, .314, .088),
+              (.088, .282, .112), (.040, .236, front_z(.236, .009) - .005))
+    if not s.far:
+        # Segmented front snap placket riding smoothly across bust rings.
+        for (y0, y1) in ((-.035, .060), (.060, .130), (.130, .205), (.205, .240)):
+            s.cut(trim, (-.008, y0, front_z(y0, .008)), (.008, y0, front_z(y0, .008)),
+                  (.008, y1, front_z(y1, .008)), (-.008, y1, front_z(y1, .008)))
+        for y in (.010, .095, .175, .230):
+            s.disc(0, y, front_z(y, .010), .006, metal)
+        # Left chest coat pocket.
+        s.cut(trim, (.060, .130, front_z(.130, .008) - .006),
+              (.118, .130, front_z(.130, .008) - .017),
+              (.118, .185, front_z(.185, .008) - .017),
+              (.060, .185, front_z(.185, .008) - .006))
+    sleeves(s, b, cloth, trim)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -465,6 +541,14 @@ LOOKS = {
         build=("polo_top", "tape_gun_belt", "name_badge"),
         trousers=dict(width=1.04, ankle=.084, shoe_style="sneaker", trim="dad7ce"),
     ),
+    # 36, woman: cereal works line hand: white coat, hairnet, safety glasses, steel-toe boots.
+    36: dict(
+        outfit=(12, "ecebe4", "d2d0c6", "86a4bf", "363c44", "3b2a1f", "b8c0c7"),
+        hair="3b291e",
+        body=dict(hips=1.10, span=.92, leg=.97, lean=1, clearance=.032),
+        build=("food_coat", "hairnet", "safety_glasses"),
+        trousers=dict(width=1.04, ankle=.084, shoe_style="boot", sole="191715"),
+    ),
 }
 
 
@@ -481,6 +565,8 @@ def make(number, look):
             scrub_top(s, body, o)
         elif "polo_top" in bld:
             polo_top(s, body, o, tucked=look.get("tucked", True))
+        elif "food_coat" in bld:
+            food_coat(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
@@ -495,6 +581,10 @@ def make(number, look):
             visor(s, **look.get("visor", {}))
         if "cap" in bld:
             baseball_cap(s, **look.get("cap", {}))
+        if "hairnet" in bld:
+            hairnet(s, **look.get("hairnet", {}))
+        if "safety_glasses" in bld:
+            safety_glasses(s, **look.get("glasses", {}))
         tr = look.get("trousers")
         if tr is not None:
             work_trousers(s, body, o[4], o[5], **tr)
