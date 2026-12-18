@@ -6,6 +6,7 @@ recolours hair via role 5, and cuts the work outfit in each joint's local metres
 """
 import json
 import sys
+from math import sin, cos, pi
 from pathlib import Path
 
 ART_DIR = Path(__file__).resolve().parent
@@ -175,6 +176,148 @@ def scrub_top(s, b, o):
     short_sleeves(s, b, cloth, trim)
 
 
+def polo_top(s, b, o, tucked=True):
+    """Short-sleeved work polo shirt with fold-down collar and short button placket."""
+    _, cloth, trim, _, pants, _, metal = o
+    hip, span = b["hips"], b["span"]
+    if tucked:
+        s.part("hips").rings(
+            [(-.055, .162 * hip, .116, 0), (.040, .180 * hip, .127, -.004),
+             (.125, .170 * hip, .121, 0)],
+            pants, 12,
+        )
+        s.part("waist").rings(
+            [(-.048, .184 * hip, .130, 0), (-.018, .184 * hip, .130, 0),
+             (-.006, .182 * hip, .131, 0), (.060, max(.172 * span, .185 * hip), .132, 0),
+             (.210, .182 * span, .135, 0)],
+            ["22201e", "22201e", cloth, cloth], 12,
+        )
+    else:
+        body_rings(s, b, cloth, trim, pants, waist_from=-.065)
+    s.part("chest").rings(
+        [(-.035, .178 * span, .133, .003), (.060, .190 * span, .143, .006),
+         (.130, .198 * span, .149, .008), (.205, .205 * span, .139, 0),
+         (.276, .214 * span, .125, 0), (.296, .175 * span, .103, 0),
+         (.310, .080, .074, 0)],
+        cloth, 14,
+    )
+    # Fold-down polo collar & short 2-button placket.
+    s.part("chest")
+    s.rings([(.298, .088, .082, .003), (.322, .082, .076, .004)], trim, 10)
+    for k in (-1, 1):
+        panel(s, k, trim, (.0, .292, .114), (.068, .316, .086),
+              (.062, .298, .108), (.020, .282, .124))
+    if not s.far:
+        for (y0, y1) in ((.155, .205), (.205, .276)):
+            s.cut(trim, (-.010, y0, front_z(y0, .007)), (.010, y0, front_z(y0, .007)),
+                  (.010, y1, front_z(y1, .007)), (-.010, y1, front_z(y1, .007)))
+        for y in (.175, .235):
+            s.disc(0, y, front_z(y, .009), .006, metal)
+    short_sleeves(s, b, cloth, trim)
+
+
+def name_badge(s, edge="202328", face="f0ece0"):
+    """Blank rectangular employee name badge on the left chest (zero text or logo)."""
+    s.part("chest")
+    y0, y1 = .168, .202
+    z0, z1 = front_z(y0, .011), front_z(y1, .011)
+    # Slight follow along chest curvature from x = .062 to .124.
+    s.cut(edge, (.062, y0, z0 - .005), (.124, y0, z0 - .017),
+          (.124, y1, z1 - .017), (.062, y1, z1 - .005))
+    s.cut(face, (.066, y0 + .004, z0 - .003), (.120, y0 + .004, z0 - .015),
+          (.120, y1 - .004, z1 - .015), (.066, y1 - .004, z1 - .003))
+
+
+def half_shell(s, profiles, colour, n_arc=8, a0=-0.62 * pi, a1=0.62 * pi):
+    """Build a front-wrap curved cloth shell (e.g., waist apron skirt) across angles a0..a1."""
+    if s.far:
+        n_arc = max(4, n_arc // 2)
+    rows = []
+    for (y, w, d, f) in profiles:
+        row = []
+        for i in range(n_arc + 1):
+            a = a0 + (a1 - a0) * i / n_arc
+            row.append(s.point(w * sin(a), y, f + d * cos(a)))
+        rows.append(row)
+    for r0, r1 in zip(rows, rows[1:]):
+        for i in range(n_arc):
+            s.face(colour, r0[i], r1[i], r1[i + 1], r0[i + 1])
+
+
+def waist_apron(s, b, cloth="191c20", trim="383e47"):
+    """Server / fast-food waist apron with snug tie band and mid-thigh front skirt."""
+    hip = b["hips"]
+    # Snug waist tie band wrapping around waist + narrow front transition into hips.
+    s.part("waist")
+    s.rings([(-.024, .186 * hip, .135, .001), (.022, .185 * hip, .134, .001)], trim, 12)
+    half_shell(s, [(-.052, .188 * hip, .138, .004), (-.018, .188 * hip, .137, .003)],
+               cloth, n_arc=8, a0=-0.42 * pi, a1=0.42 * pi)
+    # Front apron skirt attached to hips down to upper-mid thigh, hugging hip silhouette.
+    s.part("hips")
+    half_shell(s, [(-.170, .164 * hip, .126, .006), (-.055, .172 * hip, .128, .005),
+                   (.040, .186 * hip, .136, .002), (.126, .178 * hip, .130, .004)],
+               cloth, n_arc=8, a0=-0.42 * pi, a1=0.42 * pi)
+    # Subtle contrasting hem & front order-pad pocket so the apron reads against dark pants.
+    half_shell(s, [(-.174, .166 * hip, .128, .007), (-.154, .166 * hip, .128, .007)],
+               trim, n_arc=8, a0=-0.42 * pi, a1=0.42 * pi)
+    if not s.far:
+        half_shell(s, [(-.095, .172 * hip, .133, .009), (.015, .184 * hip, .140, .006)],
+                   trim, n_arc=6, a0=-0.30 * pi, a1=0.30 * pi)
+
+
+def visor(s, cloth, trim=None):
+    """Open-top fast-food visor on the head (keeps hair bun / crown visible above)."""
+    band = trim or tint(cloth, 0.78)
+    s.part("head")
+    # Headband ring round forehead/temples (open top).
+    n = 6 if s.far else 12
+    r0 = [s.point(.114 * sin(i * 2 * pi / n), .154, .008 + .122 * cos(i * 2 * pi / n)) for i in range(n)]
+    r1 = [s.point(.113 * sin(i * 2 * pi / n), .192, .008 + .121 * cos(i * 2 * pi / n)) for i in range(n)]
+    for i in range(n):
+        j = (i + 1) % n
+        s.face(cloth, r0[i], r1[i], r1[j], r0[j])
+    # Solid curved brim projecting cleanly forward (+Z).
+    b_in = [(-.088, .154, .112), (-.050, .156, .128), (.0, .157, .132),
+            (.050, .156, .128), (.088, .154, .112)]
+    b_out = [(-.084, .144, .172), (-.046, .146, .192), (.0, .147, .198),
+             (.046, .146, .192), (.084, .144, .172)]
+    t = .012
+    for i in range(len(b_in) - 1):
+        p0, p1 = b_in[i], b_in[i + 1]
+        q0, q1 = b_out[i], b_out[i + 1]
+        # Top face, bottom face, front lip face.
+        s.cut(cloth, (p0[0], p0[1] + t, p0[2]), (q0[0], q0[1] + t, q0[2]),
+              (q1[0], q1[1] + t, q1[2]), (p1[0], p1[1] + t, p1[2]))
+        s.cut(band, p0, p1, q1, q0)
+        s.cut(band, q0, q1, (q1[0], q1[1] + t, q1[2]), (q0[0], q0[1] + t, q0[2]))
+
+
+def baseball_cap(s, crown, brim=None, front=None):
+    """Structured baseball / work cap with curved brim on the head."""
+    br = brim or tint(crown, 0.85)
+    s.part("head")
+    s.rings([(.155, .116, .124, .006), (.192, .114, .122, .006),
+             (.224, .094, .102, .005), (.242, .048, .054, .004)],
+            [crown, crown, crown], 12)
+    if front and not s.far:
+        # Contrasting front mesh-cap / seed-cap panel.
+        half_shell(s, [(.158, .118, .126, .007), (.194, .116, .124, .007),
+                       (.224, .096, .104, .006)], front, n_arc=6, a0=-0.32 * pi, a1=0.32 * pi)
+    # Solid curved cap bill projecting forward (+Z).
+    b_in = [(-.088, .156, .110), (-.050, .158, .126), (.0, .159, .130),
+            (.050, .158, .126), (.088, .156, .110)]
+    b_out = [(-.082, .146, .174), (-.044, .148, .196), (.0, .149, .202),
+             (.044, .148, .196), (.082, .146, .174)]
+    t = .012
+    for i in range(len(b_in) - 1):
+        p0, p1 = b_in[i], b_in[i + 1]
+        q0, q1 = b_out[i], b_out[i + 1]
+        s.cut(br, (p0[0], p0[1] + t, p0[2]), (q0[0], q0[1] + t, q0[2]),
+              (q1[0], q1[1] + t, q1[2]), (p1[0], p1[1] + t, p1[2]))
+        s.cut(tint(br, 0.78), p0, p1, q1, q0)
+        s.cut(tint(br, 0.78), q0, q1, (q1[0], q1[1] + t, q1[2]), (q0[0], q0[1] + t, q0[2]))
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -195,6 +338,15 @@ LOOKS = {
         trousers=dict(width=1.05, ankle=.086, shoe_style="sneaker", trim="eceae2"),
         lanyard=dict(strap="2b7d7c", edge="18283d"),
     ),
+    # 32, woman: fast-food crew: short-sleeved polo, visor, waist apron, black trousers, name badge.
+    32: dict(
+        outfit=(12, "8c2a2c", "641d1f", "", "25272b", "1b1d20", "d4cec2"),
+        hair="6b4a2e",
+        body=dict(hips=1.08, span=.92, leg=.97, lean=1, clearance=.03),
+        build=("polo_top", "waist_apron", "name_badge", "visor"),
+        trousers=dict(width=1.02, ankle=.082, shoe_style="clog", sole="121417"),
+        visor=dict(cloth="8c2a2c", trim="5c191b"),
+    ),
 }
 
 
@@ -209,8 +361,18 @@ def make(number, look):
         bld = look["build"]
         if "scrub_top" in bld:
             scrub_top(s, body, o)
+        elif "polo_top" in bld:
+            polo_top(s, body, o, tucked=look.get("tucked", True))
+        if "waist_apron" in bld:
+            waist_apron(s, body, **look.get("apron", {}))
+        if "name_badge" in bld:
+            name_badge(s, **look.get("badge", {}))
         if "lanyard" in bld:
             lanyard(s, **look.get("lanyard", {}))
+        if "visor" in bld:
+            visor(s, **look.get("visor", {}))
+        if "cap" in bld:
+            baseball_cap(s, **look.get("cap", {}))
         tr = look.get("trousers")
         if tr is not None:
             work_trousers(s, body, o[4], o[5], **tr)
