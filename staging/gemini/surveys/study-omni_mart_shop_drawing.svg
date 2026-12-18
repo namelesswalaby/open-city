@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #129: omni_mart_shop — Retail Floor Plan & Checkout Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 22,16 (omni_mart_quarry_road · Shop/Model) · 16.0 x 10.0 m · survey-done (cigarette wall floats 0.60 m)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FLOOR PLAN (1m=22px, x=0 at 245, z=-19 at 270 -> z:-24..-14 is y:160..380) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Walk-in Shop Floor Plan (16.0 x 10.0 m, 1:140)</text>
+  <!-- Front kerb walk z:-14..-11.6 -> y:380..433 -->
+  <rect x="69" y="380" width="352" height="53" fill="#d8d5cc" stroke="#7a756c"/>
+  <!-- Shop walls x:-8..+8 -> 69..421, z:-24..-14 -> 160..380 -->
+  <rect x="69" y="160" width="352" height="220" fill="#efeae0" stroke="#3c4043" stroke-width="6"/>
+  <!-- Open doorway x:-1..+1 -> 223..267 at y=380 -->
+  <rect x="223" y="375" width="44" height="10" fill="#f7f5ef"/>
+  <!-- Rear coolers x:-6.5..+7.5 -> 102..410, z:-23.7..-22.9 -> 166..184 -->
+  <rect x="102" y="166" width="308" height="18" fill="#dfe3e6" stroke="#3a3d42"/>
+  <!-- 3 East gondolas x=1.5,4.0,6.5 -> 278,333,388, w=0.9->20px, z=-22.1..-17.5 -> 202..303 -->
+  <rect x="268" y="202" width="20" height="101" fill="#c8c3b5" stroke="#5e3a66" stroke-width="1.5"/>
+  <rect x="323" y="202" width="20" height="101" fill="#c8c3b5" stroke="#5e3a66" stroke-width="1.5"/>
+  <rect x="378" y="202" width="20" height="101" fill="#c8c3b5" stroke="#5e3a66" stroke-width="1.5"/>
+  <!-- Coffee counter west x:-7.2..-6.4 -> 87..104, z:-23..-20 -> 182..248 -->
+  <rect x="87" y="182" width="17" height="66" fill="#8b6440" stroke="#2c3136"/>
+  <!-- Cashier counter x:-6.4..-2.8 -> 104..183, z:-17.2..-16.4 -> 310..327 -->
+  <rect x="104" y="310" width="79" height="17" fill="#5e3a66" stroke="#2c3136"/>
+  <!-- FLOATING CIGARETTE WALL x:-6.4..-2.8 -> 104..183, z:-18.8..-18.4 -> 274..283 -->
+  <rect x="104" y="274" width="79" height="9" fill="#c93b2b"/>
+  <text x="95" y="267" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">FLOATS 0.60 m off floor</text>
+  <path d="M 245 456 L 245 335 L 305 335 L 305 190" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="255" y="452" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">DOOR 2.00 x 2.50 m · 1.36 m aisles</text>
+
+  <!-- RIGHT: SECTION THROUGH CHECKOUT (x = -4.6 m, 1m=32px, z=-24..-14 -> 540..860, ground y=420) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Section at Checkout (x = -4.60 m, Floating Wall)</text>
+  <line x1="495" y1="420" x2="925" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <!-- Shop enclosure z:-24..-14 -> 540..860, SH=4.2 -> y=286 -->
+  <rect x="540" y="286" width="320" height="134" fill="#efeae0" stroke="#3c4043" stroke-width="2"/>
+  <rect x="854" y="246" width="12" height="42" fill="#5e3a66"/>
+  <!-- Rear cooler z:-23.7..-22.9 -> 550..575, h=2.1 -> 67px -->
+  <rect x="550" y="353" width="25" height="67" fill="#dfe3e6" stroke="#3a3d42"/>
+  <!-- Cashier counter z:-17.2..-16.4 -> 758..783, h=1.0 -> 32px -->
+  <rect x="758" y="388" width="25" height="32" fill="#5e3a66" stroke="#2c3136"/>
+  <!-- FLOATING CIGARETTE WALL z:-18.8..-18.4 -> 706..719, y=0.60..2.40 -> 343..401 (19px = 0.60 m gap!) -->
+  <rect x="706" y="343" width="13" height="58" fill="#c93b2b"/>
+  <line x1="712" y1="401" x2="712" y2="420" stroke="#c93b2b" stroke-width="2"/>
+  <text x="615" y="378" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">0.60 m air gap</text>
+  <text x="615" y="391" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">(no plinth or legs)</text>
+  <circle cx="815.0" cy="367.5" r="3.5" fill="#2b5d73"/>
+  <line x1="815.0" y1="372.6" x2="815.0" y2="392.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="815.0" y1="392.8" x2="809.2" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="815.0" y1="392.8" x2="820.8" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="809.0" y1="367.2" x2="825.0" y2="367.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="827.0" y="370.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
