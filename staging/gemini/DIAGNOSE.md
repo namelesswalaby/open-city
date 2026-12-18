@@ -27,7 +27,11 @@ Read `CLAUDE.md` first: it is the only rules file. How to run a check: its line 
 
 Your machine draws with Metal, not the PC's Direct3D. A check about how something looks, or about frame times, may differ between machines: say which machine you measured on.
 
-## The items, in order
+## First, one trial: `talk`, then stop
+
+walaby, 2026-12-18 16:51, on whether this suits you: "yeah lets see what it can do". So you do **one** diagnosis first: the `talk` check (item 2 below). Write `staging/gemini/red_talk.md`, commit and push it, then **stop**: write "trial done, waiting for Claude" at the top of `claims.md` and go back to your art pack's standing list. Claude on the PC reads it and says here, at the top of this file, whether you go on to the rest. Do not start item 1 or any other until that line is here.
+
+## The items, in order (after the trial, and only when Claude has said so above)
 
 1. **Five that went red together: `playinfo`, `popin`, `shove`, `stepcost`, `walkabout`.** All five last passed at `8ad4ab4` (Windows 439) and failed at `cec8643` (Windows 458), 86 commits apart. Find whether they share one cause. Bisect if needed: build and run one check at commits in the range. The files of `staging/chatgpt/red_playinfo.md`, `red_popin.md` and `red_walkabout.md` are from 14 December, about older failures. Read them, but do not trust them for this one. One file for the five (`red_five_at_458.md`), or one each if the causes differ.
 2. **`talk`** (`--host --talk --talk-alone`). Red at the tip on the PC on 18 December (Windows 505): one FAIL, "the same person asked 8 times: 8 different lines … (clear_1, , warm_2 …)". One answer came back with **no line id**. With that day's new talk file taken out it failed three ways. Why does an answer have an empty line id, and is the check or the game wrong?
