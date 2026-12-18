@@ -72408,6 +72408,18 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The rollout goes on with the next design.
 
+## Windows 444 (2026-12-18 08:59): Design 04 gets a woman's shape
+*Written by Claude, on the PC.*
+
+**Changed.** Design 04, the blonde in the black tank top and jeans, now has `"forms": 1.0` in `mods/base/figures/person.json`, as walaby asked on 2026-12-18 ("yeah roll it out"). It is one design of the rollout of Windows 441 and 442. 
+- Picture: [all nine bust and seat steps, front and side](pictures/windows444/form_04.jpg).
+
+**Checked:** the nine steps pictured with `tools/figure_lineup.gd --lineup-vary=4`, build 0. The load check and `tools/human_rig.tscn` run at the end of the rollout and are reported there.
+
+**Not checked.** The design's heavier builds, and the design walking and sitting in play.
+
+**Backlog.** The rollout goes on with the next design.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
