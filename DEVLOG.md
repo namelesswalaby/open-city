@@ -72937,6 +72937,31 @@ The gates are now "Wendwater Laboratories, truck gate" and "Megacorp Robot Manuf
 
 **Backlog.** Item 601: the lettering on signs in the models (`art/*.py` sign words), the menus and hints, then the radio.
 
+## Windows 474 (2026-12-18 11:34): The Rules menu and the title screen in American English
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 601, the fifth piece: the help lines and names a player reads in the Rules menu (`mods/base/rules/*.json`), and the title screen's icon names (`mods/base/ui/desktop_icons.json`):
+- "Retro colors", and color in its help and the dither's and look's;
+- "walk the sidewalks";
+- "within a few yards" of a lightning strike;
+- "cripples the tires" at the map's edge;
+- "in meters" for the view distance (the slider still counts meters; only the spelling changed);
+- the title screen's "Interstate interchange" and "South Ditch & Interstate Trench".
+
+The rules' `note` fields are modders' notes, so they keep their units. The model scripts' lettering was searched too: the only British sign word found is GROCER on the Branches' bank parade (`art/branches_banks.py`), which needs a Blender rebuild and is left for later.
+
+**Checked:**
+- All eight files parse.
+- The names are referred to nowhere else.
+- Owed, with Windows 471 to 473's, because walaby's game was open: `load` and `ui`.
+
+**Not checked.** The menus in a window.
+
+**Backlog.** Item 601's last pieces:
+- the view distance shown in feet, which is a code change;
+- GROCER to GROCERY;
+- the radio's spoken words, which are made on the Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
