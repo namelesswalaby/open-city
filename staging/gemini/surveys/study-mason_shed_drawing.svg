@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #122: mason_shed — Open-Front Plan & Side Wall Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 71,55 (stanehollow_works · MasonShed) · 8.0 x 5.0 m · survey-done (0.80 m open roof triangle on both sides)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=34px, origin x=0 at 245, S=0 at 370) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Working Plan (8.0 x 5.0 m, 1:90)</text>
+  <!-- Floor area x:-4..+4 -> 109..381, z:-5..0 -> 200..370 -->
+  <rect x="109" y="200" width="272" height="170" fill="#efeae0"/>
+  <!-- Stone back & side walls thick=0.5m -> 17px -->
+  <rect x="109" y="200" width="272" height="17" fill="#8e8c86" stroke="#2c3136"/>
+  <rect x="109" y="217" width="17" height="153" fill="#8e8c86" stroke="#2c3136"/>
+  <rect x="364" y="217" width="17" height="153" fill="#8e8c86" stroke="#2c3136"/>
+  <!-- Two front timber posts at x=±1.4 -> 197 and 293, z=-0.2 -> 363 -->
+  <rect x="193" y="359" width="9" height="9" fill="#5a4532" stroke="#2c3136"/>
+  <rect x="289" y="359" width="9" height="9" fill="#5a4532" stroke="#2c3136"/>
+  <!-- Flagged bay west x:-3.8..-1.4 -> 116..197, z:-4.5..-0.5 -> 217..353 -->
+  <rect x="128" y="220" width="66" height="130" fill="#6d6a64" fill-opacity="0.35"/>
+  <!-- Stone banker x:-1.0..+2.0 -> 211..313, z:-3.9..-2.9 -> 237..271 -->
+  <rect x="211" y="237" width="102" height="34" fill="#a7a49c" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="248" y="246" width="27" height="17" fill="#8e8c86" stroke="#2c3136"/>
+  <text x="220" y="232" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Stone banker (3.0 x 1.0 m)</text>
+  <path d="M 245 415 L 245 280" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="192" y="428" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">2.55 m center bay (1.60 m clear to banker)</text>
+
+  <!-- RIGHT: SIDE ELEVATION Z=-5..0 (1m=48px, z=-5 at 580, z=0 at 820, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Side Elevation (Open 0.80 m Roof-to-Wall Wedge)</text>
+  <line x1="510" y1="430" x2="915" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Rear wall z:-5..-4.5 -> 580..604, h=3.6 -> 173px -> y=257..430 -->
+  <rect x="580" y="257" width="24" height="173" fill="#8e8c86" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Flat side wall z:-4.5..0 -> 604..820, h=2.8 -> 134px -> y=296..430 -->
+  <rect x="604" y="296" width="216" height="134" fill="#a7a49c" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Header at z=-0.2 -> 810, y=2.79..3.01 -> 296..286 -->
+  <rect x="804" y="286" width="12" height="10" fill="#5a4532"/>
+  <!-- Lean-to roof beam z=-5.3 (566) y=3.85 (245) to z=+0.4 (839) y=3.05 (284) -->
+  <polygon points="566,242 839,281 839,288 566,249" fill="#3d4247"/>
+  <!-- HIGHLIGHT OPEN TRIANGULAR GAP between y=296 (flat wall top) and roof underside (y=254 at x=604 to y=285 at x=820)! -->
+  <polygon points="604,296 810,296 810,286 604,255" fill="#c93b2b" fill-opacity="0.35" stroke="#c93b2b" stroke-width="1.8"/>
+  <line x1="620" y1="258" x2="620" y2="296" stroke="#c93b2b" stroke-width="2"/>
+  <text x="632" y="282" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">0.80 m OPEN GAP</text>
+  <text x="632" y="293" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">(both side walls stop flat at 2.80 m)</text>
+  <circle cx="860.0" cy="351.3" r="5.3" fill="#2b5d73"/>
+  <line x1="860.0" y1="359.0" x2="860.0" y2="389.2" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="860.0" y1="389.2" x2="851.4" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="860.0" y1="389.2" x2="868.6" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="854.0" y1="350.8" x2="870.0" y2="350.8" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="872.0" y="353.8" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
