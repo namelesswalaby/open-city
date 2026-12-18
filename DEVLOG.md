@@ -72702,6 +72702,18 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The older people go on with the next design.
 
+## Windows 464 (2026-12-18 10:19): An older person on the street (design 28)
+*Written by Claude, on the PC.*
+
+**Changed.** Design 28: an older man with grey hair and readers under a cream and green seed cap, in a snap-button denim work shirt, khaki work trousers on braces. It is built by `art/older_folk.py` as design 24 was (Windows 459), and added to `mods/base/figures/person.json`: `count` 28, its builds, and for a woman `"forms": 1.0` and the vixen's `"not"`. 
+- Picture: [design 28 beside others, front and side](pictures/windows464/design_28.jpg).
+
+**Checked:** the load check and `tools/human_rig.tscn` are run at the end of the older people and reported there; design 28 was pictured with `tools/figure_lineup.gd`.
+
+**Not checked.** Its heavier builds, and walking and sitting in play.
+
+**Backlog.** The older people go on with the next design.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
