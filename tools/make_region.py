@@ -190,7 +190,10 @@ BRANCHES_RAMP_PLAN = [(6750.7, -5434.9), (6765.0, -5400.0), (6774.0, -5340.0), (
 BRANCHES_RAMP_FOOT = 17.5
 BRANCHES_LAKE_RAMP = {
     "name": "branches_lake_ramp", "kind": "works", "ways": ["branches_lake_ramp"], "face": 4.0, "bare": False,
-    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT, "line": [[6786.0, -5266.0], [6800.0, -5266.0], [6800.0, -5212.0], [6786.0, -5212.0]]}],
+    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT, "line": [[6786.0, -5266.0], [6800.0, -5266.0], [6800.0, -5212.0], [6786.0, -5212.0]]},
+               # Under the public deck (art/branches_parking.py: u 2 to 92, v 62 to 118 in East 1's frame), no
+               # land above its underside, so no grass comes up through it at its north-east corner.
+               {"how": "cut", "y": BRANCHES_RAMP_FOOT - 0.6, "line": [[6691.78, -5249.76], [6780.48, -5265.02], [6789.98, -5209.83], [6701.28, -5194.57]]}],
     "ramps": [],
 }
 

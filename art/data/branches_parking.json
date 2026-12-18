@@ -1,0 +1,63 @@
+{
+  "model": "branches_parking",
+  "file": "mods/base/models/branches_parking.glb",
+  "bytes": 376980,
+  "blender": "5.3.1",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 6852,
+  "size_m": [
+    94.1,
+    56.2,
+    26.9
+  ],
+  "roles": [
+    "column",
+    "core",
+    "deck",
+    "door",
+    "guard",
+    "paint",
+    "paint_blue",
+    "rail"
+  ],
+  "notes": "The Branches' parking decks under East 1's deck, item 602: P1 public at 17.5 m and P2 residents at 21.0 m, u 2 to 96, v 62 to 118 in East 1's frame (a child of East1 in branches_e1.tscn), the residents' slab off the lake-side ramp, columns, P2's parapets, stall lines, and the stair and lift core (a shell).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "branches_parking",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6096,
+      "roles": [
+        "deck",
+        "guard",
+        "rail",
+        "column",
+        "paint",
+        "paint_blue",
+        "core",
+        "door"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 756,
+      "roles": [
+        "deck"
+      ]
+    }
+  ]
+}

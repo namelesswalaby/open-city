@@ -73119,6 +73119,44 @@ Item 605, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 - Not watched in play.
 
 **Try it.** Downtown at 1 p.m., kill someone on a busy sidewalk and walk off a little way. The body stays a minute and a half. People who come by later stop, call it in, film or stand round it.
+## Windows 481 (2026-12-18 14:28): The Branches' parking decks, public on P1 and residents on P2
+
+*Written by Claude, on the PC.*
+
+Item 602, piece two, after the lake-side ramp (Windows 479). walaby: "build draft 2".
+
+**Changed.**
+- `art/branches_parking.py`, new (`mods/base/models/branches_parking.glb`, 6,852 triangles, its collider included). It is built in East 1's own frame and set into `mods/base/blocks/branches_e1.tscn` as a child of `East1`, so it lines up with the deck above.
+  - **Where:** u 2 to 92, v 62 to 118 in that frame (90 × 56 m). The survey found nothing standing there from the ground to the deck's underside at 33.9 m, with the walls and piers outside the band.
+  - **P1, public,** at 17.5 m, entered level from the ramp's apron along its open east edge.
+  - **P2, residents,** at 21.0 m. That leaves 3.0 m clear under it, more than the 2.49 m a van-accessible space needs.
+  - **Stalls:** three aisles of 7 m, six rows of stalls 2.75 × 5.5 m, about 160 stalls a deck. Six on each deck are painted accessible, nearest the stair and lift, as the ADA's table asks for 151 to 200 spaces.
+  - **Structure:** columns with yellow guards at bumper height, P2's parapets (an upstand, a rail at 1.07 m and a stop rail), and P1's west edge railed (it stands 8 m over the hollow's floor).
+  - **The core:** a stair and lift core at the west end, from the floor to the deck. It is a shell: its doors are drawn on both levels, but going up inside it is not built.
+- **Changed from draft 2: residents reach P2 by a ramp inside, not by a turn-off straight from the road.**
+  - Draft 2's turn-off at 21 m was built and driven. The test car stopped against the cutting's west retaining wall. That wall runs low past the place where a ray 1.5 m up had reported no wall, and the map cannot leave a gap in a cutting's wall.
+  - So residents drive in on P1 and climb a ramp along the north side: 3.5 m over 30 m, about 12 %, through an opening in P2, with a kerb on the aisle side and a rail round the opening on P2. This is draft 1's arrangement.
+- `tools/make_region.py`: the ramp's earthwork also cuts the land to 16.9 m under P1's footprint, so no grass comes up through it at its north-east corner, where the land was up to 20 m.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- Cars dropped on P1, the apron and P2 come to rest at 17.45, 17.45 and 20.95 m, not flooded or wrecked.
+- Driven, steered by script:
+  - one sedan from the top of the ramp down to the apron and into the middle of P1, ending at 17.45 m with health 300;
+  - another along P1's north aisle, up the inside ramp and on to P2, ending at 20.95 m with health 300.
+- An earlier run of that second drive, cutting across the stall rows, clipped a column at u 86.5 (health 290). The columns stand where back-to-back stall rows meet, 5.5 m inside the open edge.
+- Two earlier runs were void: the test car was set on the seabed, because its spawn ray started below the ramp's top. They are not counted.
+- Pictures: [the mouth](pictures/item602/602_decks_mouth.png), [the inside ramp](pictures/item602/602_decks_ramp.png), [P1](pictures/item602/602_decks_p1.png), [P2](pictures/item602/602_decks_p2.png). The blue at the foot of the mouth picture is the camera's fault: it stood inside the hillside.
+
+**Not verified, and not done.**
+- **Not built yet:**
+  - the residents' gate (Antigravity's `kit_garage_gate`, item 11 of its pack);
+  - the stair and lift going up;
+  - the walk to the water (the ramp's sidewalk, a crossing on the service road, the shore) and the walk west under the deck to the river walk, with steps down from P1;
+  - lights, signs and the van stall's wider aisle.
+- **Draft 2's numbers moved:** 90 × 56 m, not 96 × 62.
+- **Not watched:** traffic or people in the garage. Self-drive cannot route into it: the decks are not ways.
+- Not driven by hand, not seen in rain or at night, not tried as a guest. The section check is unchanged from Windows 479 (the model is no map change; the cut is inside the same earthwork).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
