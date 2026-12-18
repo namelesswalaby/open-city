@@ -32,15 +32,15 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 Oxgate is a county seat of about 50,000 on a river, laid out on an **1816 grid** with an alley down every block. It has a **courthouse green** with shops facing it on all four sides, **Market Road** running across the grid on its old diagonal, and **Water Street** along the river bank. Its industries: a **cereal works** on the west side (the company is **Beepis**, the town's big employer), a **glass works** that bottles for it, with a **viaduct** carrying trucks out to the highway, and **river flats** of small houses below it. It also has a **Victorian quarter** of big houses round their own park, half of them flats now, with an **arena** near it; a **university** campus (Old Main at the head of College Avenue); a **hospital** quarter; and a **highway strip** of shopping centers and a car dealer, with **Gully's Burgers & Fries** at Elm Street Center. Almost everything is one to four stories. The tallest building is **Oxgate First National Bank Tower**, ten stories, made but not yet placed.
 
 The other three towns (facts only):
-- **Stanehollow**: a stone-quarrying village east of the capital, with stone row houses, a chapel with its graveyard and manse, a farm, a pub, and a deep worked-out quarry with a cliff jump into its water.
-- **Damhead**: a town by a dam on the river, with a reservoir and a riverwalk, and a very tall new residential tower, the Branches, on the old dam.
-- **Tolvermill**: a mill village far out in the country, with a water mill, its dam and falls, a covered bridge and a store.
+- **Stanehollow**: a stone-quarrying village south-east of the capital, with stone row houses, a chapel with its graveyard and manse, a farm, a pub, and a deep worked-out quarry with a cliff jump into its water.
+- **Damhead**: a town north-east of the capital, by a dam on the river, with a reservoir and a riverwalk, and a very tall new residential tower, the Branches, on the old dam.
+- **Tolvermill**: a mill village far out in the country to the north-west, on the old highway, with a water mill, its dam and falls, a covered bridge and a store.
 
 ## Job 1. Oxgate's long-settled families
 
 1. **Forty family names**, each with a **share** (how common, all forty adding to 100), and one line each: roughly when the family came and why (the river, the railroad, the cereal works, the glass works, the university), and what most of them do now. Ordinary, believable names for such a town, and none belonging to a famous real person.
 2. **A short paragraph on who came when**, so the shares make sense: the first settlers, the railroad years, the factory years, and anyone who came later and stayed for generations. Factory towns of this kind drew families from many places, so say plainly who, as history, without stereotype.
-3. **How they look, as shares**, for the game's five skin tones (two light, one medium, two dark) and its hair colors (black, dark brown, brown, light brown, blond, red, gray), across the long-settled families. **This is a proposal for walaby**, with one sentence on why.
+3. **How they look, as shares**, for the game's five skin tones (two light, one medium, two dark) and its six hair colors (black, dark brown, brown, blond, red, gray), across the long-settled families. **This is a proposal for walaby**, with one sentence on why.
 
 ## Job 2. First names by generation
 
