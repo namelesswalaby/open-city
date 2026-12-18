@@ -715,6 +715,100 @@ def office_cardigan(s, b, o):
     sleeves(s, b, cloth, rib)
 
 
+def fleece_vest_scrubs(s, b, o, pat_c="dcd2e6", pat2_c="4c3658"):
+    """Open charcoal fleece vest with stand collar over a patterned short-sleeve scrubs top."""
+    _, vest_c, trim, scrub_c, pants, _, metal = o
+    hip, span = b["hips"], b["span"]
+    skin = skin_of(s)
+    # Plain scrub trousers seat on hips.
+    s.part("hips").rings(
+        [(-.055, .162 * hip, .116, 0), (.040, .178 * hip, .126, -.004),
+         (.125, .168 * hip, .120, 0)],
+        pants, 12,
+    )
+    # Waist: wide patterned scrub hem peeking below vest (covers all 9 seat sizes cleanly) + fleece vest body.
+    s.part("waist").rings(
+        [(-.076, .220 * hip, .168, -.014), (-.058, .216 * hip, .164, -.012),
+         (-.038, .208 * hip, .156, -.008), (-.022, .202 * hip, .150, -.005),
+         (.060, max(.174 * span, .190 * hip), .136, -.002), (.210, .184 * span, .137, 0)],
+        [scrub_c, pat_c, trim, vest_c, vest_c], 12,
+    )
+    # Open front strip of patterned scrubs continuing down waist between the vest halves.
+    wy = [(-.022, .149), (.060, .141), (.210, .143)]
+    for k in (-1, 1):
+        for (y0, z0), (y1, z1) in zip(wy, wy[1:]):
+            panel(s, k, scrub_c, (0, y0, z0), (0, y1, z1),
+                  (.048, y1, z1 - .004), (.048, y0, z0 - .004))
+            panel(s, k, trim, (.048, y0, z0 - .003), (.048, y1, z1 - .003),
+                  (.064, y1, z1 - .007), (.064, y0, z0 - .007))
+    if not s.far:
+        # Pattern motif bands on exposed waist scrub front + side vest pocket welts.
+        for (y0, y1, c) in ((.005, .026, pat_c), (.085, .106, pat2_c), (.145, .166, pat_c)):
+            z = .144 if y0 < .06 else .143
+            s.cut(c, (-.040, y0, z), (.040, y0, z), (.040, y1, z), (-.040, y1, z))
+        for k in (-1, 1):
+            panel(s, k, trim, (.092, -.005, .138), (.092, .065, .133),
+                  (.110, .065, .128), (.110, -.005, .132))
+    # Chest: fleece vest shell, segmented open patterned scrub front & stand-up fleece collar.
+    s.part("chest").rings(
+        [(-.035, .180 * span, .134, .003), (.060, .192 * span, .144, .006),
+         (.130, .200 * span, .150, .008), (.205, .207 * span, .140, 0),
+         (.276, .216 * span, .126, 0), (.296, .177 * span, .104, 0),
+         (.310, .080, .074, 0)],
+        [vest_c, vest_c, vest_c, vest_c, vest_c, scrub_c], 14,
+    )
+    # Open stand-up fleece collar wrapping the back and sides of the neck (leaves front V clear).
+    s.part("chest")
+    half_shell(s, [(.294, .094, .086, .002), (.336, .084, .078, .002)],
+               trim, n_arc=8, a0=0.26 * pi, a1=1.74 * pi)
+    # Segmented center scrub panel & zip edges across chest rings so all 9 bust sizes deform cleanly.
+    cy = [(-.035, .048), (.060, .048), (.130, .048), (.205, .048), (.276, .054)]
+    for k in (-1, 1):
+        for (y0, w0), (y1, w1) in zip(cy, cy[1:]):
+            z0, z1 = front_z(y0, .007), front_z(y1, .007)
+            panel(s, k, scrub_c, (0, y0, z0), (0, y1, z1),
+                  (w1, y1, z1 - .004), (w0, y0, z0 - .004))
+            panel(s, k, trim, (w0, y0, z0 - .003), (w1, y1, z1 - .003),
+                  (w1 + .016, y1, z1 - .007), (w0 + .016, y0, z0 - .007))
+        # Scrub V-neck skin opening at upper chest/collar.
+        panel(s, k, skin, (0, .220, front_z(.220, .009)), (0, .276, front_z(.276, .009)),
+              (.038, .276, front_z(.276, .008) - .003))
+        panel(s, k, skin, (0, .276, front_z(.276, .009)), (0, .310, .088),
+              (.052, .308, .094), (.038, .276, front_z(.276, .008) - .003))
+    if not s.far:
+        # Geometric scrub print tiles on exposed chest front (inside each ring band for smooth bust morph).
+        for (y0, y1, c) in ((.005, .032, pat_c), (.082, .108, pat2_c), (.152, .178, pat_c)):
+            z0, z1 = front_z(y0, .009), front_z(y1, .009)
+            for cx in (-.024, .024):
+                s.cut(c, (cx - .014, y0, z0 - .002), (cx + .014, y0, z0 - .002),
+                      (cx + .014, y1, z1 - .002), (cx - .014, y1, z1 - .002))
+        # Metallic vest zipper teeth edges.
+        for k in (-1, 1):
+            for (y0, y1) in ((-.035, .060), (.060, .130), (.130, .205), (.205, .276)):
+                z0, z1 = front_z(y0, .009), front_z(y1, .009)
+                panel(s, k, metal, (.047, y0, z0 - .003), (.047, y1, z1 - .003),
+                      (.052, y1, z1 - .004), (.052, y0, z0 - .004))
+    # Short patterned scrub sleeves (woven contrast pattern bands on upper arm so pattern reads from all sides).
+    for side, k in (("_l", 1), ("_r", -1)):
+        s.part("collar" + side).rings(
+            [(-.067, .114, .080, 0), (.028, .106, .076, 0), (.040, .072, .056, 0)],
+            vest_c, 9, k * .068 * span,
+        )
+        s.part("upper" + side).rings(
+            [(-.354, .054, .060, 0), (-.205, .064, .072, 0),
+             (-.204, .076, .084, 0), (-.182, .077, .085, 0),
+             (-.146, .080, .088, 0), (-.118, .082, .089, 0),
+             (-.078, .083, .090, 0), (-.050, .084, .090, 0),
+             (.037, .064, .072, 0)],
+            [skin, scrub_c, pat_c, scrub_c, pat2_c, scrub_c, pat_c, scrub_c],
+        )
+        s.part("fore" + side).rings(
+            [(-.264, .038, .043, 0), (-.160, .047, .052, 0),
+             (-.055, .060, .062, 0), (.040, .056, .058, 0)],
+            skin,
+        )
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -822,6 +916,15 @@ LOOKS = {
         lanyard=dict(strap="24364d", edge="24364d"),
         belt=dict(leather="452e20", buckle="c5a55e"),
     ),
+    # 42, woman: nursing assistant or home aide: patterned scrubs top, plain trousers, a fleece vest.
+    42: dict(
+        outfit=(11, "3c424b", "282d34", "6b5378", "2a3444", "cfd4da", "b8c0c7"),
+        hair="5b3a28",
+        body=dict(hips=1.08, span=.92, leg=.98, lean=1, clearance=.03),
+        build=("fleece_vest_scrubs",),
+        trousers=dict(width=1.05, ankle=.085, shoe_style="sneaker", trim="eceae2"),
+        pattern=dict(pat_c="dcd2e6", pat2_c="4c3658"),
+    ),
 }
 
 
@@ -850,6 +953,8 @@ def make(number, look):
             coverall(s, body, o)
         elif "office_cardigan" in bld:
             office_cardigan(s, body, o)
+        elif "fleece_vest_scrubs" in bld:
+            fleece_vest_scrubs(s, body, o, **look.get("pattern", {}))
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
