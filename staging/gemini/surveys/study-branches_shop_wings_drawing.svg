@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-branches_shop_wings (branches_s_shops / _w_shops retail wings)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 68,-48 · base:branches_e4 · Services · art/branches_banks.py (blob e13fa849) · 2 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: FLOOR PLAN OF 169 x 60 m RETAIL ARCADE -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. PLAN — 8.0 m CENTRAL ARCADE, 4 SHOP SHELLS &amp; 6.34 m SKEWED PORTALS</text>
+  <rect x="40" y="120" width="560" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 3.0 px/m -> 169.2 x 60 m = 507.6 x 180 px centered at (320, 325) => x=66..574, y=235..415 -->
+  <rect x="66" y="235" width="508" height="180" fill="#e9e6de" stroke="#3c464f" stroke-width="1.6"/>
+  <!-- 4 bearing wall lines at x=±84 (±252 -> 68, 572) & ±65 (±195 -> 125, 515) -->
+  <line x1="125" y1="235" x2="125" y2="415" stroke="#5a554c" stroke-width="4"/>
+  <line x1="515" y1="235" x2="515" y2="415" stroke="#5a554c" stroke-width="4"/>
+  <!-- 6.34 m skewed crossing gap cut cleanly through river-side bearing wall -->
+  <rect x="122" y="315" width="6" height="20" fill="#2471a3"/>
+  <text x="96" y="226" font-size="9" font-weight="700" text-anchor="middle" fill="#1b4f72">6.34 m portal</text>
+
+  <!-- 4 shop boxes: x=-53..-4 (161..308) & +4..+53 (332..479), z=-25..-4 (250..313 -> GROCER) & +4..+25 (337..400 -> CAFE) -->
+  <rect x="161" y="250" width="147" height="63" fill="#d3e3dc" stroke="#1f5a4a" stroke-width="1.5"/>
+  <text x="234" y="285" font-size="10" font-weight="700" text-anchor="middle" fill="#1f5a4a">GROCER (49 x 21 m)</text>
+  <rect x="332" y="250" width="147" height="63" fill="#d3e3dc" stroke="#1f5a4a" stroke-width="1.5"/>
+  <text x="405" y="285" font-size="10" font-weight="700" text-anchor="middle" fill="#1f5a4a">GROCER (49 x 21 m)</text>
+
+  <rect x="161" y="337" width="147" height="63" fill="#e8ddd2" stroke="#6b4e38" stroke-width="1.5"/>
+  <text x="234" y="372" font-size="10" font-weight="700" text-anchor="middle" fill="#6b4e38">CAFE (49 x 21 m)</text>
+  <rect x="332" y="337" width="147" height="63" fill="#e8ddd2" stroke="#6b4e38" stroke-width="1.5"/>
+  <text x="405" y="372" font-size="10" font-weight="700" text-anchor="middle" fill="#6b4e38">CAFE (49 x 21 m)</text>
+
+  <!-- Open 4.0 m doors centered at x=±28.5 (px=234, 405) -->
+  <g stroke="#b58a24" stroke-width="3">
+    <line x1="228" y1="313" x2="240" y2="313"/><line x1="399" y1="313" x2="411" y2="313"/>
+    <line x1="228" y1="337" x2="240" y2="337"/><line x1="399" y1="337" x2="411" y2="337"/>
+  </g>
+
+  <!-- Central 8.0 m E-W & N-S through-walks -->
+  <line x1="72" y1="325" x2="568" y2="325" stroke="#2471a3" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="320" y="329" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1b4f72">8.0 m Clear Arcade</text>
+  <line x1="320" y1="238" x2="320" y2="412" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <text x="320" y="452" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c2329">169.2 m total width · 8.0 m E–W &amp; N–S malls · 5.0 m outer galleries</text>
+
+  <!-- RIGHT: SECTION THROUGH 8.0 m ARCADE & SHOPFRONTS -->
+  <text x="620" y="108" font-size="13" font-weight="700" fill="#1c2329">B. SECTION (N-S) — 8.0 x 3.8 m ARCADE &amp; SHOPFRONTS</text>
+  <rect x="620" y="120" width="440" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 38 px/m -> 8.0m width = 304px (x=688..992), floor y=0 at py=420, ceiling H=3.80m at py=275.6, upper level +5.08m at py=227 -->
+  <rect x="645" y="420" width="390" height="26" fill="#d9d4c7" stroke="#5a554c" stroke-width="1.3"/>
+  <rect x="645" y="227" width="390" height="49" fill="#cfd6dc" stroke="#5a554c" stroke-width="1.3"/>
+  <text x="840" y="255" font-size="10" font-weight="700" text-anchor="middle" fill="#2f353b">Next gallery deck (+5.08 m above · H = 3.80 m clear)</text>
+
+  <!-- Left GROCER front (x=645..688) & Right CAFE front (x=992..1035) -->
+  <rect x="645" y="394" width="43" height="26" fill="#1f5a4a"/>
+  <rect x="645" y="312" width="43" height="82" fill="#7aa6b8" fill-opacity="0.7" stroke="#1f5a4a" stroke-width="1.2"/>
+  <rect x="645" y="276" width="43" height="36" fill="#e9e6de" stroke="#5a554c" stroke-width="1"/>
+  <text x="666" y="356" font-size="8.5" font-weight="700" text-anchor="middle" fill="#1c2329">GROCER</text>
+
+  <rect x="992" y="394" width="43" height="26" fill="#6b4e38"/>
+  <rect x="992" y="312" width="43" height="82" fill="#7aa6b8" fill-opacity="0.7" stroke="#6b4e38" stroke-width="1.2"/>
+  <rect x="992" y="276" width="43" height="36" fill="#e9e6de" stroke="#5a554c" stroke-width="1"/>
+  <text x="1013" y="356" font-size="8.5" font-weight="700" text-anchor="middle" fill="#1c2329">CAFE</text>
+
+  <!-- Human scale 1.75 m (66.5 px) in center of 8.0 m arcade -->
+  <g transform="translate(840,420)">
+    <line x1="0" y1="0" x2="0" y2="-52" stroke="#1c2329" stroke-width="2.8"/>
+    <circle cx="0" cy="-60" r="6.5" fill="#1c2329"/>
+  </g>
+  <text x="840" y="348" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m walker</text>
+  <line x1="688" y1="464" x2="992" y2="464" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="840" y="480" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">8.00 m clear mall width (4.00 x 2.85 m open doors)</text>
+  <text x="840" y="505" font-size="9.5" text-anchor="middle" fill="#4f5a65">Bearing walls descend -15.24 m to track level below</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 8.0 m indoor retail mall links 4 CAFE/GROCER shells (4.0 m doors) and 6.34 m skewed bridge portals across 2 wings. Verdict: KEEP.</text>
+</svg>
