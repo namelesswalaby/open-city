@@ -1,0 +1,57 @@
+{
+  "model": "kit_level_sign",
+  "file": "mods/base/models/kit_level_sign.glb",
+  "bytes": 10032,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 108,
+  "size_m": [
+    1.5,
+    0.08,
+    1.11
+  ],
+  "roles": [
+    "frame",
+    "level_colour",
+    "rod",
+    "sign_panel"
+  ],
+  "notes": "Garage Fittings Kit (13/18): Parking-deck level marker (`kit_level_sign`, two parts `Plate` and `Hanging`, <= 120 tris). `Plate` is a 0.60 m square column-mounted sign with a blank `sign_panel` upper field (0.54 x 0.40 m) and recolourable `level_colour` lower strip (0.54 x 0.12 m); `Hanging` is the double-sided ceiling-hung variant on two steel rods.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "Plate",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "frame",
+        "sign_panel",
+        "level_colour"
+      ]
+    },
+    {
+      "name": "Hanging",
+      "hangs_from": null,
+      "joint_m": [
+        0.9,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "frame",
+        "sign_panel",
+        "level_colour",
+        "rod"
+      ]
+    }
+  ]
+}
