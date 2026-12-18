@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-branches_arrival (Branches garden-floor lift landings)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 64,-52 · base:branches_north · Landings (4 corners) · art/branches_arrival.py (blob 59410175) · 2 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: SECTION THROUGH BENCH & LIFT JAMB PLAQUE -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. SECTION — OAK BENCH, LIFT DIAL &amp; EYE-LEVEL WAYFINDING</text>
+  <rect x="40" y="120" width="540" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 120 px/m, floor y=0 at py=475 -> 1.88m plaque top at py=249.4 -->
+  <line x1="65" y1="475" x2="555" y2="475" stroke="#2f353b" stroke-width="2"/>
+  <text x="72" y="492" font-size="9.5" fill="#4f5a65">Garden walk stone deck y = 0.00 m</text>
+
+  <!-- Lift jamb plaque on left (x=115..165 -> 0.50m wide x 1.01m tall, y=0.87..1.88 -> py=249.4..370.6) -->
+  <rect x="115" y="249.4" width="60" height="121.2" fill="#b58a24" stroke="#5a4510" stroke-width="1.3"/>
+  <rect x="119" y="253" width="52" height="114" fill="#1f5a4a"/>
+  <!-- Paired bronze leaves -->
+  <polygon points="145,308 128,286 128,266 144,284" fill="#d9b978"/>
+  <polygon points="147,300 163,276 163,258 148,278" fill="#d9b978"/>
+  <!-- Glowing round lift dial centered at y=1.10 (py=343) -->
+  <circle cx="145" cy="343" r="16" fill="#d9b978" stroke="#5a4510" stroke-width="1"/>
+  <circle cx="145" cy="343" r="11" fill="#ffffff" stroke="#3c464f" stroke-width="1.5"/>
+  <text x="145" y="238" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">Lift jamb relief &amp; dial</text>
+  <text x="145" y="388" font-size="9" text-anchor="middle" fill="#4f5a65">(y = 0.87–1.88 m)</text>
+
+  <!-- Oak & walnut bench on right (x=370..520) -->
+  <!-- Walnut backrest y=0.04..1.19 (py=332..470) -->
+  <rect x="496" y="332" width="14" height="138" fill="#6b4e38" stroke="#3c2a1e" stroke-width="1.2"/>
+  <rect x="493" y="332" width="20" height="5" fill="#b58a24"/>
+  <!-- Oak backrest slats -->
+  <rect x="492" y="337" width="5" height="82" fill="#d2a882"/>
+  <!-- Bench seat y=0.39..0.46 (py=420..428), depth 0.50m (60px -> x=434..494) -->
+  <rect x="434" y="420" width="62" height="8" fill="#d2a882" stroke="#6b4e38" stroke-width="1.2"/>
+  <!-- Recessed walnut leg y=0..0.39 + brass foot collar -->
+  <rect x="442" y="428" width="46" height="47" fill="#6b4e38"/>
+  <rect x="440" y="467" width="50" height="4" fill="#b58a24"/>
+  <text x="468" y="320" font-size="9.5" font-weight="700" text-anchor="middle" fill="#6b4e38">Oak &amp; walnut bench</text>
+  <text x="468" y="492" font-size="9" text-anchor="middle" fill="#4f5a65">Seat 0.46 m / back 1.19 m</text>
+
+  <!-- Standing walker 1.75 m (210 px -> top py=265; eye 1.65 m at py=277) in vestibule at x=290 -->
+  <g transform="translate(290,475)">
+    <line x1="0" y1="0" x2="0" y2="-165" stroke="#1c2329" stroke-width="3.5"/>
+    <circle cx="0" cy="-188" r="17" fill="#1c2329"/>
+    <line x1="-22" y1="-122" x2="22" y2="-122" stroke="#1c2329" stroke-width="3"/>
+    <line x1="0" y1="-70" x2="-15" y2="0" stroke="#1c2329" stroke-width="3"/>
+    <line x1="0" y1="-70" x2="15" y2="0" stroke="#1c2329" stroke-width="3"/>
+  </g>
+  <text x="290" y="258" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m / 1.65 m eye</text>
+  <line x1="175" y1="277" x2="495" y2="277" stroke="#2471a3" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <text x="395" y="270" font-size="9" font-weight="700" text-anchor="middle" fill="#2471a3">Clear sightline over 1.19 m back</text>
+
+  <!-- RIGHT: ONE CORNER VESTIBULE PLAN (x=+58..+62.5, z=+3.0..+6.2) -->
+  <text x="600" y="108" font-size="13" font-weight="700" fill="#1c2329">B. PLAN — TIMED LIFT VESTIBULE (1 OF 4 LANDINGS)</text>
+  <rect x="600" y="120" width="460" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 65 px/m -> local dx 0..4.5 (292px at 650..942), dz -1.8..+1.8 (234px at 165..399; brass line dz=-1.55 at y=181) -->
+  <!-- Lift shaft jamb zone -->
+  <rect x="650" y="165" width="98" height="115" fill="#dfe4e8" stroke="#3c464f" stroke-width="1.5"/>
+  <text x="699" y="225" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2f353b">Timed Lift</text>
+  <text x="699" y="240" font-size="9.5" text-anchor="middle" fill="#4f5a65">Shaft (x=±58)</text>
+
+  <!-- Twin leaf plaques on approach & front jamb -->
+  <rect x="698" y="161" width="33" height="6" fill="#b58a24"/>
+  <rect x="748" y="182" width="6" height="33" fill="#b58a24"/>
+  <text x="762" y="198" font-size="9.5" font-weight="700" fill="#1f5a4a">Bronze leaf plaques &amp; dial</text>
+
+  <!-- Bench footprint dx=1.75..4.21 (764..924), dz=0.85..1.47 (337..378) -->
+  <rect x="764" y="337" width="160" height="41" fill="#d2a882" stroke="#6b4e38" stroke-width="1.6"/>
+  <text x="844" y="362" font-size="10" font-weight="700" text-anchor="middle" fill="#3c2a1e">Oak Waiting Bench (2.46 m)</text>
+
+  <!-- 2.35 m setback behind brass walk line -->
+  <line x1="640" y1="184" x2="995" y2="184" stroke="#b58a24" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="955" y="176" font-size="9" font-weight="700" text-anchor="end" fill="#7a5810">Walkway brass line</text>
+  <line x1="844" y1="186" x2="844" y2="335" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="854" y="266" font-size="10.5" font-weight="700" fill="#1f5a4a">2.35 m clear vestibule</text>
+
+  <!-- Verification card -->
+  <rect x="625" y="408" width="410" height="106" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="640" y="429" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED GARDEN LANDING CRAFT (4 CORNERS x 2)</text>
+  <text x="640" y="448" font-size="10" fill="#1c2329">• Slatted oak seats (0.46 m) on brass-collared recessed walnut legs</text>
+  <text x="640" y="465" font-size="10" fill="#1c2329">• Twin 3D bronze leaf reliefs &amp; glowing lift dial at eye/hand height</text>
+  <text x="640" y="482" font-size="10" fill="#1c2329">• 2.35 m clear setback keeps main crossing through-walk wide open</text>
+  <text x="640" y="499" font-size="10" fill="#1c2329">• Solid-colonly fitted to all four benches &amp; jamb panels</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Grounded oak/walnut benches &amp; bronze lift reliefs furnish all 4 garden landings per crossing cleanly. Verdict: KEEP.</text>
+</svg>
