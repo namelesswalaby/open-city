@@ -360,6 +360,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--lagrec` (`lagrec`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--lagrecaboard` (`lagrec_aboard`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--livery` (`livery`; `tools/livery.gd`): A company's livery on a van, the same on a guest (see tools/livery.gd; item 278).
+- `--busclear` (`busclear`, `tools/busclear.gd`) runs `-- --solo --map=base:region --busclear` at Avenue Square: at seven the clear-out takes a bus with its riders and sends no new bus into itself; no orphaned rider, no churn, no growth, and nobody left 40 s after the heat (Windows 438).
 - `--lockdown` (`lockdown`, `tools/lockdown.gd`) checks the clear-out, the carrier and teleporting androids at seven with a guest beside the host (485, 596).
 - Run `godot --path . -- --solo --map=base:region --at=-6724,7950 --seed=587 --lockdown --dropcheck --no-capture` for four waves, a blocked site, stalled survivor, heavy drop, replacement, sedan getaway and cleanup. Expect `DROPCHECK: PASS`. The check advances the squad clock before the bay opens. Add `--full-siege` to wait the actual two minutes, and `--frames587` with rendering for the carrier, teleport, launch and mech pictures under `user://orbit596_*.png`.
 - `--looklessons` (`looklessons`, `looklessons_air`; `tools/look_lessons.gd`): Item 296, the look against the remasters' mistakes: the sun smooth, each weather its own grade, skin matte and steady.
@@ -493,6 +494,7 @@ The other files in `tools/`:
 - `tools/court.gd`: Development tool: the charge sheet and the trial by machine on a bust (item 480; mods/base/police/court.json): `-- --host --court`, a guest `--join=127.0.0.1 --court`.
 - `tools/hudbars.gd`: Test: the player's and the vehicle's bars hide themselves (item 457; core/combat.gd's _health_hud, core/drive_hud.gd): `-- --host --hudbars`, no window needed.
 - `tools/kept.gd`: Check: kept thoughts (docs/people.md section 13 part C, item 456): `-- --host --kept`, the host alone.
+- `tools/busclear.gd`: Check: rung seven's clear-out and the bus service (0.718's downtown slowdown; Windows 438): `-- --solo --map=base:region --busclear`.
 - `tools/lockdown.gd`: Check: rung seven's force, the clear-out and then the android squad (item 485; mods/base/police/response.json's "clear_out" and "squad"): `-- --host --lockdown`, a guest `--join=127.0.0.1 --lockdown`.
 - `tools/make_beam_sound.py`: Writes the stand-in for the Stewardship's tractor beam hum: mods/base/sounds/beam_hum.wav.
 - `tools/make_lockdown_cue.py`: Writes lockdown_cue.wav, in mods/base/sounds, the Stewardship's lock-on cue (item 479).

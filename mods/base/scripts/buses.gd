@@ -366,7 +366,7 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 		var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
 		if leg < 0:
 			var d: float = ambient._nearest(at, anchors)
-			if d < ambient._r("near") or d > ambient._r("bus_far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0):
+			if d < ambient._r("near") or d > ambient._r("bus_far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0) or ambient._cleared(at):
 				continue
 			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF):      # (item 291: only where nobody sees it)
 				continue
@@ -699,8 +699,8 @@ func _put_waiting(main: Node, ambient: Node, r: Dictionary, s: Dictionary) -> vo
 		# the flat point. Item 256: from s.at itself they were put twice as high, 9 m up on a hill, fell,
 		# were knocked down by the fall, and one thrown against the bus standing there.)
 		var at: Vector3 = city.ground(Vector3(s["at"].x, 0, s["at"].z) + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)) + Vector3.UP * (9.0 if _break_air else 0.0)) + Vector3.UP * 0.95
-		if ambient._in_view(main, at) < ambient.WALKER_SEEN_NEAR:
-			continue                       # (nobody pops up in plain view)
+		if ambient._in_view(main, at) < ambient.WALKER_SEEN_NEAR or ambient._cleared(at):
+			continue                       # (nobody pops up in plain view, nor inside a clear-out)
 		var npc: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at, at + Vector3(0.6, 0, 0.4)], "transient": true,
 			"pick": 810_000_000 + randi() % 100_000_000})
 		if npc != null:

@@ -1640,6 +1640,10 @@ func _contain(main: Node, peer: int, p: Node3D, row: Dictionary, strength: float
 				if not is_instance_valid(v) or int(v.driver_id) != 0 or v.has_meta("police_unit"):
 					continue
 				if (v as Node3D).global_position.distance_to(here) <= within and not watched(main, v):
+					if c.get("bus") != null:
+						c["bus"]._take_away(amb, c)      # (its riders and those boarding go with it)
+						stats["cleared_buses"] = int(stats.get("cleared_buses", 0)) + 1
+						continue
 					amb.cars.erase(c)
 					v.queue_free()
 					stats["cleared_cars"] = int(stats.get("cleared_cars", 0)) + 1

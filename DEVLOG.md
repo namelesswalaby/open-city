@@ -72167,6 +72167,65 @@ leg and torso. Its replacement landed. The drop and ordinary robot checks passed
 **Left to judge.** The test protects its target player and compresses the
 extra hits into one frame. The one-in-a-thousand goal needs unaided playtests.
 
+## Windows 438 (2026-12-17 19:18): Level seven's clear-out takes a bus with its riders
+*Written by Claude, on the PC.*
+
+**Changed.** This fixes the downtown slowdown in the PC playtest of 0.718, the
+session at 16:03. Level seven's clear-out took unseen traffic off within 150 m
+by freeing each vehicle (`police.gd` `_contain`). A bus counts as traffic, so
+it was freed too, but its riders were not. They stayed alive, frozen and marked
+aboard "bus", in no list, so nothing ever took them off. The bus service sent a
+new bus straight back inside the clear-out, about every half second. Riders
+find their bus by name, so the orphans piled into the next bus. When that bus
+burned, its own explosion killed about 126 at once. That overflowed Jolt and
+caused the thousands of "body is null" errors.
+- The clear-out now takes a bus off through the bus service (`_take_away`), so
+  its riders and boarders go with it. It counts them as `cleared_buses`.
+- `buses.gd` no longer sends a bus, or puts waiting people at a stop, inside a
+  clear-out (`ambient._cleared`, the test the walker and car spawners already use).
+- Both halves are needed: with either one alone the new check still fails.
+- The police and bus scripts are the Mac's lane; this is a small fix in each.
+
+**The evidence.** All of it is from local runs; no logs or recordings were
+published.
+- In the tester's session, the number of NPC scripts went 84 → 214 → 395 → 669
+  from 16:15 to 16:21 and never came down. The longest frame was 1,286 ms.
+- On the roof the squad and the strays were both zero, so the competing police
+  explanation does not fit.
+- Controlled rendered runs at 2d2a3f71, two minutes at seven on the same route:
+  - unfixed: 410 people, frame p95/p99 252/289 ms, 7,634 Jolt errors;
+  - fixed: 3 people, 22/32 ms, no Jolt errors;
+  - no heat: 35/45 ms;
+  - buses off: 22/35 ms.
+- In the run that logged deaths, 245 of 246 were riders aboard "bus", killed by
+  the bus's own fire burst. Blasts alone, every 5 s, caused no mass death.
+
+**Checked**, at ee8caad3 with the fix:
+- Standalone load: 311 fixed, 77 roaming, 389 DUMP lines, exit 0, no errors.
+- The new check, `tools/busclear.gd` (`-- --solo --map=base:region --busclear`,
+  added to the sweep as `busclear`), at Avenue Square:
+  - without the fix, on the same main: FAIL (4): 199 orphans at once, 116 buses
+    sent in 60 s, people alive +237, 73 orphans left after the heat;
+  - with the fix: PASS: 0 orphans, 0 buses sent, people −12, the squad (5)
+    came, and none were left 40 s after the heat.
+- `lockdown`, host and guest: PASS (the clear-out, the squad, outrunning, death
+  ends it; the guest saw the cue, the carrier and the beam).
+- `dropcheck`: PASS (four waves, the heavy drop, replacement and cleanup).
+- `bus`, host and guest: PASS (three stops, 4 on and 4 off, 5 people put at the stops; the guest saw the doors open three times with up to 4 inside).
+- `check_contributing`: PASS.
+
+**Not checked.**
+- Why the bus catches fire. Contact damage from its own pile is a guess, not traced.
+- That the 910 ms script frame came from the orphans' every-step ride and their
+  frightened scan over every entity. This is inferred, not profiled.
+- Why the second session, at 16:26, did not leak. It was probably away from the route.
+- A rendered playtest with item 599's roof landing, which is still uncommitted in
+  another checkout.
+- `_cap_strays` never frees a watched stray. That is still a possible growth path
+  at seven, but no run showed it.
+
+**Backlog.** Unchanged. Item 599 (the roof and the helicopter at seven) carries on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, item 598. On the big mechs, walaby said "they need to be damn near indestructible.  defeating one should feel like a challenge only .1 percent of non cheating players could achieve."
