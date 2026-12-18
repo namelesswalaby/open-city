@@ -3,6 +3,10 @@ extends Node
 const Figure := preload("res://core/figure.gd")
 const Weather := preload("res://core/weather.gd")
 const OUT := "res://.test/554/"
+## How many street designs there are (human_rig.count), as the game reads it.
+var street_count: int:
+	get:
+		return int(Mods.data("figures").get("base:person", {}).get("human_rig", {}).get("count", 23))
 var main: Node
 var cam := Camera3D.new()
 var failed := false
@@ -169,7 +173,7 @@ func proportions(a: String, front: Vector3, side: Vector3) -> void:
 			return
 		var index := 0
 		for n in range(1000, 90000):
-			if 1 + Figure.number_for(n, "street body") % 23 != labels[i]:
+			if 1 + Figure.number_for(n, "street body") % street_count != labels[i]:
 				continue
 			var tall := Figure.number_for(n, "tall") % 1000
 			var wide := Figure.number_for(n, "wide") % 1000
@@ -250,7 +254,7 @@ func crowd(me: Node) -> void:
 	var people := []
 	var found := {}
 	for pick in range(1001, 2000):
-		var id := 1 + Figure.number_for(pick, "street body") % 23
+		var id := 1 + Figure.number_for(pick, "street body") % street_count
 		if found.has(id):
 			continue
 		found[id] = true
@@ -344,7 +348,7 @@ func falls(me: Node, at: Vector3) -> void:
 	var group := []
 	for id in [9, 6, 22]:
 		for pick in range(1001, 2000):
-			if 1 + Figure.number_for(pick, "street body") % 23 == id:
+			if 1 + Figure.number_for(pick, "street body") % street_count == id:
 				var p := spawn(at + Vector3(0, 0, (group.size() - 1) * 2.15), pick)
 				p.rotation.y = PI / 2
 				p.set_physics_process(false)

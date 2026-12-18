@@ -72620,6 +72620,34 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** Next, research into clothes, hairstyles and accessories (walaby, 2026-12-18: "then we need to research different clothes and hairstyles and other accoutremonts").
 
+## Windows 459 (2026-12-18 10:02): The first older woman on the street (design 24)
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18, choosing from the gaps in `docs/people_looks.md`: "Older people first". About one person in six in Terre Haute and Battle Creek is 65 or over (ACS 2020 to 2024), and the game had no older women at all.
+- **`art/older_folk.py`** (new, plain Python, `python art/older_folk.py` from `art/`) writes older street designs after 23. It works as `art/branches_tailor.py` does: it keeps an existing design's head, neck and hands, recolours the hair (colour role 5) to grey while keeping each row's shade, and cuts the clothes in joint space for the near and far meshes.
+  - New garments: a button cardigan over a blouse with long ribbed sleeves (`cardigan`), thin reading glasses (`readers`), and a walking cane in the right hand (`cane`, not used yet).
+  - It reuses `trousers` and `handbag`.
+- **Design 24**: a silver bun (design 12's head), readers, a blue cardigan over a cream blouse, grey slacks and a handbag. Her lean is 4°, slightly stooped. About two-thirds of the Boomer generation wear glasses (YouGov, 2025).
+- **`mods/base/figures/person.json`**:
+  - `count` is 24.
+  - Design 24 has builds that are never muscular, so never a jock, and `"forms": 1.0`.
+  - It is listed under the vixen's new `"not"`, so no older woman is drawn as a vixen. `core/human_rig.gd` reads that list.
+  - **Raising the count re-deals which design every pick draws**: each person on the street may now look different from before. Nothing is saved per person, so nothing breaks.
+- **`tools/human_rig.gd`** had the old number of designs, 23, written in three places. It now reads `human_rig.count` the way the game does. With 23 designs it chooses exactly as before, so the check is neither stricter nor looser.
+- Picture: [design 24 beside designs 22, 14 and 12, front and side](pictures/windows459/design_24.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: first `HUMAN_RIG: FAIL` (body selection, from the hard-coded 23); after the fix above, `HUMAN_RIG: PASS` (style 09 shoulder centres 0.274, hip factor 1.23).
+- Design 24 pictured.
+
+**Not checked.**
+- walaby's verdict on her look.
+- Her heavier builds.
+- Walking and sitting in play.
+
+**Backlog.** More older people follow, one at a time: an older woman in a fleece, an older woman with a cane, and older men in a zip cardigan with a flat cap and a cane, in a denim work shirt with braces and a cap, and in flannel and a vest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".

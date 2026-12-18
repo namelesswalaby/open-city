@@ -67,7 +67,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 			curves = Vector3(float(bust[f.number_for(f.pick, "bust") % bust.size()]), float(seat[f.number_for(f.pick, "seat") % seat.size()]), 1.0)
 		# A share of the women are a vixen: fuller still, and more cinched at the waist.
 		var vixen: Dictionary = steps.get("vixen", {})
-		if f.number_for(f.pick, "vixen") % 1000 < int(float(vixen.get("share", 0.0)) * 1000.0):
+		# Not for the designs listed under "not" (the older people).
+		if not ("%02d" % style) in vixen.get("not", []) and f.number_for(f.pick, "vixen") % 1000 < int(float(vixen.get("share", 0.0)) * 1000.0):
 			# And a share of those, stronger still (human_rig.curves.vixen.strong).
 			var strong: Dictionary = vixen.get("strong", {})
 			if f.number_for(f.pick, "strong vixen") % 1000 < int(float(strong.get("share", 0.0)) * 1000.0):
