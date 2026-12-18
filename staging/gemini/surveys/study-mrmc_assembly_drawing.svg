@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-mrmc_assembly (90 x 70 m walkable robot assembly hall)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell -70,1 · base:mrmc_e2 · Assembly1 · art/mrmc.py (blob f302daab) · 4 live instances · Verdict: SURVEY-DONE</text>
+
+  <!-- LEFT: INTERIOR FLOOR PLAN (90x70m) -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. INTERIOR PLAN — CONVEYORS, ROBOTS &amp; GREEN WALKWAYS (90 x 70 m)</text>
+  <rect x="40" y="120" width="520" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 5 px/m -> 90x70m = 450x350 px at x=75..525, y=155..505 (z=-70 at 155, z=0 at 505; x=0 at 300) -->
+  <rect x="75" y="155" width="450" height="350" fill="#d9dfe4" stroke="#2f353b" stroke-width="2.5"/>
+
+  <!-- Open doorways: front roller x=-20 (px 200) w=8m (40px); front staff x=+10 (px 350) w=1.4m (7px); end doors z=-35 (py 330) w=6m (30px) -->
+  <rect x="180" y="501" width="40" height="8" fill="#ffffff" stroke="none"/>
+  <text x="200" y="522" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">Open 8.0 x 6.5 m bay</text>
+  <rect x="346.5" y="501" width="7" height="8" fill="#ffffff" stroke="none"/>
+  <text x="350" y="522" font-size="9" text-anchor="middle" fill="#1f5a4a">1.4 m door</text>
+  <rect x="71" y="315" width="8" height="30" fill="#ffffff" stroke="none"/>
+  <rect x="521" y="315" width="8" height="30" fill="#ffffff" stroke="none"/>
+
+  <!-- 3 Green Walkways at z=-56 (py 225), z=-35 (py 330), z=-14 (py 435), width 2.4m (12px), length 86m (430px -> x=85..515) -->
+  <g fill="#2e8b57" stroke="#d9a61e" stroke-width="1.5">
+    <rect x="85" y="219" width="430" height="12"/>
+    <rect x="85" y="324" width="430" height="12"/>
+    <rect x="85" y="429" width="430" height="12"/>
+  </g>
+
+  <!-- 2 Conveyor lines at z=-46 (py 275) and z=-24 (py 385), length 70m (350px -> x=125..475), width 1.4m (7px) -->
+  <rect x="125" y="271.5" width="350" height="7" fill="#3c464f"/>
+  <rect x="125" y="381.5" width="350" height="7" fill="#3c464f"/>
+
+  <!-- 14 Robot arm bases along both conveyors (x=-30..+30 step 10 -> px=150..450 step 50; bz=z±2.2m -> ±11px) -->
+  <g fill="#d9971e" stroke="#664508" stroke-width="0.8">
+    <rect x="147" y="283" width="6" height="6"/><rect x="197" y="261" width="6" height="6"/><rect x="247" y="283" width="6" height="6"/>
+    <rect x="297" y="261" width="6" height="6"/><rect x="347" y="283" width="6" height="6"/><rect x="397" y="261" width="6" height="6"/><rect x="447" y="283" width="6" height="6"/>
+    <rect x="147" y="393" width="6" height="6"/><rect x="197" y="371" width="6" height="6"/><rect x="247" y="393" width="6" height="6"/>
+    <rect x="297" y="371" width="6" height="6"/><rect x="347" y="393" width="6" height="6"/><rect x="397" y="371" width="6" height="6"/><rect x="447" y="393" width="6" height="6"/>
+  </g>
+  <text x="300" y="253" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2f353b">Conveyor Line 2 + 7 robot arms (z = -46 m)</text>
+  <text x="300" y="363" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2f353b">Conveyor Line 1 + 7 robot arms (z = -24 m)</text>
+
+  <!-- Foreman's glazed office at x=32 (px 460), z=-8 (py 465), 12x6m = 60x30px -> x=430..490, y=450..480 -->
+  <rect x="430" y="450" width="60" height="30" fill="#7aa6c2" fill-opacity="0.7" stroke="#214674" stroke-width="1.5"/>
+  <text x="460" y="469" font-size="8.5" font-weight="700" text-anchor="middle" fill="#1c2329">Office</text>
+
+  <!-- Clearances -->
+  <line x1="455" y1="441" x2="455" y2="450" stroke="#c0392b" stroke-width="2"/>
+  <text x="422" y="447" font-size="9" font-weight="700" text-anchor="end" fill="#c0392b">1.80 m tightest</text>
+  <line x1="250" y1="399" x2="250" y2="429" stroke="#1f5a4a" stroke-width="1.8"/>
+  <text x="295" y="418" font-size="9.5" font-weight="700" fill="#1f5a4a">6.00 m clear to robot base</text>
+
+  <!-- RIGHT: CROSS SECTION SHOWING 32 FLOATING CEILING LAMPS -->
+  <text x="580" y="108" font-size="13" font-weight="700" fill="#1c2329">B. SECTION — 32 FLOATING LUMINAIRES (1.28 m GAP)</text>
+  <rect x="580" y="120" width="480" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: Y 0..12.6m at 24 px/m, floor y=0 at py=475 -> roof soffit y=12.0m at py=187, roof top 12.4m at py=177 -->
+  <line x1="600" y1="475" x2="1040" y2="475" stroke="#2f353b" stroke-width="2"/>
+  <rect x="615" y="472" width="410" height="3" fill="#8b96a0"/>
+  <!-- Roof slab y=12.0..12.4m -->
+  <rect x="610" y="177" width="420" height="10" fill="#5e6770" stroke="#2f353b" stroke-width="1.3"/>
+  <text x="820" y="170" font-size="10" font-weight="700" text-anchor="middle" fill="#2f353b">Roof slab soffit at y = 12.00 m (AS_H = 12.0)</text>
+
+  <!-- 4 floating lamp rows at y=10.475..10.725m -> py=217.6..223.6 -->
+  <g fill="#ffffff" stroke="#c0392b" stroke-width="1.6">
+    <rect x="650" y="218" width="48" height="6"/>
+    <rect x="745" y="218" width="48" height="6"/>
+    <rect x="840" y="218" width="48" height="6"/>
+    <rect x="935" y="218" width="48" height="6"/>
+  </g>
+  <!-- Highlighted 1.28m empty void between y=10.725 and y=12.00 (py=187..218) -->
+  <rect x="645" y="187" width="345" height="31" fill="#e74c3c" fill-opacity="0.22" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="818" y="206" font-size="10.5" font-weight="700" text-anchor="middle" fill="#a93226">1.275 m OPEN AIR GAP — ZERO DROP RODS (32 lamps)</text>
+
+  <!-- Interior equipment at ground level: conveyor + robot arm + green walkway + human -->
+  <!-- Conveyor 0..0.9m (21.6px) -->
+  <rect x="720" y="453" width="36" height="22" fill="#3c464f"/>
+  <!-- Robot base 0..0.8m & arm to 3.1m (74px -> py=401) -->
+  <rect x="785" y="456" width="24" height="19" fill="#d9971e" stroke="#664508" stroke-width="1"/>
+  <rect x="793" y="415" width="9" height="41" fill="#d9971e"/>
+  <line x1="797" y1="415" x2="762" y2="401" stroke="#d9971e" stroke-width="6"/>
+  <line x1="762" y1="401" x2="740" y2="438" stroke="#6c7680" stroke-width="4.5"/>
+  <text x="765" y="392" font-size="9.5" font-weight="700" text-anchor="middle" fill="#664508">Robot arm (3.1 m)</text>
+
+  <!-- Green walkway + Human 1.75m (42px) at x=925 -->
+  <rect x="892" y="471" width="66" height="4" fill="#2e8b57"/>
+  <g transform="translate(925,472)">
+    <line x1="0" y1="0" x2="0" y2="-32" stroke="#1c2329" stroke-width="2.8"/>
+    <circle cx="0" cy="-38" r="5" fill="#1c2329"/>
+  </g>
+  <text x="925" y="425" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m walker</text>
+  <line x1="925" y1="432" x2="864" y2="225" stroke="#2471a3" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Defect callout box -->
+  <rect x="610" y="246" width="420" height="92" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.3"/>
+  <text x="625" y="268" font-size="11" font-weight="700" fill="#a93226">DEFECT: 32 FLOATING CEILING LAMPS (art/mrmc.py:265)</text>
+  <text x="625" y="286" font-size="10" fill="#1c2329">• Roof soffit sits at y = 12.00 m; lamps sit at y = 10.475..10.725 m</text>
+  <text x="625" y="303" font-size="10" fill="#1c2329">• Zero suspension rods or ceiling stems connect them to roof</text>
+  <text x="625" y="320" font-size="10" fill="#1c2329">• Remedy: mount flush at y = 11.875 m or add paired hanger rods</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Walkable hall has clean 6.0 m robot-to-walkway clearance, but all 32 overhead lamps float 1.28 m below ceiling across 4 halls. Verdict: SURVEY-DONE.</text>
+</svg>
