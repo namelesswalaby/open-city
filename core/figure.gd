@@ -223,9 +223,9 @@ func _process(delta: float) -> void:
 		animate(delta)
 
 
-## perf/overnight: a person walking or standing plainly, well out of the camera's view, is not posed this frame:
+## perf/overnight: a person walking, standing or sat down plainly, well out of the camera's view, is not posed this frame:
 ## nobody sees it. The time not posed is kept (_unseen) and given to the next pose, so the stride carries on where
-## it would have been. Anyone down, hurt, acting, seated, holding something or getting up is posed as ever, and so is
+## it would have been. Anyone down, hurt, acting, sitting down, holding something or getting up is posed as ever, and so is
 ## anyone within OUT_MARGIN m of the view (a shadow at the screen's edge). --figure-cull-off poses everyone.
 const OUT_MARGIN := 4.0
 static var cull_off := OS.get_cmdline_user_args().has("--figure-cull-off")
@@ -235,11 +235,14 @@ var _unseen := 0.0
 
 
 func _out_of_view() -> bool:
-	if cull_off or limp or pulped or pose != "" or under != "" or _flinch_t >= 0.0 or is_instance_valid(held):
+	# (Sat down and settled, a rider on a train, a person on a bench: only breath moves; sitting down or getting
+	# up is posed every frame.)
+	var settled: bool = pose == "sit" and human.sitting >= 1.0       # (its _pose_now is the sitting pose, eased in by now)
+	if cull_off or limp or pulped or (pose != "" and not settled) or under != "" or _flinch_t >= 0.0 or is_instance_valid(held):
 		return false
-	if not lost.is_empty() or not opened.is_empty() or not broken.is_empty() or not _pose_now.is_empty():
+	if not lost.is_empty() or not opened.is_empty() or not broken.is_empty() or (not _pose_now.is_empty() and not settled):
 		return false
-	if human.was_down or not human.rise_from.is_empty() or human.sitting > 0.0 or human.entering > 0.0:
+	if human.was_down or not human.rise_from.is_empty() or (human.sitting > 0.0 and not settled) or human.entering > 0.0:
 		return false
 	if _unseen > 1.0:
 		return false                       # (a pose a second at least, whatever: nothing drifts far)
