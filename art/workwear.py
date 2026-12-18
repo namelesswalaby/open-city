@@ -216,16 +216,19 @@ def polo_top(s, b, o, tucked=True):
     short_sleeves(s, b, cloth, trim)
 
 
-def name_badge(s, edge="202328", face="f0ece0"):
+def name_badge(s, edge="202328", face="f0ece0", lift=.011, x0=.062):
     """Blank rectangular employee name badge on the left chest (zero text or logo)."""
     s.part("chest")
     y0, y1 = .168, .202
-    z0, z1 = front_z(y0, .011), front_z(y1, .011)
-    # Slight follow along chest curvature from x = .062 to .124.
-    s.cut(edge, (.062, y0, z0 - .005), (.124, y0, z0 - .017),
-          (.124, y1, z1 - .017), (.062, y1, z1 - .005))
-    s.cut(face, (.066, y0 + .004, z0 - .003), (.120, y0 + .004, z0 - .015),
-          (.120, y1 - .004, z1 - .015), (.066, y1 - .004, z1 - .003))
+    x1 = x0 + .062
+    z0, z1 = front_z(y0, lift), front_z(y1, lift)
+    # Slight follow along chest curvature.
+    o0 = .005 if x0 >= .05 else .002
+    o1 = o0 + .012
+    s.cut(edge, (x0, y0, z0 - o0), (x1, y0, z0 - o1),
+          (x1, y1, z1 - o1), (x0, y1, z1 - o0))
+    s.cut(face, (x0 + .004, y0 + .004, z0 - o0 + .002), (x1 - .004, y0 + .004, z0 - o1 + .002),
+          (x1 - .004, y1 - .004, z1 - o1 + .002), (x0 + .004, y1 - .004, z1 - o0 + .002))
 
 
 def half_shell(s, profiles, colour, n_arc=8, a0=-0.62 * pi, a1=0.62 * pi):
@@ -263,6 +266,50 @@ def waist_apron(s, b, cloth="191c20", trim="383e47"):
     if not s.far:
         half_shell(s, [(-.095, .172 * hip, .133, .009), (.015, .184 * hip, .140, .006)],
                    trim, n_arc=6, a0=-0.30 * pi, a1=0.30 * pi)
+
+
+def bib_apron(s, b, cloth="26573b", trim="1b3f2b"):
+    """Full grocery/retail bib apron: tie band, thigh-clear skirt, segmented chest bib & neck straps."""
+    hip, span = b["hips"], b["span"]
+    # Snug waist tie band wrapping smoothly round waist + upper-waist bib bridge.
+    s.part("waist")
+    s.rings([(-.055, .206 * hip, .150, -.004), (-.018, .200 * hip, .145, -.003),
+             (.022, .192 * hip, .139, -.001)], [cloth, trim], 12)
+    half_shell(s, [(.016, .186 * hip, .140, .004), (.065, max(.172 * span, .182 * hip), .138, .005),
+                   (.212, .182 * span, .140, .006)],
+               cloth, n_arc=6, a0=-0.36 * pi, a1=0.36 * pi)
+    # Front apron skirt on hips: sits proud over hips and ends above swinging thighs (zero thigh clip).
+    s.part("hips")
+    half_shell(s, [(-.088, .172 * hip, .144, .010), (.025, .188 * hip, .146, .006),
+                   (.126, .184 * hip, .140, .004)],
+               cloth, n_arc=8, a0=-0.36 * pi, a1=0.36 * pi)
+    half_shell(s, [(-.092, .174 * hip, .146, .011), (-.074, .174 * hip, .146, .011)],
+               trim, n_arc=8, a0=-0.36 * pi, a1=0.36 * pi)
+    if not s.far:
+        half_shell(s, [(-.055, .176 * hip, .149, .012), (.045, .188 * hip, .150, .008)],
+                   trim, n_arc=6, a0=-0.28 * pi, a1=0.28 * pi)
+    # Segmented chest bib following bust rings (y = -.035, .060, .130, .205, .248).
+    s.part("chest")
+    bib_ys = [(-.035, .128 * span), (.060, .134 * span), (.130, .134 * span),
+              (.205, .120 * span), (.248, .106 * span)]
+    for k in (-1, 1):
+        for (y0, w0), (y1, w1) in zip(bib_ys, bib_ys[1:]):
+            z0, z1 = front_z(y0, .012), front_z(y1, .012)
+            m0, m1 = w0 * 0.55, w1 * 0.55
+            panel(s, k, cloth, (0, y0, z0), (0, y1, z1),
+                  (m1, y1, z1 - .005), (m0, y0, z0 - .005))
+            panel(s, k, cloth, (m0, y0, z0 - .005), (m1, y1, z1 - .005),
+                  (w1, y1, z1 - .022), (w0, y0, z0 - .022))
+        # Neck loop strap rising from top bib corners round the collar.
+        z_b = front_z(.245, .013) - .012
+        z_t = front_z(.296, .012) - .006
+        panel(s, k, trim, (.078 * span, .245, z_b), (.060, .302, z_t),
+              (.078, .302, z_t - .005), (.098 * span, .245, z_b - .006))
+    # Top hem trim bar across bib top.
+    z_top = front_z(.248, .013)
+    for k in (-1, 1):
+        panel(s, k, trim, (0, .236, z_top), (0, .250, z_top),
+              (.106 * span, .250, z_top - .021), (.108 * span, .236, z_top - .021))
 
 
 def visor(s, cloth, trim=None):
@@ -356,6 +403,16 @@ LOOKS = {
         trousers=dict(width=1.02, ankle=.082, shoe_style="clog", sole="121417"),
         cap=dict(crown="8c2a2c", brim="5c191b"),
     ),
+    # 34, woman: grocery or retail: a polo under a bib apron, a name badge, khakis.
+    34: dict(
+        outfit=(8, "ddd8c8", "bab4a0", "", "b59e78", "4c392d", "d4cec2"),
+        hair="523121",
+        body=dict(hips=1.10, span=.92, leg=.97, lean=1, clearance=.032),
+        build=("polo_top", "bib_apron", "name_badge"),
+        trousers=dict(width=1.04, ankle=.084, shoe_style="sneaker", trim="dcd6c8"),
+        apron=dict(cloth="26573b", trim="1b3f2b"),
+        badge=dict(lift=.017, x0=.036),
+    ),
 }
 
 
@@ -374,6 +431,8 @@ def make(number, look):
             polo_top(s, body, o, tucked=look.get("tucked", True))
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
+        elif "bib_apron" in bld:
+            bib_apron(s, body, **look.get("apron", {}))
         if "name_badge" in bld:
             name_badge(s, **look.get("badge", {}))
         if "lanyard" in bld:
