@@ -1,0 +1,62 @@
+{
+  "model": "kit_lot_bollard",
+  "file": "mods/base/models/kit_lot_bollard.glb",
+  "bytes": 22064,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 304,
+  "size_m": [
+    0.85,
+    3.76,
+    1.04
+  ],
+  "roles": [
+    "concrete",
+    "gate_yellow",
+    "reflect_red",
+    "reflect_white",
+    "steel",
+    "timber",
+    "timber_cap"
+  ],
+  "notes": "Trailhead Lot Kit (4/10): Timber parking bollard and lockable 3.60 m steel swing gate (`kit_lot_bollard`, two parts `Bollard` and `Gate`, <= 400 tris). `Bollard` is 0.90 m high at (0,0,0) with a reflective top band; `Gate` pivots cleanly on its hinge at (0.60,0,0), open by default along -Z (3.60 m) with truss bracing, red/white reflective stripes, and padlock latch box.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "Bollard",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "concrete",
+        "timber",
+        "timber_cap",
+        "reflect_white"
+      ]
+    },
+    {
+      "name": "Gate",
+      "hangs_from": null,
+      "joint_m": [
+        0.6,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 256,
+      "roles": [
+        "concrete",
+        "steel",
+        "gate_yellow",
+        "reflect_red",
+        "reflect_white"
+      ]
+    }
+  ]
+}
