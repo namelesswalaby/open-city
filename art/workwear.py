@@ -560,6 +560,81 @@ def ear_defenders(s, cup="dfb424", pad="22252a", band="2c3036"):
         box_part(s, pad, .074 * k, .248, .128, .016, .076, .054)
 
 
+def hivis_vest(s, b, o):
+    """ANSI high-visibility safety vest with silver reflective bands over a short-sleeve tee."""
+    _, vest_c, tee_c, refl, pants, _, _ = o
+    hip, span = b["hips"], b["span"]
+    bind = "262a2e"
+    s.part("hips").rings(
+        [(-.055, .162 * hip, .116, 0), (.040, .180 * hip, .127, -.004),
+         (.125, .170 * hip, .121, 0)],
+        pants, 12,
+    )
+    # Waist wrapped cleanly in hi-vis lime with a crisp 360-degree silver reflective band.
+    s.part("waist").rings(
+        [(-.065, .206 * hip, .150, -.004), (-.050, .204 * hip, .148, -.004),
+         (-.005, .196 * hip, .142, -.002), (.035, .194 * hip, .141, -.002),
+         (.095, .186 * span, .138, 0), (.210, .190 * span, .140, 0)],
+        [bind, vest_c, refl, vest_c, vest_c], 12,
+    )
+    # Chest wrapped in hi-vis lime with a second reflective band and V-neck tee inset.
+    s.part("chest").rings(
+        [(-.035, .186 * span, .139, .003), (.030, .194 * span, .145, .005),
+         (.070, .198 * span, .149, .007), (.130, .204 * span, .154, .008),
+         (.205, .210 * span, .144, 0), (.276, .218 * span, .129, 0),
+         (.296, .177 * span, .105, 0), (.310, .080, .074, 0)],
+        [vest_c, refl, vest_c, vest_c, vest_c, tee_c, tee_c], 14,
+    )
+    # Front V-neck tee triangle + black center zip + twin vertical silver shoulder stripes.
+    s.part("chest")
+    for k in (-1, 1):
+        panel(s, k, tee_c, (0, .145, front_z(.145, .010)), (0, .276, front_z(.276, .010)),
+              (.068, .276, front_z(.276, .009) - .007))
+        panel(s, k, tee_c, (0, .276, front_z(.276, .010)), (0, .310, .086),
+              (.076, .308, .094), (.068, .276, front_z(.276, .009) - .007))
+        panel(s, k, bind, (0, .135, front_z(.135, .011)), (0, .148, front_z(.148, .011)),
+              (.076, .276, front_z(.276, .011) - .008), (.066, .276, front_z(.276, .011) - .007))
+        # Vertical silver reflective stripes front and back over shoulders.
+        for (y0, y1) in ((.070, .130), (.130, .205), (.205, .276)):
+            z0, z1 = front_z(y0, .011), front_z(y1, .011)
+            panel(s, k, refl, (.086, y0, z0 - .008), (.086, y1, z1 - .008),
+                  (.122, y1, z1 - .017), (.122, y0, z0 - .017))
+            panel(s, k, refl, (.122, y0, -z0 + .018), (.122, y1, -z1 + .018),
+                  (.086, y1, -z1 + .010), (.086, y0, -z0 + .010))
+    if not s.far:
+        for (y0, y1) in ((-.035, .060), (.060, .140)):
+            s.cut(bind, (-.006, y0, front_z(y0, .011)), (.006, y0, front_z(y0, .011)),
+                  (.006, y1, front_z(y1, .011)), (-.006, y1, front_z(y1, .011)))
+    short_sleeves(s, b, tee_c, tint(tee_c, 0.85), collar=tee_c)
+
+
+def hard_hat(s, shell="ebbf24", ridge="f7d24a"):
+    """Safety hard hat with domed shell, central crown ridge, rain rim and front brim."""
+    s.part("head")
+    # Rim + domed shell enclosing head 06 cleanly.
+    s.rings(
+        [(.160, .138, .148, .006), (.174, .138, .148, .006),
+         (.180, .128, .138, .004), (.236, .122, .132, .002),
+         (.280, .092, .102, 0), (.304, .042, .048, 0)],
+        [tint(shell, 0.86), shell, shell, shell, shell], 12,
+    )
+    # Front hard-hat peak bill projecting forward (+Z).
+    b_in = [(-.098, .162, .124), (-.054, .164, .142), (.0, .165, .146),
+            (.054, .164, .142), (.098, .162, .124)]
+    b_out = [(-.086, .155, .178), (-.048, .157, .198), (.0, .158, .204),
+             (.048, .157, .198), (.086, .155, .178)]
+    t = .014
+    for i in range(len(b_in) - 1):
+        p0, p1 = b_in[i], b_in[i + 1]
+        q0, q1 = b_out[i], b_out[i + 1]
+        s.cut(shell, (p0[0], p0[1] + t, p0[2]), (q0[0], q0[1] + t, q0[2]),
+              (q1[0], q1[1] + t, q1[2]), (p1[0], p1[1] + t, p1[2]))
+        s.cut(tint(shell, 0.80), p0, p1, q1, q0)
+        s.cut(tint(shell, 0.80), q0, q1, (q1[0], q1[1] + t, q1[2]), (q0[0], q0[1] + t, q0[2]))
+    # Top central stiffening rib along Z.
+    box_part(s, ridge, 0.0, .298, .002, .036, .026, .140)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -632,6 +707,14 @@ LOOKS = {
         build=("work_shirt_rolled", "belt", "safety_glasses", "ear_defenders"),
         trousers=dict(width=1.04, ankle=.085, shoe_style="boot", sole="1a1715"),
     ),
+    # 38, man: road and utility crew: high-visibility vest over a tee, hard hat, work jeans, boots.
+    38: dict(
+        outfit=(6, "c8df2e", "7b8085", "dfe5ea", "465f7e", "7d5734", "b8c0c7"),
+        hair="584231",
+        body=dict(hips=1.05, span=1.08, leg=.98, lean=2, clearance=.04),
+        build=("hivis_vest", "hard_hat"),
+        trousers=dict(width=1.06, ankle=.086, shoe_style="boot", sole="1f1c1a"),
+    ),
 }
 
 
@@ -652,6 +735,8 @@ def make(number, look):
             food_coat(s, body, o)
         elif "work_shirt_rolled" in bld:
             work_shirt_rolled(s, body, o)
+        elif "hivis_vest" in bld:
+            hivis_vest(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
@@ -670,6 +755,8 @@ def make(number, look):
             visor(s, **look.get("visor", {}))
         if "cap" in bld:
             baseball_cap(s, **look.get("cap", {}))
+        if "hard_hat" in bld:
+            hard_hat(s, **look.get("hard_hat", {}))
         if "hairnet" in bld:
             hairnet(s, **look.get("hairnet", {}))
         if "safety_glasses" in bld:
