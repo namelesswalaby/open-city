@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #142: oxgate_silo — 28.15 m Elevation & Detached Ladder Detail</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -68,69 (oxgate_sale_yard · Silo) · 12.09 x 6.78 x 28.15 m · survey-done (24 m ladder has zero wall brackets)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FULL ELEVATION (1m=12px, center x=275, ground y=455) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Full Silhouette Elevation (28.15 m, 1:260)</text>
+  <line x1="60" y1="455" x2="445" y2="455" stroke="#2c3136" stroke-width="2"/>
+  <!-- Drum 6.4x24m -> 77x288, x:236..313, y:167..455 -->
+  <rect x="236" y="167" width="77" height="288" fill="#b5afa3" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Rim slab & headhouse (2.6x3m + 0.8 gable -> y=121..167) -->
+  <rect x="233" y="163" width="83" height="4" fill="#a19b8f"/>
+  <rect x="259" y="127" width="31" height="36" fill="#8f9599" stroke="#2c3136"/>
+  <polygon points="256,127 275,117 294,127" fill="#8f9599" stroke="#2c3136"/>
+  <!-- West elevator leg from (-7.2,0)->(189,455) to (-3.4,25)->(234,155) + hopper -->
+  <line x1="189" y1="455" x2="234" y2="155" stroke="#8f9599" stroke-width="8"/>
+  <rect x="173" y="441" width="22" height="14" fill="#8f9599" stroke="#2c3136"/>
+  <!-- Detached ladder on +X (x=+3.55 -> 318 vs wall 313) -->
+  <line x1="318" y1="167" x2="318" y2="455" stroke="#c93b2b" stroke-width="2.5"/>
+  <text x="328" y="305" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">24 m ladder</text>
+  <text x="328" y="319" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">31 cm off wall</text>
+  <text x="328" y="331" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">(0 brackets)</text>
+  <circle cx="360.0" cy="436.0" r="2.0" fill="#2b5d73"/>
+  <line x1="360.0" y1="437.2" x2="360.0" y2="444.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="360.0" y1="444.8" x2="357.0" y2="455.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="360.0" y1="444.8" x2="363.0" y2="455.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="354.0" y1="435.2" x2="370.0" y2="435.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="372.0" y="438.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: ZOOMED BASE DETAIL (1m=55px, wall edge x=+3.2 at 680, ground y=440) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Base Detail: Wall-to-Ladder Air Gap (1:55)</text>
+  <line x1="505" y1="440" x2="915" y2="440" stroke="#2c3136" stroke-width="2"/>
+  <rect x="520" y="130" width="160" height="310" fill="#b5afa3" stroke="#2c3136" stroke-width="2"/>
+  <text x="550" y="290" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#1e2226">Concrete drum (r = 3.20 m)</text>
+  <!-- Ladder rail at x=+3.55 -> 680 + 0.35*55 = 699, w=0.08->4.5px (inner face 697 -> 17px = 31cm gap!) -->
+  <rect x="697" y="130" width="5" height="310" fill="#c93b2b"/>
+  <!-- Gap dimension -->
+  <line x1="680" y1="220" x2="697" y2="220" stroke="#c93b2b" stroke-width="2"/>
+  <text x="712" y="218" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">31 cm continuous air gap</text>
+  <text x="712" y="234" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">(0 stand-off ties for full 24.0 m)</text>
+  <circle cx="785.0" cy="349.8" r="6.0" fill="#2b5d73"/>
+  <line x1="785.0" y1="358.6" x2="785.0" y2="393.2" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="785.0" y1="393.2" x2="775.1" y2="440.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="785.0" y1="393.2" x2="794.9" y2="440.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="779.0" y1="349.2" x2="795.0" y2="349.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="797.0" y="352.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
