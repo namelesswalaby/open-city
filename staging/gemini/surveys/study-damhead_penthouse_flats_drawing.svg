@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #111: damhead_penthouse_flats — Lobby Plan & Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 75,-61 (damhead_terrace · Flats/Model) · 13.0 x 10.0 m · survey-done (mailbox blocks window + 16 cm light gap)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: LOBBY PLAN (1m=26px, origin 245, 290) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Ground Concierge Lobby Plan (1:120, Street -Z Top)</text>
+  <!-- 13x10m -> 338x260, x:76..414, z:-5..+5 -> y:160..420 -->
+  <rect x="76" y="160" width="338" height="260" fill="#efeae0" stroke="#3c4043" stroke-width="7"/>
+  <!-- REAR_DOOR (-Z top, w=1.44 -> 37px) & FRONT DOOR (+Z bottom, w=1.70 -> 44px) -->
+  <rect x="226" y="154" width="37" height="12" fill="#f7f5ef"/>
+  <rect x="223" y="414" width="44" height="12" fill="#f7f5ef"/>
+  <!-- West window z:+1.0..+3.2 -> y:316..373 -->
+  <rect x="72" y="316" width="8" height="57" fill="#7aa4b8"/>
+  <!-- MAILBOX CLASH over west window! x:-6.12..-5.78 -> 86..95, z:+1.12..+3.48 -> 319..380 -->
+  <rect x="86" y="319" width="10" height="61" fill="#c93b2b"/>
+  <text x="102" y="346" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">Mailboxes block</text>
+  <text x="102" y="359" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">west window (+4 cm gap)</text>
+  <!-- Concierge desk x:-4.6..-2.2 -> 125..188, z:-0.45..+0.3 -> 278..298 -->
+  <rect x="125" y="278" width="63" height="20" fill="#41494a"/>
+  <!-- Lift core east x:+3.85..+6.16 -> 345..405, z:-2.0..+1.8 -> 238..337 -->
+  <rect x="345" y="238" width="60" height="99" fill="#8b633c" stroke="#2c3136"/>
+  <text x="353" y="292" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#fff">Lift Core</text>
+  <path d="M 245 130 L 245 452" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="255" y="144" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">REAR_DOOR 1.44 x 2.30 m</text>
+  <text x="255" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">FRONT DOOR 1.70 x 2.40 m</text>
+
+  <!-- RIGHT: CROSS-SECTION LOOKING NORTH (X=-6.5..+6.5, 1m=28px, y=0 at 420) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Cross-Section Through Lobby &amp; West Mailbox Wall</text>
+  <line x1="490" y1="420" x2="925" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <rect x="526" y="420" width="364" height="42" fill="#8b8477" stroke="#2c3136"/>
+  <!-- Ground floor y=0..3.30 -> 420..328 -->
+  <rect x="526" y="328" width="364" height="92" fill="#efeae0" stroke="#3c4043" stroke-width="2"/>
+  <!-- L2 3.30..6.30 -> 328..244 -->
+  <rect x="526" y="244" width="364" height="84" fill="#a29b8e" stroke="#3c4043" stroke-width="1.5"/>
+  <!-- Penthouse 6.30..9.15 -> 244..164 (9.4m -> 263px centered at 708 -> 576..840) -->
+  <rect x="576" y="164" width="264" height="80" fill="#8b633c" stroke="#3c4043" stroke-width="1.5"/>
+  <rect x="564" y="155" width="288" height="9" fill="#30353a"/>
+  <!-- West window gap y=0.70..2.45 -> 400..351 -->
+  <rect x="522" y="351" width="12" height="49" fill="#7aa4b8"/>
+  <!-- Mailbox cabinet x=-6.12..-5.78 -> 537..546, y=0.50..2.00 -> 406..364 -->
+  <rect x="537" y="364" width="10" height="42" fill="#c93b2b"/>
+  <!-- Floating lobby lights y=3.06..3.14 -> 332..334 (gap to 328 = 16cm) -->
+  <rect x="610" y="333" width="9" height="3.5" fill="#c93b2b"/>
+  <rect x="704" y="333" width="9" height="3.5" fill="#c93b2b"/>
+  <rect x="778" y="333" width="9" height="3.5" fill="#c93b2b"/>
+  <text x="640" y="350" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">16 cm gap (4 interior lights)</text>
+  <text x="552" y="390" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="bold" fill="#c93b2b">Blocks window</text>
+  <text x="552" y="402" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#c93b2b">&amp; 4 cm off wall</text>
+  <circle cx="680.0" cy="374.1" r="3.1" fill="#2b5d73"/>
+  <line x1="680.0" y1="378.6" x2="680.0" y2="396.2" stroke="#2b5d73" stroke-width="2.2"/>
+  <line x1="680.0" y1="396.2" x2="675.0" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="680.0" y1="396.2" x2="685.0" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="673.0" y1="373.8" x2="689.8" y2="373.8" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="690.6" y="376.8" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (eye 1.65 m)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
