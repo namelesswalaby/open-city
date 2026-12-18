@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_tech_shop",
+  "file": "mods/base/models/oxgate_tech_shop.glb",
+  "bytes": 154568,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 2640,
+  "size_m": [
+    14.24,
+    13.5,
+    7.91
+  ],
+  "roles": [
+    "acet_red",
+    "alum_frame",
+    "argon_green",
+    "beacon_green",
+    "buff_brick",
+    "cnc_blue",
+    "concrete_aprn",
+    "concrete_flr",
+    "crane_yellow",
+    "curtain_red",
+    "galv_stack",
+    "glass_dark",
+    "lamp_glow",
+    "roof_dark",
+    "screen_cyan",
+    "sign_panel",
+    "steel_blue",
+    "steel_blue_dk",
+    "steel_dark"
+  ],
+  "notes": "Oxgate Technical College Welding, CNC & Diesel Trade Hall (`oxgate_tech_shop`, 14.0 x 10.0 m, +Z National Road campus drive; docs/towns/oxgate.md item 33): 1974 golden-buff brick lower walls, ribbed steel-blue upper cladding with wide blank campus `sign_panel`, dark-steel parapet coping (6.10 m), and twin rooftop welding-fume exhaust stacks. Step-free open 4.20 x 3.80 m west drive-in diesel bay (stowed door & yellow bollards), open 1.80 x 2.35 m east glazed student lobby entrance under cantilevered canopy with bench & schedule `sign_panel`, and flush 1.40 x 2.25 m rear door beside an exterior argon/acetylene cylinder cage. Walkable high-bay interior holds a yellow 5-tonne overhead bridge crane, two welding booths, two blue CNC enclosures with green beacons, student lockers, and instructor podium.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_tech_shop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1800,
+      "roles": [
+        "concrete_flr",
+        "concrete_aprn",
+        "buff_brick",
+        "glass_dark",
+        "alum_frame",
+        "steel_blue",
+        "steel_dark",
+        "roof_dark",
+        "steel_blue_dk",
+        "sign_panel",
+        "galv_stack",
+        "crane_yellow",
+        "argon_green",
+        "acet_red",
+        "curtain_red",
+        "cnc_blue",
+        "screen_cyan",
+        "beacon_green",
+        "lamp_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 840,
+      "roles": [
+        "buff_brick"
+      ]
+    }
+  ]
+}
