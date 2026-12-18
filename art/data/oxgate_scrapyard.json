@@ -1,0 +1,136 @@
+{
+  "model": "oxgate_scrapyard",
+  "file": "mods/base/models/oxgate_scrapyard.glb",
+  "bytes": 279616,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.16,
+  "triangles": 4900,
+  "size_m": [
+    69.06,
+    49.155,
+    9.59
+  ],
+  "roles": [
+    "baler_dark",
+    "baler_orange",
+    "bin_blue",
+    "bin_olive",
+    "bin_rust",
+    "car_blue",
+    "car_green",
+    "car_red",
+    "car_silver",
+    "car_tan",
+    "concrete",
+    "concrete_dk",
+    "fence_galv",
+    "fence_rust",
+    "fridge_white",
+    "glass_dark",
+    "gravel_lane",
+    "handler_char",
+    "handler_yel",
+    "magnet_red",
+    "safety_yellow",
+    "scale_steel",
+    "scrap_galv",
+    "scrap_iron",
+    "scrap_rust",
+    "sign_panel",
+    "steel_dark",
+    "trailer_beige",
+    "trailer_trim",
+    "yard_dirt"
+  ],
+  "notes": "Oxgate North-Door Scrapyard & Auto Recycler (`oxgate_scrapyard`, 70 x 50 m, +Z gate): 2.40 m corrugated galvanized/rusted perimeter fence with blank front `sign_panel` and wide 9.0 m movable sliding gate (`gate` + `gate-colonly`, built slid open for drive-in access); walkable trailer office on concrete blocks with 3 steps, dual handrails, open 1.06 x 2.10 m door, and scale payout window beside a flush drivable 3.2 x 8.5 m pickup scale; static tracked material handler with elevated cab 3.0 m off the ground, raised boom, and 1.65 m hanging round electromagnet; 9.2 x 3.2 m steel car baler with propped hinged lid beside a stepped drivable stack of crushed car bales; three low mixed-iron & appliance heaps, five whole dead cars waiting, three hollow east roll-off bins, and a 3.10 m gondola-height rear rail loading deck with 24 m drivable ramp.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_scrapyard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3532,
+      "roles": [
+        "yard_dirt",
+        "gravel_lane",
+        "concrete_dk",
+        "fence_galv",
+        "steel_dark",
+        "fence_rust",
+        "safety_yellow",
+        "sign_panel",
+        "concrete",
+        "trailer_beige",
+        "glass_dark",
+        "scale_steel",
+        "trailer_trim",
+        "handler_char",
+        "handler_yel",
+        "magnet_red",
+        "baler_dark",
+        "baler_orange",
+        "car_red",
+        "scrap_iron",
+        "car_blue",
+        "car_green",
+        "car_silver",
+        "car_tan",
+        "scrap_rust",
+        "scrap_galv",
+        "fridge_white",
+        "bin_blue",
+        "bin_olive",
+        "bin_rust"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1260,
+      "roles": [
+        "concrete"
+      ]
+    },
+    {
+      "name": "gate",
+      "hangs_from": "oxgate_scrapyard",
+      "joint_m": [
+        11.8,
+        -24.15,
+        1.22
+      ],
+      "lean_deg": 0.0,
+      "triangles": 96,
+      "roles": [
+        "fence_rust",
+        "steel_dark"
+      ]
+    },
+    {
+      "name": "gate-colonly",
+      "hangs_from": "gate",
+      "joint_m": [
+        11.8,
+        -24.15,
+        1.22
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
