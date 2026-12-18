@@ -1,0 +1,89 @@
+{
+  "model": "mill_hardware",
+  "file": "mods/base/models/mill_hardware.glb",
+  "bytes": 123300,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2008,
+  "size_m": [
+    9.86,
+    11.7,
+    5.88
+  ],
+  "roles": [
+    "bag_tan",
+    "brass",
+    "clapboard",
+    "concrete",
+    "glass_dark",
+    "green_trim",
+    "lamp_glow",
+    "lumber_pine",
+    "paint_blue",
+    "paint_grn",
+    "paint_terra",
+    "paint_yel",
+    "plank_floor",
+    "plaster_in",
+    "porch_wood",
+    "red_tool",
+    "sign_panel",
+    "steel_dark",
+    "timber_dark",
+    "tin_dark",
+    "tin_galv"
+  ],
+  "notes": "Tolvermill Mill-Street Hardware & Paint (`mill_hardware`, 9.5 x 8.5 m + 1.8 m covered front boardwalk porch, +Z Main Street): faded-ochre clapboard false-front hardware store (5.35 m stepped parapet crest framing wide blank `sign_panel`), forest-green trim, sloped corrugated galvanized porch awning on 4 timber posts, step-free 1.45 x 2.30 m front door & 1.60 x 2.25 m rear lumber pickup door. Porch carries stacked mortar-bag pallet, grounded red steel wheelbarrow & broom barrel; walkable interior holds west paint-mixing counter with mechanical shaker, brass key cutter & stocked paint-can shelves, east hardware gondola & pegboard wall, and NE clapboard/pine lumber rack.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_hardware",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1312,
+      "roles": [
+        "concrete",
+        "porch_wood",
+        "plank_floor",
+        "clapboard",
+        "green_trim",
+        "sign_panel",
+        "glass_dark",
+        "tin_galv",
+        "plaster_in",
+        "tin_dark",
+        "timber_dark",
+        "bag_tan",
+        "red_tool",
+        "steel_dark",
+        "lumber_pine",
+        "paint_yel",
+        "brass",
+        "paint_blue",
+        "paint_grn",
+        "paint_terra",
+        "lamp_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 696,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
