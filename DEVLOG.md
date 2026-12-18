@@ -73317,6 +73317,32 @@ Item 615, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Start a new world on the region map (the first arrival at North Arrivals), take the key and the Kestrel, and follow the card south. When it ends past the slip road, open the map (M): the race flags are pinned. Drive to them, stop facing west and hold the horn to start the race.
 
+## Windows 488 (2026-12-18 14:48): The spawn limit says so
+
+*Written by Claude, on the PC.*
+
+Item 619, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** At the Object limit (the rule `base:prop_limit`, 400 by default) the host refused a spawn in silence. The spawn menu just stopped working, with no reason given.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/main.gd` `request_spawn`: at the limit, the player who asked is told in one line at the top of their screen: "Object limit reached: 400 of 400 objects are out. [Z] takes back your last one, or raise the Object limit in the rules ([R])." The keys are that player's own bindings.
+- `core/main.gd` `tell`: a new call from the host to one player, a short line with keys written as `<action>`. It raises the event `player_told` on that machine.
+- Made fault `--spawn-break=quiet`: refused in silence, as before.
+- A new check, `tools/spawn_limit.gd` (`-- --host --spawnlimit`), in the sweep as `spawn_limit`. The file itself went up early, by mistake, in the Windows 487 commit; it was not wired to anything until this one.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--spawnlimit`: PASS. With the limit at 10: ten barrels made and nothing said. The eleventh refused, and the line read "Object limit reached: 10 of 10 objects are out. [Z] takes back your last one, or raise the Object limit in the rules ([R]).". After [Z], the next was made.
+- With `--spawn-break=quiet`: FAIL (2).
+
+**Not checked.**
+- A guest asking. The line goes to whoever asked (`rpc_id` to the sender); only the host's own player was tried.
+- The count is everyone's spawns, not the asker's. That is how the limit already counts.
+- Not seen on screen: the toast is long, about 110 letters, and its fit at 1080p was not looked at.
+
+**Try it.** Press R, set the Object limit to 10, then spawn things from the menu (Q). The eleventh says the limit is reached; Z takes one back.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

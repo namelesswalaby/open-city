@@ -63,6 +63,7 @@ const Buoyancy := preload("res://core/buoyancy.gd")
 const MAP_ID := "base:region"
 const TEST_MAP_ID := "base:city"
 const MAX_ENTITIES := 400
+var _spawn_quiet := OS.get_cmdline_user_args().has("--spawn-break=quiet")      # made fault (item 619, tools/spawn_limit.gd): the limit refuses in silence, as before
 
 var map: Dictionary = {}
 var map_id := ""                 # which installed map this run is on (MAP_ID, TEST_MAP_ID or --map=)
@@ -1246,6 +1247,10 @@ func _ready() -> void:
 			var body_tool: Node = load("res://tools/body_found.gd").new()
 			add_child(body_tool)
 			body_tool.run(self, "guest" if arg.contains("=") else "")
+		elif arg == "--spawnlimit":         # check: at the Object limit the asker is told so, in one line (tools/spawn_limit.gd, item 619), then quit
+			var limit_tool: Node = load("res://tools/spawn_limit.gd").new()
+			add_child(limit_tool)
+			limit_tool.run(self)
 		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
 			var home_tool: Node = load("res://tools/goes_home.gd").new()
 			add_child(home_tool)
@@ -2347,7 +2352,10 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		for n in list:
 			if is_instance_valid(n) and not n.is_queued_for_deletion():
 				made += 1
-	if made >= int(Rules.get_value("base:prop_limit", MAX_ENTITIES)):
+	var limit := int(Rules.get_value("base:prop_limit", MAX_ENTITIES))
+	if made >= limit:
+		if not _spawn_quiet:            # the asker is told, in one line (item 619; before, it was refused in silence)
+			tell.rpc_id(Net.sender(), "Object limit reached: %d of %d objects are out. <undo> takes back your last one, or raise the Object limit in the rules (<rules>)." % [made, limit])
 		return
 	if def.get("boat") is Dictionary:      # a boat goes in the water: here, or the nearest water deep enough (core/buoyancy.gd)
 		var wet: Vector3 = Buoyancy.find_water(city, xform.origin, float(def["boat"].get("spawn_depth", 1.2)))
@@ -5635,6 +5643,15 @@ func request_undo() -> void:
 			Hooks.emit("entity_removed", {"entity": node, "by": Net.sender(), "undo": true})
 			node.queue_free()
 			return
+
+
+## The host tells one player something, in one short line at the top of their screen. `line` may name keys
+## as <action>, shown as that machine's own keys. Event player_told {text} on that machine (for checks).
+@rpc("authority", "call_local", "reliable")
+func tell(line: String) -> void:
+	var text := Controls.say_keys(line)
+	Hooks.emit("player_told", {"text": text})
+	toast(text)
 
 
 ## Short message at the top of this player's screen.
