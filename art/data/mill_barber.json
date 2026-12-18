@@ -1,0 +1,88 @@
+{
+  "model": "mill_barber",
+  "file": "mods/base/models/mill_barber.glb",
+  "bytes": 120768,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2024,
+  "size_m": [
+    7.66,
+    8.66,
+    5.21
+  ],
+  "roles": [
+    "awning_cream",
+    "awning_red",
+    "boot_brown",
+    "brick_dark",
+    "brick_red",
+    "chrome",
+    "glass_dark",
+    "green_shop",
+    "iron_dark",
+    "lamp_glow",
+    "limestone",
+    "mirror_glass",
+    "oak_dark",
+    "oak_mid",
+    "plaster_in",
+    "pole_blue",
+    "roof_tar",
+    "screen_amber",
+    "sign_panel",
+    "tile_floor",
+    "vinyl_red"
+  ],
+  "notes": "Tolvermill Main-Street Barber Shop & Boot Repair (`mill_barber`, 7.5 x 6.5 m, +Z Main Street): 1923 red-brick storefront with stepped center pediment (4.65 m), limestone coping, dark-green-framed blank fascia `sign_panel`, striped cantilevered canvas awning, classic red-white-blue cylindrical barber pole on chrome brackets, step-free 1.25 x 2.25 m front door & 1.10 x 2.15 m rear lane door, walkable interior with twin mirror wet-bar stations & grounded red-vinyl chrome barber chairs, waiting bench & magazine rack, north cobbler work-boot repair bench & boot shelf, and east-wall 2030 tap-to-queue shift ticket display. `solid-colonly` covers walls, roof & fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_barber",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1496,
+      "roles": [
+        "limestone",
+        "tile_floor",
+        "plaster_in",
+        "roof_tar",
+        "brick_red",
+        "green_shop",
+        "glass_dark",
+        "awning_red",
+        "awning_cream",
+        "chrome",
+        "pole_blue",
+        "sign_panel",
+        "oak_dark",
+        "mirror_glass",
+        "vinyl_red",
+        "oak_mid",
+        "iron_dark",
+        "boot_brown",
+        "screen_amber",
+        "lamp_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "brick_red"
+      ]
+    }
+  ]
+}
