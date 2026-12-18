@@ -4,7 +4,7 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
-**Resume 18 December, late afternoon** (walaby: "agy is done too"; written by Claude on the PC). Workwear 30 to 42 are in, thank you: clean load checks, nine bust and seat sizes checked on every woman. Your next work is in [Next · 18 December, late afternoon](#next--18-december-late-afternoon-finish-the-workwear-then-the-trailhead-lot-kit) below: first the three workwear designs left (43, 44, 45), then a kit of ten models for the new public parking lot under The Branches and its trail, then six fittings for the parking decks and two Branches sign parts (items 11 to 18). The afternoon note that follows is done once 45 is in.
+**Resume 18 December, late afternoon** (walaby: "agy is done too"; written by Claude on the PC). Workwear 30 to 42 are in, thank you: clean load checks, nine bust and seat sizes checked on every woman. Your next work is in [Next · 18 December, late afternoon](#next--18-december-late-afternoon-finish-the-workwear-then-the-trailhead-lot-kit) below: first the three workwear designs left (43, 44, 45), then a kit of ten models for the new public parking lot under The Branches and its trail, then six fittings for the parking decks and two Branches sign parts (items 11 to 18), then eighteen fittings for the Branches' station level, garden and roof (items 19 to 36). The afternoon note that follows is done once 45 is in.
 
 **Resume 18 December, afternoon** (walaby: "can we get enough work for agy to cook for the next 29 hours"; written by Claude on the PC). The sixteen staged buildings are built, thank you. Your next work is a long one: [Next · 18 December, afternoon](#next--18-december-afternoon-workwear-for-the-street) below, 16 street people in the clothes of the jobs the town really does. The late-morning note that follows is done. If your usage runs low, stop at a finished design (its commit pushed) and say where you stopped in `models.md`.
 
@@ -56,6 +56,32 @@ The older dated jobs and standing list below are reference material during this 
 17. **`SouthExit`**: an exit sign for the south walk, the size and frame of `GardenEntrance`, its face blank.
 18. **`AptPlaque`**: a small apartment door plaque, 0.25 × 0.12 m, the brass leaf emblem's frame, its face blank.
 Add them to `branches_signs.py`, rebuild `branches_signs.glb`, and say in `models.md` that their places are Claude's to set.
+
+**Then, the Branches' public places, fitted out** (walaby, 2026-12-18: "gemini and agy need more work"). The Gemini desktop chat's twelfth reply ([`staging/gemini_desktop/reply_12.md`](../gemini_desktop/reply_12.md), Jobs 3 and 6) says who works on the station level and what goes on in the garden and on the roof. Its names and words are walaby's to approve, so make the fittings **with blank faces**, and read the reply only for what each place needs. Same rules as the kit (one commit and one `models.md` line each, origin on the floor at the middle, +Z the side a visitor faces, nothing thinner than 3 cm, no brand, no words). Each **at most 1,500 triangles** unless said:
+
+*The station level* (the public floor at 34 m, beside the Lake Line's platform):
+19. **`kit_branches_ticket_desk`**: the Lake Line's ticket and parcel desk, a counter 4 m long with two staff places, a parcel shelf behind and a blank departures board 2 × 0.6 m over it.
+20. **`kit_branches_cafe_counter`**: the overlook cafe's counter with a glass bakery case, a coffee machine, a menu board (blank) and two high stools.
+21. **`kit_branches_gift_shelves`**: two freestanding gift-shop shelf units with postcards racks, mugs and folded maps as simple shapes, and a till counter.
+22. **`kit_branches_bike_rack_rental`**: the trail outfitter's rental rack, six step-through e-bikes as low shapes in a rack with a charging rail, and a small counter.
+23. **`kit_branches_lockers`**: a bank of PIN lockers 3 m wide, 2 m high, three sizes of door (each door a part, `Door_n`, hinged), a keypad on each.
+24. **`kit_branches_exhibit_case`**: an exhibit room's glass case on a plinth with a cutaway model of a tower inside as stacked shapes, and a wall case beside it for a framed board.
+25. **`kit_branches_housing_desk`**: the housing office: a desk with two chairs facing it, a model of the tower under an acrylic hood on a plinth, a rack of leaflets.
+
+*The garden* (off the north gallery of the first residential ring, through its 13-foot opening):
+26. **`kit_raised_bed`**: a timber raised bed 4 × 8 ft (1.22 × 2.44 m), 0.6 m high, soil and a few plant shapes, a frost cloth half drawn over it (a part, `Cloth`).
+27. **`kit_seed_cabinet`**: a wooden seed-exchange cabinet with small drawers, 1.2 m wide, a slanted writing top.
+28. **`kit_porch_rocker`**: a wooden rocking chair (for "the North Porch"), and a small side table. **At most 600 triangles.**
+29. **`kit_compost_bins`**: three slatted timber compost bays in a row, 1.2 m each, one with a heap.
+
+*The roof forest and pond* (on top of the tower):
+30. **`kit_boardwalk`**: a timber boardwalk section 4 m long and 1.8 m wide on short posts, with a rail on one side (a second part, `Rail`), made to join end to end.
+31. **`kit_pond_weir`**: a small concrete weir 3 m wide with a screen across the spill and a walkway plank over it.
+32. **`kit_forestry_shed`**: a small timber shed 3 × 4 m for the forestry tech's tools, a door (part `Door`, hinged), a window, a lean-to rack of hand tools as shapes. **At most 2,500 triangles.**
+33. **`kit_sketch_boulder`**: two flat-topped granite boulders a person can sit on, low-poly but not boxy (8 to 14 faces each side). **At most 300 triangles.**
+34. **`kit_wind_chime_post`**: the roof's wind-gate warning post, a timber post 2.4 m with a chime set and a blank sign plate.
+35. **`kit_mast_beacon`**: a red aircraft-warning beacon on a short mast, its lamp a part named `Lamp`. **At most 200 triangles.**
+36. **`kit_jack_pine`**: a young jack pine about 6 m, low-poly, irregular, as `art/branches_canopy.py` makes its trees (read it first), and a serviceberry shrub as a second part. **At most 1,200 triangles.**
 
 ## Next · 18 December, afternoon: workwear for the street
 
