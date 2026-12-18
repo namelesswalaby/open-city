@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #130: omni_mart_sign — 17.7 m Motorway Pylon Elevation & Sightline</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 22,16 (omni_mart_quarry_road · Sign/Model) · 1.4 x 4.6 x 17.7 m · keep (clean 2-sided motorway pylon)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FACE ELEVATION (+X / -X, 1m=20px, center x=230, ground y=455) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Pylon Face Elevation (17.70 m, 1:160)</text>
+  <line x1="60" y1="455" x2="430" y2="455" stroke="#2c3136" stroke-width="2"/>
+  <!-- Concrete plinth 3.6x0.6 -> 72x12, x:194..266, y:443..455 -->
+  <rect x="194" y="443" width="72" height="12" fill="#a7a49c" stroke="#2c3136"/>
+  <!-- 2 posts at dz=±1.3 (±26 -> 204 and 256), h=17.5 -> 350px -> y=105..455 -->
+  <rect x="200" y="105" width="7" height="338" fill="#3a3d42"/>
+  <rect x="253" y="105" width="7" height="338" fill="#3a3d42"/>
+  <!-- Main board 4.4x4.2 -> 88x84, y=13.3..17.5 -> 105..189 -->
+  <rect x="186" y="105" width="88" height="84" fill="#5e3a66" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="184" y="101" width="92" height="4" fill="#9bc93d"/>
+  <rect x="184" y="189" width="92" height="4" fill="#9bc93d"/>
+  <circle cx="230" cy="134" r="19" fill="none" stroke="#9bc93d" stroke-width="3.5"/>
+  <polygon points="223,146 237,146 231,123 229,123" fill="#fff"/>
+  <text x="195" y="178" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#fff">OMNI MART</text>
+  <!-- Price panel 4.0x2.6 -> 80x52, y=10.3..12.9 -> 197..249 -->
+  <rect x="190" y="197" width="80" height="52" fill="#f0eee8" stroke="#2c3136"/>
+  <rect x="196" y="204" width="28" height="9" fill="#5e3a66"/><rect x="230" y="204" width="32" height="9" fill="#1f2023"/>
+  <rect x="196" y="219" width="28" height="9" fill="#5e3a66"/><rect x="230" y="219" width="32" height="9" fill="#1f2023"/>
+  <rect x="196" y="234" width="28" height="9" fill="#5e3a66"/><rect x="230" y="234" width="32" height="9" fill="#1f2023"/>
+  <!-- Canopy height ref line y=6.15m -> 332 -->
+  <line x1="90" y1="332" x2="380" y2="332" stroke="#5e3a66" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="275" y="328" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#5e3a66">Canopy top (6.15 m)</text>
+  <text x="282" y="148" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">17.70 m overall</text>
+  <text x="282" y="226" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Prices 10.3–12.9 m</text>
+  <circle cx="145.0" cy="422.2" r="2.2" fill="#2b5d73"/>
+  <line x1="145.0" y1="425.4" x2="145.0" y2="438.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="145.0" y1="438.0" x2="141.4" y2="455.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="145.0" y1="438.0" x2="148.6" y2="455.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="139.0" y1="422.0" x2="155.0" y2="422.0" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="157.0" y="425.0" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: APPROACH SIGHTLINE DIAGRAM -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Motorway &amp; Quarry Road Legibility</text>
+  <line x1="505" y1="455" x2="920" y2="455" stroke="#2c3136" stroke-width="2"/>
+  <!-- Station canopy silhouette at left, pylon tall beside it, driver at right -->
+  <rect x="545" y="395" width="90" height="12" fill="#5e3a66"/>
+  <line x1="570" y1="407" x2="570" y2="455" stroke="#7a756c" stroke-width="3"/>
+  <line x1="610" y1="407" x2="610" y2="455" stroke="#7a756c" stroke-width="3"/>
+  <!-- Pylon at x=660 -->
+  <line x1="660" y1="280" x2="660" y2="455" stroke="#3a3d42" stroke-width="4"/>
+  <rect x="653" y="280" width="14" height="42" fill="#5e3a66" stroke="#9bc93d" stroke-width="1.5"/>
+  <!-- Sightline from 200 m driver eye -->
+  <line x1="890" y1="440" x2="668" y2="300" stroke="#2b5d73" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <circle cx="890" cy="440" r="4" fill="#2b5d73"/>
+  <text x="690" y="345" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Clear sightline &gt; 200 m</text>
+  <text x="690" y="360" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">(11.5 m above canopy skyline)</text>
+  <text x="530" y="472" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Canopy (6.15 m)  ·  Pylon (17.7 m) at (-12, +5)  ·  Clear of x=-8 entry</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
