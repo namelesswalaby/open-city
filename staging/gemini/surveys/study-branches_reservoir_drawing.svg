@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-branches_reservoir (95 m Branches reservoir rim walk)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 62,-53 · base:branches_w1 · LakeWalk · art/branches_shore.py (blob 6d4f7619) · 1 live instance · Verdict: KEEP</text>
+
+  <!-- LEFT: CROSS-SECTION AT LOOKOUT (5.9 m wide, 2.6 m retaining wall, 1.08 m brass rail) -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. SECTION AT LOOKOUT — 4.0–5.9 m WALK, 1.08 m RAIL &amp; 2.60 m RETAINING SKIRT</text>
+  <rect x="40" y="120" width="560" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 56 px/m -> 5.9m deck = 330px (x=105..435), deck top y=0 at py=340, skirt -2.6m at py=485.6 -->
+  <!-- Sloping reservoir bank -->
+  <polygon points="55,495 105,455 435,340 580,285 580,515 55,515" fill="#cfd8c4" stroke="#6c7a5c" stroke-width="1.2"/>
+  <rect x="55" y="478" width="60" height="37" fill="#c9dfee"/>
+  <text x="82" y="504" font-size="9" font-weight="700" text-anchor="middle" fill="#1b4f72">Reservoir</text>
+
+  <!-- Stone deck + 2.60 m retaining wall -->
+  <rect x="105" y="340" width="330" height="145" fill="#d9d4c7" stroke="#5a554c" stroke-width="1.5"/>
+  <text x="270" y="418" font-size="10.5" font-weight="700" text-anchor="middle" fill="#3c3730">2.60 m solid stone retaining skirt</text>
+  <text x="270" y="434" font-size="9.5" text-anchor="middle" fill="#5a554c">(embeds cleanly into reservoir shore)</text>
+
+  <!-- Guardrail at water edge x=112, y=0..1.08m (h=60.5px -> py=279.5..340) + lamp cap to 1.25m (py=270) -->
+  <rect x="109" y="280" width="7" height="60" fill="#1f5a4a"/>
+  <rect x="106" y="276" width="13" height="5" fill="#b58a24"/>
+  <rect x="107" y="269" width="11" height="7" fill="#f3efe0" stroke="#1f5a4a" stroke-width="1"/>
+  <text x="115" y="260" font-size="9" font-weight="700" text-anchor="middle" fill="#1f5a4a">1.08 m rail + lamp</text>
+
+  <!-- Bank-side tree & shrub mound at offset +3.65m (x=520) -->
+  <ellipse cx="515" cy="336" rx="45" ry="22" fill="#4f825e" stroke="#2c4f36" stroke-width="1"/>
+  <rect x="509" y="232" width="12" height="100" fill="#6b4e38"/>
+  <ellipse cx="515" cy="215" rx="52" ry="24" fill="#5c9469" stroke="#2c4f36" stroke-width="1.2"/>
+  <text x="515" y="182" font-size="9" font-weight="700" text-anchor="middle" fill="#2c4f36">Bank tree (+3.65 m)</text>
+
+  <!-- Human scale 1.75 m (98 px -> top py=242; eye 1.65 m at py=247.6) at x=240 -->
+  <g transform="translate(240,340)">
+    <line x1="0" y1="0" x2="0" y2="-76" stroke="#1c2329" stroke-width="3"/>
+    <circle cx="0" cy="-87" r="8.5" fill="#1c2329"/>
+  </g>
+  <text x="240" y="234" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m / 1.65 m eye</text>
+  <line x1="65" y1="247.6" x2="230" y2="247.6" stroke="#2471a3" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="150" y="241" font-size="9" font-weight="700" text-anchor="middle" fill="#1b4f72">+0.57 m over rail</text>
+
+  <!-- Width dimension -->
+  <line x1="105" y1="504" x2="435" y2="504" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="270" y="519" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">4.00 m path flaring to 5.60 / 5.90 m at two lookouts</text>
+
+  <!-- RIGHT: 95 m CURVING RIM PLAN -->
+  <text x="620" y="108" font-size="13" font-weight="700" fill="#1c2329">B. RIM PLAN — 95 m CURVE &amp; TWO SCENIC LOOKOUTS</text>
+  <rect x="620" y="120" width="440" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Schematic 95 m S-curve promenade -->
+  <path d="M 655,250 Q 730,200 795,235 T 935,290 T 1025,255" fill="none" stroke="#d9d4c7" stroke-width="24" stroke-linecap="round"/>
+  <path d="M 655,238 Q 730,188 795,223 T 935,278 T 1025,243" fill="none" stroke="#1f5a4a" stroke-width="3"/>
+  <!-- Two lookout flares -->
+  <ellipse cx="735" cy="202" rx="22" ry="11" fill="#d9d4c7" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="735" y="182" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">Lookout 1 (5.6 m)</text>
+  <ellipse cx="865" cy="246" rx="24" ry="12" fill="#d9d4c7" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="865" y="226" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">Lookout 2 (5.9 m)</text>
+  <!-- 6 bank trees along south/inland edge -->
+  <g fill="#4f825e" stroke="#2c4f36" stroke-width="1">
+    <circle cx="720" cy="252" r="7"/><circle cx="755" cy="260" r="7"/><circle cx="850" cy="296" r="7"/>
+    <circle cx="885" cy="306" r="7"/><circle cx="945" cy="316" r="7"/><circle cx="990" cy="302" r="7"/>
+  </g>
+  <text x="655" y="280" font-size="9" font-weight="700" fill="#2471a3">Station ramp</text>
+  <text x="1025" y="280" font-size="9" font-weight="700" text-anchor="end" fill="#2471a3">Damhead apron</text>
+
+  <!-- Verification card -->
+  <rect x="645" y="370" width="390" height="142" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="660" y="392" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED RIM WALK FIT (branches_w1)</text>
+  <text x="660" y="411" font-size="10" fill="#1c2329">• 95.0 m surveyed curve (19 stations, y = 34.0–35.0 m)</text>
+  <text x="660" y="428" font-size="10" fill="#1c2329">• 2.60 m deep stone retaining skirt seats solidly in bank</text>
+  <text x="660" y="445" font-size="10" fill="#1c2329">• Continuous solid 1.08 m brass/green rail + 6 lamp caps</text>
+  <text x="660" y="462" font-size="10" fill="#1c2329">• 6 bank-side trees strictly 3.65 m clear off center path</text>
+  <text x="660" y="479" font-size="10" fill="#1c2329">• Two widened lookouts (5.6–5.9 m) keep walking stream free</text>
+  <text x="660" y="499" font-size="9.5" fill="#4f5a65">7,944 triangles · 1 live instance on branches_w1.tscn</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 95 m curving reservoir walk with 2.60 m retaining skirt, 1.08 m rail, and two 5.6–5.9 m lookouts. Verdict: KEEP.</text>
+</svg>
