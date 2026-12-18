@@ -72342,6 +72342,37 @@ The headless step at downtown went from 8.51 to 7.24 ms. A first, cold measure o
 
 **Backlog.** Item 599 stays in hand for the helicopter half.
 
+## Windows 441 (2026-12-18 08:38): A body shape for women, tried on one design
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18: he had asked ChatGPT "a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine".
+
+The cause was in how bodies are varied. Every street design grows from one template by two numbers, fat and muscle (`human_rig.builds`). Shoulders and hips both widen with fat, so the shoulder-to-hip ratio hardly moves. Nothing made a body read as a woman's: no waist, no bust, no wider hips.
+
+About half the 23 designs are dressed and groomed as women, and each was built like the men beside her. They are 04, 07, 10, 11, 12, 15, 18, 19, 20, 21 and probably 09.
+- **A third setting, the body's form**, from 0 (the design as drawn) to 1 (a woman's proportions). It is data: `human_rig.forms` in `mods/base/figures/person.json`, one value per design.
+- **At the joints** (`core/human_geometry.gd` `load_design`), form 1 brings the shoulders in to 0.9 and puts the hips out to 1.07. The arms and legs move with them and stay attached.
+- **On the skin** (`shaped`), it narrows the ribcage and waist, and adds a bust on the front of the chest. It widens the hips and the tops of the thighs, fuller behind and low down. It slims the arms and neck.
+  - Every change is a smooth band in each part's own space, so collars, hems and folds survive.
+  - The near and far meshes get the same shape, and so do clothes.
+- **Only design 20 has a form yet** (`"forms": { "20": 1.0 }`): the woman in the striped tank top and jeans. She is the trial for walaby's verdict.
+- **Not touched**: the player, uniforms (design 00), and drivers and passengers, who use 00 in the cabin.
+- **New tool, `tools/figure_lineup.tscn`.** It stands every street design in a row on the spawn's street and pictures them from the front, close up and in profile, in `.test/lineup/`. Run it with `-- --solo --map=base:region --no-capture`, and add `--lineup-only=` or `--lineup-build=` to narrow it.
+- Pictures: [close, front and side](pictures/windows441/form_20_close.jpg); [in a row between unchanged 18, 19, 21 and 22](pictures/windows441/form_20_row.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- The rendered rig check, `tools/human_rig.tscn`: `HUMAN_RIG: PASS`. It covers all 23 street looks near and far, sitting, falling and rising, steering and a passenger.
+- Two rounds of pictures. The first showed a shelf at the back of the hips and no waist above the belt; the second has both mended.
+
+**Not checked.**
+- walaby's verdict on her look.
+- Design 20 walking, sitting and falling in play. The rig check uses its own picks and may not have drawn design 20 on its benches.
+- The other builds of design 20. The lineup used build 0, so a heavy build with form 1 has not been looked at.
+- The Mac (Metal).
+
+**Backlog.** If walaby likes her, the other designs dressed as women get a form one at a time, each with its pictures and its own commit. Unasked, in order: 04, 07, 10, 11, 12, 15, 18, 19, 21, then 09.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, item 599. walaby reported that after a launcher jump onto a roof "the planetary police can no longer locate him" and a helicopter escaped at seven. The roof half landed as Windows 440; the air pursuit's design is his.

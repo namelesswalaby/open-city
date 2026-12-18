@@ -56,7 +56,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 		var pair = builds[f.number_for(f.pick, "street build") % builds.size()]
 		if pair is Array and pair.size() == 2:
 			build = Vector2(clampf(float(pair[0]), 0, 1), clampf(float(pair[1]), 0, 1))
-	design = Geometry.load_design(path, style, f.look, false, fit, build)
+	var form := float(config.get("forms", {}).get("%02d" % style, 0.0)) if street else 0.0
+	design = Geometry.load_design(path, style, f.look, false, fit, build, form)
 	if design.is_empty():
 		surface.free()
 		return false

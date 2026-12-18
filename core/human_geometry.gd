@@ -72,7 +72,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -84,6 +84,9 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		key_name += str(fit)
 	if build != AUTHORED:
 		key_name += "|build" + str(build)
+	form = clampf(form, 0.0, 1.0)
+	if form > 0.0:
+		key_name += "|form%.2f" % form
 	if cache.has(key_name):
 		return cache[key_name]
 	if not FileAccess.file_exists(stem):
@@ -117,12 +120,21 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 			item.slope = 0.105
 		var gain := build if cut == AUTHORED else (build - cut).max(Vector2.ZERO)
 		item.clearance += 0.024 * gain.x + 0.012 * gain.y
+	# Body form (human_rig.forms in the figure's data): 0 is the design as drawn,
+	# 1 a woman's proportions. The shoulders come in and the hips go out at the
+	# joints, so the arms and legs stay on; the skin is shaped to match below.
+	if form > 0.0:
+		var narrower := lerpf(1.0, SHOULDERS_IN, form)
+		span_ratio *= narrower
+		item.span *= narrower
+		item.hips *= lerpf(1.0, HIPS_OUT, form)
 	for level in ["near", "far"]:
 		var builder = new()
 		builder.span_ratio = span_ratio
 		builder.sleeve = sleeve
 		builder.shape = build
 		builder.cut_from = cut
+		builder.form = form
 		var names := BONES.duplicate()
 		if cabin:
 			for side in ["_l", "_r"]:
@@ -138,8 +150,11 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 	cache[key_name] = item
 	return item
 
+const SHOULDERS_IN := 0.9
+const HIPS_OUT := 1.07
 var span_ratio := 1.0
 var sleeve := 1.0
+var form := 0.0
 var shape := AUTHORED
 var cut_from := AUTHORED
 var bounds := {}
@@ -186,6 +201,51 @@ func dimensions(part: String, y: float, pair: Vector2) -> Vector2:
 		"head":
 			width = lerpf(0.88 + 0.12 * fat + 0.04 * muscle, 1.0, smoothstep(0.03, 0.125, y))
 	return Vector2(width, depth)
+
+## 1 at `centre`, falling smoothly to 0 at `reach` either side of it.
+static func bell(y: float, centre: float, reach: float) -> float:
+	return 1.0 - smoothstep(0.0, reach, absf(y - centre))
+
+# A woman's shape, by `form` (0 to 1), in each part's joint space (+Z forward,
+# +Y up the part). The joints themselves are moved in load_design. Every
+# change is a smooth band, so the authored folds, collars and hems survive.
+func shaped(part: String, v: Vector3) -> Vector3:
+	var f := form
+	match part:
+		"chest":
+			# A narrower ribcage under the shoulders, tapering in towards the
+			# waist at its foot, and a bust on the front.
+			v.x *= lerpf(1.0, 0.94, f * (1.0 - smoothstep(0.18, 0.28, v.y)))
+			v.x *= lerpf(1.0, 0.86, f * (1.0 - smoothstep(-0.04, 0.09, v.y)))
+			if v.z > 0.0:
+				var band := bell(v.y, 0.125, 0.085)
+				var side := 1.0 - smoothstep(0.1, 0.19, absf(v.x))
+				v.z += f * 0.052 * band * side * clampf(v.z / 0.11, 0.0, 1.0)
+		"waist":
+			# In at the natural waist, out again towards the hips.
+			var w := 1.0 - smoothstep(0.02, 0.2, v.y)
+			var low := 1.0 - smoothstep(-0.08, 0.0, v.y)
+			v.x *= lerpf(1.0, 0.82, f * w * (1.0 - low))
+			v.z *= lerpf(1.0, 0.92, f * w * (1.0 - low))
+			v.x *= lerpf(1.0, 1.06, f * low)
+		"hips":
+			# Wider, and fuller behind low down, nothing at the belt.
+			v.x *= lerpf(1.0, 1.14, f * (1.0 - smoothstep(0.04, 0.14, v.y) * 0.5))
+			if v.z < 0.0:
+				v.z -= f * 0.038 * (1.0 - smoothstep(-0.06, 0.08, v.y)) * clampf(-v.z / 0.1, 0.0, 1.0)
+		"thigh":
+			var top := smoothstep(-0.24, 0.02, v.y)
+			v.x *= lerpf(1.0, 1.1, f * top)
+			v.z *= lerpf(1.0, 1.06, f * top)
+			if v.z < 0.0:
+				v.z -= f * 0.03 * smoothstep(-0.16, 0.04, v.y) * clampf(-v.z / 0.09, 0.0, 1.0)
+		"upper", "fore":
+			v.x *= lerpf(1.0, 0.86, f)
+			v.z *= lerpf(1.0, 0.86, f)
+		"neck":
+			v.x *= lerpf(1.0, 0.85, f)
+			v.z *= lerpf(1.0, 0.88, f)
+	return v
 
 # The visible neck is a rigid part. A short sleeve inside it follows the
 # skull at its upper edge, even where the far mesh cuts the nape short.
@@ -241,6 +301,8 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 					scale_xz /= dimensions(part, v.y, cut_from)
 				v.x *= scale_xz.x
 				v.z *= scale_xz.y
+			if form > 0.0:
+				v = shaped(part, v)
 			vertices.append(v)
 			box = AABB(v, Vector3.ZERO) if i == 0 else box.expand(v)
 		bounds[name] = box
@@ -253,7 +315,7 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 		bones.resize(end * 4)
 		weights.resize(end * 4)
 		var k := first
-		var rounded := shape != AUTHORED and part in ["head", "neck", "chest", "waist", "upper", "fore", "thigh", "shin"]
+		var rounded := (shape != AUTHORED or form > 0.0) and part in ["head", "neck", "chest", "waist", "upper", "fore", "thigh", "shin"]
 		var sums := PackedVector3Array()
 		if rounded:
 			sums.resize(vertices.size())

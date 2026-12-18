@@ -1,0 +1,126 @@
+extends Node
+## Pictures of every street body design side by side, to judge how people look (body shape, proportion).
+## Solo region, in a window:
+##     godot --path . --disable-vsync --audio-driver Dummy res://tools/figure_lineup.tscn -- --solo --map=base:region --no-capture
+## Each of the street designs (mods/base/figures/person.json, human_rig.count) stands in a row on the spawn's street,
+## on its first build pair (--lineup-build=N for another), stopped mid-stride. Pictures go to .test/lineup/:
+## front and side at walking distance, groups of eight, and a close front view of each group.
+## --lineup-only=7,12 pictures only those designs. Ends LINEUP: DONE (n designs), or LINEUP: FAIL saying why.
+const Weather := preload("res://core/weather.gd")
+const Figure := preload("res://core/figure.gd")
+const SPACING := 1.3
+const GROUP := 8
+var main: Node
+var cam := Camera3D.new()
+var out := "res://.test/lineup"
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("LINEUP: a window is needed")
+		get_tree().quit(2)
+		return
+	Net.no_capture = true
+	call_deferred("run")
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await RenderingServer.frame_post_draw
+
+
+func arg(name: String, fallback: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name):
+			return a.split("=", true, 1)[1]
+	return fallback
+
+
+## A pick whose street body is `style` and whose build is the `build`th pair of its list.
+func pick_for(style: int, count: int, build: int, builds: int) -> int:
+	for p in 200000:
+		if 1 + Figure.number_for(p, "street body") % count != style:
+			continue
+		if builds > 0 and Figure.number_for(p, "street build") % builds != build:
+			continue
+		return p
+	return -1
+
+
+func shot(name: String) -> void:
+	await frames(6)
+	var img := get_viewport().get_texture().get_image()
+	img.save_jpg(ProjectSettings.globalize_path(out.path_join(name + ".jpg")), 0.9)
+	print("LINEUP picture ", name)
+
+
+func run() -> void:
+	main = get_parent()
+	while not main.in_game or main.local_player() == null or main.city == null:
+		await get_tree().physics_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	Rules.set_value(Weather.RULE, true)
+	Rules.set_value(Weather.HOLD, Weather.hold_number("clear"))
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	var conf: Dictionary = Mods.data("figures").get("base:person", {}).get("human_rig", {})
+	if conf.is_empty():
+		print("LINEUP: FAIL no human_rig in base:person")
+		main.quit_quietly()
+		return
+	var count := int(conf.get("count", 23))
+	var build := int(arg("lineup-build", "0"))
+	var only := []
+	for s in arg("lineup-only", "").split(",", false):
+		only.append(int(s))
+	var styles := []
+	for s in range(1, count + 1):
+		if only.is_empty() or s in only:
+			styles.append(s)
+	var me: Node3D = main.local_player()
+	me.visible = false
+	var base := me.global_position + Vector3(-3, 0, 0)
+	var walkers := []
+	for i in styles.size():
+		var s: int = styles[i]
+		var builds: Array = conf.get("builds", {}).get("%02d" % s, [])
+		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size())
+		if p < 0:
+			print("LINEUP: FAIL no pick for design %02d" % s)
+			main.quit_quietly()
+			return
+		var at := base - Vector3(i * SPACING, 0, 0)
+		var origin := Vector3(at.x, main.city.stand_on(at) + 0.86, at.z)
+		var w: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), origin),
+			"path": [origin, origin + Vector3.BACK * 0.4], "pick": p, "nerve": 1.0, "temper": 0.0, "fighter": false,
+			"armed": false, "transient": true})
+		walkers.append(w)
+	await frames(45)
+	for w in walkers:
+		if w != null:
+			w.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(cam)
+	cam.current = true
+	cam.fov = 40
+	var groups := ceili(styles.size() / float(GROUP))
+	for g in groups:
+		var n := mini(GROUP, styles.size() - g * GROUP)
+		var mid := base - Vector3((g * GROUP + (n - 1) * 0.5) * SPACING, 0, 0)
+		var y: float = main.city.stand_on(mid)
+		var tag := "%02d-%02d" % [styles[g * GROUP], styles[g * GROUP + n - 1]]
+		# Walking distance: the whole row, from the front (+Z is the way they face).
+		cam.look_at_from_position(Vector3(mid.x, y + 1.6, mid.z + 15.0), Vector3(mid.x, y + 0.95, mid.z))
+		await shot("front_" + tag)
+		# Close: half the row at a time, chest height.
+		cam.look_at_from_position(Vector3(mid.x, y + 1.3, mid.z + 7.0), Vector3(mid.x, y + 0.95, mid.z))
+		await shot("close_" + tag)
+		# Side: everyone in the group turned a quarter to their right, seen as the close view.
+		for w in walkers.slice(g * GROUP, g * GROUP + n):
+			if w != null:
+				w.rotate_y(-PI / 2)
+		await shot("side_" + tag)
+		for w in walkers.slice(g * GROUP, g * GROUP + n):
+			if w != null:
+				w.rotate_y(PI / 2)
+	print("LINEUP: DONE (%d designs, build %d)" % [styles.size(), build])
+	main.quit_quietly()
