@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-quarry_lorry (Stanehollow 8.2 m quarry tipper lorry)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 76,55 · base:quarry_slip · DrownedLorry · art/quarry_works.py (blob 278e18d9) · 3 live instances · Verdict: SURVEY-DONE</text>
+
+  <!-- LEFT: SIDE ELEVATION SHOWING 5 cm FLOATING TIPPER BODY GAP -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. SIDE ELEVATION — 0.05 m FLOATING TIPPER GAP (art/quarry_works.py:430,442)</text>
+  <rect x="40" y="120" width="600" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 55 px/m -> length 8.2m = 451 px (z=-4.1 at x=125, z=+4.1 at x=576); grade y=0 at py=465 -->
+  <line x1="60" y1="465" x2="625" y2="465" stroke="#2f353b" stroke-width="2"/>
+  <text x="65" y="481" font-size="9.5" fill="#4f5a65">Grade y = 0.00 m</text>
+
+  <!-- Ochre tipper bed: z=-4.1..+1.8 (5.9m = 324.5px -> x=125..449.5), y=1.15..2.70 (py=316.5..401.75) -->
+  <rect x="125" y="316.5" width="324.5" height="85.2" fill="#b78a22" stroke="#5a430c" stroke-width="1.5"/>
+  <rect x="133" y="312" width="308" height="4.5" fill="#9e9b93"/>
+  <text x="287" y="362" font-size="11.5" font-weight="700" text-anchor="middle" fill="#3a2a04">5.90 m TIPPER BODY (y = 1.15..2.70 m)</text>
+
+  <!-- HIGHLIGHTED 0.05 m OPEN DAYLIGHT SLOT: y=1.10..1.15 -> py=401.75..404.5 (exaggerated subtly with red halo box for legibility) -->
+  <rect x="125" y="401.5" width="324.5" height="4" fill="#e74c3c" stroke="#c0392b" stroke-width="1.2"/>
+
+  <!-- Steel chassis beam: z=-3.9..+3.9 (x=136..565), y=0.80..1.10 (py=404.5..421) -->
+  <rect x="136" y="404.5" width="429" height="16.5" fill="#49525a" stroke="#2f353b" stroke-width="1.2"/>
+
+  <!-- Rust-orange cab: z=+2.0..+4.0 (x=460.5..570.5), y=0.90..2.80 (py=311..415.5) -->
+  <rect x="460.5" y="311" width="110" height="104.5" fill="#9c5531" stroke="#4a2614" stroke-width="1.5"/>
+  <rect x="505" y="325" width="55" height="33" fill="#6b859e" stroke="#4a2614" stroke-width="1"/>
+  <rect x="570.5" y="403" width="8" height="19" fill="#6b747d"/>
+  <text x="515" y="302" font-size="9.5" font-weight="700" text-anchor="middle" fill="#4a2614">Cab (2.80 m)</text>
+
+  <!-- 3 axles (wheels 1.10x1.10m -> 60.5x60.5px, y=0..1.10 -> py=404.5..465) at z=-2.9 (191), -1.5 (268), +2.8 (504.5) -->
+  <g fill="#262a2e" stroke="#111" stroke-width="1.2">
+    <rect x="160.7" y="404.5" width="60.5" height="60.5" rx="4"/>
+    <rect x="237.7" y="404.5" width="60.5" height="60.5" rx="4"/>
+    <rect x="474.2" y="404.5" width="60.5" height="60.5" rx="4"/>
+  </g>
+  <g fill="#7d868f">
+    <rect x="178.5" y="422" width="25" height="25"/>
+    <rect x="255.5" y="422" width="25" height="25"/>
+    <rect x="492" y="422" width="25" height="25"/>
+  </g>
+
+  <!-- Human scale 1.75 m (96.25 px) at x=92 -->
+  <g transform="translate(92,465)">
+    <line x1="0" y1="0" x2="0" y2="-75" stroke="#1c2329" stroke-width="3"/>
+    <circle cx="0" cy="-86" r="8" fill="#1c2329"/>
+  </g>
+  <text x="92" y="366" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+
+  <!-- Defect callout box -->
+  <rect x="115" y="140" width="465" height="84" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="130" y="162" font-size="11.5" font-weight="700" fill="#a93226">DEFECT: 5 cm FLOATING TIPPER GAP (3 live lorries)</text>
+  <text x="130" y="180" font-size="10" fill="#1c2329">• Chassis rail &amp; rear wheels top out at y = 1.10 m</text>
+  <text x="130" y="197" font-size="10" fill="#1c2329">• Tipper bed slab starts at y = 1.15 m — continuous 5 cm sky slot</text>
+  <text x="130" y="214" font-size="10" fill="#1c2329">• Remedy: drop slab base to y = 1.08 m or add subframe rails</text>
+  <line x1="340" y1="224" x2="340" y2="401" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- Dimensions -->
+  <line x1="125" y1="504" x2="576" y2="504" stroke="#1c2329" stroke-width="1.2"/>
+  <text x="350" y="519" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c2329">8.20 m solid-colonly box (2.50 m wide x 2.90 m high)</text>
+
+  <!-- RIGHT: SLIPWAY CLEARANCE PLAN (quarry_slip) -->
+  <text x="660" y="108" font-size="13" font-weight="700" fill="#1c2329">B. SITE ENVELOPE — quarry_slip (8.0 m slip)</text>
+  <rect x="660" y="120" width="400" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Concrete slipway 8.0 m wide at 22 px/m -> 176 px (x=772..948, y=150..410) -->
+  <rect x="772" y="150" width="176" height="260" fill="#c7c4bc" stroke="#5a554c" stroke-width="1.5"/>
+  <!-- Waterline band across lower slip -->
+  <rect x="772" y="270" width="176" height="140" fill="#4f81a8" fill-opacity="0.35"/>
+  <text x="860" y="395" font-size="10" font-weight="700" text-anchor="middle" fill="#1b4f72">Sump water (1-in-10 slip)</text>
+
+  <!-- DrownedLorry centered 2.50 x 8.20 m -> 55 x 180 px (x=832.5..887.5, y=200..380) -->
+  <rect x="832.5" y="200" width="55" height="180" fill="#b78a22" fill-opacity="0.85" stroke="#4a2614" stroke-width="1.8"/>
+  <rect x="832.5" y="335" width="55" height="45" fill="#9c5531" stroke="#4a2614" stroke-width="1.5"/>
+  <text x="860" y="280" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">Drowned</text>
+  <text x="860" y="294" font-size="10" font-weight="700" text-anchor="middle" fill="#ffffff">Lorry</text>
+
+  <!-- Side clearances 2.75 m each side -->
+  <line x1="772" y1="240" x2="832" y2="240" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="802" y="232" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.75 m</text>
+  <line x1="888" y1="240" x2="948" y2="240" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="918" y="232" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.75 m</text>
+
+  <rect x="685" y="430" width="350" height="84" rx="4" fill="#eef4f8" stroke="#2471a3" stroke-width="1.2"/>
+  <text x="700" y="451" font-size="10.5" font-weight="700" fill="#1b4f72">ENVELOPE &amp; REUSE (3 LIVE INSTANCES)</text>
+  <text x="700" y="469" font-size="9.5" fill="#1c2329">• 1 pitched 1-in-10 on quarry_slip + 2 dry on quarry_yard</text>
+  <text x="700" y="485" font-size="9.5" fill="#1c2329">• Wheels sit flush at y = 0.00; only tipper bed floats +5 cm</text>
+  <text x="700" y="501" font-size="9.5" fill="#1c2329">• 2.75 m clear concrete edge each side on slipway</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Clean 2.75 m slipway flank clearance, but 5.90 m tipper bed floats 5 cm above chassis across all 3 lorries. Verdict: SURVEY-DONE.</text>
+</svg>
