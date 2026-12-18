@@ -1,0 +1,87 @@
+{
+  "model": "damhead_bait_shack",
+  "file": "mods/base/models/damhead_bait_shack.glb",
+  "bytes": 107660,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 1720,
+  "size_m": [
+    7.14,
+    8.11,
+    5.1
+  ],
+  "roles": [
+    "bait_tank",
+    "battery_yel",
+    "brass",
+    "cedar_dark",
+    "cedar_shingle",
+    "charge_green",
+    "galv_steel",
+    "glass_dark",
+    "ice_white",
+    "iron_dark",
+    "lamp_glow",
+    "navy_trim",
+    "pfd_orange",
+    "pine_floor",
+    "plaster_in",
+    "porch_wood",
+    "roof_shingle",
+    "sign_panel",
+    "trim_cream",
+    "water_tank"
+  ],
+  "notes": "Damhead Marina Bait, Tackle & Boat-Rental Shed (`damhead_bait_shack`, 6.5 x 5.5 m + 1.4 m covered timber porch, +Z marina lane, -Z reservoir dock walk): weathered cedar-shingle shack with cream trim, navy accents, pitched dark-shingle gable roof (4.65 m ridge), blank porch fascia `sign_panel`, catch-report notice board (`sign_panel`), bagged-ice chest, cedar bench, step-free 1.20 x 2.20 m front door & 1.10 x 2.15 m rear dock door, walkable interior with live-bait minnow aerator tanks & rod rack, pine tackle counter, 2030 marine lithium trolling-battery swap charger rack, and orange PFD/paddle rack. `solid-colonly` covers walls, roof & fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_bait_shack",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1180,
+      "roles": [
+        "iron_dark",
+        "porch_wood",
+        "pine_floor",
+        "plaster_in",
+        "cedar_shingle",
+        "glass_dark",
+        "trim_cream",
+        "navy_trim",
+        "roof_shingle",
+        "sign_panel",
+        "lamp_glow",
+        "ice_white",
+        "cedar_dark",
+        "bait_tank",
+        "water_tank",
+        "galv_steel",
+        "brass",
+        "battery_yel",
+        "charge_green",
+        "pfd_orange"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "cedar_shingle"
+      ]
+    }
+  ]
+}

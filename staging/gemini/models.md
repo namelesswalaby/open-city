@@ -304,6 +304,9 @@
 - `kit_mast_beacon` (`mods/base/models/kit_mast_beacon.glb`, `0.38 × 0.38 × 1.88 m`, `+Z` front, 2 parts `kit_mast_beacon` + `Lamp`, `178` tris `<= 200`): Short galvanized steel rooftop mast with bolted baseplate, twin stabilizer braces, conduit junction box, aviation-red cast housing pedestal, and a lathed glowing red Fresnel warning dome as separate part `Lamp` (pass 1 clean).
 - `kit_jack_pine` (`mods/base/models/kit_jack_pine.glb`, `4.59 × 3.97 × 6.06 m`, `+Z` front, 2 parts `kit_jack_pine` + `Serviceberry`, `1042` tris `<= 1200`): Young Great Lakes jack pine (`~6.06 m` tall, `712` tris) built in the exact irregular low-poly style and botanical palette of `art/branches_canopy.py` (flared surface roots, gently leaning trunk, seven crooked branches, twisted multi-band needle clouds), paired with a multi-stemmed flowering native `Serviceberry` understory shrub (`~1.88 m` tall, `330` tris) as a separate part (pass 1 clean). All 18 Branches public-places fittings (items 19–36) complete.
 
+### Standing List Round 5 — Built Town Models (18 December)
+- `damhead_bait_shack` (`mods/base/models/damhead_bait_shack.glb`, `7.14 × 8.11 × 5.10 m`, `+Z` marina lane, 2 parts `damhead_bait_shack` + `solid-colonly`, `1720` tris `<= 3000`): Built from `staging/gemini/design_damhead_bait_shack.md` — weathered cedar-shingle lakeside bait, tackle & electric-trolling rental shed (`6.5 × 5.5 m` + `1.4 m` covered porch), blank fascia & catch-report `sign_panel`s, bagged-ice chest, cedar bench, step-free `1.20 × 2.20 m` front & `1.10 × 2.15 m` rear dock doors, walkable interior with minnow aerator tanks, rod rack, tackle counter, 2030 lithium trolling-battery swap rack, and PFD/paddle rack (pass 1 clean; seated porch bulkhead lamp flush to porch soffit).
+
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 
 | Row | Site · kit | Source blob | Status | Proof & files | Next action |
