@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #120: leap_lip — Cantilevered Ledge Plan & Slope Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 78,56 (quarry_leap · Ledge) · 6.51 x 10.0 x 0.76 m · survey-done (3 crack bars float up to 23.4 cm)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=32px, origin x=0 at 290, z=0 at 285) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Ledge Plan (10.0 m along Rim, 1:100)</text>
+  <!-- Polygon: (-4,-4.2), (2,-5), (2,5), (-3.4,3.8), (-4.4,1), (-3.7,-1.5) -->
+  <polygon points="162,151 354,125 354,445 181,407 149,317 172,237" fill="#c7c4bc" stroke="#2c3136" stroke-width="2"/>
+  <!-- 3 floating crack bars x:-3.5..+1.5 -> 178..338 at z=-3,+0.5,+3.4 -> y=189,301,394 -->
+  <rect x="178" y="187" width="160" height="4" fill="#c93b2b"/>
+  <rect x="178" y="299" width="160" height="4" fill="#c93b2b"/>
+  <rect x="178" y="392" width="160" height="4" fill="#c93b2b"/>
+  <!-- 6 rebar stubs -->
+  <line x1="175" y1="173" x2="146" y2="179" stroke="#8a5a3c" stroke-width="2.5"/>
+  <line x1="175" y1="218" x2="146" y2="224" stroke="#8a5a3c" stroke-width="2.5"/>
+  <line x1="175" y1="263" x2="146" y2="269" stroke="#8a5a3c" stroke-width="2.5"/>
+  <line x1="175" y1="307" x2="146" y2="313" stroke="#8a5a3c" stroke-width="2.5"/>
+  <line x1="175" y1="352" x2="146" y2="358" stroke="#8a5a3c" stroke-width="2.5"/>
+  <line x1="175" y1="397" x2="146" y2="403" stroke="#8a5a3c" stroke-width="2.5"/>
+  <path d="M 415 285 L 110 285" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="362" y="275" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Approach (+X)</text>
+  <text x="65" y="275" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Pit drop (-X)</text>
+  <text x="175" y="468" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">Red: 3 flat crack bars hovering above sloped slab</text>
+
+  <!-- RIGHT: SECTION ALONG X (1m=52px, x=0 at 760, ground y=0 at 360) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Longitudinal Section (Vertical Exaggeration 4x on Crack Gap)</text>
+  <line x1="495" y1="360" x2="925" y2="360" stroke="#2c3136" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <!-- Slab: x=-4 (552) to x=+2 (864), bottom y=-0.5 -> 360+52=412, top slopes y=0.25 (308) at x=-4 to y=0.0 (360) at x=+2 (vertical 1m=208px? use 1m=160px for crisp gap!) -->
+  <!-- Let vertical scale = 120px/m for slab detail! y=0 at 380: y=+0.25 -> 350, y=-0.50 -> 440 -->
+  <polygon points="552,350 864,380 864,440 552,440" fill="#c7c4bc" stroke="#2c3136" stroke-width="2"/>
+  <!-- Crack bar x:-3.5..+1.5 -> 578..838 at flat y=0.255 -> 349 -->
+  <rect x="578" y="347" width="260" height="4" fill="#c93b2b"/>
+  <!-- Gap arrow at x=+1.5 (838): slab top at 377.5 vs bar at 349 -> 28.5px = 23.4 cm! -->
+  <line x1="838" y1="351" x2="838" y2="377" stroke="#c93b2b" stroke-width="2"/>
+  <text x="720" y="336" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">FLOATS 23.4 cm above entry slope</text>
+  <text x="560" y="335" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Lip y = +0.25 m</text>
+  <text x="848" y="395" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Back y = 0.00 m</text>
+  <!-- Rebar -->
+  <line x1="572" y1="380" x2="526" y2="428" stroke="#8a5a3c" stroke-width="3"/>
+  <text x="505" y="458" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Rusted rebar stubs (-0.40 m)</text>
+  <text x="505" y="210" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Note: vertical scale 120 px/m (2.3x horizontal) to show 23.4 cm gap clearly.</text>
+  <text x="505" y="226" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Human 1.75 m / eye 1.65 m stands unobstructed above open 10.0 m ramp.</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
