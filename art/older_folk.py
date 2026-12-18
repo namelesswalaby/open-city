@@ -47,7 +47,7 @@ def cardigan(s, b, outfit):
     s.part("hips").rings([(-.055, .162*hip, .116, 0), (.04, .178*hip, .126, -.004),
                           (.125, .168*hip, .12, 0)], pants, 12)
     s.part("waist").rings([(-.06, .19*hip, .136, 0), (-.045, .188*hip, .135, 0),
-                           (.06, .172*span, .13, 0), (.21, .182*span, .134, 0)],
+                           (.06, max(.172*span, .19*hip), .133, 0), (.21, .182*span, .134, 0)],
                           [rib, cloth, cloth], 12)
     s.part("chest").rings([(-.035, .178*span, .132, .003), (.06, .19*span, .142, .006),
                            (.13, .198*span, .148, .008), (.205, .205*span, .138, 0),
@@ -99,8 +99,9 @@ def body_rings(s, b, cloth, hem, pants, waist_from=-.06):
     hip, span = b["hips"], b["span"]
     s.part("hips").rings([(-.055, .162*hip, .116, 0), (.04, .178*hip, .126, -.004),
                           (.125, .168*hip, .12, 0)], pants, 12)
-    s.part("waist").rings([(waist_from, .192*hip, .138, 0), (waist_from+.016, .19*hip, .137, 0),
-                           (.06, .174*span, .132, 0), (.21, .184*span, .136, 0)],
+    # The hem is cut wide and deep: the woman's form fills out the hips beneath it.
+    s.part("waist").rings([(waist_from, .212*hip, .156, -.006), (waist_from+.016, .208*hip, .152, -.005),
+                           (.06, max(.174*span, .19*hip), .134, 0), (.21, .184*span, .136, 0)],
                           [hem, cloth, cloth], 12)
     s.part("chest").rings([(-.035, .18*span, .134, .003), (.06, .192*span, .144, .006),
                            (.13, .2*span, .15, .008), (.205, .207*span, .14, 0),
