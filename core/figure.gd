@@ -214,9 +214,47 @@ func _process(delta: float) -> void:
 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return
 	if human != null:
-		human.draw(self, delta)
+		if _out_of_view():
+			_unseen += delta              # (perf/overnight: no limbs worked out for nobody to see; the time is kept)
+			return
+		human.draw(self, delta + _unseen)
+		_unseen = 0.0
 	else:
 		animate(delta)
+
+
+## perf/overnight: a person walking or standing plainly, well out of the camera's view, is not posed this frame:
+## nobody sees it. The time not posed is kept (_unseen) and given to the next pose, so the stride carries on where
+## it would have been. Anyone down, hurt, acting, seated, holding something or getting up is posed as ever, and so is
+## anyone within OUT_MARGIN m of the view (a shadow at the screen's edge). --figure-cull-off poses everyone.
+const OUT_MARGIN := 4.0
+static var cull_off := OS.get_cmdline_user_args().has("--figure-cull-off")
+static var _planes: Array = []
+static var _planes_frame := -1
+var _unseen := 0.0
+
+
+func _out_of_view() -> bool:
+	if cull_off or limp or pulped or pose != "" or under != "" or _flinch_t >= 0.0 or is_instance_valid(held):
+		return false
+	if not lost.is_empty() or not opened.is_empty() or not broken.is_empty() or not _pose_now.is_empty():
+		return false
+	if human.was_down or not human.rise_from.is_empty() or human.sitting > 0.0 or human.entering > 0.0:
+		return false
+	if _unseen > 1.0:
+		return false                       # (a pose a second at least, whatever: nothing drifts far)
+	var frame := Engine.get_process_frames()
+	if frame != _planes_frame:
+		_planes_frame = frame
+		var cam := get_viewport().get_camera_3d()
+		_planes = cam.get_frustum() if cam != null else []
+	if _planes.is_empty():
+		return false
+	var at := global_position + Vector3.UP
+	for pl: Plane in _planes:
+		if pl.distance_to(at) > OUT_MARGIN:
+			return true
+	return false
 
 
 ## One frame of the limbs: the walk, the pose, a flinch, the aim, then the feet put on what is under
