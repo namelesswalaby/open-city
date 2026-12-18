@@ -1,8 +1,8 @@
-Written 2026-12-18 16:17 by `tools/manage.py` from `origin/main` (d3e591c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 16:20 by `tools/manage.py` from `origin/main` (5959f96), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 16:17
+ROUNDS: 2 at 2026-12-18 16:20
 - **31 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 458 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 458 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 16:17
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9326 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12831 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9329 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12834 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -135,6 +135,8 @@ ROUNDS: 2 at 2026-12-18 16:17
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 16:19 · Windows 505 (2026-12-18 16:19): The few who don't pretend: the perimeter in people's talk, · the PC (builder)
+- 16:19 · Windows 504 (2026-12-18 16:19): corpse_time has its row in the people's README (red mod_do · the PC (builder, nothing to test)
 - 16:04 · Windows 503 (2026-12-18 16:04): A police helicopter from four stars: it hangs over you, li · the PC (builder)
 - 16:01 · Windows 502 (2026-12-18 16:01): The police check puts the player back after its arrest (re · the PC (builder, the sweep covers it)
 - 15:59 · Windows 501 (2026-12-18 15:59): No cut wall in a junction's mouth: the lake-side ramp's wa · the PC (builder)
@@ -202,7 +204,6 @@ ROUNDS: 2 at 2026-12-18 16:17
 - 08:25 · Windows 440 (2026-12-18 08:25): Level seven finds you on a roof · the PC (builder)
 - 06:38 · Windows 439 (2026-12-18 06:38): The overnight speed work joins main · the PC (builder, nothing to test)
 - 19:23 · Windows 438 (2026-12-17 19:18): Level seven's clear-out takes a bus with its riders · the PC (builder)
-- 16:17 · Windows 437 (2026-12-17 16:08): Armor level seven heavy mechs against direct launcher hits · the PC (builder)
 
 ## Failed or stalled
 
@@ -218,20 +219,20 @@ ROUNDS: 2 at 2026-12-18 16:17
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 16.9% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 81.7% of it gone; at this pace the week ends at 76%.
-- Pace, Fable: 0.0% of the week spent at 81.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 81.8% of it gone; at this pace the week ends at 76%.
+- Pace, Fable: 0.0% of the week spent at 81.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:06)
+## Process (today since 00:00, measured to the newest commit, 16:19)
 
-- **Mac**: 967 min idle with an item it may take in the queue, of 967 min watched (longest 967 min, from 00:00); 967 min idle in all
+- **Mac**: 980 min idle with an item it may take in the queue, of 980 min watched (longest 980 min, from 00:00); 980 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 43 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1085 min unclaimed, **967 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1085 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1098 min unclaimed, **980 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1098 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -240,7 +241,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 66 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 68 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
