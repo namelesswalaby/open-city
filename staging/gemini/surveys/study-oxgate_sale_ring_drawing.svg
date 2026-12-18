@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #140: oxgate_sale_ring — 12-Sided Plan & Door-Corner Clash</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -68,69 (oxgate_sale_yard · SaleRing) · 15.0 x 15.5 x 6.9 m · survey-done (polygon vertex slices door in half)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: DODECAGON PLAN (1m=20px, center 245, 275, R=7m -> 140px) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. 12-Sided Sale Ring Plan (D = 14.0 m, 1:160)</text>
+  <!-- 12 vertices at a = 0, 30, 60... deg (vertex at bottom z=+7 -> (245, 415)!) -->
+  <polygon points="245,415 315,396 366,345 385,275 366,205 315,154 245,135 175,154 124,205 105,275 124,345 175,396" fill="#e5dec9" stroke="#3c4043" stroke-width="4"/>
+  <!-- Lantern 3x3m -> 60x60 -->
+  <rect x="215" y="245" width="60" height="60" fill="#c7bfa8" stroke="#525a62" stroke-width="1.5"/>
+  <!-- Stone step at (0, +7.5) -> y=415..435, w=2.2->44px -->
+  <rect x="223" y="415" width="44" height="20" fill="#9a958a" stroke="#2c3136"/>
+  <!-- Flat door at (0, +7.02) sliced by vertex (245,415)! -->
+  <rect x="229" y="413" width="32" height="4" fill="#c93b2b"/>
+  <circle cx="245" cy="415" r="14" fill="none" stroke="#c93b2b" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="140" y="458" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">CLASH: Vertex at (0, +7.0) bisects flat 1.6 m door!</text>
+
+  <!-- RIGHT: ZOOMED PLAN DETAIL AT +Z VERTEX (1m=120px, vertex (0,7.0) at (710,330)) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Zoomed Plan at +Z Vertex (1:25) &amp; Elevation</text>
+  <!-- Wall segments meeting at 150 deg angle at (710,330): slope dy/dx = tan(15 deg) = 0.268 -->
+  <!-- Left wall going up-left from (710,330) to (540,284), thick 0.2m = 24px inside -->
+  <polygon points="710,330 540,284 546,261 710,305" fill="#d8cdb0" stroke="#3c4043" stroke-width="2"/>
+  <polygon points="710,330 880,284 874,261 710,305" fill="#d8cdb0" stroke="#3c4043" stroke-width="2"/>
+  <!-- Door box w=1.6m (192px -> 614..806), z=6.97..7.07 (326..338) -->
+  <rect x="614" y="326" width="192" height="12" fill="#2f5a3a" fill-opacity="0.55" stroke="#c93b2b" stroke-width="2"/>
+  <!-- Stone step z=7.0..8.0 -> 330..450 -->
+  <rect x="578" y="330" width="264" height="70" fill="#9a958a" fill-opacity="0.35" stroke="#525a62"/>
+  <text x="640" y="246" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">Middle ~1.0 m buried inside corner!</text>
+  <text x="545" y="422" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Fix: rotate 12-gon by +15 deg (half step) so a flat chord faces +Z.</text>
+  <text x="545" y="440" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Human scale: 1.75 m tall (eye 1.65 m) faces split 2.20 m door.</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
