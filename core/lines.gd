@@ -52,6 +52,7 @@ func setup(records: Array, kinds: Dictionary) -> void:
 	list.clear()
 	faults.clear()
 	_under.clear()
+	_index_stale()
 	_over.clear()
 	_over_made = false
 	for rec in records:
@@ -323,12 +324,16 @@ func nearest(name: String, x: float, z: float) -> Dictionary:
 ## (floor: the rail's floor under the point; roof: the underside of the box's roof). A
 ## station's hall counts too from step L4, when its marker exists.
 func under_at(p: Vector3) -> Dictionary:
+	if _idx_under_n != _under.size() or _idx_halls_n != halls.size():
+		_index()
+	var cell := Vector2i(floori(p.x / IDX_CELL), floori(p.z / IDX_CELL))
 	if not halls.is_empty():
-		var hh := _hall_at(p)
+		var hh := _hall_in(p, _idx_halls.get(cell, PackedInt32Array()))
 		if not hh.is_empty():
 			return hh
 	var q := Vector2(p.x, p.z)
-	for u: Array in _under:
+	for i: int in _idx_under.get(cell, PackedInt32Array()):
+		var u: Array = _under[i]
 		if not (u[6] as Rect2).has_point(q):
 			continue
 		var a := Vector2(u[1].x, u[1].z)
@@ -344,6 +349,58 @@ func under_at(p: Vector3) -> Dictionary:
 		if p.y >= floor_y - 0.05 and p.y <= floor_y + u[4]:
 			return {"line": u[0], "floor": floor_y, "roof": floor_y + u[4]}
 	return {}
+
+
+## under_at()'s grid (perf/overnight): which stretches and halls reach each IDX_CELL square, in their own order,
+## so a point is tried against the few near it, not every one on the map (it was some 35 µs a call, and every car
+## asks it each step through the water's question). The same first match as the whole list: a stretch or hall that
+## can hold the point has a box that holds it, and so is in the point's square. Made again whenever either list's
+## length changes (setup, a station's hall, a tool's clear()); _index_stale() for a change that keeps the length.
+const IDX_CELL := 64.0
+var _idx_under: Dictionary = {}       # Vector2i -> PackedInt32Array of _under's indices
+var _idx_halls: Dictionary = {}       # Vector2i -> PackedInt32Array of halls' indices
+var _idx_under_n := -1
+var _idx_halls_n := -1
+
+
+func _index_stale() -> void:
+	_idx_under_n = -1
+
+
+func _index() -> void:
+	_idx_under.clear()
+	_idx_halls.clear()
+	for i in _under.size():
+		_idx_add(_idx_under, (_under[i][6] as Rect2), i)
+	for i in halls.size():
+		var h: Dictionary = halls[i]
+		var xf: Transform3D = h["xf"]
+		var size: Vector3 = h["size"]
+		var r := Rect2()
+		var first := true
+		for cx in [-0.5, 0.5]:
+			for cz in [-0.5, 0.5]:
+				for cy in [-200.0, 200.0]:
+					var w: Vector3 = xf * Vector3(size.x * cx, cy, size.z * cz)
+					if first:
+						r = Rect2(Vector2(w.x, w.z), Vector2.ZERO)
+						first = false
+					else:
+						r = r.expand(Vector2(w.x, w.z))
+		_idx_add(_idx_halls, r.grow(1.0), i)
+	_idx_under_n = _under.size()
+	_idx_halls_n = halls.size()
+
+
+static func _idx_add(idx: Dictionary, r: Rect2, i: int) -> void:
+	for x in range(floori(r.position.x / IDX_CELL), floori(r.end.x / IDX_CELL) + 1):
+		for z in range(floori(r.position.y / IDX_CELL), floori(r.end.y / IDX_CELL) + 1):
+			var k := Vector2i(x, z)
+			if not idx.has(k):
+				idx[k] = PackedInt32Array()
+			var list: PackedInt32Array = idx[k]
+			list.append(i)
+			idx[k] = list        # (a packed array held in a dictionary is a copy: put it back)
 
 
 # --- L3: the box under the land, by squares (M6) ---
@@ -1233,7 +1290,15 @@ static func stair_space(sr: Dictionary, q: Vector3) -> Vector3:
 
 ## Under a station's hall (or on its stair, in the well): {line, station, floor, roof}, else {}.
 func _hall_at(p: Vector3) -> Dictionary:
-	for h: Dictionary in halls:
+	if _idx_under_n != _under.size() or _idx_halls_n != halls.size():
+		_index()
+	return _hall_in(p, _idx_halls.get(Vector2i(floori(p.x / IDX_CELL), floori(p.z / IDX_CELL)), PackedInt32Array()))
+
+
+## _hall_at() over the halls `near` (indices into halls, in order).
+func _hall_in(p: Vector3, near: PackedInt32Array) -> Dictionary:
+	for i: int in near:
+		var h: Dictionary = halls[i]
 		var q: Vector3 = (h["inv"] as Transform3D) * p
 		var size: Vector3 = h["size"]
 		if absf(q.z) > size.z * 0.5 or absf(q.x) > size.x * 0.5:
