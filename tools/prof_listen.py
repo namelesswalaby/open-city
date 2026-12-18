@@ -252,6 +252,11 @@ def main():
     lines.append("-- by total --")
     for s in sorted(total_us, key=lambda s: -total_us[s])[:a.top]:
         lines.append("%9.3f %9.3f %9.1f  %s" % (self_us[s] / f * 1000.0, total_us[s] / f * 1000.0, calls[s] / f, sigs.get(s, "?%s" % s)))
+    # The heavy calls: a function run rarely but long each time (a hitch, not a steady cost).
+    lines.append("-- by time a call (ms a call, calls in all, ms in all) --")
+    heavy = [s for s in total_us if calls.get(s, 0) > 0]
+    for s in sorted(heavy, key=lambda s: -total_us[s] / calls[s])[:a.top]:
+        lines.append("%9.2f %9d %9.0f  %s" % (total_us[s] / calls[s] * 1000.0, calls[s], total_us[s] * 1000.0, sigs.get(s, "?%s" % s)))
     text = "\n".join(lines)
     print(text)
     if a.out:

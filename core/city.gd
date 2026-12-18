@@ -228,6 +228,7 @@ var heights_on_main := false     # --heights=main (with any tool): a square's he
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
 var fault_starve := false       # tools/ahead.gd --ahead-fault=starve: a made fault, a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false       # tools/ahead.gd --ahead-fault=ceiling: a made fault, a piece is judged by its average alone, and a waking piece not at all (A7 must fail)
+var surface_grid_always := "--surface-grid-always" in OS.get_cmdline_user_args()   # surface() always builds the whole grid, as before 2026-12-18 (_surface_direct)
 var forced_budget_usec := 0      # tools/ahead.gd A8: when above 0, block work has this long a step, hurry or not
 var supply := 0.0                # item 42: squares built a second by _work while squares were waiting, measured as it runs (0 = not yet: STREAM.feed)
 var supply_secs := 0.0           # ...seconds of such work measured so far
@@ -480,6 +481,8 @@ func surface(x: float, z: float) -> float:
 	var here = cell_at(k)
 	if here == null:
 		return height(x, z)
+	if not (here as Dictionary).has("heights") and not surface_grid_always:
+		return _surface_direct(k, x, z)
 	var grid := _height_grid(k, 3)
 	var n: int = grid[0]
 	var h: PackedFloat32Array = grid[1]
@@ -497,6 +500,31 @@ func surface(x: float, z: float) -> float:
 		return base + a + (b - a) * fu + (c - b) * fv
 	var d := h[(j + 1) * n + i]
 	return base + a + (d - a) * fv + (c - d) * fu
+
+
+## surface() for a square whose heights grid is not worked out yet (it is, on another thread:
+## item 23). The same triangle of the same 2 m grid, but only its three corners are worked
+## out, with the height() each grid point is made of, so the answer is the grid's to a
+## float's rounding. Before this, a fast drive asked for squares just ahead and paid 61 ms
+## on this thread for each whole grid (the stutter in walaby's lag report of 2026-12-18).
+## --surface-grid-always (surface_grid_always) puts the old way back, to compare.
+func _surface_direct(k: Vector2i, x: float, z: float) -> float:
+	var n := int(cell_size / STEP) + 7
+	var x0 := k.x * cell_size - cell_size * 0.5 - 3.0 * STEP
+	var z0 := k.y * cell_size - cell_size * 0.5 - 3.0 * STEP
+	var u := (x - x0) / STEP
+	var v := (z - z0) / STEP
+	var i := clampi(int(u), 0, n - 2)
+	var j := clampi(int(v), 0, n - 2)
+	var fu := u - i
+	var fv := v - j
+	var a := height(x0 + i * STEP, z0 + j * STEP)
+	var c := height(x0 + (i + 1) * STEP, z0 + (j + 1) * STEP)
+	if fu >= fv:
+		var b := height(x0 + (i + 1) * STEP, z0 + j * STEP)
+		return a + (b - a) * fu + (c - b) * fv
+	var dd := height(x0 + i * STEP, z0 + (j + 1) * STEP)
+	return a + (dd - a) * fv + (c - dd) * fu
 
 
 ## 0 across the junction at one end of a cell, 1 across the junction at the other. A street

@@ -72984,6 +72984,23 @@ The rules' `note` fields are modders' notes, so they keep their units. The model
 
 **Backlog.** Unchanged.
 
+## Windows 476 (2026-12-18 12:39): A car's height no longer builds a whole height grid on the main thread
+
+*Written by Claude, on the PC.*
+
+**Changed.** When something asks the ground's height under a square whose heights the other thread has not finished (`city.surface()`), the city used to build that square's whole height grid there and then, on the main thread (`_height_grid`, 61 ms a call in the profiler, 104 calls in a 150 s motorway drive). Now it works out only the triangle under that point from the same corner heights the grid would use (`core/city.gd` `_surface_direct`). The grid still comes from the other thread as before. `--surface-grid-always` puts the old way back for comparison. `tools/prof_listen.py` now also lists calls by time a call. New check `surfacedirect` (`tools/surface_direct.gd`, in the sweep).
+
+**Checked.** Load check: fixed=311, roaming=77, no errors. `surfacedirect`: 3000 points in 42 built squares, worst difference from the grid 0.00000 m, PASS; with `--surfacedirect-break` (grid half a cell over) 0.151 m, FAIL. The motorway drive (`tools/longdrive.gd`, x 8200 to 9900 at 28 m/s, 150 s, headless), twice each way, alternating:
+
+| run | 99th centile | worst frame | frames over 33 ms |
+|---|---|---|---|
+| fix 1 | 24.2 ms | 883 ms | 84 |
+| old 1 | 23.7 ms | 1780 ms | 84 |
+| fix 2 | 27.2 ms | 368 ms | 117 |
+| old 2 | 47.5 ms | 1090 ms | 289 |
+
+**Not verified.** The worst frame was lower with the fix in both pairs, but the runs are noisy (the 99th centile ranged from 24 to 48 ms on the old way alone), and walaby's game was open during part of them. So four runs do not show a frame-time gain beyond the noise; what is shown is that the 61 ms calls are gone from the main thread. The other big steps on this drive (a frame of 368 ms remains; `block_scene.read`, `_build_ground_solid`, and the fallback `_height_grid(k, 3)` near the end of `_work`) are not looked at yet. Not tried windowed or with a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

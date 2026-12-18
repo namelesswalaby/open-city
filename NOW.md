@@ -107,6 +107,8 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 ## Queue for the PC (Claude), in order
 
+602. [opus medium] (walaby, 2026-12-18: "this should be parking under here for the public reservoir and branches public trail access") **Public parking under the Branches** — PC map, one section: the open ground under the tower's overhang at West 1 foundations (cell 68, −53, around x 6819 z −5250). Lay out a public lot there, reached from the ring road, with a marked walk to the reservoir and the Branches' public trail. Done when a car can be driven in from the ring road and parked, the walk to the water and the trail is signed and clear on foot, the section checks pass, and pictures in day and rain are posted. After the self-drive profiles.
+
 574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated checks only. Guest fault log and paired replay required for crash closure. See verification below.
 
 581. [sonnet medium] **Aircraft shadows in rain** — PC. Compare the same flyby in sun, drizzle, rain and storm, on foot and driving. Check the shadow from the road and plane visibility looking up. Leave pilots and traffic unchanged.
