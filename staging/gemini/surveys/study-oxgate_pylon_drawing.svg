@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #139: oxgate_pylon — 8.0 m Strip Pylon Elevation & Verge Clearance</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -64,76 (oxgate_strip_1e · Sign · 18-model family) · 6.0 x 0.9 x 8.0 m · keep (clean 2-sided strip sign)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FRONT/BACK FACE ELEVATION (1m=40px, center x=245, ground y=440) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Highway Face Elevation (+Z / -Z, 1:80)</text>
+  <line x1="55" y1="440" x2="445" y2="440" stroke="#2c3136" stroke-width="2"/>
+  <!-- Plinth 5.8x0.6 -> 232x24, x:129..361, y:416..440 -->
+  <rect x="129" y="416" width="232" height="24" fill="#a8a59c" stroke="#2c3136"/>
+  <!-- Posts at x=±2.4 (±96 -> 149 and 341), h=8.0 -> 320px -> y=120..440 -->
+  <rect x="143" y="120" width="12" height="296" fill="#5d6266" stroke="#2c3136"/>
+  <rect x="335" y="120" width="12" height="296" fill="#5d6266" stroke="#2c3136"/>
+  <!-- Top cabinet 6.0x1.6 -> 240x64, y=6.4..8.0 -> 120..184 -->
+  <rect x="125" y="120" width="240" height="64" fill="#20303a" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="131" y="126" width="228" height="52" fill="#fff4dc"/>
+  <text x="142" y="160" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#8c1d18">STATION SQUARE</text>
+  <!-- Anchor panel 5.4x0.8 -> 216x32, y=5.45..6.25 -> 190..222 -->
+  <rect x="137" y="190" width="216" height="32" fill="#f2efe6" stroke="#2c3136"/>
+  <text x="168" y="212" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#1d2a44">PRAIRIE MEDICAL</text>
+  <!-- Optional 3rd panel dashed (every 3rd center) -->
+  <rect x="137" y="228" width="216" height="32" fill="none" stroke="#2e6b3a" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="176" y="249" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#2e6b3a">(SPACE AVAILABLE on 1/3 pads)</text>
+  <text x="172" y="340" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">4.50 m clear open sightline between posts</text>
+  <circle cx="92.0" cy="374.4" r="4.4" fill="#2b5d73"/>
+  <line x1="92.0" y1="380.8" x2="92.0" y2="406.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="92.0" y1="406.0" x2="84.8" y2="440.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="92.0" y1="406.0" x2="99.2" y2="440.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="86.0" y1="374.0" x2="102.0" y2="374.0" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="104.0" y="377.0" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: VERGE CLEARANCE PLAN (1m=10px, sign at 680, 290) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Highway Verge Placement &amp; 7.0 m Tree Clear Zone</text>
+  <!-- Highway west of x=-39 -> 540, green verge 12m wide (550..670), parking east -->
+  <rect x="510" y="120" width="60" height="340" fill="#525a62"/>
+  <text x="518" y="295" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#fff">Highway</text>
+  <rect x="570" y="120" width="120" height="340" fill="#7da36b" fill-opacity="0.35" stroke="#4f7e45"/>
+  <!-- Sign at x=-26.8 (edge of verge, ~690), width 6m=60px along X -->
+  <circle cx="690" cy="290" r="70" fill="#2b5d73" fill-opacity="0.12" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <rect x="660" y="285" width="60" height="10" fill="#20303a" stroke="#111"/>
+  <!-- Sightlines N & S along highway -->
+  <line x1="540" y1="130" x2="685" y2="285" stroke="#8c1d18" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <line x1="540" y1="450" x2="685" y2="295" stroke="#8c1d18" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="765" y="286" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">7.0 m tree-clear</text>
+  <text x="765" y="300" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">radius in scene</text>
+  <text x="710" y="170" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#8c1d18">Legible &gt; 100 m N &amp; S</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
