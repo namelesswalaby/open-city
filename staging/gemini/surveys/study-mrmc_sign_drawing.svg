@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #126: mrmc_sign — Front (+Z) vs Rear (-Z) Face Elevations</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -65,1 (mrmc_j2 · Sign1) · 6.6 x 1.2 x 4.0 m · survey-done (rear face MRMC overlaps emblem)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FRONT FACE (+Z, s_=+1, 1m=52px, center x=245, ground y=420) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Front Face (+Z, Clean Layout, 1:60)</text>
+  <line x1="45" y1="420" x2="455" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <!-- Plinth 6.6x0.4 -> 343x21, x:73..417, y:399..420 -->
+  <rect x="73" y="399" width="344" height="21" fill="#c7c4bc" stroke="#2c3136"/>
+  <!-- Blade 6.0x3.6 -> 312x187, x:89..401, y:212..399 -->
+  <rect x="89" y="212" width="312" height="187" fill="#1e3c64" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="89" y="385" width="312" height="11" fill="#c98f26"/>
+  <!-- Mark at x=-1.8 -> 245-94=151, y=2.6 -> 285, r=0.45->23px -->
+  <circle cx="151" cy="285" r="23" fill="none" stroke="#c98f26" stroke-width="3.5"/>
+  <text x="142" y="292" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#fff">M</text>
+  <!-- MRMC at x=+0.9 -> 292 -->
+  <text x="225" y="298" font-family="Helvetica,Arial,sans-serif" font-size="36" font-weight="bold" fill="#fff">MRMC</text>
+  <text x="155" y="362" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#c98f26">MEGACORP ROBOTICS</text>
+  <text x="135" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Clear 0.85 m gap between emblem &amp; text</text>
+  <circle cx="58.0" cy="334.7" r="5.7" fill="#2b5d73"/>
+  <line x1="58.0" y1="343.0" x2="58.0" y2="375.8" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="58.0" y1="375.8" x2="48.6" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="58.0" y1="375.8" x2="67.4" y2="420.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="52.0" y1="334.2" x2="68.0" y2="334.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="70.0" y="337.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: REAR FACE (-Z, s_=-1, looking from -Z: reader right is -X!) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Rear Face (-Z, Hardcoded x = -1.8 Clash!)</text>
+  <line x1="500" y1="420" x2="925" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <rect x="538" y="399" width="344" height="21" fill="#c7c4bc" stroke="#2c3136"/>
+  <rect x="554" y="212" width="312" height="187" fill="#1e3c64" stroke="#2c3136" stroke-width="1.5"/>
+  <rect x="554" y="385" width="312" height="11" fill="#c98f26"/>
+  <!-- Looking from -Z, x=-1.8 is on the RIGHT (710 + 94 = 804), and MRMC at x=-0.9 is ALSO on the RIGHT (710 + 47 = 757)! -->
+  <text x="690" y="298" font-family="Helvetica,Arial,sans-serif" font-size="36" font-weight="bold" fill="#fff">MRMC</text>
+  <circle cx="804" cy="285" r="23" fill="none" stroke="#c98f26" stroke-width="3.5"/>
+  <text x="795" y="292" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#fff">M</text>
+  <!-- Clash callout -->
+  <rect x="774" y="254" width="60" height="62" fill="none" stroke="#c93b2b" stroke-width="2.5" stroke-dasharray="4,3"/>
+  <text x="620" y="362" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#c98f26">MEGACORP ROBOTICS</text>
+  <text x="580" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">CLASH: mark at x=-1.8 overlaps MRMC (needs x=+1.8)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
