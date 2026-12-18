@@ -1,0 +1,81 @@
+{
+  "model": "damhead_rescue_house",
+  "file": "mods/base/models/damhead_rescue_house.glb",
+  "bytes": 120056,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 2032,
+  "size_m": [
+    9.76,
+    11.0,
+    8.65
+  ],
+  "roles": [
+    "beacon_amber",
+    "cedar_siding",
+    "cedar_trim",
+    "concrete",
+    "concrete_dk",
+    "galv_mast",
+    "glass_dark",
+    "gritstone",
+    "oak_desk",
+    "plaster_in",
+    "rescue_orange",
+    "rescue_red",
+    "roof_char",
+    "safety_yellow",
+    "sign_panel",
+    "steel_dark",
+    "stone_cap"
+  ],
+  "notes": "Damhead Reservoir Fire & Water-Rescue Station (`damhead_rescue_house`, 9.0 x 8.0 m, +Z road apron): gritstone lower wainscot, warm western-red-cedar siding, standing-seam charcoal gable roof (5.85 m ridge) with east VHF lake-rescue radio mast (8.20 m). Step-free open 3.60 x 3.30 m drive-in rescue/boat-trailer bay (stowed red overhead door, yellow bollards, twin amber beacons, crimson-framed fascia `sign_panel`) and open 1.20 x 2.25 m east crew watch-room door + flush 1.15 x 2.15 m rear door. Walkable interior holds bay wheel-guide lines, wall-mounted orange rescue lifebuoys, north charger/extinguisher bench, open turnout lockers with orange PFDs & yellow helmets, and VHF dispatch radio desk.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_rescue_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1504,
+      "roles": [
+        "concrete_dk",
+        "concrete",
+        "gritstone",
+        "cedar_siding",
+        "glass_dark",
+        "stone_cap",
+        "cedar_trim",
+        "rescue_red",
+        "safety_yellow",
+        "steel_dark",
+        "beacon_amber",
+        "sign_panel",
+        "roof_char",
+        "plaster_in",
+        "galv_mast",
+        "rescue_orange",
+        "oak_desk"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "cedar_siding"
+      ]
+    }
+  ]
+}
