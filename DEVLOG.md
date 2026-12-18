@@ -73457,6 +73457,35 @@ Item 607, from the fun audit. walaby, asked what dying and an arrest should cost
 
 **Try it.** Get arrested at one star: the terminal, then you stand outside the police station. Die with no home: you come back outside the hospital.
 
+## Windows 493 (2026-12-18 15:08): The fire engine puts fires out
+
+*Written by Claude, on the PC.*
+
+Item 616, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** The fire engine had a siren and nothing else. It could drive up to a burning car and watch it burst. Water put fires out (`douse()`), but the fire engine carried none.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/vehicles/fire_engine.json`: `"hose": {"reach": 8, "half_angle": 30}`.
+- `core/vehicle.gd` `_hose_step` (the host, four times a second): a vehicle with a `hose`, its siren on, not burning or wrecked itself, puts out every vehicle alight whose middle is within `reach` meters of its front and `half_angle` degrees of straight ahead. Put out, a car does not burst; it is a burnt-out wreck, as with water. The event is `vehicle_hosed`.
+- Any modded vehicle can carry a `hose` the same way.
+- Made fault `--hose-break`.
+- `tools/carfire.gd`: a hose part, in the full run and alone as `--carfire=hose`. With the player at the wheel of a fire engine and its siren on, a car alight 5 m ahead must go out and one 8 m to its side must not. A second engine with its siren off must leave the car ahead of it burning.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--carfire=hose`: PASS. "puts out a car alight 5 m ahead (fire 2, doused 1; the hose's reach 8 m), not one 8 m to its side (fire 1); with the siren off one ahead burns on (fire 1)".
+- With `--hose-break`: FAIL (1).
+- The full `--carfire`: PASS, 14 lines, the roof (Windows 491) and the hose among them. The street part that failed once in Windows 491 passed this time.
+- A siren only sounds with somebody at the wheel or on autopilot (`core/vehicle.gd`), so a parked, empty engine puts nothing out. The first try of the check left the engine empty, which is how this was found.
+
+**Not checked.**
+- A person on fire is not put out; this is for vehicles only.
+- There is no spray, sound or picture of the water. A car simply stops burning. A hose look would be the PC's, later.
+- Not tried in play, and not as a guest. The fire is shared, so a guest sees it go out.
+
+**Try it.** Spawn a fire engine and a car (Q), shoot the car until it burns, then drive the fire engine up nose first with the siren on. It goes out within a quarter of a second of being in reach. With the siren off it burns on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

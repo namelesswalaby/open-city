@@ -9,7 +9,8 @@ extends Node
 ## the car parked beside it catches fire from the burst and bursts in its turn, the one
 ## further off does not; with the rule off nothing burns; a fire put out never bursts;
 ## whoever is at the wheel when it bursts is killed; a car left on its roof catches fire after its
-## roof seconds, one on its wheels does not (item 606; --carfire=roof does only that; --roof-break: FAIL).
+## roof seconds, one on its wheels does not (item 606; --carfire=roof does only that; --roof-break: FAIL); a fire
+## engine with its siren on puts out a car alight ahead of it (item 616; --carfire=hose; --hose-break: FAIL).
 ## With a window it saves pictures in .test/carfire/. Ends with CARFIRE: PASS or FAIL.
 
 const AT := Vector3(0, 0, 0)       # the stage: a floor of its own, high over the map, with nothing else on it
@@ -42,6 +43,12 @@ func run(m: Node) -> void:
 	_say(Rules.get_value("base:vehicle_fire", null) == true and Mods.sound(Mods.dir_of("base").path_join("sounds/fire.wav")) != null and not sedan.has("burn") and truck.get("burn") is Dictionary,
 		"the rule 'Cars burn' is on, the fire's sound loads, a saloon burns as any car does and the army truck's file says how it burns (%s)" % [truck.get("burn")])
 
+	if only == "hose":
+		await _make_stage()
+		await _hose_part()
+		print("CARFIRE (hose only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
 	if only == "roof":
 		await _make_stage()
 		await _roof_part()
@@ -196,6 +203,7 @@ func run(m: Node) -> void:
 	await _wait(0.4)
 
 	await _roof_part()
+	await _hose_part()
 
 	# --- the rule off; and a fire put out ---
 	Rules.set_value("base:vehicle_fire", false)
@@ -251,6 +259,37 @@ func _roof_part() -> void:
 	for c in [flipped, upright]:
 		if is_instance_valid(c):
 			c.queue_free()
+	await _wait(0.4)
+
+
+## Item 616: a fire engine with its siren on puts out a car alight 5 m ahead of it, and not one 8 m to its
+## side; with the siren off, a car alight ahead burns on. Made fault --hose-break: FAIL.
+func _hose_part() -> void:
+	var engine: Node3D = main.spawn_entity({"id": "base:fire_engine", "xform": Transform3D(Basis(), _on(Vector3(-20, 0, -40), 0.8)), "transient": true})
+	var quiet: Node3D = main.spawn_entity({"id": "base:fire_engine", "xform": Transform3D(Basis(), _on(Vector3(20, 0, -40), 0.8)), "transient": true})
+	await _wait(1.2)
+	var reach := float(engine.hose.get("reach", 0.0))
+	var half: float = engine.body_size.z * 0.5
+	var ahead: Node3D = await _car(Vector3(-20, 0, -40 + half + 5.0))
+	var aside: Node3D = await _car(Vector3(-20 + 8.0, 0, -40))
+	var ahead_quiet: Node3D = await _car(Vector3(20, 0, -40 + half + 5.0))
+	me.pending_vehicle = engine          # (a siren goes only with somebody at the wheel)
+	engine.request_enter()
+	await _wait(0.8)
+	engine.siren = true
+	quiet.siren = false
+	for c in [ahead, aside, ahead_quiet]:
+		c.hurt(c.health + 1.0, 0, {})
+	await _wait(1.0)
+	_say(reach > 5.0 and ahead.fire == 2 and ahead.fire_stats["doused"] == 1 and aside.fire == 1 and ahead_quiet.fire == 1,
+		"a fire engine with its siren on (at the wheel %s) puts out a car alight 5 m ahead (fire %d, doused %d; the hose's reach %.0f m), not one 8 m to its side (fire %d); with the siren off one ahead burns on (fire %d)" % [engine.driver_id == 1, ahead.fire, ahead.fire_stats["doused"], reach, aside.fire, ahead_quiet.fire])
+	for c in [aside, ahead_quiet]:
+		c.douse()
+	engine.request_exit()
+	await _wait(0.8)
+	me.global_position = _on(Vector3(0, 0, 30), 0.05)
+	for c in [engine, quiet, ahead, aside, ahead_quiet]:
+		c.queue_free()
 	await _wait(0.4)
 
 

@@ -190,6 +190,8 @@ var marks := ""                   # damage that shows on parts still on the car:
 var fire := 0                     # 0 not alight, 1 burning (it will burst), 2 burnt out. Set by the host, shared with everyone.
 var burn: Dictionary = {}         # "burn" from the vehicle's file (see the top of this file)
 var burns := true                 # "burn": false in the file = it never catches fire
+var hose: Dictionary = {}         # "hose" from the file (a fire engine, item 616): with the siren on it puts out a vehicle alight ahead ({reach, half_angle})
+static var hose_break := OS.get_cmdline_user_args().has("--hose-break")      # made fault (item 616): the hose puts nothing out
 var fire_stats := {"lit": 0, "bursts": 0, "doused": 0}      # tests: what this machine has shown of it (lit, bursts) and the host has done (doused)
 var _burn_left := 0.0             # host: seconds until it bursts
 var _fire_by := 0                 # host: who wrecked it, and so who its burst is blamed on
@@ -546,6 +548,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	doors = def["doors"] if def.get("doors") is Dictionary else {}
 	burns = not (def.get("burn") is bool and not def["burn"])
 	burn = def["burn"] if def.get("burn") is Dictionary else {}
+	hose = def["hose"] if def.get("hose") is Dictionary else {}
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	# "center_of_mass": where its weight sits, [x, y, z] from the body's zero (the wheel mounts
 	# are 0.45 above it, the road about 0.05 below). Godot's tyres push sideways at about the
@@ -1482,6 +1485,23 @@ func _roof_step(delta: float) -> void:
 	Hooks.emit("vehicle_roof_fire", {"vehicle": self})
 
 
+## Host only (item 616): a fire engine with its siren on puts out every vehicle alight whose middle is within
+## the hose's "reach" metres of its front and "half_angle" degrees of straight ahead. Four times a second.
+func _hose_step() -> void:
+	var fwd := Vector3(global_basis.z.x, 0.0, global_basis.z.z).normalized()
+	var front := global_position + fwd * body_size.z * 0.5
+	var reach := float(hose.get("reach", 8.0))
+	var half := deg_to_rad(float(hose.get("half_angle", 30.0)))
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v == self or v.get("fire") != 1:
+			continue
+		var to: Vector3 = v.global_position - front
+		to.y = 0.0
+		if to.length() <= reach and (to.length() < 0.5 or fwd.angle_to(to) <= half):
+			v.douse()
+			Hooks.emit("vehicle_hosed", {"vehicle": v, "by": self})
+
+
 ## Host only: put the fire out (water does it). It does not burst; it is a burnt-out wreck.
 func douse() -> void:
 	if multiplayer.is_server() and fire == 1:
@@ -2108,6 +2128,8 @@ func _physics_process(delta: float) -> void:
 			horn = false
 			Hooks.emit("vehicle_flooded", {"vehicle": self, "driver": driver_id})
 	_roof_step(delta)
+	if not hose.is_empty() and siren and fire == 0 and not wrecked and _age % 15 == 0 and not hose_break:
+		_hose_step()
 	if fire == 1:
 		if _wet > 0.3:
 			douse()
