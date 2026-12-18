@@ -73429,6 +73429,34 @@ Item 606, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Roll a car at speed off a ramp or a bank until it lands on its roof, and get out. About 5 s later it catches fire, and 6 s after that it bursts.
 
+## Windows 492 (2026-12-18 15:00): After an arrest you wake outside the police station; after a death, the hospital
+
+*Written by Claude, on the PC.*
+
+Item 607, from the fun audit. walaby, asked what dying and an arrest should cost: "right now nothing because we have no money system". So nothing is taken; only the place you wake changes. The court's terminal has always said "remanded to the nearest police station", and now that is where you are. `mods/base/` is **in the Mac's lane**, changed here on walaby's word ("get it all ready for me to test when I get back").
+
+**Changed.**
+- `mods/base/scripts/wake_places.gd`, new: answers the hook `player_comes_back` (`core/main.gd` `come_back_at`) on the host.
+  - Arrested: the sidewalk outside the nearest police station.
+  - Died, with no home: outside the nearest hospital. A player with a home still wakes there.
+  - Joining is unchanged, so North Arrivals still meets new players.
+  - "Outside" is the nearest road to the square's middle, then 7 m back towards the building, on the ground.
+- `mods/base/wake/places.json`, new: the block ids for each reason, read from the map's squares, so another map's or a mod's station or hospital counts. The town's hospital and Oxgate's six hospital squares are listed; Oxgate has no police station block yet, so its arrests use the nearest one there is.
+- `tools/wake_places.gd` (`--wakeplaces`), a line in `tools/sweep.json`, and the switch in `core/main.gd`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--wakeplaces` PASS. On the test map, after a bust, 43.0 m from the station square's middle, on the ground; after a death, 43.0 m from the hospital's; joining 2.3 m from the map's spawn as before. The map has two police stations. The check's first version took the far one, 1.2 km off, and failed: the script picks the nearest.
+- `--wakeplaces --wake-break=off` FAIL (2): both answers fall back to the map's spawn.
+- `--arrest` PASS and `--court` PASS (a bust now moves the player).
+
+**Not checked.**
+- The region map's stations and hospitals by name, and that each "outside" spot is on a sidewalk and not in a road or a yard. The spot is the nearest road to the square's middle, which may be a side street.
+- A real death followed by "Click to come back" in play: the check asks the same function that death and a bust use (`core/combat.gd` and `police.gd`), but did not die.
+- What a guest sees.
+
+**Try it.** Get arrested at one star: the terminal, then you stand outside the police station. Die with no home: you come back outside the hospital.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

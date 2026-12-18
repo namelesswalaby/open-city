@@ -115,6 +115,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 606. [sonnet medium] **A car on its roof catches fire** — upside down for N s (N in each vehicle's file) sets `fire = 1` (`core/vehicle.gd`); today nothing rights it and it never burns.
    - **Built, Windows 491:** roll a car onto its roof and get out: about 5 s later it catches fire, and it bursts 6 s after that.
 607. [sonnet medium] (walaby, B: "right now nothing because we have no money system") **Wake at the police station after an arrest, the hospital after a death** — nothing taken; `come_back_at` (`core/main.gd:2191`) and the police's `player_comes_back`. The court's "remanded to the nearest police station" becomes true.
+   - **Built, Windows 492:** get arrested: you stand outside the police station. Die with no home: you come back outside the hospital.
 608. [sonnet medium] **The person card says what they have decided** — `_activity` (`mods/base/scripts/people.gd:590`) gives the errand's label from `street_errands.json`, or "On the way to work / home / the pub", in place of only Walking or Standing.
    - **Built, Windows 483:** look at people downtown with I: someone walking to their own place says "On the way home" (or to work, or to the pub), and someone on a street errand says it ("Looks in a shop", "Stands outside the pub").
 609. [sonnet low] **A bad day can be heard** — a "break" list of barks (`core/barks.gd` hears no `npc_break` today). The poses are the PC's, item 614.
