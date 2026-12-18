@@ -1,0 +1,51 @@
+{
+  "model": "kit_branches_gift_shelves",
+  "file": "mods/base/models/kit_branches_gift_shelves.glb",
+  "bytes": 59936,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 984,
+  "size_m": [
+    4.3,
+    1.18,
+    1.63
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "map_cream",
+    "map_sage",
+    "oak",
+    "sleeve_navy",
+    "sleeve_rust",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Branches Station Level (21/36): Branches gift-shop shelves & till counter (`kit_branches_gift_shelves`, ~4.30 x 1.22 x 1.63 m, +Z visitor front, <= 1500 tris). Two freestanding oak-and-steel display units (0.80 m clear aisle) stocked with deep-green enamel mugs, folded valley hiking maps, vinyl/book sleeves & tiered postcard racks, plus a matching Branches green-and-oak till counter with register and countertop postcard stand.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_gift_shelves",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 984,
+      "roles": [
+        "branches_green",
+        "steel",
+        "oak",
+        "brass",
+        "map_cream",
+        "map_sage",
+        "sleeve_rust",
+        "sleeve_navy",
+        "terrazzo"
+      ]
+    }
+  ]
+}
