@@ -365,6 +365,50 @@ def baseball_cap(s, crown, brim=None, front=None):
         s.cut(tint(br, 0.78), q0, q1, (q1[0], q1[1] + t, q1[2]), (q0[0], q0[1] + t, q0[2]))
 
 
+def belt_with_buckle(s, b, leather="3c281c", buckle="b8c0c7"):
+    """Work leather belt and metal buckle round the waist."""
+    hip = b["hips"]
+    s.part("waist")
+    s.rings([(-.042, .189 * hip, .134, 0), (-.004, .189 * hip, .134, 0)], leather, 12)
+    s.band(-.023, .016, .028, .012, buckle, 0, .134)
+    if not s.far:
+        s.band(-.023, .010, .019, .012, leather, 0, .139)
+
+
+def box_part(s, c, cx, cy, cz, wx, wy, wz):
+    """Axis-aligned solid box on the current part (6 quads, outward normals)."""
+    x0, x1 = cx - wx * 0.5, cx + wx * 0.5
+    y0, y1 = cy - wy * 0.5, cy + wy * 0.5
+    z0, z1 = cz - wz * 0.5, cz + wz * 0.5
+    p = [
+        s.point(x0, y0, z0), s.point(x1, y0, z0), s.point(x1, y1, z0), s.point(x0, y1, z0),
+        s.point(x0, y0, z1), s.point(x1, y0, z1), s.point(x1, y1, z1), s.point(x0, y1, z1),
+    ]
+    s.face(c, p[4], p[5], p[6], p[7])  # +Z front
+    s.face(c, p[1], p[0], p[3], p[2])  # -Z back
+    s.face(c, p[0], p[4], p[7], p[3])  # -X right
+    s.face(c, p[5], p[1], p[2], p[6])  # +X left
+    s.face(c, p[3], p[7], p[6], p[2])  # +Y top
+    s.face(c, p[0], p[1], p[5], p[4])  # -Y bottom
+
+
+def tape_gun_belt(s, b, leather="3c281c", buckle="b8c0c7", frame="b83828", tape="d9c598"):
+    """Leather work belt with a holstered packing tape gun on the front-right hip."""
+    belt_with_buckle(s, b, leather=leather, buckle=buckle)
+    hip = b["hips"]
+    s.part("hips")
+    hx = -.178 * hip
+    hz = .068
+    # Dark canvas belt holster pocket on front-right hip.
+    box_part(s, "2a2c30", hx, .045, hz, .056, .115, .072)
+    # Packing tape roll (chunky octagonal wheel, visible proud of holster).
+    box_part(s, tape, hx - .018, .038, hz + .030, .052, .086, .086)
+    box_part(s, "7a5a38", hx - .020, .038, hz + .030, .056, .036, .036)  # cardboard core
+    # Red steel tape-gun dispenser body & pistol grip sticking cleanly upward/forward.
+    box_part(s, frame, hx - .016, .092, hz + .018, .048, .048, .110)
+    box_part(s, "23262b", hx - .016, .128, hz - .015, .036, .076, .036)  # rubber handle
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -413,6 +457,14 @@ LOOKS = {
         apron=dict(cloth="26573b", trim="1b3f2b"),
         badge=dict(lift=.017, x0=.036),
     ),
+    # 35, man: retail stocker: a polo, khakis, a belt with a tape gun.
+    35: dict(
+        outfit=(17, "365d82", "244361", "", "b6a078", "3a3f46", "b8c0c7"),
+        hair="3a291e",
+        body=dict(hips=1.04, span=1.06, leg=.98, lean=1, clearance=.036),
+        build=("polo_top", "tape_gun_belt", "name_badge"),
+        trousers=dict(width=1.04, ankle=.084, shoe_style="sneaker", trim="dad7ce"),
+    ),
 }
 
 
@@ -433,6 +485,8 @@ def make(number, look):
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
             bib_apron(s, body, **look.get("apron", {}))
+        if "tape_gun_belt" in bld:
+            tape_gun_belt(s, body, **look.get("belt", {}))
         if "name_badge" in bld:
             name_badge(s, **look.get("badge", {}))
         if "lanyard" in bld:
