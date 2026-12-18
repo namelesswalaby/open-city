@@ -73833,6 +73833,32 @@ Item 624. walaby's answer to the fun audit's question E: "I dont think most peop
 
 **Try it.** Talk to people downtown: now and then one changes the subject. Talk to people in Oxgate: a little more often, one says what they hear past the fence.
 
+## Windows 506 (2026-12-18 16:20): The Branches' walk to the water, from the parking to the reservoir
+
+*Written by Claude, on the PC.*
+
+Item 602, piece three. walaby: "the reservoir needs to be accessible to the public too", and "Yes, water walk next".
+
+**Changed.**
+- `art/branches_lake_walk.py`, new (`mods/base/models/branches_lake_walk.glb`, 3,768 triangles, solid where it is walked on). It is set into `mods/base/blocks/branches_ramp_flank.tscn` under a node that stands at height 0. Three parts:
+  - **The sidewalk:** raised concrete, 1.4 m wide and 0.15 m over the road, on the lake-side ramp's east side inside its cutting. It runs from the opening at 17.5 m up to the Damhead service road's south edge, 9 m short of the junction, and is mitred at the ramp's places.
+  - **The crossing:** ten white bars 0.6 × 3 m over the service road. Each bar lies on the road's three measured heights, because the road there is not flat (the cutting's bank meets it, Windows 501). They sit 0.06 to 0.10 m over the ground measured, on the road's drawn strip (`core/ways.gd` LIFT 0.08); at 0.02 they were hidden under it.
+  - **The path:** crushed stone, 2 m wide, north over the grass to the reservoir. It is laid 6 cm over the ground measured every 2 m at its middle and both edges, and ends on the bank at about z −5580, where the ground is 30.4 m and the water 30 m.
+- `art/data/branches_lake_walk_heights.json`: the heights it is built on, measured in the game by the item's probe. Rebuild the model from them; measure again if the land there changes.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- Rays down find the walk model: on the sidewalk at (6778.6, −5340), 25.51 m (the road plus 0.15); on the path at (6763.7, −5500), 32.96 m, and at (6766.7, −5560), 33.35 m.
+- **Walked on foot**: the player, steered from the apron by the walk's own line, went up the sidewalk, over the crossing and down the path to the bank, at (6767.6, 30.8, −5578.5), alive.
+- A first walk was steered by guessed waypoints and walked into the cutting's wall; it does not count.
+- Pictures: [the sidewalk in the cutting](pictures/item602/602_walk_sidewalk.png), [the crossing from the service road](pictures/item602/602_walk_crossing.png) (faint at 22 m), [the path north](pictures/item602/602_walk_path.png), [the water's edge](pictures/item602/602_walk_water.png).
+
+**Not verified, and not done.**
+- **Not built:** no sign, bench, rail or light. The water-edge rail and the trailhead kiosk are in Antigravity's kit, unplaced, waiting for the Gemini desktop chat's words.
+- **Accessibility:** the sidewalk climbs the ramp at about 9 %, steeper than an accessible route's 5 %. A step-free way up the stair and lift core is not built.
+- **Water's edge:** nothing stops a walker going on into the water.
+- Not seen in rain or at night, not walked by a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

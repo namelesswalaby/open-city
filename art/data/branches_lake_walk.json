@@ -1,0 +1,54 @@
+{
+  "model": "branches_lake_walk",
+  "file": "mods/base/models/branches_lake_walk.glb",
+  "bytes": 233616,
+  "blender": "5.3.1",
+  "built": "2026-12-18",
+  "build_seconds": 0.39,
+  "triangles": 3768,
+  "size_m": [
+    38.339,
+    326.811,
+    18.88
+  ],
+  "roles": [
+    "concrete",
+    "kerb",
+    "paint",
+    "stone"
+  ],
+  "notes": "The Branches' walk to the water, item 602: the ramp's east sidewalk, the crossing over the service road and the path to the reservoir's edge, on heights measured in the game (art/data/branches_lake_walk_heights.json).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "branches_lake_walk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2004,
+      "roles": [
+        "concrete",
+        "paint",
+        "stone"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1764,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
