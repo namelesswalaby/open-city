@@ -72,9 +72,9 @@ static func water(city, x: float, z: float, y: float = INF) -> Vector2:
 	if city == null:
 		return Vector2(-INF, 0.0)
 	var top := float(city.water_at(x, z))
-	if y < top and city.has_method("water_over") and float(city.water_over(Vector3(x, y, z))) == -INF and float(city.height(x, z)) < top:
+	var bed := float(city.height(x, z))         # (perf/overnight: once, and the dear water_over() only where the bed is under the water)
+	if y < top and bed < top and city.has_method("water_over") and float(city.water_over(Vector3(x, y, z))) == -INF:
 		return Vector2(-INF, -INF)
-	var bed := float(city.height(x, z))
 	return Vector2(top if bed < top else -INF, bed)
 
 

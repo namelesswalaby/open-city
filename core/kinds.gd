@@ -100,12 +100,20 @@ static func materials() -> Dictionary:
 
 ## The person's numbers for sitting ("sit" in movement/on_foot.json), each with its default.
 static func sit_conf() -> Dictionary:
+	var from: Dictionary = Movement.conf()
+	if is_same(from, _sit_from) and not _sit_made.is_empty():
+		return _sit_made              # (perf/overnight: made once for each read of the movement file)
 	var out := SIT.duplicate(true)
-	var c = Movement.conf().get("sit", {})
+	var c = from.get("sit", {})
 	if c is Dictionary:
 		for k in c:
 			out[k] = c[k]
+	out.make_read_only()              # (shared now: a caller that wrote to it would change every other's)
+	_sit_from = from
+	_sit_made = out
 	return out
+static var _sit_from: Dictionary = {}
+static var _sit_made: Dictionary = {}
 
 
 ## The record for a thing's file, not looked up and not memoised: `from` is "props" (loose) or

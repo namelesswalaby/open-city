@@ -56,6 +56,7 @@ func run(m: Node) -> void:
 			else:
 				f["sitting"]["sits"] = 1.0
 				f["sitting"]["waiting"] = 1.0
+	seats.forget_conf()               # (core/seats.gd keeps people_conf() made: changed in place, it is made again)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	Rules.set_value("base:respawn_on_click", false)

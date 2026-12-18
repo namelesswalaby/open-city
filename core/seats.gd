@@ -201,12 +201,25 @@ static func seat_of_person(who: String) -> String:
 
 ## The people's numbers ("sitting" in the people's files, mods/base/people/; a later mod's key wins).
 static func people_conf() -> Dictionary:
+	var files: Dictionary = Mods.data("people")
+	if is_same(files, _people_from) and not _people_made.is_empty():
+		return _people_made           # (perf/overnight: made once for each read of the people files, not each call)
 	var c := {"sits": 0.0, "hours": [7, 22], "near": 6.0, "look_every": 2.0, "stay": [20, 120], "rest": 45.0,
 		"shy_below": 0.3, "rain_from": 0.3, "cover": 0.5, "waiting": 0.0, "manners": {}, "walk_most": 10.0}
-	for file in Mods.data("people").values():
+	for file in files.values():
 		if file is Dictionary and file.get("sitting") is Dictionary:
 			c.merge(file["sitting"], true)
+	c.make_read_only()                # (shared now: a caller that wrote to it would change every other's)
+	_people_from = files
+	_people_made = c
 	return c
+static var _people_from: Dictionary = {}
+static var _people_made: Dictionary = {}
+
+
+## people_conf() made again at its next call: for what changes the people files' records in place (a check).
+static func forget_conf() -> void:
+	_people_made = {}
 
 
 ## A table value as a player's peer id: 0 for nobody, -1 for a person (their name, a String).
