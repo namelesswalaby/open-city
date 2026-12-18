@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-branches_roots (West 1 ventilated footing screen)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 62,-53 · base:branches_w1 · FootingScreen (171 x 120 m) · art/branches_shore.py (blob 6d4f7619) · Verdict: KEEP</text>
+
+  <!-- LEFT: ONE 3.0 m BAY ELEVATION & SUB-GRADE EMBEDMENT -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. ELEVATION OF 3.0 m BAY — SLATS, SHRUBS &amp; 3.55 m GROUND EMBEDMENT</text>
+  <rect x="40" y="120" width="540" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 56 px/m -> grade y=0 at py=365; top +3.25m at py=183; tile bottom -1.48m at py=448; collider bottom -3.55m -> show down to py=495 -->
+  <!-- Ground profile line sloping gently across bay -->
+  <polygon points="75,375 555,355 555,510 75,510" fill="#d5dec8" stroke="#6c7a5c" stroke-width="1.4"/>
+  <text x="85" y="498" font-size="9.5" font-weight="700" fill="#4a5e3c">Sloping West 1 riverbank terrain (region.json queried every 3.0 m)</text>
+
+  <!-- Two 3.0m bays (168px each -> x=165..333..501) -->
+  <!-- Lower solid tile wall: top - 2.8 ± 1.925 = top - 0.875 to top - 4.725 -> y=+2.375m (py=232) down to -1.48m (py=448) -->
+  <rect x="165" y="232" width="336" height="216" fill="#5e877c" fill-opacity="0.88" stroke="#2c4a42" stroke-width="1.4"/>
+  <!-- Upper 0.87 m slatted ventilation band (py=183..232) -->
+  <rect x="165" y="183" width="336" height="49" fill="#eef2f0" stroke="#2c4a42" stroke-width="1"/>
+  <!-- Posts at 165, 333, 501 (w=13px) & 8 slats per bay -->
+  <g fill="#1f5a4a">
+    <rect x="159" y="183" width="13" height="182"/>
+    <rect x="327" y="183" width="13" height="182"/>
+    <rect x="495" y="183" width="13" height="182"/>
+    <rect x="184" y="186" width="5" height="46"/><rect x="203" y="186" width="5" height="46"/><rect x="222" y="186" width="5" height="46"/><rect x="241" y="186" width="5" height="46"/>
+    <rect x="260" y="186" width="5" height="46"/><rect x="279" y="186" width="5" height="46"/><rect x="298" y="186" width="5" height="46"/><rect x="317" y="186" width="5" height="46"/>
+    <rect x="352" y="186" width="5" height="46"/><rect x="371" y="186" width="5" height="46"/><rect x="390" y="186" width="5" height="46"/><rect x="409" y="186" width="5" height="46"/>
+    <rect x="428" y="186" width="5" height="46"/><rect x="447" y="186" width="5" height="46"/><rect x="466" y="186" width="5" height="46"/><rect x="485" y="186" width="5" height="46"/>
+  </g>
+  <!-- Brass top coping y=+3.25m (py=178..184) -->
+  <rect x="158" y="178" width="350" height="6" fill="#b58a24" stroke="#664a10" stroke-width="0.8"/>
+
+  <!-- Outward shrub cluster on Bay 1 -->
+  <g fill="#4f825e" stroke="#2c4f36" stroke-width="1">
+    <ellipse cx="205" cy="272" rx="22" ry="42"/>
+    <ellipse cx="250" cy="264" rx="24" ry="46"/>
+    <ellipse cx="295" cy="276" rx="22" ry="40"/>
+  </g>
+  <text x="250" y="166" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">0.87 m slatted vent frieze + brass cap (+3.25 m)</text>
+
+  <!-- Human scale 1.75 m (98 px -> top py=274) standing outside bay 1 at x=122 -->
+  <g transform="translate(122,372)">
+    <line x1="0" y1="0" x2="0" y2="-76" stroke="#1c2329" stroke-width="3"/>
+    <circle cx="0" cy="-87" r="8.5" fill="#1c2329"/>
+  </g>
+  <text x="122" y="266" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+
+  <!-- Embedment dimension -->
+  <line x1="524" y1="358" x2="524" y2="448" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="530" y="405" font-size="9" font-weight="700" fill="#1f5a4a">1.5–3.5 m</text>
+  <text x="530" y="418" font-size="8.5" fill="#1f5a4a">buried</text>
+
+  <!-- RIGHT: 171 x 120 m FOOTPRINT PLAN & SUMMARY -->
+  <text x="600" y="108" font-size="13" font-weight="700" fill="#1c2329">B. PERIMETER ENCLOSURE PLAN — West 1 (171 x 120 m)</text>
+  <rect x="600" y="120" width="460" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- 171 x 120 m rectangle at 1.9 px/m -> 325 x 228 px at x=668..993, y=155..383 -->
+  <rect x="668" y="155" width="325" height="228" fill="#eef2f0" stroke="#1f5a4a" stroke-width="5"/>
+  <rect x="668" y="155" width="325" height="228" fill="none" stroke="#b58a24" stroke-width="1.5"/>
+  <text x="830" y="262" font-size="12" font-weight="700" text-anchor="middle" fill="#2f353b">West 1 Station Undercroft</text>
+  <text x="830" y="280" font-size="10.5" text-anchor="middle" fill="#4f5a65">171.0 x 120.0 m (582 m perimeter)</text>
+  <text x="830" y="297" font-size="9.5" text-anchor="middle" fill="#1f5a4a">Ventilated slatted top · solid collider sealed</text>
+
+  <!-- Verification card -->
+  <rect x="625" y="405" width="410" height="112" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="640" y="426" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED PERIMETER SCREEN FIT (branches_w1)</text>
+  <text x="640" y="445" font-size="10" fill="#1c2329">• Queries region.json elevation every 3.0 m across 17 m slope</text>
+  <text x="640" y="462" font-size="10" fill="#1c2329">• Lower tile wall &amp; 6.8 m collider embed deeply (zero float)</text>
+  <text x="640" y="479" font-size="10" fill="#1c2329">• Slatted 0.87 m top frieze + brass cap + outer shrub clusters</text>
+  <text x="640" y="496" font-size="9.5" fill="#4f5a65">39,264 triangles · 1 live instance at origin (0, 0, 0)</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> Terrain-following 171 x 120 m slatted green footing screen embeds solidly into West 1's bank slope. Verdict: KEEP.</text>
+</svg>
