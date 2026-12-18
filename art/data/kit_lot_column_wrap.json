@@ -1,0 +1,37 @@
+{
+  "model": "kit_lot_column_wrap",
+  "file": "mods/base/models/kit_lot_column_wrap.glb",
+  "bytes": 6432,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.1,
+  "triangles": 84,
+  "size_m": [
+    0.94,
+    0.94,
+    1.2
+  ],
+  "roles": [
+    "hazard_black",
+    "safety_yellow"
+  ],
+  "notes": "Trailhead Lot Kit (10/10): Yellow-and-black protective column sleeve (`kit_lot_column_wrap`, 0.94 x 0.94 x 1.20 m around a 0.90 m core, <= 100 tris). Alternating safety-yellow molded impact sections and heavy black rubber hazard bands, base skirt, cinch straps, and chamfered top cap.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_lot_column_wrap",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "hazard_black",
+        "safety_yellow"
+      ]
+    }
+  ]
+}
