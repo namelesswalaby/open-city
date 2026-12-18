@@ -1,5 +1,7 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
+## Add --profiles to check the ways of driving (J): careful slower, in a hurry faster, as the traffic's drivers.
+## --selfdrive-break=profiles makes them all drive alike, and --profiles must FAIL.
 ## Add --lead588 to check braking behind a blocked lane instead of the pin.
 ## Or run -- --solo --map=base:city --trip591 --no-capture --seed=716 --weather=clear
 ## Physical car, real entrance, N and map pin. Both directions on every
@@ -110,6 +112,11 @@ func _run() -> void:
 	_check(samples == 240 and mean >= 30.3 and peak < 33 and car.health >= 300, "Collar last four seconds %.2f m/s (%.1f km/h), peak %.2f, health %.0f" % [mean, mean * 3.6, peak, car.health])
 	var metres := spawn.distance_to(car.global_position)
 	_check(metres > 145 and drive.way_name == "ring" and me.self_drive != null, "cruise %.0f m" % metres)
+	if "--profiles" in OS.get_cmdline_user_args():
+		await _profiles(me, car, drive, mean)
+		print("SELFDRIVE PROFILES: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
 	if "--lead588" in OS.get_cmdline_user_args():
 		await _stopped_lead(main, car, drive, ring)
 		print("SELFDRIVE LEAD: ", "PASS" if failures == 0 else "FAIL")
@@ -243,3 +250,44 @@ func _stopped_lead(main: Node, car: Node3D, drive, ring: Dictionary) -> void:
 			break
 	_check(detected > 160 and braking > 120 and gap > 2 and gap < 14 and stopped >= 60 and car.health == 300 and lead.health == 300 and main.local_player().self_drive == drive,
 		"lead seen %.1f m, slowing %.1f m, gap %.1f m at %.2f m/s, health %d/%d" % [detected, braking, gap, speed, car.health, lead.health])
+
+
+## Item 603: self-drive drives as one of the traffic's drivers, switched with J while it drives.
+func _drive_for(car: Node3D, me: Node, secs: float) -> float:
+	var total := 0.0
+	var samples := 0
+	var steps := int(secs * 60)
+	for step in steps:
+		await get_tree().physics_frame
+		if me.self_drive == null:
+			return -1.0
+		if step >= steps - 240:
+			total += car.linear_velocity.length()
+			samples += 1
+	return total / maxi(1, samples)
+
+
+func _profiles(me: Node, car: Node3D, drive, steady: float) -> void:
+	var all: Array = drive.profiles()
+	var names := []
+	for p: Dictionary in all:
+		names.append(p.get("name", ""))
+	print("SELFDRIVE profiles %s, default %d, now %s" % [names, drive.default_profile(), drive.profile_name])
+	_check(all.size() == 3 and drive.profile_name == "Steady", "three profiles, steady by default")
+	var j := InputEventKey.new()
+	j.keycode = KEY_J
+	j.physical_keycode = KEY_J
+	j.pressed = true
+	me._unhandled_input(j)
+	_check(drive.profile_name == "In a hurry" and drive._roll and is_equal_approx(drive._gap, 0.8), "J: in a hurry, rolls at stop signs, gap 0.8")
+	var hurried: float = await _drive_for(car, me, 16.0)
+	me._unhandled_input(j)
+	_check(drive.profile_name == "Careful" and is_equal_approx(drive._gap, 1.5) and is_equal_approx(drive._wet_speed, 0.8), "J again: careful, gap 1.5, 0.8 of its speed in the wet")
+	var careful: float = await _drive_for(car, me, 20.0)
+	var want := 31.0 * (0.74 + 0.9) * 0.5
+	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, in a hurry %.1f m/s (careful wants %.1f)" % [careful, steady, hurried, want])
+	_check(absf(careful - want) < 1.5, "careful keeps to %.1f m/s, near its %.1f" % [careful, want])
+	_check(hurried > steady + 2.0, "in a hurry %.1f m/s, faster than steady %.1f" % [hurried, steady])
+	_check(car.health >= 300 and me.self_drive == drive, "no damage, still driving (health %.0f)" % car.health)
+	me._unhandled_input(j)
+	_check(me.drive_profile == 1 and drive.profile_name == "Steady", "J round to steady again")

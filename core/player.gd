@@ -164,6 +164,7 @@ var weld_first := ""
 var auto_aim = null            # ...and aim a tank's gun: Vector2(turret to the left, gun up), radians from the hull
 var auto_drive = null          # a script can drive for this player: Vector3(throttle, steer, brake); null = the keyboard
 var self_drive: SelfDrive
+var drive_profile := -1        # which of self-drive's ways of driving (mods/base/traffic/self_drive.json), -1 the file's default; kept between uses
 var auto_hand := 0.0          # with auto_drive: the handbrake (0 to 1)
 var car_look := 0.0            # how far the view is turned away from straight behind the car
 var _look_idle := 0.0
@@ -400,6 +401,7 @@ func _toggle_drive() -> void:
 	if not is_local or dead or riding >= 0 or not SelfDrive.eligible(vehicle, peer_id) or stop_to_leave or auto_drive != null:
 		return
 	var assist := SelfDrive.new()
+	assist.use_profile(drive_profile if drive_profile >= 0 else SelfDrive.default_profile())
 	if not assist.start(_main.city, vehicle, _main.map_view.waypoint):
 		_main.toast(assist.ended)
 		return
@@ -408,8 +410,22 @@ func _toggle_drive() -> void:
 		_main.map_view._find_route()
 	assist.releasing_throttle = Input.is_action_pressed("drive_fwd")
 	auto_move = false
-	var mode := "Cruising" if assist.target == null else "Driving to waypoint"
+	var mode := ("Cruising" if assist.target == null else "Driving to waypoint") + ("  ·  " + assist.profile_name if assist.profile_name != "" else "")
 	_main.toast(mode + ("  ·  recording" if assist.record(_main) else "  ·  log unavailable"))
+
+
+## The next of self-drive's ways of driving, at once if it is driving, else for the next time.
+func next_drive_profile() -> void:
+	var count := SelfDrive.profiles().size()
+	if count == 0:
+		return
+	drive_profile = posmod((drive_profile if drive_profile >= 0 else SelfDrive.default_profile()) + 1, count)
+	if self_drive != null:
+		self_drive.use_profile(drive_profile)
+	var shown := SelfDrive.new()
+	shown.use_profile(drive_profile)
+	if _main:
+		_main.toast("Self-drive: " + shown.profile_name)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -463,6 +479,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif vehicle != null and InputMap.has_action("auto_move") and event.is_action_pressed("auto_move"):
 		_toggle_drive()
+	elif vehicle != null and riding < 0 and InputMap.has_action("drive_profile") and event.is_action_pressed("drive_profile"):
+		next_drive_profile()
 	elif auto_move and (event.is_action_pressed("move_fwd") or event.is_action_pressed("move_back")):
 		auto_move = false               # (as an event too, so the quickest tap stops it)
 	elif event.is_action_pressed("sprint") and Options.run_toggle and vehicle == null:

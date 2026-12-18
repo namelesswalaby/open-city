@@ -14,6 +14,7 @@
     "who":         { "keys": ["I"], "buttons": ["l3"] },
     "talk":        { "keys": ["T"], "pad_gap": "every button on foot is taken: talk shares Y with use, which talks when somebody faced is the offer that wins, before a car (core/offers.gd, mods/base/scripts/talk.gd)" },
     "auto_move":   { "keys": ["N"], "pad_route": "a stick held forward does what this key spares a keyboard" },
+    "drive_profile": { "keys": ["J"], "pad_gap": "self-drive's way of driving (careful, steady, in a hurry): not given a pad button yet" },
     "crouch":      { "keys": ["Ctrl"], "buttons": ["b"] },
     "use":         { "keys": ["E"], "buttons": ["y"] },
     "ride":        { "keys": ["B"], "pad_gap": "a passenger seat in a car nobody drives, or a stranger drives: Y beside a player who drives does it, but every button on foot is taken" },
@@ -125,7 +126,7 @@
     ] },
     "drive": { "order": 30, "title": "Driving and flying", "actions": [
       ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren (a helicopter's searchlight)"],
+      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren (a helicopter's searchlight)"], ["drive_profile", "Self-drive: careful, steady or in a hurry"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
     ] },
     "fly": { "order": 35, "title": "Flying a helicopter", "actions": [
@@ -220,6 +221,7 @@
       { "what": "steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },
       { "what": "handbrake", "keys": "[Space]", "pad": "{a}", "actions": ["handbrake"] },
       { "what": "self-drive to waypoint or cruise", "keys": "[N]", "actions": ["auto_move"] },
+      { "what": "self-drive: careful, steady or in a hurry", "keys": "[J]", "actions": ["drive_profile"] },
       { "what": "on a bike: wheelie (with the throttle; ease off or brake to come down)", "keys": "[Shift]", "actions": ["wheelie"] },
       { "what": "horn", "keys": "[H] or [Left mouse]", "pad": "{b}", "actions": ["horn"] },
       { "what": "siren", "keys": "[T]", "pad": "{x}", "actions": ["siren"] },

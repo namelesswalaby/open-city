@@ -32,6 +32,63 @@ var _blocked := false
 var _scan := 0.0
 var _box := BoxShape3D.new()
 var _query := PhysicsShapeQueryParameters3D.new()
+# How it drives: one of the traffic's own drivers (mods/base/traffic/self_drive.json, drivers/).
+var profile_name := ""
+var _speed := 1.0             # share of the road's speed
+var _gap := 1.0               # share of the 1.2 s it leaves to the car in front
+var _corner := 1.0            # share of the usual 4.5 m/s through a turn
+var _roll := false            # at a stop sign: arrives at a crawl and goes on
+var _pause_range := [0.65, 0.65]
+var _wet_speed := 1.0
+var _wet_gap := 1.0
+var _pace := 1.0              # _speed as the road is now (wet or dry)
+var _hang := 1.0              # _gap as the road is now
+var _bend := 1.0              # _corner as the road is now
+var _pause := 0.65            # seconds it stands at this stop line
+
+
+## The ways self-drive can drive, each a traffic driver with the profile's own fields on top.
+static func profiles() -> Array:
+	var file: Dictionary = Mods.data_by_id("traffic").get("base:self_drive", {})
+	var drivers: Dictionary = Mods.data("drivers")
+	var out := []
+	for p in file.get("profiles", []):
+		if not (p is Dictionary):
+			continue
+		var d := {"name": "", "speed": 1.0, "corner": 1.0, "stop": "full", "pause": [0.65, 0.65], "gap": 1.0, "wet": {"speed": 1.0, "gap": 1.0}}
+		d.merge(drivers.get(str(p.get("driver", "")), {}), true)
+		d.merge(p, true)
+		out.append(d)
+	return out
+
+
+static func default_profile() -> int:
+	return int(Mods.data_by_id("traffic").get("base:self_drive", {}).get("default", 0))
+
+
+static func _mid(v) -> float:
+	return (float(v[0]) + float(v[1])) * 0.5 if v is Array and v.size() == 2 else float(v)
+
+
+## Drive as profile i (wrapped round the list); with no profiles, as before them.
+func use_profile(i: int) -> void:
+	var all := profiles()
+	if "--selfdrive-break=profiles" in OS.get_cmdline_user_args():
+		all = []          # (tools/self_drive_check.gd --profiles must then FAIL: every profile drives alike)
+	var p: Dictionary = all[posmod(i, all.size())] if not all.is_empty() else {}
+	profile_name = str(p.get("name", ""))
+	_speed = _mid(p.get("speed", 1.0))
+	_gap = float(p.get("gap", 1.0))
+	_corner = float(p.get("corner", 1.0))
+	_roll = str(p.get("stop", "full")) == "roll"
+	var pause = p.get("pause", [0.65, 0.65])
+	_pause_range = pause if pause is Array and pause.size() == 2 else [0.65, 0.65]
+	var wet: Dictionary = p.get("wet", {}) if p.get("wet") is Dictionary else {}
+	_wet_speed = float(wet.get("speed", 1.0))
+	_wet_gap = float(wet.get("gap", 1.0))
+	_pace = _speed
+	_hang = _gap
+	_bend = _corner
 
 
 static func eligible(v: Node, who: int) -> bool:
@@ -118,6 +175,7 @@ func _new_edge() -> void:
 	way_name = w.name if w != null else ""
 	line_passed = false
 	waited = 0.0
+	_pause = 0.0 if _roll else randf_range(float(_pause_range[0]), float(_pause_range[1]))
 	onward = null
 	if target != null:
 		if index + 1 < path.size():
@@ -149,6 +207,11 @@ func _continuation(u: Vector2i, v: Vector2i):
 func _limit(u: Vector2i, v: Vector2i) -> float:
 	var w = city.way_of(u, v)
 	return clampf(city.road_speed(u, v), 4.0, 31.0 if w != null and w.kind == "motorway" else 21.0)
+
+
+## The speed it drives a stretch at: the road's, as this driver takes it.
+func _cruise(u: Vector2i, v: Vector2i) -> float:
+	return _limit(u, v) * _pace
 
 
 func _setback(u: Vector2i, v: Vector2i) -> float:
@@ -217,7 +280,7 @@ func _preview(nose: float, reach: float) -> float:
 		if distance >= reach:
 			break
 		var turn := fwd.dot(_dir(v, n))
-		var cap := minf(_limit(v, n), lerpf(4.5, _limit(u, v), smoothstep(0.45, 0.99, turn)))
+		var cap := minf(_cruise(v, n), lerpf(4.5 * _bend, _cruise(u, v), smoothstep(0.45, 0.99, turn)))
 		if city.traffic_closed(v, n):
 			cap = 0.0
 		limit = minf(limit, sqrt(cap * cap + 6.0 * maxf(0, distance - 9.0)))
@@ -274,8 +337,8 @@ func _sense(speed: float, nose: float) -> void:
 			var vel: Vector3 = v.net_vel if v.freeze and not v.multiplayer.is_server() else v.linear_velocity
 			_leader = maxf(0.0,vel.dot(forward))
 	_preview_limit = INF
-	if (_limit(a, b) > 21 or speed > 21) and _pass_lane == 0:
-		_preview_limit = _preview(nose, 25.0 + maxf(speed, 31.0) ** 2 / 6.0)
+	if (_cruise(a, b) > 21 or speed > 21) and _pass_lane == 0:
+		_preview_limit = _preview(nose, 25.0 + maxf(maxf(speed, _cruise(a, b)), 31.0) ** 2 / 6.0)
 	if _ahead != last:
 		_stationary = 0.0
 
@@ -373,6 +436,12 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	var vel: Vector3 = car.net_vel if car.freeze and not car.multiplayer.is_server() else car.linear_velocity
 	var speed := (vel * FLAT).length()
 	var nose: float = car.body_size.z * 0.5
+	# On a wet road under the sky it goes slower and hangs back further, as the traffic does.
+	var wet_open = car.get("wet_open")
+	var wet := float(wet_open) if wet_open != null else 0.0
+	_pace = _speed * lerpf(1.0, _wet_speed, wet)
+	_hang = _gap * lerpf(1.0, _wet_gap, wet)
+	_bend = _corner * lerpf(1.0, _wet_speed, wet)
 	var fwd := _dir(a, b)
 	var end: Vector3 = city.corner_pos(b)
 	var left := (end - pos).dot(fwd)
@@ -395,7 +464,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	if absf(off) > 19.0 or car.global_basis.y.y < 0.4 or city.traffic_closed(a, b):
 		ended = "Self-drive lost the road"
 		return STOP
-	var cruise := _limit(a, b)
+	var cruise := _cruise(a, b)
 	var look := clampf(5.0 + speed * 0.62, 6.0, 19.0)
 	var aim := end + fwd.cross(Vector3.UP) * lane + fwd * (look - left)
 	var want := cruise
@@ -404,7 +473,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		if city.traffic_closed(b, onward):
 			ended = "Road closed ahead"
 			return STOP
-		var turn_speed := lerpf(4.5, cruise, smoothstep(0.45, 0.99, turn))
+		var turn_speed := lerpf(4.5 * _bend, cruise, smoothstep(0.45, 0.99, turn))
 		want = minf(want, sqrt(turn_speed * turn_speed + 6.0 * maxf(0, left - 9.0)))
 		if left < look + 4.0:
 			var blend := 1.0 - smoothstep(0.0, look + 4.0, left)
@@ -426,10 +495,14 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		var light: String = city.light_for(a, b)
 		if to_line < -1.0 or (light == "amber" and to_line < speed * speed / 8.0):
 			line_passed = true
+		elif _roll and line == "stop" and light != "red" and light != "amber":
+			# A driver in a hurry comes to the sign at a crawl and goes on (drivers/hurried.json "stop": "roll").
+			want = minf(want, sqrt(4.0 + 6.0 * maxf(0.0, to_line - 0.6)))
+			line_passed = to_line < 0.5
 		elif line == "stop" or light == "red" or light == "amber":
 			if line == "stop" and to_line < 1.5 and speed < 0.4:
 				waited += dt
-				line_passed = waited >= 0.65
+				line_passed = waited >= _pause
 			want = minf(want, sqrt(6.0 * maxf(0.0, to_line - 0.6)))
 			if want < 0.5:
 				state = "STOP"
@@ -455,12 +528,12 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		_sense(speed, nose)
 	want = minf(want, _preview_limit)
 	if _room < INF:
-		var gap := 2.5
+		var gap := 2.5 * clampf(_hang, 0.8, 1.6)
 		if _pass_lane == 0.0 and _stationary_car():
 			var w = city.way_of(a,b)
 			if w != null and city.ways.lanes_each_way(w) >= 2:
 				gap = 10.0
-		var limit := minf(sqrt(_leader * _leader + 6.0 * maxf(0.0, _room - gap - 0.5)), maxf(0.0, (_room - gap) / 1.2))
+		var limit := minf(sqrt(_leader * _leader + 6.0 * maxf(0.0, _room - gap - 0.5)), maxf(0.0, (_room - gap) / (1.2 * _hang)))
 		if limit < want:
 			state = "FOLLOW" if limit > 0.3 else "WAIT"
 			want = limit

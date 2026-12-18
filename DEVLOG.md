@@ -73001,6 +73001,32 @@ The rules' `note` fields are modders' notes, so they keep their units. The model
 
 **Not verified.** The worst frame was lower with the fix in both pairs, but the runs are noisy (the 99th centile ranged from 24 to 48 ms on the old way alone), and walaby's game was open during part of them. So four runs do not show a frame-time gain beyond the noise; what is shown is that the 61 ms calls are gone from the main thread. The other big steps on this drive (a frame of 368 ms remains; `block_scene.read`, `_build_ground_solid`, and the fallback `_height_grid(k, 3)` near the end of `_work`) are not looked at yet. Not tried windowed or with a guest.
 
+## Windows 477 (2026-12-18 12:52): Self-drive drives like the traffic: careful, steady or in a hurry (J)
+
+*Written by Claude, on the PC.*
+
+walaby, 2026-12-18: "overhaul the self driving mode so it drives like an NPC, dont teslas have different settings for auto drive?" Tesla's self-driving does have speed profiles (from slowest: Sloth, Chill, Standard, Hurry, Mad Max), chosen in the car's controls, which change how fast it drives and how often it changes lanes. Open City's are not Tesla's: they are the traffic's own three kinds of driver.
+
+**Changed.**
+- Self-drive now drives as one of the traffic's drivers (`mods/base/drivers/`), listed in the new `mods/base/traffic/self_drive.json` (a mod can replace it): **Careful**, **Steady** (the default) and **In a hurry**. Each takes:
+  - its driver's share of the road's speed (the middle of the driver's range; Steady is held at the road's own speed);
+  - its following time (1.2 s times its `gap`: Careful 1.8 s, In a hurry about 1 s);
+  - its speed through turns;
+  - its pause at a stop sign. In a hurry rolls through a stop sign at a crawl, as the hurried traffic does; never through a red or an amber light.
+  - On a wet road under the sky it slows and hangs back by the driver's `wet` shares, as the traffic does; before this, self-drive took no notice of the wet.
+- **J** switches the profile, at once while self-driving, or for the next time. The toast and the speed display name the profile ("AUTO Steady · CRUISE"). J is in the controls file (`drive_profile`), the key list in Options and the how-to card. It has no pad button yet (`tools/padmap.py` lists it as a gap).
+- `core/self_drive.gd`, `core/player.gd`, `core/drive_hud.gd`, `mods/base/controls/default.json`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- New check `selfdrive_profiles` (`tools/self_drive_check.tscn -- … --profiles`, in the sweep). On the Collar, from the speeds of the last four seconds: Careful 25.2 m/s (56 mph; it wants 25.4), Steady 30.7 (69 mph), In a hurry 38.0 (85 mph). There was no damage, and J cycled round to Steady again. With `--selfdrive-break=profiles` all three drove at 30.7 to 30.8 and the check FAILED. It was also run in the sweep's own command shape.
+- The old self-drive checks pass unchanged: `SELFDRIVE` (motorway 110.6 km/h, pin stop, takeovers), `SELFDRIVE LEAD` (braking behind a stopped car) and `SELFDRIVE TRIP` (round the block, 1.1 m from the pin). `tools/padmap.py` PASS.
+
+**Not verified.**
+- The wet-road slowing and the rolling stop are read from the driver files, and the check confirms the right numbers are read; neither was driven in rain or at a stop sign.
+- Nobody has driven it by hand in a window. Not tried as a guest.
+- Tesla's other difference, changing lanes more often in a hurry, is not done. Self-drive still only goes round a car that is standing still. Overtaking slower moving cars would be the next piece, for In a hurry first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
