@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #145: pump_house — Brick Hut & 24 m Pipe Run Plan / Profile</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 76,55 (quarry_slip · PumpHouse) · 6.5 x 31.0 x 10.4 m · keep (grounded hut, apron & 6 pipe saddles)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=12px, z:-2..+29 along Y -> y:115..487, x=0 at 245) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Hut &amp; 24 m Pipe Plan (1:260)</text>
+  <!-- Hut 6x4m -> 72x48, x:209..281, z:-2..+2 -> y:115..163 -->
+  <rect x="209" y="115" width="72" height="48" fill="#8a4b3a" stroke="#2c3136" stroke-width="2"/>
+  <!-- Apron 6x1.2m -> 72x14, y:163..177 -->
+  <rect x="209" y="163" width="72" height="14" fill="#9a978f" stroke="#2c3136"/>
+  <!-- Pipe x=+1.8 -> 267, z=+2..+28.5 -> y:163..481 -->
+  <rect x="264" y="163" width="6" height="318" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- 6 concrete saddles -->
+  <g fill="#9a978f" stroke="#2c3136">
+    <rect x="261" y="185" width="12" height="4"/><rect x="261" y="233" width="12" height="4"/>
+    <rect x="261" y="281" width="12" height="4"/><rect x="261" y="329" width="12" height="4"/>
+    <rect x="261" y="377" width="12" height="4"/><rect x="261" y="425" width="12" height="4"/>
+  </g>
+  <path d="M 230 220 L 230 165" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="115" y="196" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Shut door 1.0 x 2.1 m</text>
+  <text x="282" y="320" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#8a5a3c">24.0 m pipe on 6 saddles</text>
+
+  <!-- RIGHT: LONGITUDINAL PROFILE Z=-2..+29 (1m=12px, z=-2 at 520, ground y=370) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Side Profile: Hut, Pipe Saddles &amp; Sump Drop</text>
+  <line x1="500" y1="370" x2="870" y2="370" stroke="#2c3136" stroke-width="2"/>
+  <line x1="870" y1="370" x2="915" y2="445" stroke="#2c3136" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <!-- Hut z:-2..+2 -> 520..568, h=3.4->41px, peak 4.8->58px -->
+  <rect x="520" y="329" width="48" height="41" fill="#8a4b3a" stroke="#2c3136"/>
+  <polygon points="517,329 544,312 571,329" fill="#3b4046" stroke="#2c3136"/>
+  <!-- Pipe z:+2..+26 -> 568..856 at y=0.5->364; drops to (28.5,-5.5)->(886,436) -->
+  <line x1="568" y1="364" x2="856" y2="364" stroke="#8a5a3c" stroke-width="6"/>
+  <line x1="856" y1="364" x2="886" y2="436" stroke="#8a5a3c" stroke-width="6"/>
+  <text x="650" y="346" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">24.0 m horizontal run (y = 0.50 m)</text>
+  <text x="775" y="425" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">6.0 m plunge into Sump</text>
+  <circle cx="615.0" cy="347.5" r="2.0" fill="#2b5d73"/>
+  <line x1="615.0" y1="349.3" x2="615.0" y2="358.1" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="615.0" y1="358.1" x2="612.0" y2="370.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="615.0" y1="358.1" x2="618.0" y2="370.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="609.0" y1="346.9" x2="625.0" y2="346.9" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="627.0" y="349.9" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
