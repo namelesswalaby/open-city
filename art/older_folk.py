@@ -258,7 +258,7 @@ LOOKS = {
              hair="b3aea5", body=dict(hips=1.1, span=1.06, leg=.95, lean=4, clearance=.05),
              build=("work_shirt", "braces", "readers")),  # design 03's own cream and green seed cap
     # A red plaid flannel shirt under a brown duck vest, faded jeans.
-    29: dict(outfit=(23, "8e2f2a", "3b2420", "", "4d6380", "5a3f2a", "b8a989"),
+    29: dict(outfit=(6, "8e2f2a", "3b2420", "", "4d6380", "5a3f2a", "b8a989"),
              hair="c2beb5", body=dict(hips=1.05, span=1.04, leg=.96, lean=4, clearance=.04),
              build=("work_shirt", "vest")),
 }
