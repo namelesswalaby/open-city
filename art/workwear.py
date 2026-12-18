@@ -813,6 +813,15 @@ LOOKS = {
         lanyard=dict(strap="28384a", edge="28384a"),
         bag=("4a3123", "c9a85a"),
     ),
+    # 41, man: office: a button-down shirt, chinos, a lanyard.
+    41: dict(
+        outfit=(14, "b2c8dc", "91adc6", "", "b09d7c", "4b3222", "c5a55e"),
+        hair="625850",
+        body=dict(hips=1.02, span=1.04, leg=.98, lean=2, clearance=.034),
+        build=("work_shirt", "belt", "lanyard"),
+        lanyard=dict(strap="24364d", edge="24364d"),
+        belt=dict(leather="452e20", buckle="c5a55e"),
+    ),
 }
 
 
@@ -833,6 +842,8 @@ def make(number, look):
             food_coat(s, body, o)
         elif "work_shirt_rolled" in bld:
             work_shirt_rolled(s, body, o)
+        elif "work_shirt" in bld:
+            work_shirt(s, body, o, snaps=look.get("snaps", False))
         elif "hivis_vest" in bld:
             hivis_vest(s, body, o)
         elif "coverall" in bld:
