@@ -9,7 +9,7 @@ walaby, 2026-12-14, after being told "tell Gemini to read its pack" with no word
 | **Gemini** | Sherry (the Mac Studio) | an Antigravity terminal, model Gemini | a checkout of its own | `staging/gemini/PACK.md` | builds models in Blender, one a commit |
 | **ChatGPT** | Sherry | Codex | a clone of its own | `staging/chatgpt/PACK.md` | reads, measures, diagnoses and reviews; writes only in `staging/chatgpt/` |
 | **Claude-AG** | Sherry | an Antigravity terminal, model Claude Sonnet | a worktree of its own | `staging/claude_ag/PACK.md` | the red checks, from the bottom of the list |
-| **Gemini desktop** | wherever walaby opens it | the Gemini desktop app, chat only | none: it cannot see the project | `staging/gemini_desktop/BRIEF.md`, pasted in whole by walaby; its reply pasted back to Claude, who files it there (`reply_7.md` is the latest) | research and design in words and numbers, never files |
+| **Gemini desktop** | wherever walaby opens it | the Gemini desktop app, chat only | none: it cannot see the project | `staging/gemini_desktop/BRIEF.md`, pasted in whole by walaby; its reply pasted back to Claude, who files it there (`reply_8.md` is the latest) | research and design in words and numbers, never files |
 
 Antigravity is not on the Windows PC (walaby, 2026-12-14), so there is no second Gemini there.
 
