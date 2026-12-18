@@ -255,15 +255,25 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			v.x *= lerpf(1.0, 1.06, f * low)
 		"hips":
 			# Wider, and fuller behind low down, nothing at the belt.
-			v.x *= 1.0 + f * (0.09 + 0.05 * curves.y) * (1.0 - smoothstep(0.04, 0.14, v.y) * 0.5)
+			# Past the standard seat the extra goes into width and is spread over
+			# two cheeks, not one centre line, so it rounds rather than points
+			# (walaby: "butts are a little too pointy").
+			var more := maxf(0.0, curves.y - 1.0)
+			var seat := minf(curves.y, 1.0) + 0.45 * more
+			v.x *= 1.0 + f * (0.09 + 0.05 * minf(curves.y, 1.0) + 0.06 * more) * (1.0 - smoothstep(0.04, 0.14, v.y) * 0.5)
 			if v.z < 0.0:
-				v.z -= f * 0.038 * curves.y * (1.0 - smoothstep(-0.06, 0.08, v.y)) * clampf(-v.z / 0.1, 0.0, 1.0)
+				var behind := clampf(-v.z / 0.1, 0.0, 1.0)
+				var low := 1.0 - smoothstep(-0.08, 0.1, v.y)
+				var cheeks := 0.55 + 0.45 * bell(absf(v.x), 0.085, 0.1)
+				v.z -= f * 0.038 * seat * low * behind * cheeks
+				v.x *= 1.0 + f * 0.05 * more * low * behind
 		"thigh":
 			var top := smoothstep(-0.24, 0.02, v.y)
 			v.x *= lerpf(1.0, 1.1, f * top)
 			v.z *= lerpf(1.0, 1.06, f * top)
 			if v.z < 0.0:
-				v.z -= f * 0.03 * curves.y * smoothstep(-0.16, 0.04, v.y) * clampf(-v.z / 0.09, 0.0, 1.0)
+				var full := minf(curves.y, 1.0) + 0.45 * maxf(0.0, curves.y - 1.0)
+				v.z -= f * 0.03 * full * smoothstep(-0.2, 0.04, v.y) * clampf(-v.z / 0.09, 0.0, 1.0)
 		"upper", "fore":
 			v.x *= lerpf(1.0, 0.86, f)
 			v.z *= lerpf(1.0, 0.86, f)

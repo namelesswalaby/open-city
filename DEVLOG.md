@@ -72714,6 +72714,26 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The older people go on with the next design.
 
+## Windows 465 (2026-12-18 10:22): A fuller seat grows round, not pointed
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18: "butts are a little too pointy". The seat pushed out behind along the centre line, deepest at the one point furthest back, so the fuller steps came to a point under the belt.
+- `core/human_geometry.gd` `shaped`, the same way as the bust (Windows 461):
+  - Past seat 1.0, the push behind grows at under half the rate. The extra goes into the hips' width and into width behind.
+  - The push is spread over two cheeks (`bell` of |x| at 8.5 cm), not the centre line, and over a taller band.
+  - The tops of the thighs follow it.
+  - Up to the standard size nothing changes.
+- Picture: [the strong vixens, front and side](pictures/windows465/strong_vixen_seat.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- The strong vixens pictured.
+
+**Not checked.** walaby's verdict, and the change in play.
+
+**Backlog.** The older people: design 29 is next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
