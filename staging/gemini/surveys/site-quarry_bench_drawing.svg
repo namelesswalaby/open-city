@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="440" fill="#faf9f6"/>
+  <rect x="12" y="12" width="896" height="416" fill="none" stroke="#c8c4bc" stroke-width="1.5"/>
+  <text x="28" y="38" font-size="16" font-weight="bold" fill="#222">site-quarry_bench — Live Scene Plan (75, 53 · quarry_bench · Conveyor/ConveyorFoot + Rock/DrillRig)</text>
+  <text x="28" y="56" font-size="11" fill="#555">Models: conveyor_foot + drill_rig · gapXZ=0.04m · cdist=17.7m · overlap=(-0.04, +3.00, +3.20)m · Status: keep</text>
+  <rect x="45" y="75" width="590" height="310" fill="#f0eee8" stroke="#bbb" stroke-width="1"/>
+  <rect x="172.4" y="99.0" width="224.8" height="207.6" fill="#3a6ea5" fill-opacity="0.32" stroke="#1f4d7a" stroke-width="2"/>
+  <text x="284.8" y="202.9" text-anchor="middle" font-size="11" font-weight="bold" fill="#123250">conveyor_foot</text>
+  <rect x="397.5" y="284.2" width="110.2" height="66.8" fill="#d97a2b" fill-opacity="0.32" stroke="#8f4610" stroke-width="2"/>
+  <text x="452.6" y="317.6" text-anchor="middle" font-size="11" font-weight="bold" fill="#5a2906">drill_rig</text>
+  <rect x="655" y="75" width="235" height="310" fill="#fff" stroke="#ccc" stroke-width="1.2"/>
+  <text x="670" y="102" font-size="13" font-weight="bold" fill="#1f7a3a">CLEAR SITE RELATIONSHIP</text>
+  <text x="670" y="128" font-size="11" fill="#222">Obj 1: Conveyor/ConveyorFoot</text>
+  <text x="670" y="144" font-size="10" fill="#555">  model: conveyor_foot</text>
+  <text x="670" y="166" font-size="11" fill="#222">Obj 2: Rock/DrillRig</text>
+  <text x="670" y="182" font-size="10" fill="#555">  model: drill_rig</text>
+  <text x="670" y="210" font-size="11" fill="#222">Measured gapXZ: 0.04 m</text>
+  <text x="670" y="228" font-size="11" fill="#222">Centre distance: 17.7 m</text>
+  <text x="670" y="246" font-size="11" fill="#222">Overlap XYZ (m):</text>
+  <text x="670" y="262" font-size="10" fill="#1f7a3a">  (-0.04, +3.00, +3.20)</text>
+  <line x1="670" y1="295" x2="875" y2="295" stroke="#333" stroke-width="1.5"/>
+  <rect x="758" y="295" width="12" height="52" fill="#1565c0" rx="3"/>
+  <circle cx="764" cy="289" r="5" fill="#1565c0"/>
+  <text x="778" y="326" font-size="10" fill="#1565c0">Human 1.75m</text>
+  <text x="778" y="340" font-size="10" fill="#1565c0">(eye 1.65m)</text>
+  <text x="28" y="416" font-size="10" fill="#666">Staged visual planning site drawing from live mods/base/blocks/quarry_bench.tscn — no live edits.</text>
+</svg>
