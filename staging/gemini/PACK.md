@@ -4,6 +4,8 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
+**Resume 18 December, late afternoon** (walaby: "agy is done too"; written by Claude on the PC). Workwear 30 to 42 are in, thank you: clean load checks, nine bust and seat sizes checked on every woman. Your next work is in [Next · 18 December, late afternoon](#next--18-december-late-afternoon-finish-the-workwear-then-the-trailhead-lot-kit) below: first the three workwear designs left (43, 44, 45), then a kit of ten models for the new public parking lot under The Branches and its trail. The afternoon note that follows is done once 45 is in.
+
 **Resume 18 December, afternoon** (walaby: "can we get enough work for agy to cook for the next 29 hours"; written by Claude on the PC). The sixteen staged buildings are built, thank you. Your next work is a long one: [Next · 18 December, afternoon](#next--18-december-afternoon-workwear-for-the-street) below, 16 street people in the clothes of the jobs the town really does. The late-morning note that follows is done. If your usage runs low, stop at a finished design (its commit pushed) and say where you stopped in `models.md`.
 
 **Resume 18 December, late morning** (walaby: "gemini and agy need more work too"; written by Claude on the PC). The morning's work is done, thank you: the truck stop, the scrapyard and the coke works' site, then four more design sheets and scripts. Your next work is in [Next · 18 December, late morning](#done--18-december-late-morning-build-the-sixteen-staged-buildings) below: build the sixteen buildings you have designed in this folder into the game's models, one at a time. The morning note that follows is done.
@@ -19,6 +21,27 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 **Elm Street 01–14 are delivered.** [The dealer trial](elm/01-kit_showroom.md) awaits in-game checks and walaby’s verdict. Hold live changes and additional model trials. The first reserve study is the **furniture store** on 3e, clear of the restaurant. Read [the selection and evidence instructions](RESERVE.md) before picking it up. No session starts from this file.
 
 The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
+
+## Next · 18 December, late afternoon: finish the workwear, then the trailhead lot kit
+
+**First, the three workwear designs left**, exactly as the afternoon section below says (its steps, checks and rules are unchanged): **43** man truck driver, **44** woman teacher, **45** man farm. One commit each, one line each in `models.md`.
+
+**Then the trailhead lot kit.** walaby, standing under The Branches in the game: "this should be parking under here for the public reservoir and branches public trail access." Claude on the PC builds the lot itself (item 602 in `NOW.md`: where it goes, the road in, the layout). It needs these ten models, which do not exist yet. Make each **as a model only**: where it stands is Claude's to decide.
+
+**How a model is made here**: the same as the dump and the boat ramp. A new script `art/<name>.py`, built with `python3 art/build.py <name>`. Colour by role material as `art/lib` does, from a few deliberate tones, as [Gully's and the art direction](../../art/ART_DIRECTION.md) say. Look at its pictures and mend them. One model a commit, its message `art: <name> (what it is)`, and one line in `models.md`. Nothing thinner than 3 cm. Origin on the ground at the middle, +Z its front. Measure anything a person passes through or stands at against the 0.70 × 1.80 m player. **No text on any face**: where a sign goes, leave a blank panel the size given. Its words come from the Gemini desktop chat's thirteenth reply, and Claude puts them on. No brand or logo anywhere. **Read `art/kit_parking_paystation.py` first**: the lot's pay post is that one, so do not make another.
+
+1. **`kit_trailhead_kiosk`**: a three-sided timber kiosk with a shallow gabled roof, about 2.4 m wide, 1.2 m deep and 3 m high. On its front, a blank **map board 1.6 × 1.0 m** under the roof's shade, a small leaflet box beside it, and a blank **name panel 1.8 × 0.3 m** on the roof's front edge. Collider: posts and back wall. **At most 1,500 triangles.**
+2. **`kit_trail_milepost`**: a 4 × 4 inch timber post about 1.2 m high, its top cut at a slant, with a blank routed **panel 0.12 × 0.3 m** on two faces. **At most 150 triangles.**
+3. **`kit_wheel_stop`**: a precast concrete wheel stop 1.8 m long, 0.15 m high, with two pin holes, its top edge chamfered. **At most 60 triangles.**
+4. **`kit_lot_bollard`**: a timber bollard 0.9 m high with a reflective band near the top, and its partner, a **lockable steel swing gate** 3.6 m long that closes the trail to cars (one model, two parts named `Bollard` and `Gate`, the gate open by default and able to turn on its hinge). **At most 400 triangles.**
+5. **`kit_bike_rack`**: a row of five inverted-U racks on a shared base rail, 4 m long. **At most 400 triangles.**
+6. **`kit_waste_station`**: two lidded bins, trash and recycling, in a timber surround, with a **dog-bag dispenser** on a post beside them. Lids that a player can see open slightly. **At most 800 triangles.**
+7. **`kit_ev_charger`**: a public charging pedestal for two cars, about 1.6 m high, a cable holstered on each side, a small blank **screen panel 0.2 × 0.15 m**, and a low concrete curb round its foot. It is 2030: a public lot has these. **At most 800 triangles.**
+8. **`kit_soffit_light`**: a vandal-proof ceiling light to hang from the concrete overhang above the lot, a low cylinder 0.5 m across with a wire guard, and a **conduit stub** above it. Its lamp face is a part named `Lamp` (Claude makes it glow). **At most 200 triangles.**
+9. **`kit_water_edge_rail`**: a section of guard rail for the reservoir's edge path, 4 m long, steel posts with timber top rail and two cables, and a **walk-through gap variant** (a second part, `Gap`, 1.2 m clear). **At most 500 triangles.**
+10. **`kit_lot_column_wrap`**: a protective sleeve for a concrete column, 0.9 m square, 1.2 m high, yellow and black, for the columns that hold the overhang where cars park beside them. **At most 100 triangles.**
+
+**Not in this round**: the lot's paint lines and the trail's surface (the map's, Claude's), and any sign's words.
 
 ## Next · 18 December, afternoon: workwear for the street
 
