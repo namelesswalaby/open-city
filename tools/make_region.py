@@ -178,6 +178,22 @@ BRANCHES_CUT = {
     "ramps": [],
 }
 
+# Item 602 (walaby, 2026-12-18: "this should be parking under here for the public reservoir and branches
+# public trail access"; draft 2 approved, "build draft 2"): the lake-side ramp, a two-lane road off the
+# Damhead service road, down the dip east of East 1's north wing (its walls reach the ground north of
+# about z -5412 for x under 6740), to the opening under East 1's deck at 17.5 m, where the public level
+# of the parking is. The way carries its own heights, falling evenly, and is a cut all its length
+# (core/ways.gd: the land is taken down to it and a retaining wall stands wherever the land is higher;
+# it goes some 10 m down through the hump at 35 m). Residents turn off it at 21 m onto their level. The
+# apron at the opening is set level with the public deck. The plan: .test/i602/drawing_602.svg.
+BRANCHES_RAMP_PLAN = [(6750.7, -5434.9), (6765.0, -5400.0), (6774.0, -5340.0), (6780.0, -5290.0), (6790.0, -5252.0)]
+BRANCHES_RAMP_FOOT = 17.5
+BRANCHES_LAKE_RAMP = {
+    "name": "branches_lake_ramp", "kind": "works", "ways": ["branches_lake_ramp"], "face": 4.0, "bare": False,
+    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT, "line": [[6786.0, -5266.0], [6800.0, -5266.0], [6800.0, -5212.0], [6786.0, -5212.0]]}],
+    "ramps": [],
+}
+
 # The hotel rowing shed sits below the crest road, with a dry staff approach
 # and water under the lakeward end of the jetty. Leave the road profile alone.
 ROWING_BANK = {
@@ -338,8 +354,10 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
                 for x in (61, 62, 63) for z in (-52, -51) if (x,z) != (62,-51)],
               {"at": [67, -53], "block": "base:branches_e1"},
               {"at": [67, -51], "block": "base:branches_e2"},
+              # Item 602: the lake-side ramp runs down through this square by design (BRANCHES_LAKE_RAMP).
+              {"at": [68, -53], "block": "base:branches_ramp_flank"},
               *[{"at": [x,z], "block": "base:branches_w1_flank"}
-                for x in (66,67,68) for z in (-53,-52,-51) if (x,z) not in ((67,-53),(67,-51))],
+                for x in (66,67,68) for z in (-53,-52,-51) if (x,z) not in ((67,-53),(67,-51),(68,-53))],
               {"at": [64, -52], "block": "base:branches_north"},
               {"at": [65, -49], "block": "base:branches_south"},
               {"at": [62, -50], "block": "base:branches_w3"},
@@ -2141,6 +2159,15 @@ def build():
                     (7200., -5320.), (7420., -5260.), (7560., -5250.), (7650., -5250.)])
     drive = way("damhead_service", access, {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
     drive["most"] = 30.0
+    # Item 602: the lake-side ramp off the service road, down to the parking under East 1 (BRANCHES_LAKE_RAMP).
+    def _on(n):            # the place on the service road's stretch n nearest the ramp's top
+        a_, b_ = access.p[n], access.p[n + 1]
+        ab_ = sub(b_, a_)
+        return add(a_, mul(ab_, max(0.0, min(1.0, dot(sub(BRANCHES_RAMP_PLAN[0], a_), ab_) / dot(ab_, ab_)))))
+    lake_top = min((_on(n) for n in range(len(access.p) - 1)), key=lambda q: dist(q, BRANCHES_RAMP_PLAN[0]))
+    lake_way = way("branches_lake_ramp", Curve([lake_top] + BRANCHES_RAMP_PLAN[1:]),
+               {"kind": "country", "lanes": 2, "speed": 7, "rank": 1}, 4)
+    lake_way["most"] = 30.0
 
     def project(c, p):
         """How far along c is the point of it nearest p."""
@@ -2696,6 +2723,14 @@ def build():
                 q.append(round(y, 1))
             entry["cut"] = [[i0, i1]]
             true_cut = places[i0:i1 + 1]
+        if w["name"] == "branches_lake_ramp":   # item 602: its own heights, falling evenly from the land at the top to the deck at the foot, and a cut all its length
+            along = [0.0]
+            for q0, q1 in zip(places, places[1:]):
+                along.append(along[-1] + math.hypot(q1[0] - q0[0], q1[1] - q0[1]))
+            top = land(places[0])
+            for q, s_ in zip(places, along):
+                q.append(round(top + (BRANCHES_RAMP_FOOT - top) * s_ / along[-1], 1))
+            entry["cut"] = [[0, len(places) - 1]]
         if w is ring and trenches:          # the ring's cut (RING_CUT_RAMP): heights on its places, and a "cut" span
             spans_ = []
             for st in trenches:
@@ -2879,7 +2914,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, north_arrivals.court()],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()],
         "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
                     "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
         "rivers": out_rivers,

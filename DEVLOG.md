@@ -73057,6 +73057,42 @@ The other half of Tesla's profiles (Windows 477): how readily it changes lanes. 
 - **Signals.** It gives no turn signal.
 - Not driven by hand. Not tried as a guest.
 
+## Windows 479 (2026-12-18 13:59): The Branches' lake-side ramp, the road down to the new parking
+
+*Written by Claude, on the PC.*
+
+Item 602, piece one. walaby, under East 1 in the game: "this should be parking under here for the public reservoir and branches public trail access"; then "I think there is probably enough room for like public parking to be close to ground level and for resident parking to be above it?", "it looks like we will need a ramp or something on the lake side", and on draft 2 of the drawing ([pictures/item602/drawing_602.svg](pictures/item602/drawing_602.svg)): "build draft 2".
+
+**What is there (surveyed in the game).**
+- The dark gap he stood at is a 50 m opening in East 1's east face, on to a grassy hollow under East 1's deck.
+- The deck's underside is at 33.9 m. The floor falls from 17.5 m at the opening to about 6 m in the west, so there is 17 to 28 m clear. The deck's piers stand in rows along the sides.
+- The hollow's west end meets the arches of the river walk.
+- No railway runs through it (the Lake Line is not on the map yet), and no plan gives the hollow a use.
+- Every road round it is higher: the service road on the lake side is at 32 to 46 m, and the slope east at 21 to 31 m. So a road down is needed.
+
+**Changed.**
+- `tools/make_region.py`: a new way, `branches_lake_ramp`, two lanes at 7 m/s.
+  - It leaves the Damhead service road at one of its own places, (6750.7, −5434.9), 37° from its line. It runs 188 m down the dip east of East 1's north wing, whose walls reach the ground north of z −5412, to the opening at (6790, −5252).
+  - It carries its own heights, falling evenly from 34.1 m to 17.5 m, and is a cut all its length (`core/ways.gd`): the land is taken down to it, with a retaining wall wherever the land is higher. The hump at 35 m is cut about 10 m deep.
+  - An earthwork (`BRANCHES_LAKE_RAMP`) sets an apron at 17.5 m before the opening, level with the public deck to come.
+  - The service road is resampled round the new junction; its places move under 2 m.
+- `mods/base/blocks/branches_ramp_flank.tscn`, new: the square the ramp runs through, [68, −53], is a copy of the West 1 foundations block, which holds no buildings. **In the Mac's lane**, one line: `tools/map_sections.json` lists it under `carry_ways`, so B1 lets the ramp through that square only.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- `tools/check_section.py country_north_east`:
+  - R1 0 FAIL, B1 ok. A first version had a 31.8° bend, a 37° junction and the land's own grade read as 1 in 6; all mended.
+  - R2 FAILs on two junctions, the same two as on an untouched copy of the last commit: Lake Road's five arms at (7950, −4850) (`docs/towns/damhead.md`: plan only) and a four-arm crossing at (4050, −3250). The new junction is judged and passes (1089 junctions before, 1090 after).
+- A sedan under self-drive with a pin at the opening drove from the top to "Waypoint reached", 8.2 m from the pin, health 300, at up to 7.3 m/s.
+- Measured every 10 m: retaining walls 6.8 m from the middle on both sides from the top down to z −5291. Below that the west side has none, where the land falls away into the hollow. The steepest measured stretch is **9.0 %**: within the map's 1 in 10, but steeper than the 7.5 % in draft 2. The land at the top is 34.1 m in the generator, not the 32.5 m drawn.
+- Pictures: [the cut](pictures/item602/602_ramp_cut.png), [from the top](pictures/item602/602_ramp_top.png), [looking up from the opening](pictures/item602/602_ramp_up.png), [from the air](pictures/item602/602_ramp_air.png).
+
+**Not verified, and not done.**
+- **The walls' tops are ragged.** They follow the land behind them. At the foot, the east wall stands up like a fin where the apron cuts the ground beside it.
+- **The parking itself is not built:** the two decks, the residents' turn-off at 21 m, the stair and lift, and the walks to the water and the trail. That is piece two.
+- **Traffic** may now turn down the ramp and come back up from its dead end; not watched.
+- Not driven by hand, not seen in rain, not tried as a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

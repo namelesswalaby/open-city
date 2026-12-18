@@ -6,10 +6,10 @@
     "ways: a road section owns the ways named in its list and every ramp whose name begins or ends with one of them (the first road section that matches wins: the ring before the motorways). Its places are checked there and not in the squares they pass through.",
     "state: 'open', 'in hand' (with 'by': the session) or 'done'. done: item -> the build (config/version) it was finished at, for each map item done in this section; a section is 'done' when every map item queued for it is. Set them with 'python tools/check_section.py --mark <section> <item> <open|in hand|done>', never by hand-editing a build number.",
     "views: the fixed spots its pictures are written from ('python tools/check_section.py <name> --pictures', with a window): from the air and at street height, each [x, y, z] from and at, y in metres above the sea, or above the land where the view says \"ground\": true (the street-height ones: an eye 1.7 m up). The same spots every time, so two sessions' pictures can be laid side by side.",
-    "carry_ways: blocks that a way runs through by design (the Circle's greens and the avenues' squares, the old pit's track, the ferry landings on the water): the check that buildings keep off the roads leaves them out."
+    "carry_ways: blocks that a way runs through by design (the Circle's greens and the avenues' squares, the old pit's track, the ferry landings on the water, the Branches' lake-side ramp, item 602): the check that buildings keep off the roads leaves them out."
   ],
   "order": "the start (where every game begins), then the city's centre, then the rest of the city's districts, then the towns and the works, then the country, then the roads of their own (walaby's order, item 353)",
-  "carry_ways": ["base:avenue_square", "base:circle_green", "base:circle_monument", "base:old_pit_track",
+  "carry_ways": ["base:avenue_square", "base:circle_green", "base:circle_monument", "base:old_pit_track", "base:branches_ramp_flank",
                  "base:ferry_coldacre", "base:ferry_yards", "base:ferry_meet"],
   "town_extents": {
     "_source": "Walaby's 2026-12-12 blue marks, traced from the annotated 732 by 786 copy with the later Tolvermill rectangle excluded by owner direction. Red marks are terrain. Approximate stroke centres at the four extremes of each mark were rounded to the nearest square using (366, 402) as origin and 3.3 pixels per square.",
