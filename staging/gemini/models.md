@@ -249,6 +249,7 @@
 
 ### Afternoon — Workwear for the Street (18 December)
 - `people/30` (`mods/base/models/people/30.json`, head `11`, `art/workwear.py`, `4184` near / `1124` far tris): Woman in hospital scrubs — teal V-neck short-sleeve scrub tunic with chest and lower hip pockets, matching teal scrub trousers, dark navy nursing clogs, dark lanyard and blank white ID badge; `LOAD fixed=311` clean, verified in `.test/lineup/` (`30,24` and all 9 bust/seat sizes `--lineup-vary=30`).
+- `people/31` (`mods/base/models/people/31.json`, head `06`, `art/workwear.py`, `3998` near / `988` far tris): Man in hospital scrubs — navy V-neck short-sleeve scrub top and matching navy scrub trousers, light grey-and-white athletic sneakers, teal lanyard and blank white ID badge; `LOAD fixed=311` clean, verified in `.test/lineup/` (`31,30`).
 
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 

@@ -186,6 +186,15 @@ LOOKS = {
         trousers=dict(width=1.06, ankle=.086, shoe_style="clog", sole="191d21"),
         lanyard=dict(strap="1f2e3d", edge="1f2e3d"),
     ),
+    # 31, man: hospital scrubs, navy, sneakers, a lanyard.
+    31: dict(
+        outfit=(6, "243954", "18283d", "", "243954", "cfd4da", "b8c0c7"),
+        hair="35261e",
+        body=dict(hips=1.02, span=1.06, leg=.98, lean=2, clearance=.036),
+        build=("scrub_top", "lanyard"),
+        trousers=dict(width=1.05, ankle=.086, shoe_style="sneaker", trim="eceae2"),
+        lanyard=dict(strap="2b7d7c", edge="18283d"),
+    ),
 }
 
 
