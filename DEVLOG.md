@@ -73805,6 +73805,34 @@ The audit found that flying away escaped every level, and that walaby had done j
 
 **Checked.** `python tools/mod_docs.py` PASS.
 
+## Windows 505 (2026-12-18 16:19): The few who don't pretend: the perimeter in people's talk, likelier near the edge
+
+*Written by Claude, on the PC.*
+
+Item 624. walaby's answer to the fun audit's question E: "I dont think most people would mention it in polite company, maybe some but not most.  I think most people are pretending life is normal". On the first drafts he said nobody far from the edge would hear them or see the treeline, and "the further you are from the perimeter the easier it is to pretend, so maybe the people in the outlying cities and settlements closer to the border would be more likely but still low". Of the second drafts: "they are fine for now". `mods/base/scripts/talk.gd` and its data are **in the Mac's lane**, changed here on his word.
+
+**Changed.**
+- `mods/base/talk/perimeter.json`, new, six lines:
+  - three for people more than 6 km from the map's edge (the capital), each in the draw in 8 talks in 100: only pretending, nothing seen or heard;
+  - three for people within 4 km of it (Oxgate, Stanehollow, the Branches, the edge of the country), each in 25 in 100: what they hear past the fence, a nephew gone past the line, kids daring each other.
+- `mods/base/scripts/talk.gd`: a line may say `"edge_within"` or `"edge_beyond"` (metres from the map's edge, where the perimeter runs, from the speaker's place) and `"chance"` (the share of talks it is in the draw at all). `edge_distance()` works the distance out from the city's squares. `--edge-break=off` ignores the edge.
+- `mods/base/talk/README.md`: the three keys.
+- `tools/edge_talk.gd` (`--edgetalk`, on the region map), a line in `tools/sweep.json`, the switch in `core/main.gd`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--edgetalk --map=base:region` PASS. The spawn downtown is 9,850 m from the edge, Oxgate's strip 2,550 m. For an ordinary person at 1 p.m. in clear weather, drawn as `talk.gd` draws, 4,000 times each: in the capital a perimeter line in 2.2 talks in 100, all pretending; in Oxgate 5.5 in 100, all from near the edge.
+- With `--edge-break=off`: FAIL (2), the capital getting near lines (195) and Oxgate pretending ones (72).
+- `python tools/mod_docs.py` PASS (after Windows 504).
+- `--talk --talk-alone` FAILS, and not from this. With this change: FAIL (1): one of eight answers to the same person came back with no line's id. With `talk.gd` and the new file taken out, at the same tip: FAIL (3), that and two more. So `talk` is red or flaky at the tip apart from this item, as Windows 475 found it with other checks sharing the PC. It is left for its own look.
+
+**Not checked.**
+- Heard in play.
+- Somebody's home, not where they stand, would be the truer measure ("lived close"): people are judged where they are spoken to.
+- North Arrivals stands at the map's north edge, so its people count as near the edge. Whether that is right for a release room is walaby's to say.
+
+**Try it.** Talk to people downtown: now and then one changes the subject. Talk to people in Oxgate: a little more often, one says what they hear past the fence.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
@@ -74800,6 +74828,7 @@ The audit found that flying away escaped every level, and that walaby had done j
 - 2026-12-18 15:32, **What a player does to the world stands, and what they own lasts**: walaby, pasting a game-studio head's talk, "some more good gaben points". Two of them, in our own words. First, the worst mistake is to take a player's spectacular act for cheating and undo it: the famous case is a world rolled back after a player killed its ruler at his first speech, instead of letting that world go on from there. That is the What If Rule from the other side: when a player breaks something the world was not meant to lose, the world carries on from it, and a fix takes away the bug, not what the player did. Second, people value what they own only as much as they trust it will still be theirs tomorrow, a house and what is in it most of all. For Open City: a home, and what a player keeps and places in it, must last between sessions. The fun audit found it does not (furniture placed in a home is lost on quitting, `core/world_save.gd` keeps only the chest and the berths); a proposal is under "Questions for walaby".
 - 2026-12-18 15:37, **The further from the edge, the easier to pretend; and an outpost nobody marks**: on the drafted perimeter lines, "idk if anyone would hear them out there unless they lived close to the perimeter. and idk if the treeline is the best line cuz you can only see it if youre nearby as well. I also think the further you are from the perimeter the easier it is to pretend, so maybe the people in the outlying cities and settlements closer to the border would be more likely but still low" (`NOW.md` item 624). And: "maybe on one corner we can have like a small planetary police outpost where like the infected keep trying to break thru the gate, but it would be small and not marked on the map so finding it would be like an easter egg" (`docs/org/ideas.md`, unanswered: a new place, his yes first).
 - 2026-12-18 15:38, **The outpost is at a broken fence, and the quarantine needs a gate**: "no not the gate, maybe like they broke the fence in one of the corners.  although we need to redo the quarrantine because there should be a gate where military vehicles come and go but no civilian vehicles unless they are exiled." Both in `docs/org/ideas.md`, unanswered: new places and a change to the perimeter, his yes first.
+- 2026-12-18 16:19, **The perimeter lines, as redrafted**: "they are fine for now" (Windows 505).
 
 ## Questions for walaby
 

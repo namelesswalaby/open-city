@@ -1,0 +1,11 @@
+{
+  "about": "Item 624 (walaby, 2026-12-18): what is outside the perimeter, as people who live with it speak of it, which is mostly not at all. \"I think most people are pretending life is normal\"; \"the further you are from the perimeter the easier it is to pretend, so maybe the people in the outlying cities and settlements closer to the border would be more likely but still low\"; nobody far from the edge hears them or sees the treeline. Of the drafts: \"they are fine for now\". Far from the edge (the capital) a line is only pretending, and rare; within reach of it (the outlying towns and settlements) a line may say what they hear, still low. See README.md for edge_within, edge_beyond and chance.",
+  "lines": [
+    {"id": "edge_far_1", "edge_beyond": 6000, "chance": 0.08, "text": "Some people make a whole thing of it. I don't think about it. Lovely day, isn't it?"},
+    {"id": "edge_far_2", "edge_beyond": 6000, "chance": 0.08, "text": "We don't talk about it at dinner. Pass the salt, how was work. That's dinner."},
+    {"id": "edge_far_3", "edge_beyond": 6000, "chance": 0.08, "text": "My cousin moved out to one of the edge towns. We don't talk much. Anyway. You eating okay?"},
+    {"id": "edge_near_1", "edge_within": 4000, "chance": 0.25, "text": "Some nights you hear them past the fence. I keep a fan on. Helps with the heat too."},
+    {"id": "edge_near_2", "edge_within": 4000, "chance": 0.25, "text": "My brother's boy went out past the line. We don't... anyway. Are you eating? You look thin."},
+    {"id": "edge_near_3", "edge_within": 4000, "chance": 0.25, "text": "Kids dare each other to touch the fence. I did it too. Don't tell my mother."}
+  ]
+}

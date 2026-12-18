@@ -280,10 +280,11 @@ func line_for(body: Node, peer: int) -> Dictionary:
 	var weather := str(Weather.now().get("state", "clear"))
 	var lately := _lately(who)
 	var traits: Array = body.traits() if body.has_method("traits") else []
+	var edge := edge_distance(get_tree().current_scene, (body as Node3D).global_position)
 	var picks: Array = []
 	var total := 0
 	for l in lines:
-		var w := _weight(l, role, mood, answer["job"], str(body.get("manner")) if body.get("manner") != null else "", hour, weather, lately, traits)
+		var w := _weight(l, role, mood, answer["job"], str(body.get("manner")) if body.get("manner") != null else "", hour, weather, lately, traits, edge)
 		if w > 0:
 			picks.append([l, w])
 			total += w
@@ -376,9 +377,32 @@ func _lately(who: int) -> Dictionary:
 	return out
 
 
+## Metres from `at` to the nearest edge of the map (its squares and open country: the city's lo
+## and hi), INF on a map without them. The perimeter runs along that edge (mods/base/scripts/perimeter.gd).
+static var edge_break := OS.get_cmdline_user_args().has("--edge-break=off")    # made fault: "edge_within" and "edge_beyond" are ignored
+func edge_distance(main: Node, at: Vector3) -> float:
+	var city = main.get("city") if main != null else null
+	if city == null or city.get("lo") == null:
+		return INF
+	var cs := float(city.cell_size)
+	var west := (float(city.lo.x) - 0.5) * cs
+	var east := (float(city.hi.x) + 0.5) * cs
+	var north := (float(city.lo.y) - 0.5) * cs
+	var south := (float(city.hi.y) + 0.5) * cs
+	return maxf(0.0, minf(minf(at.x - west, east - at.x), minf(at.z - north, south - at.z)))
+
+
 ## How heavily a line weighs for this person now: 0 when any of its conditions does not hold.
-func _weight(l: Dictionary, role: String, mood: String, job: String, manner: String, hour: float, weather: String, lately: Dictionary, traits: Array = []) -> int:
+func _weight(l: Dictionary, role: String, mood: String, job: String, manner: String, hour: float, weather: String, lately: Dictionary, traits: Array = [], edge: float = INF) -> int:
 	if str(l.get("role", "person")) != role:
+		return 0
+	# Item 624 (walaby, 2026-12-18: "the further you are from the perimeter the easier it is to pretend"):
+	# how far the speaker stands from the map's edge, and a line's chance to be in the draw at all.
+	if l.has("edge_within") and not edge_break and edge > float(l["edge_within"]):
+		return 0
+	if l.has("edge_beyond") and not edge_break and edge <= float(l["edge_beyond"]):
+		return 0
+	if l.has("chance") and randf() >= float(l["chance"]):
 		return 0
 	var named := 0
 	if l.has("mood"):

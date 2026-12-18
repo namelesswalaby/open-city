@@ -71,6 +71,9 @@ conditions do:
 | `weather` | list of text | any | only in one of these weathers (`weather/states.json`'s names) |
 | `saw` | text | any | only somebody who saw this lately: "crime", "crash", "fire", or "fright" (they ran from something: a shot, a killing, a fight) |
 | `weight` | count | 1 | how much more often it is drawn than a line that names as much |
+| `edge_within` | metres | any | only somebody standing within this of the map's edge, where the perimeter runs (item 624); names nothing |
+| `edge_beyond` | metres | any | only somebody standing further than this from the map's edge (item 624); names nothing |
+| `chance` | 0 to 1 | 1 | the share of conversations the line is in the draw at all, for a line meant to be rare (item 624) |
 | `then` | record | {} | what comes after the line: passed to the speaker's machine as the answer's `then`, and nothing reads it yet (below) |
 
 ## Every key: barks (`barks.json`)
