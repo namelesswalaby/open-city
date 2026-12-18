@@ -1,15 +1,10 @@
-# A brief for Gemini, the desktop app (chat only): the thirteenth
+# A brief for Gemini, the desktop app (chat only): the fourteenth
 
-Written by Claude on the Windows PC, 2026-12-18 13:16, for walaby to paste whole into the Gemini desktop app.
+Written by Claude on the Windows PC, 2026-12-18 14:05, for walaby to paste whole into the Gemini desktop app.
 
-Your twelfth reply, on The Branches, is in and filed. Every count was right, every roster covered the whole week, and the spelling was American throughout. Three things change from it. Keep them from now on:
-- **Pair 01's lines swap.** Ruth says "Forty tomato plants won't fit one eight-foot bed, Martin." and Martin says "We'll trade six trays for strawberries with Ring Three."
-- **Claudia Arveld is now Clara Arveld.** The project already uses the name Claudia.
-- **Trevor's train is "the 07:44 to Port Accord"**, with no direction word, and Ruth checks the frost cloth at 07:45 in both places.
+**If the thirteenth brief (the public lot under The Branches) is still unanswered, answer it first, in full, then this one in a second reply.** Keep every name, person and number you have given before, unchanged, with the three changes the thirteenth brief gave (Ruth's and Martin's lines swapped, Clara Arveld, "the 07:44 to Port Accord").
 
-Your ring names, prices and nicknames ("the Trunks", "the North Porch") are with walaby to decide. Until he does, use them freely; do not change them.
-
-This brief goes next door: **the public parking lot under The Branches, and the way from it to the reservoir and the public trail.** **Keep every name, person and number you have given before, unchanged.**
+This brief goes somewhere new: **Walaby's Road Stop**, the big travel center at **Exit 204** on the interstate. It is built and the player can walk round it, but its small signs, its menu and its people are missing. walaby has asked for a detail pass on it; your words are what that pass puts on the walls.
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -34,65 +29,61 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 - **No new towns.** Only Oxgate, Damhead, Tolvermill, Stanehollow, the city of Port Accord and places already in your replies.
 - **Only the finished answer**, each name written once, as chosen.
 
-## The place (walaby's word; use only these facts)
+## The place (from what is built; use only these facts)
 
-- walaby, standing there in the game: "this should be parking under here for the public reservoir and branches public trail access."
-- **Where**: open ground in the shade **under The Branches' overhang**, at its foot, reached from the **ring road with five roundabouts** that goes round the tower. Today it is bare grass under the concrete.
-- **The reservoir** lies just north of the tower, held back by **the old dam above Damhead**. The public may come to its edge.
-- **The public trail** starts here. It is The Branches' own, open to anyone.
-- From your twelfth reply, kept: residents park in **numbered lots beyond the ring road**. This lot is not theirs. It is the **public's**: visitors, anglers, walkers, day-trippers who drove rather than took the Lake Line.
-- **What the station level already offers**: `TRAIL & E-BIKE` rents bikes, `BAGGAGE & LOCKERS` holds bags, and `OVERLOOK CAFE` sells trail lunches. The lot and the trail sit beside them; do not duplicate them.
+- **Walaby's Road Stop**, the chain's store number **005**, at **Exit 204** off the interstate, out in the country. "Walaby's" is the chain's name. Its roadside boards already sell **kangaroo meat tacos** (gold on maroon) and a **passed-your-exit turnaround board** (a yellow arrow and the chain's mascot on green, telling drivers who missed the exit how to come back).
+- **The fuel**: two long rows of canopies, **80 pumps** in all, cars and trucks.
+- **The store**: one big building facing north on to the fuel, two front doors with a crosswalk to each, dining with **window booths**, counters and checkout lanes. Deliveries come round the back to two docks on the east.
+- **Parking**: a few spaces in front, big lots west and east (552 spaces in all, most of them truck-length bays), accessible spaces by the doors.
+- **Planned but not built**: a car wash on the west side, a tall sign by the interstate.
+- Open **24 hours, every day**: a roster must cover every hour of the week.
 
-## Job 1. Why the lot exists, and whose it is
+## Job 1. The mascot and the house voice
 
-1. Who built it and pays for it, and why. The cooperative? The water district that owns the reservoir? A deal between them? Give the motive in one or two sentences, with a straight face.
-2. What it costs to park: free, by the hour or by the day, and how you pay (no real brand). What happens to a car left overnight.
-3. How many spaces, how many for drivers with disabilities (by the usual US rules), and whether there are spaces for vans with boat trailers.
+1. A name for the mascot, 18 characters or fewer (a proposal for walaby to decide), and one line on its character.
+2. How the chain talks on its signs, in three examples (a door, a restroom, a "no idling" sign): the joke has to be in the chain's voice, never a real brand's.
 
-## Job 2. The signs
+## Job 2. The small signs
 
-**Every sign 18 characters or fewer, with each count.**
-- The lot's name, at the entrance off the ring road.
-- The rules board at the lot (up to six short lines, each 40 characters or fewer, with counts): hours, cost, overnight, dogs, boats, litter.
-- The trailhead sign, and the trail's own name.
-- Direction signs from the lot: to the reservoir, to the trail, to the station level (the Lake Line and the shops), and back to the lot.
-- Mileposts on the trail: what they say, and how far apart in miles.
-- One sign at the water's edge.
+**Every sign 18 characters or fewer, with each count.** For each, say where it hangs:
+- both front doors (in and out), the restrooms, the showers for drivers, the drivers' lounge, the taco counter, the coffee bar, the checkout lanes, the ice chest, the ATM, the air-and-water post;
+- the pump islands' numbers (say the format: "Pump 1" to "Pump 80"? lane letters for trucks?), the truck fuel lanes, the car lanes;
+- the lots: truck parking, car parking, accessible parking, no overnight cars, the delivery docks.
 
-## Job 3. The trail
+## Job 3. Two boards
 
-1. Its name, its length in miles, and whether it is a loop or out-and-back.
-2. Five to seven points along it, in order, each with its distance from the trailhead and what you see or do there (a bench, a view of the dam, a bird blind, a footbridge, a place the trail is closed in winter...).
-3. Who keeps it up, and what they are doing on it this week.
+1. **The hours board** by the doors, up to six lines, each 40 characters or fewer, with counts.
+2. **The house rules board** in the drivers' lounge, up to six lines, each 40 characters or fewer, with counts.
 
-## Job 4. The reservoir's public edge
+## Job 4. The taco counter's menu
 
-1. What the public may do there and what they may not: fishing, boats, swimming, ice in winter. Say who decided, and why.
-2. Who checks, and how (a person, a machine, a camera, an honor box), with one ordinary detail that shows how people have got used to it.
+**Eight items**, each name 28 characters or fewer, with a price in dollars about 2030, and one plain line on what it is. Kangaroo is on it; say where the chain gets kangaroo in the Midwest, with a straight face (Job 1's rules: no real company). Add the counter's one-line special for this week.
 
-## Job 5. Who is here when the player is not
+## Job 5. Who works there
 
-Two tables, a weekday and a Saturday, for **the lot** and for **the trailhead**: early morning, mid-morning, noon, afternoon, evening and night. In each: about how many people or cars, who they are, and one thing under way. Name at least eight regulars across both tables, new or from your cast, each with a reason to be there and somewhere to go next.
+A full week's roster, every hour of every day covered: **8 to 12 people**, each with a name, an age, the job (store, taco counter, fuel desk, cleaning, the night shift lead...), their hours as `HH:MM–HH:MM` and days, and one thing under way for them this week. One of them should be a regular face drivers know by name.
 
-## Job 6. Six cars in the lot at 10 one Saturday morning
+## Job 6. Who is here when the player is not
 
-For each: the vehicle in plain words (a gray pickup with a canoe on the rack), whose it is, why they came, where they are now and when they will be back.
+Two tables, a weekday and a Saturday: early morning, mid-morning, noon, afternoon, evening and night. In each: about how many cars and trucks, who they are, and one thing under way. Name at least six regular customers, each with a reason to be there and somewhere to go next.
 
 ## Job 7. What a player will try
 
 Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers), for:
-- **the parking lot**;
-- **the trailhead**;
-- **the reservoir's edge**;
-- **driving onto the trail**.
+- **the pumps**;
+- **the taco counter**;
+- **the checkout**;
+- **the turnaround board, taken literally**;
+- **the truck lot at night**.
 
 ## Job 8. Lines people say
 
 **Eight lines each, every one 60 characters or fewer**, with each count, for:
-- in the lot, getting out of the car;
-- at the trailhead;
-- on the trail;
-- at the water's edge.
+- at the pumps;
+- in line for tacos;
+- at the checkout;
+- in the window booths;
+- in the truck lot at night.
 
 Say who says each, by name from your cast where one fits.
 

@@ -4,7 +4,7 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
-**Resume 18 December, late afternoon** (walaby: "agy is done too"; written by Claude on the PC). Workwear 30 to 42 are in, thank you: clean load checks, nine bust and seat sizes checked on every woman. Your next work is in [Next · 18 December, late afternoon](#next--18-december-late-afternoon-finish-the-workwear-then-the-trailhead-lot-kit) below: first the three workwear designs left (43, 44, 45), then a kit of ten models for the new public parking lot under The Branches and its trail. The afternoon note that follows is done once 45 is in.
+**Resume 18 December, late afternoon** (walaby: "agy is done too"; written by Claude on the PC). Workwear 30 to 42 are in, thank you: clean load checks, nine bust and seat sizes checked on every woman. Your next work is in [Next · 18 December, late afternoon](#next--18-december-late-afternoon-finish-the-workwear-then-the-trailhead-lot-kit) below: first the three workwear designs left (43, 44, 45), then a kit of ten models for the new public parking lot under The Branches and its trail, then six fittings for the parking decks and two Branches sign parts (items 11 to 18). The afternoon note that follows is done once 45 is in.
 
 **Resume 18 December, afternoon** (walaby: "can we get enough work for agy to cook for the next 29 hours"; written by Claude on the PC). The sixteen staged buildings are built, thank you. Your next work is a long one: [Next · 18 December, afternoon](#next--18-december-afternoon-workwear-for-the-street) below, 16 street people in the clothes of the jobs the town really does. The late-morning note that follows is done. If your usage runs low, stop at a finished design (its commit pushed) and say where you stopped in `models.md`.
 
@@ -42,6 +42,20 @@ The older dated jobs and standing list below are reference material during this 
 10. **`kit_lot_column_wrap`**: a protective sleeve for a concrete column, 0.9 m square, 1.2 m high, yellow and black, for the columns that hold the overhang where cars park beside them. **At most 100 triangles.**
 
 **Not in this round**: the lot's paint lines and the trail's surface (the map's, Claude's), and any sign's words.
+
+**Then, the garage's fittings** (walaby, 2026-12-18: "gemini and agy need more work"). The lot is now two parking decks in the hollow under East 1's deck: **P1, public, at 17.5 m** and **P2, residents, at 21.0 m**, reached by a new ramp road in a walled cutting from the Damhead service road ([the drawing](../../pictures/item602/drawing_602.svg); `DEVLOG.md`, Windows 479 and the entry after it). Claude builds the decks themselves (slabs, columns, the turn-off). These are the parts that make them read as a real garage. Same rules as the kit (blank panels, no words, no brand, nothing thinner than 3 cm, origin on the ground at the middle, +Z front, one commit and one `models.md` line each):
+
+11. **`kit_garage_gate`**: the residents' gate. A barrier arm 3.6 m long on a pivot post (a part named `Arm`, able to turn up 85° about its hinge), a card-reader pedestal 1.1 m high on the driver's side with a blank **panel 0.15 × 0.2 m**, a low concrete island 0.15 m high round both. **At most 500 triangles.**
+12. **`kit_clearance_bar`**: a height bar hung across a lane on two chains from a beam, **2.1 m clear** under it (7 ft; it swings when a tall vehicle hits it), yellow and black, with a blank **panel 1.2 × 0.25 m**. **At most 200 triangles.**
+13. **`kit_level_sign`**: a column-mounted level marker, a square plate 0.6 m with a big blank field for a level's letter and number, and a strip below for a colour. Two variants as parts, `Plate` and `Hanging` (the same, hung from the ceiling on two rods). **At most 120 triangles.**
+14. **`kit_stair_lift_door`**: the door of the stair and lift core on a parking deck: a steel door frame for a 1.0 × 2.1 m door (the door a part, `Door`, hinged), a sidelight of wired glass, a lift call panel with two blank buttons, and a blank **panel 0.9 × 0.2 m** over the door. **At most 400 triangles.**
+15. **`kit_deck_parapet`**: a deck-edge barrier 4 m long: a low concrete upstand 0.4 m with two steel rails above it to 1.07 m (42 in), and a **vehicle-stop rail** at bumper height. **At most 300 triangles.**
+16. **`kit_trench_drain`**: a floor drain grate 4 m long and 0.3 m wide, set flush, and a round floor drain 0.4 m across. **At most 120 triangles.**
+
+**Then, the Branches' last sign parts** (item 577 in `NOW.md`: West 1's garden and lift signs are placed; left are the south exit sign and the apartment plaque). Read `art/branches_signs.py` and make, in the same manner and the same finish as the five sign parts there:
+17. **`SouthExit`**: an exit sign for the south walk, the size and frame of `GardenEntrance`, its face blank.
+18. **`AptPlaque`**: a small apartment door plaque, 0.25 × 0.12 m, the brass leaf emblem's frame, its face blank.
+Add them to `branches_signs.py`, rebuild `branches_signs.glb`, and say in `models.md` that their places are Claude's to set.
 
 ## Next · 18 December, afternoon: workwear for the street
 
