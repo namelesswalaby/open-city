@@ -1,0 +1,96 @@
+{
+  "model": "oxgate_truck_stop",
+  "file": "mods/base/models/oxgate_truck_stop.glb",
+  "bytes": 280704,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 4980,
+  "size_m": [
+    118.22,
+    78.079,
+    14.3
+  ],
+  "roles": [
+    "alum_frame",
+    "asphalt",
+    "asphalt_lane",
+    "canopy_amber",
+    "canopy_cream",
+    "canopy_teal",
+    "concrete",
+    "concrete_dk",
+    "galv_pole",
+    "glass_dark",
+    "grill_vinyl",
+    "lamp_glow",
+    "pump_blue",
+    "pump_red",
+    "roof_dark",
+    "safety_yellow",
+    "sign_panel",
+    "stainless",
+    "steel_dark",
+    "store_brick",
+    "store_stucco",
+    "stripe_wht",
+    "stripe_yel",
+    "tile_floor",
+    "wood_booth"
+  ],
+  "notes": "Oxgate North-Door Travel Plaza & Truck Stop (`oxgate_truck_stop`, 120 x 80 m, +Z road): west 4-lane pull-through diesel canopy (5.20 m clear underneath, four kerbed high-flow diesel/DEF islands so rigs never back), south 4-pump car canopy (4.50 m clear, two kerbed islands near road), single-storey 30 x 18 m walkable travel store & counter grill (two open doors facing car canopy, back door facing truck lot, separate drivers' showers door & stall vestibule on truck side, convenience aisles, checkout, stainless flattop grill with 6 stools & window booths, blank `sign_panel`s + tall roadside pylon), east flush 21.0 m certified concrete truck scale with yellow guide kerbs and cab-height (2.45 m) intercom weigh-ticket post, and north truck lot with 20 painted pull-through bays (4.0 x 23.0 m angled at 60 deg), 8 tall light poles, and an extruded concrete Jersey barrier ring along the field edges.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_truck_stop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3324,
+      "roles": [
+        "asphalt",
+        "concrete",
+        "stripe_yel",
+        "stripe_wht",
+        "concrete_dk",
+        "galv_pole",
+        "steel_dark",
+        "lamp_glow",
+        "canopy_teal",
+        "sign_panel",
+        "canopy_cream",
+        "canopy_amber",
+        "safety_yellow",
+        "pump_red",
+        "pump_blue",
+        "glass_dark",
+        "alum_frame",
+        "tile_floor",
+        "store_stucco",
+        "store_brick",
+        "roof_dark",
+        "stainless",
+        "grill_vinyl",
+        "wood_booth"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1656,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
