@@ -1,0 +1,81 @@
+{
+  "model": "mill_firehouse",
+  "file": "mods/base/models/mill_firehouse.glb",
+  "bytes": 139092,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2380,
+  "size_m": [
+    10.72,
+    14.98,
+    9.75
+  ],
+  "roles": [
+    "beacon_red",
+    "block_white",
+    "brass",
+    "brick_trim",
+    "concrete",
+    "fire_red",
+    "floor_bay",
+    "gear_tan",
+    "glass",
+    "lamp",
+    "louver_dark",
+    "roof_metal",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "stripe_yellow",
+    "wood_desk"
+  ],
+  "notes": "Tolvermill Volunteer Fire & Rescue Barn (`mill_firehouse`, 10.0 x 12.0 m + 2.60 m washdown apron, +Z front): white concrete-block walls with firehouse-red waist stripe and brick corner pilasters, dark metal gable roof (6.70 m ridge), NW hose-drying and siren tower reaching 9.30 m, step-free 3.80 x 3.40 m open apparatus bay door, 1.20 x 2.25 m crew door, 1.10 x 2.15 m rear hose-yard door, blank fascia `sign_panel` with twin red beacons, apron fire hydrant, walkable bay with turnout-gear lockers & hose reel, and east radio/meeting corner. `solid-colonly` covers walls, roof, fixtures, and hydrant.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_firehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1668,
+      "roles": [
+        "concrete",
+        "floor_bay",
+        "stripe_yellow",
+        "block_white",
+        "fire_red",
+        "glass",
+        "brick_trim",
+        "roof_metal",
+        "sign_panel",
+        "steel_dark",
+        "beacon_red",
+        "louver_dark",
+        "steel",
+        "gear_tan",
+        "brass",
+        "wood_desk",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 712,
+      "roles": [
+        "block_white"
+      ]
+    }
+  ]
+}
