@@ -296,13 +296,13 @@ def baseball_cap(s, crown, brim=None, front=None):
     """Structured baseball / work cap with curved brim on the head."""
     br = brim or tint(crown, 0.85)
     s.part("head")
-    s.rings([(.155, .116, .124, .006), (.192, .114, .122, .006),
-             (.224, .094, .102, .005), (.242, .048, .054, .004)],
+    s.rings([(.152, .122, .130, .006), (.204, .120, .128, .006),
+             (.248, .100, .108, .004), (.276, .052, .058, .002)],
             [crown, crown, crown], 12)
     if front and not s.far:
         # Contrasting front mesh-cap / seed-cap panel.
-        half_shell(s, [(.158, .118, .126, .007), (.194, .116, .124, .007),
-                       (.224, .096, .104, .006)], front, n_arc=6, a0=-0.32 * pi, a1=0.32 * pi)
+        half_shell(s, [(.156, .124, .132, .007), (.206, .122, .130, .007),
+                       (.248, .102, .110, .005)], front, n_arc=6, a0=-0.32 * pi, a1=0.32 * pi)
     # Solid curved cap bill projecting forward (+Z).
     b_in = [(-.088, .156, .110), (-.050, .158, .126), (.0, .159, .130),
             (.050, .158, .126), (.088, .156, .110)]
@@ -346,6 +346,15 @@ LOOKS = {
         build=("polo_top", "waist_apron", "name_badge", "visor"),
         trousers=dict(width=1.02, ankle=.082, shoe_style="clog", sole="121417"),
         visor=dict(cloth="8c2a2c", trim="5c191b"),
+    ),
+    # 33, man: fast-food crew: the same polo, a cap, a waist apron, black trousers.
+    33: dict(
+        outfit=(6, "8c2a2c", "641d1f", "", "25272b", "1b1d20", "d4cec2"),
+        hair="2c1e16",
+        body=dict(hips=1.02, span=1.04, leg=.98, lean=1, clearance=.034),
+        build=("polo_top", "waist_apron", "name_badge", "cap"),
+        trousers=dict(width=1.02, ankle=.082, shoe_style="clog", sole="121417"),
+        cap=dict(crown="8c2a2c", brim="5c191b"),
     ),
 }
 
