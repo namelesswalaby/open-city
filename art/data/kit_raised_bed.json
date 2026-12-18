@@ -1,0 +1,65 @@
+{
+  "model": "kit_raised_bed",
+  "file": "mods/base/models/kit_raised_bed.glb",
+  "bytes": 68512,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.16,
+  "triangles": 1156,
+  "size_m": [
+    2.455,
+    1.235,
+    1.333
+  ],
+  "roles": [
+    "cedar",
+    "cedar_cap",
+    "foliage_bright",
+    "foliage_dark",
+    "frost_cloth",
+    "hoop_steel",
+    "soil",
+    "steel",
+    "tomato"
+  ],
+  "notes": "Branches Garden (26/36): Timber raised garden bed (`kit_raised_bed`, 2.44 x 1.22 x 1.25 m, +Z front, 2 parts: `kit_raised_bed` + `Cloth`, <= 1500 tris). 4 x 8 ft cedar raised bed 0.60 m high with corner steel brackets, sit-on cap ledge, soil ridges, staked tomatoes and leafy greens, galvanized hoops, and a half-drawn translucent frost cloth (`Cloth`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_raised_bed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1020,
+      "roles": [
+        "cedar",
+        "steel",
+        "cedar_cap",
+        "soil",
+        "foliage_dark",
+        "foliage_bright",
+        "tomato",
+        "hoop_steel"
+      ]
+    },
+    {
+      "name": "Cloth",
+      "hangs_from": null,
+      "joint_m": [
+        0.58,
+        -0.0,
+        0.6
+      ],
+      "lean_deg": 0.0,
+      "triangles": 136,
+      "roles": [
+        "frost_cloth",
+        "steel"
+      ]
+    }
+  ]
+}
