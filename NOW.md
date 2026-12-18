@@ -94,7 +94,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
-- PC · items 603 to 625, the fun audit's changes, ready for walaby to test this evening (walaby, 2026-12-18: "why don't you get it all ready for me to test when I get back"; the stage lock lifted for them: "Yeah") · the `core/` and `mods/base/` files each item names, worked in a worktree of its own and pushed one item at a time · since 2026-12-18 14:12
+- PC · items 603 to 625, the fun audit's changes · all built and pushed (Windows 480 to 503) but two that wait on walaby: 622 (level seven's ramp, for his targets from the harm curve, Windows 496) and 624 (the perimeter lines, redrafted for his yes) · since 2026-12-18 14:12
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, t ... · the files its item names · since 2026-12-16 19:01
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
