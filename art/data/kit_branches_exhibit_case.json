@@ -1,0 +1,53 @@
+{
+  "model": "kit_branches_exhibit_case",
+  "file": "mods/base/models/kit_branches_exhibit_case.glb",
+  "bytes": 64052,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 1052,
+  "size_m": [
+    2.95,
+    1.36,
+    2.178
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "forest_green",
+    "glass",
+    "oak",
+    "pond_blue",
+    "sign_panel",
+    "steel",
+    "stone",
+    "terrazzo"
+  ],
+  "notes": "Branches Station Level (24/36): Exhibit room glass vitrine & wall board case (`kit_branches_exhibit_case`, ~2.95 x 1.38 x 2.18 m, +Z visitor front, <= 1500 tris). Glass case on plinth holding a stacked cutaway model of a Branches tower (central core, stepped C-shaped decks, roof forest & pond) beside a grounded wall case with framed blank board.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_exhibit_case",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1052,
+      "roles": [
+        "steel",
+        "branches_green",
+        "oak",
+        "brass",
+        "terrazzo",
+        "sign_panel",
+        "stone",
+        "forest_green",
+        "pond_blue",
+        "glass"
+      ]
+    }
+  ]
+}
