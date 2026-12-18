@@ -1,8 +1,8 @@
-Written 2026-12-17 22:39 by `tools/manage.py` from `origin/main` (511a924), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-17 22:43 by `tools/manage.py` from `origin/main` (da703b8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-17 22:39
+ROUNDS: 2 at 2026-12-17 22:43
 - **31 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 437 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 437 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-17 22:39
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8268 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11773 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8272 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 11777 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -182,7 +182,6 @@ ROUNDS: 2 at 2026-12-17 22:39
 - 09:22 · Windows 415 (2026-12-17 09:19): Skateboard trigger, buffered ollies and spin landings · the PC (builder)
 - 09:22 · Windows 414 (2026-12-17 09:19): Getting up after a stun, personal recovery and combat ligh · the PC (builder)
 - 09:22 · Windows 412 (2026-12-16 20:15): Male officers across the five human police roles · the PC (builder)
-- 22:42 · Windows 413 (2026-12-16 22:41): N drives to a waypoint or keeps cruising the Collar · the PC (builder)
 
 ## Failed or stalled
 
@@ -198,21 +197,21 @@ ROUNDS: 2 at 2026-12-17 22:39
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 11.2% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 33.8% (3.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 71.2% of it gone; at this pace the week ends at 82%.
-- Pace, Fable: 0.0% of the week spent at 71.2% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 71.3% of it gone; at this pace the week ends at 82%.
+- Pace, Fable: 0.0% of the week spent at 71.3% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 2.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 11.16, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-17", "fable": {"days": 2.96, "last_reading": "", "rate": 0.25, "share": 33.81, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:38)
+## Process (today since 00:00, measured to the newest commit, 22:40)
 
-- **Mac**: 1359 min idle with an item it may take in the queue, of 1359 min watched (longest 1359 min, from 00:00); 1359 min idle in all
+- **Mac**: 1361 min idle with an item it may take in the queue, of 1361 min watched (longest 1361 min, from 00:00); 1361 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1385 min unclaimed, **1359 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 796 min unclaimed, **619 min of them next for a free slot**
-- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1385 min unclaimed, **563 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:33, still waiting, 1387 min unclaimed, **1361 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 09:22, still waiting, 798 min unclaimed, **621 min of them next for a free slot**
+- PC 555. Gully’s Burgers & Fries, Elm Street Center (slot 1): queued 23:33, still waiting, 1387 min unclaimed, **563 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
