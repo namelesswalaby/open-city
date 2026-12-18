@@ -71,6 +71,13 @@ extends Node
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them (5.5 from item 603:
 ##                                    walking is 5.0, so only a sprint gets away; it was 3.5)
+##     "air": {"from_level": 4, "to_level": 6, "vehicle": "base:helicopter", "arrive_from": 300, "height": 45, "behind": 25, "speed": 40, "sight": 2.0, "again_after": 60, "gone_after": 8}
+##                                    the police in the air (item 623): a helicopter for a player wanted
+##                                    at from_level to to_level, coming from arrive_from metres off, kept
+##                                    height metres over a place behind m behind them, at up to speed m/s;
+##                                    it sees sight times as far as the others; shot down, the next comes
+##                                    after again_after s; leaving, it is taken away after gone_after s
+##                                    unseen. No gun. Without the record: none
 ##     "chase": {"speed": [16, 20, 26, 29, 31, 33, 33], "corner_angle": 0.4, "corner": 9, "close": 12, "pace_from": 3, "pace_over": 1.5}
 ##                                    how a unit drives (item 603): "speed" m/s at each level from 1,
 ##                                    "corner" m/s when the way turns more than "corner_angle" radians,
@@ -163,6 +170,18 @@ var _parts_at: Dictionary = {}     # instance id of a loose part -> when it was 
 var _parts_tick := 0.0
 var fight_on := false              # anyone wanted, as last shared (every machine)
 var break_dead := OS.get_cmdline_user_args().has("--police-break=dead")    # made fault (tools/shootout.gd): the police go on round a dead player, as before item 483
+# Item 623 (walaby, 2026-12-18, the fun audit's question D, a police helicopter: "yeah I like it").
+# From response.json "air": a helicopter comes for a player wanted at from_level to to_level: it
+# flies to a place above and behind them, its searchlight on them (core/vehicle.gd's beam, item 298)
+# and keeps them seen from higher up and further off than a car, so neither flying off nor
+# driving away drains the heat by itself. No gun aboard (walaby's default until he says: none
+# below six). It can be shot down: wrecked, it falls as any wreck and burns, and the next one is
+# not sent for "again_after" seconds. When the player is no longer wanted at its levels it climbs
+# and flies off, and is taken away out of sight. Host only; the vehicle is shared as any vehicle is.
+#     --air-break=off    made fault: none is sent (tools/pursuit.gd's air case must FAIL)
+var air: Dictionary = {}           # peer id -> {"node": the helicopter, "since", "leaving", "gone_at"}
+var _air_next: Dictionary = {}     # peer id -> no new one before this (after one was shot down)
+var air_off := OS.get_cmdline_user_args().has("--air-break=off")
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
 var response := {
 	"shoot_level": 3, "shoot_armed_level": 2, "weapon": "base:pistol", "fire_range": 28.0, "fire_every": 1.1, "spread": 3.5, "damage": 0.6,
@@ -527,7 +546,7 @@ func sees(p: Node3D, peer: int) -> bool:
 			# (Another unit's vehicle or an officer in the way hides nobody.)
 			if hit.is_empty() or _is_police(hit.collider):
 				return true
-	return false
+	return _air_sees(peer, at, reach, skip, space)
 
 
 func _is_police(n) -> bool:
@@ -667,6 +686,99 @@ func _physics_process(delta: float) -> void:
 		_share_levels()
 		_clear_wrecks(main)
 	_drive(main, delta)
+	_fly_air(main, delta)
+
+
+## Item 623, every half second for each wanted player: send a helicopter, keep it, or let it go.
+func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
+	var conf = response.get("air")
+	if not conf is Dictionary or air_off:
+		return
+	var a = air.get(peer)
+	if a != null and not is_instance_valid(a["node"]):
+		air.erase(peer)
+		a = null
+	if a != null and (a["node"].wrecked or a["node"].flooded):
+		a["node"].freeze = false             # shot down: it falls as any wreck does, and burns
+		a["node"].autopilot = false
+		air.erase(peer)
+		_air_next[peer] = _now() + float(conf.get("again_after", 60.0))
+		stats["air_downed"] = int(stats.get("air_downed", 0)) + 1
+		return
+	var wanted: bool = level >= int(conf.get("from_level", 4)) and level <= int(conf.get("to_level", 6))
+	if wanted and a == null and _now() >= float(_air_next.get(peer, 0.0)):
+		var away := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)).normalized()
+		var at: Vector3 = whom.global_position + away * float(conf.get("arrive_from", 300.0)) + Vector3.UP * float(conf.get("height", 45.0))
+		var node: Node = main.spawn_entity({"id": str(conf.get("vehicle", "base:helicopter")), "xform": Transform3D(Basis(), at), "transient": true})
+		if node == null:
+			return
+		node.set_meta("police_unit", true)
+		node.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		node.freeze = true                   # flown by this script, not by its rotor
+		node.autopilot = true                # (its lights and searchlight count it as flown)
+		node.searchlight_follow = whom
+		air[peer] = {"node": node, "since": _now(), "leaving": false, "gone_at": 0.0}
+		stats["air_sent"] = int(stats.get("air_sent", 0)) + 1
+	elif a != null:
+		a["leaving"] = not wanted
+
+
+## Item 623, every frame: each helicopter flies towards its place over its player (behind them as
+## they move, at "height"), at up to "speed", turning to face them; one leaving climbs and flies
+## on, and is taken away once it has been out of every player's view for a while ("gone_after").
+func _fly_air(main: Node, delta: float) -> void:
+	if air.is_empty():
+		return
+	var conf: Dictionary = response.get("air", {})
+	for peer in air.keys():
+		var a: Dictionary = air[peer]
+		var v = a["node"]
+		if not is_instance_valid(v) or v.wrecked:
+			continue                         # (the half-second step lets a wreck fall)
+		var p: Node3D = main.players.get_node_or_null(str(peer))
+		var leaving: bool = a["leaving"] or p == null or level_of(int(peer)) < int(conf.get("from_level", 4))
+		var here: Vector3 = v.global_position
+		var goal: Vector3
+		if leaving:
+			v.searchlight_follow = null
+			goal = here + (-v.global_basis.z) * 60.0 + Vector3.UP * 12.0
+			a["gone_at"] = float(a["gone_at"]) + delta if not watched(main, v) else 0.0
+			if float(a["gone_at"]) > float(conf.get("gone_after", 8.0)) or here.distance_to(p.global_position if p != null else here) > float(conf.get("arrive_from", 300.0)) * 2.0:
+				v.queue_free()
+				air.erase(peer)
+				continue
+		else:
+			var move: Vector3 = p.global_position - (_was_at.get(peer, p.global_position) as Vector3)
+			move.y = 0.0
+			var back: Vector3 = -move.normalized() if move.length() > 0.01 else (here - p.global_position).normalized()
+			back.y = 0.0
+			back = back.normalized() if back.length() > 0.01 else Vector3.BACK
+			goal = p.global_position + back * float(conf.get("behind", 25.0))
+			goal.y = maxf(p.global_position.y, main.ground(goal).y) + float(conf.get("height", 45.0))
+		var step: Vector3 = goal - here
+		var most := float(conf.get("speed", 40.0)) * delta
+		if step.length() > most:
+			step = step.normalized() * most
+		var face: Vector3 = (p.global_position if (p != null and not leaving) else goal) - here
+		face.y = 0.0
+		var basis: Basis = v.global_basis
+		if face.length() > 1.0:
+			var want := Basis.looking_at(face.normalized(), Vector3.UP)
+			basis = Basis(basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), clampf(delta * 1.5, 0.0, 1.0)))
+		v.global_transform = Transform3D(basis, here + step)
+
+
+## Whether player `peer`'s helicopter (item 623) has a clear line to `at` within its reach.
+func _air_sees(peer: int, at: Vector3, reach: float, skip: Array, space) -> bool:
+	var a = air.get(peer)
+	if a == null or not is_instance_valid(a["node"]) or a["node"].wrecked or a["leaving"]:
+		return false
+	var v: Node3D = a["node"]
+	if v.global_position.distance_to(at) > reach * float(response.get("air", {}).get("sight", 2.0)):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(v.global_position + Vector3.DOWN * 1.5, at, 0xFFFFFFFF, skip + [v.get_rid()])
+	var hit: Dictionary = space.intersect_ray(q)
+	return hit.is_empty() or _is_police(hit.collider)
 
 
 ## Whether officer `o` can take hold of player `p` (moving at `speed`, as the host sees it):
@@ -866,6 +978,7 @@ func _manage_units(main: Node, strength: float) -> void:
 		var row := row_of(level)
 		var whom: Node3D = main.players.get_node_or_null(str(peer))
 		if whom != null:
+			_air_step(main, peer, whom, level)
 			seen[peer] = sees(whom, peer)
 			if seen[peer]:
 				stats["seen_far"] += 1

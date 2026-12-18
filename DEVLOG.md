@@ -73753,6 +73753,48 @@ Found while surveying item 602's walk to the water (walaby: "the reservoir needs
 
 **Not checked.** The other checks that arrest the player and then go on (`court`, `arrest` and `wanted` passed after 492; nothing else was searched for).
 
+## Windows 503 (2026-12-18 16:04): A police helicopter from four stars: it hangs over you, lights you and keeps you seen
+
+*Written by Claude, on the PC.*
+
+Item 623, the fun audit's question D. Asked whether the police should get a helicopter: "yeah I like it"; then "get it all ready for me to test when I get back". `mods/base/scripts/police.gd` and the police's data are **in the Mac's lane**, changed here on his word. A new feature, under the stage lock's exception for items 603 to 625.
+
+The audit found that flying away escaped every level, and that walaby had done just that at seven. Nothing came after a player in the air, and nothing kept a player in sight once the units on the ground lost them.
+
+**Changed.**
+- `mods/base/police/response.json`: a new `"air"` record. From level 4 to 6, a `base:helicopter` comes from 300 m off. It holds 45 m above a place 25 m behind the player (behind the way they move), at up to 40 m/s, and turns to face them.
+  - It sees twice as far as the units on the ground (the record's `"sight"` 2.0 times `"sight"` 70 m), with a clear line from under its nose.
+  - Shot down, the next is sent after 60 s.
+  - Leaving, it is taken away after 8 s out of every player's view.
+- `mods/base/scripts/police.gd`:
+  - `_air_step`, each half second for each wanted player: sends one, keeps it, or lets it go (below level 4, or no longer wanted, it climbs and flies on).
+  - `_fly_air`, each frame: flies it. It is frozen and moved by the script, not by its rotor, so it never crashes into anything by itself.
+  - `_air_sees`, added to `sees()`: so out of sight of every unit on the ground, a player the helicopter can see is still seen, and the heat does not drain.
+  - Its searchlight (`core/vehicle.gd`, item 298) follows the player at night, as that beam was built to.
+  - Shot down, it is let go to fall as any wreck and burn.
+- Walaby's defaults, stated in the item and kept: **no gun aboard** (none below six, and it flies only to six), and it **can be shot down**.
+- `tools/pursuit.gd`: five cases (below), and the heat-loss case now turns the helicopters off for its own measurement. The helicopter kept the player seen at five, which is the change working, and that case measures the drain out of everyone's sight.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--pursuit` PASS, its new cases:
+  - At four a helicopter came and took its place over the player after 6.0 s.
+  - Its searchlight follows the player.
+  - With every ground unit taken away for 3 s, it alone kept the player seen.
+  - At level two it flew off and was taken away after 8.0 s.
+  - Back at four another came; shot down, it was wrecked and fell 17.9 m in 4 s, and no other was sent at once.
+- Out of sight with no helicopter, a level's worth of heat went in 6.2 s at one, 13.1 s at three and 22.0 s at five: as the file says.
+- `--pursuit --air-break=off` FAIL: none came ("sent 0").
+- `--police` PASS (on the tip after Windows 502) and `--wanted` PASS, with the helicopter flying.
+
+**Not checked.**
+- Anything on screen: its height and distance as a player sees them, the beam at night, and whether it reads as a police helicopter. It is the red civilian helicopter's model and colour; a police livery is art for later.
+- It flies through buildings: it is moved straight to its place, not routed round towers. 45 m clears most of the town, not the Branches.
+- A guest: the helicopter is a shared vehicle moved by the host, and was not looked at from a guest.
+- Its rotor sound and spin with nobody at the controls.
+
+**Try it.** Get to four stars and run or drive: a helicopter comes and hangs over you, at night with its light on you. Out of sight of the cars it still keeps your stars up. Shoot it down, and you have a minute before the next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

@@ -94,6 +94,9 @@ func run(m: Node) -> void:
 	_clear()
 	var every_was = cops.response["reinforce_every"]
 	cops.response["reinforce_every"] = 100000.0          # (nobody new comes: the drain alone is measured)
+	var air_was: bool = cops.air_off
+	cops.air_off = true                                  # (nor a helicopter, item 623: it would keep them seen at five)
+	_clear()
 	var took: Dictionary = {}
 	for level in [1, 3, 5]:
 		var top := float(steps[level]) - 0.01 if level < steps.size() else float(cops.response["heat_most"])
@@ -107,6 +110,7 @@ func run(m: Node) -> void:
 		took[level] = _now() - began
 	cops.heat.erase(1)
 	cops.response["reinforce_every"] = every_was
+	cops.air_off = air_was
 	var close := true
 	for level in took:
 		close = close and absf(float(took[level]) - cops.lose_time(level)) <= maxf(1.0, cops.lose_time(level) * 0.2)
@@ -121,6 +125,9 @@ func run(m: Node) -> void:
 
 	# --- item 603: units keep up, and walking is no escape ---
 	await _keep_up()
+
+	# --- item 623: the police in the air ---
+	await _air()
 
 	_clear()
 	cops.heat.clear()
@@ -281,6 +288,84 @@ func _keep_up() -> void:
 	officer.queue_free()
 
 
+## Item 623. At four a helicopter comes and takes its place over the player (within 80 m, at
+## least 20 m above), its searchlight following them; with every ground unit taken away it alone
+## keeps them seen; at two it leaves and is gone; back at four another comes; shot down, it is
+## wrecked, falls, and no other is sent at once.
+func _air() -> void:
+	_clear()
+	cops.heat.clear()
+	await _wait(1.0)
+	me.global_position = main.ground(me.global_position) + Vector3.UP
+	me.velocity = Vector3.ZERO
+	var level_at: Array = cops.response.get("level_at", [1, 2, 6, 12])
+	var four := float(level_at[3]) + 0.5
+	var began := _now()
+	var heli: Node3D = null
+	var placed := -1.0
+	while _now() - began < 25.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		main.combat.heal(1)
+		var a = cops.air.get(1)
+		if a != null and is_instance_valid(a["node"]):
+			heli = a["node"]
+			var flat := Vector2(heli.global_position.x - me.global_position.x, heli.global_position.z - me.global_position.z).length()
+			if flat < 80.0 and heli.global_position.y - me.global_position.y > 20.0:
+				placed = _now() - began
+				break
+		await get_tree().physics_frame
+	_say(heli != null and placed >= 0.0, "at four a helicopter came and took its place over the player (after %.1f s; sent %d)" % [placed, int(cops.stats.get("air_sent", 0))])
+	if heli == null:
+		return
+	_say(heli.searchlight_follow == me, "its searchlight follows the player")
+	# With every ground unit taken away, the helicopter alone keeps them seen.
+	var seen_all := true
+	var t0 := _now()
+	while _now() - t0 < 3.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		_clear()
+		seen_all = seen_all and cops.sees(me, 1)
+		await get_tree().physics_frame
+	_say(seen_all, "with no unit on the ground, the helicopter alone keeps the player seen for 3 s")
+	# Down to two: it leaves, and is taken away.
+	var level_two := float(level_at[1]) + 0.2
+	t0 = _now()
+	while _now() - t0 < 15.0 and cops.air.has(1):
+		cops.heat[1] = level_two
+		cops._last_crime[1] = cops._now()
+		_clear()
+		await get_tree().physics_frame
+	_say(not cops.air.has(1) and not is_instance_valid(heli), "at two it flew off and was taken away (after %.1f s)" % (_now() - t0))
+	# Back to four: another comes; shot down, it falls, and none is sent at once.
+	t0 = _now()
+	heli = null
+	while _now() - t0 < 25.0 and heli == null:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		var a = cops.air.get(1)
+		if a != null and is_instance_valid(a["node"]) and a["node"].global_position.distance_to(me.global_position) < 120.0:
+			heli = a["node"]
+		await get_tree().physics_frame
+	if heli == null:
+		_say(false, "back at four, another helicopter came")
+		return
+	var high := heli.global_position.y
+	main.combat.damage(heli, 100000.0, 1, {})
+	t0 = _now()
+	while _now() - t0 < 4.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		main.combat.heal(1)
+		await get_tree().physics_frame
+	var fell: float = high - heli.global_position.y if is_instance_valid(heli) else 0.0
+	_say(is_instance_valid(heli) and heli.wrecked and fell > 3.0 and not cops.air.has(1) and int(cops.stats.get("air_downed", 0)) >= 1,
+		"shot down, it was wrecked and fell %.1f m in 4 s, and no other was sent at once (downed %d)" % [fell, int(cops.stats.get("air_downed", 0))])
+	cops.heat.clear()
+	_clear()
+
+
 func _an_officer(at: Vector3) -> Node3D:
 	var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), main.ground(at)), "transient": true, "fighter": true, "armed": true, "pick": 7})
 	if o != null:
@@ -314,6 +399,12 @@ func _clear() -> void:
 		if is_instance_valid(s[0]):
 			s[0].queue_free()
 	cops.strays.clear()
+	if not cops.air_off:
+		return
+	for a in cops.air.values():              # (item 623: with the helicopters off, none left over either)
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	cops.air.clear()
 
 
 ## The longest straight run of road (as tools/police_ahead.gd finds it).
