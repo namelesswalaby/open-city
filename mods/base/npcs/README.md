@@ -31,6 +31,7 @@ draws the same, on every machine. A single number is that number for all of them
 | key | unit | default | what it does |
 |---|---|---|---|
 | `name` | text | `""` | the kind's name, as the spawn menu shows it |
+| `corpse_time` | seconds | 20 | how long one of this kind lies dead before the body is cleared (people standing round it keep it a while longer); the base pedestrian has 90 (item 605, Windows 480) |
 | `street_share` | share | 1 | how much of the street is this kind, beside the others' shares (the base pedestrian is 1, so one kind of 0.2 beside it is one walker in six; the example's two kinds of 0.2 are one in seven each) |
 | `own_clothes` | true/false | false | true: they wear their own `colors`, `looks` and `pieces` everywhere. false: the wardrobe (`mods/base/people/clothes.json`) dresses them for the place, the hour, the job and the weather, over their own colours |
 | `roster` | string | omitted | Pick a nonresident whose first name is listed in this roster under `rosters` in the people data. The base human police use `police`. Other people keep their normal picks. |

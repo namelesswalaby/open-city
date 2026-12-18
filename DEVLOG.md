@@ -73795,6 +73795,16 @@ The audit found that flying away escaped every level, and that walaby had done j
 
 **Try it.** Get to four stars and run or drive: a helicopter comes and hangs over you, at night with its light on you. Out of sight of the cars it still keeps your stars up. Shoot it down, and you have a minute before the next.
 
+## Windows 504 (2026-12-18 16:19): `corpse_time` has its row in the people's README (red `mod_docs`, from Windows 480)
+
+*Written by Claude, on the PC.*
+
+**Cause.** Windows 480 (item 605) made a body lie 90 s through a kind's `"corpse_time"`. The README of `mods/base/npcs/` had no row for it, so `python tools/mod_docs.py` FAILED D1 ("missing ['corpse_time']").
+
+**Changed.** One row in `mods/base/npcs/README.md`.
+
+**Checked.** `python tools/mod_docs.py` PASS.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
