@@ -1,0 +1,53 @@
+{
+  "model": "kit_waste_station",
+  "file": "mods/base/models/kit_waste_station.glb",
+  "bytes": 40844,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 624,
+  "size_m": [
+    1.94,
+    0.78,
+    1.65
+  ],
+  "roles": [
+    "bag_teal",
+    "chute_dark",
+    "concrete",
+    "dispenser",
+    "recycle",
+    "sign_panel",
+    "slat",
+    "steel",
+    "timber",
+    "trash"
+  ],
+  "notes": "Trailhead Lot Kit (6/10): Park waste & recycling station with dog-bag dispenser post (`kit_waste_station`, ~1.96 x 0.78 x 1.65 m, +Z front, <= 800 tris). Slatted cedar surround holding dark trash and slate-blue recycling bins with slightly-open tilted chute lids, plus adjacent post-mounted green dog-bag dispenser with bag tab and blank placard.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_waste_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 624,
+      "roles": [
+        "concrete",
+        "timber",
+        "slat",
+        "trash",
+        "chute_dark",
+        "steel",
+        "sign_panel",
+        "recycle",
+        "dispenser",
+        "bag_teal"
+      ]
+    }
+  ]
+}
