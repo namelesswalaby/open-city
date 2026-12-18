@@ -1,0 +1,277 @@
+{
+  "model": "kit_branches_lockers",
+  "file": "mods/base/models/kit_branches_lockers.glb",
+  "bytes": 92036,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.18,
+  "triangles": 1164,
+  "size_m": [
+    3.02,
+    0.626,
+    2.0
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "keypad",
+    "oak",
+    "status_teal",
+    "steel"
+  ],
+  "notes": "Branches Station Level (23/36): Bank of PIN lockers (`kit_branches_lockers`, 3.02 x 0.62 x 2.00 m, +Z visitor front, <= 1500 tris). Five bays with three door sizes: 8 small (Door_1..Door_8), 4 medium (Door_9..Door_12), and 1 tall (Door_13), each door a separate hinged part pivoted on its left edge with PIN keypad, LED strip & brass pull.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_lockers",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "steel",
+        "branches_green",
+        "oak",
+        "brass"
+      ]
+    },
+    {
+      "name": "Door_1",
+      "hangs_from": null,
+      "joint_m": [
+        -1.452,
+        -0.278,
+        0.168
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_2",
+      "hangs_from": null,
+      "joint_m": [
+        -1.452,
+        -0.278,
+        0.623
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_3",
+      "hangs_from": null,
+      "joint_m": [
+        -1.452,
+        -0.278,
+        1.06
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_4",
+      "hangs_from": null,
+      "joint_m": [
+        -1.452,
+        -0.278,
+        1.497
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_5",
+      "hangs_from": null,
+      "joint_m": [
+        -0.86,
+        -0.278,
+        0.168
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_6",
+      "hangs_from": null,
+      "joint_m": [
+        -0.86,
+        -0.278,
+        0.623
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_7",
+      "hangs_from": null,
+      "joint_m": [
+        -0.86,
+        -0.278,
+        1.06
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_8",
+      "hangs_from": null,
+      "joint_m": [
+        -0.86,
+        -0.278,
+        1.497
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_9",
+      "hangs_from": null,
+      "joint_m": [
+        -0.268,
+        -0.278,
+        0.168
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_10",
+      "hangs_from": null,
+      "joint_m": [
+        -0.268,
+        -0.278,
+        1.06
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_11",
+      "hangs_from": null,
+      "joint_m": [
+        0.324,
+        -0.278,
+        0.168
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_12",
+      "hangs_from": null,
+      "joint_m": [
+        0.324,
+        -0.278,
+        1.06
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    },
+    {
+      "name": "Door_13",
+      "hangs_from": null,
+      "joint_m": [
+        0.916,
+        -0.278,
+        0.168
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "oak",
+        "brass",
+        "steel",
+        "keypad",
+        "status_teal"
+      ]
+    }
+  ]
+}
