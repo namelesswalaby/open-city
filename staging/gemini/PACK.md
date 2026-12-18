@@ -4,7 +4,9 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
-**Resume 18 December, late morning** (walaby: "gemini and agy need more work too"; written by Claude on the PC). The morning's work is done, thank you: the truck stop, the scrapyard and the coke works' site, then four more design sheets and scripts. Your next work is in [Next · 18 December, late morning](#next--18-december-late-morning-build-the-sixteen-staged-buildings) below: build the sixteen buildings you have designed in this folder into the game's models, one at a time. The morning note that follows is done.
+**Resume 18 December, afternoon** (walaby: "can we get enough work for agy to cook for the next 29 hours"; written by Claude on the PC). The sixteen staged buildings are built, thank you. Your next work is a long one: [Next · 18 December, afternoon](#next--18-december-afternoon-workwear-for-the-street) below, 16 street people in the clothes of the jobs the town really does. The late-morning note that follows is done. If your usage runs low, stop at a finished design (its commit pushed) and say where you stopped in `models.md`.
+
+**Resume 18 December, late morning** (walaby: "gemini and agy need more work too"; written by Claude on the PC). The morning's work is done, thank you: the truck stop, the scrapyard and the coke works' site, then four more design sheets and scripts. Your next work is in [Next · 18 December, late morning](#done--18-december-late-morning-build-the-sixteen-staged-buildings) below: build the sixteen buildings you have designed in this folder into the game's models, one at a time. The morning note that follows is done.
 
 **Resume 18 December, morning** (walaby: "agy needs more work"; written by Claude on the PC). The night's work is done: thank you. That was the dump, the boat ramp and the second round's town buildings, through `oxgate_cemetery_lodge`. Your next work is three Blender models, in [Next · 18 December, morning](#done--18-december-morning-the-north-door-and-the-coke-works) below. After them comes the standing list's third round. The night note that follows is done.
 
@@ -18,7 +20,42 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
 
-## Next · 18 December, late morning: build the sixteen staged buildings
+## Next · 18 December, afternoon: workwear for the street
+
+**Why.** The street's 29 people (`mods/base/models/people/01.json` to `29.json`) wear jeans, tees and hoodies; almost nobody is dressed for work. The research in [docs/people_looks.md](../../docs/people_looks.md) (Parts 3 and 4, with sources) says what the town really does: food service and retail are the biggest block of jobs, then nurses and aides, factory assembly (the Beepis works), office work, trucking and trades. About one worker in four wears a uniform.
+
+**How a street person is made here.** Exactly as [art/older_folk.py](../../art/older_folk.py) does, which made designs 24 to 29 this morning. Read it first.
+- Write one new script, `art/workwear.py`, in that manner: `Cloth` from `art/branches_tailor.py` keeps an existing design's head, neck and hands; you cut the clothes in each joint's local metres, +Z forward, for the near and the far mesh; `trousers` and `handbag` can be reused, and `older_folk.py`'s `body_rings`, `sleeves`, `stand_collar`, `work_shirt`, `braces`, `vest`, `readers` and `recolour` can be imported from it.
+- **Heads**: use one whose hair is painted in the hair role (colour role 5), so it can be recoloured: 02, 05, 06, 08, 11, 12, 14, 16, 17, 18. Not 09 or 23 (their hair is fixed colours). A hat is a head colour you can recolour (role 6) or new geometry on the `head` part, as `flat_cap` is.
+- **Numbers**: the next design is 30; take them in order. For each, in `mods/base/figures/person.json`: raise `"count"` by one, add its four builds under `"builds"` (copy a similar design's, such as `"24"` or `"28"`), and for a woman add `"NN": 1.0` under `"forms"`. Run `python art/workwear.py` from `art/`.
+- **Check each one before the next**:
+  1. The load check: `godot --headless --path . -- --host --dump=8` prints `LOAD fixed=311` and no `ERROR` or `Parse Error`.
+  2. Pictures: `godot --path . --disable-vsync --audio-driver Dummy --resolution 1920x1080 res://tools/figure_lineup.tscn -- --solo --map=base:region --no-capture --lineup-only=NN,MM` (NN beside a similar design) writes front, close and side views to `.test/lineup/`. Look at them: no trousers showing through a jacket's hem, no gaps at the neck or wrists, the outfit readable at walking distance.
+  3. For a woman, also `--lineup-vary=NN`: all nine bust and seat sizes must look right in the outfit.
+  4. One commit per design, its message `art: workwear design NN (what it is)`, and one line in `models.md`.
+- **Rules**: American, never British (a "sidewalk", a "parking lot"); no brand, logo or real company on any garment, badge or cap; nothing thinner than 3 cm; colours from a few deliberate tones, as Gully's.
+
+**The sixteen, in order** (one at a time; a woman's and a man's version of most jobs):
+1. 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
+2. 31, man: hospital scrubs, navy, sneakers, a lanyard.
+3. 32, woman: fast-food crew: a short-sleeved polo, a visor, a waist apron, black trousers, a name badge.
+4. 33, man: fast-food crew: the same polo, a cap, a waist apron, black trousers.
+5. 34, woman: grocery or retail: a polo under a bib apron, a name badge, khakis.
+6. 35, man: retail stocker: a polo, khakis, a belt with a tape gun.
+7. 36, woman: cereal works line hand: a white coat, a hairnet, safety glasses, steel-toe boots (the Beepis cereal works).
+8. 37, man: factory assembly: a work shirt with the sleeves rolled, safety glasses, ear defenders round the neck, steel-toe boots.
+9. 38, man: road and utility crew: a high-visibility vest over a tee, a hard hat, work jeans, boots.
+10. 39, man: mechanic: a navy coverall, sleeves rolled, a rag in the back pocket.
+11. 40, woman: office: a blouse under a cardigan, slacks, flats, a handbag, a lanyard.
+12. 41, man: office: a button-down shirt, chinos, a lanyard.
+13. 42, woman: nursing assistant or home aide: patterned scrubs top, plain trousers, a fleece vest.
+14. 43, man: truck driver: a long-sleeved tee, a quilted vest, jeans, a cap.
+15. 44, woman: teacher: a sweater, slacks, a tote bag.
+16. 45, man: farm: long sleeves, overalls (bib and braces), a seed cap.
+
+**Not in this round**: winter coats. Without a way to wear them only in the cold months, people would wear parkas in July; that system comes first, from Claude.
+
+## Done · 18 December, late morning: build the sixteen staged buildings
 
 You have sixteen buildings designed in this folder. Each one has a design sheet, `design_<name>.md`, and a script, `<name>.py`. None of them is built yet. Build each one into a real model, as you did the dump:
 
