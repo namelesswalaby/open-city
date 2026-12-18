@@ -268,6 +268,7 @@
 ### Late Afternoon — Trailhead Lot Kit (18 December)
 - `kit_trailhead_kiosk` (`mods/base/models/kit_trailhead_kiosk.glb`, `2.56 × 1.50 × 3.07 m`, `+Z` front, 2 parts `kit_trailhead_kiosk` + `solid-colonly`, `684` tris `<= 1500`): Three-sided cedar trailhead kiosk on concrete pier footings beneath a shallow forest-green standing-seam gabled roof with exposed knee braces and rear battens; carries a blank `1.60 × 1.00 m` map board (`sign_panel`) under the roof's front shade, a weatherproof leaflet box beside it with blank brochures, and a blank `1.80 × 0.30 m` name panel (`sign_panel`) on the roof's front edge (pass 2 added rear vertical battens and angled the front shot to verify the leaflet box).
 - `kit_trail_milepost` (`mods/base/models/kit_trail_milepost.glb`, `0.20 × 0.20 × 1.22 m`, `+Z` front, 1 part, `84` tris `<= 150`): Slant-cut cedar timber trail milepost on a concrete base collar with a forest-green trail blaze band and blank routed `0.12 × 0.30 m` panels (`sign_panel`) on both `+Z` and `-Z` faces (pass 1 clean).
+- `kit_wheel_stop` (`mods/base/models/kit_wheel_stop.glb`, `1.80 × 0.22 × 0.15 m`, `+Z` front, 1 part, `52` tris `<= 60`): Precast concrete parking wheel stop with chamfered trapezoidal profile and two dark anchor pin holes at `x = ±0.55 m` (pass 1 clean).
 
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 
