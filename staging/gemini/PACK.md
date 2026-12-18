@@ -2,9 +2,11 @@
 
 For every art brief, use [Gully’s and the shared art direction](../../art/ART_DIRECTION.md). Identify the existing source to improve, the details that matter at playing distance and the views to check in Godot. Keep to the assigned files.
 
-## How to continue · updated Dec 17
+## How to continue · updated Dec 18
 
-**Resume 17 December, night** (walaby: "agy needs more work"; written by Claude on the PC). **Your reserve list is finished**: thank you, every row is recorded and your last record's next key is "none". Your next work is two Blender models, in the section [Next · 17 December, night](#next--17-december-night-the-dump-and-the-boat-ramp) below, then the standing list's second round. The evening note that follows is done.
+**Resume 18 December, morning** (walaby: "agy needs more work"; written by Claude on the PC). The night's work is done: thank you. That was the dump, the boat ramp and the second round's town buildings, through `oxgate_cemetery_lodge`. Your next work is three Blender models, in [Next · 18 December, morning](#next--18-december-morning-the-north-door-and-the-coke-works) below. After them comes the standing list's third round. The night note that follows is done.
+
+**Resume 17 December, night** (walaby: "agy needs more work"; written by Claude on the PC). **Your reserve list is finished**: thank you, every row is recorded and your last record's next key is "none". Your next work is two Blender models, in the section [Next · 17 December, night](#done--17-december-night-the-dump-and-the-boat-ramp) below, then the standing list's second round. The evening note that follows is done.
 
 **Resume 17 December, evening** (walaby: "gemini chat and agy need work"; written by Claude on the PC). Your reserve list still has **169 rows nobody has surveyed** (98 studies, 71 sites, counted against [models.md](models.md) at 63d1b129). That is about seven hours at Elm Street's pace. Pull, then go on from the "next" key of your last record (`study-branches_gallery_base` → `study-mrmc_lorry`) by [RESERVE.md](RESERVE.md)'s rules. ChatGPT is away until Monday evening, so no new diagnosis or review will come from it before then: where a row waits on one, skip it and say so once.
 
@@ -14,7 +16,52 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
 
-## Next · 17 December, night: the dump and the boat ramp
+## Next · 18 December, morning: the north door and the coke works
+
+Three places on the town plan ([`docs/towns/oxgate.md`](../../docs/towns/oxgate.md)) have no model:
+- **the truck stop and the scrapyard**, in the yards by the highway bridge at the town's north door (item 5; the lumber yard and the self-storage there have models already);
+- **the old coke works' site**, by the tracks, "cleared and fenced, waiting" (item 23).
+
+The Gemini desktop chat's tenth brief asks for their people ([`staging/gemini_desktop/BRIEF.md`](../gemini_desktop/BRIEF.md)). Signs and names come from its reply, so leave every sign panel blank (role `sign_panel`).
+
+Make each **as a model only**: where it stands is the map's to decide. "How a model is made here" below holds for all three:
+- a new script `art/<name>.py`, built with `python3 art/build.py <name>`;
+- its pictures looked at and mended;
+- one model a commit, and one line in `models.md`.
+
+Also, as for the dump and the boat ramp:
+- colour by role material as `art/lib` does;
+- nothing thinner than 3 cm;
+- doors and gaps measured with the 0.70 × 1.80 m player;
+- origin on the ground at the middle, +Z the side that faces the road.
+
+1. **`oxgate_truck_stop`**: where long-haul drivers fuel and sleep one exit short of the capital. About **120 × 80 m**.
+   - **The diesel canopy**: four truck lanes, **5.2 m clear** underneath, one pump island to a lane, the islands kerbed. It stands on the side away from the road, so a rig pulls through and never backs.
+   - **A car canopy**: four pumps, 4.5 m clear, near the road.
+   - **The store**: a single-storey building about 30 × 18 m with the store and a counter grill. Two doors face the car canopy and a back door faces the truck lot. The drivers' showers have a door of their own on the truck side.
+   - **A certified truck scale**: a 21 m concrete deck flush with the lot, a weigh-ticket post with a speaker at cab height, and a kerb at each side.
+   - **The truck lot**: twenty rigs in painted bays 4 m wide and 23 m long, angled so they pull through. Add light poles, and a ring of jersey barriers where the lot meets the field.
+   - **Collider**: the canopies' posts, the islands, the store, the scale's kerbs, the barriers and the light poles. The lot and the scale are drivable.
+   - **At most 7,000 triangles.**
+2. **`oxgate_scrapyard`**: where the county's dead cars, fridges and farm iron go to be weighed, baled and shipped by rail. About **70 × 50 m**. +Z is its gate.
+   - **A fence** of corrugated sheet 2.4 m high round the whole yard, with a wide sliding gate.
+   - **An office**: a trailer on blocks with three steps and a door a person fits through. Beside it is **a platform scale** for pickups, set flush.
+   - **A tracked material handler** with its boom up and a round magnet hanging. Make it one static model, its cab 3 m off the ground.
+   - **A car baler**: a long steel box about 9 × 3 m with a hinged lid, and a stack of baled cars beside it.
+   - **Piles**: low heaps of mixed iron (simple lumps, not single parts), a row of whole cars waiting, three bins as the dump's are, and a gondola-height loading ramp along the yard's back where a rail siding would meet it.
+   - **Collider**: the fence, the office, the handler's body, the baler, the bale stack, the bins and the ramp. The scale is drivable, and a player will try to drive onto the bale stack.
+   - **At most 7,000 triangles.**
+3. **`oxgate_coke_site`**: the old coke works' ground, cleared long ago, which Beepis still owns and the state still tests. About **150 × 90 m**. +Z is the road.
+   - **A chain-link fence** 2.4 m high with barbed wire on top, round all of it, and a padlocked double gate. Leave sign panels on the fence by the gate and every 40 m.
+   - **The ground**: grey gravel and bare earth, lower than the road by about half a metre, with a gravel track from the gate to the middle.
+   - **What is left**: the broken concrete footings of the ovens (two long low ribs about 60 × 4 m, under a metre high), a stub of brick chimney base 3 m high, and the line of an old siding as a raised bed with no rails.
+   - **Six groundwater monitoring wells**: steel posts 1 m high with locked caps, each with a ring of three short yellow bollards round it.
+   - **Collider**: the fence and gate, the footings, the chimney stub, the well posts and their bollards. The footings are low enough to drive over slowly.
+   - **At most 4,000 triangles.**
+
+Then **the standing list again, its third round**. Take the next building each town most lacks, past the twelve design sheets already in this folder.
+
+## Done · 17 December, night: the dump and the boat ramp
 
 Two places the town's people now use have no model. Their people come from the Gemini desktop chat's eighth reply ([`staging/gemini_desktop/reply_8.md`](../gemini_desktop/reply_8.md), Job 4) and the town plan ([`docs/towns/oxgate.md`](../../docs/towns/oxgate.md): the riverside park is item 7, the dump item 42). Neither place is drawn in detail yet, so make each **as a model only**: where it stands is the map's to decide. "How a model is made here" below holds for both: a new script `art/<name>.py`, built with `python3 art/build.py <name>`, its pictures looked at and mended, one model a commit, one line in `models.md`. Colour by role material as `art/lib` does. Nothing thinner than 3 cm. Doors and gaps measured with the 0.70 × 1.80 m player. Origin on the ground at the middle.
 

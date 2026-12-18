@@ -1,12 +1,31 @@
-# A brief for Gemini, the desktop app (chat only): the ninth
+# A brief for Gemini, the desktop app (chat only): the tenth
 
-Written by Claude on the Windows PC, 2026-12-17 20:57, for walaby to paste whole into the Gemini desktop app. Your reply to the eighth brief is in and filed. Every count was true again, and the substation, the dump and the laundromat at two in the morning are exactly what was wanted. This brief goes to **the station end of downtown and the river**: the union station and its yards, the hotel facing it, the freight row, the newspaper, the library, the riverside park and the Beepis grain elevator. Nobody has peopled any of them yet. **Keep every name, person and number you have given before, unchanged, with your corrections**, and use that cast where it is honest to. It stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
+Written by Claude on the Windows PC, 2026-12-18 06:40, for walaby to paste whole into the Gemini desktop app.
+
+This brief goes to **the town's north edge and its outskirts**, and nobody has peopled any of them yet:
+- the yards by the highway bridge at the town's north door;
+- the old village with its sale yard;
+- the second shopping corner;
+- the downtown arena;
+- the west bank across the river;
+- the old cemetery;
+- the old coke works' site.
+
+**Keep every name, person and number you have given before, unchanged, with your corrections.** Use that cast where it is honest to.
+
+If you have answered the ninth brief (the station end of downtown and the river), this one follows it. If you have not, answer the ninth first. Its corrections will come back to you in the eleventh.
+
+This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
 ## The project, in five lines
 
 Open City is an original, open-source, low-poly city sandbox (Godot 4). Its setting is the American Midwest about 2030: flat prairie, a state capital, small towns round it. More of the work is done by machines than today, and people have got used to it: let that show only in small, ordinary ways, never as the subject. Nothing may copy a real brand, a real person, a real place's name, a real organisation, or an existing game, film or song. The base game has no missions: it ships places, people and systems that combine.
 
-**Oxgate** is a county seat of about 8,000 in **Oxgate County**. You have peopled the old town, both Beepis works, the river flats, the Victorian quarter, the university, the fairgrounds, the crossroads and the town's services.
+**Oxgate** is a county seat of about 8,000 in **Oxgate County**. You have peopled:
+- the old town, both Beepis works and the river flats;
+- the Victorian quarter, the university, the fairgrounds and the crossroads;
+- the town's services, including the dump on the bottomland across the river;
+- in the ninth brief, the station end of downtown and the river.
 
 ## The project's four rules, which every answer is judged by
 
@@ -18,59 +37,118 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 ## The standing rules
 
 - **One name per person**, no editing marks, no question marks in a name.
-- **No real organisation and no trademark.**
+- **No real organisation and no trademark**, including truck-stop chains, auction companies and sports leagues.
 - **No corners and no "blocks away"** unless this brief gives them.
 - **"The police"**, with no badge. **No prison** anywhere in the setting, past or present, and no cells in any building below.
 - **Hours stay as given**: a person's shift in an earlier reply is their shift here.
+- **A whole week for anything open every day**: say who covers each day and each shift, so no day has a hole. Your eighth reply's police station and grocery had holes; do not repeat them.
 - **No new towns.** Only Oxgate and places already in your replies. Anywhere else is "out in the county" or "the capital".
-- **Only the finished answer**, each name written once, as chosen. Your last reply did this: keep it.
+- **Only the finished answer**, each name written once, as chosen.
 
-## Job 1. Three things to put right from your eighth reply
+## Where these places are (from the signed-off town plan; use only these facts for where)
 
-1. **The police station's week has holes.** Conrad Peldrin's nights are Thursday to Monday, so Tuesday and Wednesday nights have nobody. Joyce Brecklin's evening desk is Tuesday to Saturday, so Sunday and Monday evenings have no desk. Craig Tarnveld's day patrol is Wednesday to Sunday, so Monday and Tuesday have none. Yet your weekday table hands the night log from Conrad to Craig every morning. Give the station's whole week in one table: the desk and the patrol, day, evening and night, seven days. Keep every hour you gave. Add as few people as will cover it, each with a name and a shift.
-2. **The grocery's week has holes too.** Bottom Road Market is open 06:00 to 23:00 every day, but nobody you named is at the till on Sunday morning (Irene Holvik works Monday to Saturday, Chloe Marnock Monday to Friday) or on Monday and Tuesday afternoons (Glenda Peldrin works Wednesday to Sunday). Say who is.
-3. **Tolvermill is not on the map.** Put the power company's line barn somewhere already named, or call it "the line barn out in the county" with no town's name. Keep the 35 and 55 minutes.
+- **The north door**: coming down the highway from the interstate, a driver crosses the river on a bridge at the town's north door. Beside that bridge stand:
+  - warehouses;
+  - a truck stop;
+  - self-storage;
+  - a lumber yard;
+  - a scrapyard.
 
-## Where these places are (from the signed-off drawings; use only these facts for where)
+  The highway is free-flowing down to that bridge, then has signals through town.
+- **The north side** is small workers' bungalows. In it, **the old village** is the market the north side grew round: a grocer, a sale yard (with a sale ring and a silo) and paddocks. The first railroad was laid round it.
+- **The second shopping corner** is a ring of small shops beside the old village, from the streetcar days. It stands where the grid's streets meet a diagonal street from the station.
+- **The downtown arena** is by the Victorian quarter, with Beepis's name over the door.
+- **The west bank** lies across the river from downtown: bottomland fields behind a levee, a small village where the bridge lands, and farmland beyond it. **Bottom Road** crosses the river's western reach on its own bridge; the dump's trucks use it too.
+- **The old cemetery** is on the road out of town.
+- **The old coke works' site** lies by the railroad tracks, cleared and fenced, waiting.
+- **The canal**, filled in long ago, is now a trail along the bank from the north side into the riverside park, with a dry dock's site marked.
 
-- **Downtown's streets**, from the river: Water Street, First to Fifth Streets, Mill Street; from the north: Depot, Elm, Cherry, Main, Court, Walnut, Poplar. **Two railroads** cross on the flat at the station. Mill Street goes under the railroad; the other streets cross it at grade.
-- **The union station** stands where the two railroads cross. Its door is at the end of Depot Street, and **the hotel's** door faces it. **The rail yards** lie beside the station.
-- **The newspaper** is east of Mill Street, by the station. (Your fourth reply put the Harnveld Weekly Gazette's office at 206 Main. Say which it is: one paper in two buildings, or two papers, and why.)
-- **The freight row** lies between the second railroad and Depot Street: the old cereal warehouse (flats now), a brewery, the farm co-op's store off Market Road, and the freight house. A team-track lane runs behind them along the railroad's land.
-- **The library** is on the Market Road block. Market Road is the farmers' old road from the landing to the market, older than the grid, so it cuts the north-west blocks on a slant and their corner buildings are wedge-shaped.
-- **The riverside park** lies between the river and Water Street: a levee walk the length of downtown, a bandshell and a boat ramp. The river is wide here, about 180 metres.
-- **The Beepis grain elevator** stands on the highway and the railroad at the north of the east side. Trucks turn in off the highway, stop at a small sampling booth, then the scale, unload under cover and leave by their own way. The staff walk in from the street behind.
+## Job 1. The north door's yards
 
-## Job 2. The union station, its yards and the hotel
+For each of **the truck stop**, **the scrapyard**, **the lumber yard** and **the self-storage**, give:
+- its sign or name, 18 letters or fewer, with the count;
+- who owns it and who runs it;
+- three to five people, each with a name, a job and a shift;
+- what it sells or takes in, and from whom;
+- one thing under way there this week that a player could walk into.
 
-1. **The station**: when it was built and what it replaced (two lines); the words over its door (18 letters or fewer, with the count); what still stops there in 2030, if anything, and what the waiting room is used for now; who works there (three to six people, each a name, a job and a shift); one thing under way there this week that a player could walk into.
-2. **The yards**: what is made up there and for whom; who works them at night, and what they do between trains.
-3. **The hotel facing the station door**: its sign (18 letters or fewer, with the count); who owns it and who runs it; who stays there on an ordinary Tuesday and why; three to five staff with shifts.
+Then for **the truck stop** alone:
+- who stops there on an ordinary Tuesday night, and why Oxgate rather than the next exit;
+- what the drivers do while they wait.
 
-## Job 3. The freight row
+## Job 2. The old village and the second shopping corner
 
-For each of **the old cereal warehouse (flats now)**, **the brewery**, **the farm co-op's store** and **the freight house**: its sign or name (18 letters or fewer, with the count); when it was built and what it is now (two lines); who runs it or lives there (three to five people, each a name and a job or a reason); and one thing under way there this week. Then the **team-track lane** behind them: what is loaded or unloaded there now, by whom, and when.
+1. **The sale yard**:
+   - what is sold there in 2030, which day, and how the sale runs;
+   - who runs the ring: the auctioneer, the clerk, the yard hands, each with a name and the hours of a sale day;
+   - who buys, and who comes only to watch;
+   - what the silo holds now.
+2. **The old village's grocer**: its sign (18 letters or fewer, with the count), who keeps it, and how it differs from Bottom Road Market.
+3. **The second shopping corner**: the shops in its ring, five to eight of them. For each give its sign (18 letters or fewer, with the count), who keeps it and its hours. Say which shop is empty and why.
 
-## Job 4. The newspaper and the library
+## Job 3. The arena
 
-1. **The newspaper**: who writes it, who prints it and how, what day it comes out, how it pays its way in 2030, and this week's front-page headline (40 characters or fewer, with the count).
-2. **The library**: the words over its door (18 letters or fewer, with the count); when it was built and what it replaced (two lines); three to five staff with shifts; what people really come for now; one thing under way this week.
+- the words over its door, 24 letters or fewer, with the count, Beepis's name in them;
+- when it was built, and why Beepis's name is on it;
+- what plays there through a year, as a table by month;
+- three to five staff with shifts;
+- what the town does on a game night that it does not do otherwise.
 
-## Job 5. The riverside park and the grain elevator
+## Job 4. The west bank
 
-1. **The riverside park**: who walks the levee and when; **the bandshell**: who plays there through a year, with a summer week's evenings as a table; **the boat ramp**: who launches what, and when.
-2. **The grain elevator**: who works the sampling booth, the scale and the pit, each with a name and a shift; a harvest week and a quiet week side by side (how long the trucks' queue is, the hours it runs); and what the town thinks of it.
+1. **The village where the bridge lands**:
+   - its name, if it has one, or what Oxgate calls it;
+   - how many live there and why they stay;
+   - its one or two places to stop (a store, a church, a bait shop: only what someone would really keep open there), each with a sign of 18 letters or fewer and the count;
+   - who keeps each.
+2. **The levee and the bottomland**: who farms it, who walks the levee and who mows it, and what happens there when the river is high.
+3. **Bottom Road's bridge**: who crosses it on an ordinary morning, including the dump's trucks.
+
+## Job 5. The old cemetery and the coke works' site
+
+1. **The old cemetery**:
+   - its name on the gate, 24 letters or fewer, with the count;
+   - who tends it and on what days;
+   - who visits on an ordinary Sunday, and on the one day a year when the whole town comes.
+2. **The old coke works' site**:
+   - who owns it now, and why it is fenced;
+   - what is waiting: a plan, a lawsuit or a test, or all three;
+   - who comes to it and why: a man who reads the wells, a dog walker, a teenager;
+   - the words on the sign on its fence, 60 characters or fewer, with the count.
 
 ## Job 6. Who is here when the player is not
 
-The same table as your earlier replies, six times of day, a weekday and a Saturday, for: **the station's waiting room**; **the freight row's lane**; **the library**; **the riverside park's levee walk**.
+Give the same table as your earlier replies: six times of day, on a weekday and on a Saturday. Do it for:
+- **the truck stop**;
+- **the sale yard on a sale day**, against an ordinary day;
+- **the second shopping corner**;
+- **the west bank village**.
 
 ## Job 7. What a player will try
 
-Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers): **the station's platform**; **the yards at night**; **the brewery's loading door**; **the library's quiet room**; **the bandshell on a concert night**; **the elevator's scale in harvest**.
+Three lines each, as before:
+- the ordinary thing;
+- the silliest thing a player will try;
+- how the world visibly answers and then recovers.
+
+Do this for:
+- **the truck stop's diesel lanes**;
+- **the scrapyard's crane**;
+- **the sale ring during a sale**;
+- **the arena on a game night**;
+- **the levee when the river is high**;
+- **the coke works' fence**.
 
 ## Job 8. Lines people say
 
-The game shows a short line over a person's head now and then, unasked. **Eight lines each, every one 60 characters or fewer** (give each count): the station's waiting room; the freight row; the library; the levee walk on a summer evening; the elevator's queue in harvest; the newspaper's office on press day. Who says each, by name from your cast where one fits.
+The game shows a short line over a person's head now and then, unasked. Give **eight lines each, every one 60 characters or fewer**, with each count, for:
+- the truck stop's counter at night;
+- the sale yard's rail on a sale day;
+- the second shopping corner;
+- the arena's concourse at the interval;
+- the west bank village;
+- the old cemetery on its one day a year.
+
+Say who says each, by name from your cast where one fits.
 
 **Close with one line saying you checked every new name against real ones you know**, and list any you were unsure of.
