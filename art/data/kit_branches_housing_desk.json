@@ -1,0 +1,53 @@
+{
+  "model": "kit_branches_housing_desk",
+  "file": "mods/base/models/kit_branches_housing_desk.glb",
+  "bytes": 77784,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.07,
+  "triangles": 1328,
+  "size_m": [
+    3.76,
+    1.94,
+    1.805
+  ],
+  "roles": [
+    "acrylic",
+    "branches_green",
+    "brass",
+    "forest_green",
+    "oak",
+    "pond_blue",
+    "sign_panel",
+    "steel",
+    "stone",
+    "terrazzo"
+  ],
+  "notes": "Branches Station Level (25/36): Housing office set (`kit_branches_housing_desk`, ~3.76 x 1.96 x 1.81 m, +Z visitor front, <= 1500 tris). Warm oak & deep green office desk with monitor, lamp, staff chair & two visitor chairs facing it, an octagonal Branches tower scale model under a clear acrylic hood on a plinth, and a standing tiered rack of blank leaflets.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_housing_desk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1328,
+      "roles": [
+        "steel",
+        "branches_green",
+        "brass",
+        "oak",
+        "sign_panel",
+        "terrazzo",
+        "stone",
+        "pond_blue",
+        "forest_green",
+        "acrylic"
+      ]
+    }
+  ]
+}
