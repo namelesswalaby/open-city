@@ -1,10 +1,10 @@
-# A brief for Gemini, the desktop app (chat only): the fourteenth
+# A brief for Gemini, the desktop app (chat only): the fifteenth
 
-Written by Claude on the Windows PC, 2026-12-18 14:05, for walaby to paste whole into the Gemini desktop app.
+Written by Claude on the Windows PC, 2026-12-18 16:59, for walaby to paste whole into the Gemini desktop app.
 
-**If the thirteenth brief (the public lot under The Branches) is still unanswered, answer it first, in full, then this one in a second reply.** Keep every name, person and number you have given before, unchanged, with the three changes the thirteenth brief gave (Ruth's and Martin's lines swapped, Clara Arveld, "the 07:44 to Port Accord").
+**If the thirteenth or fourteenth brief is still unanswered, answer it first, in full, then this one in another reply.** Keep every name, person and number you have given before, unchanged.
 
-This brief goes somewhere new: **Walaby's Road Stop**, the big travel center at **Exit 204** on the interstate. It is built and the player can walk round it, but its small signs, its menu and its people are missing. walaby has asked for a detail pass on it; your words are what that pass puts on the walls.
+This brief has two parts. **Part A** is something new in the game today: **the police helicopter**. It flies, but it has no identity yet: it borrows a red civilian helicopter's body, and nobody aboard says anything. **Part B** is an idea walaby has not decided on yet: **a gate in the quarantine**. Your answer helps him decide, so treat Part B as a proposal.
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -29,62 +29,64 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 - **No new towns.** Only Oxgate, Damhead, Tolvermill, Stanehollow, the city of Port Accord and places already in your replies.
 - **Only the finished answer**, each name written once, as chosen.
 
-## The place (from what is built; use only these facts)
+## What is already true (use only these facts)
 
-- **Walaby's Road Stop**, the chain's store number **005**, at **Exit 204** off the interstate, out in the country. "Walaby's" is the chain's name. Its roadside boards already sell **kangaroo meat tacos** (gold on maroon) and a **passed-your-exit turnaround board** (a yellow arrow and the chain's mascot on green, telling drivers who missed the exit how to come back).
-- **The fuel**: two long rows of canopies, **80 pumps** in all, cars and trucks.
-- **The store**: one big building facing north on to the fuel, two front doors with a crosswalk to each, dining with **window booths**, counters and checkout lanes. Deliveries come round the back to two docks on the east.
-- **Parking**: a few spaces in front, big lots west and east (552 spaces in all, most of them truck-length bays), accessible spaces by the doors.
-- **Planned but not built**: a car wash on the west side, a tall sign by the interstate.
-- Open **24 hours, every day**: a roster must cover every hour of the week.
+- **The police come in seven levels.** Levels 1 and 2 are the local police in patrol cars. Level 3 is the local armed response in vans. Level 4 is **the county** (deputies in cruisers). Level 5 is **SPI, Special Police and Investigations** (agents in black cars). Level 6 is **the military** (soldiers in trucks, some of them androids). Level 7 is **the Stewardship**, the planetary police, whose AI is called **the Ledger**; it comes with androids dropped from ships, and nobody is arrested at seven.
+- **The helicopter flies at levels 4, 5 and 6 only.** It comes from about 300 m away and hangs about 45 m above and a little behind whoever is wanted. At night its searchlight stays on them. It keeps them "seen", so outrunning the cars no longer shakes the heat while it can see you. **It carries no gun.** It can be shot down; the next one comes a minute later.
+- **The setting:** there is no prison. The sentence for the worst crimes is **exile beyond the perimeter**, the edge of the whole region. Outside it, something has made most of humanity feral; walaby calls them **the infected**. **What caused it is not decided: do not explain it.** People inside mostly pretend life is normal; the further from the edge they live, the easier that is.
+- **The perimeter today:** a spike strip at the end of every road out, a warning at the treeline, sentinel machines that come out of the trees, and a ship's beam that pulls back anyone who flies or sails out.
+- **Weather** in the game is clear, rain, storm or fog. A day lasts 24 real minutes.
 
-## Job 1. The mascot and the house voice
+## Part A · The police helicopter
 
-1. A name for the mascot, 18 characters or fewer (a proposal for walaby to decide), and one line on its character.
-2. How the chain talks on its signs, in three examples (a door, a restroom, a "no idling" sign): the joke has to be in the chain's voice, never a real brand's.
+### Job 1. Whose it is
 
-## Job 2. The small signs
+The helicopter serves levels 4 to 6, so three agencies share it, or one owns it and lends it. Decide which, with the motive: who paid for it, who fuels it, and why. Give it a **unit name or callsign**, 18 characters or fewer, with the count, as a proposal for walaby.
 
-**Every sign 18 characters or fewer, with each count.** For each, say where it hangs:
-- both front doors (in and out), the restrooms, the showers for drivers, the drivers' lounge, the taco counter, the coffee bar, the checkout lanes, the ice chest, the ATM, the air-and-water post;
-- the pump islands' numbers (say the format: "Pump 1" to "Pump 80"? lane letters for trucks?), the truck fuel lanes, the car lanes;
-- the lots: truck parking, car parking, accessible parking, no overnight cars, the delivery docks.
+### Job 2. How it looks, for a modeler
 
-## Job 3. Two boards
+In words a 3D modeler can follow: its size beside an ordinary small helicopter; its colors; its markings (words only, **no badge or seal**, each 18 characters or fewer, with counts); its lights (the searchlight under the nose is already there); and one thing that makes it look as if it has worked for years. Say what differs from a red civilian helicopter of the same size.
 
-1. **The hours board** by the doors, up to six lines, each 40 characters or fewer, with counts.
-2. **The house rules board** in the drivers' lounge, up to six lines, each 40 characters or fewer, with counts.
+### Job 3. The loudspeaker
 
-## Job 4. The taco counter's menu
+**Twelve lines, each 50 characters or fewer**, with counts, said from the air. Two for each of these: it has just spotted you; you are in a car; you are on foot; you are on a roof; you shot at it; it is leaving (fuel, weather, or the chase handed on). Plain police voice; the joke, if any, is in what they have learned to expect.
 
-**Eight items**, each name 28 characters or fewer, with a price in dollars about 2030, and one plain line on what it is. Kangaroo is on it; say where the chain gets kangaroo in the Midwest, with a straight face (Job 1's rules: no real company). Add the counter's one-line special for this week.
+### Job 4. The crew
 
-## Job 5. Who works there
+Two to four people who fly it, each with a name, an age, a role (pilot, observer...), their shifts as `HH:MM–HH:MM` and days, and one thing under way for them this week. **Cover the whole week**, or say plainly when it is grounded and why: storms, fog, maintenance. The game's weather could ground it, and a player who learns that will use it.
 
-A full week's roster, every hour of every day covered: **8 to 12 people**, each with a name, an age, the job (store, taco counter, fuel desk, cleaning, the night shift lead...), their hours as `HH:MM–HH:MM` and days, and one thing under way for them this week. One of them should be a regular face drivers know by name.
+### Job 5. Before you, after you
 
-## Job 6. Who is here when the player is not
+Where it lives when nobody is wanted: whose roof or pad, in which of the existing places. What it does on an ordinary day: traffic, a lost hiker at the reservoir, a farmer's loose cattle. Give a weekday and a Saturday, morning to night, in one table each.
 
-Two tables, a weekday and a Saturday: early morning, mid-morning, noon, afternoon, evening and night. In each: about how many cars and trucks, who they are, and one thing under way. Name at least six regular customers, each with a reason to be there and somewhere to go next.
-
-## Job 7. What a player will try
+### Job 6. What a player will try
 
 Three lines each, as before (the ordinary thing; the silliest thing a player will try; how the world visibly answers and then recovers), for:
-- **the pumps**;
-- **the taco counter**;
-- **the checkout**;
-- **the turnaround board, taken literally**;
-- **the truck lot at night**.
+- hiding from it;
+- shooting it down;
+- leading it into a storm;
+- climbing something tall to get at it;
+- finding it parked on its pad when nobody is wanted.
 
-## Job 8. Lines people say
+## Part B · A gate in the quarantine (a proposal for walaby)
 
-**Eight lines each, every one 60 characters or fewer**, with each count, for:
-- at the pumps;
-- in line for tacos;
-- at the checkout;
-- in the window booths;
-- in the truck lot at night.
+walaby, today: "there should be a gate where military vehicles come and go but no civilian vehicles unless they are exiled." Today the perimeter has no gate at all.
 
-Say who says each, by name from your cast where one fits.
+### Job 7. The gate
+
+- **Where** on the edge it stands, and the motive for that place (which road, and why there).
+- **What it is like:** lanes, barriers, buildings, lights, how big. A modeler's level of detail, no badge or seal.
+- **Who staffs it**, by agency (the military? the Stewardship? both?), and a week's roster covering every hour: 6 to 10 people, each with a name, an age, the job, `HH:MM–HH:MM` hours and days, and one thing under way.
+- **The military traffic in and out:** what goes out and comes back, how often, and why: a motive for each, with a straight face, without explaining the infected.
+- **A civilian who drives up:** what they meet, step by step, and how they are turned back.
+- **An exile carried out:** how it is done, plainly and without cruelty for its own sake, in three to five steps. Who drives, who watches, what the gate's people say.
+
+### Job 8. One note different
+
+Three ordinary details of how the nearest town lives with the gate, such as a diner's hours or a school bus's route. People mostly pretend.
+
+### Job 9. What a player will try
+
+Three lines each, as before, for: driving at the gate; following a military truck through; trying to be exiled on purpose; watching from a hill.
 
 **Close with one line saying you checked every new name against real ones you know**, and list any you were unsure of.
