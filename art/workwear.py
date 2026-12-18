@@ -809,6 +809,64 @@ def fleece_vest_scrubs(s, b, o, pat_c="dcd2e6", pat2_c="4c3658"):
         )
 
 
+def quilted_vest_tee(s, b, o):
+    """Puffy horizontally quilted work vest over a heather long-sleeved tee."""
+    _, vest_c, seam, tee_c, pants, _, metal = o
+    hip, span = b["hips"], b["span"]
+    # Jeans seat on hips.
+    s.part("hips").rings(
+        [(-.055, .162 * hip, .116, 0), (.040, .180 * hip, .127, -.004),
+         (.125, .170 * hip, .121, 0)],
+        pants, 12,
+    )
+    # Waist: puffy quilted vest baffles with pinched dark horizontal seam channels.
+    s.part("waist").rings(
+        [(-.072, .204 * hip, .148, -.004), (-.056, .208 * hip, .152, -.004),
+         (-.016, .212 * hip, .156, -.003), (-.004, .200 * hip, .146, -.002),
+         (.008, .209 * hip, .154, -.002), (.072, max(.188 * span, .200 * hip), .150, 0),
+         (.084, max(.178 * span, .190 * hip), .140, 0), (.096, max(.188 * span, .200 * hip), .149, 0),
+         (.164, .192 * span, .148, 0), (.176, .184 * span, .140, 0),
+         (.210, .192 * span, .146, 0)],
+        [seam, vest_c, vest_c, seam, vest_c, vest_c, seam, vest_c, vest_c, seam], 12,
+    )
+    # Chest: matching puffy quilted horizontal baffles up to the shoulders + stand-up collar.
+    s.part("chest").rings(
+        [(-.035, .190 * span, .145, .003), (.028, .204 * span, .155, .006),
+         (.042, .194 * span, .146, .005), (.056, .206 * span, .157, .007),
+         (.118, .212 * span, .162, .008), (.132, .202 * span, .153, .007),
+         (.146, .214 * span, .159, .006), (.205, .218 * span, .151, .002),
+         (.218, .210 * span, .142, 0), (.232, .218 * span, .144, 0),
+         (.276, .220 * span, .132, 0), (.296, .180 * span, .108, 0),
+         (.310, .082, .076, 0)],
+        [vest_c, seam, vest_c, vest_c, seam, vest_c, vest_c, seam, vest_c, vest_c, vest_c, tee_c], 14,
+    )
+    # Stand-up quilted collar (open slightly at front throat to show crew tee).
+    s.part("chest")
+    half_shell(s, [(.296, .100, .092, .002), (.342, .092, .084, .002)],
+               vest_c, n_arc=8, a0=0.22 * pi, a1=1.78 * pi)
+    half_shell(s, [(.336, .093, .085, .002), (.344, .090, .082, .002)],
+               seam, n_arc=8, a0=0.22 * pi, a1=1.78 * pi)
+    # Front storm placket with brass snaps + small crew-neck tee V at throat.
+    for k in (-1, 1):
+        panel(s, k, tee_c, (0, .240, front_z(.240, .014)), (0, .310, .090),
+              (.052, .308, .096), (.038, .276, front_z(.276, .013) - .004))
+    for (y0, y1) in ((-.035, .060), (.060, .130), (.130, .205), (.205, .250)):
+        s.cut(seam, (-.013, y0, front_z(y0, .015)), (.013, y0, front_z(y0, .015)),
+              (.013, y1, front_z(y1, .015)), (-.013, y1, front_z(y1, .015)))
+    if not s.far:
+        for y in (.00, .08, .16, .23):
+            s.disc(0, y, front_z(y, .017), .007, metal)
+        # Front storm flap continuing on waist + slanted handwarmer pocket welts.
+        s.part("waist")
+        s.cut(seam, (-.013, -.058, .158), (.013, -.058, .158),
+              (.013, .210, .151), (-.013, .210, .151))
+        for k in (-1, 1):
+            panel(s, k, seam, (.082, -.025, .154), (.118, .055, .138),
+                  (.132, .050, .132), (.096, -.030, .148))
+    # Long-sleeved heather tee arms emerging cleanly from the sleeveless vest shoulders.
+    sleeves(s, b, tee_c, tint(tee_c, 0.85), collar=tee_c)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -925,6 +983,15 @@ LOOKS = {
         trousers=dict(width=1.05, ankle=.085, shoe_style="sneaker", trim="eceae2"),
         pattern=dict(pat_c="dcd2e6", pat2_c="4c3658"),
     ),
+    # 43, man: truck driver: a long-sleeved tee, a quilted vest, jeans, a cap.
+    43: dict(
+        outfit=(2, "4e5a44", "343d2d", "969186", "3f5570", "3f2a1d", "c4a352"),
+        hair="523c2a",
+        body=dict(hips=1.06, span=1.08, leg=.98, lean=2, clearance=.04),
+        build=("quilted_vest_tee", "cap"),
+        trousers=dict(width=1.06, ankle=.086, shoe_style="boot", sole="1a1614"),
+        cap=dict(crown="283850", brim="1d2a3d", front="e5dfd0"),
+    ),
 }
 
 
@@ -955,6 +1022,8 @@ def make(number, look):
             office_cardigan(s, body, o)
         elif "fleece_vest_scrubs" in bld:
             fleece_vest_scrubs(s, body, o, **look.get("pattern", {}))
+        elif "quilted_vest_tee" in bld:
+            quilted_vest_tee(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
