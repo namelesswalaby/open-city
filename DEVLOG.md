@@ -72746,6 +72746,35 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** The older people go on with the next design.
 
+## Windows 467 (2026-12-18 10:26): The older people's closing checks
+*Written by Claude, on the PC.*
+
+**Changed.** This closes the first set of older people, Windows 459 to 466. There are six new street designs, 24 to 29, all built by `art/older_folk.py`:
+- three older women:
+  - 24: a cardigan and a handbag;
+  - 25: a fleece;
+  - 26: a windbreaker and a cane;
+- three older men:
+  - 27: a flat cap, a zip cardigan and a cane;
+  - 28: a work shirt, braces and a seed cap;
+  - 29: flannel and a vest.
+
+Four of the six wear glasses. The street now has 29 designs, of which 8 are older people, against about one in six in the towns Oxgate is modelled on (`docs/people_looks.md`, Part 3).
+- Picture: [all six, front and side](pictures/windows467/older_people.jpg).
+
+**Checked**, after design 29:
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- All six pictured together.
+
+**Not checked.**
+- walaby's verdict on any of them.
+- Their heavier builds.
+- Walking and sitting in play. The cane is held in the hand, so it swings with the stride rather than planting on the ground.
+- Older people are not yet more common in places where older people would be (the senior tower, the church, the diner at six).
+
+**Backlog.** From `docs/people_looks.md`, Part 4: coats next, then food service and retail uniforms, scrubs, factory and trades wear, office wear, and children (a smaller rig). The cane would want its own walk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
