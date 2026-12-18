@@ -1,0 +1,54 @@
+{
+  "model": "kit_soffit_light",
+  "file": "mods/base/models/kit_soffit_light.glb",
+  "bytes": 12564,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 180,
+  "size_m": [
+    0.531,
+    0.502,
+    0.34
+  ],
+  "roles": [
+    "conduit",
+    "guard",
+    "housing",
+    "lamp"
+  ],
+  "notes": "Trailhead Lot Kit (8/10): Vandal-proof ceiling soffit light (`kit_soffit_light`, 0.53 x 0.50 x 0.34 m, y = -0.34 .. 0.00 m with mounting plate at y = 0, two parts `kit_soffit_light` + `Lamp`, <= 200 tris). Low 0.50 m cylinder housing with galvanized conduit stub above, heavy crossed wire guard below, and separate `Lamp` diffuser face.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_soffit_light",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "conduit",
+        "housing",
+        "guard"
+      ]
+    },
+    {
+      "name": "Lamp",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "lamp"
+      ]
+    }
+  ]
+}
