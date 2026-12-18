@@ -1,8 +1,8 @@
-Written 2026-12-18 15:15 by `tools/manage.py` from `origin/main` (20fbad6), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 15:19 by `tools/manage.py` from `origin/main` (c54311a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 15:15
+ROUNDS: 2 at 2026-12-18 15:19
 - **31 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 458 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 458 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 15:15
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9264 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12769 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9268 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12773 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -97,7 +97,7 @@ ROUNDS: 2 at 2026-12-18 15:15
 
 **Next for the Mac:** [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st · [opus medium] (walaby, 2026-12-16, evening: "yes que it") Who people are follows · [sonnet medium] Police cars keep up, and walking doesn't beat an arrest — `mods/ · [sonnet low] (walaby, A: "yes") A killing nobody saw waits for the body to be fo
 
-**Next for the PC:** [opus medium] (walaby, 2026-12-18: "this should be parking under here for the pu · [sonnet medium] (walaby, 2026-12-18, the fun audit: "I love all of your recommen · [sonnet low] (the same) Five more places named on the big map — PC map: `map_vie · [opus medium] 0.716 multiplayer crash and upstream inlet — PC. Resume after 580.
+**Next for the PC:** [opus medium] (walaby, 2026-12-18: "I was hoping we would build public shop spac · [opus medium] (walaby, 2026-12-18: "this should be parking under here for the pu · [sonnet medium] (walaby, 2026-12-18, the fun audit: "I love all of your recommen · [sonnet low] (the same) Five more places named on the big map — PC map: `map_vie
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -113,7 +113,7 @@ ROUNDS: 2 at 2026-12-18 15:15
 
 ## Needs Claudia
 
-- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 602) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 626) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 2 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
 
@@ -128,13 +128,14 @@ ROUNDS: 2 at 2026-12-18 15:15
 
 ## In hand
 
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (22 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (23 h)
 - PC · items 603 to 625, the fun audit's changes, ready for walaby to test th · since 14:12 (1 h)
 - Mac · item 571: (walaby, 2026-12-16, evening: "yes que it") Who people are f · since 19:01 (44 h)
 - **FLAG** Mac's claim (item 571: (walaby, 2026-12-16, evening: ) has had no push touching its files for over 2 hours (since 11:04)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 15:18 · Windows 495 (2026-12-18 15:18): A car knocks the player down · the PC (builder)
 - 15:13 · Windows 494 (2026-12-18 15:13): Crashes jolt the camera, and a hard crash throws a rider o · the PC (builder)
 - 15:13 · Windows 493 (2026-12-18 15:08): The fire engine puts fires out · the PC (builder)
 - 15:00 · Windows 492 (2026-12-18 15:00): After an arrest you wake outside the police station; after · the PC (builder)
@@ -212,20 +213,20 @@ ROUNDS: 2 at 2026-12-18 15:15
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 16.9% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 81.1% of it gone; at this pace the week ends at 76%.
-- Pace, Fable: 0.0% of the week spent at 81.1% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 81.2% of it gone; at this pace the week ends at 76%.
+- Pace, Fable: 0.0% of the week spent at 81.2% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 15:13)
+## Process (today since 00:00, measured to the newest commit, 15:18)
 
-- **Mac**: 914 min idle with an item it may take in the queue, of 914 min watched (longest 914 min, from 00:00); 914 min idle in all
+- **Mac**: 919 min idle with an item it may take in the queue, of 919 min watched (longest 919 min, from 00:00); 919 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1032 min unclaimed, **914 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1032 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1036 min unclaimed, **919 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1036 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -234,7 +235,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 57 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 58 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
