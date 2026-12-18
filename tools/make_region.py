@@ -2945,7 +2945,20 @@ def map_places(pit, hole):
             {"name": "The old pit", "at": middle(pit), "kind": "pit"},
             {"name": "The Old Hole", "at": middle(hole), "kind": "pit"}] + ([{"name": "Wendwater works", "at": make_pharma_works.middle(), "kind": "works"}]
                                                                        if make_pharma_works.cells() else [])         + ([{"name": "Megacorp robot works (MRMC)", "at": make_mrmc.middle(), "kind": "works"}] if make_mrmc.cells() else []) \
-            + ([{"name": "Wyrlstone State Prison", "at": make_prison.middle(), "kind": "works"}] if make_prison.cells() else [])
+            + ([{"name": "Wyrlstone State Prison", "at": make_prison.middle(), "kind": "works"}] if make_prison.cells() else []) \
+            + PLAYER_PLACES
+
+
+# Places worth a trip that the big map did not name (item 625; walaby, 2026-12-18, the fun audit:
+# "I love all of your recommendations"): where to jump, eat, stop on the road, look round and race.
+# Each "at" is [x, z] in metres. A dot each (core/map_view.gd: any kind but "mill" and "pit").
+PLAYER_PLACES = [
+    {"name": "The Leap", "at": [7835.0, 5635.0], "kind": "leap"},            # the gap in the Old Hole's rim fence, 32 m down to the water
+    {"name": "Gully's", "at": [-6400.0, 7800.0], "kind": "food"},            # Elm Street Center, Oxgate's strip, square (-64, 78)
+    {"name": "Walaby's Road Stop", "at": [800.0, 5400.0], "kind": "stop"},   # the middle of its 25 squares, (6, 52) to (10, 56)
+    {"name": "The Branches", "at": [6500.0, -5050.0], "kind": "tower"},      # on the Damhead dam, squares (61, -53) to (69, -48)
+    {"name": "The Plat race", "at": [219.0, -850.0], "kind": "race"},       # the start flags (mods/base/scripts/races.gd)
+]
 
 
 def old_pit(land, out_ways):

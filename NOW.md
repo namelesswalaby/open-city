@@ -157,6 +157,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 614. [sonnet medium] (walaby, 2026-12-18, the fun audit: "I love all of your recommendations") **The cry and sulk poses** — PC look, for the Mac's 609: a bad day sets the pose to "cry" or "sulk" (`core/npc.gd:3505`) and neither is in `mods/base/people/poses.json`, so the person only stands. Check them at street distance in day and rain.
 625. [sonnet low] (the same) **Five more places named on the big map** — PC map: `map_view.places` in `region.json`, written by `tools/make_map.py`, names six; add the Leap, Gully's, Walaby's Road Stop, the Branches and the Plat's race flags.
+   - **Built, Windows 498:** press M: the five are named on the big map. Pin one and press N to drive there.
 
 574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated checks only. Guest fault log and paired replay required for crash closure. See verification below.
 

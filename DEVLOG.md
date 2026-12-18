@@ -73611,6 +73611,32 @@ Item 618, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 - Not tried in play, and not as a guest beyond `--modweapon`.
 
 **Try it.** Take the Flamethrower (4) and give someone on a sidewalk a short burst. They run, even the tough ones, and keep losing health for a few seconds after you stop.
+## Windows 498 (2026-12-18 15:26): Five more places named on the big map
+
+*Written by Claude, on the PC.*
+
+Item 625, from the fun audit ("I love all of your recommendations"). The big map (M) named six places: the mill, the old pit, the Old Hole, the Wendwater works, the robot works and North Arrivals. It left out the places most worth a trip.
+
+**Changed.**
+- `tools/make_region.py`: `PLAYER_PLACES`, five more, each a dot on the big map with its name:
+  - the Leap (7835, 5635), the gap in the Old Hole's rim fence;
+  - Gully's (−6400, 7800), Elm Street Center on Oxgate's strip;
+  - Walaby's Road Stop (800, 5400), the middle of its 25 squares;
+  - the Branches (6500, −5050), on the Damhead dam;
+  - the Plat race (219, −850), its start flags.
+- `mods/base/maps/region.json`, written by it. The only change in the file is those five entries in `map_view.places`, now eleven.
+
+**Checked.**
+- `python tools/make_region.py` ran to the end. The diff of `region.json` is the five places and nothing else.
+- All eleven places lie inside the map's extent.
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `python tools/check_places.py` FAIL (1), and not from this: "'Main Street' is named at mods/base/lore/city.json and the map has no such place", a line in the lore that this change does not touch. The new names only add to what it knows.
+
+**Not checked.**
+- The labels on screen: whether the Leap's sits on the Old Hole's, 190 m away, at the big map's widest zoom. No new check: the places are data, and the check above reads them.
+- The map's own sections' checks (nothing in a section changed).
+
+**Try it.** Press M: the five new names should be on the map. Put a pin on one and drive there with N.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
