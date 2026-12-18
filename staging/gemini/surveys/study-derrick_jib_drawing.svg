@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #117: derrick_jib — 22 m Profile & Slew Working Envelope</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 77,53 (quarry_crane · quarry_jib) · 1.0 x 19.4 x 16.7 m · keep (rigging matches mast & hook)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: SIDE ELEVATION (1m=18px, pin at x=80, ground y=430, pin y=430-27=403) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Side Elevation (22.0 m Jib at 30 deg, 1:180)</text>
+  <line x1="45" y1="430" x2="470" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Dashed reference mast x=80, y=430..106 (18m) -->
+  <line x1="80" y1="106" x2="80" y2="430" stroke="#999" stroke-width="2" stroke-dasharray="4,3"/>
+  <!-- Jib from (80,403) to TIP (80+343=423, 403-198=205) -->
+  <line x1="80" y1="403" x2="423" y2="205" stroke="#c98f26" stroke-width="5"/>
+  <rect x="75" y="399" width="12" height="8" fill="#2f3133"/>
+  <rect x="418" y="200" width="10" height="10" fill="#2f3133"/>
+  <!-- Luffing ropes from mast top (80,106) and (80,117) to TIP (423,205) -->
+  <line x1="80" y1="106" x2="423" y2="205" stroke="#5b5246" stroke-width="1.5"/>
+  <line x1="80" y1="117" x2="423" y2="205" stroke="#5b5246" stroke-width="1.5"/>
+  <!-- Hoist rope from TIP (423,205) down 6.7m (121px) to (423,326) -->
+  <line x1="423" y1="205" x2="423" y2="326" stroke="#5b5246" stroke-width="2"/>
+  <text x="195" y="140" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Twin luffing ropes to mast top (18.0 m)</text>
+  <text x="235" y="320" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Reach: 19.05 m horizontal · Tip: y = 12.50 m</text>
+  <circle cx="125.0" cy="400.7" r="2.2" fill="#2b5d73"/>
+  <line x1="125.0" y1="403.4" x2="125.0" y2="414.7" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="125.0" y1="414.7" x2="121.8" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="125.0" y1="414.7" x2="128.2" y2="430.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="119.0" y1="400.3" x2="135.0" y2="400.3" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="137.0" y="403.3" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <!-- RIGHT: SLEW PLAN (1m=8px, mast at 710, 210) -->
+  <text x="515" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Plan Slew Envelope (R = 19.05 m)</text>
+  <circle cx="710" cy="210" r="152" fill="none" stroke="#c8c2b4" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <!-- Active pit sector south (+Z = down) -->
+  <path d="M 710 210 L 603 317 A 152 152 0 0 0 817 317 Z" fill="#2b5d73" fill-opacity="0.14" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="710" y1="210" x2="710" y2="362" stroke="#c98f26" stroke-width="4"/>
+  <circle cx="710" cy="210" r="5" fill="#2f3133"/>
+  <circle cx="710" cy="362" r="5" fill="#2b5d73"/>
+  <text x="642" y="195" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">Mast pivot (0, -37)</text>
+  <text x="646" y="382" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Hook hangs over pit (19.05 m)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
