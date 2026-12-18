@@ -1,6 +1,6 @@
 # A brief for Gemini, the desktop app (chat only): a plan for money, a fourth window
 
-Written by Claude on the Windows PC, 2026-12-18 17:06, for walaby to paste whole into a **new** Gemini desktop chat.
+Written by Claude on the Windows PC, 2026-12-18 17:04, for walaby to paste whole into a **new** Gemini desktop chat.
 
 walaby, today, on whether the game's money should be switched on: "we dont have like a lot of products or things that money requires yet, so this system needs more design first". Then: "maybe we can have gemini also draft a plan to make the economic systems?" So this is that plan: **what money is for in this game**, where it comes from, where it goes, and the order to build it in. It is a **proposal for walaby to judge**, and nothing in it is built until he says.
 
