@@ -40,6 +40,7 @@ const Clothes := preload("res://core/clothes.gd")
 const Weather := preload("res://core/weather.gd")
 const BodyHealth := preload("res://core/body_health.gd")
 const Mood := preload("res://core/mood.gd")
+const StreetErrand := preload("res://core/street_errand.gd")
 
 const SEEN_WITHIN := 45.0        # a player this near, with nothing in between, saw what happened
 const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sight of who did it, saw it
@@ -49,6 +50,7 @@ const KNOWS_AGAIN_AFTER := 30.0  # seconds before the same person reacts to the 
 var knew_trim_over := 64         # _knew is looked through for old reactions once it holds more than this (tools/soak.gd's --soak-break=knew: never)
 const SAME_DEED_AFTER := 10.0   # the same deed by the same player within this long is one deed
 const AWAY := 160.0              # no player this near a block: nobody is watching it
+var break_card := OS.get_cmdline_user_args().has("--card-break=doing")      # made fault (item 608): the card says only Walking or Standing, as before
 const DEFAULT_WORDS := {
 	"deeds": {}, "parts": {}, "grudge": {"hurt": 1.0, "run_down": 1.0, "lost": 3.0, "put_out": 1.0},
 	"you": "you", "other": "another player", "something": "something", "dead": "Dead.",
@@ -602,14 +604,39 @@ func _activity(body: Node, pace: float) -> String:
 		return "Talking"
 	if body.get("pose") == "phone":
 		return "On a call"
+	var errand: Variant = body.get("errand")
+	if errand is Dictionary and not errand.is_empty() and not break_card:      # a street errand in hand: its label (item 608)
+		var label := str(StreetErrand.row(str(errand.get("name", ""))).get("label", ""))
+		if label != "":
+			return label
 	if body.get("pose") == "lean":
 		return "Leaning"
 	if body.get("sheltered") and float(body.get("sheltered")) > 0.0 and pace < 0.25:
 		return "Sheltering"
+	if pace >= 0.25 and body.has_meta("heading") and not body.get("arrived") and float(body.get("scared")) <= 0.0 and float(body.get("angry")) <= 0.0 and not break_card:
+		var way := _on_the_way(body, str(body.get_meta("heading")))      # on their way to a place of their own (item 608)
+		if way != "":
+			return way
 	var doing := "Standing" if pace < 0.25 else ("Running" if pace >= 2.5 else "Walking")
 	if body.get("party") and body.has_method("_party_near") and body._party_near() != null:
 		doing += " together"
 	return doing
+
+
+## "On the way home", "On the way to work", or to their evening's place by its "going" in
+## mods/base/people/evenings.json ("On the way to the pub"); "" when it cannot be said.
+func _on_the_way(body: Node, heading: String) -> String:
+	match heading:
+		"home":
+			return "On the way home"
+		"work":
+			return "On the way to work"
+		"evening_at":
+			var evening := str(People.describe(_who_is(body)).get("evening", ""))
+			for e in People.evenings:
+				if str(e.get("name", "")) == evening and str(e.get("going", "")) != "":
+					return "On the way to %s" % e["going"]
+	return ""
 
 
 ## What `peer` is told about somebody: their name, what they do, and what that player was

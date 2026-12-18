@@ -73185,6 +73185,33 @@ Item 610, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Downtown around 5 p.m., pick someone walking alone and follow them on foot. When they reach their own block they stop for a second or two and go in, even with you right behind them.
 
+## Windows 483 (2026-12-18 14:33): The person card says what they have decided
+
+*Written by Claude, on the PC.*
+
+Item 608, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** The person card (key I) said only "Walking" or "Standing". People already choose where to go and what to do: the errands have labels in `street_errands.json` ("Looks in a shop"), and nothing read them.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/scripts/people.gd` `_activity`: someone on a street errand shows its label: "Stands outside the pub", "Carries shopping home", "Looks in a shop", "Stands about". Someone walking to a place of their own (the meta `heading`, from Windows 482) shows "On the way home", "On the way to work", or "On the way to" their evening's place.
+- `mods/base/people/evenings.json`: each evening spent out has a `going` for the card: "the pub", "the park", "the shops", "chapel".
+- Made fault `--card-break=doing`: the card says only Walking or Standing, as before.
+- `tools/goes_home.gd` checks the card too, and the sweep's `goes_home` breaks it with both faults.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--goeshome`: PASS, 8 lines. The card of the walker going home said "On the way home"; the other walker's said "Walking" and "Sitting". A person given the errand `looks_in_shop` read "Looks in a shop". Every evening spent out has a `going`, 4 of 4.
+- With `--card-break=doing`: FAIL (2). The card said "Walking", and "Standing" for the errand.
+- A first run said "Running" for the walker going home: they went over 2.5 m/s. The card now says where they are going at any pace, unless they are scared or angry.
+
+**Not checked.**
+- "On the way to work" and "On the way to the pub" were not seen on a real walker. They take the same path as "home"; only the words differ.
+- The card's own check, `--card`, was not run. It does not read this line.
+- Not seen on screen, not tried as a guest. The card is the host's answer, so a guest sees the same words.
+
+**Try it.** Downtown in the afternoon, look at someone walking and press I. Some say where they are going ("On the way home"). Someone standing by a shop or a pub says what they are doing there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

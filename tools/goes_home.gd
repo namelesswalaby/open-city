@@ -3,7 +3,10 @@ extends Node
 ## _errands, _send_on) ends at one of their own places (home, work, their evening's: core/people.gd
 ## place, place_kind) stays errands.json's "own_stay" seconds and goes in, though a player is watching;
 ## somebody who arrives anywhere else, watched, does not go in (as before). Also: place_kind gives the
-## same block as place for a hundred residents, and the person carries the meta "heading" (item 608's card).
+## same block as place for a hundred residents, and the person carries the meta "heading". Item 608: the person
+## card says "On the way home" for the one going home, a street errand's label for one on an errand, and every
+## evening spent out has its "going" (evenings.json). Made fault --card-break=doing (the card says only
+## Walking or Standing, as before): FAIL.
 ##     -- --host --goeshome [--port=N]
 ## Made fault --home-break=view (nobody goes in at their own place while seen, as before): GOESHOME: FAIL.
 ## Ends with GOESHOME: PASS or FAIL.
@@ -54,7 +57,14 @@ func run(m: Node, _mode: String = "") -> void:
 	var a_gone := -1.0
 	var t := 0.0
 	var b_seen := true
+	var people: Node = Hooks.get_node_or_null("base_people")
+	var a_said := {}
+	var b_said := {}
 	while t < 14.0:
+		if people != null and a_gone < 0.0 and is_instance_valid(a) and not a.arrived:
+			a_said[str(people.card_for(a, 1).get("activity", ""))] = true
+		if people != null and is_instance_valid(b) and t < 3.0:
+			b_said[str(people.card_for(b, 1).get("activity", ""))] = true
 		var gone := a_gone >= 0.0 or not is_instance_valid(a)
 		if not gone:
 			_face(a.global_position)
@@ -69,6 +79,21 @@ func run(m: Node, _mode: String = "") -> void:
 			seen_all = false
 	_say(a_gone > 0.0 and seen_all, "arrived home, watched from 8 m, they went in (%.1f s after setting off; seen all the while %s)" % [a_gone, seen_all])
 	_say(is_instance_valid(b) and not b.is_queued_for_deletion() and ambient.walkers.any(func(w): return w["node"] == b), "the one who arrived somewhere else, watched (seen all the while %s), is still out (as before)" % b_seen)
+	# 2. (item 608) the person card says what they have decided
+	_say(a_said.has("On the way home") and not b_said.has("On the way home"), "the card of the one going home said \"On the way home\" (%s); the other's did not (%s)" % [", ".join(a_said.keys()), ", ".join(b_said.keys())])
+	if people != null and is_instance_valid(b):
+		var kept: Dictionary = b.errand
+		b.errand = {"name": "looks_in_shop", "steps": [], "i": 0, "since": 0.0}       # (read at once and put back: no frame passes)
+		var label := str(people.card_for(b, 1).get("activity", ""))
+		b.errand = kept
+		_say(label == "Looks in a shop", "somebody on a street errand: the card gives its label from street_errands.json (\"%s\")" % label)
+	var goings := 0
+	var places := 0
+	for e in People.evenings:
+		if e.get("at") is Array and not (e["at"] as Array).is_empty():
+			places += 1
+			goings += 1 if str(e.get("going", "")) != "" else 0
+	_say(places > 0 and goings == places, "every evening spent out has a \"going\" for the card (%d of %d)" % [goings, places])
 	print("GOESHOME went in at their own place: %d (errands went in %d all told)" % [int(ambient.stats.get("went_in_own", 0)), int(ambient.stats.get("errands_went_in", 0))])
 	_end()
 
