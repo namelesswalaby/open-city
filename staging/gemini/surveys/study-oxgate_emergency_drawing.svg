@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #133: oxgate_emergency — Ground ER Plan & Ambulance Canopy Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell -61,77 (oxgate_hospital_c1 · Emergency) · 50.0 x 62.0 x 10.05 m · keep (7.26 x 4.40 m drive-through)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: PLAN (1m=5.0px, origin 245, 290; 50x62m -> 250x310, x:120..370, z:-31..+31 -> y:135..445) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. Ground Floor &amp; Ambulance Bay Plan (50 x 62 m, 1:620)</text>
+  <!-- Canopy zone z:-31..-23 -> y:135..175 -->
+  <rect x="120" y="135" width="250" height="40" fill="#b02a2a" fill-opacity="0.14" stroke="#b02a2a" stroke-width="2" stroke-dasharray="5,3"/>
+  <!-- Main block z:-23..+31 -> y:175..445 -->
+  <rect x="120" y="175" width="250" height="270" fill="#efeae0" stroke="#3c4043" stroke-width="2"/>
+  <!-- Central dividing wall x=0 (245), z:-23..+14 -> 175..360 -->
+  <line x1="245" y1="175" x2="245" y2="360" stroke="#3c4043" stroke-width="2"/>
+  <!-- Trauma bays west & triage desk east -->
+  <rect x="124" y="215" width="44" height="80" fill="#9bb3b8" fill-opacity="0.4"/>
+  <rect x="258" y="262" width="7" height="37" fill="#365773"/>
+  <rect x="310" y="215" width="38" height="105" fill="#365773" fill-opacity="0.3"/>
+  <!-- Rear imaging closed wings z:+14..+31 -> 360..445 -->
+  <rect x="120" y="360" width="104" height="85" fill="#dcd9d0" stroke="#3c4043"/>
+  <rect x="266" y="360" width="104" height="85" fill="#dcd9d0" stroke="#3c4043"/>
+  <!-- Ambulance sweep & walk paths -->
+  <path d="M 95 155 L 395 155" fill="none" stroke="#b02a2a" stroke-width="2.2" stroke-dasharray="7,4"/>
+  <path d="M 205 155 L 205 325 L 245 325 L 245 462" fill="none" stroke="#2b5d73" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="150" y="128" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#b02a2a">Station St (-Z) · 7.26 m clear drive-through</text>
+  <text x="172" y="468" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">South campus transfer (2.60 x 2.55 m)</text>
+
+  <!-- RIGHT: CANOPY SECTION (1m=24px, N=-31 at 560, ER_WALL_N=-23 at 752, ground y=430) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Section Through North Ambulance Canopy (1:130)</text>
+  <line x1="495" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Main 2-storey block z=-23.. -> x=752..915, h=9.4 -> 226px -> y=204..430 -->
+  <rect x="752" y="322" width="163" height="108" fill="#efeae0" stroke="#3c4043" stroke-width="1.5"/>
+  <rect x="752" y="204" width="163" height="118" fill="#e5e3dc" stroke="#3c4043" stroke-width="1.5"/>
+  <!-- Canopy deck z=-31..-23 -> 560..752, y=4.40..5.84 -> 290..324 -->
+  <rect x="560" y="290" width="192" height="34" fill="#e5e3dc" stroke="#3c4043" stroke-width="1.5"/>
+  <rect x="558" y="306" width="6" height="12" fill="#b02a2a"/>
+  <!-- Outer pier z=-30.62 -> 569 -->
+  <rect x="561" y="324" width="18" height="106" fill="#e5e3dc" stroke="#3c4043"/>
+  <rect x="560" y="403" width="20" height="27" fill="#b02a2a"/>
+  <!-- Ambulance / Borg 220 clearance box (1.98 x 1.90m) -->
+  <rect x="635" y="384" width="52" height="46" fill="#2b5d73" fill-opacity="0.18" stroke="#2b5d73" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="615" y="346" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">4.40 m clear headroom</text>
+  <text x="615" y="360" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#525a62">(7.26 m clear lane width)</text>
+  <circle cx="715.0" cy="389.6" r="2.6" fill="#2b5d73"/>
+  <line x1="715.0" y1="393.5" x2="715.0" y2="408.6" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="715.0" y1="408.6" x2="710.7" y2="429.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="715.0" y1="408.6" x2="719.3" y2="429.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="709.0" y1="389.4" x2="725.0" y2="389.4" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="727.0" y="392.4" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
