@@ -1,8 +1,8 @@
-Written 2026-12-18 06:15 by `tools/manage.py` from `origin/main` (c54485f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 06:26 by `tools/manage.py` from `origin/main` (1e69a9d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 06:15
+ROUNDS: 2 at 2026-12-18 06:26
 - **29 reds in the Mac's lane** (more than 5: ahead, arrive, carfire, cartable ...) · since Windows 438 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 438 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 06:15
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-16, evening: "yes que it") Who people are follows the place: the city most mixed, ... · since 19:01
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8724 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12229 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 8735 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12240 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -101,7 +101,7 @@ ROUNDS: 2 at 2026-12-18 06:15
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
-**NOW.md's size:** 49 KB at the last look (2026-12-18 00:22); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
+**NOW.md's size:** 49 KB at the last look (2026-12-18 06:26); over 250 KB the inbox lines older than 8 hours go to `docs/archive/` (`tools/trim_inbox.py`), looked at every 6 hours.
 
 **The sweep:** at Windows 438 (046830b), 433 of 468 passing, 194 min; **went red: `carfire`, `runabout_frames`, `train_apart`**; also red: `ahead`, `arrive`, `cartable`, `check_earth`, `crowd_cap`, `debughelp`, `files`, `flybys`, `helland`, `homes_py`, `homes_selftest`, `homes_walk`, `junctionsolid`, `landsolid`, `lanes`, `lines`, `model_holes`, `places`, `playinfo_guest`, `quarry_crusher`, `quarry_station`, `remap`, `shootout`, `shove`, `sound_files`, `sound_rates`, `sounds`, `squarejoins`, `streets`, `tighten`, `twocopy`, `walknet_region`; flaky (failed once, passed again): `crowd_fight`, `cutlip`, `helikeys`, `hours_drunk`, `lagrec`, `looklessons`, `meets`, `metropeople`, `perimeter`, `portlessons_sound`, `quarrydrive`, `scenery_shots`, `weathers_people`.
 
@@ -122,7 +122,7 @@ ROUNDS: 2 at 2026-12-18 06:15
 - The sweep: `carfire` went red at Windows 438 (046830b), failing twice; it last passed at 5cc72e9, so the cause is in 5cc72e9..046830b. 0 lines match ^CARFIRE: PASS, 1 wanted; CARFIRE: FAIL (1)
 - The sweep: `runabout_frames` went red at Windows 438 (046830b), failing twice; it last passed at 5cc72e9, so the cause is in 5cc72e9..046830b. exit code 1
 - The sweep: `train_apart` went red at Windows 438 (046830b), failing twice; it last passed at 5cc72e9, so the cause is in 5cc72e9..046830b. 0 lines match ^TRAIN_APART: PASS, 1 wanted; TRAIN_APART: FAIL (apart)
-- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 3 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 41 h, `model_holes` 33 h, `remap` 33 h, `sound_rates` 33 h, `squarejoins` 33 h, `places` 30 h, `quarry_station` 30 h, `streets` 30 h, `check_earth` 27 h, `shootout` 27 h, `sounds` 17 h, `cartable` 13 h, `debughelp` 13 h, `playinfo_guest` 10 h, `shove` 10 h, `carfire` 7 h, `runabout_frames` 7 h, `train_apart` 7 h
+- Reds and their age (35; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 6 days, `sound_files` 6 days, `tighten` 6 days, `homes_py` 3 days, `homes_selftest` 3 days, `homes_walk` 3 days, `walknet_region` 3 days, `flybys` 3 days, `quarry_crusher` 2 days, `twocopy` 2 days, `files` 41 h, `model_holes` 33 h, `remap` 33 h, `sound_rates` 33 h, `squarejoins` 33 h, `places` 30 h, `quarry_station` 30 h, `streets` 30 h, `check_earth` 27 h, `shootout` 27 h, `sounds` 17 h, `cartable` 14 h, `debughelp` 14 h, `playinfo_guest` 10 h, `shove` 10 h, `carfire` 7 h, `runabout_frames` 7 h, `train_apart` 7 h
 
 ## In hand
 
@@ -195,20 +195,20 @@ ROUNDS: 2 at 2026-12-18 06:15
 
 - Weekly, all models: about 67.0% used (last reading 2026-12-16 19:40); today's share 16.9% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 2.539% a dollar, measured from 35 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 67.0% of the week spent at 75.8% of it gone; at this pace the week ends at 79%.
-- Pace, Fable: 0.0% of the week spent at 75.8% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 67.0% of the week spent at 75.9% of it gone; at this pace the week ends at 79%.
+- Pace, Fable: 0.0% of the week spent at 75.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-16 19:40", "rate": 2.5386, "share": 16.86, "source": "measured from 35 readings", "spent": 0.0, "start_week": 29.06, "usd_today": 0, "week": 67.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 06:02)
+## Process (today since 00:00, measured to the newest commit, 06:15)
 
-- **Mac**: 363 min idle with an item it may take in the queue, of 363 min watched (longest 363 min, from 00:00); 363 min idle in all
+- **Mac**: 376 min idle with an item it may take in the queue, of 376 min watched (longest 376 min, from 00:00); 376 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 17 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 481 min unclaimed, **363 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 481 min unclaimed, **363 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 493 min unclaimed, **376 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 493 min unclaimed, **376 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
