@@ -20,6 +20,8 @@ stands at the west end (a shell: its doors are drawn; going up inside it is not 
 
 Run with:  python art/build.py branches_parking
 """
+import json
+import math
 import os
 import sys
 
@@ -38,6 +40,7 @@ COLOURS = {
     "rail": "#5c6066",
     "core": "#b3a388",       # the Branches' own warm stone, as East 1's base
     "door": "#3b4148",
+    "path": "#c7bfae",       # the trail's paving, a pale concrete
 }
 
 U0, U1 = 2.0, 92.0       # (u 96 put P2's corner over the ramp's last 15 m: 4 m back, the ramp runs clear past it)
@@ -80,6 +83,75 @@ def stalls(b, m, top, accessible_from_west):
         b.box((u, y, (v0 + v1) / 2), (0.1, 0.012, v1 - v0), m["paint"])
 
 
+# The public trail to the riverwalk (item 602; walaby, 2026-12-18: "the riverwalk should be a public part of the
+# branches"): a stair down from P1's west edge to the hollow's floor, and a path over the floor, through the passage
+# in the bridge's east abutment (art/branches_span.py), to the east riverwalk. The floor's heights were measured in
+# the game along the path's line (art/data/branches_trail_heights.json: world x, z, height, at its middle and 1 m
+# either side).
+STAIR_V = (89.0, 91.0)
+O = (6679.303, -5310.527)
+EX = (0.985528, -0.169511)
+EZ = (0.169511, 0.985528)
+
+
+def local(x, z):
+    """World metres to East 1's frame (u, v)."""
+    dx, dz = x - O[0], z - O[1]
+    return (dx * EX[0] + dz * EX[1], dx * EZ[0] + dz * EZ[1])
+
+
+def trail(b, m):
+    data = json.load(open(os.path.join(HERE, "data", "branches_trail_heights.json"), encoding="utf-8"))
+    line = data["line"]
+    foot = line[0][1][2]                          # the floor where the stair comes down
+    rise = P1 - foot
+    risers = math.ceil(rise / 0.178)             # 7 in at most (IBC 1011.5.2)
+    r = rise / risers
+    TREAD, LAND = 0.28, 1.5                      # 11 in at least; a landing as long as the stair is wide, and more
+    flights = math.ceil(rise / 3.66)             # 12 ft of rise at most between landings (IBC 1011.8)
+    per = math.ceil(risers / flights)
+    v0, v1 = STAIR_V
+    u, y, n = U0, P1, 0
+    for f in range(flights):
+        for k in range(per):
+            if n >= risers:
+                break
+            y -= r
+            b.box((u - TREAD / 2, y - 0.1, (v0 + v1) / 2), (TREAD, 0.2 + r, v1 - v0), m["deck"], solid=True)
+            u -= TREAD
+            n += 1
+        if n < risers:
+            b.box((u - LAND / 2, y - 0.15, (v0 + v1) / 2), (LAND, 0.3, v1 - v0), m["deck"], solid=True)
+            b.box((u - LAND / 2, (foot + y - 0.3) / 2, v0 + 0.15), (0.3, y - 0.3 - foot + 0.5, 0.3), m["column"], solid=True)
+            b.box((u - LAND / 2, (foot + y - 0.3) / 2, v1 - 0.15), (0.3, y - 0.3 - foot + 0.5, 0.3), m["column"], solid=True)
+            u -= LAND
+    stair_foot = u
+    # Its sides: a stringer under the steps and a rail at 0.9 m over the nosings (36 in), each side.
+    for vv in (v0 - 0.06, v1 + 0.06):
+        b.beam((U0, P1 - 0.3, vv), (stair_foot, foot - 0.3, vv), 0.12, 0.5, m["column"])
+        b.beam((U0, P1 + 0.95, vv), (stair_foot, foot + 0.95, vv), 0.06, 0.06, m["guard"], solid=True)
+        b.beam((U0, P1 + 0.5, vv), (stair_foot, foot + 0.5, vv), 0.05, 0.05, m["rail"])
+    print("OC_NOTE stair: %d risers of %.3f m, %d flights, from u %.1f to u %.2f, foot at %.2f m" % (risers, r, flights, U0, stair_foot, foot))
+    # The path: 2 m wide, its two halves each on their two measured heights, 6 cm over the floor, from the stair's foot.
+    start = local(line[0][1][0], line[0][1][1])
+    pts = []
+    for row in line:
+        if None in [c[2] for c in row]:
+            continue
+        pts.append([(local(c[0], c[1]), c[2]) for c in row])
+    # A short join from the stair's foot to the first measured place.
+    first = pts[0]
+    b.slab([(stair_foot, v0), (stair_foot, v1), (first[2][0][0], first[2][0][1]), (first[0][0][0], first[0][0][1])], 0, 0, m["path"], solid=True,
+           top_y=[foot + 0.06, foot + 0.06, first[2][1] + 0.06, first[0][1] + 0.06],
+           bottom_y=[foot - 0.3, foot - 0.3, first[2][1] - 0.3, first[0][1] - 0.3])
+    for a, c in zip(pts, pts[1:]):
+        for side in (0, 1):
+            (pa0, ha0), (pa1, ha1) = a[side], a[side + 1]
+            (pc0, hc0), (pc1, hc1) = c[side], c[side + 1]
+            b.slab([pa0, pa1, pc1, pc0], 0, 0, m["path"], solid=True, top_y=[ha0 + 0.06, ha1 + 0.06, hc1 + 0.06, hc0 + 0.06],
+                   bottom_y=[ha0 - 0.3, ha1 - 0.3, hc1 - 0.3, hc0 - 0.3])
+
+
 def build():
     oc.reset()
     m = {role: oc.mat(role, c, rough=0.9) for role, c in COLOURS.items()}
@@ -118,7 +190,9 @@ def build():
     parapet((U0, V1), (U1, V1), P2)
     parapet((U0, V0), (U0, V1), P2)
     parapet((U1, V0 + 0.2), (U1, V1), P2)
-    parapet((U0, V0), (U0, V1), P1)            # P1's west edge stands 8 m over the hollow's floor
+    parapet((U0, V0), (U0, STAIR_V[0]), P1)    # P1's west edge stands 8 m over the hollow's floor; open where the stair goes down
+    parapet((U0, STAIR_V[1]), (U0, V1), P1)
+    trail(b, m)
 
     # Paint: the stalls on both decks, about 160 a deck, six of them accessible on each, nearest the stair and lift
     # (the ADA's table asks 6 for 151 to 200 spaces, one of them van-accessible: the van's wider aisle is not drawn yet).
@@ -126,8 +200,8 @@ def build():
     stalls(b, m, P2, True)
 
     # The stair and lift core at the west end, from the hollow's floor to the deck above (a shell for now),
-    # with a door on each level facing east, along the middle aisle.
-    cu, cv = U0 + 4.0, (ROWS[2][0] + ROWS[3][1]) / 2
+    # with a door on each level facing east, along the third aisle.
+    cu, cv = U0 + 4.0, (ROWS[4][1] + ROWS[5][0]) / 2      # along the third aisle: the trail's stair takes the middle one's west end
     b.box((cu - 4.0, (GROUND + 33.9) / 2, cv), (8.0, 33.9 - GROUND, 9.0), m["core"], solid=True)
     for top in (P1, P2):
         b.box((cu + 0.03, top + 1.05, cv), (0.06, 2.1, 1.0), m["door"])

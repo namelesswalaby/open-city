@@ -73859,6 +73859,35 @@ Item 602, piece three. walaby: "the reservoir needs to be accessible to the publ
 - **Water's edge:** nothing stops a walker going on into the water.
 - Not seen in rain or at night, not walked by a guest.
 
+## Windows 507 (2026-12-18 16:37): The Branches' public trail, from the parking down to the east riverwalk
+
+*Written by Claude, on the PC.*
+
+Item 602, piece four. walaby: "I think the riverwalk should be a public part of the branches in order to draw in residents and to host events", and "Build the trail".
+
+**What closes the hollow (surveyed in the game).** The hollow under East 1's deck ends at the river bridge's east abutment (`art/branches_span.py`, `arch()`: a solid block 12 m thick and 60 m deep, the arch's foot on the east bank). Beside it, from z −5242 north, East 1's own deck comes down to the ground. There was no way through at walking height. The east riverwalk (`EastRiverWalk`) runs just beyond, at x 6584 to 6586 on the trail's line, about 4 m above the sea.
+
+**Changed.**
+- `art/branches_span.py` (Codex's Branches bridge), `arch()` only: the east abutment is split round a passage at world z −5229 (local −21 to −17), 4 m wide. Its floor is the land (about 3.8 to 4.8 m) and its head 7.0 m above the sea. `branches_arch.glb` was rebuilt from `arch()` alone (5,856 triangles, was 5,808; its size unchanged) with the same Blender (5.3.1). The script's other nine models are untouched.
+- `art/branches_parking.py`:
+  - **The stair** goes down from P1's west edge (17.5 m) to the hollow's floor (8.84 m): 49 risers of 0.177 m (7 in at most) on 0.28 m treads (11 in at least), in three flights with two landings, no flight rising more than 3.66 m (12 ft; the IBC's 1011.5 and 1011.8). It is 2 m wide, with a rail at 0.95 m and a mid-rail on both sides; P1's west railing is open over it.
+  - **The path,** pale concrete, 2 m wide and 6 cm over the floor, runs from the stair's foot across the hollow, through the passage, to the riverwalk at x 6588. It is laid on heights measured in the game every metre at its middle and 1 m either side (`art/data/branches_trail_heights.json`).
+  - **The stair and lift core** moved from the middle aisle's west end, where the stair now starts, to the third aisle's. It is still a shell.
+- The model is 12,672 triangles (was 6,852; the path is most of it).
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors.
+- Rays find the floor through the passage (3.75 to 4.82 m) and its head at 7.00 m at three places along it.
+- **Walked on foot:** the player, steered by the stair's and path's own line, went from the middle of P1, down the stair, over the floor, through the passage, onto the riverwalk at (6590.5, 4.03, −5229.8), alive. The first walk stopped at the stair's top, against the core, which is why it moved.
+- Pictures: [down the stair](pictures/item602/602_trail_stair.png), [the path over the floor](pictures/item602/602_trail_floor.png), [the passage from the hollow](pictures/item602/602_trail_passage.png), [the passage from the riverwalk](pictures/item602/602_trail_riverwalk.png).
+
+**Not verified, and not done.**
+- **The passage is a plain cut.** It has no lining, lighting or sign, and reads as a slot in the stone (4 × 3 m in a wall 12 m thick).
+- **No step-free way:** the stair is the only way down from P1 to the trail, and the lift in the core is not built.
+- **No lighting** in the hollow; at night it will be dark.
+- **Not checked:** whether the riverwalk's own people and the Branches walkthrough (`--visit-river`) mind the new opening. Not seen in rain or at night, not walked by a guest.
+- **Item 626** (shops and an events space on the riverwalk) is next in line for this place, after walaby sees its drawing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
