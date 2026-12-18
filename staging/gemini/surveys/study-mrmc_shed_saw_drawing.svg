@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-mrmc_shed_saw (90 x 70 m north-light sawtooth shed)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell -73,1 · base:mrmc_b2 · ShedSaw1 · art/mrmc.py (blob f302daab) · 6 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: SIDE SECTION (N-S, 70 m deep + 3 m rear dock) -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. SIDE PROFILE — 7 NORTH-LIGHT SAWTOOTH BAYS &amp; GROUND CONTACT (N-S)</text>
+  <rect x="40" y="120" width="520" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Ground line at y=460; scale: X (Z in Godot -73..+5 -> 78 m): 5.5 px/m -> -73 at x=80, 0 at x=481.5; Y: 14 px/m -> 10m at 320, 13.5m at 271 -->
+  <line x1="55" y1="460" x2="545" y2="460" stroke="#2f353b" stroke-width="2"/>
+  <text x="60" y="476" font-size="9.5" fill="#4f5a65">Grade y = 0.00 m</text>
+
+  <!-- Main hall body: z=-70..0 -> x=96.5..481.5 (w=385), y=0..10m -> py=320..460 -->
+  <rect x="96.5" y="320" width="385" height="140" fill="#cfd6dc" stroke="#3c464f" stroke-width="1.5"/>
+  <!-- Navy band y=8.4..10.0 (py=320..342.4) & amber stripe y=7.95..8.35 (py=343..349) -->
+  <rect x="96.5" y="320" width="385" height="22" fill="#214674"/>
+  <rect x="96.5" y="343" width="385" height="6" fill="#d9971e"/>
+
+  <!-- 7 sawtooth bays (10m = 55px each, rising south->north to +3.5m = 49px -> py=271) -->
+  <polygon points="481.5,320 426.5,271 426.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="426.5,320 371.5,271 371.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="371.5,320 316.5,271 316.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="316.5,320 261.5,271 261.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="261.5,320 206.5,271 206.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="206.5,320 151.5,271 151.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <polygon points="151.5,320 96.5,271 96.5,320" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.3"/>
+  <!-- North-light glazing strokes -->
+  <line x1="426.5" y1="271" x2="426.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="371.5" y1="271" x2="371.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="316.5" y1="271" x2="316.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="261.5" y1="271" x2="261.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="206.5" y1="271" x2="206.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="151.5" y1="271" x2="151.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <line x1="96.5" y1="271" x2="96.5" y2="320" stroke="#3a89c9" stroke-width="3"/>
+  <text x="290" y="255" font-size="10.5" font-weight="700" text-anchor="middle" fill="#214674">7 north-lit glazed sawtooth bays (10.0 m pitch, 13.5 m ridge)</text>
+
+  <!-- Rear dock apron z=-73..-70 -> x=80..96.5, y=0..1.20m (py=443..460) -->
+  <rect x="80" y="443" width="16.5" height="17" fill="#a8a59e" stroke="#3c464f" stroke-width="1.2"/>
+  <rect x="92" y="394" width="4.5" height="49" fill="#2f353b"/>
+  <text x="88" y="384" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2f353b">Rear dock</text>
+  <text x="88" y="396" font-size="9" text-anchor="middle" fill="#4f5a65">1.20 m apron</text>
+  <text x="88" y="408" font-size="9" text-anchor="middle" fill="#4f5a65">(4 bays)</text>
+
+  <!-- Front staff canopy z=0..+1.2 -> x=481.5..488, y=2.45m (py=426) -->
+  <rect x="481.5" y="425" width="9" height="3" fill="#4f5a65"/>
+  <!-- Human scale at front door (+Z approach, x=506) 1.75m = 24.5px -->
+  <g transform="translate(508,460)">
+    <line x1="0" y1="0" x2="0" y2="-18" stroke="#1c2329" stroke-width="2.5"/>
+    <circle cx="0" cy="-22" r="3.5" fill="#1c2329"/>
+  </g>
+  <text x="512" y="426" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+  <text x="512" y="437" font-size="8.5" text-anchor="middle" fill="#4f5a65">path</text>
+
+  <!-- Dimensions -->
+  <line x1="96.5" y1="495" x2="481.5" y2="495" stroke="#1c2329" stroke-width="1"/>
+  <text x="289" y="510" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c2329">70.0 m main hall (+3.0 m rear dock aprons = 73.0 m)</text>
+  <line x1="70" y1="271" x2="70" y2="460" stroke="#1c2329" stroke-width="1"/>
+  <text x="64" y="366" font-size="10" font-weight="700" text-anchor="middle" transform="rotate(-90 64 366)" fill="#1c2329">13.5 m max</text>
+
+  <!-- RIGHT: FRONT PATH EDGE ELEVATION DETAIL (center & roller door) -->
+  <text x="580" y="108" font-size="13" font-weight="700" fill="#1c2329">B. FRONT ELEVATION DETAIL — PATH EDGE CONTACT (z = 0.00)</text>
+  <rect x="580" y="120" width="480" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 16 px/m, grade y=0 at py=465 -->
+  <line x1="600" y1="465" x2="1040" y2="465" stroke="#2f353b" stroke-width="2"/>
+  <rect x="610" y="305" width="420" height="160" fill="#cfd6dc" stroke="#3c464f" stroke-width="1.5"/>
+  <!-- Navy band & amber stripe -->
+  <rect x="610" y="305" width="420" height="26" fill="#214674"/>
+  <rect x="610" y="331" width="420" height="7" fill="#d9971e"/>
+  <!-- Vertical cladding ribs -->
+  <g stroke="#adb6be" stroke-width="1.2">
+    <line x1="635" y1="338" x2="635" y2="465"/>
+    <line x1="665" y1="338" x2="665" y2="465"/>
+    <line x1="695" y1="338" x2="695" y2="465"/>
+    <line x1="725" y1="338" x2="725" y2="465"/>
+    <line x1="785" y1="338" x2="785" y2="465"/>
+    <line x1="815" y1="338" x2="815" y2="465"/>
+    <line x1="845" y1="338" x2="845" y2="465"/>
+    <line x1="995" y1="338" x2="995" y2="465"/>
+  </g>
+
+  <!-- Staff door 1.2 x 2.2 m (19 x 35 px) at x=755 -->
+  <rect x="745" y="430" width="20" height="35" fill="#6b859e" stroke="#2f353b" stroke-width="1.2"/>
+  <rect x="739" y="424" width="32" height="4" fill="#4f5a65"/>
+  <text x="755" y="416" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">Staff door 1.2 x 2.2 m</text>
+  <text x="755" y="405" font-size="9" text-anchor="middle" fill="#4f5a65">Canopy y = 2.45 m</text>
+
+  <!-- Roller door 6.0 x 6.0 m (96 x 96 px) at x=925 -->
+  <rect x="877" y="369" width="96" height="96" fill="#9ea8b0" stroke="#3c464f" stroke-width="1.5"/>
+  <rect x="873" y="361" width="104" height="8" fill="#4f5a65"/>
+  <!-- Yellow bollards -->
+  <rect x="869" y="447" width="6" height="18" fill="#d9971e" stroke="#2f353b" stroke-width="0.8"/>
+  <rect x="975" y="447" width="6" height="18" fill="#d9971e" stroke="#2f353b" stroke-width="0.8"/>
+  <text x="925" y="354" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">Roller door 6.0 x 6.0 m (x2)</text>
+
+  <!-- Human scale 1.75 m = 28 px at x=710 -->
+  <g transform="translate(710,465)">
+    <line x1="0" y1="0" x2="0" y2="-21" stroke="#1c2329" stroke-width="2.8"/>
+    <circle cx="0" cy="-25" r="4" fill="#1c2329"/>
+  </g>
+  <text x="710" y="483" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m / 1.65 m eye</text>
+
+  <!-- Contact badge -->
+  <rect x="615" y="145" width="415" height="92" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="630" y="168" font-size="11.5" font-weight="700" fill="#1b5e20">VERIFIED GROUND CONTACT &amp; SILHOUETTE</text>
+  <text x="630" y="187" font-size="10.5" fill="#1c2329">• Walls, roller jambs, bollards &amp; 4 rear concrete docks grounded flush at y = 0.00</text>
+  <text x="630" y="204" font-size="10.5" fill="#1c2329">• Canopy clears 1.65 m eye height by +0.80 m; 15.0 m south apron on mrmc_b2</text>
+  <text x="630" y="221" font-size="10.5" fill="#1c2329">• 7 glazed north-light bays + MRMC navy/amber frieze read cleanly from road</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 90 x 70 m sawtooth shed (13.5 m ridge) sits flush at y = 0.00 front and rear across all 6 MRMC blocks. Verdict: KEEP.</text>
+</svg>
