@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-haul_road (Stanehollow 10.0 m crushed-stone haul track)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell 74,54 · base:quarry_gate · HaulRoad1..4 · art/quarry_works.py (blob 278e18d9) · 4 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: CROSS-SECTION WITH TWO PASSING 2.50 m QUARRY LORRIES & HUMAN VERGE -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. CROSS-SECTION — TWO-LANE VEHICLE SWEEP &amp; GRAVEL SHOULDER (10.0 m bed)</text>
+  <rect x="40" y="120" width="530" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 40 px/m, center z=0 at x=305, ground y=0 at py=455 -->
+  <!-- Haul road 10.0 m wide -> x=105..505 -->
+  <line x1="60" y1="455" x2="550" y2="455" stroke="#2f353b" stroke-width="2"/>
+  <rect x="105" y="451" width="400" height="4" fill="#c7c2b6" stroke="#5a554c" stroke-width="1"/>
+
+  <!-- Four wheel ruts 0.60m (24px) wide at z=-3.2, -1.4, +1.4, +3.2 -> x=177, 249, 361, 433 -->
+  <g fill="#75736e">
+    <rect x="165" y="449" width="24" height="3"/>
+    <rect x="237" y="449" width="24" height="3"/>
+    <rect x="349" y="449" width="24" height="3"/>
+    <rect x="421" y="449" width="24" height="3"/>
+  </g>
+  <text x="213" y="472" font-size="9" text-anchor="middle" fill="#4f5a65">1.80 m rut gauge</text>
+  <text x="397" y="472" font-size="9" text-anchor="middle" fill="#4f5a65">1.80 m rut gauge</text>
+
+  <!-- Westbound lorry envelope centered at z=-2.3m (x=213), width 2.50m (100px -> 163..263), height 2.90m (116px -> 339..455) -->
+  <rect x="163" y="339" width="100" height="112" fill="#d9e3eb" fill-opacity="0.7" stroke="#2471a3" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="213" y="388" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1b4f72">Quarry Lorry</text>
+  <text x="213" y="403" font-size="9.5" text-anchor="middle" fill="#1b4f72">2.50 x 2.90 m</text>
+
+  <!-- Eastbound lorry envelope centered at z=+2.3m (x=397), width 2.50m (100px -> 347..447) -->
+  <rect x="347" y="339" width="100" height="112" fill="#d9e3eb" fill-opacity="0.7" stroke="#2471a3" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="397" y="388" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1b4f72">Quarry Lorry</text>
+  <text x="397" y="403" font-size="9.5" text-anchor="middle" fill="#1b4f72">2.50 x 2.90 m</text>
+
+  <!-- Center passing gap 2.10 m (x=263..347 = 84px) -->
+  <line x1="263" y1="315" x2="347" y2="315" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="305" y="307" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.10 m clear</text>
+  <text x="305" y="328" font-size="9" text-anchor="middle" fill="#1f5a4a">between bodies</text>
+
+  <!-- Outer shoulder clearance 1.45 m (x=105..163 = 58px) with human walker -->
+  <g transform="translate(134,451)">
+    <line x1="0" y1="0" x2="0" y2="-54" stroke="#1c2329" stroke-width="2.8"/>
+    <circle cx="0" cy="-63" r="6.5" fill="#1c2329"/>
+    <line x1="-8" y1="-39" x2="8" y2="-39" stroke="#1c2329" stroke-width="2"/>
+  </g>
+  <text x="134" y="375" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+  <line x1="105" y1="488" x2="163" y2="488" stroke="#1f5a4a" stroke-width="1.5"/>
+  <text x="134" y="502" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1f5a4a">1.45 m</text>
+  <text x="134" y="514" font-size="8.5" text-anchor="middle" fill="#1f5a4a">shoulder</text>
+
+  <!-- Total width 10.0 m -->
+  <line x1="105" y1="260" x2="505" y2="260" stroke="#1c2329" stroke-width="1.2"/>
+  <text x="305" y="252" font-size="11" font-weight="700" text-anchor="middle" fill="#1c2329">10.00 m crushed-stone haul bed (y = 0.01..0.04 m over terrain)</text>
+
+  <!-- RIGHT: QUARRY GATE PLAN (z=+44.0 corridor, 4 x 25 m segments) -->
+  <text x="590" y="108" font-size="13" font-weight="700" fill="#1c2329">B. SITE PLAN — quarry_gate CORRIDOR &amp; WEIGHBRIDGE PINCH</text>
+  <rect x="590" y="120" width="470" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 100 m X (-50..+50) -> 420 px (4.2 px/m), x=-50 at 615, x=+50 at 1035; road center z=+44 at py=340 -->
+  <!-- 4 segments of 25m each (105 px), road width 10m (42px -> y=319..361) -->
+  <rect x="615" y="319" width="420" height="42" fill="#d6d1c6" stroke="#5a554c" stroke-width="1.3"/>
+  <line x1="720" y1="319" x2="720" y2="361" stroke="#7d786f" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="825" y1="319" x2="825" y2="361" stroke="#7d786f" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="930" y1="319" x2="930" y2="361" stroke="#7d786f" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="667" y="344" font-size="9" text-anchor="middle" fill="#3c464f">HaulRoad1</text>
+  <text x="772" y="344" font-size="9" text-anchor="middle" fill="#3c464f">HaulRoad2</text>
+  <text x="877" y="344" font-size="9" text-anchor="middle" fill="#3c464f">HaulRoad3</text>
+  <text x="982" y="344" font-size="9" text-anchor="middle" fill="#3c464f">HaulRoad4</text>
+
+  <!-- West Gate at x=-46 (px 632) -->
+  <rect x="628" y="309" width="8" height="62" fill="#3c464f"/>
+  <text x="638" y="301" font-size="9.5" font-weight="700" fill="#1c2329">Gates (-46, 44)</text>
+
+  <!-- Weighbridge at x=-24 (px 724), z=+41.5 (py 329) -->
+  <rect x="696" y="315" width="56" height="16" fill="#7c8791" stroke="#2f353b" stroke-width="1.2"/>
+  <text x="724" y="310" font-size="9" font-weight="700" text-anchor="middle" fill="#2f353b">Weighbridge (-24, 41.5)</text>
+
+  <!-- Hut at x=-24 (px 724), z=+37.0 (py 298 -> box 276..298) -->
+  <rect x="706" y="274" width="36" height="22" fill="#b79f85" stroke="#2f353b" stroke-width="1.3"/>
+  <text x="724" y="268" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">Hut (-24, 37)</text>
+
+  <!-- Tightest pinch callout between Hut & Weighbridge (~1.5-2.0 m) -->
+  <line x1="724" y1="296" x2="724" y2="315" stroke="#c0392b" stroke-width="2.5"/>
+  <text x="815" y="294" font-size="10" font-weight="700" fill="#c0392b">Tightest foot pinch (~1.5–2.0 m)</text>
+  <text x="815" y="307" font-size="9" fill="#4f5a65">between Hut &amp; Weighbridge deck</text>
+
+  <!-- Note box -->
+  <rect x="615" y="400" width="420" height="112" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="630" y="422" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED FIT &amp; OPERATIONS</text>
+  <text x="630" y="441" font-size="10" fill="#1c2329">• 4 x 25 m pitched segments hug quarry_gate slope cleanly (0.04 m)</text>
+  <text x="630" y="458" font-size="10" fill="#1c2329">• Visual-only (no collider); relies on terrain solid per model_audit.py</text>
+  <text x="630" y="475" font-size="10" fill="#1c2329">• 10.0 m width fits two 2.50 m lorries + 2.10 m center + 1.45 m verges</text>
+  <text x="630" y="492" font-size="10" fill="#1c2329">• Unobstructed 100 m sightlines from gate past weighbridge to pit</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 10.0 m crushed-stone haul track handles two 2.50 m lorries cleanly with 1.45 m shoulders and 1.5–2.0 m hut-to-scale pinch. Verdict: KEEP.</text>
+</svg>
