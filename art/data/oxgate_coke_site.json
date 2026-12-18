@@ -1,0 +1,87 @@
+{
+  "model": "oxgate_coke_site",
+  "file": "mods/base/models/oxgate_coke_site.glb",
+  "bytes": 196056,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.29,
+  "triangles": 3288,
+  "size_m": [
+    152.933,
+    93.832,
+    3.335
+  ],
+  "roles": [
+    "ballast_dark",
+    "bare_earth",
+    "bollard_yel",
+    "brass_lock",
+    "brick_old",
+    "brick_soot",
+    "concrete_brk",
+    "concrete_old",
+    "fence_mesh",
+    "fence_post",
+    "fence_wire",
+    "gate_steel",
+    "gravel_grey",
+    "gravel_track",
+    "rebar_rust",
+    "road_berm",
+    "sign_panel",
+    "tie_wood",
+    "well_blue",
+    "well_cap"
+  ],
+  "notes": "Oxgate Old Coke Works Remediated Site (`oxgate_coke_site`, 150 x 90 m, +Z road): cleared grey-gravel and bare-earth basin sitting 0.50 m below its perimeter road rim (origin y = 0.00 on cleared basin center; perimeter rim y = +0.50 m with gravel track descending from the +Z gate to the middle). Enclosed by a 2.40 m chain-link security fence with 45 deg outward barbed-wire outriggers, taut barbed-wire strands, closed padlocked 6.4 m double gate, and blank warning `sign_panel`s by the gate and every 40 m. Contains two parallel broken concrete coke-oven footings (60 x 4 m, low beveled 0.38..0.54 m ribs drivable slowly), a hollow 3.05 m jagged red-brick chimney base stub, a 140 m raised old rail siding ballast bed with timber sleepers and no rails, and six 1.0 m steel groundwater monitoring wells with locked caps each ringed by three yellow protective bollards. `solid-colonly` covers fence, gate, oven footings, chimney stub, wells, and bollards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_coke_site",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2688,
+      "roles": [
+        "gravel_grey",
+        "bare_earth",
+        "road_berm",
+        "gravel_track",
+        "fence_post",
+        "fence_wire",
+        "fence_mesh",
+        "gate_steel",
+        "brass_lock",
+        "sign_panel",
+        "concrete_old",
+        "concrete_brk",
+        "rebar_rust",
+        "brick_old",
+        "brick_soot",
+        "ballast_dark",
+        "tie_wood",
+        "well_blue",
+        "well_cap",
+        "bollard_yel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "concrete_old"
+      ]
+    }
+  ]
+}
