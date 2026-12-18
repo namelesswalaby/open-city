@@ -11,7 +11,10 @@ extends Node
 ## they are round it, and they go back to their way when the table's seconds are up.
 ##     -- --host --bodyfound=guest   with   -- --join=127.0.0.1 --bodyfound=guest   beside it
 ## The same, with a guest standing near: it must see somebody filming the body (BODYFOUND guest: PASS).
-## Made fault --body-break=blind (nobody finds a body): BODYFOUND: FAIL. Ends with BODYFOUND: PASS or
+## Then (item 605, host only) a body nobody is near when it goes quiet: someone who comes by 22 s after the
+## death, past the old corpse_time, still finds it and stands in the ring; a "BODYFOUND cost" line times a look.
+## Made faults --body-break=blind (nobody finds a body) and --body-break=once (a body is looked at once, as
+## before item 605): BODYFOUND: FAIL. Ends with BODYFOUND: PASS or
 ## FAIL (BODYFOUND_GUEST: on =guest).
 
 const Reactions := preload("res://core/reactions.gd")
@@ -72,6 +75,8 @@ func run(m: Node, mode: String = "") -> void:
 
 	# 1. one killed, alone; people come to stand near afterwards
 	var v: Node3D = await _someone(Vector3(0, 0, 0), {"pick": 72001, "party": "bf1", "fighter": false, "nerve": 0.6, "temper": 0.3})
+	_say(v.corpse_time >= 60.0, "a body lies %.0f s before it is cleared (pedestrian.json corpse_time; 20 s before item 605)" % v.corpse_time)
+	v.corpse_time = 20.0          # (this body keeps the old time, so the keep past it, below, is still seen)
 	v.health = 1.0
 	v.hurt(5.0, peer, {})
 	var died := _now()
@@ -165,9 +170,46 @@ func run(m: Node, mode: String = "") -> void:
 		t += 0.25
 	_say(not busy.any(_busy), "they go back to their way when the table's seconds are up (%.1f s more)" % t)
 	_clear(all + [v])
+	if guest == null:
+		await _found_later(peer, said)
 	if guest != null:
 		await _wait(6.0)                       # (the guest's verdict is in its own log; the sweep reads it)
 	_end()
+
+
+## 2. (item 605) A body with nobody near when it goes quiet is looked at again: somebody who comes by
+## after the old 20 s still finds it and stands in the ring, before it is cleared. And what a look costs
+## with sixty people about. Made fault --body-break=once (looked at once, as before): FAIL.
+func _found_later(peer: int, said: Array) -> void:
+	var v: Node3D = await _someone(Vector3(60, 0, 0), {"pick": 72301, "fighter": false, "nerve": 0.6, "temper": 0.3})
+	v.health = 1.0
+	v.hurt(5.0, peer, {})
+	var died := _now()
+	me.global_position = _on(Vector3(60, 0, -40), 1.0)
+	var crowd: Array = []
+	for i in 60:                           # (far enough off, 30 to 50 m, that nobody is near it)
+		var a := TAU * i / 60.0
+		var at := _on(Vector3(60, 0, 0) + Vector3(cos(a), 0, sin(a)) * (30.0 + 20.0 * (i % 2)), 0.95)
+		crowd.append(main.spawn_entity({"id": KIND, "xform": Transform3D(Basis(), at), "path": [at], "transient": true, "pick": 73000 + i, "fighter": false}))
+	while _now() - died < 22.0:
+		await _wait(0.25)
+	var n := get_tree().get_nodes_in_group("npcs").size()
+	var t0 := Time.get_ticks_usec()
+	for i in 200:
+		v._body_poll()
+	var us := (Time.get_ticks_usec() - t0) / 200.0
+	print("BODYFOUND cost: one look at an unfound body with %d people about: %.1f us (twice a second a body)" % [n, us])
+	var before := said.size()
+	_say(is_instance_valid(v) and not v.body_told, "a body nobody came near is still unfound %.0f s after the death, and still there" % (_now() - died))
+	var pick := _pick(72400, 0.3, 0.8)
+	var by: Node3D = await _someone(Vector3(62, 0, 1), {"pick": pick, "fighter": false, "nerve": 0.6, "temper": 0.3})
+	var t := 0.0
+	while t < 6.0 and not by._found_there:
+		await _wait(0.1)
+		t += 0.1
+	_say(said.size() > before and by.found_answer != "" and v.body_told, "somebody who comes by %.0f s after the death finds it (%s)" % [_now() - died, _a(by)])
+	_say(by._found_there and is_instance_valid(v) and _flat(by, v) < 5.0, "and stands in the ring, %.1f m off, before it is cleared" % (_flat(by, v) if is_instance_valid(v) else -1.0))
+	await _clear(crowd + [by, v])
 
 
 func _busy(p: Node3D) -> bool:

@@ -11,7 +11,8 @@ extends RefCounted
 ## core/people.gd traits(); a row's "trait" holds when they have it, or any of a list). A key `facts` lacks fails a condition on it.
 ## Made faults: --aimed-break=first (the first answer always wins) and --aimed-break=blind (nobody is
 ## told an aim: core/npc.gd), for tools/aimed.gd; --friend-break=blind (nobody is told a friend was hurt), for
-## tools/friend_hurt.gd; --body-break=blind (nobody finds a body), for tools/body_found.gd.
+## tools/friend_hurt.gd; --body-break=blind (nobody finds a body) and --body-break=once (a body is looked at once, as
+## before item 605: found or not, never again), for tools/body_found.gd.
 
 const People := preload("res://core/people.gd")
 
@@ -19,6 +20,7 @@ static var break_first := OS.get_cmdline_user_args().has("--aimed-break=first")
 static var break_blind := OS.get_cmdline_user_args().has("--aimed-break=blind")
 static var break_friend := OS.get_cmdline_user_args().has("--friend-break=blind")     # nobody is told a friend was hurt (core/npc.gd; tools/friend_hurt.gd)
 static var break_body := OS.get_cmdline_user_args().has("--body-break=blind")         # nobody finds a body (core/npc.gd; tools/body_found.gd)
+static var break_body_once := OS.get_cmdline_user_args().has("--body-break=once")     # a body is looked at once, nobody near or not (item 605)
 
 static func event(name: String, kind_table: Dictionary = {}) -> Dictionary:
 	if kind_table.get(name) is Dictionary:

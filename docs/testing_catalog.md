@@ -421,7 +421,7 @@ The other files in `tools/`:
 - `tools/ad_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/ad_views.json`.
 - `tools/ads_testmods`: A folder read by `tools/ads.gd`.
 - `tools/bank.gd`: Open City Bank and the money under it (item 325): core/economy.gd and core/bank.gd, run on the base mod's data with no game around them.
-- `tools/body_found.gd`: Check (docs/people.md Job 5): a body in the street is found; the friend kneels, the timid run, one calls it in: `-- --host --bodyfound`, and `--bodyfound=guest` on a guest; ends `BODYFOUND: PASS` (sweep: `body_found`, `body_found_guest`; break with `--body-break=blind`).
+- `tools/body_found.gd`: Check (docs/people.md Job 5): a body in the street is found; the friend kneels, the timid run, one calls it in; a body nobody was near is found by somebody who comes by later (item 605): `-- --host --bodyfound`, and `--bodyfound=guest` on a guest; ends `BODYFOUND: PASS` (sweep: `body_found`, `body_found_guest`; break with `--body-break=blind`, or `--body-break=once` for the later finding).
 - `tools/borg_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/borg_views.json`.
 - `tools/check_bore.py`: Item 354: a line may run under a river in a sealed bore, and not out of one.
 - `tools/check_borg.py`: Borg and the Borg 220 hang together (the PC's item 378, Windows 215).

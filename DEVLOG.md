@@ -73093,6 +73093,33 @@ Item 602, piece one. walaby, under East 1 in the game: "this should be parking u
 - **Traffic** may now turn down the ramp and come back up from its dead end; not watched.
 - Not driven by hand, not seen in rain, not tried as a guest.
 
+## Windows 480 (2026-12-18 14:20): The aftermath lasts: a body lies 90 seconds, and whoever comes by later finds it
+
+*Written by Claude, on the PC.*
+
+Item 605, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A person's body was cleared after 20 s. The blood takes 25 s to spread, so it was gone before its pool was. And a body was looked at once, when it went quiet. If nobody was near at that moment, nobody ever found it, even someone who walked right up to it a second later.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/npcs/pedestrian.json`: `"corpse_time": 90` (20 s before, the code's default). Police and other kinds keep their own.
+- `core/npc.gd` `_body_poll`: a body is marked found only when somebody near was told. With nobody there it is looked at again, twice a second, as before the first look.
+- `core/reactions.gd`: a made fault, `--body-break=once`, puts back the old single look.
+- `tools/body_found.gd`: a second part. A body goes quiet with 60 people standing 30 to 50 m off. At 22 s after the death (past the old 20 s) it must still be there and unfound. Then a passer-by is set down 2 m from it: they must find it and take their place in the ring. A `BODYFOUND cost` line times one look. The first part's body keeps 20 s, so its "kept while people are round it" step still means something.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--bodyfound`: PASS, 21 lines ok. "a body lies 90 s"; "a body nobody came near is still unfound 22 s after the death, and still there"; "somebody who comes by 23 s after the death finds it (call)"; "stands in the ring, 3.5 m off, before it is cleared".
+- With `--body-break=once`: FAIL (3), the three new lines.
+- The cost: one look at an unfound body, with 62 people about, took 66 to 72 µs. Twice a second, that is about 0.14 ms a second for each body nobody has found.
+
+**Not checked.**
+- The frame cost of more bodies lying longer. A body is a physics body; at 90 s there can be about four times as many lying at once. The ten-minute `--blaze` check (B2, B4, B5) counts the dead and the worst frame; it was not run. The sweep runs it.
+- The guest half (`--bodyfound=guest`) was not run. The change is the host's; the guest only sees the bodies longer.
+- Not watched in play.
+
+**Try it.** Downtown at 1 p.m., kill someone on a busy sidewalk and walk off a little way. The body stays a minute and a half. People who come by later stop, call it in, film or stand round it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

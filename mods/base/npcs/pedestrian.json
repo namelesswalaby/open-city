@@ -4,6 +4,7 @@
   "radius": 0.3,
   "height": 1.7,
   "mass": 70,
+  "corpse_time": 90,
   "speed": 1.6,
   "sees_harm": 14,
   "blocks": 0.35,

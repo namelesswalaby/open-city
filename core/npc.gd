@@ -239,7 +239,7 @@ var friend_answer := ""          # host: how they last answered one they know be
 var killed_at_us := 0
 var killed_by := 0               # host: the player who killed them (0: none, or a person: killed_by_who)
 var killed_by_who := 0           # host: the person who killed them
-var body_told := false           # host, a body: those near have been told it is lying there (once)
+var body_told := false           # host, a body: somebody near has been told it is lying there (once; till then it is looked at again)
 var _quiet_since := 0.0          # host, a body: when the last danger near it was (its death, a fight)
 var _body_look := 0.0
 var _keep_until := 0.0           # host, a body: kept till then though corpse_time is up (people round it)
@@ -3341,7 +3341,9 @@ func _corpse_due() -> void:
 ## A body (host; docs/people.md Job 5; reactions.json "body_found"): once it lies still and nothing
 ## dangerous has happened near it for "quiet" seconds (no shot heard within "shots_within" metres, nobody
 ## fighting within "danger_within"), the "most" people within "within" metres in a clear line, those who
-## knew them first and then the nearest, are told, once (body_found). Made fault --body-break=blind.
+## knew them first and then the nearest, are told, once (body_found). With nobody there it is looked at
+## again twice a second, so somebody who comes by later still finds it (item 605; before, it was looked at
+## once). Made faults --body-break=blind and --body-break=once.
 func _body_poll() -> void:
 	if Reactions.break_body:
 		return
@@ -3359,7 +3361,8 @@ func _body_poll() -> void:
 			return
 	if now - _quiet_since < quiet or linear_velocity.length() > float(ev.get("still_below", 0.3)):
 		return
-	body_told = true
+	if Reactions.break_body_once:
+		body_told = true
 	var space := get_world_3d().direct_space_state
 	var near: Array = []
 	for other in get_tree().get_nodes_in_group("npcs"):
@@ -3377,13 +3380,15 @@ func _body_poll() -> void:
 				continue
 		var knows: String = "party" if party != "" and other.party == party else People.knows(person, other.person)
 		near.append([0 if knows != "" else 1, d, other, knows])
+	if near.is_empty():
+		return                   # nobody near to find it: looked at again in half a second (item 605)
+	body_told = true
 	near.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var given := {}
 	for i in mini(near.size(), int(ev.get("most", 6))):
 		var did: String = near[i][2].body_found(self, near[i][3], given)
 		given[did] = int(given.get(did, 0)) + 1
-	if not near.is_empty():
-		_keep_until = now + float(ev.get("keeps_body", 30.0))
+	_keep_until = now + float(ev.get("keeps_body", 30.0))
 
 
 ## Told a body lies near (`knows`: how they knew them, "" for a stranger): the first answer of the
