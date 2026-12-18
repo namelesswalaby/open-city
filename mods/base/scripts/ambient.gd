@@ -80,7 +80,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE, "think_far": 0.0, "think_every": 1.0, "think_junction": 25.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var _moving: Dictionary = {}    # player -> metres a second, flat, over the last look
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
@@ -170,6 +170,8 @@ func _ready() -> void:
 		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
 		for key in reach:
 			reach[key] = float(file.get(key, reach[key]))
+	if OS.get_cmdline_user_args().has("--think-all"):       # (perf/overnight's switch: every car decides every step, as before)
+		reach["think_every"] = 1.0
 	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
 		reach["near"] = CAR_NEAR
 		reach["far"] = CAR_FAR
@@ -1052,6 +1054,13 @@ func _drive(main: Node, delta: float) -> void:
 			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
 			cars.erase(c)
 			continue
+		# perf/overnight (docs/lessons/what_we_missed.md row 5, "cheap when far"): a car farther than reach.json's
+		# think_far from every player decides on a beat (think_every steps), its controls held between; the time
+		# it did not decide is given to its next decision. Nearer, or doing anything exact, it decides every step.
+		if _thinks_later(main, c, v, delta):
+			continue
+		var dt: float = delta + float(c.get("think_owed", 0.0))
+		c["think_owed"] = 0.0
 		# On a wet road under the sky (the car's own wet_open, WS4) a driver goes slower and hangs back further.
 		var wet_k: float = v.wet_open
 		var wet_pace: float = c["speed"] * lerpf(1.0, c["wet_speed"], wet_k)
@@ -1066,7 +1075,7 @@ func _drive(main: Node, delta: float) -> void:
 		var on_way: bool = way != null
 		var sizes: Vector2 = _sizes(city, c["b"], c["a"])   # how far out the junction ahead has the line across this lane, and how near its middle is in it
 		var bx: float = sizes.y
-		c["dodge"] = maxf(0.0, c["dodge"] - delta)
+		c["dodge"] = maxf(0.0, c["dodge"] - dt)
 		var aside: float = c["side"] * 3.4 if c["dodge"] > 0.0 else 0.0
 		# A wreck in the lane ahead: going round it (decided below, when the way was clear), or not.
 		var block: Dictionary = {}
@@ -1181,17 +1190,17 @@ func _drive(main: Node, delta: float) -> void:
 		var shows := ""
 		if kind == "light":
 			shows = city.light_for(c["a"], c["b"])
-			c["stranded"] = float(c.get("stranded", 0.0)) + delta if c.get("over", false) and shows != "green" else 0.0      # (over its line, its light no longer green: how long it has been left in the junction)
+			c["stranded"] = float(c.get("stranded", 0.0)) + dt if c.get("over", false) and shows != "green" else 0.0      # (over its line, its light no longer green: how long it has been left in the junction)
 			var nose: float = dist - sizes.x - c["half"]
 			if c["line"] == "held":
-				c["held"] += delta
+				c["held"] += dt
 				c["past"] = maxf(c["past"], -nose)
 				c["held_top"] = maxf(c.get("held_top", 0.0), speed)
 				if v.get("_bumped") != null and int(v._bumped) > 0:
 					c["held_touched"] = true
 				waiting = true
 				if shows == "green":
-					c["pause"] -= delta           # a moment to notice, then away
+					c["pause"] -= dt           # a moment to notice, then away
 					if c["pause"] <= 0.0:
 						c["line"] = "go"
 						c["wait"] = 0.0
@@ -1381,7 +1390,7 @@ func _drive(main: Node, delta: float) -> void:
 						_queues[j] = []
 					_queues[j].append(c)
 			if c["line"] == "held":
-				c["held"] += delta
+				c["held"] += dt
 				c["past"] = maxf(c["past"], -to_line)
 				if speed < 0.3:
 					c["stood"] = true
@@ -1392,7 +1401,7 @@ func _drive(main: Node, delta: float) -> void:
 				# 64 in tools/traffic.gd) waited out WAIT_LIMIT behind the others and went without its turn, two
 				# cars in the junction at once. A junction blocked for good still frees: its first car goes.
 				if first:
-					c["first_for"] = float(c.get("first_for", 0.0)) + delta
+					c["first_for"] = float(c.get("first_for", 0.0)) + dt
 				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes)
 				if (turn and c["held"] >= c["pause"]) or float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
 					if not turn:
@@ -1422,8 +1431,8 @@ func _drive(main: Node, delta: float) -> void:
 					hold = true
 					waiting = true
 					_at_lights[v] = true       # (standing at a line, as at a red light: the cars queued behind it are waiting, not stuck)
-		c["still"] = c["still"] + delta * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting and not wreck_wait else 0.0
-		c["idle"] = c["idle"] + delta if speed < 0.5 and not hold and not waiting else 0.0
+		c["still"] = c["still"] + dt * (0.2 if queued else 1.0) if speed < 0.5 and c["back"] <= 0.0 and not hold and not waiting and not wreck_wait else 0.0
+		c["idle"] = c["idle"] + dt if speed < 0.5 and not hold and not waiting else 0.0
 		if c["idle"] > GIVE_UP_AFTER:
 			var near := INF
 			for p in main.players.get_children():
@@ -1443,9 +1452,9 @@ func _drive(main: Node, delta: float) -> void:
 			stats["went_round"] += 1
 			if on_way and way["one_way"]:
 				stats["ramp_backed"] = int(stats.get("ramp_backed", 0)) + 1      # (backing up a few metres on a one-way road is going round something, not going the wrong way)
-		c["since_back"] = 0.0 if c["back"] > 0.0 else float(c.get("since_back", 99.0)) + delta
+		c["since_back"] = 0.0 if c["back"] > 0.0 else float(c.get("since_back", 99.0)) + dt
 		if c["back"] > 0.0:
-			c["back"] -= delta
+			c["back"] -= dt
 			v.in_steer = 0.8 * c["side"]
 			v.in_throttle = -1.0
 			v.in_brake = 0.0
@@ -1520,13 +1529,13 @@ func _drive(main: Node, delta: float) -> void:
 				if crossing and not c.get("across_waited", false):
 					c["across_waited"] = true
 					stats["across_waited"] += 1
-				if crossing and c["wait"] >= patience and c["wait"] - delta < patience:
+				if crossing and c["wait"] >= patience and c["wait"] - dt < patience:
 					stats["across_went_anyway"] += 1
 		if crossing and thing == null and c["wait"] < patience:
 			c["still"] = 0.0          # waiting for a gap to cross in is not being stuck: it goes when the gap comes, or its patience runs out (counted as stuck, it backed into the car queued behind it: the slip road off a town corner, region.json)
 		if (crossing or thing != null) and (c["wait"] < patience or queued) and c["dodge"] <= 0.0:
-			c["wait"] += delta        # wait for the road to clear, but not forever
-			if thing != null and not queued and c["wait"] >= HONK_AFTER and c["wait"] - delta < HONK_AFTER and randf() < 0.6 and bool(Rules.get_value("base:traffic_horns", true)):
+			c["wait"] += dt        # wait for the road to clear, but not forever
+			if thing != null and not queued and c["wait"] >= HONK_AFTER and c["wait"] - dt < HONK_AFTER and randf() < 0.6 and bool(Rules.get_value("base:traffic_horns", true)):
 				v.honk_for(randf_range(0.25, 0.7))
 				stats["honks"] += 1
 			v.in_throttle = 0.0
@@ -1545,6 +1554,38 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_brake = 1.0 if want < 0.2 else clampf((speed - want - 0.4) * 0.6, 0.0, 1.0)
 			if (c["stopping"] or c.get("lining", false)) and want >= 0.2:       # coming up to a red light or a line: keep to the plan closely, so the stop is at the line
 				v.in_brake = clampf((speed - want) * 1.5, 0.0, 1.0)
+
+
+## perf/overnight: does this car leave deciding to a later step? Only past reach.json's think_far from every player,
+## on its own beat (its instance id spreads the cars over the steps). Never while it backs up, dodges, goes round a
+## wreck, flees or has a temper up; and while it moves, never while it comes to a line or a light, waits, crosses or
+## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat.
+## The step it skips is owed to it (c["think_owed"]) and added to its next decision's time.
+func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float) -> bool:
+	var every := int(reach["think_every"])
+	if every <= 1 or float(reach["think_far"]) <= 0.0:
+		return false
+	if (Engine.get_physics_frames() + v.get_instance_id()) % every == 0:
+		return false
+	if float(c["back"]) > 0.0 or float(c["dodge"]) > 0.0 or c.get("round") != null or float(c.get("rage", 0.0)) > 0.0 or c.get("flee", false):
+		return false
+	# Standing on its brakes (at a light, a line, in a queue, waiting for a gap): its controls are the same next step
+	# whatever it decides, but when it is to go; that waits a step at most, and its waiting is timed in full.
+	var standing: bool = v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0
+	if not standing:
+		if c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
+				or float(c.get("wait", 0.0)) > 0.0 or _at_lights.has(v):
+			return false
+		var to_junction: float = ((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
+		if to_junction < float(reach["think_junction"]):
+			return false
+	var far2 := float(reach["think_far"]) * float(reach["think_far"])
+	for p in main.players.get_children():
+		if (p as Node3D).global_position.distance_squared_to(v.global_position) < far2:
+			return false
+	c["think_owed"] = float(c.get("think_owed", 0.0)) + delta
+	stats["think_skipped"] = int(stats.get("think_skipped", 0)) + 1
+	return true
 
 
 ## Item 298: drivers with a temper. A traffic car a player's vehicle hits ("by" in vehicle_crashed,
