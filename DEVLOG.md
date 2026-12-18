@@ -72866,6 +72866,29 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 
 **Backlog.** Item 601 continues: a list of every British word a player meets, then each area changed, one commit each.
 
+## Windows 471 (2026-12-18 11:31): The lines over people's heads in American English
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 601, the second piece. There are 25 lines across `mods/base/talk/barks.json`, `city_life.json`, `oxgate_and_commuters.json`, `regional_talk.json` and `talk.json`, each rewritten by hand in the speaker's voice:
+- sidewalk for pavement, curb for kerb, truck for lorry, interstate for motorway, gas for petrol, tire for tyre, elevator for lift, flashlight for torch;
+- standing in line for a queue, wrench for spanner, a can of gray paint for a tin of grey, carts for trolleys, parlor for parlour, fieldstone for dry-stone and moorstone, the city for the Council.
+- Distances are what a Midwesterner would say: thirty metres of dam head is "a hundred feet", forty metres "a hundred and thirty feet", fifty metres of road "fifty yards".
+- Three job names are renamed everywhere they link (`people/jobs.json`, `people/clothes.json`, the talk files):
+  - Shop assistant → **Store clerk**;
+  - Lorry driver → **Truck driver**;
+  - Mega Mart car park attendant → **Mega Mart parking lot attendant**.
+  No test names them.
+- Internal data names (`kerb`, `pavement`, `lift` as keys) are not renamed: mods and the data depend on them, and players never see them.
+
+**Checked:**
+- Every one of the 25 lines was found and changed.
+- All seven files parse as JSON.
+- Not run: the game's checks, because walaby's own copy of the game was running (the player's build from `.test/pack`, started 11:31). Owed: `load`, `talk`, `barks`, `folk`, `oxgate_folk`, `megacorp_jobs`, `people_errands`, `lore`.
+
+**Not checked.** The lines in play.
+
+**Backlog.** Item 601 continues with the lore (`lore/streets.json` and `lore/city.json`, about 90 words), the title screen (`ui/desktop.json`), the shops' descriptions (`brands/*.json`) and the signs in the models.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

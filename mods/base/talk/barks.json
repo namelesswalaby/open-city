@@ -27,7 +27,7 @@
       {"text": "Watch it!"},
       {"text": "Learn to drive!", "temper_from": 0.55},
       {"text": "Oh my god!", "nerve_below": 0.3},
-      {"text": "This is a pavement!", "temper_from": 0.4},
+      {"text": "This is a sidewalk!", "temper_from": 0.4},
       {"text": "You nearly had me!", "manner": "drunk"}
     ],
     "bumped": [

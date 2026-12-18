@@ -36,7 +36,7 @@
       "job": [
         "Drover"
       ],
-      "text": "Street's thirty metres front to front by the old charter so you can turn a herd without scraping a parlour window."
+      "text": "Street's a hundred feet front to front by the old charter so you can turn a herd without scraping a parlor window."
     },
     {
       "id": "ox_drover_short",
@@ -53,7 +53,7 @@
       "job": [
         "Cattle dealer"
       ],
-      "text": "Never nod twice in the sale ring unless you brought a lorry big enough to take them home."
+      "text": "Never nod twice in the sale ring unless you brought a truck big enough to take them home."
     },
     {
       "id": "ox_dealer_2",
@@ -118,14 +118,14 @@
       "mood": [
         "short"
       ],
-      "text": "Start a brawl in my parlour and you're walking back to the motorway."
+      "text": "Start a brawl in my parlor and you're walking back to the interstate."
     },
     {
       "id": "ox_saddler_1",
       "job": [
         "Saddler"
       ],
-      "text": "Less harness leather these days, more lorry straps, gaiters, and tractor seats. Stitching's the same."
+      "text": "Less harness leather these days, more truck straps, gaiters, and tractor seats. Stitching's the same."
     },
     {
       "id": "ox_saddler_2",
@@ -135,7 +135,7 @@
       "mood": [
         "warm"
       ],
-      "text": "Smell of wax and hide never leaves your coat. Beats petrol fumes inside the city ring."
+      "text": "Smell of wax and hide never leaves your coat. Beats gas fumes inside the city ring."
     },
     {
       "id": "ox_coop_1",
@@ -277,7 +277,7 @@
         22,
         5
       ],
-      "text": "Torch battery's low, gate padlock's cold, and every stray cat in the yard sounds like footsteps."
+      "text": "Flashlight battery's low, gate padlock's cold, and every stray cat in the yard sounds like footsteps."
     },
     {
       "id": "ox_watchman_crime",
@@ -290,7 +290,7 @@
     {
       "id": "ox_shop_asst_lunch",
       "job": [
-        "Shop assistant"
+        "Store clerk"
       ],
       "hours": [
         12,
@@ -301,7 +301,7 @@
     {
       "id": "ox_shop_asst_crime",
       "job": [
-        "Shop assistant"
+        "Store clerk"
       ],
       "saw": "crime",
       "mood": [

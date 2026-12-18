@@ -54,7 +54,7 @@
   "by_job": {
     "Quarryman": "quarry",
     "Docker": "workwear", "Crane driver": "workwear", "Machinist": "workwear", "Welder": "workwear",
-    "Warehouse hand": "workwear", "Lorry driver": "workwear", "Mechanic": "workwear", "Water engineer": "workwear",
+    "Warehouse hand": "workwear", "Truck driver": "workwear", "Mechanic": "workwear", "Water engineer": "workwear",
     "Baggage handler": "workwear", "Aircraft fitter": "workwear", "Farmhand": "workwear", "Hill farmer": "workwear",
     "Forester": "workwear", "Groundskeeper": "workwear", "Caretaker": "workwear",
     "Clerk": "office", "Accountant": "office", "Solicitor": "office", "Council officer": "office", "Police clerk": "office",

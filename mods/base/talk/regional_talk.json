@@ -50,7 +50,7 @@
         5,
         12
       ],
-      "text": "Dry-stone walls don't mend themselves, and the city lorries shake half of them loose on the climb."
+      "text": "Fieldstone walls don't mend themselves, and the city trucks shake half of them loose on the climb."
     },
     {
       "id": "reg_oxgate_farm_1",
@@ -67,7 +67,7 @@
       "mood": [
         "warm"
       ],
-      "text": "Quiet morning in Oxgate till the stock lorries roll past the sale yard."
+      "text": "Quiet morning in Oxgate till the cattle trucks roll past the sale yard."
     },
     {
       "id": "reg_oxgate_nogrid",
@@ -83,7 +83,7 @@
         "Megacorp office worker",
         "Megacorp manager"
       ],
-      "text": "Every lamp post inside the ring logs plates. Start a fight on open pavement in Port Accord and the grid tags you in seconds."
+      "text": "Every lamp post inside the ring logs plates. Start a fight on an open sidewalk in Port Accord and the grid tags you in seconds."
     },
     {
       "id": "reg_megacorp_grid_2",
@@ -129,7 +129,7 @@
         "Pump attendant",
         "Mechanic"
       ],
-      "text": "Last cheap fuel before the Quarry Road climb. Check your tyres if you're heading down the old pit track."
+      "text": "Last cheap fuel before the Quarry Road climb. Check your tires if you're heading down the old pit track."
     }
   ]
 }

@@ -62,7 +62,7 @@
     { "id": "saw_fire_1", "saw": "fire", "text": "Something went up in flames over there. You could feel the heat from here." },
     { "id": "saw_fright_1", "saw": "fright", "text": "Something set everyone running back there. I ran too. Couldn't tell you what from." },
     { "id": "job_dock_1", "job": ["Docker"], "text": "Shoulders like rope, back like a gate. That's the docks for you." },
-    { "id": "job_shop_1", "job": ["Shop assistant"], "text": "Eight hours of 'can I help you'. Now you can't help me, I'm off." },
+    { "id": "job_shop_1", "job": ["Store clerk"], "text": "Eight hours of 'can I help you'. Now you can't help me, I'm off." },
     { "id": "job_quarry_1", "job": ["Quarryman"], "text": "Dust in everything. Even my sandwiches crunch." },
     { "id": "job_care_1", "job": ["Nurse", "Doctor", "Hospital porter"], "text": "Twelve-hour shift. If I sit down I'll sleep where I land." },
     { "id": "job_student_1", "job": ["Student"], "text": "I'm supposed to be studying. This counts as research. Into people." },
