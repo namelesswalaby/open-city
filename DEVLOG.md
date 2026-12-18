@@ -72599,6 +72599,27 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** Outfits that show the jock (a fitted tee or a tank) and the vixen are art for later, if walaby wants them. The body sizes from measured data (ANSUR II) wait on its terms of use being confirmed.
 
+## Windows 458 (2026-12-18 09:44): A stronger jock and a stronger vixen
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18, of Windows 457: "keep these and make stronger ones too". Both types stay as they are, and each gets a stronger tier, chosen per person from their pick. Both tiers are data in `mods/base/figures/person.json`.
+- **`human_rig.jock`**: `strong_share` 0.35, `strong` 1.8. A third of the jocks get 1.8 times the athlete's shape: bodybuilder shoulders and arms, a deeper V. `load_design` takes it as `power`.
+- **`human_rig.curves.vixen.strong`**: `share` 0.35, bust 2.6, seat 2.6, cinch 2.1. A third of the vixens are fuller still, with a deeper waist.
+- About 5% of the women with a form are strong vixens (0.15 × 0.35). About one jock in three is a strong one.
+- `tools/figure_lineup.gd --lineup-strong` draws only the strong tiers.
+- Pictures: [strong jocks, front and side](pictures/windows458/strong_jock.jpg); [strong vixens, front and side](pictures/windows458/strong_vixen.jpg).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- Both tiers pictured.
+
+**Not checked.**
+- Walking, sitting and falling in play.
+- The strong vixen's bust comes out as a cone on the plainest tops: design 10's grey tee and design 18's sage tank. Those shirts have only a few edges at the chest, and more strength cannot round them. Giving those tops more edges is outfit work.
+
+**Backlog.** Next, research into clothes, hairstyles and accessories (walaby, 2026-12-18: "then we need to research different clothes and hairstyles and other accoutremonts").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the body shape. walaby: "i asked chatgpt a couple of times to try and make the body types more realistic but everyone still looks boxy and masculine"; of Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".

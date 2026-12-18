@@ -15,6 +15,7 @@ var cam := Camera3D.new()
 var out := "res://.test/lineup"
 ## Picks below this (of 1000) are a vixen: human_rig.curves.vixen.share.
 var vixen_cut := 0
+var strong := false
 
 
 func _ready() -> void:
@@ -43,6 +44,9 @@ func arg(name: String, fallback: String) -> String:
 func pick_for(style: int, count: int, build: int, builds: int, curve := Vector2i(-1, -1), steps := Vector2i.ONE, vixen := -1) -> int:
 	for p in 400000:
 		if vixen >= 0 and int(Figure.number_for(p, "vixen") % 1000 < vixen_cut) != vixen:
+			continue
+		# --lineup-strong: the stronger jock and vixen both (each only shows where it applies).
+		if strong and (Figure.number_for(p, "strong jock") % 1000 >= 999 * 35 / 100 or Figure.number_for(p, "strong vixen") % 1000 >= 999 * 35 / 100):
 			continue
 		if 1 + Figure.number_for(p, "street body") % count != style:
 			continue
@@ -80,6 +84,7 @@ func run() -> void:
 	vixen_cut = int(float(conf.get("curves", {}).get("vixen", {}).get("share", 0.0)) * 1000.0)
 	# --lineup-vixen: every one drawn is a vixen (only designs with a form show it).
 	var vixen := 1 if "--lineup-vixen" in OS.get_cmdline_user_args() else -1
+	strong = "--lineup-strong" in OS.get_cmdline_user_args()
 	var only := []
 	for s in arg("lineup-only", "").split(",", false):
 		only.append(int(s))

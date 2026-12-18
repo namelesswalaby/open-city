@@ -72,7 +72,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -85,6 +85,8 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 	if build != AUTHORED:
 		key_name += "|build" + str(build)
 	form = clampf(form, 0.0, 1.0)
+	if power != 1.0:
+		key_name += "|power%.2f" % power
 	if form > 0.0:
 		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
 	if cache.has(key_name):
@@ -131,7 +133,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 	# An athlete: high muscle and little fat (a build pair such as [0.12, 0.94]).
 	# Broader at the shoulders, narrower at the waist; the arms go out with the
 	# shoulders so they stay on. The skin is shaped to match in `athletic`.
-	var ath := athlete(build)
+	var ath := athlete(build) * power
 	if ath > 0.0:
 		var broader := 1.0 + 0.12 * ath
 		span_ratio *= broader

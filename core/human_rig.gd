@@ -68,8 +68,17 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 		# A share of the women are a vixen: fuller still, and more cinched at the waist.
 		var vixen: Dictionary = steps.get("vixen", {})
 		if f.number_for(f.pick, "vixen") % 1000 < int(float(vixen.get("share", 0.0)) * 1000.0):
+			# And a share of those, stronger still (human_rig.curves.vixen.strong).
+			var strong: Dictionary = vixen.get("strong", {})
+			if f.number_for(f.pick, "strong vixen") % 1000 < int(float(strong.get("share", 0.0)) * 1000.0):
+				vixen = strong
 			curves = Vector3(float(vixen.get("bust", 1.0)), float(vixen.get("seat", 1.0)), float(vixen.get("cinch", 1.0)))
-	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves)
+	# A share of the jocks are built stronger still (human_rig.jock).
+	var power := 1.0
+	var jock: Dictionary = config.get("jock", {})
+	if Geometry.athlete(build) > 0.0 and f.number_for(f.pick, "strong jock") % 1000 < int(float(jock.get("strong_share", 0.0)) * 1000.0):
+		power = float(jock.get("strong", 1.0))
+	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves, power)
 	if design.is_empty():
 		surface.free()
 		return false
