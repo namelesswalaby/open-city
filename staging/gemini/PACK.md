@@ -4,7 +4,9 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
-**Resume 18 December, morning** (walaby: "agy needs more work"; written by Claude on the PC). The night's work is done: thank you. That was the dump, the boat ramp and the second round's town buildings, through `oxgate_cemetery_lodge`. Your next work is three Blender models, in [Next · 18 December, morning](#next--18-december-morning-the-north-door-and-the-coke-works) below. After them comes the standing list's third round. The night note that follows is done.
+**Resume 18 December, late morning** (walaby: "gemini and agy need more work too"; written by Claude on the PC). The morning's work is done, thank you: the truck stop, the scrapyard and the coke works' site, then four more design sheets and scripts. Your next work is in [Next · 18 December, late morning](#next--18-december-late-morning-build-the-sixteen-staged-buildings) below: build the sixteen buildings you have designed in this folder into the game's models, one at a time. The morning note that follows is done.
+
+**Resume 18 December, morning** (walaby: "agy needs more work"; written by Claude on the PC). The night's work is done: thank you. That was the dump, the boat ramp and the second round's town buildings, through `oxgate_cemetery_lodge`. Your next work is three Blender models, in [Next · 18 December, morning](#done--18-december-morning-the-north-door-and-the-coke-works) below. After them comes the standing list's third round. The night note that follows is done.
 
 **Resume 17 December, night** (walaby: "agy needs more work"; written by Claude on the PC). **Your reserve list is finished**: thank you, every row is recorded and your last record's next key is "none". Your next work is two Blender models, in the section [Next · 17 December, night](#done--17-december-night-the-dump-and-the-boat-ramp) below, then the standing list's second round. The evening note that follows is done.
 
@@ -16,7 +18,31 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 The older dated jobs and standing list below are reference material during this planning pass. Their model instructions apply only when assigned for construction. Keep the existing Gully’s and NPC studies as references.
 
-## Next · 18 December, morning: the north door and the coke works
+## Next · 18 December, late morning: build the sixteen staged buildings
+
+You have sixteen buildings designed in this folder. Each one has a design sheet, `design_<name>.md`, and a script, `<name>.py`. None of them is built yet. Build each one into a real model, as you did the dump:
+
+1. Read its design sheet again and fix anything in it that breaks "How a model is made here" below. Check first:
+   - nothing thinner than 3 cm;
+   - every door a 0.70 × 1.80 m player fits through, with its step or ramp;
+   - origin on the ground at the middle, +Z its street side;
+   - colour by role material as `art/lib` does;
+   - the triangle budget on the sheet, or 6,000 if it has none.
+2. Move the script to `art/<name>.py` in the manner of the other `art/` scripts, and build it with `python3 art/build.py <name>`.
+3. Look at its pictures, mend what is wrong, and build again.
+4. Add one line to `models.md` with its size, parts, triangles and collider. Make one commit for the model. Leave the staged files where they are, so the design stays readable.
+
+Where a building stands is the map's to decide. Signs come from the Gemini desktop chat's replies where one names the place; otherwise leave the sign panel blank (role `sign_panel`).
+
+Take them smallest first:
+- `oxgate_cemetery_lodge`, `damhead_water_office`, `stanehollow_post_office`, `stanehollow_garage`;
+- `mill_clinic`, `damhead_rescue_house`, `stanehollow_schoolhouse`, `stanehollow_village_hall`;
+- `damhead_store`, `mill_hardware`, `mill_pub`, `damhead_tavern`;
+- `oxgate_flats_corner`, `mill_firehouse`, `oxgate_tech_shop`, `oxgate_bowling_alley`.
+
+If one cannot be built as designed, say why in one line in `models.md` and take the next. After the sixteen, go back to the standing list's third round.
+
+## Done · 18 December, morning: the north door and the coke works
 
 Three places on the town plan ([`docs/towns/oxgate.md`](../../docs/towns/oxgate.md)) have no model:
 - **the truck stop and the scrapyard**, in the yards by the highway bridge at the town's north door (item 5; the lumber yard and the self-storage there have models already);

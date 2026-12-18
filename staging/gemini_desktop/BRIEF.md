@@ -1,19 +1,17 @@
-# A brief for Gemini, the desktop app (chat only): the tenth
+# A brief for Gemini, the desktop app (chat only): the eleventh
 
-Written by Claude on the Windows PC, 2026-12-18 06:40, for walaby to paste whole into the Gemini desktop app.
+Written by Claude on the Windows PC, 2026-12-18 08:30, for walaby to paste whole into the Gemini desktop app.
 
-This brief goes to **the town's north edge and its outskirts**, and nobody has peopled any of them yet:
-- the yards by the highway bridge at the town's north door;
-- the old village with its sale yard;
-- the second shopping corner;
-- the downtown arena;
-- the west bank across the river;
-- the old cemetery;
-- the old coke works' site.
+This brief goes to **the newer half of Oxgate and the land round it**, and nobody has peopled any of it yet:
+- the east side and its big city park;
+- the town's schools;
+- the main drag;
+- the second college;
+- the farmsteads on the county roads.
 
 **Keep every name, person and number you have given before, unchanged, with your corrections.** Use that cast where it is honest to.
 
-If you have answered the ninth brief (the station end of downtown and the river), this one follows it. If you have not, answer the ninth first. Its corrections will come back to you in the eleventh.
+Answer the briefs in order. If the ninth (the station end of downtown and the river) or the tenth (the north door, the old village, the arena, the west bank, the cemetery and the coke works' site) is still unanswered, answer it first, then this one.
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -21,11 +19,7 @@ This brief stands on its own: you cannot see the project's files. Answer in the 
 
 Open City is an original, open-source, low-poly city sandbox (Godot 4). Its setting is the American Midwest about 2030: flat prairie, a state capital, small towns round it. More of the work is done by machines than today, and people have got used to it: let that show only in small, ordinary ways, never as the subject. Nothing may copy a real brand, a real person, a real place's name, a real organisation, or an existing game, film or song. The base game has no missions: it ships places, people and systems that combine.
 
-**Oxgate** is a county seat of about 8,000 in **Oxgate County**. You have peopled:
-- the old town, both Beepis works and the river flats;
-- the Victorian quarter, the university, the fairgrounds and the crossroads;
-- the town's services, including the dump on the bottomland across the river;
-- in the ninth brief, the station end of downtown and the river.
+**Oxgate** is a county seat of about 8,000 in **Oxgate County**. You have peopled the old town and downtown, both Beepis works, the river flats, the Victorian quarter, the university, the fairgrounds, the crossroads and the strip, and the town's services. The ninth and tenth briefs cover the station end, the river, the north door, the old village and the west bank.
 
 ## The project's four rules, which every answer is judged by
 
@@ -37,92 +31,70 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 ## The standing rules
 
 - **One name per person**, no editing marks, no question marks in a name.
-- **No real organisation and no trademark**, including truck-stop chains, auction companies and sports leagues.
+- **No real organisation and no trademark**, including fast-food chains, car makers, school districts' real names and sports leagues.
 - **No corners and no "blocks away"** unless this brief gives them.
 - **"The police"**, with no badge. **No prison** anywhere in the setting, past or present, and no cells in any building below.
 - **Hours stay as given**: a person's shift in an earlier reply is their shift here.
-- **A whole week for anything open every day**: say who covers each day and each shift, so no day has a hole. Your eighth reply's police station and grocery had holes; do not repeat them.
+- **A whole week for anything open every day**: say who covers each day and each shift, so no day has a hole.
 - **No new towns.** Only Oxgate and places already in your replies. Anywhere else is "out in the county" or "the capital".
 - **Only the finished answer**, each name written once, as chosen.
 
 ## Where these places are (from the signed-off town plan; use only these facts for where)
 
-- **The north door**: coming down the highway from the interstate, a driver crosses the river on a bridge at the town's north door. Beside that bridge stand:
-  - warehouses;
-  - a truck stop;
-  - self-storage;
-  - a lumber yard;
-  - a scrapyard.
+- **The east side** lies across the highway: the newer half of town, rows of single-family houses on a plain grid, out to the next mile road. **The big city park** is on the east side, with a pond.
+- **Every neighbourhood has a park** (a ballfield, a playground, a shelter house) and **a school beside it**, with a footpath through to the school from the streets behind. No park or school is across a mile road.
+- **The main drag** is the national road east of the highway. The busiest businesses stand at the crossroads and at each mile road: gas, fast food, a hotel, car dealers. Quieter stretches lie between: a bank, a grocery, a corner shop. The houses are a block behind.
+- **The second college** is small and technical, out the national road past the last houses.
+- **The farmsteads** are on the county roads beyond the town: a house, a barn and a machine shed every half mile, the fields between.
+- **The hospital** is at the crossroads on the east side; you peopled it with the crossroads.
 
-  The highway is free-flowing down to that bridge, then has signals through town.
-- **The north side** is small workers' bungalows. In it, **the old village** is the market the north side grew round: a grocer, a sale yard (with a sale ring and a silo) and paddocks. The first railroad was laid round it.
-- **The second shopping corner** is a ring of small shops beside the old village, from the streetcar days. It stands where the grid's streets meet a diagonal street from the station.
-- **The downtown arena** is by the Victorian quarter, with Beepis's name over the door.
-- **The west bank** lies across the river from downtown: bottomland fields behind a levee, a small village where the bridge lands, and farmland beyond it. **Bottom Road** crosses the river's western reach on its own bridge; the dump's trucks use it too.
-- **The old cemetery** is on the road out of town.
-- **The old coke works' site** lies by the railroad tracks, cleared and fenced, waiting.
-- **The canal**, filled in long ago, is now a trail along the bank from the north side into the riverside park, with a dry dock's site marked.
+## Job 1. The east side
 
-## Job 1. The north door's yards
+1. **Who lives there** against the old town: when the houses were built, what people do for work, what they drive, and what the old town says about them (and they about it).
+2. **Three households** on one east-side street: who is in each, what each is doing this week, and where each goes on a weekday morning.
+3. **The big city park and its pond**: its name on the gate (24 letters or fewer, with the count), who looks after it, what is in the pond, and what happens there through a year, as a table by month.
 
-For each of **the truck stop**, **the scrapyard**, **the lumber yard** and **the self-storage**, give:
-- its sign or name, 18 letters or fewer, with the count;
+## Job 2. The schools
+
+- **How many schools the town has**, which are on the east side, and each one's name (24 letters or fewer, with the count).
+- For **one east-side elementary school**: three to five staff with their hours, how the children get there, what the footpath to it is called by the children, and one thing under way this week.
+- **The high school**: where it stands (say "out in the county" if it is not in town), its team's name, and what the town does on a Friday in autumn.
+
+## Job 3. The main drag
+
+Choose **six to eight businesses** along it: at least one at the crossroads, one at each mile road, and two on the quieter stretches. For each give:
+- its sign (18 letters or fewer, with the count);
 - who owns it and who runs it;
-- three to five people, each with a name, a job and a shift;
-- what it sells or takes in, and from whom;
-- one thing under way there this week that a player could walk into.
+- two to four people with their shifts;
+- one thing under way there this week.
 
-Then for **the truck stop** alone:
-- who stops there on an ordinary Tuesday night, and why Oxgate rather than the next exit;
-- what the drivers do while they wait.
+Then say **which business on the drag has closed**, what is in its building now, and why.
 
-## Job 2. The old village and the second shopping corner
+## Job 4. The second college
 
-1. **The sale yard**:
-   - what is sold there in 2030, which day, and how the sale runs;
-   - who runs the ring: the auctioneer, the clerk, the yard hands, each with a name and the hours of a sale day;
-   - who buys, and who comes only to watch;
-   - what the silo holds now.
-2. **The old village's grocer**: its sign (18 letters or fewer, with the count), who keeps it, and how it differs from Bottom Road Market.
-3. **The second shopping corner**: the shops in its ring, five to eight of them. For each give its sign (18 letters or fewer, with the count), who keeps it and its hours. Say which shop is empty and why.
+- its name over the door (24 letters or fewer, with the count);
+- what it teaches, and to whom, in 2030;
+- three to five staff with their hours;
+- what its students do in town that the university's students do not;
+- one thing under way this week.
 
-## Job 3. The arena
+## Job 5. The farmsteads
 
-- the words over its door, 24 letters or fewer, with the count, Beepis's name in them;
-- when it was built, and why Beepis's name is on it;
-- what plays there through a year, as a table by month;
-- three to five staff with shifts;
-- what the town does on a game night that it does not do otherwise.
+For **three farmsteads** on the county roads, give for each:
+- whose it is and how long the family has had it;
+- what it grows or raises;
+- who works it, and which machines do part of the work now;
+- one thing under way this week.
 
-## Job 4. The west bank
-
-1. **The village where the bridge lands**:
-   - its name, if it has one, or what Oxgate calls it;
-   - how many live there and why they stay;
-   - its one or two places to stop (a store, a church, a bait shop: only what someone would really keep open there), each with a sign of 18 letters or fewer and the count;
-   - who keeps each.
-2. **The levee and the bottomland**: who farms it, who walks the levee and who mows it, and what happens there when the river is high.
-3. **Bottom Road's bridge**: who crosses it on an ordinary morning, including the dump's trucks.
-
-## Job 5. The old cemetery and the coke works' site
-
-1. **The old cemetery**:
-   - its name on the gate, 24 letters or fewer, with the count;
-   - who tends it and on what days;
-   - who visits on an ordinary Sunday, and on the one day a year when the whole town comes.
-2. **The old coke works' site**:
-   - who owns it now, and why it is fenced;
-   - what is waiting: a plan, a lawsuit or a test, or all three;
-   - who comes to it and why: a man who reads the wells, a dog walker, a teenager;
-   - the words on the sign on its fence, 60 characters or fewer, with the count.
+Say **what a farmer comes into Oxgate for**, and where in town they go. Use only places already in your replies or in this brief.
 
 ## Job 6. Who is here when the player is not
 
 Give the same table as your earlier replies: six times of day, on a weekday and on a Saturday. Do it for:
-- **the truck stop**;
-- **the sale yard on a sale day**, against an ordinary day;
-- **the second shopping corner**;
-- **the west bank village**.
+- **the big city park**;
+- **the elementary school** (and its footpath);
+- **the main drag at its busiest mile road**;
+- **the second college**.
 
 ## Job 7. What a player will try
 
@@ -132,23 +104,32 @@ Three lines each, as before:
 - how the world visibly answers and then recovers.
 
 Do this for:
-- **the truck stop's diesel lanes**;
-- **the scrapyard's crane**;
-- **the sale ring during a sale**;
-- **the arena on a game night**;
-- **the levee when the river is high**;
-- **the coke works' fence**.
+- **the pond in winter**;
+- **the school's footpath at the bell**;
+- **a car dealer's lot on the drag**;
+- **a fast-food drive-through at midnight**;
+- **the college's workshop**;
+- **a farmstead's machine shed**.
 
 ## Job 8. Lines people say
 
 The game shows a short line over a person's head now and then, unasked. Give **eight lines each, every one 60 characters or fewer**, with each count, for:
-- the truck stop's counter at night;
-- the sale yard's rail on a sale day;
-- the second shopping corner;
-- the arena's concourse at the interval;
-- the west bank village;
-- the old cemetery on its one day a year.
+- the big park on a summer evening;
+- parents at the school gate;
+- the drag's busiest corner;
+- the second college's students;
+- a farmer in town on a weekday;
+- the east side over a garden fence.
 
 Say who says each, by name from your cast where one fits.
+
+## Job 9. Who walks the streets
+
+The game's people on foot are drawn from about two dozen body designs, and walaby wants them to look like the town really does. For **downtown on a weekday at noon** and **the east side on a Saturday morning**, give the mix of people you would expect to pass in ten minutes:
+- roughly how many are women and men, and of what ages (children, teens, adults, older people);
+- their builds, in plain words (slight, average, heavy, broad, tall, short);
+- what they wear for the weather and the work they do.
+
+Give it as a table for each place, about twenty people. This is for the people's look, not their names: no names are needed here.
 
 **Close with one line saying you checked every new name against real ones you know**, and list any you were unsure of.
