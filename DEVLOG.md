@@ -72889,6 +72889,25 @@ Four of the six wear glasses. The street now has 29 designs, of which 8 are olde
 
 **Backlog.** Item 601 continues with the lore (`lore/streets.json` and `lore/city.json`, about 90 words), the title screen (`ui/desktop.json`), the shops' descriptions (`brands/*.json`) and the signs in the models.
 
+## Windows 472 (2026-12-18 11:32): Shop histories and gate guards in American English
+*Written by Claude, on the PC.*
+
+**Changed.** This is item 601, the third piece, covering the brand stories (`mods/base/brands/borg.json`, `megacorp.json`, `omni_mart.json`) and what the factory gate guards say and are called (`mods/base/gates/gates.json`):
+- truck for lorry, interstate for motorway, gas station for filling station;
+- "three miles" for five kilometres;
+- Ida Fenwick kept a coffee stand, not a tea hut.
+
+The gates are now "Wendwater Laboratories, truck gate" and "Megacorp Robot Manufacturing Center, truck gate". Their internal names (`wendwater_lorries`, `mrmc_lorries`) are left alone: only whole words not after an underscore were changed. walaby's quoted words in the files' notes are unchanged.
+
+**Checked:**
+- The four files parse.
+- Every changed line was read.
+- Not run, because walaby's game was open: `load`, `megacorp_jobs`, and the gate checks. They are owed with Windows 471's.
+
+**Not checked.** The texts in play.
+
+**Backlog.** Item 601: the lore next, then the signs in the models.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

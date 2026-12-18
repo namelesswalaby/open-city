@@ -8,10 +8,10 @@
       "changes": "Show me a Megacorp pass and it lifts. Or get taken on: the works bus brings the shifts in from the green at twenty to six, two and ten."
     },
     "wendwater_lorries": {
-      "name": "Wendwater Laboratories, lorry gate", "block": "base:wendwater_i1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "name": "Wendwater Laboratories, truck gate", "block": "base:wendwater_i1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
       "title": "Gatekeeper {last}",
-      "why": "Lorry gate. Deliveries only through here, and every one of them is booked a day ahead.",
-      "changes": "Bring a lorry with its note and I'll wave it in. On foot, it's the main gate up the road, and a pass."
+      "why": "Truck gate. Deliveries only through here, and every one of them is booked a day ahead.",
+      "changes": "Bring a truck with its note and I'll wave it in. On foot, it's the main gate up the road, and a pass."
     },
     "mrmc_main": {
       "name": "Megacorp Robot Manufacturing Center, main gate", "block": "base:mrmc_j2", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
@@ -20,10 +20,10 @@
       "changes": "A staff pass gets you in, any hour; the shifts change at six, two and ten. Without one, the furthest you get is this hut."
     },
     "mrmc_lorries": {
-      "name": "Megacorp Robot Manufacturing Center, lorry gate", "block": "base:mrmc_c1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
+      "name": "Megacorp Robot Manufacturing Center, truck gate", "block": "base:mrmc_c1", "at": "Buildings/Barrier1", "guard": "base:megacorp_staff",
       "title": "Gatekeeper {last}",
-      "why": "Parts in, robots out. Lorries only at this gate.",
-      "changes": "Have a lorry and a booking and you're through. People go in at the main gate, with a pass."
+      "why": "Parts in, robots out. Trucks only at this gate.",
+      "changes": "Have a truck and a booking and you're through. People go in at the main gate, with a pass."
     },
     "quarry": {
       "name": "Stanehollow pit, the gateway", "block": "base:quarry_gate", "at": "Road/Gates", "guard": "base:pedestrian",
