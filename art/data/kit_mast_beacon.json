@@ -1,0 +1,54 @@
+{
+  "model": "kit_mast_beacon",
+  "file": "mods/base/models/kit_mast_beacon.glb",
+  "bytes": 13024,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 178,
+  "size_m": [
+    0.38,
+    0.38,
+    1.875
+  ],
+  "roles": [
+    "galv_steel",
+    "housing_red",
+    "lamp_red",
+    "steel"
+  ],
+  "notes": "Branches Roof Forest & Pond (35/36): Red aircraft-warning beacon on short mast (`kit_mast_beacon`, 0.38 x 0.38 x 1.88 m, +Z front, 2 parts: `kit_mast_beacon` + `Lamp`, <= 200 tris). Short galvanized steel rooftop mast with bolted flange, braces, conduit box, red cast pedestal, and separate emissive red Fresnel dome part `Lamp`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_mast_beacon",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 116,
+      "roles": [
+        "steel",
+        "galv_steel",
+        "housing_red"
+      ]
+    },
+    {
+      "name": "Lamp",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        1.6
+      ],
+      "lean_deg": 0.0,
+      "triangles": 62,
+      "roles": [
+        "lamp_red"
+      ]
+    }
+  ]
+}
