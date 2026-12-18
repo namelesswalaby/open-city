@@ -1280,6 +1280,11 @@ func _ready() -> void:
 			var pose_tool: Node = load("res://tools/bad_day_poses.gd").new()
 			add_child(pose_tool)
 			pose_tool.run(self)
+		elif arg == "--namescheck":         # check: tag and the races name players by a short number (tools/names_check.gd, item 620; host and a guest), then quit
+			var names_tool: Node = load("res://tools/names_check.gd").new()
+			names_tool.name = "NamesTool"
+			add_child(names_tool)
+			names_tool.run(self)
 		elif arg == "--goeshome":         # check: a walker who arrives at their own place goes in, though watched (tools/goes_home.gd, item 610), then quit
 			var home_tool: Node = load("res://tools/goes_home.gd").new()
 			add_child(home_tool)

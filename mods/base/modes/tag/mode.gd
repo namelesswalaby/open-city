@@ -1,11 +1,15 @@
 extends Node
 ## Tag: one player is IT and glows red. Touch another player on foot to pass it on.
-## A small complete example of a game mode.
+## A small complete example of a game mode. Players are named by their short number ("Player 2",
+## core/modes.gd player_label), and the host counts the seconds each has been IT: the HUD line says who
+## is IT and the two longest (state "it_secs", peer -> seconds; item 620).
 
 const TAG_RANGE := 1.6      # metres
 const IMMUNITY := 3.0       # seconds before IT can be passed again
 
 var cooldown := 0.0
+var it_secs: Dictionary = {}     # host: peer -> seconds they have been IT
+var _shown_in := 0.0
 
 
 func _mode_start() -> void:
@@ -31,8 +35,23 @@ func _pick_someone() -> void:
 func _make_it(id: int) -> void:
 	cooldown = IMMUNITY
 	Modes.set_state("it", id)
-	Modes.set_state("hud", "Player %d is IT" % id)
-	Modes.announce("Player %d is IT!" % id)
+	_show(id)
+	Modes.announce("%s is IT!" % Modes.player_label(id))
+
+
+## The HUD line: who is IT, and the two who have been IT longest.
+func _show(id: int) -> void:
+	var line := "%s is IT" % Modes.player_label(id)
+	if not Modes.break_numbers:
+		var order: Array = it_secs.keys()
+		order.sort_custom(func(a, b): return float(it_secs[a]) > float(it_secs[b]))
+		var most: Array = []
+		for peer in order.slice(0, 2):
+			most.append("%s %d s" % [Modes.player_label(int(peer)), int(it_secs[peer])])
+		if not most.is_empty():
+			line += "     Longest IT: " + ", ".join(most)
+		Modes.set_state("it_secs", it_secs.duplicate())
+	Modes.set_state("hud", line)
 
 
 func _physics_process(delta: float) -> void:
@@ -50,6 +69,11 @@ func _physics_process(delta: float) -> void:
 	if it_player == null:
 		_pick_someone()      # IT left the game
 		return
+	it_secs[it_id] = float(it_secs.get(it_id, 0.0)) + delta
+	_shown_in -= delta
+	if _shown_in <= 0.0:
+		_shown_in = 1.0
+		_show(it_id)
 	if cooldown > 0.0 or it_player.in_car:
 		return
 	for p in _players():

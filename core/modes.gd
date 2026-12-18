@@ -12,6 +12,8 @@ extends Node
 ## Helpers for mode scripts (host only):
 ##   Modes.set_state(key, value)   shared with every player; "hud" is shown on screen
 ##   Modes.announce(text)          short message on everyone's screen
+##   Modes.player_label(peer)      "Player 2": a short number by the order players joined this
+##                                 session (any machine; kept by the host, item 620)
 
 signal mode_changed(id: String)
 signal state_changed(key: String, value)
@@ -21,6 +23,9 @@ var available: Dictionary = {}     # "mod:name" -> mode.json contents
 var current_id := ""
 var current: Node
 var state: Dictionary = {}
+var _numbers: Dictionary = {}      # host: peer -> short number, by join order (item 620; shared as Net "player_numbers")
+var _next_number := 1
+static var break_numbers := OS.get_cmdline_user_args().has("--names-break=ids")      # made fault (tools/names_check.gd): labels are peer ids, as before
 
 
 func _ready() -> void:
@@ -37,6 +42,35 @@ func _ready() -> void:
 			def["dir"] = dir.path_join(folder)
 			available["%s:%s" % [mod["id"], folder]] = def
 	multiplayer.peer_connected.connect(_on_peer_connected)
+	Hooks.on("player_joined", func(i):
+		if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+			_number(int(i.get("id", 0))))
+
+
+## A player's short number (1, 2, 3 by the order they joined this session; item 620): the host's, shared.
+func number_of(peer: int) -> int:
+	var n := int(Net.shared.get("player_numbers", {}).get(peer, _numbers.get(peer, 0)))
+	if n == 0 and multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		n = _number(peer)
+	return n
+
+
+## "Player 2" for a player's peer id (what modes and scripts show; never the peer id itself).
+func player_label(peer: int) -> String:
+	if break_numbers:
+		return "Player %d" % peer
+	var n := number_of(peer)
+	return "Player %d" % n if n > 0 else "A player"
+
+
+func _number(peer: int) -> int:
+	if peer == 0:
+		return 0
+	if not _numbers.has(peer):
+		_numbers[peer] = _next_number
+		_next_number += 1
+		Net.share("player_numbers", _numbers.duplicate())
+	return int(_numbers[peer])
 
 
 ## Host only. Ends the running mode and starts another for everyone.
@@ -116,3 +150,5 @@ func reset() -> void:
 		current = null
 	current_id = ""
 	state = {}
+	_numbers = {}
+	_next_number = 1

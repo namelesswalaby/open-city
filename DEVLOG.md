@@ -73671,6 +73671,41 @@ Item 614, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Bad days come from a low mood, so try a busy sidewalk at night in the rain with a few shots fired. Someone who breaks may stand with their arms folded and their head turned away, or with their hands over their face, saying a line from Windows 484.
 
+## Windows 500 (2026-12-18 15:40): Tag and the races name players, count IT time and keep a course record
+
+*Written by Claude, on the PC.*
+
+Item 620, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** Tag named players by their network id ("Player 1460904770 is IT") and kept no score. The races kept each player's best time on their own machine only, so nobody could see who held a course.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/modes.gd`: `Modes.player_label(peer)` gives "Player 1", "Player 2" and so on, by the order players joined this session. The host numbers them as they join and shares the list (Net `player_numbers`), so every machine says the same.
+- `mods/base/modes/tag/mode.gd`: the host counts the seconds each player has been IT. The HUD line, refreshed each second, reads like "Player 2 is IT     Longest IT: Player 1 3 s, Player 2 2 s", and the announcement uses the same names. The seconds are shared as the mode's state `it_secs`.
+- `mods/base/scripts/races.gd`: a finish is told to the host. The host keeps each course's best of the session and whose it is (Net `race_best`).
+  - At the flags, the card's footer and the sign over them show "Record  0:50.00  Player 1".
+  - Your own "Session best" card is unchanged.
+- Made faults: `--names-break=ids` (network ids and no count, as before) and `--race-break=local` (a finish is not told to the host).
+- A new check, `tools/names_check.gd` (`--namescheck` on a host and a guest), in the sweep as `names`.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--namescheck`, host and guest: both PASS.
+  - The host is "Player 1" and the guest "Player 2".
+  - After the host had been IT about 3.7 s, the guest was put beside it and IT passed. The HUD line read "Player 2 is IT     Longest IT: Player 1 3 s, Player 2 2 s", with no network id in it.
+  - PLAT RUN's record: the guest's 60 s, "Player 2". The host's 75 s changed nothing; its 50 s took the record, "Player 1".
+  - The guest saw itself as "Player 2", the same HUD line, and the record.
+- With `--names-break=ids`: host FAIL (2), guest FAIL (1). With `--race-break=local`: host FAIL (1), as the guest's 60 s never arrived.
+
+**Not checked.**
+- A real race was not driven: the check tells the host the times directly, as a finish does.
+- The record is for the session only; nothing is saved.
+- Other messages still name players by network id. "Player N was killed" in `core/combat.gd` and "was caught by the police" in `mods/base/scripts/police.gd` are being changed by the other builder today, so they were left alone. They can use `Modes.player_label` next.
+- The two-copy test's own tag checks (`tools/test.ps1`) were not run.
+- Not seen on screen.
+
+**Try it.** With a friend joined, pick Tag in the mode menu: the line at the top says "Player 2 is IT" and who has been IT longest. On the region map, drive PLAT RUN (the flags at the Plat): your finish shows at the flags as the record for everyone, with your player number.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

@@ -1,6 +1,8 @@
 extends Node
 ## Two local ghost races. These are player-side challenges on the existing roads.
-## No spawned traffic, world edits, rewards, changes to the host or network records.
+## No spawned traffic, world edits or rewards. The one network record (item 620): each finish is told
+## to the host, which keeps the course's best of the session and whose it is ("Record ... Player 2",
+## shown at the flags; Net "race_best").
 const Controls = preload("res://core/controls.gd")
 const Drive = preload("res://core/self_drive.gd")
 const INK = Color("09212b")
@@ -31,6 +33,8 @@ var result := ""
 var result_time := 0.0
 var wins := false
 var main
+var course_best := {}   # host: course title -> [seconds, player number], the session's best by anyone (item 620; shared as Net "race_best")
+var break_record := OS.get_cmdline_user_args().has("--race-break=local")   # made fault: a finish is kept on its own machine only, as before
 
 func _build() -> void:
 	var loop := PackedVector2Array()
@@ -136,6 +140,22 @@ func _make_art() -> void:
 	for c in [panel,column,heading,detail,footer,ribbon]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## Host: a player finished a course in `t` seconds; the session's best on it is kept with their short number.
+@rpc("any_peer", "call_local", "reliable")
+func _tell_best(title: String, t: float) -> void:
+	if not multiplayer.is_server() or not (t > 1.0 and t < 3600.0):
+		return
+	var was = course_best.get(title)
+	if was == null or t < float(was[0]):
+		course_best[title] = [t, Modes.number_of(Net.sender())]
+		Net.share("race_best", course_best.duplicate())
+
+
+## "Record  1:02.34  Player 2", the course's best this session (any machine), or "".
+func record_line(title: String) -> String:
+	var r = Net.shared.get("race_best", {}).get(title)
+	return "" if not (r is Array) else "Record  %s  Player %d" % [_clock(float(r[0])), int(r[1])]
+
 func _card(title: String, body: String, note: String, frac := 1.0) -> void:
 	heading.text = title
 	detail.text = body
@@ -237,7 +257,9 @@ func _physics_process(dt: float) -> void:
 		var hint := "Stop before flags  •  Face west"
 		if lined and velocity<1.2:
 			hint = Controls.say_keys("Hold horn <horn> to enter")
-		_card(course.title+"    /    "+("2 LAPS" if course.laps==2 else "1 LAP"),hint,"Beat the ghost     "+_clock(course.total),hold/0.45)
+		var record := record_line(course.title)
+		gate_name.text = course.title + ("\n" + record if record != "" else "")
+		_card(course.title+"    /    "+("2 LAPS" if course.laps==2 else "1 LAP"),hint,"Beat the ghost     "+_clock(course.total)+("     •     "+record if record != "" else ""),hold/0.45)
 		hold = hold+dt if lined and velocity<1.2 and Input.is_action_pressed("horn") else 0.0
 		if hold>=0.45:
 			state = "grid"
@@ -290,6 +312,8 @@ func _physics_process(dt: float) -> void:
 			var pb: bool = not best.has(course.title) or elapsed<best[course.title]
 			if pb:
 				best[course.title]=elapsed
+			if not break_record:
+				_tell_best.rpc_id(1, str(course.title), elapsed)      # (the host keeps the course's best of everyone's)
 			_stop(("WIN" if wins else "FINISH")+("    •    Best time" if pb else ""))
 			return
 		_gate()
