@@ -1,0 +1,8 @@
+{
+  "when": "free_hands",
+  "order": 70,
+  "times": 2,
+  "seconds": 7,
+  "text": "<hands>  fists up        [Left mouse]  pick up or use",
+  "pad": "{lb} {rb}  fists up        {rt}  pick up or use"
+}

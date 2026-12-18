@@ -5,12 +5,14 @@ extends Node
 ## seconds, then one hint at a time, lowest order first, each only while its situation
 ## holds and only as many times as its file says; standing by a car, sitting in one,
 ## holding a gun and being wanted each bring their own; the list of every control is
-## hidden until F1; the options can switch hints off and start them again.
+## hidden until F1; the options can switch hints off and start them again. Empty hands at the start are
+## "free_hands" (a click picks up), not "bare_hands" (a click punches) until the fists are up (item 613;
+## made fault --hints-break=fists: FAIL).
 ## With a window it saves pictures in .test/hints/. Ends with HINTS: PASS or FAIL.
 
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
-const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_helicopter", "in_aeroplane", "in_water", "near_loose", "carrying", "armed", "bare_hands", "wanted", "looking_at_person", "fog", "near_hold"]
+const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_helicopter", "in_aeroplane", "in_water", "near_loose", "carrying", "armed", "bare_hands", "free_hands", "wanted", "looking_at_person", "fog", "near_hold"]
 
 var main: Node
 var hints: Control                # main.hints (core/hints.gd)
@@ -47,10 +49,23 @@ func run(m: Node) -> void:
 	var early: String = hints.showing
 	await _until_showing(4.0)
 	var holds: Dictionary = hints.situations()
-	_say(early == "" and hints.showing == "base:move" and holds.has("on_foot") and holds.has("bare_hands") and not holds.has("near_car") and not holds.has("in_car"),
+	_say(early == "" and hints.showing == "base:move" and holds.has("on_foot") and holds.has("free_hands") and not holds.has("near_car") and not holds.has("in_car"),
 		"nothing for the first seconds, then the first hint is how to move ('%s'; the situation: %s)" % [hints.text, holds.keys()])
 	await _wait(0.6)
 	await _picture("1_move")
+
+	# --- (item 613) free hands are not told to punch: the hands key puts the fists up, and then they are ---
+	var free_def: Dictionary = all.get("base:free_hands", {})
+	var fists_def: Dictionary = all.get("base:fists", {})
+	var free_ok: bool = holds.has("free_hands") and not holds.has("bare_hands") and str(free_def.get("when", "")) == "free_hands" and str(free_def.get("text", "")).contains("<hands>") and str(fists_def.get("when", "")) == "bare_hands" and str(fists_def.get("text", "")).contains("punch")
+	me.set_hands(true)
+	await _wait(0.4)
+	var up: Dictionary = hints.situations()
+	me.set_hands(false)
+	await _wait(0.4)
+	var down: Dictionary = hints.situations()
+	_say(free_ok and up.has("bare_hands") and not up.has("free_hands") and down.has("free_hands") and not down.has("bare_hands"),
+		"empty hands at the start are free hands, whose hint names the hands key ('%s'); the fists up, the punch hint's situation holds (%s); down again, free (%s)" % [Hints.keyed(str(free_def.get("text", "")), false), up.keys(), down.keys()])
 
 	# --- a car in reach brings its own hint, ahead of what was next in line ---
 	var car: Node = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), main.ground(me.global_position + Vector3(2.6, 0.6, 0))), "transient": true})

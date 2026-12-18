@@ -25,7 +25,8 @@ extends PanelContainer
 ##             every control is: F1). While the card is up, no hint shows.
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft (either:
 ## in_aeroplane, in_helicopter),
-## in_water, near_loose (bare hands, a loose thing in reach), carrying, armed, bare_hands,
+## in_water, near_loose (empty hands, a loose thing in reach), carrying, armed, bare_hands (empty hands,
+## the fists up: in combat, core/player.gd armed()), free_hands (empty hands, not in combat: item 613),
 ## fog (the weather's fog is on this player's eye, core/haze.gd; item 231: "it's all foggy.
 ## Is it always?"). core/home.gd sets "near_hold" while its prompt asks for the use key held.
 ## A script adds its own by setting a flag: Hints.flags["wanted"] = true (the police do;
@@ -41,6 +42,7 @@ const GAP := 2.5                 # seconds with nothing up between two hints
 const FIRST := 3.0               # seconds into a game before the first
 
 static var flags: Dictionary = {}       # situation -> true, set by scripts
+static var break_fists := OS.get_cmdline_user_args().has("--hints-break=fists")      # made fault (item 613): empty hands are always bare_hands, as before (tools/hints.gd)
 
 var main: Node
 var showing := ""                # the hint that is up, "" for none
@@ -129,7 +131,9 @@ func situations() -> Dictionary:
 	elif me.weapon != "":
 		out["armed"] = true
 	else:
-		out["bare_hands"] = true
+		# Empty hands: the fists up (in combat, or the rule base:hands_mode off) punch with a click; free
+		# hands pick up and use with it, and the hands key puts the fists up (item 613).
+		out["bare_hands" if me.armed() or break_fists else "free_hands"] = true
 		for thing in get_tree().get_nodes_in_group("grabbable"):
 			if thing.global_position.distance_to(me.global_position) < 3.0:
 				out["near_loose"] = true

@@ -73265,6 +73265,31 @@ Item 617, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Punch someone on the sidewalk and walk away (they must not be knocked out). Come back within a minute or two and walk up to them. They either come at you ("I know you.") or back off ("Oh no. Not you again.").
 
+## Windows 486 (2026-12-18 14:43): The first hint no longer says punch when a click picks things up
+
+*Written by Claude, on the PC.*
+
+Item 613, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A player starts with free hands: a click picks up what the crosshair is on, or uses it, and never punches. The fists come up with the hands key (K). But the hint for empty hands said "[Left mouse] punch", so the first click a new player tried did something else.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `core/hints.gd`: empty hands are now one of two situations. `bare_hands` is the fists up (in combat, or with the rule `base:hands_mode` off), and the punch hint still belongs to it. `free_hands` is everything else.
+- `mods/base/hints/free_hands.json`, new: "[K]  fists up        [Left mouse]  pick up or use". The key is read from the bindings (`<hands>`), so a remapped key shows. On a pad: "{lb} {rb}  fists up        {rt}  pick up or use".
+- Made fault `--hints-break=fists`: empty hands are always `bare_hands`, as before.
+- `tools/hints.gd`: the first-hint check now expects `free_hands`. A new step puts the fists up and down with `set_hands` and reads the situations. The sweep's `hints` entry has the break.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--hints`: PASS, 12 lines. At the start: ["always", "on_foot", "free_hands"]. The hint reads '[K]  fists up        [Left mouse]  pick up or use'. Fists up: ["always", "on_foot", "bare_hands"]. Down again: free.
+- With `--hints-break=fists`: FAIL (2).
+
+**Not checked.**
+- Not seen on screen. The hints check takes pictures only in a window, and it was run headless.
+- The pad line's buttons were not checked on a pad. The bumpers come from the note in `core/player.gd`, which says a pad steps between the modes with the weapon bumpers.
+
+**Try it.** Start a new game, or switch hints back on in the options ("show them all again"). With empty hands, the hint says [K] puts the fists up. Press K and the punch hint comes next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
