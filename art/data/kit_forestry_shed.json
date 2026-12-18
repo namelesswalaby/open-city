@@ -1,0 +1,66 @@
+{
+  "model": "kit_forestry_shed",
+  "file": "mods/base/models/kit_forestry_shed.glb",
+  "bytes": 77348,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.3,
+  "triangles": 1280,
+  "size_m": [
+    5.26,
+    3.763,
+    3.091
+  ],
+  "roles": [
+    "ash",
+    "branches_green",
+    "brass",
+    "cedar",
+    "cedar_dark",
+    "concrete",
+    "glass",
+    "steel"
+  ],
+  "notes": "Branches Roof Forest & Pond (32/36): Forestry technician's timber tool shed (`kit_forestry_shed`, 5.26 x 3.74 x 3.12 m, +Z front, 2 parts: `kit_forestry_shed` + `Door`, <= 2500 tris). 3 x 4 m cedar board-and-batten shed with standing-seam green metal roof extending east into an integrated lean-to rack of 5 hand tools (shovel, rake, loppers, bow saw, pulaski axe), multi-pane window, interior workbench, and hinged `Door`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_forestry_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1148,
+      "roles": [
+        "concrete",
+        "cedar_dark",
+        "cedar",
+        "branches_green",
+        "glass",
+        "ash",
+        "steel"
+      ]
+    },
+    {
+      "name": "Door",
+      "hangs_from": null,
+      "joint_m": [
+        -1.08,
+        -1.48,
+        0.15
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "cedar",
+        "glass",
+        "cedar_dark",
+        "steel",
+        "brass"
+      ]
+    }
+  ]
+}
