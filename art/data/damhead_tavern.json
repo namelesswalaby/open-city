@@ -1,0 +1,86 @@
+{
+  "model": "damhead_tavern",
+  "file": "mods/base/models/damhead_tavern.glb",
+  "bytes": 170708,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.08,
+  "triangles": 2932,
+  "size_m": [
+    12.05,
+    11.22,
+    7.45
+  ],
+  "roles": [
+    "booth_vinyl",
+    "booth_wood",
+    "brass",
+    "cedar",
+    "chrome",
+    "concrete",
+    "felt_green",
+    "glass_warm",
+    "iron",
+    "jukebox_glow",
+    "lamp_green",
+    "lamp_warm",
+    "limestone",
+    "mahogany",
+    "plaster",
+    "roof_metal",
+    "sign_panel",
+    "tavern_red",
+    "trim_cream",
+    "wood_floor"
+  ],
+  "notes": "Damhead Lakeside Tavern (`damhead_tavern`, 11.0 x 9.0 m + 1.60 m covered front porch, +Z front): rough limestone wainscot, dark cedar board-and-batten siding, charcoal standing-seam metal gable roof (6.10 m ridge), west stone chimney (6.95 m), step-free 1.40 x 2.30 m front door & 1.10 x 2.20 m rear keg door, illuminated front fascia `sign_panel`, porch benches, walkable mahogany bar with 6 stools & tap tower, green-felt pool table under hanging billiard lamp, 3 east fish-fry booths, and lighted floor jukebox. `solid-colonly` covers walls, roof, and fixtures.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_tavern",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1860,
+      "roles": [
+        "limestone",
+        "concrete",
+        "wood_floor",
+        "plaster",
+        "mahogany",
+        "cedar",
+        "glass_warm",
+        "tavern_red",
+        "roof_metal",
+        "sign_panel",
+        "lamp_warm",
+        "booth_wood",
+        "iron",
+        "brass",
+        "chrome",
+        "booth_vinyl",
+        "felt_green",
+        "lamp_green",
+        "jukebox_glow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1072,
+      "roles": [
+        "cedar"
+      ]
+    }
+  ]
+}
