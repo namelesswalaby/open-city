@@ -1,22 +1,22 @@
 {
   "model": "branches_signs",
   "file": "mods/base/models/branches_signs.glb",
-  "bytes": 523972,
+  "bytes": 535824,
   "blender": "5.3.0",
-  "built": "2026-12-16",
-  "build_seconds": 0.1,
-  "triangles": 9552,
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 9732,
   "size_m": [
     5.63,
     0.054,
-    2.07
+    3.22
   ],
   "roles": [
     "sign_brass",
     "sign_green",
     "sign_ivory"
   ],
-  "notes": "The Branches, West 1 Signs (Item 544): five separate named wall-mounted PS2-era sign parts in deep green (#254a43), warm ivory (#ffebbd) and fine brass edge (#bd944c) using `art/lib/strokes.py` (no collision; each part origin centred on back face at z = 0.0, facing +Z). Parts: `sign_garden_entrance` (3.40 x 0.92 m, WEST 1 over GARDEN), `sign_south_exit` (1.96 x 1.02 m, straight-ahead CLINIC & SCHOOL over left NORTH CROSSING), `sign_elevator_west_1` (1.50 x 0.72 m, large 1 beside WEST 1 / GARDEN), `sign_elevator_station` (1.50 x 0.72 m, large 0 beside WEST 1 / STATION), and `sign_apartment_plaque` (0.38 x 0.18 m, twin slim brass V-leaves for private entry + sample address W1-01-01). Editable via `SIGNS` dict.",
+  "notes": "The Branches, West 1 Signs (Items 544 & 577): seven separate named wall-mounted PS2-era sign parts in deep green (#254a43), warm ivory (#ffebbd) and fine brass edge (#bd944c) using `art/lib/strokes.py` (no collision; each part origin centred on back face at z = 0.0, facing +Z). Existing five West 1 parts: `sign_garden_entrance` (3.40 x 0.92 m), `sign_south_exit` (1.96 x 1.02 m), `sign_elevator_west_1` (1.50 x 0.72 m), `sign_elevator_station` (1.50 x 0.72 m), `sign_apartment_plaque` (0.38 x 0.18 m). Added blank parts: `SouthExit` (3.40 x 0.92 m, GardenEntrance size/frame, blank face) and `AptPlaque` (0.25 x 0.12 m, brass frame & twin V-leaf emblem, blank face).",
   "markers": [],
   "parts": [
     {
@@ -97,6 +97,36 @@
         "sign_green",
         "sign_brass",
         "sign_ivory"
+      ]
+    },
+    {
+      "name": "SouthExit",
+      "hangs_from": null,
+      "joint_m": [
+        -1.1,
+        -0.0,
+        3.55
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "sign_green",
+        "sign_brass"
+      ]
+    },
+    {
+      "name": "AptPlaque",
+      "hangs_from": null,
+      "joint_m": [
+        1.45,
+        -0.0,
+        1.1
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "sign_green",
+        "sign_brass"
       ]
     }
   ]

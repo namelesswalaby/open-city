@@ -61,6 +61,12 @@ SIGNS = {
         "address": "W1-01-01",       # sample court-floor-home address for lettering test only
         "size": (0.38, 0.18, 0.016),
     },
+    "south_exit_blank": {
+        "size": (3.40, 0.92, 0.036), # same size and brass frame as sign_garden_entrance, blank face
+    },
+    "apt_plaque_blank": {
+        "size": (0.25, 0.12, 0.016), # small apartment door plaque, brass V-leaf emblem & frame, blank face
+    },
 }
 
 
@@ -229,6 +235,24 @@ def build_apartment_plaque(m, origin):
     return sb.part
 
 
+def build_south_exit_blank(m, origin):
+    """Blank exit sign (`SouthExit`) for the south walk: exact size & brass frame of GardenEntrance."""
+    w, h, d = SIGNS["south_exit_blank"]["size"]
+    sb = SignBuilder("SouthExit", origin, relief=0.018)
+    _board(sb, m, w, h, d, rim_w=0.028, rim_proj=0.010)
+    return sb.part
+
+
+def build_apt_plaque_blank(m, origin):
+    """Blank apartment door plaque (`AptPlaque`, 0.25 x 0.12 m): brass frame & twin V-leaf emblem."""
+    w, h, d = SIGNS["apt_plaque_blank"]["size"]
+    sb = SignBuilder("AptPlaque", origin, relief=0.005)
+    _board(sb, m, w, h, d, rim_w=0.008, rim_proj=0.004)
+    z_face = d + 0.003
+    _brass_v_leaves(sb, m["sign_brass"], 0.0, 0.025, z_face, span=0.048, height=0.028)
+    return sb.part
+
+
 def build():
     oc.reset()
     m = {
@@ -237,7 +261,7 @@ def build():
         "sign_brass": oc.mat("sign_brass", COLOURS["sign_brass"], rough=0.34),
     }
 
-    # Arrange the 5 separate named parts neatly on the z = 0.0 wall plane (each with its own local
+    # Arrange all 7 separate named parts neatly on the z = 0.0 wall plane (each with its own local
     # origin centred on its back face, facing +Z, zero overlap, NO collision parts).
     parts = [
         build_garden_entrance(m, (-1.10, 2.35, 0.0)),
@@ -245,21 +269,22 @@ def build():
         build_elevator_landing("sign_elevator_west_1", "elevator_west_1", m, (-1.65, 1.15, 0.0)),
         build_elevator_landing("sign_elevator_station", "elevator_station", m, (0.15, 1.15, 0.0)),
         build_apartment_plaque(m, (1.45, 1.45, 0.0)),
+        build_south_exit_blank(m, (-1.10, 3.55, 0.0)),
+        build_apt_plaque_blank(m, (1.45, 1.10, 0.0)),
     ]
 
     notes = (
-        "The Branches, West 1 Signs (Item 544): five separate named wall-mounted PS2-era sign parts "
-        "in deep green (#254a43), warm ivory (#ffebbd) and fine brass edge (#bd944c) using "
+        "The Branches, West 1 Signs (Items 544 & 577): seven separate named wall-mounted PS2-era sign "
+        "parts in deep green (#254a43), warm ivory (#ffebbd) and fine brass edge (#bd944c) using "
         "`art/lib/strokes.py` (no collision; each part origin centred on back face at z = 0.0, "
-        "facing +Z). Parts: `sign_garden_entrance` (3.40 x 0.92 m, WEST 1 over GARDEN), "
-        "`sign_south_exit` (1.96 x 1.02 m, straight-ahead CLINIC & SCHOOL over left NORTH CROSSING), "
-        "`sign_elevator_west_1` (1.50 x 0.72 m, large 1 beside WEST 1 / GARDEN), "
-        "`sign_elevator_station` (1.50 x 0.72 m, large 0 beside WEST 1 / STATION), and "
-        "`sign_apartment_plaque` (0.38 x 0.18 m, twin slim brass V-leaves for private entry + "
-        "sample address W1-01-01). Editable via `SIGNS` dict."
+        "facing +Z). Existing five West 1 parts: `sign_garden_entrance` (3.40 x 0.92 m), "
+        "`sign_south_exit` (1.96 x 1.02 m), `sign_elevator_west_1` (1.50 x 0.72 m), "
+        "`sign_elevator_station` (1.50 x 0.72 m), `sign_apartment_plaque` (0.38 x 0.18 m). "
+        "Added blank parts: `SouthExit` (3.40 x 0.92 m, GardenEntrance size/frame, blank face) "
+        "and `AptPlaque` (0.25 x 0.12 m, brass frame & twin V-leaf emblem, blank face)."
     )
     record = oc.export("branches_signs", parts, notes=notes)
-    oc.preview("branches_signs", record["size_m"], shots=(("front", 8, 4), ("back", 188, 4)), middle=bl((0.1, 1.85, 0.0)))
+    oc.preview("branches_signs", record["size_m"], shots=(("front", 8, 4), ("back", 188, 4)), middle=bl((0.1, 2.35, 0.0)))
 
 
 if __name__ == "__main__":
