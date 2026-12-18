@@ -25,6 +25,14 @@ var route_until := 0
 var route_grace := 0
 var waiting := {}
 var next_update := 0
+# Item 615: when the route card ends at the Plat, the race flags (mods/base/scripts/races.gd, PLAT RUN's start,
+# approached from the east) are pinned on the map and one line says what is next, for NEXT_MS.
+const FLAGS = Vector3(219,0,-850)
+const NEXT_LINE = " THE PLAT    /    Race flags pinned on your map: stop before them, facing west "
+const NEXT_MS = 12000
+var next_until := 0
+var card_said := ""   # the card's line as last worked out (for tools/north_arrivals.gd --north-plat; headless too)
+var break_plat := OS.get_cmdline_user_args().has("--north-break=plat")   # made fault: the route ends with nothing next, as before
 
 func _ready() -> void:
 	Hooks.on("world_opened", _opened)
@@ -257,8 +265,6 @@ func _physics_process(_delta: float) -> void:
 		_update_card(main,now)
 
 func _update_card(main,now: int) -> void:
-	if DisplayServer.get_name()=="headless" or OS.get_cmdline_user_args().has("--shots"):
-		return
 	var peer = multiplayer.get_unique_id()
 	var p = main.players.get_node_or_null(str(peer))
 	var bay = Net.shared.get("north_keys",{}).get("bays",{}).get(peer,0)
@@ -279,8 +285,15 @@ func _update_card(main,now: int) -> void:
 			message = " THE PLAT    /    Exit right "
 		elif pos.z > -1130:
 			route_until = 0
+			if not break_plat:
+				_plat_next(main,now)
 	elif route_until > 0 and now>route_grace:
 		route_until = 0
+	if message == "" and now < next_until:
+		message = NEXT_LINE
+	card_said = message
+	if DisplayServer.get_name()=="headless" or OS.get_cmdline_user_args().has("--shots"):
+		return
 	if message != "" and not is_instance_valid(card):
 		var layer := CanvasLayer.new()
 		add_child(layer)
@@ -298,6 +311,12 @@ func _update_card(main,now: int) -> void:
 	if is_instance_valid(card):
 		card.text = message
 		card.visible = message != ""
+
+## The route is over: the Plat's race flags pinned on this player's map, and the next line on the card.
+func _plat_next(main,now: int) -> void:
+	next_until = now+NEXT_MS
+	if main.get("map_view") != null:
+		main.map_view.set_waypoint(FLAGS)
 
 func offers_for(p) -> Array:
 	if not is_instance_valid(site):

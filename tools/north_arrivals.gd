@@ -1,6 +1,7 @@
 extends Node
 ## 573. --north-check on a disposable region. Add --north-pair on two copies,
-## then --north-return on both with the same isolated --world-folder and marks.
+## then --north-return on both with the same isolated --world-folder and marks. --north-plat (item 615):
+## the route card's end pins the Plat's race flags and says what is next.
 var main
 var me
 var station
@@ -33,7 +34,9 @@ func run(m: Node) -> void:
 	if multiplayer.is_server():
 		for rule in ["base:traffic","base:pedestrians"]:
 			Rules.set_value(rule,0)
-	if "--north-profile" in args:
+	if "--north-plat" in args:
+		await _plat()
+	elif "--north-profile" in args:
 		await _profile()
 	elif pair:
 		await _pair()
@@ -41,6 +44,32 @@ func run(m: Node) -> void:
 		await _solo()
 	print("NORTH ARRIVALS: ", "PASS" if failures==0 else "FAIL (%d)"%failures)
 	await main.quit_quietly()
+
+## Item 615: the route card's end. In a car on the way in (z -1500) the card says "Exit right" and nothing is
+## pinned; past z -1130 the route is over, the Plat's race flags are pinned on the map and the card says what
+## is next, then nothing once NEXT_MS is up. Made fault --north-break=plat (as before): FAIL.
+func _plat() -> void:
+	var car = main.spawn_entity({"id":"base:sedan","xform":Transform3D(Basis(),Vector3(200,400,-1500)),"transient":true})
+	await _wait(.5)
+	car.freeze = true
+	me._get_in(car,false)
+	await _wait(.6)
+	_check(me.in_car,"in a car")
+	main.map_view.clear_waypoint()
+	station._show_route()
+	var now := Time.get_ticks_msec()+3000
+	station._update_card(main,now)
+	var before: String = station.card_said
+	_check(before.contains("Exit right") and main.map_view.waypoint==null,"on the way in, the card says '%s' and nothing is pinned"%before.strip_edges())
+	car.global_position = Vector3(200,400,-1100)
+	await _wait(.3)
+	station._update_card(main,now+200)
+	var wp = main.map_view.waypoint
+	var said: String = station.card_said
+	_check(station.route_until==0 and wp!=null and Vector2(wp.x,wp.z).distance_to(Vector2(219,-850))<1.0 and said==station.NEXT_LINE,"the route over at z %.0f: the flags pinned at %s, the card says '%s'"%[me.global_position.z,str(wp),said.strip_edges()])
+	station._update_card(main,now+200+station.NEXT_MS+100)
+	_check(station.card_said=="","and the card is gone %d s later ('%s')"%[station.NEXT_MS/1000+1,station.card_said])
+	main.map_view.clear_waypoint()
 
 func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout

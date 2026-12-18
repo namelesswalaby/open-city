@@ -123,6 +123,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 613. [sonnet low] **The first hint** — `hints.gd:128`: the punch hint only when armed, and a free-hands hint, "[K] fists up".
    - **Built, Windows 486:** start with hints on (Options, show them all again): with empty hands the hint says "[K] fists up, [Left mouse] pick up or use"; press K and the punch hint follows.
 615. [sonnet low] **The first trip says what is next** — when the North Arrivals route card ends (`mods/base/scripts/north_arrivals.gd:278`), a pin on the Plat's flags and a one-line card.
+   - **Built, Windows 487:** on a new world's first arrival, take the Kestrel and follow the card south; when it ends past the slip road, the PLAT RUN flags are pinned on the map (M) and a card says so for 12 s: stop before them facing west, hold the horn.
 616. [sonnet medium] **The fire engine puts fires out** — siren on, it `douse()`s (`vehicle.gd:1459`) a burning vehicle a few metres ahead.
 617. [sonnet low] **"I know you"** — a bark when a grudge is recognised (`mods/base/scripts/people.gd:325`), about four lines.
    - **Built, Windows 485:** punch someone, walk off, then come back up to them: they come at you with "I know you." or back away with "Oh no. Not you again."

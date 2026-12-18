@@ -73290,6 +73290,33 @@ Item 613, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Start a new game, or switch hints back on in the options ("show them all again"). With empty hands, the hint says [K] puts the fists up. Press K and the punch hint comes next.
 
+## Windows 487 (2026-12-18 14:46): The first trip says what is next: the Plat's race flags pinned at the end of the route
+
+*Written by Claude, on the PC.*
+
+Item 615, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A new player collects their Kestrel at North Arrivals and a paper card shows the way south to the Plat. Past z −1130 the card just went away. The player was at the Plat with nothing to do next, though the PLAT RUN race starts a few hundred meters on.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/scripts/north_arrivals.gd`: when the route ends, the PLAT RUN's flags are pinned on the player's map at (219, −850), the stopping place east of the start line (`mods/base/scripts/races.gd`). The card says " THE PLAT / Race flags pinned on your map: stop before them, facing west " for 12 s, then goes. The pin is the ordinary map waypoint, with its beam and route, on that player's own machine.
+- The card's line is now worked out headless too (it was skipped), so a check can read it. Drawing it is still skipped headless.
+- Made fault `--north-break=plat`: the route ends with nothing next, as before.
+- `tools/north_arrivals.gd`: a new mode, `--north-plat`. The player sits in a car at z −1500; the card must say "Exit right" with nothing pinned. Moved to z −1100: the route must be over, the flags pinned and the card on its next line. 13 s later the card must be gone.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `-- --map=base:region --north-check --north-plat --host`: NORTH ARRIVALS: PASS. "the route over at z -1100: the flags pinned at (219.0, 0.0, -850.0), the card says 'THE PLAT / Race flags pinned on your map: stop before them, facing west'"; "the card is gone 13 s later".
+- With `--north-break=plat`: FAIL (1), "the flags pinned at <null>, the card says ''".
+- The existing solo run (`--north-check`, the key, the Kestrel, the first drive, the phone, the seats): NORTH ARRIVALS: PASS, 33 lines, no errors.
+
+**Not checked.**
+- The whole drive from the station to the Plat was not run (`check_north_arrivals.py --trip`, 20 minutes). The check sets the car at the two places instead.
+- Not seen on screen. Whether the beam over the flags reads well from the slip road was not looked at.
+- A guest's card and pin: the route is sent to the driver alone (`_show_route`), and the end is worked out on their own machine, so it should be the same. Not run.
+
+**Try it.** Start a new world on the region map (the first arrival at North Arrivals), take the key and the Kestrel, and follow the card south. When it ends past the slip road, open the map (M): the race flags are pinned. Drive to them, stop facing west and hold the horn to start the race.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
