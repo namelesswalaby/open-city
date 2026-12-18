@@ -1,0 +1,43 @@
+{
+  "model": "kit_trail_milepost",
+  "file": "mods/base/models/kit_trail_milepost.glb",
+  "bytes": 8296,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 84,
+  "size_m": [
+    0.2,
+    0.2,
+    1.22
+  ],
+  "roles": [
+    "blaze",
+    "concrete",
+    "sign_panel",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "Trailhead Lot Kit (2/10): Slant-cut cedar timber trail milepost (`kit_trail_milepost`, ~0.20 x 0.20 x 1.22 m, +Z front, <= 150 tris). Concrete collar, slant-cut rain-shedding top, forest-green trail blaze band, and blank 0.12 x 0.30 m routed `sign_panel` on both +Z and -Z faces.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_trail_milepost",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "concrete",
+        "timber",
+        "blaze",
+        "timber_dark",
+        "sign_panel"
+      ]
+    }
+  ]
+}
