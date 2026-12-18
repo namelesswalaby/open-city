@@ -412,10 +412,15 @@ func heal(peer: int, amount: float = INF) -> void:
 		_share()
 
 
+var _harm_off := OS.get_cmdline_user_args().has("--harm-break=off")     # made fault: god mode records nothing (tools/harm_ladder.gd must FAIL)
 func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	if _dead.has(peer) or not health.has(peer):
 		return
 	if main.debug_menu != null and main.debug_menu.god.has(peer):     # god mode, a testers' helper behind the cheat (core/debug_menu.gd; item 294)
+		# ...and the harm recorder still counts the hit, off a shadow health (core/harm_recorder.gd,
+		# item 621), so a god-mode run says how fast the player would have died.
+		if main.get("harm_recorder") != null and not _harm_off:
+			main.harm_recorder.record(peer, amount, by, info)
 		return
 	# The truce at home (player homes H4, core/home.gd): no harm from one player to another while
 	# either of them is inside a home that keeps it.

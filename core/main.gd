@@ -35,6 +35,7 @@ const Options := preload("res://core/options.gd")
 const BugReport := preload("res://core/bug_report.gd")
 const Watchdog := preload("res://core/watchdog.gd")
 const LagRecorder := preload("res://core/lag_recorder.gd")
+const HarmRecorder := preload("res://core/harm_recorder.gd")
 const WorldSave := preload("res://core/world_save.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
@@ -307,6 +308,10 @@ func _ready() -> void:
 	watchdog.name = "Watchdog"
 	add_child(watchdog)
 	watchdog.setup(self)
+	harm_recorder = HarmRecorder.new()       # god mode's hits still counted, off a shadow health (core/harm_recorder.gd, item 621)
+	harm_recorder.name = "HarmRecorder"
+	add_child(harm_recorder)
+	harm_recorder.setup(self)
 	lag_recorder = LagRecorder.new()         # every hitch over 60 ms and every second under 30 fps written to user://logs/lag_<date>.csv, with what was happening (item 245)
 	lag_recorder.name = "LagRecorder"
 	add_child(lag_recorder)
@@ -370,6 +375,10 @@ func _ready() -> void:
 		var t: String = lag_recorder.copy_text()
 		toast("The worst lag moments are copied: paste them into your message to us (no folders or names in them)")
 		return t
+	options_panel.copy_harm = func() -> String:
+		var t: String = harm_recorder.copy_text()
+		toast("The harm report is copied: how fast you would have died at each wanted level, in god mode")
+		return t
 	options_panel.report_bug = func():
 		options_panel.hide()
 		bug_report.open()
@@ -425,7 +434,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--spike" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--spike" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -597,6 +606,10 @@ func _ready() -> void:
 			lock_tool.name = "LockdownTool"
 			add_child(lock_tool)
 			lock_tool.run(self)
+		elif arg == "--harmladder":      # development tool: a god-mode player at each wanted level, the harm recorder's curve (tools/harm_ladder.gd, item 621), then quit
+			var ladder_tool: Node = load("res://tools/harm_ladder.gd").new()
+			add_child(ladder_tool)
+			ladder_tool.run(self)
 		elif arg == "--wakeplaces":      # development tool: an arrest wakes the player outside the police station, a death outside the hospital (tools/wake_places.gd, item 607), then quit
 			var waker: Node = load("res://tools/wake_places.gd").new()
 			add_child(waker)
@@ -5706,6 +5719,7 @@ var home_hull: Node                     # core/home_hull.gd: a home on a hull (p
 var wardrobe: Node                      # core/wardrobe.gd: the look chosen at a wardrobe (player homes H5)
 var bug_report: Node                    # core/bug_report.gd: the Report a bug box and the host's keeping of reports
 var lag_recorder: Node              # core/lag_recorder.gd: hitches and slow seconds, written down (item 245)
+var harm_recorder: Node             # core/harm_recorder.gd: in god mode, the hits turned away, counted off a shadow health (item 621)
 var watchdog: Node                  # core/watchdog.gd: stalls and the last lines of log (item 190)
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters

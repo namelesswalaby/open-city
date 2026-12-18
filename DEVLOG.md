@@ -73541,6 +73541,45 @@ Item 612, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 - Not seen on screen: the tip-over is the skateboard bail's.
 
 **Try it.** Spawn a car (Q), get someone to drive it at you, or set it rolling down a hill at you. At about 20 mph or more you go down and get back up; slower, you stagger and stay up.
+## Windows 496 (2026-12-18 15:23): The harm recorder: god mode keeps the score, and the first curve of the wanted levels
+
+*Written by Claude, on the PC.*
+
+Item 621. walaby, of the fun audit's finding that level seven kills in about a second: "I wonder if the best way to audit the police is to make like a debug god mode that records the damage so we can create better escalation stages on that data, so youre not just invincible but we can track how fast your life drains when under the full android force and gauge it from there." `core/` is **in the Mac's lane**, changed here on his word ("get it all ready for me to test when I get back").
+
+**Changed.**
+- `core/harm_recorder.gd`, new. In god mode (F7, behind the cheat) every hit that god mode turns away is still counted, off a **shadow health** only the recorder keeps. When the shadow runs out, a "would have died" row is written and it fills again, so the player plays on untouched.
+  - A row a hit goes to `user://logs/harm_<date>.csv`. It records the time, the wanted level and the seconds since reaching it, and who hit them: the nearest person or vehicle to the shot's start, by kind, marked "(police)" for a unit, or a fall, bleeding or a run-over. It also records the agency, the weapon, the distance, whether the player was on foot or in a vehicle, the damage, the shadow health and "died".
+  - The hit is counted as dealt, with the damage rule. A guard's share and a body part's extra (a head shot) are **not** in it: working those out cuts and marks the body.
+- `core/combat.gd`: the god-mode branch hands the hit to the recorder (`--harm-break=off` stops it).
+- `core/options.gd`, `core/main.gd`: **Copy harm report** on the pause card, beside Copy lag report. For each level it gives the hits, the first hit after reaching the level, the damage a second, the deaths and the time from full to dead, and the worst source.
+- `mods/base/ui/harm.json`: the shadow's full health, the rows kept, and how near a person must be to a shot's start to be named as the shooter.
+- `tools/harm_ladder.gd` (`--harmladder`), and a line in `tools/sweep.json` (600 s, alone). A god-mode player stands in the open at each level, 40 s each and 140 s at seven, so the heavies at 120 s come.
+
+**The first curve** (the test map, standing in the open at the spawn, police only, 13:00, from one 7-minute run):
+
+| Level | Hits | Damage a second while hit | Would have died | Full to dead | Worst |
+|---|---|---|---|---|---|
+| 3 | 96 | 37.7 | 14 times in 40 s | 8.6 s | officers, 99% |
+| 4 | 128 | 62.8 | 21 | 1.6 s | county deputies, 99% |
+| 5 | 142 | 62.8 | 18 | 2.5 s | SPI agents, 85% |
+| 6 | 413 | 159.3 | 57 | 0.8 s | soldiers, 72% |
+| 7 | 1,712 | 209.2 | 284 in 140 s | 0.5 s | Stewardship androids, 98% |
+
+A second, shorter run (15 s a level, 30 s at seven) gave 22.3 s from full to dead at three and 3.3 s at seven: the long run's numbers include every unit that had arrived by then, so a level gets worse the longer you stand in it. Levels one and two do not shoot; their only rows were falls from the check putting the player back at the spawn. **The targets are walaby's to set** from this (item 622). For instance: how long should someone last in the open at three, and at seven, and in cover?
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0 (a first version would not parse: a value of two types, mended).
+- `--harmladder` PASS. God mode held (health never fell below 100). There were hits from level three, 284 shadow deaths at seven, 2,495 lines in the file, and a 1,258-character report naming level seven.
+- `--harmladder --harmladder-secs=15 --harmladder-seven=30 --harm-break=off` FAIL (3): nothing recorded at three, no deaths at seven, no level seven in the report. The file check still passed there, because the day's file from the run before was still on disk; the check counts lines, not this run's.
+
+**Not checked.**
+- In cover, indoors and in a car: the check stands in the open only.
+- The Copy harm report button on screen (headless: the text is made, the clipboard is not set).
+- A guest in god mode: the recorder runs on the host, and it is the host's file.
+- How much a body part adds in play: a head shot's extra is not counted, so these times are if anything too long.
+
+**Try it.** Turn on the cheat, then F7, then god mode. Get wanted at any level and stand, hide or drive. Then Esc, Copy harm report, and paste it: it says how fast you would have died at each level.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

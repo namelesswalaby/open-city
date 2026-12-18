@@ -165,6 +165,7 @@
     {"name": "firsthints", "args": ["--host", "--firsthints"], "pass": "^FIRST_HINTS: PASS", "fail": "ERROR|Parse Error", "secs": 120, "break": ["--putdown-break", "--healthbar-break"]},
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS", "break": ["--rule=base:police=0"]},
+    {"name": "harm_ladder", "args": ["--host", "--harmladder"], "pass": "^HARMLADDER: PASS", "fail": "ERROR|Parse Error|HARMLADDER: FAIL", "secs": 600, "alone": true, "break": ["--harm-break=off"]},
     {"name": "wake_places", "args": ["--host", "--wakeplaces"], "pass": "^WAKEPLACES: PASS", "fail": "ERROR|Parse Error|WAKEPLACES: FAIL", "secs": 180, "break": ["--wake-break=off"]},
     {"name": "arrive", "args": ["--host", "--arrive"], "pass": "^ARRIVE: PASS", "alone": true},
     {"name": "respawnnear", "args": ["--host", "--arrive", "--arrive-respawn"], "pass": "^ARRIVE RESPAWN: PASS", "break": ["--arrive-break=teleport"]},

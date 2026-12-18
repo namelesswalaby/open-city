@@ -1,0 +1,6 @@
+{
+  "_about": "The harm recorder (core/harm_recorder.gd, item 621): in god mode every hit turned away is still counted off a shadow health. full: the shadow health a player starts with and is filled to after each 'would have died' (the game's own most health is used when there is one); keep_rows: rows kept in memory for the report; near_source: metres from a shot's start within which a person or vehicle is taken to be who fired it.",
+  "full": 100,
+  "keep_rows": 20000,
+  "near_source": 4.0
+}
