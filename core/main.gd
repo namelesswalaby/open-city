@@ -1440,6 +1440,10 @@ func _ready() -> void:
 			var underindex: Node = load("res://tools/under_index.gd").new()
 			add_child(underindex)
 			underindex.run(self)
+		elif arg == "--playercrowd":    # tool, host or guest: how many players a session holds; a guest walks about by itself, both print their frame (tools/players_crowd.gd; perf/overnight)
+			var playercrowd: Node = load("res://tools/players_crowd.gd").new()
+			add_child(playercrowd)
+			playercrowd.run(self)
 		elif arg == "--stepsplit":      # tool: a physics step split into scripts and the rest (Jolt, navigation), once a second, beside any tour (tools/step_split.gd)
 			add_child(load("res://tools/step_split.gd").new())
 		elif arg == "--stepcost":       # check: what each script costs a physics step at downtown, the Yards, the portal and in country, and a ceiling on downtown's median (tools/step_cost.gd; item 464), then quit

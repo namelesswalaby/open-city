@@ -76,6 +76,8 @@ static func conf() -> Dictionary:
 	var c := Kinds.sit_conf()
 	for k in [["reach", 1.6], ["time", 0.35], ["pose", "sit"], ["drop", 0.82], ["hold", 0.15]]:
 		if not c.has(k[0]):
+			if c.is_read_only():
+				c = c.duplicate()        # (sit_conf() is shared and read-only: a mod's file without these keys gets a copy)
 			c[k[0]] = k[1]
 	return c
 
