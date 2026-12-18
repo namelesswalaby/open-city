@@ -1,0 +1,61 @@
+{
+  "model": "kit_stair_lift_door",
+  "file": "mods/base/models/kit_stair_lift_door.glb",
+  "bytes": 21968,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 300,
+  "size_m": [
+    1.91,
+    0.216,
+    2.47
+  ],
+  "roles": [
+    "button",
+    "door",
+    "frame",
+    "glass",
+    "sign_panel",
+    "stainless"
+  ],
+  "notes": "Garage Fittings Kit (14/18): Parking-deck stair & lift core door (`kit_stair_lift_door`, ~1.92 x 0.22 x 2.51 m, +Z front, two parts `kit_stair_lift_door` + `Door`, <= 400 tris). Steel frame for 1.00 x 2.10 m opening, wired-glass sidelight with muntins, stainless lift call panel with two blank buttons, blank 0.90 x 0.20 m `sign_panel` overhead, and hinged `Door` leaf pivoted at (-0.78, 0, 0).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_stair_lift_door",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "frame",
+        "glass",
+        "stainless",
+        "button",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "Door",
+      "hangs_from": null,
+      "joint_m": [
+        -0.78,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "door",
+        "frame",
+        "glass",
+        "stainless"
+      ]
+    }
+  ]
+}
