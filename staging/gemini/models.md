@@ -286,6 +286,7 @@
 
 ### Branches Public Places — Station Level, Garden & Roof (18 December)
 - `kit_branches_ticket_desk` (`mods/base/models/kit_branches_ticket_desk.glb`, `4.04 × 2.24 × 2.93 m`, `+Z` visitor front, 1 part, `960` tris `<= 1500`): Lake Line station ticket & parcel desk in Branches green, warm oak, brushed brass, and terrazzo — `4.00 m` counter with two staff terminals/stools and central parcel scale, stocked rear parcel shelf behind a `0.95 m` staff walkway, and stanchion-mounted blank `2.00 × 0.60 m` departures board (`sign_panel`) overhead (pass 1 clean).
+- `kit_branches_cafe_counter` (`mods/base/models/kit_branches_cafe_counter.glb`, `3.66 × 1.66 × 2.70 m`, `+Z` visitor front, 1 part, `872` tris `<= 1500`): Overlook Cafe & Bakery `3.60 m` oak-and-green counter with brass footrail and overhanging terrazzo bar top, slanted glass bakery display case stocked with pastries, till, dual-group espresso machine with stacked mugs and drip urn, stanchion-mounted blank menu board (`sign_panel`), and two high stools on the visitor side (pass 2 stepped menu stanchions back to the rear lip clear of the bakery case).
 
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 

@@ -1,0 +1,53 @@
+{
+  "model": "kit_branches_cafe_counter",
+  "file": "mods/base/models/kit_branches_cafe_counter.glb",
+  "bytes": 54336,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.07,
+  "triangles": 872,
+  "size_m": [
+    3.66,
+    1.406,
+    2.7
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "glass",
+    "mug",
+    "oak",
+    "pastry",
+    "sign_panel",
+    "stainless",
+    "steel",
+    "terrazzo"
+  ],
+  "notes": "Branches Station Level (20/36): Overlook Cafe & Bakery counter (`kit_branches_cafe_counter`, ~3.66 x 1.66 x 2.68 m, +Z visitor front, <= 1500 tris). 3.60 m oak-and-green counter with brass footrail & terrazzo bar ledge, slanted glass bakery case stocked with pastries, dual-group espresso machine & coffee urn, stanchion-mounted blank menu board (`sign_panel`), and two high cafe stools on the visitor side.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_cafe_counter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 872,
+      "roles": [
+        "steel",
+        "branches_green",
+        "oak",
+        "brass",
+        "terrazzo",
+        "glass",
+        "pastry",
+        "stainless",
+        "mug",
+        "sign_panel"
+      ]
+    }
+  ]
+}
