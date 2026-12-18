@@ -67,7 +67,7 @@ The lot is built now, and it is not what the thirteenth brief described. Use the
     - who fills it on an ordinary Tuesday;
     - one or two more staff, if a building this size needs them.
 
-Whether the library is wedge-shaped is still walaby's to decide. Leave it as it is for now.
+13. **The library stays a wedge** (walaby, 2026-12-18: "Make it a wedge"). The model is being reshaped to fit its lot on the slant of Market Road. Keep your wedge and its reading nose. Describe it as built from now on: buff brick on a limestone base, with a four-column limestone portico and stone steps on the slanted Market Road face, and the oak reading room inside, with tall arched windows.
 
 ## Part C. Shops and an events space on The Branches' riverwalk
 
