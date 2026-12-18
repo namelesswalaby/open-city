@@ -100,6 +100,7 @@ of each event are added to the base game's, and the numbers replace them.
 | `barks.car_close` | lines | 5 | none | a car (or a plane, or a boat) came straight at them and they got out of its way |
 | `barks.person_fights` | lines | 3 | none | they stopped to watch a person fight a person |
 | `barks.break` | lines | 18 | none | a bad day begun (`people/moods.json` breaks; `do` is the break: `sulk`, `cry`, `wander`, `run_off`, `fight`, `smash`, `berserk`, `set_alight`) |
+| `barks.knew_you` | lines | 6 | none | somebody who holds a grudge against the player knows them again (`people/deeds.json` `knew_fought`, `knew_ran`; `do`: `fight` or `run`) |
 | `barks.greeting` | lines | 7 | none | they pass one they know (`people/` `knows`: household, neighbour, workmate); `{other}` is the other's first name |
 
 `gun_seen` (a gun in a player's hand near them, not pointed at them) holds lines in `barks.json`, and

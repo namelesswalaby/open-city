@@ -73238,6 +73238,33 @@ Item 609, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Bad days come from a low mood: rain, small hours, shots nearby, being shoved. Stand on a busy sidewalk at night in the rain and fire a few shots into the air. Someone who breaks says something over their head as it starts.
 
+## Windows 485 (2026-12-18 14:41): "I know you": a grudge known again is said out loud
+
+*Written by Claude, on the PC.*
+
+Item 617, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** Someone you hurt holds a grudge. When they see you again within 14 m they come at you or run (`mods/base/scripts/people.gd` `_know_again`), and it goes on their card. But they did it without a word, so in play it looked like a random fight or a random fright.
+
+**Changed.** These are Mac-lane files, changed on walaby's word.
+- `mods/base/scripts/people.gd`: when a grudge is recognized, the event `person_knew` {entity, by, do} is raised, `do` being "fight" or "run".
+- `core/barks.gd` hears it and offers the bark event `knew_you`. The usual rates hold.
+- `mods/base/talk/barks.json`: six lines under `knew_you`. Coming on: "I know you.", "You again. Right.", "Remember me?" (the hot-tempered). Running: "Oh no. Not you again.", "I know your face. Stay back!", "It's the one from before!" (the timid). `mods/base/talk/README.md` lists the key.
+- Made fault `--barks-break=noknew`: a grudge known again is not heard, as before.
+- `tools/barks.gd`, part 10: a resident is given a grudge against the player 5.7 m away, and `_know_again` runs. They must run and say a running line. A coming-on line must also exist.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--barks`: PASS, 19 lines. "one who holds a grudge knows the player again, runs and says so (["I know your face. Stay back!"]; scared 7.5)". The coming-on table gave "You again. Right.".
+- With `--barks-break=noknew`: FAIL (1), the grudge line.
+
+**Not checked.**
+- The long `--folk` check (6 minutes) builds a real grudge by a blow and walks back to the person. It was not run; it does not read barks. The sweep runs it.
+- The guest half (`--barks=guest`) was not run.
+- Not heard in play.
+
+**Try it.** Punch someone on the sidewalk and walk away (they must not be knocked out). Come back within a minute or two and walk up to them. They either come at you ("I know you.") or back off ("Oh no. Not you again.").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

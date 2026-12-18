@@ -77,6 +77,14 @@
       {"text": "Let it burn.", "do": "set_alight"},
       {"text": "Nobody listens. Fine.", "do": "set_alight"}
     ],
+    "knew_you": [
+      {"text": "I know you.", "do": "fight"},
+      {"text": "You again. Right.", "do": "fight"},
+      {"text": "Remember me?", "do": "fight", "temper_from": 0.5},
+      {"text": "Oh no. Not you again.", "do": "run"},
+      {"text": "I know your face. Stay back!", "do": "run"},
+      {"text": "It's the one from before!", "do": "run", "nerve_below": 0.4}
+    ],
     "greeting": [
       {"text": "Morning, {other}.", "hours": [5, 12]},
       {"text": "Afternoon, {other}.", "hours": [12, 18]},

@@ -8,13 +8,13 @@ extends Node
 ## off speaks to nobody; a person seeing their friend hurt says the friend's name; two residents who
 ## know each other meet and one greets the other by name, once; a person watching a person's fight
 ## barks; somebody whose bad day begins (moods.json, a break) says a line for that break, and every kind of break
-## has one (item 609). gun_seen's lines are in the data, and nothing tells it yet (no job).
+## has one (item 609); somebody with a grudge who knows the player again says so (item 617). gun_seen's lines are in the data, and nothing tells it yet (no job).
 ##     -- --host --barks=guest   with   -- --join=127.0.0.1 --barks=guest   beside it
 ## The same with a guest near; then the guest is put 2 m from the one 30 m off, who barks again: the
 ## host does not show it (its player is out of earshot) and the guest does. The guest's half: it heard
 ## barks, each from somebody in its earshot (BARKS guest: PASS).
 ## Made faults --barks-break=deaf (nothing is said), --barks-break=rate (the rates not held) and
-## --barks-break=nobreak (a bad day not heard):
+## --barks-break=nobreak (a bad day not heard), --barks-break=noknew (a grudge known again not heard):
 ## BARKS: FAIL. Ends with BARKS: PASS or FAIL (BARKS_GUEST: on =guest).
 
 const People := preload("res://core/people.gd")
@@ -176,6 +176,27 @@ func run(m: Node, mode: String = "") -> void:
 	_say(_by(t9, "break") == 1 and _lines(t9).any(func(x): return x in sulk_lines), "a bad day begins (sulk): they say a sulk's line (%s)" % str(_lines(t9)))
 	t9.end_break()
 	_clear([t9])
+
+	# 10. (item 617) somebody who holds a grudge knows the player again: "I know you"
+	var people: Node = Hooks.get_node_or_null("base_people")
+	var residents: Array = People.everyone()
+	_say(people != null and not residents.is_empty(), "the people script runs and the town has residents (%d)" % residents.size())
+	if people != null and not residents.is_empty():
+		await _wait(3.5)
+		var who: int = residents[0]
+		var g: Node3D = await _someone(Vector3(4, 0, -4), {"pick": who, "fighter": false, "nerve": 0.3, "temper": 0.3})
+		people._record(who, g)["grudge"][int(me.peer_id)] = 1.0
+		people.out[who] = g
+		people._knew.erase("%d:%d" % [who, int(me.peer_id)])
+		people._know_again(main)
+		await _wait(0.5)
+		var run_lines: Array = barks.lines.get("knew_you", []).filter(func(l): return str(l.get("do", "")) == "run").map(func(l): return str(l["text"]))
+		_say(_by(g, "knew_you") == 1 and _lines(g).any(func(x): return x in run_lines), "one who holds a grudge knows the player again, runs and says so (%s; scared %.1f)" % [str(_lines(g)), g.scared])
+		var fight_line: String = barks.pick(g, "knew_you", "fight")
+		_say(fight_line != "", "and one who comes on has a line too (%s)" % fight_line)
+		people.cast.erase(who)
+		people.out.erase(who)
+		_clear([g])
 	if guest != null:
 		await _wait(6.0)                       # (the guest's verdict is in its own log; the sweep reads it)
 	_end()

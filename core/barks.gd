@@ -9,6 +9,7 @@ extends Node
 ##     npc_scared      car_close, when what scared them was a car coming at them (npc._why "car")
 ##     npc_watching    person_fights, when the fight they stopped to watch is a person's (`by` 0)
 ##     npc_break       break, a bad day begun (moods.json; `do` is the break: sulk, cry, smash...) (item 609)
+##     person_knew     knew_you, somebody with a grudge knows the player again (`do`: fight or run) (item 617)
 ## and once a second it looks for two residents who know each other (core/people.gd knows) within
 ## "greet_within" of each other, near a player: one greets the other by name ("greeting").
 ## gun_seen's lines wait in the data: nobody is told gun_seen yet (docs/people.md section 4).
@@ -19,7 +20,8 @@ extends Node
 ## each guest whose player is (`heard`), and to nobody else.
 ## Events (host, and on a guest when it hears one): npc_barked {entity, event, line}.
 ## Made faults: --barks-break=deaf (nothing is said), --barks-break=rate (the rates are not held),
-## --barks-break=nobreak (a bad day is not heard, as before item 609).
+## --barks-break=nobreak (a bad day is not heard, as before item 609), --barks-break=noknew (a grudge
+## known again is not heard, as before item 617).
 
 const People := preload("res://core/people.gd")
 const Reactions := preload("res://core/reactions.gd")
@@ -29,6 +31,7 @@ const Figure := preload("res://core/figure.gd")
 static var break_deaf := OS.get_cmdline_user_args().has("--barks-break=deaf")
 static var break_rate := OS.get_cmdline_user_args().has("--barks-break=rate")
 static var break_nobreak := OS.get_cmdline_user_args().has("--barks-break=nobreak")
+static var break_noknew := OS.get_cmdline_user_args().has("--barks-break=noknew")
 
 var main: Node
 var conf := {}
@@ -58,6 +61,7 @@ func setup(m: Node) -> void:
 			offer(e, "car_close"))
 	Hooks.on("npc_watching", func(i): if int(i.get("by", 0)) == 0: offer(i.get("entity"), "person_fights"))
 	Hooks.on("npc_break", func(i): if not break_nobreak: offer(i.get("entity"), "break", str(i.get("do", ""))))
+	Hooks.on("person_knew", func(i): if not break_noknew: offer(i.get("entity"), "knew_you", str(i.get("do", ""))))
 
 
 func _read() -> void:

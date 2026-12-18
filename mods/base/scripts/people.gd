@@ -326,10 +326,12 @@ func _know_again(main: Node) -> void:
 			if body.fighter and bool(Rules.get_value("base:fight_back", true)):
 				_note(who, body, "knew_fought", int(peer))
 				body.go_after(int(peer), body.anger_time)
+				Hooks.emit("person_knew", {"entity": body, "by": int(peer), "do": "fight"})      # (a bark: core/barks.gd, item 617)
 			else:
 				_note(who, body, "knew_ran", int(peer))
 				body.back_off(player.global_position, KNOWS_WITHIN * 2.0)
 				body.scared = maxf(body.scared, 8.0)
+				Hooks.emit("person_knew", {"entity": body, "by": int(peer), "do": "run"})
 			break
 
 
