@@ -12,7 +12,7 @@
 - (b) Only the made-up style.
 - (c) Only the real style.
 
-**Recommendation: (a)**: it reads like a real town, and the named cast keeps its names. Default: nothing changes until walaby says.
+**walaby chose (b), 2026-12-18 18:04: "Made-up only".** The surnames here are not used; the histories and shares stay. The redo is `BRIEF_window2_redo.md`.
 
 ## Names to change before use
 
