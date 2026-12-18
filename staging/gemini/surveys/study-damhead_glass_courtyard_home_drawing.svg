@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #109: damhead_glass_courtyard_home — U-Plan & Axial Section</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 75,-61 (damhead_terrace · Court/Model) · 12.0 x 10.0 m U-plan · survey-done (5 floating interior lights)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: U-PLAN (1m=26px, origin 245, 290) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. U-Courtyard Plan (1:120, Street at Top -Z)</text>
+  <!-- U-plan body: x:-6..+6 -> 89..401, z:-5..+5 -> 160..420 -->
+  <rect x="89" y="160" width="312" height="260" fill="#efeae0" stroke="#3c4043" stroke-width="7"/>
+  <!-- Courtyard cutout x:-2.4..+2.4 -> 183..307, z:+0.6..+5 -> 306..420 -->
+  <rect x="183" y="306" width="124" height="118" fill="#d9d4c7" stroke="#3c4043" stroke-width="5"/>
+  <rect x="186" y="414" width="118" height="12" fill="#f7f5ef"/>
+  <!-- REAR_DOOR (-Z top, x=0, w=1.5m=39px) -->
+  <rect x="225" y="154" width="39" height="12" fill="#f7f5ef"/>
+  <!-- COURT_DOOR (z=+0.6 -> 306, x=0, w=2.4m=62px) -->
+  <rect x="214" y="301" width="62" height="10" fill="#f7f5ef"/>
+  <!-- EAST_COURT_DOOR (x=+2.4 -> 307, z=+2.8 -> 363, w=1.44m=37px) -->
+  <rect x="302" y="344" width="10" height="37" fill="#f7f5ef"/>
+  <!-- Planter at x:+1.1, z:+3.85 -> 255..292, 378..403 -->
+  <rect x="255" y="378" width="37" height="25" fill="#4a6649" stroke="#2c3136"/>
+  <!-- Axial sightline -->
+  <path d="M 245 128 L 245 450" fill="none" stroke="#2b5d73" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="255" y="144" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Street arrival (-Z) 1.50 x 2.35 m</text>
+  <text x="190" y="444" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">Open U-courtyard (+Z reservoir)</text>
+  <!-- 5 floating interior light dots -->
+  <circle cx="245" cy="228" r="4" fill="#c93b2b"/>
+  <circle cx="137" cy="228" r="4" fill="#c93b2b"/><circle cx="353" cy="228" r="4" fill="#c93b2b"/>
+  <circle cx="137" cy="332" r="4" fill="#c93b2b"/><circle cx="353" cy="332" r="4" fill="#c93b2b"/>
+
+  <!-- RIGHT: AXIAL SECTION AT x = 0 (1m=32px, y=0 at 420) -->
+  <text x="505" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Axial Section at x = 0 (Gallery &amp; Courtyard)</text>
+  <line x1="490" y1="420" x2="925" y2="420" stroke="#2c3136" stroke-width="2"/>
+  <rect x="540" y="420" width="320" height="48" fill="#8b8477" stroke="#2c3136" stroke-width="1.2"/>
+  <!-- Rear gallery z:-5..+0.6 -> 540..719, GF=3.15 -> y=319 -->
+  <rect x="540" y="319" width="179" height="101" fill="#efeae0" stroke="#3c4043" stroke-width="2"/>
+  <!-- Roof bar z:-5.4..+0.8 -> 527..726, y=3.15..3.51 -> 319..308 -->
+  <rect x="527" y="308" width="199" height="11" fill="#33383d"/>
+  <!-- Arrival canopy z:-5.76..-5 -> 516..540, y=2.53..2.63 -> 339..336 -->
+  <rect x="516" y="336" width="24" height="3" fill="#33383d"/>
+  <!-- Courtyard pergola slats at z:+4.65..+5.15 -> 849..865 -->
+  <rect x="849" y="314" width="16" height="5" fill="#8a6542"/>
+  <!-- Planter in court z=3.85 -> 823 -->
+  <rect x="808" y="396" width="31" height="24" fill="#4a6649" stroke="#2c3136"/>
+  <!-- FLOATING GALLERY LIGHT at z=-2.4 -> x=623, y=2.98..3.04 -> y=323..325 (gap to 319 = 11cm) -->
+  <rect x="618" y="324" width="10" height="4" fill="#c93b2b"/>
+  <line x1="623" y1="319" x2="623" y2="324" stroke="#c93b2b" stroke-width="1.5"/>
+  <text x="562" y="346" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">11 cm gap (5 interior lights)</text>
+  <text x="748" y="350" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#525a62">Open-sky courtyard</text>
+  <circle cx="670.0" cy="367.5" r="3.5" fill="#2b5d73"/>
+  <line x1="670.0" y1="372.6" x2="670.0" y2="392.8" stroke="#2b5d73" stroke-width="2.2"/>
+  <line x1="670.0" y1="392.8" x2="664.2" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="670.0" y1="392.8" x2="675.8" y2="420.0" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="662.0" y1="367.2" x2="681.2" y2="367.2" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="682.2" y="370.2" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m (eye 1.65 m)</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
