@@ -1,0 +1,87 @@
+{
+  "model": "damhead_water_office",
+  "file": "mods/base/models/damhead_water_office.glb",
+  "bytes": 143804,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2440,
+  "size_m": [
+    8.7,
+    8.62,
+    6.36
+  ],
+  "roles": [
+    "brass",
+    "cast_iron",
+    "copper_patina",
+    "glass_bottle",
+    "glass_dark",
+    "gritstone",
+    "lab_slate",
+    "lamp_glow",
+    "limestone",
+    "limestone_dk",
+    "map_paper",
+    "navy_door",
+    "oak_table",
+    "oilskin_yel",
+    "plaster_in",
+    "quarry_floor",
+    "sign_panel",
+    "slate_roof",
+    "stainless",
+    "valve_red"
+  ],
+  "notes": "Damhead Works Board Gauge House & Water Office (`damhead_water_office`, 8.0 x 6.5 m, +Z road front, -Z dam crest walk): 1913 coursed gritstone walls with limestone plinth, quoins, cornice, hipped Welsh-slate roof (5.10 m ridge), and louvered copper cupola (5.65 m). Step-free open 1.20 x 2.25 m front navy door beneath corbelled stone hood and 1.10 x 2.15 m rear lakeside door. Walkable interior holds the 1913 drowned-village contour map table, brass level recorder & digital telemetry terminal, west cast-iron intake standpipe with red valve wheel & three brass pressure gauges, east slate sample lab bench & oilskin locker. Exterior front apron carries a grounded stone-and-oak bench, glazed Works Board notice cabinet (`sign_panel`), and carved doorway header tablet (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_water_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1888,
+      "roles": [
+        "limestone_dk",
+        "quarry_floor",
+        "gritstone",
+        "limestone",
+        "glass_dark",
+        "cast_iron",
+        "navy_door",
+        "brass",
+        "lamp_glow",
+        "sign_panel",
+        "copper_patina",
+        "oak_table",
+        "plaster_in",
+        "slate_roof",
+        "map_paper",
+        "valve_red",
+        "lab_slate",
+        "stainless",
+        "glass_bottle",
+        "oilskin_yel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 552,
+      "roles": [
+        "gritstone"
+      ]
+    }
+  ]
+}
