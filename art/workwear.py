@@ -867,6 +867,60 @@ def quilted_vest_tee(s, b, o):
     sleeves(s, b, tee_c, tint(tee_c, 0.85), collar=tee_c)
 
 
+def teacher_sweater(s, b, o):
+    """Warm knit crewneck sweater with ribbed hem/cuffs over a collared ivory blouse."""
+    _, cloth, rib, blouse, pants, _, _ = o
+    hip, span = b["hips"], b["span"]
+    # Slacks seat on hips (kept compact beneath the wide sweater hem so all 9 seat sizes stay flush).
+    s.part("hips").rings(
+        [(-.055, .156 * hip, .110, 0), (.005, .158 * hip, .108, -.004),
+         (.052, .142 * hip, .098, 0)],
+        pants, 12,
+    )
+    # Wide hip-skimming knit sweater hem (clears all 9 seat sizes cleanly with zero trousers poke-through).
+    s.part("waist").rings(
+        [(-.086, .226 * hip, .172, -.012), (-.054, .222 * hip, .168, -.010),
+         (.026, .208 * hip, .154, -.005), (.088, max(.178 * span, .192 * hip), .140, -.001),
+         (.210, .184 * span, .137, 0)],
+        [rib, cloth, cloth, cloth], 12,
+    )
+    # Knit sweater chest with subtle tonal yoke band + ribbed crew neckline.
+    s.part("chest").rings(
+        [(-.035, .180 * span, .134, .003), (.060, .192 * span, .144, .006),
+         (.130, .200 * span, .150, .008), (.205, .207 * span, .140, 0),
+         (.250, .212 * span, .132, 0), (.276, .216 * span, .126, 0),
+         (.296, .177 * span, .104, 0), (.310, .080, .074, 0)],
+        [cloth, cloth, cloth, cloth, tint(cloth, 0.92), cloth, rib], 14,
+    )
+    # Ribbed crewneck band & pointed ivory shirt collar peeking cleanly above the neckline.
+    s.part("chest")
+    s.rings([(.298, .088, .080, .003), (.316, .082, .074, .003)], rib, 10)
+    s.rings([(.314, .080, .073, .003), (.330, .075, .068, .003)], blouse, 10)
+    for k in (-1, 1):
+        panel(s, k, blouse, (.006, .292, .114), (.064, .320, .082),
+              (.058, .302, .106), (.026, .282, .124))
+    sleeves(s, b, cloth, rib)
+
+
+def tote_bag(s, canvas="ded5c2", trim="293a4d", book="8c3832"):
+    """Teacher's canvas book tote bag carried in the left hand with twin webbing straps."""
+    s.part("hand_l")
+    cx = .058
+    # Main canvas tote body + reinforced navy bottom gusset & top hem.
+    box_part(s, trim, cx, -.402, 0.0, .106, .076, .280)
+    box_part(s, canvas, cx, -.272, 0.0, .104, .190, .276)
+    box_part(s, trim, cx, -.172, 0.0, .108, .024, .280)
+    # Chunky textbook/binder peeking slightly out of the open top (no text/logo).
+    box_part(s, book, cx, -.148, -.030, .042, .064, .165)
+    box_part(s, "efeae0", cx + .004, -.150, -.030, .032, .056, .155)
+    # Twin webbing straps angling cleanly from the tote rim straight into her left palm.
+    for x_bot, x_top in ((cx - .044, .012), (cx + .044, .046)):
+        for k in (-1, 1):
+            s.cut(trim, (x_bot, -.170, .090 * k), (x_top, -.068, .028 * k),
+                  (x_top, -.068, .008 * k), (x_bot, -.170, .066 * k))
+        s.band(-.068, .009, .010, .030, trim, x=x_top)
+
+
 # Each look: (head design, cloth, trim, second, pants, shoe, metal)
 LOOKS = {
     # 30, woman: hospital scrubs, teal top and trousers, clogs, a lanyard and badge.
@@ -992,6 +1046,15 @@ LOOKS = {
         trousers=dict(width=1.06, ankle=.086, shoe_style="boot", sole="1a1614"),
         cap=dict(crown="283850", brim="1d2a3d", front="e5dfd0"),
     ),
+    # 44, woman: teacher: a sweater, slacks, a tote bag.
+    44: dict(
+        outfit=(16, "b5743c", "8d5628", "ebe6da", "293446", "462c1e", "c5a55e"),
+        hair="6b4628",
+        body=dict(hips=1.08, span=.92, leg=.98, lean=1, clearance=.03),
+        build=("teacher_sweater", "tote_bag"),
+        trousers=dict(width=1.00, ankle=.078, shoe_style="flat", sole="1a1512"),
+        tote=dict(canvas="ded5c2", trim="293a4d", book="8c3832"),
+    ),
 }
 
 
@@ -1024,6 +1087,8 @@ def make(number, look):
             fleece_vest_scrubs(s, body, o, **look.get("pattern", {}))
         elif "quilted_vest_tee" in bld:
             quilted_vest_tee(s, body, o)
+        elif "teacher_sweater" in bld:
+            teacher_sweater(s, body, o)
         if "waist_apron" in bld:
             waist_apron(s, body, **look.get("apron", {}))
         elif "bib_apron" in bld:
@@ -1051,6 +1116,8 @@ def make(number, look):
         if "handbag" in bld:
             bag_c, bag_m = look.get("bag", (o[5], o[6]))
             handbag(s, bag_c, bag_m)
+        if "tote_bag" in bld:
+            tote_bag(s, **look.get("tote", {}))
         tr = look.get("trousers")
         if tr is not None:
             tr_kw = dict(tr)
