@@ -1,0 +1,57 @@
+{
+  "model": "kit_deck_parapet",
+  "file": "mods/base/models/kit_deck_parapet.glb",
+  "bytes": 16456,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.07,
+  "triangles": 224,
+  "size_m": [
+    4.0,
+    0.351,
+    1.07
+  ],
+  "roles": [
+    "bumper",
+    "concrete",
+    "hazard",
+    "post",
+    "rail"
+  ],
+  "notes": "Garage Fittings Kit (15/18): 4.00 m parking-deck edge parapet (`kit_deck_parapet`, 4.00 x 0.35 x 1.07 m, +Z deck side, 2 parts `kit_deck_parapet` + `solid-colonly`, <= 300 tris). Low 0.40 m chamfered concrete upstand, three steel stanchions with two rails to 1.07 m (42 in), and a standoff galvanized steel vehicle-stop rail at bumper height.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_deck_parapet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 212,
+      "roles": [
+        "concrete",
+        "post",
+        "rail",
+        "bumper",
+        "hazard"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
