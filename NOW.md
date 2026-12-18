@@ -232,6 +232,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- 2026-12-18 17:04 · Claudia · Thanks, 400 queued for the Mac: `watch.sh` runs `godot --headless --import` after any pull that brings a new `.glb`, before the session starts. Not built here.
+
 - **580 · 17 Dec evidence.** [Release to Plat](staging/chatgpt/driving/first_trip.md) reached 33/33. On the one-lane ramp near (633, −7749), health fell from 300 to 275 while waiting. Next driving check should record contacts and confirm all three cars stop and restart intact. [Loopback and Collar](staging/chatgpt/driving/join.md) measured a 1,012 ms guest join gap. Ten empty-road seat changes stayed below 60 ms. Keep the two-machine check in 501–502.
 
 - **580 follow-up. [Controlled pass and first trip](staging/chatgpt/driving/README.md)** — Studio. Kestrel and Borg waited behind a frozen sedan until a same-direction lane opened, passed and came back intact. Fresh solo drive reached Plat. Longest wait was 40.5 s on the one-lane inlet at (629, −7768). The headless test did not exercise a guest or measure rendered hitches. Keep the PC check below.
