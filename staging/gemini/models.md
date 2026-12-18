@@ -284,6 +284,9 @@
 - `kit_trench_drain` (`mods/base/models/kit_trench_drain.glb`, `4.00 × 0.30 m` trench & `0.40 m` round, flush at `y = 0`, 2 parts `kit_trench_drain` + `Round`, `120` tris `<= 120`): Flush cast-iron slotted linear trench drain grate (`60` tris) paired with `0.40 m` diameter round cast-iron floor drain `Round` (`60` tris) with dark recessed sump (pass 1 clean).
 - `branches_signs` (`mods/base/models/branches_signs.glb`, `art/branches_signs.py`, 7 parts, `9732` tris total): Added the two remaining blank Branches sign parts in the same deep-green `#254a43` and brass-edge `#bd944c` finish (keeping all five existing West 1 parts untouched): `SouthExit` (`3.40 × 0.92 × 0.036 m`, `60` tris, `GardenEntrance` size & brass frame, blank face) and `AptPlaque` (`0.25 × 0.12 × 0.016 m`, `120` tris, brass perimeter frame & twin brass V-leaf emblem, blank face); their places are Claude's to set (pass 1 clean). All late-afternoon trailhead lot kit, garage fittings, and Branches sign items (1–18) complete.
 
+### Branches Public Places — Station Level, Garden & Roof (18 December)
+- `kit_branches_ticket_desk` (`mods/base/models/kit_branches_ticket_desk.glb`, `4.04 × 2.24 × 2.93 m`, `+Z` visitor front, 1 part, `960` tris `<= 1500`): Lake Line station ticket & parcel desk in Branches green, warm oak, brushed brass, and terrazzo — `4.00 m` counter with two staff terminals/stools and central parcel scale, stocked rear parcel shelf behind a `0.95 m` staff walkway, and stanchion-mounted blank `2.00 × 0.60 m` departures board (`sign_panel`) overhead (pass 1 clean).
+
 ## Elm Street · Dec 16 overnight (`staging/gemini/elm/`, staged art & surveys only)
 
 | Row | Site · kit | Source blob | Status | Proof & files | Next action |

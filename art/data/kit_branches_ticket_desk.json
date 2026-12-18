@@ -1,0 +1,51 @@
+{
+  "model": "kit_branches_ticket_desk",
+  "file": "mods/base/models/kit_branches_ticket_desk.glb",
+  "bytes": 57592,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.16,
+  "triangles": 960,
+  "size_m": [
+    4.04,
+    2.24,
+    2.928
+  ],
+  "roles": [
+    "branches_green",
+    "brass",
+    "crate",
+    "oak",
+    "screen",
+    "sign_panel",
+    "steel",
+    "terrazzo",
+    "tub"
+  ],
+  "notes": "Branches Station Level (19/36): Lake Line ticket & parcel desk (`kit_branches_ticket_desk`, ~4.04 x 2.24 x 2.93 m, +Z visitor front, <= 1500 tris). 4.00 m oak-and-green counter with terrazzo top, two staff places with terminals & stools, central parcel scale, stocked rear parcel shelves, and stanchion-mounted blank 2.00 x 0.60 m departures board (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_branches_ticket_desk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 960,
+      "roles": [
+        "steel",
+        "branches_green",
+        "oak",
+        "brass",
+        "terrazzo",
+        "screen",
+        "crate",
+        "tub",
+        "sign_panel"
+      ]
+    }
+  ]
+}
