@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#f7f5ef"/>
+  <rect x="14" y="14" width="932" height="512" fill="none" stroke="#2c3136" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1e2226">Study #146: quarry_crusher — South Elevation & Floating Stair Rail Detail</text>
+  <text x="28" y="62" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#525a62">Cell 74,53 (quarry_crusher · Crusher) · 43.58 x 12.44 x 17.75 m · survey-done (both 10.3 m stair rails float)</text>
+  <line x1="28" y1="72" x2="932" y2="72" stroke="#c8c2b4" stroke-width="1"/>
+  <!-- LEFT: FULL SOUTH ELEVATION (1m=10px, x=-14..+31 -> 50..500, ground y=430) -->
+  <text x="35" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">A. South Working Envelope Elevation (1:300)</text>
+  <line x1="40" y1="430" x2="500" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Tower x:-4.5..+4.5 -> 145..235, y=5..14 -> 290..380; legs at ±4 -> 150, 230 -->
+  <rect x="146" y="380" width="9" height="50" fill="#9a978f" stroke="#2c3136"/>
+  <rect x="226" y="380" width="9" height="50" fill="#9a978f" stroke="#2c3136"/>
+  <rect x="145" y="290" width="90" height="90" fill="#7f8a86" stroke="#2c3136" stroke-width="1.5"/>
+  <!-- Hopper on roof y=14..16.2 -> 268..290 -->
+  <polygon points="166,268 214,268 200,290 180,290" fill="#8a5a3c" stroke="#2c3136"/>
+  <!-- Conveyor head from (4,15.6)->(230,274) to (30,3.5)->(490,395) + trestle at x=18 (370) -->
+  <line x1="230" y1="274" x2="490" y2="395" stroke="#c98f26" stroke-width="6"/>
+  <rect x="366" y="348" width="8" height="82" fill="#9a978f" stroke="#2c3136"/>
+  <!-- Stair from x=-13.5 (55,430) to x=-4.5 (145,380) + FLOATING HANDRAIL 1m above (55,420)-(145,370) -->
+  <line x1="55" y1="430" x2="145" y2="380" stroke="#4c5156" stroke-width="4"/>
+  <line x1="55" y1="420" x2="145" y2="370" stroke="#c93b2b" stroke-width="2.5"/>
+  <text x="45" y="362" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" fill="#c93b2b">Floating stair rails</text>
+  <text x="275" y="280" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1e2226">26.0 m conveyor head (25 deg)</text>
+  <text x="152" y="446" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">7.1 m leg span · 3.3 m chute clear</text>
+
+  <!-- RIGHT: ZOOMED STAIR & GANTRY DETAIL (1m=28px, x=-14..-2 -> 530..866, ground y=430) -->
+  <text x="520" y="96" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" fill="#1e2226">B. Zoomed South Stair (0 Posts on Both Rails, 1:110)</text>
+  <line x1="515" y1="430" x2="925" y2="430" stroke="#2c3136" stroke-width="2"/>
+  <!-- Stair ramp (-13.5,0)->(544,430) to (-4.5,5.0)->(796,290) -->
+  <line x1="544" y1="430" x2="796" y2="290" stroke="#4c5156" stroke-width="6"/>
+  <!-- Gantry x=-4.5..0 -> 796..920 at y=5.0 -> 290, WITH posts every 2m -->
+  <rect x="796" y="288" width="124" height="5" fill="#4c5156"/>
+  <line x1="796" y1="262" x2="920" y2="262" stroke="#c98f26" stroke-width="2.5"/>
+  <line x1="810" y1="262" x2="810" y2="290" stroke="#c98f26" stroke-width="2"/>
+  <line x1="866" y1="262" x2="866" y2="290" stroke="#c98f26" stroke-width="2"/>
+  <!-- FLOATING STAIR HANDRAIL 1.0 m (28px) above ramp: (544,402) to (796,262) -->
+  <line x1="544" y1="402" x2="796" y2="262" stroke="#c93b2b" stroke-width="3"/>
+  <line x1="670" y1="332" x2="670" y2="360" stroke="#c93b2b" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="545" y="305" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" fill="#c93b2b">1.00 m air gap (ZERO posts)</text>
+  <text x="545" y="320" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#c93b2b">along full 10.3 m diagonal climb</text>
+  <text x="802" y="254" font-family="Helvetica,Arial,sans-serif" font-size="9" fill="#2b5d73">Gantry has posts</text>
+  <circle cx="840.0" cy="242.1" r="3.1" fill="#2b5d73"/>
+  <line x1="840.0" y1="246.6" x2="840.0" y2="264.2" stroke="#2b5d73" stroke-width="2"/>
+  <line x1="840.0" y1="264.2" x2="835.0" y2="288.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="840.0" y1="264.2" x2="845.0" y2="288.0" stroke="#2b5d73" stroke-width="1.8"/>
+  <line x1="834.0" y1="241.8" x2="850.0" y2="241.8" stroke="#2b5d73" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="852.0" y="244.8" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#2b5d73">1.75 m</text>
+
+  <text x="28" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#525a62">Units: metres (game X/Y/Z). Scale figure: 1.75 m tall, 1.65 m eye, 0.70 m shoulder envelope. Staged planning drawing — no live edits.</text>
+</svg>
