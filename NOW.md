@@ -97,6 +97,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · all built and pushed (Windows 480 to 505) but 622 (level seven's ramp), which waits for walaby's targets from the harm curve (Windows 496) · since 2026-12-18 14:12
+- Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `mods/base/scripts/police.gd:1224` caps a ... · the files its item names · since 2026-12-18 17:05
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
