@@ -73516,6 +73516,32 @@ Item 611, from the fun audit (walaby, 2026-12-18: "I love all of your recommenda
 
 **Try it.** Drive a car into a wall at speed: the view jolts, harder the harder the hit. Ride a motorcycle into a wall or a car at about 35 km/h (20 mph) or more: you are thrown over and lie on the road a moment, then stand up.
 
+## Windows 495 (2026-12-18 15:18): A car knocks the player down
+
+*Written by Claude, on the PC.*
+
+Item 612, from the fun audit (walaby, 2026-12-18: "I love all of your recommendations"; "get it all ready for me to test when I get back").
+
+**What was wrong.** A car hitting a player on foot hurt them and shoved them along, but they always kept their feet, even at highway speed.
+
+**Changed.** These are Mac-lane files, changed on walaby's word. `core/combat.gd` was touched only in `run_over_player`: the other builder owns the rest of that file today.
+- `core/combat.gd` `run_over_player`: a car at the movement file's `knocked_down.car_from` m/s or faster (9, about 20 mph) knocks the player down, using `knock_down` from Windows 494. They are thrown along the car's way, lie down as after a skateboard bail, and get up by themselves. Slower, they are shoved and keep their feet, as before. The harm is unchanged.
+- `mods/base/movement/on_foot.json` `knocked_down` has `car_from`; the time down (2 s) and getting up (0.8 s) are there too.
+- Made fault `--knockdown-break`.
+- `tools/crash_jolt.gd`, part 3: a sedan is driven into the player on foot at 13 m/s, then at 6 m/s. The car is really driven into them and the game's own run-over test finds the hit. The sweep's `crash_jolt` entry and `docs/testing_catalog.md` list the check.
+
+**Checked.**
+- Load check: fixed=311, roaming=77, no errors, exit 0.
+- `--crashjolt`: PASS. "a car at 13 m/s knocks the player down (hit true, down true) and they are up 2.5 s later; one at 6 m/s hits them (true) and they keep their feet (down false)". Parts 1 and 2 (Windows 494) still pass.
+- With `--knockdown-break`: FAIL (1), "down false".
+
+**Not checked.**
+- A guest run down. The knock-down is sent to the player's own machine, as the shove was.
+- A sitter thrown off a seat a car knocks loose (`core/seats.gd`) goes through the same call, so above 9 m/s they are knocked down too. Not tried.
+- Not seen on screen: the tip-over is the skateboard bail's.
+
+**Try it.** Spawn a car (Q), get someone to drive it at you, or set it rolling down a hill at you. At about 20 mph or more you go down and get back up; slower, you stagger and stay up.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

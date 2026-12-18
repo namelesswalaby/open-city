@@ -30,8 +30,7 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	await _camera_part()
 	await _bike_part()
-	if has_method("_car_part"):
-		await call("_car_part")
+	await _car_part()
 	print("CRASHJOLT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	main.quit_quietly()
 
@@ -82,6 +81,40 @@ func _bike_part() -> void:
 	bike.queue_free()
 	me.global_position = _on(Vector3(0, 0, 30), 0.1)
 	await _wait(0.5)
+
+
+func _car_part() -> void:
+	var fast := await _run_into(13.0)
+	var t := 0.0
+	while me.stance == "bail" and t < 8.0:
+		await _wait(0.1)
+		t += 0.1
+	var slow := await _run_into(6.0)
+	_say(fast["hit"] and fast["down"] and me.stance == "" and not me.dead and slow["hit"] and not slow["down"],
+		"a car at 13 m/s knocks the player down (hit %s, down %s) and they are up %.1f s later; one at 6 m/s hits them (%s) and they keep their feet (down %s)" % [fast["hit"], fast["down"], t, slow["hit"], slow["down"]])
+
+
+## A sedan driven at `speed` m/s into the player standing on foot; was it a hit, and were they knocked down?
+func _run_into(speed: float) -> Dictionary:
+	main.combat.heal(1)
+	me.global_position = _on(Vector3(-30, 0, 10), 0.1)
+	me.velocity = Vector3.ZERO
+	var car: Node3D = await _vehicle("base:sedan", Vector3(-30, 0, -8))
+	await _wait(0.3)
+	var hits := int(Hooks.counts.get("player_run_over", 0))
+	var downs: int = me.knocked_downs
+	var t := 0.0
+	while int(Hooks.counts.get("player_run_over", 0)) == hits and t < 4.0:
+		car.linear_velocity = Vector3(0, car.linear_velocity.y, speed)
+		car.angular_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+	var hit := int(Hooks.counts.get("player_run_over", 0)) > hits
+	await _wait(0.4)
+	var down: bool = me.knocked_downs > downs and me.stance == "bail"
+	car.queue_free()
+	await _wait(0.3)
+	return {"hit": hit, "down": down}
 
 
 func _vehicle(id: String, at: Vector3) -> Node3D:

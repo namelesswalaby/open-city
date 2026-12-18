@@ -125,6 +125,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 611. [sonnet medium] **Crashes jolt, and throw a rider** — a camera kick scaled by the crash's strength (nothing in `core/` shakes today); on a bike a hard side hit runs the bail-out (`player.gd:1975`) and the rider falls.
    - **Built, Windows 494:** drive into a wall: the view jolts, harder the harder you hit; ride a motorcycle into something at about 20 mph or more and you are thrown off, lie a moment, and stand up.
 612. [sonnet medium] **A car knocks the player down** — over a speed, `run_over_player` (`combat.gd:854`) uses the skateboard bail's tip-over and stand-up (`player.gd:2641-2687`).
+   - **Built, Windows 495:** stand in front of a car coming at about 20 mph or more: you are knocked down and get back up; slower, you stay on your feet.
 613. [sonnet low] **The first hint** — `hints.gd:128`: the punch hint only when armed, and a free-hands hint, "[K] fists up".
    - **Built, Windows 486:** start with hints on (Options, show them all again): with empty hands the hint says "[K] fists up, [Left mouse] pick up or use"; press K and the punch hint follows.
 615. [sonnet low] **The first trip says what is next** — when the North Arrivals route card ends (`mods/base/scripts/north_arrivals.gd:278`), a pin on the Plat's flags and a one-line card.

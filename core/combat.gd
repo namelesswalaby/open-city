@@ -855,7 +855,11 @@ func run_over_player(p: Node, v: Node, speed: float) -> void:
 	var peer: int = p.peer_id
 	_hit_at[peer] = _now()
 	var by: int = v.driver_id if v.driver_id != peer else 0
-	p.shove.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)
+	var down: Dictionary = Movement.conf()["knocked_down"]
+	if speed >= float(down["car_from"]) and not OS.get_cmdline_user_args().has("--knockdown-break") and p.has_method("knock_down"):
+		p.knock_down.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)      # (item 612: off their feet, and up again; tools/crash_jolt.gd)
+	else:
+		p.shove.rpc_id(peer, v.linear_velocity * 0.9 + Vector3.UP * 3.0)          # (slower: a player keeps their feet)
 	Hooks.emit("player_run_over", {"id": peer, "by": by, "vehicle": v, "speed": speed})
 	var amount := (speed - RUN_OVER_FROM + 1.0) * RUN_OVER_DAMAGE * float(Rules.get_value("base:damage", 1.0))
 	if amount > 0.0:
