@@ -57,7 +57,15 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 		if pair is Array and pair.size() == 2:
 			build = Vector2(clampf(float(pair[0]), 0, 1), clampf(float(pair[1]), 0, 1))
 	var form := float(config.get("forms", {}).get("%02d" % style, 0.0)) if street else 0.0
-	design = Geometry.load_design(path, style, f.look, false, fit, build, form)
+	# Each person's own bust and seat, one step of each from human_rig.curves.
+	var curves := Vector2.ONE
+	if form > 0.0:
+		var steps: Dictionary = config.get("curves", {})
+		var bust: Array = steps.get("bust", [1.0])
+		var seat: Array = steps.get("seat", [1.0])
+		if not bust.is_empty() and not seat.is_empty():
+			curves = Vector2(float(bust[f.number_for(f.pick, "bust") % bust.size()]), float(seat[f.number_for(f.pick, "seat") % seat.size()]))
+	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves)
 	if design.is_empty():
 		surface.free()
 		return false

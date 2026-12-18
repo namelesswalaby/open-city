@@ -72,7 +72,7 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0) -> Dictionary:
+static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector2.ONE) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -86,7 +86,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		key_name += "|build" + str(build)
 	form = clampf(form, 0.0, 1.0)
 	if form > 0.0:
-		key_name += "|form%.2f" % form
+		key_name += "|form%.2f|%.2f,%.2f" % [form, curves.x, curves.y]
 	if cache.has(key_name):
 		return cache[key_name]
 	if not FileAccess.file_exists(stem):
@@ -135,6 +135,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		builder.shape = build
 		builder.cut_from = cut
 		builder.form = form
+		builder.curves = curves
 		var names := BONES.duplicate()
 		if cabin:
 			for side in ["_l", "_r"]:
@@ -155,6 +156,8 @@ const HIPS_OUT := 1.07
 var span_ratio := 1.0
 var sleeve := 1.0
 var form := 0.0
+## Bust (x) and seat (y) against the standard shape: 1 is as at form 1, 0.6 smaller, 1.5 fuller.
+var curves := Vector2.ONE
 var shape := AUTHORED
 var cut_from := AUTHORED
 var bounds := {}
@@ -220,7 +223,7 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			if v.z > 0.0:
 				var band := bell(v.y, 0.125, 0.085)
 				var side := 1.0 - smoothstep(0.1, 0.19, absf(v.x))
-				v.z += f * 0.052 * band * side * clampf(v.z / 0.11, 0.0, 1.0)
+				v.z += f * 0.052 * curves.x * band * side * clampf(v.z / 0.11, 0.0, 1.0)
 		"waist":
 			# In at the natural waist, out again towards the hips.
 			var w := 1.0 - smoothstep(0.02, 0.2, v.y)
@@ -230,15 +233,15 @@ func shaped(part: String, v: Vector3) -> Vector3:
 			v.x *= lerpf(1.0, 1.06, f * low)
 		"hips":
 			# Wider, and fuller behind low down, nothing at the belt.
-			v.x *= lerpf(1.0, 1.14, f * (1.0 - smoothstep(0.04, 0.14, v.y) * 0.5))
+			v.x *= 1.0 + f * (0.09 + 0.05 * curves.y) * (1.0 - smoothstep(0.04, 0.14, v.y) * 0.5)
 			if v.z < 0.0:
-				v.z -= f * 0.038 * (1.0 - smoothstep(-0.06, 0.08, v.y)) * clampf(-v.z / 0.1, 0.0, 1.0)
+				v.z -= f * 0.038 * curves.y * (1.0 - smoothstep(-0.06, 0.08, v.y)) * clampf(-v.z / 0.1, 0.0, 1.0)
 		"thigh":
 			var top := smoothstep(-0.24, 0.02, v.y)
 			v.x *= lerpf(1.0, 1.1, f * top)
 			v.z *= lerpf(1.0, 1.06, f * top)
 			if v.z < 0.0:
-				v.z -= f * 0.03 * smoothstep(-0.16, 0.04, v.y) * clampf(-v.z / 0.09, 0.0, 1.0)
+				v.z -= f * 0.03 * curves.y * smoothstep(-0.16, 0.04, v.y) * clampf(-v.z / 0.09, 0.0, 1.0)
 		"upper", "fore":
 			v.x *= lerpf(1.0, 0.86, f)
 			v.z *= lerpf(1.0, 0.86, f)

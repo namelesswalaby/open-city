@@ -9,7 +9,7 @@ extends Node
 const Weather := preload("res://core/weather.gd")
 const Figure := preload("res://core/figure.gd")
 const SPACING := 1.3
-const GROUP := 8
+const GROUP := 9
 var main: Node
 var cam := Camera3D.new()
 var out := "res://.test/lineup"
@@ -37,11 +37,14 @@ func arg(name: String, fallback: String) -> String:
 
 
 ## A pick whose street body is `style` and whose build is the `build`th pair of its list.
-func pick_for(style: int, count: int, build: int, builds: int) -> int:
-	for p in 200000:
+## With `curve` a Vector2i, also its bust and seat steps (human_rig.curves) out of `steps`.
+func pick_for(style: int, count: int, build: int, builds: int, curve := Vector2i(-1, -1), steps := Vector2i.ONE) -> int:
+	for p in 400000:
 		if 1 + Figure.number_for(p, "street body") % count != style:
 			continue
 		if builds > 0 and Figure.number_for(p, "street build") % builds != build:
+			continue
+		if curve.x >= 0 and (Figure.number_for(p, "bust") % steps.x != curve.x or Figure.number_for(p, "seat") % steps.y != curve.y):
 			continue
 		return p
 	return -1
@@ -74,9 +77,19 @@ func run() -> void:
 	for s in arg("lineup-only", "").split(",", false):
 		only.append(int(s))
 	var styles := []
+	var curve_of := []
+	var vary := int(arg("lineup-vary", "0"))
+	var steps := Vector2i(conf.get("curves", {}).get("bust", [1]).size(), conf.get("curves", {}).get("seat", [1]).size())
+	if vary > 0:
+		# One design, once for every bust and seat step: smallest to fullest.
+		for b in steps.x:
+			for s in steps.y:
+				styles.append(vary)
+				curve_of.append(Vector2i(b, s))
 	for s in range(1, count + 1):
-		if only.is_empty() or s in only:
+		if vary == 0 and (only.is_empty() or s in only):
 			styles.append(s)
+			curve_of.append(Vector2i(-1, -1))
 	var me: Node3D = main.local_player()
 	me.visible = false
 	var base := me.global_position + Vector3(-3, 0, 0)
@@ -84,7 +97,7 @@ func run() -> void:
 	for i in styles.size():
 		var s: int = styles[i]
 		var builds: Array = conf.get("builds", {}).get("%02d" % s, [])
-		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size())
+		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size(), curve_of[i], steps)
 		if p < 0:
 			print("LINEUP: FAIL no pick for design %02d" % s)
 			main.quit_quietly()
@@ -107,7 +120,7 @@ func run() -> void:
 		var n := mini(GROUP, styles.size() - g * GROUP)
 		var mid := base - Vector3((g * GROUP + (n - 1) * 0.5) * SPACING, 0, 0)
 		var y: float = main.city.stand_on(mid)
-		var tag := "%02d-%02d" % [styles[g * GROUP], styles[g * GROUP + n - 1]]
+		var tag := ("vary%02d_%d" % [vary, g]) if vary > 0 else "%02d-%02d" % [styles[g * GROUP], styles[g * GROUP + n - 1]]
 		# Walking distance: the whole row, from the front (+Z is the way they face).
 		cam.look_at_from_position(Vector3(mid.x, y + 1.6, mid.z + 15.0), Vector3(mid.x, y + 0.95, mid.z))
 		await shot("front_" + tag)

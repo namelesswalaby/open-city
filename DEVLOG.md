@@ -72373,6 +72373,29 @@ About half the 23 designs are dressed and groomed as women, and each was built l
 
 **Backlog.** If walaby likes her, the other designs dressed as women get a form one at a time, each with its pictures and its own commit. Unasked, in order: 04, 07, 10, 11, 12, 15, 18, 19, 21, then 09.
 
+## Windows 442 (2026-12-18 08:54): Women's bust and seat vary person to person
+*Written by Claude, on the PC.*
+
+**Changed.** walaby, 2026-12-18, on Windows 441's trial: "yeah roll it out, and give some variety to the new shapes so there can be varying bust and buttock sizes".
+- `human_rig.curves` in `mods/base/figures/person.json` lists the bust steps and the seat steps: `0.6`, `1.0` and `1.5` each, against the standard shape.
+- A person with a form picks one step of each, from their own pick (`f.number_for(pick, "bust")` and `"seat"`). Everyone sees the same person, and two women in the same outfit can differ.
+- In `core/human_geometry.gd`, the bust's depth follows the bust step. The fullness behind the hips and the tops of the thighs follows the seat step, and so does part of the hips' width.
+- Each combination is its own cached mesh pair: at most 9 a design and build, and only those someone is wearing.
+- `tools/figure_lineup.gd --lineup-vary=N` stands design N once for every bust and seat step.
+- Pictures: [in profile](pictures/windows442/curves_20_side.jpg) and [from the front](pictures/windows442/curves_20_front.jpg), design 20 from the smallest steps (right) to the fullest (left).
+
+**Checked:**
+- Load check: 311 fixed, 77 roaming, exit 0, no errors.
+- `tools/human_rig.tscn`: `HUMAN_RIG: PASS`.
+- The nine combinations pictured.
+
+**Not checked.**
+- The steps in play, walking and sitting.
+- The fullest steps on a heavy build.
+- What a guest sees. The pick and the data are the same on every machine, so a guest should draw the same body, but no guest was looked at.
+
+**Backlog.** Next, the other designs dressed as women, one at a time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-17, item 599. walaby reported that after a launcher jump onto a roof "the planetary police can no longer locate him" and a helicopter escaped at seven. The roof half landed as Windows 440; the air pursuit's design is his.
