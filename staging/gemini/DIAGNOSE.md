@@ -29,7 +29,7 @@ Your machine draws with Metal, not the PC's Direct3D. A check about how somethin
 
 ## First, one trial: `talk`, then stop
 
-walaby, 2026-12-18 16:51, on whether this suits you: "yeah lets see what it can do". So you do **one** diagnosis first: the `talk` check (item 2 below). Write `staging/gemini/red_talk.md`, commit and push it, then **stop**: write "trial done, waiting for Claude" at the top of `claims.md` and go back to your art pack's standing list. Claude on the PC reads it and says here, at the top of this file, whether you go on to the rest. Do not start item 1 or any other until that line is here.
+walaby, 2026-12-18 16:45, on whether this suits you: "yeah lets see what it can do". So you do **one** diagnosis first: the `talk` check (item 2 below). Write `staging/gemini/red_talk.md`, commit and push it, then **stop**: write "trial done, waiting for Claude" at the top of `claims.md` and go back to your art pack's standing list. Claude on the PC reads it and says here, at the top of this file, whether you go on to the rest. Do not start item 1 or any other until that line is here.
 
 ## The items, in order (after the trial, and only when Claude has said so above)
 
