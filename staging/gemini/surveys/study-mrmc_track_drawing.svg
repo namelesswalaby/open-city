@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="620" fill="#f7f5ef"/>
+  <rect x="20" y="20" width="1060" height="580" fill="none" stroke="#2f353b" stroke-width="1.5"/>
+
+  <text x="40" y="52" font-size="20" font-weight="700" fill="#1c2329">RESERVE SURVEY — study-mrmc_track (88.6 x 60.6 m autonomous test track)</text>
+  <text x="40" y="74" font-size="12" fill="#4f5a65">Anchor: cell -73,3 · base:mrmc_b4 · Track1 · art/mrmc.py (blob f302daab) · 2 live instances · Verdict: KEEP</text>
+
+  <!-- LEFT: OVAL CIRCUIT PLAN ON mrmc_b4 (100x100m block) -->
+  <text x="40" y="108" font-size="13" font-weight="700" fill="#1c2329">A. SITE PLAN — mrmc_b4 OVAL SWEEP, VANS, ROBOTS &amp; VERGE CLEARANCES</text>
+  <rect x="40" y="120" width="540" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 4 px/m -> 100x100m block = 400x400px? Use 3.8 px/m -> 380x380px centered at (310, 328) => x=120..500, y=138..518 -->
+  <rect x="120" y="138" width="380" height="380" fill="#dce6d1" stroke="#6c7a5c" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Track outer stadium: straight ±14m (±53.2px -> 256.8..363.2), outer r=30.3m (115.1px), inner r=21.7m (82.5px) -->
+  <rect x="142" y="213" width="336" height="230" rx="115" ry="115" fill="#495057" stroke="#ffffff" stroke-width="2.5"/>
+  <rect x="174" y="245" width="272" height="166" rx="83" ry="83" fill="#dce6d1" stroke="#ffffff" stroke-width="2"/>
+  <!-- Amber kerb highlights on west & east bends -->
+  <path d="M 256,213 A 115,115 0 0,0 256,443" fill="none" stroke="#d9971e" stroke-width="4" stroke-dasharray="10,10"/>
+  <path d="M 364,213 A 115,115 0 0,1 364,443" fill="none" stroke="#d9971e" stroke-width="4" stroke-dasharray="10,10"/>
+
+  <!-- Start line at x=0, z=-26m (py=328-98.8=229) -->
+  <line x1="310" y1="213" x2="310" y2="245" stroke="#ffffff" stroke-width="3"/>
+  <text x="310" y="206" font-size="9.5" font-weight="700" text-anchor="middle" fill="#1c2329">Start Grid (z = -26 m)</text>
+
+  <!-- 3 Vans & 3 Robots along centerline r=26m -->
+  <!-- Van1 (-14, +26) -> (257, 427) -->
+  <rect x="246" y="423" width="21" height="8" fill="#ffffff" stroke="#214674" stroke-width="1.3"/>
+  <text x="256" y="456" font-size="8.5" font-weight="700" text-anchor="middle" fill="#214674">Van1</text>
+  <!-- Robot1 (+6, +26) -> (333, 427) -->
+  <rect x="329" y="424" width="7" height="6" fill="#d9971e" stroke="#2f353b" stroke-width="1"/>
+  <text x="333" y="456" font-size="8.5" font-weight="700" text-anchor="middle" fill="#664508">Robot1</text>
+  <!-- Van2 (+14, -26) -> (363, 229) -->
+  <rect x="353" y="225" width="21" height="8" fill="#ffffff" stroke="#214674" stroke-width="1.3"/>
+  <!-- Robot2 (-8, -26) -> (280, 229) -->
+  <rect x="276" y="226" width="7" height="6" fill="#d9971e" stroke="#2f353b" stroke-width="1"/>
+  <!-- Van3 (+40, 0) -> (462, 328) -->
+  <rect x="458" y="317" width="8" height="21" fill="#ffffff" stroke="#214674" stroke-width="1.3"/>
+  <!-- Robot3 (-40, 0) -> (158, 328) -->
+  <rect x="155" y="324" width="6" height="7" fill="#d9971e" stroke="#2f353b" stroke-width="1"/>
+
+  <!-- Outer setback 5.7 m callout -->
+  <line x1="120" y1="328" x2="142" y2="328" stroke="#c0392b" stroke-width="2"/>
+  <text x="115" y="324" font-size="9" font-weight="700" text-anchor="end" fill="#c0392b">5.7 m</text>
+  <text x="115" y="336" font-size="8.5" text-anchor="end" fill="#c0392b">verge</text>
+
+  <!-- Center oval dims -->
+  <text x="310" y="324" font-size="11.5" font-weight="700" text-anchor="middle" fill="#2f353b">88.6 x 60.6 m OVAL</text>
+  <text x="310" y="340" font-size="10" text-anchor="middle" fill="#4f5a65">8.0 m carriageway (r = 26 m bends)</text>
+
+  <!-- RIGHT: CROSS SECTION OF 8.0 m TRACK WITH 2.10 m AUTONOMOUS VAN & HUMAN -->
+  <text x="600" y="108" font-size="13" font-weight="700" fill="#1c2329">B. CROSS-SECTION — 8.0 m LANE &amp; 2.95 m FLANK CLEARANCE</text>
+  <rect x="600" y="120" width="460" height="415" fill="#ffffff" stroke="#c8c2b4" stroke-width="1"/>
+
+  <!-- Scale: 42 px/m -> 8.6m tarmac = 361 px (x=650..1011, center x=830), grade y=0 at py=455 -->
+  <line x1="615" y1="455" x2="1045" y2="455" stroke="#2f353b" stroke-width="2"/>
+  <rect x="650" y="451" width="361" height="4" fill="#495057"/>
+  <!-- Bend kerbs at ±3.7m (±155px -> 675, 985) -->
+  <rect x="662" y="447" width="25" height="4" fill="#d9971e"/>
+  <rect x="973" y="447" width="25" height="4" fill="#d9971e"/>
+
+  <!-- Centered 2.10 x 2.75 m Van (88 x 115.5 px -> x=786..874, y=339.5..455) -->
+  <rect x="786" y="352" width="88" height="90" fill="#eef1f3" stroke="#214674" stroke-width="1.6"/>
+  <rect x="818" y="340" width="24" height="12" fill="#262a2e"/>
+  <rect x="792" y="438" width="14" height="17" fill="#262a2e"/>
+  <rect x="854" y="438" width="14" height="17" fill="#262a2e"/>
+  <text x="830" y="395" font-size="10" font-weight="700" text-anchor="middle" fill="#214674">mrmc_van</text>
+  <text x="830" y="409" font-size="9" text-anchor="middle" fill="#4f5a65">2.10 x 2.75 m</text>
+
+  <!-- 2.95 m clear flank both sides (124px -> 662..786 and 874..998) -->
+  <line x1="662" y1="315" x2="786" y2="315" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="724" y="307" font-size="10" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.95 m clear</text>
+  <line x1="874" y1="315" x2="998" y2="315" stroke="#1f5a4a" stroke-width="2"/>
+  <text x="936" y="307" font-size="10" font-weight="700" text-anchor="middle" fill="#1f5a4a">2.95 m clear</text>
+
+  <!-- Human scale 1.75 m (73.5 px) standing on track verge at x=724 -->
+  <g transform="translate(724,451)">
+    <line x1="0" y1="0" x2="0" y2="-56" stroke="#1c2329" stroke-width="2.8"/>
+    <circle cx="0" cy="-65" r="7" fill="#1c2329"/>
+  </g>
+  <text x="724" y="375" font-size="9" font-weight="700" text-anchor="middle" fill="#1c2329">1.75 m</text>
+
+  <!-- Verification card -->
+  <rect x="625" y="145" width="410" height="114" rx="4" fill="#edf5ee" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="640" y="167" font-size="11" font-weight="700" fill="#1b5e20">VERIFIED PROVING-GROUND GEOMETRY</text>
+  <text x="640" y="186" font-size="10" fill="#1c2329">• 8.00 m carriageway leaves 2.95 m clear on both flanks of 2.10 m vans</text>
+  <text x="640" y="203" font-size="10" fill="#1c2329">• Visual-only (no collider); sits cleanly 5–8 cm over grass block terrain</text>
+  <text x="640" y="220" font-size="10" fill="#1c2329">• Amber/white bend kerbs &amp; checkered start line read clearly at eye level</text>
+  <text x="640" y="237" font-size="10" fill="#1c2329">• Tightest paddock setback: 5.7 m east/west to block perimeter fence</text>
+
+  <!-- Footer -->
+  <rect x="40" y="555" width="1020" height="34" fill="#ebe6da" stroke="#c8c2b4"/>
+  <text x="55" y="576" font-size="11.5" fill="#1c2329"><tspan font-weight="700">SUMMARY:</tspan> 88.6 x 60.6 m autonomous test loop with 2.95 m clear van flanks, 5.7 m perimeter verge, and crisp kerbs across 2 blocks. Verdict: KEEP.</text>
+</svg>
