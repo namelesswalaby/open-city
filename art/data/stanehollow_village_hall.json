@@ -1,0 +1,81 @@
+{
+  "model": "stanehollow_village_hall",
+  "file": "mods/base/models/stanehollow_village_hall.glb",
+  "bytes": 212172,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.12,
+  "triangles": 3724,
+  "size_m": [
+    9.94,
+    15.9,
+    8.35
+  ],
+  "roles": [
+    "cast_iron",
+    "ceramic",
+    "copper_patina",
+    "glass_dark",
+    "green_door",
+    "lamp_glow",
+    "limestone",
+    "limestone_dk",
+    "oak_dark",
+    "oak_table",
+    "pine_floor",
+    "plaster_in",
+    "screen_white",
+    "sign_panel",
+    "slate_roof",
+    "stainless",
+    "stone_wall"
+  ],
+  "notes": "Stanehollow Stone Village Hall & Township Reading Room (`stanehollow_village_hall`, 9.0 x 12.0 m + 4.0 x 1.8 m front gabled stone porch, +Z front): 1911 coursed stone hall with dressed limestone quoins, steep Welsh-slate gable roof (6.70 m ridge), louvered copper-capped ridge ventilator (7.75 m), circular front gable oculus, step-free 1.60 x 2.30 m open forest-green double porch doors, and flush 1.15 x 2.15 m rear catering door. Walkable interior features a 0.40 m raised oak speaker's stage with two steps, lectern & projector screen, wide 2.6+ m center aisle, grounded supper tables & benches, east kitchenette tea-urn counter, and exposed dark-oak roof trusses. Exterior props include a porch gable limestone name tablet (`sign_panel`), front-east glazed notice cabinet (`sign_panel`), and waiting bench.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_village_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2656,
+      "roles": [
+        "limestone_dk",
+        "pine_floor",
+        "stone_wall",
+        "limestone",
+        "glass_dark",
+        "cast_iron",
+        "green_door",
+        "slate_roof",
+        "sign_panel",
+        "plaster_in",
+        "oak_dark",
+        "copper_patina",
+        "lamp_glow",
+        "oak_table",
+        "screen_white",
+        "stainless",
+        "ceramic"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1068,
+      "roles": [
+        "stone_wall"
+      ]
+    }
+  ]
+}
