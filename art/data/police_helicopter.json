@@ -1,0 +1,83 @@
+{
+  "model": "police_helicopter",
+  "file": "mods/base/models/police_helicopter.glb",
+  "bytes": 53864,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.08,
+  "triangles": 816,
+  "size_m": [
+    9.0,
+    9.5,
+    2.675
+  ],
+  "roles": [
+    "dial",
+    "glass",
+    "headlight",
+    "interior",
+    "metal",
+    "paint",
+    "prop",
+    "seat",
+    "stripe",
+    "taillight"
+  ],
+  "notes": "Playtest Kit (6/6): Police air-support helicopter (`police_helicopter`, 9.0 x 9.5 x 2.68 m, identical airframe and `chassis`/`rotor`/`tail_rotor` part hierarchy/origins to `helicopter.py`, <= 828 tris [civilian 528 + 300]). Dark police navy (#1f2a44) and crisp white livery, under-nose gimballed searchlight pod aligned with helicopter.json searchlight beam, and separate raised 3D geometric `POLICE` lettering reading left-to-right on both fuselage sides.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 744,
+      "roles": [
+        "paint",
+        "glass",
+        "stripe",
+        "interior",
+        "metal",
+        "prop",
+        "headlight",
+        "taillight",
+        "seat",
+        "dial"
+      ]
+    },
+    {
+      "name": "rotor",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        0.1,
+        2.5
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "metal",
+        "prop"
+      ]
+    },
+    {
+      "name": "tail_rotor",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.14,
+        6.25,
+        1.9
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "metal",
+        "prop"
+      ]
+    }
+  ]
+}
