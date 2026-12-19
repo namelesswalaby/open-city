@@ -143,9 +143,9 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 
-- PC · Codex · since 2026-12-19 15:46 · walaby asked for an hour, then stop and reconvene. **669 closed** in Windows 535. In hand **649 / 602**, one East 1 return route from the riverwalk via the hollow, P1 and P2 to the tower deck, proved in play in both directions. No train, shop construction or site redesign. Report unfinished checks at the stop.
+- PC · Codex · resumed 2026-12-19 16:46 on walaby's "dont stop keep it goin". 669 closed (Windows 535). Windows 536 connected the P1 walk and Windows 537 added the downstream gardens. **In hand, 649 / 602**. Verify the actual lift sill before unlocking, travel between the riverwalk and East 1 via P1 and P2 in both directions, inspect the SVGs and the bank planting, and publish only the tested Branches work.
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
-- PC · item 687, the active ragdoll (test scene only) · now: **the bench** (walaby, 16:12: "Fix the bench first"): each run in a fresh user folder of its own, so runs no longer share baked squares; five runs now agree exactly; its made fault is being run, then the balance controller (Windows 534, off by default) is judged on it · `tools/active_ragdoll*` · since 2026-12-19 16:12 (built so far: Windows 532 the springs, 533 the steps, 534 the controller)
+- PC · item 687, the active ragdoll (test scene only) · **the bench is fixed** (Windows 538, 2026-12-19 16:59): `tools/active_ragdoll_bench.py`, each run in a fresh user folder, runs agree; on it the balance controller cannot stand; what next is walaby's · `tools/active_ragdoll*` (built: Windows 532 the springs, 533 the steps, 534 the controller, 538 the bench)
 - Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had som ... · the files its item names · since 2026-12-18 22:12
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.

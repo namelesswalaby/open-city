@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b).
+
 - **2026-12-19 15:37, Active ragdoll, the bench** (Windows 534): the controller is built but the test stopped repeating this afternoon, so it cannot be judged. Choices: (a) first make the bench repeatable: each run in a scratch user folder of its own (no shared bake or world: this also keeps test runs out of walaby's real game folder), then run the same scene five times and require the same answer, then judge the controller; (b) pause the active ragdoll. Recommendation: (a), the bench first. Default if nothing is said: (b). **Answered 16:12**: "Fix the bench first" (a).
 
 - **2026-12-19 13:05, Active ragdoll, after the stepping try** (Windows 533): steps are taken and look human on moderate shoves, but they do not yet hold anyone up; the stand-in torque does. Choices: (a) a real balance controller (the standing leg and step timing too), a bigger piece of work, still in the test scene; (b) keep the stand-in balance and the steps as they are, for the look only, and take it towards play for the few people nearest a fight; (c) stop here. Recommendation: (a), because a step that does not save anyone will look wrong the first time it fails in play. Default if nothing is said: (c). **Answered 14:46**: "Real controller" (a).
@@ -74635,6 +74637,29 @@ The new branchestrail check failed at x 6588 on the previous models. With these 
 Six groups of 16 m turf shelves on each bank, two or three tiers against the foot of East 4 and West 4. Set the buried fill from the region height map. Pines and broad crowns sit at the outer corners, with pale multi-stem trees lower down. Only low planting extends toward the river. The shelves are solid, the trees have trunk collision and the shrubs have none.
 
 Checked both Blender exports, [east](art/data/branches_terraces_e_front.png) and [west](art/data/branches_terraces_w_front.png), and their placement in the two bank scenes. Both GLBs imported in Godot and all four parts passed model_holes. The nearest solid vertex in the two models is 65.47 m beyond the spring line in x, allowing for the skew of the river. The host load before adding these two scenes was 311 fixed and 77 roaming. The live downstream view, crown coverage and guest view are still owed. No change to roads or ground heights.
+
+## Windows 538 (2026-12-19 16:59): The active ragdoll's bench repeats, and on it the balance controller cannot stand
+
+*Written by Claude, on the PC.*
+
+Item 687 (walaby, 2026-12-19: "Fix the bench first"). Test scene only; nothing in play changes.
+
+**Changed**
+- **`tools/active_ragdoll_bench.py`**, new: runs the prototype N times (`--runs=5`), each with `APPDATA` and `USERPROFILE` pointed at a fresh scratch folder of its own, so no run reads or writes the game's real user folder (its kept squares, world, options) and none sees another's; `--solo --ar-quick` (standing, then the one shove ladder). It passes when every run gives the same outcome for standing and each shove, and tilts within 2 degrees. Ends `ACTIVE_RAGDOLL_BENCH: PASS` or `FAIL`.
+- **The prototype** (`tools/active_ragdoll.gd`): the street is cleared of walkers and cars before testing, and checked empty after (A0); each person waits for solid ground under the spot; `--ar-quick`; `--ar-control` turns the controller on; made faults `--ar-break=jitter` (a small random shove per person), `--ar-no-ground-wait`, `--ar-keep-street`.
+
+**Verified** (with a window on the PC, in a clean worktree at the pushed HEAD)
+- **The bench repeats**: 5 runs, then 3, 3, 3 and 3 more under three suspected faults, all identical to the degree: standing 1 degree; 15 to 75 N s held (1 to 5 degrees); 110 to 330 N s staggered and recovered (13 to 38); 470 N s fell (155). These are Windows 533's numbers, before the bench drifted.
+- **It can fail**: `--break=jitter` (3 runs): `FAIL`, 470 N s fell at 165, 166 and 158 degrees. A weak fault: only that one measure moved more than 2 degrees.
+- **The controller on the bench** (`--ar-control`, 3 runs, identical): it cannot stand. Left alone it tips to 132 degrees, and every shove fells it. So this afternoon's mixed controller numbers (Windows 534) were the bench's noise, and the controller as built does not work; it fails the same way every time, so it can now be debugged.
+
+**Not found**
+- Why the runs drifted this afternoon. Each suspect was tried as a made fault on the bench and none made runs disagree: the shared folder's kept squares (copied in), the walkers and cars on the street, building the first person before the ground was solid. What the bench changes that does matter is not pinned down; its own runs agree, which is what it is for.
+
+**Not verified**
+- The cost of the bench's fresh folders (each run builds the city live: about 3 minutes a run).
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, on the fixed bench").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

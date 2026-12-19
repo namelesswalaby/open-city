@@ -2,7 +2,8 @@ extends Node
 ## Item 687: an active ragdoll, Euphoria style, as a prototype (walaby, 2026-12-19: "can we get
 ## euphoria style physics?", "Yes, prototype it", "Do it here"). A test scene only: nothing in play
 ## changes. Numbers: tools/active_ragdoll.json.
-##     godot --path . res://tools/active_ragdoll.tscn -- --solo [--ar-break=springs] [--ar-shots]
+##     godot --path . res://tools/active_ragdoll.tscn -- --solo [--ar-break=springs] [--ar-shots] [--ar-quick]
+## Its bench: python tools/active_ragdoll_bench.py --runs=5 (each run in a fresh user folder; all must agree).
 ## With a window only: a headless machine builds no human rig, which gives the body its shape. With
 ## --ar-shots it saves pictures in .test/active_ragdoll/.
 ##
@@ -39,6 +40,7 @@ var shots := false
 var cam: Camera3D
 var clip_n := 0
 var stepping_now := true          # the shove ladder runs twice: with stepping and without
+var quick := false                # --ar-quick: standing, the one ladder, nothing else (tools/active_ragdoll_bench.py)
 
 
 func _ready() -> void:
@@ -54,6 +56,7 @@ func _ready() -> void:
 		if arg.begins_with("--ar-break="):
 			breaking = arg.get_slice("=", 1)
 	shots = "--ar-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
+	quick = "--ar-quick" in OS.get_cmdline_user_args()
 	call_deferred("run")
 
 
@@ -90,12 +93,51 @@ func run() -> void:
 		cam.look_at_from_position(main.ground(Vector3(0.0, 1.6, 15.0)), main.ground(Vector3(0.0, 0.9, 9.0)), Vector3.UP)
 		cam.current = true
 	await wait_s(1.0)
+	await _clear_street()
 	await _spring_check()
 	await _stand_check()
 	await _shove_ladder()
-	await _cost()
+	var left := _street_left()
+	say("A0", left[0] == 0 and left[1] == 0, "the bench's street stayed empty: %d people within 40 m and %d cars within 60 m at the end" % left)
+	if not quick:
+		await _cost()
 	print("ACTIVE_RAGDOLL: %s" % ("FAIL" if failed else "PASS"))
 	get_tree().quit(1 if failed else 0)
+
+
+## The bench, emptied (2026-12-19): the rules stop new walkers and traffic, but whoever is already
+## out stays, and a walker or a car brushing a balancing person is a shove of its own, different in
+## every run. Everyone and every car near the spot is taken away first, and the street is checked
+## empty again at the end (A0).
+func _clear_street() -> void:
+	if "--ar-keep-street" in OS.get_cmdline_user_args():
+		print("ACTIVE_RAGDOLL bench: the street is left as it is (--ar-keep-street, the bench's made fault)")
+		return
+	var people := 0
+	var cars := 0
+	for n in get_tree().get_nodes_in_group("npcs"):
+		n.queue_free()
+		people += 1
+	var me: Node = main.local_player()
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v != me.get("vehicle"):
+			v.queue_free()
+			cars += 1
+	await wait_s(0.5)
+	print("ACTIVE_RAGDOLL bench: %d people and %d cars taken off the street" % [people, cars])
+
+
+func _street_left() -> Array:
+	var near := 0
+	var cars := 0
+	var spot := Vector3(0, 0, 9)
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if (n as Node3D).global_position.distance_to(spot) < 40.0:
+			near += 1
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if (v as Node3D).global_position.distance_to(spot) < 60.0:
+			cars += 1
+	return [near, cars]
 
 
 # --- A1: does Jolt drive a joint to its spring's angle? ---------------------------------------------
@@ -590,7 +632,7 @@ func _ground_ready(at: Vector3) -> bool:
 
 func _person(at: Vector3) -> Node3D:
 	var waited := 0
-	while not _ground_ready(at) and waited < 600:
+	while not _ground_ready(at) and waited < 600 and not "--ar-no-ground-wait" in OS.get_cmdline_user_args():
 		await get_tree().physics_frame
 		waited += 1
 	if waited > 0:
@@ -610,8 +652,13 @@ func _powered(at: Vector3) -> Powered:
 	pw.process_priority = 100
 	main.add_child(pw)
 	pw.build(p, conf, breaking != "springs")
-	if bool(conf.get("control", {}).get("on", false)) and breaking != "springs":
+	if (bool(conf.get("control", {}).get("on", false)) or "--ar-control" in OS.get_cmdline_user_args()) and breaking != "springs":
 		pw.take_control()
+	if breaking == "jitter":
+		# The bench's sure fault: a small shove of a size no two runs share, so the runs must disagree.
+		var r := RandomNumberGenerator.new()
+		r.randomize()
+		(pw.bodies["torso"] as RigidBody3D).apply_impulse(Vector3(r.randf_range(-6.0, 6.0), 0.0, r.randf_range(-6.0, 6.0)))
 	return pw
 
 
@@ -707,9 +754,11 @@ func _shove_ladder() -> void:
 	var rank := {"held": 0, "staggered": 1, "fell": 2}
 	stepping_now = true
 	var outcomes: Array = await _ladder("stepping")
-	stepping_now = false
-	var still: Array = await _ladder("standing")
-	stepping_now = true
+	var still: Array = []
+	if not quick:
+		stepping_now = false
+		still = await _ladder("standing")
+		stepping_now = true
 	var worse_only := true
 	for i in range(1, outcomes.size()):
 		if rank[outcomes[i][1]] < rank[outcomes[i - 1][1]]:
@@ -724,11 +773,13 @@ func _shove_ladder() -> void:
 	say("A3", outcomes[0][1] == "held" and outcomes[-1][1] == "fell" and worse_only,
 		"stepping: held up to %.0f N s, fell from %.0f N s; the outcome only got worse as the shove grew: %s" % [held_up_to, fell_from, worse_only])
 	var survive_on := _survives(outcomes)
-	var survive_off := _survives(still)
+	var survive_off := _survives(still) if not quick else 0.0
 	var worst_off := 0.0
 	for o in outcomes:
 		for x in o[5]:
 			worst_off = maxf(worst_off, x)
+	if quick:
+		return
 	say("A5", survive_on > survive_off,
 		"the biggest shove survived: %.0f N s stepping, %.0f N s standing still; feet landed within %.2f m of their targets" % [survive_on, survive_off, worst_off])
 
