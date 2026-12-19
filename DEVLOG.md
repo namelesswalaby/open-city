@@ -33594,6 +33594,8 @@ refuse or clamp, never crash, never stall, never change another player's state.
 
 ## Questions for walaby
 
+- **2026-12-18 19:22, the travel center's founder** (Gemini's reply 14): the chain is given a founder, "Lyle Walaby", a fictional person bearing walaby's handle. Choices: rename him and keep the story; keep him. Recommendation: rename (the radio's rule is that walaby is never made a character). Default: nothing about the founder goes into the game.
+- **2026-12-18 19:22, level seven's ramp (item 622)**: the harm recorder's curve, full health to dead in the open, is 8.6 s at level 3, 1.6 s at 4, 2.5 s at 5, 0.8 s at 6, 0.5 s at 7 (Windows 496): level 5 is gentler than 4, and 6 and 7 kill in under a second. Choices: targets that rise steadily (for example 12, 8, 5, 3 and 1.5 s from level 3 to 7); or leave it. Recommendation: the steady rise. Default: unchanged until walaby gives targets.
 - A guest can no longer remove or weld what another player spawned while that player is in the game
   (the host still can). That keeps one player's build from another's delete, but two friends welding
   each other's crates together is now refused. Default: keep it so.
