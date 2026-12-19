@@ -1,0 +1,81 @@
+{
+  "model": "damhead_arts_hall",
+  "file": "mods/base/models/damhead_arts_hall.glb",
+  "bytes": 477680,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.24,
+  "triangles": 8784,
+  "size_m": [
+    28.2,
+    24.1,
+    18.68
+  ],
+  "roles": [
+    "brass",
+    "bronze",
+    "copper",
+    "copper_dark",
+    "glass",
+    "hedge",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "limestone_warm",
+    "marble_cream",
+    "marble_warm",
+    "plaza",
+    "sign_panel",
+    "slate",
+    "velvet_red",
+    "walnut"
+  ],
+  "notes": "Flagship Damhead City Centre Neoclassical Indiana-limestone performing arts hall with six-column portico, triangular pediment, bronze theatre marquee, 12-sided limestone drum & verdigris-copper acoustic dome, walkable grand marble lobby, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_arts_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7600,
+      "roles": [
+        "plaza",
+        "marble_cream",
+        "marble_warm",
+        "limestone_warm",
+        "limestone",
+        "hedge",
+        "limestone_dark",
+        "bronze",
+        "brass",
+        "lamp",
+        "glass",
+        "slate",
+        "sign_panel",
+        "copper",
+        "copper_dark",
+        "walnut",
+        "velvet_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1184,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
