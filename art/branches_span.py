@@ -103,11 +103,16 @@ def arch(north=False):
             segment(a,a+4,z-.015,z+.125,1.38,.17,"brass")
     # The north crossing carries East 1's graded public walk. Keep headroom
     # above its highest tread under the abutment and below the 9 m spring.
-    PASS = (-21.0, -17.0, (8.85 if north else 7.0)-49.59)
+    PASS = (-21.0, -17.0, -42.59)
+    if north:
+        from branches_portal import dress
+        dress(s)
     for side in (-1,1):
         a,bx = sorted((side*160,side*172))
         parts = [(-30, 30, -48.59)] if side < 0 else [(-30, PASS[0], -48.59), (PASS[0], PASS[1], PASS[2]), (PASS[1], 30, -48.59)]
         for z0, z1, y0 in parts:
+            if north and z0 == PASS[0]:
+                continue  # the three recessed lighting bays form this lintel
             corner = [(x+z*.173,z) for x,z in ((a,z0),(a,z1),(bx,z1),(bx,z0))]
             b.slab(corner,y0,-.68,s.m["vein"],solid=True)
     s.save("branches_arch_n" if north else "branches_arch",

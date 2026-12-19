@@ -74731,7 +74731,24 @@ Item 663, from Gemini's diagnosis `staging/gemini/red_streets.md` (checked 2026-
 
 **Backlog**: item 663 done.
 
+## Windows 542 (2026-12-19 17:50): The Branches, from the riverwalk to East 1 by lift or stairs (649, 602)
+*Written by Claude, on the PC.*
+
+The East 1 parking core now connects the riverwalk lobby at 10.50 m, public P1 at 17.50 m, residents’ P2 at 21.00 m and the tower deck at 34.35 m. A graded turn off the trail reaches the lift without stairs. A separate switchback climbs the same height in fourteen flights. Cut only the core opening in the east link, kept the old P1 stair and used the kit car and stair meshes. The lift shares the Branches clock and host calls, handles unequal floor spacing and locks both sets of doors against the car's actual position. The visit panel now looks up landing heights.
+
+The public spur opens from 4 to 5.6 m against both facets of the promenade. Its 1.2 m returns meet the break in the curb. Three lit bays line the 12 m passage. The two brass-edged headers use Gemini’s supplied outlines. Thirteen supporting drawings are interim outlined type. Frames, projecting blades, the forked lantern and ten verge lights leave the walk clear. The first pictures showed blank panels. The block loader had replaced the SVG materials. The faces now keep their own material and the wet pass reaches the exposed stone and concrete. The pictures also caught a rib and the P2 slab clipping small signs. Moving the plates left all 4,044 parking collision triangles unchanged.
+
+The stricter branchestrail check uses the region and the player. Both routes reached the promenade, lower lobby, both decks, tower and P1 again. The lift opened in order 0–1–2–3 and 3–2–1–0. All 42 passage samples had paving and headroom. Seven pairs of probes 5 mm either side of the joint differed by at most 0.38 mm in the model. One run caught the old scene during a Git sync. Another reported a closed door as open because the test read the collision flag backwards. Corrected it and forced an open door with the car 7 m away. The test caught it. Also checked 500 dispatch cases and a second car replaying the shared plan at 28 points. A separate multiplayer client and the solo visit menu still need a playtest.
+
+Eight models passed model_holes. The host loaded 311 fixed and 77 roaming. The map kept all 21 faces and 15 SVGs through streaming, and removing one face failed the new check. The exposed paving switched from dry to wet. Reflections are softer than in the concept. A combined scratch run had one P1 approach stall near the ramp head and leaked resources at exit. The traffic-free drive reached both decks but its old car had despawned when the scratch check read it again. Saved the height on arrival and ran the walk and drive separately. The standalone walk passed cleanly. With normal traffic and seed 544 the sedans reached P1 at 17.45 m and P2 at 20.95 m, health 300 each. The earlier stall remains unexplained.
+
+The northeast section passed R1, R3, B1, S1 and D1. R2 still fails at (41, −32) and (80, −48), the two junctions recorded under 348. No road edits. K1, S2, D2 and A1 remain owed by the section tool. These are separate game views. Item 602 stays open for reservoir and road signs, remaining parking equipment and a full drive into a stall.
+
+In the game — [junction](pictures/branches_access/Junction.jpg), [rain](pictures/branches_access/Rain.jpg), [header](pictures/branches_access/Parking.jpg), [blade](pictures/branches_access/Blade.jpg), [return](pictures/branches_access/Riverwalk.jpg), [lower lobby](pictures/branches_access/Approach.jpg), [P1](pictures/branches_access/Garage.jpg), [lift](pictures/branches_access/Lift.jpg), [stairs](pictures/branches_access/Stairs.jpg), [East 1](pictures/branches_access/East1.jpg), [downstream](pictures/branches_access/Downstream.jpg), [west bank](pictures/branches_access/WestBank.jpg), [east bank](pictures/branches_access/EastBank.jpg).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+2026-12-19, walaby on the Branches signs, "we have gemini.  we can have real signs." On continuing the work, "dont stop keep it goin".
 
 2026-12-19, walaby on The Branches, "Two to three stepped, faceted stone-and-turf terraces climb from the outer valley floor against the lower third of the fluted west and east foundation walls". On signs, "we have gemini.  we can have real signs."
 

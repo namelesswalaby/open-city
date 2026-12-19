@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_core_stair.glb" id="flight"]
+
+[node name="Switchback" type="Node3D"]
+
+[node name="Out" parent="." instance=ExtResource("flight")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.11, 0, 112.48)
+
+[node name="Back" parent="." instance=ExtResource("flight")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.91, 1.75, 113.92)

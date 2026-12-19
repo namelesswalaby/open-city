@@ -1,0 +1,50 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_access_faces.tscn" id="faces"]
+
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_switchback.tscn" id="stairs"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_trail_lift.gd" id="lift"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_lift_car.glb" id="car"]
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_leaf.glb" id="leaf"]
+
+[node name="TrailAccess" type="Node3D"]
+
+[node name="Signs" parent="." instance=ExtResource("faces")]
+
+[node name="TrailLift" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 10.5, 108.25)
+script = ExtResource("lift")
+floors = 4
+car_size = Vector3(1.5, 2.4, 1.98)
+door_x = -0.86
+door_height = 2.1
+door_width = 0.94
+speed = 1.9
+dwell = 6.0
+car_model = ExtResource("car")
+door_model = ExtResource("leaf")
+
+[node name="Stair1" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 10.5, 0)
+
+[node name="Stair2" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 14, 0)
+
+[node name="Stair3" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 17.5, 0)
+
+[node name="Stair4" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 21, 0)
+scale = Vector3(1, 0.953571429, 1)
+
+[node name="Stair5" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 24.3375, 0)
+scale = Vector3(1, 0.953571429, 1)
+
+[node name="Stair6" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 27.675, 0)
+scale = Vector3(1, 0.953571429, 1)
+
+[node name="Stair7" parent="." instance=ExtResource("stairs")]
+position = Vector3(0, 31.0125, 0)
+scale = Vector3(1, 0.953571429, 1)

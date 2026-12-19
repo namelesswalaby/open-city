@@ -1,8 +1,11 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_trail_access.tscn" id="trail_access"]
 
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_paving.gd" id="paving"]
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
 [ext_resource type="PackedScene" path="res://mods/base/models/branches_e1.glb" id="e1"]
 [ext_resource type="PackedScene" path="res://mods/base/models/branches_gallery_base.glb" id="gallery_base"]
@@ -139,6 +142,11 @@ height = 0.0
 metadata/pad = false
 
 [node name="Parking" parent="East1" instance=ExtResource("parking")]
+script = ExtResource("paving")
+roles = {"lamp":Color(1,0.91,0.74,1)}
+power = 1.4
+
+[node name="TrailAccess" parent="East1" instance=ExtResource("trail_access")]
 
 [node name="Resident9" type="Node3D" parent="East1"]
 position = Vector3(0,49.59,0)

@@ -1,11 +1,11 @@
 {
   "model": "branches_path_e",
   "file": "mods/base/models/branches_path_e.glb",
-  "bytes": 754272,
+  "bytes": 752976,
   "blender": "5.3.1",
-  "built": "2026-12-16",
+  "built": "2026-12-19",
   "build_seconds": 0.05,
-  "triangles": 13920,
+  "triangles": 13896,
   "size_m": [
     114.71,
     643.017,
@@ -43,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 11136,
+      "triangles": 11112,
       "roles": [
         "stone",
         "tile",

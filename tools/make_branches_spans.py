@@ -18,7 +18,10 @@ def write(south):
     models.extend([crown,"arrival"])
     if not south:
         models.extend(["path_w","path_e"])
-    lines = ['[gd_scene load_steps=%d format=3]\n'%(9+len(models)+(key in WALKS))]
+    lines = ['[gd_scene load_steps=%d format=3]\n'%(9+len(models)+(key in WALKS)+2*(not south))]
+    if not south:
+        lines.append('[ext_resource type="PackedScene" path="res://mods/base/sets/branches_portal_faces.tscn" id="portal_faces"]')
+        lines.append('[ext_resource type="Script" path="res://mods/base/sets/branches_paving.gd" id="paving"]')
     add = lines.append
     if key in WALKS:
         add('[ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]')
@@ -60,10 +63,30 @@ def write(south):
     put(crown,"Roof",0,0,0)
     put("arrival","Landings",0,0,0)
     if not south:
+        put("portal_faces","Signs",0,0,0)
         put("path_w","WestRiverWalk",-142,-49.59,0)
         add('metadata/step = "branches_stone"')
         put("path_e","EastRiverWalk",142,-49.59,0)
+        add('script = ExtResource("paving")')
         add('metadata/step = "branches_stone"')
+        # Share the artist's fixture positions. Shadows stay off and the
+        # short-range spill fades before the next streamed section.
+        import sys
+        sys.path.insert(0,str(ROOT/"art"))
+        from branches_portal import VERGE, CAIRN, BASE, at
+        def light(name,x,y,z,reach,power):
+            add(f'\n[node name="{name}" type="OmniLight3D" parent="{label}/Bridge"]')
+            add(f'position = Vector3({x:.4f}, {y:.4f}, {z:.4f})')
+            add('light_color = Color(1, 0.675, 0.338, 1)')
+            add(f'light_energy = {power}\nomni_range = {reach}')
+            add('shadow_enabled = false\ndistance_fade_enabled = true\ndistance_fade_begin = 42.0\ndistance_fade_length = 14.0')
+        for i,(x,z,h) in enumerate(VERGE):
+            light(f"Verge{i+1}",x,h-BASE+.22,z,1.8,1.6)
+        x,z,h = CAIRN
+        light("Cairn",x,h-BASE+1.85,z,5.4,2.6)
+        light("Entry",*at(158.5,-19,7.88),6.3,1.5)
+        for i,d in enumerate((1.5,6,10.5)):
+            light(f"Passage{i+1}",*at(160+d,-19,7.67+.071*d),5.2,4.5)
     for i in range(6):
         y = i*5.08
         put(end,f'Ends{i+1}',0,y,0)

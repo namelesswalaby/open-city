@@ -69,7 +69,10 @@ def path(bank):
                     s.b.seen.lathe((x-2.9,-z+.5*j-.5),[(height-.20,.28),(height+.46,.38),
                                    (height+.67+.13*j,.12)],6,[s.m["leaf"],s.m["bud"]],turn=i+j)
         for edge in (-1.91,1.91):
-            strip(edge-.09,edge+.09,0,.012,"tile")
+            # The east curb turns onto the parking spur here. Its two
+            # short remainders at samples 31 and 33 are each 10.5 mm.
+            if not (bank=="E" and edge>0 and i in (31,32)):
+                strip(edge-.09,edge+.09,0,.012,"tile")
         s.b.beam((x-1.81,y(-1.81)+.005,z),(x+1.81,y(1.81)+.005,z),.026,.009,s.m["vein"])
     s.save("branches_path_"+bank.lower(),"Public walk below both crossings. Study 36.",
            (41,4,-210),(775,740,80))

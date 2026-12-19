@@ -1,11 +1,11 @@
 {
   "model": "branches_edge_e",
   "file": "mods/base/models/branches_edge_e.glb",
-  "bytes": 19244972,
+  "bytes": 19249292,
   "blender": "5.3.1",
-  "built": "2026-12-16",
+  "built": "2026-12-19",
   "build_seconds": 1.11,
-  "triangles": 317384,
+  "triangles": 317456,
   "size_m": [
     178.017,
     709.988,
@@ -46,7 +46,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 270032,
+      "triangles": 270068,
       "roles": [
         "stone",
         "lamp",
@@ -73,7 +73,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 47352,
+      "triangles": 47388,
       "roles": [
         "stone"
       ]

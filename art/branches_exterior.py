@@ -215,6 +215,9 @@ def lower(s,bank):
             box(-84.6,18,v,84,y-.4,y,"stone",True)
             box(45,84.6,v,84,y-.4,y,"stone",True)
             box(-84.6,84.6,84,120,y-.4,y,"stone",True)
+        elif bank=="E" and v==60:
+            from branches_access import upper_floor
+            upper_floor(box, y)
         else:
             box(-84.6,84.6,v,v+60,y-.4,y,"stone",True)
         for z in range(v+5,v+60,10):

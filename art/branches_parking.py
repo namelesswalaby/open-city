@@ -16,7 +16,7 @@ BRANCHES_LAKE_RAMP) arrives at 17.5 m.
 
 Three aisles run east-west (along u); six rows of stalls, 2.75 m wide and 5.5 m deep, between them.
 Columns stand at every third stall along the rows' backs and the decks' edges. A stair and lift core
-stands at the west end (a shell: its doors are drawn; going up inside it is not built yet).
+connects the riverwalk, both parking decks and the hall at 34.35 m.
 
 Run with:  python art/build.py branches_parking
 """
@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import oc_build as oc
 from oc_game import Build, bl
+import branches_access as access
 
 COLOURS = {
     "deck": "#8d8a84",       # cast concrete, weathered
@@ -40,10 +41,12 @@ COLOURS = {
     "rail": "#5c6066",
     "core": "#b3a388",       # the Branches' own warm stone, as East 1's base
     "door": "#3b4148",
-    "path": "#c7bfae",       # the trail's paving, a pale concrete
-    "green": "#224747",
-    "brass": "#bc9057",
-    "lamp": "#fff1c4",
+    "path": "#c7bfae",       # sheltered landings
+    "concrete": "#c7bfae",   # the exposed spur uses the weather's wet concrete pass
+    "green": "#254a43",
+    "brass": "#bd944c",
+    "lamp": "#ffebbd",
+    "tile": "#61827a",
     "mesh": "#2e3338",       # welded wire mesh in the guards, drawn as a see-through panel (MESH_ALPHA)
 }
 MESH_ALPHA = 0.45        # how much of the view the guards' wire mesh hides
@@ -156,12 +159,14 @@ def trail(b, m):
     # through the last tread. Start square and meet the surveyed line at 4.
     toe = stair_foot - 2.4
     b.box(((stair_foot + toe) / 2, 8.79, 90), (2.4, .32, 2), m["path"], solid=True)
+    access.approach(b,m,toe,promenade)
     sections = [[(toe, 8.95, v) for v in (91, 90, 89)]]
     # Set the walk above both edges of the measured hollow. Split long
     # climbs with flat rests, including the one inside the passage.
     profile = [(6676, 8.95), (6667, 8.24), (6665, 8.24), (6656, 7.54),
                (6654, 7.54), (6640, 6.96), (6626.8, 6.93), (6618.7, 6.28),
-               (6617, 6.28), (6608.2, 5.57), (6606.5, 5.57), (6597.7, 4.855), (6596, 4.855)]
+               (6617, 6.28), (6608.2, 5.57), (6606.5, 5.57), (6602.5, 5.245),
+               (6597.7, 4.855), (6596, 4.855)]
     for (x, h), (xx, hh) in zip(profile, profile[1:]):
         assert abs(h - hh) * 12 <= x - xx
         for row in line:
@@ -174,27 +179,54 @@ def trail(b, m):
         a, c = next((a, c) for a, c in zip(line, line[1:]) if a[1][0] >= x >= c[1][0])
         t = (x-a[1][0]) / (c[1][0]-a[1][0])
         row = []
-        for p, q in zip(a, c):
-            u, v = local(p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t)
+        for i, (p, q) in enumerate(zip(a, c)):
+            px, pz = p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t
+            if x <= 6618.7:
+                # The abutment is skew to the bank. Keep both edges on the
+                # jambs until the whole width has cleared the west face.
+                px = x
+                pz = -5229 + 2*(1-i) - min(1, max(0, (6602.5-x)/13.5))
+            u, v = local(px, pz)
             row.append((u, h, v))
         sections.append(row)
-    # EastRiverWalk, east edge at survey 32. Match both adjacent triangles
-    # where the promenade changes slope (branches_paths.py, strip -2 to 2).
-    edge = []
-    for dx, dy, dz in ((.4864, -.0124, 1), (0, 0, 0), (-.4868, .1848, -1)):
-        u, v = local(6587.0112 + dx / 2.8105, -5230 + dz)
-        edge.append((u, 4.144 + dy / 2.8105, v))
-    sections.append(edge)
-    promenade(b, m, sections)
+    walk_junction_throat(b, m, sections)
+    promenade(b, m, sections, guards=next(i+1 for i, (x,h) in enumerate(profile) if x<=6618.7))
 
 
-def promenade(b, m, sections):
-    """Paved retaining wall between surveyed sections with continuous guards."""
-    for a, c in zip(sections, sections[1:]):
+def walk_junction_throat(b, m, sections):
+    """Meet both facets of the east bank at survey 32, outside its tile strip."""
+    # A 1.2 m return each side, clipped at +/-2.8 m by the edge of the walk.
+    angle = math.acos(1/3)
+    for step in range(7):
+        theta = angle*step/6
+        half = 2 + 1.2*(1-math.cos(theta))
+        run = 1.2*(math.sin(angle)-math.sin(theta))
+        section = []
+        for dz in (half, 0, -half):
+            edge_x = 6587.0112 + dz*(.4864 if dz>0 else .4868)/2.8105
+            edge_y = 4.144 + dz*(-.0124 if dz>0 else -.1848)/2.8105
+            u, v = local(edge_x+run, -5230+dz)
+            section.append((u, edge_y + run*.076, v))
+        sections.append(section)
+    for a, c in zip(sections[-9:], sections[-8:]):
+        for i in (0, 2):
+            u, y, v = a[i]
+            x, h, z = c[i]
+            b.beam((u,y+.005,v), (x,h+.005,z), .18, .012, m["tile"])
+
+
+def promenade(b, m, sections, guards=None):
+    """Leave the four-metre portal apron clear of handrails."""
+    if guards is None:
+        guards = len(sections)-1
+    for index, (a, c) in enumerate(zip(sections, sections[1:])):
         for i in (0, 1):
             corners = [a[i], a[i+1], c[i+1], c[i]]
-            b.slab([(u, v) for u, y, v in corners], 0, 0, m["path"], solid=True,
+            material = m["concrete"] if index >= guards else m["path"]
+            b.slab([(u, v) for u, y, v in corners], 0, 0, material, solid=True,
                    top_y=[p[1] for p in corners], bottom_y=[p[1]-2.2 for p in corners])
+        if index >= guards:
+            continue
         for side in (0, -1):
             u, y, v = a[side]
             x, h, z = c[side]
@@ -211,7 +243,7 @@ def promenade(b, m, sections):
                 b.box((px,py+.55,pz), (.075,1.1,.075), m["green"])
                 if i == 0:
                     b.box((px,py+1.15,pz), (.13,.10,.13), m["lamp"])
-    for u, y, v in (sections[-1][0], sections[-1][-1]):
+    for u, y, v in (sections[guards][0], sections[guards][-1]):
         b.box((u,y+.55,v), (.10,1.1,.10), m["green"])
         b.box((u,y+1.15,v), (.14,.1,.14), m["lamp"])
 
@@ -255,10 +287,12 @@ def build():
         b.beam((ua, y + 0.695, va), (uc, y + 0.695, vc), 0.02, 0.59, m["mesh"], solid=True)   # welded mesh, upstand to top rail (IBC 1015.4)
     parapet((U0, V0), (U1, V0), P2)
     parapet((U0, V1), (U1, V1), P2)
-    parapet((U0, V0), (U0, V1), P2)
+    parapet((U0, V0), (U0, access.MOUTH[0]), P2)
+    parapet((U0, access.MOUTH[1]), (U0, V1), P2)
     parapet((U1, V0 + 0.2), (U1, V1), P2)
     parapet((U0, V0), (U0, STAIR_V[0]), P1)    # P1's west edge stands 8 m over the hollow's floor; open where the stair goes down
-    parapet((U0, STAIR_V[1]), (U0, V1), P1)
+    parapet((U0, STAIR_V[1]), (U0, access.MOUTH[0]), P1)
+    parapet((U0, access.MOUTH[1]), (U0, V1), P1)
     trail(b, m)
 
     # Paint: the stalls on both decks, about 160 a deck, six of them accessible on each, nearest the stair and lift
@@ -266,17 +300,11 @@ def build():
     stalls(b, m, P1, True)
     stalls(b, m, P2, True)
 
-    # The stair and lift core at the west end, from the hollow's floor to the deck above (a shell for now),
-    # with a door on each level facing east, along the third aisle.
-    cu, cv = U0 + 4.0, (ROWS[4][1] + ROWS[5][0]) / 2      # along the third aisle: the trail's stair takes the middle one's west end
-    b.box((cu - 4.0, (GROUND + 33.9) / 2, cv), (8.0, 33.9 - GROUND, 9.0), m["core"], solid=True)
-    for top in (P1, P2):
-        b.box((cu + 0.03, top + 1.05, cv), (0.06, 2.1, 1.0), m["door"])
-        b.box((cu + 0.05, top + 2.35, cv), (0.05, 0.25, 0.9), m["paint"])     # a blank panel over the door
+    access.core(b, m)
 
     notes = ("The Branches' parking decks under East 1's deck, item 602: P1 public at 17.5 m and P2 residents at "
              "21.0 m, u 2 to 96, v 62 to 118 in East 1's frame (a child of East1 in branches_e1.tscn), the residents' "
-             "slab off the lake-side ramp, columns, P2's parapets, stall lines, and the stair and lift core (a shell).")
+             "slab off the lake-side ramp, columns and stair and lift core from riverwalk to tower deck.")
     record = oc.export("branches_parking", [b.seen, b.solid], notes=notes)
     oc.preview("branches_parking", record["size_m"], shots=(("east", 70, 24), ("north", 160, 28)), middle=bl(((U0 + U1) / 2, 19.0, (V0 + V1) / 2)))
 

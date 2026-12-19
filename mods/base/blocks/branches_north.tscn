@@ -1,5 +1,7 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
+[ext_resource type="PackedScene" path="res://mods/base/sets/branches_portal_faces.tscn" id="portal_faces"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_paving.gd" id="paving"]
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
@@ -91,13 +93,167 @@ transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
 [node name="Landings" parent="North/Bridge" instance=ExtResource("arrival")]
 transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
 
+[node name="Signs" parent="North/Bridge" instance=ExtResource("portal_faces")]
+transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)
+
 [node name="WestRiverWalk" parent="North/Bridge" instance=ExtResource("path_w")]
 transform = Transform3D(1,0,0,0,1,0,0,0,1,-142,-49.590,0)
 metadata/step = "branches_stone"
 
 [node name="EastRiverWalk" parent="North/Bridge" instance=ExtResource("path_e")]
 transform = Transform3D(1,0,0,0,1,0,0,0,1,142,-49.590,0)
+script = ExtResource("paving")
 metadata/step = "branches_stone"
+
+[node name="Verge1" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(142.2400, -45.1100, -22.3400)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge2" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(143.3800, -45.0700, -17.7300)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge3" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(146.2600, -44.7900, -22.0400)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge4" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(147.3900, -44.7100, -17.4400)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge5" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(150.2300, -44.4600, -21.7300)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge6" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(151.3800, -44.3700, -17.1200)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge7" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(154.2600, -44.2100, -21.4200)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge8" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(155.3900, -44.1200, -16.8400)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge9" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(169.8200, -43.1800, -21.3600)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Verge10" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(171.3700, -43.0900, -16.6500)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.6
+omni_range = 1.8
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Cairn" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(142.5700, -43.6500, -23.5900)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 2.6
+omni_range = 5.4
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Entry" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(155.2130, -41.7100, -19.0000)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 1.5
+omni_range = 6.3
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Passage1" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(158.2130, -41.8135, -19.0000)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 4.5
+omni_range = 5.2
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Passage2" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(162.7130, -41.4940, -19.0000)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 4.5
+omni_range = 5.2
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
+
+[node name="Passage3" type="OmniLight3D" parent="North/Bridge"]
+position = Vector3(167.2130, -41.1745, -19.0000)
+light_color = Color(1, 0.675, 0.338, 1)
+light_energy = 4.5
+omni_range = 5.2
+shadow_enabled = false
+distance_fade_enabled = true
+distance_fade_begin = 42.0
+distance_fade_length = 14.0
 
 [node name="Ends1" parent="North/Bridge" instance=ExtResource("n_end")]
 transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0.000,0)

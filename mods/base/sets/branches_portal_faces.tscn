@@ -1,0 +1,122 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/blade_l.svg" id="blade_l"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/blade_r.svg" id="blade_r"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/cairn.svg" id="cairn"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/parking.svg" id="parking"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/public_blade_l.svg" id="public_blade_l"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/public_blade_r.svg" id="public_blade_r"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/riverwalk.svg" id="riverwalk"]
+
+[sub_resource type="Shader" id="type"]
+code = "shader_type spatial; render_mode unshaded; uniform sampler2D ink : source_color, filter_linear_mipmap_anisotropic; void fragment(){vec3 c=texture(ink,UV).rgb; ALBEDO=c*(0.72+0.53*smoothstep(0.24,0.85,c.r));}"
+
+[sub_resource type="ShaderMaterial" id="paint_blade_l"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("blade_l")
+
+[sub_resource type="ShaderMaterial" id="paint_blade_r"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("blade_r")
+
+[sub_resource type="ShaderMaterial" id="paint_cairn"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("cairn")
+
+[sub_resource type="ShaderMaterial" id="paint_parking"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("parking")
+
+[sub_resource type="ShaderMaterial" id="paint_public_blade_l"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("public_blade_l")
+
+[sub_resource type="ShaderMaterial" id="paint_public_blade_r"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("public_blade_r")
+
+[sub_resource type="ShaderMaterial" id="paint_riverwalk"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("riverwalk")
+
+[sub_resource type="QuadMesh" id="face0"]
+size = Vector2(4.78, 0.92)
+
+[sub_resource type="QuadMesh" id="face1"]
+size = Vector2(0.86, 0.44)
+
+[sub_resource type="QuadMesh" id="face2"]
+size = Vector2(0.86, 0.44)
+
+[sub_resource type="QuadMesh" id="face3"]
+size = Vector2(0.376, 0.44)
+
+[sub_resource type="QuadMesh" id="face4"]
+size = Vector2(4.78, 0.92)
+
+[sub_resource type="QuadMesh" id="face5"]
+size = Vector2(0.86, 0.44)
+
+[sub_resource type="QuadMesh" id="face6"]
+size = Vector2(0.86, 0.44)
+
+[sub_resource type="QuadMesh" id="face7"]
+size = Vector2(0.376, 0.44)
+
+[node name="Signs" type="Node3D"]
+
+[node name="parking0" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_parking")
+transform = Transform3D(0.173, 0, -1, 0, 1, 0, 1, 0, 0.173, 156.655, -41.13, -19)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face0")
+
+[node name="public_blade_l1" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_public_blade_l")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 155.654, -41.45, -21.282)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face1")
+
+[node name="public_blade_r2" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_public_blade_r")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.654, -41.45, -21.218)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face2")
+
+[node name="cairn3" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_cairn")
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 142.23, -44.925, -23.59)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face3")
+
+[node name="riverwalk4" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_riverwalk")
+transform = Transform3D(-0.173, 0, 1, 0, 1, 0, -1, 0, -0.173, 168.771, -40.28, -19)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face4")
+
+[node name="blade_l5" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_blade_l")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 168.994, -40.63, -21.282)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face5")
+
+[node name="blade_r6" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_blade_r")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.994, -40.63, -21.218)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face6")
+
+[node name="cairn7" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_cairn")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 142.91, -44.925, -23.59)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face7")

@@ -119,6 +119,8 @@ func _pond(dt: float) -> void:
 
 
 func _name_at(i: int) -> String:
+	if cab.has_method("landing_label"):
+		return cab.landing_label(i)
 	if cab.hall:
 		if i==0:
 			return "Station"
@@ -139,8 +141,12 @@ func _approach() -> void:
 		var p: Vector3 = lift.to_local(player.global_position)
 		if absf(p.z)>1.25 or absf(p.x)>4.95 or (p.x>0 and not lift.through_car):
 			continue
-		var floor_id := 0 if p.y<1 else (roundi((p.y-lift.travel)/lift.pitch)+1 if lift.hall else roundi(p.y/lift.pitch))
-		if floor_id<0 or floor_id>=lift.floors or absf(lift._height(floor_id)-p.y)>.3:
+		var floor_id := -1
+		for i in lift.floors:
+			if absf(lift._height(i)-p.y)<=.3:
+				floor_id = i
+				break
+		if floor_id<0:
 			continue
 		if lift.through_car and floor_id>0 and p.x<0:
 			continue # blank gallery wall above the estate entrance

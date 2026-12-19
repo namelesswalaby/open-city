@@ -46,6 +46,164 @@ func _go(p: Vector3) -> bool:
 	_check(false, "stuck at %s going to %s" % [me.global_position, p])
 	return false
 
+func _signs() -> void:
+	# BlockScene converts surface materials when it streams a model. Inspect
+	# the actual panels after conversion, including the two faces of each blade.
+	var drawings := {}
+	var readable := 0
+	for panel: MeshInstance3D in get_tree().get_nodes_in_group("branches_trail_signs"):
+		var paint := panel.get_active_material(0) as ShaderMaterial
+		if paint == null:
+			continue
+		var ink := paint.get_shader_parameter("ink") as Texture2D
+		if ink != null and ink.get_width() > 0 and ink.resource_path.ends_with(".svg"):
+			drawings[ink.resource_path] = true
+			readable += 1
+	_check(readable == 21 and drawings.size() == 15,
+			"%d sign faces with %d SVGs after streaming" % [readable, drawings.size()])
+
+
+func _throat() -> void:
+	# Sample both sides of the curved edge, including both flared corners.
+	var joined := true
+	for dz in [-2.75,-2.0,-1.0,0.0,1.0,2.0,2.75]:
+		var x: float = 6587.0112 + dz*(.4864 if dz>0 else .4868)/2.8105
+		var p := Vector3(x,4.2,-5230+dz)
+		var a := _hit(p+Vector3(-.005,.3,0),Vector3.DOWN*.7)
+		var b := _hit(p+Vector3(.005,.3,0),Vector3.DOWN*.7)
+		if a.is_empty() or b.is_empty() or absf(a.position.y-b.position.y)>.002:
+			joined = false
+			print("BRTRAIL seam at ", p, " ", a.get("position"), " / ", b.get("position"))
+	_check(joined,"both flares match the riverwalk within 2 mm")
+	var clear := true
+	for x in range(6603,6617):
+		for dz in [-1.98,0.0,1.98]:
+			var p := Vector3(x,7.75,-5229+dz)
+			var h := _hit(p,Vector3.DOWN*3)
+			if h.is_empty() or not _on_model(h.position,"Parking") or not _hit(h.position+Vector3.UP*.2,Vector3.UP*2.15).is_empty():
+				print("BRTRAIL obstruction ",p," floor ",h.get("position"))
+				clear = false
+	_check(clear,"clear across the passage, including both jambs")
+
+
+const DECKS := [10.5,17.5,21.0,34.35]
+const TURNS := [10.5,14.0,17.5,21.0,24.3375,27.675,31.0125,34.35]
+
+
+func _level(y: float, label: String) -> bool:
+	await get_tree().create_timer(.18).timeout
+	var good := absf(me.global_position.y-y)<.12
+	_check(good,"%s at %s" % [label,me.global_position])
+	return good
+
+
+func _ride(lift: Node, start: int, end: int) -> bool:
+	var door: Dictionary = lift.landing(me.global_position)
+	if door.is_empty() or door.level!=start:
+		_check(false,"no call point on landing %d at %s" % [start,me.global_position])
+		return false
+	var break_door := "--trail-break=door" in OS.get_cmdline_user_args()
+	var plan: Dictionary
+	for provider in get_tree().get_nodes_in_group("offer_providers"):
+		if provider.get_script()!=null and provider.get_script().resource_path.ends_with("branches_service.gd"):
+			for offer in provider.offers_for(me):
+				if offer.thing==lift:
+					offer["do"].call()
+					await get_tree().physics_frame
+					plan = Net.shared.get("branches_calls",{}).get(lift.service_id(),{})
+					break
+	if not plan.is_empty():
+		_check(plan.target==start,"host accepted landing %d" % start)
+	var aboard := false
+	var stops := []
+	for tick in range(60*108):
+		await get_tree().physics_frame
+		for d: Dictionary in lift.doors:
+			var distance := absf(lift.car.global_position.y-DECKS[d.level])
+			if break_door and distance>1.0:
+				d.shape.disabled = true
+			# Disabling the collision shape lets the player through the door.
+			if d.shape.disabled:
+				if distance>.035:
+					_check(false,"door open with cab %.3f m away from %d" % [distance,d.level])
+					return false
+				if aboard and not stops.has(d.level):
+					stops.append(d.level)
+		if not aboard and door.shape.disabled:
+			if not await _go(_at(-2,108.25,0)):
+				return false
+			aboard = true
+			_check(absf(lift.car.to_local(me.global_position).x)<.3, "inside the car")
+		elif aboard and lift.doors[end].shape.disabled:
+			if absf(me.global_position.y-DECKS[end])>.15:
+				_check(false,"car arrived without passenger at %s" % me.global_position)
+				return false
+			if not await _go(_at(.1,108.25,0)):
+				return false
+			_check(stops.has(1) and stops.has(2),"car opened at P1 and P2, visited %s" % str(stops))
+			return await _level(DECKS[end],"lift exit")
+	_check(false,"timed out riding at %s, stops %s" % [me.global_position,stops])
+	return false
+
+
+func _stairs(up: bool) -> bool:
+	var indices := range(7) if up else range(6,-1,-1)
+	for i in indices:
+		var flight := [_at(-.22,112.48,0),_at(-6.78,112.48,0),_at(-6.78,113.92,0),_at(-.22,113.92,0)]
+		if not up:
+			flight.reverse()
+		for p in flight:
+			if not await _go(p):
+				return false
+		var y: float = TURNS[i+1 if up else i]
+		if not await _level(y,"stair landing"):
+			return false
+		if y==17.5 or y==21.0:
+			for p in [_at(.05,110.62,0),_at(6.2,110.62,0),_at(.05,110.62,0)]:
+				if not await _go(p):
+					return false
+				if not await _level(y,"parking access"):
+					return false
+	return true
+
+
+func _connection() -> void:
+	var lift: Node
+	for l in get_tree().get_nodes_in_group("branches_calls"):
+		if l.name=="TrailLift":
+			lift = l
+	if lift==null:
+		_check(false,"trail lift missing")
+		return
+	var fork := [_at(-15.92,90,0),_at(-15.92,110.62,0),_at(.05,110.62,0)]
+	for p in fork:
+		if not await _go(p):
+			return
+	if not await _level(10.5,"lower lobby"):
+		return
+	var reverse := "--stairs-up" in OS.get_cmdline_user_args()
+	if reverse:
+		if not await _stairs(true):
+			return
+	else:
+		if not await _go(_at(.1,108.25,0)) or not await _ride(lift,0,3):
+			return
+	for p in [_at(.05,110.62,0),_at(6.0,110.62,0),_at(.05,110.62,0)]:
+		if not await _go(p) or not await _level(34.35,"East 1 deck"):
+			return
+	if reverse:
+		if not await _go(_at(.1,108.25,0)) or not await _ride(lift,3,0):
+			return
+	else:
+		if not await _stairs(false):
+			return
+	fork.reverse()
+	for p in fork:
+		if not await _go(p):
+			return
+	_check(_on_model(me.global_position,"Parking"),"back at the trail junction")
+
+
 func _trail() -> void:
 	# Walk on to the actual promenade and turn along it. The previous check
 	# stopped at x=6590.45, still on the feeder path east of a strip of grass.
@@ -58,7 +216,8 @@ func _trail() -> void:
 	for i in range(path.size()-2,-1,-1):
 		if not await _go(path[i]):
 			return
-	if await _go(_at(10,90,17.5)):
+	await _connection()
+	if not failed and await _go(_at(10,90,17.5)):
 		_check(absf(me.global_position.y-17.5)<.08 and _on_model(me.global_position,"Parking"),
 				"back on P1 at %s" % me.global_position)
 
@@ -81,6 +240,8 @@ func _run() -> void:
 	var high := Vector3(6614,6.04,-5229)
 	_check(_on_model(high,"Parking") and _hit(high+Vector3.UP*.2,Vector3.UP*2.15).is_empty(),
 			"paving and headroom in the passage")
+	_signs()
+	_throat()
 	if not failed:
 		await _trail()
 	print("BRTRAIL: ", "FAIL" if failed else "PASS")
