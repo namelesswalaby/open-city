@@ -4,7 +4,7 @@ Written by Claude on the Windows PC, 2026-12-18 20:37, for walaby to paste into 
 
 Round 1 is filed, thank you. All 39 counts were right. Nothing is on a panel until walaby says. Three things changed when it was checked against the models:
 
-- **The clearance bar** hangs at 2.10 m in the model, which is under code: 7 ft is the least in a garage, and 8 ft 2 in on the way to a van-accessible space. Both decks have one. It is to hang **8 ft 2 in clear**.
+- **The clearance bar** hung at 2.10 m in the model, which is under code: 7 ft is the least in a garage, and 8 ft 2 in on the way to a van-accessible space. Both decks have one. It now hangs **8 ft 2 in clear** (raised on 2026-12-18).
 - **There is no West Bay.** The Lake Line comes from the city and stops at **Damhead Centre** and **Civic Campus**. Then it loops through The Branches' station and goes back, so every train leaves in the same direction. The city's end has no name yet: write `CITY` for it.
 - **The stair and lift core** is one core for both decks. Where it leads isn't built, so leave it for a later round.
 

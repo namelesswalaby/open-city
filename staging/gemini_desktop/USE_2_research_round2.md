@@ -2,7 +2,7 @@
 
 Written by Claude on the Windows PC, 2026-12-18 20:37, for walaby to paste into the same window. Use Deep Research if it is offered.
 
-Round 1 is filed, thank you. It has already found two faults in the game: a garage clearance bar hung under 7 ft, and a stair guard under 42 in.
+Round 1 is filed, thank you. It found three faults in the game, all since fixed: a garage clearance bar hung under 7 ft, a stair guard under 42 in, and guard rails with gaps a 4 in sphere passed through.
 
 ## Part A: confirm these from the primary source
 
