@@ -1,0 +1,86 @@
+{
+  "model": "damhead_gallery",
+  "file": "mods/base/models/damhead_gallery.glb",
+  "bytes": 200324,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.13,
+  "triangles": 3448,
+  "size_m": [
+    17.8,
+    12.66,
+    9.56
+  ],
+  "roles": [
+    "apron",
+    "art_blue",
+    "art_ochre",
+    "art_sage",
+    "art_terra",
+    "brass",
+    "bronze",
+    "glass",
+    "granite",
+    "hedge",
+    "lamp",
+    "oak",
+    "oak_dark",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "travertine",
+    "verdigris"
+  ],
+  "notes": "Damhead Upper Street Fine Arts & Sculpture Gallery: two-storey dressed Indiana-limestone and dark-bronze gallery on a granite plinth with tall storefront vitrines, cantilevered bronze entry canopy, dual-bay north-light glazed rooftop skylights (9.48 m), open east travertine Sculpture Courtyard centered on an abstract bronze sculpture with hedges and benches, walkable oak-floored gallery interior with 6 framed color-field canvases, and blank bronze-framed fascia & exhibition poster signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_gallery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2980,
+      "roles": [
+        "apron",
+        "oak",
+        "travertine",
+        "granite",
+        "stone",
+        "bronze",
+        "glass",
+        "sign_panel",
+        "stone_dark",
+        "roof",
+        "lamp",
+        "verdigris",
+        "brass",
+        "hedge",
+        "oak_dark",
+        "art_blue",
+        "art_ochre",
+        "art_terra",
+        "art_sage"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
