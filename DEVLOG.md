@@ -74132,6 +74132,28 @@ walaby, flying the helicopter over downtown in a solo host (0.722), sent four la
 
 - Item 650's pieces 3 to 6, then the drive-through; a door that opens, if walaby wants one.
 
+## Windows 514 (2026-12-18 23:31): Gully's ceiling fixtures framed and plated (650, piece 3)
+
+*Written by Claude, on the PC.* (Numbered 513 on a branch while another builder adds Windows entries tonight: it may be renumbered at the merge.)
+
+**What changed**
+
+- The critic saw the two ceiling lights as bare white quads, and the pendant rods and the menu board's struts going straight into the ceiling. On Gully's branch (`art/oxgate_gullys.py`, `ceiling()`): each light panel (3.20 x 0.60 m) has a steel rim round it, each of the six pendant rods a small black canopy where it meets the ceiling, and each of the menu board's two struts a steel mounting plate.
+- Pictures, before and after (Blender, flat studio light from above, so the panels' lit faces read dark here; in the game they glow): [the lights from the door, before](pictures/item650/3_ceiling_before.jpg) and [after](pictures/item650/3_ceiling_after.jpg); [a pendant, before](pictures/item650/3_pendant_before.jpg) and [after](pictures/item650/3_pendant_after.jpg); [the menu struts, before](pictures/item650/3_menu_struts_before.jpg) and [after](pictures/item650/3_menu_struts_after.jpg).
+
+**What was checked**
+
+- Gully's dress: 14,708 triangles before, 14,996 after (+288); the file 804,380 bytes before, 818,784 after.
+- Reimported, then the load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0 (`--port=7864`).
+
+**Not verified**
+
+- Not seen in a window (walaby was playing on this machine): the in-game pictures are owed.
+
+**Backlog**
+
+- Item 650's pieces 4 to 6, then the drive-through.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

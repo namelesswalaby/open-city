@@ -208,6 +208,23 @@ def kitchen(b, m):
         b.seen.lathe((3.25 + i * .12 - .12, -fz + .05), [(1.03, .045), (1.33 + i * .03, .055)], 8, cream)
 
 
+def ceiling(b, m):
+    """Frames and ceiling plates (NOW.md item 650, piece 3). The ceiling is the kit's soffit, 3.30 m up. Its two light
+    panels (3.20 x 0.60 m at z 1.80 and 5.40, 3.23 .. 3.29 m) get a steel rim; each pendant's rod (x +-4.45) gets a
+    canopy, and the menu board's two struts (x -3.16 and 2.96, z -2.18) a mounting plate."""
+    rim, black = m["chrome"], m["gull_eye"]
+    for z in (1.8, 5.4):
+        for dz in (-.33, .33):
+            b.box((0, 3.25, z + dz), (3.36, .06, .06), rim)
+        for dx in (-1.65, 1.65):
+            b.box((dx, 3.25, z), (.06, .06, .72), rim)
+    for side in (-1, 1):
+        for z in (1.6, 4.2, 6.8):
+            b.seen.disc(bl((side * 4.45, 3.285, z)), .075, .03, black, axis="z", sides=8)
+    for x in (-3.16, 2.96):
+        b.box((x, 3.285, -2.18), (.18, .03, .14), rim)
+
+
 def front_door(b, m):
     """The front door shut (NOW.md item 650, piece 2): a pair of glass leaves in aluminium stiles and rails, closed in
     the kit's 1.80 x 2.30 m opening (x -0.90 .. 0.90, wall face z 8.72 .. 9.00), a frame round it and a threshold. The
@@ -241,6 +258,7 @@ b = Build("oxgate_gullys")
 diner(b, m)
 kitchen(b, m)
 front_door(b, m)
+ceiling(b, m)
 
 # The fascia.
 b.box((0, SIGN_Y, SIGN_Z + 0.02), (SIGN_W, SIGN_H, 0.04), m["sign_red"])

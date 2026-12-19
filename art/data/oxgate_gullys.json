@@ -1,11 +1,11 @@
 {
   "model": "oxgate_gullys",
   "file": "mods/base/models/oxgate_gullys.glb",
-  "bytes": 804380,
+  "bytes": 818784,
   "blender": "5.3.1",
   "built": "2026-12-18",
-  "build_seconds": 1.16,
-  "triangles": 14708,
+  "build_seconds": 0.2,
+  "triangles": 14996,
   "size_m": [
     17.015,
     33.37,
@@ -43,7 +43,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 14696,
+      "triangles": 14984,
       "roles": [
         "cherry",
         "chrome",
