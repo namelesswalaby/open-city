@@ -74337,6 +74337,29 @@ Item 638, part 5. This finishes the Plat's interchange. Windows 519 mended its o
 
 **Not verified**: no picture and no drive, as for Windows 521.
 
+## Windows 523 (2026-12-19 00:39): walaby's flight flown again from his play log; the long freezes are a wait inside the draw, not the city's work (item 652)
+
+*Written by Claude, on the PC.*
+
+walaby, of item 652 (the 0.722 freezes of 1.1 to 20.5 s over downtown): "go ahead".
+
+**Changed** (`tools/heli_frames.gd`): `--heliframes-replay=<play log>[,from,to]` flies a player's own flight again from their play log (`user://playlog_<date>.txt`, a line a second: where they were, how high, the game's hour). The helicopter goes along the line between each second's places at the game's pace. The hour is set from the log each second, with the clock itself held, as his clock moved it. Each frame's leg is the log's time, so a SPIKE line says which of his seconds it was. At the end, `REPLAY frames over 500 ms at: ...`.
+
+**What the play log adds:** his freezes all came between 22:04 and 05:15 by the game's clock (an hour a real minute). He flew the same downtown squares from 17:46 to 21:45 with no frame over 1 s. Night is not the cause: a flight of his route at 23:00 (`--rule=base:time_of_day=23`) had no frame over 154 ms, and the 5.9 s freeze below came at 17:41.
+
+**Verified** (windowed on this PC, maximized, D3D12, RTX 3060; his flight from 23:12:19 to 23:26:55, 818 seconds of log):
+- **First replay**: 44,350 frames, mean 18.6 ms. **A 5,946 ms frame at his 23:13:42**, parked on the pad, and a 1,045 ms frame at 23:13:30. The 5,946 ms is **drawing 5,924.9 ms**, while the renderer's own clocks say setup 0.6, listing 3.3 and graphics card 6.7 ms. No shader programs were built. The city did nothing (0 waiting, +0 nodes), and the physics and scripts took 18 ms. The frame waited inside the draw, outside the game's work and the graphics card's time for its picture. His 2.6 s freeze at 23:18:14 was the same kind: physics normal, its next frame's process time (which takes in the draw) 2,584 ms.
+- **Second replay**, the same flight: 46,774 frames, mean 17.5 ms, **no frame over 500 ms** (worst 246.7). The freeze does not come back at the same moment or place.
+- Ruled out: a driver reset (no `nvlddmkm`, Display or dxgkrnl event in the System log from 23:10 on); short video memory (12,288 MB, 3,497 used, the game holding about 2,519); short RAM (63.8 GB, 39.9 free); Godot's pipeline cache being saved (`RenderingDeviceDriverD3D12::pipeline_cache_create` returns false in 4.7.2, so D3D12 keeps none); lit windows (Windows 511).
+- `load`: `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified:**
+- **What the draw waited on.** It is something outside the game's work: another program's use of the graphics card, a hook in the frame's present (NVIDIA's overlay helper `nvsphelper64` was running), or the driver. Which one is not known. During his play, sessions on this PC were running Godot copies (from 23:16:20 to 23:19:08, and from 23:22:45). Five of his seven freezes fall in those spans; two are not known either way.
+- His window size (4096 x 2019): maximized here gave a 1314 x 648 view.
+- The 2.56 s `heights` piece at 23:22:17 is a different kind (a physics step), not looked into.
+
+**Backlog:** item 652 stays open as a test only walaby can run. Play a solo host with no other Godot copy running on the PC and the NVIDIA overlay off (Alt+Z, settings). If no freeze over 1 s comes in 15 minutes of night flying, the cause is outside the game. Any new lag report can be flown again from its play log with `--heliframes-replay`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

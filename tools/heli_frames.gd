@@ -89,6 +89,7 @@ var logging := false
 var fault := ""
 var legs_max := 999
 var out := "flight"
+var replay := ""                    # --heliframes-replay=<a play log's lines>: a player's own flight flown again (item 652)
 var only := ""                      # --heliframes-only=quarry: that place's legs alone (a look, not the check)
 var _lap_error := ""
 var _lap_camera := false
@@ -124,6 +125,8 @@ func run(m: Node) -> void:
 			out = a.get_slice("=", 1)
 		elif a.begins_with("--heliframes-only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("--heliframes-replay="):
+			replay = a.get_slice("=", 1)
 		elif a.begins_with("--heliframes-quiet="):
 			quiet = a.get_slice("=", 1).split(",")
 	while not main.in_game or main.local_player() == null:
@@ -164,6 +167,13 @@ func run(m: Node) -> void:
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
 		get_viewport().msaa_3d, main.sun.directional_shadow_max_distance, main.local_player().cam.far if main.local_player().cam else -1.0])
+	if replay != "":
+		await _replay()
+		logging = false
+		_file.close()
+		_report()
+		main.quit_quietly()
+		return
 	if only == "ring":
 		await _ring_lap()
 		logging = false
@@ -424,6 +434,75 @@ func _ring_lap() -> void:
 		_lap_error = "missed the finish"
 	print("LAP %.0f/%.0f m, peak queue %d, worst %.1f ms near %s, cuts %d" % [
 		distance, length, peak, worst, spot, cine.stats.cuts if _lap_camera and cine != null else 0])
+
+
+## Item 652: a player's flight flown again from their play log (user://playlog_<date>.txt, one line a
+## second: the time, then key=value fields; x, z, h are where they were, h the height above the sea, and
+## hour the game's hour). The craft goes along the line between each second's places, at the game's own
+## pace, and the hour is set from the log each second (the clock itself held), as their clock moved it.
+## Each frame's leg is the log's time, so a SPIKE line says which of their seconds it was. A line on
+## foot puts the craft on the ground where they stood. --heliframes-replay=<file>[,from,to] (times as
+## the log writes them) flies part of it.
+func _replay() -> void:
+	var parts := replay.split(",")
+	var text := FileAccess.get_file_as_string(parts[0])
+	var from := parts[1] if parts.size() > 1 else ""
+	var to := parts[2] if parts.size() > 2 else "99"
+	var pts: Array = []           # [time, Vector3, hour]
+	for line in text.split("\n", false):
+		var f := line.strip_edges().split("\t")
+		if f.size() < 4 or f[0] < from or f[0] > to:
+			continue
+		var v := {}
+		for kv in f.slice(1):
+			v[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
+		if not v.has("x") or not v.has("z"):
+			continue
+		pts.append([f[0], Vector3(float(v["x"]), float(v.get("h", "0")), float(v["z"])), float(v.get("hour", "-1"))])
+	if pts.size() < 2:
+		print("HELIFRAMES: FAIL (no flight in %s)" % replay)
+		return
+	Rules.set_value("base:day_length", 0.0)
+	var first: Vector3 = pts[0][1]
+	var ahead: Vector3 = (pts[1][1] - first) * Vector3(1, 0, 1)
+	if ahead.length() < 0.1:
+		ahead = Vector3(0, 0, -1)
+	if not await _arrive("replay", maxf(first.y - city.height(first.x, first.z), 2.0), [first, ahead.normalized()]):
+		return
+	var t := 0.0
+	var i := 0
+	print("REPLAY %d seconds of %s, from %s to %s" % [pts.size(), parts[0].get_file(), pts[0][0], pts[-1][0]])
+	while i < pts.size() - 1:
+		await get_tree().physics_frame
+		if not is_instance_valid(craft):
+			print("REPLAY: the helicopter was lost at %s" % pts[i][0])
+			return
+		t += get_physics_process_delta_time()
+		while t >= 1.0 and i < pts.size() - 1:
+			t -= 1.0
+			i += 1
+			if float(pts[i][2]) >= 0.0:
+				Rules.set_value("base:time_of_day", float(pts[i][2]))
+		if i >= pts.size() - 1:
+			break
+		var a: Vector3 = pts[i][1]
+		var b: Vector3 = pts[i + 1][1]
+		var pos := a.lerp(b, t)
+		pos.y = maxf(pos.y, city.height(pos.x, pos.z) + 1.5)
+		var flat := (b - a) * Vector3(1, 0, 1)
+		if flat.length() > 0.3:
+			heading = flat.normalized()
+		speed = (b - a).length()
+		at = pos
+		up = pos.y - city.height(pos.x, pos.z)
+		leg = str(pts[i][0])
+		craft.global_transform = Transform3D(Basis.looking_at(-heading), at)
+	var worst := {}
+	for r in _rows:
+		if float(r[3]) > float(worst.get(r[1], 0.0)):
+			worst[r[1]] = float(r[3])
+	var big: Array = worst.keys().filter(func(k): return worst[k] > 500.0)
+	print("REPLAY frames over 500 ms at: %s" % (", ".join(big.map(func(k): return "%s %.0f ms" % [k, worst[k]])) if not big.is_empty() else "none"))
 
 
 func _fly(place: String, name: String, v: float, height: float, secs: float) -> void:
