@@ -53,3 +53,4 @@ A Claude on the PC reads each file, checks every claim (runs what can be run), w
 | 2026-12-19 | the failing checks (`staging/gemini/red_*.md`, the diagnosis pack) | 51 | 42 | items 662 to 678 |
 | 2026-12-19 | `review_five_structural_2026-12-19_1.md` | 44 | 37 (5 partly, 2 wrong) | items 679, 680; notes on 642, 653, 655, 656, 681 |
 | 2026-12-19 | `review_guest_rings_audio_focus_2026-12-19_2.md` (four questions in one) | 41 | 25 (7 partly, 7 wrong, 2 not shown) | items 683, 684; a note on 660 |
+| 2026-12-19 | `review_save_checks_2026-12-19_3.md` | 35 | 31 (2 partly, 1 wrong, 1 not checked) | items 688, 689, 690; three questions for walaby |
