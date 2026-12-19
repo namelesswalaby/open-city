@@ -1,0 +1,85 @@
+{
+  "model": "stanehollow_merrock_house",
+  "file": "mods/base/models/stanehollow_merrock_house.glb",
+  "bytes": 428048,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 7668,
+  "size_m": [
+    17.31,
+    16.61,
+    11.77
+  ],
+  "roles": [
+    "book_a",
+    "book_b",
+    "brass",
+    "door_green",
+    "flags",
+    "floor_oak",
+    "glass",
+    "iron",
+    "lamp",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "sofa_burgundy",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "terracotta",
+    "trim_cream",
+    "walnut"
+  ],
+  "notes": "Stanehollow 1858 Merrock House: dressed quarry-limestone manor with Tuscan portico, east bay wing, twin chimneys & belvedere cupola.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_merrock_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6096,
+      "roles": [
+        "flags",
+        "floor_oak",
+        "stone_dressed",
+        "stone",
+        "glass",
+        "trim_cream",
+        "door_green",
+        "iron",
+        "lamp",
+        "plaster",
+        "slate",
+        "brass",
+        "terracotta",
+        "stone_dark",
+        "sign_panel",
+        "walnut",
+        "sofa_burgundy",
+        "book_a",
+        "book_b"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1572,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
