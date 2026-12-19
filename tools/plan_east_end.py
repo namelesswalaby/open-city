@@ -56,6 +56,16 @@ BLAST_X = COL_X + 22.0              # the blown edge, just past the bridge's eas
 RUBBLE_TO = BLAST_X + 45.0
 STUB = 40.0                         # what is left of each cut ramp at the country road, behind barricades
 
+# A roundabout at each ramp top, so both directions of the country road reach both ramps and the exit can turn
+# either way (walaby, 2026-12-19: "we need to start making highway ramps accessible from both lanes of traffic.
+# why dont you start putting roundabouts at the top"; "many places in indiana do figure 8s"). Single lane.
+# Inscribed circle diameter: NCHRP Report 672's typical single-lane range is 105 to 150 ft as SCDOT's criteria
+# table quotes it (90 to 180 ft in CDOT's guide); 40 m is 131 ft. Traffic goes round anticlockwise seen from above.
+ICD = 40.0
+CIRCLE_R = ICD / 2 - 2.5             # the circulating lane's middle line, half a 5 m lane in from the outer edge
+CIRCLES = {"north": (COL_X, -611.9), "south": (COL_X, -131.9)}
+RAMP_TOP = 120.0                     # how much of each kept ramp's top is bent to meet its circle square on
+
 SIGNS = [   # (x, side, words, what) ; side +1 south (eastbound), -1 north (westbound)
     (TAPER1[0] - 460, 1, "ROAD CLOSED AHEAD", "W20-3, warning, about 1500 ft before the first taper"),
     (TAPER1[0] - 150, 1, "LEFT LANE ENDS", "W9-1, before the first taper"),
@@ -91,6 +101,52 @@ def cut_poly(pts, keep):
     return out
 
 
+def bezier(p0, p1, p2, p3, n=16):
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3
+        out.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return out
+
+
+def to_circle(line, centre):
+    """The ramp's line with its top (the end at the country road) bent to meet the circle's edge square on,
+    on the circle's side the ramp comes from. Returns the line from the motorway to the circle."""
+    if math.dist(line[0], centre) < math.dist(line[-1], centre):
+        line = list(reversed(line))                 # from the motorway to the top
+    total = poly_len(line)
+    keep = cut_poly(line, total - RAMP_TOP)
+    p0, before = keep[-1], keep[-2]
+    tx, tz = p0[0] - before[0], p0[1] - before[1]
+    tl = math.hypot(tx, tz)
+    tx, tz = tx / tl, tz / tl
+    ux, uz = p0[0] - centre[0], p0[1] - centre[1]
+    ul = math.hypot(ux, uz)
+    ux, uz = ux / ul, uz / ul                         # from the centre towards where the ramp comes from
+    q = (centre[0] + ux * ICD / 2, centre[1] + uz * ICD / 2)
+    k = RAMP_TOP * 0.4
+    return keep[:-1] + bezier(p0, (p0[0] + tx * k, p0[1] + tz * k), (q[0] + ux * k, q[1] + uz * k), q)
+
+
+def entry_angle(line, centre):
+    """Degrees between the ramp's last stretch and the line to the circle's centre (0: square on)."""
+    a, b = line[-2], line[-1]
+    d = (b[0] - a[0], b[1] - a[1])
+    r = (centre[0] - b[0], centre[1] - b[1])
+    c = (d[0] * r[0] + d[1] * r[1]) / (math.hypot(*d) * math.hypot(*r))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def kept_lines():
+    out = {}
+    for k, (how, line) in RAMPS.items():
+        if how == "kept":
+            c = min(CIRCLES.values(), key=lambda q: min(math.dist(line[0], q), math.dist(line[-1], q)))
+            out[k] = (to_circle(line, c), c)
+    return out
+
+
 def checks():
     bad = []
     kept = [k for k, (how, _) in RAMPS.items() if how == "kept"]
@@ -107,6 +163,14 @@ def checks():
         bad.append("E5 the lanes are not down to one before the exit's nose")
     if not (DIVERGE_X < SEAL_X < COL_X < BLAST_X < EW_END[0]):
         bad.append("E6 the order along the road is wrong (exit, seal, bridge, blown edge, old end)")
+    if not (105 * 0.3048 - 0.1 <= ICD <= 150 * 0.3048 + 0.1):
+        bad.append("E8 the roundabout's inscribed circle (%.0f m) is outside NCHRP 672's 105 to 150 ft" % ICD)
+    for k, (line, c) in kept_lines().items():
+        if entry_angle(line, c) > 20.0:
+            bad.append("E9 %s meets its circle %.0f degrees off square" % (k, entry_angle(line, c)))
+    for name, c in CIRCLES.items():
+        if not (c[1] + ICD / 2 < BRIDGE[0] or c[1] - ICD / 2 > BRIDGE[1]):
+            bad.append("E10 the %s roundabout stands on the bridge" % name)
     if TAPER1[0] < EW[0][0] + 300:
         bad.append("E7 the first sign falls off the drawing")
     return bad
@@ -126,8 +190,8 @@ def svg():
     o = []
     o.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Arial, Helvetica, sans-serif">' % (total_w, total_h, total_w, total_h))
     o.append('<rect width="100%" height="100%" fill="#f4f1e8"/>')
-    o.append('<text x="%d" y="34" font-size="22" font-weight="bold">The east end of East–West: a diamond cut down in a hurry to a T (item 647)</text>' % pad)
-    o.append('<text x="%d" y="58" font-size="13">Draft 1, Claude on the PC, 2026-12-19, from Gemini\'s concept 3 (walaby\'s pick). North is up. Places from mods/base/maps/region.json and tools/make_region.py\'s own ramps.</text>' % pad)
+    o.append('<text x="%d" y="34" font-size="22" font-weight="bold">The east end of East–West: a diamond cut down in a hurry to a T, a roundabout at each ramp top (item 647)</text>' % pad)
+    o.append('<text x="%d" y="58" font-size="13">Draft 2, Claude on the PC, 2026-12-19, from Gemini\'s concept 3 (walaby\'s pick). North is up. Places from mods/base/maps/region.json and tools/make_region.py\'s own ramps.</text>' % pad)
     o.append('<text x="%d" y="78" font-size="13">For walaby to approve before anything is built. Nothing in the game has changed.</text>' % pad)
 
     def panel(ox, oy, px0, pz0, sc, detail):
@@ -182,6 +246,7 @@ def svg():
         # the ramps
         for name, (how, line) in RAMPS.items():
             if how == "kept":
+                line = kept_lines()[name][0]
                 o.append('<polyline points="%s" fill="none" stroke="#d35400" stroke-width="%.1f" stroke-linecap="round"/>' % (pts(line), max(3.0, 6.0 * sc)))
                 # arrows painted on it, two along its length
                 for t in (0.35, 0.7):
@@ -191,11 +256,23 @@ def svg():
                     cx, cy = P(*b)
                     o.append('<path d="M -7 -5 L 7 0 L -7 5 z" fill="#ffffff" transform="translate(%.1f,%.1f) rotate(%.1f)"/>' % (cx, cy, ang))
             else:
-                stub = cut_poly(line if line[0][0] == COL_X else list(reversed(line)), STUB)
+                stub = cut_poly(line if line[0][0] == COL_X else list(reversed(line)), STUB + ICD / 2)[1:]
+                c0 = min(CIRCLES.values(), key=lambda q: math.dist(q, stub[0]))
+                stub = [(c0[0] + ICD / 2 * 0.8, c0[1] + (stub[0][1] - c0[1]) * 0.3)] + stub
                 o.append('<polyline points="%s" fill="none" stroke="#9e9e9e" stroke-width="%.1f" stroke-dasharray="6 6" opacity="0.7"/>' % (pts(line), max(2.0, 5.0 * sc)))
                 o.append('<polyline points="%s" fill="none" stroke="#6d6d6d" stroke-width="%.1f"/>' % (pts(stub), max(3.0, 6.0 * sc)))
                 bxx, bzz = P(*stub[-1])
                 o.append('<rect x="%.1f" y="%.1f" width="10" height="10" fill="#c0392b" transform="rotate(45 %.1f %.1f)"/>' % (bxx - 5, bzz - 5, bxx, bzz))
+        # the two roundabouts at the ramp tops: an island, the ring, the way round
+        for cname, (cx0, cz0) in CIRCLES.items():
+            ccx, ccz = P(cx0, cz0)
+            o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#6a6a6a"/>' % (ccx, ccz, ICD / 2 * sc))
+            o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#9cbf7a" stroke="#e9e3c9" stroke-width="1"/>' % (ccx, ccz, (ICD / 2 - 5.0) * sc))
+            if detail:
+                for a in (30, 150, 270):
+                    r = CIRCLE_R * sc
+                    ax, az = ccx + r * math.cos(math.radians(a)), ccz - r * math.sin(math.radians(a))
+                    o.append('<path d="M -5 -4 L 6 0 L -5 4 z" fill="#ffffff" transform="translate(%.1f,%.1f) rotate(%.1f)"/>' % (ax, az, -a - 90))
         # the seal across both carriageways at the underpass
         sx, sz0 = P(SEAL_X, ew_z(SEAL_X) - half)
         _, sz1 = P(SEAL_X, ew_z(SEAL_X) + half)
@@ -219,6 +296,8 @@ def svg():
             lab(9300, -470, "NW entrance: on to westbound (kept)", 12, color="#a04000")
             lab(9300, -250, "SW exit: off eastbound (kept)", 12, color="#a04000")
             lab(9560, -505, "bridge, deck 16.4 m", 11)
+            lab(9576, -640, "roundabout, 40 m across", 11)
+            lab(9576, -100, "roundabout, 40 m across", 11)
             lab(9615, -560, "NE exit: stub 40 m, barricaded", 11, color="#555")
             lab(9615, -170, "SE entrance: stub 40 m, barricaded", 11, color="#555")
             lab(SEAL_X - 4, ew_z(SEAL_X) - 62, "Jersey barriers seal the underpass", 11, "end")
@@ -249,9 +328,10 @@ def svg():
     o.append('<line x1="%d" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#000" stroke-width="3"/><text x="%d" y="%.1f" font-size="11">100 m</text>' % (pad + 10, oy2 + DH - 12, pad + 10 + 100 * ds, oy2 + DH - 12, pad + 10, oy2 + DH - 18))
     ny = oy2 + DH + 30
     notes = [
-        "How it works: from the city you drive east, the median lane ends, then the middle one; the one lane left becomes the exit up to the country road (stop at the top, then",
-        "north or south). From the country road, the north-west ramp takes you back on, westbound to the city. Past the exit both carriageways are closed, sealed at the bridge.",
+        "How it works: from the city you drive east, the median lane ends, then the middle one; the one lane left becomes the exit up to the south roundabout: yield, go round,",
+        "and leave north over the bridge or south. From the country road, either way, the north roundabout takes you on to the north-west ramp, westbound to the city. Past the exit both carriageways are closed, sealed at the bridge.",
         "Under the bridge the old lanes run 22 m to the blown edge, then rubble and young trees to the map's edge. The eastern ramps are 40 m stubs behind barricades.",
+        "Roundabouts: one lane, 40 m (131 ft) across, inside NCHRP 672's single-lane 105 to 150 ft (SCDOT's table); each kept ramp's top bent to meet it square on.",
         "Numbers: merging taper L = W x S = 11.5 ft x 70 mph = 804 ft (245 m), MUTCD 2009 6C.08; 2L between the two tapers is state practice (Maryland), not checked in the MUTCD.",
         "Signs, words as on the MUTCD's signs, recalled and not checked against its text: ROAD CLOSED AHEAD (W20-3), LEFT LANE ENDS (W9-1), ROAD CLOSED (R11-2) on Type 3 barricades.",
         "The ramps are drawn to the motorway's middle line, as the map stores them; in the game they join at the outer lane.",

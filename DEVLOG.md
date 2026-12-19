@@ -25588,7 +25588,9 @@ berth) are stand-ins made with each item, each a swappable file.
 - **P4. The look** of the prompts at the door and of the wardrobe's screen.
 - **P5. The flat**: the room, stair and street door over a shop, as a block scene, with a bay.
 
-### Questions for walaby (each with the default that is taken if he says nothing; copied below)
+#- 2026-12-19, morning, **Ramp tops get roundabouts; the figure 8 is the Indiana interchange**: of the east end's first drawing, "looks good, but we need to start making highway ramps accessible from both lanes of traffic. why dont you start putting roundabouts at the top"; "many places in indiana do figure 8s"; "terre haute has a few too, theyre spread all over". So a roundabout at each ramp top is the normal interchange, the east end first (item 647), then the rest one interchange at a time (item 659).
+
+## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
 1. A home costs nothing: walk up to a free one and hold the use key; one each. Default: yes.
 2. A home is for good, in the game it was taken in, kept on that host's machine; a guest's home at
@@ -74444,6 +74446,22 @@ walaby, shown Gemini's four concepts for the east end (`staging/gemini_desktop/c
 **Not verified / left out of the drawing:** the ramps' grades and heights; lights, guardrail ends, drainage; the explosives' scorch marks; whether the traffic can close lanes one by one (today `traffic_closures` closes a whole stretch; lane closures would be the Mac's); the barricade, Jersey barrier and blown-edge models (Gemini in Antigravity's pack, items 3 to 5, not made). Nothing in the game changed; the game was open, so no Godot run.
 
 **Backlog:** 647 waits on walaby's OK of this drawing; then the build, one piece a commit (the two ramps, the closure, the seal and the blown edge), each driven. The south end of North–South after it.
+
+## Windows 528 (2026-12-19 09:48): The east end's ramp tops get roundabouts, a figure 8 (item 647, draft 2)
+
+*Written by Claude, on the PC.*
+
+walaby, of draft 1: "looks good, but we need to start making highway ramps accessible from both lanes of traffic. why dont you start putting roundabouts at the top"; then "many places in indiana do figure 8s" and "terre haute has a few too, theyre spread all over". Today a ramp meets the country road at the 12 degrees it leaves the motorway at (`RAMP_LEAVES` in `tools/make_region.py`), a slip that only one direction can take.
+
+**Changed** (`tools/plan_east_end.py`, `art/map/plan_east_end.svg`): a single-lane roundabout, 40 m (131 ft) across, at each ramp top on `col_6_2` (z −612 and −132), joined over the bridge: a figure 8 from above. Each kept ramp's top 120 m is bent to meet its circle square on, from the west. Now the exit, from the city, reaches the south roundabout and can leave north over the bridge or south; the country road, from either direction, reaches the westbound entrance by the north roundabout. The eastern ramps' stubs start at the circles' east sides.
+
+**Size's source:** NCHRP Report 672's typical single-lane inscribed circle, 105 to 150 ft, as [SCDOT's roundabout criteria](https://www.scdot.org/business/pdf/I85/RoadwayDesign/Roundabout_Criteria.pdf) quote it (90 to 180 ft in [CDOT's design guide, chapter 19](https://www.codot.gov/business/designsupport/bulletins_manuals/cdot-roadway-design-guide-2018/dg18-ch19/@@download/file/DG18%20Ch%2019%20Roundabouts_FINAL_CLEAN_10-2018.pdf)). The Indiana model: Carmel's Keystone Parkway, rebuilt 2009 to 2010 with roundabout interchanges (["teardrop" and "dogbone"](https://www.aaroads.com/guides/keystone-pkwy-carmel)). Terre Haute's, which walaby names, were not looked up.
+
+**Verified:** `PLAN_EAST_END: PASS` (E1 to E10: E8 the circle's size inside NCHRP 672's range, E9 each kept ramp meets its circle within 20 degrees of square on, E10 neither circle on the bridge). Looked at in a browser.
+
+**Not verified / open:** whether the game's traffic drives a ramp-top roundabout as it drives the Circle downtown (a closed one-way way, `closed` and `one_way` in `core/ways.gd`), and how a country road passing through one is stored: the first build will find out. The circle's entry yield and its signs (R1-2 YIELD, the roundabout warning) are not drawn. Nothing in the game changed (his game open: no Godot run).
+
+**Backlog:** 647 waits on walaby's OK of draft 2, then the build. New: item 659, roundabouts at every ramp top, one interchange at a time, after this one works.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
