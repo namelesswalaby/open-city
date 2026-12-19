@@ -1,0 +1,81 @@
+{
+  "model": "mill_union_hall",
+  "file": "mods/base/models/mill_union_hall.glb",
+  "bytes": 203372,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 3540,
+  "size_m": [
+    10.22,
+    10.375,
+    5.97
+  ],
+  "roles": [
+    "brass",
+    "brick_red",
+    "ceramic_cream",
+    "clapboard_sage",
+    "glass_dark",
+    "iron_dark",
+    "lamp_glow",
+    "maple_floor",
+    "oak_wood",
+    "plaster_in",
+    "porch_wood",
+    "roof_shingle",
+    "screen_teal",
+    "sign_panel",
+    "stainless",
+    "trim_white",
+    "union_navy"
+  ],
+  "notes": "mill_union_hall: 9.6x7.6m (+1.5m covered porch) 1948 brick-base & sage-clapboard workers' union and village meeting hall with blank gable fascia & bulletin signs, step-free entry, raised speaker stage & podium, assembly chairs, coffee-urn serving bar, 2030 works-coach ETA display & porch bench",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_union_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2832,
+      "roles": [
+        "iron_dark",
+        "porch_wood",
+        "maple_floor",
+        "plaster_in",
+        "clapboard_sage",
+        "brick_red",
+        "trim_white",
+        "roof_shingle",
+        "union_navy",
+        "sign_panel",
+        "lamp_glow",
+        "glass_dark",
+        "brass",
+        "oak_wood",
+        "stainless",
+        "ceramic_cream",
+        "screen_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 708,
+      "roles": [
+        "clapboard_sage"
+      ]
+    }
+  ]
+}
