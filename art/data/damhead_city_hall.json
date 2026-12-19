@@ -1,0 +1,87 @@
+{
+  "model": "damhead_city_hall",
+  "file": "mods/base/models/damhead_city_hall.glb",
+  "bytes": 534100,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 9656,
+  "size_m": [
+    24.8,
+    17.6,
+    17.31
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "bronze",
+    "clock_face",
+    "glass",
+    "gold_dark",
+    "gold_dome",
+    "hedge",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "limestone_warm",
+    "marble_cream",
+    "marble_dark",
+    "navy",
+    "plaza",
+    "sign_panel",
+    "slate",
+    "walnut"
+  ],
+  "notes": "Damhead City Centre Neoclassical Municipal Hall: rusticated Indiana-limestone base, red-brick pilastered council floors, 4-column limestone pediment loggia & blank frieze plaque, octagonal clock lantern with gilded gold dome & municipal banner, plaza planters & notice kiosk, and walkable marble civic atrium with City Clerk counter.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_city_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8980,
+      "roles": [
+        "plaza",
+        "marble_cream",
+        "marble_dark",
+        "limestone",
+        "limestone_dark",
+        "limestone_warm",
+        "brick",
+        "glass",
+        "bronze",
+        "slate",
+        "clock_face",
+        "iron",
+        "lamp",
+        "gold_dome",
+        "gold_dark",
+        "brass",
+        "navy",
+        "sign_panel",
+        "hedge",
+        "walnut"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 676,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
