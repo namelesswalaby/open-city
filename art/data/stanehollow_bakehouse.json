@@ -1,0 +1,89 @@
+{
+  "model": "stanehollow_bakehouse",
+  "file": "mods/base/models/stanehollow_bakehouse.glb",
+  "bytes": 170208,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.11,
+  "triangles": 2920,
+  "size_m": [
+    12.2,
+    9.811,
+    8.315
+  ],
+  "roles": [
+    "bread_crust",
+    "brick",
+    "cream",
+    "firewood",
+    "firewood_cut",
+    "flags",
+    "flour_white",
+    "glass",
+    "green",
+    "iron",
+    "oak",
+    "oven_glow",
+    "sack",
+    "sign_panel",
+    "slate",
+    "soot",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "terracotta",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "1866 Stanehollow Stone Bakehouse: coursed quarry-limestone village bakehouse with projecting cream bakery bow window full of golden loaves under terracotta awning, signature rear octagonal stone-and-brick wood-fired beehive peel-oven vault & 8.29 m brick chimney, walkable glowing oven mouth & kneading trough, east cordwood & flour shed, and blank shop fascia & hanging trade sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_bakehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2320,
+      "roles": [
+        "flags",
+        "stone",
+        "stone_dressed",
+        "glass",
+        "cream",
+        "bread_crust",
+        "oak",
+        "terracotta",
+        "green",
+        "slate",
+        "brick",
+        "iron",
+        "soot",
+        "oven_glow",
+        "flour_white",
+        "timber_dark",
+        "firewood",
+        "firewood_cut",
+        "sack",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
