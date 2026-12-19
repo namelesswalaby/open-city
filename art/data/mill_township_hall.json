@@ -1,0 +1,70 @@
+{
+  "model": "mill_township_hall",
+  "file": "mods/base/models/mill_township_hall.glb",
+  "bytes": 121676,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 2064,
+  "size_m": [
+    12.692,
+    18.2,
+    11.59
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "floor",
+    "glass",
+    "iron",
+    "lamp",
+    "oak",
+    "roof",
+    "sign_panel",
+    "stone",
+    "trim"
+  ],
+  "notes": "Standing List Round 20 (1/4): 1874 Tolvermill Township Hall & Polling House (`mill_township_hall`, 13.50 x 17.80 x 11.58 m, +Z classical portico front, 2 parts `mill_township_hall` + `solid-colonly`, role `sign_panel`). Greek-Revival red-brick & creek-limestone rural civic hall with 4-column pedimented front portico, blank frieze tablet & roadside ballot notice board, 4-step front/rear stone stairs plus east 1:12 access ramp, dark-slate gable roof & open white-timber belfry cupola with hanging bronze bell, and walkable pine-floored meeting hall with oak trustee dais, podium, and 6 public benches.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_township_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1704,
+      "roles": [
+        "stone",
+        "floor",
+        "iron",
+        "brick",
+        "glass",
+        "trim",
+        "sign_panel",
+        "roof",
+        "lamp",
+        "brass",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "brick",
+        "stone"
+      ]
+    }
+  ]
+}
