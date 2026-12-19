@@ -16,6 +16,7 @@ extends Node
 var main: Node
 var cops: Node
 var me: Node3D
+const TARGETS := {3: 12.0, 4: 8.0, 5: 5.0, 6: 3.0, 7: 1.5}      # item 622, walaby: "Steady level-7 ramp"
 var failed := 0
 var secs := 40.0
 var seven := 140.0
@@ -72,6 +73,15 @@ func run(m: Node) -> void:
 	_say(health_low >= float(main.combat.max_health()) - 0.01, "god mode held: the player's own health never fell (lowest %.1f)" % health_low)
 	_say(levels.has(3) and int(levels[3]["hits"]) > 0, "hits were recorded from level three, where the police shoot anyone (%s)" % [levels.keys()])
 	_say(deaths_at_seven >= 1, "at seven the shadow health ran out (%d times)" % deaths_at_seven)
+	# Item 622: a steady ramp. Each level's time from full health to dead lands within 20% of its
+	# target, and the times fall level by level.
+	var last_t := INF
+	for lv in TARGETS:
+		var got: float = float(levels[lv]["to_dead"]) if levels.has(lv) else -1.0
+		var want: float = TARGETS[lv]
+		_say(got >= want * 0.8 and got <= want * 1.2, "level %d takes %.1f s from full to dead (target %.1f s, within 20%%)" % [lv, got, want])
+		_say(got >= 0.0 and got < last_t, "level %d is quicker than the level below (%.1f s < %.1f s)" % [lv, got, last_t])
+		last_t = got if got >= 0.0 else last_t
 	var path := "user://logs/harm_%s.csv" % Time.get_date_string_from_system()
 	var lines: int = FileAccess.get_file_as_string(path).split("\n", false).size() if FileAccess.file_exists(path) else 0
 	_say(lines > 1, "the file has the rows (%d lines in %s)" % [lines, path.get_file()])

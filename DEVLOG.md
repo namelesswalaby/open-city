@@ -73907,6 +73907,15 @@ Item 602, piece four. walaby: "I think the riverwalk should be a public part of 
 
 `tools/talk.gd` `_ask()`/`_close()` now call `Input.flush_buffered_events()` after each `parse_input_event`, so two presses cannot land in one frame under load. Verified: `talk` PASS; `--break=talk` still FAIL. Not verified: a `--max-fps 15` run before/after.
 
+## Iteration 719 (2026-12-18 20:52): a steadier harm ramp from level 3 to 7, partly met (item 622)
+*Written by Claudia, on the Mac.*
+
+Data only: `aim_damage` of the police crews (`officer` 0.6 to 0.38, `county_deputy` 0.75 to 0.135, `spi_agent` 0.8 to 0.13, `soldier` 1.0 to 0.18, `android_officer` 0.7 to 0.12, `planetary_android` 1.0 to 0.38). Each level's harm comes from its crew's `aim_damage`, `strike_every` and how many of them have a clear view; `response.json` was not touched. `tools/harm_ladder.gd` now also says whether each level's full-to-dead time is within 20% of walaby's targets (12, 8, 5, 3, 1.5 s) and falls level by level.
+
+**Verified.** Before: 10.8, 1.2, 0.7, 0.8, 0.8 s (levels 3 to 7), so the new verdict fails on today's numbers. After, six full runs: level 3 5.0 to 14.9 s, level 4 5.8 to 17.4, level 5 3.3 to 8.1, level 6 2.2 to 6.1, level 7 1.6 to 4.4. The means are near the targets and the order rises in most runs. `police`, `pursuit` and `wanted` pass their own verdicts.
+
+**Not met.** The same data gives a different time from run to run (level 6 3.4 s then 6.1 s; level 7 1.6 s then 4.4 s), because how many crews have a clear view differs each time. The last run had levels 4, 5 and 7 outside 20%, so `harm_ladder` is red on its new verdict. A 20% band needs a steadier measure (longer stays, or the median of several lives) before it can be tuned further. `rungseven` showed R4 FAIL (heat 31.00 from 31.00 at six, alone past the grace); not looked into, so not known whether it is mine. Every check also prints `ERROR: Cannot open file ... branches_e1.glb ... .scn` (a missing import, there before this item), which the checks count as a failure; `load` is red for that reason, not tested otherwise.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

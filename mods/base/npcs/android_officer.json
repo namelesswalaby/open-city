@@ -46,7 +46,7 @@
   "strike_every": 0.28,
   "shoots_from": 22,
   "aim_spread": 4.5,
-  "aim_damage": 0.7,
+  "aim_damage": 0.12,
   "stands_blows": 999,
   "anger_time": 120,
   "corpse_time": 40,
