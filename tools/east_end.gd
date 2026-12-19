@@ -1,0 +1,166 @@
+extends Node
+## The east end of East-West, driven (item 647; walaby, 2026-12-19: "we need to start making highway ramps
+## accessible from both lanes of traffic. why dont you start putting roundabouts at the top"). A sedan on
+## self-drive (N) with a map pin makes three trips through the cut-down interchange and its two roundabouts:
+##   E1 off: eastbound from the city, off at the exit, round the south roundabout, south down col_6_2_south;
+##   E2 on from the north: southbound on col_6_2, round the north roundabout, down the entrance, west;
+##   E3 on from the south: northbound on col_6_2_south, through the south roundabout, over the bridge,
+##      round the north roundabout, down the entrance, west.
+## Each must reach its pin with the car whole, never standing still more than 8 s on the way.
+## Run:  godot --headless --path . tools/east_end.tscn -- --solo --map=base:region --no-capture --weather=clear --rule=base:traffic=0
+## Ends "EASTEND: PASS" or "FAIL". --eastend-break=exit closes the exit ramp to traffic and self-drive alike,
+## and E1 must FAIL.
+
+var failures := 0
+
+
+func _ready() -> void:
+	Net.no_capture = true
+	call_deferred("_run")
+
+
+func _check(ok: bool, label: String) -> void:
+	print("EASTEND ", "ok " if ok else "FAIL ", label)
+	if not ok:
+		failures += 1
+
+
+func _way(city: Node, name: String) -> Dictionary:
+	for w: Dictionary in city.ways.list:
+		if w.name == name:
+			return w
+	return {}
+
+
+func _run() -> void:
+	var main := get_parent()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().process_frame
+	var me: Node = main.local_player()
+	var city: Node = main.city
+	for need in ["east_west", "col_6_2", "col_6_2_bridge", "col_6_2_south", "roundabout_east_end_north", "roundabout_east_end_south", "east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]:
+		_check(not _way(city, need).is_empty(), "the map has %s" % need)
+	if failures:
+		print("EASTEND: FAIL")
+		get_tree().quit(2)
+		return
+	if "--eastend-why" in OS.get_cmdline_user_args():
+		for nm in ["col_6_2_to_east_west_1", "east_west_to_col_6_2_1", "roundabout_east_end_north"]:
+			var kk: Array = _way(city, nm)["keys"]
+			print("EASTEND keys %s: first %s last %s (%d), first at ring %s, last at ring %s" % [nm, kk[0], kk[kk.size() - 1], kk.size(), city.ways._at_roundabout(kk[0]), city.ways._at_roundabout(kk[kk.size() - 1])])
+	if "--eastend-break=exit" in OS.get_cmdline_user_args():
+		var ex: Array = _way(city, "east_west_to_col_6_2_1")["keys"]
+		for i in ex.size() - 1:
+			city.traffic_closures[Vector4i(ex[i].x, ex[i].y, ex[i + 1].x, ex[i + 1].y)] = true
+		print("EASTEND break: the exit ramp closed")
+	var only := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--eastend-only="):
+			only = arg.split("=")[1]
+	if only != "":
+		if only == "3":
+			await _trip(main, city, me, "E3 from the south, both roundabouts and the bridge, on westbound", "col_6_2_south", Vector2(9550, 400), -1, Vector3(8700, 0, -330))
+		print("EASTEND: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
+	# E1: from x about 8600 eastbound, pin 300 m down col_6_2_south
+	await _trip(main, city, me, "E1 off at the exit, round the south roundabout, south", "east_west", Vector2(8600, 0), 1, Vector3(9550, 0, 170))
+	# E2: from the north, southbound on col_6_2, pin on East-West westbound at x 8700
+	await _trip(main, city, me, "E2 from the north, round the north roundabout, on westbound", "col_6_2", Vector2(9550, -1100), 1, Vector3(8700, 0, -330))
+	# E3: from the south, northbound on col_6_2_south, pin on East-West westbound at x 8700
+	await _trip(main, city, me, "E3 from the south, both roundabouts and the bridge, on westbound", "col_6_2_south", Vector2(9550, 400), -1, Vector3(8700, 0, -330))
+	print("EASTEND: ", "PASS" if failures == 0 else "FAIL")
+	get_tree().quit(0 if failures == 0 else 2)
+
+
+## A sedan on `way_name` at the stretch nearest `near`, heading along its keys (dir 1) or against them (-1),
+## in the right-hand lane; N with a pin at `pin`; up to 150 s to stop near it.
+func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, near: Vector2, dir: int, pin: Vector3) -> void:
+	var w := _way(city, way_name)
+	var keys: Array = w["keys"]
+	var best := 0
+	for i in keys.size() - 1:
+		var p: Vector3 = city.corner_pos(keys[i])
+		if Vector2(p.x, p.z).distance_to(near) < Vector2(city.corner_pos(keys[best]).x, city.corner_pos(keys[best]).z).distance_to(near):
+			best = i
+	best = clampi(best, 1, keys.size() - 3)
+	var a: Vector3 = city.corner_pos(keys[best] if dir > 0 else keys[best + 1])
+	var b: Vector3 = city.corner_pos(keys[best + 1] if dir > 0 else keys[best])
+	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
+	var side := along.cross(Vector3.UP)
+	var spawn := a.lerp(b, 0.4) + side * float(city.ways.lane_offset(w, 0))
+	if me.vehicle != null:          # out of the last trip's car, which is left where it stopped
+		me._use()
+		await get_tree().create_timer(0.8).timeout
+	me.global_position = spawn + side * 3.0 + Vector3(0, 2, 0)
+	city.refresh(true)
+	for frame in 2400:
+		if city.ground_ready(spawn):
+			break
+		await get_tree().physics_frame
+	await get_tree().create_timer(1.3).timeout
+	spawn.y = city.road_height(keys[best], keys[best + 1], spawn.x, spawn.z) + 0.9
+	var xf := Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), spawn)
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
+	await get_tree().create_timer(0.75).timeout
+	me.global_position = car.global_position + side * 2.3
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await get_tree().create_timer(0.5).timeout
+	if me.vehicle != car:
+		_check(false, "%s: driver in seat" % label)
+		return
+	if me.cam == null:
+		me.make_view()
+	main.map_view.set_waypoint(pin)
+	var n := InputEventKey.new()
+	n.keycode = KEY_N
+	n.physical_keycode = KEY_N
+	n.pressed = true
+	me._unhandled_input(n)
+	if me.self_drive == null:
+		_check(false, "%s: N engages self-drive with the pin" % label)
+		return
+	var drive = me.self_drive
+	var still := 0.0
+	var worst_still := 0.0
+	var through := {}
+	var t := 0.0
+	var stop_at := ""
+	while t < 150.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		if me.self_drive == null:
+			break
+		through[str(drive.way_name)] = true
+		if car.linear_velocity.length() < 0.5:
+			still += dt
+			if still > 3.0 and int(still * 60) % 60 == 0 and "--eastend-why" in OS.get_cmdline_user_args():
+				var sp := car.get_world_3d().direct_space_state
+				var fr: Vector3 = car.to_global(Vector3(0, 0.45, 2.0))
+				var rq := PhysicsRayQueryParameters3D.create(fr, fr + car.global_basis.z * 20.0)
+				rq.exclude = [car.get_rid()]
+				var hh := sp.intersect_ray(rq)
+				if not hh.is_empty():
+					print("EASTEND hit: %s (%s) at %.1f m, at %s, normal %s, parent %s, heading %s" % [hh.collider.name, hh.collider.get_class(), fr.distance_to(hh.position), hh.position, hh.normal, hh.collider.get_parent().name if hh.collider.get_parent() else "-", car.global_basis.z])
+					for ch in hh.collider.get_children():
+						if ch is Node3D and (ch as Node3D).global_position.distance_to(hh.position) < 4.0:
+							print("EASTEND near the hit: %s %s at %s shape %s" % [ch.name, ch.get_class(), (ch as Node3D).global_position, (ch.shape if ch is CollisionShape3D else null)])
+					for sx in [-0.9, 0.9]:
+						var f2: Vector3 = car.to_global(Vector3(sx, 0.45, 2.0))
+						var r2 := PhysicsRayQueryParameters3D.create(f2, f2 + car.global_basis.z * 20.0)
+						r2.exclude = [car.get_rid()]
+						var h2 := sp.intersect_ray(r2)
+						if not h2.is_empty():
+							print("EASTEND side %.1f hit at %s, %.1f m, normal %s, %s" % [sx, h2.position, f2.distance_to(h2.position), h2.normal, h2.collider.name])
+				print("EASTEND why: still %.0f s at (%.1f, %.1f) way %s state %s a %s b %s onward %s waited %.1f room %.1f blocked %s ahead %s ended %s" % [still, car.global_position.x, car.global_position.z, drive.way_name, drive.state, drive.a, drive.b, drive.onward, drive.waited, drive._room, drive._blocked, drive._ahead, drive.ended])
+			if still > worst_still:
+				worst_still = still
+				stop_at = "(%.0f, %.0f) on %s, %s" % [car.global_position.x, car.global_position.z, drive.way_name, drive.state]
+		else:
+			still = 0.0
+	var gap := Vector2(car.global_position.x, car.global_position.z).distance_to(Vector2(pin.x, pin.z))
+	var ended: String = drive.ended if drive != null else ""
+	_check(ended == "Waypoint reached" and gap < 25.0 and worst_still <= 8.0 and car.health >= 300,
+		"%s: %s, %.0f m from the pin in %.0f s, longest stop %.1f s at %s, health %.0f, by %s" % [label, ended if ended != "" else "not ended", gap, t, worst_still, stop_at, car.health, ", ".join(through.keys())])

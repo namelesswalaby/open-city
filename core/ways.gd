@@ -162,6 +162,7 @@ var _slips := {}                     # junction key -> through way at a slip jun
 
 func setup(c: Node, defs) -> void:
 	city = c
+	_ring_keys = {}                  # (item 647: made again from this map's ways when first asked)
 	_shape_seg = seg
 	if lines_road and defs is Array:
 		defs = defs + _lines_as_ways(city.map.get("lines", []))
@@ -1555,8 +1556,15 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# Item 205: each run swept in a part of the job of its own, after the stretches (with
 			# it, a motorway stretch was up to 17 ms in one part, past the frame's 12), and each side
 			# in one of its own (one run was up to 11 ms); its solids with the first side.
+			var rail_d := span_d
+			var clear := float(spec.get("clear_at_rings", 0.0))
+			if clear > 0.0:                  # (item 647: a ramp's rails stop short of a roundabout's ring, whose junction ground is not drawn)
+				if _at_roundabout(p["ends"][0]):
+					rail_d.x = maxf(rail_d.x, clear)
+				if _at_roundabout(p["ends"][1]):
+					rail_d.y = minf(rail_d.y, stretch_len - clear)
 			for side: float in [-1.0, 1.0]:
-				(job["sweep_todo"] as Array).append([p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, span_d, stretch_len, side])
+				(job["sweep_todo"] as Array).append([p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, rail_d, stretch_len, side])
 			continue
 		for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
 			things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
@@ -2987,6 +2995,14 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 	var d1: float = st[st.size() - 1][2]
 	var turn := deg_to_rad(float(spec.get("turn", 0.0)))
 	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	var clear := float(spec.get("clear_at_rings", 0.0))
+	if clear > 0.0 and own >= 0:                 # (item 647: as _sweep_rail's run, its solids stop short of a roundabout's ring)
+		var sg := _ready_seg(own)
+		var slen := Vector2(sg[2] - sg[0], sg[3] - sg[1]).length()
+		if _at_roundabout(p["ends"][0]):
+			d0 = maxf(d0, clear)
+		if _at_roundabout(p["ends"][1]):
+			d1 = minf(d1, slen - clear)
 	if where == "median" and cut_junctions:      # J5: a median's things end at its road's mouth
 		var span := mouth_span(p)
 		d0 = maxf(d0, span.x)
@@ -3237,6 +3253,18 @@ func on_paving_of_another(own: int, at: Vector3) -> bool:
 
 
 # The middle line's place and the across vector at a distance along the stretch, between stations.
+## Item 647: is this place on a roundabout's ring (a closed way named roundabout_*)?
+var _ring_keys := {}
+func _at_roundabout(key: Vector2i) -> bool:
+	if _ring_keys.is_empty():
+		_ring_keys[Vector2i(2147483647, 0)] = true      # (made once; the marker keeps it from being made again)
+		for w: Dictionary in list:
+			if w["closed"] and str(w["name"]).begins_with("roundabout_"):
+				for k in w["keys"]:
+					_ring_keys[k] = true
+	return _ring_keys.has(key)
+
+
 func _station(st: Array, d: float) -> Array:
 	for n in range(1, st.size()):
 		if d <= st[n][2] or n == st.size() - 1:

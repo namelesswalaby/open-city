@@ -74474,6 +74474,35 @@ What the T can and cannot do, by design: from the city you can get off (eastboun
 
 **Verified:** `PLAN_EAST_END: PASS`; looked at in a browser. Nothing in the game changed.
 
+## Windows 530 (2026-12-19 11:25): The east end's first piece: the way off and the way on, a roundabout at each top (item 647)
+
+*Written by Claude, on the PC.*
+
+walaby, of draft 3 (`art/map/plan_east_end.svg`): "Build it". This is the first piece of three; the closure of the motorway past the exit, the seal at the bridge and the blown edge are the next.
+
+**Changed:**
+- `tools/make_region.py`: at East–West's crossing with `col_6_2` only the western exit and entrance are made (`interchange()` takes `only=` to choose its ramps, `tops=` to end a ramp on a roundabout's place square on, and `noses=` for the ring road's straight gore noses: without them each ramp had a bare 14 m by the motorway, `ramp_ends`' fault). Two single-lane roundabouts, `roundabout_east_end_north` and `_south`, 40 m (131 ft) across, at the ramp tops (z −612 and −132), closed, one-way against the clock, rank 2 so whoever comes in gives way. `col_6_2` is cut where it passes each: `col_6_2` runs in to the north ring, `col_6_2_bridge` from it over the bridge to the south ring, `col_6_2_south` on from it. The ramps' mouth is put on a place East–West already had, (9174.1, −348.4): a new place anywhere else moved all its places from x 2800 to its end by up to 1.2 m; as it is, nine of them move 0.1 m (rounding).
+- `mods/base/ways/ways_look.json`: a look `roundabout` (the country road's surface and edge lines, no centre dashes, no marker posts) and `ramp_roundabout` (a ramp's, its crash barriers stopping 12 m short of the ring).
+- `core/ways.gd`, **the Mac's file, small**: a street piece may carry `clear_at_rings`: its run and its solids stop that far short of a roundabout's ring (`_at_roundabout`). A ring this small has no junction ground drawn (`_drawable`, `BEND_SHORT`), so nothing kept the ramp's first rail box off the circulating lane; self-drive stood 12 s in front of it. Only a look that asks for it is touched.
+- `tools/check_ways.py`: **looser, for roundabouts only**: a way named `roundabout_*`, closed and one-way, keeps its places 4 to 12 m apart with no bend over 30 degrees (every other way: 20 to 150 m and 20 degrees), and a new line holds it to 105 to 150 ft across (NCHRP Report 672's single-lane range); a country road cut at a ring may end on it rather than on a corner; and J7 lets a road meeting a ring stand near the ring's other places.
+- `tools/east_end.gd` (sweep `eastend`): a sedan on self-drive with a pin makes three trips: E1 eastbound off at the exit, round the south ring, south; E2 from the north round the north ring and down the entrance; E3 from the south through both rings and over the bridge, down the entrance.
+
+**Verified:**
+- `EASTEND: PASS`: E1 in 74 s, E2 in 85 s, E3 in 132 s, each to its pin, the car whole (300), no stop over 0.1 s. With `--eastend-break=exit` (the exit ramp closed) E1 fails: `EASTEND: FAIL`.
+- `RAMPENDS: PASS` on the two ramps (0 bare, 0 buried, 0 dark). The map's other 58 ramps' gaps are as they were.
+- `WAYS: PASS`. The new roundabout line shown to fail with a ring 61 m across.
+- `SECTION east_west: PASS` (before the look and rail change; its R2: the rings are roundabouts by the rule).
+- `LOAD fixed=311 roaming=77`, exit 0.
+- Pictures (`pictures/item647/`): both rings from above, an AI car going round the north one, and the end from above.
+
+**Not verified:**
+- Whether the game's own traffic queues or jams at the rings at a busy hour: seen only in passing in a picture.
+- The approach from the motorway at speed by hand, and a guest.
+- The motorway still runs past the exit to the old barrier at x 9882 and traffic can still drive into it: that is piece 2 (the closure, the seal, the blown edge), with the lane tapers of the drawing.
+- `tools/plan_east_end.py`'s ramps are the scratch run's (mouth 350 m out, 12 degrees); the built ones leave at 25 degrees from 376 m out. The drawing is not redrawn.
+
+**Backlog:** 647 piece 2 next; then 659, roundabouts at every ramp top, one interchange at a time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

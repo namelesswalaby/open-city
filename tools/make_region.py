@@ -570,6 +570,43 @@ PLAT_SLIP_NOSE = 105.0      # the Plat's on slip runs at least its last this man
                             # (item 638): a slip meeting at RAMP_LEAVES has its junction's ground reach some 80 to 95 m up it,
                             # drawn along the line of the slip's last stretch, and where the slip bent inside that reach its
                             # road was missing (tools/ramp_ends.gd)
+# Item 647 (walaby, 2026-12-19, approving art/map/plan_east_end.svg draft 3): the east end of East-West, the
+# diamond with col_6_2 cut down in a hurry to a T. Only the western exit and entrance are made, and each meets
+# a single-lane roundabout at its top on the country road (walaby: "we need to start making highway ramps
+# accessible from both lanes of traffic. why dont you start putting roundabouts at the top"), so both directions
+# of the country road reach the way on and the way off can turn either way. 40 m across (131 ft), inside NCHRP
+# Report 672's single-lane 105 to 150 ft; ROUNDABOUT_R is the lane's middle line. tools/plan_east_end.py draws it.
+EAST_END = ("col_6_2", "east_west")
+EAST_END_MOUTH = (9174.1, -348.4)   # the ramps leave and join East-West at this, one of its places already: a new place
+                                    # anywhere else would move all its places from x 2800 to its end by up to 1.2 m
+ROUNDABOUT_ICD = 40.0
+ROUNDABOUT_R = ROUNDABOUT_ICD / 2 - 2.5
+ROUNDABOUT_STEP = 9.0           # its line drawn a place every 9 m or less between its four hard places (north, west, south, east)
+
+
+def roundabout_places(centre):
+    """The four hard places of a roundabout's lane, due north, west, south and east of its centre, in the order
+    traffic keeps right goes round them: against the clock seen from above (north is -z)."""
+    cx, cz = centre
+    r = ROUNDABOUT_R
+    return [(round(cx, 1), round(cz - r, 1)), (round(cx - r, 1), round(cz, 1)), (round(cx, 1), round(cz + r, 1)), (round(cx + r, 1), round(cz, 1))]
+
+
+def roundabout_run(centre):
+    """The lane's places, the four hard ones and ROUNDABOUT_STEP apart between them, on the true circle."""
+    cx, cz = centre
+    hard = roundabout_places(centre)
+    run = []
+    for k in range(4):
+        a0 = math.atan2(hard[k][1] - cz, hard[k][0] - cx)
+        a1 = math.atan2(hard[(k + 1) % 4][1] - cz, hard[(k + 1) % 4][0] - cx)
+        turn = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi        # a quarter, the short way
+        parts = int(math.ceil(abs(turn) * ROUNDABOUT_R / ROUNDABOUT_STEP))
+        run.append(list(hard[k]))
+        for j in range(1, parts):
+            a = a0 + turn * j / parts
+            run.append([round(cx + ROUNDABOUT_R * math.cos(a), 1), round(cz + ROUNDABOUT_R * math.sin(a), 1)])
+    return run
 SLIP_MOUTHS_LIT = ("north_south_to_east_west_", "east_west_to_north_south_", "plat_to_north_south_", "north_south_to_plat_")   # item 638: the interchanges whose slip mouths face up (below)
 PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc of this radius
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
@@ -2222,7 +2259,7 @@ def build():
     def dry(pts, reach=200.0):
         return all(river_near.nearest(p)[0] > reach and not in_lake(p, 300.0) for p in pts)
 
-    def interchange(upper, su, lower, sl, d_upper, d_lower, speed, must, partial=False, reach=200.0):
+    def interchange(upper, su, lower, sl, d_upper, d_lower, speed, must, partial=False, reach=200.0, only=None, tops=None, noses=False):
         """Four ramps, one in each quarter of a crossing, each a right turn, every place more than
         reach from a river's middle. partial: the ramps that would stand nearer are left out, and two
         or more are enough (a half junction)."""
@@ -2231,6 +2268,8 @@ def build():
         for a, sa, side_a, da in arms:
             for b, sb, side_b, db in arms:
                 if a is b:
+                    continue
+                if only is not None and not only(a, side_a, b, side_b):
                     continue
                 going = mul(a["curve"].tan(sa), -side_a)                # towards the crossing, along a
                 if dot(mul(b["curve"].tan(sb), side_b), right_of(going)) <= 0:
@@ -2242,11 +2281,17 @@ def build():
                     assert not must, (a["name"], b["name"])
                     return False
                 p0, p3 = a["curve"].at(s0), b["curve"].at(s3)
-                on_ring = RING_1968 and (a is ring or b is ring)
+                on_ring = RING_1968 and (a is ring or b is ring) or noses     # (noses: the ring's straight gore noses, item 647)
                 leave_a = (math.radians(25.0) if min(da, db) < 300.0 else RING_RAMP_LEAVES) if on_ring else RAMP_LEAVES
                 leave_b = (math.radians(25.0) if min(da, db) < 300.0 else RING_RAMP_LEAVES) if on_ring else RAMP_LEAVES
                 t0 = turned(mul(a["curve"].tan(s0), -side_a), leave_a)
                 t3 = turned(mul(b["curve"].tan(s3), side_b), -leave_b)
+                if tops is not None:            # the ramp's top meets a roundabout's place square on, not the road
+                    if a is upper:
+                        p0, t0 = tops(p0, p3)
+                    if b is upper:
+                        p3, t3 = tops(p3, p0)
+                        t3 = mul(t3, -1.0)
                 def make_ring_ramp(pa, pb, ta, tb):
                     w0 = (47.0 if min(da, db) < 300.0 else 63.0) if a["props"]["kind"] == "motorway" else 28.0
                     w3 = (47.0 if min(da, db) < 300.0 else 63.0) if b["props"]["kind"] == "motorway" else 28.0
@@ -2280,7 +2325,8 @@ def build():
             return False
         assert len(made) == 4 or partial and len(made) >= 2, (upper["name"], lower["name"], len(made))
         for a, s0, b, s3, pts, on_ring, t0, t3 in made:
-            first, last = station(a, s0), station(b, s3)
+            first = pts[0] if tops is not None and a is upper else station(a, s0)
+            last = pts[-1] if tops is not None and b is upper else station(b, s3)
             if on_ring:
                 rpts, n0, n3 = make_ring_ramp(first, last, t0, t3)
                 c = Curve(rpts)
@@ -2300,6 +2346,7 @@ def build():
             ramps.append(r)
         return True
 
+    east_end_rounds = []        # item 647: the roundabouts' centres at the east end's ramp tops
     for na, sa, nb, sb, where in crossings(curves):
         a, b = [w for w in ways if w["name"] == na][0], [w for w in ways if w["name"] == nb][0]
         kinds = (a["props"]["kind"], b["props"]["kind"])
@@ -2329,6 +2376,27 @@ def build():
         elif upper is highway:
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
 
+        elif (upper["name"], lower["name"]) == EAST_END:
+            def east_top(p, other):
+                """The roundabout's hard place on the ramp's side, and the way out of the circle there."""
+                c = (round(p[0], 1), round(p[1], 1))
+                if c not in east_end_rounds:
+                    east_end_rounds.append(c)
+                place = max(roundabout_places(c), key=lambda q: dot(unit(sub(q, c)), unit(sub(other, c))))
+                return place, unit(sub(place, c))
+            west_of = lambda a, side_a, b, side_b: (side_a if a is lower else side_b) == -1    # the motorway's arm towards its start, the west
+            mc = lower["curve"]
+            n = min(range(len(mc.p) - 1), key=lambda i: dist(mc.p[i], EAST_END_MOUTH))
+            lo, hi = mc.s[max(0, n - 1)], mc.s[min(len(mc.p) - 1, n + 1)]
+            for _ in range(60):             # the place along East-West nearest EAST_END_MOUTH
+                m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+                if dist(mc.at(m1), EAST_END_MOUTH) < dist(mc.at(m2), EAST_END_MOUTH):
+                    hi = m2
+                else:
+                    lo = m1
+            assert dist(mc.at(lo), EAST_END_MOUTH) < 0.1, ("EAST_END_MOUTH is not on East-West", mc.at(lo))
+            interchange(upper, su, lower, sl, 240.0, sl - lo, 16, True, partial=True, only=west_of, tops=east_top, noses=True)
+            said.append("%s meets %s at the east end: the western exit and entrance, a roundabout at each top (item 647)" % (upper["name"], lower["name"]))
         elif (upper["name"], lower["name"]) in NO_JUNCTIONS:
             said.append("%s passes over %s with no junction (NO_JUNCTIONS)" % (upper["name"], lower["name"]))
         elif abs(upper.get("line", 0)) in DIAMONDS or (upper["name"], lower["name"]) in OWN_JUNCTIONS:
@@ -2918,6 +2986,56 @@ def build():
                         slips = road.setdefault("slip_junctions", [])
                         if idx not in slips:
                             slips.append(idx)
+
+    # Item 647: the east end's two roundabouts, and the country road cut where it passes through each: it runs
+    # in to the roundabout's north place and on from its south place, so it gives way to the ring (rank 1 to the
+    # ring's 2) as the ramps do. The road's pieces after the first are named for the stretch they are.
+    if east_end_rounds:
+        col = [e for e in out_ways if e["name"] == EAST_END[0]][0]
+        run = col["run"]
+        pieces, cur = [], []
+        centres = sorted(east_end_rounds, key=lambda c: c[1])          # north first, as the road runs north to south
+        assert run[0][1] < run[-1][1], "col_6_2 runs north to south"
+        k = 0
+        for q in run:
+            if k < len(centres) and q[1] > centres[k][1] - ROUNDABOUT_R - 20.0:
+                n_place, s_place = roundabout_places(centres[k])[0], roundabout_places(centres[k])[2]
+                if q[1] < centres[k][1] + ROUNDABOUT_R + 20.0:
+                    assert len(q) == 2, "a roundabout on the bridge at %s" % (q,)
+                    continue                                              # in or too near the circle: left out
+                cur.append(list(n_place))
+                pieces.append(cur)
+                cur = [list(s_place)]
+                k += 1
+                if k < len(centres) and q[1] > centres[k][1] - ROUNDABOUT_R - 20.0:
+                    continue
+            cur.append(q)
+        pieces.append(cur)
+        ring_places = [q for c in centres for q in roundabout_run(c)]
+        for piece in pieces:                # a place of the road (not a deck's) nearer than 20 m to the ring that it does not share is left out
+            piece[:] = [q for q in piece if len(q) == 3 or any(abs(q[0] - r[0]) < 0.05 and abs(q[1] - r[1]) < 0.05 for r in ring_places)
+                        or min(math.hypot(q[0] - r[0], q[1] - r[1]) for r in ring_places) >= 20.0]
+        assert k == len(centres) and len(pieces) == len(centres) + 1, ("the east end's roundabouts were not both on col_6_2", k)
+        names = [col["name"], col["name"] + "_bridge", col["name"] + "_south"]
+        at = out_ways.index(col)
+        out_ways.remove(col)
+        for n, piece in enumerate(pieces):
+            for a, b in zip(piece, piece[1:]):
+                assert math.hypot(b[0] - a[0], b[1] - a[1]) >= 19.9, "%s: two places %.1f m apart" % (names[n], math.hypot(b[0] - a[0], b[1] - a[1]))
+            e = dict(col, name=names[n], run=piece)
+            e.pop("slip_junctions", None)
+            out_ways.insert(at + n, e)
+        for n, c in enumerate(centres):
+            out_ways.append({"name": "roundabout_east_end_%s" % ("north", "south")[n], "kind": "country", "run": roundabout_run(c),
+                             "closed": True, "lanes": 1, "one_way": True, "speed": 7, "rank": 2, "look": "roundabout"})
+        for r in out_ways:                  # the ramps' mouths on the motorway face up, as item 638's do
+            if r["kind"] == "ramp" and (r["name"].startswith("east_west_to_col_6_2_") or r["name"].startswith("col_6_2_to_east_west_")):
+                r["look"] = "ramp_roundabout"     # (their rails stop short of the ring)
+                road = [e for e in out_ways if e["name"] == EAST_END[1]][0]
+                for ep in (r["run"][0], r["run"][-1]):
+                    for idx, q in enumerate(road["run"]):
+                        if math.hypot(q[0] - ep[0], q[1] - ep[1]) < 0.5 and idx not in road.setdefault("slip_junctions", []):
+                            road["slip_junctions"].append(idx)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}

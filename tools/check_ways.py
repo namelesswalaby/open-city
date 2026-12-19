@@ -406,7 +406,15 @@ by_kind = {}
 for w in ways:
     by_kind[w.get("kind")] = by_kind.get(w.get("kind"), 0) + 1
 check("every kind is one of %s" % ", ".join(KINDS), all(k in KINDS for k in by_kind), ", ".join("%d %s" % (n, k) for k, n in sorted(by_kind.items(), key=str)))
-bad_place, outside, apart, bends, lanes_bad = [], [], [], [], []
+bad_place, outside, apart, bends, lanes_bad, rings_bad = [], [], [], [], [], []
+# Item 647 (walaby, 2026-12-19: "why dont you start putting roundabouts at the top"): a roundabout at a ramp's top
+# is a closed one-way way named roundabout_*, 105 to 150 ft across by NCHRP Report 672's single-lane range (its
+# inscribed circle: the lane's middle line plus 2.5 m, as tools/make_region.py draws it). Its places are 4 to 12 m
+# apart with no bend over 30 degrees at one, where every other way keeps 20 to 150 m and 20 degrees: looser for
+# these ways only, and judged by the line that follows.
+RING_LEAST, RING_MOST = 105 * 0.3048, 150 * 0.3048
+def is_roundabout(w):
+    return str(w.get("name", "")).startswith("roundabout_") and bool(w.get("closed")) and bool(w.get("one_way"))
 shortest, longest, sharpest = 1e9, 0.0, 0.0
 count = 0
 for w in ways:
@@ -419,20 +427,39 @@ for w in ways:
         if not (ext["x"][0] <= p[0] <= ext["x"][1] and ext["z"][0] <= p[1] <= ext["z"][1]):
             outside.append("%s %s" % (w["name"], p))
     loop = run + ([run[0], run[1]] if w.get("closed") else [])
+    small = is_roundabout(w)            # (item 647) a ramp-top roundabout is judged by its own rule, below
     for n in range(len(loop) - 1 - (1 if w.get("closed") else 0)):
         d = math.hypot(loop[n + 1][0] - loop[n][0], loop[n + 1][1] - loop[n][1])
+        if small:
+            if not (4.0 <= d <= 12.0):
+                rings_bad.append("%s place %d: %.1f m apart (4 to 12)" % (w["name"], n, d))
+            continue
         shortest, longest = min(shortest, d), max(longest, d)
         if d < 20.0 or d > 150.0:
             apart.append("%s place %d: %.1f m" % (w["name"], n, d))
     for n in range(1, len(loop) - 1):
         a, b, c = loop[n - 1], loop[n], loop[n + 1]
         turn = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
+        if small:
+            if math.degrees(turn) > 30.0:
+                rings_bad.append("%s place %d: a bend of %.1f degrees (30 at most)" % (w["name"], n % len(run), math.degrees(turn)))
+            continue
         sharpest = max(sharpest, math.degrees(turn))
         if math.degrees(turn) > 20.0:
             bends.append("%s place %d: %.1f degrees" % (w["name"], n % len(run), math.degrees(turn)))
     lanes = w.get("lanes")
     if not isinstance(lanes, int) or lanes < 1 or (lanes % 2 and not w.get("one_way")):
         lanes_bad.append("%s: %s lanes" % (w["name"], lanes))
+for w in ways:
+    if is_roundabout(w) and w.get("run"):
+        cx = sum(p[0] for p in w["run"]) / len(w["run"])
+        cz = sum(p[1] for p in w["run"]) / len(w["run"])
+        icd = 2.0 * (sum(math.hypot(p[0] - cx, p[1] - cz) for p in w["run"]) / len(w["run"]) + 2.5)
+        if not (RING_LEAST - 0.5 <= icd <= RING_MOST + 0.5):
+            rings_bad.append("%s is %.1f m across" % (w["name"], icd))
+rings = [w["name"] for w in ways if is_roundabout(w)]
+check("a roundabout (roundabout_*, closed, one-way) is 105 to 150 ft across, its places 4 to 12 m apart, no bend over 30 degrees", not rings_bad,
+      few(rings_bad) if rings_bad else ("%d: %s" % (len(rings), ", ".join(rings)) if rings else "none on this map"))
 check("every run is places of two or three numbers", not bad_place, few(bad_place))
 check("every place is inside the extent", not outside, few(outside))
 check("places are 20 to 150 m apart", not apart, few(apart) if apart else "%d places, %.1f to %.1f m" % (count, shortest, longest))
@@ -522,6 +549,8 @@ for w in ways:
             off.append("%s ends %.1f m from a corner" % (w["name"], d))
     if w["kind"] == "country" and w["name"].startswith(("row_", "col_")):
         for p in (w["run"][0], w["run"][-1]):
+            if any(is_roundabout(r) and any(abs(q[0] - p[0]) < 0.05 and abs(q[1] - p[1]) < 0.05 for q in r["run"]) for r in ways):
+                continue                # (item 647) a road cut where it meets a roundabout ends on the ring, not a corner
             d = math.hypot(p[0] - ((round(p[0] / CELL + 0.5) - 0.5) * CELL), p[1] - ((round(p[1] / CELL + 0.5) - 0.5) * CELL))
             if d > 1.0:
                 off.append("%s ends %.1f m from a corner" % (w["name"], d))
@@ -817,6 +846,8 @@ for (i, j), here in spots.items():
                 for b in spots.get((i + di, j + dj), ()):
                     if a >= b or a[0] == b[0] or b in joins.get(a, ()):
                         continue
+                    if is_roundabout(ways[b[0]]) and any(o[0] == b[0] for o in joins.get(a, ())) or is_roundabout(ways[a[0]]) and any(o[0] == a[0] for o in joins.get(b, ())):
+                        continue        # (item 647) a road that meets a roundabout is near the ring's other places by its nature
                     pa, pb = ways[a[0]]["run"][a[1]], ways[b[0]]["run"][b[1]]
                     d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
                     if d <= 1.0 or d >= LEAST_APART or abs(place_height(pa) - place_height(pb)) > ONE_HEIGHT:
