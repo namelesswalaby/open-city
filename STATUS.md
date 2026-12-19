@@ -1,8 +1,8 @@
-Written 2026-12-19 00:00 by `tools/manage.py` from `origin/main` (7c5a87f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 00:11 by `tools/manage.py` from `origin/main` (5378900), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 00:00
+ROUNDS: all clear at 2026-12-19 00:11
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -86,8 +86,8 @@ ROUNDS: all clear at 2026-12-19 00:00
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9789 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13294 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9800 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13305 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -123,11 +123,22 @@ ROUNDS: all clear at 2026-12-19 00:00
 
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (31 h)
 - PC · items 603 to 625, the fun audit's changes · since ?
-- PC · item 652 · since ?
+- PC · item 652, the multi-second freezes · since 00:07
 - Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (1 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:02 · Windows 522 (2026-12-18 23:58): The Plat's two slip mouths on North–South face up as well · the PC (builder)
+- 00:02 · Windows 521 (2026-12-18 23:53): The North–South / East–West interchange's slip mouths face · the PC (builder)
+- 00:02 · Windows 520 (2026-12-18 23:46): A junction's surface follows the land, so the grass no lon · the PC (builder)
+- 00:02 · Windows 519 (2026-12-18 23:40): The Plat's ramp onto North–South runs its last 112 m strai · the PC (builder)
+- 00:02 · Windows 518 (2026-12-18 23:31): A check that a ramp is paved from end to end, and it fails · the PC (builder, the sweep covers it)
+- 00:02 · Windows 517 (2026-12-18 23:39): One WALABY'S on the store, not three (item 636) · the PC (builder)
+- 00:02 · Windows 516 (2026-12-18 23:38): Walaby's Road Stop has one forecourt, not six squares of i · the PC (builder)
+- 00:02 · Windows 515 (2026-12-18 23:33): Gully's gull on a mounting plate, and one white line under · the PC (builder)
+- 00:02 · Windows 514 (2026-12-18 23:31): Gully's ceiling fixtures framed and plated (650, piece 3) · the PC (builder)
+- 00:02 · Windows 513 (2026-12-18 23:29): Gully's front door shut, with glass, a frame and a thresho · the PC (builder)
+- 00:02 · Windows 512 (2026-12-18 23:24): Gully's kitchen behind the counter (650, piece 1) · the PC (builder)
 - 23:42 · Windows 511 (2026-12-18 23:41): walaby's helicopter freezes, looked into; lit windows clea · the PC (builder, the sweep covers it)
 - 22:10 · Iteration 722: self-drive's speed caps move into data (item 645) · the Mac (builder)
 - 22:07 · Iteration 721: stealing a parked car is a crime if seen (item 640) · the Mac (builder)
@@ -221,36 +232,28 @@ ROUNDS: all clear at 2026-12-19 00:00
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 86.3% of it gone; at this pace the week ends at 96%.
-- Pace, Fable: 0.0% of the week spent at 86.3% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 86.4% of it gone; at this pace the week ends at 96%.
+- Pace, Fable: 0.0% of the week spent at 86.4% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:50)
+## Process (today since 00:00, measured to the newest commit, 00:08)
 
-- **Mac**: 108 min idle with an item it may take in the queue, of 251 min watched (longest 63 min, from 22:48); 108 min idle in all
+- **Mac**: 9 min idle with an item it may take in the queue, of 9 min watched (longest 9 min, from 00:00); 9 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 63 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 41 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (0; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1549 min unclaimed, **1431 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1549 min unclaimed, **506 min of them next for a free slot**
-- Mac 627. Level seven is called the Planetary Police again (slot 1): queued 17:55, still waiting, 355 min unclaimed, **39 min of them next for a free slot**
+- None.
 
-Sessions that ended without a landed entry (7 of 7 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
-- Mac, 19:42-19:51, builder: `talk` fails on a busy machine: the check, not the game
-- Mac, 19:51-20:52, builder: (walaby, 2026-12-18 19:24, asked whether level seven's ramp should rise ...
-- Mac, 20:53-21:12, builder: (walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its ...
-- Mac, 21:13-21:24, builder: (walaby, 2026-12-18 17:55: "we/re going with planetary police") Level seven is ...
-- Mac, 22:02-22:07, builder: (walaby's playtest, 2026-12-18 evening, with screenshots: "stealing a cop car ...
-- Mac, 22:08-22:11, builder: (walaby's playtest, 2026-12-18 evening: "why does the cruise top out at 69mph, ...
-- Mac, 22:12-22:47, builder: (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be ...
+- None.
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $7.61 over 4 landed Iteration entries: $1.90 each, of which builders and architects $1.88 each
-- The PC: $0.00 over 74 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $0.00 over 0 landed Iteration entries
+- The PC: $0.00 over 11 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
