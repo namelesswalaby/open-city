@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 17:20, Active ragdoll, a foot of its own** (Windows 539): the controller stands now, but its step lifts the standing foot, most likely because the foot is a box welded to the shin. Next would be a separate foot body with an ankle joint under each shin, in the test scene only (the rig already has a shoe bone to draw it). Choices: (a) build the foot and ankle and try the step again; (b) stop the controller here and keep the stand-in balance. Recommendation: (a). Default if nothing is said: (b).
+
 - **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b). **Answered 17:02**: "Debug the controller" (a).
 
 - **2026-12-19 15:37, Active ragdoll, the bench** (Windows 534): the controller is built but the test stopped repeating this afternoon, so it cannot be judged. Choices: (a) first make the bench repeatable: each run in a scratch user folder of its own (no shared bake or world: this also keeps test runs out of walaby's real game folder), then run the same scene five times and require the same answer, then judge the controller; (b) pause the active ragdoll. Recommendation: (a), the bench first. Default if nothing is said: (b). **Answered 16:12**: "Fix the bench first" (a).
@@ -74660,6 +74662,26 @@ Item 687 (walaby, 2026-12-19: "Fix the bench first"). Test scene only; nothing i
 - The cost of the bench's fresh folders (each run builds the city live: about 3 minutes a run).
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, on the fixed bench").
+
+## Windows 539 (2026-12-19 17:20): The balance controller stands now; its step still lifts the standing foot
+
+*Written by Claude, on the PC.*
+
+Item 687 (walaby, 2026-12-19: "Debug the controller"), on the bench (`tools/active_ragdoll_bench.py`); test scene only, the controller still off by default.
+
+**Found and mended: why it could not stand.** A trace (`--ar-trace`, `--ar-only=stand`) showed the body tipping as a whole from rest while the trunk's torque pushed the right way and one hip hit its 1,200 N m cap: with the hips' springs switched off, the legs, held only by the controller's torques, gave way under the reaction of the trunk's torque. Now the hips' springs stay as the legs' own stiffness and the controller's torques come on top (`"keep_hip_springs": true`).
+
+**Verified** (with a window, a clean worktree, fresh user folders)
+- Standing: tilt 1.6 degrees for 3 s (it was 132).
+- The bench, controller on, 3 runs: identical. The full run: held 15 and 30 N s; fell from 50 N s on; the outcome only got worse as the shove grew (A3 ok). Stepping and standing still both survive 30 N s, so the steps do not yet help (A5 fails).
+- Cost, controller on: script 0.054 ms a step for one person, 0.227 ms for eight.
+
+**Found, not mended: why the step fails.** A trace of one 50 N s shove: the step starts with the right foot (the one nearest where the weight is heading), but in the same instant the hips start to spin and the trunk's torque jumps (from -13 to 372 N m); the standing hip, carrying the trunk's whole correction plus the swing's reaction (-1,031 N m), turns its own leg: the standing foot lifts 0.26 m and swings back, and they fall. Keeping the waist and head firm while stepping (`"keep_firm"`) did not change it (50 and 110 N s still fell). The likely cause: the standing foot is a box welded to the shin (the figure has no foot of its own), so a hard push from the standing hip pivots the leg on the foot's edge. Balance controllers of this kind give the standing foot an ankle of its own.
+
+**Not verified**
+- Anything with a foot of its own; anything in play.
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, a foot of its own").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

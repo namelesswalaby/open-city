@@ -94,6 +94,17 @@ func run() -> void:
 		cam.current = true
 	await wait_s(1.0)
 	await _clear_street()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ar-only=shove="):
+			conf["shoves"] = [float(arg.get_slice("=", 2))]
+			await _ladder("stepping")
+			get_tree().quit(0)
+			return
+	if "--ar-only=stand" in OS.get_cmdline_user_args():
+		await _stand_check()
+		print("ACTIVE_RAGDOLL: %s" % ("FAIL" if failed else "PASS"))
+		get_tree().quit(1 if failed else 0)
+		return
 	await _spring_check()
 	await _stand_check()
 	await _shove_ladder()
@@ -205,6 +216,9 @@ class Powered extends Node:
 	var _calm_t := 0.0
 	var _last_side := ""
 	var controlled := false           # part 3: the real controller (joint torques only), not the stand-in
+	var trace := false                # --ar-trace: print the controller's numbers six times a second
+	var dbg := {}
+	var _t_alive := 0.0
 	var half_width := 0.1             # half the stance, the feet's distance from the middle (m)
 	var _sole_y := {}                 # each foot's sole height when standing (the ground under it)
 	var _since_step := 9.0
@@ -292,6 +306,8 @@ class Powered extends Node:
 	## Part 3: the hips' springs about X and Z give way to the controller's torques; their twist stays.
 	func take_control() -> void:
 		controlled = true
+		if bool(conf["control"].get("keep_hip_springs", false)):
+			return                    # the springs stay as the legs' own stiffness; the torques come on top
 		for side in ["_l", "_r"]:
 			var j: Generic6DOFJoint3D = joints["thigh" + side]
 			j.set_param_x(Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_STIFFNESS, 0.0)
@@ -384,6 +400,12 @@ class Powered extends Node:
 				set_strength(part_name, float(u["limp_share"]))
 		if trying and springs_on and controlled:
 			_control(_delta)
+			_t_alive += _delta
+			if trace and Engine.get_physics_frames() % 10 == 0:
+				var hp: RigidBody3D = bodies["hips"]
+				print("AR_TRACE t=%.2f tilt=%.1f up=%s hipsw=%s want=%s l=%s r=%s step=%s com_off=%s feet=%s %s target=%s cap=%s" % [_t_alive, rad_to_deg(tilt), _v(up), _v(hp.angular_velocity), _v(dbg.get("want", Vector3.ZERO)),
+					_v(dbg.get("_l", Vector3.ZERO)), _v(dbg.get("_r", Vector3.ZERO)), _step.get("side", "-"), _v(dbg.get("com_off", Vector3.ZERO)),
+					_v(foot("_l") - hp.global_position), _v(foot("_r") - hp.global_position), _v(dbg.get("target", Vector3.ZERO) - hp.global_position), _v(dbg.get("capture", Vector3.ZERO) - hp.global_position)])
 		elif trying and springs_on:
 			var axis := up.cross(Vector3.UP)
 			var torque := axis.normalized() * tilt * float(u["gain"]) if axis.length() > 0.0001 else Vector3.ZERO
@@ -493,6 +515,7 @@ class Powered extends Node:
 		var tilt := up.angle_to(Vector3.UP)
 		var wh := Vector3(hips.angular_velocity.x, 0.0, hips.angular_velocity.z)
 		var want := (axis.normalized() * tilt if axis.length() > 0.0001 else Vector3.ZERO) * float(cc["trunk_kp"]) - wh * float(cc["trunk_kd"])
+		dbg["want"] = want
 		var c := centre()
 		var com: Vector3 = c[0]
 		var vel: Vector3 = c[1]
@@ -500,6 +523,7 @@ class Powered extends Node:
 		var fr := foot("_r")
 		var height := maxf(com.y - (fl.y + fr.y) * 0.5, 0.3)
 		var capture := Vector3(com.x, 0.0, com.z) + Vector3(vel.x, 0.0, vel.z) * sqrt(height / 9.8)
+		dbg["com_off"] = Vector3(com.x - (fl.x + fr.x) * 0.5, com.y - (fl.y + fr.y) * 0.5, com.z - (fl.z + fr.z) * 0.5)
 		var a2 := Vector3(fl.x, 0.0, fl.z)
 		var b2 := Vector3(fr.x, 0.0, fr.z)
 		var ab := b2 - a2
@@ -515,6 +539,8 @@ class Powered extends Node:
 			steps += 1
 			_loose_t = float(conf["step"]["loose_s"])
 			for n in conf["step"]["loosen"]:
+				if n in cc.get("keep_firm", []):
+					continue              # the controller holds the trunk through the hips: a loose waist folds under it
 				for s2 in ["", "_l", "_r"]:
 					if joints.has(n + s2):
 						set_strength(n + s2, float(conf["step"]["loosen"][n]))
@@ -549,6 +575,9 @@ class Powered extends Node:
 		if t < step_s * 0.9:
 			_step["target"] = _reach(capture, side, a2, b2)       # in the air the foot follows the weight
 		var target: Vector3 = _step["target"]
+		dbg["step_t"] = t
+		dbg["target"] = target
+		dbg["capture"] = capture
 		var aim := Vector3(target.x, ground, target.z)
 		if t < step_s * lift_part:
 			aim.y += float(cc["lift_m"])
@@ -596,9 +625,13 @@ class Powered extends Node:
 		var most := weight * load * float(cc["foot_half_m"])
 		bodies["shin" + side].apply_torque(tau.limit_length(most))
 
+	func _v(v: Vector3) -> String:
+		return "(%.2f,%.2f,%.2f)" % [v.x, v.y, v.z]
+
 	## A hip's torque, on the thigh and back on the hips, equal and opposite, at most "hip_most".
 	func _hip_torque(side: String, tau: Vector3, cc: Dictionary) -> void:
 		var t := tau.limit_length(float(cc["hip_most"]))
+		dbg[side] = t
 		bodies["thigh" + side].apply_torque(t)
 		bodies["hips"].apply_torque(-t)
 
@@ -649,6 +682,7 @@ func _powered(at: Vector3) -> Powered:
 	await wait_s(0.6)                         # the figure and its rig are built
 	var pw := Powered.new()
 	pw.stepping_on = breaking != "steps" and stepping_now
+	pw.trace = "--ar-trace" in OS.get_cmdline_user_args()
 	pw.process_priority = 100
 	main.add_child(pw)
 	pw.build(p, conf, breaking != "springs")
@@ -679,6 +713,7 @@ func _snap(label: String) -> void:
 
 func _stand_check() -> void:
 	var pw: Powered = await _powered(Vector3(0, 0, 9))
+	pw.trace = "--ar-trace" in OS.get_cmdline_user_args()
 	await wait_s(float(conf["settle_s"]))
 	pw.stand_h = pw.bodies["hips"].global_position.y        # (taken once they have settled, not as built)
 	await _snap("ar_0_standing_start")
