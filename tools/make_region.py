@@ -2206,7 +2206,10 @@ def build():
         junction = quarry.at(project(quarry, apron))
         way("omni_mart_access", Curve([junction, apron]),
             {"kind": "country", "lanes": 2, "speed": 6, "rank": 1}, 4)
-        for name, run in [("walabys_entry", [(765., 4750.), (765., 5170.)]),
+        # walabys_entry runs on across the apron to 6 m short of the canopy (its north edge at z 5388 since
+        # Windows 524), in the lane between the islands at x 758.6 and 767.8 (walaby, 2026-12-19: "Run the
+        # road to the pumps"); it stopped at z 5170 before, 218 m of bare apron short.
+        for name, run in [("walabys_entry", [(765., 4750.), (765., 5382.)]),
                           ("walabys_service", [(1550., 5600.), (1030., 5600.)])]:
             drive = way(name, Curve(run), {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
             drive["most"] = 30.0

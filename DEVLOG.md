@@ -74384,6 +74384,28 @@ walaby, playing 0.722 at Walaby's, with a picture from the store's doorway: "bro
 - Not driven or walked: a car through the lanes, a player from the pumps to the doors. Traffic still does not come into the lanes (the Mac's).
 - The baked city's files for (8, 53) are rebuilt the first time a player passes (their stamp holds the scene's hash); not timed.
 
+## Windows 525 (2026-12-19 01:19): Walaby's access road runs on to the pumps (item 636)
+
+*Written by Claude, on the PC.*
+
+walaby, asked what should fill the bare apron Windows 524 left between the access road's end and the canopy: "Run the road to the pumps".
+
+**Changed:**
+- `tools/make_region.py`: `walabys_entry` runs from (765, 4750) to (765, **5382**), 6 m short of the canopy's north edge (z 5388). Before, it stopped at z 5170, with 218 m of bare apron between it and the pumps. At x 765 it lines up with the lane between the islands at x 758.6 and 767.8.
+- `mods/base/maps/region.json`, written by it. Compared key by key with the map before: only `walabys_entry` changed (15 points to 23, its end).
+- `tools/map_sections.json` (the Mac's checking tool; which blocks carry a road is the section's content, the PC's): `base:walabys_apron`, `base:walabys_forecourt` and `base:walabys_crossing` join `carry_ways`. They are paved lots the access and service roads run across by design.
+
+**Verified:**
+- Pictures in the game (`tools/shots.gd --views=`, `base:region`): driving in at 1.4 m, the canopy at the end of the road ([15](pictures/item636/15_road_in.png)); from the air, the road meets the canopy's north edge ([16](pictures/item636/16_road_air.png)).
+- `load`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `python tools/check_ways.py`: 149 ways, 52 checks, 0 failed, `WAYS: PASS`.
+- `python tools/check_section.py country_south_east`: `FAIL (1: R2)`; B1 now passes. Before, `FAIL (2: R2, B1)`, where B1's two hits were the access and service roads' ends in Walaby's aprons. R2's two junctions are at (47, 32) and (64, 48), far from the stop, as Windows 516 found.
+- **B1 shown to fail**: with the aprons and forecourt listed but not the crossing square, B1 failed and named it (`square [8, 54] base:walabys_crossing: walabys_entry's paving 3.8 m into its buildings`).
+
+**Not verified:**
+- Not driven: a car up the road and into a lane, a lorry under the canopy. Traffic still does not turn into the lanes (the Mac's).
+- `--break=buildings` cannot fail B1 in this section, before this change or after. It puts its building on the square of the middle point of the section's ways, here a point of `col_1_2` on a square's edge (x 1550), 11 m from that square's buildings. Said to the Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
