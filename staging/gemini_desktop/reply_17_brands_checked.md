@@ -12,9 +12,9 @@
 
 ## Where it does not fit
 
-1. **Tolvermill Flour contradicts the lore.** `mods/base/lore/city.md` says Tolvermill's mill "stopped grinding in 1962", that Wendwater (Megacorp) "bought it in 2006: the wheel turns again for visitors", and that "the miller's family still owns the water, and leases it". Gemini makes it a working, independent stone mill, kept by Halina Cieslan on a water deed bought in 1921. A fit that keeps both: Halina is the miller's family, which holds the water and leases it to Wendwater. Tolvermill Flour is then either Wendwater's heritage label or ground elsewhere. **For walaby.**
+1. **Tolvermill Flour against the lore**: the lore had Wendwater (Megacorp) buying the mill in 2006. **walaby, 2026-12-18: "tolvermill is independent"**: Gemini's independent mill stands, and `mods/base/lore/city.md` now says the miller's family never sold it. One gap is left for Gemini (brief 17b): the lore's mill "stopped grinding in 1962", so when did the stones start again?
 2. **Wendwater is "made out in the county"**, but one of its slogans says "Tolvermill labs". The lore puts its works near Tolvermill, so the "Made in" column should read Tolvermill.
-3. **"Flat soles for walking the AC"**: nothing in the setting is called "the AC". The line needs rewording.
+3. ~~"Flat soles for walking the AC": nothing in the setting is called "the AC".~~ **My mistake**: "the AC" is Port Accord's nickname (walaby, 2026-12-08). The line is right.
 4. **Borg's tools, boots, oil and fence wire** are new. Its brand file makes carts, trucks and pickups. Widening it is a proposal.
 
 ## Decisions it asks walaby for (all proposals)

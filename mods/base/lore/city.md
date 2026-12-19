@@ -119,8 +119,9 @@ cameras saw it, and the court has already read it.*
   east, and Tolvermill was the nearest place with houses going cheap. Most of its people work
   there now. The old frame houses are mended, a row of new ones stands past the church, the
   store is open again with a café beside it, and the works bus stops on the green. A few houses
-  are still boarded up. Wendwater bought the mill and turns its wheel for visitors, and the
-  festival when the corn is in came back, with the company's name on the tents.
+  are still boarded up. The mill never left the miller's family: they set its stones grinding
+  again, and Tolvermill Flour is theirs, not Megacorp's. The festival when the corn is in came
+  back, with the company's name on the tents.
 - **Damhead** was the dam builders' camp, and became a resort when the car line reached it:
   white boards, verandas, a promenade on the water.
 - **Stanehollow** is made of its own quarry: grey stone houses, walls where other places
@@ -584,7 +585,7 @@ builders' camp beside it became the resort.
 **The Mill** (1800 to 1825; the miller; a village). A miller dammed the Wend at its falls and built his mill into the dam's end. The farms brought their grain, and the road was bent to cross where he had put the bridge.
 
 - *Built:* the grist mill on its stone base at the dam's end, the miller's house, the covered bridge. *Tore down:* nothing.
-- *Survives* (turned to another use): the mill, the dam and the bridge. The mill stopped grinding in 1962, when the farms sent their grain to the big mills by the docks. Wendwater bought it in 2006: the wheel turns again for visitors, and the company's guest rooms are upstairs. The miller's family still owns the water, and leases it.
+- *Survives* (as it was built): the mill, the dam and the bridge. The mill stopped grinding in 1962, when the farms sent their grain to the big mills by the docks. The miller's family never sold it, or its water, and set the stones grinding again: Tolvermill Flour is ground there and is not Megacorp's.
 - *Shops:* Flour and meal at the mill door, until 1962; a shop in the mill's porch sells bags of it again, ground for show.
 - *Odd:* The bridge has a roof and walls. To keep its timber trusses dry, so that they would last. They have.
 

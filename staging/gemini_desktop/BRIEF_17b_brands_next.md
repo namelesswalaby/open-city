@@ -6,9 +6,9 @@ Your brand book is in and filed, thank you. All 142 counts were right, and every
 
 ## Part A. Put right
 
-1. **Tolvermill's mill.** The setting's history says the mill **stopped grinding in 1962**, when the farms sent their grain to the big mills by the docks. **Wendwater bought it in 2006**: the wheel turns again for visitors, and Wendwater's guest rooms are upstairs. **The miller's family still owns the water, and leases it.** Keep Halina, and make her that family: what she holds is the water, not a working mill. Then say where Tolvermill Flour is ground now, and whose label it is: a holdout grinding elsewhere, or Wendwater's heritage label using the old crest. Choose one, with a straight face, and redo the holdout entry to fit.
-2. **Wendwater's works are near Tolvermill.** Put "Tolvermill" in its "Made in" column.
-3. **"Flat soles for walking the AC"**: nothing in the setting is called "the AC". Rewrite the slogan.
+1. **Tolvermill Flour stays independent** (walaby, 2026-12-18: "tolvermill is independent"), as you had it. Keep Halina Cieslan and her family's mill, not Megacorp's and not Wendwater's. One fit is needed: the setting's history says the mill **stopped grinding in 1962**, when the farms sent their grain to the big mills by the docks. Say when and why her family set the stones grinding again, and keep the water deed of 1921.
+2. **Wendwater's works are near Tolvermill**, about three miles east. Put "Tolvermill" in its "Made in" column.
+3. "The AC" is right: it is what people call Port Accord. Keep "Flat soles for walking the AC."
 
 ## Part B. The labels a player will see
 

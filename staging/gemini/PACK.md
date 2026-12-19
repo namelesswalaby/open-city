@@ -4,6 +4,20 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
+**First, before anything else: put right what the review of 18 December found** (walaby, 19:34: "yes"; reviewed and written by Claude on the PC). Your 43 models of today stayed in your files, every one is within its triangle budget, and the 36 fittings match this pack's sizes and named parts. These went wrong:
+
+1. **No preview pictures since 17 December, 11:31.** `python3 art/build.py <name>` writes `art/data/<name>_front.png` and `_back.png`; commit them with the model, and look at them before you record it. Rebuild and commit the pictures for every model since then that has none (about 47, from `damhead_bait_shack` to `workwear`; `git log --since="2026-12-17 11:31" --grep="^art: "` lists them). One commit for all the pictures.
+2. **Before you choose a standing-list building, check what the town already has.** List the town's existing models (`art/data/` for its prefix: `mill_`, `stone_` and `stanehollow_`, `damhead_`, `oxgate_`), its lore (`mods/base/lore/city.md`), its town page (`docs/towns/`) and its plan. Write them under "Already there" in the design sheet, and build nothing that one of them already is. Four of today's broke this:
+   - `oxgate_police_station`: Oxgate's police station is decided. It is the game's own block, `mods/base/blocks/police_station.tscn` (`docs/towns/oxgate.md`, "The police station and the town's services"). **Do not place yours.** Say so in `models.md`.
+   - `stanehollow_store`: Stanehollow's store is `stone_coop`, and it already has two post offices. **Do not place it.**
+   - `mill_post_office`: the lore says Tolvermill's general store "is also the post office". **Do not place it.**
+   - `damhead_ice_cream`: Damhead's grocer has its own ice-cream hatch (`design_damhead_store.md`). **Hold it** until Damhead's people are written (a Gemini desktop brief is out now).
+3. **`damhead_library` is 9.4 × 7.4 m**, too small for the library of a county seat's civic campus (Oxgate's is 30 × 35 m). Find its lot in Damhead's drawing (`python3 tools/make_town_plan.py damhead`, `art/map/plan_damhead.svg`). If there is one, design to it; if not, say so in `models.md` and leave it.
+4. **Tolvermill's mill is independent** (walaby, 2026-12-18: "tolvermill is independent"): the miller's family never sold it to Wendwater, and grinds Tolvermill Flour. The lore says so now. Change the two lines in your sheets that say otherwise: `sheet_mill_store.md` (`mill_store_clerk_1`, "whenever Wendwater turns the old mill wheel") and `sheet_mill_works_shelter.md` (`mill_wend_2`, "Megacorp bought the old mill wheel").
+5. **`models.md`**: `kit_branches_cafe_counter`'s depth is 1.41 m as built, not 1.66. Write `kit_trench_drain`, `kit_level_sign` and `kit_water_edge_rail` in the same form as the others (overall `x × z × y m`).
+
+Then go on below.
+
 **After the diagnosis trial, while it waits for review: the boundaries drawing** (walaby, 2026-12-18 19:20: "maybe theres management things you can do?"; written by Claude on the PC). When `DIAGNOSE.md` tells you to stop and wait, do this instead of waiting. It is a drawing for walaby to decide on, not a change to the map: write only `staging/gemini/boundaries.md` and `staging/gemini/boundaries.svg`, never `tools/`, `mods/` or `art/map/`.
 
 - **What it is for**: walaby has decided how the country between the towns looks (DEVLOG, "walaby's direction", 2026-12-18, "The land decides, not the compass"): each quarter of the country takes the land of its corner town, and the country between two towns blends them. Read that entry, `staging/gemini_desktop/reply_window5_rural.md` (the research), and the map's own facts: `art/map/layout.json` ("towns", "rivers", "lakes", "country_grid": 1600, the section roads, one mile apart), `tools/map_sections.json` (the sections, among them `country_north_west`, `_north_east`, `_south_east`, `_south_west`), and the map's extent in squares of 100 m, [-100, -104] to [99, 103].
