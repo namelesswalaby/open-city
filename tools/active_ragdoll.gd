@@ -22,7 +22,11 @@ extends Node
 ##      grows). Prints each shove's outcome.
 ##   A4 the cost: the controller's script time a person a step, and Jolt's step with 1 and with the
 ##      crowd's number of people standing, against none (measured, judged only that it was measured).
-## --ar-break=springs builds everyone with the springs off: A2 and A3 must FAIL.
+##   A5 the stepping balance (part 2): at least one shove is caught by stepping (a step taken, not
+##      fallen), and every foot lands within "land_within_m" of where its leg was sent (as far as a
+##      leg reaches: how far the weight ran beyond that is printed apart).
+## --ar-break=springs builds everyone with the springs off: A2 and A3 must FAIL. --ar-break=steps
+## turns the stepping off: A5 must FAIL.
 
 const OUT := "res://.test/active_ragdoll/"
 const FAR := 1000000
@@ -33,6 +37,7 @@ var failed := false
 var breaking := ""
 var shots := false
 var cam: Camera3D
+var clip_n := 0
 
 
 func _ready() -> void:
@@ -76,7 +81,7 @@ func run() -> void:
 	var me: Node3D = main.local_player()
 	me.global_position = main.ground(Vector3(-12, 0.1, 22))
 	if shots:
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "clip"))
 		get_window().size = Vector2i(1280, 720)
 		cam = Camera3D.new()
 		cam.fov = 45.0
@@ -146,6 +151,19 @@ class Powered extends Node:
 	var trying := true
 	var stand_h := 0.0
 	var script_usec := 0
+	var eq: Dictionary = {}           # part name -> {"x": rad, "z": rad}: where each spring pulls (0 is standing)
+	var share: Dictionary = {}        # part name -> the share of its strength now
+	var stepping_on := true
+	var steps := 0                    # steps taken
+	var landed_off := []              # each step: how far the foot landed from where the leg was sent (m)
+	var outrun := 0.0                 # the most the weight ran beyond what a leg reaches (m)
+	var _step := {}                   # the step under way: side, target, phase, t
+	var _loose_t := 0.0               # seconds the waist and arms stay loose
+	var _calm_t := 0.0
+	var _last_side := ""
+	var _since_step := 9.0
+	var leg_len := 0.9
+	var foot_at := {}                 # "_l"/"_r" -> the foot's sole in its shin's own space
 
 	func build(p: Node3D, c: Dictionary, springs: bool) -> void:
 		person = p
@@ -217,6 +235,10 @@ class Powered extends Node:
 				above = bodies["hips"]
 			_joint(part_name, above, spec[part_name])
 		stand_h = bodies["hips"].global_position.y
+		for side in ["_l", "_r"]:
+			var cs: CollisionShape3D = bodies["shin" + side].get_child(0)
+			foot_at[side] = cs.position + Vector3.DOWN * (cs.shape as BoxShape3D).size.y * 0.5
+		leg_len = bodies["thigh_l"].global_position.y - foot("_l").y
 		print("AR_BODY human rig %s; shin box %s" % [figure.human != null, (bodies["shin_l"].get_child(0).shape as BoxShape3D).size])
 
 	func _joint(part_name: String, above: RigidBody3D, s: Dictionary) -> void:
@@ -245,16 +267,42 @@ class Powered extends Node:
 		j.node_a = j.get_path_to(above)
 		j.node_b = j.get_path_to(body)
 
-	func set_strength(part_name: String, share: float) -> void:
+	func set_strength(part_name: String, amount: float) -> void:
+		share[part_name] = amount
 		var j: Generic6DOFJoint3D = joints[part_name]
 		var s: Dictionary = conf["parts"][part_name]
-		var k := float(s.get("stiffness", 100.0)) * share
-		var d := float(s.get("damping", 5.0)) * maxf(share, 0.05)
+		var k := float(s.get("stiffness", 100.0)) * amount
+		var d := float(s.get("damping", 5.0)) * maxf(amount, 0.05)
+		var at: Dictionary = eq.get(part_name, {})
 		for setter in ["x", "y", "z"]:
 			j.call("set_flag_" + setter, Generic6DOFJoint3D.FLAG_ENABLE_ANGULAR_SPRING, k > 0.0)
 			j.call("set_param_" + setter, Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_STIFFNESS, k)
 			j.call("set_param_" + setter, Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_DAMPING, d)
-			j.call("set_param_" + setter, Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT, 0.0)
+			j.call("set_param_" + setter, Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT, float(at.get(setter, 0.0)))
+
+	## Where a joint's spring pulls, about its own X (forward and back) and Z (out to the side), in
+	## radians the way the part turns (the joint counts the other way round, A1).
+	func set_target(part_name: String, about_x: float, about_z: float) -> void:
+		eq[part_name] = {"x": -about_x, "z": -about_z}
+		var j: Generic6DOFJoint3D = joints[part_name]
+		j.set_param_x(Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT, -about_x)
+		j.set_param_z(Generic6DOFJoint3D.PARAM_ANGULAR_SPRING_EQUILIBRIUM_POINT, -about_z)
+
+	## A foot's sole, in the world.
+	func foot(side: String) -> Vector3:
+		return bodies["shin" + side].global_transform * foot_at[side]
+
+	## The whole body's centre of mass and its velocity.
+	func centre() -> Array:
+		var m := 0.0
+		var p := Vector3.ZERO
+		var v := Vector3.ZERO
+		for n in bodies:
+			var b: RigidBody3D = bodies[n]
+			m += b.mass
+			p += b.global_position * b.mass
+			v += b.linear_velocity * b.mass
+		return [p / m, v / m]
 
 	func tilt_deg() -> float:
 		return rad_to_deg(bodies["hips"].global_basis.y.normalized().angle_to(Vector3.UP))
@@ -285,7 +333,101 @@ class Powered extends Node:
 				var short := stand_h - hips.global_position.y
 				var push := short * float(sup["gain"]) - hips.linear_velocity.y * float(sup["damp"])
 				hips.apply_central_force(Vector3.UP * clampf(push, 0.0, float(sup["most"])))
+			if stepping_on:
+				_balance(_delta)
 		script_usec += Time.get_ticks_usec() - t0
+
+	## The stepping balance (item 687, part 2). Where the body's weight is heading (the capture point
+	## of a falling pendulum: the centre of mass plus its speed times the square root of its height over
+	## gravity) is compared with the ground between the feet. When it leaves it, the foot nearest it is
+	## lifted, swung and put down on it, by moving that leg's spring targets; the waist and arms loosen
+	## while they stagger. Several steps may follow one another until the weight is over the feet again.
+	func _balance(delta: float) -> void:
+		var st: Dictionary = conf["step"]
+		var c := centre()
+		var com: Vector3 = c[0]
+		var vel: Vector3 = c[1]
+		var flat_v := Vector3(vel.x, 0.0, vel.z)
+		var height := maxf(com.y - (foot("_l").y + foot("_r").y) * 0.5, 0.3)
+		var capture := Vector3(com.x, 0.0, com.z) + flat_v * sqrt(height / 9.8)
+		var fl := foot("_l")
+		var fr := foot("_r")
+		var a2 := Vector3(fl.x, 0.0, fl.z)
+		var b2 := Vector3(fr.x, 0.0, fr.z)
+		var ab := b2 - a2
+		var t := clampf((capture - a2).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var outside := capture.distance_to(a2 + ab * t)
+		if _loose_t > 0.0:
+			_loose_t -= delta
+			if _loose_t <= 0.0:
+				for n in st["loosen"]:
+					for side in ["", "_l", "_r"]:
+						if joints.has(n + side):
+							set_strength(n + side, 1.0)
+		_since_step += delta
+		if _step.is_empty():
+			if outside > float(st["trigger_m"]):
+				var side := "_l" if capture.distance_to(a2) < capture.distance_to(b2) else "_r"
+				if side == _last_side and _since_step < float(st["alternate_s"]):
+					side = "_r" if side == "_l" else "_l"        # a stagger goes foot over foot
+				_step = {"side": side, "target": _reach(capture, side, a2, b2), "t": 0.0}
+				_last_side = side
+				steps += 1
+				_loose_t = float(st["loose_s"])
+				for n in st["loosen"]:
+					for s2 in ["", "_l", "_r"]:
+						if joints.has(n + s2):
+							set_strength(n + s2, float(st["loosen"][n]))
+			return
+		_step["t"] = float(_step["t"]) + delta
+		var side: String = _step["side"]
+		if float(_step["t"]) < float(st["lift_s"]) + float(st["swing_s"]):
+			_step["target"] = _reach(capture, side, a2, b2)    # the foot is in the air: it follows where the weight goes
+		var thigh: RigidBody3D = bodies["thigh" + side]
+		var hips: RigidBody3D = bodies["hips"]
+		# The target, as the hips see it from the hip's socket.
+		var to: Vector3 = (_step["target"] as Vector3) - Vector3(thigh.global_position.x, 0.0, thigh.global_position.z)
+		var local := hips.global_basis.orthonormalized().inverse() * to
+		var most := deg_to_rad(float(st["reach_deg"]))
+		var forward := clampf(asin(clampf(-local.z / leg_len, -0.95, 0.95)), -most, most)
+		var outward := clampf(asin(clampf(local.x / leg_len, -0.95, 0.95)), -most, most)
+		# Where the leg is sent, as far as it reaches: what its landing is judged against.
+		var sent := hips.global_basis.orthonormalized() * Vector3(sin(outward) * leg_len, 0.0, -sin(forward) * leg_len)
+		_step["aim"] = Vector3(thigh.global_position.x + sent.x, 0.0, thigh.global_position.z + sent.z)
+		_step["short"] = maxf(float(_step.get("short", 0.0)), Vector2(to.x, to.z).length() - Vector2(sent.x, sent.z).length())
+		var lift_s := float(st["lift_s"])
+		var swing_s := float(st["swing_s"])
+		var plant_s := float(st["plant_s"])
+		var knee := deg_to_rad(float(st["knee_lift_deg"]))
+		var tt: float = _step["t"]
+		# A knee folds the positive way (the figure file's hinge, [-5, 140]); the thigh lifts the other.
+		if tt < lift_s:
+			set_target("thigh" + side, forward * 0.5 - knee * 0.35, outward * 0.5)
+			set_target("shin" + side, knee, 0.0)
+		elif tt < lift_s + swing_s:
+			set_target("thigh" + side, forward, outward)
+			set_target("shin" + side, knee * 0.3, 0.0)
+		elif tt < lift_s + swing_s + plant_s:
+			set_target("thigh" + side, forward, outward)
+			set_target("shin" + side, 0.0, 0.0)
+		else:
+			var sole := foot(side)
+			var aim: Vector3 = _step.get("aim", _step["target"])
+			landed_off.append(Vector2(sole.x, sole.z).distance_to(Vector2(aim.x, aim.z)))
+			outrun = maxf(outrun, float(_step.get("short", 0.0)))
+			_step = {}
+			_since_step = 0.0
+
+	## Where a step puts the foot: the capture point, a little beyond, no farther than "max_m" from the
+	## foot that stays.
+	func _reach(capture: Vector3, side: String, a2: Vector3, b2: Vector3) -> Vector3:
+		var st: Dictionary = conf["step"]
+		var stance := b2 if side == "_l" else a2
+		var reach := capture + (capture - stance).normalized() * float(st["extra_m"])
+		var long := reach - stance
+		if long.length() > float(st["max_m"]):
+			reach = stance + long.normalized() * float(st["max_m"])
+		return reach
 
 	func _process(_delta: float) -> void:
 		for part_name in order:
@@ -306,6 +448,7 @@ func _powered(at: Vector3) -> Powered:
 	var p := _person(at)
 	await wait_s(0.6)                         # the figure and its rig are built
 	var pw := Powered.new()
+	pw.stepping_on = breaking != "steps"
 	pw.process_priority = 100
 	main.add_child(pw)
 	pw.build(p, conf, breaking != "springs")
@@ -374,6 +517,11 @@ func _shove_ladder() -> void:
 			if not snapped and t > 0.45:
 				snapped = true
 				await _snap("ar_2_shove_%03d" % int(impulse))
+			if shots and float(impulse) == float(conf.get("clip_shove", -1)) and t < 2.5 and Engine.get_physics_frames() % 2 == 0:
+				var hp: Vector3 = pw.bodies["hips"].global_position
+				cam.look_at_from_position(Vector3(hp.x, hp.y + 0.7, hp.z + 6.0), hp, Vector3.UP)
+				await _snap("clip/f%04d" % clip_n)
+				clip_n += 1
 		var end_tilt := pw.tilt_deg()
 		var what := "held"
 		if least < float(conf["fell_height"]):
@@ -381,9 +529,12 @@ func _shove_ladder() -> void:
 		elif worst > float(conf["held_tilt"]):
 			what = "staggered" if end_tilt < float(conf["held_tilt"]) else "fell"
 		await _snap("ar_3_after_%03d" % int(impulse))
-		outcomes.append([float(impulse), what, worst, least])
-		print("ACTIVE_RAGDOLL shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end)" % [
-			impulse, what, worst, least * 100.0, end_tilt])
+		outcomes.append([float(impulse), what, worst, least, pw.steps, pw.landed_off.duplicate()])
+		var off := 0.0
+		for o in pw.landed_off:
+			off = maxf(off, o)
+		print("ACTIVE_RAGDOLL shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end; %d steps, feet landed within %.2f m of where they were sent, the weight ran %.2f m past a leg's reach)" % [
+			impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun])
 		_drop(pw)
 		await wait_s(0.3)
 	var worse_only := true
@@ -399,6 +550,15 @@ func _shove_ladder() -> void:
 			fell_from = o[0]
 	say("A3", outcomes[0][1] == "held" and outcomes[-1][1] == "fell" and worse_only,
 		"held up to %.0f N s, fell from %.0f N s; the outcome only got worse as the shove grew: %s" % [held_up_to, fell_from, worse_only])
+	var caught := []
+	var worst_off := 0.0
+	for o in outcomes:
+		if o[4] > 0 and o[1] != "fell":
+			caught.append("%.0f (%d steps)" % [o[0], o[4]])
+		for x in o[5]:
+			worst_off = maxf(worst_off, x)
+	say("A5", not caught.is_empty() and worst_off < float(conf["step"].get("land_within_m", 0.2)),
+		"shoves caught by stepping: %s; every foot landed within %.2f m of where its leg was sent" % [", ".join(caught) if not caught.is_empty() else "none", worst_off])
 
 
 # --- A4: what it costs ------------------------------------------------------------------------------

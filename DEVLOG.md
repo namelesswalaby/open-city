@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 13:05, Active ragdoll, after the stepping try** (Windows 533): steps are taken and look human on moderate shoves, but they do not yet hold anyone up; the stand-in torque does. Choices: (a) a real balance controller (the standing leg and step timing too), a bigger piece of work, still in the test scene; (b) keep the stand-in balance and the steps as they are, for the look only, and take it towards play for the few people nearest a fight; (c) stop here. Recommendation: (a), because a step that does not save anyone will look wrong the first time it fails in play. Default if nothing is said: (c).
+
 - **2026-12-19 12:44, Active ragdoll, after the prototype** (Windows 532): the springs work and cost little, but a shoved person tips like a stiff plank. Next would be (a) a stepping balance: a foot placed under the falling weight, the waist and arms loosening as they stagger; (b) bracing and protecting the head in a fall; (c) taking it into play for the few people nearest a fight, the host sharing the trunk. Recommendation: (a) alone first, still in the test scene, judged from a clip. Default if nothing is said: nothing more is built. **Answered 12:51**: "Yes, stepping balance" (a), still in the test scene.
 
 1. A home costs nothing: walk up to a free one and hold the use key; one each. Default: yes.
@@ -74561,6 +74563,34 @@ Item 687 (walaby, 2026-12-19: "can we get euphoria style physics?", "Yes, protot
 - Any tuning for looks: the springs' numbers are a first guess that stands up.
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the prototype").
+
+## Windows 533 (2026-12-19 13:05): The active ragdoll steps, but the steps do not yet hold anyone up
+
+*Written by Claude, on the PC.*
+
+Item 687, part 2 (walaby, 2026-12-19: "Yes, stepping balance"), still in the test scene (`tools/active_ragdoll.*`); nothing in play changes.
+
+**Built**
+- **A stepping balance.** Each step the prototype works out the capture point (the centre of mass plus its speed times the square root of its height over gravity: where a falling pendulum must put its foot to stop). When it lies more than 0.1 m off the line between the feet, the foot nearest it lifts (knee to 45 degrees), swings and plants on it, by moving that leg's spring targets; while the foot is in the air its target follows the weight. A leg turns at most 35 degrees; a step within 0.6 s of the last uses the other foot, so a stagger goes foot over foot.
+- **The waist and arms loosen while they stagger** (torso to 35% of its strength, arms 12 to 20%, the head 50%, for 0.8 s), so an arm is thrown out.
+- A new verdict, **A5**, and a made fault `--ar-break=steps`. All numbers in `tools/active_ragdoll.json`.
+
+**Verified** (a window on the PC)
+- A1 to A4 as in Windows 532; the cost with stepping: script 0.028 ms a step for one person, 0.108 ms for eight; Jolt and the rest +0.011 and +0.064 ms.
+- The shoves, steps on: 15 and 30 N s held without a step; 50 and 75 held with 2 steps each, feet landing within 0.10 and 0.13 m of where the leg was sent; 110 to 330 staggered and recovered in 2 to 7 steps (feet landing 0.29 to 0.47 m off; at 330 the weight ran 0.35 m past a leg's reach); 470 fell. [The 160 N s stagger](pictures/windows533/stagger_160.gif): a lean with an arm out, a crossing step, recovery steps, standing again, turned partly sideways.
+- **A5 FAILS**: shoves are caught by stepping, but feet land up to 0.47 m from where they were sent (the limit is 0.2 m). Left failing on purpose: it is the truth.
+- `--ar-break=steps` (no stepping): A5 fails as it should. `--ar-break=springs`: A2 and A3 fail.
+
+**What it shows, plainly**
+- With stepping **off** the ladder is as good or better (held to 110, staggered to 330, fell at 470, less tilt at 160). The steps change how a shove looks, not whether the person stays up: the stand-in torque on the hips does the balancing.
+- With that torque cut to a third (900 to 300 N m) so the steps must do the work, stepping is erratic: 10 steps after a 15 N s nudge, falls at 160 and 230 but not at 330. With stepping off and the same weak torque, the ladder at least gets worse steadily (falls from 330).
+- The first ~0.7 s of a big shove is still a stiff lean, feet together, before the first step lands.
+- A balance that really catches a person needs control of the standing leg and of the step's timing (the controllers in the research literature do this); this first try steers only the swinging leg.
+
+**Not verified**
+- Anything in play, a guest's view, a tumbling crowd's cost.
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the stepping try").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
