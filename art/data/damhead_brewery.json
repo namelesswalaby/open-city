@@ -1,0 +1,79 @@
+{
+  "model": "damhead_brewery",
+  "file": "mods/base/models/damhead_brewery.glb",
+  "bytes": 285520,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 5052,
+  "size_m": [
+    18.16,
+    15.78,
+    11.38
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "cedar",
+    "concrete",
+    "copper",
+    "floor_polish",
+    "glass",
+    "lamp",
+    "limestone",
+    "oak",
+    "planter_green",
+    "sign_panel",
+    "stainless",
+    "steel_black",
+    "steel_roof"
+  ],
+  "notes": "Damhead Midtown 1910 Converted Brick Brewery & Rail-Trail Taproom: factory clerestory, 11.4 m brick smokestack, stainless fermenters, open patio doors & string-lit beer garden.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_brewery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3792,
+      "roles": [
+        "floor_polish",
+        "concrete",
+        "brick",
+        "glass",
+        "steel_black",
+        "limestone",
+        "brick_dark",
+        "steel_roof",
+        "sign_panel",
+        "planter_green",
+        "lamp",
+        "cedar",
+        "oak",
+        "stainless",
+        "copper",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1260,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
