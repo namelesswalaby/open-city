@@ -1,0 +1,83 @@
+{
+  "model": "mill_smithy",
+  "file": "mods/base/models/mill_smithy.glb",
+  "bytes": 175348,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 3000,
+  "size_m": [
+    12.9,
+    9.25,
+    7.526
+  ],
+  "roles": [
+    "barn_red",
+    "barn_red_dark",
+    "brick",
+    "coal_glow",
+    "cream",
+    "flags",
+    "glass",
+    "iron",
+    "iron_bright",
+    "oak",
+    "sandstone",
+    "sandstone_dark",
+    "sign_panel",
+    "slate",
+    "soot",
+    "timber",
+    "timber_dark",
+    "water"
+  ],
+  "notes": "1838 Tolvermill Village Smithy and Wheelwright: sandstone-plinth and barn-red timber blacksmith hall with stepped brick hearth chimney, open front timber shoeing porch with hitching rail, horse trough & spoked wagon wheels, glowing coal forge & anvil inside, east wheelwright timber lean-to with wagon axle, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_smithy",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2280,
+      "roles": [
+        "flags",
+        "sandstone",
+        "barn_red",
+        "sandstone_dark",
+        "cream",
+        "glass",
+        "barn_red_dark",
+        "iron",
+        "slate",
+        "brick",
+        "soot",
+        "timber_dark",
+        "oak",
+        "water",
+        "coal_glow",
+        "iron_bright",
+        "timber",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 720,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
