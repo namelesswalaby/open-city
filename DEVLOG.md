@@ -33602,6 +33602,7 @@ refuse or clamp, never crash, never stall, never change another player's state.
 - 2026-12-18 21:40, **Test the economy before building it**: "id like to do more tests for economy before we implement it, can we make a plan for that?" The plan is `docs/economy_test_plan.md`. Item 633.
 - 2026-12-18 21:40, **The version number is to change**: "we need to discuss changing the versions format because I dont think we're 300 updates from version 1.0." To be discussed: item 634.
 - 2026-12-18 21:40, **The start screen is to be rethought**: "might be cleaner to put the icons in the start menu and debate each ones purpose and think of potentially better ones if necessary." To be discussed: item 635.
+- 2026-12-18 22:23, **Gully's gets a real drive-through**: asked whether to finish the half-made window on Gully's left wall or take it away, "Build the drive-through". Item 650.
 
 ## Questions for walaby
 
