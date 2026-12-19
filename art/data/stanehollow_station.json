@@ -1,0 +1,81 @@
+{
+  "model": "stanehollow_station",
+  "file": "mods/base/models/stanehollow_station.glb",
+  "bytes": 224812,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 2.16,
+  "triangles": 3912,
+  "size_m": [
+    21.0,
+    11.77,
+    7.67
+  ],
+  "roles": [
+    "ashlar_cut",
+    "brass",
+    "cream",
+    "flags",
+    "glass",
+    "iron",
+    "lamp",
+    "oak",
+    "rail_green",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "terracotta",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "1868 Stanehollow Branch Station: coursed quarry-limestone depot with paired chimneys, walkable waiting & ticket room, trackside bracketed Welsh-slate canopy with cream valance, Victorian platform lamps & benches, raised platform with sloped ramps, east dressed-stone loading dock with stacked ashlar blocks & 7.55 m quarry jib crane, and blank signs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2976,
+      "roles": [
+        "stone_dark",
+        "flags",
+        "stone_dressed",
+        "stone",
+        "glass",
+        "cream",
+        "rail_green",
+        "slate",
+        "terracotta",
+        "iron",
+        "lamp",
+        "oak",
+        "timber_dark",
+        "ashlar_cut",
+        "timber",
+        "brass",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 936,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
