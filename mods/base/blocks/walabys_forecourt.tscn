@@ -12,6 +12,7 @@ ground_color = Color(0.341, 0.337, 0.353, 1)
 more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
 
 [node name="Forecourt" type="Node3D" parent="."]
+position = Vector3(0, 0, 110)
 script = ExtResource("glow")
 roles = {"lamp": Color(1, 0.91, 0.74, 1)}
 power = 1.4

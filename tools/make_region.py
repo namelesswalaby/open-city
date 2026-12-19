@@ -320,8 +320,11 @@ TOWN_PLANS = {
     },
 }
 # Exit 204. One forecourt north of the walk-in store, parking on either side. The forecourt (item 636:
-# art/walabys_forecourt.py, 156 x 44 m under one canopy) stands on (8, 53) and reaches 28 m into the
-# aprons east and west of it; until then six squares of separate canopies stood at x 7 to 9, z 52 and 53.
+# art/walabys_forecourt.py, 156 x 44 m under one canopy) is the block on (8, 53), but its scene stands the
+# canopy 110 m south of that square's middle (walabys_forecourt.tscn, the Forecourt node), over (8, 54):
+# its south edge 30 m from the store's veranda (walaby, 2026-12-19: "those gas pumps are like four business
+# days away from the store"; 140 m before). It reaches 28 m into the aprons east and west of it; until
+# Windows 516 six squares of separate canopies stood at x 7 to 9, z 52 and 53.
 WALABYS_CELLS = []
 if RING_1968:
     for z in range(52, 57):

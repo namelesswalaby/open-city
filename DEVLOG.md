@@ -74360,6 +74360,30 @@ walaby, of item 652 (the 0.722 freezes of 1.1 to 20.5 s over downtown): "go ahea
 
 **Backlog:** item 652 stays open as a test only walaby can run. Play a solo host with no other Godot copy running on the PC and the NVIDIA overlay off (Alt+Z, settings). If no freeze over 1 s comes in 15 minutes of night flying, the cause is outside the game. Any new lag report can be flown again from its play log with `--heliframes-replay`.
 
+## Windows 524 (2026-12-19 01:12): Walaby's pumps stand 30 m from the store, not 140 (item 636)
+
+*Written by Claude, on the PC.*
+
+walaby, playing 0.722 at Walaby's, with a picture from the store's doorway: "bro those gas pumps are like four business days away from the store". The canopy was a strip on the horizon past an empty plain of concrete. A play fault: it does not wait on the stage lock.
+
+**Why it was so far.** Windows 516 placed the forecourt as the overhaul's design asked (`staging/gemini/design_walabys_overhaul.md`: "140 m clear depth between the pumps and the store's front veranda"). The canopy stood on (8, 53), its south edge at z 5322. The store on (8, 55) has its veranda at z 5462. The crossing square (8, 54) lay empty between them.
+
+**How far it should be.** No measured canopy-to-store distance turned up for real stops; it is set by each town's site plan. What must fit between the pumps and the door is standard parking. A two-way drive aisle is 24 ft (7.3 m), and a row of 90-degree stalls with its aisle is a 60 ft (18.3 m) module (stall 18 ft, aisle 24 ft, stall 18 ft: Medford, Wisconsin's and other codes' tables). Add a sidewalk of about 3 m and the canopy's edge stands **about 30 m** from the store's front.
+
+**Changed:**
+- `mods/base/blocks/walabys_forecourt.tscn`: the `Forecourt` node (the canopy, its 64 pumps and 8 lamps) at `(0, 0, 110)`. It is still the block of (8, 53), but it stands over (8, 54): z 5388 to 5432, its south edge 30 m from the veranda. The crossing square's zebra stripes, in front of the store's two doors, are now in that 30 m.
+- `tools/make_region.py`: the comment over `WALABYS_CELLS` says so. No square changed, so `region.json` is as it was.
+
+**Verified:**
+- Pictures in the game, before and after, from the same five views (`tools/shots.gd --views=`, `base:region`, 1920 x 1080 asked), in `pictures/item636/`. From the doorway ([before](pictures/item636/10_doorway_before.png), [after](pictures/item636/10_doorway_after.png)), the pumps fill the view across the crossing. From the air ([before](pictures/item636/11_air_before.png), [after](pictures/item636/11_air_after.png)), the canopy stands just in front of the store. From the pumps, the store's entrance and exit porches are across the lane ([12](pictures/item636/12_pumps_to_store.png)). At 22:00 from the doorway, the canopy's lamps are lit where it now stands ([14](pictures/item636/14_doorway_night.png)).
+- `load`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `python tools/check_section.py country_south_east`: `FAIL (2: R2, B1)`, as before the change (Windows 516: two junctions far from the stop, and the access roads' ends).
+
+**Not verified, and what it leaves:**
+- **The empty concrete moved north.** From the end of `walabys_entry` (z 5170), about 220 m of bare apron now lies before the canopy (it was about 110 m) ([13](pictures/item636/13_entry_road.png)). The road still ends there, and nothing yet fills that ground: truck parking, a diesel lane, or the road carried on to the pumps would. That is walaby's to choose.
+- Not driven or walked: a car through the lanes, a player from the pumps to the doors. Traffic still does not come into the lanes (the Mac's).
+- The baked city's files for (8, 53) are rebuilt the first time a player passes (their stamp holds the scene's hash); not timed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
