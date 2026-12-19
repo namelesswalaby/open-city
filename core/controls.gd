@@ -23,11 +23,19 @@ extends RefCounted
 ##              aircraft's roll; pitch: an aircraft's nose; trigger: throttle and brake.
 ##              Read from the pad's raw travel, so an action's own dead_zone above only
 ##              says when it counts as pressed. A key is all or nothing and gives 1.
-##     "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 }
+##     "steering": { "rate": 1.4, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4,
+##                   "slow": 8, "fast": 32,"fast_rate": 0.45, "fast_rate_max": 1.5, "fast_lock": 0.4, "centre": 1.5 }
 ##   steering   how fast a vehicle's wheels turn toward the stick, in radians a second:
 ##              rate when the stick is still or a key is pressed, up to rate_max when the
 ##              stick moves fast (follow: how much of the stick's own speed the wheels
 ##              keep up with); a change of more than key_jump in one step is a key's
+##              press, not a stick's speed. Those hold up to "slow" m/s; by "fast" m/s
+##              (in between, in between) the rates are fast_rate and fast_rate_max and the
+##              wheels turn no further than fast_lock of the car's lock (item 628: "way too
+##              jerky on both keyboard and controller"); a bike keeps its own limit. Going
+##              back toward the middle they move "centre" times as fast. A player's car
+##              only: the game's own drivers steer as before. A vehicle file's "steering"
+##              replaces any of these for that vehicle (mods/base/vehicles/README.md).
 ##     "rumble":   see core/rumble.gd (mods/base/controls/rumble.json)
 ## Files are read in mod order; a later mod's action replaces the earlier one whole, so a
 ## mod can move one control without touching the rest. Each run of setup gives an action it
@@ -101,7 +109,8 @@ const STICKS := {
 	"trigger": {"dead_zone": 0.04, "curve": 1.0},
 }
 ## How fast the wheels follow the stick (see "steering").
-const STEERING := {"rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4}
+const STEERING := {"rate": 1.4, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4,
+	"slow": 8.0, "fast": 32.0, "fast_rate": 0.45, "fast_rate_max": 1.5, "fast_lock": 0.4, "centre": 1.5}
 
 static var pad := false                 # the last thing this machine's player touched was a pad
 static var look: Dictionary = LOOK.duplicate()
@@ -516,11 +525,26 @@ static func driving() -> Dictionary:
 ## How far the wheels may turn this step, in radians, toward `want` from `now`: the rate
 ## follows how fast the stick itself moved (`stick_speed`, travel a second); a key's jump is
 ## not a stick's speed and keeps the slow rate. `max_steer` turns the stick's speed into radians.
-static func steer_step(stick_speed: float, max_steer: float, delta: float) -> float:
-	var rate := float(steering.get("rate", 2.5)) * rate_scale
-	var top := maxf(rate, float(steering.get("rate_max", 9.0)) * rate_scale)
-	var follow := stick_speed * max_steer * float(steering.get("follow", 1.2))
+## `speed` (m/s) slows both rates (see "steering": slow, fast); `own` is the vehicle file's
+## "steering", which wins over the controls file's numbers.
+static func steer_step(stick_speed: float, max_steer: float, delta: float, speed := 0.0, own := {}) -> float:
+	var share := speed_share(speed, own)
+	var rate := lerpf(steer_num("rate", own), steer_num("fast_rate", own), share) * rate_scale
+	var top := maxf(rate, lerpf(steer_num("rate_max", own), steer_num("fast_rate_max", own), share) * rate_scale)
+	var follow := stick_speed * max_steer * steer_num("follow", own)
 	return clampf(follow, rate, top) * delta
+
+
+## One of the "steering" numbers: the vehicle file's (`own`), else the controls files', else the default.
+static func steer_num(key: String, own := {}) -> float:
+	return float(own.get(key, steering.get(key, STEERING.get(key, 0.0))))
+
+
+## How far `speed` (m/s) is from "slow" (0) to "fast" (1), eased so the change has no corner.
+static func speed_share(speed: float, own := {}) -> float:
+	var slow := steer_num("slow", own)
+	var fast := maxf(slow + 0.1, steer_num("fast", own))
+	return smoothstep(slow, fast, absf(speed))
 
 
 

@@ -109,7 +109,7 @@
     "pitch":   { "dead_zone": 0.1,  "curve": 1.4 },
     "trigger": { "dead_zone": 0.04, "curve": 1.0 }
   },
-  "steering": { "rate": 2.5, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4 },
+  "steering": { "rate": 1.4, "rate_max": 9.0, "follow": 1.2, "key_jump": 0.4, "slow": 8, "fast": 32, "fast_rate": 0.45, "fast_rate_max": 1.5, "fast_lock": 0.4, "centre": 1.5 },
   "remap": {
     "foot": { "order": 10, "title": "On foot", "with": ["hands", "build"], "actions": [
       ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],

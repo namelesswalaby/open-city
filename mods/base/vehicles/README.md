@@ -84,6 +84,7 @@ The ones a new car changes first. Every one is optional: the default is used.
 | `engine_force` | N | 3000 | the push of the engine: speed up and top speed |
 | `brake` | | 40 | how hard the brakes hold |
 | `max_steer` | radians | 0.5 | the front wheels' turn at full lock |
+| `steering` | object | the controls file's | how a player's steering feels in this vehicle: any of `rate`, `rate_max`, `follow`, `key_jump`, `slow`, `fast`, `fast_rate`, `fast_rate_max`, `fast_lock`, `centre` (`core/controls.gd`, "steering"; item 628). Below `slow` m/s the wheels turn at `rate` rad/s on a key (up to `rate_max` with a stick moved fast); by `fast` m/s at `fast_rate` (`fast_rate_max`) and no further than `fast_lock` of `max_steer`; back toward the middle `centre` times as fast. The game's own drivers steer as before |
 | `grip` | | 2.6 | the tyres' friction slip: higher holds the road harder in a bend |
 | `suspension_stiffness` | | 45 | the springs |
 | `body`, `cabin` | m, [w, h, l] | | the body's and the cabin's size (the boxes, and what it collides with) |

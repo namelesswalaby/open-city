@@ -240,6 +240,8 @@ var in_throttle := 0.0
 var in_steer := 0.0
 var stick_speed := 0.0            # how fast in_steer has been moving (travel a second; a key's jump does not count): the wheels follow it (core/controls.gd, "steering")
 var _last_steer := 0.0
+var _steer_own: Dictionary = {}    # the vehicle file's "steering", over the controls file's (core/controls.gd, item 628)
+const AI_STEERING := {"rate": 2.5, "rate_max": 9.0, "centre": 1.0}     # the game's own drivers: the steering before item 628
 var in_brake := 0.0
 ## S or the left trigger is one pedal, "brake, reverse" (item 475): while the car rolls forward faster
 ## than BACK_BITE it is the brakes, all of brake_power as far as it is pressed, and the engine is let
@@ -537,6 +539,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		else:
 			handbrake["drift"] = {}
 	max_steer = float(def.get("max_steer", 0.5))
+	_steer_own = def["steering"] if def.get("steering") is Dictionary else {}
 	health = float(def.get("health", 300.0))
 	full_health = health
 	wade = float(def.get("wade", 0.9))
@@ -2678,12 +2681,25 @@ func _steer_rate(delta: float) -> float:
 	var jump := float(Controls.steering.get("key_jump", 0.4))
 	var now := 0.0 if moved > jump or delta <= 0.0 else moved / delta
 	stick_speed = maxf(now, stick_speed * exp(-delta / 0.1))      # (a stick's events come between steps: hold its speed a moment)
-	return Controls.steer_step(stick_speed, max_steer, delta)
+	if not _player_steers():
+		return Controls.steer_step(stick_speed, max_steer, delta, 0.0, AI_STEERING)
+	var rate := Controls.steer_step(stick_speed, max_steer, delta, linear_velocity.dot(global_basis.z), _steer_own)
+	var want := in_steer if bike.is_empty() else _bike_steer
+	if absf(want) < absf(steering) / maxf(max_steer, 0.01) - 0.001 or want * steering < 0.0:      # (back toward the middle: the wheels' own pull helps)
+		rate *= Controls.steer_num("centre", _steer_own)
+	return rate
+
+
+## A player is at the wheel (item 628's feel is theirs; traffic and the police steer as before).
+func _player_steers() -> bool:
+	return driver_id != 0 and not autopilot
 
 
 func _steer_limit() -> float:
 	if bike.is_empty():
-		return max_steer
+		if not _player_steers():
+			return max_steer
+		return max_steer * lerpf(1.0, Controls.steer_num("fast_lock", _steer_own), Controls.speed_share(linear_velocity.dot(global_basis.z), _steer_own))
 	var v := linear_velocity.dot(global_basis.z)
 	return minf(max_steer, atan(_base * 9.8 * tan(float(bike.get("lean", 0.6))) / maxf(v * v, 1.0)))
 

@@ -73985,6 +73985,44 @@ walaby, asked whether to close the guards' openings to the 4 in rule too: "Yes, 
 - Not seen at night or in rain. Blended surfaces draw after the rest, so more of them on screen costs a little more. This was not measured.
 - The parapets' mesh has not been looked at in a picture; it uses the same material and code path as the stair's.
 
+## Iteration 720 (2026-12-18 21:11): steering that eases in and narrows with speed, on keys and a pad (item 628)
+
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its way too jerky on both keyboard and controller".
+
+**Measured first** (a sedan, `max_steer` 0.5 rad, held on the runway by the new `--steerfeel`), the numbers before this change:
+
+| | centre to full lock | back to centre | lock reached | biggest step |
+|---|---|---|---|---|
+| key, 2 m/s | 0.20 s | 0.20 s | 1.00 | 0.042 rad |
+| key, 30 m/s | 0.20 s | 0.20 s | 1.00 | 0.042 rad |
+| stick snapped, either speed | 0.20 s | 0.20 s | 1.00 | 0.042 rad |
+| stick swung over 0.12 s (`padfeel`) | wheels follow at up to 9 rad/s, at any speed | | | |
+
+So a tap of A at 30 m/s put the full 0.5 rad on in a fifth of a second, which asks a car for several times the grip it has. The stick was the same, or quicker when swung. Nothing changed with speed.
+
+**Changed.**
+- `core/controls.gd` "steering" gains a speed curve. Below `slow` (8 m/s) the old feel holds, but a key is gentler: `rate` 2.5 → 1.4 rad/s, so 0.35 s to lock. By `fast` (32 m/s; smoothstep in between) the key rate is `fast_rate` 0.45 and the stick's top `fast_rate_max` 1.5 (was 9). The wheels go no further than `fast_lock` 0.4 of the lock. Going back toward the middle, they move `centre` 1.5 times as fast.
+- The numbers are data, in `mods/base/controls/default.json`. A vehicle file's own `"steering"` replaces any of them for that vehicle (`mods/base/vehicles/README.md`). No vehicle file sets one yet: the defaults are a first step, for walaby to drive.
+- `core/vehicle.gd`: `_steer_rate` and `_steer_limit` apply this only when a player drives (`_player_steers`: a driver, no autopilot). Traffic, the police and the other autopiloted drivers keep the old 2.5/9 rad/s and the full lock, so their path following is untouched. The host and a driving guest's prediction use the same functions. A bike keeps its own lean limit and lean_time.
+- The stick's curve stays 1.5. The narrower lock at speed does the work a steeper curve would have done there, and walking-pace control is not made mushier.
+
+**The check**: `steerfeel` (`tools/steer_feel.gd`, in `tools/sweep.json`). At 2 m/s a key reaches full lock in 0.25 to 0.45 s and returns no slower. At 30 m/s a key takes at least 0.4 s, the lock is at most 0.6, a snapped stick takes at least 0.25 s, and no step is over 0.03 rad. `--steerfeel-break` restores the old numbers: **FAIL, 5 of 9** (the table above). Now:
+
+| | centre to its lock | back | lock reached | biggest step |
+|---|---|---|---|---|
+| key or snapped stick, 2 m/s | 0.35 s | 0.25 s | 1.00 | 0.035 rad |
+| key or snapped stick, 30 m/s | 0.43 s | 0.30 s | 0.41 | 0.012 rad |
+
+**Checked.** `steerfeel` PASS (9 verdicts). `padfeel` PASS (30 verdicts; its fast swing is measured at a standstill, where the stick still follows at 9 rad/s). `handbrake` PASS (24 verdicts). With `slow` at 5 m/s the police car's handbrake drift came out at 23.8 degrees, against 25 wanted. So the curve now starts at 8 m/s, and a 13 m/s handbrake turn keeps nearly all its lock. `takecar` PASS, `roll` PASS, `controlfeel_hands` PASS. The load check's line is `LOAD fixed=311 roaming=77`, but this checkout's import cache lacks the PC's newest models (`branches_*`, `kit_bay_rows*`). Their "Cannot open file" errors turn `load` red here, and Godot's `--import` was refused on this run. `cartable` fails C2 (borg_220/spi_car, ridgeback/ridgeback_trail too alike) with and without this change: it was already failing, and this change does not cause it.
+
+**Not verified.**
+- **Not driven by a person.** The item is done when walaby says it drives right. Every number is in the controls file for tuning.
+- A real pad was not used. The stick's own path (events between steps, `key_jump`) is as `padfeel` checks it.
+- A guest driving was not run. The guest runs the same `_steer_rate` and `_steer_limit`, but a host and guest may read the speed a little differently, and that was not measured.
+- Drifting at high speed with 0.4 of the lock was not checked: the handbrake tests run at 13 to 17 m/s.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
