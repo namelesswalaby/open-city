@@ -10,3 +10,4 @@
 - remap · started 2026-12-18 20:40 · done 2026-12-18 20:40 (staging/gemini/red_remap.md)
 - files · started 2026-12-18 20:42 · done 2026-12-18 20:47 (staging/gemini/red_files.md)
 - model_holes · started 2026-12-18 20:48 · done 2026-12-18 20:51 (staging/gemini/red_model_holes.md)
+- sound_rates · started 2026-12-18 20:52 · done 2026-12-18 20:54 (staging/gemini/red_sound_rates.md)
