@@ -1,0 +1,43 @@
+{
+  "model": "kit_core_stair",
+  "file": "mods/base/models/kit_core_stair.glb",
+  "bytes": 23044,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.23,
+  "triangles": 348,
+  "size_m": [
+    1.28,
+    3.72,
+    2.65
+  ],
+  "roles": [
+    "concrete",
+    "nosing",
+    "post",
+    "rail",
+    "stringer"
+  ],
+  "notes": "Playtest Kit (2/6): Stackable concrete stair-core flight (`kit_core_stair`, 1.28 x 3.72 x 2.65 m, +Z foot approach, 1 part, <= 500 tris). Rises 1.75 m (half of a 3.50 m storey) on 10 risers of 0.175 m (6.89 in <= 7 in) and 9 treads of 0.280 m (11.02 in >= 11 in), with a 1.20 m head landing matching the 1.20 m clear stair width and bilateral steel handrails with tops 0.90 m (35.4 in, inside 34-38 in) over every nosing.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_core_stair",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "concrete",
+        "stringer",
+        "nosing",
+        "rail",
+        "post"
+      ]
+    }
+  ]
+}
