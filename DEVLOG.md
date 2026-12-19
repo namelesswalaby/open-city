@@ -25597,7 +25597,7 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
-- **2026-12-19 12:44, Active ragdoll, after the prototype** (Windows 532): the springs work and cost little, but a shoved person tips like a stiff plank. Next would be (a) a stepping balance: a foot placed under the falling weight, the waist and arms loosening as they stagger; (b) bracing and protecting the head in a fall; (c) taking it into play for the few people nearest a fight, the host sharing the trunk. Recommendation: (a) alone first, still in the test scene, judged from a clip. Default if nothing is said: nothing more is built.
+- **2026-12-19 12:44, Active ragdoll, after the prototype** (Windows 532): the springs work and cost little, but a shoved person tips like a stiff plank. Next would be (a) a stepping balance: a foot placed under the falling weight, the waist and arms loosening as they stagger; (b) bracing and protecting the head in a fall; (c) taking it into play for the few people nearest a fight, the host sharing the trunk. Recommendation: (a) alone first, still in the test scene, judged from a clip. Default if nothing is said: nothing more is built. **Answered 12:51**: "Yes, stepping balance" (a), still in the test scene.
 
 1. A home costs nothing: walk up to a free one and hold the use key; one each. Default: yes.
 2. A home is for good, in the game it was taken in, kept on that host's machine; a guest's home at
