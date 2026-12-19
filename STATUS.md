@@ -1,8 +1,8 @@
-Written 2026-12-18 19:41 by `tools/manage.py` from `origin/main` (46dbaaa), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 19:43 by `tools/manage.py` from `origin/main` (b7de186), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 19:41
+ROUNDS: 2 at 2026-12-18 19:43
 - **33 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 477 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 477 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -87,8 +87,9 @@ ROUNDS: 2 at 2026-12-18 19:41
 
 ## Who is doing what
 
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9530 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13035 minutes: its watcher may be down)**
+- **Mac** · Bea · (red) `talk` fails on a busy machine: the check, not the game — Mac: `tools/talk.gd` only. Gemini's ... · since 19:42 (its watcher is not running here)
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9532 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13037 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -127,6 +128,7 @@ ROUNDS: 2 at 2026-12-18 19:41
 
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (27 h)
 - PC · items 603 to 625, the fun audit's changes · since ?
+- Mac · item 631: (red) `talk` fails on a busy machine: the check, not the gam · since 19:42
 - **FLAG** PC's claim (item 599, level seven playtest follow-up) has had no push touching its files for over 2 hours (since 16:37)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -222,14 +224,14 @@ ROUNDS: 2 at 2026-12-18 19:41
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 17:04", "rate": 2.6825, "share": 16.86, "source": "measured from 36 readings", "spent": 14.0, "start_week": 29.0, "usd_today": 0.1, "week": 81.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:40)
+## Process (today since 00:00, measured to the newest commit, 19:42)
 
-- **Mac**: 1181 min idle with an item it may take in the queue, of 1181 min watched (longest 1181 min, from 00:00); 1181 min idle in all
+- **Mac**: 1183 min idle with an item it may take in the queue, of 1183 min watched (longest 1183 min, from 00:00); 1183 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 49 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1299 min unclaimed, **1181 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1299 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1301 min unclaimed, **1183 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1301 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
