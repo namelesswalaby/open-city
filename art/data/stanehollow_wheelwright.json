@@ -1,0 +1,75 @@
+{
+  "model": "stanehollow_wheelwright",
+  "file": "mods/base/models/stanehollow_wheelwright.glb",
+  "bytes": 145824,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 2500,
+  "size_m": [
+    15.229,
+    10.637,
+    7.71
+  ],
+  "roles": [
+    "brick",
+    "flags",
+    "glass",
+    "green",
+    "iron",
+    "lamp",
+    "oak",
+    "oak_dark",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "water"
+  ],
+  "notes": "Standing List Round 22 (3/4): 1852 Stanehollow Quarry Wagon & Wheelwright's Shop (`stanehollow_wheelwright`, ~15.20 x 10.60 x 7.75 m, +Z wagon-bay front, 2 parts `stanehollow_wheelwright` + `solid-colonly`, role `sign_panel`). Coursed grey quarry-limestone wainwright shop with alternating dressed-limestone quoins, Welsh-slate gable roof & 7.75 m tapered brick tyre-forge chimney; wide open 3.60 x 3.15 m drive-in wagon bay with swung-open X-braced green doors, open +Z craft doorway & -Z drive-through exit; open east timber lean-to wheel-tyring shed housing a circular iron hooping plate with horizontal spoked wheel, brick forge hearth & water quench trough; leaning spoked oak wagon wheels outside, interior wagon frame on saw-horses, workbench & blank bay/hanging `sign_panel`s.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_wheelwright",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2248,
+      "roles": [
+        "flags",
+        "stone",
+        "oak_dark",
+        "stone_dressed",
+        "green",
+        "iron",
+        "glass",
+        "slate",
+        "brick",
+        "oak",
+        "stone_dark",
+        "water",
+        "sign_panel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
