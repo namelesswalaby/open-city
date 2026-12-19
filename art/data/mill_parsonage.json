@@ -1,0 +1,77 @@
+{
+  "model": "mill_parsonage",
+  "file": "mods/base/models/mill_parsonage.glb",
+  "bytes": 320256,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.1,
+  "triangles": 5716,
+  "size_m": [
+    14.79,
+    12.42,
+    9.0
+  ],
+  "roles": [
+    "brick",
+    "clapboard",
+    "floor_pine",
+    "glass",
+    "iron",
+    "lamp",
+    "oak",
+    "porch_deck",
+    "rug",
+    "shutter_green",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_cap",
+    "trim"
+  ],
+  "notes": "Standing List Round 21 (1/4): 1838 Tolvermill Glebe Parsonage & Study (`mill_parsonage`, ~14.20 x 11.40 x 9.00 m, +Z 5-bay Federal front, 2 parts `mill_parsonage` + `solid-colonly`, role `sign_panel`). Two-storey off-white Federal clapboard village parsonage on a coursed creek-limestone plinth with bottle-green louvered shutters, pedimented Georgian columned portico & fanlight over an open walk-in +Z doorway, twin corbelled red-brick end chimneys through a Welsh-slate gable roof, east columned study veranda with porch chairs, rear 4-step stone stair + full 1:12 timber ramp to open -Z garden doorway, walkable center-hall parlor (brick hearth & rug) and pastor's study (bookshelves, oak desk & lamp), and blank front parish notice board (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_parsonage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5236,
+      "roles": [
+        "stone",
+        "stone_cap",
+        "floor_pine",
+        "clapboard",
+        "trim",
+        "shutter_green",
+        "glass",
+        "slate",
+        "brick",
+        "iron",
+        "lamp",
+        "sign_panel",
+        "porch_deck",
+        "oak",
+        "rug"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 480,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
