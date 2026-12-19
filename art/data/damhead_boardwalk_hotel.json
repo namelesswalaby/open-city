@@ -1,0 +1,72 @@
+{
+  "model": "damhead_boardwalk_hotel",
+  "file": "mods/base/models/damhead_boardwalk_hotel.glb",
+  "bytes": 263820,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.18,
+  "triangles": 4764,
+  "size_m": [
+    18.2,
+    15.2,
+    12.67
+  ],
+  "roles": [
+    "brass",
+    "floor",
+    "glass",
+    "lamp",
+    "oak",
+    "porch",
+    "roof",
+    "shutter",
+    "sign_panel",
+    "stone",
+    "trim",
+    "wall"
+  ],
+  "notes": "Standing List Round 20 (2/4): 1929 Damhead Promenade White-Board Lakeside Hotel (`damhead_boardwalk_hotel`, 18.60 x 14.80 x 12.67 m, +Z double-tier veranda front, 2 parts `damhead_boardwalk_hotel` + `solid-colonly`, role `sign_panel`). Classic three-storey white-painted timber lakeside resort hotel obeying Damhead's Promenade ordinance, with slate-blue shutters, hipped roof with 3 gable dormers & rooftop widow's walk, double-tier white-columned verandas with spindle balustrades, resort chairs, 4-step front/rear stairs + west 1:12 ramp, blank navy-framed hotel signboard (6.80 x 0.78 m), and walkable lobby with desk & luggage cart.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_boardwalk_hotel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4452,
+      "roles": [
+        "stone",
+        "floor",
+        "porch",
+        "wall",
+        "shutter",
+        "trim",
+        "glass",
+        "roof",
+        "oak",
+        "lamp",
+        "sign_panel",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "wall",
+        "porch"
+      ]
+    }
+  ]
+}
