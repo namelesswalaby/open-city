@@ -1,0 +1,81 @@
+{
+  "model": "damhead_pavilion",
+  "file": "mods/base/models/damhead_pavilion.glb",
+  "bytes": 378032,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.16,
+  "triangles": 6908,
+  "size_m": [
+    22.6,
+    15.6,
+    11.36
+  ],
+  "roles": [
+    "apron",
+    "bronze",
+    "copper",
+    "copper_dark",
+    "deck",
+    "glass",
+    "gold",
+    "hedge",
+    "lamp",
+    "maple",
+    "navy",
+    "oak",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "white",
+    "white_shade"
+  ],
+  "notes": "1931 Damhead Lakefront Promenade Pavilion: white-painted resort pavilion on a 0.72 m dressed Indiana-limestone plinth with wrap-around colonnaded veranda, sweeping verdigris-copper hipped roof, glazed octagonal cupola lantern (11.2 m), broad +Z Promenade & -Z Sunset Overlook limestone stairs plus east 1:12 access ramp, walkable maple dance/concert floor with oak band stage & refreshment bar, and blank navy-and-gold fascia & lakeside event schedule signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_pavilion",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5368,
+      "roles": [
+        "apron",
+        "stone",
+        "stone_dark",
+        "deck",
+        "maple",
+        "bronze",
+        "lamp",
+        "white",
+        "white_shade",
+        "navy",
+        "glass",
+        "copper",
+        "copper_dark",
+        "gold",
+        "sign_panel",
+        "hedge",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1540,
+      "roles": [
+        "white"
+      ]
+    }
+  ]
+}
