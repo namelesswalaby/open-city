@@ -1,0 +1,70 @@
+{
+  "model": "mill_covered_bridge",
+  "file": "mods/base/models/mill_covered_bridge.glb",
+  "bytes": 158756,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 2764,
+  "size_m": [
+    8.24,
+    25.8,
+    8.48
+  ],
+  "roles": [
+    "batten",
+    "deck",
+    "iron",
+    "lamp",
+    "roof",
+    "sign_panel",
+    "stone",
+    "stone_cap",
+    "timber",
+    "trim",
+    "wall"
+  ],
+  "notes": "Standing List Round 18 (1/4): 1825 Tolvermill Covered Bridge (`mill_covered_bridge`, 8.20 x 25.60 x 8.48 m, +Z/-Z drive-through portals 4.80 m clear x 4.10 m headroom, 2 parts `mill_covered_bridge` + `solid-colonly`, role `sign_panel`). Barn-red Indiana board-and-batten timber house on flared creek-limestone wing-wall abutments with sloped approach ramps, continuous under-eave daylight vent strips, 6 bays of exposed oak X-braced interior trusses, hanging lanterns, overhanging shingle gable roof, and blank framed portal boards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_covered_bridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2608,
+      "roles": [
+        "deck",
+        "timber",
+        "stone",
+        "stone_cap",
+        "wall",
+        "trim",
+        "batten",
+        "iron",
+        "lamp",
+        "sign_panel",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "wall",
+        "deck"
+      ]
+    }
+  ]
+}
