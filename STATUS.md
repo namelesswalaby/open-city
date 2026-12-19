@@ -1,8 +1,8 @@
-Written 2026-12-19 16:15 by `tools/manage.py` from `origin/main` (065fbae), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 16:25 by `tools/manage.py` from `origin/main` (b6cc443), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 16:15
+ROUNDS: all clear at 2026-12-19 16:25
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -87,8 +87,8 @@ ROUNDS: all clear at 2026-12-19 16:15
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10764 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14269 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10774 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14279 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -135,11 +135,11 @@ ROUNDS: all clear at 2026-12-19 16:15
 ## In hand
 
 - PC · Codex · since 15:46
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (47 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (48 h)
 - PC · items 603 to 625, the fun audit's changes · since ?
 - PC · item 652 · since ?
-- PC · the rain, fixed a piece at a time (walaby, 2026-12-19 11:19: "yeah fix · since 11:19 (4 h)
-- PC · item 687, the active ragdoll prototype (walaby, 2026-12-19: "Do it her · since 12:25 (3 h)
+- PC · the rain, fixed a piece at a time (walaby, 2026-12-19 11:19: "yeah fix · since 11:19 (5 h)
+- PC · item 687, the active ragdoll prototype (walaby, 2026-12-19: "Do it her · since 12:25 (4 h)
 - PC · item 687, part 2: a stepping balance for the active ragdoll (walaby, 2 · since 12:51 (3 h)
 - PC · item 687, part 3: a real balance controller, joint torques only (walab · since 14:46 (1 h)
 - PC · item 687, the bench: each run in a scratch user folder of its own, fiv · since 16:12
@@ -186,9 +186,6 @@ ROUNDS: all clear at 2026-12-19 16:15
 - 20:57 · Windows 508 (2026-12-18 20:56): The garage clearance bar and The Branches' trail stair, ra · the PC (builder)
 - 20:52 · Iteration 719: a steadier harm ramp from level 3 to 7, partly met (item 622) · the Mac (builder)
 - 16:37 · Windows 507 (2026-12-18 16:37): The Branches' public trail, from the parking down to the e · the PC (builder)
-- 16:21 · Windows 506 (2026-12-18 16:20): The Branches' walk to the water, from the parking to the r · the PC (builder)
-- 16:19 · Windows 505 (2026-12-18 16:19): The few who don't pretend: the perimeter in people's talk, · the PC (builder)
-- 16:19 · Windows 504 (2026-12-18 16:19): corpse_time has its row in the people's README (red mod_do · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
@@ -204,19 +201,19 @@ ROUNDS: all clear at 2026-12-19 16:15
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 96.0% of it gone; at this pace the week ends at 89%.
-- Pace, Fable: 0.0% of the week spent at 96.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 96.1% of it gone; at this pace the week ends at 89%.
+- Pace, Fable: 0.0% of the week spent at 96.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 16:14)
+## Process (today since 00:00, measured to the newest commit, 16:21)
 
-- **Mac**: 975 min idle with an item it may take in the queue, of 975 min watched (longest 975 min, from 00:00); 975 min idle in all
+- **Mac**: 982 min idle with an item it may take in the queue, of 982 min watched (longest 982 min, from 00:00); 982 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 82 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 992 min unclaimed, **975 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 998 min unclaimed, **982 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
