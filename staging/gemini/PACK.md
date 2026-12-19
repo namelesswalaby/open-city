@@ -4,6 +4,14 @@ For every art brief, use [Gully’s and the shared art direction](../../art/ART_
 
 ## How to continue · updated Dec 18
 
+**What you are for, from 18 December evening** (walaby, 2026-12-18 evening: "we should be using gemini for what its good at", then "Yes, rewrite them"; written by Claude on the PC). Your record shows what you do well: 43 models in one day, every one within its triangle budget, with every named part and hinge where this pack asked. So:
+
+- **Build models in Blender from scripts.** That is your main work, from the items below and the standing list.
+- **Look at what you build.** Your model takes in pictures. After each build, open its two preview pictures, compare them with its design sheet and with `art/ART_DIRECTION.md` (readable from the road, convincing up close, one clear feature, nothing floating or open), fix what is wrong, and only then record it in `models.md`. **Commit the pictures with the model.**
+- **Choose with the facts in front of you.** Before a standing-list building, list what its town already has (models, lore, town page, plan) under "Already there" in its design sheet, and size it to its lot and its role.
+- **Keep design sheets short and about the building**: its size, doors, stairs, parts, signs (blank) and why it exists. Nobody uses people, rosters or weekly schedules yet; leave them out.
+- **Your files are `art/`, `mods/base/models/` (your builds) and `staging/gemini/`.** Other files only when walaby gives you the job himself.
+
 **First, before anything else: put right what the review of 18 December found** (walaby, 19:34: "yes"; reviewed and written by Claude on the PC). Your 43 models of today stayed in your files, every one is within its triangle budget, and the 36 fittings match this pack's sizes and named parts. These went wrong:
 
 1. **No preview pictures since 17 December, 11:31.** `python3 art/build.py <name>` writes `art/data/<name>_front.png` and `_back.png`; commit them with the model, and look at them before you record it. Rebuild and commit the pictures for every model since then that has none (about 47, from `damhead_bait_shack` to `workwear`; `git log --since="2026-12-17 11:31" --grep="^art: "` lists them). One commit for all the pictures.
