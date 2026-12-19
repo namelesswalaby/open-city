@@ -74154,6 +74154,29 @@ walaby, flying the helicopter over downtown in a solo host (0.722), sent four la
 
 - Item 650's pieces 4 to 6, then the drive-through.
 
+## Windows 515 (2026-12-18 23:33): Gully's gull on a mounting plate, and one white line under the eave (650, piece 4)
+
+*Written by Claude, on the PC.* (Numbered 514 on a branch while another builder adds Windows entries tonight: it may be renumbered at the merge.)
+
+**What changed**
+
+- The critic saw the roof gull's legs "stab straight into" the roof "with no mounting plate, steel brace, or collar". It now stands on a steel plate (1.90 x 1.40 m, 6 cm thick) bolted to the flat roof at four corners, with a steel collar round each leg; the gull and its solid box are 4 cm higher, so its feet sit on the plate (`art/oxgate_gullys.py`).
+- The critic saw a "double white line right under GULLY'S": the warm tube along the fascia's foot, and the kit's lit bar under the soffit just behind it. On Gully's branch the soffit bar is boxed in with soffit (a 3.90 x 0.50 m cover in the soffit's role, which the finish paints as the soffit), so the tube is the one line. The recessed lamps along the walk stay; the kit is unchanged.
+- Pictures, before and after (Blender, flat studio light): [the gull's feet, before](pictures/item650/4_gull_feet_before.jpg) and [after](pictures/item650/4_gull_feet_after.jpg); [the eave, before](pictures/item650/4_eave_lights_before.jpg) and [after](pictures/item650/4_eave_lights_after.jpg), the lights painted yellow in these two only, to show which surfaces glow in the game.
+
+**What was checked**
+
+- Gully's dress: 14,996 triangles before, 15,092 after (+96); the file 818,784 bytes before, 824,472 after.
+- Reimported, then the load check: `LOAD fixed=311 roaming=76`, no ERROR or Parse Error, exit 0 (`--port=7865`).
+
+**Not verified**
+
+- Not seen in a window (walaby was playing on this machine): whether the covered bar's 6 cm lip reads as part of the soffit in the game's light, and the in-game pictures, are owed.
+
+**Backlog**
+
+- Item 650's pieces 5 (the ground's edges) and 6 (the strip's signs at night), then the drive-through. Pieces 1 to 4 want one windowed look in the game, before and after, when the machine is free.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

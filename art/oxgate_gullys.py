@@ -251,7 +251,7 @@ def front_door(b, m):
 
 oc.reset()
 COLOURS.update(cherry="#bb2821", lamp_trim="#ffe4a6", enamel="#ffe6b5", chrome="#afbdc2",
-               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c", glass="#253844")
+               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c", glass="#253844", stucco="#ece5d5")
 m = {role: oc.mat(role, colour, rough=0.4 if role == "lamp_sign" else 0.85) for role, colour in COLOURS.items()}
 b = Build("oxgate_gullys")
 
@@ -271,7 +271,18 @@ b.box((-4.1, SIGN_Y - SIGN_H / 2 + 0.05, SIGN_Z + 0.2), (0.6, 0.05, 0.36), m["si
 gull(b, m, (-4.1, SIGN_Y - SIGN_H / 2 + 0.05, SIGN_Z + 0.16), 0.19)
 
 # The gull on the roof, behind the fascia, over the name.
-gull(b, m, (-2.3, CROWN_Y - 0.02, S - 1.7), 1.25, solid=True)
+# It stands on a steel mounting plate bolted to the flat roof, a collar round each leg (NOW.md item 650, piece 4).
+PLATE = 0.06
+b.box((-2.3, CROWN_Y + PLATE / 2, S - 1.35), (1.90, PLATE, 1.40), m["chrome"])
+for bx in (-.85, .85):
+    for bz in (-.62, .62):
+        b.box((-2.3 + bx, CROWN_Y + PLATE + .015, S - 1.35 + bz), (.08, .03, .08), m["gull_eye"])
+for sx in (-1, 1):
+    b.box((-2.3 + sx * .45, CROWN_Y + PLATE + .17, S - 1.64), (.30, .10, .30), m["chrome"])
+gull(b, m, (-2.3, CROWN_Y + PLATE - 0.04, S - 1.7), 1.25, solid=True)
+# Of the front eave's two white lines, the kit's soffit bar (3.80 x 0.40 m, 3.27 .. 3.31 m up at z 9.50) is covered
+# with soffit, so the warm tube along the fascia's foot is the one line (piece 4).
+b.box((0, 3.275, 9.5), (3.90, .06, .50), m["stucco"])
 
 # The menu, three panels across the board.
 panel_w = (MENU_W - 0.2) / 3
