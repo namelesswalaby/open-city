@@ -33597,10 +33597,14 @@ refuse or clamp, never crash, never stall, never change another player's state.
 - 2026-12-18 21:09, **Surnames may pun on the job**: told that the cast keeper's renames (`staging/gemini_desktop/reply_30_cast_keeper.md`) made many surnames puns on the person's job (Slagthorne the scrapyard owner, Kegcombe the tavern owner, Barleyvale the baker) and asked whether they stay, "Keep the puns". They stay; the next round does not ask for them to go.
 - 2026-12-18 21:24, **Downtown keeps both extended-stay hotels**: told that downtown Oxgate now has two, Bidewell Suites on the Oxgate Trust Building's upper floors (`staging/gemini_desktop/reply_window3_next.md`) and The Arveld Rooms at Kettrel Valley Center (reply 4), and that the cast keeper had called it the same story told twice, "Keep both".
 - 2026-12-18 21:28, **Court Square Ramp moves behind the courthouse**: told that Court Square Ramp and Marnveld Senior Plaza were both given Cherry & Fourth, "Move the ramp"; then, on Claude's recommendation (the plaza is a home with residents at their apartment numbers, the ramp's name wants the courthouse square, and neither is in the game yet), "go ahead". The ramp stands on the half block the downtown plan already holds for parking behind the County Building (`tools/plan_oxgate_downtown.py`, block (4, 5), its south half): Walnut Street between Fourth and Fifth, one block south of the green. Marnveld Senior Plaza keeps Cherry & Fourth.
+- 2026-12-18 21:40, **Lyle Walaby stays**: of the travel chain's made-up founder, who bears walaby's handle (Gemini's reply 14), "lyle walaby is fine". The question is closed.
+- 2026-12-18 21:40, **The police helicopter must be escapable**: "the police helicopter should have its own mechanic on how it sees you so the player can potentially evade if done properly." Item 632.
+- 2026-12-18 21:40, **Test the economy before building it**: "id like to do more tests for economy before we implement it, can we make a plan for that?" The plan is `docs/economy_test_plan.md`. Item 633.
+- 2026-12-18 21:40, **The version number is to change**: "we need to discuss changing the versions format because I dont think we're 300 updates from version 1.0." To be discussed: item 634.
+- 2026-12-18 21:40, **The start screen is to be rethought**: "might be cleaner to put the icons in the start menu and debate each ones purpose and think of potentially better ones if necessary." To be discussed: item 635.
 
 ## Questions for walaby
 
-- **2026-12-18 19:22, the travel center's founder** (Gemini's reply 14): the chain is given a founder, "Lyle Walaby", a fictional person bearing walaby's handle. Choices: rename him and keep the story; keep him. Recommendation: rename (the radio's rule is that walaby is never made a character). Default: nothing about the founder goes into the game.
 - A guest can no longer remove or weld what another player spawned while that player is in the game
   (the host still can). That keeps one player's build from another's delete, but two friends welding
   each other's crates together is now refused. Default: keep it so.

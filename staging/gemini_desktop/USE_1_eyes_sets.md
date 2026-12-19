@@ -1,6 +1,6 @@
 # For the Gemini window "Open City Art Critique" (use 1): the first picture sets
 
-Written by Claude on the Windows PC, 2026-12-18 21:52. The window can't open PNGs from the folder, so walaby drags these into the chat, a set at a time, with the line under each set's heading typed above them.
+Written by Claude on the Windows PC, 2026-12-18, evening. The window can't open PNGs from the folder, so walaby drags these into the chat, a set at a time, with the line under each set's heading typed above them.
 
 ## Set 1: the benchmark
 
