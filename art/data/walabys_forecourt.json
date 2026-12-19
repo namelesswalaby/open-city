@@ -1,0 +1,710 @@
+{
+  "model": "walabys_forecourt",
+  "file": "mods/base/models/walabys_forecourt.glb",
+  "bytes": 501540,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.17,
+  "triangles": 8964,
+  "size_m": [
+    156.2,
+    44.4,
+    10.93
+  ],
+  "roles": [
+    "ceiling",
+    "concrete",
+    "cream",
+    "gold",
+    "hazard",
+    "lamp",
+    "maroon",
+    "maroon_dark",
+    "roof_slate",
+    "sandstone",
+    "steel"
+  ],
+  "notes": "Walaby's Road Stop unified semi-capable highway forecourt canopy (156 x 44 x 10.9 m, 5.40 m clear underside height, 16 islands at 9.20 m centers = 7.60 m clear lanes, 64 pump markers pump_00..pump_63, transverse gable monitor with 3D WALABY'S & EXIT 204).",
+  "markers": [
+    {
+      "name": "pump_00",
+      "hangs_from": null,
+      "at_m": [
+        -69.0,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_01",
+      "hangs_from": null,
+      "at_m": [
+        -69.0,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_02",
+      "hangs_from": null,
+      "at_m": [
+        -69.0,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_03",
+      "hangs_from": null,
+      "at_m": [
+        -69.0,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_04",
+      "hangs_from": null,
+      "at_m": [
+        -59.8,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_05",
+      "hangs_from": null,
+      "at_m": [
+        -59.8,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_06",
+      "hangs_from": null,
+      "at_m": [
+        -59.8,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_07",
+      "hangs_from": null,
+      "at_m": [
+        -59.8,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_08",
+      "hangs_from": null,
+      "at_m": [
+        -50.6,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_09",
+      "hangs_from": null,
+      "at_m": [
+        -50.6,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_10",
+      "hangs_from": null,
+      "at_m": [
+        -50.6,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_11",
+      "hangs_from": null,
+      "at_m": [
+        -50.6,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_12",
+      "hangs_from": null,
+      "at_m": [
+        -41.4,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_13",
+      "hangs_from": null,
+      "at_m": [
+        -41.4,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_14",
+      "hangs_from": null,
+      "at_m": [
+        -41.4,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_15",
+      "hangs_from": null,
+      "at_m": [
+        -41.4,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_16",
+      "hangs_from": null,
+      "at_m": [
+        -32.2,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_17",
+      "hangs_from": null,
+      "at_m": [
+        -32.2,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_18",
+      "hangs_from": null,
+      "at_m": [
+        -32.2,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_19",
+      "hangs_from": null,
+      "at_m": [
+        -32.2,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_20",
+      "hangs_from": null,
+      "at_m": [
+        -23.0,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_21",
+      "hangs_from": null,
+      "at_m": [
+        -23.0,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_22",
+      "hangs_from": null,
+      "at_m": [
+        -23.0,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_23",
+      "hangs_from": null,
+      "at_m": [
+        -23.0,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_24",
+      "hangs_from": null,
+      "at_m": [
+        -13.8,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_25",
+      "hangs_from": null,
+      "at_m": [
+        -13.8,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_26",
+      "hangs_from": null,
+      "at_m": [
+        -13.8,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_27",
+      "hangs_from": null,
+      "at_m": [
+        -13.8,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_28",
+      "hangs_from": null,
+      "at_m": [
+        -4.6,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_29",
+      "hangs_from": null,
+      "at_m": [
+        -4.6,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_30",
+      "hangs_from": null,
+      "at_m": [
+        -4.6,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_31",
+      "hangs_from": null,
+      "at_m": [
+        -4.6,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_32",
+      "hangs_from": null,
+      "at_m": [
+        4.6,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_33",
+      "hangs_from": null,
+      "at_m": [
+        4.6,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_34",
+      "hangs_from": null,
+      "at_m": [
+        4.6,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_35",
+      "hangs_from": null,
+      "at_m": [
+        4.6,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_36",
+      "hangs_from": null,
+      "at_m": [
+        13.8,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_37",
+      "hangs_from": null,
+      "at_m": [
+        13.8,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_38",
+      "hangs_from": null,
+      "at_m": [
+        13.8,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_39",
+      "hangs_from": null,
+      "at_m": [
+        13.8,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_40",
+      "hangs_from": null,
+      "at_m": [
+        23.0,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_41",
+      "hangs_from": null,
+      "at_m": [
+        23.0,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_42",
+      "hangs_from": null,
+      "at_m": [
+        23.0,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_43",
+      "hangs_from": null,
+      "at_m": [
+        23.0,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_44",
+      "hangs_from": null,
+      "at_m": [
+        32.2,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_45",
+      "hangs_from": null,
+      "at_m": [
+        32.2,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_46",
+      "hangs_from": null,
+      "at_m": [
+        32.2,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_47",
+      "hangs_from": null,
+      "at_m": [
+        32.2,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_48",
+      "hangs_from": null,
+      "at_m": [
+        41.4,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_49",
+      "hangs_from": null,
+      "at_m": [
+        41.4,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_50",
+      "hangs_from": null,
+      "at_m": [
+        41.4,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_51",
+      "hangs_from": null,
+      "at_m": [
+        41.4,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_52",
+      "hangs_from": null,
+      "at_m": [
+        50.6,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_53",
+      "hangs_from": null,
+      "at_m": [
+        50.6,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_54",
+      "hangs_from": null,
+      "at_m": [
+        50.6,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_55",
+      "hangs_from": null,
+      "at_m": [
+        50.6,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_56",
+      "hangs_from": null,
+      "at_m": [
+        59.8,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_57",
+      "hangs_from": null,
+      "at_m": [
+        59.8,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_58",
+      "hangs_from": null,
+      "at_m": [
+        59.8,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_59",
+      "hangs_from": null,
+      "at_m": [
+        59.8,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_60",
+      "hangs_from": null,
+      "at_m": [
+        69.0,
+        11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_61",
+      "hangs_from": null,
+      "at_m": [
+        69.0,
+        3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_62",
+      "hangs_from": null,
+      "at_m": [
+        69.0,
+        -3.8,
+        0.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "pump_63",
+      "hangs_from": null,
+      "at_m": [
+        69.0,
+        -11.4,
+        0.18
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "walabys_forecourt",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7140,
+      "roles": [
+        "concrete",
+        "hazard",
+        "sandstone",
+        "maroon",
+        "steel",
+        "ceiling",
+        "maroon_dark",
+        "roof_slate",
+        "gold",
+        "cream",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1824,
+      "roles": [
+        "maroon"
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ Checked `art/walabys_*.py`, `mods/base/models/walabys_*.glb`, `mods/base/blocks/
 ## 1. One Forecourt, Not Six Islands (`walabys_forecourt`)
 
 - **Model:** `art/walabys_forecourt.py` → `mods/base/models/walabys_forecourt.glb` (new model so existing `walabys_canopy.glb` remains unbroken until Claude swaps the map squares).
-- **Overall size:** **`156.0 m` wide (`x ∈ [-78.0, +78.0]`) × `44.0 m` deep (`z ∈ [-22.0, +22.0]`) × `9.60 m` high** (`+Z` south toward store, `-Z` north toward highway entry; symmetric front and back).
+- **Overall size:** **`156.2 m` wide (`x ∈ [-78.1, +78.1]`) × `44.6 m` deep (`z ∈ [-22.3, +22.3]`) × `10.93 m` high** (`+Z` south toward store, `-Z` north toward highway entry; symmetric front and back, central transverse gable monitor peaking at `10.93 m`).
 - **Where it stands on the Exit 204 site (for Claude to place):**
   - Anchor the single unified forecourt block at **square `(8, 53)`** (world center **`(800, 5300)`**, zero rotation), spanning world **`x = 722..878`** and **`z = 5278..5322`**.
   - Convert the other five old fuel squares — `(7, 52)`, `(8, 52)`, `(9, 52)`, `(7, 53)`, `(9, 53)` — to **`base:walabys_apron`** (leaving `(8, 54)` crossing and `x = 6, 10` parking intact).
