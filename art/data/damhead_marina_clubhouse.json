@@ -1,0 +1,88 @@
+{
+  "model": "damhead_marina_clubhouse",
+  "file": "mods/base/models/damhead_marina_clubhouse.glb",
+  "bytes": 442704,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.4,
+  "triangles": 7948,
+  "size_m": [
+    20.15,
+    14.63,
+    10.962
+  ],
+  "roles": [
+    "brass",
+    "buoy_red",
+    "cedar_deck",
+    "coastal_blue",
+    "coastal_dark",
+    "copper",
+    "glass",
+    "gold",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_warm",
+    "mahogany",
+    "marble",
+    "navy",
+    "rope",
+    "sign_panel",
+    "slate",
+    "timber_dark",
+    "vest_orange",
+    "white"
+  ],
+  "notes": "Damhead Reservoir Marina Clubhouse and Sunset Overlook: Indiana-limestone ground Ship's Store with walk-through doors, coastal slate-blue upper lounge, glowing octagonal Harbor Master's Lantern Cupola, walkable covered upper cedar sunset terrace with Adirondack chairs reached via exterior cedar stair, lakeside boardwalk, flagpole, and blank signs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_marina_clubhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6820,
+      "roles": [
+        "cedar_deck",
+        "limestone",
+        "white",
+        "glass",
+        "navy",
+        "mahogany",
+        "marble",
+        "brass",
+        "vest_orange",
+        "rope",
+        "sign_panel",
+        "limestone_warm",
+        "slate",
+        "coastal_blue",
+        "lamp",
+        "copper",
+        "timber_dark",
+        "iron",
+        "buoy_red",
+        "gold"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1128,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
