@@ -1,0 +1,73 @@
+{
+  "model": "damhead_medical_office",
+  "file": "mods/base/models/damhead_medical_office.glb",
+  "bytes": 262552,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 4716,
+  "size_m": [
+    24.4,
+    19.29,
+    10.23
+  ],
+  "roles": [
+    "brick",
+    "bronze",
+    "cedar",
+    "glass",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "oak",
+    "planter_leaf",
+    "roof",
+    "sage",
+    "sign_panel",
+    "travertine"
+  ],
+  "notes": "Standing List Round 21 (2/4): Damhead Greenway Medical Office Pavilion (`damhead_medical_office`, ~24.40 x 17.50 x 10.40 m, +Z porte-coch\u00e8re front, 2 parts `damhead_medical_office` + `solid-colonly`, role `sign_panel`). Contemporary Hamilton-County style 2-storey Indiana-limestone & heritage-brick clinical wings flanking a proud double-height dark-bronze curtain-wall atrium; 3.84 m drive-under patient drop-off porte-coch\u00e8re with cedar soffit, linear soffit lighting & blank fascia signboard; freestanding double-sided limestone monument sign; step-free open +Z/-Z walk-through travertine lobby with cedar reception desk, sage lounge benches, 2nd-floor glass overlook balconies, blank interior suite directory, rear greenway canopy & louvered rooftop HVAC screen.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_medical_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4464,
+      "roles": [
+        "travertine",
+        "limestone",
+        "limestone_dark",
+        "brick",
+        "roof",
+        "glass",
+        "bronze",
+        "cedar",
+        "lamp",
+        "sign_panel",
+        "planter_leaf",
+        "sage",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
