@@ -74712,6 +74712,25 @@ Item 687 (walaby, 2026-12-19: "Build foot and ankle"), on the bench; test scene 
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the feet").
 
+## Windows 541 (2026-12-19 17:47): The `streets` check reads the American spelling, and the Crossroads has its neighbourhood (item 663)
+
+*Written by Claude, on the PC.*
+
+Item 663, from Gemini's diagnosis `staging/gemini/red_streets.md` (checked 2026-12-19). walaby, on what to do with the day's last 3%: the choice was Claude's.
+
+**Changed**
+- `tools/check_streets.py` reads the neighbourhoods under `neighborhoods` (Windows 473 changed the key to the American spelling) and still under the old `neighbourhoods`, so a mod written before then keeps working. `mods/base/lore/README.md`'s table and example say the new spelling.
+- **The Crossroads** (Oxgate Edge, `oxgate_edge`, added by 01357bd38 with no neighbourhood): one neighbourhood in `mods/base/lore/streets.json`, and its paragraph at the end of `mods/base/lore/city.md` (the page's count 47 to 48). Every word is detail drawing 6's (`docs/towns/oxgate.md`, signed off: "looks good") or the lore's own line for the place, nothing added: the eighteen pads, the flats on Eleventh and Twelfth, the hospital's emergency entrance on Station Street, the mall's 3,170 spaces against about 1,190 needed, the second railroad crossing the highway at grade. Its years are the interstate era's own (1951 to 1985); what was torn down is "not recorded".
+
+**Verified**
+- `python tools/check_streets.py`: `STREETS: 48 neighbourhoods in 19 places`, `PASS` (it was `FAIL (19)`; with the spelling read and no Crossroads, `FAIL (1)`, "oxgate_edge has no neighbourhood").
+- `--break=streets` still fails (`FAIL (1)`).
+
+**Not verified**
+- No load check: nothing the game loads changed (nothing in the game reads the neighbourhoods yet, as the lore's README says).
+
+**Backlog**: item 663 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 2026-12-19, walaby on The Branches, "Two to three stepped, faceted stone-and-turf terraces climb from the outer valley floor against the lower third of the fluted west and east foundation walls". On signs, "we have gemini.  we can have real signs."

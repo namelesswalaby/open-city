@@ -70,7 +70,7 @@ above (an entry with the same `id` is written over, a new one is added).
 | `builder_kinds` | who builds: `id`, `name`, `what` (one line: how that kind of builder builds). A code may be written for a kind |
 | `plans` | the kinds of layout: `id`, `name`, `what` |
 | `survivals` | the ways an older building stays under a newer rule: `id`, `name`, `what` |
-| `neighbourhoods` | the list below, **within each place in the order they were built** |
+| `neighborhoods` (the old spelling `neighbourhoods` is still read) | the list below, **within each place in the order they were built** |
 
 One neighbourhood:
 
@@ -104,7 +104,7 @@ One neighbourhood:
 
 **Adding one from a mod** is a file of the same form with only what is new:
 
-    { "map": "base:region", "adds": true, "neighbourhoods": [
+    { "map": "base:region", "adds": true, "neighborhoods": [
       { "id": "tanners_yard", "name": "Tanners' Yard", "in": "industry", "side": "n", "by": ["main"],
         "built": [1866, 1879], "era": "rail", "builder": { "kind": "company", "name": "a tannery" },
         "plan": "terrace_rows", "homes": "...", "tore_down": "nothing", "survives": [ ... ],

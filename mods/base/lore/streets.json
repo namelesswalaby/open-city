@@ -538,6 +538,15 @@
       "civic": [ { "kind": "market", "name": "the Sale Yard", "built": 1921 } ],
       "shops": "The co-op shed: feed, fencing, boots.",
       "oddities": [ { "what": "The silo is the tallest thing for twelve miles.", "why": "The co-operative built it in 1924 to stop selling grain at the dealers' price." } ],
-      "story": "The market moved off the Street into a yard of its own in 1921. The farmers' co-operative built the silo beside it, and everything since has been put up by the same committee." }
+      "story": "The market moved off the Street into a yard of its own in 1921. The farmers' co-operative built the silo beside it, and everything since has been put up by the same committee." },
+    { "id": "crossroads_strip", "name": "the Crossroads", "in": "oxgate_edge", "side": "e", "by": [],
+      "built": [1951, 1985], "era": "interstate", "builder": { "kind": "council", "name": "the county, and the highway's merchants" }, "plan": "strip",
+      "homes": "flats of three floors behind the strip on Eleventh and Twelfth Streets",
+      "tore_down": "not recorded",
+      "survives": [ { "what": "the second railroad's crossing of the highway, at grade, 190 m north of Station Street's signal", "from": "rail", "as": "as_built", "why": "It was never bridged: the one place a train stops the highway." } ],
+      "civic": [],
+      "shops": "Eighteen pads on the four-lane highway, nine a side, each a business with its own forecourt: gas stations on two corners of the crossroads, a motel, fast food, a car dealer, a diner, two short strip malls, a car wash, used cars. On Main east of the highway: a hotel, a bank, restaurants, a tire center, a furniture store. The mall to the south-east; the county hospital to the north-east, its emergency entrance on Station Street behind it.",
+      "oddities": [ { "what": "The mall's parking holds about 3,170 cars where its shops need about 1,190.", "why": "It was built for a boom; half of it stands empty, and the far lot is where the carnival sets up." } ],
+      "story": "Oxgate out on the four-lane highway: a strip of shopping centers, the county hospital, Main Street out to the crossroads, and a mall built for a boom, half its parking empty." }
   ]
 }

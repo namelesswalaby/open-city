@@ -46,7 +46,9 @@ def main(argv):
             plans[k["id"]] = k
         for k in d.get("survivals", []):
             survivals[k["id"]] = k
-        for n in d.get("neighbourhoods", []):
+        # The key is spelled the American way since Windows 473 ("neighborhoods"); the old spelling is
+        # still read, so a mod written before then keeps working (item 663, 2026-12-19).
+        for n in d.get("neighborhoods", []) + d.get("neighbourhoods", []):
             old = next((h for h in hoods if h["id"] == n["id"]), None)
             if old:
                 old.update(n)

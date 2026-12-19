@@ -208,7 +208,7 @@ plain **Mega Mart**. (mods/base/brands/omni_mart.json)
 
 ## Street by street
 
-*The story in `streets.json`, as a page: 47 neighbourhoods, in each place in the order they were
+*The story in `streets.json`, as a page: 48 neighbourhoods, in each place in the order they were
 built. For each: when, who built it and to what kind of plan; what was built and what was torn down
 for it; what survives in it and why; its civic places; where its shops are; and what is odd about
 it, with the reason. A builder of houses reads this before drawing a street.*
@@ -687,3 +687,9 @@ What a works like that brings a small town, good and bad. Each is a seed, not a 
 - *Civic:* the Sale Yard (1921).
 - *Shops:* The co-op shed: feed, fencing, boots.
 - *Odd:* The silo is the tallest thing for twenty kilometres. The co-operative built it in 1924 to stop selling grain at the dealers' price.
+
+**The Crossroads** (1951 to 1985; the county, and the highway's merchants; a strip). Oxgate out on the four-lane highway: a strip of shopping centers, the county hospital, Main Street out to the crossroads, and a mall built for a boom, half its parking empty. (Detail drawing 6, `docs/towns/oxgate.md`.)
+- *Built:* flats of three floors behind the strip on Eleventh and Twelfth Streets. *Tore down:* not recorded.
+- *Survives* (as it was built): the second railroad's crossing of the highway, at grade, 190 m north of Station Street's signal. It was never bridged: the one place a train stops the highway.
+- *Shops:* Eighteen pads on the highway, nine a side, each with its own forecourt: gas stations on two corners of the crossroads, a motel, fast food, a car dealer, a diner, two short strip malls, a car wash, used cars. On Main east of the highway: a hotel, a bank, restaurants, a tire center, a furniture store. The mall to the south-east; the county hospital to the north-east, its emergency entrance on Station Street behind it.
+- *Odd:* The mall's parking holds about 3,170 cars where its shops need about 1,190. It was built for a boom; half of it stands empty, and the far lot is where the carnival sets up.
