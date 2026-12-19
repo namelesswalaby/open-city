@@ -37,3 +37,12 @@ Then the three lines (what worked, what you couldn't tell, whether you heard his
 - Quote him briefly; don't transcribe whole stretches.
 - No fixes, just the log. Claude checks each line in the game; walaby decides.
 - No real brands, places or people beyond what the game shows.
+
+From reply 38 (the tester's session, checked 2026-12-19: 6 of 35 rows held whole, 22 in part; the frame-rate numbers were mostly right, the rest went wrong in these ways):
+
+- **Copy the HUD line exactly**, minus signs included. Every Oxgate x lost its minus, and the quarry rows' positions were made up.
+- **Take the place from the HUD line**: it names every place ("House plot" is the player's home, "Elm Corner Shops", "The Wayfarer", "The Top Bench"). Never guess one from the minimap.
+- **Time a quote by when it is said**, to the second. Some were 41 s off.
+- **Before calling a still a stream switch, look at the whole frame**: both of reply 38's stills were walaby's own PC starting the game (a Godot splash on his desktop).
+- **Log every death, arrest, respawn and teleport**, with the screen's words ("Player 1 died", "Caught by the police…"): they are the game talking back. Reply 38 missed an arrest and its court screen, two deaths and a respawn reading 33743 m/s.
+- **Reading a sign is not a fault**, and neither is a train killing someone standing on the track.

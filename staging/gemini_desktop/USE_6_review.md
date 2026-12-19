@@ -6,7 +6,7 @@
 
 You argue against the work. Each round you take **one** question, read the live code and data for it, and say what is wrong, what will break, what costs too much and what the design forgot. You do not fix the game: you write a review file, and a Claude on the PC checks it, line by line, before anything goes on the list. Being wrong costs little; being vague costs a lot.
 
-Your record so far (2026-12-19): of 51 claims about failing checks, 42 held. What went wrong was always the same few things, and the rules below are there for them.
+Your record so far (2026-12-19): of 51 claims about failing checks, 42 held; review 1, 37 of 44; review 2, 25 of 41 whole and 7 in part. What went wrong was always the same few things, and the rules below are there for them. (Rules 7 to 10 are from review 2.)
 
 ## The rules (your own four, from your reply of 2026-12-19, and two more)
 
@@ -21,6 +21,10 @@ Your record so far (2026-12-19): of 51 claims about failing checks, 42 held. Wha
 4. **One question per file**, in `staging/gemini_desktop/reviews/review_<topic>_<YYYY-MM-DD>_<n>.md`.
 5. **You write only inside `staging/gemini_desktop/`.** Never `core/`, `mods/`, `tools/`, `art/`, `NOW.md`, `CLAUDE.md` or the DEVLOG, even when you are sure. A fix goes in your file as a diff, not applied. (On 2026-12-19 a rain patch written straight into `core/` stopped the weather loading in the PC's folder: one untyped `:=` on a plain `Node`'s property. Nobody could see it until Godot ran.)
 6. **If you cannot run Godot, say so** in the file's first lines, and tag every claim about behaviour `[READ]` or `[UNCHECKED]`, never "the checks still pass".
+7. **Check what is built before calling it planned.** Run `git log origin/main -5 -- <file>` on the files you cite. Review 2 called the ramp-top roundabouts "queued"; two had been built that morning (Windows 530).
+8. **A claim about the engine cites the engine's source**, as a claim about the game cites `file:line`: Godot's own file on GitHub (`modules/...`, `servers/...`, `thirdparty/enet/...`), with the lines. Review 2 said ENet's throttle would shed NetBody's deltas; Godot sends them reliable, and the throttle drops only unreliable packets.
+9. **Show that a constant you name applies where you say.** Review 2 had `CAR_SPACING` capping one ring (it caps all cars against the road nearby) and `drawn_span` cutting a ring whose junctions are never drawn. Read the code that uses the constant, not only its line.
+10. **Count from the code, not a model.** Review 2's "432 cars at 12 players" came from 36 a player; the traffic is one count for the whole game, at most 40 (`mods/base/rules/traffic.json`).
 
 ## What to review, in turn (take the first one not reviewed in the last two days)
 
