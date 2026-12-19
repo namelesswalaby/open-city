@@ -25597,7 +25597,7 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
-- **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b).
+- **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b). **Answered 17:02**: "Debug the controller" (a).
 
 - **2026-12-19 15:37, Active ragdoll, the bench** (Windows 534): the controller is built but the test stopped repeating this afternoon, so it cannot be judged. Choices: (a) first make the bench repeatable: each run in a scratch user folder of its own (no shared bake or world: this also keeps test runs out of walaby's real game folder), then run the same scene five times and require the same answer, then judge the controller; (b) pause the active ragdoll. Recommendation: (a), the bench first. Default if nothing is said: (b). **Answered 16:12**: "Fix the bench first" (a).
 
