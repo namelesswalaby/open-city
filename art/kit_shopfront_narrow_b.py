@@ -107,18 +107,15 @@ def build():
         segs = 8
         for side_s in (-1, 1):
             cx_corner = wx + side_s * r_in
-            for k in range(segs // 2):
-                a0 = (k / (segs // 2)) * (math.pi / 2.0)
-                a1 = ((k + 1) / (segs // 2)) * (math.pi / 2.0)
-                x0 = wx + side_s * math.cos(a0) * r_in
-                y0 = y_sp + math.sin(a0) * r_in
-                x1 = wx + side_s * math.cos(a1) * r_in
-                y1 = y_sp + math.sin(a1) * r_in
-                # Front & back brick spandrel triangles filling corner (cx_corner, y_sp + r_in)
-                for zf, rev in ((S, side_s < 0), (S - T, side_s > 0)):
-                    va = b.seen._v(*bl((cx_corner, y_sp + r_in, zf)))
-                    vb = b.seen._v(*bl((x0, y0, zf)))
-                    vc = b.seen._v(*bl((x1, y1, zf)))
+            # Each corner's brick spandrel is one fan sharing its vertices (item 670): fresh
+            # vertices per triangle let the builder's normal pass turn each triangle its own way.
+            arc = [(wx + side_s * math.cos((k / (segs // 2)) * (math.pi / 2.0)) * r_in,
+                    y_sp + math.sin((k / (segs // 2)) * (math.pi / 2.0)) * r_in) for k in range(segs // 2 + 1)]
+            for zf, rev in ((S, side_s < 0), (S - T, side_s > 0)):
+                va = b.seen._v(*bl((cx_corner, y_sp + r_in, zf)))
+                ring = [b.seen._v(*bl((x, y, zf))) for x, y in arc]
+                for k in range(segs // 2):
+                    vb, vc = ring[k], ring[k + 1]
                     f = b.seen.bm.faces.new((va, vc, vb) if rev else (va, vb, vc))
                     f.material_index = b.seen._slot(m["brick"])
                     f.smooth = False

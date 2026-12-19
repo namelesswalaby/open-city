@@ -1,10 +1,10 @@
 {
   "model": "kit_shopfront_narrow_c",
   "file": "mods/base/models/kit_shopfront_narrow_c.glb",
-  "bytes": 90848,
-  "blender": "5.3.0",
-  "built": "2026-12-16",
-  "build_seconds": 0.08,
+  "bytes": 90320,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.3,
   "triangles": 1468,
   "size_m": [
     7.5,

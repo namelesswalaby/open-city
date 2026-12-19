@@ -74766,6 +74766,25 @@ Item 671, from Gemini's diagnosis `staging/gemini/red_model_holes.md` (checked 2
 
 **Backlog**: item 671 done.
 
+## Windows 544 (2026-12-19 17:52): The narrow shop fronts' arch spandrels as one fan each (item 670)
+
+*Written by Claude, on the PC.*
+
+Item 670, from Gemini's diagnosis `staging/gemini/red_model_holes.md` as corrected when checked (2026-12-19: the triangles were not welded to the wall; each triangle of a spandrel fan had vertices of its own). walaby: "keep going".
+
+**Changed**
+- `art/kit_shopfront_narrow_b.py` and `_c.py`: each corner's brick spandrel above an arched window is built as one fan that shares its vertices (the corner point and the points along the arc), so the builder's normal pass turns the whole fan one way. The arch stays curved (Gemini's stepped boxes were not used).
+- Both models rebuilt (2,148 and 1,468 triangles).
+
+**Verified**
+- `python tools/model_holes.py kit_shopfront_narrow_b kit_shopfront_narrow_c`: `PASS` (it was "flipped 15" and "flipped 3").
+- The builder's new preview of `kit_shopfront_narrow_b` shows its three arched windows curved, as before. (The previews are not kept in git, so it is not compared with the old one.)
+
+**Not verified**
+- A 1080p picture of one arch in the game, which the item asked for; the models not re-imported or loaded here.
+
+**Backlog**: item 670 done but for that picture.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 2026-12-19, walaby on the Branches signs, "we have gemini.  we can have real signs." On continuing the work, "dont stop keep it goin".
