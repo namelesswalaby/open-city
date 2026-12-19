@@ -17,7 +17,7 @@ What went wrong:
 - Windows working side by side clash on names.
 - It is verbose.
 
-## The five uses (one window each; keep a window on its own use)
+## The six uses (one window each; keep a window on its own use)
 
 | Use | File to paste | What comes back | Who uses it |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ What went wrong:
 | **3. One keeper of the cast** | `USE_3_cast_keeper.md` | One cast list for the whole region, and the few renames it needs | Claude, so no two windows clash again |
 | **4. Words for built panels** | `USE_4_panel_words.md` | Text for the blank sign panels on models already built | Claude or agy, in the models and their data |
 | **5. Lines in the game's own keys** | `BRIEF_25b_more_lines.md` | Spoken lines for the moments the game has too few of | Claude or the Mac, into `mods/base/talk/` |
+| **6. The antagonist**: code and design reviews, a couple of times a day (walaby, 2026-12-19) | `USE_6_review.md` | One review a round, every claim tagged with where it came from | Claude on the PC checks each claim, then queues what holds |
 
 After each reply, Claude files it (`reply_*.md` and a check) and writes that window's next round **in the same use**. A new use gets a new window.
 
