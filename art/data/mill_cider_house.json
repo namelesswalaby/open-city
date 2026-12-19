@@ -1,0 +1,85 @@
+{
+  "model": "mill_cider_house",
+  "file": "mods/base/models/mill_cider_house.glb",
+  "bytes": 266472,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 4884,
+  "size_m": [
+    13.16,
+    8.92,
+    7.56
+  ],
+  "roles": [
+    "apple_gold",
+    "apple_red",
+    "brass",
+    "cedar",
+    "cedar_dark",
+    "cider_amber",
+    "cloth",
+    "copper",
+    "crate_wood",
+    "cream",
+    "flags",
+    "glass",
+    "green",
+    "iron",
+    "oak",
+    "sandstone",
+    "sandstone_dark",
+    "sign_panel",
+    "slate",
+    "timber_dark"
+  ],
+  "notes": "1868 Tolvermill Orchard Cider House: sandstone-plinth and weathered-cedar pressing hall with louvered ridge cupola, covered timber front porch with propped-open cider-jug hatch, walkable twin-screw oak rack-and-cloth cider press & oak vats, attached east orchard crate shed bursting with apple crates & barrels, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_cider_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3576,
+      "roles": [
+        "flags",
+        "sandstone",
+        "cedar",
+        "sandstone_dark",
+        "cream",
+        "glass",
+        "green",
+        "iron",
+        "oak",
+        "cider_amber",
+        "slate",
+        "brass",
+        "timber_dark",
+        "crate_wood",
+        "apple_red",
+        "apple_gold",
+        "cloth",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1308,
+      "roles": [
+        "cedar"
+      ]
+    }
+  ]
+}
