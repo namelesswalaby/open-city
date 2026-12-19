@@ -3,3 +3,4 @@
 - talk · started 2026-12-18 17:14 · done 2026-12-18 17:21 (staging/gemini/red_talk.md) — accepted by Claude (2026-12-18 19:26, item 631)
 - playinfo, popin, shove, stepcost, walkabout · started 2026-12-18 19:35 · done 2026-12-18 20:00 (staging/gemini/red_five_at_458.md)
 - carfire · started 2026-12-18 20:11 · done 2026-12-18 20:20 (staging/gemini/red_carfire.md)
+- shootout · started 2026-12-18 20:22 · done 2026-12-18 20:27 (staging/gemini/red_shootout.md)
