@@ -138,12 +138,26 @@ def entry_angle(line, centre):
     return math.degrees(math.acos(max(-1.0, min(1.0, c))))
 
 
+def to_carriageway(line, side):
+    """The map stores a ramp's motorway end on the motorway's middle line; drawn, it leaves from its own
+    carriageway's outer edge (side +1 the eastbound, south; -1 the westbound, north), blended over 200 m."""
+    off = (MEDIAN / 2 + LANES * LANE_W) * side
+    out, d = [], 0.0
+    for i, p in enumerate(line):
+        if i:
+            d += math.dist(line[i - 1], p)
+        f = max(0.0, 1.0 - d / 200.0)
+        out.append((p[0], p[1] + off * f))
+    return out
+
+
 def kept_lines():
     out = {}
     for k, (how, line) in RAMPS.items():
         if how == "kept":
             c = min(CIRCLES.values(), key=lambda q: min(math.dist(line[0], q), math.dist(line[-1], q)))
-            out[k] = (to_circle(line, c), c)
+            bent = to_circle(line, c)
+            out[k] = (to_carriageway(bent, 1 if "eastbound" in k else -1), c)
     return out
 
 
@@ -191,7 +205,7 @@ def svg():
     o.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Arial, Helvetica, sans-serif">' % (total_w, total_h, total_w, total_h))
     o.append('<rect width="100%" height="100%" fill="#f4f1e8"/>')
     o.append('<text x="%d" y="34" font-size="22" font-weight="bold">The east end of East–West: a diamond cut down in a hurry to a T, a roundabout at each ramp top (item 647)</text>' % pad)
-    o.append('<text x="%d" y="58" font-size="13">Draft 2, Claude on the PC, 2026-12-19, from Gemini\'s concept 3 (walaby\'s pick). North is up. Places from mods/base/maps/region.json and tools/make_region.py\'s own ramps.</text>' % pad)
+    o.append('<text x="%d" y="58" font-size="13">Draft 3, Claude on the PC, 2026-12-19, from Gemini\'s concept 3 (walaby\'s pick). North is up. Places from mods/base/maps/region.json and tools/make_region.py\'s own ramps.</text>' % pad)
     o.append('<text x="%d" y="78" font-size="13">For walaby to approve before anything is built. Nothing in the game has changed.</text>' % pad)
 
     def panel(ox, oy, px0, pz0, sc, detail):
@@ -246,15 +260,17 @@ def svg():
         # the ramps
         for name, (how, line) in RAMPS.items():
             if how == "kept":
-                line = kept_lines()[name][0]
+                line = kept_lines()[name][0]          # from the motorway up to the circle
+                if min(math.dist(RAMPS[name][1][0], c) for c in CIRCLES.values()) < 1.0:
+                    line = list(reversed(line))       # an entrance: traffic runs from the circle down to the motorway
                 o.append('<polyline points="%s" fill="none" stroke="#d35400" stroke-width="%.1f" stroke-linecap="round"/>' % (pts(line), max(3.0, 6.0 * sc)))
                 # arrows painted on it, two along its length
-                for t in (0.35, 0.7):
+                for t in (0.2, 0.5, 0.8):
                     seg = cut_poly(line, poly_len(line) * t)
                     a, b = seg[-2], seg[-1]
                     ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
                     cx, cy = P(*b)
-                    o.append('<path d="M -7 -5 L 7 0 L -7 5 z" fill="#ffffff" transform="translate(%.1f,%.1f) rotate(%.1f)"/>' % (cx, cy, ang))
+                    o.append('<path d="M -10 -8 L 11 0 L -10 8 z" fill="#ffffff" stroke="#a04000" stroke-width="1.5" transform="translate(%.1f,%.1f) rotate(%.1f)"/>' % (cx, cy, ang))
             else:
                 stub = cut_poly(line if line[0][0] == COL_X else list(reversed(line)), STUB + ICD / 2)[1:]
                 c0 = min(CIRCLES.values(), key=lambda q: math.dist(q, stub[0]))
@@ -293,8 +309,8 @@ def svg():
         if detail:
             lab(9555, -650, "col_6_2, country road, north", 12)
             lab(9555, -90, "south", 12)
-            lab(9300, -470, "NW entrance: on to westbound (kept)", 12, color="#a04000")
-            lab(9300, -250, "SW exit: off eastbound (kept)", 12, color="#a04000")
+            lab(9250, -470, "ON: north-west entrance, down to westbound, to the city", 12, color="#a04000")
+            lab(9250, -250, "OFF: south-west exit, up from eastbound", 12, color="#a04000")
             lab(9560, -505, "bridge, deck 16.4 m", 11)
             lab(9576, -640, "roundabout, 40 m across", 11)
             lab(9576, -100, "roundabout, 40 m across", 11)

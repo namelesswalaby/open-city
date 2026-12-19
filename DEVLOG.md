@@ -74463,6 +74463,16 @@ walaby, of draft 1: "looks good, but we need to start making highway ramps acces
 
 **Backlog:** 647 waits on walaby's OK of draft 2, then the build. New: item 659, roundabouts at every ramp top, one interchange at a time, after this one works.
 
+## Windows 529 (2026-12-19 09:51): The east end's drawing shows the way on as plainly as the way off (item 647, draft 3)
+
+*Written by Claude, on the PC.*
+
+walaby, of draft 2: "the exits dont look like they go both ways, it looks like you can get off the highway but you cant get on". He was right about the drawing: the north-west entrance's arrows were drawn from the motorway up to the roundabout, the way off, because the drawing turned each ramp to run motorway to top before bending it into its circle; and both ramps met the motorway at one point on its middle line, so they read as one fork. Now (`tools/plan_east_end.py`) the entrance's arrows run from the north roundabout down to the westbound lanes, each ramp leaves or joins its own carriageway's outer edge, the arrows are larger, and the two are labelled ON and OFF.
+
+What the T can and cannot do, by design: from the city you can get off (eastbound, to the south roundabout) and from the country road, either way, you can get on (westbound, to the city). There is no getting on eastbound, which leads only to the seal, and no getting off westbound, where nothing comes from the east.
+
+**Verified:** `PLAN_EAST_END: PASS`; looked at in a browser. Nothing in the game changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
