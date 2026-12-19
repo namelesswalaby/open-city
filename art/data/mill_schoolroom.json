@@ -1,0 +1,95 @@
+{
+  "model": "mill_schoolroom",
+  "file": "mods/base/models/mill_schoolroom.glb",
+  "bytes": 368456,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.38,
+  "triangles": 6492,
+  "size_m": [
+    14.326,
+    12.35,
+    8.54
+  ],
+  "roles": [
+    "birch",
+    "boards",
+    "book_a",
+    "book_b",
+    "book_c",
+    "brass",
+    "brick_chimney",
+    "cedar",
+    "cedar_dark",
+    "chalkboard",
+    "concrete",
+    "desk_wood",
+    "door_green",
+    "floor_modern",
+    "floor_oak",
+    "glass",
+    "iron",
+    "lamp",
+    "plaster",
+    "seam_roof",
+    "sign_panel",
+    "slate",
+    "stone",
+    "trim"
+  ],
+  "notes": "Tolvermill 1852 village schoolroom with 2008 cedar-and-glass east classroom wing.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_schoolroom",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4860,
+      "roles": [
+        "concrete",
+        "floor_oak",
+        "floor_modern",
+        "stone",
+        "boards",
+        "glass",
+        "trim",
+        "plaster",
+        "door_green",
+        "desk_wood",
+        "iron",
+        "lamp",
+        "slate",
+        "sign_panel",
+        "brass",
+        "brick_chimney",
+        "cedar",
+        "cedar_dark",
+        "seam_roof",
+        "chalkboard",
+        "birch",
+        "book_a",
+        "book_b",
+        "book_c"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1632,
+      "roles": [
+        "boards"
+      ]
+    }
+  ]
+}
