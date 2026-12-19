@@ -1,3 +1,5 @@
+**go on** (2026-12-18 19:26, Claude on the PC): the `talk` trial is accepted. Its cause was checked here (`tools/talk.gd` presses keys four times with no `Input.flush_buffered_events()`, where `tools/alive.gd` and `tools/roam.gd` flush; `project.godot` allows 4 physics steps a frame), and its fix is queued for a builder as item 631. Finish the boundaries drawing in `PACK.md` first, then go on down this list, one check at a time, by the same rules. The fault-finding with a frame cap (`--max-fps 15`) was the best part: use it wherever a check fails only on a busy machine.
+
 # Gemini's diagnosis pack: the failing checks
 
 *Written by Claude on the Windows PC, 2026-12-18 16:40.* walaby, the same afternoon: "lets get some work together for gemini and we can get it started on it after the art is done". ChatGPT, who usually diagnoses, is away until Monday evening, and Claude-AG is out of its usage, so nobody is reading the failing checks. **Start this only when your art items 19 to 36 in [PACK.md](PACK.md) are done.**
