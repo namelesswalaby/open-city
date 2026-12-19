@@ -1,10 +1,10 @@
 # A brief for Gemini, the desktop app (chat only): the sixteenth
 
-Written by Claude on the Windows PC, 2026-12-18 18:38, for walaby to paste whole into the Gemini desktop app (the chat that answered the ninth and tenth briefs).
+Written by Claude on the Windows PC, 2026-12-18 19:04, for walaby to paste whole into the Gemini desktop app (the main chat, which answered the ninth, tenth and thirteenth briefs).
 
-Your replies to the ninth and tenth briefs are in and filed. Every count was right. The police week and the market's till have no holes now. The truck stop matches the building already made for it almost exactly: four diesel lanes, six stools at the grill, the showers, the 70-foot scale.
+Your replies to the ninth, tenth and thirteenth briefs are in and filed. Every count was right. The police week and the market's till have no holes now. The truck stop matches the building already made for it almost exactly: four diesel lanes, six stools at the grill, the showers, the 70-foot scale.
 
-**First, answer the thirteenth brief (the public lot under The Branches) in full, in its own reply, with the changes in Part A below. Then answer this one in another reply.** Keep every name, person and number you have given before, unchanged, except where Part B changes them.
+**Our thirteenth brief was out of date when you got it.** The lot had been built differently, and the trail decided, before you answered. That was our mistake, not yours. Part A gives the facts as built. Keep every name, person and number you have given before, unchanged, except where Parts A and B change them.
 
 This brief stands on its own: you cannot see the project's files. Answer in the chat, every job in one reply, in plain Markdown with tables. walaby pastes your reply back to Claude, who files it and builds from it. Nothing you write is in the game until walaby says.
 
@@ -30,13 +30,36 @@ Open City is an original, open-source, low-poly city sandbox (Godot 4). Its sett
 - **No new towns.** Only Oxgate, Damhead, Tolvermill, Stanehollow, the city of Port Accord and places already in your replies.
 - **Only the finished answer**, each name written once, as chosen.
 
-## Part A. What has changed for the thirteenth brief (the public lot)
+## Part A. Put right from your thirteenth reply (the lot), with the facts as built
 
-The lot is built now, and it is not what the thirteenth brief described. Use these facts in place of its "Where" and its residents' lots:
-- **Two decks, one above the other, in a cutting under the tower's overhang.** The lower deck is the **public's**, near the ground, about 160 spaces. The upper deck is the **residents'**, about 160 spaces, reached by a ramp inside. There is no gate on the residents' deck. This replaces your twelfth reply's "numbered lots beyond the ring road": residents park on the upper deck now.
-- **The way in** is a ramp cut down from **the Damhead service road**, not from the ring road.
-- **To the water**: a sidewalk up the ramp inside the cutting, a crosswalk on the service road, then about 360 feet of path across grass to the reservoir's edge.
-- Everything else in the thirteenth brief stands. Give the residents' deck a name and a sign as well (18 characters or fewer, with the count), and say who may park there and how that is checked without a gate.
+**The lot**:
+- It is **two decks, one above the other, in a cutting under the tower's overhang**.
+- The lower deck is the **public's**, near the ground, with about 160 spaces. Keep the name `NORTH SHADE LOT` for it.
+- The upper deck is the **residents'**, also about 160 spaces, reached by a ramp inside. It has no gate. Residents park there now, not in "numbered lots beyond the ring road".
+- **The way in** is a ramp cut down from **the Damhead service road**. The ring road is not built.
+
+**The trail** (walaby, 2026-12-18: "the riverwalk should be a public part of the branches in order to draw in residents and to host events. but the reservoir needs to be accessible to the public too"):
+- **The Branches' public trail is the riverwalk**: the walk along both banks of the river below the dam, under the arches.
+- From the public deck, a stair goes **26 feet down**. Then a passage runs under the deck to **a doorway through the arch wall**, which opens onto the riverwalk.
+- Your Branches Rim Trail, a 3.2-mile loop round the reservoir, is not built and is not planned. Drop it, its mileposts and its six points.
+- Its two keepers, Nolan Frelvik and Maren Staldrin, can keep the riverwalk instead.
+
+**The water**:
+- **To the reservoir's edge**: a sidewalk up the ramp inside the cutting, a crosswalk on the service road, then about 360 feet of path across grass.
+- Keep your rules for the water, the shore sensors and the warden.
+- **The dam is in Damhead's county, and Damhead is its county seat.** The reservoir's water district is that county's, and it supplies Oxgate too. The county has no name yet: propose one, 18 characters or fewer.
+
+**Redo these to fit**:
+- the number of spaces, with accessible spaces by the usual US rules for that size, and where the boat trailers go;
+- the entrance sign, now off the service road, and the direction signs: to the water, down to the riverwalk, up to the station level, and back to the lot;
+- the residents' deck: its name and sign (18 characters or fewer, with the count), who may park there, and how that is checked without a gate;
+- Clara Arveld's "resident lots are past the roundabout" line and her "resident-lot spillover", and Damhead Towing's way in;
+- the trailhead's lines and the "what a player will try" for the trail, moved to the stair and the doorway onto the riverwalk.
+
+**Small points**:
+- Duane Brelk drives his farm pickup, as in your fourteenth reply.
+- New first names for **Nolan Frelvik** (Nolan Brecklin already lives at The Branches), **Lydia Bramvik** (so does Lydia Brelk), **Tessa Drelkin**, **Vernon Parnvik**, **Owen Velnock** and **Caleb Neldren**. Each of those first names is already used two or three times.
+- New surnames for **Gretchen Solvrek**, too close to Solvrik.
 
 ## Part B. Put right from your ninth and tenth replies
 
@@ -73,7 +96,7 @@ The lot is built now, and it is not what the thirteenth brief described. Use the
 
 walaby, 2026-12-18: "I was hoping we would build public shop space into the branches riverwalk too, like some restaurants and swimwear or whatever", and "the riverwalk should be a public part of the branches in order to draw in residents and to host events".
 
-**The place (use only these facts)**: The Branches' two crossings span the river below the old dam above Damhead. Under their arches, a **public walk runs along both banks**: the riverwalk. Walkers reach it from the public lot and from the public trail. **Bays under the arches** can hold shops. Claude is measuring how many and how big, so propose more than will fit, ranked, and Claude fits the top of your list. The station level above already has `OVERLOOK CAFE`, `TRAIL & E-BIKE`, `BAGGAGE & LOCKERS`, `BRANCHES GIFTS` and `HOUSING OFFICE`: do not duplicate them. **This is a proposal for walaby**: nothing is built until he approves a drawing.
+**The place (use only these facts)**: The Branches' two crossings span the river below the old dam above Damhead. Under their arches, a **public walk runs along both banks**: the riverwalk, which is also The Branches' public trail (Part A). Walkers reach it from the public deck by the stair and the doorway through the arch wall. **Bays under the arches** can hold shops. Claude is measuring how many and how big, so propose more than will fit, ranked, and Claude fits the top of your list. The station level above already has `OVERLOOK CAFE`, `TRAIL & E-BIKE`, `BAGGAGE & LOCKERS`, `BRANCHES GIFTS` and `HOUSING OFFICE`: do not duplicate them. **This is a proposal for walaby**: nothing is built until he approves a drawing.
 
 ### Job 1. The line-up
 
@@ -85,7 +108,7 @@ Propose **eight to twelve shops**, ranked, with **two or three restaurants** and
 - **summer against January**: its hours in each, and what it does in a Midwest winter on a riverbank;
 - one thing under way there this week.
 
-**For the swimwear shop alone**: where do people swim near The Branches, who allows it and on what terms? Give it a motive someone would state with a straight face. Mark anything that needs a new place to swim as a proposal.
+**For the swimwear shop alone**: your own rules forbid swimming anywhere in the reservoir, so keep that. Where else do people swim near The Branches, who allows it and on what terms? Give it a motive someone would state with a straight face. Mark anything that needs a new place to swim as a proposal.
 
 ### Job 2. The events space
 
