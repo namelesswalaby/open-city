@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_police_station",
+  "file": "mods/base/models/oxgate_police_station.glb",
+  "bytes": 297608,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 5268,
+  "size_m": [
+    11.88,
+    12.62,
+    11.04
+  ],
+  "roles": [
+    "aluminum",
+    "brass",
+    "brick_buff",
+    "concrete_floor",
+    "glass_dark",
+    "globe_blue",
+    "iron_dark",
+    "lamp_glow",
+    "limestone",
+    "oak_wood",
+    "plaster_in",
+    "police_navy",
+    "roof_dark",
+    "safety_yellow",
+    "screen_teal",
+    "sign_panel",
+    "steel_grey",
+    "terrazzo_floor"
+  ],
+  "notes": "oxgate_police_station: 11.6x9.6m (+1.6m plaza) 1956 mid-century limestone & buff-brick municipal police station with twin glowing blue entry globes, cantilevered aluminum marquee, ribbon windows, rooftop radio mast, rear sally port, desk-sergeant counter & 2030 citation/camera-map kiosk",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_police_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3936,
+      "roles": [
+        "iron_dark",
+        "limestone",
+        "concrete_floor",
+        "terrazzo_floor",
+        "safety_yellow",
+        "plaster_in",
+        "roof_dark",
+        "brick_buff",
+        "aluminum",
+        "police_navy",
+        "lamp_glow",
+        "sign_panel",
+        "steel_grey",
+        "globe_blue",
+        "glass_dark",
+        "brass",
+        "oak_wood",
+        "screen_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1332,
+      "roles": [
+        "brick_buff"
+      ]
+    }
+  ]
+}
