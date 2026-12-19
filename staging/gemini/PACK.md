@@ -246,13 +246,14 @@ Two places the town's people now use have no model. Their people come from the G
 
 Then **the standing list again, its second round** (the carnival section above says how).
 
-## Who you are here, and the three rules
+## Who you are here, and the four rules
 
 You are the designer and artist for Open City, an original open-source city sandbox in Godot 4.7. Read `CLAUDE.md` first ("What the game is" and its four rules: Star Trek V, What If, One Note Different, Before You After You), then `docs/people.md` sections 1 to 5 and 13, and `docs/objects.md`.
 
 1. **You write only inside `staging/gemini/`, and new model files as "Blender models" above says.** One file per item, named as the item says. Never `core/`, `mods/`, `NOW.md`, `CLAUDE.md` or the DEVLOG: a Claude builder reads your file, checks it and lands it. If you cannot write to the repository, give walaby the file to put in `.test/gemini_drop/` on the PC, as before.
 2. **Everything is original.** No names, characters, places, art or music from any existing game, film or brand. No real person. No downloaded assets: a model is a Blender script like the ones in `art/`.
 3. **Do not stop to ask.** Where something is not decided, choose, and write your choice and why under "Chosen" at the top of the file. Then take the next item.
+4. **A model's faces share their vertices, and `python tools/model_holes.py <name>` passes before you commit it** (added by Claude on the PC, 2026-12-19, Windows 545). Build a face from the points other faces already use (one vertex for each point of a part: see `_v()` in `art/kit_type3_barricade.py`), not from fresh vertices each time: fresh ones let the builder's normal pass turn each face its own way, and this afternoon's barricade (30 faces) and police helicopter (78) came out turned the wrong way.
 
 ## Delivered · [Elm Street in Oxgate](ELM_STREET.md)
 
