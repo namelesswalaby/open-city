@@ -47,7 +47,7 @@ Lines in the form of `mods/base/talk/talk.json`:
 { "id": "mill_store_keeper_2", "job": ["Village storekeeper"], "text": "People drive right past Mega Mart on the way home just to buy lamp oil and nails off a counter that doesn't beep at them." },
 { "id": "mill_store_keeper_3", "job": ["Village storekeeper"], "mood": ["short"], "text": "Upper floor's our flat, not a stockroom—and there's no stair through the ceiling anyway, so stop looking." },
 { "id": "mill_store_keeper_4", "job": ["Village storekeeper"], "weather": ["rain", "storm"], "text": "Pull a chair up by the iron stove if you're soaked. Tin awning keeps the worst off, unless the wind comes straight off the bridge." },
-{ "id": "mill_store_clerk_1", "job": ["General store clerk"], "hours": [10, 14], "text": "We still bag a shelf of flour whenever Wendwater turns the old mill wheel for visitors. Half the city folk buy it for the paper sack." },
+{ "id": "mill_store_clerk_1", "job": ["General store clerk"], "hours": [10, 14], "text": "We still bag a shelf of Tolvermill Flour fresh from the miller's family across the bridge. Half the city folk buy it for the paper sack." },
 { "id": "mill_store_clerk_2", "job": ["General store clerk"], "text": "Scales on the far end of the counter are older than the bridge timbers. Never needed a software update once." },
 { "id": "mill_store_clerk_3", "job": ["General store clerk"], "mood": ["warm"], "text": "Barrels by the door are real oak—watch your shins if you come in fast out of the bright sun." },
 { "id": "mill_store_clerk_4", "job": ["General store clerk"], "hours": [16, 18], "text": "Shutters drop at six sharp. If you need milk after that, you're walking to Oxgate or begging at the cafe." }

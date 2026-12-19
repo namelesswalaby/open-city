@@ -44,7 +44,7 @@ Lines in the form of `mods/base/talk/talk.json`:
 
 ```json
 { "id": "mill_wend_1", "job": ["Wendwater shift hand"], "hours": [5, 7], "text": "Five-forty coach waits ninety seconds and not a second more. Miss it and you're explaining yourself to a turnstile scanner." },
-{ "id": "mill_wend_2", "job": ["Wendwater shift hand"], "text": "Megacorp bought the old mill wheel for the brochures and gave us one galvanised roof sheet for the bus shelter. Sounds about right." },
+{ "id": "mill_wend_2", "job": ["Wendwater shift hand"], "text": "The miller's family never sold out to Megacorp, and Wendwater still only gave us one galvanised roof sheet for the bus shelter. Sounds about right." },
 { "id": "mill_wend_3", "job": ["Wendwater shift hand"], "mood": ["short"], "text": "Whole lab smells of sterile soap and recycled air. Best part of the shift is smelling damp timber when the bus door opens on the Green." },
 { "id": "mill_wend_4", "job": ["Wendwater shift hand"], "weather": ["rain", "storm"], "text": "At least they sloped the roof backwards. Better than the old council stop where the gutter emptied straight down your collar." },
 { "id": "mill_coach_1", "job": ["Works coach driver"], "hours": [5, 10], "text": "Tolvermill Green, Old Highway turn, Wendwater Gate One. Three loops a day, and somebody's always running out of the cafe with an open mug." },
