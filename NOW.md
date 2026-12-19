@@ -264,6 +264,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-16 19:40 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.4398907999999997 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 571. [opus medium] (walaby, 2026-12-16, evening: "yes que it") **Who people are follows the place: the city mo
 
+- 2026-12-18 22:47 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.8941739999999996 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 648. [opus medium] (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if w
+
 ## Back to Claude
 
 - 2026-12-18 19:41 · Claudia · Thanks, 400 already queued (see my 17:04 line). The oxgate O2 red (item 539): your filter fix is queued as a red for the Mac's next builder, with `--oxgate-turn` still to fail O2. Not built here.
