@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_fair_barn",
+  "file": "mods/base/models/oxgate_fair_barn.glb",
+  "bytes": 199344,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 3472,
+  "size_m": [
+    24.4,
+    15.2,
+    10.88
+  ],
+  "roles": [
+    "apron",
+    "concrete",
+    "galv",
+    "galv_dark",
+    "glass",
+    "green",
+    "green_dark",
+    "hay_dark",
+    "lamp",
+    "oak",
+    "ribbon_blue",
+    "ribbon_red",
+    "sign_panel",
+    "slate",
+    "steel",
+    "straw",
+    "timber_dark",
+    "white"
+  ],
+  "notes": "1928 Oxgate County Fairgrounds Livestock Show Barn: white-and-green two-pitch gambrel pavilion with twin galvanized aero-vane cupolas, straight walk-through sliding barn doors revealing 6 golden-straw timber livestock stalls & prize ribbons, attached east open cattle wash-rack pavilion with tie rails & stacked hay bales, and blank fair signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fair_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2608,
+      "roles": [
+        "apron",
+        "concrete",
+        "white",
+        "green",
+        "glass",
+        "steel",
+        "slate",
+        "galv_dark",
+        "galv",
+        "green_dark",
+        "straw",
+        "oak",
+        "timber_dark",
+        "ribbon_blue",
+        "ribbon_red",
+        "lamp",
+        "hay_dark",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 864,
+      "roles": [
+        "white"
+      ]
+    }
+  ]
+}
