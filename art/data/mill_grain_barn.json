@@ -1,0 +1,80 @@
+{
+  "model": "mill_grain_barn",
+  "file": "mods/base/models/mill_grain_barn.glb",
+  "bytes": 162100,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 2784,
+  "size_m": [
+    13.616,
+    11.55,
+    9.51
+  ],
+  "roles": [
+    "barn_red",
+    "barn_red_dark",
+    "brass",
+    "concrete",
+    "floor_plank",
+    "glass",
+    "grain_gold",
+    "iron",
+    "lamp",
+    "roof_metal",
+    "sack_linen",
+    "sandstone",
+    "sandstone_dark",
+    "sign_panel",
+    "timber",
+    "timber_dark",
+    "trim_cream"
+  ],
+  "notes": "Tolvermill 1842 Grain Receiving Barn & Flour Shed: drive-through sliding barn doors, sandstone plinth, hoist hood, cupola, covered east flour dock & grain cribs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_grain_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1992,
+      "roles": [
+        "concrete",
+        "floor_plank",
+        "sandstone",
+        "barn_red",
+        "glass",
+        "trim_cream",
+        "iron",
+        "barn_red_dark",
+        "roof_metal",
+        "timber_dark",
+        "sign_panel",
+        "brass",
+        "timber",
+        "sack_linen",
+        "lamp",
+        "grain_gold"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 792,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
