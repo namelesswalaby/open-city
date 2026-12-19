@@ -2368,6 +2368,118 @@ func _jy(p: Vector2) -> float:
 	return city.height(p.x, p.y) + LIFT
 
 
+# A drawn junction's ground, as polygons: its pieces, less a through road's own strip.
+func _junction_polys(rec: Dictionary) -> Array:
+	var polys: Array = []
+	for piece: Dictionary in rec["pieces"]:
+		polys.append(piece["outline"])
+	if rec["through"]:
+		var strip := _through_strip(rec)
+		var cut: Array = []
+		for poly: PackedVector2Array in polys:
+			cut.append_array(Geometry2D.clip_polygons(poly, strip))
+		polys = cut
+	return polys
+
+
+## A drawn junction's surface, as triangles ([a, b, c], each a Vector3 in the world): its ground's
+## polygons triangulated, each corner LIFT over the land. Item 638: on a long junction (a slip's
+## nose reaches 60 to 95 m up it) a triangle from corner to corner lay under the land between, and
+## the grass came through the road; so a triangle's side is halved where the land along it stands
+## DRAPE_TOL over the straight line between its ends, and a triangle with none to halve is split at
+## its middle where the land stands over it there (_drape). (tools/ramp_ends.gd reads the same.)
+func junction_surface(rec: Dictionary, polys = null) -> Array:
+	var out: Array = []
+	for poly: PackedVector2Array in (polys if polys != null else _junction_polys(rec)):
+		if absf(_area2(poly)) < 0.01:
+			continue
+		var tri := Geometry2D.triangulate_polygon(poly)
+		for n in range(0, tri.size(), 3):
+			var v: Array = []
+			for m in 3:
+				var q: Vector2 = poly[tri[n + m]]
+				v.append(Vector3(q.x, _jy(q), q.y))
+			if drape_junctions:
+				_drape(v[0], v[1], v[2], out, 0)
+			else:
+				out.append(v)
+	return out
+
+
+const DRAPE_TOL := 0.01     # a junction's surface is bent where the land would stand this far over it...
+const DRAPE_LEAST := 2.0    # ...on a side longer than this (the ground's own mesh is drawn in 2 m steps)
+const DRAPE_DEPTH := 12
+var drape_junctions := not OS.get_cmdline_user_args().has("--ramp-ends-break=flat")   # (item 638: corner to corner again, for tools/ramp_ends.gd to find buried)
+
+
+# Does the land along a side stand over the straight line between its ends? Decided by the side
+# alone (both its triangles halve it or neither: no crack between them).
+func _side_bends(a: Vector3, b: Vector3) -> bool:
+	if a.x > b.x or a.x == b.x and a.z > b.z:
+		var t := a
+		a = b
+		b = t
+	if Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) <= DRAPE_LEAST:
+		return false
+	for t: float in [0.25, 0.5, 0.75]:
+		var q := a.lerp(b, t)
+		if _jy(Vector2(q.x, q.z)) - q.y > DRAPE_TOL:
+			return true
+	return false
+
+
+func _mid(a: Vector3, b: Vector3) -> Vector3:
+	var q := (a + b) * 0.5
+	return Vector3(q.x, _jy(Vector2(q.x, q.z)), q.z)
+
+
+func _drape(a: Vector3, b: Vector3, c: Vector3, out: Array, depth: int) -> void:
+	if depth >= DRAPE_DEPTH:
+		out.append([a, b, c])
+		return
+	var ab := _side_bends(a, b)
+	var bc := _side_bends(b, c)
+	var ca := _side_bends(c, a)
+	var d := depth + 1
+	if ab and bc and ca:
+		var p := _mid(a, b)
+		var q := _mid(b, c)
+		var r := _mid(c, a)
+		_drape(a, p, r, out, d)
+		_drape(p, b, q, out, d)
+		_drape(r, q, c, out, d)
+		_drape(p, q, r, out, d)
+	elif ab and bc:
+		var p := _mid(a, b)
+		var q := _mid(b, c)
+		_drape(p, b, q, out, d)
+		_drape(a, p, q, out, d)
+		_drape(a, q, c, out, d)
+	elif bc and ca:
+		_drape(b, c, a, out, depth)       # (the same three, turned round)
+	elif ca and ab:
+		_drape(c, a, b, out, depth)
+	elif ab:
+		var p := _mid(a, b)
+		_drape(a, p, c, out, d)
+		_drape(p, b, c, out, d)
+	elif bc:
+		_drape(b, c, a, out, depth)
+	elif ca:
+		_drape(c, a, b, out, depth)
+	else:
+		# no side to halve: split at the middle if the land stands over the triangle there and it is big enough to matter
+		var m := (a + b + c) / 3.0
+		var area := absf((Vector2(b.x, b.z) - Vector2(a.x, a.z)).cross(Vector2(c.x, c.z) - Vector2(a.x, a.z))) * 0.5
+		if area > DRAPE_LEAST * DRAPE_LEAST and _jy(Vector2(m.x, m.z)) - m.y > DRAPE_TOL:
+			var mm := Vector3(m.x, _jy(Vector2(m.x, m.z)), m.z)
+			_drape(a, b, mm, out, d)
+			_drape(b, c, mm, out, d)
+			_drape(c, a, mm, out, d)
+		else:
+			out.append([a, b, c])
+
+
 ## One junction drawn from its record (N6, N7): its ground as one surface in the colour of
 ## its highest arm, and for each corner whose two arms have kerbs, one kerb and pavement from
 ## one arm's join round the arc to the next arm's join (a through road's arm: its tangent
@@ -2387,27 +2499,13 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 	# N6: the surface, one piece (a through road: one each side an arm joins, less the through
 	# road's own strip, which runs on through and where it bends a little at the place, its
 	# mitre reaches past the straight edge the record closes the side along).
-	var polys: Array = []
-	for piece: Dictionary in rec["pieces"]:
-		polys.append(piece["outline"])
-	if rec["through"]:
-		var strip := _through_strip(rec)
-		var cut: Array = []
+	var polys := _junction_polys(rec)
+	for t: Array in junction_surface(rec, polys):
+		_tri(mesh, t[0] - off, t[1] - off, t[2] - off, col, _slips.has(rec["key"]))
+	if keep_drawn:
 		for poly: PackedVector2Array in polys:
-			cut.append_array(Geometry2D.clip_polygons(poly, strip))
-		polys = cut
-	for poly: PackedVector2Array in polys:
-		if absf(_area2(poly)) < 0.01:
-			continue
-		var tri := Geometry2D.triangulate_polygon(poly)
-		for n in range(0, tri.size(), 3):
-			var v: Array = []
-			for m in 3:
-				var q: Vector2 = poly[tri[n + m]]
-				v.append(Vector3(q.x, _jy(q), q.y) - off)
-			_tri(mesh, v[0], v[1], v[2], col, _slips.has(rec["key"]))
-		if keep_drawn:
-			drawn.append({"what": "paving", "own": own, "name": name, "poly": poly, "y": _jy(at)})
+			if absf(_area2(poly)) >= 0.01:
+				drawn.append({"what": "paving", "own": own, "name": name, "poly": poly, "y": _jy(at)})
 	if not corner_pieces:
 		return
 	# N7: kerbs and pavements, corner by corner.

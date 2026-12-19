@@ -22,8 +22,9 @@ extends Node
 ## records have them (reach: the arm's first stretch; join: how far the junction takes the road).
 ## Ends RAMPENDS: PASS or RAMPENDS: FAIL. --ramp-ends-only=a,b judges only the named ramps (the
 ## rest are still walked and listed, "not judged"). --ramp-ends-profile=NAME prints one ramp every
-## 4 m. --ramp-ends-break=ground takes every junction's ground away, so every ramp's ends are bare:
-## it must FAIL.
+## 4 m. Made faults, each must FAIL: --ramp-ends-break=ground takes every junction's ground away,
+## so every ramp's ends are bare; --ramp-ends-break=flat draws the junctions' surfaces corner to
+## corner again (core/ways.gd drape_junctions), and the buried runs come back.
 const Ways := preload("res://core/ways.gd")
 
 const STEP := 0.5          # metres between stations along a ramp
@@ -103,6 +104,13 @@ func _run() -> void:
 	if ramps == 0:
 		print("RAMPENDS FAIL no ramps on this map")
 		failures += 1
+	var drawn_n := 0
+	var tris_n := 0
+	for j: Vector2i in ways.junctions.records:
+		if ways.junctions.records[j].get("drawn", false):
+			drawn_n += 1
+			tris_n += ways.junction_surface(ways.junctions.records[j]).size()
+	print("RAMPENDS the drawn junctions' surfaces: %d junctions, %d triangles%s" % [drawn_n, tris_n, "" if ways.drape_junctions else " (flat, corner to corner: --ramp-ends-break=flat)"])
 	print("RAMPENDS: ", "PASS" if failures == 0 else "FAIL (gaps on %d ramps)" % bad_ramps.size())
 	get_tree().quit(0 if failures == 0 else 2)
 
@@ -154,33 +162,11 @@ func _paving_at(p: Vector2) -> String:
 	return "buried" if under > BURIED else ""
 
 
-# A drawn junction's surface over p, as core/ways.gd _draw_junction triangulates it (its pieces,
-# less a through road's strip; each corner at the land's height there and LIFT): null if no
+# A drawn junction's surface over p, as core/ways.gd draws it (junction_surface): null if no
 # triangle of it is over p.
 func _surface_y(j: Vector2i, p: Vector2):
 	if not _tris.has(j):
-		var rec: Dictionary = ways.junctions.records[j]
-		var polys: Array = []
-		for piece: Dictionary in rec["pieces"]:
-			polys.append(piece["outline"])
-		if rec["through"]:
-			var strip: PackedVector2Array = ways._through_strip(rec)
-			var cut: Array = []
-			for poly: PackedVector2Array in polys:
-				cut.append_array(Geometry2D.clip_polygons(poly, strip))
-			polys = cut
-		var tris: Array = []
-		for poly: PackedVector2Array in polys:
-			if absf(ways._area2(poly)) < 0.01:
-				continue
-			var idx := Geometry2D.triangulate_polygon(poly)
-			for n in range(0, idx.size(), 3):
-				var t: Array = []
-				for m in 3:
-					var q: Vector2 = poly[idx[n + m]]
-					t.append(Vector3(q.x, ways._jy(q), q.y))
-				tris.append(t)
-		_tris[j] = tris
+		_tris[j] = ways.junction_surface(ways.junctions.records[j])
 	for t: Array in _tris[j]:
 		var a: Vector3 = t[0]
 		var b: Vector3 = t[1]

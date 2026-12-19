@@ -74278,6 +74278,28 @@ Item 638, part 2: the first interchange, the Plat's slips onto and off North–S
 - **Not driven, and no picture**: walaby was playing on this machine. Traffic on the slip is not checked: whether cars still give way where the junction's line is now (94 m up the straight) has not been watched.
 - The off slip, `north_south_to_plat_1`, had no bare run and is unchanged.
 
+## Windows 520 (2026-12-18 23:46): A junction's surface follows the land, so the grass no longer comes through a slip's long nose
+
+*Written by Claude, on the PC.*
+
+Item 638, part 3. The check of Windows 518 found a second fault besides the bare runs: **44 buried runs on 34 ramps**, the land 0.02 to 0.50 m over a junction's surface. This includes the North–South / East–West interchange: `east_west_to_north_south_1` at North–South, 15.5 m, 0.25 m deep, and `east_west_to_north_south_2`, 11.5 m, 0.05 m deep. The cause: `_draw_junction` drew a junction's ground as the triangles of its outline, each corner 0.08 m over the land, flat from corner to corner. A slip's nose is 60 to 95 m long, and the land between its corners does not lie in one plane.
+
+**Changed** (`core/ways.gd`, a drawing change in the PC's lane, as Windows 501's was):
+- `junction_surface(rec)` returns a drawn junction's triangles. `_draw_junction` draws them, and `tools/ramp_ends.gd` reads them, so the check judges what is drawn. `_junction_polys(rec)` returns the pieces less a through road's strip, as before.
+- `_drape`: a triangle's side is halved where the land at a quarter, half or three quarters of the way along stands 0.01 m (`DRAPE_TOL`) or more over the straight line between its ends, if the side is longer than 2 m (`DRAPE_LEAST`, the ground mesh's step). The decision depends only on the side itself, with its ends taken in one order, so both triangles that share a side halve it or neither does, and no crack opens between them. A triangle with no side to halve is split at its middle when the land stands over it there and it is over 4 m². Depth is capped at 12.
+- Only triangles that had the land through them change. Over the map's 264 drawn junctions the surfaces went from 2,042 triangles to 5,602.
+- `--ramp-ends-break=flat` draws them corner to corner again (`drape_junctions`).
+
+**Checked**
+- `ramp_ends` on the whole map: **0 buried runs** (44 before). The 4 bare runs left are the east side's and the south side's slips (Windows 518), and the check still fails on them: `RAMPENDS: FAIL (gaps on 4 ramps)`.
+- On the Plat's slip and the North–South / East–West interchange's four ramps (`--ramp-ends-only=...`): `RAMPENDS: PASS`. With `--ramp-ends-break=flat`, `RAMPENDS: FAIL (gaps on 3 ramps)`, and the buried runs come back as before: 0.25, 0.05 and 0.02 m. With `--ramp-ends-break=ground`: FAIL, 10 bare runs on those 5 ramps.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified**
+- **No picture.** walaby was playing on this machine. "Buried" compares `city.height()` with the triangles, not with the ground's drawn mesh.
+- Not timed: the extra `city.height()` calls while a square builds (three a side, and one a middle, per triangle) were not measured. Neither were the 3,560 extra triangles, spread over the map.
+- `tools/tighten.gd`, which reads `drawn`, has not been run. It gets the same polygons as before.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
