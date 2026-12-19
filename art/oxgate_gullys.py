@@ -134,13 +134,88 @@ def diner(b, m):
     b.box((-8.49,-.017,1.15), (3.45,.076,20.0), m["blacktop"])
 
 
+def kitchen(b, m):
+    """The kitchen a customer sees over the counter (NOW.md item 650, piece 1). The kit's prep island (x -3.9 .. 0.7,
+    z -6.3 .. -3.7, top 1.00 m) becomes the cook line, its dark box overhead (y 2.05 .. 2.70) the hood, its rear doorway
+    (x 4.20 in the back wall) the service door. A drink fountain stands on a back counter at the right. None of it solid:
+    the kit's island and walls still hold the player."""
+    steel, dark, cream, red = m["chrome"], m["gull_eye"], m["enamel"], m["cherry"]
+    top = 1.0
+    # The hood: stainless over the kit's dark box, a lamp along its lip, a duct to the ceiling.
+    b.box((-1.6, 2.38, -5.0), (4.80, .69, 2.80), steel)
+    b.box((-1.6, 2.06, -3.62), (4.80, .07, .06), steel)
+    b.box((-1.6, 2.025, -3.85), (4.40, .02, .14), m["lamp_trim"])
+    b.box((-1.6, 3.0, -5.6), (.70, .60, .60), steel)
+    # The flat-top grill: a body on the island, a black plate, splash guards and patties.
+    gx = -2.85
+    b.box((gx, top + .11, -5.0), (1.70, .22, 2.0), steel)
+    b.box((gx, top + .225, -4.95), (1.60, .02, 1.80), dark)
+    for sx in (-1, 1):
+        b.box((gx + sx * .83, top + .34, -5.0), (.03, .22, 2.0), steel)
+    b.box((gx, top + .40, -6.0), (1.70, .34, .03), steel)
+    for i, (px, pz) in enumerate(((-.45, -4.45), (-.05, -4.5), (.35, -4.42), (-.25, -4.95), (.2, -5.0))):
+        b.seen.disc(bl((gx + px, top + .245, pz)), .07, .02, m["patty"], axis="z", sides=8)
+    b.box((gx, top + .05, -3.66), (1.70, .05, .03), dark)                                   # the knob rail
+    # Twin fryers: oil vats, a basket hung in each, a basket lifted to drain.
+    for n, fx in enumerate((-1.62, -1.02)):
+        b.box((fx, top + .15, -5.0), (.56, .30, 2.0), steel)
+        b.box((fx, top + .305, -4.75), (.44, .015, .70), m["fry_oil"])
+        b.box((fx, top + .36, -5.55), (.56, .12, .18), steel)                              # the vat's back
+        lift = .17 if n else 0.0
+        b.box((fx, top + .30 + lift, -4.75), (.36, .14, .50), m["chrome"])                 # the basket
+        if lift:
+            b.box((fx, top + .38 + lift, -4.75), (.32, .02, .44), m["fries"])
+        b.beam((fx, top + .34 + lift, -4.5), (fx, top + .48 + lift, -4.12), .03, .03, dark)  # its handle
+        b.box((fx, top + .08, -3.66), (.50, .06, .03), dark)
+    # The landing beside the fryers: a fry dump with fries under the lamp, bags folded on a shelf.
+    b.box((-.15, top + .08, -4.6), (.95, .16, 1.0), steel)
+    b.box((-.15, top + .18, -4.6), (.80, .05, .80), m["fries"])
+    b.box((-.15, top + .45, -5.6), (.95, .03, .30), steel)
+    for i in range(3):
+        b.box((-.45 + i * .3, top + .52, -5.6), (.22, .11, .22), cream)
+    # The back wall: a reach-in fridge, a shelf of boxes; the back door framed, with a handle, kick plate and window.
+    b.box((-4.7, 1.08, -9.3), (1.20, 2.0, .80), steel)
+    for dx in (-.3, .3):
+        b.box((-4.7 + dx, 1.08, -8.89), (.56, 1.90, .02), m["chrome"])
+        b.box((-4.7 + dx * .25, 1.30, -8.86), (.03, .50, .04), dark)
+    for y in (.45, 1.15, 1.85):
+        b.box((-2.4, y, -9.5), (1.80, .03, .40), steel)
+        for i in range(4):
+            b.box((-3.05 + i * .43, y + .14, -9.5), (.34, .25, .30), cream if (i + int(y * 10)) % 2 else red)
+    for x in (-3.28, -1.52):
+        b.box((x, 1.05, -9.5), (.04, 1.95, .04), steel)
+    for x in (3.585, 4.815):
+        b.box((x, 1.155, -9.69), (.08, 2.15, .06), steel)
+    b.box((4.20, 2.27, -9.69), (1.31, .08, .06), steel)
+    b.box((3.625, 1.08, -8.90), (.03, .42, .03), steel)                                       # the pull handle
+    b.box((3.68, .25, -9.22), (.08, .30, .90), steel)                                         # the kick plate
+    b.box((3.68, 1.62, -9.22), (.08, .36, .26), m["gull_eye"])                                # its little window
+    # Tickets clipped to the rail over the pass.
+    for i, x in enumerate((-3.2, -2.75, -2.3, -1.4, -.9)):
+        b.box((x, 1.93 - (i % 2) * .02, -3.665), (.08, .15, .006), cream)
+    # The drink fountain on a back counter at the right, its taps toward the counter, no brand on it.
+    b.box((2.45, .54, -1.80), (1.90, .92, .62), steel)
+    b.box((2.45, 1.015, -1.80), (1.96, .03, .66), m["chrome"])
+    fx, fz = 2.30, -1.80
+    b.box((fx, 1.40, fz - .05), (1.10, .74, .50), steel)
+    b.box((fx, 1.66, fz + .21), (1.04, .18, .02), dark)
+    for i, tap in enumerate(("cherry", "sign_teal", "sign_gold", "gull_bill", "enamel", "sign_red")):
+        x = fx - .43 + i * .172
+        b.box((x, 1.66, fz + .225), (.12, .12, .02), m[tap])
+        b.box((x, 1.47, fz + .24), (.04, .08, .05), dark)
+    b.box((fx, 1.06, fz + .12), (1.10, .05, .30), dark)                                       # the drip tray
+    for i in range(3):
+        b.seen.lathe((3.25 + i * .12 - .12, -fz + .05), [(1.03, .045), (1.33 + i * .03, .055)], 8, cream)
+
+
 oc.reset()
 COLOURS.update(cherry="#bb2821", lamp_trim="#ffe4a6", enamel="#ffe6b5", chrome="#afbdc2",
-               apron="#aba391", blacktop="#49464a")
+               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c")
 m = {role: oc.mat(role, colour, rough=0.4 if role == "lamp_sign" else 0.85) for role, colour in COLOURS.items()}
 b = Build("oxgate_gullys")
 
 diner(b, m)
+kitchen(b, m)
 
 # The fascia.
 b.box((0, SIGN_Y, SIGN_Z + 0.02), (SIGN_W, SIGN_H, 0.04), m["sign_red"])

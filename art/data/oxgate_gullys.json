@@ -1,11 +1,11 @@
 {
   "model": "oxgate_gullys",
   "file": "mods/base/models/oxgate_gullys.glb",
-  "bytes": 725948,
+  "bytes": 788960,
   "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.17,
-  "triangles": 13260,
+  "built": "2026-12-18",
+  "build_seconds": 1.1,
+  "triangles": 14432,
   "size_m": [
     17.015,
     33.37,
@@ -18,12 +18,14 @@
     "chrome",
     "enamel",
     "fries",
+    "fry_oil",
     "gull",
     "gull_bill",
     "gull_eye",
     "gull_wing",
     "lamp_sign",
     "lamp_trim",
+    "patty",
     "sign_gold",
     "sign_red",
     "sign_teal"
@@ -40,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 13248,
+      "triangles": 14420,
       "roles": [
         "cherry",
         "chrome",
@@ -50,13 +52,15 @@
         "fries",
         "apron",
         "blacktop",
-        "sign_red",
+        "patty",
+        "fry_oil",
+        "sign_teal",
         "sign_gold",
+        "gull_bill",
+        "sign_red",
         "lamp_sign",
         "gull",
-        "gull_wing",
-        "gull_bill",
-        "sign_teal"
+        "gull_wing"
       ]
     },
     {

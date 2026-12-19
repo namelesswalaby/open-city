@@ -74083,6 +74083,29 @@ walaby, flying the helicopter over downtown in a solo host (0.722), sent four la
 - Nothing was mended: night glass needs no mending, and the walkers and traffic are the Mac's lane.
 
 **Backlog:** item 652 stays on the PC's list, rewritten: night glass cleared, the multi-second freezes' cause still to find. New for the Mac's queue: 653 (the walkers' spikes) and 654 (the traffic's steady cost over downtown in flight).
+## Windows 512 (2026-12-18 23:24): Gully's kitchen behind the counter (650, piece 1)
+
+*Written by Claude, on the PC.* (Numbered 511 on a branch while another builder adds Windows entries tonight: it may be renumbered at the merge.)
+
+**What changed**
+
+- The art critic saw "an empty space with a table" behind Gully's counter. Now, on Gully's branch only (`art/oxgate_gullys.py`, `kitchen()`), the kit's bare steel island is a cook line under a stainless hood with a lamp along its lip and a duct to the ceiling: a flat-top grill with black plate, splash guards and five patties, twin fryers with oil, a basket in each (one lifted to drain, full of fries) and a knob rail, and a fry landing under the heat lamp with bags on a shelf. Five tickets hang on the pass's rail. Against the back wall, a two-door reach-in fridge and a wire shelf of stock; the service door gets a steel frame, a pull handle, a kick plate and a little window. On a back counter at the right, an unbranded six-tap drink fountain faces the counter, with a drip tray and cups. Laid out from the concept (`staging/gemini_desktop/concepts/gullys_3_kitchen.webp`) in the game's own boxes, not its detail.
+- Two new colour roles, `patty` and `fry_oil`, in the model only (the finish script leaves them as built). Nothing solid added: the kit's island and walls still hold the player. The shared kit (`kit_drive_in_cafe`) and the other two cafés are unchanged.
+- Pictures, before and after, rendered from the two models in Blender (flat studio light, so they show the layout, not the game's light): [over the counter, before](pictures/item650/1_kitchen_counter_before.jpg) and [after](pictures/item650/1_kitchen_counter_after.jpg); [at the left till, before](pictures/item650/1_kitchen_line_before.jpg) and [after](pictures/item650/1_kitchen_line_after.jpg); [from the door, after](pictures/item650/1_kitchen_lobby_after.jpg).
+
+**What was checked**
+
+- Gully's dress: 13,260 triangles before, 14,432 after (+1,172); the file 725,948 bytes before, 788,960 after. No textures, lights or shaders added.
+- Reimported, then the load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0 (on `--port=7861`: the owner's multiplayer game held the usual port).
+
+**Not verified**
+
+- Not seen in the game: walaby was playing a multiplayer game on this machine, so no window was opened. The pictures are Blender's, not the game's light, finish shader or 1080p; the in-game before and after, and its cost in frame time, are owed.
+- Whether the fountain's back counter leaves a cashier enough room: no one stands behind the counter yet.
+
+**Backlog**
+
+- Item 650's pieces 2 to 6 next (the front door shut, the ceiling fixtures, the gull's mount and the eave's light line, the ground's edges, the strip's signs at night), then the drive-through.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
