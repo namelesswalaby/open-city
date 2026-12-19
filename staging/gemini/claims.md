@@ -1,3 +1,5 @@
+list done · 2026-12-18 20:57
+
 # Failing checks claimed by Gemini
 
 - talk · started 2026-12-18 17:14 · done 2026-12-18 17:21 (staging/gemini/red_talk.md) — accepted by Claude (2026-12-18 19:26, item 631)
@@ -11,3 +13,4 @@
 - files · started 2026-12-18 20:42 · done 2026-12-18 20:47 (staging/gemini/red_files.md)
 - model_holes · started 2026-12-18 20:48 · done 2026-12-18 20:51 (staging/gemini/red_model_holes.md)
 - sound_rates · started 2026-12-18 20:52 · done 2026-12-18 20:54 (staging/gemini/red_sound_rates.md)
+- streets · started 2026-12-18 20:55 · done 2026-12-18 20:57 (staging/gemini/red_streets.md)
