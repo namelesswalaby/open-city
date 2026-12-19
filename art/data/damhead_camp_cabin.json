@@ -1,0 +1,77 @@
+{
+  "model": "damhead_camp_cabin",
+  "file": "mods/base/models/damhead_camp_cabin.glb",
+  "bytes": 93632,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 1516,
+  "size_m": [
+    7.626,
+    10.08,
+    5.99
+  ],
+  "roles": [
+    "bedding",
+    "brick",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "lamp",
+    "oak",
+    "porch",
+    "roof",
+    "siding",
+    "siding_line",
+    "sign_panel",
+    "stone",
+    "trim"
+  ],
+  "notes": "Standing List Round 19 (2/4): 1909 Damhead Works Board Numbered Camp Cabin (`damhead_camp_cabin`, 7.44 x 10.10 x 5.99 m, +Z veranda front, 2 parts `damhead_camp_cabin` + `solid-colonly`, game-painted `siding`/`siding_line`/`roof`/`trim`/`door` + blank hut-number `sign_panel`). Board-and-batten front-gable builder's hut on fieldstone piers with visibly added shallower shed-roofed lakeside veranda, spindle railings, two Adirondack chairs, 3-step front/rear stairs, east brick stove chimney, and walkable cabin interior with bunk beds, table, counter & woodstove.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_camp_cabin",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1312,
+      "roles": [
+        "stone",
+        "floor",
+        "porch",
+        "siding",
+        "trim",
+        "glass",
+        "door",
+        "sign_panel",
+        "siding_line",
+        "oak",
+        "lamp",
+        "roof",
+        "brick",
+        "bedding",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "siding"
+      ]
+    }
+  ]
+}
