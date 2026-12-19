@@ -20,7 +20,7 @@
 4. **The German ones are plain German words**, not names: Tintenbau ("ink building"), Kiefernhaus ("pine house"), Eichenbau, Sattlerbau, Hammersbau, Zinnkranz, Hopfenfass ("hop barrel"), Ambossner ("anvil-er"). A German speaker would read them as jokes.
 5. **Patricia Fenmere** takes the name reply 24 proposed for the county (Fenmere).
 6. **Korean names**: Korean surnames are nearly all one syllable, so Seolgyeong and Seolhwan read as given names. Hwanbo is one letter from Hwangbo, a real Korean surname.
-7. **Fixes add new facts**, which the brief allowed as "one fix" but which are still new: Tanya Muhlbachner as Gully's Wednesday and Sunday relief cook, Chief Walter Kettlesbach over all three engine houses, Caleb Rushglade as Oxgate Motors' finance clerk, Otis Trevelgan as the afternoon scale buyer. They are proposals.
+7. **Fixes add new facts**, which the brief allowed as "one fix" but which are still new: Tanya Muhlbachner as Gully's Wednesday and Sunday relief cook, Chief Walter Kettlesbach over all three engine houses, Caleb Rushglade as Oxgate Motors' finance clerk, Otis Trevelgan as the afternoon scale buyer. They are proposals. Its fix for the second bank tower (moving the extended-stay hotel's staff to Kettrel Valley Center) is overtaken: walaby keeps both hotels (2026-12-18, "Keep both"), Bidewell Suites in the Trust Building and The Arveld Rooms.
 
 ## Found beside it, in the game
 

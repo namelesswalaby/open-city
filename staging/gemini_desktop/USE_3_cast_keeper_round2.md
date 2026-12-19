@@ -11,6 +11,8 @@ Oxgate's round is filed, thank you. Nothing is in the game until walaby says. Yo
 
 **Three other windows have already renamed some of the same people.** Their names stand, and yours for those people go: `reply_window2_redo.md` (Oxgate's forty families and the village families: Krzemolski, not your Krzembor; Okanweze, not Udekanma; the Hollis and Bramwell stories are now Fennock and Brelk), `reply_window3_next.md` (the residents of the Trust Building, the four conversions and Court Square Ramp: Grimsbek, not Bramblecott, and so on) and `reply_window4_next.md` (the economy's sellers and bosses: Saldaveros, Hollovane, Nishitoren, Mahlbrender and the rest). Use their names in your Oxgate table of renames, and check them against the rules below like any others.
 
+**Downtown keeps both extended-stay hotels** (walaby, 2026-12-18): Bidewell Suites on the Trust Building's floors 6 to 10, and The Arveld Rooms at Kettrel Valley Center. Don't move Bidewell's staff; that fix of yours is dropped.
+
 Answer for Oxgate as **one table of the renames only**: old name, new name, why. Don't send the cast table again.
 
 Then **Damhead**, the same three parts as round 1: the cast table, what has to change, and families. The replies about Damhead and The Branches are `reply_12`, `reply_13`, `reply_14` and `reply_24`, with their `_checked.md` files.
