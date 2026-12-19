@@ -144,13 +144,11 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · **closed 2026-12-18 19:26**: all built and pushed (Windows 480 to 505); 622 moved to the Mac's queue with walaby's targets
-- Mac · item 631: (red) `talk` fails on a busy machine: the check, not the game — Mac: `tools/talk.gd` only. Gemini's ... · the files its item names · since 2026-12-18 19:42
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
-631. [sonnet low] (red) **`talk` fails on a busy machine: the check, not the game** — Mac: `tools/talk.gd` only. Gemini's diagnosis (`staging/gemini/red_talk.md`, checked by Claude on the PC): `_ask()` and `_close()` call `Input.parse_input_event()` four times without `Input.flush_buffered_events()`, so under load two key presses land in one frame and the box opens and shuts at once. Add the flush after each, as `tools/alive.gd` and `tools/roam.gd` do (the diff is in the diagnosis). Show it: `--max-fps 15` fails before and passes after, and `--talk-break` still fails.
 
 622. [sonnet medium] (walaby, 2026-12-18 19:24, asked whether level seven's ramp should rise steadily: "Steady level-7 ramp") **A steady ramp from level 3 to 7** — Mac: the police data (`mods/base/police/response.json`, the weapons and units each level sends). Today, full health to dead in the open (`tools/harm_ladder.gd`, `--host --harmladder`; Windows 496): level 3 8.6 s, 4 1.6 s, 5 2.5 s, 6 0.8 s, 7 0.5 s. **Targets: about 12, 8, 5, 3 and 1.5 s** for levels 3 to 7, each rising. Find which numbers set each level's harm, change only data, measure each level twice. Done when `harmladder` puts every level within 20% of its target and in rising order (make the check fail on today's numbers first), and `pursuit`, `wanted`, `police` and `rungseven` pass.
 
