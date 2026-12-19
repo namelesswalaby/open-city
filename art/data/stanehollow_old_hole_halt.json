@@ -1,0 +1,75 @@
+{
+  "model": "stanehollow_old_hole_halt",
+  "file": "mods/base/models/stanehollow_old_hole_halt.glb",
+  "bytes": 191844,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.12,
+  "triangles": 3368,
+  "size_m": [
+    20.034,
+    5.363,
+    4.84
+  ],
+  "roles": [
+    "cream",
+    "flags",
+    "glass",
+    "iron",
+    "lamp",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "tactile_yellow",
+    "timber",
+    "timber_dark",
+    "tin",
+    "tin_rib"
+  ],
+  "notes": "Standing List Round 20 (3/4): Old Hole Halt (`stanehollow_old_hole_halt`, ~20.00 x 5.33 x 4.75 m, +Z trackside front, 2 parts `stanehollow_old_hole_halt` + `solid-colonly`, role `sign_panel`). Converted quarry stone-loading siding on the Old Hole branch: 16.80 m coursed quarry-limestone platform with dressed overhanging coping & PROWAG safety-yellow tactile track edge, full rear 1:12 quarry-stone ramp with iron handrails, west 6-step stone stair, 3-sided timber-and-corrugated-tin waiting shelter with lookout sidelights & oak bench, corrugated-tin lamp/tool crib, leftover dressed ashlar blocks on timber skids, 3 gooseneck platform lamps, and blank running-in/fascia/timetable signs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_old_hole_halt",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2912,
+      "roles": [
+        "stone",
+        "flags",
+        "stone_dressed",
+        "stone_dark",
+        "tactile_yellow",
+        "iron",
+        "timber",
+        "timber_dark",
+        "tin",
+        "tin_rib",
+        "glass",
+        "sign_panel",
+        "lamp",
+        "cream"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
