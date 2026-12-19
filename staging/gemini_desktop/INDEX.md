@@ -30,12 +30,12 @@
 | `BRIEF_8.md` | the eighth | answered, filed as `reply_8.md` |
 | `BRIEF_9.md` | the ninth | answered, filed as `reply_9.md` |
 | `BRIEF_window2_oxgate_people.md` | who lives in Oxgate, a second window | answered, filed as `reply_window2_oxgate_people.md` |
-| `BRIEF_window2_redo.md` | window 2, its names again | paused: use 3, the cast keeper, replaces it (the window answered the old brief again with real surnames; not filed) |
-| `BRIEF_window3_next.md` | window 3, the second | never sent (its window's last reply is round 1, seen in Gemini on 2026-12-18); lore rounds are paused by `PACK.md` |
-| `BRIEF_window3_oxgate_tall.md` | Oxgate's tall buildings, a third window | answered, filed as `reply_window3_oxgate_tall.md` |
-| `BRIEF_window4_economy.md` | a plan for money, a fourth window | answered, filed as `reply_window4_economy.md` |
-| `BRIEF_window4_next.md` | window 4, the second | never sent (its window's last reply is round 1, seen in Gemini on 2026-12-18); lore rounds are paused by `PACK.md` |
-| `BRIEF_window5_rural.md` | window 5, the country between the towns | answered, filed as `reply_window5_rural.md` |
+| `BRIEF_window2_redo.md` | window 2, its names again | answered in a new chat ("Brief Window Redo Documentation"), filed as `reply_window2_redo.md` |
+| `BRIEF_window3_next.md` | window 3, the second | answered in a new chat ("Brief Window Three Schedule"), filed as `reply_window3_next.md` |
+| `BRIEF_window3_oxgate_tall.md` | Oxgate's tall buildings, a third window | answered, filed as `reply_window3_oxgate_tall.md`; answered again in a new chat, filed as `reply_window3_oxgate_tall_2.md` (superseded) |
+| `BRIEF_window4_economy.md` | a plan for money, a fourth window | answered, filed as `reply_window4_economy.md`; answered again in a new chat, filed as `reply_window4_economy_2.md` (superseded) |
+| `BRIEF_window4_next.md` | window 4, the second | answered in a new chat ("Brief Window Project Analysis"), filed as `reply_window4_next.md` |
+| `BRIEF_window5_rural.md` | window 5, the country between the towns | answered, filed as `reply_window5_rural.md` (a digest); answered again in a new chat, filed whole as `reply_window5_rural_2.md` |
 
 ## The standing pack, from 2026-12-18 20:13 (`PACK.md`: one window each)
 
