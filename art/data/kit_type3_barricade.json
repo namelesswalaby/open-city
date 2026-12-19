@@ -1,0 +1,41 @@
+{
+  "model": "kit_type3_barricade",
+  "file": "mods/base/models/kit_type3_barricade.glb",
+  "bytes": 11208,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 144,
+  "size_m": [
+    2.44,
+    1.22,
+    1.52
+  ],
+  "roles": [
+    "edge",
+    "orange",
+    "steel",
+    "white"
+  ],
+  "notes": "Playtest Kit (3/6): MUTCD Type 3 road-closure barricade (`kit_type3_barricade`, 2.44 x 1.22 x 1.52 m, +Z traffic face, 1 part, <= 150 tris). Built to FHWA MUTCD 11th Ed. \u00a76K.02 & Fig. 6K-1: 8 ft (2.44 m) wide, 5 ft (1.52 m) tall, three 8 in (0.203 m) horizontal rails with 45-degree alternating orange and white stripes on both front and back faces, mounted on two galvanized steel legs and 4 ft skid feet.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_type3_barricade",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "steel",
+        "orange",
+        "white",
+        "edge"
+      ]
+    }
+  ]
+}
