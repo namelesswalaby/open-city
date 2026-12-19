@@ -1,9 +1,8 @@
-Written 2026-12-18 21:56 by `tools/manage.py` from `origin/main` (4a3f627), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 22:07 by `tools/manage.py` from `origin/main` (d311613), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-18 21:56
-- **Mac idle 31 min with an item it may take** (Level seven is called the Planetary Police again) · since 21:25 · Claudia's · fallback: said to walaby under Needs walaby · at 23:25
+ROUNDS: all clear at 2026-12-18 22:07
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -87,16 +86,16 @@ ROUNDS: 1 at 2026-12-18 21:56
 
 - **Mac** · idle, nothing queued for it
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9665 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13170 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9676 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13181 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
-- **Mac**: **idle 31 min** · idle since 21:24 (its last session ended)
+- **Mac**: busy · idle since 22:07 (its last session ended)
 
-**Next for the Mac:** [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
+**Next for the Mac:** [sonnet low] (walaby's playtest, 2026-12-18 evening: "why does the cruise top ou · [sonnet medium] (the same: "flamethrower damages a car but doesnt set it on fire · [sonnet medium] (the same: "its raining but I dont see any disapproval on the ca · [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev
 
-**Next for the PC:** [opus medium] (walaby, 2026-12-18 evening: "can gemini prioritize overhauling wa · [opus medium] (walaby, the same: "I also want to spawn at walabys once that gets · [opus medium] (red) Nine reds since Windows 477 — PC (the sweep, `STATUS.md`, "N · [opus medium] (red) Damhead walking connection — PC map lane. Use `staging/chatg
+**Next for the PC:** [sonnet low] (walaby's playtest, 2026-12-18 evening: "im still seeing block text · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [opus medium] (the same: "a map of interchanges is included to show a deciced la · [sonnet medium] (the same: "the cop car still sounds like a lawn mower, I though
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -110,8 +109,9 @@ ROUNDS: 1 at 2026-12-18 21:56
 
 ## Needs Claudia
 
-- Queue fault: Queue for the PC (Claude), in order: red item 630 sits below new work (item 636) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 636) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 638 sits below new work (item 646) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 630 sits below new work (item 646) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 646) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
@@ -126,6 +126,7 @@ ROUNDS: 1 at 2026-12-18 21:56
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 22:07 · Iteration 721: stealing a parked car is a crime if seen (item 640) · the Mac (builder)
 - 21:11 · Iteration 720 (2026-12-18 21:11): steering that eases in and narrows with speed, on keys a · the Mac (builder)
 - 21:02 · Windows 510 (2026-12-18 21:02): Wire mesh in The Branches' guards, so no gap passes a 4 in · the PC (builder)
 - 20:57 · Windows 509 (2026-12-18 20:57): The ring road's fixes, Option B: the ring section only, th · the PC (builder)
@@ -210,36 +211,37 @@ ROUNDS: 1 at 2026-12-18 21:56
 ## Cost today (list price)
 
 - Bea (opus, mac): $2.14
-- Bea (sonnet, mac): $0.88
+- Bea (sonnet, mac): $1.30
 - Dot (sonnet, mac): $0.09
-- In all: $3.11, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $3.53, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 85.0% used (last reading 2026-12-18 21:24); today's share 18.4% (2.0 days to the reset, 0% kept back), spent 21.0% ($3.11); rate 8.061% a dollar, measured from 15 readings.
+- Weekly, all models: about 86.0% used (last reading 2026-12-18 22:07); today's share 18.4% (2.0 days to the reset, 0% kept back), spent 22.0% ($3.53); rate 7.721% a dollar, measured from 16 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 85.0% of the week spent at 85.1% of it gone; at this pace the week ends at 94%.
-- Pace, Fable: 0.0% of the week spent at 85.1% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 86.0% of the week spent at 85.2% of it gone; at this pace the week ends at 96%.
+- Pace, Fable: 0.0% of the week spent at 85.2% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 21:24", "rate": 8.0612, "share": 18.39, "source": "measured from 15 readings", "spent": 21.0, "start_week": 31.11, "usd_today": 3.11, "week": 85.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 22:07", "rate": 7.7205, "share": 18.39, "source": "measured from 16 readings", "spent": 22.0, "start_week": 31.19, "usd_today": 3.53, "week": 86.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:47)
+## Process (today since 00:00, measured to the newest commit, 22:04)
 
-- **Mac**: 28 min idle with an item it may take in the queue, of 128 min watched (longest 23 min, from 21:25); 28 min idle in all
+- **Mac**: 43 min idle with an item it may take in the queue, of 145 min watched (longest 38 min, from 21:25); 43 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 49 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 51 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1426 min unclaimed, **1308 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1426 min unclaimed, **506 min of them next for a free slot**
-- Mac 627. Level seven is called the Planetary Police again (slot 1): queued 17:55, still waiting, 231 min unclaimed, **24 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1442 min unclaimed, **1325 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1442 min unclaimed, **506 min of them next for a free slot**
+- Mac 627. Level seven is called the Planetary Police again (slot 1): queued 17:55, still waiting, 248 min unclaimed, **39 min of them next for a free slot**
 
-Sessions that ended without a landed entry (4 of 4 builder and architect sessions on the Mac):
+Sessions that ended without a landed entry (5 of 5 builder and architect sessions on the Mac):
 
 - Mac, 19:42-19:51, builder: `talk` fails on a busy machine: the check, not the game
 - Mac, 19:51-20:52, builder: (walaby, 2026-12-18 19:24, asked whether level seven's ramp should rise ...
 - Mac, 20:53-21:12, builder: (walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its ...
 - Mac, 21:13-21:24, builder: (walaby, 2026-12-18 17:55: "we/re going with planetary police") Level seven is ...
+- Mac, 22:02-22:07, builder: (walaby's playtest, 2026-12-18 evening, with screenshots: "stealing a cop car ...
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
