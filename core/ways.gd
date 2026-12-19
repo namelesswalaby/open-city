@@ -2406,6 +2406,14 @@ func junction_surface(rec: Dictionary, polys = null) -> Array:
 	return out
 
 
+## Is a drawn junction's surface wound to face up? Only at a slip junction the map marks
+## ("slip_junctions", Windows 294); elsewhere its triangles face down, and on the ways' two-sided
+## material Godot lights a face turned away by its normal turned over: from below, nearly black
+## (the DEVLOG's K5 and K6). tools/ramp_ends.gd counts a ramp's road there as "dark".
+func junction_faces_up(rec: Dictionary) -> bool:
+	return _slips.has(rec["key"])
+
+
 const DRAPE_TOL := 0.01     # a junction's surface is bent where the land would stand this far over it...
 const DRAPE_LEAST := 2.0    # ...on a side longer than this (the ground's own mesh is drawn in 2 m steps)
 const DRAPE_DEPTH := 12
@@ -2501,7 +2509,7 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 	# mitre reaches past the straight edge the record closes the side along).
 	var polys := _junction_polys(rec)
 	for t: Array in junction_surface(rec, polys):
-		_tri(mesh, t[0] - off, t[1] - off, t[2] - off, col, _slips.has(rec["key"]))
+		_tri(mesh, t[0] - off, t[1] - off, t[2] - off, col, junction_faces_up(rec))
 	if keep_drawn:
 		for poly: PackedVector2Array in polys:
 			if absf(_area2(poly)) >= 0.01:

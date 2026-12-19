@@ -74300,6 +74300,28 @@ Item 638, part 3. The check of Windows 518 found a second fault besides the bare
 - Not timed: the extra `city.height()` calls while a square builds (three a side, and one a middle, per triangle) were not measured. Neither were the 3,560 extra triangles, spread over the map.
 - `tools/tighten.gd`, which reads `drawn`, has not been run. It gets the same polygons as before.
 
+## Windows 521 (2026-12-18 23:53): The North–South / East–West interchange's slip mouths face up, so its ramps no longer end in a black wedge
+
+*Written by Claude, on the PC.*
+
+Item 638, part 4: the second interchange, North–South / East–West. walaby stood at (417, 467) and (674, 173). The ramp's road there was neither bare nor buried, so the check of Windows 518 found nothing. What is there is the junction's ground at the two ends of `north_south_to_east_west_1`, about 20 m of it each, from (405.2, 468.2) to (411.5, 449.2) and from (683.6, 169.3) to (701.9, 162.6): 6 to 12 m from where he stood. **That ground is drawn facing down.** `_tri` winds a triangle anticlockwise from above, which Godot takes for a back face. The ways' material is two-sided, so Godot lights a back face by its normal turned over, from below: nearly black. Windows 294 met this on the ring ("both dark wedges gone") and turned face up only the junctions the map marks as slips (`slip_junctions`, written for the ring's interchanges alone, Windows 509). It is the DEVLOG's K5, "Black wedges at a slip road's mouth, far darker than any road, tens of metres long over the grass". Every other slip mouth on the map is still drawn that way.
+
+**Changed**
+- **`tools/make_region.py`** (and `mods/base/maps/region.json` written from it): `SLIP_MOUTHS_LIT` lists the interchanges mended since. Their ramps' ends on a motorway are marked in `slip_junctions` the same way the ring's are, so the junction's ground faces up and the through road keeps its median and inner markings. It holds this interchange's four ramps: `north_south_to_east_west_1` and `_2`, and `east_west_to_north_south_1` and `_2`. In the map file, `north_south` gains places 105 and 92 and `east_west` gains places 105 and 98. No place of any run moved.
+- **`core/ways.gd`**: `junction_faces_up(rec)` is the one place that says whether a junction's ground faces up (still `_slips.has(key)`), and `_draw_junction` asks it.
+- **`tools/ramp_ends.gd`**: a third fault, **dark**: the ramp's road is a junction's ground that faces down. A fault's kind and side are named only if they cover 1 m of the run, so a lone sample at a seam no longer reads as "bare".
+
+**Checked**
+- **Fails, then passes, where walaby stood.** Before the mark: `RAMPENDS gap north_south_to_east_west_1 from (405.2, 468.2) to (411.5, 449.2), 20.0 m: dark ...` and `... from (683.6, 169.3) to (701.9, 162.6), 19.5 m: dark ...`, and two dark runs on each of the interchange's other three ramps. After: `--ramp-ends-only=` the four ramps, `0 runs bare, 0 runs buried, 0 runs dark`, `RAMPENDS: PASS`.
+- The whole map: before, 68 dark runs on 34 ramps; after, 60 on 30. These are left: every diamond onto North–South and East–West (`row_*`, `col_*`), the Plat's two slips, the east side's and the south side's slips, and at each of these where the slip starts on the city's streets. The 4 bare runs of Windows 518 are left too. `RAMPENDS: FAIL (gaps on 30 ramps)`.
+- `check_ways` PASS. `check_section.py east_west`: **PASS** (4 owed as before). `check_section.py north_south`: FAIL on R3 only, the N11 pair of Windows 519. R3 finds 0 faults in all 1,154 junction records.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified**
+- **No picture.** walaby was playing on this machine. That a face-down junction draws black is taken from Godot's two-sided lighting and from Windows 294's and K5's pictures. It was not seen here.
+- Not driven. The through road's markings at the four marked mouths, now kept through, were not looked at.
+- **Not done, and needing a decision:** the junction surfaces not marked as slips (the meeting pads of K6 too) all face down. Turning every one up in `_draw_junction` is a one-line change, but it is the look of every drawn junction on the map: 264 of them. Only the marked ones face up now: 30 places in `slip_junctions`, where a mouth on two roads counts twice. Under "small changes" it waits until one is pictured. This entry marks one interchange.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

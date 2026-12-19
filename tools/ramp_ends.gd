@@ -15,8 +15,12 @@ extends Node
 ##   bare    nothing drawn: the junction took the stretches out to its join, but its ground is
 ##           drawn along the straight line of the arm's first stretch, and the ramp bends away
 ##           from that line before the join (the road stops; cars wait at the junction's line);
-##   buried  the junction's surface is drawn flat between its outline's corners (each LIFT over
-##           the land) and the land between stands BURIED or more over it: grass through the road.
+##   buried  the land stands BURIED or more over the junction's surface (core/ways.gd
+##           junction_surface): grass through the road;
+##   dark    the junction's surface is wound facing down (core/ways.gd junction_faces_up: only a
+##           junction the map marks as a slip's faces up), and Godot lights it from below: a black
+##           wedge where the ramp's road should be (the DEVLOG's K5; walaby's "disconnected ramps"
+##           at the North-South / East-West interchange).
 ## One line a fault: RAMPENDS gap <way> from (x, z) to (x, z), <m> m: <what, where across>; under
 ## it (and for every ramp named in --ramp-ends-only), the junctions at the ramp's two ends as their
 ## records have them (reach: the arm's first stretch; join: how far the junction takes the road).
@@ -70,6 +74,7 @@ func _run() -> void:
 	var judged := 0
 	var bare := 0
 	var buried := 0
+	var dark := 0
 	for w: Dictionary in ways.list:
 		if str(w["kind"]) != "ramp":
 			continue
@@ -83,6 +88,7 @@ func _run() -> void:
 			if counts:
 				bare += 1 if g.contains(": bare") or g.contains(", bare") else 0
 				buried += 1 if g.contains("buried") else 0
+				dark += 1 if g.contains("dark") else 0
 		if counts and (not gaps.is_empty() or not only.is_empty()):
 			_why(w)
 		if not gaps.is_empty():
@@ -98,7 +104,7 @@ func _run() -> void:
 		if not ways.list.any(func(w): return str(w["name"]) == n):
 			print("RAMPENDS FAIL no ramp named %s" % n)
 			failures += 1
-	print("RAMPENDS %d ramps walked, %d judged; %d gaps on the map; on the judged ramps %d runs bare, %d runs buried; %d judged ramps with a gap%s%s" % [ramps, judged, gaps_all, bare, buried, bad_ramps.size(), (": " + ", ".join(bad_ramps)) if not bad_ramps.is_empty() else "", "; --ramp-ends-break=ground: no junction's ground counted" if _no_ground else ""])
+	print("RAMPENDS %d ramps walked, %d judged; %d gaps on the map; on the judged ramps %d runs bare, %d runs buried, %d runs dark; %d judged ramps with a gap%s%s" % [ramps, judged, gaps_all, bare, buried, dark, bad_ramps.size(), (": " + ", ".join(bad_ramps)) if not bad_ramps.is_empty() else "", "; --ramp-ends-break=ground: no junction's ground counted" if _no_ground else ""])
 	if not bad_ramps.is_empty():
 		failures += 1
 	if ramps == 0:
@@ -134,9 +140,9 @@ func _index() -> void:
 				_hash[k].append(id)
 
 
-# What is drawn over p: "" road (a stretch, or a junction's ground standing clear of the land),
-# "bare" nothing, or "buried" a junction's ground the land stands over (its surface is drawn flat
-# between its outline's corners, each LIFT over the land, and the land between can rise through it).
+# What is drawn over p: "" road (a stretch, or a junction's ground standing clear of the land and
+# facing up), "bare" nothing, "buried" a junction's ground the land stands over, or "dark" a
+# junction's ground that faces down.
 func _paving_at(p: Vector2) -> String:
 	for id in _hash.get(Vector2i(floori(p.x / BUCKET), floori(p.y / BUCKET)), PackedInt32Array()):
 		var s: PackedFloat32Array = ways.seg[id]
@@ -159,7 +165,9 @@ func _paving_at(p: Vector2) -> String:
 		return ""          # (inside the outline but in the through road's own strip, which its stretches draw)
 	var under: float = ways.city.height(p.x, p.y) - float(y)
 	_deepest = maxf(_deepest, under)
-	return "buried" if under > BURIED else ""
+	if under > BURIED:
+		return "buried"
+	return "" if ways.junction_faces_up(ways.junctions.records[j]) else "dark"
 
 
 # A drawn junction's surface over p, as core/ways.gd draws it (junction_surface): null if no
@@ -227,7 +235,7 @@ func _walk(w: Dictionary) -> Array:
 			run_last = c
 			_run_deepest = maxf(_run_deepest, _deepest)
 			for x in bad:
-				run_which[x] = true
+				run_which[x] = int(run_which.get(x, 0)) + 1
 	if run_from != Vector2.INF and run_len >= GAP_LEAST:
 		out.append(_said(w, run_from, run_last, run_len, run_which))
 	return out
@@ -272,5 +280,10 @@ func _profile(w: Dictionary) -> void:
 
 
 func _said(w: Dictionary, from: Vector2, to: Vector2, len: float, which: Dictionary) -> String:
-	var deep := "" if _run_deepest == -INF or not which.keys().any(func(k): return str(k).begins_with("buried")) else ", the land up to %.2f m over the junction's surface" % _run_deepest
-	return "%s from (%.1f, %.1f) to (%.1f, %.1f), %.1f m: %s%s" % [w["name"], from.x, from.y, to.x, to.y, len, ", ".join(which.keys()), deep]
+	# (a kind and place across is named if GAP_LEAST of the run has it: a lone sample at a seam,
+	# where a stretch's drawn end meets a junction's outline, is not)
+	var named: Array = which.keys().filter(func(k): return int(which[k]) * STEP >= GAP_LEAST)
+	if named.is_empty():
+		named = which.keys()
+	var deep := "" if _run_deepest == -INF or not named.any(func(k): return str(k).begins_with("buried")) else ", the land up to %.2f m over the junction's surface" % _run_deepest
+	return "%s from (%.1f, %.1f) to (%.1f, %.1f), %.1f m: %s%s" % [w["name"], from.x, from.y, to.x, to.y, len, ", ".join(named), deep]
