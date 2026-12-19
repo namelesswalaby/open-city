@@ -1,0 +1,71 @@
+{
+  "model": "stanehollow_race_pit",
+  "file": "mods/base/models/stanehollow_race_pit.glb",
+  "bytes": 90500,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.13,
+  "triangles": 1512,
+  "size_m": [
+    14.74,
+    9.411,
+    7.559
+  ],
+  "roles": [
+    "blue",
+    "concrete",
+    "glass",
+    "lamp",
+    "red",
+    "sign_panel",
+    "steel",
+    "tin",
+    "tin_rib",
+    "tire",
+    "white",
+    "wood"
+  ],
+  "notes": "Standing List Round 19 (3/4): 1961 Old Hole Motor Club Tin Pit Shed & Starter's Box (`stanehollow_race_pit`, 15.05 x 9.60 x 7.55 m, +Z trackside front, 2 parts `stanehollow_race_pit` + `solid-colonly`, role `sign_panel`). Corrugated galvanized-tin 3-bay drive-in scrutineering/pit shed (4.10 x 3.30 m clear bays) with striped crash bumpers, rear tool benches, oil drums & stacked tires; topped by an elevated timber-and-glass starter's/timekeeper's booth with flagman's balcony, rooftop PA loudspeaker horns, walkable west exterior steel stair, and blank club/lap boards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_race_pit",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1368,
+      "roles": [
+        "concrete",
+        "tin",
+        "tin_rib",
+        "steel",
+        "red",
+        "white",
+        "sign_panel",
+        "wood",
+        "glass",
+        "lamp",
+        "blue",
+        "tire"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "tin"
+      ]
+    }
+  ]
+}
