@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_armory",
+  "file": "mods/base/models/oxgate_armory.glb",
+  "bytes": 280000,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.1,
+  "triangles": 4956,
+  "size_m": [
+    22.4,
+    19.2,
+    12.77
+  ],
+  "roles": [
+    "apron",
+    "brick",
+    "brick_dark",
+    "cream",
+    "glass",
+    "gold",
+    "hardwood",
+    "iron",
+    "lamp",
+    "navy",
+    "oak",
+    "sign_panel",
+    "slate",
+    "slate_ridge",
+    "steel",
+    "stone",
+    "stone_dark",
+    "terrazzo",
+    "yellow"
+  ],
+  "notes": "1916 Oxgate Castellated Brick Municipal Armory: Midwest red-brick and Indiana-limestone fortress headhouse flanked by twin square crenellated watch towers (11.68 m), rusticated limestone sally-port entrance (+Z, 3.70 x 3.50 m), blank carved civic name tablet, front-west ceremonial flagpole (12.6 m) & front-east bulletin kiosk; buttressed brick clear-span Drill Hall beneath a 3-segment dark-slate barrel-vault roof and raised glazed skylight monitor, open rear drive-in motor bay with crash bollards, and walkable floor.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_armory",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4320,
+      "roles": [
+        "apron",
+        "terrazzo",
+        "hardwood",
+        "stone",
+        "brick",
+        "slate",
+        "iron",
+        "glass",
+        "cream",
+        "sign_panel",
+        "brick_dark",
+        "yellow",
+        "slate_ridge",
+        "stone_dark",
+        "gold",
+        "navy",
+        "oak",
+        "steel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
