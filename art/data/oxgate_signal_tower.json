@@ -1,0 +1,94 @@
+{
+  "model": "oxgate_signal_tower",
+  "file": "mods/base/models/oxgate_signal_tower.glb",
+  "bytes": 300816,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.16,
+  "triangles": 5244,
+  "size_m": [
+    10.08,
+    6.91,
+    11.523
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "cabinet",
+    "concrete",
+    "floor_oak",
+    "glass",
+    "lamp",
+    "lens_green",
+    "lens_red",
+    "lever_blue",
+    "lever_red",
+    "lever_yellow",
+    "limestone",
+    "mast_grey",
+    "ochre",
+    "ochre_trim",
+    "plaster",
+    "rail_green",
+    "sign_panel",
+    "slate",
+    "steel",
+    "white",
+    "wood_desk"
+  ],
+  "notes": "1904 two-storey brick-and-ochre-clapboard Midwest railroad interlocking switch tower with walkable relay room, exterior steel stair, panoramic upper cab with 12 Armstrong levers, hipped Welsh-slate roof, and 11.40 m dual-blade semaphore signal mast.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_signal_tower",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4500,
+      "roles": [
+        "concrete",
+        "limestone",
+        "brick",
+        "glass",
+        "rail_green",
+        "cabinet",
+        "steel",
+        "wood_desk",
+        "brass",
+        "lever_red",
+        "floor_oak",
+        "ochre",
+        "ochre_trim",
+        "sign_panel",
+        "lever_yellow",
+        "lever_blue",
+        "lamp",
+        "slate",
+        "brick_dark",
+        "mast_grey",
+        "lens_green",
+        "lens_red",
+        "white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 744,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
