@@ -1,0 +1,85 @@
+{
+  "model": "stanehollow_tea_hut",
+  "file": "mods/base/models/stanehollow_tea_hut.glb",
+  "bytes": 187092,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 3204,
+  "size_m": [
+    12.55,
+    8.39,
+    6.6
+  ],
+  "roles": [
+    "brass",
+    "check_black",
+    "check_white",
+    "concrete",
+    "floor_wood",
+    "glass",
+    "iron",
+    "lamp",
+    "red_club",
+    "rubber",
+    "sign_panel",
+    "stainless",
+    "stone",
+    "timber",
+    "timber_dark",
+    "tin_galv",
+    "tin_olive",
+    "tin_rust",
+    "trim_cream"
+  ],
+  "notes": "Stanehollow 1962 Old Hole Race-Day Tea Hut & raised lap-timing crow's-nest tower with serving hatch, PA horns, exterior stair & racing tyres.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_tea_hut",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2268,
+      "roles": [
+        "floor_wood",
+        "concrete",
+        "stone",
+        "tin_olive",
+        "stainless",
+        "tin_galv",
+        "iron",
+        "red_club",
+        "glass",
+        "trim_cream",
+        "tin_rust",
+        "timber",
+        "timber_dark",
+        "check_black",
+        "check_white",
+        "sign_panel",
+        "lamp",
+        "brass",
+        "rubber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 936,
+      "roles": [
+        "tin_olive"
+      ]
+    }
+  ]
+}
