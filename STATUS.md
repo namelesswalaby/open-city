@@ -1,8 +1,8 @@
-Written 2026-12-19 01:03 by `tools/manage.py` from `origin/main` (8f5a2c2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 01:13 by `tools/manage.py` from `origin/main` (44dc5b4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 01:03
+ROUNDS: all clear at 2026-12-19 01:13
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -87,8 +87,8 @@ ROUNDS: all clear at 2026-12-19 01:03
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9852 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13357 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9862 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13367 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -125,11 +125,12 @@ ROUNDS: all clear at 2026-12-19 01:03
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (32 h)
 - PC · items 603 to 625, the fun audit's changes · since ?
 - PC · item 652 · since ?
-- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (2 h)
+- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (3 h)
 - **FLAG** Mac's claim (item 648: (walaby, 2026-12-18 night: "th) has had no push touching its files for over 2 hours (since 22:12)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 01:12 · Windows 524 (2026-12-19 01:12): Walaby's pumps stand 30 m from the store, not 140 (item 63 · the PC (builder)
 - 00:40 · Windows 523 (2026-12-19 00:39): walaby's flight flown again from his play log; the long fr · the PC (builder, the sweep covers it)
 - 00:02 · Windows 522 (2026-12-18 23:58): The Plat's two slip mouths on North–South face up as well · the PC (builder)
 - 00:02 · Windows 521 (2026-12-18 23:53): The North–South / East–West interchange's slip mouths face · the PC (builder)
@@ -235,19 +236,19 @@ ROUNDS: all clear at 2026-12-19 01:03
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 86.9% of it gone; at this pace the week ends at 95%.
-- Pace, Fable: 0.0% of the week spent at 86.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 87.0% of it gone; at this pace the week ends at 95%.
+- Pace, Fable: 0.0% of the week spent at 87.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 01:01)
+## Process (today since 00:00, measured to the newest commit, 01:12)
 
-- **Mac**: 62 min idle with an item it may take in the queue, of 62 min watched (longest 62 min, from 00:00); 62 min idle in all
+- **Mac**: 73 min idle with an item it may take in the queue, of 73 min watched (longest 73 min, from 00:00); 73 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 42 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 78 min unclaimed, **62 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 89 min unclaimed, **73 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -256,7 +257,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 12 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 13 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
