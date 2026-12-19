@@ -1,0 +1,83 @@
+{
+  "model": "oxgate_corner_bar",
+  "file": "mods/base/models/oxgate_corner_bar.glb",
+  "bytes": 182412,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.1,
+  "triangles": 3112,
+  "size_m": [
+    13.954,
+    12.72,
+    8.74
+  ],
+  "roles": [
+    "brick",
+    "chrome",
+    "concrete",
+    "copper",
+    "cornice_bronze",
+    "felt_green",
+    "floor_oak",
+    "glass",
+    "glass_amber",
+    "gold",
+    "iron",
+    "lamp",
+    "limestone",
+    "mahogany",
+    "roof",
+    "sign_panel",
+    "tavern_green",
+    "vinyl_red"
+  ],
+  "notes": "Standing List Round 22 (4/4): 1912 Oxgate Neighborhood Corner Bar & Flat (`oxgate_corner_bar`, ~14.50 x 11.40 x 8.70 m, +X/+Z 45-deg chamfered corner front, 2 parts `oxgate_corner_bar` + `solid-colonly`, role `sign_panel`). Classic Midwest two-storey red-brick & Indiana-limestone residential corner tavern with a step-free 45-deg open corner entrance, cantilevered 2nd-floor emerald-wood & copper-capped corner oriel bay window, projecting vertical 45-deg corner blade sign (`sign_panel`), pressed-tin bracketed roof cornice, stepped corner parapet, +Z/+X blank storefront fascia `sign_panel`s, rear alley cellar keg bulkhead & stacked stainless kegs, and a walkable dark-oak tavern interior with 6.2 m mahogany bar, brass footrail, 6 red-vinyl barstools, 3 cozy booths & green-felt neighborhood pool table.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_corner_bar",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2944,
+      "roles": [
+        "floor_oak",
+        "concrete",
+        "brick",
+        "tavern_green",
+        "glass",
+        "glass_amber",
+        "iron",
+        "limestone",
+        "cornice_bronze",
+        "roof",
+        "mahogany",
+        "copper",
+        "gold",
+        "sign_panel",
+        "chrome",
+        "lamp",
+        "vinyl_red",
+        "felt_green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
