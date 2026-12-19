@@ -1,0 +1,97 @@
+{
+  "model": "mill_greenhouse",
+  "file": "mods/base/models/mill_greenhouse.glb",
+  "bytes": 234108,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.1,
+  "triangles": 4008,
+  "size_m": [
+    14.41,
+    9.1,
+    6.26
+  ],
+  "roles": [
+    "apron",
+    "bloom_gold",
+    "bloom_lilac",
+    "bloom_red",
+    "brick",
+    "cedar",
+    "cream",
+    "cream_line",
+    "flagstone",
+    "glass",
+    "glass_house",
+    "green",
+    "green_dark",
+    "iron",
+    "lamp",
+    "leaf",
+    "leaf_bright",
+    "sign_panel",
+    "slate",
+    "slate_ridge",
+    "soil",
+    "stone",
+    "stone_dark",
+    "terracotta",
+    "timber",
+    "white"
+  ],
+  "notes": "1864 Tolvermill Village Seed Nursery & Victorian Glasshouse: creek-stone and cream clapboard potting shop with split Welsh-slate gable roof & brick boiler chimney (6.12 m), attached to a 7.8 x 6.2 m translucent Victorian white-timber glasshouse conservatory on a stone kneewall with ridge ventilator, walk-through +Z/-Z doors, cedar potting benches overflowing with terracotta flowerpots & blooming starts, outdoor cold frame, and blank green-framed nursery signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_greenhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3248,
+      "roles": [
+        "apron",
+        "flagstone",
+        "stone",
+        "cream",
+        "green",
+        "glass",
+        "white",
+        "stone_dark",
+        "slate",
+        "slate_ridge",
+        "sign_panel",
+        "brick",
+        "glass_house",
+        "iron",
+        "cedar",
+        "timber",
+        "terracotta",
+        "leaf",
+        "leaf_bright",
+        "bloom_gold",
+        "bloom_red",
+        "bloom_lilac",
+        "lamp",
+        "soil"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 760,
+      "roles": [
+        "cream"
+      ]
+    }
+  ]
+}
