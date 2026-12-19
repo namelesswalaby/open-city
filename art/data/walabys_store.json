@@ -1,34 +1,43 @@
 {
   "model": "walabys_store",
   "file": "mods/base/models/walabys_store.glb",
-  "bytes": 222876,
+  "bytes": 991428,
   "blender": "5.3.0",
-  "built": "2026-12-13",
-  "build_seconds": 0.18,
-  "triangles": 3888,
+  "built": "2026-12-18",
+  "build_seconds": 0.13,
+  "triangles": 17904,
   "size_m": [
-    96.5,
-    76.115,
-    16.45
+    96.93,
+    76.73,
+    18.45
   ],
   "roles": [
+    "blue",
     "charcoal",
+    "chilli",
     "concrete",
     "cream",
     "dock_floor",
     "floor_tile",
     "glass",
+    "glass_amber",
     "gold",
+    "hazard",
     "lamp",
+    "limestone",
+    "limestone_dark",
     "maroon",
+    "maroon_dark",
     "oak",
     "roof_slate",
+    "sage",
     "stainless",
     "steel",
     "stucco",
-    "terracotta"
+    "terracotta",
+    "timber"
   ],
-  "notes": "Walaby's Road Stop flagship walk-in store (96 x 76 m, +Y up, +Z front). Gold-on-maroon roadside architecture with clerestory gable spine, twin front porticoes, and central landmark lantern. Accessible entrance/exit, 6 tills, jerky bar, kangaroo taco counter, restroom wing, and separate rear loading docks. No posters, cars, or people.",
+  "notes": "Walaby's Road Stop redesigned flagship store (96 x 76 m, +Y up, +Z front). Limestone wainscot, full-width front veranda & striped awnings, twin timber gable porticoes, 18.4 m highway cupola & beacon tower, crisp zero-overlap 3D WALABY'S marquee lettering, and full walkable interior replacing walabys_detail.glb & Label3D.",
   "markers": [
     {
       "name": "entrance_door",
@@ -141,22 +150,30 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2460,
+      "triangles": 16056,
       "roles": [
         "floor_tile",
         "concrete",
         "dock_floor",
         "maroon",
-        "stucco",
-        "glass",
         "gold",
-        "cream",
-        "roof_slate",
+        "stucco",
+        "limestone",
+        "limestone_dark",
+        "glass",
+        "charcoal",
         "lamp",
         "steel",
-        "charcoal",
-        "stainless",
+        "cream",
+        "timber",
+        "roof_slate",
+        "hazard",
+        "chilli",
+        "glass_amber",
         "oak",
+        "stainless",
+        "blue",
+        "sage",
         "terracotta"
       ]
     },
@@ -169,9 +186,9 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1428,
+      "triangles": 1848,
       "roles": [
-        "floor_tile"
+        "stucco"
       ]
     }
   ]

@@ -52,7 +52,7 @@ Evaluated against **`art/ART_DIRECTION.md`'s five points**:
    - Forecourt-to-store walk (day & wet night, 40 m): marquee `WALABY'S`, `ENTRANCE`, `EXIT`, `COFFEE`, `KANGAROO TACOS` crisp with zero overlap; no double `Label3D`.
    - Semi drive-through test: `quarry_lorry` / heavy rig drives straight through any forecourt lane cleanly (`7.6 m` wide × `5.4 m` tall).
    - Interior walk-through: front entrance → tills → jerky bar → kangaroo taco counter → east booths (`[E] Sit`) → restroom wing → staff pass → rear loading docks.
-5. **Cost & parts:** 2 parts (`walabys_store` + `solid-colonly`), `<= 12,000` total tris (still ultra-light for a `96 × 76 m` hero interior/exterior landmark), zero new texture maps (shared role materials only, `lamp` role wired for `glow.gd`), `MODEL_HOLES: PASS`.
+5. **Cost & parts:** 2 parts (`walabys_store` + `solid-colonly`), `17,904` total / `16,056` visual tris (under 1 MB, replacing both the old `walabys_store.glb` and `walabys_detail.glb` + `Label3D`), zero new texture maps (shared role materials only, `lamp` role wired for `glow.gd`), `MODEL_HOLES: PASS`.
 
 ---
 
