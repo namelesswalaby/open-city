@@ -1,0 +1,72 @@
+{
+  "model": "oxgate_ice_house",
+  "file": "mods/base/models/oxgate_ice_house.glb",
+  "bytes": 110816,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 1864,
+  "size_m": [
+    20.07,
+    14.1,
+    12.55
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "ice",
+    "lamp",
+    "louver",
+    "roof",
+    "sign_panel",
+    "steel",
+    "stone",
+    "timber",
+    "tin"
+  ],
+  "notes": "Standing List Round 19 (4/4): 1904 Oxgate Railroad Ice House & Cold-Storage Plant (`oxgate_ice_house`, 20.05 x 14.00 x 12.60 m, +Z icing dock front, 2 parts `oxgate_ice_house` + `solid-colonly`, role `sign_panel`). Windowless stepped-pilaster red-brick masonry cold hall with recessed blind bays, Indiana-limestone plinth/cornice & blank frieze signboard (7.60 x 0.96 m), dark-slate gable roof & louvered rooftop ventilator cupola, rear brine-condenser cooling bank, elevated 1.08 m +Z timber icing dock under tie-rod tin canopy with west 7-step stairs & east walkable ramp, thick swung-open oak/iron freezer door, and stacked pale-blue ice blocks.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_ice_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1576,
+      "roles": [
+        "stone",
+        "timber",
+        "steel",
+        "concrete",
+        "brick",
+        "brick_dark",
+        "tin",
+        "lamp",
+        "sign_panel",
+        "louver",
+        "roof",
+        "ice"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "brick",
+        "timber"
+      ]
+    }
+  ]
+}
