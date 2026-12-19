@@ -74176,6 +74176,34 @@ walaby, flying the helicopter over downtown in a solo host (0.722), sent four la
 **Backlog**
 
 - Item 650's pieces 5 (the ground's edges) and 6 (the strip's signs at night), then the drive-through. Pieces 1 to 4 want one windowed look in the game, before and after, when the machine is free.
+## Windows 516 (2026-12-18 23:38): Walaby's Road Stop has one forecourt, not six squares of islands (item 636)
+
+*Written by Claude, on the PC.* (The number may change at the merge: two other builders are adding Windows entries tonight.)
+
+walaby, 2026-12-18 evening: "we still have a bunch of different gas islands spread out and the store is on 1.0 design with a bunch of overlaping letters on the marquee". agy (Gemini in Antigravity, on Sherry) built the models first: `art/walabys_forecourt.py` (`c6dd286f1`) and the store's redesign (`095c55d67`), to its design `staging/gemini/design_walabys_overhaul.md`. This entry places the forecourt. The store's sign is the next entry.
+
+**agy's forecourt, checked before placing it.** Its glTF measures 156 x 44 x 10.9 m, origin at the middle of the ground, front to -Z, as the design says. It has 16 islands 9.2 m apart (7.6 m lanes), 5.4 m under the soffit, and 64 `pump_NN` markers on the islands' tops (y 0.18). Its solid part is the islands, bollards, columns and roof. Faults: it has 8,964 triangles, not the "<= 8,000" its design gives. Its `size_m` says 44.4 m deep and its design 44.6. Nothing in the game reads the pumps (no fuelling; the `walabys_pump` model's breakable parts are not wired to anything in `core/`), so taking the six squares out took no system with them.
+
+**Changed:**
+- **`mods/base/blocks/walabys_forecourt.tscn`** (new): one block. It holds the canopy, a `walabys_pump` on each of the 64 markers, and 8 lamps over the lanes. The `lamp` role glows as the old canopies' did, and `pad` is off as theirs was. `paint_reach` 50 makes its own grey reach the square's edge. Without it, a scene block's last 11 m round the edge are verge green (`core/square.gd`, `LOT` 39 m). The first pictures showed a green frame round the forecourt.
+- **`tools/make_region.py`, `WALABYS_CELLS` only** (its comment, and the `elif` that chose `fuel`/`fuel_pair`): (8, 53) is `walabys_forecourt`. The five other squares that held islands, (7..9, 52) and (7, 53), (9, 53), are `walabys_apron`. The forecourt reaches 28 m into the aprons either side of (8, 53), as agy's design meant. Nothing else in the file changed.
+- **`mods/base/maps/region.json`**, written by it: only these six cells changed (compared key by key with the last commit).
+- What was there: 10 canopies of 24 x 14 m and 80 pumps, about 30,400 triangles, and 10 lamps. What is there now: one canopy and 64 pumps, about 24,300 triangles, and 8 lamps. `walabys_fuel.tscn`, `walabys_fuel_pair.tscn` and `walabys_canopy.glb` stay in the mod, unused by the map, for anyone who wants a small station.
+
+**Checked.**
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0. The check's town is `base:city`, so the forecourt is not in it, and the count could not change.
+- `python tools/check_ways.py`: 52 checks, 0 failed, `WAYS: PASS`.
+- `python tools/check_section.py country_south_east` (Walaby's squares are in it): `FAIL (2: R2, B1)`. Neither fault is new. R2's two junctions are at (47, 32) and (64, 48), far from the stop. B1's two lines are the access roads' ends paving 3.8 m into (8, 52) and (10, 56). The same B1 lines came from the map before this change (run `--quick` on the old `region.json`, with (8, 52) then `walabys_fuel`). They are aprons, flat asphalt the roads are meant to end on. R1 and R3 are clean: 0 faults among 1154 junctions.
+- Pictures, in the game on `base:region` (`tools/shots.gd --views=`), in `pictures/item636/`:
+  - from the air ([01](pictures/item636/01_air.png));
+  - from the access road off Exit 204 at 270 m and 130 m: the forecourt reads as one roof ([03](pictures/item636/03_entry_road.png), [03b](pictures/item636/03b_approach.png));
+  - down a lane and across the islands ([05](pictures/item636/05_pumps.png), [06](pictures/item636/06_pumps_across.png));
+  - at night from the access road ([12](pictures/item636/12_night_forecourt.png)).
+
+**Not verified, and not done.**
+- **From the exit ramp itself** (the North-South motorway's slip to Exit 204's road, 550 m off), the stop is a sliver on the horizon ([02](pictures/item636/02_exit_ramp.png)). **From the motorway** at 470 m, the canopy and the store are small shapes past the field ([04b](pictures/item636/04b_highway_level.png)). It reads as one from the access road, not from the ramp.
+- Not driven. A car's run through a lane, a lorry under the 5.4 m soffit, and walkers on the forecourt were not tried. `walabys_entry` ends 108 m north of the canopy. Cars do not come into the lanes.
+- Not timed. The frame cost of 64 pumps in one block was not measured. `model_holes` was not run on the new model (it is in the sweep's reds, item 630).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

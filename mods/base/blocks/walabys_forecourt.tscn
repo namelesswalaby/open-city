@@ -1,0 +1,260 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/walabys_forecourt.glb" id="forecourt"]
+[ext_resource type="PackedScene" path="res://mods/base/models/walabys_pump.glb" id="pump"]
+
+[node name="WalabysForecourt" type="Node3D"]
+script = ExtResource("block")
+title = "Walaby's Road Stop"
+ground_color = Color(0.341, 0.337, 0.353, 1)
+more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
+
+[node name="Forecourt" type="Node3D" parent="."]
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.91, 0.74, 1)}
+power = 1.4
+metadata/pad = false
+
+[node name="Canopy" parent="Forecourt" instance=ExtResource("forecourt")]
+
+[node name="Pump00" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-69.0, 0.18, -11.4)
+
+[node name="Pump01" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-69.0, 0.18, -3.8)
+
+[node name="Pump02" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-69.0, 0.18, 3.8)
+
+[node name="Pump03" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-69.0, 0.18, 11.4)
+
+[node name="Pump04" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-59.8, 0.18, -11.4)
+
+[node name="Pump05" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-59.8, 0.18, -3.8)
+
+[node name="Pump06" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-59.8, 0.18, 3.8)
+
+[node name="Pump07" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-59.8, 0.18, 11.4)
+
+[node name="Pump08" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-50.6, 0.18, -11.4)
+
+[node name="Pump09" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-50.6, 0.18, -3.8)
+
+[node name="Pump10" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-50.6, 0.18, 3.8)
+
+[node name="Pump11" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-50.6, 0.18, 11.4)
+
+[node name="Pump12" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-41.4, 0.18, -11.4)
+
+[node name="Pump13" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-41.4, 0.18, -3.8)
+
+[node name="Pump14" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-41.4, 0.18, 3.8)
+
+[node name="Pump15" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-41.4, 0.18, 11.4)
+
+[node name="Pump16" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-32.2, 0.18, -11.4)
+
+[node name="Pump17" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-32.2, 0.18, -3.8)
+
+[node name="Pump18" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-32.2, 0.18, 3.8)
+
+[node name="Pump19" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-32.2, 0.18, 11.4)
+
+[node name="Pump20" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-23.0, 0.18, -11.4)
+
+[node name="Pump21" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-23.0, 0.18, -3.8)
+
+[node name="Pump22" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-23.0, 0.18, 3.8)
+
+[node name="Pump23" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-23.0, 0.18, 11.4)
+
+[node name="Pump24" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-13.8, 0.18, -11.4)
+
+[node name="Pump25" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-13.8, 0.18, -3.8)
+
+[node name="Pump26" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-13.8, 0.18, 3.8)
+
+[node name="Pump27" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-13.8, 0.18, 11.4)
+
+[node name="Pump28" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-4.6, 0.18, -11.4)
+
+[node name="Pump29" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-4.6, 0.18, -3.8)
+
+[node name="Pump30" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-4.6, 0.18, 3.8)
+
+[node name="Pump31" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(-4.6, 0.18, 11.4)
+
+[node name="Pump32" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(4.6, 0.18, -11.4)
+
+[node name="Pump33" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(4.6, 0.18, -3.8)
+
+[node name="Pump34" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(4.6, 0.18, 3.8)
+
+[node name="Pump35" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(4.6, 0.18, 11.4)
+
+[node name="Pump36" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(13.8, 0.18, -11.4)
+
+[node name="Pump37" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(13.8, 0.18, -3.8)
+
+[node name="Pump38" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(13.8, 0.18, 3.8)
+
+[node name="Pump39" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(13.8, 0.18, 11.4)
+
+[node name="Pump40" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(23.0, 0.18, -11.4)
+
+[node name="Pump41" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(23.0, 0.18, -3.8)
+
+[node name="Pump42" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(23.0, 0.18, 3.8)
+
+[node name="Pump43" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(23.0, 0.18, 11.4)
+
+[node name="Pump44" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(32.2, 0.18, -11.4)
+
+[node name="Pump45" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(32.2, 0.18, -3.8)
+
+[node name="Pump46" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(32.2, 0.18, 3.8)
+
+[node name="Pump47" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(32.2, 0.18, 11.4)
+
+[node name="Pump48" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(41.4, 0.18, -11.4)
+
+[node name="Pump49" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(41.4, 0.18, -3.8)
+
+[node name="Pump50" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(41.4, 0.18, 3.8)
+
+[node name="Pump51" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(41.4, 0.18, 11.4)
+
+[node name="Pump52" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(50.6, 0.18, -11.4)
+
+[node name="Pump53" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(50.6, 0.18, -3.8)
+
+[node name="Pump54" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(50.6, 0.18, 3.8)
+
+[node name="Pump55" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(50.6, 0.18, 11.4)
+
+[node name="Pump56" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(59.8, 0.18, -11.4)
+
+[node name="Pump57" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(59.8, 0.18, -3.8)
+
+[node name="Pump58" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(59.8, 0.18, 3.8)
+
+[node name="Pump59" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(59.8, 0.18, 11.4)
+
+[node name="Pump60" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(69.0, 0.18, -11.4)
+
+[node name="Pump61" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(69.0, 0.18, -3.8)
+
+[node name="Pump62" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(69.0, 0.18, 3.8)
+
+[node name="Pump63" parent="Forecourt" instance=ExtResource("pump")]
+position = Vector3(69.0, 0.18, 11.4)
+
+[node name="Light0" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(-64.4, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light1" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(-46.0, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light2" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(-27.6, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light3" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(-9.2, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light4" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(9.2, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light5" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(27.6, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light6" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(46.0, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18
+
+[node name="Light7" type="OmniLight3D" parent="Forecourt"]
+position = Vector3(64.4, 4.8, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 2.0
+omni_range = 18

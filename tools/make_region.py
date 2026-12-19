@@ -319,7 +319,9 @@ TOWN_PLANS = {
                   "-68,66": 3, "-68,69": 3},                                 # east of it: face west
     },
 }
-# Exit 204. Two fuel rows north of the walk-in store, parking on either side.
+# Exit 204. One forecourt north of the walk-in store, parking on either side. The forecourt (item 636:
+# art/walabys_forecourt.py, 156 x 44 m under one canopy) stands on (8, 53) and reaches 28 m into the
+# aprons east and west of it; until then six squares of separate canopies stood at x 7 to 9, z 52 and 53.
 WALABYS_CELLS = []
 if RING_1968:
     for z in range(52, 57):
@@ -329,8 +331,8 @@ if RING_1968:
                 kind = "store"
             elif x in (6, 10) and z in (52, 53, 54, 55):
                 kind = "parking"
-            elif z <= 53 and x in (7, 8, 9):
-                kind = "fuel" if x == 8 else "fuel_pair"
+            elif (x, z) == (8, 53):
+                kind = "forecourt"
             elif z == 54 and x == 8:
                 kind = "crossing"
             WALABYS_CELLS.append({"at": [x, z], "block": "base:walabys_" + kind})
