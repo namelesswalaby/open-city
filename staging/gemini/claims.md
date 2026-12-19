@@ -1,5 +1,4 @@
-trial done, waiting for Claude
-
 # Failing checks claimed by Gemini
 
-- talk · started 2026-12-18 17:14 · done 2026-12-18 17:21 (staging/gemini/red_talk.md)
+- talk · started 2026-12-18 17:14 · done 2026-12-18 17:21 (staging/gemini/red_talk.md) — accepted by Claude (2026-12-18 19:26, item 631)
+- playinfo, popin, shove, stepcost, walkabout · started 2026-12-18 19:35 · done 2026-12-18 20:00 (staging/gemini/red_five_at_458.md)
