@@ -144,14 +144,12 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · **closed 2026-12-18 19:26**: all built and pushed (Windows 480 to 505); 622 moved to the Mac's queue with walaby's targets
-- Mac · item 622: (walaby, 2026-12-18 19:24, asked whether level seven's ramp should rise steadily: "Steady level-7 ra ... · the files its item names · since 2026-12-18 19:51
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
 ## Queue for the Mac (Claudia), in order
 
 
-622. [sonnet medium] (walaby, 2026-12-18 19:24, asked whether level seven's ramp should rise steadily: "Steady level-7 ramp") **A steady ramp from level 3 to 7** — Mac: the police data (`mods/base/police/response.json`, the weapons and units each level sends). Today, full health to dead in the open (`tools/harm_ladder.gd`, `--host --harmladder`; Windows 496): level 3 8.6 s, 4 1.6 s, 5 2.5 s, 6 0.8 s, 7 0.5 s. **Targets: about 12, 8, 5, 3 and 1.5 s** for levels 3 to 7, each rising. Find which numbers set each level's harm, change only data, measure each level twice. Done when `harmladder` puts every level within 20% of its target and in rising order (make the check fail on today's numbers first), and `pursuit`, `wanted`, `police` and `rungseven` pass.
 
 628. [opus medium] (walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its way too jerky on both keyboard and controller") **Steering is too jerky, on keys and on a pad** — Mac: `core/vehicle.gd` (`in_steer`, `stick_speed`) and the steering numbers in `mods/base/vehicles/`. A play fault, so it goes before new features. Measure first, and write the numbers down: how fast the wheels go from center to full lock and back, on a key held and on a stick pushed, at walking pace and at 30 m/s. Then a smoother response (for example a rate that falls with speed, and a curve on the stick), every number in the vehicle files. A check that fails on today's numbers. Done when that check passes and walaby says it drives right.
 
