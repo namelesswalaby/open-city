@@ -7,3 +7,4 @@
 - flybys · started 2026-12-18 20:29 · done 2026-12-18 20:32 (staging/gemini/red_flybys.md)
 - quarry_crusher · started 2026-12-18 20:33 · done 2026-12-18 20:35 (staging/gemini/red_quarry_crusher.md)
 - debughelp · started 2026-12-18 20:37 · done 2026-12-18 20:38 (staging/gemini/red_debughelp.md)
+- remap · started 2026-12-18 20:40 · done 2026-12-18 20:40 (staging/gemini/red_remap.md)
