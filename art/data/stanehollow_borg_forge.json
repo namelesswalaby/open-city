@@ -1,0 +1,83 @@
+{
+  "model": "stanehollow_borg_forge",
+  "file": "mods/base/models/stanehollow_borg_forge.glb",
+  "bytes": 225700,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.13,
+  "triangles": 3924,
+  "size_m": [
+    15.5,
+    9.2,
+    8.845
+  ],
+  "roles": [
+    "brass",
+    "coal_glow",
+    "cobble",
+    "firebrick",
+    "glass",
+    "iron",
+    "iron_bright",
+    "leather",
+    "oak",
+    "sign_panel",
+    "slate",
+    "soot",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "timber",
+    "timber_dark",
+    "water"
+  ],
+  "notes": "1908 Stanehollow Borg Forge and Wagon Works: coursed quarry-limestone blacksmith hall with massive west stone-and-brick forge chimney, ridge smoke monitor, glowing coal hearth & anvil inside, open east timber wagon-wright's shed with iron-banded quarry tub on trestles, spoked wheels, quenching trough, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_borg_forge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3312,
+      "roles": [
+        "cobble",
+        "stone",
+        "stone_dressed",
+        "glass",
+        "iron",
+        "timber_dark",
+        "timber",
+        "slate",
+        "soot",
+        "firebrick",
+        "stone_dark",
+        "coal_glow",
+        "leather",
+        "iron_bright",
+        "water",
+        "oak",
+        "brass",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 612,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
