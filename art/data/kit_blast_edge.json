@@ -1,0 +1,43 @@
+{
+  "model": "kit_blast_edge",
+  "file": "mods/base/models/kit_blast_edge.glb",
+  "bytes": 43752,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.07,
+  "triangles": 644,
+  "size_m": [
+    8.0,
+    2.616,
+    0.589
+  ],
+  "roles": [
+    "asphalt",
+    "concrete",
+    "concrete_raw",
+    "rebar",
+    "scorch"
+  ],
+  "notes": "Playtest Kit (5/6): Ragged blown end of a cut motorway road deck (`kit_blast_edge`, exact 8.00 m tiling width along X, ~2.66 m deep, 0.62 m tall, +Z blown edge, 1 part, <= 900 tris). Jagged multi-station fractured concrete slab, scorched dark blast lip over weathered asphalt, 14 protruding bent rusted rebar stubs (>= 3.4 cm), and 14 grounded concrete/asphalt rubble chunks.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_blast_edge",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 644,
+      "roles": [
+        "concrete",
+        "concrete_raw",
+        "scorch",
+        "asphalt",
+        "rebar"
+      ]
+    }
+  ]
+}
