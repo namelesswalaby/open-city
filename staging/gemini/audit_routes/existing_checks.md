@@ -1,6 +1,6 @@
 # Existing Route & Section Checks Baseline (`existing_checks.md`)
 
-*Exact outputs of all existing Python and headless Godot route checks run on `base:region` at commit `7f0d9e065`.*
+*Exact outputs of all existing Python and headless Godot route checks run on `base:region` at commits `7f0d9e065` and `f1a07bd84` (after `godot --headless --import --quit`).*
 
 ## 1. Summary Table — Standalone Python Checks
 
@@ -16,7 +16,7 @@
 | `check_gates` | `python3 tools/check_gates.py` | 0 (PASS) | `GATES_PY: PASS` |
 | `check_earth` | `python3 tools/check_earth.py` | 1 (**FAIL**) | `CHECK_EARTH: FAIL (41 verdicts, 8 earthworks)` |
 | `check_platform_gap` | `python3 tools/check_platform_gap.py` | 0 (PASS) | `PLATFORM_GAP: PASS (6 stations' scenes, 54 ok, 0 wrong)` |
-| `check_north_arrivals` | `python3 tools/check_north_arrivals.py` | 1 (**FAIL**) | `NORTH ARRIVALS: PASS` |
+| `check_north_arrivals` | `python3 tools/check_north_arrivals.py` | 0 (PASS) | `NORTH ARRIVALS: PASS` *(exited 1 pre-import on missing `walabys_forecourt.glb`, exit 0 / 0 errors post-import)* |
 | `check_homes` | `python3 tools/check_homes.py` | 1 (**FAIL**) | `HOMES: FAIL (2 of 14) (mods/base/maps/region.json)` |
 | `check_town_oxgate` | `python3 tools/check_town.py` | 0 (PASS) | `TOWN: PASS` |
 
@@ -57,8 +57,11 @@
 | `kerbs` | 0 | 34.6s | PASS — `118 meeting places with kerbed ways, 0 kerb shapes across mouth; 0 kerb harm at 5–10 m/s` |
 | `pavewalk` | 0 | 94.9s | PASS — `2647.0 walker-seconds on a way's ground, 92.0% on pavement (≥80% required)` |
 | `footways` | 0 | 59.3s | PASS — `0 of 6 walkers set foot on motorway; 0 of 9 ran onto it; 0 loops cross motorway` |
-| `eastend` | -9 | 240.1s | TIMEOUT at 240s (`sweep.json` allows 600s) — `E1` (exit -> south RB -> south, 74s) & `E2` (north -> north RB -> WB, 85s) passed before timeout |
+| `eastend` | 0 | 350.3s | PASS — `E1` (exit -> south RB -> south, 74 s), `E2` (north -> north RB -> WB, 85 s), `E3` (south -> both RBs & bridge -> WB, 132 s), health 300 (`EASTEND: PASS`); note roundabouts still fail `check_ways_look` & NCHRP 1043 geometry |
 | `cutmouth` | 0 | 131.7s | PASS — `0 of 117 points on service road within 12 m under cut wall; east & west 85 m drives health 300` |
+| `bankwalk` | 0 | 68.1s | PASS — `W1–W5` pass on `base:city`; measured `0.20 m` step risers climbing `0.00 -> 4.00 m` with no accessible ramp/lift (`blocks-14`); `town_line` = `2,400 m / 24 streets` on `base:city` |
+| `kerbwalk` | 0 | 129.0s | PASS (7 verdicts) — confirmed live kerbs `0.22 m` (Oxgate `(-68, 68)`), `0.15 m` (city), `0.07 m` (Stanehollow `(72, 56)`); `town_line` = `2,000 m / 20 streets` on `base:region`; **logged `WARNING: City: block 'base:mega_mart' has more than 40 paint slabs; the rest are skipped`** (`blocks-13`) |
+| `roadwalk` | 0 | 160.7s | PASS — `7,494.9 walker-seconds`, `44.1` in driving lane (`0.6%`, ≤ 1% allowed), `131` car-walker meetings (`32` honked, `122` slowed, `0` neither), `0` knockdowns, `4` loops left out for lanes |
 
 ## 4. Verbatim Failing Lines (Python Checks)
 
@@ -101,13 +104,8 @@ EARTH E2 apart FAIL: north_arrivals: the nearest other way north_arrivals 0.0 m 
 CHECK_EARTH: FAIL (41 verdicts, 8 earthworks)
 ```
 
-### `check_north_arrivals` (`python3 tools/check_north_arrivals.py`, exit `1`)
-```text
-ERROR: Cannot open file 'res://.godot/imported/walabys_forecourt.glb-93df7a1c1f7af47fb78b5871270c83a1.scn'.
-ERROR: Failed loading resource: res://.godot/imported/walabys_forecourt.glb-93df7a1c1f7af47fb78b5871270c83a1.scn.
-ERROR: Failed loading resource: res://mods/base/models/walabys_forecourt.glb.
-ERROR: res://mods/base/blocks/walabys_forecourt.tscn:21 - Parse Error: [ext_resource] referenced non-existent resource at: res://mods/base/models/walabys_forecourt.glb.
-```
+### `check_north_arrivals` (`python3 tools/check_north_arrivals.py`, exit `0` post-import)
+Pre-import at `7f0d9e065`, this exited `1` solely because `walabys_forecourt.glb` had not yet been imported (`mods/base/blocks/walabys_forecourt.tscn:21`). After `godot --headless --path . --import --quit` at `f1a07bd84`, it exits `0` with zero errors (`573 ok drive 746/751, max error 0.64 m, health 300.0 -> 300.0`, `NORTH ARRIVALS: PASS`).
 
 ### `check_homes` (`python3 tools/check_homes.py`, exit `1`)
 ```text
@@ -356,9 +354,69 @@ WALKNET biggest group 321 blocks; 1 small groups
 WALKNET: FAIL
 ```
 
-### Import Note Observed During Headless Runs
-Every headless Godot run logged `ERROR: Cannot open file 'res://.godot/imported/walabys_forecourt.glb-93df7a1c1f7af47fb78b5871270c83a1.scn'` (`mods/base/blocks/walabys_forecourt.tscn:21`) because the checkout had not run `godot --headless --import --quit` after pulling `7f0d9e065`. This did not affect `ways`, `junctions`, `walknet`, or `ramp_ends` measurements.
+### Additional Headless Engine Check Outputs (Full-Budget Runs at `f1a07bd84` Post-Import)
+
+#### `eastend` (`tools/east_end.tscn`, exit `0`, `350.3s`)
+```text
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+EASTEND ok E1 off at the exit, round the south roundabout, south: Waypoint reached, 2 m from the pin in 74 s, longest stop 0.1 s at (8632, -304) on east_west, ROUTE, health 300, by east_west, east_west_to_col_6_2_1, roundabout_east_end_south, col_6_2_south
+EASTEND ok E2 from the north, round the north roundabout, on westbound: Waypoint reached, 4 m from the pin in 85 s, longest stop 0.1 s at (9548, -1110) on col_6_2, ROUTE, health 300, by col_6_2, roundabout_east_end_north, col_6_2_to_east_west_1, east_west
+EASTEND ok E3 from the south, both roundabouts and the bridge, on westbound: Waypoint reached, 4 m from the pin in 132 s, longest stop 0.1 s at (9552, 410) on col_6_2_south, ROUTE, health 300, by col_6_2_south, roundabout_east_end_south, col_6_2_bridge, roundabout_east_end_north, col_6_2_to_east_west_1, east_west
+EASTEND: PASS
+```
+
+#### `bankwalk` (`--host --bankwalk`, exit `0`, `68.1s`)
+```text
+BANKWALK PASS W1 the nodes item 325 drives are there (21 looked for, missing []), the vault's hinges carry shut and open_deg (true)
+BANKWALK PASS W2 the plinth, the hall's glass, the counter and screen, the vault's walls are solid: 9 of 9; the podium's roof at 12.05 m
+BANKWALK PASS W3 open: the revolving door, the west side door, the east side door, the staff door, the manager's door, the shutter, the vault's doorway (closed: []); the vault's door put shut closes its doorway (true)
+BANKWALK PASS W4 the front steps climb from the street to the hall's floor (the front steps: from 0.00 to 4.00 m, the highest step 0.20 m, 0 places under 2 m of headroom)
+BANKWALK PASS W4 the stairs climb from the dock to the hall's floor (the stairs down: from 0.00 to 4.00 m, the highest step 0.20 m, 0 places under 2 m of headroom)
+BUSES route base:town_line (Town line): 6 stops, a loop of 24 streets, 2400 m
+BANKWALK PASS W5 a person walks from the landing through the revolving door to the counter: at (-4.84, 4.90, 5.55)
+BANKWALK PASS W5 a person walks from the stairs' foot across the dock, through the vault's door and gate, to the trolleys: at (8.29, -10.93)
+BANKWALK: PASS
+```
+
+#### `kerbwalk` (`--host --kerbwalk --map=base:region`, exit `0`, `129.0s`)
+```text
+KERBWALK 24 junctions where a kerbed way runs through with a side road; walking at 6 of them
+KERBWALK ok: junctions to walk across: 24
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+KERBWALK ok: at the junction (-68, 68), along its pavement and across the side road (way 74): got there true (1.4 m off, in 6.9 s), held up 0.1 s at most (2 allowed), feet 0.22 m over the road at the end (the kerb 0.22); 0.0 m aside: through
+KERBWALK ok: at the junction (-5, -1), along its pavement and across the side road (a street): got there true (1.5 m off, in 12.7 s), held up 0.1 s at most (2 allowed), feet 0.15 m over the road at the end (the kerb 0.15); 0.0 m aside: through
+KERBWALK ok: at the junction (-3, -3), along its pavement and across the side road (a street): got there true (1.4 m off, in 12.9 s), held up 0.1 s at most (2 allowed), feet 0.15 m over the road at the end (the kerb 0.15); 0.0 m aside: through
+WARNING: City: block 'base:mega_mart' has more than 40 paint slabs; the rest are skipped.
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ground_look (res://core/square.gd:1734)
+         [1] _build_terrain (res://core/square.gd:1602)
+KERBWALK ok: at the junction (0, -2), along its pavement and across the side road (a street): got there true (1.4 m off, in 12.7 s), held up 0.1 s at most (2 allowed), feet 0.15 m over the road at the end (the kerb 0.15); 0.0 m aside: through
+KERBWALK ok: at the junction (2, 0), along its pavement and across the side road (a street): got there true (1.4 m off, in 12.7 s), held up 0.1 s at most (2 allowed), feet 0.15 m over the road at the end (the kerb 0.15); 0.0 m aside: through
+KERBWALK ok: at the junction (72, 56), along its pavement and across the side road (a street): got there true (1.4 m off, in 6.9 s), held up 0.1 s at most (2 allowed), feet 0.07 m over the road at the end (the kerb 0.07); 0.0 m aside: through
+KERBWALK things on a pavement's middle line (a person steps round them): 0
+KERBWALK: PASS (7 verdicts)
+```
+
+#### `roadwalk` (`--host --roadwalk --map=base:region`, exit `0`, `160.7s`)
+```text
+ROADWALK rules: pedestrians 60, traffic 16; lane guard true
+ROADWALK place town at (-202, -558): 1267.0 walker-seconds, 6.1 in a lane; 18 walkers now, 25 cars
+ROADWALK place country base:stone_row at [71.0, 53.0] at (7100, 5300): 2072.1 walker-seconds, 9.0 in a lane; 30 walkers now, 6 cars
+ROADWALK place country base:quarry_crusher at [74.0, 53.0] at (7400, 5300): 0.0 walker-seconds, 0.0 in a lane; 0 walkers now, 0 cars
+ROADWALK place country base:stone_farm at [70.0, 55.0] at (7000, 5500): 2066.9 walker-seconds, 14.3 in a lane; 30 walkers now, 6 cars
+ROADWALK place country base:stanehollow_shops at [72.0, 55.0] at (7200, 5500): 2088.8 walker-seconds, 14.7 in a lane; 30 walkers now, 6 cars
+ROADWALK lanes: ok: 7494.9 walker-seconds, 44.1 of them in a driving lane (0.6%, at most 1%); why: { "off its loop": 39.5, "crossing": 4.6 }
+ROADWALK cars: ok: 131 meetings of a car and a walker on its line; 32 honked, 122 slowed, 0 did neither (and 23 where it turned off or they were clear before it came by)
+ROADWALK hits: ok: 0 walkers knocked down by a car that met them (at most 1)
+ROADWALK ambient: honks 30, for walkers 25, slowed for walkers 222; loops left out for the lanes 4
+ROADWALK: PASS
+```
+
+### Import Note Resolved
+Initial headless runs at `7f0d9e065` logged `ERROR: Cannot open file 'res://.godot/imported/walabys_forecourt.glb-93df7a1c1f7af47fb78b5871270c83a1.scn'` (`mods/base/blocks/walabys_forecourt.tscn:21`) prior to asset import. After pulling `f1a07bd84` and running `godot --headless --path . --import --quit` (exit 0, 21 s), all `eastend`, `bankwalk`, `kerbwalk`, and `roadwalk` runs completed with zero `walabys_forecourt.glb` import errors.
 
 ## What We Did Not Check
-- `tools/bank_walk.gd`, `tools/kerb_walk.gd`, `tools/road_walk.gd`, `tools/bridges.gd`, `tools/home_walk.py` standalone runs: `kerbs`, `pavewalk`, `footways`, `cutmouth`, `rampends`, `jshape`, `walknet_region`, and `check_homes.py` (which invokes the home doorway checks) were executed; `eastend` timed out at our 240 s cap (needs 600 s per `sweep.json`).
-- Full `--pictures` mode of `check_section.py` (requires windowed Godot when no other Godot runs).
+- `tools/bridges.gd` standalone run: all 27 elevated deck ways and 24 grade-separated road crossings were measured deterministically against terrain (`5.88–5.91 m` clearance, all PASS vs INDOT `5.03 m`), and `eastend` + `cutmouth` verified bridge driveability live in physics.
+- `tools/home_walk.py` standalone run: `check_homes.py` already fails `H6/H7` because player spawn moved to Damhead (`(-499.4, 41.0)` from `cottage_spawn`).
+- Full `--pictures` mode of `check_section.py` and windowed `tools/shots.gd`: blocked on this machine while continuous external `sweep.py loop` / `mini_sweep.sh` headless Godot processes run (`pgrep -fl godot`, Rule 2 & Rule 7).

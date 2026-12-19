@@ -36,7 +36,7 @@
 | **Custom Scripted Road/Walk Complexes** | `mods/base/ways/west_cut.gd`, `north_station.gd` | 2 complexes | 2 flyovers, 2 drives, 2 paths, 18-bay lot | West Cut highway closure + flyovers; North Arrivals terminal road & pedestrian network |
 | **Walking Network & Resident Loops** | `core/walk_net.gd`, `tools/branches_walks.py`, `mods/base/people/footways.json` | 22 loops + 9 footway kinds + runtime graph | Whole-map pavement graph | Runtime joins pavement loops (`join=26m`, `reach_alone=50m`); 22 scripted Branches walks |
 | **Ferry Route & Landings** | `mods/base/ferries/wend_ferry.json`, `blocks/ferry_*.tscn` | 1 route / 3 landings | 3,849 m river run | Coldacre (60 m walk), Yards (120 m walk), The Meet (70 m walk); all 3.0 m wide |
-| **Bus Routes** | `mods/base/buses/town_line.json`, `mods/base/scripts/buses.gd` | 1 route | 6 stops within 800 m of (0,0) | Automated driverless bus on city streets |
+| **Bus Routes** | `mods/base/buses/town_line.json`, `mods/base/scripts/buses.gd` | 1 route | 6 stops, 2,000 m / 20 streets on `base:region` (2,400 m / 24 streets on `base:city`) | Automated driverless bus on city streets |
 | **Bike Lanes, Bike Paths, Shared-Use Paths, Greenways** | Repo-wide scan (`mods/base/**/*.json|*.tscn`) | **0** | **0.0 km** | **None exist anywhere in the built game** (planned only in `docs/towns/damhead.md` & `oxgate.md`) |
 
 ### Breakdown of `ways` by Look (`mods/base/ways/ways_look.json`)

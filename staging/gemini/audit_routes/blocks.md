@@ -9,7 +9,7 @@
 | `blocks-01` | `damhead_promenade.tscn` (5 driveways) | `(7500, -6000)` | `blocks` | `measured` | Driveway aprons pitched at **30.0%** (`0.291 rad`) across sidewalk vs **≤ 8–12%** max apron & **≤ 2.0%** sidewalk cross slope |
 | `blocks-02` | All 105 parking-bearing blocks & 18-bay North Arrivals lot | Map-wide | `blocks` | `measured` | **0 ADA accessible parking stalls**, 0 striped access aisles, 0 R7-8 signs across all 105 parking blocks (`2010 ADA §502`) |
 | `blocks-03` | `oxgate_strip_*.tscn` (incl. Gully's `oxgate_strip_3e.tscn`) | `(-6400..-6300, 7700..8200)` | `wrong` | `measured` | Commercial two-way 90° parking aisle **`AISLE_C = 6.5 m` (21.3 ft)** vs **7.32 m (24 ft)** standard; no crosswalks from outparcels/Gully's to strip bays; unmarked drive-thru |
-| `blocks-04` | `walabys_crossing.json`, `walabys_parking.json`, `walabys_forecourt.tscn`, `walabys_apron.json` | `(750..1050, 5400..5600)` | `wrong` | `measured` | Huge unmarked 28.8 m parking aisle; 0.65 m crosswalk bars without R1-5/stop bars/refuge; `pavement_ring=false` (0 walknet links); missing `walabys_forecourt.glb` import |
+| `blocks-04` | `walabys_crossing.json`, `walabys_parking.json`, `walabys_forecourt.tscn`, `walabys_apron.json` | `(750..1050, 5400..5600)` | `wrong` | `measured` | Huge unmarked 28.8 m parking aisle; 0.65 m crosswalk bars without R1-5/stop bars/refuge; `pavement_ring=false` (0 walknet links) |
 | `blocks-05` | The Branches (`branches_w1..w4`, `branches_e1..e4`, `branches_north`, `branches_south`) | `(6200..6500, -5600..-5200)` | `wrong` | `measured` | All 10 scenes set `pavement_ring=false, roads=false` -> completely severed from city `walk_net.gd`; only 22 scripted resident loops move on deck; no curb ramps at `branches_lake_ramp` |
 | `blocks-06` | `police_station.tscn` | `(-200, -500)` | `wrong` | `measured` | Oversized 4.0–4.5 m × 9–10 m unmarked visitor/cruiser bays, 0 ADA public stall, no curb cut at `YardGate` (`x=31, z=21.5`) across street kerb |
 | `blocks-07` | `omni_mart_quarry_road.tscn` | `(2200, 1500)` | `wrong` | `measured` | `pavement_ring=false, roads=false`; 0 marked crosswalk between pump canopy and shop door (`z=-19`); 0 ADA stall; single unchannelized apron entry off `omni_mart_access` |
@@ -18,6 +18,8 @@
 | `blocks-10` | Metro Stations (6 scenes: `station_open`, `station_under`, `stanehollow_*`, `megacorp_tower_station`, `wendwater_station`) | City, Stanehollow, Wendwater | `blocks` | `measured` | `section_plat` & `section_wendwater` fail `S1` (station overlaps road paving); `platform_gap` passes (54/54), but platforms lack 0.61 m tactile edge DWS (`PROWAG R305` / 49 CFR §37) |
 | `blocks-11` | `airport_*.tscn` & `prison_*.tscn` | NW & SW Country | `minor` | `measured` | 30 m wide prison fence gates (`make_prison.py:63`) have no vehicle sallyport lane markings/stop bars; airport aprons lack pedestrian walkways from terminal to parking |
 | `blocks-12` | `140` `.tscn` blocks with `pavement_ring: false` & `173` with `roads: false` | Map-wide | `wrong` | `measured` | 204 of 1,053 placed squares have 0 `walk_net` loops — pedestrians cannot reach commercial/civic/town destinations outside city core |
+| `blocks-13` | `mega_mart.tscn` (placed in `east`) & `mall.tscn` (unplaced) | `(1200, -1400)` / East & City | `wrong` | `measured` | **Engine runtime truncation (`core/square.gd:49`, `MAX_PAINT = 40`)**: both blocks define **`78` paint slabs**, so **`38` slabs (48.7%) are silently dropped** at runtime (`WARNING: City: block 'base:mega_mart' has more than 40 paint slabs; the rest are skipped`) |
+| `blocks-14` | `bank.tscn` (Open City Bank) | `(-300, -300)` — Centre | `wrong` | `measured` | Verified by `bankwalk`: front & dock stairs climb `0.00 -> 4.00 m` with **`0.20 m` (7.9 in) risers** (> `0.178 m` / 7.0 in ADA/IBC max) and **0 accessible ramp or lift** from street level to banking hall (`2010 ADA §§206, 504`) |
 
 ## Detailed Findings
 
@@ -47,7 +49,7 @@
 
 ### `blocks-04` — Walaby's Road Stop (`walabys_crossing.json`, `walabys_parking.json`, `walabys_forecourt.tscn`, `walabys_apron.json`, `walabys_fuel*.tscn`)
 - **Place**: `(750..1050, 5400..5600) — Country South-East` | **Kind**: Highway travel center / truck stop | **Source**: `mods/base/blocks/walabys_crossing.json:8-386`, `walabys_parking.json:8-477`, `walabys_forecourt.tscn:21`
-- **What is wrong**: 1) `walabys_parking.json` has two double-loaded rows (`3.0 × 5.6 m` bays) separated by an unmarked **28.8 m** asphalt expanse with no circulation arrows, no curbed islands, no car-vs-truck separation, and no painted walkway to the store. 2) `walabys_crossing.json` paints continental bars `0.65 m` wide (above MUTCD 3C.03 max `0.61 m` / 24 in) at `2.0 m` pitch with **no stop bars, no R1-5 Yield signs, and no raised refuge**. 3) All Walaby's blocks set `pavement_ring: false, roads: false` -> completely absent from `walk_net.gd`. 4) At commit `7f0d9e065`, `walabys_forecourt.tscn:21` logs a missing `.godot/imported/walabys_forecourt.glb-*.scn` parse error until re-imported.
+- **What is wrong**: 1) `walabys_parking.json` has two double-loaded rows (`3.0 × 5.6 m` bays) separated by an unmarked **28.8 m** asphalt expanse with no circulation arrows, no curbed islands, no car-vs-truck separation, and no painted walkway to the store. 2) `walabys_crossing.json` paints continental bars `0.65 m` wide (above MUTCD 3C.03 max `0.61 m` / 24 in) at `2.0 m` pitch with **no stop bars, no R1-5 Yield signs, and no raised refuge**. 3) All Walaby's blocks set `pavement_ring: false, roads: false` -> completely absent from `walk_net.gd`. *(Note: the earlier missing `.godot/imported/walabys_forecourt.glb-*.scn` parse warning cleared cleanly after running `godot --headless --import --quit`.)*
 - **Reference**: MUTCD 11th Ed. §§3C.03 (12–24 in crosswalk bars), 3B.19 (stop/yield lines); INDOT Driveway Manual (separate heavy-truck & passenger circulation); PROWAG §R302.
 - **Real Midwest examples**: 1) Pilot / Love's Travel Stops at I-70 Exit 11, Terre Haute IN (39.433, -87.330; OSM/IndianaMap: separated auto lot vs semi-truck pull-through bays); 2) I-65 Exit 140 Lebanon IN travel plazas (40.038, -86.453; IndianaMap); 3) I-69 Exit 210 Noblesville commercial forecourts (39.992, -85.943; IndianaMap).
 - **Severity**: `wrong` | **Certainty**: `measured`
@@ -117,6 +119,22 @@
 - **Severity**: `wrong` | **Certainty**: `measured`
 - **Fix**: Audit all commercial/civic/town `.tscn` generators: wherever `pavement_ring: false` is set on a walkable destination, emit an explicit `paths.pavement` loop connecting its front door(s) to the nearest road/sidewalk edge within `walk_net`'s `26 m` join reach.
 
+### `blocks-13` — `mega_mart.tscn` & `mall.tscn` paint-slab truncation (`MAX_PAINT = 40`)
+- **Place**: `east` (`base:mega_mart`) & unplaced `base:mall` | **Kind**: Retail parking lot markings & ground paint renderer | **Source**: `core/square.gd:49, 1732-1744` (`MAX_PAINT := 40`), `mods/base/blocks/mega_mart.tscn` (`78` paint slabs), `mods/base/blocks/mall.tscn` (`78` paint slabs), headless `kerbwalk` runtime log
+- **What is wrong**: Headless runtime execution (`--kerbwalk --map=base:region`) logged `WARNING: City: block 'base:mega_mart' has more than 40 paint slabs; the rest are skipped.` A zero-sampling scan of all 301 blocks confirms that **both `mega_mart.tscn` (`78` paint slabs) and `mall.tscn` (`78` paint slabs)** exceed `core/square.gd`'s shader limit `MAX_PAINT = 40` by **38 slabs each** — silently erasing **48.7%** of their painted parking stalls, drive-aisle lines, and crosswalk markings in-game! (All other 299 blocks have ≤ 35 paint slabs.)
+- **Reference**: MUTCD 11th Ed. Part 3 (continuous legible parking/crossing markings); `core/square.gd:49, 1732-1744`.
+- **Real Midwest examples**: 1) Meijer / Walmart supercenter lots along US 41, Terre Haute IN (39.431, -87.412; IndianaMap: complete stall striping across entire lot); 2) Carmel / Westfield Meijer & Target lots (40.000, -86.127; IndianaMap); 3) Battle Creek Beckley Rd supercenter lots (42.275, -85.182; NAIP).
+- **Severity**: `wrong` | **Certainty**: `measured`
+- **Fix**: Engine/shader fix in `core/square.gd` (`MAX_PAINT` uniform array raised to `>= 96` or batched/merged continuous stall dividers in `tools/make_mall.py` & `mega_mart` generator so total slabs fit cleanly under the shader cap without dropping markings).
+
+### `blocks-14` — `bank.tscn` (Open City Bank) exterior & dock stairs
+- **Place**: `(-300, -300) — Centre` (facing avenue off Monument Circle) | **Kind**: Civic building pedestrian entrance & vertical access | **Source**: `mods/base/blocks/bank.tscn:13-31`, `tools/make_bank.py:37`, `tools/bank_walk.gd:13-17` (`BANKWALK: PASS`)
+- **What is wrong**: Headless `bankwalk` confirms the front entrance stairs and dock-to-hall stairs climb `0.00 m -> 4.00 m` cleanly for game capsules (`BANKWALK: PASS`, W1–W5), measuring step rises of **`0.20 m` (7.9 in)** (`20` steps × `0.20 m`). Under ADA/IBC accessibility standards, exterior public stair risers must not exceed **`0.178 m` (7.0 in)** (`2010 ADA §504.2`), and a civic public building with a `4.00 m` raised banking hall requires an **accessible entrance ramp (≤ 1:12 slope with level landings) or exterior/ground-level elevator** (`2010 ADA §§206.4, 405`), neither of which is present in `bank.tscn`.
+- **Reference**: 2010 ADA Standards for Accessible Design §§206.4 (accessible entrances), 405 (ramps), 504.2 (risers 4–7 in / 0.102–0.178 m) (https://www.ada.gov/law-and-regs/design-standards/2010-stds/); IBC §1011.5.2.
+- **Real Midwest examples**: 1) Monument Circle historic banks / Chase Tower, Indianapolis IN (39.768, -86.158; IndianaMap/Mapillary: ADA ramp & street-level lobby doors alongside stone steps); 2) First Financial Bank HQ, Terre Haute IN (39.467, -87.409; IndianaMap); 3) Old National / Fifth Third downtown Battle Creek MI (42.321, -85.180; NAIP).
+- **Severity**: `wrong` | **Certainty**: `measured`
+- **Fix**: Art/block fix (`art/bank.py` & `tools/make_bank.py`): reduce riser height to `0.167 m` (6.6 in, 24 steps) with mid-flight landing and add a side accessible ramp or street-level elevator entry into the `4.0 m` banking hall.
+
 ## Complete Zero-Sampling Ledger — All 248 Block Scenes (`.tscn`)
 
 Every `.tscn` file in `mods/base/blocks/` is accounted for below with its placement count on `base:region`, sections, route-surface categories (`P`=parking, `D`=driveway/forecourt, `W`=walks/paths, `S`=stairs/ramps, `T`=transit/water), `pavement_ring` status, and applicable finding IDs.
@@ -124,7 +142,7 @@ Every `.tscn` file in `mods/base/blocks/` is accounted for below with its placem
 | # | Block ID | Placed | Sections | Route Nodes (P/D/W/S/T) | `pavement_ring` | Generator | Findings |
 |---:|---|---:|---|---|---|---|---|
 | 1 | `base:avenue_square` | 16 | centre, plat, start | `0/0/0/0/0` | true/def | — | No block-specific route fault (inherits section street/curb findings) |
-| 2 | `base:bank` | 1 | centre | `2/2/0/0/1` | true/def | — | `blocks-02` |
+| 2 | `base:bank` | 1 | centre | `2/2/0/0/1` | true/def | `tools/make_bank.py` | `blocks-02`, `blocks-14` |
 | 3 | `base:branches_e1` | 1 | country_north_east | `2/0/0/0/0` | true/def | — | `blocks-02`, `blocks-05` |
 | 4 | `base:branches_e2` | 1 | country_north_east | `1/0/0/0/0` | true/def | — | `blocks-02`, `blocks-05` |
 | 5 | `base:branches_e3` | 1 | country_north_east | `1/0/0/0/0` | true/def | — | `blocks-02`, `blocks-05` |
@@ -150,8 +168,8 @@ Every `.tscn` file in `mods/base/blocks/` is accounted for below with its placem
 | 25 | `base:ferry_coldacre` | 1 | inside_ring | `0/0/6/0/2` | false | `tools/make_ferry.py` | `blocks-09`, `blocks-12` |
 | 26 | `base:ferry_meet` | 1 | inside_ring | `0/0/7/0/2` | false | `tools/make_ferry.py` | `blocks-09`, `blocks-12` |
 | 27 | `base:ferry_yards` | 1 | inside_ring | `0/0/12/0/2` | false | `tools/make_ferry.py` | `blocks-09`, `blocks-12` |
-| 28 | `base:mall` | 0 | *(unplaced)* | `78/0/1/0/0` | true/def | — | `blocks-02`, `blocks-08` |
-| 29 | `base:mega_mart` | 1 | east | `78/1/0/0/0` | true/def | — | `blocks-02` |
+| 28 | `base:mall` | 0 | *(unplaced)* | `78/0/1/0/0` | true/def | `tools/make_mall.py` | `blocks-02`, `blocks-08`, `blocks-13` |
+| 29 | `base:mega_mart` | 1 | east | `78/1/0/0/0` | true/def | — | `blocks-02`, `blocks-13` |
 | 30 | `base:megacorp_tower` | 1 | centre | `0/0/2/0/0` | true/def | — | No block-specific route fault (inherits section street/curb findings) |
 | 31 | `base:megacorp_tower_station` | 0 | *(unplaced)* | `0/2/0/2/3` | true/def | — | `blocks-10` |
 | 32 | `base:mill` | 0 | *(unplaced)* | `0/1/0/1/0` | true/def | — | No block-specific route fault (inherits section street/curb findings) |

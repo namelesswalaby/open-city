@@ -130,10 +130,10 @@ PAVEWALK: PASS
 | North Arrivals Walks & Path | `mods/base/ways/north_station.gd` | 195 m + 420 m | 2.0 m | **No** | Wrong — narrow for shared use, no DWS/lighting |
 | Wend Ferry Landing Walks | `tools/make_ferry.py` | 3 walks (60 / 120 / 70 m) | 3.0 m | Yards only (via station) | Minor — missing edge guardrails & stage DWS |
 | Stanehollow Virtual Footways | `mods/base/people/footways.json` | 9 block kinds (12 blocks) | Virtual shoulder line | Yes (Group 7, 12 blocks) | Minor — no physical curb-separated sidewalk on rural links |
-| Town Bus Route (`town_line`) | `mods/base/buses/town_line.json` | 1 loop, 6 stops (<800 m) | Uses street pavements | Yes (via city sidewalks) | Minor — stops lack ADA boarding pad DWS & curb ramps |
+| Town Bus Route (`town_line`) | `mods/base/buses/town_line.json` | 1 loop, 6 stops (`2,000 m` / `20` streets on `base:region`; `2,400 m` / `24` streets on `base:city`) | Uses street pavements | Yes (via city sidewalks) | Minor — stops lack ADA boarding pad DWS & curb ramps |
 | Forest Trails / Desire Lines | `edge_forest.gd`, `west_forest.gd` | 0 trails | — | No | Minor — none carved yet |
 | Bike Lanes / Shared-Use Paths / Greenways | Repo-wide | **0 (0.0 km)** | — | No | **Wrong (`people_paths-06`)** — none exist in-game |
 
 ## What We Did Not Check
-- Live runtime `footways` / `bank_walk.gd` / `home_walk.py` physics traces per individual NPC frame (see `existing_checks.md` for headless check outputs; `home_walk.py` is tested via `check_homes.py` H6/H7 which currently fails because player spawn moved to Damhead).
-- Interior building stairways inside `.glb` meshes.
+- Live per-frame NPC `home_walk.py` physics traces (`home_walk.py` is tested via `check_homes.py` H6/H7 which currently fails because player spawn moved to Damhead; `bankwalk`, `kerbwalk`, `kerbs`, `pavewalk`, `footways`, and `walknet_region` were all executed in headless Godot — see `existing_checks.md`).
+- Interior building stairways inside `.glb` meshes other than Open City Bank (`bankwalk`).
