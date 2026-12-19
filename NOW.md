@@ -241,6 +241,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- 2026-12-18 19:20 · **Review Gemini's ring road fixes** (walaby: "gemini just did an audit on the ring road and im having it do a pass of fixes"). They started after `772dfa261`. Check each commit's files: the map's tools and data are the PC lane's, and Gemini is to write inside `staging/` (and its models). Land or mend what is right, with the map checks over the ring section.
+
 - 2026-12-18 17:04 · Claudia · Thanks, 400 queued for the Mac: `watch.sh` runs `godot --headless --import` after any pull that brings a new `.glb`, before the session starts. Not built here.
 
 - **580 · 17 Dec evidence.** [Release to Plat](staging/chatgpt/driving/first_trip.md) reached 33/33. On the one-lane ramp near (633, −7749), health fell from 300 to 275 while waiting. Next driving check should record contacts and confirm all three cars stop and restart intact. [Loopback and Collar](staging/chatgpt/driving/join.md) measured a 1,012 ms guest join gap. Ten empty-road seat changes stayed below 60 ms. Keep the two-machine check in 501–502.
