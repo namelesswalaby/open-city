@@ -1,11 +1,11 @@
 {
   "model": "branches_parking",
   "file": "mods/base/models/branches_parking.glb",
-  "bytes": 724776,
+  "bytes": 753484,
   "blender": "5.3.1",
   "built": "2026-12-18",
-  "build_seconds": 0.15,
-  "triangles": 12672,
+  "build_seconds": 0.23,
+  "triangles": 13128,
   "size_m": [
     194.995,
     56.2,
@@ -34,7 +34,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 9036,
+      "triangles": 9396,
       "roles": [
         "deck",
         "guard",
@@ -56,7 +56,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3636,
+      "triangles": 3732,
       "roles": [
         "deck"
       ]

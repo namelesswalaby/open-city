@@ -5,9 +5,13 @@ Part 1 (`kit_clearance_bar`, origin (0, 0, 0)):
   - Overhead dark-steel support beam spanning 3.80 m across the lane (y = 2.92 .. 3.04 m)
     with end mounting flanges and twin chain-hanger lugs.
 Part 2 (`Bar`, origin at beam pivot (0.0, 2.92, 0.0)):
-  - Yellow-and-black clearance bar (3.40 m wide, y = 2.10 .. 2.35 m -> EXACT 2.10 m / 7 ft
-    clear underneath) hung on two heavy chain drops from the beam so it can swing about X
-    when struck by an over-height vehicle.
+  - Yellow-and-black clearance bar (3.40 m wide, y = 2.49 .. 2.74 m -> 2.49 m / 8 ft 2 in
+    clear underneath) hung on two short chain drops from the beam so it can swing about X
+    when struck by an over-height vehicle. 8 ft 2 in is the clearance the ADA asks on the
+    way to a van-accessible space (2010 ADA Standards 502.5), and every garage's decks in
+    the game have one; it is more than the 7 ft a garage needs (IBC 406.2.2). Until
+    2026-12-18 the bar hung at 2.10 m, which this file called 7 ft but is 6 ft 10.7 in
+    (staging/gemini_desktop/reply_29_code_research_checked.md).
   - Carries an EXACT 1.20 x 0.25 m blank panel (`sign_panel`) centered on both +Z and -Z faces.
 
 Run with:  python3 art/build.py kit_clearance_bar
@@ -49,24 +53,24 @@ def build():
 
     # --- Part 2: Hanging Yellow-and-Black Clearance Bar + Chains (`Bar`, pivot y = 2.92, 120 tris) ---
     bar = oc.Part("Bar", origin=bl((0.0, 2.92, 0.0)))
-    # Two heavy chain drops (y = 2.35 .. 2.90, staggered chunky link blocks >= 3.6 cm).
+    # Two short chain drops (y = 2.73 .. 2.90, staggered chunky link blocks >= 3.6 cm).
     for sx in (-1, 1):
-        box(bar, (sx * 1.28, 2.75, 0.0), (0.036, 0.30, 0.048), m["chain"])
-        box(bar, (sx * 1.28, 2.49, 0.0), (0.048, 0.28, 0.036), m["chain"])
+        box(bar, (sx * 1.28, 2.855, 0.0), (0.036, 0.09, 0.048), m["chain"])
+        box(bar, (sx * 1.28, 2.775, 0.0), (0.048, 0.09, 0.036), m["chain"])
 
-    # Hanging clearance bar: bottom strictly at y = 2.10 m, top at y = 2.35 m (height 0.25 m).
-    box(bar, (0.0, 2.225, 0.0), (3.40, 0.24, 0.12), m["safety_yellow"])
+    # Hanging clearance bar: bottom at y = 2.49 m (98 in), top at y = 2.74 m (height 0.25 m).
+    box(bar, (0.0, 2.615, 0.0), (3.40, 0.24, 0.12), m["safety_yellow"])
     # Bold black hazard bands flanking the central sign panel.
     for xc in (-1.44, -0.94, 0.94, 1.44):
-        box(bar, (xc, 2.225, 0.0), (0.24, 0.25, 0.132), m["hazard_black"])
+        box(bar, (xc, 2.615, 0.0), (0.24, 0.25, 0.132), m["hazard_black"])
     # Blank 1.20 x 0.25 m clearance panel centered on both +Z and -Z faces (`sign_panel`).
-    box(bar, (0.0, 2.225, 0.0), (1.20, 0.25, 0.144), m["sign_panel"])
+    box(bar, (0.0, 2.615, 0.0), (1.20, 0.25, 0.144), m["sign_panel"])
 
     notes = (
         "Garage Fittings Kit (12/18): Hanging clearance height bar (`kit_clearance_bar`, "
         "3.80 x 0.20 x 3.08 m, +Z front, two parts `kit_clearance_bar` + `Bar`, <= 200 tris). "
-        "Overhead steel beam at y = 2.98 m suspending `Bar` on twin chains with EXACT 2.10 m "
-        "(7 ft) clear headroom underneath, yellow-and-black hazard stripes, and centered blank "
+        "Overhead steel beam at y = 2.98 m suspending `Bar` on twin chains with 2.49 m "
+        "(8 ft 2 in, the ADA's van clearance) clear headroom underneath, yellow-and-black hazard stripes, and centered blank "
         "1.20 x 0.25 m `sign_panel`."
     )
     record = oc.export("kit_clearance_bar", [beam_p, bar], notes=notes)

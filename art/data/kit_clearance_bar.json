@@ -1,15 +1,15 @@
 {
   "model": "kit_clearance_bar",
   "file": "mods/base/models/kit_clearance_bar.glb",
-  "bytes": 14040,
-  "blender": "5.3.0",
+  "bytes": 14044,
+  "blender": "5.3.1",
   "built": "2026-12-18",
-  "build_seconds": 0.12,
+  "build_seconds": 0.19,
   "triangles": 180,
   "size_m": [
     3.8,
     0.2,
-    0.98
+    0.59
   ],
   "roles": [
     "beam",
@@ -18,7 +18,7 @@
     "safety_yellow",
     "sign_panel"
   ],
-  "notes": "Garage Fittings Kit (12/18): Hanging clearance height bar (`kit_clearance_bar`, 3.80 x 0.20 x 3.08 m, +Z front, two parts `kit_clearance_bar` + `Bar`, <= 200 tris). Overhead steel beam at y = 2.98 m suspending `Bar` on twin chains with EXACT 2.10 m (7 ft) clear headroom underneath, yellow-and-black hazard stripes, and centered blank 1.20 x 0.25 m `sign_panel`.",
+  "notes": "Garage Fittings Kit (12/18): Hanging clearance height bar (`kit_clearance_bar`, 3.80 x 0.20 x 3.08 m, +Z front, two parts `kit_clearance_bar` + `Bar`, <= 200 tris). Overhead steel beam at y = 2.98 m suspending `Bar` on twin chains with 2.49 m (8 ft 2 in, the ADA's van clearance) clear headroom underneath, yellow-and-black hazard stripes, and centered blank 1.20 x 0.25 m `sign_panel`.",
   "markers": [],
   "parts": [
     {

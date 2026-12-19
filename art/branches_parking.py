@@ -112,7 +112,9 @@ def trail(b, m):
     per = math.ceil(risers / flights)
     v0, v1 = STAIR_V
     u, y, n = U0, P1, 0
+    walk = []                                    # the walking line: each flight's slope and each landing's level, (u, y) to (u, y)
     for f in range(flights):
+        top = (u, y)
         for k in range(per):
             if n >= risers:
                 break
@@ -120,17 +122,26 @@ def trail(b, m):
             b.box((u - TREAD / 2, y - 0.1, (v0 + v1) / 2), (TREAD, 0.2 + r, v1 - v0), m["deck"], solid=True)
             u -= TREAD
             n += 1
+        walk.append((top, (u, y)))
         if n < risers:
             b.box((u - LAND / 2, y - 0.15, (v0 + v1) / 2), (LAND, 0.3, v1 - v0), m["deck"], solid=True)
             b.box((u - LAND / 2, (foot + y - 0.3) / 2, v0 + 0.15), (0.3, y - 0.3 - foot + 0.5, 0.3), m["column"], solid=True)
             b.box((u - LAND / 2, (foot + y - 0.3) / 2, v1 - 0.15), (0.3, y - 0.3 - foot + 0.5, 0.3), m["column"], solid=True)
+            walk.append(((u, y), (u - LAND, y)))
             u -= LAND
     stair_foot = u
-    # Its sides: a stringer under the steps and a rail at 0.9 m over the nosings (36 in), each side.
-    for vv in (v0 - 0.06, v1 + 0.06):
+    # Its sides (IBC 1014 and 1015, staging/gemini_desktop/reply_29_code_research_checked.md): a stringer under the
+    # steps; on each open side a guard whose top rail is 42 in (1.07 m) over the nosings and the landings, with a
+    # middle rail; and inside it a handrail with its top at 35 in (0.90 m), carried 12 in level onto the deck at the
+    # top and one tread on down the slope at the foot. Until 2026-12-18 the only rails were at 0.95 m and 0.5 m.
+    hand = [((U0 + 0.305, P1), (U0, P1))] + walk + [((stair_foot, foot), (stair_foot - TREAD, foot - r))]
+    for vv, vh in ((v0 - 0.06, v0 + 0.05), (v1 + 0.06, v1 - 0.05)):
         b.beam((U0, P1 - 0.3, vv), (stair_foot, foot - 0.3, vv), 0.12, 0.5, m["column"])
-        b.beam((U0, P1 + 0.95, vv), (stair_foot, foot + 0.95, vv), 0.06, 0.06, m["guard"], solid=True)
-        b.beam((U0, P1 + 0.5, vv), (stair_foot, foot + 0.5, vv), 0.05, 0.05, m["rail"])
+        for (ua, ya), (ub, yb) in walk:
+            b.beam((ua, ya + 1.04, vv), (ub, yb + 1.04, vv), 0.06, 0.06, m["guard"], solid=True)
+            b.beam((ua, ya + 0.5, vv), (ub, yb + 0.5, vv), 0.05, 0.05, m["rail"])
+        for (ua, ya), (ub, yb) in hand:
+            b.beam((ua, ya + 0.875, vh), (ub, yb + 0.875, vh), 0.05, 0.05, m["rail"])
     print("OC_NOTE stair: %d risers of %.3f m, %d flights, from u %.1f to u %.2f, foot at %.2f m" % (risers, r, flights, U0, stair_foot, foot))
     # The path: 2 m wide, its two halves each on their two measured heights, 6 cm over the floor, from the stair's foot.
     start = local(line[0][1][0], line[0][1][1])
@@ -185,7 +196,7 @@ def build():
         (ua, va), (uc, vc) = a, c
         b.beam((ua, y + 0.2, va), (uc, y + 0.2, vc), 0.2, 0.4, m["deck"], solid=True)
         b.beam((ua, y + 0.55, va), (uc, y + 0.55, vc), 0.12, 0.1, m["rail"])
-        b.beam((ua, y + 1.02, va), (uc, y + 1.02, vc), 0.08, 0.08, m["guard"], solid=True)
+        b.beam((ua, y + 1.03, va), (uc, y + 1.03, vc), 0.08, 0.08, m["guard"], solid=True)   # its top at 1.07 m: 42 in (IBC 1015.3)
     parapet((U0, V0), (U1, V0), P2)
     parapet((U0, V1), (U1, V1), P2)
     parapet((U0, V0), (U0, V1), P2)

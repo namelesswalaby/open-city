@@ -73916,6 +73916,29 @@ Data only: `aim_damage` of the police crews (`officer` 0.6 to 0.38, `county_depu
 
 **Not met.** The same data gives a different time from run to run (level 6 3.4 s then 6.1 s; level 7 1.6 s then 4.4 s), because how many crews have a clear view differs each time. The last run had levels 4, 5 and 7 outside 20%, so `harm_ladder` is red on its new verdict. A 20% band needs a steadier measure (longer stays, or the median of several lives) before it can be tuned further. `rungseven` showed R4 FAIL (heat 31.00 from 31.00 at six, alone past the grace); not looked into, so not known whether it is mine. Every check also prints `ERROR: Cannot open file ... branches_e1.glb ... .scn` (a missing import, there before this item), which the checks count as a failure; `load` is red for that reason, not tested otherwise.
 
+## Windows 508 (2026-12-18 20:56): The garage clearance bar and The Branches' trail stair, raised to code
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether to fix both to code: "Fix both now". The Gemini desktop window doing research (`staging/gemini_desktop/reply_29_code_research.md`, checked in `reply_29_code_research_checked.md`) gave the IBC's and the ADA's numbers. Held against the models, two fell short.
+
+**Changed.**
+- `art/kit_clearance_bar.py` (Antigravity's garage fittings kit): the bar now hangs **2.49 m (8 ft 2 in) clear**, the ADA's clearance on the way to a van-accessible space (2010 ADA Standards 502.5). It hung at 2.10 m, which the file called 7 ft but is 6 ft 10.7 in, under even the 7 ft a garage needs (IBC 406.2.2). The beam stays at 2.92 to 3.04 m, and the chains are shortened to match. Both of The Branches' decks have a van space, and P1 has 3.0 m clear, so the bar fits there. The kit is not placed anywhere yet. 180 triangles, as before.
+- `art/branches_parking.py`:
+  - **The trail stair** (26 ft down from P1): on each open side, a guard whose top rail is **42 in (1.07 m)** over the walking line (IBC 1015.3), with its middle rail. Inside it is a **handrail** with its top at 35 in (0.90 m) (IBC 1014.2), carried 12 in level onto the deck at the top and one tread on down the slope at the foot (1014.6). The rails now follow each flight's slope and each landing's level. Before, one straight rail ran from top to foot, at 0.95 m (37 in), which was neither a guard nor at the landings' height.
+  - **The decks' edge parapets**: the top rail is up 1 cm, to 1.07 m (42 in). It was 1.06 m.
+  - 13,128 triangles (was 12,672).
+
+**Checked.**
+- Both rebuilt with Blender 5.3 (`python art/build.py`). A close render of the stair from the south shows the guard and handrail on both sides, following the three flights and two landings. The bar's front preview shows it under the beam on short chains.
+- Load check, with these models and the ring road's Option B (Windows 509): `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no errors, exit 0.
+
+**Not verified, and not done.**
+- **Openings in the guards:** the IBC (1015.4) wants no opening a 4 in sphere passes, in guards open to the public. The stair's guard and the decks' parapets have open rails. They need mesh or balusters; not done.
+- The clearance bar's panel words are in the panel window's next round (`staging/gemini_desktop/USE_4_panel_words_round2.md`): `CLEAR 8 FT 2 IN`.
+- Not walked in the game since the change; not seen at night or in rain.
+- Whether the walk up the entry ramp to the reservoir is 1:12 or gentler, if it is the accessible route: not checked.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
