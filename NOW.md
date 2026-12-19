@@ -144,7 +144,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · **closed 2026-12-18 19:26**: all built and pushed (Windows 480 to 505); 622 moved to the Mac's queue with walaby's targets
-- Mac · item 628: (walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its way too jerky on both k ... · the files its item names · since 2026-12-18 20:53
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
 
@@ -152,7 +151,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-628. [opus medium] (walaby, 2026-12-18 18:29: "we need to fix the steering as it exists cuz its way too jerky on both keyboard and controller") **Steering is too jerky, on keys and on a pad** — Mac: `core/vehicle.gd` (`in_steer`, `stick_speed`) and the steering numbers in `mods/base/vehicles/`. A play fault, so it goes before new features. Measure first, and write the numbers down: how fast the wheels go from center to full lock and back, on a key held and on a stick pushed, at walking pace and at 30 m/s. Then a smoother response (for example a rate that falls with speed, and a curve on the stick), every number in the vehicle files. A check that fails on today's numbers. Done when that check passes and walaby says it drives right.
 
 627. [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") **Level seven is called the Planetary Police again** — Mac. Player-visible names only: rung seven's "the Stewardship" in `mods/base/police/response.json` becomes "the Planetary Police"; "Steward" and "Steward (android)" in `npcs/planetary_enforcer.json` and `npcs/planetary_android.json` become "Planetary Police" and "Planetary Police (android)"; "Stewardship heavy android" in `npcs/steward_mech.json` and `figures/steward_mech.json` becomes "Planetary Police heavy android". The AI keeps its name, the Ledger. Internal keys stay (`steward_carrier`, `steward_mech`, `art/stewardship.py`). `tools/rungseven.gd` R0 expects the new name: show it fails on the old one. Done when `load`, `rungseven`, `court` and `wanted` pass.
 
