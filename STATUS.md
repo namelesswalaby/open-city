@@ -1,8 +1,8 @@
-Written 2026-12-19 08:59 by `tools/manage.py` from `origin/main` (730ad6d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 09:10 by `tools/manage.py` from `origin/main` (20de5d2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 08:59
+ROUNDS: all clear at 2026-12-19 09:10
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -87,8 +87,8 @@ ROUNDS: all clear at 2026-12-19 08:59
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10328 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13833 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10339 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13844 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -211,13 +211,6 @@ ROUNDS: all clear at 2026-12-19 08:59
 - 09:12 · Windows 453 (2026-12-18 09:12): Design 18 gets a woman's shape · the PC (builder)
 - 09:11 · Windows 452 (2026-12-18 09:11): Design 16 gets a woman's shape · the PC (builder)
 - 09:10 · Windows 451 (2026-12-18 09:10): Design 15 gets a woman's shape · the PC (builder)
-- 09:09 · Windows 450 (2026-12-18 09:09): Design 12 gets a woman's shape · the PC (builder)
-- 09:07 · Windows 449 (2026-12-18 09:07): Design 11 gets a woman's shape · the PC (builder)
-- 09:06 · Windows 448 (2026-12-18 09:06): Design 10 gets a woman's shape · the PC (builder)
-- 09:05 · Windows 447 (2026-12-18 09:05): Design 09 gets a woman's shape · the PC (builder)
-- 09:02 · Windows 446 (2026-12-18 09:02): Design 08 gets a woman's shape · the PC (builder)
-- 09:01 · Windows 445 (2026-12-18 09:01): Design 07 gets a woman's shape · the PC (builder)
-- 08:59 · Windows 444 (2026-12-18 08:59): Design 04 gets a woman's shape · the PC (builder)
 
 ## Failed or stalled
 
@@ -233,19 +226,19 @@ ROUNDS: all clear at 2026-12-19 08:59
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 91.7% of it gone; at this pace the week ends at 92%.
-- Pace, Fable: 0.0% of the week spent at 91.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 91.8% of it gone; at this pace the week ends at 92%.
+- Pace, Fable: 0.0% of the week spent at 91.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 08:58)
+## Process (today since 00:00, measured to the newest commit, 09:08)
 
-- **Mac**: 539 min idle with an item it may take in the queue, of 539 min watched (longest 539 min, from 00:00); 539 min idle in all
+- **Mac**: 549 min idle with an item it may take in the queue, of 549 min watched (longest 549 min, from 00:00); 549 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 47 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 555 min unclaimed, **539 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 565 min unclaimed, **549 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
