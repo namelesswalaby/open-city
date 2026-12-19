@@ -1,0 +1,81 @@
+{
+  "model": "stanehollow_crusher_house",
+  "file": "mods/base/models/stanehollow_crusher_house.glb",
+  "bytes": 133152,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.08,
+  "triangles": 2312,
+  "size_m": [
+    17.8,
+    10.2,
+    14.23
+  ],
+  "roles": [
+    "apron",
+    "beacon",
+    "belt",
+    "concrete",
+    "concrete_dark",
+    "galv",
+    "galv_dark",
+    "glass",
+    "green",
+    "iron",
+    "lamp",
+    "limestone",
+    "rust",
+    "sign_panel",
+    "steel",
+    "stone",
+    "stone_dark",
+    "yellow"
+  ],
+  "notes": "1954 Stanehollow Quarry Stone Crusher & Screening Tower (canonical lore `city.md:667`): heavy poured-concrete drive-through aggregate bunker with two clear 4.0 x 4.45 m truck loading lanes beneath steel clamshell chutes & crash bollards, two-tier corrugated galvanized-steel screening & jaw-crusher tower (13.98 m beacon) with exterior catwalk and twin rear dust cyclones, west limestone dump hopper & inclined truss feed conveyor, walkable east quarry-stone operator control cabin, and blank yellow-framed signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_crusher_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1828,
+      "roles": [
+        "apron",
+        "concrete",
+        "concrete_dark",
+        "yellow",
+        "iron",
+        "steel",
+        "rust",
+        "lamp",
+        "sign_panel",
+        "galv",
+        "galv_dark",
+        "glass",
+        "beacon",
+        "limestone",
+        "stone",
+        "belt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 484,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
