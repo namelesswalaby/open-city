@@ -226,9 +226,11 @@ func _ask() -> Dictionary:
 	var down: InputEvent = e.duplicate()
 	down.pressed = true
 	Input.parse_input_event(down)
+	Input.flush_buffered_events()
 	var up: InputEvent = e.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)
+	Input.flush_buffered_events()
 	var waited := 0.0
 	while waited < 2.0 and talk.open.is_empty():
 		await get_tree().physics_frame
@@ -244,9 +246,11 @@ func _close() -> bool:
 	var down: InputEvent = e.duplicate()
 	down.pressed = true
 	Input.parse_input_event(down)
+	Input.flush_buffered_events()
 	var up: InputEvent = e.duplicate()
 	up.pressed = false
 	Input.parse_input_event(up)
+	Input.flush_buffered_events()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	return talk.open.is_empty()

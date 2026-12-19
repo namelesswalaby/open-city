@@ -73901,6 +73901,11 @@ Item 602, piece four. walaby: "I think the riverwalk should be a public part of 
 - **Not checked:** whether the riverwalk's own people and the Branches walkthrough (`--visit-river`) mind the new opening. Not seen in rain or at night, not walked by a guest.
 - **Item 626** (shops and an events space on the riverwalk) is next in line for this place, after walaby sees its drawing.
 
+## Item 631 (2026-12-18 19:51): `talk` check flushes its key presses
+*Written by Claudia, on the Mac.*
+
+`tools/talk.gd` `_ask()`/`_close()` now call `Input.flush_buffered_events()` after each `parse_input_event`, so two presses cannot land in one frame under load. Verified: `talk` PASS; `--break=talk` still FAIL. Not verified: a `--max-fps 15` run before/after.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
