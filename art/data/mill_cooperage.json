@@ -1,0 +1,87 @@
+{
+  "model": "mill_cooperage",
+  "file": "mods/base/models/mill_cooperage.glb",
+  "bytes": 300096,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.24,
+  "triangles": 5492,
+  "size_m": [
+    13.1,
+    8.9,
+    7.7
+  ],
+  "roles": [
+    "apron",
+    "brick",
+    "cream",
+    "ember",
+    "floor",
+    "glass",
+    "green",
+    "green_dark",
+    "iron",
+    "lamp",
+    "oak",
+    "oak_light",
+    "ochre",
+    "ochre_line",
+    "sign_panel",
+    "slate",
+    "slate_ridge",
+    "stone",
+    "stone_dark",
+    "timber"
+  ],
+  "notes": "1844 Tolvermill Creek-Bank Cooperage & Barrel Shop: creek-stone plinth and weathered-ochre clapboard workshop with split Welsh-slate gable roof, stepped west brick stave-steaming chimney, shaded front barrel-yard porch with finished iron-hooped oak barrels & blank trade signs, walkable cooper's shop floor, and attached east timber stave-drying shed with crisscrossed oak stave cribs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_cooperage",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4644,
+      "roles": [
+        "apron",
+        "floor",
+        "stone",
+        "stone_dark",
+        "ochre",
+        "timber",
+        "green",
+        "green_dark",
+        "iron",
+        "ochre_line",
+        "glass",
+        "cream",
+        "slate",
+        "slate_ridge",
+        "brick",
+        "sign_panel",
+        "oak",
+        "oak_light",
+        "ember",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 848,
+      "roles": [
+        "ochre"
+      ]
+    }
+  ]
+}
