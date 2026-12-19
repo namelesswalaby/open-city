@@ -1,0 +1,90 @@
+{
+  "model": "oxgate_tech_college",
+  "file": "mods/base/models/oxgate_tech_college.glb",
+  "bytes": 148684,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.27,
+  "triangles": 2472,
+  "size_m": [
+    25.2,
+    15.6,
+    9.64
+  ],
+  "roles": [
+    "aluminum",
+    "bronze",
+    "buff_brick",
+    "buff_dark",
+    "concrete",
+    "concrete_dark",
+    "glass_blue",
+    "hedge",
+    "lamp",
+    "limestone",
+    "machine_teal",
+    "plaza",
+    "safety_yellow",
+    "shop_floor",
+    "sign_panel",
+    "slate",
+    "spandrel_teal",
+    "steel",
+    "teak",
+    "terrazzo",
+    "tool_red",
+    "walnut"
+  ],
+  "notes": "1962 Mid-Century Modern Oxgate Technical College Hall: two-storey buff-brick academic wing with blue curtain wall & 9 vertical limestone brise-soleil fins, cantilevered concrete entrance canopy, front-west brick monument sign, walkable terrazzo Student Commons, and attached east sawtooth-skylight trades & machine-shop wing with open bay.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_tech_college",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2004,
+      "roles": [
+        "plaza",
+        "terrazzo",
+        "shop_floor",
+        "concrete_dark",
+        "buff_brick",
+        "concrete",
+        "glass_blue",
+        "spandrel_teal",
+        "aluminum",
+        "limestone",
+        "slate",
+        "steel",
+        "bronze",
+        "lamp",
+        "sign_panel",
+        "hedge",
+        "teak",
+        "walnut",
+        "safety_yellow",
+        "machine_teal",
+        "tool_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "buff_brick"
+      ]
+    }
+  ]
+}
