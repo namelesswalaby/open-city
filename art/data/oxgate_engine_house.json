@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_engine_house",
+  "file": "mods/base/models/oxgate_engine_house.glb",
+  "bytes": 312184,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.12,
+  "triangles": 5532,
+  "size_m": [
+    22.6,
+    16.297,
+    10.62
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "concrete_floor",
+    "drum_blue",
+    "drum_red",
+    "glass",
+    "lamp",
+    "limestone",
+    "rail_green",
+    "safety_yellow",
+    "sand",
+    "sign_panel",
+    "slate",
+    "soot",
+    "steel",
+    "steel_light",
+    "tie_wood",
+    "wood"
+  ],
+  "notes": "1912 three-stall red-brick Oxgate rail locomotive engine house with open Stall 1 & 2 locomotive doors, standard-gauge rails, inspection trenches, yellow hoist beam, raised clerestory monitor, three flared iron smoke jacks, east brick sand-drying shed, 9.85 m elevated steel sanding tower, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_engine_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4752,
+      "roles": [
+        "concrete_floor",
+        "steel_light",
+        "tie_wood",
+        "soot",
+        "safety_yellow",
+        "steel",
+        "brick",
+        "limestone",
+        "concrete",
+        "brick_dark",
+        "glass",
+        "rail_green",
+        "slate",
+        "lamp",
+        "wood",
+        "drum_red",
+        "drum_blue",
+        "sand",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 780,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
