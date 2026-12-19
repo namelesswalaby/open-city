@@ -1,0 +1,84 @@
+{
+  "model": "damhead_library",
+  "file": "mods/base/models/damhead_library.glb",
+  "bytes": 167548,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 2892,
+  "size_m": [
+    10.12,
+    10.12,
+    6.91
+  ],
+  "roles": [
+    "banker_green",
+    "book_burgundy",
+    "book_green",
+    "book_navy",
+    "book_ochre",
+    "brass",
+    "brick_warm",
+    "bronze_dark",
+    "dropbox_green",
+    "glass_dark",
+    "lamp_glow",
+    "limestone",
+    "oak_floor",
+    "oak_wood",
+    "plaster_in",
+    "roof_slate",
+    "screen_teal",
+    "sign_panel",
+    "terrazzo_floor"
+  ],
+  "notes": "damhead_library: 9.4x7.4m (+1.5m terrace) brick & Indiana limestone civic library with projecting portico, blank frieze & events signs, hipped slate roof & daylight clerestory monitor, step-free entry, circulation desk, stocked oak book stacks, reading table, 2030 drowned-valley archive table, book-return drop box & bench",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_library",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2304,
+      "roles": [
+        "bronze_dark",
+        "limestone",
+        "terrazzo_floor",
+        "plaster_in",
+        "brick_warm",
+        "sign_panel",
+        "lamp_glow",
+        "roof_slate",
+        "glass_dark",
+        "brass",
+        "oak_wood",
+        "banker_green",
+        "book_navy",
+        "book_green",
+        "book_burgundy",
+        "book_ochre",
+        "screen_teal",
+        "dropbox_green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "brick_warm"
+      ]
+    }
+  ]
+}
