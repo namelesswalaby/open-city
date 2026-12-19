@@ -1,0 +1,73 @@
+{
+  "model": "mill_festival_pavilion",
+  "file": "mods/base/models/mill_festival_pavilion.glb",
+  "bytes": 185212,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 3226,
+  "size_m": [
+    17.46,
+    10.225,
+    7.37
+  ],
+  "roles": [
+    "clapboard",
+    "flags",
+    "green",
+    "iron",
+    "lamp",
+    "oak",
+    "oak_dark",
+    "roof_red",
+    "roof_rib",
+    "sign_panel",
+    "stone",
+    "stone_cap",
+    "wicker"
+  ],
+  "notes": "Standing List Round 22 (1/4): 1898 Tolvermill Green Harvest-Festival Pavilion (`mill_festival_pavilion`, ~17.40 x 10.20 x 6.65 m, +Z green front, 2 parts `mill_festival_pavilion` + `solid-colonly`, role `sign_panel`). Open timber-frame village harvest pavilion on creek-limestone pier footings & flush flagstone floor beneath a barn-red standing-seam gable roof and central white-timber louvered ridge cupola; exposed king-post oak trusses with warm festoon globe lights, six weathered-oak communal picnic tables along a clear central aisle, enclosed east cream-timber cider & harvest serving booth with propped-open green shutters, cider barrels & wicker baskets, and blank front festival fascia & booth menu `sign_panel`s.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_festival_pavilion",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2938,
+      "roles": [
+        "flags",
+        "stone",
+        "stone_cap",
+        "oak",
+        "iron",
+        "clapboard",
+        "green",
+        "lamp",
+        "roof_red",
+        "roof_rib",
+        "oak_dark",
+        "wicker",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "oak"
+      ]
+    }
+  ]
+}
