@@ -1,0 +1,83 @@
+{
+  "model": "damhead_courthouse",
+  "file": "mods/base/models/damhead_courthouse.glb",
+  "bytes": 431816,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.1,
+  "triangles": 7728,
+  "size_m": [
+    25.96,
+    22.8,
+    26.94
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "bronze",
+    "clock_face",
+    "copper",
+    "flag_gold",
+    "flag_navy",
+    "glass",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "marble",
+    "marble_dark",
+    "plaster",
+    "sign_panel",
+    "slate",
+    "walnut"
+  ],
+  "notes": "Damhead 1878 Historic County Courthouse: 25x17m limestone & brick civic landmark with 4-column portico, 4-faced clock tower, copper cupola & county flag.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_courthouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6420,
+      "roles": [
+        "limestone_dark",
+        "marble",
+        "marble_dark",
+        "limestone",
+        "glass",
+        "bronze",
+        "plaster",
+        "brick",
+        "sign_panel",
+        "slate",
+        "clock_face",
+        "iron",
+        "brass",
+        "copper",
+        "flag_navy",
+        "flag_gold",
+        "lamp",
+        "walnut"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1308,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
