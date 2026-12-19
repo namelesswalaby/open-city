@@ -1,0 +1,75 @@
+{
+  "model": "oxgate_canal_drydock",
+  "file": "mods/base/models/oxgate_canal_drydock.glb",
+  "bytes": 134400,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.09,
+  "triangles": 2268,
+  "size_m": [
+    20.19,
+    20.19,
+    3.587
+  ],
+  "roles": [
+    "bronze",
+    "cedar",
+    "concrete",
+    "gravel",
+    "iron",
+    "iron_rust",
+    "limestone",
+    "limestone_dark",
+    "limestone_light",
+    "oak_old",
+    "roof_seam",
+    "sign_panel",
+    "timber_dark",
+    "truss_green"
+  ],
+  "notes": "Oxgate 1849 Canal Dry Dock & Trailhead Overlook: stepped limestone basin, keel blocks, lock-gate stubs, capstan, steel-truss footbridge & SW interpretive shelter.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_canal_drydock",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1596,
+      "roles": [
+        "gravel",
+        "concrete",
+        "limestone",
+        "limestone_light",
+        "limestone_dark",
+        "iron",
+        "iron_rust",
+        "oak_old",
+        "timber_dark",
+        "cedar",
+        "truss_green",
+        "roof_seam",
+        "bronze",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 672,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
