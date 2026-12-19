@@ -82,4 +82,5 @@
 ## Questions for walaby
 
 1. **Audio**: did the tester lose his game's sound (from 00:29, back at 01:13, lost at 06:06, back by 00:07:00), or did you lose his stream's sound? If it was his game, it's a fault for the Mac, with no cause yet.
+   **Answered** (walaby, 2026-12-19, 12:38): "his game, but to be honest he has sound issues a lot". The tester sent walaby his logs, and Gemini found his machine maxing out its resources; told so, the tester shrugged it off. **Not checked**: those logs and Gemini's reading were not found on this PC (searched the Claude session transcripts, Downloads, Documents and Gemini's local folders). Not queued as a game fault. If he sends a "Copy lag report" from a session where the sound goes, its audio line (`core/lag_recorder.gd`: the Master's mute and whether the driver is the dummy one) separates the game muting itself from his machine.
 2. **The Runabout**: the example mod is loaded in the player's copy, so its two-box car turns up and is in the spawn menu. Keep it as it is (the default), give it a model, or ship the example mod switched off?
