@@ -40,8 +40,8 @@
 | `BRIEF_7.md` | the seventh | answered, filed as `reply_7.md` |
 | `BRIEF_8.md` | the eighth | answered, filed as `reply_8.md` |
 | `BRIEF_9.md` | the ninth | answered, filed as `reply_9.md` |
-| `BRIEF_window6_capital_and_country.md` | window 6: the capital's seven districts and the four country quarters' farms (eleven jobs, one per "next") | Jobs 1 to 3 answered, filed as `reply_window6_1_northcar.md`, `_2_lakegate.md`, `_3_eastfield.md` (each checked: off the map); Jobs 4 to 11 **waiting** |
-| `BRIEF_window6_facts.md` | window 6: the map's facts for every district, Job 6 becomes College Hill, then Lakegate, Northcar and Eastfield put right, one a reply | **waiting** |
+| `BRIEF_window6_capital_and_country.md` | window 6: the capital's seven districts and the four country quarters' farms (eleven jobs, one per "next") | Jobs 1 to 3 answered, filed as `reply_window6_1_northcar.md`, `_2_lakegate.md`, `_3_eastfield.md` (each checked: off the map); Lakegate put right, filed as `reply_window6_2b_lakegate.md` (checked: fits); Jobs 4 to 11 **waiting** |
+| `BRIEF_window6_facts.md` | window 6: the map's facts for every district, Job 6 becomes College Hill, then Lakegate, Northcar and Eastfield put right, one a reply | Lakegate answered (`reply_window6_2b_lakegate.md`); Northcar and Eastfield **waiting** |
 | `BRIEF_window2_oxgate_people.md` | who lives in Oxgate, a second window | answered, filed as `reply_window2_oxgate_people.md` |
 | `BRIEF_window2_redo.md` | window 2, its names again | **waiting** |
 | `BRIEF_window3_next.md` | window 3, the second | **waiting** |
