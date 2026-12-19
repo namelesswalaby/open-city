@@ -74052,6 +74052,38 @@ walaby: "stealing a cop car in the police station parking lot in front of a cop 
 
 Verified: `selfdrive_profiles` printed `SELFDRIVE PROFILES: PASS`. `load` and the check's wrapper reported FAIL on `ERROR` lines for missing `.godot/imported` glb files (this checkout's import cache), not this change. Not verified: a clean load line, `selfdrive_pass`.
 
+## Windows 511 (2026-12-18 23:41): walaby's helicopter freezes, looked into; lit windows cleared, walkers and traffic found (item 652)
+
+*Written by Claude, on the PC.*
+
+walaby, flying the helicopter over downtown in a solo host (0.722), sent four lag reports: "giant lag spike in a solo multiplayer lobby. please analyze." Then, of the fix: "yeah do whatever you think is best to fix it".
+
+**What the reports and the logs say** (his `user://logs/lag_2026-12-18.csv`, the stall file and the Godot logs):
+- **Freezes of 20.5, 12.2, 4.4, 2.6, 2.6, 2.4 and 1.1 s**, all with normal physics steps (about 6 ms each). The 2.6 s one at 23:18:14 is followed by a frame whose process time reads 2584 ms. So the freezes are in Godot's process time, which in 4.7.2 also takes in `RenderingServer::draw` (`main/main.cpp`, 4.7.2-stable). The report calls it "the game's scripts".
+- The two worst, and one 2.6 s, are over the same squares: downtown's offices at about (-250, -780), at 23:18:29 and again at 23:25:56.
+- **A 2.56 s physics step at 23:22:17**: the city's own log names the `heights` piece of a `base:retail` square, 2558 ms. That piece reads the square's kept file and its stamp (`_square_file`, `Baked.expected`). Not looked into further.
+- **Other Godot copies ran during his play**: a `--solo --map=base:region` test from 23:16:20 to 23:19:08, which wrote 28 squares into his kept-city folder (`baked/open city_ the new map`) at 23:18 to 23:19. Two load checks started at 23:22:45 and 23:22:52. His stale squares went from 1 to 13 by 23:20, and to 96 by 23:25. For the Mac, under "Back to Claudia", with what the report's words get wrong.
+
+**First suspect, cleared: lit windows** (`core/blocks/night_glass.gd`). The blocks round the offices (the Circle's fronts, the ditch walk, Clerks' Rows, Statehouse Square) light their glass. Every NightGlass node makes its own `Shader` and works its panes out in GDScript, deferred, each time its block is built, so it was a fair suspect for a stall in process time. Measured: `_light`, timed directly on each block (headless, one run), costs 17.6 ms in all for the Circle's fronts (4 nodes, 460 panes), 13.0 for Clerks' Rows, 5.4 for the ditch walk, 4.2 for Statehouse Square and 4.1 for the stone row. Built in a window, again and again, those blocks build no shader programs (the shader cache holds them). A hitch of up to 18 ms, not seconds. **Left as it is.**
+
+**Changed:**
+- `tools/heli_frames.gd`: a place `downtown` and two legs, flown only with `--heliframes-only=downtown --map=base:region`. The route starts at (100, -450) and flies south-west at 31 m/s, 46 m above the ground, for 22 s, then hovers 6 s, over all three freeze points, at his speed and height. Without the switch the flight and its check are as they were. The place is not counted unless asked for, because its 2500 m reach would otherwise take in the middle's legs.
+
+**Verified** (windowed on this PC, 1920 x 1080 asked, D3D12, RTX 3060; a teammate's screenshot run was going beside the first):
+- `-- --host --heliframes --heliframes-only=downtown --map=base:region`. Everything on: mean frame 34.3 ms, worst 238 ms, 263 frames over 33 ms. The spikes of 76 to 207 ms are all in the physics step of the subtree before `main` (the trains and the mods' scripts, `Hooks`).
+- The same with `--heliframes-quiet=people` (walkers off): mean 24.2 ms, worst 68.8 ms, 105 over 33 ms. The spikes over 100 ms are gone.
+- The same with `--heliframes-quiet=traffic`: mean 17.7 ms, worst 143.6 ms, 29 over 33 ms. The steady cost is gone; a walker spike remains.
+- So, flying fast over downtown: **the traffic costs about 16 ms a frame, and putting out walkers costs spikes of 100 to 240 ms**. Those are his 10 to 20 fps and his single physics steps of 50 to 165 ms. The traffic and walkers (`mods/base/scripts/ambient.gd`, `people.gd`) are the Mac's: items for its queue.
+- A maximized window: mean 28.2 ms, worst 179.5 ms.
+- `load`: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified:**
+- **The multi-second freezes did not come back** in four flights of his route (worst frame 238 ms). Their cause is not found. What is known: they are in process/render time, twice over the same squares, and the 12.2 s one ran while the `--solo` test was writing into his kept city. A window at his size (4096 x 2019) was not reached here: maximized gave a 1314 x 648 view.
+- Whether the walkers' spikes are `ambient.gd`'s placing or `people.gd`'s choosing: the subtree holds both.
+- Nothing was mended: night glass needs no mending, and the walkers and traffic are the Mac's lane.
+
+**Backlog:** item 652 stays on the PC's list, rewritten: night glass cleared, the multi-second freezes' cause still to find. New for the Mac's queue: 653 (the walkers' spikes) and 654 (the traffic's steady cost over downtown in flight).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

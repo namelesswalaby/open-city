@@ -39,6 +39,9 @@ const PLACES := {
 	"middle": [Vector3(-1800.0, 0.0, -550.0), Vector3(1.0, 0.0, 0.0)],
 	"mill": [Vector3(-6400.0, 0.0, -6300.0), Vector3(0.0, 0.0, -1.0)],
 	"quarry": [Vector3(7000.0, 0.0, 5400.0), Vector3(1.0, 0.0, 0.0)],
+	# Item 652, --heliframes-only=downtown --map=base:region: walaby's 0.722 route over the offices
+	# squares, where his solo host froze 2.6, 2.6, 12.2 and 20.5 s, flown at his speed and height.
+	"downtown": [Vector3(100.0, 0.0, -450.0), Vector3(-0.71, 0.0, -0.70)],
 }
 ## [place, name, speed m/s, height above the ground m, seconds]. A leg whose place differs from the
 ## one before is flown from that place's start after the city there is built; otherwise it goes on
@@ -56,6 +59,8 @@ const FLIGHT := [
 	["quarry", "hover 100", 0.0, 100.0, 6.0],
 	["quarry", "40 at 30", 40.0, 30.0, 8.0],
 	["quarry", "80 at 300", 80.0, 300.0, 8.0],
+	["downtown", "31 at 46", 31.0, 46.0, 22.0],
+	["downtown", "hover 46", 0.0, 46.0, 6.0],
 ]
 ## A mark put after each of main's children: nodes of one process priority run in tree order, so the
 ## time between two marks is the subtree between them (its _process, and apart its _physics_process).
@@ -173,6 +178,8 @@ func run(m: Node) -> void:
 		if n > legs_max:
 			break
 		if only != "" and l[0] != only:
+			continue
+		if only == "" and l[0] == "downtown":     # (item 652: a look on request, not part of the check)
 			continue
 		if l[0] != place:
 			place = l[0]
@@ -554,6 +561,8 @@ func _process(_delta: float) -> void:
 			events.append("%s x%d" % [k, more])
 	var place := ""
 	for p in PLACES:
+		if p == "downtown" and only != "downtown":
+			continue
 		var s: Vector3 = PLACES[p][0]
 		if Vector2(at.x - s.x, at.z - s.z).length() < 2500.0:
 			place = p
