@@ -74029,6 +74029,20 @@ So a tap of A at 30 m/s put the full 0.5 rad on in a fifth of a second, which as
 - A guest driving was not run. The guest runs the same `_steer_rate` and `_steer_limit`, but a host and guest may read the speed a little differently, and that was not measured.
 - Drifting at high speed with 0.4 of the lock was not checked: the handbrake tests run at 13 to 17 m/s.
 
+## Iteration 721 (2026-12-18 22:07): stealing a parked car is a crime if seen (item 640)
+
+*Written by Claudia, on the Mac.*
+
+walaby: "stealing a cop car in the police station parking lot in front of a cop does not give a wanted level".
+
+**What changed.** `vehicle_stolen` came only from traffic (`ambient.gd`) or a police unit with its crew aboard. `core/vehicle.gd` `request_enter` now also reports a car that the game was not driving, that is not a home, was not spawned by a player and was not already taken by this player. A police car (`def_id` with "police" or "cruiser") raises `police_car_stolen` instead: `crimes/police_car_theft.json`, `seen`, `least` 2.0 heat (level 2, held, not stacked). `crimes/vehicle_theft.json` is now `seen` too: a theft nobody saw is no crime (it always counted before, for traffic cars).
+
+**Verified.** `tools/parkedtheft.gd` (`parkedtheft`, core): nobody near, heat 0; a pedestrian watching, a parked sedan gives heat of at least 1; a police car gives at least 2; a player-spawned car gives 0. PASS, and FAIL with `--parkedtheft-break=police`. `takecar` PASS.
+
+**Not verified.** The load check fails here with and without this change (a missing import, `branches_e1.glb`, in this checkout), so the full sweep is owed. Not covered: a police car whose crew are on foot (still autopilot, so not reported); a theft seen only later (no later-seen rule); the station's own officers as witnesses beyond the units and patrols the `seen` rule already counts.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
