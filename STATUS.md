@@ -1,16 +1,16 @@
-Written 2026-12-18 18:58 by `tools/manage.py` from `origin/main` (e4c0f67), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 19:06 by `tools/manage.py` from `origin/main` (3e5c2f4), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 18:58
+ROUNDS: 2 at 2026-12-18 19:06
 - **33 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 477 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 477 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
-## The daily note (2026-12-17 19:00; drafted by `tools/manage.py` at 2026-12-17 19:01, kept until tomorrow's)
+## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:06, kept until tomorrow's)
 
 ### What landed
 
-- 61 items in the 24 hours to 19:00: 2 from the Mac, 59 from the PC.
+- 71 items in the 24 hours to 19:00: 0 from the Mac, 71 from the PC.
 
 ### To play (`NOW.md`, "For walaby to try")
 
@@ -23,11 +23,11 @@ ROUNDS: 2 at 2026-12-18 18:58
 
 ### The budget's pace
 
-- 67.0% of the week spent at 69.1% of it gone; at this pace the week ends at 84%.
+- 81.0% of the week spent at 83.4% of it gone; at this pace the week ends at 91%.
 
 ### Reds
 
-- 27 in the Mac's lane: ahead, arrive, cartable, check_earth, crowd_cap, debughelp, files, flybys and 19 more
+- 33 in the Mac's lane: ahead, arrive, cartable, check_earth, contributing, crowd_cap, debughelp, files and 25 more
 - 6 in the PC's lane: homes_py, homes_selftest, homes_walk, model_holes, streets, tighten
 
 ### Say no by tomorrow if you disagree
@@ -36,7 +36,7 @@ ROUNDS: 2 at 2026-12-18 18:58
 
 ### Questions, with the date each default is taken
 
-- None open.
+- **2026-12-18 15:32, keep what a player places in their home**. Default: nothing is built; it stays a proposal (a new feature, and the stage lock is his). (no date written yet)
 
 ### Claudia's three lines
 
@@ -88,8 +88,8 @@ ROUNDS: 2 at 2026-12-18 18:58
 ## Who is doing what
 
 - **Mac** · Bea · Police cars keep up, and walking doesn't beat an arrest — `mods/base/scripts/police.gd:1224` caps a ... · since 17:05 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9487 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 12992 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9495 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13000 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -123,15 +123,16 @@ ROUNDS: 2 at 2026-12-18 18:58
 - The sweep: `hours_drunk` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. 0 lines match ^HOURS: PASS, 1 wanted; HOURS: FAIL (1 of 5 verdicts)
 - The sweep: `hudfocus` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. 0 lines match ^HUDFOCUS: PASS, 1 wanted; HUDFOCUS: FAIL (11 verdicts, 1 failed)
 - The sweep: `perimeter` went red at Windows 477 (f71bbfc), failing twice; it last passed at cec8643, so the cause is in cec8643..f71bbfc. a line it must not print: PERIMETER FAIL: A1 at the spawn (9848 m from the edge) nothing stands and nothing runs: awake true, 4 steps awake of 120, 3 made
-- Reds and their age (39; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 7 days, `sound_files` 7 days, `tighten` 7 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 3 days, `twocopy` 3 days, `files` 2 days, `model_holes` 46 h, `remap` 46 h, `sound_rates` 46 h, `squarejoins` 46 h, `places` 42 h, `quarry_station` 42 h, `streets` 42 h, `check_earth` 39 h, `shootout` 39 h, `sounds` 29 h, `cartable` 26 h, `debughelp` 26 h, `playinfo_guest` 23 h, `contributing` 9 h, `playinfo` 5 h, `popin` 5 h, `shove` 5 h, `walkabout` 5 h, `hours_drunk` 2 h, `hudfocus` 2 h, `perimeter` 2 h
+- Reds and their age (39; the ways out: mended, retired with a DEVLOG line, or marked `flaky` in `tools/sweep.json`): `arrive` 8 days, `crowd_cap` 8 days, `helland` 8 days, `junctionsolid` 8 days, `landsolid` 8 days, `lanes` 8 days, `lines` 8 days, `ahead` 7 days, `sound_files` 7 days, `tighten` 7 days, `homes_py` 4 days, `homes_selftest` 4 days, `homes_walk` 4 days, `walknet_region` 4 days, `flybys` 3 days, `quarry_crusher` 3 days, `twocopy` 3 days, `files` 2 days, `model_holes` 46 h, `remap` 46 h, `sound_rates` 46 h, `squarejoins` 46 h, `places` 42 h, `quarry_station` 42 h, `streets` 42 h, `check_earth` 40 h, `shootout` 40 h, `sounds` 30 h, `cartable` 26 h, `debughelp` 26 h, `playinfo_guest` 23 h, `contributing` 9 h, `playinfo` 5 h, `popin` 5 h, `shove` 5 h, `walkabout` 5 h, `hours_drunk` 2 h, `hudfocus` 2 h, `perimeter` 2 h
 
 ## In hand
 
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (26 h)
 - PC · items 603 to 625, the fun audit's changes · since 14:12 (4 h)
-- Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `m · since 17:05 (1 h)
+- Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `m · since 17:05 (2 h)
 - **FLAG** PC's claim (item 599, level seven playtest follow-up) has had no push touching its files for over 2 hours (since 16:37)
 - **FLAG** PC's claim (items 603 to 625, the fun audit's change) has had no push touching its files for over 2 hours (since 16:37)
+- **FLAG** Mac's claim (item 603: Police cars keep up, and walki) has had no push touching its files for over 2 hours (since 17:05)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -221,20 +222,20 @@ ROUNDS: 2 at 2026-12-18 18:58
 
 - Weekly, all models: about 81.0% used (last reading 2026-12-18 17:04); today's share 16.9% (2.0 days to the reset, 0% kept back), spent 14.0% ($0.10); rate 2.683% a dollar, measured from 36 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 51.1% (2.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 81.0% of the week spent at 83.3% of it gone; at this pace the week ends at 91%.
-- Pace, Fable: 0.0% of the week spent at 83.3% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 81.0% of the week spent at 83.4% of it gone; at this pace the week ends at 91%.
+- Pace, Fable: 0.0% of the week spent at 83.4% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 17:04", "rate": 2.6825, "share": 16.86, "source": "measured from 36 readings", "spent": 14.0, "start_week": 29.0, "usd_today": 0.1, "week": 81.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 18:47)
+## Process (today since 00:00, measured to the newest commit, 19:04)
 
-- **Mac**: 1128 min idle with an item it may take in the queue, of 1128 min watched (longest 1128 min, from 00:00); 1128 min idle in all
+- **Mac**: 1145 min idle with an item it may take in the queue, of 1145 min watched (longest 1145 min, from 00:00); 1145 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 45 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1245 min unclaimed, **1128 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1245 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1263 min unclaimed, **1145 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1263 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
