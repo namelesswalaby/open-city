@@ -25597,7 +25597,7 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
-- **2026-12-19 17:20, Active ragdoll, a foot of its own** (Windows 539): the controller stands now, but its step lifts the standing foot, most likely because the foot is a box welded to the shin. Next would be a separate foot body with an ankle joint under each shin, in the test scene only (the rig already has a shoe bone to draw it). Choices: (a) build the foot and ankle and try the step again; (b) stop the controller here and keep the stand-in balance. Recommendation: (a). Default if nothing is said: (b).
+- **2026-12-19 17:20, Active ragdoll, a foot of its own** (Windows 539): the controller stands now, but its step lifts the standing foot, most likely because the foot is a box welded to the shin. Next would be a separate foot body with an ankle joint under each shin, in the test scene only (the rig already has a shoe bone to draw it). Choices: (a) build the foot and ankle and try the step again; (b) stop the controller here and keep the stand-in balance. Recommendation: (a). Default if nothing is said: (b). **Answered 17:22**: "Build foot and ankle" (a).
 
 - **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b). **Answered 17:02**: "Debug the controller" (a).
 
