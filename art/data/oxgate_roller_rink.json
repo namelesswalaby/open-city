@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_roller_rink",
+  "file": "mods/base/models/oxgate_roller_rink.glb",
+  "bytes": 260348,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.17,
+  "triangles": 4572,
+  "size_m": [
+    22.28,
+    31.86,
+    10.22
+  ],
+  "roles": [
+    "brick_buff",
+    "chrome",
+    "coral",
+    "glass",
+    "glass_block",
+    "lamp",
+    "maple",
+    "roof_metal",
+    "roof_rib",
+    "sign_panel",
+    "steel",
+    "teal",
+    "terracotta",
+    "terrazzo_a",
+    "terrazzo_b",
+    "wood_dark"
+  ],
+  "notes": "Standing List Round 20 (4/4): 1956 Oxgate Art-Moderne Roller Skating Rink (`oxgate_roller_rink`, ~22.80 x 30.80 x 10.20 m, +Z highway-strip front, 2 parts `oxgate_roller_rink` + `solid-colonly`, role `sign_panel`). Streamlined tan-buff Roman brick & teal glazed-tile headhouse with cream terracotta speedlines, wrap-around aqua glass-block corner windows, sweeping cantilevered trapezoidal marquee with blank front/side `sign_panel`s & glowing soffit strips, 10.2 m vertical coral-and-chrome Art-Moderne fin pylon with twin blank blade `sign_panel`s, step-free open +Z/-Z doors, checkered terrazzo foyer with skate-rental & snack counters, and 6-segment standing-seam bowstring-truss barrel-vault rink hall housing a varnished honey-maple skating floor, padded teal-and-coral dasher boards, DJ/organ booth, overhead trusses, globe lights & hanging mirror ball.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_roller_rink",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4332,
+      "roles": [
+        "terrazzo_a",
+        "terrazzo_b",
+        "maple",
+        "teal",
+        "coral",
+        "brick_buff",
+        "glass_block",
+        "chrome",
+        "terracotta",
+        "sign_panel",
+        "glass",
+        "roof_metal",
+        "lamp",
+        "steel",
+        "roof_rib",
+        "wood_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 240,
+      "roles": [
+        "brick_buff"
+      ]
+    }
+  ]
+}
