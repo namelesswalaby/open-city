@@ -1,0 +1,67 @@
+{
+  "model": "stanehollow_mason_shed",
+  "file": "mods/base/models/stanehollow_mason_shed.glb",
+  "bytes": 98552,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.13,
+  "triangles": 1672,
+  "size_m": [
+    18.645,
+    9.657,
+    7.71
+  ],
+  "roles": [
+    "crane",
+    "flagstone",
+    "glass",
+    "lamp",
+    "quoin",
+    "roof",
+    "sign_panel",
+    "steel",
+    "stone",
+    "timber"
+  ],
+  "notes": "Standing List Round 18 (3/4): 1865 Stanehollow Stone-Cutters' Dressing Shed (`stanehollow_mason_shed`, 18.20 x 9.50 x 7.71 m, +Z open arcade front, 2 parts `stanehollow_mason_shed` + `solid-colonly`, role `sign_panel`). Coursed grey quarry-limestone rear/end walls with dressed pale-limestone corner quoins, enclosed west master mason's office with chisel-hearth chimney, 3-bay open timber arcade, split Welsh-slate roof with glazed clerestory skylight, cantilevered yellow steel monorail hoist carrying a suspended ashlar block, three oak banker trestles, ashlar stacks, and blank yard signboard.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_mason_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1468,
+      "roles": [
+        "flagstone",
+        "stone",
+        "quoin",
+        "glass",
+        "timber",
+        "steel",
+        "sign_panel",
+        "crane",
+        "roof",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
