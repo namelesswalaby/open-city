@@ -1,0 +1,85 @@
+{
+  "model": "stanehollow_firehouse",
+  "file": "mods/base/models/stanehollow_firehouse.glb",
+  "bytes": 129392,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.11,
+  "triangles": 2124,
+  "size_m": [
+    9.22,
+    10.6,
+    7.85
+  ],
+  "roles": [
+    "apron_concrete",
+    "beacon_red",
+    "brass",
+    "concrete_floor",
+    "fire_red",
+    "glass_dark",
+    "hose_tan",
+    "iron_dark",
+    "lamp_glow",
+    "limestone_quarry",
+    "metal_red",
+    "oak_wood",
+    "plaster_in",
+    "roof_galv",
+    "safety_yellow",
+    "screen_teal",
+    "sign_panel",
+    "steel_grey",
+    "trim_white"
+  ],
+  "notes": "stanehollow_firehouse: 8.6x7.8m (+1.6m apron) 1962 quarry-limestone & barn-red steel single-bay volunteer firehouse with roof siren mast, blank fascia & notice signs, open pumper bay, turnout pegs, hose bench, radio desk, 2030 quarry-blast/brush-fire weather board & street hydrant",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_firehouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1656,
+      "roles": [
+        "iron_dark",
+        "apron_concrete",
+        "concrete_floor",
+        "safety_yellow",
+        "plaster_in",
+        "metal_red",
+        "limestone_quarry",
+        "trim_white",
+        "roof_galv",
+        "sign_panel",
+        "fire_red",
+        "lamp_glow",
+        "steel_grey",
+        "glass_dark",
+        "beacon_red",
+        "brass",
+        "oak_wood",
+        "hose_tan",
+        "screen_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "metal_red"
+      ]
+    }
+  ]
+}
