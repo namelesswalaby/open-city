@@ -43,7 +43,8 @@
 |---|---|---|
 | `USE_1_eyes.md` | 1, eyes ("Open City Art Critique") | ready; it can't open the PNGs in `pictures/`, so pictures are pasted into the chat |
 | `USE_2_research.md` | 2, research ("Open City Code Research") | round 1 answered, filed as `reply_29_code_research.md` |
-| `USE_3_cast_keeper.md` | 3, the cast keeper ("Open City Cast Consolidation") | still working, at 2026-12-18 evening |
+| `USE_3_cast_keeper.md` | 3, the cast keeper ("Open City Cast Consolidation") | round 1 (Oxgate) answered, filed as `reply_30_cast_keeper.md` |
+| `USE_3_cast_keeper_round2.md` | 3, the cast keeper, round 2 (Oxgate's renames put right, then Damhead) | waiting on walaby's answer about job-pun surnames |
 | `USE_4_panel_words.md` | 4, panel words ("Open City Signage Drafting") | round 1 answered, filed as `reply_27_panel_words.md` |
 | `BRIEF_25b_more_lines.md` | 5, lines (the lines-by-mood window) | answered, filed as `reply_28_more_lines.md` |
 
