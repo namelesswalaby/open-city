@@ -1,0 +1,83 @@
+{
+  "model": "damhead_church",
+  "file": "mods/base/models/damhead_church.glb",
+  "bytes": 402696,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.15,
+  "triangles": 7188,
+  "size_m": [
+    12.642,
+    22.55,
+    18.96
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "cloth",
+    "copper",
+    "door_navy",
+    "floor_oak",
+    "glass_amber",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "louver_dark",
+    "plaster",
+    "runner",
+    "sign_panel",
+    "slate",
+    "trim_white",
+    "walnut"
+  ],
+  "notes": "Damhead 1822 historic brick-and-limestone Upper Street church with bell tower and copper steeple.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_church",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5796,
+      "roles": [
+        "limestone_dark",
+        "floor_oak",
+        "runner",
+        "limestone",
+        "brick",
+        "glass_amber",
+        "trim_white",
+        "door_navy",
+        "plaster",
+        "walnut",
+        "iron",
+        "brass",
+        "lamp",
+        "slate",
+        "sign_panel",
+        "louver_dark",
+        "copper",
+        "cloth"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1392,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
