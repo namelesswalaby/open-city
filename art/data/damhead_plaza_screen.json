@@ -1,0 +1,75 @@
+{
+  "model": "damhead_plaza_screen",
+  "file": "mods/base/models/damhead_plaza_screen.glb",
+  "bytes": 178164,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.12,
+  "triangles": 3132,
+  "size_m": [
+    18.4,
+    15.23,
+    9.37
+  ],
+  "roles": [
+    "brick",
+    "bronze",
+    "cedar",
+    "chair_coral",
+    "chair_mustard",
+    "chair_teal",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "paver",
+    "planter_leaf",
+    "sign_panel",
+    "turf",
+    "water"
+  ],
+  "notes": "Standing List Round 22 (2/4): Damhead City Centre Outdoor Screen & Fountain Plaza (`damhead_plaza_screen`, ~18.60 x 14.80 x 9.25 m, +Z viewing plaza front, 2 parts `damhead_plaza_screen` + `solid-colonly`, role `sign_panel`). Carmel Midtown / City Centre municipal plaza centerpiece: 9.25 m Indiana-limestone & heritage-brick screen monolith framing an oversized blank 16:9 outdoor cinema screen (`sign_panel`, 9.20 x 5.20 m) flanked by concert line-array speaker columns & cedar stage backdrop, manicured bronze-louvered rear AV equipment wall with boxwood planters, accessible 0.48 m limestone performance stage (west 3-step stair + east 1:12 ramp with bronze rail), reflecting turquoise water-jet fountain basin with uplights, twin flanking cedar-and-bronze shade pergolas with benches & festoon lights, manicured green turf lawn seating with colorful lounge chairs, and a double-sided plaza event kiosk (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_plaza_screen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2748,
+      "roles": [
+        "paver",
+        "limestone_dark",
+        "limestone",
+        "brick",
+        "bronze",
+        "sign_panel",
+        "cedar",
+        "planter_leaf",
+        "water",
+        "lamp",
+        "turf",
+        "chair_teal",
+        "chair_mustard",
+        "chair_coral"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 384,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
