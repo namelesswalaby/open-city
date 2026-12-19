@@ -42,7 +42,7 @@
 | Brief | Use | Status |
 |---|---|---|
 | `USE_1_eyes.md` | 1, eyes ("Open City Art Critique") | ready; it can't open the PNGs in `pictures/`, so pictures are pasted into the chat |
-| `USE_1_eyes_sets.md` | 1, eyes: the first two picture sets (Gully's; The Branches' parking and trail) | waiting |
+| `USE_1_eyes_sets.md` | 1, eyes: the first two picture sets (Gully's; The Branches' parking and trail) | set 1 answered, filed as `reply_31_eyes_gullys.md`; set 2 waiting |
 | `USE_2_research.md` | 2, research ("Open City Code Research") | round 1 answered, filed as `reply_29_code_research.md` |
 | `USE_3_cast_keeper.md` | 3, the cast keeper ("Open City Cast Consolidation") | round 1 (Oxgate) answered, filed as `reply_30_cast_keeper.md` |
 | `USE_3_cast_keeper_round2.md` | 3, the cast keeper, round 2 (Oxgate's renames put right, then Damhead) | waiting; ready to paste (walaby keeps the job puns) |
