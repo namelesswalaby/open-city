@@ -53,6 +53,12 @@
 | `USE_6_start_screen.md` | 6, pictures: the start screen and a Start menu, with a table of each icon's purpose (635); paste with a screenshot of today's | waiting |
 | `USE_2_research_air_rain_versions.md` | 2, research: the police helicopter (632), people in rain (643), version numbers (634) (a new window) | waiting |
 | `USE_1_eyes_video.md` | 1, eyes: watching playtest videos, with the first clip | waiting |
+| `USE_6_gullys_concepts.md` | 6, pictures: Gully's drive-through and kitchen (650) | waiting |
+| `USE_6_riverwalk_shops.md` | 6, pictures: shops and an events space on The Branches' riverwalk (626) | waiting |
+| `USE_4_panel_words_round3.md` | 4, panel words, round 3: Gully's drive-through, the east end, Walaby's forecourt | waiting |
+| `BRIEF_25d_lines_round4.md` | 5, lines, round 4: theft witnesses, the helicopter, rain, the drive-through speaker, the road's end | waiting |
+| `USE_2_research_engines.md` | 2, research: what an engine sounds like in numbers (642) | waiting |
+| `USE_2_research_games_money.md` | 2, research: how earlier sandbox games handled money (633) | waiting |
 | `USE_6_posters.md` | 6, posters: the eleven billboards still in block letters, drawn (a new window that makes pictures) | waiting |
 | `BRIEF_25b_more_lines.md` | 5, lines (the lines-by-mood window) | answered, filed as `reply_28_more_lines.md` |
 
