@@ -15,6 +15,7 @@ const FINISH := {
 static var materials := {}
 static var opaque: Shader
 static var glazing: Shader
+static var hidden: ShaderMaterial
 
 func _ready() -> void:
 	Hooks.on("cell_loaded", _on_block)
@@ -47,9 +48,17 @@ func _finish(model: Node) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
-			if source == null or not FINISH.has(source.resource_name):
+			if source == null or not (FINISH.has(source.resource_name) or source.resource_name == "door_leaf"):
 				continue
 			var role := source.resource_name
+			if role == "door_leaf":
+				# The kit's swung-in door leaves: this branch hangs its own, shut (art/oxgate_gullys.py, front_door).
+				if hidden == null:
+					hidden = ShaderMaterial.new()
+					hidden.shader = Shader.new()
+					hidden.shader.code = HIDDEN
+				part.set_surface_override_material(i, hidden)
+				continue
 			if not materials.has(role):
 				var m := ShaderMaterial.new()
 				m.shader = glazing if role == "glass" else opaque
@@ -59,6 +68,14 @@ func _finish(model: Node) -> void:
 				materials[role] = m
 			part.set_surface_override_material(i, materials[role])
 
+
+# Draws nothing: every vertex is put outside the view, so the surface is clipped away.
+const HIDDEN := """shader_type spatial;
+render_mode unshaded;
+void vertex() {
+	POSITION = vec4(2.0, 2.0, 2.0, 1.0);
+}
+"""
 
 # The actual room shows through the glass. A grazing highlight and a pale
 # sky band stand in for the reflections, with no second view of the street.

@@ -208,14 +208,39 @@ def kitchen(b, m):
         b.seen.lathe((3.25 + i * .12 - .12, -fz + .05), [(1.03, .045), (1.33 + i * .03, .055)], 8, cream)
 
 
+def front_door(b, m):
+    """The front door shut (NOW.md item 650, piece 2): a pair of glass leaves in aluminium stiles and rails, closed in
+    the kit's 1.80 x 2.30 m opening (x -0.90 .. 0.90, wall face z 8.72 .. 9.00), a frame round it and a threshold. The
+    kit's swung-in leaves are hidden on this branch by the finish (role `door_leaf`). Not solid: people walk in through
+    it as before (no door opens yet)."""
+    frame, glass, dark = m["chrome"], m["glass"], m["gull_eye"]
+    z, y0 = 8.86, 0.08
+    for sx in (-1, 1):
+        b.box((sx * .87, y0 + 1.15, z), (.06, 2.30, .16), frame)                              # a jamb
+        cx = sx * .43
+        b.box((cx, y0 + 1.12, z), (.80, 2.16, .02), glass)                                    # the leaf's glass
+        for ex in (-.39, .39):
+            b.box((cx + ex, y0 + 1.12, z), (.06, 2.20, .06), frame)                           # its stiles
+        b.box((cx, y0 + .14, z), (.84, .24, .06), frame)                                      # the kick rail
+        b.box((cx, y0 + 2.17, z), (.84, .08, .06), frame)                                     # the top rail
+        b.box((cx, y0 + 1.02, z + .07), (.62, .04, .04), frame)                               # the push bar, outside
+        for ex in (-.28, .28):
+            b.box((cx + ex, y0 + 1.02, z + .045), (.03, .04, .05), frame)
+        b.box((sx * .08, y0 + 1.10, z - .06), (.03, .40, .03), frame)                         # a pull handle, inside
+    b.box((0, y0 + 2.27, z), (1.80, .10, .16), frame)                                         # the head
+    b.box((0, y0 + .012, z), (1.80, .024, .36), frame)                                        # the threshold
+    b.box((0, y0 + 2.15, z + .07), (.24, .05, .05), dark)                                     # the closer
+
+
 oc.reset()
 COLOURS.update(cherry="#bb2821", lamp_trim="#ffe4a6", enamel="#ffe6b5", chrome="#afbdc2",
-               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c")
+               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c", glass="#253844")
 m = {role: oc.mat(role, colour, rough=0.4 if role == "lamp_sign" else 0.85) for role, colour in COLOURS.items()}
 b = Build("oxgate_gullys")
 
 diner(b, m)
 kitchen(b, m)
+front_door(b, m)
 
 # The fascia.
 b.box((0, SIGN_Y, SIGN_Z + 0.02), (SIGN_W, SIGN_H, 0.04), m["sign_red"])

@@ -74107,6 +74107,31 @@ walaby, flying the helicopter over downtown in a solo host (0.722), sent four la
 
 - Item 650's pieces 2 to 6 next (the front door shut, the ceiling fixtures, the gull's mount and the eave's light line, the ground's edges, the strip's signs at night), then the drive-through.
 
+## Windows 513 (2026-12-18 23:29): Gully's front door shut, with glass, a frame and a threshold (650, piece 2)
+
+*Written by Claude, on the PC.* (Numbered 512 on a branch while another builder adds Windows entries tonight: it may be renumbered at the merge.)
+
+**What changed**
+
+- The critic saw Gully's front door "standing open, swung inward, in every view". Now a pair of shut glass leaves hangs in the 1.80 x 2.30 m opening (`art/oxgate_gullys.py`, `front_door()`): aluminium stiles, a kick rail and a top rail, a push bar outside and pull handles inside, a closer on the head, jambs and a head round them, and a threshold plate on the floor. The glass takes the finish's glazing, like the windows.
+- The kit's swung-in leaves are now their own role, `door_leaf`, in the bronze's colour (`art/kit_drive_in_cafe.py`; 2,496 triangles before and after, nothing else in the kit moved). The other two cafés look as they did. On Gully's branch only, `mods/base/scripts/gullys_finish.gd` gives that surface a material that draws nothing (its vertices are put outside the view), so only the shut door shows.
+- Not solid, like the leaves it replaces: people still walk in through the doorway, so a player passes through the shut glass. A door that opens as someone comes to it is a later piece (it is code, and it waits on walaby's word).
+- Pictures, before and after (Blender, flat studio light; the kit's leaves taken out of the after pictures as the finish does in the game): [outside, before](pictures/item650/2_door_outside_before.jpg) and [after](pictures/item650/2_door_outside_after.jpg); [inside, before](pictures/item650/2_door_inside_before.jpg) and [after](pictures/item650/2_door_inside_after.jpg).
+
+**What was checked**
+
+- Gully's dress: 14,432 triangles before, 14,708 after (+276); the file 788,960 bytes before, 804,380 after.
+- Reimported, then the load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0 (`--port=7863`).
+- In the game, headless, on the region map at seed 716 with the player stood at Gully's (a private check, `.test/item650/door.gd`): the cafe's `door_leaf` surface carries the hidden material, its other 20 surfaces and the dress's 19 carry the finish or the city's material, `DOOR650: PASS`. Not shown to fail.
+
+**Not verified**
+
+- Not seen in a window: walaby was playing on this machine. Whether the hidden leaves leave any shadow, and how the glazing reads on the doors in the game's light, are owed with the in-game pictures.
+
+**Backlog**
+
+- Item 650's pieces 3 to 6, then the drive-through; a door that opens, if walaby wants one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

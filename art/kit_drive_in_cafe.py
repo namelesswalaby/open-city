@@ -45,6 +45,7 @@ COLOURS = {
     "table": "#e4ded2",
     "steel": "#8e969e",
     "door": "#4a433d",
+    "door_leaf": "#3a352f",       # The front door leaves (the bronze's colour)
     "lamp_cafe": "#fff6dd",
     "dark": "#1d1f21",
 }
@@ -98,9 +99,10 @@ def build():
         b.box((wx, 1.85, FRONT_Z - 0.02), (0.07, 2.06, 0.10), m["bronze"])
     b.box((0.0, 2.66, FRONT_Z - T / 2.0), (1.80, 0.44, 0.05), m["glass"])
     b.hit((0.0, 2.66, FRONT_Z - T / 2.0), (1.80, 0.44, 0.12))
-    # Swung-in double door leaves clear of the 1.80 m opening
+    # Swung-in double door leaves clear of the 1.80 m opening. Their own role (`door_leaf`, the bronze's colour) so a
+    # branch can hide them and hang its own shut doors (Gully's: mods/base/scripts/gullys_finish.gd, NOW item 650).
     for ds in (-1, 1):
-        b.box((ds * 0.86, FLOOR_Y + 1.14, FRONT_Z - T - 0.45), (0.06, 2.24, 0.84), m["bronze"])
+        b.box((ds * 0.86, FLOOR_Y + 1.14, FRONT_Z - T - 0.45), (0.06, 2.24, 0.84), m["door_leaf"])
 
     # East Dining Wall (+6.00): 3 wide picture windows along the dining booths
     e_win_zs = (6.80, 3.80, 0.80)
