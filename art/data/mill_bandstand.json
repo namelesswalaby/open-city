@@ -1,0 +1,75 @@
+{
+  "model": "mill_bandstand",
+  "file": "mods/base/models/mill_bandstand.glb",
+  "bytes": 214724,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 3820,
+  "size_m": [
+    7.761,
+    9.09,
+    6.87
+  ],
+  "roles": [
+    "brass",
+    "copper",
+    "cream",
+    "green",
+    "green_dark",
+    "iron",
+    "lamp",
+    "oak",
+    "sandstone",
+    "sandstone_cap",
+    "sandstone_dark",
+    "sign_panel",
+    "slate",
+    "wood_dark"
+  ],
+  "notes": "1892 Victorian octagonal timber-and-sandstone Tolvermill Village Green bandstand with walkable front steps, turned colonnade, musicians' benches, tiered Welsh-slate pagoda roof, louvered cupola, weathervane finial, and blank frieze & notice sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_bandstand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2928,
+      "roles": [
+        "green_dark",
+        "sandstone_dark",
+        "sandstone_cap",
+        "oak",
+        "sandstone",
+        "green",
+        "cream",
+        "iron",
+        "wood_dark",
+        "lamp",
+        "slate",
+        "copper",
+        "brass",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 892,
+      "roles": [
+        "sandstone"
+      ]
+    }
+  ]
+}
