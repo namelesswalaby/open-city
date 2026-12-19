@@ -73939,6 +73939,28 @@ walaby, asked whether to fix both to code: "Fix both now". The Gemini desktop wi
 - Not walked in the game since the change; not seen at night or in rain.
 - Whether the walk up the entry ramp to the reservoir is 1:12 or gentler, if it is the accessible route: not checked.
 
+## Windows 509 (2026-12-18 20:57): The ring road's fixes, Option B: the ring section only, the radials left for step 7
+
+*Written by Claude, on the PC; the changes are the Gemini desktop window's, given the job by walaby.*
+
+walaby gave a Gemini window the ring road ("also I told it to edit the ring road"). It audited its own first pass and offered two ways on. walaby chose **Option B** ("yeah gimme a prompt for option b"): fix the ring section only, and leave the radials inside the ring for step 7, as `tools/make_region.py` already says ("Inside the ring they wait for the fill (step 7)"). Gemini made the change. Claude read the diff and reran the checks before landing it.
+
+**Changed** (`tools/make_region.py`, and `mods/base/maps/region.json` written from it):
+- **Radials back as they were**: `RADIAL_INSIDE`, `NO_JUNCTIONS` and the radials' corners are as at `e87df6a9f`. Gone are its inward extensions of Lake Road and Quarry Road, a second crossing of the Sedge, and a rise override.
+- **The ring's embankment guard is back** (`if lift <= 0.0 ...`). The northwest bridge's grading is limited to dry corners within 150 m of the water bridge's ends. Its first pass graded corners up to 780 m away. Seven height corners change, the farthest 127 m out.
+- **The ring's ramps**: they leave the ring at 22 degrees (25 degrees where two junctions are within 300 m), with tangent-arc-tangent fillets and a straight nose, 47 m on short arms and 63 m on the rest. Every one of the 48 ramp ends now meets its road with no sideways step. The 63 m nose went beyond Claude's prompt, which asked only for 47 m: Gemini raised it to clear Lake Road's restored ramp join. The hand-kept table of 18 point shifts, and the `mark_slip` list, are replaced by code that aligns every slip junction's mouth and records it (`slip_junctions` on `ring`, `north_south`, `east_west` and `old_highway`).
+- **The Sedge bridge** carries on along the levee's top instead of landing in its bank. The ring's climbs to its bridges ease in and out (`ease_climb`).
+
+**Checked.**
+- **Nothing outside the ring moved**: compared with the last commit, every way's `run` is the same point for point (Lake Road, Quarry Road and the Omni Mart access included), except the twelve ramps onto the ring.
+- `check_ways` PASS (52 checks); `--growth` PASS; `check_ways_look` PASS (27 kinds, 0 faults); `check_lines` PASS.
+- `check_section.py ring`, the full run with Godot (Gemini ran only `--quick`): R1, R2, R3, B1, S1, D1 and P1 ok, including all 1,154 junctions' shapes with 0 faults. **SECTION ring: PASS**, with 4 checks owed as before (K1, S2, D2, A1).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified, and not done.**
+- **Not driven**, and no pictures of the ring were taken (P1's spots need `--pictures` with a window). The section's four owed checks are still owed.
+- Lake Road and Quarry Road still stop short inside the ring until step 7.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

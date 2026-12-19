@@ -558,6 +558,7 @@ RADIAL_BEND = 300.0         # the radius of each of those bends (100 m places tu
 RADIAL_END = {"lake_road": (7950.0, -4850.0), "quarry_road": (6350.0, 4300.0)}   # where each ends, on a country road: Lake Road at the corner its town's link meets (the town's own street end would put two arms 10 degrees apart, J7); Quarry Road on col_4_3 450 m short of that corner, which it could not reach both 30 degrees off the col (J7) and 60 m off the old pit (E2)
 RING_RAMP_SHORT = 250.0     # where 350 m arms reach a river, a ring junction's ramps leave and join this far from the crossing (item 244: the east-west junction, between the 1950 edge and the Sedge)
 RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river's middle (40 m wide) where 200 m leaves none
+RING_RAMP_LEAVES = math.radians(22.0) # steeper slip gore angle on the ring's junctions so each mouth fits within one ring stretch and straight ramp nose
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
@@ -2227,23 +2228,59 @@ def build():
                     assert not must, (a["name"], b["name"])
                     return False
                 p0, p3 = a["curve"].at(s0), b["curve"].at(s3)
-                t0 = turned(mul(a["curve"].tan(s0), -side_a), RAMP_LEAVES)
-                t3 = turned(mul(b["curve"].tan(s3), side_b), -RAMP_LEAVES)
-                pts = bend(p0, t0, p3, t3)
+                on_ring = RING_1968 and (a is ring or b is ring)
+                leave_a = (math.radians(25.0) if min(da, db) < 300.0 else RING_RAMP_LEAVES) if on_ring else RAMP_LEAVES
+                leave_b = (math.radians(25.0) if min(da, db) < 300.0 else RING_RAMP_LEAVES) if on_ring else RAMP_LEAVES
+                t0 = turned(mul(a["curve"].tan(s0), -side_a), leave_a)
+                t3 = turned(mul(b["curve"].tan(s3), side_b), -leave_b)
+                def make_ring_ramp(pa, pb, ta, tb):
+                    w0 = (47.0 if min(da, db) < 300.0 else 63.0) if a["props"]["kind"] == "motorway" else 28.0
+                    w3 = (47.0 if min(da, db) < 300.0 else 63.0) if b["props"]["kind"] == "motorway" else 28.0
+                    den = ta[0] * tb[1] - ta[1] * tb[0]
+                    if abs(den) > 1e-6:
+                        wx, wz = pb[0] - pa[0], pb[1] - pa[1]
+                        u0 = (wx * tb[1] - wz * tb[0]) / den
+                        u3 = (ta[0] * wz - ta[1] * wx) / den
+                        turn = abs(math.atan2(ta[0] * tb[1] - ta[1] * tb[0], dot(ta, tb)))
+                        th = math.tan(turn / 2.0)
+                        if u0 > 26.0 and u3 > 26.0 and th > 0.03:
+                            rad0 = max(86.0, (u0 - w0) / th)
+                            rad3 = max(86.0, (u3 - w3) / th)
+                            rad = min((min(u0, u3) - 23.0) / th, min(rad0, rad3))
+                            if rad >= 86.0 and u0 - rad * th >= 22.0 and u3 - rad * th >= 22.0:
+                                apex = add(pa, mul(ta, u0))
+                                fpts, _ = filleted([pa, apex, pb], [rad], 5.0)
+                                return fpts, min(w0, u0 - rad * th), min(w3, u3 - rad * th)
+                    return bend(pa, ta, pb, tb), 0.0, 0.0
+                if on_ring:
+                    pts, _, _ = make_ring_ramp(p0, p3, t0, t3)
+                else:
+                    pts = bend(p0, t0, p3, t3)
                 if not dry(pts, reach):
                     if partial:
                         continue
                     assert not must, "a ramp from %s to %s would stand in water" % (a["name"], b["name"])
                     return False
-                made.append((a, s0, b, s3, pts))
+                made.append((a, s0, b, s3, pts, on_ring, t0, t3))
         if partial and len(made) < 2 and not must:
             return False
         assert len(made) == 4 or partial and len(made) >= 2, (upper["name"], lower["name"], len(made))
-        for a, s0, b, s3, pts in made:
+        for a, s0, b, s3, pts, on_ring, t0, t3 in made:
             first, last = station(a, s0), station(b, s3)
-            c = Curve([first] + pts[1:-1] + [last])
+            if on_ring:
+                rpts, n0, n3 = make_ring_ramp(first, last, t0, t3)
+                c = Curve(rpts)
+            else:
+                n0 = n3 = 0.0
+                c = Curve([first] + pts[1:-1] + [last])
             n = 1 + sum(r["name"].startswith("%s_to_%s_" % (a["name"], b["name"])) for r in ramps)
             r = way("%s_to_%s_%d" % (a["name"], b["name"], n), c, {"kind": "ramp", "lanes": 1, "one_way": True, "speed": speed, "rank": 1}, 9)
+            if on_ring:
+                r["most"] = 64.0        # keep each 47-63 m straight gore nose unsplit while subdividing curves cleanly
+                if n0 >= 22.0 and c.length - n0 - n3 >= 22.0:
+                    station(r, n0)
+                if n3 >= 22.0 and c.length - n0 - n3 >= 22.0:
+                    station(r, c.length - n3)
             station(r, 0.0, first)
             station(r, c.length, last)
             ramps.append(r)
@@ -2468,6 +2505,31 @@ def build():
         if natural(p) + lift > H[k]:
             H[k] = natural(p) + lift
             banked.append(k)
+    if RING_1968:
+        # Grade dry abutment corners within 150 m of the NW main-river bridge ends (ring[0] and ring[7]) up to 3.2 m.
+        def _h_at(pt):
+            fx, fz = pt[0] / CELL + 0.5, pt[1] / CELL + 0.5
+            i, j = int(math.floor(fx)), int(math.floor(fz))
+            tx, tz = fx - i, fz - j
+            return (H[(i, j)] * (1 - tx) + H[(i + 1, j)] * tx) * (1 - tz) + (H[(i, j + 1)] * (1 - tx) + H[(i + 1, j + 1)] * tx) * tz
+        wet_nw = [st for st in range(0, 801, 5) if _h_at(c.at(float(st))) < WATER + 1.0]
+        if wet_nw:
+            w_a, w_b = float(wet_nw[0]), float(wet_nw[-1])
+            ab_ends = (c.at(max(0.0, w_a - 40.0)), c.at(min(c.length, w_b + 40.0)))
+            for k, (d, s, p) in nearest.items():
+                if k in held or k in on_bridges or k in others_levelled or w_a < s < w_b:
+                    continue
+                kp = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
+                if river_near.nearest(kp)[0] <= RIVER_REACH:
+                    continue
+                ab_d = min(dist(kp, ab_ends[0]), dist(kp, ab_ends[1]))
+                if ab_d <= 150.0:
+                    ab_t = 1.0 if ab_d <= 75.0 else ((150.0 - ab_d) / 75.0) ** 3
+                    target = H[k] + (WATER + ABUTMENT - H[k]) * ab_t
+                    if target > H[k]:
+                        H[k] = target
+                        if k not in banked:
+                            banked.append(k)
     for k in CANAL["corners"]:
         assert tuple(k) not in held, ("the canal under a block or a main road", k)
         H[tuple(k)] = CANAL["bed"]
@@ -2505,21 +2567,27 @@ def build():
         return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
 
     # Bridges: over water, and over the roads below.
+    def ease_climb(u):
+        u = min(1.0, max(0.0, u))
+        return 0.4 * u + 0.6 * (u * u * (3.0 - 2.0 * u))
+
     def deck_height(w, s):
         """The height of w's own deck at s, or None where it lies on the land."""
         for a, b, la, lb, rises, crowns in w["decks"]:
             if a - 1e-6 <= s <= b + 1e-6:
                 base = la + (lb - la) * (s - a) / (b - a)
-                for crown in crowns:            # B4: level at CROWN over the water, up to it from the ends
+                for crown in crowns:            # B4: level at CROWN (or the banks' height) over the water, up to it from the ends
                     c0, c1 = crown[0], crown[1]
                     t0, t1 = (CROWN, CROWN) if len(crown) < 3 else crown[2]     # (the ring's trestle: its own top, from end to end)
                     if s < c0:
-                        base = max(base, la + (t0 - la) * (s - a) / (c0 - a))
+                        u = (s - a) / max(1e-9, c0 - a)
+                        base = max(base, la + (t0 - la) * (ease_climb(u) if w is ring else u))
                     elif s > c1:
-                        base = max(base, lb + (t1 - lb) * (b - s) / (b - c1))
+                        u = (b - s) / max(1e-9, b - c1)
+                        base = max(base, lb + (t1 - lb) * (ease_climb(u) if w is ring else u))
                     else:
                         base = max(base, t0 + (t1 - t0) * (s - c0) / max(1e-9, c1 - c0))
-                up = max([0.0] + [r * min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN)) for s0, r in rises])
+                up = max([0.0] + [r * (ease_climb(1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN) if w is ring else min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN))) for s0, r in rises])
                 return max(base + up, land(w["curve"].at(s)), WATER + BANK)
         return None
 
@@ -2539,6 +2607,8 @@ def build():
 
     for w in sorted(ways, key=lambda w: w["level"]):
         c = w["curve"]
+        def clear_of_hard(pos):
+            return all(abs(have - pos) >= 24.0 for have in w["hard"])
         spans = []
         s, began = 0.0, None
         while s <= c.length:
@@ -2546,7 +2616,13 @@ def build():
             if under and began is None:
                 began = s
             if not under and began is not None:
-                spans.append([began - w.get("lead", 40.0), s + w.get("lead", 40.0), []])
+                ea, eb = began - w.get("lead", 40.0), s + w.get("lead", 40.0)
+                if w is ring:   # carry levee river bridges onto the full levee top rather than landing inside the bank slope
+                    while ea - 5.0 > 10.0 and ring_lift(ea) > 0.5 and land(c.at(ea)) < natural(c.at(ea)) + ring_lift(ea) - 0.4 and clear_of_hard(ea - 5.0):
+                        ea -= 5.0
+                    while eb + 5.0 < c.length - 10.0 and ring_lift(eb) > 0.5 and land(c.at(eb)) < natural(c.at(eb)) + ring_lift(eb) - 0.4 and clear_of_hard(eb + 5.0):
+                        eb += 5.0
+                spans.append([ea, eb, []])
                 began = None
             s += 5.0
         assert began is None, "%s ends in water" % w["name"]
@@ -2554,7 +2630,7 @@ def build():
             ends = []
             for side in (-1, 1):                 # it starts and ends on ground that has not been lowered for the road below (a cutting's side)
                 e = su + side * (RISE_FLAT + RISE_RUN)
-                while abs(e - su) < 320.0 and land(c.at(e)) < natural(c.at(e)) - 1.0:
+                while abs(e - su) < 320.0 and land(c.at(e)) < natural(c.at(e)) + (ring_lift(e) if w is ring else 0.0) - 1.0 and clear_of_hard(e + side * 20.0):
                     e += side * 20.0
                 ends.append(e)
             spans.append([ends[0], ends[1], [(su, lower, sl)]])
@@ -2586,18 +2662,19 @@ def build():
             crowns = []
             if waters:                           # B3: the abutments
                 la, lb = max(la, WATER + ABUTMENT), max(lb, WATER + ABUTMENT)
+                top_w = round(max(CROWN, la, lb), 1) if w is ring else CROWN
                 for w0, w1 in waters:
                     if w1 - w0 < CROWN_SPAN:
                         continue
-                    # level at CROWN from 5 m before the water to 5 m past it, or further in
+                    # level at top_w from 5 m before the water to 5 m past it, or further in
                     # where the deck's ends are too near for 1 in DECK_CLIMB (a street bridge's 20 m)
-                    c0 = off_corner(c, max(w0 - 5.0, a + (CROWN - la) * DECK_CLIMB, a + 20.0), 2.5)
-                    c1 = off_corner(c, min(w1 + 5.0, b - (CROWN - lb) * DECK_CLIMB, b - 20.0), -2.5)
+                    c0 = off_corner(c, max(w0 - 5.0, a + max(0.0, top_w - la) * DECK_CLIMB, a + 20.0), 2.5)
+                    c1 = off_corner(c, min(w1 + 5.0, b - max(0.0, top_w - lb) * DECK_CLIMB, b - 20.0), -2.5)
                     assert c0 < w0 + (w1 - w0) / 4 and c1 > w1 - (w1 - w0) / 4, "%s: no room to climb to the crown" % w["name"]
                     if crowns and c0 < crowns[-1][1] + 20.0:
-                        crowns[-1] = (crowns[-1][0], c1)
+                        crowns[-1] = (crowns[-1][0], c1) if top_w == CROWN else (crowns[-1][0], c1, (top_w, top_w))
                     else:
-                        crowns.append((c0, c1))
+                        crowns.append((c0, c1) if top_w == CROWN else (c0, c1, (top_w, top_w)))
             if w is ring:
                 for st in viaducts:
                     if a < st["from"] and st["to"] < b:
@@ -2750,47 +2827,60 @@ def build():
         out_ways.append(entry)
 
     if RING_1968:
-        # Ease the ring through the slip noses. On the tighter bend the outer
-        # edge meets the motorway beyond the ramp's join and folds back (R3).
-        # Move shared ends together, leaving deck heights and indices intact.
-        shifts = {
-            (2278.6, -2505.7): (2273.1, -2503.9),  # Lake Road
-            (2291.1, -2450.5): (2295.0, -2439.1),
-            (2310.6, -2453.0): (2314.0, -2450.0),
-            (2152.3, -187.0): (2146.8, -192.3),  # East–West, before the bridge
-            (2005.1, -66.3): (2000.0, -74.0),
-            (2191.8, 60.5): (2192.4, 56.6),
-            (2169.5, 50.8): (2169.4, 46.8),
-            (2089.2, -37.5): (2088.2, -37.5),
-            (2082.5, -60.9): (2082.0, -60.9),
-            (2080.9, -85.1): (2082.0, -81.9),
-            (2085.0, -109.0): (2088.6, -106.5),
-            (1933.0, 325.8): (1936.7, 325.8),  # East–West south: align both through edges
-            (1915.1, 272.5): (1909.9, 264.3),
-            (1950.3, 260.0): (1961.2, 260.85),
-            (1983.8, 200.9): (1988.5, 200.9),
-            (2016.9, 953.0): (2013.1, 952.1),  # Quarry Road
-            (2000.1, 1007.1): (1996.0, 1024.5),
-            (1678.0, 1425.8): (1682.0, 1441.3),  # Keep the exit nose inside the first ring stretch
-        }
-        for road in out_ways:
-            if "ring" in road["name"] and road["kind"] in ("motorway", "ramp"):
-                for p in road["run"]:
-                    if tuple(p[:2]) in shifts:
-                        p[:2] = shifts[tuple(p[:2])]
-        # Follow each slip's shared end when the bend or its point numbers change.
         by_name = {road["name"]: road for road in out_ways}
-        def mark_slip(main, ramp, end):
-            road = by_name[main]
-            point = by_name[ramp]["run"][end]
-            road.setdefault("slip_junctions", []).append(road["run"].index(point))
-
-        mark_slip("ring", "ring_to_lake_road_2", 0)
-        for ramp in ("ring_to_east_west_4", "ring_to_east_west_3"):
-            mark_slip("ring", ramp, 0)
-            mark_slip("east_west", ramp, -1)
-        mark_slip("ring", "quarry_road_to_ring_1", -1)
-        mark_slip("ring", "ring_to_quarry_road_1", 0)
+        ring_out = by_name["ring"]
+        rrun = ring_out["run"]
+        rn = len(rrun)
+        ring_ramps = [r for r in out_ways if r["kind"] == "ramp" and "ring" in r["name"]]
+        # Align every ring slip vertex straight between its neighbours so the through strip never folds or leaves a chord gap (R3),
+        # shifting shared ramp endpoints and straight-nose vertices by the same delta.
+        ring_slip_idx = sorted({i for i in range(rn) for r in ring_ramps for ep in (r["run"][0], r["run"][-1])
+                                if math.hypot(rrun[i][0] - ep[0], rrun[i][1] - ep[1]) < 0.5})
+        for i in ring_slip_idx:
+            p_prev, p_cur, p_next = rrun[(i - 1) % rn], rrun[i], rrun[(i + 1) % rn]
+            if len(p_cur) >= 3:
+                continue
+            d_prev = math.hypot(p_cur[0] - p_prev[0], p_cur[1] - p_prev[1])
+            d_next = math.hypot(p_next[0] - p_cur[0], p_next[1] - p_cur[1])
+            t = d_prev / max(1e-9, d_prev + d_next)
+            nx = round(p_prev[0] + (p_next[0] - p_prev[0]) * t, 1)
+            nz = round(p_prev[1] + (p_next[1] - p_prev[1]) * t, 1)
+            dx, dz = nx - p_cur[0], nz - p_cur[1]
+            old_xy = (p_cur[0], p_cur[1])
+            p_cur[0], p_cur[1] = nx, nz
+            for r in ring_ramps:
+                rr = r["run"]
+                taper_n = min(3, max(0, len(rr) - 4))
+                if (rr[0][0], rr[0][1]) == old_xy:
+                    rr[0][0], rr[0][1] = nx, nz
+                    if len(rr) > 2:
+                        rr[1][0] = round(rr[1][0] + dx, 1)
+                        rr[1][1] = round(rr[1][1] + dz, 1)
+                    for step in range(1, taper_n + 1):
+                        wt = (taper_n + 1 - step) / (taper_n + 1)
+                        rr[1 + step][0] = round(rr[1 + step][0] + dx * wt, 1)
+                        rr[1 + step][1] = round(rr[1 + step][1] + dz * wt, 1)
+                if (rr[-1][0], rr[-1][1]) == old_xy:
+                    rr[-1][0], rr[-1][1] = nx, nz
+                    if len(rr) > 2:
+                        rr[-2][0] = round(rr[-2][0] + dx, 1)
+                        rr[-2][1] = round(rr[-2][1] + dz, 1)
+                    for step in range(1, taper_n + 1):
+                        wt = (taper_n + 1 - step) / (taper_n + 1)
+                        rr[-2 - step][0] = round(rr[-2 - step][0] + dx * wt, 1)
+                        rr[-2 - step][1] = round(rr[-2 - step][1] + dz * wt, 1)
+        # Mark every ring-interchange slip mouth on both the ring and its partner road so through markings stay intact
+        # and junction triangles wind face-up instead of shading black.
+        for r in ring_ramps:
+            for ep in (r["run"][0], r["run"][-1]):
+                for road in out_ways:
+                    if road is r or road["kind"] == "ramp":
+                        continue
+                    for idx, q in enumerate(road["run"]):
+                        if math.hypot(q[0] - ep[0], q[1] - ep[1]) < 0.5:
+                            slips = road.setdefault("slip_junctions", [])
+                            if idx not in slips:
+                                slips.append(idx)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}
