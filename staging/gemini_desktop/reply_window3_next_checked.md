@@ -11,7 +11,7 @@
 
 1. **The same people were renamed twice.** The cast keeper (reply 30) gave these residents other made-up surnames: for example Walter Griggs is Grimsbek here and Bramblecott there; Marcy Lindgren is Lundvara here and Furuquist there. The cast keeper's round 2 is told to take this reply's names.
 2. **Two extended-stay hotels downtown**: Bidewell Suites, now on the Trust Building's floors 6 to 10, and The Arveld Rooms at Kettrel Valley Center (reply 4). The brief let Bidewell keep its name. The cast keeper called this "the same story told twice" and proposed moving the hotel staff to Kettrel Valley Center. **walaby, 2026-12-18: "Keep both".** Both stay.
-3. **Cherry & Fourth holds two things**: Court Square Ramp (this reply, and the brief that gave it) and Marnveld Senior Plaza (reply 4). Both came from earlier replies; one of them needs another corner.
+3. **Cherry & Fourth holds two things**: Court Square Ramp (this reply, and the brief that gave it) and Marnveld Senior Plaza (reply 4). Both came from earlier replies; one of them needs another corner. **walaby, 2026-12-18: the ramp moves** to Walnut Street between Fourth and Fifth, behind the County Building, one block south of the green (the downtown plan's parking half block there). Marnveld Senior Plaza keeps Cherry & Fourth. Kettrel Mercy Flats, at Walnut & Fifth, takes the corner across Walnut from the ramp (south-west), so the two don't meet.
 
 ## Against the codes (reply 29)
 

@@ -13,6 +13,8 @@ Oxgate's round is filed, thank you. Nothing is in the game until walaby says. Yo
 
 **Downtown keeps both extended-stay hotels** (walaby, 2026-12-18): Bidewell Suites on the Trust Building's floors 6 to 10, and The Arveld Rooms at Kettrel Valley Center. Don't move Bidewell's staff; that fix of yours is dropped.
 
+**Court Square Ramp has moved** (walaby, 2026-12-18): it stands on Walnut Street between Fourth and Fifth, behind the County Building, one block south of the green. Marnveld Senior Plaza keeps Cherry & Fourth. Use the new address wherever the ramp appears.
+
 Answer for Oxgate as **one table of the renames only**: old name, new name, why. Don't send the cast table again.
 
 Then **Damhead**, the same three parts as round 1: the cast table, what has to change, and families. The replies about Damhead and The Branches are `reply_12`, `reply_13`, `reply_14` and `reply_24`, with their `_checked.md` files.
