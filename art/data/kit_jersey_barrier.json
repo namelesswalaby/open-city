@@ -1,0 +1,57 @@
+{
+  "model": "kit_jersey_barrier",
+  "file": "mods/base/models/kit_jersey_barrier.glb",
+  "bytes": 10752,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.12,
+  "triangles": 118,
+  "size_m": [
+    3.8,
+    1.71,
+    0.813
+  ],
+  "roles": [
+    "chip",
+    "concrete",
+    "concrete_worn",
+    "joint",
+    "scuff"
+  ],
+  "notes": "Playtest Kit (4/6): Precast concrete New Jersey safety-shape barrier (`kit_jersey_barrier`, 3.80 x 0.61 x 0.813 m [32 in high] per unit, +Z traffic face, 2 parts `kit_jersey_barrier` and `Worn`, <= 120 tris total). Standard AASHTO/INDOT 32-in profile with interlocking male/female ends for row placement; `Worn` variant carries chipped top-crest spalling and dark rubber/bumper scrape marks along the sloped face.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_jersey_barrier",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "concrete",
+        "joint"
+      ]
+    },
+    {
+      "name": "Worn",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        1.1,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 70,
+      "roles": [
+        "concrete_worn",
+        "chip",
+        "joint",
+        "scuff"
+      ]
+    }
+  ]
+}
