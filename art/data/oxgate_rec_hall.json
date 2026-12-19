@@ -1,0 +1,87 @@
+{
+  "model": "oxgate_rec_hall",
+  "file": "mods/base/models/oxgate_rec_hall.glb",
+  "bytes": 294880,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 5240,
+  "size_m": [
+    22.8,
+    17.6,
+    12.81
+  ],
+  "roles": [
+    "apron",
+    "brick",
+    "bronze",
+    "copper",
+    "copper_dark",
+    "court_green",
+    "court_line",
+    "glass",
+    "gold",
+    "hedge",
+    "hoop_orange",
+    "iron",
+    "lamp",
+    "maple",
+    "oak",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "white"
+  ],
+  "notes": "1924 Oxgate Brick Civic Gymnasium & Community Rec Hall: 21.2 x 13.6 m Georgian-Revival Midwest red-brick & Indiana-limestone neighborhood rec hall with corner quoins, tall double-height keystoned gym windows, sweeping hipped slate roof & central white-and-copper octagonal cupola lantern (12.5 m); 4-column stone pediment portico with blank frieze tablet, planters, bike rack & community schedule kiosk; walkable maple basketball court with painted green lanes, twin glass-backboard hoops, bleachers & high-bay lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_rec_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4644,
+      "roles": [
+        "apron",
+        "maple",
+        "court_green",
+        "court_line",
+        "stone",
+        "brick",
+        "stone_dark",
+        "white",
+        "glass",
+        "bronze",
+        "lamp",
+        "sign_panel",
+        "slate",
+        "copper",
+        "copper_dark",
+        "gold",
+        "hedge",
+        "iron",
+        "hoop_orange",
+        "oak"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 596,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
