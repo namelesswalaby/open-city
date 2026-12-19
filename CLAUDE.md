@@ -263,6 +263,7 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   districts, `docs/people.md` Jobs 4 to 7 and section 13's traits and kept thoughts, the HUD's bars) are built though
   the sweep is not green; and for item 465, the title screen as a desktop, whose art had landed (walaby, 2026-12-11 08:00).
   And for items 603 to 625, the fun audit's changes (walaby, 2026-12-18 14:12, asked whether to lift it for them: "Yeah", then "why don't you get it all ready for me to test when I get back").
+  And for item 687, a one-person active ragdoll prototype (walaby, 2026-12-19 12:19, asked whether to lift the lock for it: "Yes, prototype it").
   And for items 479 to 481, the ladder of seven, the trial by machine and the perimeter, not the prison (walaby, 2026-12-11 12:44: "under a Stage-Lock exception so I can demo it to friends tonight").
   The lock holds for every other new feature.
 - Every new system gets checks: in `_autotest()` / `_checks()` in `core/main.gd` (the

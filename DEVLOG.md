@@ -25593,6 +25593,7 @@ berth) are stand-ins made with each item, each a swappable file.
 - 2026-12-19, late morning, **Gemini as the antagonist**: "since we're having a hard time using all of geminis usage im going to have it do code and design reviews a couple of times a day just so we have an antagonist to work against". Its standing pack: `staging/gemini_desktop/USE_6_review.md` (use 6); a Claude on the PC checks every claim before anything is queued.
 
 - 2026-12-19 11:31, **The ramps are wrong, and no more are built until they are right**: at the east end's new exit, with a screenshot, "we're still building these fucked up ramps". Every ramp the map tool makes leaves or joins the motorway's middle line at 12 degrees (the east end's at 25) with no lane to slow or speed up in; real ones diverge at 2 to 5 degrees from the outer lane and join by a long taper or an acceleration lane. `NOW.md` item 660, ahead of the roundabouts at every interchange (659). And: "Ive asked multiple times for teleport to be on by default": `base:teleport` is on by default from this day.
+- 2026-12-19 12:19, **Euphoria-style bodies, as a prototype**: "can we get euphoria style physics?"; told that Godot 4.7.2's Jolt joints have angular springs and motors and that today's ragdoll is passive and partial, and asked whether to queue a one-person prototype with the stage lock lifted for it: "Yes, prototype it". `NOW.md` item 687.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
