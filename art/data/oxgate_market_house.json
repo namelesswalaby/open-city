@@ -1,0 +1,91 @@
+{
+  "model": "oxgate_market_house",
+  "file": "mods/base/models/oxgate_market_house.glb",
+  "bytes": 365432,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 6556,
+  "size_m": [
+    17.2,
+    23.6,
+    13.31
+  ],
+  "roles": [
+    "apple",
+    "apron",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "copper",
+    "copper_dark",
+    "crate",
+    "cream",
+    "floor",
+    "glass",
+    "green",
+    "greens",
+    "iron",
+    "lamp",
+    "oak",
+    "sign_panel",
+    "slate",
+    "slate_ridge",
+    "squash",
+    "stone",
+    "stone_dark"
+  ],
+  "notes": "1894 Oxgate Municipal Brick Market House: 12.2 x 21.6 m Midwest red-brick and Indiana-limestone covered farmers' market hall with stepped stone-coped gable parapets, gable oculi, split dark-slate nave roof, raised glazed clerestory monitor, and central octagonal copper bell cupola with hanging bronze bell (13.0 m); wide open step-free +Z/-Z portals into a walkable stone-flagged promenade lined by 6 timber produce stalls with striped green-and-cream awnings, cantilevered outdoor side market canopies with produce crate tables, and blank limestone frieze plaques.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_market_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5948,
+      "roles": [
+        "apron",
+        "floor",
+        "stone",
+        "brick",
+        "stone_dark",
+        "iron",
+        "glass",
+        "cream",
+        "sign_panel",
+        "brick_dark",
+        "slate",
+        "green",
+        "oak",
+        "crate",
+        "apple",
+        "squash",
+        "greens",
+        "slate_ridge",
+        "bronze",
+        "copper",
+        "copper_dark",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 608,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
