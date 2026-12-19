@@ -6,3 +6,4 @@
 - shootout · started 2026-12-18 20:22 · done 2026-12-18 20:27 (staging/gemini/red_shootout.md)
 - flybys · started 2026-12-18 20:29 · done 2026-12-18 20:32 (staging/gemini/red_flybys.md)
 - quarry_crusher · started 2026-12-18 20:33 · done 2026-12-18 20:35 (staging/gemini/red_quarry_crusher.md)
+- debughelp · started 2026-12-18 20:37 · done 2026-12-18 20:38 (staging/gemini/red_debughelp.md)
