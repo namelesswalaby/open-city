@@ -1,0 +1,87 @@
+{
+  "model": "damhead_country_club",
+  "file": "mods/base/models/damhead_country_club.glb",
+  "bytes": 432628,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 7788,
+  "size_m": [
+    25.2,
+    17.2,
+    11.52
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "clock_face",
+    "copper",
+    "cream_cart",
+    "flags",
+    "glass",
+    "hedge",
+    "hunter_green",
+    "iron",
+    "lamp",
+    "leather",
+    "limestone",
+    "limestone_warm",
+    "mahogany",
+    "oak_floor",
+    "sign_panel",
+    "slate",
+    "tyre",
+    "white"
+  ],
+  "notes": "Damhead Foothills Golf and Country Club: Georgian-Revival red-brick and Indiana-limestone clubhouse with hunter-green shutters, 4-column porte-cochere pediment, centered octagonal clock cupola, walkable trophy foyer & pro-shop, rear 18th-green dining terrace with 3 hunter-green patio umbrellas, east golf-cart portico with 2 parked carts, and blank signs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_country_club",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6876,
+      "roles": [
+        "flags",
+        "oak_floor",
+        "brick",
+        "limestone",
+        "limestone_warm",
+        "glass",
+        "white",
+        "hunter_green",
+        "lamp",
+        "brass",
+        "slate",
+        "clock_face",
+        "iron",
+        "copper",
+        "sign_panel",
+        "hedge",
+        "tyre",
+        "cream_cart",
+        "leather",
+        "mahogany"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 912,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
