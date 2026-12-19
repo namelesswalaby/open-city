@@ -1,3 +1,5 @@
+audit_routes · PART 1 of 2 done (inventory, existing_checks, all 22 sections, blocks, people_paths, units + 11 SVGs, README, views.json); PART 2 (24 day pictures) waiting for external wt_sweep Godot to clear per Rule 7 · updated 2026-12-19 12:35
+
 list done · 2026-12-18 20:57
 
 # Failing checks claimed by Gemini

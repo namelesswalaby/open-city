@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b3a5c"/>
+    </marker>
+    <marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#f4f4f0"/>
+    </marker>
+    <pattern id="chevron" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#3d4045"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#f4f4f0" stroke-width="3"/>
+    </pattern>
+    <pattern id="barricade" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f4f4f0"/>
+      <rect width="5" height="10" fill="#e85d1a"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="470" fill="#f8f9fa"/>
+  <rect x="8" y="8" width="944" height="454" fill="#dce8d0" stroke="#cbd5e1" stroke-width="1.5" rx="6"/>
+  <rect x="8" y="8" width="944" height="38" fill="#1e293b" rx="6"/>
+  <text x="22" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#f8fafc">UNIT 9 — Marked Mid-Block Crossing with Curb Ramps, DWS & Refuge Island</text>
+  <rect x="40" y="130" width="880" height="44" fill="#c8c5bc"/>
+<rect x="40" y="326" width="880" height="44" fill="#c8c5bc"/>
+<rect x="40" y="174" width="880" height="152" fill="#3d4045"/>
+<rect x="330" y="236" width="120" height="28" fill="#8eb077" stroke="#c8c5bc" stroke-width="2" rx="12"/>
+<rect x="510" y="236" width="120" height="28" fill="#8eb077" stroke="#c8c5bc" stroke-width="2" rx="12"/>
+<rect x="450" y="236" width="60" height="28" fill="#c8c5bc"/>
+<rect x="452" y="238" width="56" height="6" fill="#f5d000"/>
+<rect x="452" y="256" width="56" height="6" fill="#f5d000"/>
+<rect x="450" y="180" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="192" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="204" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="216" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="228" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="268" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="280" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="292" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="304" width="60" height="6" fill="#f4f4f0"/>
+<rect x="450" y="316" width="60" height="6" fill="#f4f4f0"/>
+<polygon points="445,174 515,174 505,152 455,152" fill="#e2dfd7" stroke="#1a202c" stroke-width="1"/>
+<rect x="455" y="166" width="50" height="7" fill="#f5d000"/>
+<polygon points="445,326 515,326 505,348 455,348" fill="#e2dfd7" stroke="#1a202c" stroke-width="1"/>
+<rect x="455" y="327" width="50" height="7" fill="#f5d000"/>
+<polygon points="385,266 385,272 393,269" fill="#f4f4f0"/>
+<polygon points="385,276 385,282 393,279" fill="#f4f4f0"/>
+<polygon points="385,286 385,292 393,289" fill="#f4f4f0"/>
+<polygon points="385,296 385,302 393,299" fill="#f4f4f0"/>
+<polygon points="385,306 385,312 393,309" fill="#f4f4f0"/>
+<polygon points="385,316 385,322 393,319" fill="#f4f4f0"/>
+<polygon points="575,178 575,184 567,181" fill="#f4f4f0"/>
+<polygon points="575,188 575,194 567,191" fill="#f4f4f0"/>
+<polygon points="575,198 575,204 567,201" fill="#f4f4f0"/>
+<polygon points="575,208 575,214 567,211" fill="#f4f4f0"/>
+<polygon points="575,218 575,224 567,221" fill="#f4f4f0"/>
+<polygon points="575,228 575,234 567,231" fill="#f4f4f0"/>
+<rect x="335" y="382" width="115" height="22" fill="#f4f4f0" stroke="#1a202c" rx="2"/>
+<text x="392" y="397" text-anchor="middle" font-family="system-ui" font-size="9.5" font-weight="700" fill="#1a202c">R1-5 YIELD HERE</text>
+<rect x="455" y="382" width="125" height="22" fill="#d9f900" stroke="#1a202c" rx="2"/>
+<text x="517" y="397" text-anchor="middle" font-family="system-ui" font-size="9.5" font-weight="700" fill="#1a202c">W11-2 + RRFB</text>
+<line x1="450.0" y1="114.0" x2="510.0" y2="114.0" stroke="#1b3a5c" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/><rect x="397.8" y="95.0" width="164.4" height="15" fill="#f8f9fa" fill-opacity="0.9" rx="2"/><text x="480.0" y="106.0" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1b3a5c">Crosswalk 3.0 m (10 ft)</text>
+<line x1="385.0" y1="355.0" x2="450.0" y2="355.0" stroke="#1b3a5c" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/><rect x="254.4" y="337.0" width="171.2" height="15" fill="#f8f9fa" fill-opacity="0.9" rx="2"/><text x="340.0" y="348.0" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1b3a5c">Yield setback 6.1–15.2 m</text>
+<line x1="645.0" y1="236.0" x2="645.0" y2="264.0" stroke="#1b3a5c" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/><rect x="659.6" y="242.0" width="150.8" height="15" fill="#f8f9fa" fill-opacity="0.9" rx="2"/><text x="735.0" y="253.0" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1b3a5c">Refuge ≥1.83 m (6 ft)</text>
+<text x="40" y="446" font-family="system-ui" font-size="11" fill="#1a202c">PROWAG 36 CFR 1190 §§R302 (1.52 m walk, ≤2% x-slope), R304 (1:12 curb ramp, 1.22 m landing), R305 (0.61 m DWS) · MUTCD Ch. 3C &amp; §3B.19</text>
+</svg>

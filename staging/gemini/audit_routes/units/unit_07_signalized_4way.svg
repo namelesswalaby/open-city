@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b3a5c"/>
+    </marker>
+    <marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#f4f4f0"/>
+    </marker>
+    <pattern id="chevron" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#3d4045"/>
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#f4f4f0" stroke-width="3"/>
+    </pattern>
+    <pattern id="barricade" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f4f4f0"/>
+      <rect width="5" height="10" fill="#e85d1a"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="470" fill="#f8f9fa"/>
+  <rect x="8" y="8" width="944" height="454" fill="#dce8d0" stroke="#cbd5e1" stroke-width="1.5" rx="6"/>
+  <rect x="8" y="8" width="944" height="38" fill="#1e293b" rx="6"/>
+  <text x="22" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#f8fafc">UNIT 7 — Signalized Urban Four-Way Intersection (MUTCD Parts 3–4 & PROWAG)</text>
+  <rect x="70" y="198" width="560" height="104" fill="#c8c5bc"/>
+<rect x="306" y="60" width="88" height="380" fill="#c8c5bc"/>
+<rect x="70" y="214" width="560" height="72" fill="#3d4045"/>
+<rect x="322" y="60" width="56" height="380" fill="#3d4045"/>
+<path d="M 322 196 Q 322 214 304 214" fill="none" stroke="#c8c5bc" stroke-width="5"/>
+<rect x="313" y="204" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<rect x="301" y="207" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<path d="M 378 196 Q 378 214 396 214" fill="none" stroke="#c8c5bc" stroke-width="5"/>
+<rect x="379" y="204" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<rect x="391" y="207" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<path d="M 322 304 Q 322 286 304 286" fill="none" stroke="#c8c5bc" stroke-width="5"/>
+<rect x="313" y="288" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<rect x="301" y="285" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<path d="M 378 304 Q 378 286 396 286" fill="none" stroke="#c8c5bc" stroke-width="5"/>
+<rect x="379" y="288" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<rect x="391" y="285" width="8" height="8" fill="#f5d000" stroke="#1a202c" stroke-width="0.6"/>
+<line x1="348.5" y1="60" x2="348.5" y2="184" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="348.5" y1="316" x2="348.5" y2="440" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="351.5" y1="60" x2="351.5" y2="184" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="351.5" y1="316" x2="351.5" y2="440" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="70" y1="248.5" x2="286" y2="248.5" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="414" y1="248.5" x2="630" y2="248.5" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="70" y1="251.5" x2="286" y2="251.5" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="414" y1="251.5" x2="630" y2="251.5" stroke="#f2c12e" stroke-width="1.5"/>
+<line x1="70" y1="232" x2="286" y2="232" stroke="#f4f4f0" stroke-width="1.2" stroke-dasharray="8,10"/>
+<line x1="414" y1="232" x2="630" y2="232" stroke="#f4f4f0" stroke-width="1.2" stroke-dasharray="8,10"/>
+<line x1="70" y1="268" x2="286" y2="268" stroke="#f4f4f0" stroke-width="1.2" stroke-dasharray="8,10"/>
+<line x1="414" y1="268" x2="630" y2="268" stroke="#f4f4f0" stroke-width="1.2" stroke-dasharray="8,10"/>
+<rect x="326" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="334" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="342" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="350" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="358" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="366" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="374" y="196" width="4" height="12" fill="#f4f4f0"/>
+<rect x="326" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="334" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="342" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="350" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="358" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="366" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="374" y="292" width="4" height="12" fill="#f4f4f0"/>
+<rect x="296" y="218" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="226" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="234" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="242" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="250" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="258" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="266" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="274" width="12" height="4" fill="#f4f4f0"/>
+<rect x="296" y="282" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="218" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="226" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="234" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="242" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="250" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="258" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="266" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="274" width="12" height="4" fill="#f4f4f0"/>
+<rect x="392" y="282" width="12" height="4" fill="#f4f4f0"/>
+<rect x="324" y="186" width="24" height="3.5" fill="#f4f4f0"/>
+<rect x="352" y="310" width="24" height="3.5" fill="#f4f4f0"/>
+<rect x="286" y="252" width="3.5" height="32" fill="#f4f4f0"/>
+<rect x="410" y="216" width="3.5" height="32" fill="#f4f4f0"/>
+<circle cx="314" cy="206" r="4.5" fill="#c92a2a" stroke="#1a202c" stroke-width="1"/>
+<circle cx="386" cy="294" r="4.5" fill="#c92a2a" stroke="#1a202c" stroke-width="1"/>
+<circle cx="386" cy="206" r="4.5" fill="#c92a2a" stroke="#1a202c" stroke-width="1"/>
+<circle cx="314" cy="294" r="4.5" fill="#c92a2a" stroke="#1a202c" stroke-width="1"/>
+<line x1="322.0" y1="78.0" x2="378.0" y2="78.0" stroke="#1b3a5c" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/><rect x="322.2" y="61.0" width="55.6" height="15" fill="#f8f9fa" fill-opacity="0.9" rx="2"/><text x="350.0" y="72.0" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1b3a5c">11–14 m</text>
+<line x1="296.0" y1="174.0" x2="308.0" y2="174.0" stroke="#1b3a5c" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/><rect x="213.6" y="167.0" width="82.8" height="15" fill="#f8f9fa" fill-opacity="0.9" rx="2"/><text x="255.0" y="178.0" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1b3a5c">3.0 m xwalk</text>
+<rect x="655" y="75" width="275" height="345" fill="#f8f9fa" stroke="#cbd5e1" rx="6"/>
+<text x="670" y="105" font-family="system-ui" font-size="13" font-weight="700" fill="#1a202c">Signalized 4-Way Spec</text>
+<text x="670" y="129" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Lanes: 3.3–3.6 m (11–12 ft)</text>
+<text x="670" y="153" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Centerline: Double yellow (3B.01)</text>
+<text x="670" y="177" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Corner radius: 7.5–9.0 m arterial</text>
+<text x="670" y="201" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Curb height: 150 mm (6 in)</text>
+<text x="670" y="225" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Sidewalk clear: ≥1.52 m (5 ft)</text>
+<text x="670" y="249" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Curb ramps: 2/corner, ≤8.3% (R304)</text>
+<text x="670" y="273" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• DWS: 0.61 m yellow domes (R305)</text>
+<text x="670" y="297" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Crosswalk: 3.0 m continental (3C)</text>
+<text x="670" y="321" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Stop bar: 0.45 m, ≥1.22 m setback</text>
+<text x="670" y="345" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Signals: Far-side mast arms (4D)</text>
+<text x="670" y="369" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Ped heads + APS pushbuttons (4I)</text>
+<text x="670" y="393" font-family="system-ui" font-size="11.5" font-weight="400" fill="#1a202c">• Clearance: 4s yellow + 1–2s all-red</text>
+</svg>
