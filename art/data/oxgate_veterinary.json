@@ -1,0 +1,73 @@
+{
+  "model": "oxgate_veterinary",
+  "file": "mods/base/models/oxgate_veterinary.glb",
+  "bytes": 93812,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.11,
+  "triangles": 1572,
+  "size_m": [
+    19.435,
+    13.562,
+    8.94
+  ],
+  "roles": [
+    "barn_wall",
+    "block",
+    "brick",
+    "concrete",
+    "glass",
+    "lamp",
+    "oak",
+    "roof_barn",
+    "roof_clinic",
+    "sign_panel",
+    "steel",
+    "teal",
+    "terrazzo"
+  ],
+  "notes": "Standing List Round 18 (4/4): 1952 Oxgate County Veterinary Clinic & Large-Animal Barn (`oxgate_veterinary`, 19.40 x 12.80 x 8.95 m, +Z front, 2 parts `oxgate_veterinary` + `solid-colonly`, role `sign_panel`). Cream cinderblock & red-brick clinic wing with teal entry canopy, blank canopy & roadside signs, waiting lobby & stainless exam room, joined to a tall white-timber drive-through large-animal barn (3.80 x 3.40 m +Z/-Z portals) with galvanized standing-seam roof, louvered cupola, swung-open X-braced teal barn doors, and galvanized steel livestock squeeze chute.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_veterinary",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1392,
+      "roles": [
+        "terrazzo",
+        "concrete",
+        "brick",
+        "block",
+        "teal",
+        "glass",
+        "steel",
+        "sign_panel",
+        "roof_clinic",
+        "barn_wall",
+        "roof_barn",
+        "oak",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "block"
+      ]
+    }
+  ]
+}
