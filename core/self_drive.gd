@@ -217,7 +217,9 @@ func _continuation(u: Vector2i, v: Vector2i):
 
 func _limit(u: Vector2i, v: Vector2i) -> float:
 	var w = city.way_of(u, v)
-	return clampf(city.road_speed(u, v), 4.0, 31.0 if w != null and w.kind == "motorway" else 21.0)
+	var f: Dictionary = Mods.data_by_id("traffic").get("base:self_drive", {})
+	var top := float(f.get("motorway_speed", 31.3)) if w != null and w.kind == "motorway" else float(f.get("road_speed", 21.0))
+	return clampf(city.road_speed(u, v), 4.0, top)
 
 
 ## The speed it drives a stretch at: the road's, as this driver takes it.

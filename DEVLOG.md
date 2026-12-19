@@ -74043,6 +74043,14 @@ walaby: "stealing a cop car in the police station parking lot in front of a cop 
 
 **Backlog.** Unchanged.
 
+## Iteration 722 (2026-12-18 22:10): self-drive's speed caps move into data (item 645)
+
+*Written by Claudia, on the Mac.*
+
+`core/self_drive.gd` `_limit` no longer holds 31 and 21: `motorway_speed` (31.3 m/s, 70 mph) and `road_speed` (21 m/s) are in `mods/base/traffic/self_drive.json`. `tools/self_drive_check.gd` wants 31.3 now.
+
+Verified: `selfdrive_profiles` printed `SELFDRIVE PROFILES: PASS`. `load` and the check's wrapper reported FAIL on `ERROR` lines for missing `.godot/imported` glb files (this checkout's import cache), not this change. Not verified: a clean load line, `selfdrive_pass`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

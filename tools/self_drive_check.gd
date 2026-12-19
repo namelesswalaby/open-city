@@ -292,7 +292,7 @@ func _profiles(me: Node, car: Node3D, drive, steady: float) -> void:
 	me._unhandled_input(j)
 	_check(drive.profile_name == "Careful" and is_equal_approx(drive._gap, 1.5) and is_equal_approx(drive._wet_speed, 0.8), "J again: careful, gap 1.5, 0.8 of its speed in the wet")
 	var careful: float = await _drive_for(car, me, 20.0)
-	var want := 31.0 * (0.74 + 0.9) * 0.5
+	var want := 31.3 * (0.74 + 0.9) * 0.5
 	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, in a hurry %.1f m/s (careful wants %.1f)" % [careful, steady, hurried, want])
 	_check(absf(careful - want) < 1.5, "careful keeps to %.1f m/s, near its %.1f" % [careful, want])
 	_check(hurried > steady + 2.0, "in a hurry %.1f m/s, faster than steady %.1f" % [hurried, steady])
