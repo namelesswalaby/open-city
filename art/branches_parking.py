@@ -41,7 +41,9 @@ COLOURS = {
     "core": "#b3a388",       # the Branches' own warm stone, as East 1's base
     "door": "#3b4148",
     "path": "#c7bfae",       # the trail's paving, a pale concrete
+    "mesh": "#2e3338",       # welded wire mesh in the guards, drawn as a see-through panel (MESH_ALPHA)
 }
+MESH_ALPHA = 0.45        # how much of the view the guards' wire mesh hides
 
 U0, U1 = 2.0, 92.0       # (u 96 put P2's corner over the ramp's last 15 m: 4 m back, the ramp runs clear past it)
 V0, V1 = 62.0, 118.0
@@ -140,6 +142,10 @@ def trail(b, m):
         for (ua, ya), (ub, yb) in walk:
             b.beam((ua, ya + 1.04, vv), (ub, yb + 1.04, vv), 0.06, 0.06, m["guard"], solid=True)
             b.beam((ua, ya + 0.5, vv), (ub, yb + 0.5, vv), 0.05, 0.05, m["rail"])
+            # Welded mesh from the stringer to the top rail, so no opening passes a 4 in sphere (IBC 1015.4); solid,
+            # so nobody slips between the rails. Its top and foot follow the slope; its sides stand plumb.
+            b.slab([(ua, vv - 0.01), (ub, vv - 0.01), (ub, vv + 0.01), (ua, vv + 0.01)], 0, 0, m["mesh"], solid=True,
+                   top_y=[ya + 1.01, yb + 1.01, yb + 1.01, ya + 1.01], bottom_y=[ya - 0.15, yb - 0.15, yb - 0.15, ya - 0.15])
         for (ua, ya), (ub, yb) in hand:
             b.beam((ua, ya + 0.875, vh), (ub, yb + 0.875, vh), 0.05, 0.05, m["rail"])
     print("OC_NOTE stair: %d risers of %.3f m, %d flights, from u %.1f to u %.2f, foot at %.2f m" % (risers, r, flights, U0, stair_foot, foot))
@@ -166,6 +172,8 @@ def trail(b, m):
 def build():
     oc.reset()
     m = {role: oc.mat(role, c, rough=0.9) for role, c in COLOURS.items()}
+    m["mesh"].node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = MESH_ALPHA
+    m["mesh"].diffuse_color[3] = MESH_ALPHA
     b = Build("branches_parking")
     b.first = m["deck"]
     outline = [(U0, V0), (U1, V0), (U1, V1), (U0, V1)]
@@ -197,6 +205,7 @@ def build():
         b.beam((ua, y + 0.2, va), (uc, y + 0.2, vc), 0.2, 0.4, m["deck"], solid=True)
         b.beam((ua, y + 0.55, va), (uc, y + 0.55, vc), 0.12, 0.1, m["rail"])
         b.beam((ua, y + 1.03, va), (uc, y + 1.03, vc), 0.08, 0.08, m["guard"], solid=True)   # its top at 1.07 m: 42 in (IBC 1015.3)
+        b.beam((ua, y + 0.695, va), (uc, y + 0.695, vc), 0.02, 0.59, m["mesh"], solid=True)   # welded mesh, upstand to top rail (IBC 1015.4)
     parapet((U0, V0), (U1, V0), P2)
     parapet((U0, V1), (U1, V1), P2)
     parapet((U0, V0), (U0, V1), P2)

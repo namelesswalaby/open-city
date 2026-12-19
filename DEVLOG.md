@@ -73961,6 +73961,29 @@ walaby gave a Gemini window the ring road ("also I told it to edit the ring road
 - **Not driven**, and no pictures of the ring were taken (P1's spots need `--pictures` with a window). The section's four owed checks are still owed.
 - Lake Road and Quarry Road still stop short inside the ring until step 7.
 
+## Windows 510 (2026-12-18 21:02): Wire mesh in The Branches' guards, so no gap passes a 4 in sphere
+
+*Written by Claude, on the PC.*
+
+walaby, asked whether to close the guards' openings to the 4 in rule too: "Yes, do it". The IBC (1015.4) wants guards in public areas to have no opening a 4 in sphere passes through. After Windows 508, the trail stair's guards and the decks' parapets were still open rails.
+
+**Changed** (`art/branches_parking.py`):
+- **A new material, `mesh`**: dark welded wire mesh, drawn as a see-through panel (45% cover, `MESH_ALPHA`; blended in the glTF). Real balusters at under 4 in would cost tens of thousands of triangles around the decks. These panels cost 192.
+- **The trail stair**: on each side, mesh from below the steps' edge up to the top rail. Its top and foot follow each flight and landing, and its sides stand plumb.
+- **The parapets** (all of P2's edges, and P1's west edge either side of the stair): mesh from the concrete upstand up to the top rail.
+- **Both are solid**, so nobody slips between the rails, on foot or ragdolled.
+- 13,512 triangles (was 13,128).
+
+**Checked.**
+- **In Godot**, with the model alone, from over the hollow: the stair has the dark mesh in yellow-railed guards, with the handrail inside, along all three flights and both landings ([picture](pictures/item602/602_stair_guard.png)).
+- Load check, after `godot --headless --import`: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no errors, exit 0.
+- **A correction to Windows 508**: its load check ran before the rebuilt models were re-imported, so it loaded the old stair and bar. This one ran on the new ones.
+
+**Not verified, and not done.**
+- Not walked by the player in the city. Whether the solid mesh leaves room at the stair's foot and top: not checked.
+- Not seen at night or in rain. Blended surfaces draw after the rest, so more of them on screen costs a little more. This was not measured.
+- The parapets' mesh has not been looked at in a picture; it uses the same material and code path as the stair's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
