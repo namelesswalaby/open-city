@@ -1,0 +1,88 @@
+{
+  "model": "damhead_canteen",
+  "file": "mods/base/models/damhead_canteen.glb",
+  "bytes": 230504,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.1,
+  "triangles": 4028,
+  "size_m": [
+    19.6,
+    13.5,
+    8.04
+  ],
+  "roles": [
+    "apron",
+    "brick",
+    "cream",
+    "cream_batten",
+    "deck",
+    "festoon",
+    "glass",
+    "green",
+    "green_dark",
+    "iron",
+    "ivory",
+    "lamp",
+    "oak",
+    "piano",
+    "pine",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "timber",
+    "tin",
+    "tin_dark"
+  ],
+  "notes": "1909 Damhead Camp Canteen & Summer Dance Hall (canonical lore `city.md:629-635`): 16.0 x 7.6 m weathered-cream & forest-green board-and-batten timber hall on fieldstone piers with split verdigris-tin gable roof, full-length raised glazed ridge ventilator (7.75 m), and west brick kitchen chimney; deep shaded +Z veranda strung with glowing festoon lights, 3-step stairs, west 1:12 timber ramp, walkable honey-pine dance floor with west mess counter & east bandstand piano, and blank green-framed signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_canteen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3136,
+      "roles": [
+        "apron",
+        "stone_dark",
+        "stone",
+        "deck",
+        "pine",
+        "green",
+        "cream",
+        "green_dark",
+        "glass",
+        "timber",
+        "iron",
+        "festoon",
+        "tin",
+        "sign_panel",
+        "oak",
+        "tin_dark",
+        "brick",
+        "piano",
+        "ivory",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 892,
+      "roles": [
+        "cream"
+      ]
+    }
+  ]
+}
