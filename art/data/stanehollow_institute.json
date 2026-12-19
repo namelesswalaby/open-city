@@ -1,0 +1,91 @@
+{
+  "model": "stanehollow_institute",
+  "file": "mods/base/models/stanehollow_institute.glb",
+  "bytes": 281148,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 4940,
+  "size_m": [
+    16.4,
+    12.6,
+    12.64
+  ],
+  "roles": [
+    "apron",
+    "baize",
+    "book_blue",
+    "book_ochre",
+    "book_red",
+    "brass",
+    "burgundy",
+    "clock_face",
+    "cream",
+    "floor",
+    "glass",
+    "green",
+    "iron",
+    "lamp",
+    "oak",
+    "oak_light",
+    "sign_panel",
+    "slate",
+    "slate_ridge",
+    "stone",
+    "stone_dark",
+    "stone_light"
+  ],
+  "notes": "1873 Stanehollow Quarrymen's Institute & Reading Room: canonical Station Street two-storey coursed grey quarry-limestone civic building with alternating pale-stone quoins, tall multi-pane Victorian windows, split Welsh-slate gable roof, twin stone end chimneys, and centered 4-faced clock cupola (12.4 m); projecting dressed-stone pedimented +Z porch with carved blank frieze tablet & iron lanterns; walkable oak Reading Room with bookshelves, reading tables & green-baize billiard table.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_institute",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4464,
+      "roles": [
+        "apron",
+        "floor",
+        "stone_dark",
+        "stone",
+        "stone_light",
+        "burgundy",
+        "glass",
+        "cream",
+        "green",
+        "sign_panel",
+        "slate",
+        "iron",
+        "lamp",
+        "slate_ridge",
+        "clock_face",
+        "brass",
+        "oak",
+        "book_red",
+        "book_blue",
+        "book_ochre",
+        "oak_light",
+        "baize"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 476,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
