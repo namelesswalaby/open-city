@@ -89,6 +89,15 @@
     {"name": "selfdrive_profiles", "godot": ["tools/self_drive_check.tscn"], "args": ["--solo", "--map=base:region", "--no-capture", "--seed=716", "--weather=clear", "--rule=base:traffic=0", "--profiles"], "pass": "^SELFDRIVE PROFILES: PASS", "fail": "ERROR|Parse Error|SELFDRIVE FAIL|SELFDRIVE PROFILES: FAIL", "secs": 240, "lane": "PC", "break": ["--selfdrive-break=profiles"]},
     {"name": "selfdrive_pass", "godot": ["tools/self_drive_check.tscn"], "args": ["--solo", "--map=base:region", "--no-capture", "--seed=716", "--weather=clear", "--rule=base:traffic=0", "--pass"], "pass": "^SELFDRIVE PASS: PASS", "fail": "ERROR|Parse Error|SELFDRIVE FAIL|SELFDRIVE PASS: FAIL", "secs": 300, "lane": "PC", "break": ["--selfdrive-break=pass"]},
     {
+      "name": "ramps",
+      "cmd": ["python3", "tools/check_ramps.py"],
+      "pass": "^RAMPS: PASS",
+      "fail": "RAMPS: FAIL|Traceback",
+      "secs": 60,
+      "lane": "PC",
+      "_about": "Item 660: every ramp against Indiana's ramp terminals (docs/ramps.md). Red until the generator is rebuilt; --selftest shows it passes a ramp built to the rules."
+    },
+    {
       "name": "eastend",
       "godot": ["tools/east_end.tscn"],
       "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear", "--rule=base:traffic=0"],
