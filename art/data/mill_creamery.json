@@ -1,0 +1,87 @@
+{
+  "model": "mill_creamery",
+  "file": "mods/base/models/mill_creamery.glb",
+  "bytes": 172668,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.87,
+  "triangles": 3032,
+  "size_m": [
+    14.85,
+    9.56,
+    8.69
+  ],
+  "roles": [
+    "apron",
+    "brick",
+    "butter_gold",
+    "cedar",
+    "crate_wood",
+    "galv",
+    "galv_dark",
+    "glass",
+    "green",
+    "iron",
+    "marble",
+    "oak",
+    "sandstone",
+    "sandstone_dark",
+    "sign_panel",
+    "slate",
+    "tile_floor",
+    "timber",
+    "timber_dark",
+    "white"
+  ],
+  "notes": "1898 Tolvermill Village Creamery and Ice-House: sandstone-plinth and white-clapboard butter hall with galvanized roof ventilator, brick boiler chimney, covered front timber milk-can receiving dock with 10-gallon steel milk cans, walkable oak barrel butter churn & marble counter, attached east cedar ice-house with hoist beam, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_creamery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2364,
+      "roles": [
+        "apron",
+        "tile_floor",
+        "sandstone",
+        "white",
+        "sandstone_dark",
+        "green",
+        "glass",
+        "slate",
+        "galv_dark",
+        "galv",
+        "brick",
+        "timber",
+        "oak",
+        "crate_wood",
+        "iron",
+        "marble",
+        "butter_gold",
+        "cedar",
+        "timber_dark",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 668,
+      "roles": [
+        "white"
+      ]
+    }
+  ]
+}
