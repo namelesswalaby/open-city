@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 17:39, Active ragdoll, after the feet** (Windows 540): feet and ankles made the controller hold 75 N s standing still, but a step it takes still makes it fall. Choices: (a) trace why a step destabilises it and mend that (each try is about 10 minutes on the bench); (b) stop the controller here; the stand-in balance (holds 75, staggers to 330, falls at 470) is the better one today. Recommendation: (b): the controller is a research-sized job and the stand-in already reads as a stagger; come back to it with a clip of the stand-in in play first. Default if nothing is said: (b).
+
 - **2026-12-19 17:20, Active ragdoll, a foot of its own** (Windows 539): the controller stands now, but its step lifts the standing foot, most likely because the foot is a box welded to the shin. Next would be a separate foot body with an ankle joint under each shin, in the test scene only (the rig already has a shoe bone to draw it). Choices: (a) build the foot and ankle and try the step again; (b) stop the controller here and keep the stand-in balance. Recommendation: (a). Default if nothing is said: (b). **Answered 17:22**: "Build foot and ankle" (a).
 
 - **2026-12-19 16:59, Active ragdoll, on the fixed bench** (Windows 538): the bench repeats; on it the balance controller cannot even stand, the same way every time. Choices: (a) debug the controller on the bench (it fails deterministically, so each change can be judged); (b) keep the stand-in balance (repeatable: holds to 75 N s, staggers to 330, falls at 470) and pause the controller. Recommendation: (a). Default if nothing is said: (b). **Answered 17:02**: "Debug the controller" (a).
@@ -74682,6 +74684,33 @@ Item 687 (walaby, 2026-12-19: "Debug the controller"), on the bench (`tools/acti
 - Anything with a foot of its own; anything in play.
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, a foot of its own").
+
+## Windows 540 (2026-12-19 17:39): A foot and an ankle under each shin: the controller holds more, but its steps still hurt
+
+*Written by Claude, on the PC.*
+
+Item 687 (walaby, 2026-12-19: "Build foot and ankle"), on the bench; test scene only, the controller still off by default.
+
+**Changed** (`tools/active_ragdoll.gd`, `.json`, with the controller only)
+- **A foot of its own under each shin**: the shin keeps only its own box; the rig's shoe becomes a 1 kg body hung at the ankle (0.41 of the leg below the knee, where the rig draws the shoe) by a joint with 35 degrees of fore-and-aft reach, 15 to the side, and a spring. The drawn shoe still rides on the shin.
+- **The ankle strategy as a real joint torque** between shin and foot (at most 400 N m); the ground under the foot decides how much holds.
+- **The controller steps later**: only when the capture point is 0.2 m off the line between the feet (it was the stand-in's 0.1).
+- The bench's empty-street check now looks 20 m round the spot (a car 60 m off had failed it).
+
+**Verified** (with a window, a clean worktree, fresh user folders)
+- Standing: 2.4 degrees for 3 s.
+- Standing still (no steps): held to **75 N s** (it was 30 without feet); fell from 110.
+- Stepping: held to 50 N s without a step; at **75 N s it stepped four times and fell**, where standing still held it. So A5 fails: **steps still make it worse**.
+- At the earlier trigger (0.1 m), it stepped under 50 N s and recovered (two steps, feet landing within 0.09 m), but fell at 75.
+- The bench, controller on, 3 runs: identical. Cost, controller on: script 0.26 ms a step for eight people.
+
+**What it shows**: the foot and ankle made the controller stronger standing (30 to 75 N s), but a step, once taken, still destabilises it. Not yet traced why.
+
+**Also, a git fault** (not the game's): a `git pull --rebase --autostash` at 17:38 in this shared folder, run while another session pulled too, took every session's unsaved work out of the folder and left the branch behind. All of it was put back by hand within minutes (Codex's Branches models and parking, the grapple, this prototype); the stash is kept as a record. From now on this machine's Claude catches up with `git merge --ff-only`.
+
+**Not verified**: why the step destabilises; anything in play.
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the feet").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

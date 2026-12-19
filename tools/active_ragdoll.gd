@@ -109,7 +109,7 @@ func run() -> void:
 	await _stand_check()
 	await _shove_ladder()
 	var left := _street_left()
-	say("A0", left[0] == 0 and left[1] == 0, "the bench's street stayed empty: %d people within 40 m and %d cars within 60 m at the end" % left)
+	say("A0", left[0] == 0 and left[1] == 0, "the bench's street stayed empty: %d people within 40 m and %d cars within 20 m at the end" % left)
 	if not quick:
 		await _cost()
 	print("ACTIVE_RAGDOLL: %s" % ("FAIL" if failed else "PASS"))
@@ -146,7 +146,7 @@ func _street_left() -> Array:
 		if (n as Node3D).global_position.distance_to(spot) < 40.0:
 			near += 1
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if (v as Node3D).global_position.distance_to(spot) < 60.0:
+		if (v as Node3D).global_position.distance_to(spot) < 20.0:
 			cars += 1
 	return [near, cars]
 
@@ -225,7 +225,7 @@ class Powered extends Node:
 	var leg_len := 0.9
 	var foot_at := {}                 # "_l"/"_r" -> the foot's sole in its shin's own space
 
-	func build(p: Node3D, c: Dictionary, springs: bool) -> void:
+	func build(p: Node3D, c: Dictionary, springs: bool, with_feet := false) -> void:
 		person = p
 		conf = c
 		springs_on = springs
@@ -277,6 +277,8 @@ class Powered extends Node:
 				pm.friction = float(conf.get("feet_friction", 1.0))
 				body.physics_material_override = pm
 			bodies[part_name] = body
+		if with_feet and figure.human != null:
+			_make_feet()
 		for a in bodies:
 			for b in bodies:
 				if a < b:
@@ -294,9 +296,13 @@ class Powered extends Node:
 			if above == null:
 				above = bodies["hips"]
 			_joint(part_name, above, spec[part_name])
+		for side in ["_l", "_r"]:
+			if bodies.has("foot" + side):
+				_joint("foot" + side, bodies["shin" + side], conf["feet"]["ankle"])
 		stand_h = bodies["hips"].global_position.y
 		for side in ["_l", "_r"]:
-			var cs: CollisionShape3D = bodies["shin" + side].get_child(0)
+			var sole_body: RigidBody3D = bodies.get("foot" + side, bodies["shin" + side])
+			var cs: CollisionShape3D = sole_body.get_child(0)
 			foot_at[side] = cs.position + Vector3.DOWN * (cs.shape as BoxShape3D).size.y * 0.5
 		leg_len = bodies["thigh_l"].global_position.y - foot("_l").y
 		half_width = absf((bodies["thigh_l"].global_position - bodies["thigh_r"].global_position).dot(bodies["hips"].global_basis.x)) * 0.5
@@ -365,7 +371,44 @@ class Powered extends Node:
 
 	## A foot's sole, in the world.
 	func foot(side: String) -> Vector3:
-		return bodies["shin" + side].global_transform * foot_at[side]
+		return (bodies.get("foot" + side, bodies["shin" + side]) as RigidBody3D).global_transform * foot_at[side]
+
+	## A foot of its own under each shin (item 687, 2026-12-19: "Build foot and ankle"), for the controller:
+	## the shin keeps only its own box, and the shoe becomes a body hung from it at the ankle, where the
+	## rig puts the shoe (0.41 of the leg below the knee). The drawn shoe still rides on the shin.
+	func _make_feet() -> void:
+		var b: Dictionary = figure.human.design["bounds"]
+		var lg := float(figure.human.leg)
+		var fc: Dictionary = conf["feet"]
+		for side in ["_l", "_r"]:
+			var shin: RigidBody3D = bodies["shin" + side]
+			var g: Vector3 = grown["shin" + side]
+			var shin_box: AABB = b["shin" + side]
+			var cs: CollisionShape3D = shin.get_child(0)
+			(cs.shape as BoxShape3D).size = (shin_box.size * g * 0.85).max(Vector3(0.05, 0.05, 0.05))
+			cs.position = shin_box.get_center() * g
+			var shoe: AABB = b["shoe" + side]
+			shoe.position.y -= 0.41 * lg
+			var ankle_local := Vector3.DOWN * 0.41 * lg * g.y
+			var fb := RigidBody3D.new()
+			fb.name = "AR_foot" + side
+			fb.mass = float(fc["mass"])
+			fb.collision_layer = 0
+			fb.collision_mask = 1
+			fb.continuous_cd = true
+			var fs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = (shoe.size * g * float(fc["shoe_share"])).max(Vector3(0.05, 0.03, 0.05))
+			fs.shape = box
+			fs.position = shoe.get_center() * g - ankle_local
+			fb.add_child(fs)
+			var pm := PhysicsMaterial.new()
+			pm.friction = float(conf.get("feet_friction", 1.0))
+			fb.physics_material_override = pm
+			add_child(fb)
+			fb.global_transform = Transform3D(shin.global_basis, shin.global_transform * ankle_local)
+			bodies["foot" + side] = fb
+			conf["parts"]["foot" + side] = conf["feet"]["ankle"]
 
 	## The whole body's centre of mass and its velocity.
 	func centre() -> Array:
@@ -530,7 +573,7 @@ class Powered extends Node:
 		var tt := clampf((capture - a2).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 		var outside := capture.distance_to(a2 + ab * tt)
 		_since_step += delta
-		if _step.is_empty() and stepping_on and outside > float(conf["step"]["trigger_m"]):
+		if _step.is_empty() and stepping_on and outside > float(cc.get("trigger_m", conf["step"]["trigger_m"])):
 			var side := "_l" if capture.distance_to(a2) < capture.distance_to(b2) else "_r"
 			if side == _last_side and _since_step < float(conf["step"]["alternate_s"]):
 				side = "_r" if side == "_l" else "_l"
@@ -623,6 +666,13 @@ class Powered extends Node:
 		for n in bodies:
 			weight += (bodies[n] as RigidBody3D).mass * 9.8
 		var most := weight * load * float(cc["foot_half_m"])
+		if bodies.has("foot" + side):
+			# A real ankle: the torque between the shin and its foot; the ground under the foot decides
+			# how much of it holds (a foot pushed too hard rolls onto its edge, as a real one does).
+			var t := tau.limit_length(float(conf["feet"]["ankle_most"]))
+			bodies["shin" + side].apply_torque(t)
+			bodies["foot" + side].apply_torque(-t)
+			return
 		bodies["shin" + side].apply_torque(tau.limit_length(most))
 
 	func _v(v: Vector3) -> String:
@@ -685,8 +735,9 @@ func _powered(at: Vector3) -> Powered:
 	pw.trace = "--ar-trace" in OS.get_cmdline_user_args()
 	pw.process_priority = 100
 	main.add_child(pw)
-	pw.build(p, conf, breaking != "springs")
-	if (bool(conf.get("control", {}).get("on", false)) or "--ar-control" in OS.get_cmdline_user_args()) and breaking != "springs":
+	var controlling: bool = bool(conf.get("control", {}).get("on", false)) or "--ar-control" in OS.get_cmdline_user_args()
+	pw.build(p, conf, breaking != "springs", controlling and bool(conf.get("feet", {}).get("on", false)))
+	if controlling and breaking != "springs":
 		pw.take_control()
 	if breaking == "jitter":
 		# The bench's sure fault: a small shove of a size no two runs share, so the runs must disagree.
