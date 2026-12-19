@@ -144,7 +144,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · **closed 2026-12-18 19:26**: all built and pushed (Windows 480 to 505); 622 moved to the Mac's queue with walaby's targets
-- PC · item 652 · **left 2026-12-18 23:41**: night glass cleared, the route added to `tools/heli_frames.gd` (Windows 511); the freezes' cause still open, on the PC's list
+- PC · item 652, the multi-second freezes · `tools/heli_frames.gd` (a replay of his play log), then what it finds · since 2026-12-19 00:07 (walaby: "go ahead")
 - Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had som ... · the files its item names · since 2026-12-18 22:12
 
 The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without a push. Preserve any work left in that checkout.
