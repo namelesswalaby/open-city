@@ -567,7 +567,7 @@ PLAT_SLIP_NOSE = 105.0      # the Plat's on slip runs at least its last this man
                             # (item 638): a slip meeting at RAMP_LEAVES has its junction's ground reach some 80 to 95 m up it,
                             # drawn along the line of the slip's last stretch, and where the slip bent inside that reach its
                             # road was missing (tools/ramp_ends.gd)
-SLIP_MOUTHS_LIT = ("north_south_to_east_west_", "east_west_to_north_south_")   # item 638: the interchanges whose slip mouths face up (below)
+SLIP_MOUTHS_LIT = ("north_south_to_east_west_", "east_west_to_north_south_", "plat_to_north_south_", "north_south_to_plat_")   # item 638: the interchanges whose slip mouths face up (below)
 PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc of this radius
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)

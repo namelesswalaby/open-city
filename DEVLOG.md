@@ -74322,6 +74322,21 @@ Item 638, part 4: the second interchange, North–South / East–West. walaby st
 - Not driven. The through road's markings at the four marked mouths, now kept through, were not looked at.
 - **Not done, and needing a decision:** the junction surfaces not marked as slips (the meeting pads of K6 too) all face down. Turning every one up in `_draw_junction` is a one-line change, but it is the look of every drawn junction on the map: 264 of them. Only the marked ones face up now: 30 places in `slip_junctions`, where a mouth on two roads counts twice. Under "small changes" it waits until one is pictured. This entry marks one interchange.
 
+## Windows 522 (2026-12-18 23:58): The Plat's two slip mouths on North–South face up as well
+
+*Written by Claude, on the PC.*
+
+Item 638, part 5. This finishes the Plat's interchange. Windows 519 mended its on slip's bare run, and Windows 521's "dark" still found the black wedge where each of the Plat's slips meets North–South.
+
+**Changed**: `SLIP_MOUTHS_LIT` (`tools/make_region.py`) also holds `plat_to_north_south_` and `north_south_to_plat_`. In the map file, `north_south` gains places 82 and 88 in `slip_junctions`. No place of any run moved, and nothing else in the file changed.
+
+**Checked**
+- `ramp_ends` on the two slips: the dark runs at the motorway are gone (before: `plat_to_north_south_1` 26.4 m from (399.6, −651.0) to (404.4, −625.0), and `north_south_to_plat_1` 19.5 m from (417.9, −1119.4) to (414.7, −1100.2)). **Each slip still has one dark run of 12 m, where it starts or ends at the edge road's corner**: (250, −750) and (250, −850). There the junction is a meeting with the city's streets, not a mouth on a way's run, so `slip_junctions` cannot mark it. It is K6's dark pad. So the check still prints `RAMPENDS: FAIL (gaps on 2 ramps)` for these two slips.
+- `check_ways` PASS. `check_section.py north_south`: FAIL on R3 only, the same N11 pair as Windows 519 and 514, and 0 record faults.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified**: no picture and no drive, as for Windows 521.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
