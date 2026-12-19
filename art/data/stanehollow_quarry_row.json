@@ -1,0 +1,79 @@
+{
+  "model": "stanehollow_quarry_row",
+  "file": "mods/base/models/stanehollow_quarry_row.glb",
+  "bytes": 278136,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.14,
+  "triangles": 4912,
+  "size_m": [
+    18.52,
+    10.797,
+    8.86
+  ],
+  "roles": [
+    "door_blue",
+    "door_green",
+    "door_red",
+    "flags",
+    "glass",
+    "iron",
+    "lamp",
+    "rug",
+    "sash_cream",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "terracotta",
+    "timber"
+  ],
+  "notes": "Standing List Round 21 (3/4): 1862 Stanehollow Station Street Quarrymen's Row (`stanehollow_quarry_row`, ~18.40 x 10.60 x 8.80 m, +Z Station Street front, 2 parts `stanehollow_quarry_row` + `solid-colonly`, role `sign_panel`). Three matched 6.00 m Ancel Merrock Stone Company two-storey coursed quarry-limestone terrace cottages with alternating dressed-limestone corner quoins, matched heavy lintels/sills & 4-over-4 sashes, Welsh-slate gable roof with 4 shared ridge chimneys & terracotta pots, low front stone forecourt walls & gate piers, individual post-1934 tenant painted doors (green, open red, blue), matched rear stone lean-to slate sculleries & coal bunkers, walkable open center cottage (flagstone floor, iron hearth range, oak table & benches), and blank carved company row tablet (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_quarry_row",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4492,
+      "roles": [
+        "stone_dark",
+        "flags",
+        "stone",
+        "timber",
+        "stone_dressed",
+        "sash_cream",
+        "door_green",
+        "glass",
+        "iron",
+        "door_red",
+        "door_blue",
+        "sign_panel",
+        "slate",
+        "terracotta",
+        "rug",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 420,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
