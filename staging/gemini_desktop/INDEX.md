@@ -53,7 +53,8 @@
 | `USE_6_start_screen.md` | 6, pictures: the start screen and a Start menu, with a table of each icon's purpose (635); paste with a screenshot of today's | pictures answered, filed as `reply_36_start_screen.md`; its words table never came back |
 | `USE_2_research_air_rain_versions.md` | 2, research: the police helicopter (632), people in rain (643), version numbers (634) (a new window) | answered, filed as `reply_35_research_air_rain_versions.md` |
 | `USE_1_eyes_video.md` | 1, eyes: watching playtest videos, with the first clip | waiting |
-| `USE_1_eyes_playtest_log.md` | a new chat: a log of the six recorded playtests of Dec 16 and 17, in three groups of clips; Claude then marks each line still there, fixed or can't tell | waiting |
+| `USE_1_eyes_playtest_log.md` | a new chat: a log of the six recorded playtests of Dec 16 and 17, in three groups of clips; Claude then marks each line still there, fixed or can't tell | answered for two clips (`12-16_2126_Desktop`, `12-17_1602_Desktop`), filed as `reply_37_playtest_log.md`, checked in `reply_37_playtest_log_checked.md` |
+| `USE_1_eyes_playtest_log_round2.md` | the same chat, round 2: the four `OpenCity` clips; long stills are logged as "still picture" (none of reply 37's had a long frame in the game's lag file) | waiting |
 | `USE_6_gullys_concepts.md` | 6, pictures: Gully's drive-through and kitchen (650) | answered, filed as `reply_34_gullys_concepts.md`, pictures in `concepts/gullys_*.webp` |
 | `USE_6_riverwalk_shops.md` | 6, pictures: shops and an events space on The Branches' riverwalk (626) | answered, filed as `reply_33_riverwalk_shops.md`, pictures in `concepts/riverwalk_*.webp` |
 | `USE_4_panel_words_round3.md` | 4, panel words, round 3: Gully's drive-through, the east end, Walaby's forecourt | waiting |

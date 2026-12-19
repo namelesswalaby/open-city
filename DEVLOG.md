@@ -75358,8 +75358,14 @@ walaby, of item 652 (the 0.722 freezes of 1.1 to 20.5 s over downtown): "go ahea
 - 2026-12-18 16:19, **The perimeter lines, as redrafted**: "they are fine for now" (Windows 505).
 - 2026-12-18 16:41, **Gemini diagnoses while ChatGPT is away**: asked whether Gemini's new model, Helium, should be used for something in development, "yeah I have like 83% left and it resets tomorrow, lets get some work together for gemini and we can get it started on it after the art is done". `staging/gemini/DIAGNOSE.md`: the failing checks, one diagnosis each, no game files changed, started after its art items 19 to 36.
 
+- 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 655. A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
 ## Questions for walaby
 
+- **2026-12-19 00:58, fishing: three things to decide** (walaby: "we need fishing"; item 655). Each is a proposal, not decided.
+  1. **Where can a player fish?** (a) any water deep enough to swim in; (b) only set places: the docks, Damhead's promenade, the ferry landings, the canal's banks; (c) both, with more and bigger fish at the set places. Proposed: (c). It needs no new map work to start, and the set places give it somewhere to go.
+  2. **What does a player fish with?** (a) a rod carried like a weapon, cast and reeled with the fire button; (b) a rod only at the set places, held while standing there. Proposed: (a). It fits how weapons and tools are already held.
+  3. **What happens to the catch?** (a) kept, counted on a card, nothing else; (b) sold, once the economy is built (item 633); (c) thrown back, eaten, or slapped at someone. Proposed: (a) first, then (b) when the economy lands, and (c)'s slap because it is a toybox.
+  Default: nothing is built until he answers, because the stage lock holds new features.
 - **2026-12-18 15:32, keep what a player places in their home** (from walaby's two points above, and the fun audit). Today a home keeps its chest's things and the car in its berth; anything a player spawns and places inside (a sofa, a lamp, a wall of crates) is gone when they quit (`core/world_save.gd`). Choices: (a) **keep what the owner has frozen in place inside their own home's walls**, up to a number in data, in their world file, put back where it was when they come home; (b) keep everything inside, frozen or not, which risks a home full of loose cars; (c) leave it as it is. **Recommended: (a).** Default if he says nothing: nothing is built; it stays a proposal (a new feature, and the stage lock is his).
 
 Nothing else open. On 2026-12-07 at 22:19 Claudia went through the 70 that had piled up here since 2026-12-04;
