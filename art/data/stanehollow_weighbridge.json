@@ -1,0 +1,91 @@
+{
+  "model": "stanehollow_weighbridge",
+  "file": "mods/base/models/stanehollow_weighbridge.glb",
+  "bytes": 169980,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.11,
+  "triangles": 2872,
+  "size_m": [
+    15.2,
+    10.4,
+    7.68
+  ],
+  "roles": [
+    "apron",
+    "brass",
+    "brick",
+    "cream",
+    "glass",
+    "green",
+    "green_dark",
+    "iron",
+    "lamp",
+    "oak",
+    "sign_panel",
+    "signal_green",
+    "signal_red",
+    "slate",
+    "slate_ridge",
+    "steel",
+    "steel_light",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "timber",
+    "yellow"
+  ],
+  "notes": "1879 Stanehollow Quarry Weighbridge & Scale House: coursed grey quarry-limestone scale office with dressed corner quoins, split Welsh-slate gable roof, west brick stove chimney (7.54 m), and projecting glazed clerk's bay window; attached east drive-through lorry weighbridge with flush 4.2 x 9.2 m steel-and-oak scale deck, 4.8 m clear-span timber & Welsh-slate canopy on stone piers, overhead red/green scale-ready signal lamp, walkable scale office with brass steelyard stand, and blank green-framed fascia & quarry-rate signboards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_weighbridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2296,
+      "roles": [
+        "apron",
+        "stone_dark",
+        "stone",
+        "stone_light",
+        "green",
+        "green_dark",
+        "glass",
+        "cream",
+        "slate",
+        "sign_panel",
+        "slate_ridge",
+        "brick",
+        "steel",
+        "oak",
+        "steel_light",
+        "yellow",
+        "iron",
+        "timber",
+        "signal_red",
+        "signal_green",
+        "brass",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
