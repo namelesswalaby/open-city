@@ -74257,6 +74257,27 @@ Item 638, part 1 (walaby's playtest, 2026-12-18 evening: "from what I can tell s
 - **Buried is measured, not seen.** It compares `city.height()` with the junction's triangles. The ground's mesh is drawn on a grid, and between its points it may sit a little under `city.height()`, so a run only 2 to 5 cm deep may not show.
 - The break (`--ramp-ends-break=ground`) has not been run. The check is already shown failing on the map itself.
 
+## Windows 519 (2026-12-18 23:40): The Plat's ramp onto North–South runs its last 112 m straight, so its road no longer stops in the grass
+
+*Written by Claude, on the PC.*
+
+Item 638, part 2: the first interchange, the Plat's slips onto and off North–South (walaby: "the road stops and traffic queues at its end").
+
+**The cause** (found by `tools/ramp_ends.gd`, Windows 518): `plat_to_north_south_1` joins North–South at (416.7, −558.3) at 14°, from a bend of short stretches (34.6 m each). The junction there takes the slip's road away for 81 m up from the motorway (its arm's join). Its own ground is drawn along the line of the slip's last stretch, but the slip bent away from that line after about 56 m. So 25 m of the slip had no road drawn on it, from (394.1, −635.5) to (402.6, −612.4). The junction's waiting line sat 80.5 m up, where the road ended, and that is where the cars queued.
+
+**Changed** (`tools/make_region.py`, and `mods/base/maps/region.json` written from it): the Plat's on slip is a straight east from the edge road's corner (250, −750), then one arc of 100 m radius (`PLAT_SLIP_RADIUS`), then a straight nose of 111.8 m onto the motorway at the same place and angle as before (`RAMP_LEAVES`, 12°). An assertion holds the nose to at least `PLAT_SLIP_NOSE` (105 m). The nose is one stretch, so the junction's ground runs along the slip itself. Its places went from 9 to 10, and the bends from 3 to 13° to 13.4° at most, under the generator's 15. Nothing else in the map file changed: every other way, height and cell is the same as before.
+
+**Checked**
+- `ramp_ends` on this slip (`--ramp-ends-only=plat_to_north_south_1`): **0 bare runs** (before: 24.7 m bare). The junction now gives the slip's arm a reach of 111.8 m and a join of 94.8 m, so the join lies inside the straight. **One buried run is left**: 10.5 m from (399.9, −649.1) to (401.8, −638.8), the land 0.02 m over the junction's flat surface. That is the second fault the check finds, and part 3 deals with it. So the check still prints `RAMPENDS: FAIL (gaps on 1 ramps)` for this slip.
+- `check_ways`: PASS, 52 checks, 0 failed.
+- `check_section.py north_south`: FAIL on R3 only, as before this change. The N11 pair at (419.7, −669.9) is this slip's junction and `east_side_to_north_south_1`'s, 111.6 m apart. Their grounds now come to 151.4 m together, against 137.3 m before. The two join opposite sides of the motorway. Iteration 158 counted this pair first.
+- `check_section.py start`: FAIL on R2 (the 6-arm corners at (50, −750) and (150, −850)) and D1 (`HOMES` 2 of 14), the same as on the map before this change (run on both).
+- Load check: `LOAD fixed=311 roaming=76`, no errors, exit 0.
+
+**Not verified**
+- **Not driven, and no picture**: walaby was playing on this machine. Traffic on the slip is not checked: whether cars still give way where the junction's line is now (94 m up the straight) has not been watched.
+- The off slip, `north_south_to_plat_1`, had no bare run and is unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

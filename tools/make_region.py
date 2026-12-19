@@ -563,6 +563,11 @@ RING_RAMP_RIVER = 120.0     # a ring junction's ramps may come this near a river
 RING_RAMP_LEAVES = math.radians(22.0) # steeper slip gore angle on the ring's junctions so each mouth fits within one ring stretch and straight ramp nose
 MOTORWAY = {"kind": "motorway", "lanes": 6, "median": 4.0, "speed": 31, "rank": 3}
 RAMP_LEAVES = math.radians(12.0)      # the angle at which a ramp leaves and joins
+PLAT_SLIP_NOSE = 105.0      # the Plat's on slip runs at least its last this many metres onto the north-south motorway straight
+                            # (item 638): a slip meeting at RAMP_LEAVES has its junction's ground reach some 80 to 95 m up it,
+                            # drawn along the line of the slip's last stretch, and where the slip bent inside that reach its
+                            # road was missing (tools/ramp_ends.gd)
+PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc of this radius
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
 NO_JUNCTIONS = {("col_-5_1", "east_west")}    # a diamond line's crossing left with none: the prison is reached from the robot works' junction instead (item 350, tools/make_prison.py ROAD)
@@ -2353,13 +2358,20 @@ def build():
         corner_p = ((corner_at[0] - 0.5) * CELL, (corner_at[1] - 0.5) * CELL)
         if leaving:         # it leaves to the right of the southbound side, and arrives at the corner going west
             pts = bend(on_m, turned(ns["curve"].tan(s_m), RAMP_LEAVES), corner_p, (-1.0, 0.0))
-        else:               # it sets off east from the corner, and joins from the right
-            pts = bend(corner_p, (1.0, 0.0), on_m, turned(ns["curve"].tan(s_m), -RAMP_LEAVES))
+        else:               # it sets off east from the corner, turns on one arc, and joins from the right along a straight nose (item 638)
+            t_in = turned(ns["curve"].tan(s_m), -RAMP_LEAVES)
+            back = (on_m[1] - corner_p[1]) / t_in[1]           # from the motorway back along the nose's line to the edge road's line
+            apex = sub(on_m, mul(t_in, back))
+            nose = back - PLAT_SLIP_RADIUS * math.tan(math.acos(max(-1.0, min(1.0, t_in[0]))) / 2.0)
+            assert nose >= PLAT_SLIP_NOSE, ("the Plat's on slip has too short a straight nose", nose)
+            pts, _ = filleted([corner_p, apex, on_m], [PLAT_SLIP_RADIUS], 5.0)
         first = station(ns, s_m) if leaving else corner_p
         last = corner_p if leaving else station(ns, s_m)
         c = Curve([first] + pts[1:-1] + [last])
         r = way(name, c, {"kind": "ramp", "lanes": 1, "one_way": True, "speed": 16, "rank": 1}, 9)
         station(r, 0.0, first)
+        if not leaving:
+            station(r, c.length - nose)        # the nose, one straight stretch
         station(r, c.length, last)
         ramps.append(r)
 
