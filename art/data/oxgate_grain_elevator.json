@@ -1,0 +1,73 @@
+{
+  "model": "oxgate_grain_elevator",
+  "file": "mods/base/models/oxgate_grain_elevator.glb",
+  "bytes": 154984,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.13,
+  "triangles": 2844,
+  "size_m": [
+    22.8,
+    19.2,
+    28.23
+  ],
+  "roles": [
+    "apron",
+    "asphalt",
+    "brick",
+    "concrete",
+    "concrete_dark",
+    "galv",
+    "galv_dark",
+    "glass",
+    "grate",
+    "lamp",
+    "safety_yellow",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Oxgate Beepis Grain Elevator: six 12-sided slip-formed concrete silos with upper conveyor gallery, monumental highway signboard, 26.85 m galvanized headhouse & gravity spouts, semi-capable straight drive-through truck dump & scale shed, walkable highway sampling booth with yellow pneumatic grain probe, trackside railcar loadout spout, and rear staff office.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_grain_elevator",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1956,
+      "roles": [
+        "apron",
+        "asphalt",
+        "concrete_dark",
+        "concrete",
+        "glass",
+        "steel",
+        "sign_panel",
+        "galv",
+        "galv_dark",
+        "safety_yellow",
+        "grate",
+        "lamp",
+        "brick"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 888,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
