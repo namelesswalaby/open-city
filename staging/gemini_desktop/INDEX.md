@@ -49,6 +49,10 @@
 | `USE_4_panel_words.md` | 4, panel words ("Open City Signage Drafting") | round 1 answered, filed as `reply_27_panel_words.md` |
 | `USE_2_research_highways.md` | 2, research: interchanges, ramps and a freeway cut short (a new window) | waiting |
 | `USE_6_walabys_concepts.md` | 6, pictures: four concept pictures of Walaby's for agy's rebuild (after the posters) | waiting |
+| `USE_6_east_end_concepts.md` | 6, pictures: four concepts for East–West's cut-down end (647) | waiting |
+| `USE_6_start_screen.md` | 6, pictures: the start screen and a Start menu, with a table of each icon's purpose (635); paste with a screenshot of today's | waiting |
+| `USE_2_research_air_rain_versions.md` | 2, research: the police helicopter (632), people in rain (643), version numbers (634) (a new window) | waiting |
+| `USE_1_eyes_video.md` | 1, eyes: watching playtest videos, with the first clip | waiting |
 | `USE_6_posters.md` | 6, posters: the eleven billboards still in block letters, drawn (a new window that makes pictures) | waiting |
 | `BRIEF_25b_more_lines.md` | 5, lines (the lines-by-mood window) | answered, filed as `reply_28_more_lines.md` |
 
