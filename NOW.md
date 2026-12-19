@@ -142,6 +142,8 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+
+- PC · Codex · since 2026-12-19 15:46 · walaby asked for an hour, then stop and reconvene. **669** first, WestCanopy and the two walks, pass the three model checks and picture the canopy. Next **649 / 602**, one East 1 return route from the riverwalk via the hollow, P1 and P2 to the tower deck, proved in play in both directions. No train, shop construction or site redesign. Report unfinished checks at the stop.
 - PC · item 599, level seven playtest follow-up for 596 · restore pursuit on a roof (landed, Windows 440) and in a helicopter (its design waits on walaby). Check safe landings, contact at height, return to street and cleanup. Leave other wanted levels alone · since 2026-12-17 16:17
 - PC · items 603 to 625, the fun audit's changes · **closed 2026-12-18 19:26**: all built and pushed (Windows 480 to 505); 622 moved to the Mac's queue with walaby's targets
 - PC · item 652 · **closed 2026-12-19 09:10** (Windows 526): walaby's 14-minute night flight with no other Godot copy running had no frame over 260 ms; the freezes came from test runs sharing the PC
