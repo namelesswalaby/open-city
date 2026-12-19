@@ -74233,6 +74233,29 @@ The second half of item 636. agy rebuilt `walabys_store.glb` (`095c55d67`) with 
 - Not seen in rain or at night up close. The night picture is the forecourt's, from 250 m.
 - From the motorway the store is a small shape at 470 m ([04b](pictures/item636/04b_highway_level.png)). The design's cupola, meant to be seen from the highway, does not stand out there.
 - The rest of item 576 (looking back from the entrance in both lights) was not done.
+## Windows 518 (2026-12-18 23:31): A check that a ramp is paved from end to end, and it fails where walaby found the Plat's ramp ending in the grass
+
+*Written by Claude, on the PC.*
+
+Item 638, part 1 (walaby's playtest, 2026-12-18 evening: "from what I can tell so far there are still disconnected ramps"). `tools/check_ways.py` passed every ramp he named, because it judges the ramp's line, and the line was whole. The fault is in what the game draws on it. So this is a check of what is drawn.
+
+**Changed**
+- **`tools/ramp_ends.gd`** and **`tools/ramp_ends.tscn`**, a new check. It needs no window: `godot --headless --path . tools/ramp_ends.tscn -- --solo --map=base:region --no-capture --weather=clear --rule=base:traffic=0`. Nothing is built: it reads `core/ways.gd` as the game sets it up. Every ramp is walked along its middle line every 0.5 m, at its middle and both edges (0.3 m inside the paving). At each point it asks whether road is drawn there: a stretch inside what `drawn_span()` draws of it, or a drawn junction's ground. It finds two faults, each a run of 1 m or more:
+  - **bare**: nothing is drawn. A drawn junction takes a slip's stretches away out to its join. That can be more than one stretch: the join is about 80 m up a slip that meets a motorway at 12°, and `_clip_from` takes the next stretches too. But the junction draws its ground along the straight line of the slip's *first* stretch (`core/junctions.gd`: an arm's `dir`; Iteration 158 listed this as not done). Where the slip bends inside the join, its road is missing.
+  - **buried**: the land stands 2 cm or more over a junction's surface. The surface is drawn flat between the corners of its outline (`_draw_junction`, each corner 0.08 m over the land), so on a long slip junction the land between the corners can rise through it.
+  
+  Under each fault the tool prints the records of the junctions at the ramp's two ends: reach, mouth, join, and whether the arm runs through. `--ramp-ends-only=a,b` judges only the named ramps. `--ramp-ends-profile=NAME` prints one ramp every 4 m (what is drawn, the land's height, a junction surface's height). `--ramp-ends-break=ground` ignores every junction's ground.
+- **`tools/sweep.json`**: `rampends`, PC lane, its break `--ramp-ends-break=ground`.
+
+**Checked**
+- **It fails where walaby stood.** He stood at x 391 to 398, z −648 to −633 ("the road stops and traffic queues at its end"). The check finds: `RAMPENDS gap plat_to_north_south_1 from (394.1, -635.5) to (402.6, -612.4), 24.7 m: bare middle, bare left edge, bare right edge, ...`. The junction where the slip joins North–South at (416.7, −558.3) gives the slip's arm a reach of 34.6 m and a join of 81.0 m. So the road stops 81 m up the slip, and the junction's ground follows the first stretch's line, which the slip leaves after about 56 m. Cars wait at the junction's line, `mouth` + 4.5 = 80.5 m up, which is where the road ends.
+- **On the whole map**: 58 ramps, 48 faults on 35 ramps, `RAMPENDS: FAIL (gaps on 35 ramps)`. **Bare: 5 runs, all on slips onto or off North–South and East–West where the slip bends inside a long join**: the Plat's on slip (24.7 m); the east side's two slips, `north_south_to_east_side_1` (26.4 m) and `east_side_to_north_south_1` (20.3 m); and the south side's two, `south_side_to_east_west_1` (18.8 m) and `east_west_to_south_side_1` (1.5 m, one edge). **Buried: 44 runs, from 0.02 to 0.50 m deep**, at slip junctions all over the map, the ring's among them. The deepest are `south_side_to_east_west_1` at the south bridge (0.50 m), `lake_road_to_ring_2` (0.48 m) and `east_west_to_ring_2` (0.45 m).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified**
+- **The North–South / East–West interchange.** walaby stood at (417, 467) and (674, 173). `north_south_to_east_west_1` has no bare and no buried run. Its profile (`--ramp-ends-profile`) shows road at every point, with the junction surfaces 0.08 to 0.16 m over the land. `east_west_to_north_south_2` has one buried run: (371.5, 448.3) to (374.6, 459.3), 11.5 m, the land up to 0.05 m over the junction's surface. It is 45 m west of where he stood. **Whether that is what his screenshots show is not known.** No picture was taken: walaby was playing on this machine, so nothing ran in a window.
+- **Buried is measured, not seen.** It compares `city.height()` with the junction's triangles. The ground's mesh is drawn on a grid, and between its points it may sit a little under `city.height()`, so a run only 2 to 5 cm deep may not show.
+- The break (`--ramp-ends-break=ground`) has not been run. The check is already shown failing on the map itself.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
