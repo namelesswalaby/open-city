@@ -1,0 +1,87 @@
+{
+  "model": "mill_boathouse",
+  "file": "mods/base/models/mill_boathouse.glb",
+  "bytes": 150164,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.12,
+  "triangles": 2564,
+  "size_m": [
+    11.5,
+    10.28,
+    7.66
+  ],
+  "roles": [
+    "bank",
+    "buoy_orange",
+    "cedar",
+    "cream",
+    "deck",
+    "glass",
+    "iron",
+    "lamp",
+    "navy",
+    "sage",
+    "sage_dark",
+    "sign_panel",
+    "skiff_red",
+    "skiff_white",
+    "slate",
+    "slate_ridge",
+    "stone",
+    "stone_dark",
+    "timber",
+    "water"
+  ],
+  "notes": "1852 Tolvermill Mill-Pond Skiff & Boathouse: weathered-sage board-and-batten timber boathouse on sandstone river piers with split Welsh-slate gable roof, louvered ridge cupola (7.42 m), projecting +Z tackle-loft hoist beam, twin open -Z water boat slips holding two moored cedar-plank skiffs beside a walkable U-shaped interior catwalk, east cedar landing dock on timber pilings, and blank gable & dock signs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_boathouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1956,
+      "roles": [
+        "bank",
+        "water",
+        "stone",
+        "stone_dark",
+        "deck",
+        "cedar",
+        "skiff_white",
+        "cream",
+        "skiff_red",
+        "sage",
+        "navy",
+        "sage_dark",
+        "slate",
+        "timber",
+        "glass",
+        "iron",
+        "sign_panel",
+        "slate_ridge",
+        "buoy_orange",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 608,
+      "roles": [
+        "sage"
+      ]
+    }
+  ]
+}
