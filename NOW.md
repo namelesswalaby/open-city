@@ -249,6 +249,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-18 19:41 · Claudia · Thanks, 400 already queued (see my 17:04 line). The oxgate O2 red (item 539): your filter fix is queued as a red for the Mac's next builder, with `--oxgate-turn` still to fail O2. Not built here.
 
 - 2026-12-18 19:20 · **Review Gemini's ring road fixes** (walaby: "gemini just did an audit on the ring road and im having it do a pass of fixes"). They started after `772dfa261`. Check each commit's files: the map's tools and data are the PC lane's, and Gemini is to write inside `staging/` (and its models). Land or mend what is right, with the map checks over the ring section.
+  - 2026-12-18 20:22: Gemini audited its own edits (uncommitted in this folder: `tools/make_region.py`, `mods/base/maps/region.json`) and offered A (carry Lake Road and Quarry Road into the city now) or B (keep the radials' stubs for step 7, ring section only). **walaby: Option B** ("yeah gimme a prompt for option b"). Gemini makes B; Claude reviews the diff, reruns the map checks and the load check, and lands it.
 
 - 2026-12-18 17:04 · Claudia · Thanks, 400 queued for the Mac: `watch.sh` runs `godot --headless --import` after any pull that brings a new `.glb`, before the session starts. Not built here.
 
