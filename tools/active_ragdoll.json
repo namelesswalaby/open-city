@@ -1,0 +1,118 @@
+{
+  "_about": "Item 687, the active ragdoll prototype (tools/active_ragdoll.gd; walaby, 2026-12-19: \"Yes, prototype it\", \"Do it here\"). Read only by the prototype: nothing in play uses it yet. Every part of a person becomes a physics body, the trunk too, hung from the part above by a Generic6DOFJoint3D. Its angular springs pull it back to the standing pose: 'stiffness' (N m a radian) and 'damping' for each part, 'swing'/'twist' (degrees, a ball joint's reach) or 'hinge' ([least, most] degrees, an elbow or a knee, the figure file's way round), and 'mass' (kg). 'upright' is the stand-in for balance: a torque on the hips toward upright, 'gain' N m a radian of tilt, 'damp' N m s a radian, at most 'most' N m; a person whose hips tilt past 'gives_at' degrees stops trying (the springs go to 'limp_share' of their strength) and falls. 'shoves': the impulses (N s, at the chest, sideways) the check tries one at a time on a fresh person. A shove is 'held' when the hips stay within 'held_tilt' degrees, 'staggered' when they go past it and come back, and 'fell' when the hips drop below 'fell_height' of their standing height. 'spread' (degrees) narrows a ball joint's sideways reach (a hip's), else it is 'swing'. 'support' is the legs' push, a stand-in like 'upright': an upward force on the hips toward their standing height, 'gain' N a metre short, 'damp' N s a metre, at most 'most' N, only while trying. 'feet_friction' is the shins' (their feet's) grip.",
+  "parts": {
+    "hips": {
+      "mass": 12.0
+    },
+    "torso": {
+      "mass": 20.0,
+      "swing": 30,
+      "twist": 25,
+      "stiffness": 1400,
+      "damping": 60
+    },
+    "head": {
+      "mass": 4.0,
+      "swing": 35,
+      "twist": 30,
+      "stiffness": 120,
+      "damping": 6,
+      "along": "up"
+    },
+    "upper_arm_l": {
+      "mass": 2.0,
+      "swing": 85,
+      "twist": 40,
+      "stiffness": 90,
+      "damping": 4
+    },
+    "upper_arm_r": {
+      "mass": 2.0,
+      "swing": 85,
+      "twist": 40,
+      "stiffness": 90,
+      "damping": 4
+    },
+    "forearm_l": {
+      "mass": 1.5,
+      "hinge": [
+        -140,
+        5
+      ],
+      "stiffness": 40,
+      "damping": 2
+    },
+    "forearm_r": {
+      "mass": 1.5,
+      "hinge": [
+        -140,
+        5
+      ],
+      "stiffness": 40,
+      "damping": 2
+    },
+    "thigh_l": {
+      "mass": 7.0,
+      "swing": 65,
+      "twist": 15,
+      "stiffness": 1200,
+      "damping": 50,
+      "spread": 30
+    },
+    "thigh_r": {
+      "mass": 7.0,
+      "swing": 65,
+      "twist": 15,
+      "stiffness": 1200,
+      "damping": 50,
+      "spread": 30
+    },
+    "shin_l": {
+      "mass": 4.0,
+      "hinge": [
+        -5,
+        140
+      ],
+      "stiffness": 900,
+      "damping": 40
+    },
+    "shin_r": {
+      "mass": 4.0,
+      "hinge": [
+        -5,
+        140
+      ],
+      "stiffness": 900,
+      "damping": 40
+    }
+  },
+  "upright": {
+    "gain": 2600,
+    "damp": 260,
+    "most": 900,
+    "gives_at": 50,
+    "limp_share": 0.05
+  },
+  "shoves": [
+    15,
+    30,
+    50,
+    75,
+    110,
+    160,
+    230,
+    330,
+    470
+  ],
+  "held_tilt": 12,
+  "fell_height": 0.55,
+  "watch_s": 3.0,
+  "settle_s": 1.0,
+  "crowd": 8,
+  "support": {
+    "gain": 9000,
+    "damp": 900,
+    "most": 900
+  },
+  "feet_friction": 1.4
+}

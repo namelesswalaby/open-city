@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 12:44, Active ragdoll, after the prototype** (Windows 532): the springs work and cost little, but a shoved person tips like a stiff plank. Next would be (a) a stepping balance: a foot placed under the falling weight, the waist and arms loosening as they stagger; (b) bracing and protecting the head in a fall; (c) taking it into play for the few people nearest a fight, the host sharing the trunk. Recommendation: (a) alone first, still in the test scene, judged from a clip. Default if nothing is said: nothing more is built.
+
 1. A home costs nothing: walk up to a free one and hold the use key; one each. Default: yes.
 2. A home is for good, in the game it was taken in, kept on that host's machine; a guest's home at
    a friend's is not in their own game. Default: yes.
@@ -74531,6 +74533,34 @@ walaby wanted the rain fixed (2026-12-19 11:19: "yeah fix it here"). Gemini's pa
 - walaby's own first complaint about the rain is not written anywhere; if it was not the roofs or the cuts, this did not touch it.
 
 **Backlog**: unchanged; the rain is closed in "In hand".
+
+## Windows 532 (2026-12-19 12:44): An active ragdoll, one person, as a prototype
+
+*Written by Claude, on the PC.*
+
+Item 687 (walaby, 2026-12-19: "can we get euphoria style physics?", "Yes, prototype it", "Do it here"; the stage lock lifted for it). A test scene only: nothing in play changes.
+
+**Built** (`tools/active_ragdoll.tscn`, `.gd`, `.json`)
+- One pedestrian whose every part is a physics body, the trunk too (today's ragdoll, `core/limp.gd`, leaves the trunk on the shared body and hangs only the head, arms and legs, unpowered). Each part hangs from the part above by a `Generic6DOFJoint3D` with the figure's reach (a ball's swing and twist, an elbow's or knee's hinge), and its angular springs pull it back to the standing pose; stiffness, damping and mass for each part are in the json.
+- Balance is a **stand-in**: a limited torque on the hips toward upright, an upward push on the hips toward their standing height (the legs), and grippy feet. Past 50 degrees of tilt the person stops trying and the springs go to 5%: they fall.
+- The person's own body stands aside (frozen, no collision); the figure and its rig are drawn from the bodies, the trunk included.
+
+**Verified** (with a window on the PC, `--solo`, the default city)
+- **A1** Jolt in 4.7.2 honours an angular spring: a joint set to 30 degrees settles at 30.0, and at 0.0 with the spring off (Jolt counts the angle the other way round, as `core/limp.gd` found for hinges).
+- **A2** left alone, the person stands 3 s: hips tilted at most 0.8 degrees, 100% of standing height.
+- **A3** the shoves, sideways at the chest, a fresh person each: 15 to 110 N s held (at most 10 degrees); 160, 230, 330 N s staggered and came back (15, 23, 45 degrees); 470 N s fell (178 degrees, 31% of standing height). The outcome only got worse as the shove grew.
+- **A4** the cost, standing: the controller's script 0.009 ms a step for one person, 0.028 ms for eight; Jolt's step and the rest +0.007 ms for one and +0.179 ms for eight, against none.
+- The made fault `--ar-break=springs` (springs off): A2 fails (85.6 degrees, 19% of height) and A3 fails. Headless, the check refuses ("needs a window"): without a window no human rig is built, the rig gives the shins and shoes their boxes, and the first headless runs sank the person to 4 to 40% of their height. The load check: `LOAD fixed=311 roaming=77`, no errors.
+- [The ladder in pictures](pictures/windows532/shoves.jpg): standing, 110 held, 330 staggering, 470 falling, after 470.
+
+**What it shows, plainly**: the springs work and the cost is small. But it does not yet look like Euphoria. Under a shove the person tips as one stiff plank on one foot and rights itself like a weighted toy: no step to catch the fall, no bend at the waist, no arms thrown out. That is the stand-in balance, not the springs. Euphoria's feel comes from a balance that steps, and from behaviours (bracing, protecting the head, grabbing at things); neither is here.
+
+**Not verified**
+- The cost while people tumble or lie in a heap (measured only standing; a body at rest is cheap).
+- A guest's view; the host sharing the trunk.
+- Any tuning for looks: the springs' numbers are a first guess that stands up.
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the prototype").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
