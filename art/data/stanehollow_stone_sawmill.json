@@ -1,0 +1,80 @@
+{
+  "model": "stanehollow_stone_sawmill",
+  "file": "mods/base/models/stanehollow_stone_sawmill.glb",
+  "bytes": 163604,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.11,
+  "triangles": 2796,
+  "size_m": [
+    17.2,
+    11.12,
+    9.955
+  ],
+  "roles": [
+    "apron",
+    "ashlar_cut",
+    "brick",
+    "glass",
+    "iron",
+    "oak",
+    "safety_yellow",
+    "sign_panel",
+    "slate",
+    "slurry",
+    "soot",
+    "steel_blade",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "1884 Stanehollow Quarry Stone Sawmill: west brick steam-boiler house with 9.90 m tapered smokestack & 2.56 m cast-iron flywheel, open-sided heavy-timber cutting mill with glazed clerestory roof, reciprocating multi-blade stone gang-saw slicing a giant limestone block on rails, overhead hoist beam, stacked sawn ashlar slabs, and blank sign panels.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_stone_sawmill",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2232,
+      "roles": [
+        "apron",
+        "iron",
+        "timber_dark",
+        "stone",
+        "brick",
+        "stone_dressed",
+        "glass",
+        "slate",
+        "soot",
+        "timber",
+        "safety_yellow",
+        "steel_blade",
+        "oak",
+        "slurry",
+        "ashlar_cut",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
