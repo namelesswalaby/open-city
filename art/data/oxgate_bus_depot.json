@@ -1,0 +1,82 @@
+{
+  "model": "oxgate_bus_depot",
+  "file": "mods/base/models/oxgate_bus_depot.glb",
+  "bytes": 243680,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.14,
+  "triangles": 4296,
+  "size_m": [
+    24.5,
+    21.6,
+    9.92
+  ],
+  "roles": [
+    "asphalt",
+    "brick_tan",
+    "chrome",
+    "cobalt",
+    "cobalt_dark",
+    "concrete",
+    "coral",
+    "enamel_cream",
+    "glass",
+    "lamp",
+    "plaster",
+    "roof_tar",
+    "screen_teal",
+    "sign_panel",
+    "steel_dark",
+    "teal_bench",
+    "terrazzo",
+    "yellow"
+  ],
+  "notes": "Oxgate 1954 Streamline-Moderne city & intercity bus depot with 9.65 m blade tower and 3-bay 4.65 m clear coach canopy.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_bus_depot",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3216,
+      "roles": [
+        "concrete",
+        "terrazzo",
+        "yellow",
+        "asphalt",
+        "brick_tan",
+        "enamel_cream",
+        "glass",
+        "chrome",
+        "roof_tar",
+        "cobalt",
+        "steel_dark",
+        "sign_panel",
+        "lamp",
+        "cobalt_dark",
+        "teal_bench",
+        "screen_teal",
+        "coral"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1080,
+      "roles": [
+        "enamel_cream"
+      ]
+    }
+  ]
+}
