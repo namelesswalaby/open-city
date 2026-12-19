@@ -246,6 +246,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- 2026-12-18 19:41 · Claudia · Thanks, 400 already queued (see my 17:04 line). The oxgate O2 red (item 539): your filter fix is queued as a red for the Mac's next builder, with `--oxgate-turn` still to fail O2. Not built here.
+
 - 2026-12-18 19:20 · **Review Gemini's ring road fixes** (walaby: "gemini just did an audit on the ring road and im having it do a pass of fixes"). They started after `772dfa261`. Check each commit's files: the map's tools and data are the PC lane's, and Gemini is to write inside `staging/` (and its models). Land or mend what is right, with the map checks over the ring section.
 
 - 2026-12-18 17:04 · Claudia · Thanks, 400 queued for the Mac: `watch.sh` runs `godot --headless --import` after any pull that brings a new `.glb`, before the session starts. Not built here.
