@@ -5,7 +5,7 @@ extends Node
 ## and --weatherlook-shots it also takes the pictures, into .test/weather/. Ends
 ## WEATHERLOOK: PASS or FAIL.
 ##   R1 the rain: a Rain node emits while rain > 0, eased (not all at once), and stops at rain 0
-##      and under a roof (open 0).
+##      and under the land (open 0: the keeper gives it the ear's land, R4).
 ##   R2 the slant: at wind 1 the streaks lean by the data's slant (within a degree); at wind 0 they fall straight.
 ##   R3 stopping at roofs: a height field covers the box the streaks fall through, the streaks are
 ##      hidden on contact, and they splash there (a sub-emitter at collision).
@@ -29,6 +29,13 @@ extends Node
 ##      it; a role not listed (a wall) does not; all taken off when dry.
 ##   G6 the keeper puts the record on the looks: oc_wet and oc_rain are the record's, and its rain
 ##      node falls by the record's rain (with --weather=storm: in clear all are 0).
+##   R4 a roof does not switch the rain off (2026-12-19): with the ear under a roof but above the
+##      land (open 0, land 1) the keeper keeps its rain node's open at 1, so the rain beyond an awning,
+##      a shelter or a car's roof still falls; under the land (land 0) it goes to 0. Before, the keeper
+##      gave it the ear's open, and standing under an awning faded all the rain out.
+##   R5 a camera cut (2026-12-19): a jump of 40 m fills the rain's box again at once (one refill) and
+##      is not taken for a speed; a camera switched 2 m away is not a speed either and fills nothing;
+##      a camera moving at 18 m/s is a speed (the streaks are emitted ahead of it) and fills nothing.
 ## --weatherlook-break makes the rain ignore the wind, holds the umbrella unturned, gives grass the
 ## road's shine, lists no surfaces and stops the keeper: R2, U1, G4, G5 (and with --weather=storm
 ## G6) must FAIL.
@@ -61,6 +68,8 @@ func run(m: Node) -> void:
 	await _umbrella_checks()
 	await _cover_checks()
 	await _keeper_check()
+	await _roof_check()
+	await _cut_check()
 	if "--weatherlook-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		await _pictures()
 	WetLook.apply(main.city, 0.0, 0.0)
@@ -111,7 +120,7 @@ func _rain_checks() -> void:
 	rain.rain = 0.0
 	await _wait(1.7)
 	_verdict("R1b", under < 0.01 and not rain.streaks.emitting,
-		"under a roof (open 0) the ratio falls to %.2f; at rain 0 emitting %s" % [under, rain.streaks.emitting])
+		"under the land (open 0) the ratio falls to %.2f; at rain 0 emitting %s" % [under, rain.streaks.emitting])
 	rain.queue_free()
 
 
@@ -202,6 +211,90 @@ func _keeper_check() -> void:
 		"the keeper's record %s: wet %.2f, rain %.2f; the looks' oc_wet %.2f, oc_rain %.2f; the rain node %s" % [
 			rec.get("state", "?"), wet, rain, WetLook.wet, WetLook.rain, ("falling at %.2f" % float(node.rain)) if node else "not made"])
 	keeper.set_process(true)
+
+
+## R4: the keeper hands its rain node the ear's `land`, not its roof answer `open`. The ear (the
+## keeper's WeatherSound) is held still and set by hand: under a roof above the land, then under the land.
+func _roof_check() -> void:
+	var keeper: Node = main.weather_keeper
+	var sound: Node = keeper.get("sound")
+	if sound == null:
+		_verdict("R4", false, "the keeper has no ear (WeatherSound) to ask")
+		return
+	var made: Node3D = null
+	if keeper.get("rain_node") == null:
+		made = Rain.new()
+		main.add_child(made)
+		keeper.set("rain_node", made)
+	var node: Node3D = keeper.get("rain_node")
+	# The keeper steps its ear itself every frame (sound.step), which would ease a hand-set land back,
+	# so a still ear stands in for it while the check reads the hand-off.
+	var still := GDScript.new()
+	still.source_code = "extends Node\nvar open := 0.0\nvar land := 1.0\nvar under := false\nfunc step(_delta, _rec) -> void:\n\tpass\n"
+	still.reload()
+	var ear := Node.new()
+	ear.set_script(still)
+	keeper.set("sound", ear)
+	await _wait(0.3)
+	var under_roof := float(node.open)
+	ear.set("land", 0.0)
+	await _wait(0.3)
+	var underground := float(node.open)
+	keeper.set("sound", sound)
+	ear.free()
+	if made:
+		keeper.set("rain_node", null)
+		made.queue_free()
+	_verdict("R4", under_roof > 0.99 and underground < 0.01,
+		"under a roof above the land (open 0, land 1) the rain's open is %.2f (wants 1); under the land %.2f (wants 0)" % [under_roof, underground])
+
+
+## R5: the rain and a camera cut. A camera of the check's own is made current and moved by hand.
+func _cut_check() -> void:
+	var was: Camera3D = get_viewport().get_camera_3d()
+	var rain := Rain.new()
+	main.add_child(rain)
+	rain.rain = 1.0
+	rain.open = 1.0
+	rain.shown = 1.0
+	var a := Camera3D.new()
+	var b := Camera3D.new()
+	main.add_child(a)
+	main.add_child(b)
+	a.global_position = Vector3(0, 30, 0)
+	a.make_current()
+	for i in 5:
+		await get_tree().process_frame
+	var r0: int = rain.refills
+	a.global_position += Vector3(40, 0, 0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var jump_refills: int = rain.refills - r0
+	var jump_speed: float = (rain.get("_eye_velocity") as Vector3).length()
+	await _wait(1.2)                              # past the refill's wait
+	var r1: int = rain.refills
+	var t := 0.0
+	while t < 1.2:
+		await get_tree().process_frame
+		var d := get_process_delta_time()
+		t += d
+		a.global_position += Vector3(0, 0, 18.0 * d)
+	var drive_speed: float = (rain.get("_eye_velocity") as Vector3).length()
+	var drive_refills: int = rain.refills - r1
+	b.global_position = a.global_position + Vector3(2, 0, 0)
+	b.make_current()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var switch_speed: float = (rain.get("_eye_velocity") as Vector3).length()
+	var switch_refills: int = rain.refills - r1
+	_verdict("R5", jump_refills == 1 and jump_speed < 0.01 and drive_speed > 10.0 and drive_refills == 0 and switch_speed < 0.01 and switch_refills == 0,
+		"a 40 m jump: %d refill(s), speed %.1f; driving at 18 m/s: speed %.1f, %d refill(s); another camera 2 m off: speed %.1f, %d refill(s)" % [
+			jump_refills, jump_speed, drive_speed, drive_refills, switch_speed, switch_refills])
+	if was:
+		was.make_current()
+	a.queue_free()
+	b.queue_free()
+	rain.queue_free()
 
 
 ## A box in the world whose one material is named after a model's role, as art/lib/oc_build.py names them.

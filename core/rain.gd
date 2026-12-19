@@ -5,8 +5,10 @@ extends Node3D
 ## every frame (or when they change), all of them the weather record's:
 ##     rain   how hard it falls, 0 to 1 (0: nothing is drawn and nothing is emitted)
 ##     wind   0 to 1: the streaks slant by it, from the data's "wind_from_degrees"
-##     open   the camera's W10 answer (0 under a roof or under the land, 1 in the open), so a
-##            camera in the metro's box or the pub draws no rain at all; 1 if nobody sets it
+##     open   0 under the land (the metro's box, a tunnel), 1 above it, so a camera underground
+##            draws no rain at all; 1 if nobody sets it. The keeper gives it the ear's `land`, not
+##            its roof answer: a roof stops the streaks itself (the height field below), so under
+##            an awning or in the pub the rain beyond the roof still falls (2026-12-19).
 ## What is drawn is eased over a second and a half (W5: only what is seen may be eased), so a
 ## bed's jump of the clock does not snap the rain on.
 ##
@@ -36,7 +38,10 @@ var splashes: GPUParticles3D
 var field: GPUParticlesCollisionHeightField3D
 var shown := 0.0                   # the rain drawn now, eased towards rain x open
 var _last_eye := Vector3.INF
+var _last_cam: Camera3D = null
 var _eye_velocity := Vector3.ZERO
+var _refill_wait := 0.0
+var refills := 0                   # times the box was filled again after a camera cut (for the checks)
 var beads: Array = []              # [GPUParticles3D, the vehicle it rides on or null], "car_splash_cars" of them
 var _bead_at := 0.0                # seconds since the cars were last shared out
 static var beads_break := false    # tests only (--looklessons-break=rain): no beads on cars, the road's splash everywhere
@@ -152,6 +157,7 @@ func _build() -> void:
 	streaks.name = "Streaks"
 	streaks.amount = int(_n("streaks", 9000))
 	streaks.lifetime = (height + 24.0) / fall          # long enough to reach well below the eye
+	streaks.preprocess = streaks.lifetime              # a (re)start begins with the box already full (a camera cut)
 	streaks.local_coords = false
 	streaks.emitting = false
 	streaks.amount_ratio = 0.0
@@ -326,16 +332,35 @@ func _process(delta: float) -> void:
 		_place_beads(delta, global_position)
 		return
 	var eye := cam.global_position
+	var refill := false
+	_refill_wait = maxf(_refill_wait - delta, 0.0)
 	if _last_eye != Vector3.INF and delta > 0.0:
-		_eye_velocity = _eye_velocity.lerp((eye - _last_eye) / delta, clampf(delta * 4.0, 0.0, 1.0))
-		if _eye_velocity.length() > 120.0:          # a teleport, not a drive
+		var step := eye.distance_to(_last_eye)
+		if cam != _last_cam or step > _n("cut_m", 8.0):
+			# A cut, not a drive: another camera, or a jump no vehicle makes in one frame. Its step is
+			# not a speed (before 2026-12-19 a switch of a few metres read as some 20 m/s and the rain
+			# was emitted that far off for a second).
 			_eye_velocity = Vector3.ZERO
+			refill = step > _n("cut_m", 8.0) and shown > 0.001 and _refill_wait <= 0.0
+		else:
+			_eye_velocity = _eye_velocity.lerp((eye - _last_eye) / delta, clampf(delta * 4.0, 0.0, 1.0))
+			if _eye_velocity.length() > 120.0:      # a teleport, not a drive
+				_eye_velocity = Vector3.ZERO
 	_last_eye = eye
+	_last_cam = cam
 	global_position = eye
 	_place_beads(delta, eye)
 	# Emitted where the camera will be when they reach its height, so a car does not outrun them.
 	var ahead := Vector3(_eye_velocity.x, 0, _eye_velocity.z) * (_n("height", 16.0) / _n("fall_speed", 11.0))
 	streaks.position = Vector3(ahead.x, _n("height", 16.0), ahead.z)
+	if refill:
+		# The streaks fall in the world, not with the camera, so after a jump the old ones are left
+		# behind and the new place stood dry until fresh ones fell the box's height (some 1.5 s, a
+		# curtain coming down). Started again with a whole fall worked out at once, the box round the
+		# new place is full on the first frame. At most once a "cut_refill_s".
+		streaks.restart()
+		refills += 1
+		_refill_wait = _n("cut_refill_s", 1.0)
 
 
 ## For a check: the cars carrying beads now.

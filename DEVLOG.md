@@ -74506,6 +74506,31 @@ walaby, of draft 3 (`art/map/plan_east_end.svg`): "Build it". This is the first 
 
 **Backlog:** 647 piece 2 next; then 659, roundabouts at every ramp top, one interchange at a time.
 
+## Windows 531 (2026-12-19 12:01): The rain keeps falling under a roof and after a camera cut
+
+*Written by Claude, on the PC.*
+
+walaby wanted the rain fixed (2026-12-19 11:19: "yeah fix it here"). Gemini's patch (`staging/gemini_desktop/rain_patch/`) was the starting point; two of its pieces are taken, rebuilt and tested here, the rest left (below).
+
+**Changed**
+- **A roof no longer switches the rain off** (`core/weather_keeper.gd`). The rain node took the ear's `open`, 0 under any roof, so standing under an awning, a bus shelter or a car's roof faded out all the rain, the rain falling beyond the roof included. It now takes the ear's `land`, 0 only under the land (the metro's box, a tunnel). The roofs still stop the streaks themselves (`core/rain.gd`'s height field, check R3), so no rain falls through one.
+- **A camera cut leaves no dry gap** (`core/rain.gd`). The streaks fall in the world, not with the camera, so after a jump the old ones were left behind and the new place stood dry for some 1.5 s while fresh rain fell its 16 m height. A jump of more than `cut_m` (8 m) in one frame now starts the streaks again with a whole fall worked out at once (`preprocess`), at most once a `cut_refill_s` (1 s). A switch to another camera is no longer taken for a speed: a 2 m switch read as 18.9 m/s and the rain was emitted about 27 m off for a second. Both numbers are in `mods/base/looks/rain.json`.
+- **Left out of Gemini's patch**: its far rain "sheets" (drawn as hard-edged boxes over the fields at the motorway, `.test/rain_ab/r06_motorway_horizon_after_zoom.jpg`), the `tile` and `asphalt` wet roles (they would wet indoor tile and the parking garage's covered decks), the wet pass's blend change, its new rain numbers and its car spray patch.
+
+**Verified** (in a worktree at `405b06a2c` with these four files, so other sessions' unsaved work in the main folder stayed out)
+- The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Two new verdicts in `tools/weather_look.gd`, each shown to fail on the old code: **R4** (the ear under a roof above the land: the rain's open 1.00; under the land 0.00; the old wiring reads 0.00 under a roof, in clear and in storm) and **R5** (a 40 m jump: 1 refill, speed 0.0; driving at 18 m/s: speed 17.9, no refill; another camera 2 m off: speed 0.0; the old code: no refill, the switch read 18.9). R4 holds the keeper's ear still while it reads: the keeper steps its ear itself, which eased a hand-set land back (a first version passed in clear and failed in storm for that reason).
+- `WEATHERLOOK: PASS (16 verdicts)` in clear and in storm; `RAINLOOK: PASS`, `FOGSTORM: PASS`, `LOOKLESSONS: PASS`.
+- Pictures 0.2 s after a 150 m jump in rain, before and after: the old code draws no rain at all, the new a full fall ([the kerb](pictures/windows531/rain_jump_kerb.jpg), [the pub](pictures/windows531/rain_jump_pub.jpg)). With a window on the PC (Direct3D 12).
+
+**Not verified**
+- Under an awning or a shelter in play: R4 checks the hand-off, not a picture of rain seen from under a roof.
+- A guest's view (each machine runs its own rain from the host's record; not run with a guest).
+- The cost of a refill (one frame working out 2.5 s of 9,000 streaks on the graphics card): not measured.
+- walaby's own first complaint about the rain is not written anywhere; if it was not the roofs or the cuts, this did not touch it.
+
+**Backlog**: unchanged; the rain is closed in "In hand".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.

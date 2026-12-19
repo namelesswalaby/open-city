@@ -123,10 +123,13 @@ func _process(delta: float) -> void:
 
 ## The PC's looks (Windows 109, wired in Windows 117): the record's wet and rain go to every
 ## shader (core/wet_look.gd: the ground, the ways, and what the wet pass is laid on), and one rain
-## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `open` (W10). Clear
-## sets both to 0 and the rain node is never made, so a dry day draws what it drew before (W6).
-## The record changes only when it is worked (`worked`, four times a second); the ear's `open` is
-## eased every frame, so only that is set on the frames between.
+## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `land` (0 under the
+## land: the metro's box, a tunnel). Clear sets both to 0 and the rain node is never made, so a dry
+## day draws what it drew before (W6). The record changes only when it is worked (`worked`, four
+## times a second); `land` is eased every frame, so only that is set on the frames between.
+## Not the ear's `open` (W10) since 2026-12-19: under an awning, a bus shelter or a car's roof
+## `open` is 0, and that faded out all the rain, the rain falling beyond the roof included. A roof
+## stops the streaks itself (rain.gd's height field), so only the land switches the rain off.
 func _wet_and_rain(worked: bool) -> void:
 	if worked:
 		var rain_now := float(record.get("rain", 0.0))
@@ -139,7 +142,7 @@ func _wet_and_rain(worked: bool) -> void:
 			rain_node.rain = rain_now
 			rain_node.wind = float(record.get("wind", 0.0))
 	if rain_node:
-		rain_node.open = sound.open if sound else 1.0
+		rain_node.open = float(sound.land) if sound else 1.0
 
 
 ## Is this machine still coming into its world? True until its own player has stood in the world
