@@ -1,12 +1,14 @@
 extends Node
 ## Check, both halves (item 232; a playtester, clip 13:09: "I don't want to teleport there. I want
 ## to walk over there"): a pick on the big map sets a waypoint to walk or drive to, and moves
-## nobody. Teleporting stays behind the cheat base:teleport (mods/base/rules/teleport.json, off).
+## nobody. Teleporting stays behind the cheat base:teleport (mods/base/rules/teleport.json), on by default since
+## walaby asked (2026-12-19); the host turns it off for the picks, and on again for the last line.
 ##     host:  godot --headless --path . -- --host --walkto --port=24611
 ##     guest: godot --headless --path . -- --join=127.0.0.1 --walkto --port=24611
 ## Each half does the same on its own machine (the map is this machine's) and the guest sends its
 ## verdicts to the host, which prints them all:
-##   rule      the cheat is off unless the host turns it on
+##   default   (host) the cheat is on by default (walaby, 2026-12-19)
+##   rule      the cheat is off once the host turns it off
 ##   pick      "go there" (middle mouse, Y on a pad: map_view.teleport_at) and a left click each set
 ##             the waypoint where they were made, with its waypoint_set event
 ##   marker    the waypoint is marked (a diamond kept on the corner map's rim), its column of light
@@ -32,10 +34,10 @@ func run(m: Node) -> void:
 	if not multiplayer.is_server():
 		await _guest_half()
 		return
+	_say(bool(Rules.get_value("base:teleport", false)), "default: the teleport cheat is on by default")
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
-	if "--walkto-break" in OS.get_cmdline_user_args():
-		Rules.set_value("base:teleport", true)
+	Rules.set_value("base:teleport", "--walkto-break" in OS.get_cmdline_user_args())     # off for the picks (on: the break)
 	Hooks.on("player_teleported", func(_d): teleports += 1)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
