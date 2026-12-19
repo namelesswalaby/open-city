@@ -52,6 +52,8 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   weren't here?** Give them a reason to be here, something already under way and somewhere to go next.
   The player can interrupt their day. They still have a life of their own when the player leaves.
 
+- **The Conversation Rule** (walaby, 2026-12-19). **A game is a conversation: the game always talks back.** "the player inputs are them talking, and how the game accepts and reacts to those inputs is the game talking back ... This game needs to talk back to the player no matter what." A player's action is never met with silence: a shot wall keeps a mark, a person notices you, a refusal is shown as an attempt that fails, not as nothing. Ask of every input: what does the world say back, and can the player see or hear it?
+
 ## Rules the code keeps
 
 - No `class_name`. Scripts find each other with `const X := preload("res://core/x.gd")`.
