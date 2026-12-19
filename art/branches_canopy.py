@@ -43,8 +43,10 @@ def tree(s, x, z, y, radius, seed):
         if i in (1,4):
             for j in range(2):
                 u,v = tip[0]+c*.29-d*j*.16,tip[2]+d*.29+c*j*.16
-                end = rng.uniform(2.15,2.49)
-                mesh.lathe((u,-v),[(y+end,0),(y+end+.25,.14),(tip[1],.18)],5,
+                end = y+rng.uniform(2.15,2.49)
+                # Keep the shoulder between the point and its branch even on short shoots.
+                shoulder = end+min(.25,(tip[1]-end)*.75)
+                mesh.lathe((u,-v),[(end,0),(shoulder,.14),(tip[1],.18)],5,
                            [m["bud"],m["leaf"]],turn=17,lean=(.06,-.05))
     leaves(x+.17,z-.16,y+3.18,radius,.63,("holly","leaf","bud"))
 
@@ -100,9 +102,11 @@ def trailing(s, a, b, seed):
         lean = rng.uniform(-.12,.12)
         for side in (-1,1):
             h = 3.32-rng.uniform(.06,.7)*(.71+.29*math.cos(t*16+seed+side))
-            s.b.seen.lathe((x,-z+side*.36),[(h,0),(h+.24,.18),(3.53,.34),(3.72,.14)],5,
+            # Lathe turns each ring relative to the previous one, not the whole plant.
+            shoulder = h+min(.24,(3.53-h)*.75)
+            s.b.seen.lathe((x,-z+side*.36),[(h,0),(shoulder,.18),(3.53,.34),(3.72,.14)],5,
                            [m["leaf" if i%3 else "bud"],m["holly"],m["sage"]],
-                           turn=i*7,lean=(lean,-side*.15))
+                           turn=7,lean=(lean,-side*.15))
 
 
 def hall():

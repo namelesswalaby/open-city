@@ -74615,7 +74615,16 @@ Item 687, part 3 (walaby, 2026-12-19: "Real controller"), in the test scene only
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, the bench").
 
+## Windows 535 (2026-12-19 15:57): The Branches' hanging beds and tree tips (669)
+*Written by Claude, on the PC.*
+
+Short twigs and hanging shoots now keep their middle ring between the point and the next ring. Each tier of a hanging shoot turns seven degrees. The former turn grew with its position along the bed and folded the leaves back through themselves.
+
+Checked in Blender and Godot. The three models failed the mesh check before the change. All six parts of branches_canopy, branches_path_w and branches_reservoir now pass tools/model_holes.py. The triangle counts stayed at 57,660, 21,268 and 7,944 respectively. The host loaded 311 fixed and 77 roaming. Looked at [WestCanopy](pictures/windows535/WestCanopy.jpg) in daylight and checked the hall in rain. No multiplayer or GPU timing check. Item 649 is next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+2026-12-19, on the Branches session, walaby said "alright give me the instructions for gemini and get started, in one hour stop and reconvene."
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
 

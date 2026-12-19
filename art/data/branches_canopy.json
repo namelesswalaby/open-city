@@ -1,13 +1,13 @@
 {
   "model": "branches_canopy",
   "file": "mods/base/models/branches_canopy.glb",
-  "bytes": 3938272,
+  "bytes": 3948684,
   "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.33,
+  "built": "2026-12-19",
+  "build_seconds": 1.45,
   "triangles": 57660,
   "size_m": [
-    115.676,
+    115.666,
     57.954,
     3.793
   ],
