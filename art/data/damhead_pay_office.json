@@ -1,0 +1,76 @@
+{
+  "model": "damhead_pay_office",
+  "file": "mods/base/models/damhead_pay_office.glb",
+  "bytes": 120436,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 2016,
+  "size_m": [
+    12.14,
+    10.2,
+    7.545
+  ],
+  "roles": [
+    "batten",
+    "brass",
+    "brick",
+    "floor",
+    "glass",
+    "iron",
+    "lamp",
+    "oak",
+    "porch",
+    "roof",
+    "sign_panel",
+    "stone",
+    "trim",
+    "wall"
+  ],
+  "notes": "Standing List Round 18 (2/4): 1909 Damhead Works Board Camp Pay Office (`damhead_pay_office`, 12.60 x 10.20 x 7.54 m, +Z veranda front, 2 parts `damhead_pay_office` + `solid-colonly`, role `sign_panel`). Weathered cream board-and-batten timber bungalow on fieldstone piers with sweeping verdigris tin roof, east brick stove chimney, 3-step front/rear stairs, west 1:12 timber access ramp, wrought-iron barred outdoor paymaster window, walk-through doors into pine-floored office with bronze-grilled teller counter & cast-iron safe, and blank sign boards.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_pay_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1752,
+      "roles": [
+        "stone",
+        "floor",
+        "porch",
+        "trim",
+        "wall",
+        "oak",
+        "glass",
+        "iron",
+        "batten",
+        "lamp",
+        "sign_panel",
+        "roof",
+        "brick",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "wall",
+        "porch"
+      ]
+    }
+  ]
+}
