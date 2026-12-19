@@ -47,3 +47,4 @@ A Claude on the PC reads each file, checks every claim (runs what can be run), w
 | Date | Review | Claims | Held | Queued as |
 | --- | --- | --- | --- | --- |
 | 2026-12-19 | the failing checks (`staging/gemini/red_*.md`, the diagnosis pack) | 51 | 42 | items 662 to 678 |
+| 2026-12-19 | `review_five_structural_2026-12-19_1.md` | 44 | 37 (5 partly, 2 wrong) | items 679, 680; notes on 642, 653, 655, 656, 681 |
