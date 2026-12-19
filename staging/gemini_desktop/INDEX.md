@@ -47,6 +47,8 @@
 | `USE_3_cast_keeper.md` | 3, the cast keeper ("Open City Cast Consolidation") | round 1 (Oxgate) answered, filed as `reply_30_cast_keeper.md` |
 | `USE_3_cast_keeper_round2.md` | 3, the cast keeper, round 2 (Oxgate's renames put right, then Damhead) | waiting; ready to paste (walaby keeps the job puns) |
 | `USE_4_panel_words.md` | 4, panel words ("Open City Signage Drafting") | round 1 answered, filed as `reply_27_panel_words.md` |
+| `USE_2_research_highways.md` | 2, research: interchanges, ramps and a freeway cut short (a new window) | waiting |
+| `USE_6_walabys_concepts.md` | 6, pictures: four concept pictures of Walaby's for agy's rebuild (after the posters) | waiting |
 | `USE_6_posters.md` | 6, posters: the eleven billboards still in block letters, drawn (a new window that makes pictures) | waiting |
 | `BRIEF_25b_more_lines.md` | 5, lines (the lines-by-mood window) | answered, filed as `reply_28_more_lines.md` |
 
