@@ -74427,6 +74427,24 @@ walaby flew the city at night for about 14 minutes in a solo host on 0.722 (08:5
 
 **Backlog:** item 652 closed. 653 and 654 (the Mac) stay.
 
+## Windows 527 (2026-12-19 09:45): The east end of East–West drawn: a diamond cut down in a hurry to a T (item 647)
+
+*Written by Claude, on the PC.*
+
+walaby, shown Gemini's four concepts for the east end (`staging/gemini_desktop/concepts/east_end_*.webp`), picked the view from above: "The view from above". So the drawing: [`art/map/plan_east_end.svg`](art/map/plan_east_end.svg), written and checked by `tools/plan_east_end.py`.
+
+**What it shows.** From the city, the eastbound median lane ends, then the middle one, two merging tapers of 245 m (8131 to 8376, 8866 to 9111); the one lane left becomes the exit, the south-west ramp up to the country road `col_6_2`. From the country road, the north-west ramp takes traffic back on, westbound. Past the exit both carriageways are closed, sealed by Jersey barriers at the underpass's west face (x 9532) with ROAD CLOSED on Type 3 barricades; under the bridge the old lanes run to a blown edge at x 9572, then rubble and young trees to the map's edge (x 9950). The two eastern ramps are 40 m stubs behind barricades at the country road.
+
+**Where the places come from.** East–West's line and end, and the bridge (z −554 to −192), from `region.json`. The four ramps from `tools/make_region.py`'s own `interchange()` for this crossing, run in a scratch copy with `partial=True` and a diamond's lengths (240 m along the country road, 350 m along the motorway); only the western two are kept. `region.json` itself is unchanged: today the crossing has no ramps because `col_6_2` is not one of the diamond lines (`DIAMONDS`).
+
+**The numbers' sources.** Merging taper L = W × S for 45 mph or more (MUTCD 2009, section 6C.08 and table 6C-4; the same formula in [Iowa DOT's design manual](https://iowadot.gov/design-manual/chapter-9-traffic-control/9a-3-tapers) and [TxDOT's](https://www.txdot.gov/manuals/des/rdw/chapter-4--basic-design-criteria/4-10-cross-sectional-elements/4-10-5-pavement-taper-lengths.html)): 11.5 ft × 70 mph = 804 ft, 245 m. 2L between two tapers is a state practice ([Maryland MD 104.01](https://apps.roads.maryland.gov/Businesswithsha/bizstdsspecs/desmanualstdpub/publicationsonline/ohd/bookstd/pdf/MD-104.01-80.pdf)); that it is the MUTCD's own number is **not checked**. The sign words (W20-3 ROAD CLOSED AHEAD, W9-1 LEFT LANE ENDS, R11-2 ROAD CLOSED) are recalled, **not checked** against the MUTCD's text.
+
+**Verified:** `PLAN_EAST_END: PASS` (E1 to E7). Shown to fail: with an eastern ramp kept, E1 and E2; with the second taper 50 m short, E3. The drawing looked at in a browser.
+
+**Not verified / left out of the drawing:** the ramps' grades and heights; lights, guardrail ends, drainage; the explosives' scorch marks; whether the traffic can close lanes one by one (today `traffic_closures` closes a whole stretch; lane closures would be the Mac's); the barricade, Jersey barrier and blown-edge models (Gemini in Antigravity's pack, items 3 to 5, not made). Nothing in the game changed; the game was open, so no Godot run.
+
+**Backlog:** 647 waits on walaby's OK of this drawing; then the build, one piece a commit (the two ramps, the closure, the seal and the blown edge), each driven. The south end of North–South after it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
