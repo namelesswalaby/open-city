@@ -1,27 +1,27 @@
 # The Gemini chat briefs: which are answered
 
-*Kept by Claude on the PC; written 2026-12-18 19:22. Two Claude chats write these briefs, so this list says which went out and came back. A brief is "answered" when its reply is filed here. Update it when you file a reply.*
+*Kept by Claude on the PC; written 2026-12-18 19:22, brought up to date the same evening against the Gemini chats themselves. Two Claude chats write these briefs, so this list says which went out and came back. A brief is "answered" when its reply is filed here. Update it when you file a reply.*
 
 | Brief | What | Status |
 |---|---|---|
-| `BRIEF.md` | the sixteenth | waiting |
+| `BRIEF.md` | the sixteenth | waiting; only Part C (the riverwalk's shops) is still worth sending |
 | `BRIEF_10.md` | the tenth | answered, filed as `reply_10.md` |
 | `BRIEF_11.md` | the eleventh | answered, filed as `reply_11.md` |
 | `BRIEF_12.md` | the twelfth | answered, filed as `reply_12.md` |
 | `BRIEF_13.md` | the thirteenth | answered, filed as `reply_13.md` |
 | `BRIEF_14.md` | the fourteenth | answered, filed as `reply_14.md` |
 | `BRIEF_15.md` | the fifteenth | answered, filed as `reply_15.md` |
-| `BRIEF_17_brands.md` | the region's few brands, a brand book for the shelves | waiting |
-| `BRIEF_18_oxgate_east_side.md` | Oxgate's east side | waiting |
-| `BRIEF_19_oxgate_south_side.md` | Oxgate's south side | waiting |
+| `BRIEF_17_brands.md` | the region's few brands, a brand book for the shelves | answered, filed as `reply_17_brands.md` |
+| `BRIEF_18_oxgate_east_side.md` | Oxgate's east side | answered, filed as `reply_18_east_side.md` |
+| `BRIEF_19_oxgate_south_side.md` | Oxgate's south side | answered, filed as `reply_19_south_side.md` |
 | `BRIEF_2.md` | the second | answered, filed as `reply_2.md` |
-| `BRIEF_20_second_college.md` | Oxgate's second college | waiting |
-| `BRIEF_21_town_bus.md` | the Town line, Port Accord's bus | waiting |
-| `BRIEF_22_tolvermill.md` | Tolvermill, the mill town: its people | waiting |
-| `BRIEF_23_stanehollow.md` | Stanehollow, the village, and its people | waiting |
-| `BRIEF_24_damhead.md` | Damhead, the people of its built buildings | waiting |
-| `BRIEF_25_lines_by_mood.md` | lines people say, by mood and situation | waiting |
-| `BRIEF_26_strip_lettering.md` | the small lettering opposite Gully's | waiting |
+| `BRIEF_20_second_college.md` | Oxgate's second college | answered, filed as `reply_20_second_college.md` |
+| `BRIEF_21_town_bus.md` | the Town line, Port Accord's bus | answered, filed as `reply_21_town_bus.md` |
+| `BRIEF_22_tolvermill.md` | Tolvermill, the mill town: its people | answered, filed as `reply_22_tolvermill.md` |
+| `BRIEF_23_stanehollow.md` | Stanehollow, the village, and its people | answered, filed as `reply_23_stanehollow.md` |
+| `BRIEF_24_damhead.md` | Damhead, the people of its built buildings | answered, filed as `reply_24_damhead.md` |
+| `BRIEF_25_lines_by_mood.md` | lines people say, by mood and situation | answered, filed as `reply_25_lines_by_mood.md` |
+| `BRIEF_26_strip_lettering.md` | the small lettering opposite Gully's | answered, filed as `reply_26_strip_lettering.md` |
 | `BRIEF_3.md` | the third | answered, filed as `reply_3.md` |
 | `BRIEF_4.md` | the fourth | answered, filed as `reply_4.md` |
 | `BRIEF_5.md` | the fifth | answered, filed as `reply_5.md` |
@@ -30,11 +30,27 @@
 | `BRIEF_8.md` | the eighth | answered, filed as `reply_8.md` |
 | `BRIEF_9.md` | the ninth | answered, filed as `reply_9.md` |
 | `BRIEF_window2_oxgate_people.md` | who lives in Oxgate, a second window | answered, filed as `reply_window2_oxgate_people.md` |
-| `BRIEF_window2_redo.md` | window 2, its names again | waiting |
-| `BRIEF_window3_next.md` | window 3, the second | waiting |
+| `BRIEF_window2_redo.md` | window 2, its names again | paused: use 3, the cast keeper, replaces it (the window answered the old brief again with real surnames; not filed) |
+| `BRIEF_window3_next.md` | window 3, the second | never sent (its window's last reply is round 1, seen in Gemini on 2026-12-18); lore rounds are paused by `PACK.md` |
 | `BRIEF_window3_oxgate_tall.md` | Oxgate's tall buildings, a third window | answered, filed as `reply_window3_oxgate_tall.md` |
 | `BRIEF_window4_economy.md` | a plan for money, a fourth window | answered, filed as `reply_window4_economy.md` |
-| `BRIEF_window4_next.md` | window 4, the second | waiting |
+| `BRIEF_window4_next.md` | window 4, the second | never sent (its window's last reply is round 1, seen in Gemini on 2026-12-18); lore rounds are paused by `PACK.md` |
 | `BRIEF_window5_rural.md` | window 5, the country between the towns | answered, filed as `reply_window5_rural.md` |
+
+## The standing pack, from 2026-12-18 20:13 (`PACK.md`: one window each)
+
+| Brief | Use | Status |
+|---|---|---|
+| `USE_1_eyes.md` | 1, eyes ("Open City Art Critique") | ready; it can't open the PNGs in `pictures/`, so pictures are pasted into the chat |
+| `USE_2_research.md` | 2, research ("Open City Code Research") | round 1 answered, filed as `reply_29_code_research.md` |
+| `USE_3_cast_keeper.md` | 3, the cast keeper ("Open City Cast Consolidation") | still working, at 2026-12-18 evening |
+| `USE_4_panel_words.md` | 4, panel words ("Open City Signage Drafting") | round 1 answered, filed as `reply_27_panel_words.md` |
+| `BRIEF_25b_more_lines.md` | 5, lines (the lines-by-mood window) | answered, filed as `reply_28_more_lines.md` |
+
+| `USE_2_research_round2.md` | 2, research, round 2 (confirm round 1's doubtful sources; the street codes) | waiting |
+| `USE_4_panel_words_round2.md` | 4, panel words, round 2 (the bar at 8 ft 2 in, the board, lockers, leaflets, the boat ramp) | waiting |
+| `BRIEF_25c_lines_round3.md` | 5, lines, round 3 (in the game's own keys) | waiting |
+
+The next-round briefs `BRIEF_17b` to `BRIEF_24b` are paused by `PACK.md` and were never sent.
 
 **Which chat**: the numbered briefs go to the main chat ("Oxgate Civic Infrastructure Development"), one reply each, in order, unless a brief names another chat; `BRIEF_windowN_*` goes to window N. Waiting briefs whose number is below an answered one were skipped and still need sending, unless their file says they were overtaken.
