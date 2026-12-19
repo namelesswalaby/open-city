@@ -4,3 +4,4 @@
 - playinfo, popin, shove, stepcost, walkabout · started 2026-12-18 19:35 · done 2026-12-18 20:00 (staging/gemini/red_five_at_458.md)
 - carfire · started 2026-12-18 20:11 · done 2026-12-18 20:20 (staging/gemini/red_carfire.md)
 - shootout · started 2026-12-18 20:22 · done 2026-12-18 20:27 (staging/gemini/red_shootout.md)
+- flybys · started 2026-12-18 20:29 · done 2026-12-18 20:32 (staging/gemini/red_flybys.md)
