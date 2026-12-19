@@ -1,0 +1,87 @@
+{
+  "model": "stanehollow_lime_kiln",
+  "file": "mods/base/models/stanehollow_lime_kiln.glb",
+  "bytes": 383684,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.21,
+  "triangles": 6828,
+  "size_m": [
+    13.7,
+    10.38,
+    9.749
+  ],
+  "roles": [
+    "brass",
+    "brick_soot",
+    "ember_ash",
+    "firebrick",
+    "flags",
+    "glass",
+    "iron",
+    "lime_white",
+    "plank",
+    "rust",
+    "sack",
+    "sign_panel",
+    "slate",
+    "soot",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "timber",
+    "timber_dark",
+    "trim_cream"
+  ],
+  "notes": "1864 twin-pot battered quarry-limestone draw kiln, timber-and-slate draw-shed canopy, walkable lime-packer's shed, and walkable two-flight rear timber trestle charging stair.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_lime_kiln",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5436,
+      "roles": [
+        "flags",
+        "stone_dark",
+        "stone",
+        "firebrick",
+        "brick_soot",
+        "soot",
+        "iron",
+        "stone_dressed",
+        "ember_ash",
+        "lime_white",
+        "rust",
+        "timber_dark",
+        "timber",
+        "slate",
+        "sign_panel",
+        "plank",
+        "brass",
+        "sack",
+        "glass",
+        "trim_cream"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1392,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
