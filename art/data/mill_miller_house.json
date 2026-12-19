@@ -1,0 +1,87 @@
+{
+  "model": "mill_miller_house",
+  "file": "mods/base/models/mill_miller_house.glb",
+  "bytes": 376580,
+  "blender": "5.3.0",
+  "built": "2026-12-18",
+  "build_seconds": 0.1,
+  "triangles": 6744,
+  "size_m": [
+    12.04,
+    15.3,
+    9.71
+  ],
+  "roles": [
+    "brick",
+    "clapboard",
+    "floor_oak",
+    "glass",
+    "iron",
+    "lamp",
+    "millstone",
+    "plaster",
+    "porch_wood",
+    "rug_red",
+    "sack_linen",
+    "sandstone",
+    "sandstone_dark",
+    "sandstone_light",
+    "shutter_green",
+    "sign_panel",
+    "slate",
+    "terracotta",
+    "trim_white",
+    "walnut"
+  ],
+  "notes": "Tolvermill 1812 Miller's House: two-storey sandstone & cream-clapboard Federal home with veranda, rear ell, twin brick chimneys & upright millstone.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_miller_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5268,
+      "roles": [
+        "porch_wood",
+        "sandstone_dark",
+        "floor_oak",
+        "sandstone",
+        "glass",
+        "trim_white",
+        "sandstone_light",
+        "shutter_green",
+        "iron",
+        "lamp",
+        "plaster",
+        "clapboard",
+        "slate",
+        "brick",
+        "terracotta",
+        "sign_panel",
+        "walnut",
+        "rug_red",
+        "sack_linen",
+        "millstone"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1476,
+      "roles": [
+        "sandstone"
+      ]
+    }
+  ]
+}
