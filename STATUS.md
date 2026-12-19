@@ -1,8 +1,8 @@
-Written 2026-12-19 09:10 by `tools/manage.py` from `origin/main` (20de5d2), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 09:20 by `tools/manage.py` from `origin/main` (fa98923), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 09:10
+ROUNDS: all clear at 2026-12-19 09:20
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -87,8 +87,8 @@ ROUNDS: all clear at 2026-12-19 09:10
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10339 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13844 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10349 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13854 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -96,7 +96,7 @@ ROUNDS: all clear at 2026-12-19 09:10
 
 **Next for the Mac:** [opus medium] (walaby, 2026-12-19 02:15, asked which waiting idea goes first: "P · [opus medium] (play fault: walaby, 2026-12-19 02:14, of people on foot and cars: · [opus medium] (play fault: walaby, 2026-12-19 02:14: "cops who get scared and ru · [sonnet medium] (walaby, 2026-12-19 01:53: "This game needs to talk back to the 
 
-**Next for the PC:** [opus medium] (red: walaby's solo-host lag reports, 2026-12-18 night, 0.722) The · [opus medium] (walaby's multiplayer playtest, 2026-12-18 night: "theres someone  · [opus medium] (the Gemini art critic on Gully's, `staging/gemini_desktop/reply_3 · [opus medium] (walaby's playtest, 2026-12-18 night: "there doesnt seem to be any
+**Next for the PC:** Closed, Windows 526 (2026-12-19 09:10): flown again by walaby at night for 14 mi · [opus medium] (walaby's multiplayer playtest, 2026-12-18 night: "theres someone  · [opus medium] (the Gemini art critic on Gully's, `staging/gemini_desktop/reply_3 · [opus medium] (walaby's playtest, 2026-12-18 night: "there doesnt seem to be any
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -110,9 +110,9 @@ ROUNDS: all clear at 2026-12-19 09:10
 
 ## Needs Claudia
 
-- Queue fault: Queue for the PC (Claude), in order: red item 638 sits below new work (item 652) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the PC (Claude), in order: red item 630 sits below new work (item 652) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 652) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 638 sits below new work (item 651) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 630 sits below new work (item 651) (mend: move it above, plan step 6: reds first)
+- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 651) (mend: move it above, plan step 6: reds first)
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
@@ -122,15 +122,15 @@ ROUNDS: all clear at 2026-12-19 09:10
 
 ## In hand
 
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (40 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (41 h)
 - PC · items 603 to 625, the fun audit's changes · since ?
 - PC · item 652 · since ?
-- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (10 h)
-- **FLAG** PC's claim (item 599, level seven playtest follow-up) has had no push touching its files for over 2 hours (since 01:19)
+- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (11 h)
 - **FLAG** Mac's claim (item 648: (walaby, 2026-12-18 night: "th) has had no push touching its files for over 2 hours (since 22:12)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:11 · Windows 526 (2026-12-19 09:10): walaby's night flight with nothing else running: no freeze · the PC (builder, nothing to test)
 - 01:19 · Windows 525 (2026-12-19 01:19): Walaby's access road runs on to the pumps (item 636) · the PC (builder)
 - 01:12 · Windows 524 (2026-12-19 01:12): Walaby's pumps stand 30 m from the store, not 140 (item 63 · the PC (builder)
 - 00:40 · Windows 523 (2026-12-19 00:39): walaby's flight flown again from his play log; the long fr · the PC (builder, the sweep covers it)
@@ -205,12 +205,6 @@ ROUNDS: all clear at 2026-12-19 09:10
 - 10:04 · Windows 459 (2026-12-18 10:02): The first older woman on the street (design 24) · the PC (builder)
 - 09:44 · Windows 458 (2026-12-18 09:44): A stronger jock and a stronger vixen · the PC (builder)
 - 09:28 · Windows 457 (2026-12-18 09:28): Two more body types, the jock and the vixen · the PC (builder)
-- 09:17 · Windows 456 (2026-12-18 09:17): The body rollout's closing checks · the PC (builder)
-- 09:14 · Windows 455 (2026-12-18 09:14): Design 21 gets a woman's shape · the PC (builder)
-- 09:12 · Windows 454 (2026-12-18 09:12): Design 19 gets a woman's shape · the PC (builder)
-- 09:12 · Windows 453 (2026-12-18 09:12): Design 18 gets a woman's shape · the PC (builder)
-- 09:11 · Windows 452 (2026-12-18 09:11): Design 16 gets a woman's shape · the PC (builder)
-- 09:10 · Windows 451 (2026-12-18 09:10): Design 15 gets a woman's shape · the PC (builder)
 
 ## Failed or stalled
 
@@ -226,19 +220,19 @@ ROUNDS: all clear at 2026-12-19 09:10
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 91.8% of it gone; at this pace the week ends at 92%.
-- Pace, Fable: 0.0% of the week spent at 91.8% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 91.9% of it gone; at this pace the week ends at 92%.
+- Pace, Fable: 0.0% of the week spent at 91.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:08)
+## Process (today since 00:00, measured to the newest commit, 09:14)
 
-- **Mac**: 549 min idle with an item it may take in the queue, of 549 min watched (longest 549 min, from 00:00); 549 min idle in all
+- **Mac**: 555 min idle with an item it may take in the queue, of 555 min watched (longest 555 min, from 00:00); 555 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 47 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 565 min unclaimed, **549 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 572 min unclaimed, **555 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -247,7 +241,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The PC: $0.00 over 15 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
