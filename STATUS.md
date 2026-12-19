@@ -1,8 +1,8 @@
-Written 2026-12-19 09:20 by `tools/manage.py` from `origin/main` (fa98923), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 09:30 by `tools/manage.py` from `origin/main` (f0196b5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 09:20
+ROUNDS: all clear at 2026-12-19 09:30
 
 ## The daily note (2026-12-18 19:00; drafted by `tools/manage.py` at 2026-12-18 19:40, kept until tomorrow's)
 
@@ -68,7 +68,7 @@ ROUNDS: all clear at 2026-12-19 09:20
 - **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictures/windows407/profile.jpg), [portrait](pictures/windows407/portrait.jpg), [neck turn](pictures/windows407/turn.jpg), [far](pictures/windows407/far.jpg). Check under the jaw while a walker looks down. The [shared art direction](art/ART_DIRECTION.md) applies to each future pass. All 23 street designs now have four builds. The shared neck fix covers the street rig. Eating and exercise are still ideas for later.
 - **555. Gully’s, Windows 402** — [Day](pictures/windows402/gullys_day_hero.png), [rain at night](pictures/windows402/gullys_rain_hero.png), [dining room](pictures/windows402/gullys_day_lobby.png), [counter](pictures/windows402/gullys_rain_counter.png). East of the highway opposite the dealer. Walk in through the lit posts. Only this café has the new finish.
 - **563, 566–569. The forest perimeter** (walaby, 2026-12-16) — [Drive, tour and camera positions](staging/chatgpt/forest_edge/README.md). Use the 557 start below. Look west from the lower deck, then south along the country road. Check the depth of the woods between exits, at the corners and along both banks of the Sedge.
-- **557. The Cutting, west end** (walaby, 2026-12-16) — [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
+- **557. The Cutting, west end** (walaby, 2026-12-16) — walaby, 2026-12-19 09:27, at (−9615, 551) under the flyovers with the TURN AROUND sign ahead: "theres a turn around sign but nowhere to turn around at". The crossing is a flush 40 m paved gap in the median 128 to 168 m from the end (x about −9832 to −9872, `mods/base/rules/perimeter.json` `west_cut.gap`), some 220 m past where he stood, with no paint or sign at it; whether it can be seen in play is not checked. [Drive and walk](staging/chatgpt/west_cut.md). Start with `godot --path . -- --solo --map=base:region --west-cut`. See when you first read TURN AROUND at speed, cross the patched median and head back east. Walk up the lower deck from (−9930, 696) and look back. East and south wait for this trip.
 - **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle checks](staging/chatgpt/human_figures.md). In third person sit, turn away and stand up. Compare shoulder shapes on the bench. Watch a group pass the 15 m mark and a pedestrian fall and stand again. Check for a costume change or a jump during recovery. Independent sweep and play verdict pending.
 - **531. Person card** (walaby, 2026-12-14) — Stage lock lifted for 531. [Playtest and results](staging/chatgpt/person_card_switch.md). Tap I or click the left stick to follow whoever is under the crosshair, hold to lock one person and tap again to close. Check live health, speed and distance as people cross downtown. Look away and back. Supersedes item 440's tap to pin.
 - **529. Stiff people** (walaby, 2026-12-14) — Stage lock lifted for this item only. [Playtest and cost measurements](staging/chatgpt/street_motion.md). Watch a walk, wait, bench and conversation in third person. Check that actions interrupt gestures, feet stay planted and the camera stays under player control. The occasional phone check is for seated or leaning pedestrians. A cigarette was another suggestion and is not in the trial. Keep recording playtest findings, costs and outstanding checks in detail.
@@ -87,14 +87,14 @@ ROUNDS: all clear at 2026-12-19 09:20
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10349 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13854 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 10359 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13864 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (walaby, 2026-12-18 night: "there seems to be a lot of ...
 
-**Next for the Mac:** [opus medium] (walaby, 2026-12-19 02:15, asked which waiting idea goes first: "P · [opus medium] (play fault: walaby, 2026-12-19 02:14, of people on foot and cars: · [opus medium] (play fault: walaby, 2026-12-19 02:14: "cops who get scared and ru · [sonnet medium] (walaby, 2026-12-19 01:53: "This game needs to talk back to the 
+**Next for the Mac:** [sonnet low] (play fault: walaby, 2026-12-19 09:21: "also the mouse camera reset · [opus medium] (walaby, 2026-12-19 02:15, asked which waiting idea goes first: "P · [opus medium] (play fault: walaby, 2026-12-19 02:14, of people on foot and cars: · [opus medium] (play fault: walaby, 2026-12-19 02:14: "cops who get scared and ru
 
 **Next for the PC:** Closed, Windows 526 (2026-12-19 09:10): flown again by walaby at night for 14 mi · [opus medium] (walaby's multiplayer playtest, 2026-12-18 night: "theres someone  · [opus medium] (the Gemini art critic on Gully's, `staging/gemini_desktop/reply_3 · [opus medium] (walaby's playtest, 2026-12-18 night: "there doesnt seem to be any
 
@@ -204,7 +204,6 @@ ROUNDS: all clear at 2026-12-19 09:20
 - 10:07 · Windows 460 (2026-12-18 10:07): An older person on the street (design 25) · the PC (builder)
 - 10:04 · Windows 459 (2026-12-18 10:02): The first older woman on the street (design 24) · the PC (builder)
 - 09:44 · Windows 458 (2026-12-18 09:44): A stronger jock and a stronger vixen · the PC (builder)
-- 09:28 · Windows 457 (2026-12-18 09:28): Two more body types, the jock and the vixen · the PC (builder)
 
 ## Failed or stalled
 
@@ -220,19 +219,19 @@ ROUNDS: all clear at 2026-12-19 09:20
 
 - Weekly, all models: about 87.0% used (last reading 2026-12-18 22:47); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 5.926% a dollar, measured from 18 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 87.0% of the week spent at 91.9% of it gone; at this pace the week ends at 92%.
-- Pace, Fable: 0.0% of the week spent at 91.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 87.0% of the week spent at 92.0% of it gone; at this pace the week ends at 92%.
+- Pace, Fable: 0.0% of the week spent at 92.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-18 22:47", "rate": 5.9255, "share": 13.0, "source": "measured from 18 readings", "spent": 0.0, "start_week": 31.61, "usd_today": 0, "week": 87.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:14)
+## Process (today since 00:00, measured to the newest commit, 09:27)
 
-- **Mac**: 555 min idle with an item it may take in the queue, of 555 min watched (longest 555 min, from 00:00); 555 min idle in all
+- **Mac**: 568 min idle with an item it may take in the queue, of 568 min watched (longest 568 min, from 00:00); 568 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 47 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 48 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 572 min unclaimed, **555 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 23:42, still waiting, 585 min unclaimed, **568 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
