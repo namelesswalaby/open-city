@@ -93,7 +93,7 @@ def build():
 
     # Sloped 0.50 m perimeter road-grade embankment rim around all four edges (X: +-74.5, Z: +-44.5)
     berm_sec = [(-2.6, 0.0), (2.6, 0.0), (1.1, RIM_Y), (-1.1, RIM_Y)]
-    b.extrude([(-FX, FZ), (FX, FZ), (FX, -FZ), (-FX, -FZ), (-FX, FZ)], berm_sec, m["road_berm"])
+    b.extrude([(-FX, FZ), (FX, FZ), (FX, -FZ), (-FX, -FZ)], berm_sec, m["road_berm"], closed=True)   # one closed ring (item 671)
 
     # Compacted gravel access track descending smoothly from +Z gate (y = +0.50) to middle (y = 0.00)
     track_ramp = [(-2.2, 44.8), (2.2, 44.8), (2.2, 37.5), (-2.2, 37.5)]

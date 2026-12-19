@@ -74746,6 +74746,26 @@ The northeast section passed R1, R3, B1, S1 and D1. R2 still fails at (41, −32
 
 In the game — [junction](pictures/branches_access/Junction.jpg), [rain](pictures/branches_access/Rain.jpg), [header](pictures/branches_access/Parking.jpg), [blade](pictures/branches_access/Blade.jpg), [return](pictures/branches_access/Riverwalk.jpg), [lower lobby](pictures/branches_access/Approach.jpg), [P1](pictures/branches_access/Garage.jpg), [lift](pictures/branches_access/Lift.jpg), [stairs](pictures/branches_access/Stairs.jpg), [East 1](pictures/branches_access/East1.jpg), [downstream](pictures/branches_access/Downstream.jpg), [west bank](pictures/branches_access/WestBank.jpg), [east bank](pictures/branches_access/EastBank.jpg).
 
+## Windows 543 (2026-12-19 17:51): The coke site's berm closes as one ring (item 671)
+
+*Written by Claude, on the PC.*
+
+Item 671, from Gemini's diagnosis `staging/gemini/red_model_holes.md` (checked 2026-12-19). walaby, on the day's last few percent: "keep going".
+
+**Changed**
+- `art/lib/oc_game.py`, the shared builder: `extrude()` takes `closed=True` for a loop: each corner is mitred (the side offsets meet at the corner's bisector, at the right length), the last ring joins the first, and there are no end caps. Off by default, so none of the 33 other `extrude` calls changes.
+- `art/oxgate_coke_site.py`: the 0.5 m perimeter berm is drawn as that closed ring. Before, it was an open path with its first corner repeated, so its two end caps lay on top of each other at the north-west corner, and its corners were not mitred.
+- The model rebuilt (`python art/build.py oxgate_coke_site`: 3,284 triangles).
+
+**Verified**
+- `python tools/model_holes.py oxgate_coke_site`: `PASS` (it was `FAIL`, "turned in 2", on the same file before the change).
+- The builder's preview (`art/data/oxgate_coke_site_front.png`): the berm runs unbroken round all four corners.
+
+**Not verified**
+- A close picture of a corner in the game (the preview is the whole site, small); the model not re-imported or loaded in the game here.
+
+**Backlog**: item 671 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 2026-12-19, walaby on the Branches signs, "we have gemini.  we can have real signs." On continuing the work, "dont stop keep it goin".

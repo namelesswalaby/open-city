@@ -112,14 +112,29 @@ class Build:
                 f = part.bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
                 f.material_index = slot
 
-    def extrude(self, path, section, material, solid=False, seen=True, faces=None):
+    def extrude(self, path, section, material, solid=False, seen=True, faces=None, closed=False):
         """A shape swept along a path on the ground: path [(x, z), ...]; section [(u, y), ...]
         round the cross-section, u metres to the left of the path (looking along it).
-        faces: {index of a section edge: material} to paint one face along the length."""
+        faces: {index of a section edge: material} to paint one face along the length.
+        closed: the path is a loop (do not repeat its first point): each corner is mitred, the last
+        ring joins the first, and there are no end caps (2026-12-19, item 671: a loop drawn as an open
+        path with its first point repeated left two end caps on top of each other)."""
         self.first = self.first or material
+        if closed and len(path) > 2 and tuple(path[0]) == tuple(path[-1]):
+            path = list(path[:-1])
         n = len(path)
         lefts = []
         for i in range(n):
+            if closed:
+                a, p, b = path[(i - 1) % n], path[i], path[(i + 1) % n]
+                n1 = self._left_of(a, p)
+                n2 = self._left_of(p, b)
+                mx, mz = n1[0] + n2[0], n1[1] + n2[1]
+                ml = math.hypot(mx, mz) or 1.0
+                mx, mz = mx / ml, mz / ml
+                cos_half = max(mx * n1[0] + mz * n1[1], 0.2)   # the mitre's length, held short of a spike
+                lefts.append((mx / cos_half, mz / cos_half))
+                continue
             a = path[max(i - 1, 0)]
             b = path[min(i + 1, n - 1)]
             dx, dz = b[0] - a[0], b[1] - a[1]
@@ -131,14 +146,23 @@ class Build:
             for (x, z), (lx, lz) in zip(path, lefts):
                 rings.append([part._v(*bl((x + lx * u, y, z + lz * u))) for u, y in section])
             m = len(section)
-            for i in range(n - 1):
+            for i in range(n if closed else n - 1):
+                j = (i + 1) % n
                 for k in range(m):
                     kk = (k + 1) % m
-                    f = part.bm.faces.new((rings[i][k], rings[i][kk], rings[i + 1][kk], rings[i + 1][k]))
+                    f = part.bm.faces.new((rings[i][k], rings[i][kk], rings[j][kk], rings[j][k]))
                     f.material_index = part._slot((faces or {}).get(k, mat) if part is self.seen else mat)
-            for ring in (rings[0], rings[-1][::-1]):
-                f = part.bm.faces.new(ring)
-                f.material_index = part._slot(mat)
+            if not closed:
+                for ring in (rings[0], rings[-1][::-1]):
+                    f = part.bm.faces.new(ring)
+                    f.material_index = part._slot(mat)
+
+    @staticmethod
+    def _left_of(a, b):
+        """The unit left of the way from a to b, in x/z."""
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dz) or 1.0
+        return (dz / length, -dx / length)
 
     def gable(self, c, s, rise, material, ridge="x", ends=None, solid=True):
         """A roof as a wedge: c is the middle of its eaves (x, y, z), s its size (x, z) at
