@@ -74409,6 +74409,24 @@ walaby, asked what should fill the bare apron Windows 524 left between the acces
 - Not driven: a car up the road and into a lane, a lorry under the canopy. Traffic still does not turn into the lanes (the Mac's).
 - `--break=buildings` cannot fail B1 in this section, before this change or after. It puts its building on the square of the middle point of the section's ways, here a point of `col_1_2` on a square's edge (x 1550), 11 m from that square's buildings. Said to the Mac.
 
+## Windows 526 (2026-12-19 09:10): walaby's night flight with nothing else running: no freeze, so the long freezes came from outside the game (item 652)
+
+*Written by Claude, on the PC.*
+
+walaby flew the city at night for about 14 minutes in a solo host on 0.722 (08:55 to 09:09) and sent the lag report: "I flew around the city at night for about 15m. heres the lag report."
+
+**What the report says** (this session, after the start): **no frame over 260 ms and no slow second.** The worst frames: 259.2 ms (09:00:13, Lakegate, 162 km/h), 240.8 ms and 237.4 ms (08:57 and 08:56, west of downtown). He crossed Northcar, Lakegate, downtown, Eastfield, Lowside and the Statehouse Quarter. Last night, the same build and the same kind of flight gave seven freezes of 1.1 to 20.5 s (Windows 511, 523).
+
+**What was running on the PC:** checked at 09:10, the only Godot copy was his own game (`.test/pack/OpenCity`, started 08:54:31), and at 08:50 there were none; no session on the PC ran a Godot copy during his flight. **NVIDIA's overlay helper (`nvsphelper64`) was running**, as it was last night, since 2026-12-17 06:39. So the overlay is not what changed; the other Godot copies are. Last night five of his seven freezes fell inside the spans when sessions on the PC were running test copies (Windows 523); tonight none ran and none came.
+
+**Finding:** the multi-second freezes were the PC's graphics card shared with test runs started during his play, not the game's own work. **Not proven** for the two of last night's seven that fell outside those spans, and one clean flight is one sample. The rule that guards it is already in `CLAUDE.md` ("Before starting the game, check that no other copy is running"); last night's runs were started without that check.
+
+**Left, and not this item's:** the physics-script steps of 50 to 226 ms are still there, each named in the report by the walkers and traffic kept ("walkers put (6) 145 ms", "errands 79 ms", "walkers put (5) 95 ms"). They are items 653 and 654 in the Mac's queue; this report is more evidence for both (added there).
+
+**Not verified:** nothing run on the PC for this entry (his game was open); the report was read, and the running programs listed.
+
+**Backlog:** item 652 closed. 653 and 654 (the Mac) stay.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
