@@ -1,5 +1,5 @@
 {
-  "_about": "Item 687, the active ragdoll prototype (tools/active_ragdoll.gd; walaby, 2026-12-19: \"Yes, prototype it\", \"Do it here\"). Read only by the prototype: nothing in play uses it yet. Every part of a person becomes a physics body, the trunk too, hung from the part above by a Generic6DOFJoint3D. Its angular springs pull it back to the standing pose: 'stiffness' (N m a radian) and 'damping' for each part, 'swing'/'twist' (degrees, a ball joint's reach) or 'hinge' ([least, most] degrees, an elbow or a knee, the figure file's way round), and 'mass' (kg). 'upright' is the stand-in for balance: a torque on the hips toward upright, 'gain' N m a radian of tilt, 'damp' N m s a radian, at most 'most' N m; a person whose hips tilt past 'gives_at' degrees stops trying (the springs go to 'limp_share' of their strength) and falls. 'shoves': the impulses (N s, at the chest, sideways) the check tries one at a time on a fresh person. A shove is 'held' when the hips stay within 'held_tilt' degrees, 'staggered' when they go past it and come back, and 'fell' when the hips drop below 'fell_height' of their standing height. 'spread' (degrees) narrows a ball joint's sideways reach (a hip's), else it is 'swing'. 'support' is the legs' push, a stand-in like 'upright': an upward force on the hips toward their standing height, 'gain' N a metre short, 'damp' N s a metre, at most 'most' N, only while trying. 'feet_friction' is the shins' (their feet's) grip. 'step' is the stepping balance (part 2): when the capture point (the centre of mass plus its speed times the square root of its height over gravity) is more than 'trigger_m' from the line between the feet, the foot nearest it lifts ('lift_s', the knee to 'knee_lift_deg'), swings ('swing_s') and plants ('plant_s') on it, 'extra_m' beyond, at most 'max_m' from the other foot; while they stagger ('loose_s') the parts in 'loosen' keep only that share of their strength (a name without _l/_r means both sides). A step's leg turns at most 'reach_deg' forward or out; a step within 'alternate_s' of the last uses the other foot; while a foot is in the air its target follows the capture point.",
+  "_about": "Item 687, the active ragdoll prototype (tools/active_ragdoll.gd; walaby, 2026-12-19: \"Yes, prototype it\", \"Do it here\"). Read only by the prototype: nothing in play uses it yet. Every part of a person becomes a physics body, the trunk too, hung from the part above by a Generic6DOFJoint3D. Its angular springs pull it back to the standing pose: 'stiffness' (N m a radian) and 'damping' for each part, 'swing'/'twist' (degrees, a ball joint's reach) or 'hinge' ([least, most] degrees, an elbow or a knee, the figure file's way round), and 'mass' (kg). 'upright' is the stand-in for balance: a torque on the hips toward upright, 'gain' N m a radian of tilt, 'damp' N m s a radian, at most 'most' N m; a person whose hips tilt past 'gives_at' degrees stops trying (the springs go to 'limp_share' of their strength) and falls. 'shoves': the impulses (N s, at the chest, sideways) the check tries one at a time on a fresh person. A shove is 'held' when the hips stay within 'held_tilt' degrees, 'staggered' when they go past it and come back, and 'fell' when at the end the hips are below 'fell_height' of their standing height or past giving up. 'spread' (degrees) narrows a ball joint's sideways reach (a hip's), else it is 'swing'. 'support' is the legs' push, a stand-in like 'upright': an upward force on the hips toward their standing height, 'gain' N a metre short, 'damp' N s a metre, at most 'most' N, only while trying. 'feet_friction' is the shins' (their feet's) grip. 'step' is the stepping balance (part 2): when the capture point (the centre of mass plus its speed times the square root of its height over gravity) is more than 'trigger_m' from the line between the feet, the foot nearest it lifts ('lift_s', the knee to 'knee_lift_deg'), swings ('swing_s') and plants ('plant_s') on it, 'extra_m' beyond, at most 'max_m' from the other foot; while they stagger ('loose_s') the parts in 'loosen' keep only that share of their strength (a name without _l/_r means both sides). A step's leg turns at most 'reach_deg' forward or out; a step within 'alternate_s' of the last uses the other foot; while a foot is in the air its target follows the capture point. 'control' is part 3, the real balance: no force from outside, only joints' torques, equal and opposite on the two parts they join. 'trunk_kp'/'trunk_kd' (N m a radian, N m s a radian): what the hips need to stay upright, given through the standing hip (or both, shared). 'stand_kp'/'stand_kd': each standing leg held toward under its hip. 'swing_kp'/'swing_kd': the swinging leg turned toward the step's target. 'hip_most': at most that torque at a hip (N m). A step lasts 'step_s', the foot raised 'lift_m' for the first 'lift_part' of it. With 'on' false the stand-in balance (upright, support) is used instead. 'ankle_kp'/'ankle_kd': the ankle strategy with a foot welded to its shin: a torque on a standing shin turning the weight back over the foot, at most the weight it carries times 'foot_half_m' (the most a flat foot can give).",
   "parts": {
     "hips": {
       "mass": 12.0
@@ -134,5 +134,21 @@
     "reach_deg": 35,
     "alternate_s": 0.6
   },
-  "clip_shove": 160
+  "clip_shove": 160,
+  "control": {
+    "on": false,
+    "trunk_kp": 1800,
+    "trunk_kd": 160,
+    "stand_kp": 900,
+    "stand_kd": 60,
+    "swing_kp": 600,
+    "swing_kd": 40,
+    "hip_most": 1200,
+    "step_s": 0.32,
+    "lift_part": 0.45,
+    "lift_m": 0.12,
+    "ankle_kp": 900,
+    "ankle_kd": 250,
+    "foot_half_m": 0.1
+  }
 }

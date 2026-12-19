@@ -25597,6 +25597,8 @@ berth) are stand-ins made with each item, each a swappable file.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 
+- **2026-12-19 15:37, Active ragdoll, the bench** (Windows 534): the controller is built but the test stopped repeating this afternoon, so it cannot be judged. Choices: (a) first make the bench repeatable: each run in a scratch user folder of its own (no shared bake or world: this also keeps test runs out of walaby's real game folder), then run the same scene five times and require the same answer, then judge the controller; (b) pause the active ragdoll. Recommendation: (a), the bench first. Default if nothing is said: (b).
+
 - **2026-12-19 13:05, Active ragdoll, after the stepping try** (Windows 533): steps are taken and look human on moderate shoves, but they do not yet hold anyone up; the stand-in torque does. Choices: (a) a real balance controller (the standing leg and step timing too), a bigger piece of work, still in the test scene; (b) keep the stand-in balance and the steps as they are, for the look only, and take it towards play for the few people nearest a fight; (c) stop here. Recommendation: (a), because a step that does not save anyone will look wrong the first time it fails in play. Default if nothing is said: (c). **Answered 14:46**: "Real controller" (a).
 
 - **2026-12-19 12:44, Active ragdoll, after the prototype** (Windows 532): the springs work and cost little, but a shoved person tips like a stiff plank. Next would be (a) a stepping balance: a foot placed under the falling weight, the waist and arms loosening as they stagger; (b) bracing and protecting the head in a fall; (c) taking it into play for the few people nearest a fight, the host sharing the trunk. Recommendation: (a) alone first, still in the test scene, judged from a clip. Default if nothing is said: nothing more is built. **Answered 12:51**: "Yes, stepping balance" (a), still in the test scene.
@@ -74591,6 +74593,27 @@ Item 687, part 2 (walaby, 2026-12-19: "Yes, stepping balance"), still in the tes
 - Anything in play, a guest's view, a tumbling crowd's cost.
 
 **Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, after the stepping try").
+
+## Windows 534 (2026-12-19 15:37): The balance controller is built, but the test bench stopped repeating, so it cannot be judged yet
+
+*Written by Claude, on the PC.*
+
+Item 687, part 3 (walaby, 2026-12-19: "Real controller"), in the test scene only (`tools/active_ragdoll.*`); nothing in play changes.
+
+**Built** (off by default: `"control": {"on": false}` in `tools/active_ragdoll.json`)
+- **A controller with no force from outside**, after SIMBICON's idea (Yin, Loken and van de Panne, 2007; from memory, not checked against the paper): every torque is a joint's, put equal and opposite on the two parts it joins. The trunk is held upright through the standing hip (both hips share it on two feet; on one, the standing hip also takes back what the swinging hip pushes); the swinging hip turns its leg toward the capture point, the foot raised for the first part of the step. The hips' springs about X and Z give way to these torques; knees, waist, head and arms keep theirs.
+- **The ankle strategy with a foot welded to its shin** (the figure has no foot of its own): a torque on a standing shin turning the weight back over the foot, never more than the weight it carries times half the foot's length.
+- The shove ladder now runs twice, stepping and standing still, and **A5** asks that stepping survive a bigger shove. A fall is judged at the end (down, or past giving up). Before each person a ray checks there is solid ground under the spot.
+
+**What happened**
+- The first two controller runs were erratic: standing wobbled to 12 degrees, the ladders were not monotonic (stepping: fell at 110 N s, held at 470), feet landed 0.8 to 1.2 m off; with the ankle strategy, standing gave up.
+- Then the **unchanged Windows 532 tool**, which at 12:40 stood at 0.8 degrees and gave the same clean ladder three runs in a row, gave a different, chaotic ladder on each of two runs (standing gave up both times), in a clean worktree at the pushed HEAD. Ruled out: other copies running (only mine; CPU 18%), the weather (clear), the ground (solid within 5 cm under the spot), anything pushed that touches people or physics (nothing since Windows 532). Not ruled out: the game's user folder, which every run shares (the main folder's, the worktree's and walaby's own): 537 baked squares in it changed after 12:30; the saved world; options. So no number from this afternoon's controller runs can be trusted, for or against it.
+
+**Not verified**
+- Whether the controller works: it cannot be judged until the bench repeats.
+- Why the bench stopped repeating.
+
+**Backlog**: what next is walaby's (Questions for walaby: "Active ragdoll, the bench").
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
