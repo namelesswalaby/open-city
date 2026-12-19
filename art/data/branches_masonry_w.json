@@ -1,0 +1,184 @@
+{
+  "model": "branches_masonry_w",
+  "file": "mods/base/models/branches_masonry_w.glb",
+  "bytes": 1252492,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.51,
+  "triangles": 20344,
+  "size_m": [
+    107.69,
+    23.175,
+    28.491
+  ],
+  "roles": [
+    "ashlar",
+    "bark",
+    "blade",
+    "brass",
+    "green",
+    "holly",
+    "lamp",
+    "ledge",
+    "limestone",
+    "lip",
+    "moss",
+    "olive",
+    "reveal",
+    "rock",
+    "sage",
+    "willow"
+  ],
+  "notes": "W4 downstream cores, planted retaining walls and open garden arcade.",
+  "markers": [
+    {
+      "name": "Wash_2_0",
+      "hangs_from": null,
+      "at_m": [
+        -51.02,
+        -55.99,
+        17.138
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_2_2",
+      "hangs_from": null,
+      "at_m": [
+        -43.98,
+        -55.99,
+        17.138
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_97_0",
+      "hangs_from": null,
+      "at_m": [
+        43.98,
+        -55.99,
+        11.291
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_97_2",
+      "hangs_from": null,
+      "at_m": [
+        51.02,
+        -55.99,
+        11.291
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_Pier_7",
+      "hangs_from": null,
+      "at_m": [
+        -43.0,
+        -43.71,
+        18.7
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_Pier_30",
+      "hangs_from": null,
+      "at_m": [
+        -20.0,
+        -43.71,
+        24.4
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_Pier_50",
+      "hangs_from": null,
+      "at_m": [
+        0.0,
+        -43.71,
+        24.4
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_Pier_68",
+      "hangs_from": null,
+      "at_m": [
+        18.0,
+        -43.71,
+        22.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Wash_Pier_93",
+      "hangs_from": null,
+      "at_m": [
+        43.0,
+        -43.71,
+        18.7
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "StoneworkW4",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 17452,
+      "roles": [
+        "rock",
+        "ledge",
+        "ashlar",
+        "limestone",
+        "reveal",
+        "green",
+        "lamp",
+        "brass",
+        "moss",
+        "willow",
+        "olive",
+        "sage",
+        "bark",
+        "holly"
+      ]
+    },
+    {
+      "name": "Louvers",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1032,
+      "roles": [
+        "blade",
+        "lip",
+        "green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1860,
+      "roles": [
+        "rock"
+      ]
+    }
+  ]
+}

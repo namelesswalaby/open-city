@@ -1,13 +1,17 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/access.svg" id="access"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/directory.svg" id="directory"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/elevator.svg" id="elevator"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/p1.svg" id="p1"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/p1_lantern.svg" id="p1_lantern"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/public.svg" id="public"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/public_wide.svg" id="public_wide"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/residents.svg" id="residents"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/residents_wide.svg" id="residents_wide"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/river.svg" id="river"]
 [ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/tower.svg" id="tower"]
+[ext_resource type="Texture2D" path="res://mods/base/sets/branches_signs/tower_wide.svg" id="tower_wide"]
 
 [sub_resource type="Shader" id="type"]
 code = "shader_type spatial; render_mode unshaded; uniform sampler2D ink : source_color, filter_linear_mipmap_anisotropic; void fragment(){vec3 c=texture(ink,UV).rgb; ALBEDO=c*(0.72+0.53*smoothstep(0.24,0.85,c.r));}"
@@ -28,13 +32,25 @@ shader_parameter/ink = ExtResource("elevator")
 shader = SubResource("type")
 shader_parameter/ink = ExtResource("p1")
 
+[sub_resource type="ShaderMaterial" id="paint_p1_lantern"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("p1_lantern")
+
 [sub_resource type="ShaderMaterial" id="paint_public"]
 shader = SubResource("type")
 shader_parameter/ink = ExtResource("public")
 
+[sub_resource type="ShaderMaterial" id="paint_public_wide"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("public_wide")
+
 [sub_resource type="ShaderMaterial" id="paint_residents"]
 shader = SubResource("type")
 shader_parameter/ink = ExtResource("residents")
+
+[sub_resource type="ShaderMaterial" id="paint_residents_wide"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("residents_wide")
 
 [sub_resource type="ShaderMaterial" id="paint_river"]
 shader = SubResource("type")
@@ -43,6 +59,10 @@ shader_parameter/ink = ExtResource("river")
 [sub_resource type="ShaderMaterial" id="paint_tower"]
 shader = SubResource("type")
 shader_parameter/ink = ExtResource("tower")
+
+[sub_resource type="ShaderMaterial" id="paint_tower_wide"]
+shader = SubResource("type")
+shader_parameter/ink = ExtResource("tower_wide")
 
 [sub_resource type="QuadMesh" id="face0"]
 size = Vector2(1.666, 0.445)
@@ -83,6 +103,12 @@ size = Vector2(2.646, 0.445)
 [sub_resource type="QuadMesh" id="face12"]
 size = Vector2(2.096, 0.445)
 
+[sub_resource type="QuadMesh" id="face13"]
+size = Vector2(0.32, 0.32)
+
+[sub_resource type="QuadMesh" id="face14"]
+size = Vector2(0.32, 0.32)
+
 [node name="Signs" type="Node3D"]
 
 [node name="river0" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
@@ -106,8 +132,8 @@ cast_shadow = 0
 visibility_range_end = 110.0
 mesh = SubResource("face2")
 
-[node name="public3" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
-material_override = SubResource("paint_public")
+[node name="public_wide3" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_public_wide")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.745, 20, 110.625)
 cast_shadow = 0
 visibility_range_end = 110.0
@@ -127,8 +153,8 @@ cast_shadow = 0
 visibility_range_end = 110.0
 mesh = SubResource("face5")
 
-[node name="residents6" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
-material_override = SubResource("paint_residents")
+[node name="residents_wide6" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_residents_wide")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.745, 23.5, 110.625)
 cast_shadow = 0
 visibility_range_end = 110.0
@@ -148,8 +174,8 @@ cast_shadow = 0
 visibility_range_end = 110.0
 mesh = SubResource("face8")
 
-[node name="tower9" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
-material_override = SubResource("paint_tower")
+[node name="tower_wide9" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_tower_wide")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.745, 36.85, 110.625)
 cast_shadow = 0
 visibility_range_end = 110.0
@@ -175,3 +201,17 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.725, 12.1, 110.625)
 cast_shadow = 0
 visibility_range_end = 110.0
 mesh = SubResource("face12")
+
+[node name="p1_lantern13" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_p1_lantern")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 18.97, 98.682)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face13")
+
+[node name="p1_lantern14" type="MeshInstance3D" parent="." groups=["branches_trail_signs"]]
+material_override = SubResource("paint_p1_lantern")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 18.97, 99.318)
+cast_shadow = 0
+visibility_range_end = 110.0
+mesh = SubResource("face14")

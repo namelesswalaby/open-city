@@ -74804,7 +74804,26 @@ walaby: "you still have 3% left". With items 669 (Windows 535), 670 (544) and 67
 
 **Backlog**: `model_holes` off item 630's list of nine; Gemini's pack should say that a model's faces share vertices (to tell it).
 
+## Windows 547 (2026-12-19 18:50): The Branches, parking decks and planted banks (602)
+*Written by Claude, on the PC.*
+
+P1’s green walk and P2’s clay walk now link all three aisle crossings to the lift. The public stair has a separate turn on P1. Aisle lights hang from the decks, smaller lights follow the walk, and shielded lamps pick out the lobby, lift and stair landings. The upper columns stand inside the existing yellow guards. The rail on the north side of the internal ramp has solid backing down to P1. The 324 wheel stops use six visual batches and have no collision. The brass inlay is the forked branch from the approved Riverwalk SVG, extruded in Blender.
+
+[Public before](pictures/branches_finish/PublicBefore.jpg) · [Public now](pictures/branches_finish/Public.jpg) · [Lobby](pictures/branches_finish/Lobby.jpg) · [Residents before](pictures/branches_finish/ResidentsBefore.jpg) · [Residents now](pictures/branches_finish/Residents.jpg) · [Ramp](pictures/branches_finish/Ramp.jpg) · [Walk](pictures/branches_finish/Walk.jpg) The comparison pictures switch the fit-out off and on at the same camera. The new lettering stays in both.
+
+Gemini’s seventeen outlined drawings join the two unchanged headers. Four separate blades face the two approaches. The three wide landing signs have their own artwork. The P1 elevator pictogram faces both directions on a column collar. Checked 23 faces against the proportions of the 19 SVGs after streaming. [Blade](pictures/branches_finish/Blade.jpg) · [Cairn](pictures/branches_finish/Cairn.jpg) · [Lift](pictures/branches_finish/Lift.jpg) · [Corridor](pictures/branches_finish/Corridor.jpg) · [Lantern](pictures/branches_finish/Lantern.jpg)
+
+The view walaby flagged is downstream at West 4. The first planting stopped about 20 m short of the front row of columns there and at East 4. Five more 1.8 m planted steps climb back to four shallow stone arches per bank. The ends step down again beside the route under the hall. Recessed green louvres break the sightline to the high rows of columns without closing the passage below. The fluted end walls sit on the existing pads, with nine warm lights per bank across the walls and piers. The central river arch, paths and terrain stay as they were. [Same camera before](pictures/branches_access/WestBank.jpg) · [West now](pictures/branches_finish/West.jpg) · [Front](pictures/branches_finish/WestFront.jpg) · [Return](pictures/branches_finish/Return.jpg) · [Rain](pictures/branches_finish/WestRain.jpg) · [East](pictures/branches_finish/East.jpg) · [Downstream](pictures/branches_finish/Span.jpg)
+
+The host loaded 311 fixed and 77 roaming. All four models passed model_holes. In solo play the test walker went between P1 and the riverwalk, took all fourteen flights and rode the four-stop lift in both route orders. The garage checks sampled 90 points on the walks and 87 on the internal ramp. On each bank the walker passed beside the stepped end in both directions, with 114 checks for ground and clearance. The checks caught a missing row of stops, light and ramp backing, a blocked walk and ramp, and a stretched landing sign.
+
+Two regular sedans drove from the service ramp into a marked stall on each level with health 300. The test checks the whole car against the stripes. It rejected an off-centre parking attempt. An earlier P2 run stopped on the approach. The cause was unclear. The test now follows the bends in the southbound lane and reports contacts if stuck. No road changes. The drive from the ring, multiplayer, and reading the small signs at a specified distance remain untested. The two earlier R2 junction findings remain. Approach and reservoir signs, the drive from the ring and the remaining parking kit stay open in 602.
+
+Matched 1280 × 720 views on an RTX 3060, averaging two 32-frame medians per state with play paused, put the extra GPU time at 0.32 ms on P1 and 0.31 ms on P2 by day, 0.22 and 0.45 ms on those decks in rain. The settled West 4 view added 79 draws by day and 17 in rain. Bank timings varied during streaming, so I would not draw a conclusion from them. These are rendering measurements only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-19, walaby on The Branches, “alright give me the instructions for gemini to finish the signs and you keep going on the parking interiors, foundations and lighting” and “why are all the columns still exposed, depending on what side of the area this is we could have something terraced here idk”.
 
 2026-12-19, walaby on the Branches signs, "we have gemini.  we can have real signs." On continuing the work, "dont stop keep it goin".
 

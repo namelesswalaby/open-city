@@ -1,5 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_masonry_e.glb" id="masonry"]
+[ext_resource type="Script" path="res://mods/base/sets/branches_masonry.gd" id="wash"]
 [ext_resource type="PackedScene" path="res://mods/base/models/branches_terraces_e.glb" id="terraces"]
 
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
@@ -199,6 +201,9 @@ metadata/dry = Vector3(13.71,52.68,35.71)
 script = ExtResource("glow")
 roles = {"lamp": Color(1, 0.91, 0.74, 1)}
 power = 1.4
+
+[node name="BankMasonry" parent="East4" instance=ExtResource("masonry")]
+script = ExtResource("wash")
 
 [node name="DownstreamTerraces" parent="East4" instance=ExtResource("terraces")]
 

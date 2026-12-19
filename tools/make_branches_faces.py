@@ -52,10 +52,14 @@ def landings():
         face(label,-.99,108.25,y+2.44,1,1.72)
         if y>10.5:
             face("access",2.05,110.625,y+2.69,1,2.52)
-            face(label,1.79,110.625,y+2.50,-1,2.52)
+            face(label+"_wide",1.79,110.625,y+2.50,-1,2.52)
     face("elevator",-7.953,110.625,13.5,-1,2.7)
     face("p1",-7.953,110.625,14.03,-1,2.7)
     face("directory",1.77,110.625,12.1,-1,2.15)
+    # On both approaches to the P1 footway, on the green collar of
+    # the pier between the public stair and the lift, clear of the tread.
+    for d in (-1,1):
+        faces.append(("p1_lantern",.32,.32,4,17.5+1.47,99+d*.318,0,d))
     save("branches_access_faces",faces)
 
 

@@ -51,16 +51,53 @@ func _signs() -> void:
 	# the actual panels after conversion, including the two faces of each blade.
 	var drawings := {}
 	var readable := 0
+	var proportions := true
 	for panel: MeshInstance3D in get_tree().get_nodes_in_group("branches_trail_signs"):
 		var paint := panel.get_active_material(0) as ShaderMaterial
 		if paint == null:
 			continue
 		var ink := paint.get_shader_parameter("ink") as Texture2D
 		if ink != null and ink.get_width() > 0 and ink.resource_path.ends_with(".svg"):
+			var quad := panel.mesh as QuadMesh
+			if quad == null or absf(quad.size.aspect() - float(ink.get_width()) / ink.get_height()) > .01:
+				proportions = false
 			drawings[ink.resource_path] = true
 			readable += 1
-	_check(readable == 21 and drawings.size() == 15,
+	_check(proportions, "the lift and corridor panels keep their native proportions")
+	_check(readable == 23 and drawings.size() == 19,
 			"%d sign faces with %d SVGs after streaming" % [readable, drawings.size()])
+
+
+func _garage() -> void:
+	var garage := main.find_child("GarageFinish", true, false)
+	if garage == null:
+		_check(false, "missing East 1 parking fit-out")
+		return
+	var stops := 0
+	for row: MultiMeshInstance3D in garage.find_children("*", "MultiMeshInstance3D", true, false):
+		stops += row.multimesh.instance_count
+	_check(stops == 324, "%d wheel stops across two decks" % stops)
+	var lamps := garage.find_children("*", "SpotLight3D", true, false)
+	_check(garage.get("lit") == 1 and lamps.size() == 79,
+			"emissive diffusers and %d aisle, footway and ramp lights" % lamps.size())
+	# Walk the three crossings on both levels without losing headroom.
+	var clear := true
+	for y in [17.5, 21.0]:
+		for v in range(67, 112):
+			var p := _at(2.88, v, y)
+			if not _on_model(p, "Parking") or not _hit(p+Vector3.UP*.1, Vector3.UP*2.3).is_empty():
+				clear = false
+	_check(clear, "both pedestrian lanes have floor and headroom")
+	clear = true
+	for u in range(41, 70):
+		for v in [63.0, 65.5, 68.0]:
+			var p := _at(u, v, 21.0 - (u-40)*3.5/30.0)
+			if not _on_model(p, "Parking") or not _hit(p+Vector3.UP*.1, Vector3.UP*2.4).is_empty():
+				clear = false
+	_check(clear, "internal ramp clear in both lanes")
+	var wall := _hit(_at(57.0, 63.0, 20.6), -Z*.65)
+	_check(not wall.is_empty() and "/GarageFinish/" in String(wall.collider.get_path()),
+			"solid backing under the north ramp rail")
 
 
 func _throat() -> void:
@@ -241,6 +278,7 @@ func _run() -> void:
 	_check(_on_model(high,"Parking") and _hit(high+Vector3.UP*.2,Vector3.UP*2.15).is_empty(),
 			"paving and headroom in the passage")
 	_signs()
+	_garage()
 	_throat()
 	if not failed:
 		await _trail()

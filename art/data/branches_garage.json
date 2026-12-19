@@ -1,0 +1,275 @@
+{
+  "model": "branches_garage",
+  "file": "mods/base/models/branches_garage.glb",
+  "bytes": 1447448,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.22,
+  "triangles": 26348,
+  "size_m": [
+    96.11,
+    57.06,
+    27.29
+  ],
+  "roles": [
+    "basalt",
+    "bronze",
+    "clay",
+    "enamel",
+    "lamp",
+    "limestone",
+    "metal",
+    "ochre",
+    "pine",
+    "porcelain",
+    "tread"
+  ],
+  "notes": "East 1: parking interior, aisle lights, west footway and four landing surrounds.",
+  "markers": [
+    {
+      "name": "Walk_20_69",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -69,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_75",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -75,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_81",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -81,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_87",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -87,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_93",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -93,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_99",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -99,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_20_105",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -105,
+        20.17
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_69",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -69,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_75",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -75,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_81",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -81,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_87",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -87,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_93",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -93,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_99",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -99,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Walk_25_105",
+      "hangs_from": null,
+      "at_m": [
+        2.94,
+        -105,
+        25.21
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Incline_0",
+      "hangs_from": null,
+      "at_m": [
+        42.5,
+        -65.49,
+        24.44
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Incline_1",
+      "hangs_from": null,
+      "at_m": [
+        48.75,
+        -65.49,
+        24.44
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Incline_2",
+      "hangs_from": null,
+      "at_m": [
+        55.0,
+        -65.49,
+        24.44
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Incline_3",
+      "hangs_from": null,
+      "at_m": [
+        61.25,
+        -65.49,
+        24.44
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Incline_4",
+      "hangs_from": null,
+      "at_m": [
+        67.5,
+        -65.49,
+        24.44
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "Fittings",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24500,
+      "roles": [
+        "basalt",
+        "bronze",
+        "limestone",
+        "metal",
+        "enamel",
+        "pine",
+        "clay",
+        "lamp",
+        "ochre",
+        "tread",
+        "porcelain"
+      ]
+    },
+    {
+      "name": "UpperFrame",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 924,
+      "roles": [
+        "limestone",
+        "basalt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 924,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
