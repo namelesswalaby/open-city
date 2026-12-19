@@ -14,22 +14,29 @@ the open, in this repository: see [how it's made](#how-its-made).
 
 ![Tolvermill's covered bridge, weir and red mill](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
 
-## Being built right now: Oxgate
+## What's being worked on
 
-Oxgate is a new town going up in the map's south-west corner: a Midwest river town with a
-courthouse square, a cereal works with a public street running through it, and blocks of kit
-houses on streets named for the glass trade. It is being planned in the open, district by
-district, and each drawing is checked by a script before anything is built.
+*Updated 19 December 2026. The full list is [NOW.md](NOW.md); every change is in the [build log](DEVLOG.md).*
 
-![Two blocks of kit houses where Kiln Street meets Water Street](pictures/windows305/kiln_street_at_water_street.png)
+- **The Branches**, a tower of homes, shops and gardens at the Damhead dam: its parking decks, and
+  public paths from the parking down to the reservoir and the riverwalk.
+- **Motorway ramps built like real ones**: the angle they leave the road at, their length, and the
+  land graded under them, held to the US road-design references before any more are built.
+- **People with a life of their own**: a person card that says how someone feels, what they are
+  like and who they are with; police who can lose their nerve when a partner is hurt; people
+  who notice a car coming.
+- **Bodies that react**: a prototype of physics-driven people who stagger and step to keep their
+  feet when shoved, still in a test scene of its own.
+- **Weather**: rain that keeps falling past an awning or a car's roof, and after a camera cut.
+- **Next for the map**: the reservoir redrawn as a long, winding valley lake, and the playtest's
+  slow streets in Oxgate's east edge made faster.
 
-*The first two blocks in the game, where Kiln Street meets Water Street.*
+![The indoor garden at the Branches, its trees in planters under the long lights](pictures/windows535/WestCanopy.jpg)
 
-![The plan of Oxgate's downtown: its street grid, courthouse green and railroad crossings](art/map/plan_oxgate_downtown.svg)
+*Inside the Branches: the indoor garden.*
 
-*Downtown, as planned: the street grid, the courthouse green and the railroad crossings.*
-
-Read [the town's plan](docs/towns/oxgate.md), or follow each change in the [build log](DEVLOG.md).
+Oxgate, the Midwest river town in the map's south-west, is still going up district by district:
+read [the town's plan](docs/towns/oxgate.md).
 
 ## How it's made
 
@@ -39,7 +46,8 @@ build the models and run the checks.
 
 - **Claude** (Anthropic) writes most of the code, the map and the tests.
 - **ChatGPT** (OpenAI) researches, reviews plans and diagnoses failing checks.
-- **Gemini** (Google) builds the 3D models, each one a Blender script in [art/](art/README.md).
+- **Gemini** (Google) builds the 3D models, each one a Blender script in [art/](art/README.md), and reviews
+  the code and the plans, every claim checked before anything is acted on.
 
 Nothing is hidden. The [build log](DEVLOG.md) records every change, with what was checked
 and what was not. [CLAUDE.md](CLAUDE.md) holds the rules the agents work to, and
