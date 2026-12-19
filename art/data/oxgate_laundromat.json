@@ -1,0 +1,77 @@
+{
+  "model": "oxgate_laundromat",
+  "file": "mods/base/models/oxgate_laundromat.glb",
+  "bytes": 149480,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.16,
+  "triangles": 2544,
+  "size_m": [
+    15.89,
+    12.8,
+    5.4
+  ],
+  "roles": [
+    "brick",
+    "chrome",
+    "concrete",
+    "coral",
+    "cream",
+    "dark_porthole",
+    "glass",
+    "lamp",
+    "mustard",
+    "roof",
+    "sign_panel",
+    "steel",
+    "tile_accent",
+    "tile_floor",
+    "turquoise"
+  ],
+  "notes": "Standing List Round 21 (4/4): 1964 Oxgate Bottom Road Flats Coin Laundromat (`oxgate_laundromat`, ~15.85 x 11.80 x 5.75 m, +Z Bottom Road storefront, 2 parts `oxgate_laundromat` + `solid-colonly`, role `sign_panel`). Working-class brick & mid-century aqua-turquoise neighborhood coin laundry with full-height plate-glass display windows, cantilevered lit aluminum awning, blank fascia cabinet & projecting east corner blade signs (`sign_panel`), step-free open +Z/-Z doors, bright tiled floor with central back-to-back 8-unit stainless washer island, west bank of 6 stacked porthole tumbler dryers, east Formica folding counter with baskets, coin changer, soap vendor, retro coral waiting bench, wheeled laundry cart, fluorescent ceiling troffers, and an alley-side bank of 5 galvanized gooseneck dryer exhaust vent stacks.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_laundromat",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2376,
+      "roles": [
+        "tile_floor",
+        "concrete",
+        "tile_accent",
+        "brick",
+        "cream",
+        "glass",
+        "chrome",
+        "steel",
+        "turquoise",
+        "roof",
+        "mustard",
+        "sign_panel",
+        "lamp",
+        "dark_porthole",
+        "coral"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
