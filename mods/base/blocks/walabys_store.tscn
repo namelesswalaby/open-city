@@ -4,14 +4,13 @@
 [ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
 [ext_resource type="PackedScene" path="res://mods/base/models/walabys_store.glb" id="store"]
 
-[ext_resource type="PackedScene" path="res://mods/base/models/walabys_detail.glb" id="detail"]
 [ext_resource type="Script" path="res://mods/base/sets/walabys_booths.gd" id="booths"]
 
 [node name="WalabysStore" type="Node3D"]
 script = ExtResource("block")
 title = "Walaby's Road Stop"
 ground_color = Color(0.341, 0.337, 0.353, 1)
-more = {"pavement_ring": false, "roads": false}
+more = {"pavement_ring": false, "roads": false, "paint_reach": 50}
 
 [node name="Store" type="Node3D" parent="."]
 position = Vector3(0, 0.03, 0)
@@ -24,19 +23,8 @@ metadata/pad = false
 
 [node name="Model" parent="Store" instance=ExtResource("store")]
 
-[node name="Fittings" parent="Store" instance=ExtResource("detail")]
-
 [node name="Dining" type="Node3D" parent="Store"]
 script = ExtResource("booths")
-
-[node name="Name" type="Label3D" parent="Store"]
-position = Vector3(0, 5.5, 36.4)
-text = "WALABY'S"
-font_size = 128
-pixel_size = 0.018
-modulate = Color(1, 0.76, 0.27, 1)
-outline_modulate = Color(0.32, 0.05, 0.08, 1)
-outline_size = 18
 
 [node name="Light0" type="OmniLight3D" parent="Store"]
 position = Vector3(-30, 4.3, -21)

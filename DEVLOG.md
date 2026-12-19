@@ -74205,6 +74205,35 @@ walaby, 2026-12-18 evening: "we still have a bunch of different gas islands spre
 - Not driven. A car's run through a lane, a lorry under the 5.4 m soffit, and walkers on the forecourt were not tried. `walabys_entry` ends 108 m north of the canopy. Cars do not come into the lanes.
 - Not timed. The frame cost of 64 pumps in one block was not measured. `model_holes` was not run on the new model (it is in the sweep's reds, item 630).
 
+## Windows 517 (2026-12-18 23:39): One WALABY'S on the store, not three (item 636)
+
+*Written by Claude, on the PC.* (The number may change at the merge: two other builders are adding Windows entries tonight.)
+
+The second half of item 636. agy rebuilt `walabys_store.glb` (`095c55d67`) with its lettering as geometry. That makes the marquee, ENTRANCE and EXIT on the porticoes, COFFEE and KANGAROO TACOS on the wings, EXIT 204 on the lantern, and the till numbers and counter boards inside. The store's scene still drew the old name twice over it. In the game, before this change, the marquee said WALABY'S three times, one over another ([before](pictures/item636/09_marquee_close_before.png)): agy's new letters, the strokes of `walabys_detail.glb` (Windows 420's fittings) and the gold `Label3D`.
+
+**agy's store, checked before placing it.** It measures 96.9 x 76.7 x 18.5 m, the same footprint and origin as the old one, with the front at +Z (the scene turns it to face the forecourt). Its ten markers (doors, tills, counters, docks) are the old model's, place and turn, compared node by node. The east booths are at x 42.5, z 14, 7, 0, -7, where `walabys_booths.gd` puts the seats. Its collision walls leave the doorways open: front gaps of 5.6 x 3.4 m at x -18 and +18. The bollards stand 3.45 m from each door's middle, outside the 2.8 m half-opening. It has 17,904 triangles, against the old store and its fittings' 27,108 (3,888 + 23,220). Its design said to take out both the `Label3D` and the fittings model, because the new model holds everything the fittings had. The pictures bear that out.
+
+**Changed** (`mods/base/blocks/walabys_store.tscn`):
+- The `Label3D` `Name` is gone.
+- The `Fittings` instance of `walabys_detail.glb`, and its `ext_resource`, are gone. The model file stays in the mod, now unused.
+- `paint_reach` 50, as for the forecourt (Windows 516): the store's square was verge green in the 12 m between the road and the store's front.
+
+**Checked.**
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+- Pictures in the game, in `pictures/item636/`:
+  - from the pumps ([07](pictures/item636/07_pumps_to_store.png));
+  - from the forecourt's plaza at 40 m ([08](pictures/item636/08_store_front.png)): one WALABY'S, and no letter overlaps on any sign of the front;
+  - close under the marquee ([09](pictures/item636/09_marquee_close.png));
+  - inside from the entrance: jerky bar, tills 1 to 6, GIFTS ([10](pictures/item636/10_inside_entrance.png));
+  - the taco counter and its boards, and the booths ([11](pictures/item636/11_inside_tills.png)).
+- The shots run on `base:region` printed no error or warning.
+
+**Not verified, and not done.**
+- Not walked. The player was not walked in through the doors, to the booths' `[E] Sit` or out the back, and no guest was tried.
+- Not seen in rain or at night up close. The night picture is the forecourt's, from 250 m.
+- From the motorway the store is a small shape at 470 m ([04b](pictures/item636/04b_highway_level.png)). The design's cupola, meant to be seen from the highway, does not stand out there.
+- The rest of item 576 (looking back from the entrance in both lights) was not done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-18, the Branches. walaby: "yeah sorry I aprroved the plans and construction, we also need to do some more decoration on top of the signs.  go ahead". The arcology stands where it was built, at the Damhead dam.
