@@ -1,8 +1,8 @@
-Written 2026-12-18 19:25 by `tools/manage.py` from `origin/main` (cca76e0), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-18 19:27 by `tools/manage.py` from `origin/main` (32dc42f), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 2 at 2026-12-18 19:25
+ROUNDS: 2 at 2026-12-18 19:27
 - **33 reds in the Mac's lane** (more than 5: ahead, arrive, cartable, check_earth ...) · since Windows 477 · Claudia's · fallback: the Mac's first slot takes reds only · at once
 - **6 reds in the PC's lane** (more than 5: homes_py, homes_selftest, homes_walk, model_holes ...) · since Windows 477 · Claudia's · fallback: the PC's first slot takes reds only · at once
 
@@ -88,16 +88,16 @@ ROUNDS: 2 at 2026-12-18 19:25
 ## Who is doing what
 
 - **Mac** · Bea · Police cars keep up, and walking doesn't beat an arrest — `mods/base/scripts/police.gd:1224` caps a ... · since 17:05 (its watcher is not running here)
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9514 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13019 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 9516 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 13021 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - No watcher is running on this Mac, and no PC heartbeat is seen.
 
-**Next for the Mac:** [sonnet medium] (walaby, 2026-12-18 19:24, asked whether level seven's ramp shou · [opus medium] (walaby, 2026-12-18 18:29: "we need to fix the steering as it exis · [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev · [sonnet medium] (alongside) (red) `ahead`, one slow loading step — Mark. Use `st
+**Next for the Mac:** [sonnet low] (red) `talk` fails on a busy machine: the check, not the game — Mac · [sonnet medium] (walaby, 2026-12-18 19:24, asked whether level seven's ramp shou · [opus medium] (walaby, 2026-12-18 18:29: "we need to fix the steering as it exis · [sonnet low] (walaby, 2026-12-18 17:55: "we/re going with planetary police") Lev
 
-**Next for the PC:** [opus medium] (walaby, 2026-12-18: "I was hoping we would build public shop spac · [opus medium] (walaby, 2026-12-18: "this should be parking under here for the pu · [sonnet medium] (walaby, 2026-12-18, the fun audit: "I love all of your recommen · [sonnet low] (the same) Five more places named on the big map — PC map: `map_vie
+**Next for the PC:** [opus medium] (red) Nine reds since Windows 477 — PC (the sweep, `STATUS.md`, "N · [opus medium] (red) Damhead walking connection — PC map lane. Use `staging/chatg · [opus medium] (walaby, 2026-12-18: "I was hoping we would build public shop spac · [opus medium] (walaby, 2026-12-18: "this should be parking under here for the pu
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -113,7 +113,6 @@ ROUNDS: 2 at 2026-12-18 19:25
 
 ## Needs Claudia
 
-- Queue fault: Queue for the PC (Claude), in order: red item 542 sits below new work (item 626) (mend: move it above, plan step 6: reds first)
 - Queue warning: Queue for the Mac (Claudia), in order: nothing a builder may take for slot(s) 3, 4, 5, 6
 - Queue warning: high effort with no reason given: 0 line(s)
 - 2 asks past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears them (item 396)
@@ -128,10 +127,9 @@ ROUNDS: 2 at 2026-12-18 19:25
 ## In hand
 
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (27 h)
-- PC · items 603 to 625, the fun audit's changes · since 14:12 (5 h)
+- PC · items 603 to 625, the fun audit's changes · since ?
 - Mac · item 603: Police cars keep up, and walking doesn't beat an arrest — `m · since 17:05 (2 h)
 - **FLAG** PC's claim (item 599, level seven playtest follow-up) has had no push touching its files for over 2 hours (since 16:37)
-- **FLAG** PC's claim (items 603 to 625, the fun audit's change) has had no push touching its files for over 2 hours (since 16:37)
 - **FLAG** Mac's claim (item 603: Police cars keep up, and walki) has had no push touching its files for over 2 hours (since 17:05)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
@@ -227,14 +225,14 @@ ROUNDS: 2 at 2026-12-18 19:25
 
 <!-- budget {"all": {"days": 1.96, "last_reading": "2026-12-18 17:04", "rate": 2.6825, "share": 16.86, "source": "measured from 36 readings", "spent": 14.0, "start_week": 29.0, "usd_today": 0.1, "week": 81.0}, "day": "2026-12-18", "fable": {"days": 1.96, "last_reading": "", "rate": 0.25, "share": 51.08, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 19:24)
+## Process (today since 00:00, measured to the newest commit, 19:26)
 
-- **Mac**: 1165 min idle with an item it may take in the queue, of 1165 min watched (longest 1165 min, from 00:00); 1165 min idle in all
+- **Mac**: 1167 min idle with an item it may take in the queue, of 1167 min watched (longest 1167 min, from 00:00); 1167 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 46 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (2; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1282 min unclaimed, **1165 min of them next for a free slot**
-- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1282 min unclaimed, **506 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 2): queued 22:01, still waiting, 1285 min unclaimed, **1167 min of them next for a free slot**
+- PC 574. 0.716 multiplayer crash and upstream inlet (slot 1): queued 22:01, still waiting, 1285 min unclaimed, **506 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
