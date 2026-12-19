@@ -1,4 +1,6 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_terraces_w.glb" id="terraces"]
 
 [ext_resource type="Script" path="res://mods/base/sets/branches_watch.gd" id="watch"]
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
@@ -202,6 +204,8 @@ power = 1.4
 [node name="SouthHide" type="Node3D" parent="West4/Soffit"]
 transform = Transform3D(0.985528318, 0, -0.169510871, 0, 1, 0, 0.169510871, 0, 0.985528318, -3.5305, 49.59, 104.4151)
 script = ExtResource("watch")
+
+[node name="DownstreamTerraces" parent="West4" instance=ExtResource("terraces")]
 
 [node name="Deck" parent="West4/Soffit" instance=ExtResource("w4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 10)

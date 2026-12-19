@@ -74629,7 +74629,16 @@ The earlier walk stopped on the feeder at x 6590.45. It missed a strip of ground
 
 The new branchestrail check failed at x 6588 on the previous models. With these models it checked paving and overhead clearance, walked down from P1 to the actual EastRiverWalk, turned along it to x 6585.99 and walked back up to P1 at 17.50 m. Solo on the region map. Inspected both ends in clear weather and rain. Both models passed the four-part mesh check. Host load 311 fixed, 77 roaming. No guest check. The last two metres are fixed, the turn to the public lift and the connection to the upper deck are still owed.
 
+## Windows 537 (2026-12-19 16:37): The Branches' two downstream foundation gardens
+*Written by Claude, on the PC.*
+
+Six groups of 16 m turf shelves on each bank, two or three tiers against the foot of East 4 and West 4. Set the buried fill from the region height map. Pines and broad crowns sit at the outer corners, with pale multi-stem trees lower down. Only low planting extends toward the river. The shelves are solid, the trees have trunk collision and the shrubs have none.
+
+Checked both Blender exports, [east](art/data/branches_terraces_e_front.png) and [west](art/data/branches_terraces_w_front.png), and their placement in the two bank scenes. Both GLBs imported in Godot and all four parts passed model_holes. The nearest solid vertex in the two models is 65.47 m beyond the spring line in x, allowing for the skew of the river. The host load before adding these two scenes was 311 fixed and 77 roaming. The live downstream view, crown coverage and guest view are still owed. No change to roads or ground heights.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+2026-12-19, walaby on The Branches, "Two to three stepped, faceted stone-and-turf terraces climb from the outer valley floor against the lower third of the fluted west and east foundation walls". On signs, "we have gemini.  we can have real signs."
 
 2026-12-19, on the Branches session, walaby said "alright give me the instructions for gemini and get started, in one hour stop and reconvene."
 

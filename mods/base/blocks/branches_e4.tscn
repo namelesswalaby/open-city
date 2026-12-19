@@ -1,4 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://mods/base/models/branches_terraces_e.glb" id="terraces"]
 
 [ext_resource type="Script" path="res://mods/base/sets/branches_resident.gd" id="resident"]
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
@@ -197,6 +199,8 @@ metadata/dry = Vector3(13.71,52.68,35.71)
 script = ExtResource("glow")
 roles = {"lamp": Color(1, 0.91, 0.74, 1)}
 power = 1.4
+
+[node name="DownstreamTerraces" parent="East4" instance=ExtResource("terraces")]
 
 [node name="Deck" parent="East4/Soffit" instance=ExtResource("e4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 10)

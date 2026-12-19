@@ -1,0 +1,89 @@
+{
+  "model": "branches_terraces_w",
+  "file": "mods/base/models/branches_terraces_w.glb",
+  "bytes": 1166756,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.18,
+  "triangles": 17720,
+  "size_m": [
+    128.236,
+    17.984,
+    21.458
+  ],
+  "roles": [
+    "bark",
+    "boards",
+    "brass",
+    "chalk",
+    "clear",
+    "green",
+    "lamp",
+    "ledge",
+    "needle",
+    "oak",
+    "olive",
+    "pale",
+    "pine",
+    "plaster",
+    "rock",
+    "sage",
+    "sedge",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "turf",
+    "vein",
+    "walnut",
+    "wash",
+    "willow"
+  ],
+  "notes": "Downstream bank W. Outer foundation ledges and riparian planting.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "TerracesW",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 16968,
+      "roles": [
+        "rock",
+        "turf",
+        "ledge",
+        "chalk",
+        "willow",
+        "sedge",
+        "pale",
+        "sage",
+        "olive",
+        "bark",
+        "needle",
+        "pine"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 752,
+      "roles": [
+        "rock"
+      ]
+    }
+  ]
+}
