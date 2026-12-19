@@ -25589,6 +25589,7 @@ berth) are stand-ins made with each item, each a swappable file.
 - **P5. The flat**: the room, stair and street door over a shop, as a block scene, with a bay.
 
 #- 2026-12-19, morning, **Ramp tops get roundabouts; the figure 8 is the Indiana interchange**: of the east end's first drawing, "looks good, but we need to start making highway ramps accessible from both lanes of traffic. why dont you start putting roundabouts at the top"; "many places in indiana do figure 8s"; "terre haute has a few too, theyre spread all over". So a roundabout at each ramp top is the normal interchange, the east end first (item 647), then the rest one interchange at a time (item 659).
+- 2026-12-19 11:19, **Gemini reviews; Claude fixes the rain**: told that Gemini's rain patch, written straight into `core/` and `mods/`, had stopped the weather loading in the PC's folder and drew its far rain as hard-edged boxes: "no I wanted to fix the rain, so I should not have gemini do that again"; asked whether Claude should fix the rain on the PC a piece at a time: "yeah fix it here and im going to keep having it do multi level reviews". So Gemini reviews and diagnoses, writing in `staging/`; Claude builds and tests the fix.
 
 ## Questions for walaby (each with the default that is taken if he says nothing; copied below)
 

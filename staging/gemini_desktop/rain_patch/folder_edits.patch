@@ -1,0 +1,135 @@
+diff --git a/core/weather_keeper.gd b/core/weather_keeper.gd
+index 0cb783ad3..37bdc8a53 100644
+--- a/core/weather_keeper.gd
++++ b/core/weather_keeper.gd
+@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
+ 		lightning.keeper = self
+ 		add_child(lightning)
+ 	lightning.step(delta, record)
+-	_wet_and_rain(worked)
++	_wet_and_rain(worked, settling)
+ 	t = Time.get_ticks_usec()
+ 	parts_usec["lightning"] += t - t2
+ 	var moved := _ease(delta, settling)
+@@ -123,23 +123,28 @@ func _process(delta: float) -> void:
+ 
+ ## The PC's looks (Windows 109, wired in Windows 117): the record's wet and rain go to every
+ ## shader (core/wet_look.gd: the ground, the ways, and what the wet pass is laid on), and one rain
+-## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `open` (W10). Clear
+-## sets both to 0 and the rain node is never made, so a dry day draws what it drew before (W6).
+-## The record changes only when it is worked (`worked`, four times a second); the ear's `open` is
+-## eased every frame, so only that is set on the frames between.
+-func _wet_and_rain(worked: bool) -> void:
++## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `land` (0 underground
++## in the metro's box or a tunnel under the land, 1 above ground where the roofs' height field keeps
++## interiors and canopies dry without killing outdoor rain seen through windows or across camera cuts).
++## Clear sets both to 0 and the rain node is never made, so a dry day draws what it drew before (W6).
++func _wet_and_rain(worked: bool, settling := false) -> void:
++	var open_land: float = sound.land if sound else 1.0
+ 	if worked:
+ 		var rain_now := float(record.get("rain", 0.0))
+ 		WetLook.apply(main.city if main else null, float(record.get("wet", 0.0)), rain_now)
+ 		if rain_node == null and rain_now > 0.0 and main:
+ 			rain_node = load("res://core/rain.gd").new()
+ 			rain_node.name = "Rain"
++			if settling:
++				rain_node.shown = clampf(rain_now, 0.0, 1.0) * clampf(open_land, 0.0, 1.0)
+ 			main.add_child(rain_node)
+ 		if rain_node:
+ 			rain_node.rain = rain_now
+ 			rain_node.wind = float(record.get("wind", 0.0))
++			if settling:
++				rain_node.shown = clampf(rain_now, 0.0, 1.0) * clampf(open_land, 0.0, 1.0)
+ 	if rain_node:
+-		rain_node.open = sound.open if sound else 1.0
++		rain_node.open = open_land
+ 
+ 
+ ## Is this machine still coming into its world? True until its own player has stood in the world
+diff --git a/core/wet_pass.gdshader b/core/wet_pass.gdshader
+index a9574e4c3..289bc7928 100644
+--- a/core/wet_pass.gdshader
++++ b/core/wet_pass.gdshader
+@@ -35,5 +35,5 @@ void fragment() {
+ 	ROUGHNESS = rough;
+ 	NORMAL = n;
+ 	ALPHA = clamp(1.0 - keep.r, 0.0, 1.0);
+-	PREMUL_ALPHA_FACTOR = 0.0;
++	PREMUL_ALPHA_FACTOR = 1.0 - clamp(oc_wet * 1.4, 0.0, 1.0);
+ }
+diff --git a/mods/base/looks/rain.json b/mods/base/looks/rain.json
+index a9ae3e5af..8c3dd045d 100644
+--- a/mods/base/looks/rain.json
++++ b/mods/base/looks/rain.json
+@@ -1,20 +1,21 @@
+ {
+-  "_about": "The falling rain round the camera (core/rain.gd; DEVLOG Iteration 287, Part 1 W10 and Part 5, and Windows 100). 'streaks' is how many are in the air at rain 1, in a box 'radius' metres round the camera and 'height' metres high over it; they fall at 'fall_speed' m/s and are 'length' m long and 'width' m wide. The wind (0 to 1, the weather's own number) blows them 'slant' m/s sideways at wind 1, from 'wind_from_degrees' (0 north, 90 east). They stop on whatever is under them (a roof, a bridge, a car), seen from above by a height field 'radius' metres round the camera, and splash there: 'splash_size' m, 'splash_life' s. Colours are hex, 'day' and 'night' the streak's own colour by day and by night (the night's dim, so rain hardly shows against a black sky), 'lamp_lit' the colour it takes from the lights round it at night (a street lamp, a headlight; from behind as well), 'alpha' how much of it shows (pool P81). 'road_splash' is the splash where a streak lands (on the road a low wide crown: 'spread' degrees, 'speed_min'/'speed_max' m/s up); 'car_splash' the beads on cars (item 296): the nearest 'cars' cars in the rain carry 'drops' of them each over their roof and bonnet, 'size' m, 'life' s, thrown 'speed_min' to 'speed_max' m/s up within 'spread' degrees, colour 'day' and 'alpha', so rain on a car's metal bounces higher, smaller and brighter than on the road. A mod's looks/rain.json replaces this one's keys.",
+-  "streaks": 9000,
+-  "radius": 22.0,
++  "_about": "The falling rain round the camera (core/rain.gd; DEVLOG Iteration 287, Part 1 W10 and Part 5, and Windows 100). 'streaks' is how many are in the air at rain 1, in a box 'radius' metres round the camera and 'height' metres high over it; they fall at 'fall_speed' m/s and are 'length' m long and 'width' m wide. The wind (0 to 1, the weather's own number) blows them 'slant' m/s sideways at wind 1, from 'wind_from_degrees' (0 north, 90 east). Beyond the near streaks, 'sheet_alpha' draws soft world-space rain curtains out into the haze so rain does not end in a 24 m bubble. Streaks stop on whatever is under them (a roof, a bridge, a car), seen from above by a height field 'radius' metres round the camera, and splash there: 'splash_size' m, 'splash_life' s. Colours are hex, 'day' and 'night' the streak's own colour by day and by night (the night's dim, so rain hardly shows against a black sky), 'lamp_lit' the colour it takes from the lights round it at night (a street lamp, a headlight; from behind as well), 'alpha' how much of it shows (pool P81). 'road_splash' is the splash where a streak lands (on the road a low wide crown: 'spread' degrees, 'speed_min'/'speed_max' m/s up); 'car_splash' the beads on cars (item 296): the nearest 'cars' open-air cars in the rain carry 'drops' of them each over their bonnet and roof, 'size' m, 'life' s, thrown 'speed_min' to 'speed_max' m/s up within 'spread' degrees, colour 'day' and 'alpha', so rain on a car's metal bounces tighter, smaller and brighter than on the road. A mod's looks/rain.json replaces this one's keys.",
++  "streaks": 12000,
++  "radius": 25.0,
+   "height": 16.0,
+-  "fall_speed": 11.0,
+-  "length": 0.55,
+-  "width": 0.012,
+-  "slant": 5.0,
++  "fall_speed": 18.5,
++  "length": 0.72,
++  "width": 0.016,
++  "slant": 6.8,
+   "wind_from_degrees": 250.0,
+-  "alpha": 0.32,
+-  "day": "#c9d0d8",
+-  "night": "#3a414d",
+-  "lamp_lit": "#c9d0d8",
+-  "splash_size": 0.09,
+-  "splash_life": 0.22,
+-  "road_splash": { "spread": 75.0, "speed_min": 0.5, "speed_max": 1.2 },
+-  "car_splash": { "cars": 6, "drops": 160, "size": 0.05, "life": 0.3, "spread": 22.0, "speed_min": 1.8, "speed_max": 3.0, "day": "#e4ecf4", "alpha": 0.45 },
++  "alpha": 0.28,
++  "sheet_alpha": 0.10,
++  "day": "#c6d0da",
++  "night": "#2d343f",
++  "lamp_lit": "#ced8e2",
++  "splash_size": 0.085,
++  "splash_life": 0.17,
++  "road_splash": { "spread": 72.0, "speed_min": 0.16, "speed_max": 0.36 },
++  "car_splash": { "cars": 6, "drops": 140, "size": 0.038, "life": 0.18, "spread": 36.0, "speed_min": 0.34, "speed_max": 0.68, "day": "#dce6f0", "alpha": 0.34 },
+   "field_resolution": 512
+ }
+diff --git a/mods/base/looks/wet.json b/mods/base/looks/wet.json
+index c28028290..67f61a39d 100644
+--- a/mods/base/looks/wet.json
++++ b/mods/base/looks/wet.json
+@@ -54,6 +54,30 @@
+     "brick": {
+       "pools": 0.0,
+       "gloss": 0.35
++    },
++    "asphalt": {
++      "pools": 0.7,
++      "gloss": 0.9
++    },
++    "tarmac": {
++      "pools": 0.65,
++      "gloss": 0.85
++    },
++    "paving": {
++      "pools": 0.5,
++      "gloss": 0.75
++    },
++    "cobble": {
++      "pools": 0.4,
++      "gloss": 0.7
++    },
++    "tar": {
++      "pools": 0.4,
++      "gloss": 0.65
++    },
++    "tile": {
++      "pools": 0.1,
++      "gloss": 0.75
+     }
+   }
+ }

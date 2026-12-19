@@ -1,0 +1,75 @@
+--- a/core/vehicle.gd
++++ b/core/vehicle.gd
+@@ -184,6 +184,7 @@
+ var _trail_from := Vector3.INF
+ var _tail_vapour: CPUParticles3D
+ var _tyre_dust := {}
++var _tyre_spray := {}
+ var _wx_from := Vector3.INF       # where it was at the last look (its speed is worked out from that, so a guest's glided copy has one too)
+ var _wiper_parts = null           # the model's "wiper_l" and "wiper_r", with their rest basis: found the first time the wipers go
+ var wrecked := false              # out of health: will not drive again. Shared with everyone.
+@@ -1854,6 +1855,33 @@
+ 	return p
+ 
+ 
++func _wet_spray_puffs() -> CPUParticles3D:
++	var p := CPUParticles3D.new()
++	p.emitting = false
++	p.local_coords = false
++	p.amount = 14
++	p.lifetime = 0.44
++	p.direction = Vector3(0, 0.28, -1).normalized()
++	p.gravity = Vector3(0, -3.2, 0)
++	p.spread = 22.0
++	p.initial_velocity_min = 1.6
++	p.initial_velocity_max = 3.6
++	if _puff_falloff == null:
++		_puff_falloff = GradientTexture2D.new()
++		_puff_falloff.gradient = Gradient.new()
++		_puff_falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
++		_puff_falloff.fill = GradientTexture2D.FILL_RADIAL
++		_puff_falloff.fill_from = Vector2(0.5, 0.5)
++		_puff_falloff.fill_to = Vector2(1, 0.5)
++	var puff := QuadMesh.new()
++	puff.size = Vector2.ONE * 0.68
++	var mat := Look.fading_smoke(p, Color(0.76, 0.81, 0.86, 0.25))
++	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
++	mat.billboard_keep_scale = true
++	mat.albedo_texture = _puff_falloff
++	puff.material = mat
++	p.mesh = puff
++	add_child(p)
++	return p
++
++
+ func _road_trails(delta: float) -> void:
+ 	if driver_id == 0 and not autopilot and not _trail_from.is_finite():
+ 		return
+@@ -1874,6 +1902,29 @@
+ 		_tail_vapour.position = Vector3(-body_size.x * 0.33, 0.38, -body_size.z * 0.5 - 0.04)
+ 	if _tail_vapour != null:
+ 		_tail_vapour.emitting = exhaust
++	var wet_spray: bool = running and speed >= 5.0 and speed <= 100.0 and spray > 0.05
++	if wet_spray:
++		var back_dir: Vector3 = (-global_basis.z + Vector3.UP * 0.26).normalized()
++		for wheel: VehicleWheel3D in _rear:
++			var sp: CPUParticles3D = _tyre_spray.get(wheel)
++			var grounded: bool = freeze or wheel.is_in_contact()
++			if grounded and sp == null:
++				sp = _wet_spray_puffs()
++				_tyre_spray[wheel] = sp
++			if sp != null:
++				sp.emitting = grounded
++				if grounded:
++					sp.global_position = wheel.global_position - Vector3.UP * (wheel.wheel_radius * 0.72) - global_basis.z * (wheel.wheel_radius * 0.55)
++					sp.direction = back_dir
++					sp.initial_velocity_max = clampf(speed * 0.22, 1.8, 5.2)
++					sp.initial_velocity_min = sp.initial_velocity_max * 0.45
++					sp.scale_amount_max = clampf(0.45 + spray * 0.95, 0.45, 1.45)
++					sp.scale_amount_min = sp.scale_amount_max * 0.55
++	else:
++		for sp: CPUParticles3D in _tyre_spray.values():
++			sp.emitting = false
+ 	if not running or speed < 4.0 or speed > 100.0 or spray > 0.1:
+ 		for p: CPUParticles3D in _tyre_dust.values():
+ 			p.emitting = false
