@@ -41,6 +41,9 @@ COLOURS = {
     "core": "#b3a388",       # the Branches' own warm stone, as East 1's base
     "door": "#3b4148",
     "path": "#c7bfae",       # the trail's paving, a pale concrete
+    "green": "#224747",
+    "brass": "#bc9057",
+    "lamp": "#fff1c4",
     "mesh": "#2e3338",       # welded wire mesh in the guards, drawn as a see-through panel (MESH_ALPHA)
 }
 MESH_ALPHA = 0.45        # how much of the view the guards' wire mesh hides
@@ -149,24 +152,68 @@ def trail(b, m):
         for (ua, ya), (ub, yb) in hand:
             b.beam((ua, ya + 0.875, vh), (ub, yb + 0.875, vh), 0.05, 0.05, m["rail"])
     print("OC_NOTE stair: %d risers of %.3f m, %d flights, from u %.1f to u %.2f, foot at %.2f m" % (risers, r, flights, U0, stair_foot, foot))
-    # The path: 2 m wide, its two halves each on their two measured heights, 6 cm over the floor, from the stair's foot.
-    start = local(line[0][1][0], line[0][1][1])
-    pts = []
-    for row in line:
-        if None in [c[2] for c in row]:
-            continue
-        pts.append([(local(c[0], c[1]), c[2]) for c in row])
-    # A short join from the stair's foot to the first measured place.
-    first = pts[0]
-    b.slab([(stair_foot, v0), (stair_foot, v1), (first[2][0][0], first[2][0][1]), (first[0][0][0], first[0][0][1])], 0, 0, m["path"], solid=True,
-           top_y=[foot + 0.06, foot + 0.06, first[2][1] + 0.06, first[0][1] + 0.06],
-           bottom_y=[foot - 0.3, foot - 0.3, first[2][1] - 0.3, first[0][1] - 0.3])
-    for a, c in zip(pts, pts[1:]):
-        for side in (0, 1):
-            (pa0, ha0), (pa1, ha1) = a[side], a[side + 1]
-            (pc0, hc0), (pc1, hc1) = c[side], c[side + 1]
-            b.slab([pa0, pa1, pc1, pc0], 0, 0, m["path"], solid=True, top_y=[ha0 + 0.06, ha1 + 0.06, hc1 + 0.06, hc0 + 0.06],
-                   bottom_y=[ha0 - 0.3, ha1 - 0.3, hc1 - 0.3, hc0 - 0.3])
+    # A level turn off the stair. The first survey section cut diagonally
+    # through the last tread. Start square and meet the surveyed line at 4.
+    toe = stair_foot - 2.4
+    b.box(((stair_foot + toe) / 2, 8.79, 90), (2.4, .32, 2), m["path"], solid=True)
+    sections = [[(toe, 8.95, v) for v in (91, 90, 89)]]
+    # Set the walk above both edges of the measured hollow. Split long
+    # climbs with flat rests, including the one inside the passage.
+    profile = [(6676, 8.95), (6667, 8.24), (6665, 8.24), (6656, 7.54),
+               (6654, 7.54), (6640, 6.96), (6626.8, 6.93), (6618.7, 6.28),
+               (6617, 6.28), (6608.2, 5.57), (6606.5, 5.57), (6597.7, 4.855), (6596, 4.855)]
+    for (x, h), (xx, hh) in zip(profile, profile[1:]):
+        assert abs(h - hh) * 12 <= x - xx
+        for row in line:
+            q = row[1][0]
+            if xx <= q <= x:
+                y = h + (hh-h) * (x-q) / (x-xx)
+                assert y > max(sample[2] for sample in row) + .02, (q, y, row)
+    for x, h in profile:
+        # Interpolate the surveyed edges at the grade breaks.
+        a, c = next((a, c) for a, c in zip(line, line[1:]) if a[1][0] >= x >= c[1][0])
+        t = (x-a[1][0]) / (c[1][0]-a[1][0])
+        row = []
+        for p, q in zip(a, c):
+            u, v = local(p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t)
+            row.append((u, h, v))
+        sections.append(row)
+    # EastRiverWalk, east edge at survey 32. Match both adjacent triangles
+    # where the promenade changes slope (branches_paths.py, strip -2 to 2).
+    edge = []
+    for dx, dy, dz in ((.4864, -.0124, 1), (0, 0, 0), (-.4868, .1848, -1)):
+        u, v = local(6587.0112 + dx / 2.8105, -5230 + dz)
+        edge.append((u, 4.144 + dy / 2.8105, v))
+    sections.append(edge)
+    promenade(b, m, sections)
+
+
+def promenade(b, m, sections):
+    """Paved retaining wall between surveyed sections with continuous guards."""
+    for a, c in zip(sections, sections[1:]):
+        for i in (0, 1):
+            corners = [a[i], a[i+1], c[i+1], c[i]]
+            b.slab([(u, v) for u, y, v in corners], 0, 0, m["path"], solid=True,
+                   top_y=[p[1] for p in corners], bottom_y=[p[1]-2.2 for p in corners])
+        for side in (0, -1):
+            u, y, v = a[side]
+            x, h, z = c[side]
+            def rail(offset, width, thick, role):
+                b.beam((u,y+offset,v), (x,h+offset,z), width, thick, m[role])
+            rail(.09, .12, .18, "green")
+            rail(.89, .055, .055, "brass")
+            rail(1.065, .085, .09, "green")
+            b.beam((u,y+.54,v), (x,h+.54,z), .025, 1.08, m["mesh"], solid=True)
+            count = math.ceil(math.hypot(x-u, z-v)/2.3)
+            for i in range(count):
+                t = i/count
+                px, py, pz = u+t*(x-u), y+t*(h-y), v+t*(z-v)
+                b.box((px,py+.55,pz), (.075,1.1,.075), m["green"])
+                if i == 0:
+                    b.box((px,py+1.15,pz), (.13,.10,.13), m["lamp"])
+    for u, y, v in (sections[-1][0], sections[-1][-1]):
+        b.box((u,y+.55,v), (.10,1.1,.10), m["green"])
+        b.box((u,y+1.15,v), (.14,.1,.14), m["lamp"])
 
 
 def build():

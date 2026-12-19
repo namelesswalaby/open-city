@@ -1,0 +1,69 @@
+{
+  "model": "branches_arch_n",
+  "file": "mods/base/models/branches_arch_n.glb",
+  "bytes": 342772,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.24,
+  "triangles": 5856,
+  "size_m": [
+    354.38,
+    60.25,
+    47.91
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Studies 30 and 35. 320 m clear span, 60 m depth and 12 m abutments.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "RiverArch",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4848,
+      "roles": [
+        "stone",
+        "green",
+        "brass",
+        "vein"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1008,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

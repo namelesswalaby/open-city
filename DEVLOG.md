@@ -74622,6 +74622,13 @@ Short twigs and hanging shoots now keep their middle ring between the point and 
 
 Checked in Blender and Godot. The three models failed the mesh check before the change. All six parts of branches_canopy, branches_path_w and branches_reservoir now pass tools/model_holes.py. The triangle counts stayed at 57,660, 21,268 and 7,944 respectively. The host loaded 311 fixed and 77 roaming. Looked at [WestCanopy](pictures/windows535/WestCanopy.jpg) in daylight and checked the hall in rain. No multiplayer or GPU timing check. Item 649 is next.
 
+## Windows 536 (2026-12-19 16:06): Pave the last two metres to the riverwalk and ease the climb (649, 602)
+*Written by Claude, on the PC.*
+
+The earlier walk stopped on the feeder at x 6590.45. It missed a strip of ground between the end of that path and the promenade. The new paving meets the surveyed [riverwalk edge](pictures/windows536/Join.jpg). A retaining wall, short sloping runs, level rests and guards replace the steep dip through the abutment. Only the north crossing has a higher [passage](pictures/windows536/Passage.jpg) to clear the raised floor.
+
+The new branchestrail check failed at x 6588 on the previous models. With these models it checked paving and overhead clearance, walked down from P1 to the actual EastRiverWalk, turned along it to x 6585.99 and walked back up to P1 at 17.50 m. Solo on the region map. Inspected both ends in clear weather and rain. Both models passed the four-part mesh check. Host load 311 fixed, 77 roaming. No guest check. The last two metres are fixed, the turn to the public lift and the connection to the upper deck are still owed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 2026-12-19, on the Branches session, walaby said "alright give me the instructions for gemini and get started, in one hour stop and reconvene."

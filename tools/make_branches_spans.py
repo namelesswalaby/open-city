@@ -30,7 +30,8 @@ def write(south):
     add('[ext_resource type="PackedScene" path="res://mods/base/sets/branches_private_east.tscn" id="private_east"]')
     add('[ext_resource type="PackedScene" path="res://mods/base/sets/branches_inside_b.tscn" id="inside_b"]')
     for m in models:
-        add(f'[ext_resource type="PackedScene" path="res://mods/base/models/branches_{m}.glb" id="{m}"]')
+        model = "arch_n" if m=="arch" and not south else m
+        add(f'[ext_resource type="PackedScene" path="res://mods/base/models/branches_{model}.glb" id="{m}"]')
     add(f'\n[node name="branches_{key}" type="Node3D"]')
     add('script = ExtResource("block")')
     add(f'title = "The Branches, {key} crossing"')

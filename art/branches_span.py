@@ -82,7 +82,7 @@ def estate(reverse):
            (24,-12,2),(58,36,12))
 
 
-def arch():
+def arch(north=False):
     s = Shell("RiverArch")
     b = s.b
     # Both spring lines follow the banks. The crown moves 5.19 m east
@@ -101,18 +101,17 @@ def arch():
         for z in (-30.11,30):
             segment(a,a+4,z,z+.11,.03,1.35,"green")
             segment(a,a+4,z-.015,z+.125,1.38,.17,"brass")
-    # Item 602 (walaby, 2026-12-18: "the riverwalk should be a public part of the branches"): the public
-    # trail from the parking under East 1 comes through the east abutment to the east riverwalk, at world
-    # z -5229 (local -21 to -17): a passage 4 m wide, its floor the land (about 4.0 to 4.7 m above the
-    # sea), its head 7.0 m above the sea (local -42.59), as Claude on the PC measured it in the game.
-    PASS = (-21.0, -17.0, -42.59)
+    # The north crossing carries East 1's graded public walk. Keep headroom
+    # above its highest tread under the abutment and below the 9 m spring.
+    PASS = (-21.0, -17.0, (8.85 if north else 7.0)-49.59)
     for side in (-1,1):
         a,bx = sorted((side*160,side*172))
         parts = [(-30, 30, -48.59)] if side < 0 else [(-30, PASS[0], -48.59), (PASS[0], PASS[1], PASS[2]), (PASS[1], 30, -48.59)]
         for z0, z1, y0 in parts:
             corner = [(x+z*.173,z) for x,z in ((a,z0),(a,z1),(bx,z1),(bx,z0))]
             b.slab(corner,y0,-.68,s.m["vein"],solid=True)
-    s.save("branches_arch","Studies 30 and 35. 320 m clear span, 60 m depth and 12 m abutments.",
+    s.save("branches_arch_n" if north else "branches_arch",
+           "Studies 30 and 35. 320 m clear span, 60 m depth and 12 m abutments.",
            (0,0,-22),(435,132,87))
 
 
@@ -331,6 +330,7 @@ if __name__ == "__main__":
     estate(False)
     estate(True)
     arch()
+    arch(north=True)
     lounge()
     promenade()
     landing(False)
