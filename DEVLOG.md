@@ -74785,6 +74785,25 @@ Item 670, from Gemini's diagnosis `staging/gemini/red_model_holes.md` as correct
 
 **Backlog**: item 670 done but for that picture.
 
+## Windows 545 (2026-12-19 18:34): `model_holes` green again: the barricade and the police helicopter share their vertices
+
+*Written by Claude, on the PC.*
+
+walaby: "you still have 3% left". With items 669 (Windows 535), 670 (544) and 671 (543), the six models `model_holes` had failed on since before `cec8643` all pass; running it over every model then found two new ones, both Gemini's models of this afternoon: `kit_type3_barricade` (e56c9073c, "flipped 30") and `police_helicopter` (6509cba1d, the chassis "flipped 78").
+
+**Changed**
+- `art/kit_type3_barricade.py` and `art/police_helicopter.py`: the same fault as the narrow shop fronts: every quad was made of fresh vertices, so the builder's normal pass turned each its own way. Each script now keeps one vertex for each point of a part, shared by every face that meets there (in the barricade's `quad()` helper; in the helicopter's 3D lettering, its five `p._v(*pt(...))` calls).
+- Both rebuilt (144 and 816 triangles).
+
+**Verified**
+- `python tools/model_holes.py`: `PASS (721 models, 1684 parts ...)`. It was `FAIL (2 of 721)` before these two, and failing on six models since before `cec8643` (item 630's `model_holes`).
+- The helicopter's new side preview: POLICE reads cleanly on the chassis.
+
+**Not verified**
+- The two models in the game (not re-imported or loaded here).
+
+**Backlog**: `model_holes` off item 630's list of nine; Gemini's pack should say that a model's faces share vertices (to tell it).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 2026-12-19, walaby on the Branches signs, "we have gemini.  we can have real signs." On continuing the work, "dont stop keep it goin".

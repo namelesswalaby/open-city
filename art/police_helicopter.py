@@ -39,6 +39,19 @@ taillight = oc.mat("taillight", "#8f1410", rough=0.3)
 parts = []
 
 
+_SHARED = {}
+
+
+def _sv(part, xyz):
+    """One vertex for each point of a part, shared by every face that meets there (2026-12-19:
+    fresh vertices per quad let the builder's normal pass turn each quad its own way: model_holes
+    found 78 flipped faces on the chassis)."""
+    key = (id(part), round(xyz[0], 5), round(xyz[1], 5), round(xyz[2], 5))
+    if key not in _SHARED:
+        _SHARED[key] = part._v(*xyz)
+    return _SHARED[key]
+
+
 def part(name, origin, parent=None):
     p = oc.Part(name, origin, parent)
     parts.append(p)
@@ -67,7 +80,7 @@ def add_extruded_letter(p, side, y_left, z_bot, w, h, depth, front_quads, rim_ed
         # On +X side, (u right = +Y, v up = +Z) -> (+Y) x (+Z) = +X (outward!).
         # On -X side, (u right = -Y, v up = +Z) -> (-Y) x (+Z) = -X (outward!).
         # So CCW in (u, v) is ALWAYS outward on BOTH sides!
-        verts = [p._v(*pt(u, v, x_out)) for (u, v) in q]
+        verts = [_sv(p, pt(u, v, x_out)) for (u, v) in q]
         f = p.bm.faces.new(verts)
         f.material_index = slot
 
@@ -76,10 +89,10 @@ def add_extruded_letter(p, side, y_left, z_bot, w, h, depth, front_quads, rim_ed
     # outward side quad is [a_base, b_base, b_out, a_out].
     for (u0, v0), (u1, v1) in rim_edges:
         verts = [
-            p._v(*pt(u0, v0, x_base)),
-            p._v(*pt(u1, v1, x_base)),
-            p._v(*pt(u1, v1, x_out)),
-            p._v(*pt(u0, v0, x_out)),
+            _sv(p, pt(u0, v0, x_base)),
+            _sv(p, pt(u1, v1, x_base)),
+            _sv(p, pt(u1, v1, x_out)),
+            _sv(p, pt(u0, v0, x_out)),
         ]
         f = p.bm.faces.new(verts)
         f.material_index = slot

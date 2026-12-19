@@ -1,10 +1,10 @@
 {
   "model": "police_helicopter",
   "file": "mods/base/models/police_helicopter.glb",
-  "bytes": 53864,
-  "blender": "5.3.0",
+  "bytes": 53000,
+  "blender": "5.3.1",
   "built": "2026-12-19",
-  "build_seconds": 0.08,
+  "build_seconds": 0.4,
   "triangles": 816,
   "size_m": [
     9.0,

@@ -40,9 +40,22 @@ def box(part, c, s, mat):
     part.box(bl(c), (s[0], s[2], s[1]), mat)
 
 
+_SHARED = {}
+
+
+def _v(part, pt):
+    """One vertex for each point of a part, shared by every face that meets there (2026-12-19:
+    fresh vertices per quad let the builder's normal pass turn each quad its own way: model_holes
+    found 30 flipped faces)."""
+    key = (id(part), round(pt[0], 5), round(pt[1], 5), round(pt[2], 5))
+    if key not in _SHARED:
+        _SHARED[key] = part._v(*bl(pt))
+    return _SHARED[key]
+
+
 def quad(part, pts_godot, mat):
     slot = part._slot(mat)
-    verts = [part._v(*bl(pt)) for pt in pts_godot]
+    verts = [_v(part, pt) for pt in pts_godot]
     f = part.bm.faces.new(verts)
     f.material_index = slot
     return f
@@ -76,6 +89,7 @@ def add_striped_rail(part, y0, y1, z0, z1, m_orange, m_white, m_edge):
 
 def build():
     oc.reset()
+    _SHARED.clear()
     m = {
         "orange": oc.mat("orange", COLOURS["orange"], rough=0.35),
         "white": oc.mat("white", COLOURS["white"], rough=0.35),

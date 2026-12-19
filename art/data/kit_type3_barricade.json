@@ -2,9 +2,9 @@
   "model": "kit_type3_barricade",
   "file": "mods/base/models/kit_type3_barricade.glb",
   "bytes": 11208,
-  "blender": "5.3.0",
+  "blender": "5.3.1",
   "built": "2026-12-19",
-  "build_seconds": 0.15,
+  "build_seconds": 0.23,
   "triangles": 144,
   "size_m": [
     2.44,
