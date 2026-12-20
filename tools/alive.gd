@@ -9,11 +9,8 @@ extends Node
 ##                                   second tone, and it stays there; off with the siren
 ##     -- --host --alive=searchlight a helicopter's beam: lit at night while flown, follows what it is
 ##                                   given, switched by the siren key; dark by day
-##     -- --host --alive=idlecam     left alone, the view drifts round to something moving near you;
-##                                   any input brings it back at once
-##     -- --host --alive=idleair     idle in a hovering helicopter, the view spins round it no faster than
-##                                   the controls' "idle_turn_air", and turns to a car passing below no
-##                                   faster either (item 425)
+##     -- --host --alive=idlecam     automatic cinematic on foot, cuts and return to both views
+##     -- --host --alive=idleair     helicopter cinematic cuts without turning the pilot's view
 ##     -- --host --alive=mask       a covered face while crouched: steps softer, seen from nearer;
 ##                                   upright, no difference
 ##     -- --host --alive=temper      a traffic driver of temper hit by a player turns on them, horn
@@ -25,7 +22,7 @@ extends Node
 ##                                   residential one both stay under their ceilings
 ##     ... --alive-break=<what>      the fault a verdict guards against (CONTRIBUTING.md): wipe (wanted),
 ##                                   tone (siren), beam (searchlight), idle (idlecam), airspin (idleair:
-##                                   an aircraft spun at the ground's rate, as before item 425), mask (mask),
+##                                   the pilot's view spins again), mask (mask),
 ##                                   meek (temper), mix (traffic), crowd (crowd: the districts' shares unread)
 ## Each prints one ALIVE line per verdict and ends with ALIVE <PART>: PASS or FAIL.
 ##
@@ -240,45 +237,68 @@ func _searchlight() -> void:
 	_say(not heli.searchlight_lit() and (spot == null or not spot.visible), "by day it is dark")
 
 
-# --- (3) the idle camera ---
+# --- (3) cinematic idle, without orbiting the ordinary view ---
 
 func _idlecam() -> void:
 	Controls.look["idle_after"] = 9999.0 if broken.has("idle") else 2.0
 	me.position = main.ground(Vector3(-300.0, 1.0, -300.0))
 	me.rotation.y = 0.0
+	var idle: Node = me.idle_cam
+	idle.touched()
 	await _wait(1.0)
-	var cam: Node = me.idle_cam
-	_say(cam != null, "the player's view has an idle camera")
-	if cam == null:
-		return
-	var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + me.global_basis * Vector3(14.0, 0.5, 0.0)), "transient": true})
-	cam.touched()
+	_say(me.cam.current and not idle.on, "the camera waits for the idle delay")
+	var yaw: float = me.pivot.rotation.y
+	var turn := 0.0
 	var t := 0.0
-	while t < 5.5:
-		if is_instance_valid(car):
-			car.linear_velocity = Vector3(0.0, car.linear_velocity.y, 2.0)
+	while t < 9.0:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
-	_say(cam.drifting, "left alone, the view wanders (idle %.1f s)" % cam.idle)
-	var off: Vector3 = me.global_transform.affine_inverse() * car.global_position if is_instance_valid(car) else Vector3.ZERO
-	var want := atan2(-off.x, -off.z)
-	var miss := absf(angle_difference(me.pivot.rotation.y, want))
-	_say(cam.focus == car and miss < 0.5, "it turns to what is moving near (%s, %.2f rad off)" % [cam.focus, miss])
+		turn = maxf(turn, absf(angle_difference(yaw, me.pivot.rotation.y)))
+	_say(idle.on and idle.cam.current and not idle.shot.has("seat"), "on foot, cinematic camera is current, shot %s" % idle.shot.get("kind", "none"))
+	_say(int(idle.stats.cuts) >= 2 and turn < 0.001, "cinematic cuts without orbiting (cuts %d, pivot change %.4f)" % [idle.stats.cuts, turn])
 	_press("crouch", true)
 	await get_tree().process_frame
 	_press("crouch", false)
-	_say(not cam.drifting and absf(me.pivot.rotation.y) < 0.001 and cam.idle < 0.2, "a press brings it straight back (yaw %.2f)" % me.pivot.rotation.y)
-	if is_instance_valid(car):
-		car.queue_free()
+	_say(not idle.on and me.cam.current and idle.idle < 0.2, "input gives back the player's own camera")
+	me.first_person = true
+	me._update_camera()
+	idle.touched()
+	await _wait(3.0)
+	_say(idle.on and idle.cam.current and not me.first_person, "exterior shot from first person")
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(0.1, 0)
+	idle._input(motion)
+	_say(idle.on, "mouse noise keeps the shot")
+	motion.relative = Vector2(3.0, 0)
+	idle._input(motion)
+	_say(not idle.on and me.cam.current and me.first_person, "mouse movement restores first person")
+
+	# The ordinary car camera must also stay put underneath the cinematic.
+	Controls.look["idle_after"] = 9999.0
+	idle.touched()
+	me.first_person = false
+	me._update_camera()
+	var car := await _get_in("base:sedan")
+	_say(car != null, "at the wheel of a sedan")
+	if car == null:
+		return
+	Controls.look["idle_after"] = 9999.0 if broken.has("idle") else 2.0
+	idle.touched()
+	await _wait(4.0)
+	_say(idle.on and idle.cam.current and not idle.shot.has("seat") and idle.subject().get("road_car", false), "cinematic follows the sedan")
+	_say(absf(me.car_look) < 0.001, "no idle turn in the driver view")
+	var stick := InputEventJoypadMotion.new()
+	stick.axis_value = 0.05
+	idle._input(stick)
+	_say(idle.on, "stick noise keeps the shot")
+	stick.axis_value = 0.8
+	idle._input(stick)
+	_say(not idle.on and me.cam.current and me.vehicle == car, "stick gives control back to the driver")
 
 
-# --- (3b) the idle camera in the air (item 425) ---
+# --- (3b) automatic cinematic while flying ---
 
 func _idleair() -> void:
-	if broken.has("airspin"):        # the fault: an aircraft spins at the ground's rate (idle_turn x 2), as before
-		Controls.look["idle_turn_air"] = float(Controls.look.get("idle_turn", 0.25)) * 2.0
-		Controls.look["idle_ease"] = 0.0
-	var cap := float(Controls.look.get("idle_turn_air", 0.08))
 	var at: Vector3 = main.ground(Vector3(-300.0, 1.0, -300.0))
 	me.global_position = at + Vector3(6.0, 0.2, 6.0)
 	await _wait(1.0)
@@ -290,48 +310,25 @@ func _idleair() -> void:
 	_say(me.vehicle == heli, "at a helicopter's controls")
 	if me.vehicle != heli:
 		return
-	Controls.look["idle_after"] = 2.0
 	me.auto_drive = Vector4(1.0, 0.0, 0.0, 0.0)
 	await _wait(6.0)
 	me.auto_drive = Vector4.ZERO
-	var cam: Node = me.idle_cam
-	cam.touched()
-	var car: RigidBody3D = null
+	Controls.look["idle_after"] = 2.0
+	var idle: Node = me.idle_cam
+	idle.touched()
+	var turn := 0.0
 	var t := 0.0
-	var fastest := 0.0           # radians a second the idle camera turned the view, over 0.25 s steps
-	var view_fastest := 0.0      # and the camera itself, less the helicopter's own turn
-	var last: float = me.car_look
-	var last_view: float = me.cam.global_rotation.y - heli.global_rotation.y
-	var step := 0.0
-	var turned := 0.0
-	while t < 26.0:
-		if t > 12.0 and car == null:          # a car passing below, to be turned to
-			var below: Vector3 = main.ground(heli.global_position + heli.global_basis * Vector3(-20.0, 0.0, 10.0))
-			car = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), below + Vector3.UP * 0.5), "transient": true})
-		if is_instance_valid(car):
-			car.linear_velocity = Vector3(0.0, car.linear_velocity.y, 3.0)
+	while t < 12.0:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		t += dt
-		step += dt
-		if step >= 0.25:
-			var now: float = me.car_look
-			var view: float = me.cam.global_rotation.y - heli.global_rotation.y
-			if cam.drifting:
-				fastest = maxf(fastest, absf(angle_difference(last, now)) / step)
-				turned += absf(angle_difference(last, now))
-				view_fastest = maxf(view_fastest, absf(angle_difference(last_view, view)) / step)
-			last = now
-			last_view = view
-			step = 0.0
-	print("ALIVE idleair: fastest %.3f rad/s (%.1f deg/s), the camera %.1f deg/s, cap %.3f rad/s (a circle in %.0f s), turned %.2f rad in all, subjects %d, focus %s" % [
-		fastest, rad_to_deg(fastest), rad_to_deg(view_fastest), cap, TAU / maxf(cap, 0.001), turned, int(cam.stats["focused"]), cam.focus])
-	_say(cam.drifting and turned > 0.3, "left alone in the air, the view still goes round (%.2f rad in %.0f s)" % [turned, t])
-	_say(fastest <= cap * 1.05 + 0.002, "it never turns faster than the air's rate (%.1f deg/s, at most %.1f)" % [rad_to_deg(fastest), rad_to_deg(cap)])
-	_say(cap <= TAU / 60.0, "the air's rate is a circle in a minute or more (%.0f s)" % (TAU / maxf(cap, 0.001)))
-	_say(int(cam.stats["focused"]) > 0, "it picked the car below to turn to (%d)" % int(cam.stats["focused"]))
-	if is_instance_valid(car):
-		car.queue_free()
+		if idle.on and broken.has("airspin"):
+			me.car_look += 0.08 * dt
+		turn = maxf(turn, absf(me.car_look))
+	_say(me.vehicle == heli and idle.on and idle.cam.current and int(idle.stats.cuts) >= 2, "helicopter holds cinematic shots with no input")
+	_say(turn < 0.001, "no idle spin in flight (maximum look %.4f rad)" % turn)
+	idle.touched()
+	_say(me.cam.current and not idle.on, "control returns to the pilot")
 
 
 # --- (5) a mask while sneaking ---

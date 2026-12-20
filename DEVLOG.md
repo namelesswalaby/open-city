@@ -76143,6 +76143,23 @@ After Windows 595, Codex's check (Conversation 6, 12:45): a copy following any b
 
 **Not verified**: Codex's independent run.
 
+## Windows 598 (2026-12-20 14:01): The idle camera cuts between still shots instead of spinning (item 732)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.742
+
+Item 732 (walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/`, the Mac's lane: walaby, 2026-12-20, "Yes, do it here"; on the film: "yes thank you that doesnt make me motion sick"). Codex's patch (`staging/chatgpt/cinematic_idle_732.md`, 707d82980), reviewed by Gemini (reviews 81 and 84), landed here with review 84's guard.
+
+**Changed**
+- `core/idle_cam.gd` now extends `core/cine_cam.gd`: left alone for the idle delay (60 s, unchanged), the view takes the ride camera's own shots, holds, framing checks and fallback, with a standing shot of the player on foot; it cuts and never turns the player's view (the pivot and the car's look stay put). Any real input (a key, a button, the mouse past 0.5, a stick past 0.2) gives the player's own view back at once; from first person it comes back to first person. Menus, death and a change of ride end it; the manual cinematic camera and photo mode keep their own.
+- The press of View that wakes it is used up (`set_input_as_handled`), so it does not also switch the view or start the manual cinematic camera (Gemini's review 84).
+- `tools/alive.gd`: `--alive=idlecam` and `--alive=idleair` test cuts without orbiting, on foot, in a sedan and in a helicopter; the two checks that expected a spin are gone.
+
+**Verified** (headless, a fresh user folder each): `--alive=idlecam` 12 of 12, `IDLECAM: PASS` (3 cuts, pivot change 0.0000); `--alive-break=idle` FAIL (6); `--alive=idleair` 4 of 4 (no spin, 0.0000 rad); `--alive-break=airspin` FAIL (0.0533 rad). The load check `LOAD fixed=311 roaming=77`, no ERROR. Nothing else used the removed functions. A windowed film for walaby: `pictures/item732/idle_cam_732.mp4`. Codex, independently with the guard: 9 of 9 (View restores first person on foot and in a sedan without the manual camera, the driver visible outside, death, the rule off, blocked shots, 59.9 and 60.1 s), photo mode and the manual camera unharmed.
+
+**Not verified / left**: `tools/alive.gd` still exits 0 on a failed verdict (`main.quit_quietly()` has no exit code; the sweep judges the verdict lines); `mods/base/controls/default.json` keeps `idle_turn`, `idle_turn_air` and `idle_ease`, no longer read; the HUD stays up during the shots (walaby, shown it: no word, so it stays).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:36 (when read), **The idle camera's cuts, seen in a film**: shown Codex's cinematic idle camera (still shots that cut, following the car, no spin; `pictures/item732/idle_cam_732.mp4`): "yes thank you that doesnt make me motion sick". The HUD staying up during the shots was put to him; no word on it, so it stays.
