@@ -75343,7 +75343,7 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 **Not verified**
 
 - No car was driven through it: whether a car's driver door meets the window is measured from the model, not tried. Nothing happens at the window or the speaker (no ordering): that is a system, not this piece.
-- Frame time not measured. The board is not lit at night (its faces are plain colours).
+- Frame time not measured. (Corrected 2026-12-19, after this entry: the board is lit at night after all: its red, teal and lettering share the fascia's roles, which Gully's finish lights after dark, as [the night picture](pictures/item650/game_gullys_dt_overview_night.jpg) shows. This line first said it was not.)
 
 **Backlog**
 
