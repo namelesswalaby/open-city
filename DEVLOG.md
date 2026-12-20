@@ -76447,6 +76447,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:24, **Backlog pass, Mac.** Walaby asked to clear the backlog. Keep the primary claim and the PC prototype pause intact. Routed the two driving reports and four diagnosed failures to the existing isolated checkout, one at a time. The last 665 claim released without a push. For 693 the logged failure was overlapping panels. For 674 it included line 15. The core comeback, deathhang and station results await the existing integration work and independent verification. Iteration 724 still owes a clean load and a filming check. No new construction or play verdict.
 
+- 2026-12-19 22:27, **Backlog pass, PC and Gemini.** Moved pushed work 602, 625, 650, 685, 686 and 691 to review with evidence and the outstanding checks. Kept the 614 play note with its poses. Folded 576 into the existing 636 approach check. The PC data half of 651 is in Windows 556 and the remaining work stays on 694. Keep 637 behind the approach check, separate from North Arrivals. The art pack now distinguishes delivered models from in-game use. No active claim, design approval or independent verdict changed.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
