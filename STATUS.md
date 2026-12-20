@@ -1,8 +1,8 @@
-Written 2026-12-19 21:33 by `tools/manage.py` from `origin/main` (08d15dc), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 21:44 by `tools/manage.py` from `origin/main` (acbe2a5), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 21:33
+ROUNDS: all clear at 2026-12-19 21:44
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -89,8 +89,8 @@ ROUNDS: all clear at 2026-12-19 21:33
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11082 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14587 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11093 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14598 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -112,7 +112,7 @@ ROUNDS: all clear at 2026-12-19 21:33
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-19 21:28 (4 min): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
+- waits on Claudia since 2026-12-19 21:28 (5 min): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
 - waits on Claudia since 2026-12-19 21:33 (0 min): Codex · [ask!] 695 retry diagnosis, read only. In primary (first git worktree), inspect the latest 695 attempt in .test/watch_mac2.log and the relevant watcher ...
 - Queue fault: Queue for the Mac (Claudia), in order: red item 662 sits below new work (item 682) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 664 sits below new work (item 682) (mend: move it above, plan step 6: reds first)
@@ -224,19 +224,19 @@ ROUNDS: all clear at 2026-12-19 21:33
 
 - Weekly, all models: about 98.0% used (last reading 2026-12-19 21:33); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($0.46); rate 5.237% a dollar, measured from 21 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 98.0% of the week spent at 99.1% of it gone; at this pace the week ends at 99%.
-- Pace, Fable: 0.0% of the week spent at 99.1% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 98.0% of the week spent at 99.3% of it gone; at this pace the week ends at 98%.
+- Pace, Fable: 0.0% of the week spent at 99.3% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 21:33", "rate": 5.2373, "share": 13.0, "source": "measured from 21 readings", "spent": 11.0, "start_week": 31.77, "usd_today": 0.46, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 21:32)
+## Process (today since 00:00, measured to the newest commit, 21:33)
 
-- **Mac**: 1292 min idle with an item it may take in the queue, of 1293 min watched (longest 1289 min, from 00:00); 1292 min idle in all
+- **Mac**: 1293 min idle with an item it may take in the queue, of 1294 min watched (longest 1289 min, from 00:00); 1293 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 86 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1309 min unclaimed, **1292 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1311 min unclaimed, **1292 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -244,7 +244,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.35 over 0 landed Iteration entries
+- The Mac: $0.46 over 0 landed Iteration entries
 - The PC: $0.00 over 61 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
