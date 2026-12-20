@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 728: `worldkeeps` starts the guest even when the host never said it was ready — Mac (`tools/world_keeps.p ... · the files its item names · since 2026-12-20 14:20
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
 
@@ -182,7 +181,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-728. [sonnet low] (alongside) **`worldkeeps` starts the guest even when the host never said it was ready** — Mac (`tools/world_keeps.py`). After 5f7126fce (711): Codex, Conversation 5 12:16: on a simulated readiness timeout or an early end of the host's output it still starts a guest (the final verdict correctly fails). Do not start the guest if readiness never came: fail at once, saying so. Done when the simulated timeout ends in FAIL without a guest started; the real host and guest still pass.
 
 
 
