@@ -75449,6 +75449,23 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Not verified:** check.py still reads FAIL in this fresh checkout, because its `.godot/imported` models (bank_tower.glb and others) were never imported here and the import was not allowed; that is the checkout, not the change. `--debughelp-break=gate` and `=slow` were not rerun.
 
+## Windows 577 (2026-12-19 23:04): The sound check green: the M4 filed with the guns
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- `tools/sounds.py`: `m4.wav` (the M4, Windows 436) added to the kind `one-shot: gun`. It had no kind, so the level rule (S5) could not judge it and `SOUNDS` stood red on that one fault (the Borg's and the police V8's were filed in Windows 553). No sound changed.
+
+**What was checked**
+
+- `SOUNDS: PASS (285 files, 305 named, 0 faults)`. The M4 sits +1.3 dB from its kind's median, inside S5's 10 dB; as you fire it, -19.4 LUFS, heard at -16.5.
+- On the same main, the other checks touched tonight: `MODEL_HOLES: PASS` (729 models), `STREETS: PASS`, `HOMES: PASS`, `HOMES SELFTEST: PASS`, `NAME_FIT: PASS`, `OXGATE_STRIP: PASS` (18 of 18 pads, 24 night lights).
+
+**Not verified**
+
+- Nothing heard: only the check's numbers.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
