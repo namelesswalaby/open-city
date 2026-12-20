@@ -76481,6 +76481,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:57, **Queue review.** Keep the primary and 648 protected. The isolated camera test 658 stopped on import approval (b76698a18). Keep both local files and the test obligation. The 682 run covered a sedan, so the Kestrel case remains open. Fishing stays deferred as 696 to distinguish it from pedestrian report 655. No change to the feature hold or a play verdict.
 
+- 2026-12-19 23:01, **Open work across machines.** The queued impact marks and glances keep 632 and 633. The earlier helicopter sight and economy proposals stay deferred as 697 and 698. PC 699 covers only the existing police artwork. Both rotor mounts match in the files, but the air response still selects the civilian model. The PC trials covering saves, arrest money, houseboat wake and officer panic belong with 688, 690, 689 and 656. Their checks are local. No shared fix or acceptance implied.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
