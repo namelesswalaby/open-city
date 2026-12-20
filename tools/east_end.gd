@@ -7,6 +7,9 @@ extends Node
 ##   E3 on from the south: northbound on col_6_2_south, through the south roundabout, over the bridge,
 ##      round the north roundabout, down the entrance, west.
 ## Each must reach its pin with the car whole, never standing still more than 8 s on the way.
+## First (item 660), E0: each ramp's road as the game draws it (city.road_height along its middle line every
+## 0.5 m) is no steeper than 5% up or 6% down anywhere (Indiana Design Manual 48-5.04(01), docs/ramps.md).
+## --eastend-break=grade lifts one place of the exit's climb 3 m before it is measured, and E0 must FAIL.
 ## Run:  godot --headless --path . tools/east_end.tscn -- --solo --map=base:region --no-capture --weather=clear --rule=base:traffic=0
 ## Ends "EASTEND: PASS" or "FAIL". --eastend-break=exit closes the exit ramp to traffic and self-drive alike,
 ## and E1 must FAIL.
@@ -48,6 +51,7 @@ func _run() -> void:
 		for nm in ["col_6_2_to_east_west_1", "east_west_to_col_6_2_1", "roundabout_east_end_north"]:
 			var kk: Array = _way(city, nm)["keys"]
 			print("EASTEND keys %s: first %s last %s (%d), first at ring %s, last at ring %s" % [nm, kk[0], kk[kk.size() - 1], kk.size(), city.ways._at_roundabout(kk[0]), city.ways._at_roundabout(kk[kk.size() - 1])])
+	await _grades(main, city, me)
 	if "--eastend-break=exit" in OS.get_cmdline_user_args():
 		var ex: Array = _way(city, "east_west_to_col_6_2_1")["keys"]
 		for i in ex.size() - 1:
@@ -164,3 +168,51 @@ func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, ne
 	var ended: String = drive.ended if drive != null else ""
 	_check(ended == "Waypoint reached" and gap < 25.0 and worst_still <= 8.0 and car.health >= 300,
 		"%s: %s, %.0f m from the pin in %.0f s, longest stop %.1f s at %s, health %.0f, by %s" % [label, ended if ended != "" else "not ended", gap, t, worst_still, stop_at, car.health, ", ".join(through.keys())])
+
+
+## E0 (item 660): each ramp's drawn road every 0.5 m along its middle line, its steepest grade over each half metre.
+## Its squares are built first (the player is taken over each place), as the heights are the built land's.
+func _grades(main: Node, city: Node, me: Node) -> void:
+	if "--eastend-break=grade" in OS.get_cmdline_user_args():
+		var kk: Array = _way(city, "east_west_to_col_6_2_1")["keys"]
+		var k: Vector2i = kk[kk.size() - 5]
+		city.ways.given[k] = city.ways.pos(k).y + 3.0
+		city.ways.place[k] = Vector3(city.ways.place[k].x, NAN, city.ways.place[k].z)
+		for other: Vector2i in [kk[kk.size() - 6], kk[kk.size() - 4]]:      # its two stretches work their heights out again
+			var id: int = city.ways.edges.get(city._road_key(k, other), -1)
+			if id >= 0:
+				var st: PackedFloat32Array = city.ways.seg[id]
+				st[4] = NAN
+				st[5] = NAN
+				city.ways.seg[id] = st
+		print("EASTEND break: a place of the exit's climb lifted 3 m")
+	for nm in ["east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]:
+		var keys: Array = _way(city, nm)["keys"]
+		var worst := 0.0
+		var at := Vector2.ZERO
+		var last := NAN
+		var samples := 0
+		for i in keys.size() - 1:
+			var a: Vector3 = city.corner_pos(keys[i])
+			var b: Vector3 = city.corner_pos(keys[i + 1])
+			me.global_position = Vector3(a.x, a.y + 30.0, a.z)
+			city.refresh(true)
+			for f in 2400:
+				if city.ground_ready(a) and city.ground_ready(b):
+					break
+				await get_tree().physics_frame
+			var n := int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / 0.5))
+			var step := Vector2(b.x - a.x, b.z - a.z).length() / n
+			for j in n:
+				var x := lerpf(a.x, b.x, float(j) / n)
+				var z := lerpf(a.z, b.z, float(j) / n)
+				var h: float = city.road_height(keys[i], keys[i + 1], x, z)
+				if not is_nan(last):
+					var g := (h - last) / step
+					if absf(g) > absf(worst):
+						worst = g
+						at = Vector2(x, z)
+				last = h
+				samples += 1
+		_check(worst <= 0.05 and worst >= -0.06, "E0 %s: %d samples every 0.5 m, steepest %.2f%% at (%.1f, %.1f) (5%% up, 6%% down at most)" % [nm, samples, worst * 100.0, at.x, at.y])
+

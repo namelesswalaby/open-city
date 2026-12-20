@@ -110,7 +110,7 @@
       "fail": "ERROR|Parse Error|EASTEND FAIL|EASTEND: FAIL",
       "secs": 600,
       "lane": "PC",
-      "break": ["--eastend-break=exit"]
+      "break": ["--eastend-break=exit", "--eastend-break=grade"]
     },
     {"name": "rampends", "godot": ["tools/ramp_ends.tscn"], "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear", "--rule=base:traffic=0"], "pass": "^RAMPENDS: PASS", "fail": "ERROR|Parse Error|RAMPENDS FAIL|RAMPENDS: FAIL", "secs": 300, "lane": "PC", "break": ["--ramp-ends-break=ground"]},
     {"name": "cutmouth", "godot": ["tools/cut_mouth.tscn"], "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear", "--rule=base:traffic=0"], "pass": "^CUTMOUTH: PASS", "fail": "ERROR|Parse Error|CUTMOUTH FAIL|CUTMOUTH: FAIL", "secs": 240, "lane": "PC", "break": ["--mouth-break=walls"]},
