@@ -74909,6 +74909,28 @@ With the camera fixed at the entrance at 1280 × 720, turning on just the new si
 
 Item 602 remains open for the 18 reservoir and approach sign faces, their placement and a signed walk in both directions. Both walks remain public. No gate or fees.
 
+## Windows 552 (2026-12-19 20:14): University Plaza's tall sign and gas canopy lit at night
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The second center of Oxgate's strip lit at night, after Gully's Elm Street Center (Windows 550), one center at a time: University Plaza (`oxgate_strip_4w`, across Elm Street from Gully's) gets the same two lines in `NIGHT_LIT` (`tools/make_oxgate_crossroads.py`): its tall sign's cabinet and its gas canopy's light panels. Of the 18 pads only `oxgate_strip_4w.tscn` changed. [From the highway at 22:00](pictures/item650/game_plaza4w_night.jpg).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, with `oxgate_strip_4w's Sign lit at night by its lamp_sign: yes` and the same for its canopy (the check that fails on a missing node or role is Windows 550's).
+- The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+- The picture: 1280 x 720, `tools/shots.gd`, the region map, a fresh user folder. The sign reads UNIVERSITY PLAZA lit, the canopy's panels lit under it.
+
+**Not verified**
+
+- Frame time not measured; not seen in rain or by a player driving by.
+
+**Backlog**
+
+- The other strip centers' signs, one at a time: Station Square (1e), The Wayfarer (2w, with a canopy), Elm Corner Shops (2e, a canopy), Main Street Commons (5e, a canopy), Walnut Plaza (7w, a canopy), and the eight without one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”

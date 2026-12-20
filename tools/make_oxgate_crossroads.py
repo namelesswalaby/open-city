@@ -309,6 +309,8 @@ DRESS = {(7750, "west"): {"CarDealer": ("oxgate_motors", "Trim", 8.2)},
 # day, how bright at full night)}}, each lit by core/blocks/night_glass.gd with every piece of the role lit. One center
 # first; the other centers' signs follow one at a time.
 NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
+                              "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)},
+             (7850, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
                               "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)}}
 
 
