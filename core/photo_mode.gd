@@ -427,13 +427,13 @@ func _film_key(key: InputEventKey) -> bool:
 		return false
 	if not Net.solo or not multiplayer.is_server() or (Net.ui_open and not active):
 		return false
-	if key.keycode == KEY_F4:
+	if key.is_action_pressed("photo_clean"):
 		if key.echo:
 			return true
 		clean_frame = not clean_frame
 		main.hud.visible = not active and not clean_frame
 		_panel.visible = active and not clean_frame
-	elif key.keycode == KEY_F2:
+	elif key.is_action_pressed("photo_weather"):
 		if key.echo:
 			return true
 		var count := (Weather.files()["states"].get("states", {}) as Dictionary).size()

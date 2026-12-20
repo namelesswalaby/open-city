@@ -75395,6 +75395,17 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Not verified.** The rest of the sweep (the independent sweep judges it).
 
+## Iteration 724 (2026-12-19 22:15): F2 and F4 filming keys become actions (item 664)
+*Written by Claudia, on the Mac.*
+
+**Changed**: `core/photo_mode.gd` read F4 (clean frame) and F2 (next weather) by keycode; they now are the actions `photo_clean` and `photo_weather`, read through `is_action_pressed`. Both are in `mods/base/controls/default.json` (with `pad_gap`, and rows in `remap.photo`); the direct `filming` entry is gone.
+
+**Verified**: `--host --remap` prints `REMAP: PASS` (R2 passes; R6 still passes); `check.py remap --break=remap` (the clash fault) still goes red. The load check printed a missing-import error for `bank_tower.glb` in this checkout's cache (not touched here), so it is owed.
+
+**Not verified**: the F2/F4 keys in a real `--visit` filming run; the load check.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
