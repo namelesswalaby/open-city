@@ -144,6 +144,7 @@ func run(m: Node) -> void:
 	var clicks := not OS.get_cmdline_user_args().has("--deathhang-noclick")
 	Rules.set_value("base:respawn_on_click", clicks)      # (as a player's game: a click on the death screen brings them back)
 	Rules.set_value("base:police", 0)        # (the arrest is the police's own bust, called here: no chase to wait on)
+	Rules.set_value("base:wake_places", 0)   # (Windows 588, as item 703 for comeback and home: since Windows 492 an arrest wakes a player outside the police station; this check is about coming back home without a hang, so the wake places stay quiet)
 	var entries: Array = main.map.get("homes", [])
 	for e in entries:
 		if str(e.get("home", "")) == "base:cottage" and main.homes.places.has(str(e.get("id", ""))):

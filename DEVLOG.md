@@ -75670,6 +75670,20 @@ From Windows 586: the core check `station` failed alone at main, "the way down" 
 
 **Backlog**: item 709 is four now (`deathhang`, `trains`, `longdrive`, `worldkeeps`).
 
+## Windows 588 (2026-12-20 03:14): deathhang switches the wake places off, as comeback and home do (core red `deathhang`)
+
+*Written by Claude, on the PC.*
+
+From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arrest": the guest, whose home is the cottage, came back 808.6 m from the cottage's wake point. Since Windows 492 an arrest wakes a player outside the police station (`mods/base/scripts/wake_places.gd`), home or not, so this case expected what the game no longer does. Item 703 (Iteration 729) met the same in `comeback` and `home` and switched the wake places off there with the rule `base:wake_places`.
+
+**Changed** (`tools/death_hang.gd`, a check only): `Rules.set_value("base:wake_places", 0)` beside its other rules. The check is about a guest coming back home without a hang; where an arrest wakes you is `tools/wake_places.gd`'s to check. **Looser** in one way: the arrest case no longer passes through the wake places.
+
+**Verified**: `python tools/check.py deathhang`, alone: `DEATHHANG: PASS` (338 s); D1 "foot, arrest": "back at the cottage on the guest's machine (0.0 m from its wake point ...)". `--break=deathhang`: `DEATHHANG: FAIL (13)`.
+
+**Not verified**: the load check (a check's script only, not loaded by the game).
+
+**Backlog**: item 709 is three now (`trains`, `longdrive`, `worldkeeps`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
