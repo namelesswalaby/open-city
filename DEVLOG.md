@@ -75705,6 +75705,15 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 **Not verified / still red.** `flybys` is still not `FLYBYS: PASS`: a separate F1 fault, "no plane touched land ... (10 did)", small hills planes 0.4 to 0.7 m under the land near (6900, -7000). It is earlier than F2 and not this item's; it needs its own item.
 
+## Iteration 732 (2026-12-20 09:10): an arrest no longer loses the world's money at the next load (item 690)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `bank.json` sends an arrest's purse to `chest:police` (a store with a kind), and `core/bank.gd`'s fallback does the same. `Economy.keep_from()` reads an old save's bare `police` as `chest:police` and adds it to any `chest:police` already in the save, so legacy and mixed saves load. Before, the kindless `police` made `keep_from()` refuse every store and the fresh economy was saved over them. No version bump: the build is the same game fix as 731's, left to the version check.
+
+**Verified.** `tools/bank.gd` has two new checks: arrest a player with cash, keep, read back, and the sum and account are held; a legacy and mixed save merges to 10 in the chest. `bank` PASS. With the `core/` and `mods/` edits reverted, `bank` FAILS.
+
+**Not verified.** `load` fails in this checkout only because `bank_tower.glb` is not imported here (a missing `.godot/imported` file); no script error. The PC's check 03 candidate was not compared.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

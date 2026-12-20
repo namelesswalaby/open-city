@@ -213,9 +213,11 @@ func keep_from(d) -> bool:
 	var s := {}
 	for k in d["stores"]:
 		var v = d["stores"][k]
+		if k is String and k == "police":
+			k = "chest:police"  # an old save's bare police store (item 690)
 		if not (k is String) or k.get_slice(":", 0) == k or not (v is float or v is int) or int(v) < 0:
 			return false
-		s[k] = int(v)
+		s[k] = int(s.get(k, 0)) + int(v)
 	var t = d.get("to_town", 0)
 	var dy = d.get("day", 0)
 	if not (t is float or t is int) or not (dy is float or dy is int):

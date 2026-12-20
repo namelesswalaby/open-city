@@ -228,7 +228,7 @@ func died(key: String) -> String:
 func busted(key: String) -> int:
 	var a: Dictionary = cfg().get("arrest", {})
 	var share := int(floor(e.purse(key) * clampf(float(a.get("takes", 1.0)), 0.0, 1.0)))
-	return e.move("purse:" + key, str(a.get("to", "police")), share, "busted")
+	return e.move("purse:" + key, str(a.get("to", "chest:police")), share, "busted")
 
 
 # --- (d) robbing it ---------------------------------------------------------------------------------

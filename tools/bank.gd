@@ -138,6 +138,18 @@ func _init() -> void:
 	_ok("the account is kept with the world file and read back whole", read_ok and back.balance("account:p1") == s0 - 20 and back.purse("p1") == 20 - drop and back.sum_kept() == sum_before, "%s, %d" % [read_ok, back.balance("account:p1")])
 	_ok("a money part that is not right is left out", not back.keep_from({"stores": {"account:x": -5}}) and not back.keep_from({"stores": {"nokind": 5}}) and not back.keep_from("x"))
 
+	# Item 690: an arrest with cash, kept and read back, loses nothing; old bare "police" reads too.
+	b.withdraw("p1", 30)
+	var held: int = e.purse("p1")
+	var taken: int = b.busted("p1")
+	var sum2: int = e.sum_kept()
+	var back2 = Economy.new(_files())
+	var ok2: bool = back2.keep_from(JSON.parse_string(JSON.stringify(e.kept())))
+	_ok("an arrest with cash is kept and read back, the sum held", held > 0 and taken == held and ok2 and back2.sum_kept() == sum2 and back2.balance("account:p1") == e.balance("account:p1"), "%s %d/%d" % [ok2, taken, held])
+	var legacy := {"stores": {"police": 7, "account:p1": 5, "chest:police": 3}}
+	var back3 = Economy.new(_files())
+	_ok("an old save's bare police store is read as the police's chest, mixed saves merged", back3.keep_from(legacy) and back3.balance("chest:police") == 10 and back3.balance("account:p1") == 5)
+
 	# 4. The vault opens only by its rules.
 	eb = _fresh()
 	e = eb[0]
