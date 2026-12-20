@@ -76363,6 +76363,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 - 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 655. A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
 - 2026-12-19 21:28, **Queue recovery and handoffs.** Walaby authorized Codex to coordinate existing sessions and asked to unblock the Mac. The 648 builder stopped at its turn limit with no push. The claim is preserved pending a check of the primary checkout through the existing watcher inbox. No new builder or change to the game.
 
+- 2026-12-19 21:31, **Mac recovery, 695.** The primary checkout has nine tracked edits and an untracked drive test (2fdfd5250). Preserve them and verify a fast-forward in a single recovery job through the existing second checkout while the primary stays held. Keep 537 for an isolated run on the main lane. The drive test remains unfinished.
+
 ## Questions for walaby
 
 - **2026-12-19, The Branches (685).** [Study](docs/damhead_reservoir.md) · [Aerial](pictures/branches_water/Dam.jpg). Shall the public walk take in the old dam, with an overlook and the intake kept separate, and the lake keep its current southern shores before the town is laid out again? Default pending approval is to keep the running map unchanged.

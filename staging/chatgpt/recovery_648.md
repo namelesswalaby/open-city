@@ -1,0 +1,10 @@
+# Primary Mac checkout recovery
+
+Walaby asked Codex to unblock the Mac. The primary watcher reported the turn cap with no push. Its inbox confirmed zero local commits, nine tracked edits and an untracked drive test (2fdfd5250). The primary remains held for this recovery by the idle second slot. No game changes, Godot runs, watcher changes or new sessions.
+
+1. Identify primary with git worktree list. Verify the capped builder ended (watcher logs, process status), no live writer there, no local commits ahead, no staged work or git operation in progress. Stop safely on uncertainty or unexpected substantive files.
+2. Confirm the tracked edits in primary are confined to DEVLOG.md, core/main.gd, mods/base/figures/steward_mech.json, mods/base/npcs/{planetary_android,planetary_enforcer,steward_mech}.json, mods/base/police/response.json, tools/rungseven.gd and tools/sweep.json. Check tools/drive_net.gd is untracked. Include its own new sidecars if present. Leave unrelated generated files alone.
+3. In primary save these files with relative names in a fresh private directory under .test/recovery-648. Save HEAD and binary diff too. Verify every copy byte for byte before changing checkout state. Preserve both the police work and the drive test.
+4. Only after verification, use a named local git stash push -u -m oc-648-hold with explicit pathspecs for the affected files only. Check the stash tree and untracked parent against the saved bytes. Keep both backups, no pop or drop. No reset, clean, force, deletion or auto-replay.
+5. Confirm the primary has no tracked changes. Fast-forward it with git merge --ff-only origin/main. Stop on conflict. Verify the new HEAD against the fetched revision. Leave the stash for selective recovery.
+6. From your own second checkout commit only a short DEVLOG entry naming 695 with counts, checks and result or exact blocking step. Use a commit subject naming only 695 to avoid closing the unfinished drive job. Keep all claims intact. Never publish private paths, patches or backup contents.
