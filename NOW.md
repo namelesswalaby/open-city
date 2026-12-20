@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 701: (red) On-foot weapons row clips on the right — Mac HUD, isolated only. At 1280 × 720 with both bars, ... · the files its item names · since 2026-12-20 09:23
 
 - PC · item 707, a ramp's end joined to the motorway at its lane's edge (walaby, 2026-12-20 08:16: "Yes, do it here") · `core/ways.gd`, `tools/check_ways.py`, `tools/make_region.py` · since 2026-12-20 08:16
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
@@ -181,7 +180,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-701. [sonnet medium] (alongside) (red) **On-foot weapons row clips on the right** — Mac HUD, isolated only. At 1280 × 720 with both bars, heat and the widest hint, the weapons row ran past the right edge on keys, Xbox and PlayStation. Check that the rightmost slot and all eight others fit in all three views. Keep the flight overlap in 693 separate. Use a focused check with a negative control and a restored view. Leave play and visual verdicts open.
 
 702. [sonnet medium] (alongside) (red) **Make the UI test repeatable** — Mac, tools/ui.gd. At 7334496f8 the health assertion expected 25 and read 28 after 0.4 s. Control the regeneration interval in the fixture and account for all 15 assertions against EXPECT 14. Prove a bad bar still fails. Together with the three layout findings above this made UI fail five checks. No health tuning or weakened checks. Keep the version assertion. Leave both 658 files untouched.
 
