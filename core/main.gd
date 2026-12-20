@@ -5783,7 +5783,7 @@ func _apply_rule(id: String, value) -> void:
 	var control = _rule_controls.get(id)
 	if control is Slider:
 		control.set_value_no_signal(float(value))
-		control.get_meta("readout").text = _rule_text(value)
+		control.get_meta("readout").text = _rule_text(value, Mods.rules.get(id, {}))
 	elif control is CheckBox:
 		control.set_pressed_no_signal(bool(value))
 
@@ -5870,7 +5870,14 @@ func _sun_frame(delta: float) -> void:
 		sun.rotation_degrees = Vector3(x, -35, 0)
 
 
-func _rule_text(value) -> String:
+## A rule's value as its slider shows it. A rule's file may name a unit to show it in, the game keeping
+## its own inside (item 601: metres shown in feet): "shown_in" ("ft"), "shown_per" (3.28084 of them a unit),
+## "shown_round" (to the nearest that many).
+func _rule_text(value, def: Dictionary = {}) -> String:
+	if def.has("shown_in"):
+		var per := float(def.get("shown_per", 1.0))
+		var near := maxf(float(def.get("shown_round", 1.0)), 0.0001)
+		return "%d %s" % [roundi(float(value) * per / near) * near, str(def["shown_in"])]
 	return ("%.2f" % float(value)).trim_suffix("0").trim_suffix("0").trim_suffix(".")
 
 
@@ -5958,11 +5965,11 @@ func _build_rules_panel() -> void:
 			slider.mouse_entered.connect(say_help)
 			var readout := Label.new()
 			readout.custom_minimum_size.x = 50
-			readout.text = _rule_text(Rules.get_value(id, 0.0))
+			readout.text = _rule_text(Rules.get_value(id, 0.0), def)
 			slider.set_meta("readout", readout)
 			slider.value_changed.connect(func(v):
 				Rules.set_value(id, v)
-				readout.text = _rule_text(v))
+				readout.text = _rule_text(v, def))
 			row.add_child(slider)
 			row.add_child(readout)
 			_rule_controls[id] = slider

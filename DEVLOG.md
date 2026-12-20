@@ -75590,6 +75590,26 @@ Item 699 (from Windows 503 and 545): at four stars the police sent the red civil
 
 **Backlog**: 699 done but for a guest's look.
 
+## Windows 584 (2026-12-20 01:46): The rules panel speaks feet: View distance, Fall harm and Traffic (item 601)
+
+*Written by Claude, on the PC.*
+
+Item 601 (walaby, 2026-12-18: "make sure it feels midwestern"), what was left of the menus: the rules panel (R) showed View distance as a bare "800" with "in meters" in its help, and two other rules' help spoke metres.
+
+**Changed**
+- `core/main.gd` `_rule_text`: a rule's file may name a unit to show it in, the game keeping its own inside: `"shown_in"`, `"shown_per"` (so many of them a unit), `"shown_round"`. The slider and the rule's value stay in metres. (A file the Mac also edits: one function and its three callers, which now pass the rule's data.)
+- `mods/base/rules/view_distance.json`: shown in feet to the nearest 10 (`"shown_in": "ft"`, `3.28084`); its help says feet.
+- `mods/base/rules/fall_harm.json`: "about 15 ft of drop, death from about 90 ft"; into deep water "a 110 ft drop ... stings, one from about 245 ft kills" (were 4.5 m, 27 m, 33 m and 75 m).
+- `mods/base/rules/traffic.json`: "one car for every 260 feet of road nearby (closer in a busy district: 260 feet over its crowd cars)" (were 80 metres).
+
+**Verified** (a probe on the PC, headless, not committed)
+- The panel's View distance reads `2620 ft` at its default 800 m, and `1310 ft` after the rule is set to 400 m; Gravity, which names no unit, still reads `9.8`.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR.
+
+**Not verified**: the panel on screen (the readout's 50 px is a minimum, so a wider text widens it; not looked at); a guest's panel (the same code).
+
+**Backlog**: 601 left: GROCER on the Branches' bank parade (Blender), the radio's spoken words (the Mac), the person card's metres (item 657, the Mac, does it there).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
