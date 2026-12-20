@@ -295,8 +295,17 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   written (`## Iteration N (YYYY-MM-DD HH:MM): title`). Never a made-up time, in any file
   (`NOW.md`, the DEVLOG, `docs/`, notes) (walaby, 2026-12-09, agreeing `docs/org/plan.md`): no clock read, no time; write "afternoon".
   The push guard refuses a heading later than its commit (`tools/heading_time.py`).
-- The game's version (`config/version` in `project.godot`, shown on the screen) is `0.N`
-  for iteration N: set it with the entry. `-- --host --ui` fails if it falls behind.
+- **Game version (walaby, 2026-12-19, 634).** Use `0.stage.build` in
+  `project.godot` (`config/version`). Switch the game and its UI check together in 634.
+  Carry the existing number into M1 once (`0.726` becomes `0.1.726`).
+  After the switch, each game-changing build on main, Mac or PC, advances the same
+  last number once. Record the full version with that build's DEVLOG entry.
+  Queue, status, notes, tests alone and repacking the same game leave it alone.
+  Fetch before landing. If another build landed, take the next free build, update
+  the entry and recheck. Keep the two DEVLOG heading sequences independent. This
+  supersedes any older instruction to copy the iteration into the version.
+  Only walaby advances a stage (start at build 0) or declares 1.0.0. No automatic
+  rollover at 1,000 or 10,000. See CONTRIBUTING.md for examples.
 - When the owner says something that steers the project, quote it under "walaby's
   direction" with the date. When something needs his decision, put it under "Questions
   for walaby" with the default that will be taken if he says nothing.

@@ -76438,7 +76438,7 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 - 2026-12-18 16:19, **The perimeter lines, as redrafted**: "they are fine for now" (Windows 505).
 - 2026-12-18 16:41, **Gemini diagnoses while ChatGPT is away**: asked whether Gemini's new model, Helium, should be used for something in development, "yeah I have like 83% left and it resets tomorrow, lets get some work together for gemini and we can get it started on it after the art is done". `staging/gemini/DIAGNOSE.md`: the failing checks, one diagnosis each, no game files changed, started after its art items 19 to 36.
 
-- 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 655. A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
+- 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 696 (formerly 655). A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
 - 2026-12-19 21:28, **Queue recovery and handoffs.** Walaby authorized Codex to coordinate existing sessions and asked to unblock the Mac. The 648 builder stopped at its turn limit with no push. The claim is preserved pending a check of the primary checkout through the existing watcher inbox. No new builder or change to the game.
 
 - 2026-12-19 21:31, **Mac recovery, 695.** The primary checkout has nine tracked edits and an untracked drive test (2fdfd5250). Preserve them and verify a fast-forward in a single recovery job through the existing second checkout while the primary stays held. Keep 537 for an isolated run on the main lane. The drive test remains unfinished.
@@ -76463,11 +76463,15 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:28, **Returned 658 for verification.** The watcher removed the item after 229876c38. The two controls changed but the promised timing test was absent and load could not pass in the linked import cache. The bank tower model and its import metadata are tracked. Recheck load with fresh imports. Preserve the current driving assignment and proposed feel.
 
+- 2026-12-19 22:57, **634, stage and build.** Walaby in chat, "so like build 573 of 0.2.0 would read 0.2.573 on the page." On using this format, "alright lets do it that way." Keep M1, carry the existing number over once and then count game builds on either machine together. Only walaby advances the stage or declares 1.0.0. The shared rule is recorded. The game still shows 0.726 pending the isolated conversion and checks.
+
+- 2026-12-19 22:57, **Queue review.** Keep the primary and 648 protected. The isolated camera test 658 stopped on import approval (b76698a18). Keep both local files and the test obligation. The 682 run covered a sedan, so the Kestrel case remains open. Fishing stays deferred as 696 to distinguish it from pedestrian report 655. No change to the feature hold or a play verdict.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
-- **2026-12-19 00:58, fishing: three things to decide** (walaby: "we need fishing"; item 655). Each is a proposal, not decided.
+- **2026-12-19 00:58, fishing: three things to decide** (walaby: "we need fishing"; item 696, formerly 655). Each is a proposal, not decided.
   1. **Where can a player fish?** (a) any water deep enough to swim in; (b) only set places: the docks, Damhead's promenade, the ferry landings, the canal's banks; (c) both, with more and bigger fish at the set places. Proposed: (c). It needs no new map work to start, and the set places give it somewhere to go.
   2. **What does a player fish with?** (a) a rod carried like a weapon, cast and reeled with the fire button; (b) a rod only at the set places, held while standing there. Proposed: (a). It fits how weapons and tools are already held.
   3. **What happens to the catch?** (a) kept, counted on a card, nothing else; (b) sold, once the economy is built (item 633); (c) thrown back, eaten, or slapped at someone. Proposed: (a) first, then (b) when the economy lands, and (c)'s slap because it is a toybox.

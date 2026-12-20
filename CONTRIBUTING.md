@@ -456,9 +456,15 @@ frame so that nothing can lie over anything else. From a script mod:
 `-- --host --ui` checks that everything stays on the screen and clear of everything else,
 and saves pictures in `.test/ui/`: look at them after changing anything here.
 
-The game's version is `config/version` in `project.godot`, shown at the top left and on
-the title screen. It is `0.` and the number of the DEVLOG's iteration: set it when the
-entry is written.
+The title screen and the top left of the game show `config/version` from
+`project.godot`. From 634, read it as `0.stage.build`. M1 starts with the existing
+number carried over as `0.1.726` if the previous build was `0.726`. The next game
+change on either machine is then `0.1.727`. Record that version in the DEVLOG
+entry, keeping the usual Mac or Windows heading. Check the latest main before
+pushing and recheck after resolving any collision. A report, test-only change
+or repeat package leaves the version alone. Only walaby changes stages or
+calls 1.0.0. Stage 2 would start at `0.2.0`, reach `0.2.573` at build 573 and
+continue from `0.2.999` to `0.2.1000`. Keep the commit ID for exact identification.
 
 ## Testing and the watcher: where they went
 
