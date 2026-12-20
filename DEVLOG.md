@@ -76109,6 +76109,17 @@ Item 660 (walaby, 2026-12-19 11:31 at the east end: "we're still building these 
 
 **Not verified / still red.** `pursuit` stays red: "with no unit on the ground, the helicopter alone keeps the player seen for 3 s" fails every run here, and "it sits behind a player who is running" failed in some runs (43 m ahead): both item 705's, after a 14 s run of the player in a fixed direction, probably ending against cover; moving the player back to the start did not mend it (and the rotor case failed once after that, so that try was dropped). Left for a follow-up. The `load` check was not run separately (the pursuit run loads the game, no errors).
 
+## Iteration 750 (2026-12-20 13:21): the weapons row keeps its key numbers and shrinks its type; `weaponsfit` judges the row it made (item 731)
+*Written by Claudia, on the Mac.* Version 0.1.739.
+
+**Changed.** `core/combat.gd`: the tight row (item 722) no longer drops the keys' numbers (the windowed `--ui` check "with keys each has its number" failed on that); it saves room by chip padding 1 instead of 4 and type two sizes smaller. `tools/weaponsfit.gd` had two faults (Gemini's review 79): the made fault (`--weaponsfit-break`) was added once and erased when `HudFocus` rebuilt the row on going tight, so it is now put back every frame; and stamina and breath were hidden by their own views at full, so both views' processing is turned off during the run and every bar is up.
+
+**Verified.** `load` PASS; `weaponsfit` PASS (24 verdicts, 0 failed, all three sizes and pads, both bars, flying line, message and widest hint up); with `--break` it FAILs 24 of 24 for the right reason (row 2357 px wide against 1128).
+
+**Not verified.** The windowed `-- --host --ui` (the PC runs it): the Xbox and PlayStation "Weapons off the screen" at 1152 px is covered here only by `weaponsfit`'s own widths. Gemini's note that `hud_focus.gd` subtracts 24 twice: only one subtraction found near line 103, left as is.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".

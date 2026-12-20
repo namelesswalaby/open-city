@@ -41,6 +41,8 @@ func run(m: Node) -> void:
 		if not has:
 			var bar: Node = main.vital(pair[0], pair[1], 8.0, Ui.TEXT)
 			added.append(bar.get_parent())
+	main.stamina_view.process_mode = Node.PROCESS_MODE_DISABLED      # (their own _process hides a full bar: the row is judged with every bar up)
+	main.water_view.process_mode = Node.PROCESS_MODE_DISABLED
 	_bars_up()
 	_widest_hint()
 	main.flight_view._words.text = "Airspeed 121 knots    Height  787 ft    Climb  +689 ft/min    Throttle 100%    STALL: let the nose down"      # (the full UI check's overlay: the flying line and a message up as well, item 722)
@@ -53,15 +55,17 @@ func run(m: Node) -> void:
 			Controls.kind_forced = k if k != "keys" else ""
 			main.combat._hud_text = ""
 			main.combat.refresh_weapon_row(me)
-			if "--weaponsfit-break" in OS.get_cmdline_user_args():
-				main.combat._weapon_row.add_child(Ui.label("An extra weapon with a very long name indeed to push it out of the screen edge and beyond", 40, Ui.TEXT))
-			for i in 4:
+			for i in 6:
 				_bars_up()
+				_fault()
 				await get_tree().process_frame
 			_bars_up()
+			_fault()
 			await get_tree().process_frame
 			_judge(s, k)
 	main.flight_view._panel.hide()
+	main.stamina_view.process_mode = Node.PROCESS_MODE_INHERIT
+	main.water_view.process_mode = Node.PROCESS_MODE_INHERIT
 	get_window().size = was_size
 	for g in added:
 		g.queue_free()
@@ -81,6 +85,14 @@ func _bars_up() -> void:
 	main.weapons_panel.modulate.a = 1.0
 	main.flight_view._panel.show()
 	main.toast("Caught by the police: back to the start, patched up, your slate clean")
+
+
+## The made fault, put back every frame: HudFocus rebuilds the row when it goes tight, which would erase it.
+func _fault() -> void:
+	if "--weaponsfit-break" in OS.get_cmdline_user_args() and main.combat._weapon_row.get_child_count() > 0 and main.combat._weapon_row.get_node_or_null("Fault") == null:
+		var l: Label = Ui.label("An extra weapon with a very long name indeed to push it out of the screen edge and beyond", 40, Ui.TEXT)
+		l.name = "Fault"
+		main.combat._weapon_row.add_child(l)
 
 
 func _widest_hint() -> void:

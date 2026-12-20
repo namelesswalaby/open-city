@@ -2121,7 +2121,7 @@ func _process(_delta: float) -> void:
 
 
 ## The weapons row, filled for `me` (also called by tools/weaponsfit.gd, which has no window).
-var tight := false          # the vitals and the weapons ask for more than the screen's width: the row drops its numbers and padding (core/hud_focus.gd sets it; item 722)
+var tight := false          # the vitals and the weapons ask for more than the screen's width: the row drops its padding and shrinks its type (keys keep their numbers) (core/hud_focus.gd sets it; item 722)
 
 
 func refresh_weapon_row(me: Node) -> void:
@@ -2154,8 +2154,8 @@ func refresh_weapon_row(me: Node) -> void:
 	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{lb}", Ui.SMALL))
 	for i in names.size():
-		var chip := Ui.panel(2 if tight else 4, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
-		chip.add_child(Ui.label(str(names[i]) if device != "keys" or tight else "%d %s" % [i + 1, names[i]], Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
+		var chip := Ui.panel(1 if tight else 4, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
+		chip.add_child(Ui.label(str(names[i]) if device != "keys" else "%d %s" % [i + 1, names[i]], Ui.SMALL - 2 if tight else Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
 		_weapon_row.add_child(chip)
 	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{rb}", Ui.SMALL))
