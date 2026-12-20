@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" width="1440" height="1080" role="img" aria-labelledby="title desc">
+<title id="title">Damhead | From a basin to a valley lake</title><desc id="desc">Existing shore in dotted teal, six draft arms in blue. The gold hatch preserves the southern dam, rowing shore and parking cove. Coral shows road conflicts.</desc>
+<defs><pattern id="h" width="19" height="19" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="19" height="19" fill="#f7d797" opacity=".45"/><path d="M0 0V19" stroke="#a57022" stroke-width="4"/></pattern><clipPath id="map"><rect x="5400" y="-7130" width="2770" height="1960"/></clipPath></defs>
+<rect width="1440" height="1080" fill="#f9f7ef"/><rect width="1440" height="126" fill="#193f3a"/>
+<text x="44" y="40" font-family="Segoe UI,Arial,sans-serif" fill="#f8d598" font-size="16" font-weight="650">OPEN CITY     /     DAMHEAD                                          RESERVOIR STUDY     685     /     FOR REVIEW</text>
+<text x="42" y="95" font-family="Segoe UI,Arial,sans-serif" fill="white" font-size="44" font-weight="650">Where the new lake meets the old shore</text>
+<text x="44" y="166" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="22" font-weight="650">Draft 3   +   current terrain survey</text>
+<text x="875" y="166" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="19" font-weight="650">N ↑</text>
+<g transform="translate(44 193) scale(.32) translate(-5400 7130)" clip-path="url(#map)"><rect x="5400" y="-7130" width="2770" height="1960" fill="#e8ebdb"/>
+<path d="M5500 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5750 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M6000 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M6250 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M6500 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M6750 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M7000 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M7250 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M7500 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M7750 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M8000 -7130v1960" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -7000h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -6750h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -6500h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -6250h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -6000h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -5750h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -5500h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M5400 -5250h2770" stroke="#d1d9c9" stroke-width="2"/>
+<path d="M6240 -6480h320v20H6240ZM6220 -6460h360v20H6220ZM6220 -6440h360v20H6220ZM6220 -6420h360v20H6220ZM6200 -6400h400v20H6200ZM5840 -6380h1120v20H5840ZM5820 -6360h1160v20H5820ZM5820 -6340h1160v20H5820ZM5820 -6320h1160v20H5820ZM5800 -6300h1200v20H5800ZM5640 -6280h1520v20H5640ZM5620 -6260h1560v20H5620ZM5620 -6240h1560v20H5620ZM5620 -6220h1560v20H5620ZM5600 -6200h1600v20H5600ZM5540 -6180h1720v20H5540ZM5520 -6160h1760v20H5520ZM5520 -6140h1760v20H5520ZM5520 -6120h1760v20H5520ZM5500 -6100h1800v20H5500ZM5440 -6080h1920v20H5440ZM5440 -6060h1940v20H5440ZM5440 -6040h1940v20H5440ZM5440 -6020h1940v20H5440ZM5440 -6000h1940v20H5440ZM5440 -5980h1940v20H5440ZM5440 -5960h1940v20H5440ZM5440 -5940h1920v20H5440ZM5500 -5920h1800v20H5500ZM5520 -5900h1760v20H5520ZM5520 -5880h1760v20H5520ZM5520 -5860h1760v20H5520ZM5520 -5840h1740v20H5520ZM5600 -5820h1600v20H5600ZM5620 -5800h1560v20H5620ZM5620 -5780h1560v20H5620ZM5620 -5760h1560v20H5620ZM5620 -5740h1540v20H5620ZM5780 -5720h1240v20H5780ZM5800 -5700h1200v20H5800ZM5820 -5680h1160v20H5820ZM5820 -5660h1160v20H5820ZM5820 -5640h1160v20H5820ZM5840 -5620h1120v20H5840ZM5920 -5600h960v20H5920ZM6180 -5580h440v20H6180ZM6180 -5560h440v20H6180ZM6180 -5540h440v20H6180ZM6200 -5520h400v20H6200ZM6220 -5500h300v20H6220ZM6540 -5500h40v20H6540Z" fill="#bedaca"/>
+<path d="M6400,-5500 6300,-5720 6420,-5940 6760,-6060 7080,-5960 7380,-6040 7540,-6240 7640,-6500 7820,-6760 7900,-6900" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="320"/>
+<path d="M6300,-5720 6050,-5640 5800,-5700 5550,-5620" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="170"/>
+<path d="M6420,-5940 6380,-6200 6460,-6420 6400,-6650" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="150"/>
+<path d="M7080,-5960 7120,-5760 7060,-5600" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="140"/>
+<path d="M7540,-6240 7300,-6380 7100,-6560" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="130"/>
+<path d="M6760,-6060 6820,-6300 6760,-6480" stroke="#4688a3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="110"/>
+<path d="M6400,-5500 6300,-5720 6420,-5940 6760,-6060 7080,-5960 7380,-6040 7540,-6240 7640,-6500 7820,-6760 7900,-6900" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M6300,-5720 6050,-5640 5800,-5700 5550,-5620" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M6420,-5940 6380,-6200 6460,-6420 6400,-6650" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M7080,-5960 7120,-5760 7060,-5600" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M7540,-6240 7300,-6380 7100,-6560" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M6760,-6060 6820,-6300 6760,-6480" stroke="#c0e1ed" stroke-width="3" stroke-dasharray="12 12" fill="none"/>
+<path d="M5440 -6080l0 20M5460 -6080l-20 0M5440 -6060l0 20M5440 -6040l0 20M5440 -6020l0 20M5440 -6000l0 20M5440 -5980l0 20M5440 -5960l0 20M5440 -5920l20 0M5440 -5940l0 20M5480 -6080l-20 0M5460 -5920l20 0M5500 -6080l-20 0M5480 -5920l20 0M5500 -6100l0 20M5520 -6100l-20 0M5500 -5900l20 0M5500 -5920l0 20M5520 -6160l0 20M5540 -6160l-20 0M5520 -6140l0 20M5520 -6120l0 20M5520 -5900l0 20M5520 -5880l0 20M5520 -5860l0 20M5520 -5820l20 0M5520 -5840l0 20M5540 -6180l0 20M5560 -6180l-20 0M5540 -5820l20 0M5580 -6180l-20 0M5560 -5820l20 0M5600 -6180l-20 0M5580 -5820l20 0M5600 -6200l0 20M5620 -6200l-20 0M5600 -5800l20 0M5600 -5820l0 20M5620 -6260l0 20M5640 -6260l-20 0M5620 -6240l0 20M5620 -6220l0 20M5620 -5800l0 20M5620 -5780l0 20M5620 -5760l0 20M5620 -5720l20 0M5620 -5740l0 20M5640 -6280l0 20M5660 -6280l-20 0M5640 -5720l20 0M5680 -6280l-20 0M5660 -5720l20 0M5700 -6280l-20 0M5680 -5720l20 0M5720 -6280l-20 0M5700 -5720l20 0M5740 -6280l-20 0M5720 -5720l20 0M5760 -6280l-20 0M5740 -5720l20 0M5780 -6280l-20 0M5760 -5720l20 0M5800 -6280l-20 0M5780 -5700l20 0M5780 -5720l0 20M5800 -6300l0 20M5820 -6300l-20 0M5800 -5680l20 0M5800 -5700l0 20M5820 -6360l0 20M5840 -6360l-20 0M5820 -6340l0 20M5820 -6320l0 20M5820 -5680l0 20M5820 -5660l0 20M5820 -5620l20 0M5820 -5640l0 20M5840 -6380l0 20M5860 -6380l-20 0M5840 -5600l20 0M5840 -5620l0 20M5880 -6380l-20 0M5860 -5600l20 0M5900 -6380l-20 0M5880 -5600l20 0M5920 -6380l-20 0M5900 -5600l20 0M5940 -6380l-20 0M5920 -5580l20 0M5920 -5600l0 20M5960 -6380l-20 0M5940 -5580l20 0M5980 -6380l-20 0M5960 -5580l20 0M6000 -6380l-20 0M5980 -5580l20 0M6020 -6380l-20 0M6000 -5580l20 0M6040 -6380l-20 0M6020 -5580l20 0M6060 -6380l-20 0M6040 -5580l20 0M6080 -6380l-20 0M6060 -5580l20 0M6100 -6380l-20 0M6080 -5580l20 0M6120 -6380l-20 0M6100 -5580l20 0M6140 -6380l-20 0M6120 -5580l20 0M6160 -6380l-20 0M6140 -5580l20 0M6180 -6380l-20 0M6160 -5580l20 0M6200 -6380l-20 0M6180 -5580l0 20M6180 -5560l0 20M6180 -5520l20 0M6180 -5540l0 20M6200 -6400l0 20M6220 -6400l-20 0M6200 -5500l20 0M6200 -5520l0 20M6220 -6460l0 20M6240 -6460l-20 0M6220 -6440l0 20M6220 -6420l0 20M6220 -5480l20 0M6220 -5500l0 20M6240 -6480l0 20M6260 -6480l-20 0M6240 -5480l20 0M6280 -6480l-20 0M6260 -5480l20 0M6300 -6480l-20 0M6280 -5480l20 0M6320 -6480l-20 0M6300 -5480l20 0M6340 -6480l-20 0M6320 -5480l20 0M6360 -6480l-20 0M6340 -5480l20 0M6380 -6480l-20 0M6360 -5480l20 0M6400 -6480l-20 0M6380 -5480l20 0M6420 -6480l-20 0M6400 -5480l20 0M6440 -6480l-20 0M6420 -5480l20 0M6460 -6480l-20 0M6440 -5480l20 0M6480 -6480l-20 0M6460 -5480l20 0M6500 -6480l-20 0M6480 -5480l20 0M6520 -6480l-20 0M6520 -5480l0 -20M6500 -5480l20 0M6540 -6480l-20 0M6520 -5500l20 0M6560 -6460l0 -20M6560 -6480l-20 0M6540 -5480l20 0M6540 -5500l0 20M6580 -6440l0 -20M6580 -6460l-20 0M6580 -6420l0 -20M6580 -6400l0 -20M6580 -5480l0 -20M6560 -5480l20 0M6600 -6380l0 -20M6600 -6400l-20 0M6600 -5500l0 -20M6580 -5500l20 0M6620 -6380l-20 0M6620 -5560l0 -20M6620 -5540l0 -20M6620 -5520l0 -20M6600 -5520l20 0M6640 -6380l-20 0M6620 -5580l20 0M6660 -6380l-20 0M6640 -5580l20 0M6680 -6380l-20 0M6660 -5580l20 0M6700 -6380l-20 0M6680 -5580l20 0M6720 -6380l-20 0M6700 -5580l20 0M6740 -6380l-20 0M6720 -5580l20 0M6760 -6380l-20 0M6740 -5580l20 0M6780 -6380l-20 0M6760 -5580l20 0M6800 -6380l-20 0M6780 -5580l20 0M6820 -6380l-20 0M6800 -5580l20 0M6840 -6380l-20 0M6820 -5580l20 0M6860 -6380l-20 0M6840 -5580l20 0M6880 -6380l-20 0M6880 -5580l0 -20M6860 -5580l20 0M6900 -6380l-20 0M6880 -5600l20 0M6920 -6380l-20 0M6900 -5600l20 0M6940 -6380l-20 0M6920 -5600l20 0M6960 -6360l0 -20M6960 -6380l-20 0M6960 -5600l0 -20M6940 -5600l20 0M6980 -6340l0 -20M6980 -6360l-20 0M6980 -6320l0 -20M6980 -6300l0 -20M6980 -5660l0 -20M6980 -5640l0 -20M6980 -5620l0 -20M6960 -5620l20 0M7000 -6280l0 -20M7000 -6300l-20 0M7000 -5680l0 -20M6980 -5680l20 0M7020 -6280l-20 0M7020 -5700l0 -20M7000 -5700l20 0M7040 -6280l-20 0M7020 -5720l20 0M7060 -6280l-20 0M7040 -5720l20 0M7080 -6280l-20 0M7060 -5720l20 0M7100 -6280l-20 0M7080 -5720l20 0M7120 -6280l-20 0M7100 -5720l20 0M7140 -6280l-20 0M7120 -5720l20 0M7160 -6260l0 -20M7160 -6280l-20 0M7160 -5720l0 -20M7140 -5720l20 0M7180 -6240l0 -20M7180 -6260l-20 0M7180 -6220l0 -20M7180 -6200l0 -20M7180 -5780l0 -20M7180 -5760l0 -20M7180 -5740l0 -20M7160 -5740l20 0M7200 -6180l0 -20M7200 -6200l-20 0M7200 -5800l0 -20M7180 -5800l20 0M7220 -6180l-20 0M7200 -5820l20 0M7240 -6180l-20 0M7220 -5820l20 0M7260 -6160l0 -20M7260 -6180l-20 0M7260 -5820l0 -20M7240 -5820l20 0M7280 -6140l0 -20M7280 -6160l-20 0M7280 -6120l0 -20M7280 -6100l0 -20M7280 -5880l0 -20M7280 -5860l0 -20M7280 -5840l0 -20M7260 -5840l20 0M7300 -6080l0 -20M7300 -6100l-20 0M7300 -5900l0 -20M7280 -5900l20 0M7320 -6080l-20 0M7300 -5920l20 0M7340 -6080l-20 0M7320 -5920l20 0M7360 -6060l0 -20M7360 -6080l-20 0M7360 -5920l0 -20M7340 -5920l20 0M7380 -6040l0 -20M7380 -6060l-20 0M7380 -6020l0 -20M7380 -6000l0 -20M7380 -5980l0 -20M7380 -5960l0 -20M7380 -5940l0 -20M7360 -5940l20 0" fill="none" stroke="#20645d" stroke-width="6"/>
+<path d="M6100 -5640h780v20H6100ZM6100 -5620h780v20H6100ZM6100 -5600h780v20H6100ZM6180 -5580h440v20H6180ZM6180 -5560h440v20H6180ZM6180 -5540h440v20H6180ZM6200 -5520h400v20H6200ZM6220 -5500h300v20H6220ZM6540 -5500h40v20H6540Z" fill="url(#h)"/>
+<rect x="6100" y="-5640" width="780" height="215" fill="none" stroke="#9b6115" stroke-width="5" stroke-dasharray="12 8"/>
+<path d="M7950.0,-6450.0 8050.0,-6450.0 8150.0,-6450.0 8250.0,-6450.0 8350.0,-6450.0 8450.0,-6450.0 8550.0,-6450.0 8650.0,-6450.0 8750.0,-6450.0 8850.0,-6450.0 8950.0,-6450.0 9050.0,-6450.0 9150.0,-6450.0 9250.0,-6450.0 9350.0,-6450.0 9450.0,-6450.0 9550.0,-6450.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7950.0,-9650.0 7950.0,-9550.0 7950.0,-9450.0 7950.0,-9350.0 7950.0,-9250.0 7950.0,-9150.0 7950.0,-9050.0 7950.0,-8950.0 7950.0,-8850.0 7950.0,-8750.0 7950.0,-8650.0 7950.0,-8550.0 7950.0,-8450.0 7950.0,-8350.0 7950.0,-8250.0 7950.0,-8150.0 7950.0,-8050.0 7950.0,-7950.0 7950.0,-7850.0 7950.0,-7750.0 7950.0,-7650.0 7950.0,-7550.0 7950.0,-7450.0 7950.0,-7350.0 7950.0,-7250.0 7950.0,-7150.0 7950.0,-7050.0 7950.0,-6950.0 7950.0,-6850.0 7950.0,-6750.0 7950.0,-6650.0 7950.0,-6550.0 7950.0,-6450.0 7950.0,-6350.0 7950.0,-6250.0 7950.0,-6150.0 7950.0,-6050.0 7950.0,-5950.0 7950.0,-5850.0 7950.0,-5750.0 7950.0,-5650.0 7950.0,-5550.0 7950.0,-5450.0 7950.0,-5350.0 7950.0,-5250.0 7950.0,-5150.0 7950.0,-5050.0 7950.0,-4950.0 7954.5,-4868.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7950.0,-7150.0 7950.0,-7050.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7950.0,-7050.0 7950.0,-6950.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7950.0,-6950.0 7950.0,-6850.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7950.0,-6850.0 7950.0,-6750.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7950.0,-6750.0 7950.0,-6650.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7650.0,-5250.0 7750.0,-5250.0 7850.0,-5250.0 7950.0,-5250.0 8050.0,-5250.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7850.0,-5450.0 7850.0,-5350.0 7850.0,-5250.0 7850.0,-5150.0 7850.0,-5050.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7650.0,-5250.0 7710.0,-5170.0 7770.0,-5090.0 7830.0,-5010.0 7890.0,-4930.0 7934.2,-4859.9" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7950.0,-6250.0 7925.2,-6250.0 7900.5,-6250.0 7875.7,-6250.0 7851.0,-6250.0 7826.2,-6250.0 7801.5,-6250.0 7776.7,-6250.0 7751.9,-6250.0 7727.2,-6250.0 7702.4,-6250.0 7677.7,-6250.0 7652.9,-6250.0 7628.3,-6247.6 7605.1,-6239.3 7584.6,-6225.5 7568.0,-6207.2 7556.5,-6185.4 7550.7,-6161.4 7550.0,-6136.7 7550.0,-6111.9 7550.0,-6087.1 7550.0,-6062.4 7550.0,-6037.6 7550.0,-6012.9 7550.0,-5988.1 7550.0,-5963.3 7550.7,-5938.6 7556.5,-5914.6 7568.0,-5892.8 7584.6,-5874.5 7605.1,-5860.7 7628.3,-5852.4 7652.9,-5850.0 7677.7,-5850.0 7702.4,-5850.0 7727.2,-5850.0 7751.9,-5850.0 7776.7,-5850.0 7801.5,-5850.0 7826.2,-5850.0 7851.0,-5850.0 7875.7,-5850.0 7900.5,-5850.0 7925.2,-5850.0 7950.0,-5850.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M7727.2,-6250.0 7702.4,-6250.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7702.4,-6250.0 7677.7,-6250.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7677.7,-6250.0 7652.9,-6250.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7652.9,-6250.0 7628.3,-6247.6" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7628.3,-6247.6 7605.1,-6239.3" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7605.1,-6239.3 7584.6,-6225.5" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7584.6,-6225.5 7568.0,-6207.2" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7568.0,-6207.2 7556.5,-6185.4" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7556.5,-6185.4 7550.7,-6161.4" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.7,-6161.4 7550.0,-6136.7" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6136.7 7550.0,-6111.9" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6111.9 7550.0,-6087.1" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6087.1 7550.0,-6062.4" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6062.4 7550.0,-6037.6" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6037.6 7550.0,-6012.9" stroke="#ca4d32" stroke-width="12"/>
+<path d="M7550.0,-6012.9 7550.0,-5988.1" stroke="#ca4d32" stroke-width="12"/>
+<path d="M6488.0,-5450.0 6517.3,-5450.0 6546.5,-5450.0 6575.8,-5450.0 6605.1,-5449.5 6634.2,-5446.6 6663.3,-5443.7 6692.4,-5440.8 6721.6,-5437.8 6750.7,-5434.9 6780.1,-5430.2 6809.6,-5425.5 6839.0,-5420.8 6868.4,-5416.2 6897.9,-5411.5 6927.3,-5406.8 6956.7,-5402.1 6985.5,-5394.6 7013.6,-5384.8 7041.8,-5375.0 7069.9,-5365.2 7098.1,-5355.5 7126.2,-5345.7 7154.4,-5335.9 7182.5,-5326.1 7210.9,-5317.0 7239.7,-5309.2 7268.4,-5301.3 7297.2,-5293.5 7325.9,-5285.7 7354.7,-5277.8 7383.4,-5270.0 7412.2,-5262.1 7441.7,-5258.5 7471.4,-5256.3 7501.1,-5254.2 7530.9,-5252.1 7560.6,-5250.0 7590.4,-5250.0 7620.2,-5250.0 7650.0,-5250.0" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M6488.0,-5450.0 6517.3,-5450.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M6517.3,-5450.0 6546.5,-5450.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M6546.5,-5450.0 6575.8,-5450.0" stroke="#ca4d32" stroke-width="12"/>
+<path d="M6750.7,-5434.9 6761.9,-5407.6 6768.2,-5379.0 6772.5,-5349.8 6776.3,-5320.6 6779.8,-5291.4 6787.1,-5262.8" stroke="#6d7869" fill="none" stroke-width="5"/>
+<path d="M6250 -5470H6550" stroke="#172f2e" stroke-width="14"/><path d="M6760 -5439L6768 -5580" stroke="#172f2e" stroke-width="8"/>
+</g>
+<path d="M273 758L330.72 726.12" stroke="#183b38" stroke-width="2"/><circle cx="330.72" cy="726.12" r="5" fill="#fffcf2" stroke="#193f3a" stroke-width="2"/><circle cx="273" cy="758" r="17" fill="#193f3a"/>
+<text x="268" y="764" font-family="Segoe UI,Arial,sans-serif" fill="white" font-size="18" font-weight="650">1</text>
+<path d="M510 742L481.76 689.0" stroke="#183b38" stroke-width="2"/><circle cx="481.76" cy="689.0" r="5" fill="#fffcf2" stroke="#193f3a" stroke-width="2"/><circle cx="510" cy="742" r="17" fill="#193f3a"/>
+<text x="505" y="748" font-family="Segoe UI,Arial,sans-serif" fill="white" font-size="18" font-weight="650">2</text>
+<path d="M796 590L728.8000000000001 544.6800000000001" stroke="#183b38" stroke-width="2"/><circle cx="728.8000000000001" cy="544.6800000000001" r="5" fill="#fffcf2" stroke="#193f3a" stroke-width="2"/><circle cx="796" cy="590" r="17" fill="#193f3a"/>
+<text x="791" y="596" font-family="Segoe UI,Arial,sans-serif" fill="white" font-size="18" font-weight="650">3</text>
+<path d="M788 241L860.0 263.4" stroke="#183b38" stroke-width="2"/><circle cx="860.0" cy="263.4" r="5" fill="#fffcf2" stroke="#193f3a" stroke-width="2"/><circle cx="788" cy="241" r="17" fill="#193f3a"/>
+<text x="783" y="247" font-family="Segoe UI,Arial,sans-serif" fill="white" font-size="18" font-weight="650">4</text>
+<text x="70" y="590" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">West finger</text>
+<text x="206" y="291" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">North finger</text>
+<text x="596" y="270" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">Headwaters</text>
+<text x="410" y="785" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">P1 walk</text>
+<text x="290" y="749" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">Dam</text>
+<text x="713" y="645" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="650">Damhead</text>
+<path d="M75 765v9h160v-9" stroke="#193f3a" stroke-width="3" fill="none"/>
+<text x="119" y="763" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="16" font-weight="400">500 m</text>
+<text x="967" y="222" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="22" font-weight="650">01    Keep the historic dam</text>
+<text x="968" y="254" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">Preserve the intake, rowing bank,</text>
+<text x="968" y="278" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">boathouse and upper walk. Join the</text>
+<text x="968" y="302" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">walk to an overlook on the apron.</text>
+<text x="968" y="326" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">Keep the old dam visible.</text>
+<text x="967" y="383" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="22" font-weight="650">02    Keep the parking cove</text>
+<text x="968" y="415" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">The P1 path ends 216 m from the</text>
+<text x="968" y="439" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">nearest draft arm. Retain the current</text>
+<text x="968" y="463" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">inlet and narrow it into the valley</text>
+<text x="968" y="487" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">north of the walks.</text>
+<text x="967" y="544" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="22" font-weight="650">03    Let the shore lead</text>
+<text x="968" y="576" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">The planned beach point sits 29 m</text>
+<text x="968" y="600" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">inside the draft. Lift old placements,</text>
+<text x="968" y="624" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">grade the new banks, then choose</text>
+<text x="968" y="648" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">dry sand for the beach.</text>
+<text x="967" y="705" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="22" font-weight="650">04    Revisit the road later</text>
+<text x="968" y="737" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">The head of the lake crosses the</text>
+<text x="968" y="761" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">country road. Shape the valley first.</text>
+<text x="968" y="785" font-family="Segoe UI,Arial,sans-serif" fill="#415753" font-size="18" font-weight="400">Route around or across it later.</text>
+<rect x="45" y="847" width="39" height="17" fill="#4688a3"/>
+<text x="97" y="863" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Draft 3 water</text>
+<rect x="335" y="847" width="39" height="17" fill="#bedaca"/>
+<text x="387" y="863" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Existing water outside draft</text>
+<rect x="45" y="890" width="39" height="17" fill="#20645d"/>
+<text x="97" y="906" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Current shore</text>
+<rect x="335" y="890" width="39" height="17" fill="url(#h)"/>
+<text x="387" y="906" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Proposed protected water</text>
+<rect x="675" y="890" width="39" height="17" fill="#ca4d32"/>
+<text x="727" y="906" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Old roads in water</text>
+<path d="M44 946H1396" stroke="#b7c0ae"/>
+<text x="44" y="984" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="19" font-weight="650">Read the solid blue as the drawing before corrections. The gold hatch shows which existing water to keep.</text>
+<text x="44" y="1020" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Sources   /   DAMHEAD_LAKE, region road centre lines and a 20 m grid of in-game terrain and water levels. North is up.</text>
+<text x="44" y="1048" font-family="Segoe UI,Arial,sans-serif" fill="#193f3a" font-size="17" font-weight="400">Current shore is approximate. Distances use the drawn arms at full precision. No reservoir terrain or water was changed.</text>
+</svg>

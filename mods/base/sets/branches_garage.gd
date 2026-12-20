@@ -23,6 +23,17 @@ func _ready() -> void:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stops()
 	_markers()
+	# Sign posts stand on end caps and walls outside the apron, so
+	# drivers have both approach lanes and walkers the whole tread.
+	var signs := preload("res://mods/base/sets/branches_route.gd")
+	signs.apron(self)
+	_pool(Vector3(96,20.94,63.5),6.6,2.7,37.0)
+	_pool(Vector3(102,20.94,63.5),5.9,2.0,37.0)
+	signs.panel(self,"reservoir_l",Vector3(104.52,18.55,115.65),Vector3.LEFT,.60)
+	signs.panel(self,"reservoir_l",Vector3(2.85,17.5,117.82),Vector3.FORWARD,1.68)
+	signs.panel(self,"riverwalk_return",Vector3(83,17.5,116.48),Vector3.RIGHT,2.75,true)
+	signs.panel(self,"residents_turn_r",Vector3(74,17.5,70.55),Vector3.RIGHT,2.75,true)
+	signs.panel(self,"reservoir_r",Vector3(4.65,17.5,110.625),Vector3.LEFT,2.75,true)
 	for socket: Node3D in find_children("Verge_*", "Node3D", true, false):
 		_pool(socket.position, 3.9, 1.3, 25.0)
 	for socket: Node3D in find_children("Entry_*", "Node3D", true, false):

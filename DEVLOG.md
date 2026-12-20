@@ -75271,7 +75271,23 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Frame time not measured; not seen in rain.
 
+## Windows 571 (2026-12-19 21:19): The Branches, signed routes from the ring to both walks (602) and the reservoir study (685)
+*Written by Claude, on the PC.*
+
+**Changed.** The two failed northeast junctions on the drive are now single-lane circles. The route takes the second exit across the fields and the fourth into town. Five existing ways changed and five were added. The map's other records, including all water, match the previous build. All 18 supplied outlined faces are in the game. Two extra diagrams show the circles. The pair of boards above the apron clears the cut wall and the full width of the drive. The lift, crossing and shore have directions, including the return. Low lights show the turns after dark. [Ring](pictures/branches_water/Ring.jpg) · [Fields](pictures/branches_water/Fields.jpg) · [Town](pictures/branches_water/Town.jpg) · [Fourth exit](pictures/branches_water/Fourth.jpg) · [Ramp](pictures/branches_water/RampTurn.jpg) · [Entry](pictures/branches_water/Entry.jpg) · [Rain](pictures/branches_water/Rain.jpg) · [Lift](pictures/branches_water/Lift.jpg) · [Crossing](pictures/branches_water/Crossing.jpg) · [Path](pictures/branches_water/Path.jpg) · [Bank](pictures/branches_water/Water.jpg) · [Wet bank](pictures/branches_water/WaterRain.jpg).
+
+**Verified.** The host loaded 311 fixed and 77 roaming. All 53 way checks and the northeast section passed. R2 went from two local findings to zero. The junction check produced 1,168 records and no shape faults. In two independent drives a sedan followed the map from the ring through the circles to the apron (8,704.7 m clear, 8,705.0 m rain) and continued to a marked stall, P1 in clear weather and P2 in rain. Both kept 300 health. The P1 run preceded the final artwork. The P2 run includes it. The drive test follows the new links in their posted direction. There is no shortcut across a circle. A player walked from P1 to the riverwalk and back, riding the lift and using the stairs, then a separate run walked from the parking transfer aisle to the 30 m reservoir and back to the P1 lift. The stronger test checks displayed textures and counts on 22 route boards. A connected guest saw them too. Hiding the town direction board in that test made the check fail.
+
+[Reservoir plan](docs/damhead_reservoir.md) · [Drawing](docs/damhead_reservoir.svg) · [Current dam from above](pictures/branches_water/Dam.jpg) · [From the water](pictures/branches_water/Lake.jpg). A 20 m grid of 12,648 in-game samples found 3,319 below the raised water. The shoreline comparison uses the six drawn arms at full precision. The current parking walk would end 216.3 m short and the intended beach start would be 29.4 m inside. Preserve the inlet, old dam, launch and upper approach. Place roads and homes after the new terrain. The dam can join the public walk while its outlet remains independent.
+
+**Limits.** No ambient traffic in the ring runs. The parking checks cover one sedan. The section tool still owes K1, S2, D2 and A1. A first riverwalk run passed the route but reported renderer allocations at shutdown. After waiting for the last streamed squares before quitting, the repeat exited cleanly. That does not establish a cause for every exit leak. The protected shore needs finer sampling. No lake rebuild, dam construction, house removal or shop placement. The returned commercial plans are concepts for review.
+
+**Queue.** Item 602 goes to the sweep. Item 685 awaits walaby on the revised design. Item 686 follows that decision. Keep 626 at concept stage and test the bank behind the walk before committing to a kiosk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”
+- 2026-12-19, on the dam and terrain. “originally I thought the dam was going to be part of the branches.  idk if thats the right call or not though.  honestly those roads in the area we call damhead can all go for now while we redo the terrain and we will make them again later.  the houses too the obviously.  because whatever roads come will be based on teh terrain dictated by the changes of the reservoir itself.”
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
 
@@ -76281,6 +76297,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 655. A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
 ## Questions for walaby
+
+- **2026-12-19, The Branches (685).** [Study](docs/damhead_reservoir.md) · [Aerial](pictures/branches_water/Dam.jpg). Shall the public walk take in the old dam, with an overlook and the intake kept separate, and the lake keep its current southern shores before the town is laid out again? Default pending approval is to keep the running map unchanged.
 
 - **2026-12-19 00:58, fishing: three things to decide** (walaby: "we need fishing"; item 655). Each is a proposal, not decided.
   1. **Where can a player fish?** (a) any water deep enough to swim in; (b) only set places: the docks, Damhead's promenade, the ferry landings, the canal's banks; (c) both, with more and bigger fish at the set places. Proposed: (c). It needs no new map work to start, and the set places give it somewhere to go.

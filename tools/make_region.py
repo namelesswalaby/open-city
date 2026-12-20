@@ -594,6 +594,61 @@ ROUNDABOUT_R = ROUNDABOUT_ICD / 2 - 2.5
 ROUNDABOUT_STEP = 9.0           # its line drawn a place every 9 m or less between its four hard places (north, west, south, east)
 
 
+def lake_road_junctions(ways):
+    """The two failed northeast crossings on the drive to the Branches.
+
+    Keep the existing approach points, bridges and slip junctions. Split
+    through roads at the circle so there is no straight shortcut across it.
+    """
+    def approach(road, name, run, start):
+        part = dict(road, name=name, run=run)
+        if "slip_junctions" in road:
+            indices = [i-start for i in road["slip_junctions"] if start <= i < start+len(run)]
+            if indices:
+                part["slip_junctions"] = indices
+            else:
+                del part["slip_junctions"]
+        return part
+
+    for label, at, names in [
+            ("lake_fields", (4051.0, -3250.0), {"lake_road": "lake_road_east", "row_-2_2": "row_-2_2_east"}),
+            ("lake_town", (7950.0, -4850.0), {"col_5_1": "col_5_1_south", "row_-3_2": None,
+                                              "lake_town_link": None, "lake_road_east": None})]:
+        # Keep at least 20 m between adjacent mouths without moving the
+        # crossing. Open the tight angles over the last approach segment.
+        count, bearing, mouths = ((16, -96, (3, 6, 11, 14)) if label == "lake_fields"
+                                  else (15, -76, (0, 3, 6, 9, 12)))
+        circle = []
+        for k in range(count):
+            a = math.radians(bearing - k * 360 / count)
+            circle.append([round(at[0] + 18.6 * math.cos(a), 1), round(at[1] + 18.6 * math.sin(a), 1)])
+        used = set()
+
+        def mouth(point):
+            target = min(mouths, key=lambda i: math.dist(circle[i], point[:2]))
+            assert target not in used, (label, point)
+            used.add(target)
+            return circle[target]
+
+        for name, continuation in names.items():
+            road = next(w for w in ways if w["name"] == name)
+            places = road["run"]
+            i = places.index(list(at))
+            if i == 0:
+                places[0] = mouth(places[1])
+            elif i == len(places)-1:
+                places[-1] = mouth(places[-2])
+            else:
+                assert continuation and "cut" not in road
+                head = places[:i] + [mouth(places[i-1])]
+                tail = [mouth(places[i+1])] + places[i+1:]
+                ways.append(approach(road, continuation, tail, i))
+                ways[ways.index(road)] = approach(road, name, head, 0)
+        assert len(used) == (4 if label == "lake_fields" else 5)
+        ways.append({"name": "roundabout_" + label, "kind": "country", "run": circle,
+                     "closed": True, "lanes": 1, "one_way": True, "speed": 7, "rank": 2, "look": "roundabout"})
+
+
 def roundabout_places(centre):
     """The four hard places of a roundabout's lane, due north, west, south and east of its centre, in the order
     traffic keeps right goes round them: against the clock seen from above (north is -z)."""
@@ -3053,6 +3108,8 @@ def build():
                     for idx, q in enumerate(road["run"]):
                         if math.hypot(q[0] - ep[0], q[1] - ep[1]) < 0.5 and idx not in road.setdefault("slip_junctions", []):
                             road["slip_junctions"].append(idx)
+
+    lake_road_junctions(out_ways)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}

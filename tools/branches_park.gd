@@ -111,27 +111,47 @@ func road(n: String) -> Dictionary:
 	return {}
 
 
+# A closed way repeats its first key at the end. Always travel in the
+# posted direction, including a crossing of that seam at the town turn.
+func round_legs(circle: Dictionary, entry: Vector2i, destination: Vector2i) -> Array:
+	var start: int = circle.keys.find(entry)
+	var end: int = circle.keys.find(destination)
+	if not circle.closed or not circle.one_way or start < 0 or end < 0 or start == end:
+		return []
+	if start < end:
+		return [[circle, start, end]]
+	return [[circle, start, circle.keys.size() - 1], [circle, 0, end]]
+
+
 func ring_route() -> Array:
-	# The slip shares one corner with each through road. Work from those
-	# junctions instead of making a second map of the bends in world space.
 	var path := []
 	var ring := road("ring")
 	var slip := road("ring_to_lake_road_1")
 	var lake := road("lake_road")
+	var fields := road("roundabout_lake_fields")
+	var east := road("lake_road_east")
+	var town := road("roundabout_lake_town")
 	var link := road("lake_town_link")
 	var service := road("damhead_service")
 	var ramp := road("branches_lake_ramp")
-	if [ring, slip, lake, link, service, ramp].has({}):
+	if [ring, slip, lake, fields, east, town, link, service, ramp].has({}):
 		return []
 	var exit_at: int = ring.keys.find(slip.keys[0])
 	var lake_at: int = lake.keys.find(slip.keys[-1])
 	var turn_at: int = service.keys.find(ramp.keys[0])
+	var through := round_legs(fields, lake.keys[-1], east.keys[0])
+	var left := round_legs(town, east.keys[-1], link.keys[-1])
 	if exit_at < 0 or exit_at + 6 >= ring.keys.size() or lake_at < 0 or turn_at < 0 \
-			or ramp.keys.size() < 4 or lake.keys[-1] != link.keys[-1] or link.keys[0] != service.keys[-1]:
+			or ramp.keys.size() < 4 or through.is_empty() or left.is_empty() or link.keys[0] != service.keys[-1]:
 		return []
-	for leg in [[ring, exit_at + 6, exit_at], [slip, 0, slip.keys.size() - 1],
-			[lake, lake_at, lake.keys.size() - 1], [link, link.keys.size() - 1, 0],
-			[service, service.keys.size() - 1, turn_at], [ramp, 0, ramp.keys.size() - 2]]:
+	var legs := [[ring, exit_at + 6, exit_at], [slip, 0, slip.keys.size() - 1],
+			[lake, lake_at, lake.keys.size() - 1]]
+	legs += through
+	legs.append([east, 0, east.keys.size() - 1])
+	legs += left
+	legs += [[link, link.keys.size() - 1, 0], [service, service.keys.size() - 1, turn_at],
+			[ramp, 0, ramp.keys.size() - 2]]
+	for leg in legs:
 		var way: Dictionary = leg[0]
 		var direction := 1 if leg[1] < leg[2] else -1
 		var offset: float = main.city.ways.lane_offset(way, 0)

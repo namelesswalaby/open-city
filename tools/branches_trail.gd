@@ -83,11 +83,44 @@ func _stop_clear(at: Vector3, level: int) -> bool:
 	return true
 
 
+# Missing or distorted faces are easy to miss on a route that remains
+# physically passable. Count the actual textured quads on both machines.
+func _directions(parent: Node, expected: Dictionary) -> bool:
+	if parent == null:
+		return false
+	for board in parent.get_children():
+		for part: MeshInstance3D in board.find_children("*","MeshInstance3D",false,false):
+			var face := part.mesh as QuadMesh
+			if face == null:
+				continue
+			var paint := face.material as StandardMaterial3D
+			if paint == null or paint.albedo_texture == null:
+				return false
+			var label := paint.albedo_texture.resource_path.get_file().get_basename()
+			if not expected.has(label):
+				continue
+			if absf(face.size.aspect() - paint.albedo_texture.get_size().aspect()) > .01:
+				return false
+			if not String(board.name).begins_with(label) or not board.visible:
+				return false
+			expected[label] -= 1
+	for n in expected.values():
+		if n != 0:
+			return false
+	return true
+
+
 func _garage() -> void:
 	var garage := main.find_child("GarageFinish", true, false)
 	if garage == null:
 		_check(false, "missing East 1 parking fit-out")
 		return
+	_check(_directions(garage,{"garage_entry":1, "deck_split":1, "exit_ahead":1, "reservoir_l":2, "reservoir_r":1,
+			"reservoir_ahead":1, "riverwalk_return":1, "residents_turn_r":1}), "garage and transfer directions")
+	_check(_directions(main.world.get_node_or_null("BranchesDirections"),
+			{"fields_second":1, "town_fourth":1, "service_turn_r":2, "approach_ahead":2, "lake_turn_l":1,
+			"service_turn_l":1, "crossing":1, "reservoir_ahead":1, "parking_return":2, "water_arrival":1}),
+			"Lake Road, crossing and shore directions")
 	var decks := [0, 0]
 	var clear := true
 	# The headless renderer returns identity for MultiMesh transform reads.
@@ -349,6 +382,7 @@ func _reservoir() -> void:
 		if not await _go(p):
 			return
 	_check(_on_model(me.global_position, "Parking"), "P1 lift to east footway")
+	var back: Array[Vector3] = [_at(103.50,65.30,17.5)]
 	# Walk the centre of the 1.4 m strip, following the mitres in
 	# branches_lake_walk.py. The last nine metres are the junction.
 	for i in range(road.size() - 1, -1, -1):
@@ -361,17 +395,31 @@ func _reservoir() -> void:
 			target += ((road[1] - road[0]) * FLAT).normalized() * 9.0
 		if not await _go(target):
 			return
+		back.append(target)
 		if i > 0 and i < road.size() - 1:
 			_check(_on_model(me.global_position, "LakeWalk"), "on east sidewalk at bend %d" % i)
 	for p in [Vector3(6759.09, 34.14, -5429.14), Vector3(6760.65, 34.94, -5438.91),
 			Vector3(6760.70, 34.93, -5440)]:
 		if not await _go(p):
 			return
+		back.append(p)
 	for i in range(1, 8):
-		if not await _go(Vector3(6760.7 + i, 30, -5440 - i * 20)):
+		var stone := Vector3(6760.7 + i, 30, -5440 - i * 20)
+		if i < 7:
+			back.append(stone)
+		if not await _go(stone):
 			return
 		_check(_on_model(me.global_position, "LakeWalk"), "on stone path at %s" % me.global_position)
 	_check(absf(me.global_position.y - 30.48) < .15, "at the bank above the 30 m reservoir")
+	back.reverse()
+	for p in back:
+		if not await _go(p):
+			return
+	for p in [_at(103.5,116.48,17.5), _at(2.88,116.48,17.5), _at(2.88,110.62,17.5)]:
+		if not await _go(p):
+			return
+	_check(_on_model(me.global_position, "Parking") and absf(me.global_position.y-17.5)<.15,
+			"from the bank back to the P1 lift on foot")
 
 
 func _run() -> void:
@@ -402,5 +450,11 @@ func _run() -> void:
 			await _reservoir()
 		else:
 			await _trail()
+	# The last turn brings new squares into range. Give the streamer
+	# time to put down its pending meshes before the paused shutdown.
+	for tick in 360:
+		await get_tree().process_frame
+		if tick > 2 and main.city.idle():
+			break
 	print("BRTRAIL: ", "FAIL" if failed else "PASS")
 	main.quit_quietly()
