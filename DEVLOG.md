@@ -76186,6 +76186,36 @@ Not verified: the other `rainlook` cases were not changed.
 
 `tools/world_keeps.py` now fails at once ("the host never said it was ready: no guest started") if the K0 line did not come, and kills the host. `WORLDKEEPS_READY_WAIT` sets the wait (default 120 s). Verified: the real run passes (`check.py worldkeeps`, 54 s). **Not verified**: the simulated timeout run (the tool refused the env-var command); the code path is a plain early return.
 
+## Windows 599 (2026-12-20 14:53): A copy that falls back on the whole zip unpacks it in 11 s, not 296 (item 723)
+
+*Written by Claude, on the PC.*
+
+Item 723 (red): told it is a commit GitHub does not know, a player's copy fetched the whole zip and waited about 6 minutes, past the updater test's 400 s. Version **0.1.744**.
+
+**Where the time went** (`core/updater.gd` now logs each phase; Windows 595's case, the stand-in server on the PC): the zip, 1,106 MB, fetched in 88 s; **unpacking 5,616 files of it, 295.6 s**; putting them in place, 3.7 s. So the copying was not the cost (Gemini's guess of a copy where a move would do): Godot's `ZIPReader.read_file` looks for each file from the top of the zip's list again. Measured on the 10,710-entry zip: 40 reads take 97 ms at its start, 4,467 ms in its middle and 9,714 ms at its end, so unpacking grows with the square of the files. (The zip is 1.1 GB, not the 120 MB the box said: GitHub's zip holds the whole repository, `art/` and pictures included, though the copy keeps none of them.)
+
+**Changed** (`core/updater.gd`)
+- `_zip_list` reads the zip's own list of files once; `_zip_read` takes one file by where its header is, stored or deflated. Godot's `StreamPeerGZIP` reads zlib, which is a zip's raw deflate with a 2-byte header before it, so that header is put in front. A file that comes out the wrong size stops the update ("could not unpack ... from the zip"), and nothing is changed.
+- Godot's own reader stays for a zip this one does not read (zip64: past 4 GB or 65,535 files), with a line in `update.log` saying it is slower.
+- A frame is given to the box every 50 ms of unpacking, not every 40 files, so the box moves and Cancel is heard.
+- The box says "over 1 GB", not "about 120 MB".
+
+**Verified**
+- All 10,327 files of the zip read by the new reader are byte for byte what Python's `zipfile` reads (SHA-256 of each), in 8.1 s for all of them.
+- `tools/updater_test.ps1 -Old HEAD~16`: **UPDATER: PASS, 10 of 10**. The whole-zip case: fetched in 71.7 s, **unpacked 5,616 files in 10.9 s** (was 295.6), placed in 5.6 s, prepared in 13.5 s; the case took 151 s against its limit of 400. The limit is not changed: over GitHub the download is the player's own line's speed, not the PC's.
+- Shown to fail: a zip cut short by 1 MB lists nothing (and Godot's reader then refuses it: "cannot be opened"); a zip with 64 bytes of `core/city.gd`'s packed data damaged lists all 10,710 entries and one comes out the wrong size.
+- The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Why the earlier runs failed three cases besides the whole zip (cases 1, 2 and 4 of the 14:08 run): the old commit given (`eb32a05f9~1`) was 308 files behind, past GitHub's page of 300, so every case fell back on the whole zip and ran out of time unpacking. Not the updater's fault: a nearer `-Old` was used.
+
+**Not verified**
+- A real fetch from github.com (the stand-in server on the PC served the zip). The download is still 1.1 GB.
+- A damaged file of the same size: the reader checks sizes, not each file's CRC. The zip comes over HTTPS.
+- The fallback path to Godot's reader with a real zip64 (none exists yet).
+
+**Left for walaby**: the whole zip could shrink with `export-ignore` for `art/`, `pictures/`, `preview/` and `staging/` in `.gitattributes` (Gemini's idea). That changes what everyone who downloads the source zip from GitHub gets, so it is his to say, not done here.
+
+**Backlog**: unchanged; 723 done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 14:44 (when read), **The ragdoll to aim at is GTA 4's or GTA 5's, and it is researched first** (item 687). Told that the active ragdoll costs under 0.5 ms a step for eight people standing (tumbling crowds not measured) and that the build, not the frame, is the dear part: "id rather do like gta4 or 5 style ragdoll if im being honest, can we afford it?"; then, offered the GTA 4 recipe (animation until a hit, the active body, a get-up matched to the pose) or a measurement first: "sounds like we need to do some research first, why dont you put it to the crucible". Put to Codex and Gemini in the plan doc's Conversation 10: Gemini researches what those games did and the open methods, Codex measures the worst case (8, 20, 40 bodies tumbling, a guest's share), Claude writes the crucible's answer (`docs/org/ideas.md`: the milestone line, the cost, a check that can fail) and a brief for walaby. Research only: nothing is built until he decides.

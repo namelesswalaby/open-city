@@ -175,6 +175,7 @@ func _run() -> void:
 		if FileAccess.file_exists(_dir.path_join(path)):
 			DirAccess.remove_absolute(_dir.path_join(path))
 	var placed := 0
+	var placing := Time.get_ticks_msec()
 	var held: Array = []         # paths that could not be written now: kept in update/, put in place at the next start
 	var aside: Array = []
 	for path: String in changed:
@@ -193,6 +194,7 @@ func _run() -> void:
 	if not held.is_empty():
 		_log("held for the next start: %d of the %d new files (%s)" % [held.size(), changed.size(), ", ".join(held)])
 	_log("put in place: %d files, %d taken away, %s, now commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
+	_log("placing took %.1f s" % ((Time.get_ticks_msec() - placing) / 1000.0))
 	# Godot looks at what changed (models, sounds, pictures), in a process of its own.
 	_tell("preparing", "Getting the newer version ready ...")
 	_doing = "Godot is looking at the files that changed"
@@ -293,45 +295,148 @@ func _mark_as(commit: String) -> void:
 ## The whole game as GitHub's zip of the newest commit, unpacked into the staging folder.
 ## `changed` is filled with the paths. (Files the repository no longer has are left: it cannot say which those are.)
 func _fetch_whole(repo: String, changed: Array) -> bool:
-	_tell("fetching", "Saving the whole game from github.com (about 120 MB)")
+	_tell("fetching", "Saving the whole game from github.com (over 1 GB)")
 	_doing = "open-city.zip"
 	var zip_path := _dir.path_join("update.zip")
+	var began := Time.get_ticks_msec()
 	var got: Array = await _ask("%s/%s/archive/%s.zip" % [_site, repo, newest], zip_path, [], 0.0)
 	if got[0] != 200:
 		if not _cancelled:
 			_log("could not fetch the zip (answer %d)" % got[0])
 		return false
-	var zip := ZIPReader.new()
-	if zip.open(zip_path) != OK:
-		_log("the zip that was fetched cannot be opened")
-		DirAccess.remove_absolute(zip_path)
-		return false
-	var names := zip.get_files()
+	_log("fetched the zip: %.0f MB in %.1f s" % [_size_mb(zip_path), (Time.get_ticks_msec() - began) / 1000.0])      # (item 723: each phase timed)
+	began = Time.get_ticks_msec()
+	# Item 723: Godot's ZIPReader looks for each file from the top of the zip's list again, so unpacking
+	# 5,616 files of 10,710 took 296 s. The list is read once here instead (8 s for all of it); Godot's own
+	# reader stays for a zip this one does not read (zip64: past 4 GB or 65,535 files).
+	var raw := FileAccess.open(zip_path, FileAccess.READ)
+	var dir := _zip_list(raw) if raw != null else {}
+	var zip: ZIPReader = null
+	var names: Array = dir.keys()
+	if dir.is_empty():
+		if raw != null:
+			raw.close()
+		zip = ZIPReader.new()
+		if zip.open(zip_path) != OK:
+			_log("the zip that was fetched cannot be opened")
+			DirAccess.remove_absolute(zip_path)
+			return false
+		names = Array(zip.get_files())
+		_log("unpacking with Godot's own zip reader, which is slower: the zip is past what this one reads")
 	to_fetch = names.size()
+	var shown := Time.get_ticks_msec()
+	var ok := true
 	for i in names.size():
 		var inner: String = names[i]
 		var path := inner.substr(inner.find("/") + 1)      # (GitHub's zip has one folder in it)
 		if path == "" or inner.ends_with("/") or not _ours(path):
 			continue
+		var data: PackedByteArray = zip.read_file(inner) if zip != null else _zip_read(raw, dir[inner])
+		if zip == null and data.size() != dir[inner][2]:
+			_log("could not unpack %s from the zip" % path)
+			ok = false
+			break
 		DirAccess.make_dir_recursive_absolute(_stage(path).get_base_dir())
 		var out := FileAccess.open(_stage(path), FileAccess.WRITE)
 		if out == null:
-			zip.close()
-			return false
-		out.store_buffer(zip.read_file(inner))
+			ok = false
+			break
+		out.store_buffer(data)
 		out.close()
 		changed.append(path)
 		fetched += 1
-		if i % 40 == 0:
+		if Time.get_ticks_msec() - shown > 50:      # (a frame now and then, so the box moves and Cancel is heard)
+			shown = Time.get_ticks_msec()
 			_tell("fetching", "Unpacking file %d of %d" % [i + 1, to_fetch])
 			_doing = path
 			await get_tree().process_frame
 			if _cancelled:
-				zip.close()
-				return false
-	zip.close()
+				ok = false
+				break
+	if zip != null:
+		zip.close()
+	else:
+		raw.close()
+	if not ok:
+		return false
 	DirAccess.remove_absolute(zip_path)
+	_log("unpacked %d files to update/ in %.1f s" % [changed.size(), (Time.get_ticks_msec() - began) / 1000.0])
 	return changed.has("project.godot")
+
+
+## A file's size in MB (item 723's timings), 0 when it cannot be read.
+func _size_mb(path: String) -> float:
+	var f := FileAccess.open(path, FileAccess.READ)
+	return f.get_length() / 1048576.0 if f != null else 0.0
+
+
+## A zip's list of files, read once (item 723): name -> [method, packed size, size, where its header is].
+## Empty for what this does not read (zip64, or not a zip), and then Godot's own reader is used.
+func _zip_list(f: FileAccess) -> Dictionary:
+	var n := f.get_length()
+	var tail_len := mini(n, 65557)      # (the end record: 22 bytes and a comment of up to 65,535)
+	if tail_len < 22:
+		return {}
+	f.seek(n - tail_len)
+	var tail := f.get_buffer(tail_len)
+	var at := -1
+	for i in range(tail_len - 22, -1, -1):
+		if tail.decode_u32(i) == 0x06054b50:
+			at = i
+			break
+	if at < 0:
+		return {}
+	var count := tail.decode_u16(at + 10)
+	var listed := tail.decode_u32(at + 16)
+	if count == 0xFFFF or listed == 0xFFFFFFFF:
+		return {}
+	f.seek(listed)
+	var out := {}
+	for k in count:
+		var h := f.get_buffer(46)
+		if h.size() < 46 or h.decode_u32(0) != 0x02014b50:
+			return {}
+		var name := f.get_buffer(h.decode_u16(28)).get_string_from_utf8()
+		f.seek(f.get_position() + h.decode_u16(30) + h.decode_u16(32))
+		if h.decode_u32(20) == 0xFFFFFFFF or h.decode_u32(24) == 0xFFFFFFFF or h.decode_u32(42) == 0xFFFFFFFF:
+			return {}
+		out[name] = [h.decode_u16(10), h.decode_u32(20), h.decode_u32(24), h.decode_u32(42)]
+	return out
+
+
+## One file out of the zip, by its entry in `_zip_list`. Stored or deflated; empty for anything else.
+## Godot's StreamPeerGZIP reads zlib, which is a zip's raw deflate with a 2-byte header before it.
+func _zip_read(f: FileAccess, entry: Array) -> PackedByteArray:
+	f.seek(entry[3])
+	var head := f.get_buffer(30)
+	if head.size() < 30 or head.decode_u32(0) != 0x04034b50:
+		return PackedByteArray()
+	f.seek(entry[3] + 30 + head.decode_u16(26) + head.decode_u16(28))
+	var packed := f.get_buffer(entry[1])
+	if entry[0] == 0:
+		return packed
+	if entry[0] != 8:
+		return PackedByteArray()
+	var gz := StreamPeerGZIP.new()
+	gz.start_decompression(true, 65536)
+	var src := PackedByteArray([0x78, 0x01]) + packed
+	var out := PackedByteArray()
+	var pos := 0
+	var idle := 0
+	while out.size() < entry[2] and idle < 3:
+		var moved := false
+		if pos < src.size():
+			var put: Array = gz.put_partial_data(src.slice(pos, mini(pos + 65536, src.size())))
+			if put[0] != OK:
+				return PackedByteArray()
+			pos += put[1]
+			moved = put[1] > 0
+		var ready := gz.get_available_bytes()
+		if ready > 0:
+			out.append_array(gz.get_partial_data(ready)[1])
+			moved = true
+		idle = 0 if moved else idle + 1
+	return out
 
 
 ## Is this a path of the game's that a player's copy carries, and one safe to write?
