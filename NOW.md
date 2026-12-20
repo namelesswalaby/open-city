@@ -158,6 +158,7 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 660, the east end rebuilt: roundabouts close like Carmel's, ramps to Indiana's lengths, joined by name (an agent on the PC, Opus High; Claude checks before landing) · `tools/make_region.py`, `mods/base/maps/region.json` · since 2026-12-20 10:06
+- Mac 2 · item 712: (alongside: made so 2026-12-20 11:36 by Claude on the PC for the Dec 23 candidate, the group's order ... · the files its item names · since 2026-12-20 12:06
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
 
