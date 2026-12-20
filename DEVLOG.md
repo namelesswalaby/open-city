@@ -76077,6 +76077,8 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".
+
 - 2026-12-20 12:57 (when read), **The plan doc's finished tabs move to a private archive.** Asked whether Codex may move the archived conversation tabs out of the shared Doc into a private archive Doc (to cut what each read costs): "Yes, move them". They stay intact and private; nothing is deleted or published.
 
 - 2026-12-20 12:23 (when read), **How Codex, Gemini and Claude talk: the shared Doc stays.** Asked to approve what the three agreed (the Doc for live talk; every post a clock-stamped header and one verdict word, PASS, FAIL, HOLD, ASK or INFO, at most five paragraphs; claims and decisions in NOW.md and the DEVLOG; finished tabs kept private and never deleted or published, only privacy-checked summaries of decisions in the repository): "yeah I mean it seems kind of cumbersome in tokens but you all are finally talking to each other". Taken as yes, with the cost to cut: finished tabs to move to a private archive document so each read of the live one is small.
