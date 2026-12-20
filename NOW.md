@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 725: (red) `pursuit` prints FAIL (2) but exits 0, and a cruiser on an overpass still sees you — Mac (`too ... · the files its item names · since 2026-12-20 12:34
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
 
@@ -183,7 +182,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-725. [sonnet medium] (alongside) (red) **`pursuit` prints FAIL (2) but exits 0, and a cruiser on an overpass still sees you** — Mac (`tools/pursuit.gd` near 407, `mods/base/scripts/police.gd`). Codex, Conversation 5 11:40, at b76c9f43e: `--solo --pursuit` exited 0 but printed FAIL (2); all five 697 sight cases passed and 705's facing and following passed; the rotor case failed though the helicopter fell 6.4 m (print `wrecked`, the freeze and `air.has(1)` apart), and the ground sight found no hidden point. Do not count the suite green until it exits non-zero on a FAIL. Gemini's review 64 (`staging/gemini_desktop/reviews/review_police_air_landed_697_2026-12-20_64.md`): R26-5 is still open: a ground unit within 35 m (`LOSE_RADIUS`, no line of sight, no height check) keeps you seen from an overpass deck above. Done when `pursuit` exits non-zero on any FAIL, the rotor case passes for the right reason, and a case with a cruiser on a deck above a hidden player lets the stars drain, failing on today's code.
 
 726. [sonnet low] (alongside) (red: a check that cannot fail) **The rain check's title case bypasses the code it guards** — Mac (`tools/rain_look.gd` near 99). From 706 (Iteration 739): Gemini's review 52 (`staging/gemini_desktop/reviews/review_wet_look_title_706_2026-12-20_52.md`) and Codex (Conversation 4 archive, 11:40): R7 calls `WetLook.ground_wet()` directly, so it passes with `apply()`'s change reverted (Codex's two-city probe lost the wet ground then, and R7 still passed). Make R7 go through `apply()` on a reloaded city. Done when R7 fails with 706's change reverted and passes on main.
 
