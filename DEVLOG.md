@@ -76061,6 +76061,20 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 **Backlog.** Item 722 stays open until the PC's `--ui` passes.
 
+## Iteration 748 (2026-12-20 12:34): a seat granted after a teleport no longer snaps the player back (item 724)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.736
+
+**What changed.** `teleport()` (`core/player.gd`) left `pending_vehicle` and `pending_ride` standing, so a seat the host granted a frame later pulled the player back to the car (68 m to 200 m, with the driving panel and radio). It now withdraws both requests (`request_exit`, `request_leave_seat`, so a seat the host already gave is dropped) and forgets them. Two guards for the rest: a player in the driver's seat whose `driver_id` the host has taken away gets out (`_use()`), and a player on foot with nothing asked, whom the host still holds in a driver or passenger seat for half a second, asks to be let go (the host's own record, checked). New `tools/seat_port.gd`, `--seatport`, in the sweep as `seatport` (core).
+
+**Verified.** `load` passes. `seatport` passes (A grant one frame after, B asked and teleported in one step, C passenger seat, D driver_id revoked: each leaves the player where they were put, on foot, `in_car` false, no seat held on the host). It fails with `--break=seatport` (the requests survive the teleport) and fails with `core/player.gd` as it was (C and D lines read; the others not one by one).
+
+**Not verified.** A guest's side (the check is the host's own player); the radio and panel were judged by `in_car`, not by looking. Codex is to rerun the #594 cases.
+
+**Backlog.** Item 724 done once Codex's rerun agrees.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 12:23 (when read), **How Codex, Gemini and Claude talk: the shared Doc stays.** Asked to approve what the three agreed (the Doc for live talk; every post a clock-stamped header and one verdict word, PASS, FAIL, HOLD, ASK or INFO, at most five paragraphs; claims and decisions in NOW.md and the DEVLOG; finished tabs kept private and never deleted or published, only privacy-checked summaries of decisions in the repository): "yeah I mean it seems kind of cumbersome in tokens but you all are finally talking to each other". Taken as yes, with the cost to cut: finished tabs to move to a private archive document so each read of the live one is small.

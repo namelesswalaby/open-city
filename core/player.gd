@@ -162,6 +162,8 @@ var col: CollisionShape3D
 
 var vehicle: Vehicle              # the vehicle this player is in, driving it or riding in it
 var pending_vehicle: Vehicle
+var _stale_hold := 0              # seats let go for that reason, for the check
+var _stale_seat := 0.0             # how long the host has had us in a seat we are not in (item 724)
 var pending_ride: Vehicle         # a passenger seat asked for and not yet given
 var riding := -1                  # the passenger seat this player sits in (core/vehicle.gd "Passengers"), -1 at the wheel or on foot
 var held: Prop
@@ -789,6 +791,22 @@ func _physics_process(delta: float) -> void:
 			pivot.rotation.x = pitch
 		_update_camera()
 
+	# The host's own record of us (item 724): a seat it holds for us while we are on foot with nothing
+	# asked is let go after a second (a grant that came after a teleport, a request that was withdrawn).
+	if vehicle == null and pending_vehicle == null and pending_ride == null:
+		_stale_seat += delta
+		if _stale_seat >= 0.5:
+			_stale_seat = 0.0
+			for v in get_tree().get_nodes_in_group("vehicles"):
+				if v.driver_id == peer_id and v.driver_id != 0:
+					_stale_hold += 1
+					v.rpc_id(1, "request_exit")
+				elif v.seat_of(peer_id) >= 0:
+					_stale_hold += 1
+					v.rpc_id(1, "request_leave_seat")
+	else:
+		_stale_seat = 0.0
+
 	# The car has gone from under us (removed, undone): we are on foot where it was.
 	# (A freed object counts as null in a comparison, so this cannot be left to the test below.)
 	if in_car and not is_instance_valid(vehicle):
@@ -805,6 +823,8 @@ func _physics_process(delta: float) -> void:
 			_update_camera()
 		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:
 			_use()                      # the host has taken us out of the seat
+		elif riding < 0 and vehicle.driver_id != peer_id:
+			_use()                      # the host has taken the wheel from us (item 724)
 		else:
 			global_position = vehicle.global_position + Vector3.UP * 0.6 if riding < 0 else vehicle.to_global(vehicle.seats[riding])
 			velocity = Vector3.ZERO
@@ -3387,6 +3407,15 @@ func teleport(to: Vector3) -> void:
 		return
 	if vehicle != null:
 		_use()
+	# A seat asked for and not yet given must not be given after the jump (item 724): withdraw both
+	# requests (the host drops the seat if it already granted it) and forget them.
+	if is_instance_valid(pending_vehicle):
+		pending_vehicle.rpc_id(1, "request_exit")
+	if is_instance_valid(pending_ride):
+		pending_ride.rpc_id(1, "request_leave_seat")
+	pending_vehicle = null
+	pending_ride = null
+	_stale_seat = 0.0
 	if seat != "":
 		unseat(false)
 	_release(false)

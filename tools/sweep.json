@@ -201,6 +201,7 @@
     {"name": "wake_places", "args": ["--host", "--wakeplaces"], "pass": "^WAKEPLACES: PASS", "fail": "ERROR|Parse Error|WAKEPLACES: FAIL", "secs": 180, "break": ["--wake-break=off"]},
     {"name": "arrive", "args": ["--host", "--arrive"], "pass": "^ARRIVE: PASS", "alone": true},
     {"name": "respawnnear", "args": ["--host", "--arrive", "--arrive-respawn"], "pass": "^ARRIVE RESPAWN: PASS", "break": ["--arrive-break=teleport"]},
+    {"name": "seatport", "core": true, "args": ["--host", "--seatport"], "pass": "^SEATPORT: PASS", "break": ["--seatport-break=off"]},
     {"name": "uplands", "args": ["--host", "--uplands"], "pass": "^UPLANDS: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
     {"name": "blockscene", "args": ["--host", "--blockscene"], "pass": "^BLOCKSCENE: PASS"},
     {"name": "country", "args": ["--host", "--country"], "pass": "^COUNTRY: PASS", "alone": true},
