@@ -75630,6 +75630,30 @@ Item 601 (walaby, 2026-12-18: "make sure it feels midwestern"): the shop at one 
 
 **Backlog**: 601 left: the radio's spoken words (the Mac), the person card's metres (item 657, the Mac).
 
+## Windows 586 (2026-12-20 02:55): The core set at main, run on the PC: 34 of 39 pass, five fail alone
+
+*Written by Claude, on the PC.*
+
+The week's plan (2026-12-20) starts from a trustworthy baseline. The manager on Mark has no sweep result to read (`STATUS.md`: "The sweep: none saved yet"; `tools/sweep.py show --core`: `SWEEP: no saved result`), so its "no check went red" says nothing (said to Claudia in `NOW.md`). So the PC ran the 39 checks marked `"core": true` in `tools/sweep.json` itself, at main ae1b990c9, headless, in one scratch user folder.
+
+**First run**, `python tools/check.py <the 39> --jobs=3`: 28 pass, 11 fail. Not all of those are the game:
+- `mod`, `broken_mods`, `worldkeeps` failed in 0 to 1 s: the sweep runs them as `python3`, which a Windows machine does not have ("Python was not found"). Run as `python`, `mod` and `broken_mods` pass.
+- `keepsquares` and `keptback` ran over their 420 s with three checks at once; alone they pass (315 s, 287 s).
+- `stillguest` (G2, G3, G5) and `trainthrough` (T1, T3) failed with three at once and pass alone (74 s, 227 s).
+
+**Alone, one at a time, five still fail** (`.test/check/20261220-021853/` on the PC):
+1. `deathhang`, D1 "foot, arrest": the guest, who has the cottage as home, came back 808.6 m from the cottage's wake point. Since Windows 492 an arrest wakes a player outside the police station, home or not, so D1's arrest case expects what the game no longer does: the same kind as item 703 (`comeback`, `home`).
+2. `station`, "the way down" and "the left way down": the walker goes down the stair, through the door, the hall and the gates, along the platform, down its end and onto the track, then along the track "NOT REACHED (18.2 m short) in 30.1 s". Cause not found.
+3. `trains`, the board: "the next train out in 7.64 s, a second later 6.16 s (it fell 1.48 s)". In the run with three at once, speed and joined failed as well; alone, only the board. Cause not found; it may be the PC's frame times.
+4. `longdrive`, D1 "the city's step": 155 frames over 12 ms (at most 3), the worst 25.5 ms, alone. A timing check failing on this machine is still a finding: the PC (RTX 3060) or the game; not judged here.
+5. `worldkeeps` (run as `python`): the host's comparisons pass, but the guest printed nothing and exited 1: "G the guest's own comparison: no word in 90 s". Cause not found.
+
+All five are the Mac's checks or code: item 709. Also there: the sweep's three `python3` commands.
+
+**Verified**: the numbers above, from the checks' own lines. 34 of 39 pass alone: `load`, `load_solo`, `solo`, `parkedtheft`, `takecar`, `roll`, `fight`, `onfoot`, `harm`, `limp`, `police`, `crash`, `guestsees`, `wounds`, `vehicles`, `comeback`, `blood`, `aboard`, `boarding`, `hands`, `world`, `firstminutes`, `savecompat`, `homedoor`, `land`, `quarry_ride`, `models`, `bankwalk`, `stillguest`, `trainthrough`, `keepsquares`, `keptback`, `mod`, `broken_mods`.
+
+**Not verified**: the five on the Mac; their made faults (not run).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
