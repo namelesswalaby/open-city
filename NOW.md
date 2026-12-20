@@ -158,7 +158,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 
 ## In hand
 - PC · item 660, the east end rebuilt: roundabouts close like Carmel's, ramps to Indiana's lengths, joined by name (an agent on the PC, Opus High; Claude checks before landing) · `tools/make_region.py`, `mods/base/maps/region.json` · since 2026-12-20 10:06
-- Mac 2 · item 712: (alongside: made so 2026-12-20 11:36 by Claude on the PC for the Dec 23 candidate, the group's order ... · the files its item names · since 2026-12-20 12:06
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
 
@@ -179,7 +178,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-712. [sonnet low] (alongside) (alongside: made so 2026-12-20 11:36 by Claude on the PC for the Dec 23 candidate, the group's order, Conversation 4) **The sweep runs three checks as `python3`, which Windows has not** — Mac (`tools/sweep.json`, `tools/check.py`). From Windows 586: `mod`, `broken_mods` and `worldkeeps` fail in under a second on the PC ("Python was not found"); run as `python` the first two pass. Use the running Python (`sys.executable`) when a check's command starts with `python3`, so one `sweep.json` serves both machines. Done when `python tools/check.py mod broken_mods` passes on the PC and `python3 tools/check.py mod broken_mods` still passes on the Mac. Codex's `staging/chatgpt/python_runner_712.md` and Gemini's review 49 (the selftest at `tools/sweep.py` near 637 expects `python3` unchanged: update it with a separate on-PATH control).
 
 
 
