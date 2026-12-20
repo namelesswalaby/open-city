@@ -76411,6 +76411,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 21:53, **Mac queue and protected work.** Walaby chose to keep the primary protected and use only the isolated checkout. Leave 648 in hand and recovery 695 on hold. The first 662 run released its claim without a push (9f1745cd9). Its retry and the next three isolated jobs are unchanged. Moved outstanding Mac reds ahead of feature work and marked the two reported driving faults as play fixes. Separated red tags from their qualifiers so the checker recognizes them on both lists. No PC reordering.
 
+- 2026-12-19 22:02, **Quarry handoff.** No second claim or delivery appeared after the 662 release. The watcher uses the same release text on a clean exit without a push, which it does not automatically retry. Look for a previous isolated fix before making any edit. Check both the normal run and the deliberately broken version. Stop with the failing step if blocked. Primary 648 stays protected.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
