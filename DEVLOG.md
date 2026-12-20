@@ -75027,6 +75027,26 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 694 (the Mac): draw the first name from the list that fits the design.
 
+## Windows 557 (2026-12-19 21:01): Elm Corner Shops' tall sign and gas canopy lit at night
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The fourth center of Oxgate's strip lit at night, one at a time (after Windows 550, 552 and 555): Elm Corner Shops (`oxgate_strip_2e`), its tall sign's cabinet and its gas canopy's panels, two lines in `NIGHT_LIT` (`tools/make_oxgate_crossroads.py`). Of the 18 pads only `oxgate_strip_2e.tscn` changed. [From the highway at 22:00](pictures/item650/game_elmcorner2e_night.jpg).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, both of 2e's lights `yes`. The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. The picture, 1280 x 720 on the region map: the sign lit, the canopy's panels lit but small from the highway.
+
+**Not verified**
+
+- Frame time not measured; not seen in rain or from a car.
+
+**Backlog**
+
+- The strip's other signs, one at a time: Main Street Commons (5e) and Walnut Plaza (7w) with canopies, then the nine without one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
