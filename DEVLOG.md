@@ -75806,6 +75806,18 @@ A3 holds every way (the outcome only gets worse as the shove grows).
 
 **Backlog**: 687: the forward step (pushed from behind), then 160 N s. 707 and 660 first.
 
+## Iteration 735 (2026-12-20 09:30): the on-foot weapons row fits at 1280x720 (item 701)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** The layout is 1152 units wide at 1280x720 and 1920x1080. With health, stamina and breath up (530 asked) and nine weapons with keys, the weapons row asked 658, so 1188 against 1128 of room: it ran 60 units over. With a pad it asked 592 and 591: 1122, six to spare. `core/combat.gd`: a chip's side padding 7 to 4 and the keys' "1  Name" to "1 Name" (the row is now 574 with keys, 538 and 537 with a pad, so 1104, 1068 and 1067). The row's fill is now `refresh_weapon_row(me)`, called by `_process` as before (so a test with no window can fill it). New `tools/weaponsfit.gd`, check `weaponsfit` in `tools/sweep.json`: on foot, bars up, the widest hint up, keys then Xbox then PlayStation at 1280x720, 1920x1080 and 2560x1080: W1 the weapons panel, every chip (the last too) and the bottom stack lie inside the screen; W2 vitals plus weapons ask no more width than the screen less its margins. The flight overlap (item 693) is not touched. `tools/ui.gd` expects "1 Hands" now (a stricter match to the new text, not looser).
+
+**Verified.** Before the fix `weaponsfit` FAILED W2 for keys at 1280x720 (1188 against 1128; 2 of 18 verdicts failed in all). After: `WEAPONSFIT: PASS (18 verdicts, 0 failed)`. `--break=weaponsfit` (a very long extra chip) FAILS all 18. The check puts the window size and the pad choice back as it found them, and takes away the bars it added. `hudfocus` PASS (11 verdicts).
+
+**Not verified.** check.py marks `weaponsfit`, `hudfocus` and `load` FAIL in this checkout only because `bank_tower.glb` is not imported here; their own result lines are PASS. `tools/ui.gd` needs a window and was not run, so its "1 Hands" edit is unrun. A copy with a window was not started (the tool was not allowed), so the row's width was measured by the layout without a window, not as drawn; the look and play are for walaby and the PC.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

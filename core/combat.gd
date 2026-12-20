@@ -2116,9 +2116,14 @@ func _process(_delta: float) -> void:
 	var me: Node = main.local_player()
 	if me == null:
 		return
+	_back_prompt(me, at)
+	refresh_weapon_row(me)
+
+
+## The weapons row, filled for `me` (also called by tools/weaponsfit.gd, which has no window).
+func refresh_weapon_row(me: Node) -> void:
 	if _weapon_row == null:
 		build_hud()
-	_back_prompt(me, at)
 	# The weapons in a row, the one in hand lifted. With keys each has its number; with a
 	# pad the bumpers that step through them stand at the ends.
 	var names: Array = ["Hands"]
@@ -2146,8 +2151,8 @@ func _process(_delta: float) -> void:
 	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{lb}", Ui.SMALL))
 	for i in names.size():
-		var chip := Ui.panel(7, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
-		chip.add_child(Ui.label(str(names[i]) if device != "keys" else "%d  %s" % [i + 1, names[i]], Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
+		var chip := Ui.panel(4, 2, Ui.LIFT if i == held else Color(0, 0, 0, 0))
+		chip.add_child(Ui.label(str(names[i]) if device != "keys" else "%d %s" % [i + 1, names[i]], Ui.SMALL, Ui.TEXT if i == held else Ui.DIM))
 		_weapon_row.add_child(chip)
 	if device != "keys" and device != "vehicle" and names.size() > 1:
 		_weapon_row.add_child(Ui.line("{rb}", Ui.SMALL))

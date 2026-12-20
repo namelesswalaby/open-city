@@ -216,7 +216,7 @@ func run(m: Node) -> void:
 	Controls.pad = false
 	await _wait(0.3)
 	var numbered: String = (row.get_child(0).get_child(0) as Label).text
-	_say(ends and bare == "Hands" and numbered == "1  Hands" and row.get_child_count() == combat.hud_weapons.size(),
+	_say(ends and bare == "Hands" and numbered == "1 Hands" and row.get_child_count() == combat.hud_weapons.size(),
 		"with a pad the row of weapons has a bumper at each end and no numbers ('%s'); with keys each has its number ('%s')" % [bare, numbered])
 
 	# --- the list of every control ---
