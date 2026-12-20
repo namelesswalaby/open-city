@@ -132,6 +132,12 @@ def diner(b, m):
     for side in (-1,1):
         b.box((side*6.38,.004, 1.5), (.76,.115,17), m["apron"])
     b.box((-8.49,-.017,1.15), (3.45,.076,20.0), m["blacktop"])
+    # Concrete edges where the lawn meets the paving (item 650, piece 5: the critic saw "grass runs
+    # straight to the concrete with no curb"): both sides of the front path, and the apron's front
+    # edge either side of it. 10 cm wide, 12 cm high, so the grass stops at an edge.
+    for side in (-1, 1):
+        b.box((side*1.26,.06,18.14), (.10,.12,10.08), m["apron"])
+        b.box((side*4.03,.06,13.15), (5.54,.12,.10), m["apron"])
 
 
 def kitchen(b, m):

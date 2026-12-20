@@ -304,6 +304,24 @@ DRESS = {(7750, "west"): {"CarDealer": ("oxgate_motors", "Trim", 8.2)},
          (7750, "east"): {"OutFastFood": ("oxgate_gullys", "Gullys", 9.3)}}
 
 
+# What a center lights at night (NOW.md item 650, piece 6: at night Gully's strip had its own fascia lit and its tall
+# sign black and the gas canopy dark). {(row, side): {a node under Buildings: (the lit role in its model, its colour by
+# day, how bright at full night)}}, each lit by core/blocks/night_glass.gd with every piece of the role lit. One center
+# first; the other centers' signs follow one at a time.
+NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
+                              "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)}}
+
+
+def night_nodes(row, side):
+    """The night_glass nodes that light a center's sign and canopy (NIGHT_LIT), as lines of its scene."""
+    out = []
+    for node, (role, day, power) in NIGHT_LIT.get((row, side), {}).items():
+        out += ['[node name="NightLit" type="Node3D" parent="Buildings/%s"]' % node, 'script = ExtResource("night_glass")',
+                'target = NodePath("..")', 'role = "%s"' % role, 'share = 1.0', 'glass = %s' % day,
+                'lamp = Color(1, 0.93, 0.8, 1)', 'power = %s' % power, '']
+    return out
+
+
 def write_center(row, side):
     nm = block_name(row, side)
     spec = CENTERS[(row, side)]
@@ -316,6 +334,8 @@ def write_center(row, side):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
+    if (row, side) in NIGHT_LIT:
+        out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -339,6 +359,7 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, dress[label][1], dress[label][0]),
                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
     out += sign_nodes(row, side)
+    out += night_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for i, (bx, bz) in enumerate(lines):
         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
@@ -510,6 +531,7 @@ def check():
               % (block_name(row, side), name, w, d, "in its lot" if inside else "OUTSIDE ITS LOT", "facing" if facing else "NOT FACING",
                  forecourt, fore, LOT - front if side == "west" else front + LOT, "from behind it to the highway" if paved else "WRONG"))
     ok = dressed() and ok
+    ok = lit_at_night() and ok
     print("OXGATE_STRIP: %s (%d of %d pads)" % ("PASS" if ok else "FAIL", BUILT, len(ORDER)))
     return ok
 
@@ -528,6 +550,23 @@ def dressed():
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
             print("  the dress %s: in %s; on %s's %s at its own place and turn: %s" % (model, where or "NO SCENE", block_name(row, side), label, "yes" if one else "NO"))
             good = good and one
+    return good
+
+
+def lit_at_night():
+    """Each NIGHT_LIT light on a node its scene has, whose model has a material of that role (the glTF names its
+    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing."""
+    import re
+    good = True
+    for (row, side), table in NIGHT_LIT.items():
+        text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
+        for node, (role, _, _) in table.items():
+            m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
+            glb = os.path.join(HERE, "..", "mods", "base", "models", (m.group(1) if m else "") + ".glb")
+            has = bool(m) and os.path.exists(glb) and ('"name":"%s"' % role).encode() in open(glb, "rb").read()
+            lit = ('parent="Buildings/%s"' % node) in text and has
+            print("  %s's %s lit at night by its %s: %s" % (block_name(row, side), node, role, "yes" if lit else "NO (no such node, model or role)"))
+            good = good and lit
     return good
 
 

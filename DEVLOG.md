@@ -74863,6 +74863,33 @@ Item 629 (walaby, 2026-12-18, asked whether the library stays a rectangle: "Make
 
 **Backlog**: item 629 done but for walking it once it is placed.
 
+## Windows 550 (2026-12-19 19:56): Gully's lawn edges, and its strip's tall sign and gas canopy lit at night (650, pieces 5 and 6)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- Pieces 1 to 4 pictured in the game at last (owed since Windows 512 to 515): [the front by day](pictures/item650/game_gullys_front_day.jpg), [at night](pictures/item650/game_gullys_front_night.jpg), [inside, door to counter](pictures/item650/game_gullys_inside.jpg). They show the cook line and fountain over the counter, the framed ceiling light, the shut glazed door and the gull on its plate.
+- Piece 5, the ground's edges (the critic: grass ran "straight to the concrete with no curb"): `art/oxgate_gullys.py` puts a concrete edge 10 cm wide and 12 cm high along both sides of the front path and along the apron's front either side of it, in Gully's dress only, not solid. 15,140 triangles (was 14,432), 827,488 bytes (was 824,472). [The edges by day](pictures/item650/game_gullys_edges_day.jpg).
+- Piece 6, the strip at night: the Elm Street Center's tall sign stood black and the gas canopy dark beside Gully's lit fascia. `tools/make_oxgate_crossroads.py` gains `NIGHT_LIT`, a table of what a center lights at night, and writes a `core/blocks/night_glass.gd` node (every piece lit) for each: the sign's cabinet faces (`lamp_sign`) and the canopy's light panels (`lamp_canopy`). Only this center for now (one first); the other centers' signs follow one at a time. Only `oxgate_strip_3e.tscn` changed of the 18 pads. [The front at night, lit](pictures/item650/game_gullys_front_night_lit.jpg), [the strip at night from the highway](pictures/item650/game_gullys_strip_night.jpg).
+- A check: the generator's `OXGATE_STRIP` now fails if a night light names a node the scene does not have, or a role its model does not have (a light on nothing leaves the sign as dark as before, silently).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, with `oxgate_strip_3e's Sign lit at night by its lamp_sign: yes` and the same for the canopy. Shown it can fail: the canopy's role misspelt `lamp_canopx` gives `NO (no such node, model or role)` and `OXGATE_STRIP: FAIL`; put back, PASS.
+- `MODEL_HOLES: PASS` on `oxgate_gullys`. Reimported, then the load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+- The pictures: 1280 x 720, `tools/shots.gd` on the region map, a fresh user folder each run. At night the sign's cabinet reads with the center's name from the highway.
+
+**Not verified**
+
+- Frame time: not measured. The two night lights add no lights or shadows, only a shader on two roles' surfaces.
+- The sign's lower white panel (the anchor's name, role `panel`) stays unlit at night: in the model it is a painted panel, not a light box. Whether it should glow too is a look call.
+- Not walked by a player; not seen in rain.
+
+**Backlog**
+
+- Item 650: (7) the drive-through, and the sky's broken cloud. Then the other strip centers' tall signs lit at night, one center at a time, through `NIGHT_LIT`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches, “alright give me the instructions for gemini to finish the signs and you keep going on the parking interiors, foundations and lighting” and “why are all the columns still exposed, depending on what side of the area this is we could have something terraced here idk”.
