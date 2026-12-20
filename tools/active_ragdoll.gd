@@ -3,6 +3,8 @@ extends Node
 ## euphoria style physics?", "Yes, prototype it", "Do it here"). A test scene only: nothing in play
 ## changes. Numbers: tools/active_ragdoll.json.
 ##     godot --path . res://tools/active_ragdoll.tscn -- --solo [--ar-break=springs] [--ar-shots] [--ar-quick]
+## A film of one shove, the camera following (Windows 581): godot --path . --write-movie x.avi --fixed-fps 30
+##     res://tools/active_ragdoll.tscn -- --solo --ar-shots --ar-follow --ar-only=shove=330 (in a fresh user folder)
 ## Its bench: python tools/active_ragdoll_bench.py --runs=5 (each run in a fresh user folder; all must agree).
 ## With a window only: a headless machine builds no human rig, which gives the body its shape. With
 ## --ar-shots it saves pictures in .test/active_ragdoll/.
@@ -41,6 +43,7 @@ var cam: Camera3D
 var clip_n := 0
 var stepping_now := true          # the shove ladder runs twice: with stepping and without
 var quick := false                # --ar-quick: standing, the one ladder, nothing else (tools/active_ragdoll_bench.py)
+var follow := false               # --ar-follow (with --ar-shots): the camera follows every shoved person, for a film (--write-movie)
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 			breaking = arg.get_slice("=", 1)
 	shots = "--ar-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
 	quick = "--ar-quick" in OS.get_cmdline_user_args()
+	follow = shots and "--ar-follow" in OS.get_cmdline_user_args()
 	call_deferred("run")
 
 
@@ -810,7 +814,10 @@ func _ladder(label: String) -> Array:
 			if not snapped and t > 0.45:
 				snapped = true
 				await _snap("ar_2_shove_%03d" % int(impulse))
-			if shots and float(impulse) == float(conf.get("clip_shove", -1)) and t < 2.5 and Engine.get_physics_frames() % 2 == 0:
+			if follow:
+				var fp: Vector3 = pw.bodies["hips"].global_position
+				cam.look_at_from_position(Vector3(fp.x, fp.y + 0.7, fp.z + 6.0), fp, Vector3.UP)
+			elif shots and float(impulse) == float(conf.get("clip_shove", -1)) and t < 2.5 and Engine.get_physics_frames() % 2 == 0:
 				var hp: Vector3 = pw.bodies["hips"].global_position
 				cam.look_at_from_position(Vector3(hp.x, hp.y + 0.7, hp.z + 6.0), hp, Vector3.UP)
 				await _snap("clip/f%04d" % clip_n)
