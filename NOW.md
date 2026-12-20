@@ -379,6 +379,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-19 23:11 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.1414491 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 665. [sonnet medium] (alongside) (red) **flybys F2 stands out of the no-fly ring** — Mac. (Gemini's diagnosi · its note: STOP: item 665 is edited but unverified. `godot --headless --path . --import` was refused in `.test/wt_mac2`, which has no `.godot` cache. I need the import run there, or a link to the main folder's `.godot`, then the flybys check and the `--flybys-break=timer` control.
 
+- 2026-12-20 00:54 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.1757175 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 665. [sonnet medium] (alongside) (red) **flybys F2 stands out of the no-fly ring** — Mac. (Gemini's diagnosi · its note: STOP: item 665 is blocked because `wt_mac2` has no imported assets and I couldn't run `godot --headless --path . --import` here without approval. Run that import once in `wt_mac2`, then `python3 tools/check.py flybys`. The `tools/flybys.gd` and `tools/sweep.json` edits are in place, uncommitted.
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
