@@ -2,8 +2,8 @@ AUDIT DONE · 2026-12-19 13:00 (all 35 Python checks, all 11 headless Godot chec
 
 # Freeze work, round 2 · 20 December (PACK.md, 1c3cc06da)
 - round 2 part 1 (14 runnable Python checks in staging/gemini/checks/, #660/#708 first then Top 10) · claimed 2026-12-20 14:26 · done 2026-12-20 14:35 (all 14 checks written, --selftest PASS 14/14, all --break= faults FAIL, live + break outputs recorded at EOF on a40619f61)
-- round 2 part 2 (re-audit landed East End #660 / Windows 596 in east_west.md & country_north_east.md) · claimed 2026-12-20 14:26
-- round 2 part 3 (design_733_lane_paint.md + dimensioned SVG for #733) · claimed 2026-12-20 14:26
+- round 2 part 2 (re-audit landed East End #660 / Windows 596 in east_west.md & country_north_east.md) · claimed 2026-12-20 14:26 · done 2026-12-20 14:42 (east_west-02/-04, country_north_east-01, checks.md & views.json updated with Windows 596 numbers vs Units 2/4/5/6)
+- round 2 part 3 (design_733_lane_paint.md + dimensioned SVG for #733) · claimed 2026-12-20 14:26 · done 2026-12-20 14:44 (MUTCD 11th Ed. §§3A.04, 3B.07–3B.09 Figs. 3B-9A/3B-10A & IDM Ch. 48 cited; dimensioned SVG XML-validated for Windows 596 stations)
 
 # Freeze work, round 1 · 20 December (PACK.md agreed order, d9e87e99c)
 - part 1 (audit_routes/checks.md — 15 blocks + 61 wrong, #660/#708 first then Top 10) · claimed 2026-12-20 11:16 · done 2026-12-20 11:32, re-run & updated 11:58 on 589ab442d (incl. Iteration 742 / item 713 ramp_join ambient coverage)

@@ -1,8 +1,8 @@
 [
   {"name": "01_east_end_aerial", "from": [9180, 180, -372], "at": [9550, 0, -372], "hour": 11.5, "settle": 3.0},
   {"name": "02_east_end_ramp_driver", "from": [9140, 1.6, -346], "at": [9340, 1.5, -240], "hour": 11.5, "settle": 2.5},
-  {"name": "03_east_end_rb_north_aerial", "from": [9490, 58, -660], "at": [9550, 0, -612], "hour": 11.5, "settle": 2.5},
-  {"name": "04_east_end_rb_south_driver", "from": [9510, 1.6, -132], "at": [9550, 1.4, -132], "hour": 11.5, "settle": 2.5},
+  {"name": "03_east_end_rb_north_aerial", "from": [9490, 58, -485], "at": [9550, 16, -437], "hour": 11.5, "settle": 2.5},
+  {"name": "04_east_end_rb_south_driver", "from": [9510, 1.6, -307], "at": [9550, 1.4, -307], "hour": 11.5, "settle": 2.5},
   {"name": "05_ring_ew_west_ic_aerial", "from": [-2750, 190, 620], "at": [-2475, 0, 306], "hour": 11.5, "settle": 3.0},
   {"name": "06_ring_ew_east_ic_aerial", "from": [1720, 190, -180], "at": [1990, 0, 150], "hour": 11.5, "settle": 3.0},
   {"name": "07_ring_ns_north_ic_aerial", "from": [240, 185, -3650], "at": [500, 0, -3365], "hour": 11.5, "settle": 3.0},
