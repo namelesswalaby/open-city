@@ -75743,6 +75743,22 @@ Item 687. walaby, 2026-12-20 08:16, asked which next for the active ragdoll: "(a
 
 **Backlog**: 687 next: a film of the controller catching 110 N s (`--ar-follow`), then the ladder shoved from the front and back, then 160 N s. 707 (the PC, building) and 660 first.
 
+## Windows 590 (2026-12-20 09:15): A film of the stepping controller catching 110 N s
+
+*Written by Claude, on the PC.*
+
+Item 687, after Windows 589. [The film](pictures/item687/stepping_110.mp4) (3.3 s, from the shove) and [four frames from it](pictures/item687/stepping_110_frames.jpg): on base:region at its spawn, the controller on, a 110 N s shove sideways at the chest; the person leans away, takes one step and stands again.
+
+**Changed** (`tools/active_ragdoll.gd`, the film only): with `--ar-follow` the following camera stands off to one side and a little above (`FOLLOW_FROM`, 4.5 m across, 1.4 m up, 5.5 m back: straight behind, a lamp post at the spawn stood square in front of the person), and the game's HUD (hints, map, place name) is hidden for the film.
+
+Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active_ragdoll.tscn -- --solo --ar-control --map=base:region --ar-shots --ar-follow --ar-only=shove=110`, in a fresh user folder; cut from 3.2 s and made an mp4 with ffmpeg.
+
+**Verified**: the run's own line, "stepping shove 110 N s: held (hips tilted at most 10 degrees, lowest 96% of standing height, 2 degrees at the end; 1 steps)"; the frames looked at.
+
+**Not verified**: the bench and its made faults again (the change is in the film's camera and HUD only, which the bench does not use); how it reads to walaby.
+
+**Backlog**: 687: shoves from the front and back, then 160 N s. 707 and 660 first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

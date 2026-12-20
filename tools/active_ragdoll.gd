@@ -46,6 +46,7 @@ var clip_n := 0
 var stepping_now := true          # the shove ladder runs twice: with stepping and without
 var quick := false                # --ar-quick: standing, the one ladder, nothing else (tools/active_ragdoll_bench.py)
 var follow := false               # --ar-follow (with --ar-shots): the camera follows every shoved person, for a film (--write-movie)
+const FOLLOW_FROM := Vector3(4.5, 1.4, 5.5)   # the following camera, off to one side and a little above (at the region's spawn a lamp post stood square in front)
 var spot := Vector3(0, 0, 9)      # where each person stands: the json's "bench_at" for the map (base:city's (0, 9) before 2026-12-20)
 
 
@@ -108,6 +109,9 @@ func run() -> void:
 		main.add_child(cam)
 		cam.look_at_from_position(main.ground(spot + Vector3(0.0, 1.6, 6.0)), main.ground(spot + Vector3(0.0, 0.9, 0.0)), Vector3.UP)
 		cam.current = true
+	if follow:
+		for layer in main.find_children("*", "CanvasLayer", true, false):
+			(layer as CanvasLayer).visible = false      # a film shows the person, not the hints and the map
 	await wait_s(1.0)
 	await _clear_street()
 	for arg in OS.get_cmdline_user_args():
@@ -837,7 +841,7 @@ func _ladder(label: String) -> Array:
 				await _snap("ar_2_shove_%03d" % int(impulse))
 			if follow:
 				var fp: Vector3 = pw.bodies["hips"].global_position
-				cam.look_at_from_position(Vector3(fp.x, fp.y + 0.7, fp.z + 6.0), fp, Vector3.UP)
+				cam.look_at_from_position(fp + FOLLOW_FROM, fp, Vector3.UP)
 			elif shots and float(impulse) == float(conf.get("clip_shove", -1)) and t < 2.5 and Engine.get_physics_frames() % 2 == 0:
 				var hp: Vector3 = pw.bodies["hips"].global_position
 				cam.look_at_from_position(Vector3(hp.x, hp.y + 0.7, hp.z + 6.0), hp, Vector3.UP)
