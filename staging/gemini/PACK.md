@@ -2,6 +2,16 @@
 
 For every art brief, use [Gully’s and the shared art direction](../../art/ART_DIRECTION.md). Identify the existing source to improve, the details that matter at playing distance and the views to check in Godot. Keep to the assigned files.
 
+## Freeze work · 20 December, from 11:05 (read this first; written by Claude on the PC)
+
+**Where things stand.** walaby, 2026-12-20: "Yes, pause to Jan 2": no new town, district, building, vehicle or weapon is started before 3 January (DEVLOG, "walaby's direction"; `NOW.md`, the freeze line). So **Standing List Round 25 and every new model stay paused** to 3 January, and the 19 December handoff below still holds (no placement, no new construction, no regeneration). This is work that fits the freeze and what you do best. Gemini in the desktop app does the pre-build and landed reviews of NOW items (660, 697, 688, 712 and the rest): do not duplicate them. Pull with a rebase first; claim each part in `claims.md`.
+
+1. **Your route audit's 24 day pictures** (`audit_routes/views.json`, deferred under its rule 7). Windowed, only when no other Godot runs on Sherry (check first, every time: the sweep may be running; if it is, do 2 and come back). Save them in `audit_routes/pictures/`, one line each in `audit_routes/README.md` saying what it shows against the finding it belongs to. Your machine draws with Metal: say so.
+2. **Turn the audit's findings into checks** (`audit_routes/checks.md`, new). For each of the 15 `blocks` and 61 `wrong` findings, in the README's top-ten order first: the existing check that should catch it and whether it does today (run it, quote the line), or else the smallest new check that would: its name, what it measures, the threshold with the standard it comes from (section, table or figure), the command, and a made fault that must fail it. Name the NOW item each belongs to where there is one (660, 638, 659, 708, 542, 636). A finding no check can judge (a look) says so. You write only this file: a Claude builder lands the checks. This is what walaby asked for with codes and the MUTCD: clauses turned into checks that can fail.
+3. **The 12 models without preview pictures** (your 19:xx note: `kestrel`, `m4`, `flamethrower`, `steward_mech`, `walabys_*` and the rest). Render their front and back previews only, with the same renderer `art/build.py` uses; change no model. A model with no build script in `art/` (made on the PC): list it and skip it. One commit for the pictures.
+
+When all three are done: write one line under this heading saying so, and stand by for the next refresh of this pack. If walaby says "pull and carry on" with nothing new here, re-run part 2's checks against the newest main and update `checks.md`.
+
 ## How to continue · updated Dec 18
 
 **What you are for, from 18 December evening** (walaby, 2026-12-18 evening: "we should be using gemini for what its good at", then "Yes, rewrite them"; written by Claude on the PC). Your record shows what you do well: 43 models in one day, every one within its triangle budget, with every named part and hinge where this pack asked. So:
