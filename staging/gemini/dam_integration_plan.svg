@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1080" viewBox="0 0 1480 1080" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#f6f3eb"/>
+<text x="32" y="34" font-size="21" font-weight="bold" fill="#1e2a28">Damhead Dam &amp; The Branches — Public Walk Integration Study (Review Draft)</text>
+<text x="32" y="56" font-size="12.5" fill="#465451">Measured from main (af2a6653a): art/damhead_outlet.py, art/branches_shore.py, mods/base/maps/region.json, docs/damhead_reservoir.md. North is up. For walaby review before modeling.</text>
+<text x="32" y="78" font-size="14" font-weight="bold" fill="#1e2a28">1. Scaled Plan View (1:312 · 3.2 px/m · World Metres, North Up)</text>
+<clipPath id="planclip"><rect x="32.0" y="86.0" width="1136.0" height="640.0"/></clipPath>
+<rect x="32.0" y="86.0" width="1136.0" height="640.0" fill="#dde6d3"/>
+<g clip-path="url(#planclip)">
+<line x1="32.0" y1="86.0" x2="32.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="35.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6200</text>
+<line x1="192.0" y1="86.0" x2="192.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="195.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6250</text>
+<line x1="352.0" y1="86.0" x2="352.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="355.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6300</text>
+<line x1="512.0" y1="86.0" x2="512.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="515.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6350</text>
+<line x1="672.0" y1="86.0" x2="672.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="675.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6400</text>
+<line x1="832.0" y1="86.0" x2="832.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="835.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6450</text>
+<line x1="992.0" y1="86.0" x2="992.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="995.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6500</text>
+<line x1="1152.0" y1="86.0" x2="1152.0" y2="726.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="1155.0" y="99.0" font-size="9.5" fill="#5e6b5c">x=6550</text>
+<line x1="32.0" y1="230.0" x2="1168.0" y2="230.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="36.0" y="226.0" font-size="9.5" fill="#5e6b5c">z=-5500</text>
+<line x1="32.0" y1="390.0" x2="1168.0" y2="390.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="36.0" y="386.0" font-size="9.5" fill="#5e6b5c">z=-5450</text>
+<line x1="32.0" y1="550.0" x2="1168.0" y2="550.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="36.0" y="546.0" font-size="9.5" fill="#5e6b5c">z=-5400</text>
+<line x1="32.0" y1="710.0" x2="1168.0" y2="710.0" stroke="#c8d2be" stroke-width="1"/>
+<text x="36.0" y="706.0" font-size="9.5" fill="#5e6b5c">z=-5350</text>
+<polygon points="32.0,86.0 1168.0,86.0 1168.0,210.8 1100.8,236.4 1030.4,246.0 960.0,300.4 896.0,338.8 416.0,358.0 336.0,332.4 208.0,306.8 32.0,319.6" fill="#6a95b3" opacity="0.82"/>
+<polygon points="608.0,726.0 870.4,726.0 870.4,639.6 608.0,639.6" fill="#6a95b3" opacity="0.72"/>
+<circle cx="672.0" cy="166.0" r="51.2" fill="#cdc8b6" stroke="#45565a" stroke-width="1.5"/>
+<circle cx="672.0" cy="166.0" r="35.2" fill="#636b66"/>
+<circle cx="672.0" cy="166.0" r="21.8" fill="#202d32"/>
+<rect x="416.0" y="406.0" width="512.0" height="278.4" fill="#9d9b8e" stroke="#5b5b54" stroke-width="1"/>
+<line x1="416.0" y1="406.0" x2="416.0" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="467.2" y1="406.0" x2="467.2" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="518.4" y1="406.0" x2="518.4" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="569.6" y1="406.0" x2="569.6" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="620.8" y1="406.0" x2="620.8" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="672.0" y1="406.0" x2="672.0" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="723.2" y1="406.0" x2="723.2" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="774.4" y1="406.0" x2="774.4" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="825.6" y1="406.0" x2="825.6" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="876.8" y1="406.0" x2="876.8" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<line x1="928.0" y1="406.0" x2="928.0" y2="684.4" stroke="#75746a" stroke-width="2.5"/>
+<rect x="704.0" y="636.4" width="64.0" height="89.6" fill="#636b66" stroke="#34474b" stroke-width="1"/>
+<rect x="776.0" y="623.6" width="80.0" height="70.4" fill="#505c5f" stroke="#202d32" stroke-width="1.2"/>
+<rect x="537.6" y="334.0" width="57.6" height="41.6" fill="#b8b5a6" stroke="#5e5c52" stroke-width="1.2"/>
+<rect x="547.2" y="340.4" width="32.0" height="22.4" fill="#6d7a7d" stroke="#2c3a3d" stroke-width="1.2"/>
+<polygon points="390.4,375.6 371.2,354.8 326.4,354.8 307.2,374.0 307.2,406.0 326.4,425.2 371.2,425.2 390.4,404.4" fill="#555962" stroke="#3b3e45" stroke-width="1"/>
+<rect x="390.4" y="375.6" width="563.2" height="28.8" fill="#555962"/>
+<rect x="953.6" y="378.8" width="214.4" height="22.4" fill="#676b73"/>
+<line x1="416.0" y1="374.0" x2="585.6" y2="374.0" stroke="#cdc8b6" stroke-width="3.2"/>
+<line x1="595.2" y1="374.0" x2="928.0" y2="374.0" stroke="#cdc8b6" stroke-width="3.2"/>
+<line x1="416.0" y1="406.0" x2="928.0" y2="406.0" stroke="#cdc8b6" stroke-width="3.2"/>
+<polyline points="48.0,345.2 50.9,335.3 57.6,328.2 67.2,326.0 86.4,328.2 108.8,335.6 128.0,338.8 147.2,337.2 172.8,329.2 198.4,326.0 220.8,328.2 243.2,340.4 259.2,351.6 275.2,358.0 291.2,358.0 313.6,346.5 326.4,342.0 336.0,345.2 339.2,354.8" fill="none" stroke="#e4dcc7" stroke-width="12.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.0,345.2 50.9,335.3 57.6,328.2 67.2,326.0 86.4,328.2 108.8,335.6 128.0,338.8 147.2,337.2 172.8,329.2 198.4,326.0 220.8,328.2 243.2,340.4 259.2,351.6 275.2,358.0 291.2,358.0 313.6,346.5 326.4,342.0 336.0,345.2 339.2,354.8" fill="none" stroke="#2d5f54" stroke-width="2" stroke-dasharray="6 4"/>
+<polyline points="1055.2,313.2 1055.2,321.2 979.2,321.2 979.2,337.2 1055.2,337.2 1055.2,374.0" fill="none" stroke="#b9a98e" stroke-width="9.6" stroke-linejoin="round"/>
+<rect x="1043.2" y="274.8" width="38.4" height="32.0" fill="#5c493b" stroke="#2f251e" stroke-width="1.2"/>
+<line x1="32.0" y1="470.0" x2="1168.0" y2="470.0" stroke="#1b6e78" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>
+<polyline points="339.2,354.8 364.8,354.8 393.6,366.0 403.2,375.6 403.2,400.2 416.0,400.2" fill="none" stroke="#d49b2a" stroke-width="9.0" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>
+<polyline points="339.2,354.8 364.8,354.8 393.6,366.0 403.2,375.6 403.2,400.2 416.0,400.2" fill="none" stroke="#184d47" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="416.0" y="395.4" width="512.0" height="9.0" fill="#e6c46a" stroke="#184d47" stroke-width="1.4"/>
+<circle cx="416.0" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="467.2" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="518.4" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="569.6" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="620.8" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="672.0" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="723.2" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="774.4" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="825.6" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="876.8" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<circle cx="928.0" cy="406.0" r="2.6" fill="#fff2b2" stroke="#8a6210" stroke-width="0.9"/>
+<rect x="646.4" y="406.0" width="51.2" height="9.0" fill="#d49b2a" stroke="#184d47" stroke-width="1.8"/>
+<rect x="683.2" y="411.1" width="7.0" height="3.2" fill="#184d47"/>
+<polygon points="672.0,409.2 614.4,166.0 729.6,166.0" fill="#d49b2a" opacity="0.16"/>
+<polygon points="672.0,409.2 563.2,716.4 780.8,716.4" fill="#d49b2a" opacity="0.16"/>
+<line x1="672.0" y1="409.2" x2="672.0" y2="166.0" stroke="#b87612" stroke-width="1.2" stroke-dasharray="5 4"/>
+<polyline points="928.0,400.2 940.8,400.2 940.8,374.6 1055.2,374.6" fill="none" stroke="#d49b2a" stroke-width="8.3" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>
+<polyline points="928.0,400.2 940.8,400.2 940.8,374.6 1055.2,374.6" fill="none" stroke="#184d47" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="585.6" y1="374.0" x2="595.2" y2="374.0" stroke="#c0392b" stroke-width="4.2"/>
+<text x="57.6" y="274.8" font-size="12" fill="#10324a" text-anchor="start" font-weight="bold">Damhead Reservoir (y = 30.0 m)</text>
+<text x="739.2" y="175.6" font-size="10.5" fill="#10324a" text-anchor="start" font-weight="bold">Bell-mouth overflow (6400, -5520), R = 16 m</text>
+<text x="70.4" y="390.0" font-size="10.5" fill="#234a41" text-anchor="start" font-weight="bold">Existing West 1 Upper Walk</text>
+<text x="70.4" y="425.2" font-size="9.5" fill="#234a41" text-anchor="start">(branches_reservoir: 35.04 &#x2192; 34.035 m)</text>
+<text x="268.8" y="316.4" font-size="10.5" fill="#7d5106" text-anchor="start" font-weight="bold">Zone A: Rim walk &amp; lanterns</text>
+<text x="262.4" y="450.8" font-size="9.5" fill="#3b3e45" text-anchor="start">West turnaround (clear for service trucks)</text>
+<text x="524.8" y="316.4" font-size="10" fill="#99261b" text-anchor="middle" font-weight="bold">Gauge House &amp; Zone D service gate (reserved)</text>
+<text x="672.0" y="364.4" font-size="9.5" fill="#22292f" text-anchor="middle">6.2 m maintenance drive lane (unbroken, y = 34.35 m)</text>
+<text x="672.0" y="450.8" font-size="10.5" fill="#7d5106" text-anchor="middle" font-weight="bold">Zone B: 2.8 m South Promenade + 16 x 2.8 m Spillway Overlook + 1 panel</text>
+<text x="672.0" y="550.0" font-size="10.5" fill="#3e3e38" text-anchor="middle">1913 Battered Concrete Face (160 m span, buttresses @ 16 m)</text>
+<text x="672.0" y="710.0" font-size="10" fill="#7d5106" text-anchor="middle">Sightline south to The Branches north river arch</text>
+<text x="816.0" y="662.0" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Turbine Hall</text>
+<text x="736.0" y="687.6" font-size="9.5" fill="#ffffff" text-anchor="middle">Outlet</text>
+<text x="966.4" y="438.0" font-size="9.5" fill="#3b3e45" text-anchor="start">damhead_service &#x2192; East 1 / P1</text>
+<text x="947.2" y="354.8" font-size="10" fill="#7d5106" text-anchor="start" font-weight="bold">Zone C: 2.6 m East Link</text>
+<text x="1062.4" y="258.8" font-size="10" fill="#2f251e" text-anchor="middle" font-weight="bold">Boathouse (30.65 m)</text>
+<text x="1017.6" y="300.4" font-size="9" fill="#4d3f2b" text-anchor="middle">Existing switchback (34.0 &#x2192; 30.55 m)</text>
+<text x="51.2" y="460.4" font-size="9" fill="#1b6e78" text-anchor="start">Protected south zone boundary (z = -5425)</text>
+<rect x="42.0" y="680.0" width="184" height="34" rx="4" fill="#f6f3eb" opacity="0.92"/>
+<line x1="48.0" y1="704.0" x2="208.0" y2="704.0" stroke="#1e2a28" stroke-width="3"/>
+<line x1="48.0" y1="699.0" x2="48.0" y2="707.0" stroke="#1e2a28" stroke-width="1.5"/>
+<text x="48.0" y="696.0" font-size="9.5" text-anchor="middle" fill="#1e2a28">0 m</text>
+<line x1="128.0" y1="699.0" x2="128.0" y2="707.0" stroke="#1e2a28" stroke-width="1.5"/>
+<text x="128.0" y="696.0" font-size="9.5" text-anchor="middle" fill="#1e2a28">25 m</text>
+<line x1="208.0" y1="699.0" x2="208.0" y2="707.0" stroke="#1e2a28" stroke-width="1.5"/>
+<text x="208.0" y="696.0" font-size="9.5" text-anchor="middle" fill="#1e2a28">50 m</text>
+<circle cx="1132.0" cy="128.0" r="20" fill="#f6f3eb" stroke="#1e2a28" stroke-width="1.2" opacity="0.92"/>
+<polygon points="1132.0,114.0 1126.0,136.0 1132.0,131.0 1138.0,136.0" fill="#184d47"/>
+<text x="1132.0" y="112.0" font-size="10" font-weight="bold" text-anchor="middle" fill="#1e2a28">N (-Z)</text>
+</g>
+<rect x="32.0" y="86.0" width="1136.0" height="640.0" fill="none" stroke="#2c3a37" stroke-width="1.5"/>
+<rect x="1190.0" y="86.0" width="266.0" height="640.0" rx="6" fill="#fffdf8" stroke="#c9c2b2" stroke-width="1.2"/>
+<text x="1204.0" y="110.0" font-size="13.5" font-weight="bold" fill="#1e2a28">Legend &amp; Design Rules</text>
+<rect x="1204.0" y="130.0" width="18" height="12" fill="#e4dcc7" stroke="#2d5f54" stroke-width="1.4"/>
+<text x="1230.0" y="140.0" font-size="10.5" fill="#23302d">Existing West 1 Upper Walk (4.0 m)</text>
+<rect x="1204.0" y="152.0" width="18" height="12" fill="#d49b2a" stroke="#184d47" stroke-width="1.4"/>
+<text x="1230.0" y="162.0" font-size="10.5" fill="#23302d">Proposed Public Walk &amp; Overlook</text>
+<rect x="1204.0" y="174.0" width="18" height="12" fill="#555962" stroke="#3b3e45" stroke-width="1.4"/>
+<text x="1230.0" y="184.0" font-size="10.5" fill="#23302d">Preserved Maintenance Drive (6.2 m)</text>
+<rect x="1204.0" y="196.0" width="18" height="12" fill="#9d9b8e" stroke="#5b5b54" stroke-width="1.4"/>
+<text x="1230.0" y="206.0" font-size="10.5" fill="#23302d">1913 Dam Concrete &amp; Buttresses</text>
+<rect x="1204.0" y="218.0" width="18" height="12" fill="#c0392b" stroke="#c0392b" stroke-width="1.4"/>
+<text x="1230.0" y="228.0" font-size="10.5" fill="#23302d">Zone D: Reserved Gauge House Gate</text>
+<rect x="1204.0" y="240.0" width="18" height="12" fill="#b9a98e" stroke="#4d3f2b" stroke-width="1.4"/>
+<text x="1230.0" y="250.0" font-size="10.5" fill="#23302d">Existing Boathouse Switchback</text>
+<line x1="1204.0" y1="268.0" x2="1442.0" y2="268.0" stroke="#ddd6c7" stroke-width="1"/>
+<text x="1204.0" y="288.0" font-size="12.5" font-weight="bold" fill="#1e2a28">Key Dimensions (Verified)</text>
+<text x="1204.0" y="306.0" font-size="10.2" fill="#313f3c">• Crest span: 160 m (x 6320..6480)</text>
+<text x="1204.0" y="324.0" font-size="10.2" fill="#313f3c">• Crest asphalt: 9.0 m @ y 34.35 m</text>
+<text x="1204.0" y="342.0" font-size="10.2" fill="#313f3c">• Parapets: z -5455 &amp; -5445, h 0.96 m</text>
+<text x="1204.0" y="360.0" font-size="10.2" fill="#313f3c">• West walk end: (6296, -5461, 34.035)</text>
+<text x="1204.0" y="378.0" font-size="10.2" fill="#313f3c">• Boathouse ramp head: (6519.75, -5455)</text>
+<text x="1204.0" y="396.0" font-size="10.2" fill="#313f3c">• Bell-mouth axis: (6400, -5520), R 16 m</text>
+<text x="1204.0" y="414.0" font-size="10.2" fill="#313f3c">• South promenade: 2.8 m clear, +0.15 m</text>
+<text x="1204.0" y="432.0" font-size="10.2" fill="#313f3c">• Service lane kept: 6.2 m unobstructed</text>
+<text x="1204.0" y="450.0" font-size="10.2" fill="#313f3c">• Overlook: 16.0 x 2.8 m @ x 6392..6408</text>
+<text x="1204.0" y="468.0" font-size="10.2" fill="#313f3c">• Brackets bear on existing buttresses</text>
+<text x="1204.0" y="486.0" font-size="10.2" fill="#313f3c">• 1 blank interpretive panel (no shop)</text>
+<text x="1204.0" y="504.0" font-size="10.2" fill="#313f3c">• Gauge House gap (x 6373..6376) gated</text>
+<line x1="1204.0" y1="528.0" x2="1442.0" y2="528.0" stroke="#ddd6c7" stroke-width="1"/>
+<text x="1204.0" y="546.0" font-size="12.5" font-weight="bold" fill="#1e2a28">Holds &amp; Assumptions</text>
+<text x="1204.0" y="564.0" font-size="10.2" fill="#313f3c">• Dam, intake &amp; protected south frozen</text>
+<text x="1204.0" y="582.0" font-size="10.2" fill="#313f3c">• damhead_outlet.glb remains standalone</text>
+<text x="1204.0" y="600.0" font-size="10.2" fill="#313f3c">• No storefront / kiosk on dam crest</text>
+<text x="1204.0" y="618.0" font-size="10.2" fill="#313f3c">• No modeling before walaby approval</text>
+<text x="1204.0" y="636.0" font-size="10.2" fill="#313f3c">• Town, beach &amp; 626 stay at review</text>
+<text x="32" y="752.0" font-size="14" font-weight="bold" fill="#1e2a28">2. Scaled Cross-Section at Dam Midpoint (x = 6400, looking East · 14 px/m · Elevations in World Metres)</text>
+<rect x="32" y="760.0" width="1416" height="292.0" fill="#fffdf8" stroke="#2c3a37" stroke-width="1.5"/>
+<clipPath id="secclip"><rect x="33" y="761.0" width="1414" height="290.0"/></clipPath>
+<g clip-path="url(#secclip)">
+<line x1="33" y1="994.0" x2="1447" y2="994.0" stroke="#e2dcd0" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="40" y="991.0" font-size="9.5" fill="#505c59">28.00 m</text>
+<line x1="33" y1="958.0" x2="1447" y2="958.0" stroke="#4a80a8" stroke-width="1.2"/>
+<text x="40" y="955.0" font-size="9.5" fill="#505c59">30.00 m</text>
+<line x1="33" y1="922.0" x2="1447" y2="922.0" stroke="#e2dcd0" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="40" y="919.0" font-size="9.5" fill="#505c59">32.00 m</text>
+<line x1="33" y1="879.7" x2="1447" y2="879.7" stroke="#e2dcd0" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="40" y="876.7" font-size="9.5" fill="#505c59">34.35 m</text>
+<line x1="33" y1="850.0" x2="1447" y2="850.0" stroke="#e2dcd0" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="40" y="847.0" font-size="9.5" fill="#505c59">36.00 m</text>
+<rect x="100.0" y="958.0" width="468.0" height="72.0" fill="#6a95b3" opacity="0.55"/>
+<polygon points="568.0,1102.0 568.0,883.3 856.0,883.3 1360.0,1077.5 1360.0,1102.0" fill="#9d9b8e" stroke="#4c4c45" stroke-width="1.4"/>
+<rect x="667.0" y="879.7" width="162.0" height="3.6" fill="#555962"/>
+<rect x="652.4" y="862.4" width="11.2" height="20.9" fill="#cdc8b6" stroke="#5b5b54" stroke-width="1"/>
+<rect x="832.4" y="875.2" width="11.2" height="8.1" fill="#cdc8b6" stroke="#5b5b54" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="778.6" y="877.0" width="109.8" height="4.5" fill="#e6c46a" stroke="#184d47" stroke-width="1.5"/>
+<polygon points="847.0,881.5 884.8,881.5 856.0,920.2 845.2,920.2" fill="#34474b"/>
+<line x1="885.7" y1="877.0" x2="885.7" y2="857.6" stroke="#184d47" stroke-width="3"/>
+<circle cx="885.7" cy="854.6" r="4.5" fill="#fff2b2" stroke="#8a6210" stroke-width="1.2"/>
+<line x1="866.8" y1="877.0" x2="866.8" y2="861.7" stroke="#184d47" stroke-width="3"/>
+<line x1="859.8" y1="857.7" x2="873.8" y2="865.7" stroke="#b87612" stroke-width="3.5"/>
+<line x1="811.0" y1="877.0" x2="811.0" y2="850.6" stroke="#1e2a28" stroke-width="2.5"/>
+<circle cx="811.0" cy="847.6" r="3.5" fill="#1e2a28"/>
+<line x1="667.0" y1="833.8" x2="778.6" y2="833.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="667.0" y1="829.8" x2="667.0" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="778.6" y1="829.8" x2="778.6" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<text x="722.8" y="828.8" font-size="10" text-anchor="middle" fill="#1e2a28">6.2 m service lane</text>
+<line x1="778.6" y1="833.8" x2="829.0" y2="833.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="778.6" y1="829.8" x2="778.6" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="829.0" y1="829.8" x2="829.0" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<text x="803.8" y="828.8" font-size="10" text-anchor="middle" fill="#1e2a28">2.8 m walk</text>
+<line x1="829.0" y1="833.8" x2="888.4" y2="833.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="829.0" y1="829.8" x2="829.0" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<line x1="888.4" y1="829.8" x2="888.4" y2="837.8" stroke="#1e2a28" stroke-width="1.1"/>
+<text x="858.7" y="828.8" font-size="10" text-anchor="middle" fill="#1e2a28">3.3 m rim + lookout</text>
+<text x="244.0" y="936.4" font-size="10.5" fill="#10324a" text-anchor="start" font-weight="bold">Damhead Reservoir (30.0 m)</text>
+<text x="244.0" y="976.0" font-size="10.5" fill="#10324a" text-anchor="start">&#x2190; 60 m north to Bell-mouth Overflow</text>
+<text x="658.0" y="853.6" font-size="10.5" fill="#4c4c45" text-anchor="end">1913 Parapet (0.96 m)</text>
+<text x="901.0" y="859.0" font-size="10.5" fill="#7d5106" text-anchor="start" font-weight="bold">Brass handrail (1.08 m) + warm cap lamp</text>
+<text x="901.0" y="880.6" font-size="10.5" fill="#34474b" text-anchor="start">Steel bracket on x=6392 &amp; 6408 buttresses</text>
+<text x="1036.0" y="976.0" font-size="10.5" fill="#4c4c45" text-anchor="start">Existing 1913 battered spillway face (untouched below)</text>
+<text x="1036.0" y="1001.2" font-size="10.5" fill="#7d5106" text-anchor="start">&#x2192; 92 m south to river arch &amp; Branches towers</text>
+</g>
+</svg>
