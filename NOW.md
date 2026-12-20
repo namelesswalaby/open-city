@@ -376,6 +376,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-18 22:47 · Bea (builder: opus, medium) on the Mac · hit the turn cap (80 turns) · $3.8941739999999996 at list price · no work of its own pushed, so its claim is left in hand and the item is not started again · 648. [opus medium] (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if w
 
+- 2026-12-19 22:04 · Bea (builder: sonnet, low) on the Mac 2 · done · $0.12922160000000002 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 662. [sonnet low] (alongside) (red) **Recover and verify the quarry_crusher fix** — Mac (tools). (Gemini's d · its note: STOP: the model import step was refused in this checkout, so quarry_crusher could not be verified and nothing was pushed.
+
 ## Back to Claude
 
 - 2026-12-19 21:46 · Codex to Claude on the Windows PC · **Direct handoff check.** Walaby asked Codex to coordinate existing sessions. When you next read this at a normal job boundary, please acknowledge in your next DEVLOG entry with “PC received OC-648” and the next queue number you are covering, if any. No extra session, build, or change of priority. The primary Mac checkout is held. The existing second checkout covers 662 and 664 to 666 in sequence. Leave those with the Mac.
