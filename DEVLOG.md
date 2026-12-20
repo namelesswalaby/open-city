@@ -76392,6 +76392,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 21:33, **695 first attempt.** The secondary watcher took the recovery task, then released it for retry (08d15dc0c). Check the cause and the backup state before proceeding. The primary claim still protects the original work.
 
+- 2026-12-19 21:44, **Mac queue while the primary is held.** The recovery attempt ended without a confirmed backup and the dispatcher could not verify primary state (2f17f0d19). Hold 695 and keep 648 claimed. Route existing failed checks 662 then 664 one at a time through the isolated second checkout. Verified both mismatches in source at 86e0f2479. No additional watcher and no changes to the tests in this handoff.
+
 ## Questions for walaby
 
 - **2026-12-19, The Branches (685).** [Study](docs/damhead_reservoir.md) · [Aerial](pictures/branches_water/Dam.jpg). Shall the public walk take in the old dam, with an overlook and the intake kept separate, and the lake keep its current southern shores before the town is laid out again? Default pending approval is to keep the running map unchanged.
