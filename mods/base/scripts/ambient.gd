@@ -145,6 +145,7 @@ var wrecks_kept := OS.get_cmdline_user_args().has("--wrecks-kept")
 var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
 var cars: Array = []            # [{node, a, b, from, wait}]
+var join_lanes := true          # false only for tools/ramp_join.gd --rampjoin-break=ambient-lane (the old lane on a join, to show its check fails)
 var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen": 0, "cars_seen": 0, "walker_avg_speed": 0.0, "went_round": 0, "gave_up": 0,
 	"stops": 0, "rolled": 0, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": {},
 	"gave_way": 0, "gave_way_stood": 0, "through": 0, "through_slowest": INF, "through_share": 0.0,
@@ -1120,7 +1121,7 @@ func _drive(main: Node, delta: float) -> void:
 					obstacles = _stopped_cars(all_cars)
 					scanned = true
 				block = _blocker(c, v, from, dir, done, span.length(), obstacles, city)
-		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside
+		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], clampf(done / maxf(span.length(), 0.1), 0.0, 1.0)) + aside
 		var look_on := WRECK_ROUND_LOOK if c.get("round") != null else 10.0
 		var target: Vector3 = from + dir * clampf(done + look_on, 7.0, span.length()) + _right(dir) * lane
 		if on_way:
@@ -1130,7 +1131,7 @@ func _drive(main: Node, delta: float) -> void:
 			if done + look > span.length() and c["next"] != c["a"]:
 				var there: Vector3 = city.corner_pos(c["b"])
 				var onward_dir: Vector3 = ((city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)).normalized()
-				target = there + onward_dir * (done + look - span.length()) + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"]) + aside)
+				target = there + onward_dir * (done + look - span.length()) + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"], 0.0) + aside)
 			else:
 				target = from + dir * clampf(done + look, 7.0, span.length()) + _right(dir) * lane
 			_watch_way(city, c, v, way)
@@ -1921,7 +1922,7 @@ func _hairpin_target(city: Node, c: Dictionary, p: Vector3, aside: float) -> Arr
 	var rin := Vector2(-din.y, din.x)
 	var rout := Vector2(-dout.y, dout.x)
 	var li: float = _lane_off(city, c["a"], c["b"], c["lane"]) + aside - HAIRPIN_WIDE
-	var lo: float = _lane_off(city, c["b"], c["next"], c["lane"])
+	var lo: float = _lane_off(city, c["b"], c["next"], c["lane"], 0.0)
 	# Where the two lane lines cross: j + din s + rin li = j + dout t + rout lo.
 	var rhs: Vector2 = rout * lo - rin * li
 	var det := din.x * -dout.y - din.y * -dout.x
@@ -2027,7 +2028,13 @@ func _straight_on(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
 
 ## How far right of the middle of the road from a to b a car in lane `lane` drives: the
 ## streets' one lane each way, or the lane of a way (core/ways.gd, lane_offset).
-func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int) -> float:
+## On a ramp's named join (core/ways.gd, item 707) the lane is the join's own, `t` of the way along it
+## (0 at a, 1 at b), from the motorway's outer lane to the ramp's: never the streets' offset, which
+## would aim at the motorway's middle line or its rail (item 713). A car merging gives way as any car
+## does to the one ahead in its lane (no line is painted at a join).
+func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int, t: float = 0.5) -> float:
+	if join_lanes and city.ways != null and city.ways.is_join(a, b):
+		return city.ways.join_lane(a, b, t)
 	var w = city.way_of(a, b)
 	return city.LANE if w == null else city.ways.lane_offset(w, lane)
 
@@ -2293,7 +2300,7 @@ func _stopped_cars(all_cars: Array) -> Array:
 ## `_footprint`), or {} if the lane is clear. Traffic that has stopped is queued behind
 ## instead (`_drive`, "leader").
 func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float, length: float, obstacles: Array, city: Node) -> Dictionary:
-	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"])
+	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], clampf(done / maxf(length, 0.1), 0.0, 1.0))
 	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
 	var best: Dictionary = {}
 	for o in obstacles:

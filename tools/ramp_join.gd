@@ -31,6 +31,7 @@ const MOTOR_Z := 1500.0      # the motorway's middle line, east to west
 const EDGE_OFF := 14.25      # a ramp's middle line this far off it: the outer lane's edge (12.5 m) and half a lane
 const OFF_PLACE := 10        # the exit is named to this place of the motorway (x -500)...
 const ON_PLACE := 20         # ...and the entrance to this one (x 500)
+const AMB_OFF := 2.2         # metres an ambient car may be from a join's lane middle
 const STILL_MOST := 8.0      # seconds a trip may stand still, as tools/east_end.gd
 
 var main: Node
@@ -150,7 +151,95 @@ func run(m: Node) -> void:
 	var me: Node = main.local_player()
 	await _trip(me, "off: from the eastbound carriageway off at the exit, to the country road", "motorway", 7, 1, country, "ramp_off")
 	await _trip(me, "on: from the country road on at the entrance, east along the motorway", "link", 2, 1, east, "ramp_on")      # (from past the first trip's car, left at its pin)
+	await _ambient_trips(me, ways, mk, off_keys, on_keys, [j_off, j_on])
 	_end()
+
+
+## ambient: ambient traffic (mods/base/scripts/ambient.gd, item 713) sent along the motorway takes the
+## exit and the entrance: on each join it keeps within AMB_OFF m of join_lane() (never the streets'
+## 3.5 m, which would aim at the motorway's middle line or its rail) and comes off the join onto the
+## next road. --rampjoin-break=ambient-lane gives it the old lane on a join, and this must FAIL.
+func _ambient_trips(me: Node, ways: RefCounted, mk: Array, off_keys: Array, on_keys: Array, routes: Array) -> void:
+	var ambient: Node = Hooks.get_node("base_ambient")
+	if "--rampjoin-break=ambient-lane" in OS.get_cmdline_user_args():
+		ambient.join_lanes = false
+	if me.vehicle != null:
+		me._use()
+		await get_tree().create_timer(0.8).timeout
+	var trips := [["exit", "motorway", 7, routes[0]], ["entrance", "link", 2, routes[1]]]
+	for trip in trips:
+		var w := _way(trip[1])
+		var keys: Array = w["keys"]
+		var at: int = trip[2]
+		var from: Vector2i = keys[at]
+		var into: Vector2i = keys[at + 1]
+		var route: Array = trip[3]
+		var flat: Vector3 = (city.corner_pos(into) - city.corner_pos(from)) * Vector3(1, 0, 1)
+		var spot: Vector3 = city.corner_pos(from) * Vector3(1, 0, 1) + flat * 0.3 + ambient._right(flat.normalized()) * ambient._lane_off(city, from, into, 0)
+		me.global_position = Vector3(spot.x, city.height(spot.x, spot.z) + 25.0, spot.z)
+		city.refresh(true)
+		var held := Vector3(spot.x, city.height(spot.x, spot.z) + 25.0, spot.z)
+		for frame in 2400:
+			me.global_position = held         # (held up there: it fell and died while the ground was being built)
+			if city.ground_ready(spot):
+				break
+			await get_tree().physics_frame
+		for frame in 80:
+			me.global_position = held
+			await get_tree().physics_frame
+		var y: float = city.road_height(from, into, spot.x, spot.z) + 0.5
+		var node: Node = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), Vector3(spot.x, y, spot.z)), "color": "#c04030", "transient": true})
+		if node == null:
+			_check(false, "ambient %s: a car could be put down" % trip[0])
+			continue
+		node.autopilot = true
+		node.linear_velocity = flat.normalized() * ambient.CAR_STARTS_AT
+		var car := {"node": node, "a": from, "b": into, "next": route[route.find(into) + 1] if route.has(into) else into, "from": spot, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+		car.merge(ambient._new_driver(node))
+		ambient.cars.insert(0, car)
+		Rules.set_value("base:traffic", 4)
+		var joined := false
+		var looks := 0
+		var worst := 0.0
+		var worst_at := ""
+		var lost := ""
+		var done := false
+		var t := 0.0
+		while t < 120.0:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			if not is_instance_valid(car["node"]) or not ambient.cars.has(car):
+				lost = ", taken out of the traffic %.0f s after" % t
+				break
+			var v: Node3D = car["node"]
+			var n := route.find(car["b"])
+			if n >= 1 and n + 1 < route.size() and car["a"] == route[n - 1]:
+				car["next"] = route[n + 1]
+			me.global_position = Vector3(v.global_position.x, v.global_position.y + 25.0, v.global_position.z)
+			if ways.is_join(car["a"], car["b"]):
+				joined = true
+				var fa: Vector2 = city.corner_flat(car["a"])
+				var fb: Vector2 = city.corner_flat(car["b"])
+				var dn := (fb - fa).normalized()
+				var p := Vector2(v.global_position.x, v.global_position.z)
+				var along := (p - fa).dot(dn)
+				var span := fa.distance_to(fb)
+				if along > 2.0 and along < span - 2.0:
+					var err := absf((p - fa).dot(Vector2(-dn.y, dn.x)) - ways.join_lane(car["a"], car["b"], along / span))
+					looks += 1
+					if err > worst:
+						worst = err
+						worst_at = " at (%.0f, %.0f)" % [p.x, p.y]
+			elif joined:
+				done = true         # off the join, onto the next road
+				break
+		_check(done and lost == "" and looks > 3 and worst < AMB_OFF,
+			"ambient %s: a car sent along the %s %s the join, %d lane looks, at most %.2f m from the join's lane%s%s" % [
+				trip[0], trip[1], "took" if joined else "did NOT take", looks, worst, worst_at, lost])
+		if is_instance_valid(car["node"]):
+			ambient.cars.erase(car)
+			car["node"].queue_free()
+		Rules.set_value("base:traffic", 0)
 
 
 ## Does a path of junctions step from a to b?

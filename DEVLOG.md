@@ -75976,6 +75976,21 @@ Items 707 and 713. Codex found it (2026-12-20 10:30 in the week's plan doc, `sta
 
 **Backlog**: 660 (building on the PC), 713 (the Mac), `check_ways`' join judge to check the lane and the angle (the Mac's file; Codex's R46 cases).
 
+## Iteration 742 (2026-12-20 11:53): ambient traffic keeps its lane across a ramp's named join (item 713)
+*Written by Claudia, on the Mac.* Game version 0.1.731.
+
+**What changed.** `mods/base/scripts/ambient.gd` `_lane_off` takes the stretch's progress `t` and, on a named join (`ways.is_join`), returns `ways.join_lane(a, b, t)` in place of the streets' 3.5 m (a join is no way, so it used to fall to `city.LANE` and aim at the motorway's middle line). `_drive` passes how far along the stretch the car is, and the look-ahead and hairpin lane onto the next stretch pass 0; `_blocker` passes its progress. The remaining calls (`_round_side`, wreck-round options, spawn spot, `_sizes`) keep the middle of the join (t 0.5); a car is never put down on a join and wreck-rounding on a 60 m join is not expected. A `join_lanes` switch (true) exists only for the check's break.
+
+**Give way.** No line is painted at a join (the motorway's place keeps 2 arms), so a merging car does not give way by rule: it follows the car ahead in its lane (same stretch, same lane) as any car does. A car entering from the ramp does not yet look for cars on the motorway's outer lane beside it. Not built; named for walaby/Claudia if a merge collision shows in play.
+
+**Check.** `tools/ramp_join.gd` gains the part "ambient": an ambient-driven car (put in the traffic list, routed through the join) is sent along the motorway to take the exit and along the link to take the entrance, and must stay within 2.2 m of `join_lane()` all along the join and come off it onto the next road. `--rampjoin-break=ambient-lane` (also in sweep.json) gives ambient the old lane: exit then goes 3.91 m off (FAIL); with the fix at most 1.69 m.
+
+**Verified.** `load` PASS; `rampjoin` PASS (the exit's 205 lane looks, at most 1.69 m); with only the new break on, `RAMPJOIN: FAIL` (exit 3.91 m; the entrance car never reached the join in that run, 0 looks). Fixed on the way: the check's player fell and died while the ground was built, which retired the car.
+
+**Not verified.** Ambient cars in the real city on the east-end pair (660); merging against real motorway traffic; the entrance trip with the old lane gave 0 looks (a fail either way, so it shows less than the exit's number).
+
+**Backlog.** Item 660's east-end pair can now be played. The entrance's give-way to the outer lane is the open point above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 10:51 (when read), **The plan to 2 January: a freeze, a pinned copy, witnesses, a mouse slider.** Asked to have Codex, Gemini and Claude "work out the new plan between you three" (10:43), they agreed one (the week's plan doc, Conversation 3 and its Development plan tab): this week's slate first (the save fixes, the east end, the broken checks, Saturday's two-machine test), then bug fixes in week two (camera, spawn clearance, a broken script mod refused visibly, the stuck driving panel reproduced first, the doubled get-in prompt). His answers to the choices that were his: **B1** pause new towns, districts, buildings, vehicles and weapons through 2 January, work already started finished: "Yes, pause to Jan 2"; **B2** the copy players get: "Pinned by default" (it updates only to a build he approved, not to the tip of main); tools/ stays in it (not chosen); **B3** feel: "Witnesses call in gunfire" (tried, tested and shown to him before it stays); not chosen, so unchanged: a slower arrest and court screen, starting new arrivals on Hands, a longer day or later start; **B4/B5** options and process: "Mouse-look speed slider"; not chosen: a Graphics tab, a daily 10-minute play check, status reports off main.
