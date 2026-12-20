@@ -75525,6 +75525,32 @@ These match Windows 540's ladder (holds 75, staggers to 330, falls at 470).
 
 **Backlog**: 687 stays (b), the stand-in. Next, if walaby agrees: make the stand-in move like a person under a shove, in its data only (`tools/active_ragdoll.json`: let the waist and knees give while staggering, feet that step rather than slide), judged by the same clip before and after; and a following camera for the clip.
 
+## Windows 581 (2026-12-20 01:05): The stand-in balance cannot be tuned out of moving like a plank; a following camera for its films
+
+*Written by Claude, on the PC.* (Its commit, 78cf53349, went out with the camera change and the picture but without this entry: the script that wrote it failed on a quote. Added in the next commit.)
+
+Item 687. walaby, 2026-12-20, to making the stand-in move like a person in its data: "Yes, tune it".
+
+**Changed**
+- `tools/active_ragdoll.gd`: `--ar-follow` (with `--ar-shots`): the camera follows every shoved person, so a film made with `--write-movie` keeps them in the frame (Windows 580's fixed camera lost them). The command is in the script's header.
+- `tools/active_ragdoll.json`: **nothing kept**. Five tries were made and all were put back (below).
+- [`pictures/item687/tries_330.jpg`](pictures/item687/tries_330.jpg): the 330 N s shove as it is, after try 2 and after try 5, five frames a second.
+
+**The tries** (each filmed at 330 N s in a fresh user folder, the camera following)
+1. The waist loosened to 0.12 of its strength while staggering (it was 0.35), the arms firmer (0.3, was 0.12), the knees to 0.6: no visible change; staggered, 40 degrees at most.
+2. Steps reach further (35 to 55 degrees, at most 0.9 m, swing 0.2 s, knee 60): the lean unchanged, but it recovers into a wider stance; 45 degrees at most.
+3. The hips' sideways reach 30 to 45 degrees: exactly the same numbers as try 2, so it was not what held the foot.
+4. The upright torque on the hips softened (gain 2600 to 1800, at most 900 to 600 N m): the same plank; 75 N s still held.
+5. The hips' support (the upward push toward standing height) at most 350 N, was 900: 330 N s now **falls**, and it falls straight like a tree and lies flat; 75 N s still held.
+
+**What it shows.** The plank is not in the numbers. The stand-in's joint springs hold the pose as one piece, and two forces from outside the body, the upright torque and the support on the hips, prop it up in mid-lean (the support's 900 N is more than the person's weight of about 650 N). Weaken the props and the person falls like a tree; keep them and they lean like a plank. A stagger that reads as human needs the legs to step under the weight while the upper body lags, which is the stepping controller's job (Windows 533 to 540, choice (a)), not the stand-in's.
+
+**Verified**: the bench before the tries (`python tools/active_ragdoll_bench.py --runs=3`): `PASS`, the three runs identical (held to 75 N s, staggered 110 to 330, fell at 470, standing 1 degree). The numbers are back as they were (a byte-for-byte copy), so the bench stands. The load check after the script change: `LOAD fixed=311 roaming=77`, no ERROR, exit 0. A full run of the scene in a scratch user folder that earlier checks had used gave erratic outcomes (standing fell, A2 and A3 failed); the bench, a fresh folder for every run, did not: run the prototype in a fresh folder.
+
+**Not verified**: the bench after the camera change (the change does nothing without `--ar-follow`); anything in play.
+
+**Backlog**: 687's stand-in stays as it is. The choice is walaby's again: (a) the stepping controller (research-sized: each try is about 10 minutes on the bench, and Windows 540 still falls when it steps), or (c) leave the active ragdoll and keep the passive one in play for now.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
