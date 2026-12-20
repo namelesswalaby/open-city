@@ -73,6 +73,8 @@ func run(m: Node) -> void:
 		await _flips()
 	if only in ["", "mass"]:
 		await _mass()
+	if only in ["", "kestrel"]:
+		await _kestrel()
 	print("ROLL: %s (%d verdicts, %d failed)" % ["PASS" if fails == 0 else "FAIL", verdicts, fails])
 	main.quit_quietly()
 
@@ -90,6 +92,43 @@ func _mass() -> void:
 	var q: Dictionary = await _tbone(_slot(), HARD, "base:borg_220", 4.0, "base:sedan")
 	print("ROLL mass sedan into borg: %s" % q)
 	_verdict(q.get("touched", false), "the sedan hit the Borg")
+
+
+## Item 682, second part: the example mod's Kestrel (980 kg), not the sedan. Same speed (HARD) for
+## every case: side and corner (the striker's nose 1.7 m along the victim's side) both ways, and the
+## barrier control (each car head-on into a fixed barrier). A lean is the body up on a wheel or two
+## (up stays above 0.3, last_trip 0); a trip is the crash_roll kick (last_trip above 0); a roll is
+## the body past about 72 degrees (up under 0.3). Printed per case, then judged.
+func _kestrel() -> void:
+	var k := "example_car:kestrel"
+	var b := "base:borg_220"
+	var loaded: bool = Mods.defs.has(k) and Mods.defs.has(b)
+	_verdict(loaded, "both ids are loaded: %s and %s" % [b, k])
+	if not loaded:
+		return
+	_verdict(is_equal_approx(float(Mods.defs[b].get("mass", 0)), 2150.0) and float(Mods.defs[k].get("mass", 0)) < 1100.0, "the Borg is %s kg, the Kestrel %s kg" % [Mods.defs[b].get("mass", 0), Mods.defs[k].get("mass", 0)])
+	var cases := [
+		["Borg into Kestrel side", k, b, 0.0, false],
+		["Kestrel into Borg side", b, k, 0.0, false],
+		["Borg into Kestrel corner", k, b, 1.7, false],
+		["Kestrel into Borg corner", b, k, 1.7, false],
+		["Borg into barrier", b, b, 0.0, true],
+		["Kestrel into barrier", k, k, 0.0, true],
+	]
+	var res := {}
+	for c: Array in cases:
+		var r: Dictionary = await _tbone(_slot(), HARD, c[1], 4.0, c[2], c[3], c[4])
+		res[c[0]] = r
+		print("ROLL kestrel %s: striker up %.2f trip %.1f -> %s | victim up %.2f end_up %.2f trip %.1f knock %.1f -> %s" % [c[0], r.get("s_up", -1.0), r.get("s_tripped", -1.0), _kind(r.get("s_up", 1.0), r.get("s_tripped", 0.0)), r.get("up", -1.0), r.get("end_up", -1.0), r.get("tripped", -1.0), r.get("knock", -1.0), _kind(r.get("up", 1.0), r.get("tripped", 0.0))])
+	_verdict(res["Borg into Kestrel side"].get("touched", false) and res["Kestrel into Borg side"].get("touched", false), "both side hits connected")
+	_verdict(res["Borg into Kestrel side"].get("tripped", 0.0) > 0.0, "a Borg's side hit trips the Kestrel (trip %s)" % res["Borg into Kestrel side"].get("tripped", -1.0))
+	_verdict(res["Borg into Kestrel side"].get("s_tripped", 1.0) == 0.0 and res["Borg into Kestrel corner"].get("s_tripped", 1.0) == 0.0, "the Borg itself is not tripped by hitting the Kestrel (side or corner)")
+	_verdict(res["Borg into barrier"].get("s_tripped", 1.0) == 0.0, "the Borg head-on into a barrier is not tripped (control)")
+
+
+## roll: the body past about 72 degrees; trip: the crash_roll kick fired; lean: up on a wheel or two.
+func _kind(up: float, trip: float) -> String:
+	return "roll" if up < 0.3 else ("trip" if trip > 0.0 else ("lean" if up < 0.95 else "none"))
 
 
 func _lanes() -> void:
@@ -356,13 +395,26 @@ func _swipe(from_x: float, wall: bool) -> Dictionary:
 
 
 ## A parked van, and a pickup driven square into its side.
-func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: float = 3.5, striker: String = "base:pickup") -> Dictionary:
+func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: float = 3.5, striker: String = "base:pickup", offset := 0.0, wall := false) -> Dictionary:
 	var me: Node3D = main.local_player()
 	me.position = main.ground(Vector3(from_x - 4.0, 1.0, ROAD_Z - 20.0))
 	await _wait(2.5)
 	var where: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z))
-	var van: RigidBody3D = await _spawn_free(victim, Transform3D(Basis(Vector3.UP, PI * 0.5), where))
-	var from: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z + 7.0)) + Vector3(0, 0.1, 0)
+	var barrier: StaticBody3D = null
+	var van: RigidBody3D
+	if wall:        # the control: a fixed barrier where the victim would be (a head-on stop, no second car)
+		barrier = StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(6.0, 1.2, 0.4)
+		shape.shape = box
+		barrier.add_child(shape)
+		get_tree().current_scene.add_child(barrier)
+		barrier.global_position = where + Vector3(0, 0.3, 0)
+		van = await _spawn_free("base:sedan", Transform3D(Basis(Vector3.UP, PI * 0.5), where + Vector3(40, 0, 0)))
+	else:
+		van = await _spawn_free(victim, Transform3D(Basis(Vector3.UP, PI * 0.5), where))
+	var from: Vector3 = main.ground(Vector3(from_x + offset, 0.6, ROAD_Z + 7.0)) + Vector3(0, 0.1, 0)
 	var pickup: RigidBody3D = await _spawn_free(striker, Transform3D(Basis(Vector3.UP, PI), from))
 	var out := {"touched": false, "pushed": 0.0, "lean": 0.0, "up": 1.0}
 	if van == null or pickup == null:
@@ -390,8 +442,11 @@ func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: floa
 	out["pushed"] = snappedf((van.global_position - at0).length(), 0.01)
 	out["touched"] = out["pushed"] > 0.2
 	out["lean"] = snappedf(out["lean"], 0.1)
+	out["s_lean"] = snappedf(rad_to_deg(asin(clampf(1.0 - 2.0 * (out.get("s_up", 1.0) * 0.5 + 0.5) + 1.0 - 1.0, -1.0, 1.0))), 0.1) if false else 0.0
 	main.rpc_id(1, "request_remove", str(pickup.name))
 	main.rpc_id(1, "request_remove", str(van.name))
+	if barrier:
+		barrier.queue_free()
 	await _wait(0.4)
 	return out
 

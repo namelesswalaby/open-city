@@ -75,6 +75,7 @@
     {"name": "hudfocus_guest", "args": ["--host", "--hudfocus-host"], "guest": ["--hudfocus"], "pass": "^HUDFOCUS: PASS", "fail": "ERROR|Parse Error", "secs": 180, "weight": 2, "break": ["--hudfocus-break=fight"]},
     {"name": "photo", "args": ["--host", "--photo"], "pass": "^PHOTO: PASS", "break": ["--photo-break", "--photo-note-break"]},
     {"name": "roll", "core": true, "godot": ["--fixed-fps", "60"], "args": ["--host", "--roll"], "pass": "^ROLL: PASS", "secs": 900, "break": ["--rollcom=1.0"]},
+    {"name": "rollkestrel", "godot": ["--fixed-fps", "60"], "args": ["--host", "--roll", "--rollonly=kestrel"], "pass": "^ROLL: PASS", "secs": 200, "break": ["--skip-mod=example_car"]},
     {"name": "rollmass", "godot": ["--fixed-fps", "60"], "args": ["--host", "--roll", "--rollonly=mass"], "pass": "^ROLL: PASS", "secs": 200},
     {"name": "fight", "core": true, "args": ["--host", "--fight"], "pass": "^FIGHT: PASS", "break": ["--rule=base:lock_on=0"]},
     {"name": "onfoot", "core": true, "args": ["--host", "--onfoot"], "pass": "^ONFOOT: PASS", "break": ["--rule=base:climbing=0"]},

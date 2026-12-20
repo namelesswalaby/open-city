@@ -75935,6 +75935,25 @@ Item 697 (walaby, 2026-12-20 08:16, asked whether to build `docs/police_air.md`:
 
 **Backlog**: R26-5's ground unit over a bridge (above), then the rest of "Queue for the Mac".
 
+## Iteration 741 (2026-12-20 10:43): the Borg 220 against the real Kestrel, side and corner (item 682)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** No game code, no handling change (`core/vehicle.gd` untouched). `tools/roll.gd` `_tbone` takes an offset along the victim's side and a barrier option; a new part `--rollonly=kestrel` (check `rollkestrel`) loads `base:borg_220` (2150 kg) and the example mod's `example_car:kestrel` (980 kg), proves both ids, then at the same speed (22 m/s) runs six cases and prints each as `ROLL kestrel ...`, naming the outcome from the body's `up` and `last_trip`: **lean** (up under 0.95, no trip), **trip** (`last_trip` above 0, the crash_roll kick fired), **roll** (up under 0.3, past about 72 degrees). Iteration 726's sedan case stays (`rollmass`).
+
+**Verified** (`rollkestrel` PASS, 6 verdicts; `load` PASS; `rollmass` PASS; `rollkestrel` goes red under `--break=rollkestrel`, the mod skipped).
+- Borg into Kestrel side: Kestrel knocked 16.2 m/s, **tripped and rolled** (up -1.00, on its wheels again at the end); Borg **leant** (up 0.82, about 35 degrees), `last_trip` 0.0.
+- Kestrel into Borg side: Borg knocked 5.6 m/s, under the Borg's `crash_roll.from`, so **not tripped**, but it **leant** to up 0.32 (about 70 degrees, nearly two wheels up) and came back; the Kestrel stayed flat.
+- Borg into Kestrel corner (nose 1.7 m along the side): Kestrel knocked 12.7, tripped and rolled (up -0.83); Borg up 1.00.
+- Kestrel into Borg corner: Borg knocked 5.6, leant to up 0.49, no trip.
+- Barrier control (each car head-on into a fixed barrier): both flat, up 1.00, no trip.
+
+So the two are told apart: the Borg never **trips** from hitting a Kestrel (`last_trip` 0.0 as striker). It **leans** about 35 degrees riding up on the smaller car, and about 70 degrees when a Kestrel hits its side, with no trip: the body riding on the springs against a light striker. That may be what walaby saw as "up on two wheels". The Kestrel is the one that trips and rolls.
+
+**Not verified.** An angled striker, a hit while steering, other speeds, a guest's view. Whether a 70-degree lean is too much is a feel verdict, walaby's; the item says no handling change.
+
+**Backlog.** If that lean is judged wrong, tune the Borg's roll stiffness as its own item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 10:05 (when read), **The east end's roundabouts close together, like Carmel's** (item 660). Asked whether the rebuilt east end keeps its two roundabouts 480 m apart (only the ramps rebuilt) or pulls them close like Keystone Parkway's in Carmel (under 88.4 m between centres, American Structurepoint, ASPIRE, Fall 2010), on raised ground at the bridge's height with the ramps climbing to them: "Close, like Carmel". The slip lanes along the motorway keep Indiana's lengths either way (`docs/ramps.md`).
