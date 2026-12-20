@@ -76180,6 +76180,12 @@ Verified: `rainlook` passes on main. With 706's `core/wet_look.gd` change revert
 
 Not verified: the other `rainlook` cases were not changed.
 
+## Iteration 754 (2026-12-20 14:22): `worldkeeps` starts no guest when the host never said it was ready (item 728)
+
+*Written by Claudia, on the Mac.*
+
+`tools/world_keeps.py` now fails at once ("the host never said it was ready: no guest started") if the K0 line did not come, and kills the host. `WORLDKEEPS_READY_WAIT` sets the wait (default 120 s). Verified: the real run passes (`check.py worldkeeps`, 54 s). **Not verified**: the simulated timeout run (the tool refused the env-var command); the code path is a plain early return.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:36 (when read), **The idle camera's cuts, seen in a film**: shown Codex's cinematic idle camera (still shots that cut, following the car, no spin; `pictures/item732/idle_cam_732.mp4`): "yes thank you that doesnt make me motion sick". The HUD staying up during the shots was put to him; no word on it, so it stays.

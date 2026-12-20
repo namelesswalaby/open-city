@@ -57,17 +57,25 @@ def main() -> int:
                             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     hlines = []
     ready = threading.Event()
+    seen = []
 
     def drain():
         for line in host.stdout:
             hlines.append(line)
             if "K0 the save copy's expect.json read" in line and "CHECK ok" in line:
+                seen.append(1)
                 ready.set()
         ready.set()
 
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
-    ready.wait(120)  # the guest starts when the host has read its world, not after a fixed sleep
+    # the guest starts when the host has read its world, not after a fixed sleep
+    ready.wait(float(os.environ.get("WORLDKEEPS_READY_WAIT", "120")))
+    if not seen:
+        host.kill()
+        host.wait()
+        print("WORLDKEEPS: FAIL (the host never said it was ready: no guest started)")
+        return 1
     guest = subprocess.Popen(base + ["--join=127.0.0.1", "--worldkeeps", "--map=base:region", "--port=%d" % port,
                                      "--player-secret=keeps-guest"],
                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
