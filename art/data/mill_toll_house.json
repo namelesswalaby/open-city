@@ -1,0 +1,77 @@
+{
+  "model": "mill_toll_house",
+  "file": "mods/base/models/mill_toll_house.glb",
+  "bytes": 89532,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.23,
+  "triangles": 1432,
+  "size_m": [
+    10.705,
+    8.013,
+    6.7
+  ],
+  "roles": [
+    "brass",
+    "clapboard",
+    "flags",
+    "gate_red",
+    "gate_white",
+    "glass",
+    "green",
+    "iron",
+    "lamp",
+    "oak",
+    "oak_dark",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dressed"
+  ],
+  "notes": "Standing List Round 24 (1/4): 1828 Tolvermill Covered-Bridge Tollhouse & Gate (`mill_toll_house`, ~10.40 x 7.60 x 6.80 m, +Z approach front / +X bridge lane, 2 parts `mill_toll_house` + `solid-colonly`, role `sign_panel`). Compact 1.5-storey coursed creek-limestone & white-clapboard tollhouse pairing beside `mill_covered_bridge`: projecting +X 3-sided road-watch bay window, dressed-limestone pivot pier with raised red-and-white counterweighted timber toll-gate boom arm, Welsh-slate gable roof & central stone chimney, bracketed entry hood, step-free open +Z/-Z doors into a walkable flagstone toll office (oak desk, brass coin box, cast-iron stove & lantern), and blank toll-tariff & east bay `sign_panel`s.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_toll_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1288,
+      "roles": [
+        "flags",
+        "stone",
+        "stone_dressed",
+        "green",
+        "clapboard",
+        "glass",
+        "slate",
+        "oak_dark",
+        "lamp",
+        "iron",
+        "oak",
+        "gate_red",
+        "gate_white",
+        "sign_panel",
+        "brass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
