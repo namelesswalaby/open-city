@@ -218,6 +218,20 @@ func _process(_delta: float) -> void:
 			save()
 
 
+## Leaving to the title (main.leave_to_title): the last write, made before anything is reset, and
+## the exit write after it switched off, so the reset world is never written over the played one.
+## A write that failed keeps the world running and dirty again (save() clears the mark first).
+## Guests and worlds that are not kept have nothing to write: true.
+func finish_for_title() -> bool:
+	if not keep or not _begun or not multiplayer.is_server():
+		return true
+	if not save():
+		changed()
+		return false
+	keep = false
+	return true
+
+
 func _exit_tree() -> void:
 	if keep and _begun:                   # (always: the hour and the trains have moved on since the last write)
 		save()

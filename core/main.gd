@@ -3853,6 +3853,9 @@ func _host_gone() -> void:
 ## and go to their own title screens), the rules, the mode and what is shared go back to
 ## how they were, the mod scripts start again, and the world is built anew.
 func leave_to_title(note: String = "") -> void:
+	if world_save != null and not world_save.finish_for_title():     # (item 688: saved first; the exit write is then off, so the reset world never replaces it)
+		toast("Could not save this world. Still in game. Try again.")
+		return
 	if car_sound:
 		car_sound.hush()
 	Net.reset()

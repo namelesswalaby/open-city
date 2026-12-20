@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
 
 
 func run(m: String) -> void:
@@ -33,6 +33,8 @@ func run(m: String) -> void:
 		await _host_then_leave()
 	elif mode == "solo":
 		await _solo()
+	elif mode == "kept":
+		await _kept()
 	elif mode == "hosted":
 		var main: Node = get_tree().current_scene
 		await _wait(3.0)
@@ -49,6 +51,35 @@ func run(m: String) -> void:
 		_say(false, "%d checks ran, not %d (a script error stopped one?)" % [said, int(EXPECT.get(mode, 1))])
 	print("TITLE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+## Item 688: a kept world played until the hour, the trains' lateness and a broken lock have moved,
+## then left to the title: the file holds them as played, not the reset world's 16:30 and nothing.
+## `--title-break=kept` leaves the old way (resets, then reload, the exit write after them): must FAIL.
+## Run: --host --world-folder=title688 --title=kept
+func _kept() -> void:
+	var main: Node = get_tree().current_scene
+	await _wait(3.0)
+	var ws: Node = main.world_save
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 21.25)
+	Net.share("trains", {"test": [[0, 12.5]]})
+	Net.share("hours_broken", {"lock688": "shop"})
+	_say(ws.keep and ws._begun and ws.folder.ends_with("title688/"), "the world is kept in its own folder (%s)" % ws.folder)
+	var file: String = ws.folder + "world.json"
+	if "--title-break=kept" in OS.get_cmdline_user_args():
+		Net.reset()
+		Rules.reset()
+		get_tree().reload_current_scene()
+	else:
+		main.leave_to_title()
+	await _wait(3.0)
+	var d = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var ok: bool = d is Dictionary
+	_say(ok and absf(float(d["clock"]["hour"]) - 21.25) < 0.01, "the file's hour is as played (%s)" % str(d["clock"].get("hour") if ok else "no file"))
+	var late = d["trains"].get("late", {}) if ok and d.get("trains") is Dictionary else {}
+	_say(late is Dictionary and late.has("test"), "the trains' lateness is as played (%s)" % str(late))
+	_say(ok and d.get("hours_broken") is Dictionary and d["hours_broken"].has("lock688"), "the broken shop lock is as played (%s)" % str(d.get("hours_broken") if ok else ""))
 
 
 func _click(control: Control, twice := false) -> void:
