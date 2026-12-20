@@ -90,7 +90,7 @@ def link(school, south=False, west=False):
                 back = end*24.92
                 box(a,b,back-.08,back+.08,0,H,"stone",True)
                 cafe = end>0
-                front(a,b,end*4,mid,-end,"CAFE" if cafe else "GROCER",
+                front(a,b,end*4,mid,-end,"CAFE" if cafe else "GROCERY",
                       "walnut" if cafe else "green")
                 box(a+.16,b-.16,v0+.17,v1-.17,.003,.009,"boards" if cafe else "plaster")
         for u in range(8,53,6):

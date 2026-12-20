@@ -1,11 +1,11 @@
 {
   "model": "branches_shops",
   "file": "mods/base/models/branches_shops.glb",
-  "bytes": 480904,
+  "bytes": 492856,
   "blender": "5.3.1",
-  "built": "2026-12-15",
-  "build_seconds": 0.04,
-  "triangles": 8724,
+  "built": "2026-12-20",
+  "build_seconds": 0.5,
+  "triangles": 8940,
   "size_m": [
     169.2,
     60.1,
@@ -50,7 +50,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 8052,
+      "triangles": 8268,
       "roles": [
         "stone",
         "soffit",

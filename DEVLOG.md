@@ -75610,6 +75610,26 @@ Item 601 (walaby, 2026-12-18: "make sure it feels midwestern"), what was left of
 
 **Backlog**: 601 left: GROCER on the Branches' bank parade (Blender), the radio's spoken words (the Mac), the person card's metres (item 657, the Mac, does it there).
 
+## Windows 585 (2026-12-20 01:49): GROCERY, not GROCER, over the Branches' bank-parade shop (item 601)
+
+*Written by Claude, on the PC.*
+
+Item 601 (walaby, 2026-12-18: "make sure it feels midwestern"): the shop at one end of each of the Branches' three shop links was lettered "GROCER", a British shop word.
+
+**Changed**
+- `art/branches_banks.py`: the word is "GROCERY".
+- Rebuilt only the three models that carry it, `branches_shops`, `branches_s_shops` and `branches_w_shops` (8,940, 8,940 and 8,892 triangles; 8,724 before for `branches_shops`: the new letter), with a small driver that calls the script's `link()` three times, not the whole script, which would rebuild every Branches model. Their `art/data` records and previews come with them. Imported again (`godot --headless --import`).
+
+**Verified**
+- `python tools/model_holes.py branches_shops branches_s_shops branches_w_shops`: `PASS` (3 models, 6 parts).
+- The models' last build (cefa4f19b, 2026-12-16) and these scripts' last change are the same commit; the shared library's one change since (Windows 543, `extrude(closed=...)`) is used only when asked for, so nothing else rides along.
+- [The sign, the model alone, lit, from in front](pictures/item601/grocery_sign.jpg): GROCERY fits its green fascia.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR.
+
+**Not verified**: the sign in the game, at the Branches (only the model alone was pictured).
+
+**Backlog**: 601 left: the radio's spoken words (the Mac), the person card's metres (item 657, the Mac).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
