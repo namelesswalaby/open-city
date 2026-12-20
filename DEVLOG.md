@@ -76413,6 +76413,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:02, **Quarry handoff.** No second claim or delivery appeared after the 662 release. The watcher uses the same release text on a clean exit without a push, which it does not automatically retry. Look for a previous isolated fix before making any edit. Check both the normal run and the deliberately broken version. Stop with the failing step if blocked. Primary 648 stays protected.
 
+- 2026-12-19 22:05, **Quarry test prerequisite.** The isolated builder reported a refused model import (ec54a3032). Check the documented Mac import under existing builder permissions before further work. A refusal stops this handoff. No permission change, alternate runner, test waiver or primary checkout access.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
