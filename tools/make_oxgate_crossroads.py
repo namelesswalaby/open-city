@@ -323,7 +323,8 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (7550, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
              (7550, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
              (7850, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
-             (7950, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
+             (7950, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
+             (8050, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
 def night_nodes(row, side):
