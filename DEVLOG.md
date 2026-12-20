@@ -76438,6 +76438,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:08, **Isolated quarry validation.** The builder confirmed the documented Mac application is absent (763975cb5). Use the existing one-check runner with its normal installed engine selection and a private test clone inside the isolated checkout. Its scratch sweep must stay separate from both the primary and the independent build sweep. The normal and negative verdicts are still required.
 
+- 2026-12-19 22:24, **Backlog pass, Mac.** Walaby asked to clear the backlog. Keep the primary claim and the PC prototype pause intact. Routed the two driving reports and four diagnosed failures to the existing isolated checkout, one at a time. The last 665 claim released without a push. For 693 the logged failure was overlapping panels. For 674 it included line 15. The core comeback, deathhang and station results await the existing integration work and independent verification. Iteration 724 still owes a clean load and a filming check. No new construction or play verdict.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
