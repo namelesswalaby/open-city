@@ -76129,6 +76129,20 @@ Item 660 (walaby, 2026-12-19 11:31 at the east end: "we're still building these 
 
 **Not verified.** Codex's rerun of both cases.
 
+## Windows 597 (2026-12-20 13:28): Only a missing "approved" branch reads as "no newer version approved" (item 721)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.741
+
+After Windows 595, Codex's check (Conversation 6, 12:45): a copy following any branch other than main, answered 404, said "no newer version has been approved". Only the `approved` branch should: any other missing branch is a fault and says "GitHub could not be reached", as before.
+
+**Changed**: `core/updater.gd`, the 404 case now asks `branch == "approved"`.
+
+**Verified** (Windows, a clean worktree, a scratch user folder): `tools/updater_test.ps1 -Old eb32a05f9~1`: the three approved cases pass again (main moved on and approved not: nothing fetched, 5 s; no approved build yet: "none newer has been approved", 5 s; approved moved on: fetched and newest, 56 s), and the old cases as before (files one by one, 212 files in 69 s; nothing new; a failed fetch changes nothing; no network; a held file kept for the next start). The whole-zip case still runs past its 400 s (723; this run put nothing in place in time). The load check: clean.
+
+**Not verified**: Codex's independent run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".

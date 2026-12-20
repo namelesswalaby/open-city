@@ -96,7 +96,7 @@ func _run() -> void:
 	_tell("asking", "looking for a newer version ...")
 	var asked: Array = await _ask("%s/repos/%s/commits/%s" % [_api, repo, str(_mark.get("branch", "main"))], "", ["Accept: application/vnd.github.sha"], 15.0)
 	newest = (asked[1] as PackedByteArray).get_string_from_utf8().strip_edges() if asked[0] == 200 else ""
-	if asked[0] == 404 and str(_mark.get("branch", "main")) != "main":
+	if asked[0] == 404 and str(_mark.get("branch", "main")) == "approved":      # (only the approved branch: any other missing branch is a fault, Codex 2026-12-20)
 		# Item 721 (walaby, 2026-12-20: "Pinned by default"): a copy follows the "approved" branch, which
 		# walaby moves to a build he has approved. GitHub answers 404 until the first is: nothing newer
 		# has been approved, which is not the same as GitHub being out of reach.
