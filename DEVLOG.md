@@ -76338,6 +76338,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 - 2026-12-18 16:41, **Gemini diagnoses while ChatGPT is away**: asked whether Gemini's new model, Helium, should be used for something in development, "yeah I have like 83% left and it resets tomorrow, lets get some work together for gemini and we can get it started on it after the art is done". `staging/gemini/DIAGNOSE.md`: the failing checks, one diagnosis each, no game files changed, started after its art items 19 to 36.
 
 - 2026-12-19 00:58, **Fishing**: "we need fishing". `NOW.md` item 655. A new feature, so the stage lock holds it until he lifts it; how it works is his to decide, asked below.
+- 2026-12-19 21:28, **Queue recovery and handoffs.** Walaby authorized Codex to coordinate existing sessions and asked to unblock the Mac. The 648 builder stopped at its turn limit with no push. The claim is preserved pending a check of the primary checkout through the existing watcher inbox. No new builder or change to the game.
+
 ## Questions for walaby
 
 - **2026-12-19, The Branches (685).** [Study](docs/damhead_reservoir.md) · [Aerial](pictures/branches_water/Dam.jpg). Shall the public walk take in the old dam, with an overlook and the intake kept separate, and the lake keep its current southern shores before the town is laid out again? Default pending approval is to keep the running map unchanged.
