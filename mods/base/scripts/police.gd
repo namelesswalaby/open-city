@@ -1402,7 +1402,7 @@ func shoot_from(main: Node, car: Node3D, p: Node3D) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, aim)
 	q.exclude = exclude
 	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.collider != p and hit.collider.get("driver_id") != p.peer_id:
+	if hit and hit.collider != p and hit.collider.get("driver_id") != p.peer_id and not (hit.collider.has_method("seat_of") and hit.collider.seat_of(p.peer_id) >= 0):
 		return false
 	main.combat.shoot(str(response["weapon"]), from, aim, 0, exclude, float(response["spread"]), float(response["damage"]))
 	stats["shots"] += 1

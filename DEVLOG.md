@@ -75830,6 +75830,14 @@ A3 holds every way (the outcome only gets worse as the shove grows).
 
 **Backlog.** Unchanged.
 
+## Iteration 737 (2026-12-20 09:36): a wanted passenger is shot at (item 704)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `shoot_from` (`mods/base/scripts/police.gd`) and the officer's sight test (`core/npc.gd`) took a ray that hit a car as reaching the target only when the car's `driver_id` was that player. A seated player has no collision, so a passenger was never shot at. Both now also accept a car whose `seat_of(peer) >= 0`. New check in `core/main.gd`'s combat test: a sedan stands between the patrol car and the player, who is put in its seat 0, and the car must fire (`police_fired_passenger`). The driver case is the existing `police_fired` check, unchanged.
+
+**Not verified.** This checkout had no import cache and the sandbox refused `godot --import` and copying one, so no Godot run happened: no load check, and the new check was not shown to fail on the old code. The sweep's autotest owes both. The version was not advanced for the same reason.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

@@ -3195,7 +3195,7 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 	var q := PhysicsRayQueryParameters3D.create(from, aim)
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.collider != who and (foe == 0 or hit.collider.get("driver_id") != foe):
+	if hit and hit.collider != who and (foe == 0 or (hit.collider.get("driver_id") != foe and not (hit.collider.has_method("seat_of") and hit.collider.seat_of(foe) >= 0))):
 		_no_view = 0.8                # something in the way: move up
 		_next_strike = now + 0.2
 		return
