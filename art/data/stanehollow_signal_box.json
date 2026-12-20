@@ -1,0 +1,79 @@
+{
+  "model": "stanehollow_signal_box",
+  "file": "mods/base/models/stanehollow_signal_box.glb",
+  "bytes": 153964,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 2620,
+  "size_m": [
+    9.33,
+    6.627,
+    8.755
+  ],
+  "roles": [
+    "brick",
+    "cream",
+    "glass",
+    "iron",
+    "lamp",
+    "lever_blue",
+    "lever_red",
+    "lever_yellow",
+    "rail_green",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "Standing List Round 23 (3/4): 1872 Stanehollow Quarry Branch Railway Signal Box (`stanehollow_signal_box`, ~9.60 x 6.40 x 8.80 m, +Z trackside front, 2 parts `stanehollow_signal_box` + `solid-colonly`, role `sign_panel`). Coursed quarry-limestone lower locking room with dressed quoins & trackside steel point-rodding channels; walkable 18-step rear timber stair (0.170 m risers) up to a covered west entry porch & open cabin door; overhanging cream-and-railway-green panoramic glazed signal cabin containing a 10-lever color-coded mechanical interlocking frame, telegraph block desk & cast-iron stove; pitched Welsh-slate roof with scalloped bargeboards, twin finials & brick chimney, plus blank trackside & east box nameboards (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_signal_box",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2272,
+      "roles": [
+        "stone",
+        "stone_dark",
+        "stone_dressed",
+        "iron",
+        "glass",
+        "cream",
+        "rail_green",
+        "timber",
+        "timber_dark",
+        "slate",
+        "brick",
+        "lamp",
+        "lever_yellow",
+        "lever_red",
+        "lever_blue",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
