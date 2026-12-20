@@ -3858,7 +3858,11 @@ func _host_gone() -> void:
 ## how they were, the mod scripts start again, and the world is built anew.
 func leave_to_title(note: String = "") -> void:
 	# (item 727: a scene that cannot be loaded again is found out before anything is saved off or reset, so a refusal leaves the live game as it was)
-	if get_tree().current_scene == null or get_tree().current_scene.scene_file_path == "":
+	var scene_path: String = "" if get_tree().current_scene == null else get_tree().current_scene.scene_file_path
+	var packed: PackedScene = null
+	if scene_path != "" and ResourceLoader.exists(scene_path):     # (item 729: a path to a missing file is refused as an empty one is)
+		packed = load(scene_path) as PackedScene
+	if packed == null:
 		toast("Could not go back to the title. Still in game.")
 		return
 	if world_save != null and not world_save.finish_for_title():     # (item 688: saved first; the exit write is then off, so the reset world never replaces it)
@@ -3874,7 +3878,7 @@ func leave_to_title(note: String = "") -> void:
 	Net.title_note = note
 	Net.been_to_title = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_packed(packed)
 
 
 func quit_quietly() -> void:

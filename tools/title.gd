@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 6, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
 
 
 func run(m: String) -> void:
@@ -113,6 +113,17 @@ func _refused() -> void:
 	else:
 		main.leave_to_title()
 	await _wait(1.0)
+	main.scene_file_path = "res://missing_729.tscn"     # item 729: a non-empty path to a file that is not there
+	if broken:
+		ws.finish_for_title()
+		Net.reset()
+		Rules.reset()
+		get_tree().change_scene_to_file("res://missing_729.tscn")
+	else:
+		main.leave_to_title()
+	await _wait(1.0)
+	_say(get_tree().current_scene == main and ws.keep, "a missing scene file: the same game is running and still keeps its world")
+	_say(is_equal_approx(float(Rules.get_value("base:time_of_day", 0.0)), 21.25) and Net.shared.get("hours_broken", {}).has("lock727"), "a missing scene file: the hour and the lock are as played")
 	main.scene_file_path = path
 	_say(get_tree().current_scene == main and ws.keep, "a refused reload: the same game is running and still keeps its world")
 	_say(is_equal_approx(float(Rules.get_value("base:time_of_day", 0.0)), 21.25), "a refused reload: the hour is as played (%s)" % str(Rules.get_value("base:time_of_day", 0.0)))

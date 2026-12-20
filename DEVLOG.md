@@ -76120,6 +76120,15 @@ Item 660 (walaby, 2026-12-19 11:31 at the east end: "we're still building these 
 
 **Backlog.** Unchanged.
 
+## Iteration 751 (2026-12-20 13:24): leaving to the title with a missing scene file keeps the live game (item 729)
+*Written by Claudia, on the Mac.* Version 0.1.740.
+
+**Changed.** `leave_to_title()` in `core/main.gd` now checks `ResourceLoader.exists()` and loads the scene as a `PackedScene` before it saves, resets or disarms anything. An empty path, a path to a missing `.tscn` or a scene that does not load all refuse with the toast. The change itself is `change_scene_to_packed()`.
+
+**Verified.** `load`, `titlekept`, `solo` pass. `titlerefused` now has 8 checks, adding a missing-file case (the same game runs, keeps its world, the hour and lock are as played). With `--break=titlerefused` (the old order) the missing-file checks and the retry fail.
+
+**Not verified.** Codex's rerun of both cases.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".
