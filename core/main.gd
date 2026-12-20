@@ -147,6 +147,8 @@ func _ready() -> void:
 		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
+		elif arg == "--rampjoin":              # the ramp join check: the ways tool's land and a motorway with ramps joined at its lane's edge (tools/ramp_join.gd; item 707)
+			map = load("res://tools/ramp_join.gd").made_map(map)
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
 			map = load("res://tools/trench.gd").made_map(map)
 		elif arg == "--earth":                 # the earthworks check: the ways tool's map and a made pit (tools/earth.gd)
@@ -921,6 +923,10 @@ func _ready() -> void:
 			var ways_tool: Node = load("res://tools/ways.gd").new()
 			add_child(ways_tool)
 			ways_tool.run(self)
+		elif arg == "--rampjoin":        # check: a ramp's end joined to a motorway's place by name, at its lane's edge, driven and searched both ways (tools/ramp_join.gd; item 707), then quit
+			var ramp_join_tool: Node = load("res://tools/ramp_join.gd").new()
+			add_child(ramp_join_tool)
+			ramp_join_tool.run(self)
 		elif arg == "--cutlip":          # check: traffic, the bus and a rider by the metro cut (tools/cutlip.gd; item 268), then quit
 			var cutlip_tool: Node = load("res://tools/cutlip.gd").new()
 			add_child(cutlip_tool)

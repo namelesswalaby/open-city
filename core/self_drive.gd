@@ -173,9 +173,11 @@ func _dir(u: Vector2i, v: Vector2i) -> Vector3:
 	return ((city.corner_pos(v) - city.corner_pos(u)) * FLAT).normalized()
 
 
-func _lane(u: Vector2i, v: Vector2i) -> float:
+func _lane(u: Vector2i, v: Vector2i, t := 0.0) -> float:
 	var w = city.way_of(u, v)
 	if w == null:
+		if city.ways != null and city.ways.is_join(u, v):
+			return city.ways.join_lane(u, v, t)        # (a ramp's named join, `t` of the way along it: item 707)
 		return city.LANE
 	# Middle through lane on a three-lane carriageway, away from slip roads.
 	return city.ways.lane_offset(w, 1 if city.ways.lanes_each_way(w) >= 3 else 0)
@@ -246,7 +248,10 @@ func _preview(nose: float, reach: float) -> float:
 	for i in 16:
 		var fwd := _dir(u, v)
 		var side := fwd.cross(Vector3.UP)
-		var end: Vector3 = city.corner_pos(v) + side * _lane(u, v)
+		var end: Vector3 = city.corner_pos(v) + side * _lane(u, v, 1.0)
+		if city.ways != null and city.ways.is_join(u, v):        # (a ramp's named join: looked along from its lane at u to its lane at v, item 707)
+			fwd = ((end - city.corner_pos(u) - side * _lane(u, v, 0.0)) * FLAT).normalized()
+			side = fwd.cross(Vector3.UP)
 		var length := maxf(0, (end - pos).dot(fwd))
 		var start := end - fwd * length
 		var along := 0.0
@@ -560,6 +565,9 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		return STOP
 	var cruise := _cruise(a, b)
 	var look := clampf(5.0 + speed * 0.62, 6.0, 19.0)
+	if way_name == "" and city.ways != null and city.ways.is_join(a, b):     # (a ramp's named join: its lane where the car aims, item 707)
+		var span := maxf(0.1, ((end - city.corner_pos(a)) * FLAT).length())
+		lane = _lane(a, b, (span - left + look) / span)
 	var aim := end + fwd.cross(Vector3.UP) * lane + fwd * (look - left)
 	var want := cruise
 	state = "CRUISE" if target == null else "ROUTE"

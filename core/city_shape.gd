@@ -174,11 +174,14 @@ func _in_other_road(j: Vector2i, own: Vector2i, spot: Vector3) -> bool:
 	return false
 
 
-## Every stretch of road as [junction_a, junction_b], each listed once.
+## Every stretch of road as [junction_a, junction_b], each listed once. (Not a ramp's named
+## join, item 707: nothing is drawn there, nobody is put on it, no place is found on it.)
 func road_segments() -> Array:
 	if _segments.is_empty():
 		for a in roads:
 			for b in roads[a]:
+				if ways != null and ways.joined.has(a) and ways.joins.has(_road_key(a, b)):
+					continue
 				if a < b or not roads.get(b, []).has(a):      # (a one-way stretch is listed from its near end only)
 					_segments.append([a, b])
 	return _segments

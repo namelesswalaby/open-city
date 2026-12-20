@@ -4,6 +4,12 @@ land and water under them. Reads only the file: nothing of tools/make_region.py.
 Run:  python tools/check_ways.py [mods/base/maps/region.json]
 Ends with "WAYS: PASS" or "WAYS: FAIL" (and exits 1).
 
+      python tools/check_ways.py --join-demo | --break=join-none | --break=join-side | --break=join-way
+A ramp's named join (item 707), shown on the map in memory: --join-demo cuts the first entrance
+ramp that meets a motorway on its middle line back to the outer lane's edge and joins it there by
+name, as a ramp built to the rules is (WAYS must PASS); each --break= does the same and spoils it,
+no join, the wrong side, the place behind it, and WAYS must FAIL.
+
       python tools/check_ways.py --growth [--break=G1|G2|G3|G4|G5|G6] [--layout=art/map/layout.json] [--map=mods/base/maps/region.json]
 The city's story (DEVLOG, Windows 57, Part 8): the ring is the late road round a city that
 grew first. Ends with its own verdict, "GROWTH: PASS" or "GROWTH: FAIL", so that WAYS stays
@@ -400,6 +406,152 @@ for w in m.get("waters", []):
 
 # --- the ways, each on its own ---
 ways = m.get("ways", [])
+
+
+# --- a ramp's named join (item 707; core/ways.gd, "A ramp's named join") ---
+# A ramp built to the rules (docs/ramps.md) leaves or joins a motorway at its outer lane's edge,
+# metres off its middle line, so its end can never share a place with it; the 1 m rule below
+# stays as it is. Its end names the motorway's place instead:
+#     "joins": [{"end": "first" or "last", "way": <a motorway>, "place": <its number>, "side": "right" or "left"}]
+# judge_join() accepts one only if the end lies on the named side of the motorway, clear of its
+# median and within its paving (lanes and shoulder, the look's: mods/base/ways/ways_look.json),
+# no further along than the next place, and both the ramp and the link from the place (an
+# exit) or to it (an entrance) run the way the traffic on that side runs (it keeps right, so
+# "right" runs in the order of the places).
+LOOKS = os.path.join(HERE, "..", "mods", "base", "ways", "ways_look.json")
+SHOULDER = {k: float(v.get("shoulder", 1.0)) for k, v in json.load(open(LOOKS, encoding="utf-8")).items() if isinstance(v, dict)} if os.path.exists(LOOKS) else {}
+
+def paving_of(w):
+    """How far a way's paving reaches from its middle line: half its lanes and median, and its shoulder."""
+    return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2 + SHOULDER.get(w.get("kind"), 1.0)
+
+def near_on(w, pn, p):
+    """Where p lies against the motorway w beside its place pn: (how far right of its middle line,
+    the stretch's direction there) on the nearest of the stretches that meet at pn."""
+    run, n, closed = w["run"], len(w["run"]), w.get("closed")
+    best = None
+    for a, b in ((pn - 1, pn), (pn, pn + 1)):
+        if closed:
+            a, b = a % n, b % n
+        elif a < 0 or b >= n:
+            continue
+        ax, az, bx, bz = run[a][0], run[a][1], run[b][0], run[b][1]
+        L = math.hypot(bx - ax, bz - az) or 1.0
+        tx, tz = (bx - ax) / L, (bz - az) / L
+        t = max(0.0, min(L, (p[0] - ax) * tx + (p[1] - az) * tz))
+        fx, fz = ax + tx * t, az + tz * t
+        d = math.hypot(p[0] - fx, p[1] - fz)
+        lat = (p[0] - fx) * -tz + (p[1] - fz) * tx          # right of the way's direction: (-tz, tx), traffic keeps right
+        if best is None or d < best[0]:
+            best = (d, lat, (tx, tz))
+    return best[1], best[2]
+
+def judge_join(ramp, j, by_name):
+    """A ramp's named join: (the end's place number, the motorway, its place, 1 for right or -1 for left), or a fault in words."""
+    nm = ramp["name"]
+    if not isinstance(j, dict) or j.get("end") not in ("first", "last") or j.get("side") not in ("right", "left"):
+        return "%s: a join that is not {end: first or last, way, place, side: right or left}: %s" % (nm, json.dumps(j))
+    end, side = j["end"], 1 if j["side"] == "right" else -1
+    mw = by_name.get(j.get("way"))
+    if mw is None or mw.get("kind") != "motorway":
+        return "%s: its %s place joins %s, which is no motorway of this map" % (nm, end, j.get("way"))
+    pl = j.get("place")
+    if not isinstance(pl, int) or isinstance(pl, bool) or not 0 <= pl < len(mw["run"]):
+        return "%s: its %s place joins %s at place %s, which it has not" % (nm, end, mw["name"], pl)
+    if not ramp.get("one_way") or ramp.get("closed"):
+        return "%s: names a join, and is not a one-way ramp" % nm
+    run = ramp["run"]
+    en = 0 if end == "first" else len(run) - 1
+    p, q = run[en], mw["run"][pl]
+    if math.hypot(p[0] - q[0], p[1] - q[1]) <= 1.0:
+        return "%s: its %s place is %s's place %d, and names a join as well" % (nm, end, mw["name"], pl)
+    lat, (tx, tz) = near_on(mw, pl, p)
+    if lat * side <= 0:
+        return "%s: the wrong side: its %s place is on the %s of %s, %.1f m off its middle line, and the join says %s" % (
+            nm, end, "right" if lat > 0 else "left", mw["name"], abs(lat), j["side"])
+    inner, outer = mw.get("median", 0.0) / 2, paving_of(mw)
+    if not inner < abs(lat) <= outer:
+        return "%s: its %s place is %.1f m off %s's middle line, not on its paving (%.1f to %.1f m)" % (nm, end, abs(lat), mw["name"], inner, outer)
+    gx, gz = tx * side, tz * side                       # the way the traffic on that side runs
+    vx, vz = (p[0] - q[0], p[1] - q[1]) if end == "first" else (q[0] - p[0], q[1] - p[1])
+    a, b = (run[0], run[1]) if end == "first" else (run[-2], run[-1])
+    along, own = vx * gx + vz * gz, (b[0] - a[0]) * gx + (b[1] - a[1]) * gz
+    if along <= 0 or own <= 0:
+        return "%s: the wrong way: as an %s on the %s of %s, %s against its traffic" % (
+            nm, "exit" if end == "first" else "entrance", j["side"], mw["name"],
+            "the ramp runs" if own <= 0 else "its link %s place %d runs %.0f m" % ("from" if end == "first" else "to", pl, abs(along)))
+    nxt = pl + (side if end == "first" else -side)
+    if mw.get("closed"):
+        nxt %= len(mw["run"])
+    if 0 <= nxt < len(mw["run"]):
+        r = mw["run"][nxt]
+        reach = math.hypot(r[0] - q[0], r[1] - q[1])
+        if along > reach:
+            return "%s: its %s place is %.0f m along from %s's place %d, past its place %d (%.0f m): join that one" % (nm, end, along, mw["name"], pl, nxt, reach)
+    return (en, mw["name"], pl, side)
+
+
+def lay_demo_join(ways, fault):
+    """Item 707's made join, in memory: the first entrance ramp of the map that meets a motorway
+    on its middle line is cut where its middle line comes within the outer lane's edge and half a
+    lane of the motorway's, and joined there by name, as a ramp built to the rules is. `fault`
+    then spoils it: "join-none" leaves the join out, "join-side" names the other side,
+    "join-way" names the place behind it. Gives what was done, in words."""
+    motors = [w for w in ways if w.get("kind") == "motorway"]
+    for ramp in ways:
+        run = ramp.get("run", [])
+        if ramp.get("kind") != "ramp" or not ramp.get("one_way") or len(run) < 3 or ramp.get("joins"):
+            continue
+        for mw in motors:
+            hit = [k for k, q in enumerate(mw["run"]) if math.hypot(q[0] - run[-1][0], q[1] - run[-1][1]) <= 1.0]
+            if not hit:
+                continue
+            S = (mw.get("lanes", 2) * LANE + mw.get("median", 0.0)) / 2 + LANE / 2
+            lat = [near_on(mw, hit[0], p)[0] for p in run]
+            if abs(lat[-2]) < S:
+                continue
+            k = max(i for i in range(1, len(run)) if abs(lat[i - 1]) >= S > abs(lat[i]))
+            f = (abs(lat[k - 1]) - S) / (abs(lat[k - 1]) - abs(lat[k]))
+            a, b = run[k - 1], run[k]
+            cut = [round(a[i] + (b[i] - a[i]) * f, 2) for i in range(3 if len(a) == 3 and len(b) == 3 else 2)]
+            keep = run[:k]
+            if math.hypot(cut[0] - keep[-1][0], cut[1] - keep[-1][1]) < 20.0 and len(keep) > 1:
+                keep = keep[:-1]
+            if len(keep) < 1:
+                continue
+            side = 1 if near_on(mw, hit[0], cut)[0] > 0 else -1
+            # the motorway's places either side of where the cut lies along it: the one it joins is ahead of it
+            n = len(mw["run"])
+            best = None
+            for i in range(n - (0 if mw.get("closed") else 1)):
+                p0, p1 = mw["run"][i], mw["run"][(i + 1) % n]
+                L = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) or 1.0
+                t = ((cut[0] - p0[0]) * (p1[0] - p0[0]) + (cut[1] - p0[1]) * (p1[1] - p0[1])) / L / L
+                if 0.0 <= t <= 1.0:
+                    d = abs((cut[0] - p0[0]) * (p1[1] - p0[1]) - (cut[1] - p0[1]) * (p1[0] - p0[0])) / L
+                    if best is None or d < best[0]:
+                        best = (d, i, (i + 1) % n)
+            if best is None:
+                continue
+            ahead, behind = (best[2], best[1]) if side == 1 else (best[1], best[2])
+            ramp["run"] = keep + [cut]
+            j = {"end": "last", "way": mw["name"], "place": ahead, "side": "right" if side == 1 else "left"}
+            if fault == "join-side":
+                j["side"] = "left" if side == 1 else "right"
+            elif fault == "join-way":
+                j["place"] = behind
+            if fault != "join-none":
+                ramp["joins"] = [j]
+            return "%s cut %.1f m off %s's middle line at %s, %s%s" % (
+                ramp["name"], S, mw["name"], cut[:2], "joined by name: %s" % json.dumps(j) if fault != "join-none" else "and not joined",
+                " (made fault: %s)" % fault if fault else "")
+    return "no entrance ramp that meets a motorway on its middle line"
+
+
+_demo = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=join")]
+if _demo or "--join-demo" in sys.argv:
+    print("made in memory (item 707): " + lay_demo_join(ways, _demo[0] if _demo else ""))
+
 names = [w.get("name") for w in ways]
 check("there are ways, each with a name of its own", len(ways) > 0 and len(set(names)) == len(names) and all(names), "%d" % len(ways))
 by_kind = {}
@@ -527,14 +679,61 @@ def on_street_corner(p):
     c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
     return c in street_corner_set and math.hypot(p[0] - (c[0] - 0.5) * CELL, p[1] - (c[1] - 0.5) * CELL) <= 1.0
 
+# A ramp's named joins (item 707, judge_join above): (ramp, its end's place) -> (motorway, its place, 1 right or -1 left).
+way_no = {w["name"]: wn for wn, w in enumerate(ways)}
+by_name = {w["name"]: w for w in ways}
+named, join_bad, tried = {}, [], set()
+for wn, w in enumerate(ways):
+    js = w.get("joins")
+    if js is None:
+        continue
+    if w["kind"] != "ramp" or not isinstance(js, list):
+        join_bad.append("%s: names joins, and is not a ramp with a list of them" % w["name"])
+        continue
+    for j in js:
+        if isinstance(j, dict) and j.get("end") in ("first", "last"):
+            tried.add((wn, 0 if j["end"] == "first" else len(w["run"]) - 1))
+        got = judge_join(w, j, by_name)
+        if isinstance(got, str):
+            join_bad.append(got)
+        elif (wn, got[0]) in named:
+            join_bad.append("%s: two joins at its %s place" % (w["name"], j["end"]))
+        else:
+            named[(wn, got[0])] = (way_no[got[1]], got[2], got[3])
+# A ramp's end at a motorway's edge that neither shares a place nor names a join is a missing join.
 for wn, w in ramps:
-    ends = [joins.get((wn, 0), []) or on_street_corner(w["run"][0]), joins.get((wn, len(w["run"]) - 1), []) or on_street_corner(w["run"][-1])]
+    for en in (0, len(w["run"]) - 1):
+        p = w["run"][en]
+        if joins.get((wn, en)) or (wn, en) in tried or on_street_corner(p):      # (a join named and refused is said above, once)
+            continue
+        for mw in ways:
+            if mw["kind"] != "motorway":
+                continue
+            run = mw["run"]
+            for i in range(len(run) - (0 if mw.get("closed") else 1)):
+                a, b = run[i], run[(i + 1) % len(run)]
+                L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+                t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L / L
+                d = abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / L
+                if 0.0 <= t <= 1.0 and d <= paving_of(mw):
+                    join_bad.append("%s: a missing join: its %s place lies on %s's paving, %.1f m off its middle line by its place %d, and shares no place and names no join" % (
+                        w["name"], "first" if en == 0 else "last", mw["name"], d, i if t < 0.5 else (i + 1) % len(run)))
+                    break
+            else:
+                continue
+            break
+for wn, w in ramps:
+    ends = [joins.get((wn, 0), []) or on_street_corner(w["run"][0]) or (wn, 0) in named,
+            joins.get((wn, len(w["run"]) - 1), []) or on_street_corner(w["run"][-1]) or (wn, len(w["run"]) - 1) in named]
     inner = [pn for pn in range(1, len(w["run"]) - 1) if (wn, pn) in joins]
-    if not all(ends) or inner or not w.get("one_way") or not any(ways[on]["kind"] == "motorway" for e in ends if isinstance(e, list) for on, _ in e):
+    if not all(ends) or inner or not w.get("one_way") or not (any(ways[on]["kind"] == "motorway" for e in ends if isinstance(e, list) for on, _ in e)
+                                                              or (wn, 0) in named or (wn, len(w["run"]) - 1) in named):
         wrong_ramp.append(w["name"])
 check("where two runs share a place they are at the same height there", not steps, few(steps) if steps else "%d shared places" % (len(joins) // 2 if joins else 0))
 check("a motorway meets nothing at grade: only the first or last place of a ramp", not wrong_motor, few(wrong_motor))
-check("every ramp is one-way, shares its first and its last place (or ends on a corner where a street runs) and no other, and one of them with a motorway", not wrong_ramp and len(ramps) > 0, few(wrong_ramp) if wrong_ramp else "%d ramps" % len(ramps))
+check("every ramp is one-way, shares its first and its last place (or ends on a corner where a street runs, or names its join to a motorway's place) and no other, and one of them with a motorway", not wrong_ramp and len(ramps) > 0, few(wrong_ramp) if wrong_ramp else "%d ramps" % len(ramps))
+check("a ramp that leaves or joins a motorway at its lane's edge names its join: the end on the named side, on the motorway's paving, beside the named place, the ramp and its link running with that side's traffic; no ramp's end on a motorway's paving joined to nothing (item 707)",
+      not join_bad, few(join_bad) if join_bad else ("%d named joins" % len(named) if named else "none on this map"))
 on_corner = 0
 for w in ways:
     for p in w["run"]:
@@ -680,6 +879,8 @@ def find(k):
 for (wn, pn), others in joins.items():
     for on, _ in others:
         group[find(wn)] = find(on)
+for (wn, pn), (on, _, _) in named.items():          # (item 707: a ramp's named join joins it to its motorway)
+    group[find(wn)] = find(on)
 groups = {}
 for wn in range(len(ways)):
     groups.setdefault(find(wn), []).append(ways[wn]["name"])
@@ -1007,6 +1208,8 @@ for w in ways:
             s_group[s_find(("c",) + c)] = s_find(("w", w["name"]))
     for p in w["run"]:
         s_group[s_find(("p", round(p[0], 1), round(p[1], 1)))] = s_find(("w", w["name"]))
+for (wn, pn), (on, _, _) in named.items():          # (item 707)
+    s_group[s_find(("w", ways[wn]["name"]))] = s_find(("w", ways[on]["name"]))
 if not streets:
     check("every way can be reached from every other", *ways_alone)
 else:
@@ -1073,6 +1276,11 @@ if streets and "circle" in [w["name"] for w in ways]:
                         if ha[0] * hb[0] + ha[1] * hb[1] <= 0.5:
                             continue
                     edge(a, b, 0.0)
+    for (wn, pn), (on, opn, side) in named.items():   # (item 707) a named join: from the carriageway on its side onto an exit, from an entrance onto it
+        if pn == 0:
+            edge((on, opn, side), (wn, pn, 1), 0.0)
+        else:
+            edge((wn, pn, 1), (on, opn, side), 0.0)
 
     def drive(start, goal):
         best = {start: 0.0}

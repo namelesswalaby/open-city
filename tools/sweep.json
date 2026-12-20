@@ -219,6 +219,7 @@
     {"name": "roadscene", "args": ["--host", "--roadscene"], "pass": "^ROADSCENE: PASS", "secs": 120, "break": ["--roadscene-break=nojoin", "--roadscene-break=far", "--roadscene-break=sharp", "--roadscene-break=flat"]},
     {"name": "rail_look", "args": ["--host", "--rail-look", "--map=base:region"], "pass": "^RAIL_LOOK: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "lane": "PC", "break": ["--tighten-make=sweepgap", "--tighten-make=unswept"]},
     {"name": "ways", "args": ["--host", "--ways"], "pass": "^WAYS: PASS", "break": ["--ways-break-mouth"]},
+    {"name": "rampjoin", "args": ["--host", "--rampjoin"], "pass": "^RAMPJOIN: PASS", "fail": "RAMPJOIN FAIL|SCRIPT ERROR|Parse Error", "secs": 300, "break": ["--rampjoin-break=nojoin"]},
     {"name": "trench", "args": ["--host", "--trench"], "pass": "^TRENCH: PASS", "secs": 240, "break": ["--trench-break=walls", "--trench-break=parapet"]},
     {"name": "cutlip", "args": ["--host", "--map=base:region", "--cutlip"], "pass": "^CUTLIP: PASS", "fail": "CUTLIP: FAIL|SCRIPT ERROR|Parse Error", "secs": 360, "break": ["--cutlip-break=ride"]},
     {"name": "bus", "args": ["--host", "--bus", "--bus-guest"], "guest": ["--bus"], "pass": "^BUS: PASS", "secs": 480, "weight": 2, "break": ["--buses-off", "--bus-break=air"]},
@@ -514,6 +515,7 @@
     {"name": "ways_look", "cmd": ["python3", "tools/check_ways_look.py"], "pass": "^WAYS_LOOK: PASS", "fail": "WAYS_LOOK: FAIL", "secs": 30, "lane": "PC", "break": ["--break=look", "--break=gate"]},
     {"name": "sections", "cmd": ["python3", "tools/check_section.py", "--selftest"], "pass": "^SECTIONS SELFTEST: PASS", "fail": "SECTIONS SELFTEST: FAIL", "secs": 30, "lane": "PC", "break": ["--break=loose", "--break=order"]},
     {"name": "section_centre", "cmd": ["python3", "tools/check_section.py", "centre", "--quick"], "pass": "^SECTION centre: PASS", "fail": "SECTION centre: FAIL", "secs": 90, "lane": "PC", "break": ["--break=buildings", "--break=stations", "--break=ways"]},
+    {"name": "ways_file", "cmd": ["python3", "tools/check_ways.py"], "pass": "^WAYS: PASS", "fail": "WAYS: FAIL", "secs": 120, "lane": "PC", "break": ["--break=join-none", "--break=join-side", "--break=join-way"]},
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC", "break": ["--break=G1", "--break=G2", "--break=G3", "--break=G5", "--break=G6"]},
     {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},
 

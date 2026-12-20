@@ -75867,6 +75867,36 @@ Item 646 (walaby's playtest, 2026-12-18: "im still seeing block text billboards,
 
 **Not verified.** The "sits behind" check passes on the old code too (the old fallback also kept the helicopter where it was), so it is weak. The tail-rotor path is the same line as the rotor but has no check of its own. No game version advance (DEVLOG numbers and `project.godot` have drifted apart; left for Claudia).
 
+## Windows 593 (2026-12-20 09:49): A ramp's end can join the motorway by name, at its lane's edge (item 707)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.727
+
+Item 707, the Mac's code built on the PC (walaby, 2026-12-20 08:16, asked whether the PC may build it: "Yes, do it here"), so that 660's east end can be built to Indiana's rules (`docs/ramps.md`): a ramp built to them leaves and joins a motorway at its outer lane's edge, 12.5 m or more off East–West's middle line, where the game, which joins two roads only where they share a place (1 m), could never link it. Built by an agent on the PC (Opus) and checked again by Claude before landing.
+
+**Changed**
+- **A ramp may name its join** (`core/ways.gd`, its notes at the top): `"joins": [{"end": "first"|"last", "way": "<motorway>", "place": <its number>, "side": "right"|"left"}]` ("first" an exit, "last" an entrance; "right" the carriageway that runs in the order of the motorway's places). `_link_joins()`, after every way is read, links that end to that place one way, the ramp's way round, in `city.roads` only, with the ramp's rank and speed; anything it cannot find is a fault. `is_join()`, `join_lane()` (the lane a car keeps across the join, from the motorway's outer lane to the ramp's).
+- `core/square.gd` `arms()` and `core/city_shape.gd` `road_segments()` leave a join out: no junction is made or drawn at the motorway's place, and no road is laid along a join. Nothing of either road moves; the 1 m rule is unchanged.
+- `core/self_drive.gd` keeps `join_lane` across a join (without it the car steered for the motorway's middle line, into the median).
+- `tools/check_ways.py` judges a join: on the named side, on the motorway's paving, beside the named place, running with that side's traffic; a ramp's end on a motorway's paving with no join is a fault; joins count in its reachability and driving graphs. Three made faults: `--break=join-none`, `join-side`, `join-way` (each lays a join in memory on a real entrance, `col_-3_1_to_east_west_1`); `--join-demo` the same with nothing broken.
+- `tools/ramp_join.gd` (new, `--rampjoin`): a made map, a straight motorway with an exit and an entrance joined by name 14.25 m out and a country road between; the path search and self-drive both ways.
+- `tools/sweep.json`: `rampjoin` (break `--rampjoin-break=nojoin`) and `ways_file` (`check_ways.py`, not in the sweep before; its breaks the three faults). `docs/ramps.md`: the shape and the rail.
+
+**Verified** (by Claude on the PC after the agent, in the main folder, a fresh user folder each Godot run)
+- `--host --rampjoin`: `RAMPJOIN: PASS`, five parts ok: 2 named joins linked one way; motorway places 10 and 20 keep 2 arms each, no junction made, 0 stretches of road along a join; the route through each join (13 and 14 points); self-drive off at the exit to the country road ("Waypoint reached, 2 m from the pin in 53 s, longest stop 0.1 s") and on at the entrance ("3 m from the pin in 56 s"). `--rampjoin-break=nojoin`: `RAMPJOIN: FAIL`, joins, route, off and on each FAIL ("no road route to it"), drawn still ok.
+- `python tools/check_ways.py` on today's map: `WAYS: PASS` (157 ways, 54 checks, 0 failed: no join on the map yet, so nothing in play changes); `--join-demo`: PASS; `--break=join-none`, `join-side`, `join-way`: each `WAYS: FAIL`.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- Gemini's claim (R27-1) that the motorway's crash barrier opens by itself where a ramp runs along its outer edge: true, with a narrow margin (the agent's reading of `core/ways.gd`): East–West's barrier stands 15.9 m out, and a piece is left out within 3.55 m of a one-lane ramp's middle line at a height within 3 m, so the rail opens where the ramp's middle line is 12.35 to 19.45 m out; a ramp centred on 12.5 m clears by 0.15 m, at 14.25 m by 1.65 m.
+
+**Not verified**
+- **Ambient traffic** (`mods/base/scripts/ambient.gd`, the Mac's) reads `city.roads`, so it may pick a join, but it steers at the streets' lane offset, not `join_lane`: on a real join it would likely aim at the rail. Not tested. Needed before 660's pair is played (item 713).
+- No give-way at a join: the motorway's place keeps 2 arms, so no line is painted and nobody merging yields.
+- A guest: read, not run (`ways.setup` runs from the map on every machine, `core/city_shape.gd` near 378, so both build the same links; self-drive runs on the driver's machine).
+- Nothing pictured; `ways_file` names `python3`, like its neighbours (item 712).
+
+**Backlog**: 660 is free to build (the PC, Opus High); 713 (ambient traffic on a join, the Mac) before it is played.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

@@ -791,6 +791,8 @@ func way_strips(k: Vector2i) -> Array:
 ## lists only those you may drive to: a one-way stretch is missing from its far end.)
 func arms(j: Vector2i) -> Array:
 	var out: Array = roads.get(j, [])
+	if ways != null and ways.joined.has(j):          # (a ramp's named join is driven, not drawn: no arm of a junction, item 707)
+		out = out.filter(func(n): return not ways.joins.has(_road_key(j, n)))
 	if ways != null and ways.into.has(j):
 		return out + ways.into[j]
 	return out

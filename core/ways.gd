@@ -24,6 +24,21 @@ extends RefCounted
 ## the squares is that corner. Runs that cross anywhere else do not meet: one goes over
 ## the other (crossings() lists them, with how far apart in height they are).
 ##
+## A ramp's named join (item 707). A ramp built to the rules leaves or joins a motorway at its
+## outer lane's edge, metres off its middle line, where no place of the motorway lies, so it
+## cannot meet it by sharing a place. Its end may name the place it joins instead:
+##     "joins": [{"end": "last", "way": "east_west", "place": 41, "side": "right"}]
+##   end      "first" (an exit: traffic comes off the motorway onto the ramp's first place) or
+##            "last" (an entrance: from the ramp's last place onto the motorway)
+##   way      the motorway's name; place: the number of its place, in its run, from 0
+##   side     the motorway's carriageway the ramp is on, "right" or "left" of the order of its
+##            places (traffic keeps right, so "right" runs in that order)
+## The end is linked to that place for traffic, one way, the ramp's way round (city.roads), and
+## nothing else: no junction is drawn there, nothing of either road moves, and arms() leaves the
+## link out, so the drawing sees the ramp's end as an end. tools/check_ways.py judges where the
+## end lies (on that side, within the motorway's paving, beside the place, the way traffic runs);
+## the game takes the map's word and says only what it cannot find. The 1 m rule is unchanged.
+##
 ## The ground. A stretch between two places on the land (either end given with two numbers)
 ## shapes the land: level from side to side out to LEVEL past the road's edge, a straight
 ## slope from one place's height to the next, and back to the land's own shape over BLEND.
@@ -82,6 +97,8 @@ var place: Dictionary = {}           # a made key -> where it is (y is NAN until
 var given: Dictionary = {}           # a made key -> the height the map gives the road there
 var edges: Dictionary = {}           # a stretch (city._road_key) -> its number in the lists below
 var into: Dictionary = {}            # a junction -> the junctions a one-way stretch comes in from (they are not in city.roads[junction])
+var joins: Dictionary = {}           # a ramp's named join (city._road_key) -> {from, to, way, onto, place, side} (item 707: in city.roads for traffic, not a stretch, not an arm)
+var joined: Dictionary = {}          # a junction at either end of a named join -> true (so arms() looks only there)
 var seg: Array = []                  # stretch -> PackedFloat32Array [ax, az, bx, bz, height at a, at b (NAN until asked), half the levelled width, 1 if a deck, how much its pull on the land counts]
 var seg_keys: Array = []             # stretch -> [key a, key b], in the order of the run
 var seg_way := PackedInt32Array()    # stretch -> which way
@@ -171,6 +188,9 @@ func setup(c: Node, defs) -> void:
 		return
 	var cs: float = city.cell_size
 	var found: Dictionary = {}       # a metre of the map -> the made keys there
+	var named: Array = []            # [the way's number, its "joins"] (item 707: linked once every way is read)
+	joins = {}
+	joined = {}
 	for d in defs:
 		if not d is Dictionary or not d.get("run") is Array or d["run"].size() < 2:
 			faults.append("a way with no run of two places or more")
@@ -207,6 +227,8 @@ func setup(c: Node, defs) -> void:
 			if int(i) >= 0 and int(i) < keys.size():
 				_slips[keys[int(i)]] = w["index"]
 		list.append(w)
+		if d.has("joins"):
+			named.append([w["index"], d["joins"]])
 		var cut_spans: Array = []        # [first, last] place numbers of the run that lie in a cut
 		var cut_def = d.get("cut", false)
 		if cut_def is bool and cut_def:
@@ -255,7 +277,91 @@ func setup(c: Node, defs) -> void:
 						if not in_cell.has(k):
 							in_cell[k] = PackedInt32Array()
 						in_cell[k].append(id)
+	_link_joins(named)
 	_lay_lines(city.map.get("lines", []))
+
+
+# A ramp's named joins (item 707; the form is in this file's notes at the top): each end
+# linked, one way, to the motorway's place it names, in city.roads only. Linked after every
+# way is read, as a ramp may come before its motorway in the file. What cannot be found is a
+# fault; where the end lies is tools/check_ways.py's to judge.
+func _link_joins(named: Array) -> void:
+	var by_name: Dictionary = {}
+	for w: Dictionary in list:
+		by_name[w["name"]] = w
+	for entry: Array in named:
+		var ramp: Dictionary = list[entry[0]]
+		if not entry[1] is Array:
+			faults.append("%s: \"joins\" is not a list" % ramp["name"])
+			continue
+		for j in entry[1]:
+			if not j is Dictionary:
+				faults.append("%s: a join that is not {end, way, place, side}" % ramp["name"])
+				continue
+			var end := str(j.get("end", ""))
+			var onto = by_name.get(str(j.get("way", "")))
+			var at = j.get("place")
+			var side := str(j.get("side", ""))
+			var keys: Array = ramp["keys"]
+			if ramp["closed"] or not end in ["first", "last"]:
+				faults.append("%s: a join's end is \"%s\": \"first\" or \"last\" of a way that is not closed" % [ramp["name"], end])
+				continue
+			if onto == null:
+				faults.append("%s: its %s place joins \"%s\", which is no way of this map" % [ramp["name"], end, str(j.get("way", ""))])
+				continue
+			if not (at is float or at is int) or int(at) != at or int(at) < 0 or int(at) >= (onto["keys"] as Array).size() - (1 if onto["closed"] else 0):
+				faults.append("%s: its %s place joins %s at place %s, which it has not" % [ramp["name"], end, onto["name"], str(at)])
+				continue
+			if not side in ["right", "left"]:
+				faults.append("%s: its %s place's join to %s is on side \"%s\": \"right\" or \"left\"" % [ramp["name"], end, onto["name"], side])
+				continue
+			var there: Vector2i = onto["keys"][int(at)]
+			var mine: Vector2i = keys[0] if end == "first" else keys[keys.size() - 1]
+			var from: Vector2i = there if end == "first" else mine
+			var to: Vector2i = mine if end == "first" else there
+			var edge: Vector4i = city._road_key(from, to)
+			if from == to or edges.has(edge) or joins.has(edge):
+				faults.append("%s: its %s place already meets %s at place %d" % [ramp["name"], end, onto["name"], int(at)])
+				continue
+			for key in [from, to]:
+				if not city.roads.has(key):
+					city.roads[key] = []
+			city.roads[from].append(to)
+			joins[edge] = {"from": from, "to": to, "way": ramp["index"], "onto": onto["index"], "place": int(at), "side": side}
+			joined[from] = true
+			joined[to] = true
+			city._ranks[edge] = {"rank": ramp["rank"], "speed": ramp["speed"]}      # (its speed is the ramp's: road_speed())
+
+
+## Is the road from a to b a ramp's named join (item 707), not a stretch of any way?
+func is_join(a: Vector2i, b: Vector2i) -> bool:
+	return joined.has(a) and joins.has(city._road_key(a, b))
+
+
+## How far right of a ramp's named join, from a to b, the middle of a car's lane is, `t` of the
+## way along it (0 at a, 1 at b), measured square to the join: from the motorway's outer lane on
+## the join's side at its place to the middle of the ramp's own lane at its end. The join is the
+## lane change itself; a car on it never heads for the motorway's middle line, where its place
+## lies (item 707). 0 on a road that is no join.
+func join_lane(a: Vector2i, b: Vector2i, t: float) -> float:
+	var j = joins.get(city._road_key(a, b))
+	if j == null:
+		return 0.0
+	var ramp: Dictionary = list[j["way"]]
+	var mw: Dictionary = list[j["onto"]]
+	var d := (flat(b) - flat(a)).normalized()
+	var across := Vector2(-d.y, d.x)                 # right of a to b (x east, y south: traffic keeps right)
+	var mk: Array = mw["keys"]
+	var pl: int = j["place"]
+	var before: Vector2i = mk[pl - 1] if pl > 0 else (mk[mk.size() - 2] if mw["closed"] else mk[pl])
+	var after: Vector2i = mk[pl + 1] if pl + 1 < mk.size() else mk[pl]
+	var md := (flat(after) - flat(before)).normalized() * (1.0 if j["side"] == "right" else -1.0)
+	var at_motor := Vector2(-md.y, md.x).dot(across) * lane_offset(mw, lanes_each_way(mw) - 1)
+	var rk: Array = ramp["keys"]
+	var exit: bool = j["to"] == rk[0]
+	var rd := (flat(rk[1]) - flat(rk[0])).normalized() if exit else (flat(rk[rk.size() - 1]) - flat(rk[rk.size() - 2])).normalized()
+	var at_ramp := Vector2(-rd.y, rd.x).dot(across) * lane_offset(ramp, 0)
+	return lerpf(at_motor, at_ramp, clampf(t, 0.0, 1.0)) if exit else lerpf(at_ramp, at_motor, clampf(t, 0.0, 1.0))
 
 
 # --- a map's lines: the open and deck stretches (the metro, step L2; DEVLOG, Iteration 228) ---
