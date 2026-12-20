@@ -153,7 +153,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 634: (play fix) Show the correct game build on screen after a Mac or PC change — Mac, isolated checkout o ... · the files its item names · since 2026-12-19 22:58
 
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private source links local, draft five artist profiles and document Polyester's five-minute cover of The Andy's *Smoke Town*. Check the catalogue against every playlist and file. Leave broadcasts and the museum alone.
 
@@ -168,7 +167,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-634. [sonnet medium] (alongside) (play fix) **Show the correct game build on screen after a Mac or PC change** — Mac, isolated checkout only. Walaby chose 0.stage.build. Read CLAUDE.md under The DEVLOG and staging/chatgpt/version_634.md. Convert the current label (0.726 to 0.1.726 if unchanged), update tools/ui.gd and the offline changelog formatter, keep the two history counters. Done when the screen and offline checks agree and stale or malformed labels fail. Preserve 658's local edits in tools/control_feel.gd and tools/sweep.json untouched and unstaged. No primary, watcher, permissions, posting or packaging changes. One checked push with DEVLOG or STOP with the failed step.
 
 666. [sonnet low] (alongside) (red) **debughelp H5 picks land vehicles** — Mac. (Gemini's diagnosis `staging/gemini/red_debughelp.md`, checked by Claude on the PC 2026-12-19 11:08: still red, cause confirmed) `core/debug/helpers.gd:25` sorts the vehicles by name; with 25 since 9bd5edb0b added the ridgebacks, the middle pick is the motorboat, which `main.gd:2406` moves to the nearest water. `tools/debug_helpers.gd:218-219` leaves out defs with `"boat"`; `_new_vehicle` matches `def_id == id`, and the print uses `def_id` (it prints "?" today). Done when `--host --debughelp`, with its guest, prints `DEBUGHELP: PASS` on a quiet machine (today H5 "2 of 3", the motorboat 57 m off; H2's slow motion failed too, on a loaded machine), and `--debughelp-break=gate` and `=slow` still fail. See staging/chatgpt/mac_checks_665_666.md. Use your isolated checkout only. See staging/chatgpt/dec19_backlog.md. Isolated checkout only. If blocked end with STOP and the specific failed step, no private information.
 
