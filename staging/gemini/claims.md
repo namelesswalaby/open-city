@@ -1,5 +1,10 @@
 AUDIT DONE · 2026-12-19 13:00 (all 35 Python checks, all 11 headless Godot checks incl. full-budget eastend/bankwalk/kerbwalk/roadwalk, inventory, all 22 sections, 301-block ledger + MAX_PAINT/Bank findings, people_paths, units + 11 SVGs, README complete; 24 day pictures staged in views.json, deferred per Rule 7 while external sweep.py loop runs continuously)
 
+# Freeze work · 20 December (PACK.md)
+- part 1 (24 day pictures, audit_routes/views.json) · deferred at 2026-12-20 11:16 (6 sweep Godot processes active on Sherry; will re-check after parts 2 & 3)
+- part 2 (audit_routes/checks.md — 15 blocks + 61 wrong) · claimed 2026-12-20 11:16 · done 2026-12-20 11:32 (76/76 findings mapped, 24 Python checks run live on 2f2034894)
+- part 3 (12 unpictured models' front & back previews) · claimed 2026-12-20 11:32
+
 list done · 2026-12-18 20:57
 
 # Failing checks claimed by Gemini
