@@ -7,7 +7,8 @@
 - **Type**: parallel. "For all new and reconstructed service interchange exit ramps, INDOT's preferred practice is to use the parallel design for single-lane ramps" (48-4.01(01)). A tapered exit needs a director's approval.
 - **Beginning taper** of the parallel lane: **300 ft** (91 m) (48-4.01(02), Figure 48-4A).
 - **Divergence angle**: **2°17'26", a 25:1 taper**, for all new exits (48-4.01(03)); AASHTO allows 2° to 5°.
-- **Deceleration length**: the parallel lane is at least **800 ft** (244 m), more for grades (48-4.01(04)); a tapered exit, 600 ft.
+- **Deceleration length**: the parallel lane is at least **800 ft** (244 m), more for grades (48-4.01(04)); a tapered exit, 600 ft. Figure 48-4K, "Minimum deceleration length for exit terminals with flat grades of 3% or less" (read 2026-12-20 from its table, page 88 of the PDF), for a **70 mph** motorway by the exit curve's design speed: stop 615, 15 mph 590, 20 570, 25 550, 30 520, **35 mph 490 ft**, 40 440, 45 390, 50 340. So on the level the 800 ft minimum governs: 300 ft taper plus 800 ft lane, **1,100 ft (335 m)** before the gore.
+- **The game's speeds fit these rows**: the motorway at 31 m/s (69 mph) and the ramps at 16 m/s (36 mph) in `mods/base/maps/region.json` (ChatGPT, `staging/chatgpt/east_end_660.md`). An entrance from a 35 mph curve then needs 200 ft of approach curve, 1,230 ft of lane and a 600 ft taper: **1,830 ft (558 m)** beside the motorway from the curve's end.
 - **Shoulders**: the motorway's shoulder kept to 100 ft before the gore nose, then narrowed to the ramp's right shoulder, **typically 8 ft**, 6 ft at least (48-4.01(08)).
 - **Gore** (48-4.01(09)): painted nose (where the stripes meet); dimension nose 4 ft wide; physical nose 14 ft wide; **gore nose 6 ft wide, 20 ft at least with the shoulders**. Clear of obstacles for 100 ft beyond the gore nose; anything within 300 ft breakaway or shielded. Graded area beyond: as flat as practical. Cross slope 2% to the dimension nose.
 - **Sight distance**: the gore nose visible at more than stopping sight distance, desirably 25% more; no exit just past a crest (48-4.01(05)).
@@ -18,7 +19,7 @@
 - **Type**: parallel, "only ... on new and reconstructed ramps" (48-4.02(01)).
 - **Merge taper** at the end of the parallel lane: **600 ft minimum (50:1)**; 70:1 with many trucks (48-4.02(02)).
 - **Approach curve**: INDOT's standard entrance uses a curve of at least **3,819.72 ft radius (3°), 200 ft long**, before the acceleration lane (48-4.02(03)).
-- **Acceleration length**: from Figure 48-4H (**not read**); "desirably total 1200 ft, exclusive of the taper" where traffic approaches capacity.
+- **Acceleration length**: Figure 48-4H, "Minimum acceleration lengths for entrance terminals with flat grades of 3% or less" (read 2026-12-20 from the figure's own table, page 85 of the PDF; ChatGPT's reading in `staging/chatgpt/east_end_660.md` checked against it). For a **70 mph** motorway (speed reached 53 mph), by the entrance curve's design speed: stop 1620, 15 mph 1560, 20 1520, 25 1420, 30 1350, **35 mph 1230 ft**, 40 1000, 45 820, 50 580. (65 mph row: 1410, 1350, 1310, 1220, 1120, 1000, 770, 600, 370.) Measured from the end of the last controlling curve to the start of the merge taper, which is extra (600 ft). Grades over 3% adjust it by Figure 48-4I (not read). "Desirably total 1200 ft, exclusive of the taper" where traffic approaches capacity.
 - Shoulders, rollover and gore as for the exit.
 
 ## The ramp itself (Section 48-5)
