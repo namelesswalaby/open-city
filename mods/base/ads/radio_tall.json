@@ -2,6 +2,5 @@
  "picture": "posters/radio_tall.png",
  "fits": "tall",
  "weight": 1,
- "what": "Claude Radio, a shelter poster",
- "written_by": "tools/make_posters.py"
+ "what": "Claude Radio, a shelter poster"
 }

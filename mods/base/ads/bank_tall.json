@@ -2,6 +2,5 @@
  "picture": "posters/bank_tall.png",
  "fits": "tall",
  "weight": 1,
- "what": "Open City Bank, a shelter poster",
- "written_by": "tools/make_posters.py"
+ "what": "Open City Bank, a shelter poster"
 }

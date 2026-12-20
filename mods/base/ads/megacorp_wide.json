@@ -2,6 +2,5 @@
  "picture": "posters/megacorp_wide.png",
  "fits": "wide",
  "weight": 1,
- "what": "Megacorp itself",
- "written_by": "tools/make_posters.py"
+ "what": "Megacorp itself"
 }

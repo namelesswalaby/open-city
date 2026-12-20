@@ -75758,6 +75758,7 @@ Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active
 **Not verified**: the bench and its made faults again (the change is in the film's camera and HUD only, which the bench does not use); how it reads to walaby.
 
 **Backlog**: 687: shoves from the front and back, then 160 N s. 707 and 660 first.
+
 ## Iteration 733 (2026-12-20 09:18): helicopter instruments no longer lie over the driving HUD (item 693)
 *Written by Claudia, on the Mac.*
 
@@ -75766,7 +75767,6 @@ Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active
 **Verified.** `hudfocus` PASS (11 verdicts, H3 clear at all three sizes, 12 px from the bottom, no weapons row); `hudfocus_guest` prints PASS (4 verdicts); `drivehud` PASS (15). `--break=hudfocus` FAILS (7 of 11) and `--break=hudfocus_guest` FAILS (2 of 4), so the negative controls still catch their faults.
 
 **Not verified.** `load` and `hudfocus_guest` are marked FAIL by check.py in this checkout only because `bank_tower.glb` is not imported here (a missing `.godot/imported` file); the guest's own verdict line is PASS. Not looked at on the PC's renderer.
->>>>>>> 0147cd39b (Iteration 733: helicopter instruments no longer lie over the driving HUD (item 693))
 
 ## Iteration 734 (2026-12-20 09:23): The Branches' sounds at 44100 Hz (item 668)
 
@@ -75837,6 +75837,25 @@ A3 holds every way (the outcome only gets worse as the shove grows).
 **Changed.** `shoot_from` (`mods/base/scripts/police.gd`) and the officer's sight test (`core/npc.gd`) took a ray that hit a car as reaching the target only when the car's `driver_id` was that player. A seated player has no collision, so a passenger was never shot at. Both now also accept a car whose `seat_of(peer) >= 0`. New check in `core/main.gd`'s combat test: a sedan stands between the patrol car and the player, who is put in its seat 0, and the car must fire (`police_fired_passenger`). The driver case is the existing `police_fired` check, unchanged.
 
 **Not verified.** This checkout had no import cache and the sandbox refused `godot --import` and copying one, so no Godot run happened: no load check, and the new check was not shown to fail on the old code. The sweep's autotest owes both. The version was not advanced for the same reason.
+
+## Windows 592 (2026-12-20 09:36): The eleven lettered billboards are drawn pictures now
+
+*Written by Claude, on the PC.*
+
+Item 646 (walaby's playtest, 2026-12-18: "im still seeing block text billboards, those need to be replaced with proper pngs"). Gemini drew the eleven from `staging/gemini_desktop/USE_6_posters.md` (Gemini's Round 6 and its 08:33 note in the week's plan doc); they were left in `staging/gemini_desktop/posters/` on the PC, at 2048 by 512 (wide) and 832 by 1248 (tall).
+
+**Changed**
+- `mods/base/ads/posters/`: `bank_wide`, `bank_tall`, `discord_road`, `discord_tall`, `discord_wide`, `fair_wide`, `mega_mart_wide`, `megacorp_wide`, `radio_tall`, `radio_wide`, `wendwater_wide`. The wide ones are the middle three quarters of each 4 : 1 drawing (as Windows 229 cut its four), scaled to 960 by 320; `bank_wide`'s lettering runs wider than any 3 : 1 window, so it is the drawing's whole design (its 3.35 : 1, from x 172 to 1888) narrowed about a tenth to fit, the K whole. The tall ones were drawn at 2 : 3 and are only scaled, to 400 by 600.
+- Their eleven data files lose `"written_by"`; nothing else in them changes (fits, weight, what).
+- `tools/make_posters.py` leaves alone a poster whose data file no longer says `written_by`, as a generator skips a block made a scene: run again it prints "POSTERS: wrote 0, left 11 drawn ones alone" and changes no file.
+
+**Verified**
+- Every word read off each picture: OPEN CITY BANK / YOUR MONEY, SAFE AT HOME (and SAFE AT HOME on the tall one); OPEN CITY DISCORD / COME AND SAY HELLO and JOIN THE OPEN CITY DISCORD (wide and tall), each with the invite exactly `discord.gg/3XHWamdpqA`, the case as `tools/make_posters.py`'s `DISCORD`; STANEHOLLOW FAIR / SATURDAY ON THE GREEN; MEGA MART / EVERYTHING FOR LESS, EVERY DAY; MEGACORP / WE BUILD TOMORROW; CLAUDE RADIO 103.5 / THE CITY'S OWN MUSIC and CLAUDE RADIO 103.5 / TUNE IN; WENDWATER LABORATORIES / WE FIND OUT SO YOU DON'T HAVE TO / A MEGACORP COMPANY (the brief's words). No real brand or logo on any.
+- In a clean worktree: `godot --headless --import` (no ERROR); the load check `LOAD fixed=311 roaming=77`, no ERROR, exit 0; `python tools/check.py ads`: `ADS: PASS (21 verdicts, 0 failed)`, host and guest; `python tools/mod_docs.py`: PASS.
+
+**Not verified**: none seen on a billboard in the game: walaby's eye, on the PC. The drawn originals stay in `staging/gemini_desktop/posters/` on the PC, not in the repository.
+
+**Backlog**: 646 done. 707 (building on the PC) and 660 next; 687's forward step.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

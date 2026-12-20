@@ -2,6 +2,5 @@
  "picture": "posters/fair_wide.png",
  "fits": "wide",
  "weight": 1,
- "what": "Stanehollow's fair",
- "written_by": "tools/make_posters.py"
+ "what": "Stanehollow's fair"
 }

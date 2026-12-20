@@ -1,7 +1,9 @@
 """Writes the base game's posters (item 330): mods/base/ads/posters/*.png and one data file each
 in mods/base/ads/ (the picture, where it fits, its weight). Run: python tools/make_posters.py
 
-Every picture is drawn here from nothing: flat colour, discs and rings, and letters in strokes on a
+Since item 646 (2026-12-20) all eleven are drawn pictures instead, and a poster whose data file no
+longer says "written_by" is left alone, so running this again changes nothing of theirs.
+Every picture was drawn here from nothing: flat colour, discs and rings, and letters in strokes on a
 grid (the capitals are core/shopfront.gd's, read from it, so the shop signs and the posters share one
 hand; the small letters and a few marks are added below, for the Discord's invite, whose code cares
 about case). No font file and nothing downloaded. A modder's poster is any PNG and a line of data:
@@ -241,14 +243,19 @@ POSTERS = {
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    skipped = 0
     for pid, (draw, fits, weight, what) in POSTERS.items():
+        kept = os.path.join(ADS, pid + ".json")
+        if os.path.exists(kept) and "written_by" not in json.load(open(kept, encoding="utf-8")):
+            skipped += 1         # drawn now, not lettered here (item 646, 2026-12-20): its picture is left alone
+            continue
         draw().save(os.path.join(OUT, pid + ".png"), optimize=True)
         data = {"picture": "posters/%s.png" % pid, "fits": fits, "weight": weight, "what": what,
                 "written_by": "tools/make_posters.py"}
         with open(os.path.join(ADS, pid + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(data, f, indent=1)
             f.write("\n")
-    print("POSTERS: wrote %d" % len(POSTERS))
+    print("POSTERS: wrote %d, left %d drawn ones alone" % (len(POSTERS) - skipped, skipped))
 
 
 if __name__ == "__main__":

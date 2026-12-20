@@ -2,6 +2,5 @@
  "picture": "posters/mega_mart_wide.png",
  "fits": "wide",
  "weight": 2,
- "what": "Mega Mart, Megacorp's shops",
- "written_by": "tools/make_posters.py"
+ "what": "Mega Mart, Megacorp's shops"
 }
