@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 693: (red) Helicopter instruments overlap the driving display — Mac HUD. H3 at eaea97c reports flight/dri ... · the files its item names · since 2026-12-20 09:11
 
 - PC · item 707, a ramp's end joined to the motorway at its lane's edge (walaby, 2026-12-20 08:16: "Yes, do it here") · `core/ways.gd`, `tools/check_ways.py`, `tools/make_region.py` · since 2026-12-20 08:16
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
@@ -179,7 +178,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-693. [sonnet medium] (alongside) (red) **Helicopter instruments overlap the driving display** — Mac HUD. H3 at eaea97c reports flight/driving overlap at 1280×720 and 1920×1080, clear at 2560×1080. The 12 px margin already passes. Find why both panels occupy the same rectangle. Done when all three sizes show unobstructed flight instruments, no weapons row, the original 0–40 px margin holds and the hudfocus and hudfocus_guest checks pass with the existing negative controls still catching their faults. See staging/chatgpt/dec19_backlog.md. Isolated checkout only. If blocked end with STOP and the specific failed step, no private information.
 
 668. [sonnet low] (alongside) (red) **The Branches' sounds at 44100 Hz** — Mac (tools, sounds). (Gemini's diagnosis `staging/gemini/red_sound_rates.md`, checked by Claude on the PC 2026-12-19 11:08: still red, cause confirmed) `tools/make_branches_sounds.py:11` takes `RATE` 22050 from `make_place_sounds.py:53` (cefa4f19b). Give `make_place_sounds` a rate argument or setter, not a patch of its globals, and rerun `python -B tools/make_branches_sounds.py` (the stand-ins will sound a little different: a new random series). Done when `python tools/sound_rates.py` prints `SOUND_RATES: PASS` (today `FAIL (16)`, all of `sounds/branches/`) and `tools/sounds.py`'s loop checks still pass. See staging/chatgpt/dec19_backlog.md. Isolated checkout only. If blocked end with STOP and the specific failed step, no private information.
 
