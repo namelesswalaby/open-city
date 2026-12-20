@@ -76023,6 +76023,16 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 **Backlog**: 723 (the whole zip's 6 minutes); #501's pinned build is unchanged.
 
+## Iteration 744 (2026-12-20 12:06): worldkeeps' guest waits for the host (item 711)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/world_keeps.py` no longer starts the guest 8 s after the host. A thread reads the reloaded host's output and the guest starts on its `K0 ... expect.json read` line (at most 120 s), so a cold region map cannot leave the guest knocking on a closed port. A guest with no PASS now prints its last 15 lines. Tests only: version unchanged.
+
+**Verified:** `worldkeeps` PASS three runs in a row (51 to 53 s), two of them beside `load`; `--world-drop=hour` still gives `WORLDKEEPS: FAIL`.
+
+**Not verified:** a cold folder on the PC; the gate depends on the K0 line's wording.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 10:51 (when read), **The plan to 2 January: a freeze, a pinned copy, witnesses, a mouse slider.** Asked to have Codex, Gemini and Claude "work out the new plan between you three" (10:43), they agreed one (the week's plan doc, Conversation 3 and its Development plan tab): this week's slate first (the save fixes, the east end, the broken checks, Saturday's two-machine test), then bug fixes in week two (camera, spawn clearance, a broken script mod refused visibly, the stuck driving panel reproduced first, the doubled get-in prompt). His answers to the choices that were his: **B1** pause new towns, districts, buildings, vehicles and weapons through 2 January, work already started finished: "Yes, pause to Jan 2"; **B2** the copy players get: "Pinned by default" (it updates only to a build he approved, not to the tip of main); tools/ stays in it (not chosen); **B3** feel: "Witnesses call in gunfire" (tried, tested and shown to him before it stays); not chosen, so unchanged: a slower arrest and court screen, starting new arrivals on Hands, a longer day or later start; **B4/B5** options and process: "Mouse-look speed slider"; not chosen: a Graphics tab, a daily 10-minute play check, status reports off main.

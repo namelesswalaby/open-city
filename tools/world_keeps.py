@@ -13,6 +13,7 @@ written) must each turn it red.
 import os
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,18 +55,40 @@ def main() -> int:
 
     host = subprocess.Popen(base + ["--host", "--worldkeeps=load", "--seed=99", "--player-secret=keeps-host"] + common,
                             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    time.sleep(8)
+    hlines = []
+    ready = threading.Event()
+
+    def drain():
+        for line in host.stdout:
+            hlines.append(line)
+            if "K0 the save copy's expect.json read" in line and "CHECK ok" in line:
+                ready.set()
+        ready.set()
+
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    ready.wait(120)  # the guest starts when the host has read its world, not after a fixed sleep
     guest = subprocess.Popen(base + ["--join=127.0.0.1", "--worldkeeps", "--map=base:region", "--port=%d" % port,
                                      "--player-secret=keeps-guest"],
                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     outs = {}
-    for tag, p in (("host:", host), ("guest:", guest)):
-        try:
-            outs[tag] = p.communicate(timeout=240)[0]
-        except subprocess.TimeoutExpired:
-            p.kill()
-            outs[tag] = (p.communicate()[0] or "") + "\n(timed out)"
-        show(tag, outs[tag])
+    try:
+        outs["guest:"] = guest.communicate(timeout=240)[0]
+    except subprocess.TimeoutExpired:
+        guest.kill()
+        outs["guest:"] = (guest.communicate()[0] or "") + "\n(timed out)"
+    try:
+        host.wait(timeout=120)
+    except subprocess.TimeoutExpired:
+        host.kill()
+        host.wait()
+    reader.join(5)
+    outs["host:"] = "".join(hlines)
+    show("host:", outs["host:"])
+    show("guest:", outs["guest:"])
+    if "WORLDKEEPS guest: PASS" not in outs["guest:"]:
+        print("guest's last lines:")
+        print("\n".join(outs["guest:"].splitlines()[-15:]))
     ok = "WORLDKEEPS: PASS" in outs["host:"] and "WORLDKEEPS guest: PASS" in outs["guest:"]
     ok = ok and host.returncode == 0 and guest.returncode == 0 and code == 0
     print("WORLDKEEPS: %s (exits: save %d, host %s, guest %s)" % ("PASS" if ok else "FAIL", code, host.returncode, guest.returncode))
