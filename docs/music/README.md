@@ -86,6 +86,14 @@ Their handwritten charts are full of words for sounds. When Cal from Polyester s
 
 **Sleeve.** A bar tab stamped with four different ink colors. The five little tally marks beside the title are the count-in. The last one leans so far over it crosses the others.
 
+## What makes the cut
+
+Keep the bar around the **top 10% of musical ideas**. That's a guide to how selective to be. If a batch has no keepers, release nothing. Stems, exports and alternate takes of one idea don't earn it extra chances. There is no target running time for a station or track count for an album.
+
+Start with what we already have. Listen again after the novelty wears off. Would we put it on by choice? What would we miss if we took it off the record? For a tune like *Smoke Town*, each arrangement needs to give us a reason to want that particular performance.
+
+Keep promising work available for editing. A favorite take is a candidate until walaby approves the finished recording. Keep the rest in the working collection.
+
 ## Recording decisions
 
 Write the song title and writer once, then keep one entry per recording. The station file supplies the exact title, display credit and filename. A separate artist credit says who plays it in the city. Connect each cover to the earlier recording, keep the real recording credits and license with the source, and mark an alternate as a take until somebody chooses it. A song can belong to a band before it belongs to an album.

@@ -31,6 +31,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 - **614 · Body language.** Windows 499 and 558. A bad day can show as sulking or crying. The mood lines on the card and a specific response to rain are still separate work.
 - **691 · Homes tests.** Windows 548, e70a73fdb. The three Python checks passed. The start at Walaby’s still belongs to 637.
 - **651 · Names.** Windows 556 delivered the data and [lineup](pictures/item651/bodies_01-45.jpg). The actual selection belongs to Mac 694. Verify the 2,000-person sample and ten pictured cards together before calling the player-facing change finished.
+- **Music direction, 2026-12-19** · [What makes the cut](docs/music/README.md#what-makes-the-cut). Aim for the strongest 10% of ideas. No minimum number of releases or hours per station. Listen to the existing material first.
 - **Music catalogue, 2026-12-19** · [Five artist profiles](docs/music/README.md) and [the recordings](docs/music/recordings.md). *Smoke Town* is namelesswalaby's song. The Andy's play the Low Light arrangement. Polyester's five-minute cover stays in editing review. New lore is a draft. No audio downloads or changes to the dial. The museum waits.
 
 

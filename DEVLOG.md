@@ -75478,9 +75478,23 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog.** Leave open credits for a listening pass. The development museum is an idea for later. Claude Radio stays on 103.5.
 
+## Windows 579 (2026-12-19 18:52): Keep the strongest music and leave room on the dial
+
+*Written by Codex, on the PC.* (Written as Windows 548 and left unpushed; renumbered by Claude on the PC when it was pushed on 2026-12-20: 548 had since been used by another entry.)
+
+**Changed.** Recorded walaby's direction in the [music notes](docs/music/README.md#what-makes-the-cut) and NOW. The top 10% is a guide for choosing ideas. A station can stay short.
+
+**Verified.** Checked the link to the selection notes and the scope of the documentation change. No playlists or audio changed.
+
+**Not verified.** No listening pass or ranking of recordings in this change.
+
+**Backlog.** Keep the editing hold in place.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:18, **The week's plan, 20 to 26 December.** Codex, Gemini and Claude agreed a plan from the model research of 2026-12-19 (which models for which jobs: Sonnet for diagnosed reds with a failing check, Opus or Astra for work across systems, GPT-6.2 Sol to measure, Gemini to check claims; Fable and local models not used this week). His answers to its seven questions: resume the PC today; Godot and the import approved on Mark's slot 2 only; the main Mac checkout (695) recovered after slot 2 runs clean; a red that fails twice for a technical reason moves up a model ("Yes"); the PC may also run while his game is closed; which waiting designs come to him this week: "work it out with the other agents"; and he is around on 24, 25 and 26 December. The goal for Saturday: two players on a pinned build drive out of the city, leave the motorway at the east end, cross the interchange in traffic and drive back without fighting the camera, with no save lost. Order: restore slot 2 and reconcile the PC; verify 665, 658 and 682; reproduce 688 and 690 on throwaway saves (a confirmed save loss stops the build being handed out); the diagnosed reds; Gemini's audit findings reproduced and checked before any is queued; the east end (660) built once the ramp lengths are read and cited; the flight and Oxgate costs measured, then mended.
+
+- 2026-12-19, walaby on choosing the strongest 10% of music ideas, “we have an abundance of material.  lets not get lost in quantity when we should focus on quality.”
 
 - 2026-12-19, walaby on the music, “yeah lets start cataloguing everything we have and fleshing out those five artists.  I like the idea of polyester covering smoke town.  lets save the museum idea for later.” On *Smoke Town*, “yeah the song is mine and theres multiple arrangements.” On the working recordings, “dont download them yet cuz some of them id like to take into the editor first”.
 
