@@ -1,8 +1,8 @@
-Written 2026-12-19 22:25 by `tools/manage.py` from `origin/main` (541aa18), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 22:36 by `tools/manage.py` from `origin/main` (b76698a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 22:25
+ROUNDS: all clear at 2026-12-19 22:36
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -52,6 +52,13 @@ ROUNDS: all clear at 2026-12-19 22:25
 
 ### Waiting on your eye (`NOW.md`, "For walaby to try")
 
+- **602 · The Branches.** Windows 571, cbd4015b9. Drive from the ring, park and follow the signs to both walks. [Day](pictures/branches_water/Entry.jpg) · [Rain](pictures/branches_water/Rain.jpg). The shop proposal remains 626.
+- **685 and 686 · Damhead.** Windows 576, 8da364147. Terrain approved and implemented. [Six arms and shore](docs/damhead_reservoir.md). Check the retained paths and dam. Section checks K1, S2, D2 and A1 remain owed. The dam connection, beach and replacement town await separate decisions.
+- **625 · Big map.** Windows 498, 18907824a. All five additions are present among the eleven names. At the widest zoom check the Leap against the Old Hole, then pin a destination and press N. The separate Main Street naming failure stays open.
+- **650 · Gully’s.** Windows 574 and 575, ending at 86e0f2479. Try the drive-through, then look at the canopy and sky after dark.
+- **614 · Body language.** Windows 499 and 558. A bad day can show as sulking or crying. The mood lines on the card and a specific response to rain are still separate work.
+- **691 · Homes tests.** Windows 548, e70a73fdb. The three Python checks passed. The start at Walaby’s still belongs to 637.
+- **651 · Names.** Windows 556 delivered the data and [lineup](pictures/item651/bodies_01-45.jpg). The actual selection belongs to Mac 694. Verify the 2,000-person sample and ten pictured cards together before calling the player-facing change finished.
 - **598. Heavy armor, 0.718.** At seven, hit the 3.2 m mech in the chest with the launcher. Check that it keeps shooting. Try to bring one down without god mode.
 - **595. The covered bridge's ends, Windows 435.** Walk and drive onto the mill's covered bridge from the village road (east end) and from the west. The dark slot by the paving is gone: [before](pictures/windows435/bridge_east_before_night.png), [after](pictures/windows435/bridge_east_after_night.png). Look for a step at the join at speed.
 - **597. Weapon swap, 0.718.** Try 3 for the M4 and 4 for the flamethrower. Hold fire against cover, then sweep past two nearby targets. Check the feel and sound.
@@ -89,16 +96,16 @@ ROUNDS: all clear at 2026-12-19 22:25
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11134 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14639 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11145 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14650 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (walaby, 2026-12-18 night: "there seems to be a lot of ...
 
-**Next for the Mac:** [sonnet low] (alongside) (play fix) (play fault: walaby, 2026-12-19 09:21: "also · [sonnet medium] (alongside) (was 661, renumbered 2026-12-19 11:42: the number wa · [sonnet low] (alongside) (red) debughelp H5 picks land vehicles — Mac. (Gemini's · [sonnet medium] (alongside) (red) flybys F2 stands out of the no-fly ring — Mac.
+**Next for the Mac:** [sonnet medium] (alongside) (play fix) Camera return regression test still owed  · [sonnet low] (alongside) (red) debughelp H5 picks land vehicles — Mac. (Gemini's · [sonnet medium] (alongside) (red) flybys F2 stands out of the no-fly ring — Mac. · [sonnet medium] (alongside) (red) Helicopter instruments overlap the driving dis
 
-**Next for the PC:** [opus high] (red) (play fault: walaby, 2026-12-19 11:31, at the east end's new e · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [sonnet low] (red) (from 630) `homes_py`, `homes_walk` and `homes_selftest`: ret · [sonnet medium] (red) (from 630) `tighten`: roads laid over a block's own ground
+**Next for the PC:** [opus high] (red) (play fault: walaby, 2026-12-19 11:31, at the east end's new e · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [sonnet medium] (red) (from 630) `tighten`: roads laid over a block's own ground · [opus medium] (red) Damhead walking connection — PC map lane. Use `staging/chatg
 
 **The pool** (work any idle slot may take, `tools/pool.py`): 0 lines (the Mac's 0, the PC's 0): empty, so an idle slot waits for Claudia. Today 0 pool sessions took up 0 min a slot would have sat idle (the Mac 0, the PC 0).
 
@@ -112,8 +119,8 @@ ROUNDS: all clear at 2026-12-19 22:25
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-19 21:28 (55 min): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
-- waits on Claudia since 2026-12-19 21:33 (50 min): Codex · [ask!] 695 retry diagnosis, read only. In primary (first git worktree), inspect the latest 695 attempt in .test/watch_mac2.log and the relevant watcher ...
+- waits on Claudia since 2026-12-19 21:28 (1 h): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
+- waits on Claudia since 2026-12-19 21:33 (59 min): Codex · [ask!] 695 retry diagnosis, read only. In primary (first git worktree), inspect the latest 695 attempt in .test/watch_mac2.log and the relevant watcher ...
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
@@ -131,6 +138,8 @@ ROUNDS: all clear at 2026-12-19 22:25
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 22:29 · Iteration 726: a heavy car hitting a light one: not reproduced (item 682) · the Mac (builder, the sweep covers it)
+- 22:27 · Iteration 725: the car view waits longer before it swings back (item 658) · the Mac (builder)
 - 22:14 · Iteration 724: F2 and F4 filming keys become actions (item 664) · the Mac (builder)
 - 22:12 · Iteration 723: quarry crusher check expects the loading bank (item 662) · the Mac (builder, the sweep covers it)
 - 21:56 · Windows 576 (2026-12-19 21:55): Damhead, six valley arms and the original southern shore ( · the PC (builder)
@@ -205,27 +214,27 @@ ROUNDS: all clear at 2026-12-19 22:25
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $1.11
+- Bea (sonnet, mac): $1.75
 - Dot (sonnet, mac): $0.29
-- In all: $1.40, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $2.03, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 98.0% used (last reading 2026-12-19 22:23); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($1.40); rate 4.742% a dollar, measured from 27 readings.
+- Weekly, all models: about 98.0% used (last reading 2026-12-19 22:32); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($2.03); rate 4.551% a dollar, measured from 30 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 98.0% of the week spent at 99.7% of it gone; at this pace the week ends at 98%.
-- Pace, Fable: 0.0% of the week spent at 99.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 98.0% of the week spent at 99.8% of it gone; at this pace the week ends at 98%.
+- Pace, Fable: 0.0% of the week spent at 99.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 22:23", "rate": 4.7419, "share": 13.0, "source": "measured from 27 readings", "spent": 11.0, "start_week": 31.89, "usd_today": 1.4, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 22:32", "rate": 4.5506, "share": 13.0, "source": "measured from 30 readings", "spent": 11.0, "start_week": 31.93, "usd_today": 2.03, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:23)
+## Process (today since 00:00, measured to the newest commit, 22:32)
 
-- **Mac**: 1343 min idle with an item it may take in the queue, of 1344 min watched (longest 1289 min, from 00:00); 1343 min idle in all
+- **Mac**: 1352 min idle with an item it may take in the queue, of 1353 min watched (longest 1289 min, from 00:00); 1352 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 87 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1360 min unclaimed, **1292 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1369 min unclaimed, **1292 min of them next for a free slot**
 - Mac 662. quarry_crusher expects the bank's pad (slot 2): queued 11:08, taken 22:02, 653 min unclaimed, **16 min of them next for a free slot**
 - Mac 695. Unblock the primary Mac checkout (slot 2): queued 21:31, taken 21:44, 13 min unclaimed, **12 min of them next for a free slot**
 
@@ -235,7 +244,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $1.40 over 2 landed Iteration entries: $0.70 each, of which builders and architects $0.56 each
+- The Mac: $2.03 over 4 landed Iteration entries: $0.51 each, of which builders and architects $0.44 each
 - The PC: $0.00 over 63 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
