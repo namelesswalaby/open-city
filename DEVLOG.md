@@ -75908,6 +75908,8 @@ Item 707, the Mac's code built on the PC (walaby, 2026-12-20 08:16, asked whethe
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-20 10:05 (when read), **The east end's roundabouts close together, like Carmel's** (item 660). Asked whether the rebuilt east end keeps its two roundabouts 480 m apart (only the ramps rebuilt) or pulls them close like Keystone Parkway's in Carmel (under 88.4 m between centres, American Structurepoint, ASPIRE, Fall 2010), on raised ground at the bridge's height with the ramps climbing to them: "Close, like Carmel". The slip lanes along the motorway keep Indiana's lengths either way (`docs/ramps.md`).
+
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
