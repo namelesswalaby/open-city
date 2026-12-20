@@ -62,6 +62,9 @@ func armed(car: Node) -> bool:
 	return gun is Dictionary and not (gun as Dictionary).is_empty() and int(car.get("driver_id")) == multiplayer.get_unique_id()
 
 
+var _full_weapons := 0.0
+
+
 func _process(delta: float) -> void:
 	if main == null or main.get("weapons_panel") == null:
 		return
@@ -94,6 +97,19 @@ func _process(delta: float) -> void:
 	if band.visible != band_on:
 		band.visible = band_on
 	var row: Control = main.weapons_panel.get_parent()
+	if main.combat != null and main.combat._weapon_row != null:
+		var vit: float = main.vitals_panel.get_combined_minimum_size().x
+		var wide: float = main.weapons_panel.get_combined_minimum_size().x
+		var room: float = main.bottom.size.x - 24.0
+		if not main.combat.tight and vit + wide > room:
+			_full_weapons = wide
+			main.combat.tight = true
+			if me != null:
+				main.combat.refresh_weapon_row(me)
+		elif main.combat.tight and vit + _full_weapons <= room:
+			main.combat.tight = false
+			if me != null:
+				main.combat.refresh_weapon_row(me)
 	var row_on: bool = main.weapons_panel.visible or main.vitals_panel.visible
 	if row.visible != row_on:
 		row.visible = row_on

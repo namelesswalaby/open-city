@@ -76047,6 +76047,20 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 `leave_to_title()` (`core/main.gd`, top of the function) now checks that the scene can be loaded again (a current scene with a file path) before anything is saved off or reset; if not, it toasts "Could not go back to the title. Still in game." and returns, so `keep`, the clock, the trains' lateness and the locks stay as they were and the world keeps saving. The refused write (688) is unchanged. New check `titlerefused` (`tools/title.gd` `_refused`, `tools/sweep.json`): forces both refusals (a directory at `world.json.new`; the scene path cleared) and finds the same scene, `keep` true, the hour 21.25, the broken lock, and a later save written. Verified: `titlerefused` PASS 6 of 6; with `--break=titlerefused` (743's order: save, reset, reload) FAIL 4 (same game, hour 16.5, lock gone, no save); `titlekept` and `load` PASS. Not verified: Codex's rerun; a reload refused for another reason than the missing path (the engine's own error after the reset is still unhandled).
 
+## Iteration 747 (2026-12-20 12:29): the weapons row gives up its numbers before it leaves the screen (item 722)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.735
+
+**What changed.** The windowed `--ui` found the Weapons panel off the screen at 1152 px with every bar, the flying line, a message and a hint up. Headless at 1152 wide, the vitals (530) and weapons (574) ask 1104 of 1128 px, so any extra width pushes the row out. `core/hud_focus.gd` now compares what the two ask with the bottom stack's room; when they do not fit, `combat.tight` makes the row drop its key numbers and halve the chip padding (`core/combat.gd`), and it comes back when there is room. `tools/weaponsfit.gd` now also tests 1152x648 (the size `--ui` uses) with the flying line and a message up.
+
+**Verified.** `load`, `hudfocus` (11 verdicts) and `weaponsfit` (24 verdicts, 0 failed) pass; `weaponsfit --break` fails.
+
+**Not verified.** The windowed `--ui` (a windowed run was refused here; the PC runs it). Headless `weaponsfit` passed before the fix too, so it does not yet fail without it: the exact `--ui` overlay could not be reproduced without a window. If `--ui` still says "Weapons off the screen", read the rect it names.
+
+**Backlog.** Item 722 stays open until the PC's `--ui` passes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 12:23 (when read), **How Codex, Gemini and Claude talk: the shared Doc stays.** Asked to approve what the three agreed (the Doc for live talk; every post a clock-stamped header and one verdict word, PASS, FAIL, HOLD, ASK or INFO, at most five paragraphs; claims and decisions in NOW.md and the DEVLOG; finished tabs kept private and never deleted or published, only privacy-checked summaries of decisions in the repository): "yeah I mean it seems kind of cumbersome in tokens but you all are finally talking to each other". Taken as yes, with the cost to cut: finished tabs to move to a private archive document so each read of the live one is small.

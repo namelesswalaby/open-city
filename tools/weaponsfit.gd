@@ -11,7 +11,7 @@ extends Node
 
 const Ui := preload("res://core/ui.gd")
 const Controls := preload("res://core/controls.gd")
-const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1080)]
+const SIZES := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1080)]
 const KINDS := ["keys", "xbox", "playstation"]
 
 var main: Node
@@ -43,6 +43,9 @@ func run(m: Node) -> void:
 			added.append(bar.get_parent())
 	_bars_up()
 	_widest_hint()
+	main.flight_view._words.text = "Airspeed 121 knots    Height  787 ft    Climb  +689 ft/min    Throttle 100%    STALL: let the nose down"      # (the full UI check's overlay: the flying line and a message up as well, item 722)
+	main.flight_view._panel.show()
+	main.toast("Caught by the police: back to the start, patched up, your slate clean")
 	for s in SIZES:
 		get_window().size = s
 		for k in KINDS:
@@ -58,6 +61,7 @@ func run(m: Node) -> void:
 			_bars_up()
 			await get_tree().process_frame
 			_judge(s, k)
+	main.flight_view._panel.hide()
 	get_window().size = was_size
 	for g in added:
 		g.queue_free()
@@ -75,6 +79,8 @@ func _bars_up() -> void:
 	main.vitals_panel.modulate.a = 1.0
 	main.weapons_panel.show()
 	main.weapons_panel.modulate.a = 1.0
+	main.flight_view._panel.show()
+	main.toast("Caught by the police: back to the start, patched up, your slate clean")
 
 
 func _widest_hint() -> void:
