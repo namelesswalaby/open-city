@@ -188,9 +188,12 @@ func _grades(main: Node, city: Node, me: Node) -> void:
 		print("EASTEND break: a place of the exit's climb lifted 3 m")
 	for nm in ["east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]:
 		var keys: Array = _way(city, nm)["keys"]
-		var worst := 0.0
-		var at := Vector2.ZERO
+		var up := 0.0
+		var down := 0.0
+		var up_at := Vector2.ZERO
+		var down_at := Vector2.ZERO
 		var last := NAN
+		var last_at := Vector2.ZERO
 		var samples := 0
 		for i in keys.size() - 1:
 			var a: Vector3 = city.corner_pos(keys[i])
@@ -202,17 +205,23 @@ func _grades(main: Node, city: Node, me: Node) -> void:
 					break
 				await get_tree().physics_frame
 			var n := int(ceil(Vector2(b.x - a.x, b.z - a.z).length() / 0.5))
-			var step := Vector2(b.x - a.x, b.z - a.z).length() / n
 			for j in n:
 				var x := lerpf(a.x, b.x, float(j) / n)
 				var z := lerpf(a.z, b.z, float(j) / n)
 				var h: float = city.road_height(keys[i], keys[i + 1], x, z)
-				if not is_nan(last):
-					var g := (h - last) / step
-					if absf(g) > absf(worst):
-						worst = g
-						at = Vector2(x, z)
+				var here := Vector2(x, z)
+				if not is_nan(last) and here.distance_to(last_at) > 0.01:
+					# (the distance from the last sample, across a seam between stretches too: Gemini's review 71)
+					var g := (h - last) / here.distance_to(last_at)
+					if g > up:
+						up = g
+						up_at = here
+					if g < down:
+						down = g
+						down_at = here
 				last = h
+				last_at = here
 				samples += 1
-		_check(worst <= 0.05 and worst >= -0.06, "E0 %s: %d samples every 0.5 m, steepest %.2f%% at (%.1f, %.1f) (5%% up, 6%% down at most)" % [nm, samples, worst * 100.0, at.x, at.y])
+		# Up and down judged apart (Gemini's review 71): a legal 5.8% descent must not hide a 5.5% climb.
+		_check(up <= 0.05 and down >= -0.06, "E0 %s: %d samples every 0.5 m, steepest up %.2f%% at (%.1f, %.1f), steepest down %.2f%% at (%.1f, %.1f) (5%% up, 6%% down at most)" % [nm, samples, up * 100.0, up_at.x, up_at.y, down * 100.0, down_at.x, down_at.y])
 
