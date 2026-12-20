@@ -75047,6 +75047,26 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - The strip's other signs, one at a time: Main Street Commons (5e) and Walnut Plaza (7w) with canopies, then the nine without one.
 
+## Windows 558 (2026-12-19 21:10): The cry and sulk poses seen in rain; item 614 closed
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- Item 614 (the cry and sulk poses) was built in Windows 499 and pictured by day; its rain picture was owed and its item stayed in the PC's queue. Now pictured in rain with the same check (`-- --host --baddaypose --weather=rain`, a window, 13:00): [the two from 6 m](pictures/item614/sulk_and_cry_rain.jpg), [the sulk from 3 m](pictures/item614/sulk_rain.jpg), [the cry from 3 m](pictures/item614/cry_rain.jpg). The item is taken off the queue. Nothing in the game changed.
+
+**What was checked**
+
+- `BADDAYPOSE: PASS` in rain: the cry's head and both arms turned and there, the sulk's too. In the 6 m picture the sulk's folded arms and the cry's hands at the face both read through the rain and the grey light, with the 609 bark "I just wanted one good day." over the crying one.
+
+**Not verified**
+
+- At night in rain (the pose check stands its people at 13:00); the files are named `_day` by the check, renamed `_rain` here.
+
+**Backlog**
+
+- None from 614.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
