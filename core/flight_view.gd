@@ -55,7 +55,7 @@ func setup(m: Node) -> void:
 			conf.merge(found[id], true)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.hud.add_child(self)
-	_panel = Ui.place(Ui.panel(14, 6, Color.from_string(str(conf["back"]), Ui.BACK)), Ui.MID, Ui.END)
+	_panel = Ui.place(Ui.panel(14, 6, Color.from_string(str(conf["back"]), Ui.BACK)), Ui.MID | Control.SIZE_EXPAND, Ui.END)
 	_panel.name = "Flight"
 	_row = HBoxContainer.new()
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE

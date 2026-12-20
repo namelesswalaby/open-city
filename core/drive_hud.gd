@@ -154,7 +154,7 @@ func _make(car: Node) -> void:
 	var size := int(conf["font_size"])
 	panel = Ui.panel(12, 8, _colour("back"))
 	panel.name = "DrivingHud"
-	panel.size_flags_horizontal = {"begin": Ui.BEGIN, "mid": Ui.MID, "end": Ui.END}.get(str(conf["h"]), Ui.END)
+	panel.size_flags_horizontal = ({"begin": Ui.BEGIN, "mid": Ui.MID, "end": Ui.END}.get(str(conf["h"]), Ui.END)) | Control.SIZE_EXPAND
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 4)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE

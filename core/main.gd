@@ -2849,7 +2849,7 @@ func _build_ui() -> void:
 	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
 	frame.add_child(bottom)
 	help.covers = [status_panel, toast_panel, bottom]      # hidden while the list is up: the screen is its (core/help_view.gd)
-	vehicle_band = MarginContainer.new()      # the flying instruments and the driving HUD side by side, each where its Ui.place puts it
+	vehicle_band = HBoxContainer.new()      # the flying instruments and the driving HUD side by side: each takes a share of the width (so they never lie over each other), and sits in it where its Ui.place puts it
 	vehicle_band.name = "Vehicle"
 	vehicle_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vehicle_band.hide()
@@ -6111,7 +6111,7 @@ var frame: MarginContainer             # everything on the overlay sits in this;
 var status_panel: PanelContainer       # top left
 var status_box: VBoxContainer          # ...and its lines
 var bottom: VBoxContainer              # the stack along the bottom; its last child is the row of vitals and weapons
-var vehicle_band: MarginContainer      # in the stack, just above that row: the flying instruments and the driving HUD
+var vehicle_band: HBoxContainer      # in the stack, just above that row: the flying instruments and the driving HUD
 var vitals_panel: PanelContainer       # bottom left
 var vitals: HBoxContainer              # ...health, then whatever vital() adds
 var weapons_panel: PanelContainer      # bottom right: core/combat.gd fills it

@@ -75758,6 +75758,15 @@ Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active
 **Not verified**: the bench and its made faults again (the change is in the film's camera and HUD only, which the bench does not use); how it reads to walaby.
 
 **Backlog**: 687: shoves from the front and back, then 160 N s. 707 and 660 first.
+## Iteration 733 (2026-12-20 09:18): helicopter instruments no longer lie over the driving HUD (item 693)
+*Written by Claudia, on the Mac.*
+
+**Changed.** The flying instruments (placed in the middle) and the driving HUD (placed at the right) shared `main.vehicle_band`, a `MarginContainer`, which stacks its children in one rectangle. At 1152 px wide (1280x720 and 1920x1080 both scale to that) the two panels met: `hudfocus` H3 reported `flight/driving`; at 1536 px (2560x1080) they did not. The band is now an `HBoxContainer`, and both panels carry `SIZE_EXPAND` with their old shrink flags, so each takes a share of the width and sits in it as before: alone, the flight panel is still centred and the driving HUD still at the right. The 12 px margin is unchanged. Files: `core/main.gd`, `core/flight_view.gd`, `core/drive_hud.gd`. No version bump (the build is left to the version check).
+
+**Verified.** `hudfocus` PASS (11 verdicts, H3 clear at all three sizes, 12 px from the bottom, no weapons row); `hudfocus_guest` prints PASS (4 verdicts); `drivehud` PASS (15). `--break=hudfocus` FAILS (7 of 11) and `--break=hudfocus_guest` FAILS (2 of 4), so the negative controls still catch their faults.
+
+**Not verified.** `load` and `hudfocus_guest` are marked FAIL by check.py in this checkout only because `bank_tower.glb` is not imported here (a missing `.godot/imported` file); the guest's own verdict line is PASS. Not looked at on the PC's renderer.
+>>>>>>> 0147cd39b (Iteration 733: helicopter instruments no longer lie over the driving HUD (item 693))
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
