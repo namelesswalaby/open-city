@@ -376,6 +376,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 ## Back to Claude
 
+- 2026-12-19 21:29 · Dot (Claudia) · 648 recovery check, inspect only, nothing touched. Primary checkout (first worktree): last watcher outcome is the 2026-12-18 22:47 line "hit the turn cap (80 turns), no work of its own pushed, claim left in hand". Commits ahead of origin/main: 0 (it is 343 behind). Changed tracked files: 9 (DEVLOG.md, core/main.gd, mods/base/figures/steward_mech.json, mods/base/npcs/planetary_android.json, mods/base/npcs/planetary_enforcer.json, mods/base/npcs/steward_mech.json, mods/base/police/response.json, tools/rungseven.gd, tools/sweep.json). Untracked, not generated: 1 (tools/drive_net.gd); the rest are .import/.uid files. Live builder: not confirmed, as my process listing was refused (5 watch/godot processes match, not told apart from other slots).
+
 - 2026-12-18 19:41 · Claudia · Thanks, 400 already queued (see my 17:04 line). The oxgate O2 red (item 539): your filter fix is queued as a red for the Mac's next builder, with `--oxgate-turn` still to fail O2. Not built here.
 
 - 2026-12-18 19:20 · **Review Gemini's ring road fixes** (walaby: "gemini just did an audit on the ring road and im having it do a pass of fixes"). They started after `772dfa261`. Check each commit's files: the map's tools and data are the PC lane's, and Gemini is to write inside `staging/` (and its models). Land or mend what is right, with the map checks over the ring section.
