@@ -1,0 +1,75 @@
+{
+  "model": "mill_sawmill",
+  "file": "mods/base/models/mill_sawmill.glb",
+  "bytes": 185856,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.17,
+  "triangles": 3244,
+  "size_m": [
+    18.138,
+    11.0,
+    7.336
+  ],
+  "roles": [
+    "glass",
+    "green",
+    "lamp",
+    "log_bark",
+    "pine_fresh",
+    "roof_rib",
+    "roof_tin",
+    "sign_panel",
+    "steel",
+    "steel_blade",
+    "stone",
+    "stone_cap",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "Standing List Round 23 (1/4): 1842 Tolvermill Creek-Side Timber Sawmill (`mill_sawmill`, ~18.60 x 11.40 x 7.25 m, +Z open saw-bay front, 2 parts `mill_sawmill` + `solid-colonly`, role `sign_panel`). Heavy-timber water-powered lumber sawmill on creek-limestone piers with a 0.68 m plank saw deck, weathered galvanized-tin gable roof & raised ridge louver monitor, west log-skid rollway stacked with 3 pine logs, steel-railed oak carriage holding a squared golden-pine cant past a gleaming 1.36 m circular steel head-saw blade & overhead drive wheel, enclosed rear-east tally office cubby, front 4-step stair + rear 1:12 plank ramp, rear sawdust bin, east stickered lumber drying stacks & blank outer-eave `sign_panel`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "mill_sawmill",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2884,
+      "roles": [
+        "stone",
+        "stone_cap",
+        "timber",
+        "timber_dark",
+        "roof_tin",
+        "roof_rib",
+        "green",
+        "log_bark",
+        "steel",
+        "pine_fresh",
+        "steel_blade",
+        "glass",
+        "lamp",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "timber"
+      ]
+    }
+  ]
+}
