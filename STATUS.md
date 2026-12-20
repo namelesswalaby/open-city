@@ -1,8 +1,8 @@
-Written 2026-12-20 00:20 by `tools/manage.py` from `origin/main` (0ab5010), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-20 00:30 by `tools/manage.py` from `origin/main` (7c0cc93), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-20 00:20
+ROUNDS: all clear at 2026-12-20 00:30
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -59,6 +59,8 @@ ROUNDS: all clear at 2026-12-20 00:20
 - **614 · Body language.** Windows 499 and 558. A bad day can show as sulking or crying. The mood lines on the card and a specific response to rain are still separate work.
 - **691 · Homes tests.** Windows 548, e70a73fdb. The three Python checks passed. The start at Walaby’s still belongs to 637.
 - **651 · Names.** Windows 556 delivered the data and [lineup](pictures/item651/bodies_01-45.jpg). The actual selection belongs to Mac 694. Verify the 2,000-person sample and ten pictured cards together before calling the player-facing change finished.
+- **Music direction, 2026-12-19** · [What makes the cut](docs/music/README.md#what-makes-the-cut). Aim for the strongest 10% of ideas. No minimum number of releases or hours per station. Listen to the existing material first.
+- **Music catalogue, 2026-12-19** · [Five artist profiles](docs/music/README.md) and [the recordings](docs/music/recordings.md). *Smoke Town* is namelesswalaby's song. The Andy's play the Low Light arrangement. Polyester's five-minute cover stays in editing review. New lore is a draft. No audio downloads or changes to the dial. The museum waits.
 - **598. Heavy armor, 0.718.** At seven, hit the 3.2 m mech in the chest with the launcher. Check that it keeps shooting. Try to bring one down without god mode.
 - **595. The covered bridge's ends, Windows 435.** Walk and drive onto the mill's covered bridge from the village road (east end) and from the west. The dark slot by the paving is gone: [before](pictures/windows435/bridge_east_before_night.png), [after](pictures/windows435/bridge_east_after_night.png). Look for a step at the join at speed.
 - **597. Weapon swap, 0.718.** Try 3 for the M4 and 4 for the flamethrower. Hold fire against cover, then sweep past two nearby targets. Check the feel and sound.
@@ -96,8 +98,8 @@ ROUNDS: all clear at 2026-12-20 00:20
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11249 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14754 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11259 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14764 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -130,7 +132,6 @@ ROUNDS: all clear at 2026-12-20 00:20
 ## In hand
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resu · since 23:08 (1 h)
-- PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private  · since ?
 - PC · Codex · since ?
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (56 h)
 - PC · item 687, the active ragdoll (test scene only) · since ?
@@ -138,6 +139,8 @@ ROUNDS: all clear at 2026-12-20 00:20
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 00:24 · Windows 579 (2026-12-19 18:52): Keep the strongest music and leave room on the dial · the PC (builder, nothing to test)
+- 00:24 · Windows 578 (2026-12-19 18:44): The music catalogue, five artists and three recordings of  · the PC (builder, nothing to test)
 - 23:04 · Windows 577 (2026-12-19 23:04): The sound check green: the M4 filed with the guns · the PC (builder, the sweep covers it)
 - 23:03 · Iteration 728: debughelp H5 no longer picks the motorboat (item 666) · the Mac (builder, the sweep covers it)
 - 23:01 · Iteration 727: one build label, 0.stage.build, on screen and in the changelog (item 634) · the Mac (builder, the sweep covers it)
@@ -212,19 +215,19 @@ ROUNDS: all clear at 2026-12-20 00:20
 
 - Weekly, all models: about 0.0% used (last reading 2026-12-19 23:11); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 0.0% of the week spent at 0.8% of it gone; at this pace the week ends at 0%.
-- Pace, Fable: 0.0% of the week spent at 0.8% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 0.0% of the week spent at 0.9% of it gone; at this pace the week ends at 0%.
+- Pace, Fable: 0.0% of the week spent at 0.9% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-19 23:11", "rate": 0.1, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 00:18)
+## Process (today since 00:00, measured to the newest commit, 00:24)
 
-- **Mac**: 19 min idle with an item it may take in the queue, of 19 min watched (longest 19 min, from 00:00); 19 min idle in all
+- **Mac**: 25 min idle with an item it may take in the queue, of 25 min watched (longest 25 min, from 00:00); 25 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 66 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 23:12, still waiting, 66 min unclaimed, **19 min of them next for a free slot**
+- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 23:12, still waiting, 71 min unclaimed, **25 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
@@ -233,7 +236,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 Cost per landed item (list price, sessions only; chats are not counted):
 
 - The Mac: $0.00 over 0 landed Iteration entries
-- The PC: $0.00 over 0 landed Windows entries
+- The PC: $0.00 over 2 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
