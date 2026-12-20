@@ -184,16 +184,26 @@ BRANCHES_CUT = {
 # about z -5412 for x under 6740), to the opening under East 1's deck at 17.5 m, where the public level
 # of the parking is. The way carries its own heights, falling evenly, and is a cut all its length
 # (core/ways.gd: the land is taken down to it and a retaining wall stands wherever the land is higher;
-# it goes some 10 m down through the hump at 35 m). Residents turn off it at 21 m onto their level. The
-# apron at the opening is set level with the public deck. The plan: .test/i602/drawing_602.svg.
-BRANCHES_RAMP_PLAN = [(6750.7, -5434.9), (6765.0, -5400.0), (6774.0, -5340.0), (6780.0, -5290.0), (6790.0, -5252.0)]
+# it goes some 10 m down through the hump). End the descent before the first aisle.
+# The old end at (6790, -5252) left a 0.6 m lip under the P2 soffit. Finish the
+# last 11 m with the level concrete apron. Residents climb inside the garage.
+BRANCHES_RAMP_PLAN = [(6750.7, -5434.9), (6765.0, -5400.0), (6774.0, -5340.0), (6780.0, -5290.0), (6787.1, -5262.8)]
 BRANCHES_RAMP_FOOT = 17.5
+
+
+def parking_bed(west, north, east, south):
+    """East 1's survey frame, as in art/branches_parking.py."""
+    return [[round(6679.303 + .985528318*u + .169510871*v, 2),
+             round(-5310.527 - .169510871*u + .985528318*v, 2)]
+            for u, v in ((west, north), (east, north), (east, south), (west, south))]
+
+
 BRANCHES_LAKE_RAMP = {
     "name": "branches_lake_ramp", "kind": "works", "ways": ["branches_lake_ramp"], "face": 4.0, "bare": False,
-    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT, "line": [[6786.0, -5266.0], [6800.0, -5266.0], [6800.0, -5212.0], [6786.0, -5212.0]]},
-               # Under the public deck (art/branches_parking.py: u 2 to 92, v 62 to 118 in East 1's frame), no
-               # land above its underside, so no grass comes up through it at its north-east corner.
-               {"how": "cut", "y": BRANCHES_RAMP_FOOT - 0.6, "line": [[6691.78, -5249.76], [6780.48, -5265.02], [6789.98, -5209.83], [6701.28, -5194.57]]}],
+    # Earthwork edges feather inwards over 4 m. Include that length and one
+    # ground mesh interval beyond the retaining walls, especially at the turns.
+    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT - .25, "line": parking_bed(86, 59, 111, 124)},
+               {"how": "cut", "y": BRANCHES_RAMP_FOOT - .6, "line": parking_bed(2, 56, 98, 124)}],
     "ramps": [],
 }
 
@@ -2900,6 +2910,13 @@ def build():
             for q, s_ in zip(places, along):
                 q.append(round(top + (BRANCHES_RAMP_FOOT - top) * s_ / along[-1], 1))
             entry["cut"] = [[0, len(places) - 1]]      # (no wall in the service road's mouth: core/ways.gd MOUTH_CLEAR)
+            # A coarse ground triangle can reach through the retaining wall
+            # and across the sidewalk. Keep the subgrade low to 9 m either
+            # side, then rise behind the 5 m thick wall. Start far enough
+            # down the slope that the rounded end misses the crossing.
+            first = [round(x + (y - x) * 19.0 / along[1], 2) for x, y in zip(places[0], places[1])]
+            bed = [[x, z, round(h - .12, 2)] for x, z, h in [first] + places[1:]]
+            BRANCHES_LAKE_RAMP["ramps"] = [{"width": 18.0, "run": bed}]
         if w is ring and trenches:          # the ring's cut (RING_CUT_RAMP): heights on its places, and a "cut" span
             spans_ = []
             for st in trenches:

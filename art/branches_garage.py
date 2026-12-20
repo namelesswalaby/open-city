@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from branches_parking import (oc, Build, bl, P1, P2, COLUMN_U, COLUMN_V,
-                              ROWS, HOLE, STALL_W, SLAB)
+                              ROWS, HOLE, FIRST, STALL_W, WALK_SHIFT, SLAB, stall_runs)
 from branches_access import MOUTH, LANDINGS
 
 COLOURS = {
@@ -161,6 +161,115 @@ def build():
                 block(x,21.22,68.559,.48,.176,.071,"bronze")
                 block(x,21.22,68.504,.35,.11,.05,"lamp")
 
+    def arrival(y):
+        # Flush path along the noses of the cars and around to the lift.
+        # The nearest column sleeve starts at v=117.26.
+        paint = "tread" if y == P1 else "clay"
+        back = ROWS[5][1]-WALK_SHIFT
+        end = 92 if y == P1 else 85.75
+        block((2.18+end)/2,y+.007,back+.73,end-2.18,.014,1.40,paint)
+        block(2.88,y+.007,(back+.03+111.67)/2,1.4,.014,back+.03-111.67,paint)
+        for z,start in ((back+.06,3.58),(back+1.4,2.18)):
+            block((start+end)/2,y+.018,z,end-start,.008,.06,"enamel")
+        for x,finish in ((2.22,back+1.4),(3.535,back+.06)):
+            block(x,y+.018,(finish+111.67)/2,.059,.008,finish-111.67,"enamel")
+        for x in (5,13.2,21.45,29.7):
+            for s in (-1,1):
+                rail((x-.26,y+.022,back+.73),(x+.17,y+.022,back+.73+s*.42),.10,.009,"enamel")
+        for n in (1,4,7):
+            x = FIRST+(n+.5)*STALL_W
+            for j in range(8):
+                z = back-5.37+.598*j
+                rail((x-1.26,y+.012,z),(x+1.26,y+.012,z+1.03),.105,.012,"ochre")
+            block(x,y+.012,back-5.43,2.63,.013,.09,"ochre")
+        # One socket per run, never one node per parking place. Both the
+        # painted boundaries and the rubber-free walking zones use stall_runs.
+        for row, first, count, shift, accessible in stall_runs(y):
+            front = ROWS[row][row%2]+shift
+            z = front+(1 if row%2==0 else -1)*(1.04 if accessible else .8)
+            x = FIRST+(first+.5)*STALL_W
+            oc.marker(f"Stops_{int(y)}_{row}_{first}_{count}",bl((x,y,z)))
+            if accessible:
+                # Behind the path on the rear guard. Even a tall van can
+                # use the full stall depth without passing under a sign.
+                block(x,y+1.49,117.55,.075,1.42,.075,"metal")
+                block(x,y+2.18,117.55,.56,.66,.066,"metal")
+                block(x,y+2.18,117.515,.511,.61,.012,"bronze")
+                oc.marker(f"Access_{int(y)}_{first}",bl((x,y+2.18,117.505)))
+        if y == P2:
+            block(18.36,25.32,back-.39,24.8,.14,.12,"metal")
+            for x in (6.2,18.36,30.5):
+                block(x,29.64,back-.39,.054,8.51,.054,"metal")
+        for i in range(11 if y == P1 else 4):
+            x = 6.8+7.65*i
+            z = back+.74
+            h = 20.31 if y==P1 else 25.28
+            if y == P2:
+                rail((x,h+.12,back-.39),(x,h+.12,z),.07,.07,"metal")
+            else:
+                block(x,h+.14,z,.24,.1,.21,"metal")
+            block(x,h,z,1.78,.18,.32,"pine")
+            block(x,h-.105,z,1.62,.046,.20,"lamp")
+            oc.marker(f"AccessLight_{int(y)}_{i}",bl((x,h-.18,z)))
+
+    def apron():
+        # The east sidewalk is 1.40 m wide all the way round to the lift.
+        # Its top drains flush to the apron. There is no raised threshold.
+        x = 103.50
+        block(x,P1+.023,92.99,1.40,.014,48.38,"tread")
+        block(103.47,P1+.034,68.77,1.33,.008,.068,"enamel")
+        for u,finish in ((102.835,115.81),(104.14,117.15)):
+            block(u,P1+.034,(68.8+finish)/2,.065,.009,finish-68.8,"enamel")
+        block(97.4,P1+.023,116.48,10.8,.014,1.40,"tread")
+        for z,finish in ((115.81,102.835),(117.15,104.14)):
+            block((92+finish)/2,P1+.035,z,finish-92,.009,.06,"enamel")
+        # Center dashes and arrows continue the two-way flow from the cut.
+        for z in (80,83,86,96,99,102):
+            block(97.34,P1+.028,z,.106,.014,1.58,"porcelain")
+        for u,s in ((95.65,1),(99.04,-1)):
+            for z in (81.4,98.9):
+                block(u,P1+.03,z,.17,.014,1.94,"enamel")
+                for side in (-1,1):
+                    rail((u,P1+.031,z+s*.95),(u+.54*side,P1+.031,z+s*.29),.17,.014,"enamel")
+        for z in (71,79,87,95,103,111):
+            for side in (-1,1):
+                rail((x,P1+.039,z-.27),(x+.42*side,P1+.039,z+.18),.087,.008,"enamel")
+            block(104.23,P1+.55,z,.13,.89,.59,"pine")
+            block(104.15,P1+.63,z,.042,.23,.40,"lamp")
+            block(104.13,P1+.79,z,.16,.065,.47,"bronze")
+            oc.marker("Verge_"+str(z),bl((103.92,P1+.61,z)))
+        for z in (77.6,83.7,95.6,101.7,113.0):
+            # Chamfered bollards are on the traffic side of the line.
+            b.seen.lathe((102.43,-z),[(P1,.18),(P1+.13,.18),(P1+.20,.13),
+                                        (P1+.85,.13),(P1+.91,.09)],8,m["pine"])
+            b.solid.lathe((102.43,-z),[(P1,.15),(P1+.91,.15)],8,m["pine"])
+            block(102.43,P1+.72,z,.258,.09,.258,"bronze")
+        for z in (80.5,98.6):
+            block(102.15,P1+.03,z,.10,.015,7.3,"ochre")
+        # Dress the slab edge above the entrance, clear of the swept lane.
+        block(92.046,20.735,89.99,.09,.433,55.94,"pine")
+        for y in (20.55,20.92):
+            block(92.10,y,89.99,.027,.040,55.94,"bronze")
+        for z in AISLES:
+            block(92.11,20.73,z,.057,.12,6.1,"lamp")
+            oc.marker("Entry_"+str(int(z)),bl((92.49,20.24,z)))
+
+    def ramp_turn(y):
+        # Keep the painted turn inside the cleared landing. The driver
+        # arriving on P1 bends to the right. On P2 the bend turns left.
+        x = 74.1 if y == P1 else 34.55
+        s = 1 if y == P1 else -1
+        for j in range(4):
+            z = 65.22+j*.71
+            u = x+s*(j+.3)*.76
+            rail((u-.44,y+.014,z),(u+.44,y+.014,z),.12,.014,"porcelain")
+        u = x-s*1.95
+        z = 64.38 if y==P1 else 66.7
+        arrow = -1 if y==P1 else 1
+        rail((u-arrow*.85,y+.014,z),(u+arrow*.85,y+.014,z),.16,.014,"ochre")
+        for dv in (-.51,.51):
+            rail((u+arrow*.85,y+.014,z),(u+arrow*.15,y+.014,z+dv),.16,.014,"ochre")
+
     def floor(y):
         # Connect the three aisle crossings, the river stair and the lift
         # on the inboard side of the first column line (u=4).
@@ -177,6 +286,8 @@ def build():
             for x in (10,42.5,75):
                 for direction in (-1,1):
                     v=z+direction*1.57
+                    if z==108:
+                        v=z-WALK_SHIFT/2+direction*1.42
                     block(x,y+.009,v,1.65,.016,.16,"enamel")
                     for s in (-1,1):
                         rail((x+direction*.87,y+.012,v),(x+direction*.18,y+.012,v+s*.50),
@@ -185,12 +296,8 @@ def build():
             for x in (2.46,2.78,3.1):
                 for s in (-1,1):
                     rail((x-.145,y+.027,z),(x+.132,y+.027,z+s*.39),.074,.009,"ochre")
-        # Wheelchair bays get a high-contrast approach stripe. No raised
-        # kerbs on either side of the walking line.
-        for j in range(6):
-            x=6+(j+.5)*STALL_W
-            for dz in (-.10,.10):
-                block(x,y+.022,86.03+dz,1.83,.014,.074,"porcelain")
+        arrival(y)
+        ramp_turn(y)
         # Long, flush slot drains with a contrasting iron surround.
         for z in AISLES:
             for x in (5.25,86.71):
@@ -268,6 +375,7 @@ def build():
             block(u,14.48,110.625,.34,.104,2.96,"pine")
 
     posts()
+    apron()
     lights()
     incline()
     for h in (P1,P2):

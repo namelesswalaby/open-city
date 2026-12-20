@@ -1,13 +1,13 @@
 {
   "model": "branches_garage",
   "file": "mods/base/models/branches_garage.glb",
-  "bytes": 1447448,
+  "bytes": 1644024,
   "blender": "5.3.1",
   "built": "2026-12-19",
-  "build_seconds": 0.22,
-  "triangles": 26348,
+  "build_seconds": 0.11,
+  "triangles": 29568,
   "size_m": [
-    96.11,
+    112.405,
     57.06,
     27.29
   ],
@@ -26,6 +26,96 @@
   ],
   "notes": "East 1: parking interior, aisle lights, west footway and four landing surrounds.",
   "markers": [
+    {
+      "name": "Verge_71",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -71,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Verge_79",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -79,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Verge_87",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -87,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Verge_95",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -95,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Verge_103",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -103,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Verge_111",
+      "hangs_from": null,
+      "at_m": [
+        103.92,
+        -111,
+        18.11
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Entry_72",
+      "hangs_from": null,
+      "at_m": [
+        92.49,
+        -72.0,
+        20.24
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Entry_90",
+      "hangs_from": null,
+      "at_m": [
+        92.49,
+        -90.0,
+        20.24
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Entry_108",
+      "hangs_from": null,
+      "at_m": [
+        92.49,
+        -108.0,
+        20.24
+      ],
+      "turn_deg": 0.0
+    },
     {
       "name": "Walk_20_69",
       "hangs_from": null,
@@ -215,6 +305,526 @@
         24.44
       ],
       "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_0_0_12",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -63.8,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_1_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -80.2,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_2_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -81.8,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_3_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -98.2,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_4_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -99.8,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_0_1",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_0",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_2_1",
+      "hangs_from": null,
+      "at_m": [
+        12.875,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_2",
+      "hangs_from": null,
+      "at_m": [
+        12.875,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_3_1",
+      "hangs_from": null,
+      "at_m": [
+        15.625,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_3",
+      "hangs_from": null,
+      "at_m": [
+        15.625,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_5_1",
+      "hangs_from": null,
+      "at_m": [
+        21.125,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_5",
+      "hangs_from": null,
+      "at_m": [
+        21.125,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_6_1",
+      "hangs_from": null,
+      "at_m": [
+        23.875,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_6",
+      "hangs_from": null,
+      "at_m": [
+        23.875,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_8_1",
+      "hangs_from": null,
+      "at_m": [
+        29.375,
+        -114.71,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_17_8",
+      "hangs_from": null,
+      "at_m": [
+        29.375,
+        -117.505,
+        19.68
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_17_5_9_20",
+      "hangs_from": null,
+      "at_m": [
+        32.125,
+        -114.95,
+        17.5
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_0",
+      "hangs_from": null,
+      "at_m": [
+        6.8,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_1",
+      "hangs_from": null,
+      "at_m": [
+        14.45,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_2",
+      "hangs_from": null,
+      "at_m": [
+        22.1,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_3",
+      "hangs_from": null,
+      "at_m": [
+        29.75,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_4",
+      "hangs_from": null,
+      "at_m": [
+        37.4,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_5",
+      "hangs_from": null,
+      "at_m": [
+        45.05,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_6",
+      "hangs_from": null,
+      "at_m": [
+        52.7,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_7",
+      "hangs_from": null,
+      "at_m": [
+        60.35,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_8",
+      "hangs_from": null,
+      "at_m": [
+        68.0,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_9",
+      "hangs_from": null,
+      "at_m": [
+        75.65,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_17_10",
+      "hangs_from": null,
+      "at_m": [
+        83.3,
+        -116.49,
+        20.13
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_0_0_9",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -63.8,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_0_24_5",
+      "hangs_from": null,
+      "at_m": [
+        73.375,
+        -63.8,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_1_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -80.2,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_2_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -81.8,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_3_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -98.2,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_4_0_29",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -99.8,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_0_1",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_0",
+      "hangs_from": null,
+      "at_m": [
+        7.375,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_2_1",
+      "hangs_from": null,
+      "at_m": [
+        12.875,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_2",
+      "hangs_from": null,
+      "at_m": [
+        12.875,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_3_1",
+      "hangs_from": null,
+      "at_m": [
+        15.625,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_3",
+      "hangs_from": null,
+      "at_m": [
+        15.625,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_5_1",
+      "hangs_from": null,
+      "at_m": [
+        21.125,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_5",
+      "hangs_from": null,
+      "at_m": [
+        21.125,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_6_1",
+      "hangs_from": null,
+      "at_m": [
+        23.875,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_6",
+      "hangs_from": null,
+      "at_m": [
+        23.875,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_8_1",
+      "hangs_from": null,
+      "at_m": [
+        29.375,
+        -114.71,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Access_21_8",
+      "hangs_from": null,
+      "at_m": [
+        29.375,
+        -117.505,
+        23.18
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "Stops_21_5_9_20",
+      "hangs_from": null,
+      "at_m": [
+        32.125,
+        -114.95,
+        21.0
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_21_0",
+      "hangs_from": null,
+      "at_m": [
+        6.8,
+        -116.49,
+        25.1
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_21_1",
+      "hangs_from": null,
+      "at_m": [
+        14.45,
+        -116.49,
+        25.1
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_21_2",
+      "hangs_from": null,
+      "at_m": [
+        22.1,
+        -116.49,
+        25.1
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "AccessLight_21_3",
+      "hangs_from": null,
+      "at_m": [
+        29.75,
+        -116.49,
+        25.1
+      ],
+      "turn_deg": 0.0
     }
   ],
   "parts": [
@@ -227,7 +837,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 24500,
+      "triangles": 27580,
       "roles": [
         "basalt",
         "bronze",
@@ -236,10 +846,10 @@
         "enamel",
         "pine",
         "clay",
-        "lamp",
-        "ochre",
         "tread",
-        "porcelain"
+        "porcelain",
+        "lamp",
+        "ochre"
       ]
     },
     {
@@ -266,9 +876,10 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 924,
+      "triangles": 1064,
       "roles": [
-        "limestone"
+        "limestone",
+        "pine"
       ]
     }
   ]

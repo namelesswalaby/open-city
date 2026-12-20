@@ -1,14 +1,14 @@
 {
   "model": "branches_lake_walk",
   "file": "mods/base/models/branches_lake_walk.glb",
-  "bytes": 233616,
+  "bytes": 232320,
   "blender": "5.3.1",
-  "built": "2026-12-18",
-  "build_seconds": 0.39,
-  "triangles": 3768,
+  "built": "2026-12-19",
+  "build_seconds": 0.03,
+  "triangles": 3744,
   "size_m": [
-    38.339,
-    326.811,
+    35.448,
+    316.038,
     18.88
   ],
   "roles": [
@@ -29,7 +29,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2004,
+      "triangles": 1992,
       "roles": [
         "concrete",
         "paint",
@@ -45,7 +45,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1764,
+      "triangles": 1752,
       "roles": [
         "concrete"
       ]

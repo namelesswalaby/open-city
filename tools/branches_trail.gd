@@ -1,5 +1,5 @@
 extends Node
-## East 1. Walk the public trail both ways on the region map.
+## East 1. Walk the public trail both ways, or add --reservoir for the P1 lift and shore.
 ## godot --headless --path . tools/branches_trail.tscn -- --solo --map=base:region --no-capture
 const O := Vector3(6679.303, 0, -5310.527)
 const X := Vector3(.985528318, 0, -.169510871)
@@ -43,6 +43,9 @@ func _go(p: Vector3) -> bool:
 				break
 			before = me.global_position
 	me.set("auto_move", false)
+	for index in me.get_slide_collision_count():
+		var contact := me.get_slide_collision(index)
+		print("BRTRAIL contact ", contact.get_collider().get_path(), " at ", contact.get_position(), " normal ", contact.get_normal())
 	_check(false, "stuck at %s going to %s" % [me.global_position, p])
 	return false
 
@@ -68,20 +71,87 @@ func _signs() -> void:
 			"%d sign faces with %d SVGs after streaming" % [readable, drawings.size()])
 
 
+func _stop_clear(at: Vector3, level: int) -> bool:
+	if absf(at.y - (17.5 if level == 0 else 21.0)) > .01:
+		return false
+	if at.z < 68.5 and at.x > (39 if level == 0 else 30.75) and (level == 0 or at.x < 72):
+		return false
+	if at.z > 110 and at.x < 30.75:
+		for centre in [10.125, 18.375, 26.625]:
+			if absf(at.x-centre) < 2.275:
+				return false
+	return true
+
+
 func _garage() -> void:
 	var garage := main.find_child("GarageFinish", true, false)
 	if garage == null:
 		_check(false, "missing East 1 parking fit-out")
 		return
-	var stops := 0
-	for row: MultiMeshInstance3D in garage.find_children("*", "MultiMeshInstance3D", true, false):
-		stops += row.multimesh.instance_count
-	_check(stops == 324, "%d wheel stops across two decks" % stops)
-	var lamps := garage.find_children("*", "SpotLight3D", true, false)
-	_check(garage.get("lit") == 1 and lamps.size() == 79,
-			"emissive diffusers and %d aisle, footway and ramp lights" % lamps.size())
-	# Walk the three crossings on both levels without losing headroom.
+	var decks := [0, 0]
 	var clear := true
+	# The headless renderer returns identity for MultiMesh transform reads.
+	# Inspect the source sockets as well as the actual loaded batch sizes.
+	for row: MultiMeshInstance3D in garage.find_children("Stops*", "MultiMeshInstance3D", true, false):
+		var level := 0 if row.name.begins_with("Stops17_") else 1
+		decks[level] += row.multimesh.instance_count
+		if DisplayServer.get_name() != "headless":
+			for i in row.multimesh.instance_count:
+				var at := row.multimesh.get_instance_transform(i).origin
+				if not _stop_clear(at, level):
+					clear = false
+	var planned := [0, 0]
+	for socket: Node3D in garage.find_children("Stops_*", "Node3D", true, false):
+		var level := 0 if socket.position.y < 20 else 1
+		for i in String(socket.name).get_slice("_", 4).to_int():
+			planned[level] += 1
+			if not _stop_clear(socket.position + Vector3.RIGHT*i*2.75, level):
+				clear = false
+	_check(decks == [154,156] and decks == planned and clear, "wheel stops outside turns and transfer aisles on P1/P2 %s" % [decks])
+	var plates := true
+	for label in ["Height", "Level0", "Level1", "Van"]:
+		var sign := garage.get_node_or_null(label) as MultiMeshInstance3D
+		var expected := {"Height":3, "Level0":6, "Level1":6, "Van":12}
+		if sign == null or sign.multimesh.instance_count != expected[label]:
+			plates = false
+			continue
+		var mesh := sign.multimesh.mesh as QuadMesh
+		var mat := mesh.material as StandardMaterial3D
+		if mat == null or mat.albedo_texture == null or absf(mesh.size.aspect()-mat.albedo_texture.get_size().aspect()) > .01:
+			plates = false
+	_check(plates, "level, van and clearance artwork on all mounts")
+	var lamps := garage.find_children("*", "SpotLight3D", true, false)
+	_check(garage.get("lit") == 1 and lamps.size() == 94,
+			"emissive diffusers and %d aisle, footway and ramp lights" % lamps.size())
+	# Every shared transfer aisle joins the path in front of the cars.
+	clear = true
+	for y in [17.5,21.0]:
+		for x in [10.125,18.375,26.625]:
+			for dx in [-1.19,0.0,1.19]:
+				for v in range(111,117):
+					var p := _at(x+dx,v,y)
+					if not _on_model(p,"Parking") or not _hit(p+Vector3.UP*.05,Vector3.UP*2.44).is_empty():
+						clear = false
+		for x in range(3,104 if y==17.5 else 86):
+			for v in [115.89,116.48,117.07]:
+				var p := _at(x,v,y)
+				if not _on_model(p,"Parking") or not _hit(p+Vector3.UP*.10,Vector3.UP*2.3).is_empty():
+					clear = false
+	_check(clear, "six full-depth transfer aisles and both routes to the lift")
+	clear = true
+	for z in range(66,117):
+		var p := _at(103.5,z,17.5)
+		if not _on_model(p,"Parking") or not _hit(p+Vector3.UP*.21,Vector3.UP*2.3).is_empty():
+			clear = false
+	for v in [69.2,70.4,71.6,87.3,88.5,89.7,104.9,106.0,107.1]:
+		for u in range(87,102):
+			var p := _at(u,v,17.5)
+			var floor_hit := _hit(p+Vector3.UP*1.2,Vector3.DOWN*1.6)
+			if floor_hit.is_empty() or absf(floor_hit.position.y-17.5)>.06 or not _hit(p+Vector3.UP*.07,Vector3.UP*2.42).is_empty():
+				clear = false
+	_check(clear,"flat entry to all three aisles and continuous east sidewalk")
+	# Walk the three crossings on both levels without losing headroom.
+	clear = true
 	for y in [17.5, 21.0]:
 		for v in range(67, 112):
 			var p := _at(2.88, v, y)
@@ -244,7 +314,10 @@ func _connection() -> void:
 func _trail() -> void:
 	# Walk on to the actual promenade and turn along it. The previous check
 	# stopped at x=6590.45, still on the feeder path east of a strip of grass.
-	var path := [_at(-14.72,90,0),Vector3(6650,0,-5225),Vector3(6615.5,0,-5229),
+	# Cross the flat stair landing before turning onto the diagonal
+	# descent. Cutting the inside corner runs into the edge of the rail.
+	var path := [_at(-14.72,90,0), _at(-16.75,90,0), Vector3(6676,0,-5220.03),
+			Vector3(6650,0,-5225),Vector3(6615.5,0,-5229),
 			Vector3(6603,0,-5229),Vector3(6585,0,-5230),Vector3(6586,0,-5224)]
 	for p in path:
 		if not await _go(p):
@@ -258,12 +331,56 @@ func _trail() -> void:
 		_check(absf(me.global_position.y-17.5)<.08 and _on_model(me.global_position,"Parking"),
 				"back on P1 at %s" % me.global_position)
 
+## Walk from the first transfer aisle to the lift, then out to the water.
+## Only the initial spawn is placed. The same player crosses the service road.
+func _reservoir() -> void:
+	var road: Array[Vector3] = []
+	for way: Dictionary in main.city.ways.list:
+		if way.name == "branches_lake_ramp":
+			for key in way.keys:
+				road.append(main.city.corner_pos(key))
+			break
+	if road.size() < 2:
+		_check(false, "missing reservoir ramp")
+		return
+	for p in [_at(10.125, 116.48, 17.5), _at(2.88, 116.48, 17.5), _at(2.88, 110.62, 17.5),
+			_at(1.30, 110.62, 17.5), _at(2.88, 110.62, 17.5), _at(2.88, 116.48, 17.5),
+			_at(103.50, 116.48, 17.5), _at(103.50, 65.30, 17.5)]:
+		if not await _go(p):
+			return
+	_check(_on_model(me.global_position, "Parking"), "P1 lift to east footway")
+	# Walk the centre of the 1.4 m strip, following the mitres in
+	# branches_lake_walk.py. The last nine metres are the junction.
+	for i in range(road.size() - 1, -1, -1):
+		var east := Vector3.ZERO
+		for j in [i - 1, i]:
+			if j >= 0 and j + 1 < road.size():
+				east += Vector3.UP.cross(road[j + 1] - road[j]).normalized()
+		var target := road[i] + east.normalized() * 5.4
+		if i == 0:
+			target += ((road[1] - road[0]) * FLAT).normalized() * 9.0
+		if not await _go(target):
+			return
+		if i > 0 and i < road.size() - 1:
+			_check(_on_model(me.global_position, "LakeWalk"), "on east sidewalk at bend %d" % i)
+	for p in [Vector3(6759.09, 34.14, -5429.14), Vector3(6760.65, 34.94, -5438.91),
+			Vector3(6760.70, 34.93, -5440)]:
+		if not await _go(p):
+			return
+	for i in range(1, 8):
+		if not await _go(Vector3(6760.7 + i, 30, -5440 - i * 20)):
+			return
+		_check(_on_model(me.global_position, "LakeWalk"), "on stone path at %s" % me.global_position)
+	_check(absf(me.global_position.y - 30.48) < .15, "at the bank above the 30 m reservoir")
+
+
 func _run() -> void:
 	main = get_parent()
 	while not main.in_game or main.local_player()==null or main.city==null:
 		await get_tree().physics_frame
 	me = main.local_player()
-	var start := _at(10,90,17.5)
+	var water := "--reservoir" in OS.get_cmdline_user_args()
+	var start := _at(10.125, 111.5, 17.5) if water else _at(10, 90, 17.5)
 	var join := Vector3(6588,4.15,-5229.93)
 	for i in 100:
 		me.global_position = start + Vector3.UP*.3
@@ -281,6 +398,9 @@ func _run() -> void:
 	_garage()
 	_throat()
 	if not failed:
-		await _trail()
+		if water:
+			await _reservoir()
+		else:
+			await _trail()
 	print("BRTRAIL: ", "FAIL" if failed else "PASS")
 	main.quit_quietly()

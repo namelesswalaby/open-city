@@ -8,7 +8,7 @@ heights as the world's), so it lines up with the deck above and its piers. Surve
 at 33.9 m; the opening is at about u 96, where the lake-side ramp (tools/make_region.py,
 BRANCHES_LAKE_RAMP) arrives at 17.5 m.
 
-    P1, public:    slab top 17.5 m, u 2 to 96, v 62 to 118, entered level from the ramp at the east.
+    P1, public:    slab top 17.5 m, u 2 to 92, v 62 to 118, apron to u 104.2 on the east.
     P2, residents: slab top 21.0 m over the same footprint (3.0 m clear under it, more than the 2.49 m
                    a van-accessible space needs), reached by a ramp inside, up from P1 along the north
                    side through an opening in P2 (the turn-off straight off the road, in draft 2, was
@@ -44,6 +44,7 @@ COLOURS = {
     "path": "#c7bfae",       # sheltered landings
     "concrete": "#c7bfae",   # the exposed spur uses the weather's wet concrete pass
     "green": "#254a43",
+    "turf": "#657a48",
     "brass": "#bd944c",
     "lamp": "#ffebbd",
     "tile": "#61827a",
@@ -56,7 +57,8 @@ V0, V1 = 62.0, 118.0
 P1, P2 = 17.5, 21.0
 SLAB = 0.5
 STALL_W, STALL_D, AISLE = 2.75, 5.5, 7.0
-# Rows of stalls (their v from and to) and the aisles between them: 5.5 + 7 + 5.5 + 5.5 + 7 + 5.5 + 5.5 + 7 + 5.5 = 54 m.
+# Column grid before the last row moves 1.25 m north for the lift walk.
+# Painted stalls leave 7 m, 7 m and 5.75 m between opposing rows.
 ROWS = []
 v = V0 + 1.0
 for k in range(3):
@@ -73,22 +75,43 @@ HOLE = (40.0, 70.0)    # u from and to: the internal ramp, under an opening in P
 RAMP_V = (V0 + 0.6, ROWS[0][1])
 
 
-def stalls(b, m, top, accessible_from_west):
-    """The stall lines on a deck whose top is `top`: a line at every stall's side, and a back line."""
-    y = top + 0.006
-    for (v0, v1) in ROWS:
-        u = U0 + 4.0
-        n = 0
-        while u + STALL_W <= U1 - 6.0:
-            if (v0, v1) == ROWS[0] and HOLE[0] - 2.0 <= u <= HOLE[1] + 1.0:
-                u += STALL_W
-                continue
-            b.box((u, y, (v0 + v1) / 2), (0.1, 0.012, v1 - v0), m["paint"])
-            if accessible_from_west and n < 6 and (v0, v1) == ROWS[2]:
-                b.box((u + STALL_W / 2, y, (v0 + v1) / 2), (STALL_W - 0.3, 0.012, v1 - v0 - 0.3), m["paint_blue"])
-            u += STALL_W
-            n += 1
-        b.box((u, y, (v0 + v1) / 2), (0.1, 0.012, v1 - v0), m["paint"])
+# Each uninterrupted run supplies both the stall markings and stop positions.
+# The final row leaves a continuous path behind the stops on both decks.
+# Each tuple is (row, first bay, count, southward offset, accessible).
+FIRST = U0 + 4
+N_BAYS = int((U1 - 6 - FIRST) / STALL_W)
+WALK_SHIFT = 1.25
+
+
+def stall_runs(top):
+    # Leave both turns into the ramp clear even with every bay occupied.
+    # On P1 keep the ramp and its entry clear east of u=39. On P2 the
+    # turning apron is at the west end of the opening in the slab.
+    yield 0, 0, 12 if top == P1 else 9, 0, False
+    if top == P2:
+        yield 0, 24, N_BAYS - 24, 0, False
+    for row in range(1, 5):
+        yield row, 0, N_BAYS, 0, False
+    # Three pairs, each sharing a full-length 2.75 m striped aisle. Shift
+    # the bays forward so the lift walk passes in front of the parked cars.
+    for first in (0, 3, 6):
+        yield 5, first, 1, -WALK_SHIFT, True
+        yield 5, first+2, 1, -WALK_SHIFT, True
+    yield 5, 9, N_BAYS-9, -WALK_SHIFT, False
+
+
+def stalls(b, m, top):
+    y = top + .007
+    edges = set()
+    for row, first, count, shift, accessible in stall_runs(top):
+        a, c = ROWS[row]
+        v = (a+c)/2 + shift
+        for i in range(first, first+count+1):
+            if (row,i) not in edges:
+                b.box((FIRST+i*STALL_W,y,v),(.10,.012,STALL_D),m["paint"])
+                edges.add((row,i))
+            if accessible and i < first+count:
+                b.box((FIRST+(i+.5)*STALL_W,y,v),(STALL_W-.19,.012,STALL_D-.1),m["paint_blue"])
 
 
 # The public trail to the riverwalk (item 602; walaby, 2026-12-18: "the riverwalk should be a public part of the
@@ -248,6 +271,62 @@ def promenade(b, m, sections, guards=None):
         b.box((u,y+1.15,v), (.14,.1,.14), m["lamp"])
 
 
+def forecourt(b, m):
+    """Join the last cut-road section and its sidewalk to the garage.
+
+    Read the same surveyed end and tangent as branches_lake_walk.py. In
+    East 1 coordinates its road runs about 4.6 degrees across the apron.
+    """
+    path = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+    with open(path, encoding="utf-8") as file:
+        ways = json.load(file)["ways"]
+    a, c = next(w["run"] for w in ways if w["name"] == "branches_lake_ramp")[-2:]
+    assert c[2] == P1
+    angle = math.atan2(c[0]-a[0], c[1]-a[1]) - math.atan2(.169510871, .985528318)
+    x, z = c[0]-6679.303, c[1]+5310.527
+    u, v = .985528318*x-.169510871*z, .169510871*x+.985528318*z
+    def seam(offset):
+        return u+offset*math.cos(angle), v-offset*math.sin(angle)
+    left, right = seam(4.7), seam(6.1)
+    west = (U1, v+(u-U1)*math.tan(angle))
+    # The asphalt is drawn 8 cm over ground. Fade to the deck in the
+    # first 3 m. The concrete top stays above the road's rounded end.
+    b.slab([west,left,(102.8,68.8),(U1,68.8)],P1-.52,0,m["deck"],solid=True,
+           top_y=[P1+.078,P1+.078,P1+.016,P1+.016])
+    b.slab([(U1,68.8),(102.8,68.8),(102.8,V1),(U1,V1)],P1-.52,P1+.016,m["deck"],solid=True)
+    b.slab([left,right,(104.2,68.8),(102.8,68.8)],P1-.30,0,m["path"],solid=True,
+           top_y=[P1+.15,P1+.15,P1+.016,P1+.016])
+    b.slab([(102.8,68.8),(104.2,68.8),(104.2,V1),(102.8,V1)],P1-.52,P1+.016,m["path"],solid=True)
+    # A low coping separates the walk from the uphill cut. Close the
+    # exposed ends so the apron doesn't float above the hollow either.
+    b.box((104.52,P1-.13,91.5),(.64,2.25,53),m["core"],solid=True)
+    b.box((104.52,P1+1.02,91.5),(.70,.09,53),m["green"])
+    b.box((98.42,P1+.49,117.84),(12.84,1.04,.28),m["core"],solid=True)
+    b.box((98.42,P1+1.04,117.84),(12.84,.10,.30),m["green"])
+    b.box((81,P1+1.50,62.3),(22,3.0,.60),m["core"],solid=True)
+    b.box((81,P1+.55,62.625),(22,.17,.05),m["guard"])
+
+    # The cut draws a road face and a five-metre coping, open at the
+    # end. Return the wall into the bank in three short planted steps.
+    # The first pier starts outside the mitred sidewalk and overlaps
+    # the corner of the low parapet. Leave the full walk in front.
+    inner = right[0] + .17
+    for i in range(3):
+        x0 = inner + .44*i
+        x1 = inner + 6.6 + .30*i
+        z0 = 63.6 + i*2.35
+        z1 = z0 + 2.35
+        top = P1 + 5.30 - i*1.80
+        mid = (x0+x1)*.5
+        z = (z0+z1)*.5
+        b.box((mid,(top+16)*.5,z),(x1-x0,top-16,2.35),m["core"],solid=True)
+        b.box((mid,top-.12,z),(x1-x0+.10,.19,2.45),m["deck"])
+        b.box((mid,top+.04,z),(x1-x0-.18,.10,2.15),m["turf"])
+        for j in range(1, 6):
+            h = 1.40 if i < 2 else .98
+            b.box((x0+j*1.06,top-.25-h*.5,z1+.045),(.18,h,.11),m["path"])
+
+
 def build():
     oc.reset()
     m = {role: oc.mat(role, c, rough=0.9) for role, c in COLOURS.items()}
@@ -294,17 +373,17 @@ def build():
     parapet((U0, STAIR_V[1]), (U0, access.MOUTH[0]), P1)
     parapet((U0, access.MOUTH[1]), (U0, V1), P1)
     trail(b, m)
+    forecourt(b, m)
 
-    # Paint: the stalls on both decks, about 160 a deck, six of them accessible on each, nearest the stair and lift
-    # (the ADA's table asks 6 for 151 to 200 spaces, one of them van-accessible: the van's wider aisle is not drawn yet).
-    stalls(b, m, P1, True)
-    stalls(b, m, P2, True)
+    # Continue P1's guard behind the footway, which overlooks the hollow.
+    parapet((U0, V1), (U1, V1), P1)
+    stalls(b, m, P1)
+    stalls(b, m, P2)
 
     access.core(b, m)
 
-    notes = ("The Branches' parking decks under East 1's deck, item 602: P1 public at 17.5 m and P2 residents at "
-             "21.0 m, u 2 to 96, v 62 to 118 in East 1's frame (a child of East1 in branches_e1.tscn), the residents' "
-             "slab off the lake-side ramp, columns and stair and lift core from riverwalk to tower deck.")
+    notes = ("East 1, u 2 to 92, v 62 to 118. P1 public at 17.5 m and P2 residents at 21 m, joined "
+             "by the north ramp. Six accessible bays beside the lift on each deck.")
     record = oc.export("branches_parking", [b.seen, b.solid], notes=notes)
     oc.preview("branches_parking", record["size_m"], shots=(("east", 70, 24), ("north", 160, 28)), middle=bl(((U0 + U1) / 2, 19.0, (V0 + V1) / 2)))
 

@@ -74890,7 +74890,28 @@ Item 629 (walaby, 2026-12-18, asked whether the library stays a rectangle: "Make
 
 - Item 650: (7) the drive-through, and the sky's broken cloud. Then the other strip centers' tall signs lit at night, one center at a time, through `NIGHT_LIT`.
 
+## Windows 551 (2026-12-19 20:12): The Branches, drive from the ring and walk to the reservoir (602)
+*Written by Claude, on the PC.*
+
+The lake ramp reached the first aisle at 18.10 m, 60 cm above P1. The descent now ends about 11 m sooner, with a level forecourt at all three entries. The test camera caught the hillside cutting through the sidewalk. The ground now rises behind the retaining wall, with three stone and turf steps supporting its end. Only the ramp and its earthwork changed on the map. [Before](pictures/branches_ring/Before.jpg) · [Day](pictures/branches_ring/Approach.jpg) · [Rain](pictures/branches_ring/Rain.jpg) · [Bank](pictures/branches_ring/Bank.jpg) · [Steps](pictures/branches_ring/Return.jpg)
+
+One layout places both paint and stops. Giving up 14 spaces keeps the ramp turns clear and gives each pair of blue bays a full-depth 2.75 m transfer aisle. P1 has 154 stalls, P2 has 156. Six van bays per level open onto the lit 1.4 m lift walk. The [U.S. Access Board parking guide](https://www.access-board.gov/ada/guides/chapter-5-parking/) informed the layout. No accessibility certification or wheelchair play test. The wheel stops and height bars are visual. The level plates and warnings use outlined lettering. [Lift walk](pictures/branches_ring/LiftWalk.jpg) · [P2](pictures/branches_ring/Residents.jpg) · [Van](pictures/branches_ring/Van.jpg) · [Clearance](pictures/branches_ring/Clearance.jpg) · [Ramp](pictures/branches_ring/Ramp.jpg)
+
+In solo with traffic off, two sedans drove from the ring via Lake Road and Damhead, one to P1 in clear weather and one to P2 in rain. Each travelled 8.64 km to the final bend above the garage. Both stopped wholly inside the stripes with 300 health, 6.8 and 6.1 cm off centre. The first try hit a lamp. The test driver now follows the guardrail 32 m past the graph junction before turning. Use `--from-ring=P1` or `--from-ring=P2` with the parking tool. It operates the player’s pedals and steering. In-game self-drive has no indoor route. Both long runs preceded the final shoulder work.
+
+The rendered traffic check timed out after [P1](pictures/branches_ring/Parked.jpg). With traffic enabled a separate run failed on the P2 descent about 14 m before the opening. The test had one message for a lost driver or damage, so the cause is unknown. It now logs health, driver, contacts and nearby cars and can brake for traffic. Both short drives then passed with 300 health. No vehicle triggered the brake on that run, so the earlier failure remains unexplained.
+
+The walker went about 500 m via the lift lobby, [east walk](pictures/branches_ring/Footway.jpg) and service crossing to the [water](pictures/branches_ring/Water.jpg). The new `--reservoir` test passed on the revised bank, with the player standing on the paved sidewalk at all five bends and reaching the water at 30.47 m. The older riverwalk test stopped at the inside of the turn off the P1 stair. Following the landing before the turn, the walker reached the EastRiverWalk, rode the lift to 34.35 m, walked down the stairs and returned to P1. The landing and its handrail are unchanged. All 27 clearance samples beside the steps passed. My first ray above the wall mixed up height and depth. A local multiplayer guest loaded the garage and passed the same checks. Its rays hit all three steps at 22.80, 21.00 and 19.20 m. In a controlled test the driver sensor detected a vehicle 7 m ahead and ignored it one lane over. No guest drive was tested.
+
+Host load 311 fixed and 77 roaming. Six models passed model_holes. Removing signs and a row of stops and obstructing a transfer aisle and the entrance tripped all four checks. All 53 road checks passed. The northeast section still fails R2 for the same two unconverted junctions at (41, −32) and (80, −48). R3 found no shape faults in 1,161 junctions. K1, S2, D2 and A1 are still owed.
+
+With the camera fixed at the entrance at 1280 × 720, turning on just the new sign assemblies and extra lights added 15 draw calls and 930 primitives. The mean of two 32-frame GPU medians went from 3.49 to 3.52 ms in sun and 2.87 to 2.90 ms in rain. The close bay view added one call and had too much timing variation to judge. These comparisons exclude the changed terrain, slabs and paint.
+
+Item 602 remains open for the 18 reservoir and approach sign faces, their placement and a signed walk in both directions. Both walks remain public. No gate or fees.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
 
 - 2026-12-19, walaby on The Branches, “alright give me the instructions for gemini to finish the signs and you keep going on the parking interiors, foundations and lighting” and “why are all the columns still exposed, depending on what side of the area this is we could have something terraced here idk”.
 
