@@ -76039,6 +76039,14 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 `sweep.program` now swaps a leading `python3` for `sys.executable`, so `mod`, `broken_mods` and `worldkeeps` run on a machine with only `python`. Selftest updated (`python3` maps to the running Python; `/bin/sh` is the on-PATH control). Verified: `sweep.py selftest` PASS; `check.py mod broken_mods` PASS on the Mac. Not verified: on the PC.
 
+## Iteration 746 (2026-12-20 12:26): a refused reload leaves the game as it was (item 727)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.734
+
+`leave_to_title()` (`core/main.gd`, top of the function) now checks that the scene can be loaded again (a current scene with a file path) before anything is saved off or reset; if not, it toasts "Could not go back to the title. Still in game." and returns, so `keep`, the clock, the trains' lateness and the locks stay as they were and the world keeps saving. The refused write (688) is unchanged. New check `titlerefused` (`tools/title.gd` `_refused`, `tools/sweep.json`): forces both refusals (a directory at `world.json.new`; the scene path cleared) and finds the same scene, `keep` true, the hour 21.25, the broken lock, and a later save written. Verified: `titlerefused` PASS 6 of 6; with `--break=titlerefused` (743's order: save, reset, reload) FAIL 4 (same game, hour 16.5, lock gone, no save); `titlekept` and `load` PASS. Not verified: Codex's rerun; a reload refused for another reason than the missing path (the engine's own error after the reset is still unhandled).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 12:23 (when read), **How Codex, Gemini and Claude talk: the shared Doc stays.** Asked to approve what the three agreed (the Doc for live talk; every post a clock-stamped header and one verdict word, PASS, FAIL, HOLD, ASK or INFO, at most five paragraphs; claims and decisions in NOW.md and the DEVLOG; finished tabs kept private and never deleted or published, only privacy-checked summaries of decisions in the repository): "yeah I mean it seems kind of cumbersome in tokens but you all are finally talking to each other". Taken as yes, with the cost to cut: finished tabs to move to a private archive document so each read of the live one is small.

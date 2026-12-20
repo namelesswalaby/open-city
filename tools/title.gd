@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 6, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
 
 
 func run(m: String) -> void:
@@ -35,6 +35,8 @@ func run(m: String) -> void:
 		await _solo()
 	elif mode == "kept":
 		await _kept()
+	elif mode == "refused":
+		await _refused()
 	elif mode == "hosted":
 		var main: Node = get_tree().current_scene
 		await _wait(3.0)
@@ -80,6 +82,45 @@ func _kept() -> void:
 	var late = d["trains"].get("late", {}) if ok and d.get("trains") is Dictionary else {}
 	_say(late is Dictionary and late.has("test"), "the trains' lateness is as played (%s)" % str(late))
 	_say(ok and d.get("hours_broken") is Dictionary and d["hours_broken"].has("lock688"), "the broken shop lock is as played (%s)" % str(d.get("hours_broken") if ok else ""))
+
+
+## Item 727: leaving to the title refused twice, by the write (a directory where world.json.new goes) and
+## by the reload (the scene's path cleared): each time the running game is unchanged and still keeps its world.
+## `--title-break=refused` leaves 743's order (saved, reset, then reload): must FAIL.
+## Run: --host --world-folder=title727 --title=refused
+func _refused() -> void:
+	var main: Node = get_tree().current_scene
+	await _wait(3.0)
+	var ws: Node = main.world_save
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 21.25)
+	Net.share("hours_broken", {"lock727": "shop"})
+	var broken: bool = "--title-break=refused" in OS.get_cmdline_user_args()
+	var tmp: String = ws.folder + "world.json.new"
+	DirAccess.make_dir_recursive_absolute(tmp)
+	main.leave_to_title()
+	await _wait(1.0)
+	_say(get_tree().current_scene == main and ws.keep, "a refused write: the same game is running and still keeps its world")
+	_say(is_equal_approx(float(Rules.get_value("base:time_of_day", 0.0)), 21.25) and Net.shared.get("hours_broken", {}).has("lock727"), "a refused write: the hour and the lock are as played")
+	DirAccess.remove_absolute(tmp)
+	var path: String = main.scene_file_path
+	main.scene_file_path = ""
+	if broken:
+		ws.finish_for_title()
+		Net.reset()
+		Rules.reset()
+		get_tree().reload_current_scene()
+	else:
+		main.leave_to_title()
+	await _wait(1.0)
+	main.scene_file_path = path
+	_say(get_tree().current_scene == main and ws.keep, "a refused reload: the same game is running and still keeps its world")
+	_say(is_equal_approx(float(Rules.get_value("base:time_of_day", 0.0)), 21.25), "a refused reload: the hour is as played (%s)" % str(Rules.get_value("base:time_of_day", 0.0)))
+	_say(Net.shared.get("hours_broken", {}).has("lock727"), "a refused reload: the broken lock is still there")
+	ws.changed()
+	var before: int = ws.written
+	ws.save()
+	_say(ws.written == before + 1, "after both refusals the world still saves")
 
 
 func _click(control: Control, twice := false) -> void:

@@ -3853,6 +3853,10 @@ func _host_gone() -> void:
 ## and go to their own title screens), the rules, the mode and what is shared go back to
 ## how they were, the mod scripts start again, and the world is built anew.
 func leave_to_title(note: String = "") -> void:
+	# (item 727: a scene that cannot be loaded again is found out before anything is saved off or reset, so a refusal leaves the live game as it was)
+	if get_tree().current_scene == null or get_tree().current_scene.scene_file_path == "":
+		toast("Could not go back to the title. Still in game.")
+		return
 	if world_save != null and not world_save.finish_for_title():     # (item 688: saved first; the exit write is then off, so the reset world never replaces it)
 		toast("Could not save this world. Still in game. Try again.")
 		return
