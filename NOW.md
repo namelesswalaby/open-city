@@ -368,6 +368,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-19 22:32 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.21307199999999998 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 658. [sonnet medium] (alongside) (play fix) **Camera return regression test still owed** — Mac, isolated che · its note: STOP: fresh import blocked (godot --import needs approval). The `control_feel.gd` and `sweep.json` edits are uncommitted in the second slot's checkout. After an import, run `load controlfeel_camera remap`, plus `controlfeel_camera --break` with `carreturn`, then commit with the DEVLOG entry.
 
+- 2026-12-19 23:11 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.1414491 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 665. [sonnet medium] (alongside) (red) **flybys F2 stands out of the no-fly ring** — Mac. (Gemini's diagnosi · its note: STOP: item 665 is edited but unverified. `godot --headless --path . --import` was refused in `.test/wt_mac2`, which has no `.godot` cache. I need the import run there, or a link to the main folder's `.godot`, then the flybys check and the `--flybys-break=timer` control.
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
