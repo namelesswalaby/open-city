@@ -585,11 +585,45 @@ PLAT_SLIP_NOSE = 105.0      # the Plat's on slip runs at least its last this man
 # of the country road reach the way on and the way off can turn either way. 40 m across (131 ft), inside NCHRP
 # Report 672's single-lane 105 to 150 ft; ROUNDABOUT_R is the lane's middle line. tools/plan_east_end.py draws it.
 EAST_END = ("col_6_2", "east_west")
-EAST_END_MOUTH = (9174.1, -348.4)   # the ramps leave and join East-West at this, one of its places already: a new place
-                                    # anywhere else would move all its places from x 2800 to its end by up to 1.2 m
+EAST_END_MOUTH = (9174.1, -348.4)   # a place of East-West's, where the ramps of item 647 left and joined it: kept a hard place
+                                    # (item 660's ramps join elsewhere by name), as without it its places from x 4100 to the
+                                    # east end move by 0.1 m
 ROUNDABOUT_ICD = 40.0
 ROUNDABOUT_R = ROUNDABOUT_ICD / 2 - 2.5
 ROUNDABOUT_STEP = 9.0           # its line drawn a place every 9 m or less between its four hard places (north, west, south, east)
+# Item 660 (walaby, 2026-12-20 10:05: the two roundabouts "Close, like Carmel"; his complaints of 2026-12-19: the
+# ramps' angles and lengths, the land under them in humps and dips): the east end rebuilt to Indiana's ramp
+# terminals (docs/ramps.md, the Indiana Design Manual, Chapter 48). The two rings stand EAST_END_APART apart
+# on col_6_2, one each side of the motorway, level with the bridge's deck (Keystone Parkway's are under 88.4 m
+# apart, ASPIRE, Fall 2010), on a filled shelf; the deck is level out to each ring's far place, then comes down
+# over RISE_RUN. The exit leaves East-West's outer lane's edge in a parallel lane, a 300 ft taper and 800 ft
+# beside it (48-4.01(02) and (04)), then climbs to the south ring; the entrance comes down from the north ring
+# and runs beside the motorway 1,230 ft (Figure 48-4H, 70 mph motorway, 35 mph curve) and a 600 ft taper
+# (48-4.02(02)). Neither shares a place with East-West: each names the place it joins (item 707, core/ways.gd).
+# The climb is graded under the ramp (an earthwork's ramp sets its places' heights) at EAST_END_GRADE at most,
+# level where it meets the ring and where it meets the motorway (48-5.04(01)).
+EAST_END_APART = 130.0          # between the rings' centres: the nearest that leaves each end of the bridge a stretch of 20 m on the
+                                # shelf, clear of the motorway's levelled land (EAST_END_CLEAR), that is not deck, so its parapets stop short
+                                # of the ring (core/ways.gd fits a deck's rails over the whole stretch)
+EAST_END_FLAT = EAST_END_APART / 2 + ROUNDABOUT_R     # the deck is level this far each side of the crossing: out to each ring's far place
+EAST_END_LANE = 14.25           # a ramp's middle line off East-West's in its parallel lane: the outer lane's edge (12.5) and half a lane
+EAST_END_NOSE = EAST_END_LANE   # ...and at its ends, where it is joined to the motorway: the middle of the lane beside the outer lane, never
+                                # the outer lane's edge (the rail opens for a ramp 12.35 to 19.45 m out: core/ways.gd); the taper is not drawn
+EAST_END_TAPER = 300 * 0.3048   # the exit's beginning taper (48-4.01(02))
+EAST_END_DECEL = 800 * 0.3048   # its parallel lane beside the motorway (48-4.01(04))
+EAST_END_ACCEL = 1230 * 0.3048  # the entrance's acceleration lane (Figure 48-4H)
+EAST_END_MERGE = 600 * 0.3048   # its merge taper (48-4.02(02))
+EAST_END_CURVE = 240.0          # each ramp's turn between the motorway and the ring, along the motorway, where it climbs
+EAST_END_LANDING = 30.0         # level and straight into the ring's place
+EAST_END_GRADE = 0.05           # the climb at its steepest, at most (5% up; 48-5.04(01))
+EAST_END_FACE = 20.0            # the shelf's fill comes down to the land over this (smoothstep: 1 in 2 at its steepest for 7 m)
+EAST_END_SHELF = ROUNDABOUT_ICD / 2 + 4.0             # ...and is level this far from a ring's centre
+EAST_END_CLEAR = 27.0           # the climb's places carry heights this far or more off East-West's middle line, past the land it levels (core/ways.gd)
+EAST_END_LIFT = 3.0             # ...the first EAST_END_LIFT over the map's land: the game rolls open country up to 2.5 m, and a cut with the land over it has walls
+EAST_END_STEP_Y = 0.5           # the fill under a climb, a level every this many metres up
+EAST_END_SIDE = 7.0             # ...each level this far each side of the ramp's middle line (its paving and core/ways.gd's LEVEL), then down over EAST_END_FACE
+EAST_END_INNER = 20.0           # ...and no fill nearer East-West's middle line than this: its places and paving keep their land
+EAST_END_KEEP = 16.0            # a ramp's place in the parallel lane this far or more along from East-West's places (check_ways.py J7: 20 m apart)
 
 
 def lake_road_junctions(ways):
@@ -2407,6 +2441,7 @@ def build():
         return True
 
     east_end_rounds = []        # item 647: the roundabouts' centres at the east end's ramp tops
+    east_end_at = {}            # item 660: the crossing there (upper, su, lower, sl)
     for na, sa, nb, sb, where in crossings(curves):
         a, b = [w for w in ways if w["name"] == na][0], [w for w in ways if w["name"] == nb][0]
         kinds = (a["props"]["kind"], b["props"]["kind"])
@@ -2437,14 +2472,12 @@ def build():
             interchange(upper, su, lower, sl, 240.0, 300.0, 16, True)
 
         elif (upper["name"], lower["name"]) == EAST_END:
-            def east_top(p, other):
-                """The roundabout's hard place on the ramp's side, and the way out of the circle there."""
-                c = (round(p[0], 1), round(p[1], 1))
-                if c not in east_end_rounds:
-                    east_end_rounds.append(c)
-                place = max(roundabout_places(c), key=lambda q: dot(unit(sub(q, c)), unit(sub(other, c))))
-                return place, unit(sub(place, c))
-            west_of = lambda a, side_a, b, side_b: (side_a if a is lower else side_b) == -1    # the motorway's arm towards its start, the west
+            # Item 660: the rings on col_6_2 EAST_END_APART apart, either side of the crossing (north first);
+            # the ramps are laid when the map's places are written (below), joined to East-West by name.
+            for side in (-1, 1):
+                c = upper["curve"].at(su + side * EAST_END_APART / 2)
+                east_end_rounds.append((round(c[0], 1), round(c[1], 1)))
+            east_end_at.update(upper=upper, su=su, lower=lower, sl=sl)
             mc = lower["curve"]
             n = min(range(len(mc.p) - 1), key=lambda i: dist(mc.p[i], EAST_END_MOUTH))
             lo, hi = mc.s[max(0, n - 1)], mc.s[min(len(mc.p) - 1, n + 1)]
@@ -2455,8 +2488,9 @@ def build():
                 else:
                     lo = m1
             assert dist(mc.at(lo), EAST_END_MOUTH) < 0.1, ("EAST_END_MOUTH is not on East-West", mc.at(lo))
-            interchange(upper, su, lower, sl, 240.0, sl - lo, 16, True, partial=True, only=west_of, tops=east_top, noses=True)
-            said.append("%s meets %s at the east end: the western exit and entrance, a roundabout at each top (item 647)" % (upper["name"], lower["name"]))
+            station(lower, lo)
+            said.append("%s meets %s at the east end: the western exit and entrance to Indiana's lengths, joined at the outer lane's edge, "
+                        "a roundabout at each top %.0f m apart on raised ground (items 647, 660)" % (upper["name"], lower["name"], EAST_END_APART))
         elif (upper["name"], lower["name"]) in NO_JUNCTIONS:
             said.append("%s passes over %s with no junction (NO_JUNCTIONS)" % (upper["name"], lower["name"]))
         elif abs(upper.get("line", 0)) in DIAMONDS or (upper["name"], lower["name"]) in OWN_JUNCTIONS:
@@ -2731,9 +2765,13 @@ def build():
                         base = max(base, lb + (t1 - lb) * (ease_climb(u) if w is ring else u))
                     else:
                         base = max(base, t0 + (t1 - t0) * (s - c0) / max(1e-9, c1 - c0))
-                up = max([0.0] + [r * (ease_climb(1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN) if w is ring else min(1.0, max(0.0, 1.0 - (abs(s - s0) - RISE_FLAT) / RISE_RUN))) for s0, r in rises])
+                up = max([0.0] + [r * (ease_climb(1.0 - (abs(s - s0) - fl) / RISE_RUN) if w is ring else min(1.0, max(0.0, 1.0 - (abs(s - s0) - fl) / RISE_RUN))) for s0, r, fl in rises])
                 return max(base + up, land(w["curve"].at(s)), WATER + BANK)
         return None
+
+    def rise_flat(w, lower):
+        """How far each side of its crossing a bridge is level: RISE_FLAT, or at the east end out to each ring (item 660)."""
+        return EAST_END_FLAT if (w["name"], lower["name"]) == EAST_END else RISE_FLAT
 
     def height(w, s):
         y = deck_height(w, s)
@@ -2773,7 +2811,7 @@ def build():
         for su, lower, sl in w["over"]:
             ends = []
             for side in (-1, 1):                 # it starts and ends on ground that has not been lowered for the road below (a cutting's side)
-                e = su + side * (RISE_FLAT + RISE_RUN)
+                e = su + side * (rise_flat(w, lower) + RISE_RUN)
                 while abs(e - su) < 320.0 and land(c.at(e)) < natural(c.at(e)) + (ring_lift(e) if w is ring else 0.0) - 1.0 and clear_of_hard(e + side * 20.0):
                     e += side * 20.0
                 ends.append(e)
@@ -2828,7 +2866,7 @@ def build():
             for su, lower, sl in over:
                 base = la + (lb - la) * (su - a) / (b - a)
                 more = ROLL if (w["name"], lower["name"]) in ROLLING else 0.0
-                rises.append((su, max(0.0, height(lower, sl) + CLEAR + more - base)))
+                rises.append((su, max(0.0, height(lower, sl) + CLEAR + more - base), rise_flat(w, lower)))
                 station(w, su)
             for have in w["hard"]:
                 assert not (a - 20.0 < have < b + 20.0) or any(abs(have - su) < 0.5 for su, _, _ in over), "%s: a junction at %.0f is on the bridge from %.0f to %.0f" % (w["name"], have, a, b)
@@ -3052,24 +3090,37 @@ def build():
     # Item 647: the east end's two roundabouts, and the country road cut where it passes through each: it runs
     # in to the roundabout's north place and on from its south place, so it gives way to the ring (rank 1 to the
     # ring's 2) as the ramps do. The road's pieces after the first are named for the stretch they are.
+    # Item 660: the rings stand on the bridge's level deck, EAST_END_APART apart, at its height, each on a shelf
+    # of fill (an earthwork), so the ring's places carry that height and the road between them is all deck; the
+    # two ramps are laid here, along East-West's own places (none added or moved), joined to it by name.
+    east_end_earth = []
     if east_end_rounds:
+        upper, su = east_end_at["upper"], east_end_at["su"]
         col = [e for e in out_ways if e["name"] == EAST_END[0]][0]
         run = col["run"]
         pieces, cur = [], []
         centres = sorted(east_end_rounds, key=lambda c: c[1])          # north first, as the road runs north to south
         assert run[0][1] < run[-1][1], "col_6_2 runs north to south"
+        ring_y = []
+        for side in (-1, 1):
+            y = deck_height(upper, su + side * EAST_END_APART / 2)
+            assert y is not None, "the east end's ring is not on the bridge"
+            ring_y.append(round(y, 1))
+        def ring_place(k, n):
+            return list(roundabout_places(centres[k])[n]) + [ring_y[k]]
         k = 0
         for q in run:
             if k < len(centres) and q[1] > centres[k][1] - ROUNDABOUT_R - 20.0:
-                n_place, s_place = roundabout_places(centres[k])[0], roundabout_places(centres[k])[2]
+                n_place, s_place = ring_place(k, 0), ring_place(k, 2)
                 if q[1] < centres[k][1] + ROUNDABOUT_R + 20.0:
-                    assert len(q) == 2, "a roundabout on the bridge at %s" % (q,)
+                    assert len(q) == 3, "a roundabout of the east end on the land at %s: it stands on the deck (item 660)" % (q,)
                     continue                                              # in or too near the circle: left out
-                cur.append(list(n_place))
+                cur.append(n_place)
                 pieces.append(cur)
-                cur = [list(s_place)]
+                cur = [s_place]
                 k += 1
                 if k < len(centres) and q[1] > centres[k][1] - ROUNDABOUT_R - 20.0:
+                    assert len(q) == 3, "a roundabout of the east end on the land at %s: it stands on the deck (item 660)" % (q,)
                     continue
             cur.append(q)
         pieces.append(cur)
@@ -3078,7 +3129,17 @@ def build():
             piece[:] = [q for q in piece if len(q) == 3 or any(abs(q[0] - r[0]) < 0.05 and abs(q[1] - r[1]) < 0.05 for r in ring_places)
                         or min(math.hypot(q[0] - r[0], q[1] - r[1]) for r in ring_places) >= 20.0]
         assert k == len(centres) and len(pieces) == len(centres) + 1, ("the east end's roundabouts were not both on col_6_2", k)
+        # the bridge between the rings: the ring's place, a stretch on its shelf to the deck's end EAST_END_CLEAR off the
+        # motorway's middle line, the deck over it, and the same to the other ring
+        assert len(pieces[1]) >= 2
+        s_ends = [su - EAST_END_APART / 2 + ROUNDABOUT_R, su - EAST_END_CLEAR, su, su + EAST_END_CLEAR, su + EAST_END_APART / 2 - ROUNDABOUT_R]
+        mid = []
+        for s_ in s_ends[1:-1]:
+            q = upper["curve"].at(s_)
+            mid.append([round(q[0], 1), round(q[1], 1), round(deck_height(upper, s_), 1)])
+        pieces[1] = [pieces[1][0]] + mid + [pieces[1][-1]]
         names = [col["name"], col["name"] + "_bridge", col["name"] + "_south"]
+        cuts = [[[len(pieces[0]) - 2, len(pieces[0]) - 1]], [[0, 1], [len(pieces[1]) - 2, len(pieces[1]) - 1]], [[0, 1]]]
         at = out_ways.index(col)
         out_ways.remove(col)
         for n, piece in enumerate(pieces):
@@ -3086,18 +3147,144 @@ def build():
                 assert math.hypot(b[0] - a[0], b[1] - a[1]) >= 19.9, "%s: two places %.1f m apart" % (names[n], math.hypot(b[0] - a[0], b[1] - a[1]))
             e = dict(col, name=names[n], run=piece)
             e.pop("slip_junctions", None)
+            e["cut"] = cuts[n]              # its stretch at a ring lies on the ring's shelf, pulled to its line, not a deck (item 660)
             out_ways.insert(at + n, e)
+
+        # The ramps, in the motorway's own terms: s metres along East-West's places from where its run begins,
+        # d metres right of its middle line (south of it). East-West's places are read, never added to or moved.
+        mw = [e for e in out_ways if e["name"] == EAST_END[1]][0]
+        mrun = [(q[0], q[1]) for q in mw["run"]]
+        acc = [0.0]
+        for a, b in zip(mrun, mrun[1:]):
+            acc.append(acc[-1] + dist(a, b))
+        def frame(p):
+            best = None
+            for i, (a, b) in enumerate(zip(mrun, mrun[1:])):
+                t = unit(sub(b, a))
+                u = max(0.0, min(dist(a, b), dot(sub(p, a), t)))
+                f = add(a, mul(t, u))
+                if best is None or dist(p, f) < best[0]:
+                    best = (dist(p, f), acc[i] + u, dot(sub(p, f), right_of(t)))
+            return best[1], best[2]
+        def place_at(s, d):
+            i = max(0, min(len(mrun) - 2, max(n for n in range(len(mrun) - 1) if acc[n] <= s)))
+            t = unit(sub(mrun[i + 1], mrun[i]))
+            return add(add(mrun[i], mul(t, s - acc[i])), mul(right_of(t), d))
+        def eased(u):
+            u = min(1.0, max(0.0, u))
+            return u * u * (3.0 - 2.0 * u)
+        def clear_of_places(s, way):
+            """s moved `way` (-1 west, 1 east) until it is EAST_END_KEEP or more along from every place of East-West's (J7)."""
+            while any(abs(s - a) < EAST_END_KEEP for a in acc):
+                s += way * 0.5
+            return s
+        def off_corner_xz(p):               # no ramp's place within 3 m of a corner of the squares: it would be taken for the corner
+            cx_, cz_ = (round(p[0] / CELL + 0.5) - 0.5) * CELL, (round(p[1] / CELL + 0.5) - 0.5) * CELL
+            return math.hypot(p[0] - cx_, p[1] - cz_) > 3.0
+        made = []
+        for k, exit_ in ((1, True), (0, False)):            # the exit to the south ring, the entrance from the north ring
+            top = ring_y[k]
+            side = 1 if exit_ else -1
+            w_place = ring_place(k, 1)                       # the ring's west place: a ramp meets it square on, along x
+            s_w, d_w = frame(w_place)
+            s_l, d_l = frame((w_place[0] - EAST_END_LANDING, w_place[1]))
+            s_c = s_l - EAST_END_CURVE                       # where the turn leaves (or meets) the parallel lane: the gore
+            turn = [(s_c + EAST_END_CURVE * n / 10, side * (EAST_END_LANE + (abs(d_l) - EAST_END_LANE) * eased(n / 10))) for n in range(11)]
+            high = [q for q in turn if abs(q[1]) >= EAST_END_CLEAR]  # the turn's places past the motorway's levelled land carry the climb's heights
+            gore = (clear_of_places(s_c, -1), side * EAST_END_LANE)
+            # the parallel lane (land places: the motorway's own surface): an exit's taper and lane before the
+            # gore, an entrance's lane and taper after it, none of its places beside one of East-West's
+            if exit_:
+                s0 = clear_of_places(gore[0] - EAST_END_DECEL - EAST_END_TAPER, -1)
+                s1 = clear_of_places(s0 + EAST_END_TAPER, 1)
+                lane = [(s0, EAST_END_NOSE), (s1, EAST_END_LANE)] + [(clear_of_places(s1 + (gore[0] - s1) * n / 3, 1), EAST_END_LANE) for n in (1, 2)] + [gore]
+            else:
+                s1 = clear_of_places(gore[0] - EAST_END_ACCEL, -1)
+                s0 = clear_of_places(s1 - EAST_END_MERGE, -1)
+                lane = [gore] + [(clear_of_places(gore[0] - (gore[0] - s1) * n / 4, -1), -EAST_END_LANE) for n in (1, 2, 3)] + [(s1, -EAST_END_LANE),
+                        (clear_of_places((s1 + s0) / 2, -1), -(EAST_END_LANE + EAST_END_NOSE) / 2), (s0, -EAST_END_NOSE)]
+            # the climb: from the first high place, EAST_END_LIFT over the map's land (the game rolls the land up to
+            # 2.5 m, and a cut with the land over it gets walls), eased to the ring's height at the landing
+            ups = [place_at(*q) for q in high] + [tuple(w_place[:2])]          # (the turn's last place is the landing's start)
+            along = [0.0]
+            for a, b in zip(ups, ups[1:]):
+                along.append(along[-1] + dist(a, b))
+            y1 = land(ups[0]) + EAST_END_LIFT
+            ys = [y1 + (top - y1) * eased(a / along[-2]) for a in along[:-1]] + [top]
+            g = place_at(*gore)
+            h_g = land(g)
+            if exit_:
+                pts = [place_at(*q) for q in lane] + ups
+                hs = [None] * len(lane) + ys
+            else:
+                pts = list(reversed(ups)) + [place_at(*q) for q in lane]
+                hs = list(reversed(ys)) + [None] * len(lane)
+            name = "east_west_to_col_6_2_1" if exit_ else "col_6_2_to_east_west_1"
+            for p in pts:
+                assert off_corner_xz(p), "%s: a place on a corner of the squares at %s" % (name, p)
+            for a, b in zip(pts, pts[1:]):
+                assert 20.0 <= dist(a, b) <= 150.0, "%s: places %.1f m apart at %s" % (name, dist(a, b), a)
+            for a, b, c in zip(pts, pts[1:], pts[2:]):
+                bent = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
+                assert math.degrees(bent) <= 15.0, "%s: a bend of %.1f degrees at %s" % (name, math.degrees(bent), b)
+            prof = [h if h is not None else land(p) for p, h in zip(pts, hs)]
+            prof[pts.index(g)] = h_g
+            steepest = max(abs(prof[n + 1] - prof[n]) / dist(pts[n], pts[n + 1]) for n in range(len(pts) - 1) if hs[n] is not None or hs[n + 1] is not None)
+            assert steepest <= EAST_END_GRADE + 1e-6, "%s: a grade of %.1f%%" % (name, steepest * 100)
+            run_ = [[round(p[0], 1), round(p[1], 1)] + ([round(h, 1)] if h is not None else []) for p, h in zip(pts, hs)]
+            first_high = min(n for n, h in enumerate(hs) if h is not None)
+            last_high = max(n for n, h in enumerate(hs) if h is not None)
+            join = ({"end": "first", "way": EAST_END[1], "place": max(n for n in range(len(acc)) if acc[n] <= s0), "side": "right"} if exit_ else
+                    {"end": "last", "way": EAST_END[1], "place": max(n for n in range(len(acc)) if acc[n] < s0), "side": "left"})
+            # the climb is a cut (core/ways.gd): the land is pulled up to its line, as it is under a ring's
+            made.append({"name": name, "kind": "ramp", "run": run_, "lanes": 1, "speed": 16, "rank": 1, "one_way": True,
+                         "look": "ramp_roundabout", "cut": [[first_high, last_high]], "joins": [join]})
+            # The land under it (an earthwork, core/earthworks.gd): a shelf of fill under the ring, level EAST_END_SHELF
+            # from its centre, and under the climb a fill every EAST_END_STEP_Y up, each from where the ramp reaches
+            # its height to the ring, EAST_END_SIDE each side of its middle line and down over EAST_END_FACE; none
+            # nearer the motorway's middle line than EAST_END_INNER, so its places and its own land are left alone.
+            def clipped(p):
+                s, d = frame(p)
+                return place_at(s, side * max(EAST_END_INNER, side * d)) if side * d < EAST_END_INNER else p
+            ring_c = centres[k]
+            shelf = [clipped((ring_c[0] + (EAST_END_SHELF + EAST_END_FACE) * math.cos(a), ring_c[1] + (EAST_END_SHELF + EAST_END_FACE) * math.sin(a)))
+                     for a in [2 * math.pi * n / 24 for n in range(24)]]
+            levels = [{"y": top, "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in shelf]}]
+            line = pts if exit_ else list(reversed(pts))            # from the motorway to the ring
+            lh = prof if exit_ else list(reversed(prof))
+            i_g = line.index(g)
+            samples = []                                            # every 10 m from the gore to the ring: (s, d, height, along)
+            a_run = 0.0
+            for n in range(i_g, len(line) - 1):
+                seg_len = dist(line[n], line[n + 1])
+                steps = max(1, int(math.ceil(seg_len / 10.0)))
+                for j in range(steps):
+                    p = add(line[n], mul(sub(line[n + 1], line[n]), j / steps))
+                    samples.append(frame(p) + (lh[n] + (lh[n + 1] - lh[n]) * j / steps, a_run + seg_len * j / steps))
+                a_run += seg_len
+            samples.append(frame(line[-1]) + (lh[-1], a_run))
+            y = math.floor(h_g / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y
+            while y < top - 1e-6:
+                from_ = next(q[3] for q in samples if q[2] >= y) - EAST_END_FACE / 2
+                part = [q for q in samples if q[3] >= from_]
+                outer = [place_at(q[0], side * (side * q[1] + EAST_END_SIDE + EAST_END_FACE)) for q in part]
+                inner = [place_at(q[0], side * max(EAST_END_INNER, side * q[1] - EAST_END_SIDE - EAST_END_FACE)) for q in part]
+                levels.append({"y": round(y, 2), "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in outer + list(reversed(inner))]})
+                y += EAST_END_STEP_Y
+            east_end_earth.append({"name": "east_end_%s" % ("north", "south")[k], "kind": "works", "face": EAST_END_FACE, "bare": False, "color": "",
+                                   "levels": levels, "ramps": [],
+                                   "ways": [EAST_END[1], col["name"], col["name"] + "_bridge", col["name"] + "_south",
+                                            "roundabout_east_end_north", "roundabout_east_end_south", "east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]})
+            beside = EAST_END_TAPER + EAST_END_DECEL if exit_ else EAST_END_ACCEL + EAST_END_MERGE
+            said.append("%s: %.0f m long, %.0f m in the parallel lane (Indiana: %.0f), joins East-West's place %d, climbs %.1f m from the gore to the ring, %.1f%% at most" % (
+                name, sum(dist(a, b) for a, b in zip(pts, pts[1:])), abs(gore[0] - s0), beside, join["place"], top - h_g, steepest * 100))
+        out_ways.extend(made)
         for n, c in enumerate(centres):
-            out_ways.append({"name": "roundabout_east_end_%s" % ("north", "south")[n], "kind": "country", "run": roundabout_run(c),
-                             "closed": True, "lanes": 1, "one_way": True, "speed": 7, "rank": 2, "look": "roundabout"})
-        for r in out_ways:                  # the ramps' mouths on the motorway face up, as item 638's do
-            if r["kind"] == "ramp" and (r["name"].startswith("east_west_to_col_6_2_") or r["name"].startswith("col_6_2_to_east_west_")):
-                r["look"] = "ramp_roundabout"     # (their rails stop short of the ring)
-                road = [e for e in out_ways if e["name"] == EAST_END[1]][0]
-                for ep in (r["run"][0], r["run"][-1]):
-                    for idx, q in enumerate(road["run"]):
-                        if math.hypot(q[0] - ep[0], q[1] - ep[1]) < 0.5 and idx not in road.setdefault("slip_junctions", []):
-                            road["slip_junctions"].append(idx)
+            out_ways.append({"name": "roundabout_east_end_%s" % ("north", "south")[n], "kind": "country",
+                             "run": [list(q) + [ring_y[n]] for q in roundabout_run(c)],
+                             "closed": True, "lanes": 1, "one_way": True, "speed": 7, "rank": 2, "look": "roundabout", "cut": True})
+        said.append("the east end's roundabouts at (%.0f, %.0f) and (%.0f, %.0f), %.0f m apart, %.1f and %.1f m up on their shelves" % (
+            centres[0][0], centres[0][1], centres[1][0], centres[1][1], dist(centres[0], centres[1]), ring_y[0], ring_y[1]))
 
     lake_road_junctions(out_ways)
     damhead_lake.shoulder(out_ways)
@@ -3227,7 +3414,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth,
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
