@@ -153,6 +153,7 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+- Mac 2 · item 634: (play fix) Show the correct game build on screen after a Mac or PC change — Mac, isolated checkout o ... · the files its item names · since 2026-12-19 22:58
 
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private source links local, draft five artist profiles and document Polyester's five-minute cover of The Andy's *Smoke Town*. Check the catalogue against every playlist and file. Leave broadcasts and the museum alone.
 
