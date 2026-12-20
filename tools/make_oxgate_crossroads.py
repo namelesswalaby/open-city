@@ -329,7 +329,8 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8150, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
              (8250, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
              (8250, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
-             (8350, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
+             (8350, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)},
+             (7750, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
 def night_nodes(row, side):
@@ -472,7 +473,10 @@ def write(row, side):
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]',
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]),
-           '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side)), '',
+           '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
+    if (row, side) in NIGHT_LIT:
+        out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
            'metadata/_about = "A pad of Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): the %s on its own lot, its forecourt '
@@ -493,6 +497,7 @@ def write(row, side):
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, suffix, asset),
                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']
     out += sign_nodes(row, side)
+    out += night_nodes(row, side)
     lines, cars = bays(row, side)
     if lines:
         out += ['[node name="Bays" type="Node3D" parent="."]', '']

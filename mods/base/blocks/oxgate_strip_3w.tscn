@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_showroom.glb" id="kit_showroom"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3w.glb" id="oxgate_pylon_3w"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_strip_3w" type="Node3D"]
 script = ExtResource("block")
@@ -37,6 +38,15 @@ metadata/height = 8.2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0, 30.0)
 metadata/pad = false
 metadata/height = 8.0
+
+[node name="NightLit" type="Node3D" parent="Buildings/Sign"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "lamp_sign"
+share = 1.0
+glass = Color(1, 0.957, 0.863, 1)
+lamp = Color(1, 0.93, 0.8, 1)
+power = 1.6
 
 [node name="Bays" type="Node3D" parent="."]
 

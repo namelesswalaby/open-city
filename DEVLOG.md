@@ -75284,6 +75284,26 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Queue.** Item 602 goes to the sweep. Item 685 awaits walaby on the revised design. Item 686 follows that decision. Keep 626 at concept stage and test the bank behind the walk before committing to a kiosk.
 
+## Windows 572 (2026-12-19 21:21): Oxgate Motors' tall sign lit at night
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The car dealer's lot (`oxgate_strip_3w`) is written by the generator's single-pad writer (`write`), which until now added no night lights. It now writes them too, from the same `NIGHT_LIT` table (`tools/make_oxgate_crossroads.py`), and the dealer's tall sign is the first: one line. Of the 18 pads only `oxgate_strip_3w.tscn` changed. [From the highway at 22:00](pictures/item650/game_dealer3w_night.jpg).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, `oxgate_strip_3w's Sign lit at night by its lamp_sign: yes`. The load check on its own: `LOAD fixed=311 roaming=76`, no ERROR or Parse Error, exit 0 (76 is inside the gate's 66 to 89 for what roams). The picture: OXGATE MOTORS lit.
+
+**Not verified**
+
+- Frame time not measured; not seen in rain.
+
+**Backlog**
+
+- The used-car lot (9w), the last pad.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”
