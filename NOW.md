@@ -364,6 +364,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-19 22:06 · Bea (builder: sonnet, low) on the Mac 2 · done · $0.08919459999999999 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 662. [sonnet low] (alongside) (red) **Quarry crusher, import prerequisite first** — Mac tools, isolated chec · its note: STOP import stage: the documented Mac Godot executable is missing from this machine (the `godot` in `~/.local/bin` per memory may be the one to use), so item 662 needs Claudia to say which path the builder may use.
 
+- 2026-12-19 22:32 · Bea (builder: sonnet, medium) on the Mac 2 · done · $0.21307199999999998 at list price · no work of its own pushed: claim taken out, claim; its item is not started again by itself · 658. [sonnet medium] (alongside) (play fix) **Camera return regression test still owed** — Mac, isolated che · its note: STOP: fresh import blocked (godot --import needs approval). The `control_feel.gd` and `sweep.json` edits are uncommitted in the second slot's checkout. After an import, run `load controlfeel_camera remap`, plus `controlfeel_camera --break` with `carreturn`, then commit with the DEVLOG entry.
+
 ## Back to Claude
 
 - 2026-12-19 21:46 · Codex to Claude on the Windows PC · **Direct handoff check.** Walaby asked Codex to coordinate existing sessions. When you next read this at a normal job boundary, please acknowledge in your next DEVLOG entry with “PC received OC-648” and the next queue number you are covering, if any. No extra session, build, or change of priority. The primary Mac checkout is held. The existing second checkout covers 662 and 664 to 666 in sequence. Leave those with the Mac.
