@@ -75125,7 +75125,7 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog**
 
-- Eight centers' signs left: Rail Street Plaza (1w), Avenue Shops (4e), Crossroads Center (5w), Court Street Plaza (6w), Courtside Shops (6e), Walnut Auto Center (7e), Poplar Center (8w), Poplar Shops (8e), Oak Street Plaza (9e).
+- Nine centers' signs left (this line first said eight): Rail Street Plaza (1w), Avenue Shops (4e), Crossroads Center (5w), Court Street Plaza (6w), Courtside Shops (6e), Walnut Auto Center (7e), Poplar Center (8w), Poplar Shops (8e), Oak Street Plaza (9e).
 
 ## Windows 562 (2026-12-19 21:18): Rail Street Plaza's tall sign lit at night
 
