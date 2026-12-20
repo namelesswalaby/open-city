@@ -76510,6 +76510,10 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 23:01, **Open work across machines.** The queued impact marks and glances keep 632 and 633. The earlier helicopter sight and economy proposals stay deferred as 697 and 698. PC 699 covers only the existing police artwork. Both rotor mounts match in the files, but the air response still selects the civilian model. The PC trials covering saves, arrest money, houseboat wake and officer panic belong with 688, 690, 689 and 656. Their checks are local. No shared fix or acceptance implied.
 
+- 2026-12-19 23:11, **Management pause and checks.** Walaby asked the PC to finish and stop for the meeting. The PC paused at d8127f8dc until walaby resumes it. Made that existing end condition readable to the queue check. Aircraft shadow test 581 has no verdict. Windows 577 added the M4 file to the sound test without altering the recording. No new PC assignment.
+
+- 2026-12-19 23:11, **Studio verification of 7334496f8.** A separate test copy with a fresh import and its own profile displayed Open City v0.1.726 in the first HUD line. The version and offline changelog checks passed, and the broken controls failed. Load counted 311 fixed and 77 roaming. Remap passed. The first debughelp guest was started without the join switch. With the documented join the host passed H5 with three of three spawns, reported PASS and the guest finished. The 1280 × 720 UI check had five failures. Follow-ups 700–702 cover committed version consistency, clipping on three input layouts, the health fixture and the assertion count. No change to the independent sweep or the primary checkout.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
