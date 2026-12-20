@@ -74981,6 +74981,26 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 642: the vans and the ambulance, if walaby wants them after hearing these. Item 679 (several loops a vehicle) is the Mac's.
 
+## Windows 555 (2026-12-19 20:23): The Wayfarer's tall sign and gas canopy lit at night
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The third center of Oxgate's strip lit at night (after Windows 550 and 552), one at a time: The Wayfarer (`oxgate_strip_2w`), its tall sign's cabinet and its gas canopy's panels, by two lines in `NIGHT_LIT` (`tools/make_oxgate_crossroads.py`). Of the 18 pads only `oxgate_strip_2w.tscn` changed. [From the highway at 22:00](pictures/item650/game_wayfarer2w_night.jpg).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, both of 2w's lights `yes`. The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. The picture, 1280 x 720 on the region map: the sign reads THE WAYFARER lit; the canopy's panels are lit but small from this far.
+
+**Not verified**
+
+- Frame time not measured; not seen in rain or from a car.
+
+**Backlog**
+
+- The strip's other signs, one at a time: Elm Corner Shops (2e), Main Street Commons (5e) and Walnut Plaza (7w) with canopies, then the nine without one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”

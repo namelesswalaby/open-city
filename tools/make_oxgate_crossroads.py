@@ -311,6 +311,8 @@ DRESS = {(7750, "west"): {"CarDealer": ("oxgate_motors", "Trim", 8.2)},
 NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
                               "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)},
              (7850, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
+                              "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)},
+             (7650, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6),
                               "OutGasStation": ("lamp_canopy", "Color(1, 0.965, 0.875, 1)", 2.2)}}
 
 
