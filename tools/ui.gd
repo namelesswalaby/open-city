@@ -18,7 +18,7 @@ const Glyph := preload("res://core/pad_glyph.gd")
 const HelpView := preload("res://core/help_view.gd")
 const DRAWS := ["face", "shape", "pill", "stick", "dpad", "lines", "squares", "key"]
 const SHAPES := ["cross", "circle", "square", "triangle"]
-const EXPECT := 14               # checks: a script error stops one part way, and that must not pass
+const EXPECT := 15               # checks (12 single, the layout one for each of 3 devices): a script error stops one part way, and that must not pass
 ## Keys the list writes shorter than Godot names them.
 const KEY_NAMES := {"Esc": "Escape", ",": "Comma", ".": "Period"}
 ## Keys the game reads in code, not through a controls file (core/player.gd, core/radio.gd, core/main.gd).
@@ -123,6 +123,9 @@ func run(m: Node) -> void:
 	_say(bar_off and combat._health_bar != null and combat._health_bar.is_inside_tree(), "the health bar is seen while relevant, as the base game has it (%s), and on once a mod turns it on" % bar_off)
 	var full: String = combat._health_label.text
 	var full_bar: float = combat._health_bar.value
+	# Fixture: health must not climb back while the bar is read (item 702: 25 read 28 after 0.4 s).
+	var regen_was = Rules.get_value("base:health_regen", 1.0)
+	Rules.set_value("base:health_regen", 0)
 	combat.health[me.peer_id] = 25.0
 	me.weapon = combat.order[1]
 	Net.share("heat", {multiplayer.get_unique_id(): 2})
@@ -134,6 +137,7 @@ func run(m: Node) -> void:
 	var wanted: Label = main._status_lines.get("wanted")
 	var wanted_text: String = wanted.text if wanted != null and wanted.visible else ""
 	combat.health[me.peer_id] = combat.max_health()
+	Rules.set_value("base:health_regen", regen_was)
 	_say(full == "100" and is_equal_approx(full_bar, 1.0) and low_text == "25" and is_equal_approx(low_bar, 0.25) and low_red
 			and combat.hud_weapons.size() == combat.order.size() + 1 and held == str(combat.weapons[combat.order[1]].get("name", ""))
 			and wanted_text == "WANTED 2 / 7" and wanted.get_parent() == main.status_box,

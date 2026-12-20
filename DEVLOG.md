@@ -75818,6 +75818,18 @@ A3 holds every way (the outcome only gets worse as the shove grows).
 
 **Backlog.** Unchanged.
 
+## Iteration 736 (2026-12-20 09:33): the UI test is repeatable (item 702)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/ui.gd` only. The health assertion set health to 25 and read it 0.4 s later, by which time the game's own regeneration (`base:health_regen`, 1.0) had given back 3, so it read 28. The fixture now sets that rule to 0 while the bar is read and puts it back after; no health tuning, no check weakened. `EXPECT` was 14 but the tool makes 15 assertions (12 single, the layout one for each of the 3 devices), so it is 15. The version assertion is untouched, and so are both 658 files.
+
+**Verified.** The load check's own lines are fine and no parse error, but check.py marks `load` FAIL in this checkout only because `bank_tower.glb` is not imported here.
+
+**Not verified.** `tools/ui.gd` needs a window, and the machine refused to start one, so the tool was not run: the 28-to-25 fix, the count of 15 (from reading the code) and "a bad bar still fails" (the assertion still demands text 25 and bar 0.25, so a wrong bar fails it) are unrun. Owed to a run with a window.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
