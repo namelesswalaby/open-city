@@ -1,14 +1,35 @@
 # Route Audit Findings → Executable Checks (`checks.md`)
 
-- **Checked against `main`:** `2f2034894` (2026-12-20)
-- **Scope:** All **`15 blocks`** and **`61 wrong`** findings (`76` total) from the complete route audit (`README.md`, `blocks.md`, `people_paths.md`, and all 22 section files). Ordered in the README's **Top 10** order first, followed by the **14-Check Specification Catalog** and the **Complete 76-Finding Ledger** (zero omissions).
-- **Live check runs on `2f2034894`:** All 24 pure-Python checks (`check_ramps.py`, `check_ways.py`, `check_ways_look.py`, `check_streets.py`, `check_earth.py`, `check_circle.py`, `check_lines.py`, `check_homes.py`, `check_platform_gap.py`, `check_quarry_ground.py`, `check_gates.py`, `check_town.py`, `check_town_look.py`, `plan_east_end.py`, and 10 `check_section.py --quick` runs) were run live against `2f2034894`. Headless Godot checks quote [`existing_checks.md`](existing_checks.md) and `NOW.md` (`707`, `708`) because 6 external sweep Godots were running on Sherry (`pgrep -lf godot`).
+- **Checked against `main`:** `5dfcd171c` (code/data identical to `2f2034894`, 2026-12-20)
+- **Scope:** All **`15 blocks`** and **`61 wrong`** findings (`76` total) from the complete route audit (`README.md`, `blocks.md`, `people_paths.md`, and all 22 section files). Ordered with **NOW `#660` and `#708` rows first**, then the README's **Top 10** order, followed by the **14-Check Specification Catalog** and the **Complete 76-Finding Ledger** (zero omissions).
+- **Live check runs on `2f2034894` / `5dfcd171c`:** All 24 pure-Python checks (`check_ramps.py`, `check_ways.py`, `check_ways_look.py`, `check_streets.py`, `check_earth.py`, `check_circle.py`, `check_lines.py`, `check_homes.py`, `check_platform_gap.py`, `check_quarry_ground.py`, `check_gates.py`, `check_town.py`, `check_town_look.py`, `plan_east_end.py`, and 10 `check_section.py --quick` runs) were run live. Headless Godot checks quote [`existing_checks.md`](existing_checks.md) and `NOW.md` (`707`, `708`) because external sweep Godots are active on Sherry (`pgrep -lf godot`).
 - **Baseline deltas since `f1a07bd84`:** `check_streets.py` now passes (`STREETS: PASS`); `check_homes.py` now passes (`HOMES: PASS`, item 691); `tools/check_ramps.py` landed for item `660` (60/60 ramps fail today); `tools/ramp_join.gd` landed for item `707`; `tighten` J5 (60 motorway/ramp mouth lines) is queued as item `708`.
 - **Write scope:** Specification only (`audit_routes/checks.md`). A Claude builder implements and lands the new checks.
 
 ---
 
-## 1. Top 10 Findings First (README Ranked Order)
+## 0. Priority `#660` and `#708` Findings First (12 Findings)
+
+Per `PACK.md` (agreed order, `d9e87e99c`), every finding belonging to **NOW `#660`** (interchange ramps rebuilt to Indiana lengths & outer-lane terminals) and **NOW `#708`** (`tighten` J5 motorway lines running past ramp mouths) is pulled to the top here before the README Top-10 sections:
+
+| Finding ID | Severity | NOW Items | Existing Check Today (Live / Quoted) | Smallest New Check Needed / Look Note |
+|---|---|---|---|---|
+| `east_west-02` | `blocks` | **`660`**, **`708`**, `707`, `659` | `check_ramps.py`: **FAIL** (`18/18` fail T1/T2/T3: `col_-3_1_to_east_west_1`: `0.0 m`, `12.7 deg`, `66 m`); `tighten`: **FAIL J5** (`TIGHTEN: FAIL (60) pavement 60`) | **C1** (`check_ramp_geometry.py`: lane `≥ 4.88 m`, shoulders `2.44/1.22 m`, termini `≤ 305 m`, grade `≤ 5.0%`, gore chevrons) |
+| `north_south-02` | `blocks` | **`660`**, **`708`**, `707`, `659` | `check_ramps.py`: **FAIL** (`25/25` fail T1/T2/T3: `north_south_to_east_west_1`: `0.0 m`, `17.0 deg`, `0 m`); `tighten`: **FAIL J5** | **C1** (`check_ramp_geometry.py`) |
+| `ring-02` | `blocks` | **`660`**, **`708`**, `707`, `659` | `check_ramps.py`: **FAIL** (`17/17` fail T1/T2/T3: `ring_to_east_west_1`: `0.0 m`, `22.2 deg`, `0 m`); `tighten`: **FAIL J5** | **C1** (`check_ramp_geometry.py`) |
+| `east_west-03` | `blocks` | **`660`**, `638`, `707` | `rampends`: **FAIL** (`20` gaps across 10 `east_west` ramps, `18.0–26.4 m` dark runs) | None needed — `tools/ramp_ends.tscn` already catches all 20 gaps |
+| `north_south-03` | `blocks` | **`660`**, `638`, `707` | `rampends`: **FAIL** (`38` gaps across 20 `north_south` ramps incl. 4 bare runs) | None needed — `tools/ramp_ends.tscn` already catches all 38 gaps |
+| `east_west-04` | `blocks` | **`660`**, `647`, `659` | `check_ramps.py`: **FAIL** (`col_6_2_to_east_west_1`: `29.5 deg`, `0 m`); `eastend`: **PASS** | **C1** (`check_ramp_geometry.py`) + **C2** (`check_roundabouts.py`); Piece 2 closure visuals are **look-only** |
+| `country_north_east-01` | `blocks` | **`660`**, `659`, `647` | `check_ways_look.py`: **FAIL** (`FAULT roundabout: corner_radius 6.0, J7 allows 0 or 4.5`); `eastend`: **PASS** | **C2** (`check_roundabouts.py`: ICD `32–45.7 m`, circ. width `4.9–6.1 m`, `≥ 2.4 m` apron, `≥ 24` chords, `≤ 200 m` dogbone) |
+| `east_west-01` | `wrong` | **`660`**, `601` | `check_ways.py`: **PASS**; `check_ways_look.py`: misses white left edge & `3.50 m` lane | **C9** (`check_ways_mutcd.py`: yellow left edge MUTCD §3B.09, `≥ 3.66 m` lane IDM Table 53-2); guide signs **look-only** |
+| `north_south-01` | `wrong` | **`660`**, `601` | `check_ways.py`: **PASS**; `check_ways_look.py`: misses white left edge & `3.50 m` lane | **C9** (`check_ways_mutcd.py`); guide signs **look-only** |
+| `ring-01` | `wrong` | **`660`**, `601` | `check_ways.py`: **PASS**; `check_ways_look.py`: misses white left edge & `3.50 m` lane | **C9** (`check_ways_mutcd.py`); guide signs **look-only** |
+| `ring-03` | `wrong` | **`660`**, `659` | `check_ramps.py`: **FAIL** on terminals (misses partial 2-of-4 ICs, `5.55%` grade & `700 m` termini spacing) | **C1** (`check_ramp_geometry.py`: full 4-movement continuity, `≤ 5.0%` grade, `≤ 305 m` termini spacing) |
+| `country_north_east-04` | `wrong` | **`660`**, `659` | `jshape`: **FAIL** (`2` JSHAPE R2 acute/multi-arm faults in section) | None needed — already caught by `tools/junction_shape.gd` |
+
+---
+
+## 1. Top 10 Findings (README Ranked Order)
 
 ### Rank 1 — Interchange Ramp Terminals & Geometry (`east_west-02`, `north_south-02`, `ring-02`) — `blocks`
 - **NOW items:** `660` (ramps rebuilt to Indiana lengths & outer-lane terminals), `707` (named outer-lane join — landed `eb32a05f9`), `708` (`tighten` J5 motorway lines running through ramp mouths), `659` (roundabouts at ramp tops).
