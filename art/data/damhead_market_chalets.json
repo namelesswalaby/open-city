@@ -1,0 +1,75 @@
+{
+  "model": "damhead_market_chalets",
+  "file": "mods/base/models/damhead_market_chalets.glb",
+  "bytes": 125472,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.16,
+  "triangles": 2118,
+  "size_m": [
+    16.4,
+    11.2,
+    6.48
+  ],
+  "roles": [
+    "brass",
+    "cedar",
+    "craft_blue",
+    "craft_gold",
+    "garland_green",
+    "iron",
+    "lamp",
+    "limestone",
+    "paver",
+    "roof_crimson",
+    "roof_rib",
+    "sign_panel",
+    "timber_dark",
+    "trim_cream"
+  ],
+  "notes": "Standing List Round 24 (2/4): Damhead European-Style Timber Market Chalets (`damhead_market_chalets`, ~16.40 x 11.20 x 6.50 m, +Z open courtyard front, 2 parts `damhead_market_chalets` + `solid-colonly`, role `sign_panel`). Carmel Christkindlmarkt-inspired U-court of three honey-cedar alpine market chalets with steep crimson gable roofs, cream bargeboards, evergreen garland swags, propped-open wooden serving hatches, brass cider urns & artisan wares, open rear vendor doors & blank vendor fascia `sign_panel`s; centered around a 6.50 m tiered glowing wooden market lantern pyramid tower with crowning paddle vanes, four oak high-top standing tables, overhead festoon string lights & limestone evergreen entry planters.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_market_chalets",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1986,
+      "roles": [
+        "paver",
+        "limestone",
+        "timber_dark",
+        "cedar",
+        "brass",
+        "craft_gold",
+        "lamp",
+        "roof_crimson",
+        "roof_rib",
+        "trim_cream",
+        "garland_green",
+        "sign_panel",
+        "craft_blue",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "cedar"
+      ]
+    }
+  ]
+}
