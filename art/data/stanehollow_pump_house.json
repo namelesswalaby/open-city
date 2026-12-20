@@ -1,0 +1,78 @@
+{
+  "model": "stanehollow_pump_house",
+  "file": "mods/base/models/stanehollow_pump_house.glb",
+  "bytes": 131800,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.09,
+  "triangles": 2228,
+  "size_m": [
+    14.678,
+    10.6,
+    13.8
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "coal",
+    "engine_red",
+    "flags",
+    "glass",
+    "green",
+    "iron",
+    "lamp",
+    "sign_panel",
+    "slate",
+    "stone",
+    "stone_dark",
+    "stone_dressed",
+    "timber_dark",
+    "water"
+  ],
+  "notes": "Standing List Round 24 (3/4): 1864 Stanehollow Quarry Steam Drainage Pump House (`stanehollow_pump_house`, ~14.80 x 11.40 x 13.70 m, +Z pit-rim front, 2 parts `stanehollow_pump_house` + `solid-colonly`, role `sign_panel`). Victorian coursed quarry-limestone steam pumping engine house with alternating dressed quoins, tall multi-pane engine windows, Welsh-slate gable roof & hoist jib beam; attached east coal boiler lean-to with outdoor coal bunker; towering 13.70 m tapered stone-and-brick boiler smokestack tied in by a stone flue; twin flanged cast-iron discharge standpipes pouring into a front stone water-outfall trough; walkable step-free +Z/-Z engine hall displaying a gleaming 3.20 m crimson spoked cast-iron steam flywheel, steam cylinder & brass manifold; and blank carved limestone tablet (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_pump_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2084,
+      "roles": [
+        "flags",
+        "stone",
+        "stone_dressed",
+        "green",
+        "glass",
+        "iron",
+        "timber_dark",
+        "sign_panel",
+        "slate",
+        "coal",
+        "brick",
+        "water",
+        "engine_red",
+        "brass",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 144,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
