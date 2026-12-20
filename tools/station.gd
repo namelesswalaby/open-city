@@ -258,6 +258,13 @@ func run(m: Node) -> void:
 			for body: Node in trains.shown[key]:
 				body.queue_free()
 		trains.shown.clear()
+		# Their riders too (Windows 587): taken away with no car, they stood on the track 1.4 m over the rails
+		# and held the walker there ("STATION held by: .../pedestrian16", the way down 18.2 m short).
+		for key in trains.riders.keys():
+			for r in trains.riders[key]:
+				if is_instance_valid(r):
+					r.queue_free()
+		trains.riders.clear()
 	await _way_down(city, xf, drop, 1.0, "the way down")
 	if OS.get_cmdline_user_args().has("--station-break=oneside"):
 		var gone := 0

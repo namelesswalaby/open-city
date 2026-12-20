@@ -75654,6 +75654,22 @@ All five are the Mac's checks or code: item 709. Also there: the sweep's three `
 
 **Not verified**: the five on the Mac; their made faults (not run).
 
+## Windows 587 (2026-12-20 03:03): The station check takes the trains' riders away with the trains (core red `station`)
+
+*Written by Claude, on the PC.*
+
+From Windows 586: the core check `station` failed alone at main, "the way down" and "the left way down" each "along the track NOT REACHED (18.2 m short) in 30.1 s".
+
+**Cause** (from the check's own line, "STATION held by"): `/root/Main/Entities/pedestrian16` at 1.38 m over the rails, and on the left walk `pedestrian2`: people standing on the track at a car's floor height. Before its walk the check takes every train away (`tools/station.gd`, `trains.shown`), but not the people riding in them (`trains.riders`, made with a car since Iteration 274), so they were left standing where the cars had been.
+
+**Changed** (`tools/station.gd`, a check only): the riders are freed with their trains, and `trains.riders` cleared.
+
+**Verified**: `python tools/check.py station`, alone: `STATION: PASS` (248 s), both walks along the track and back. `--break=station` (its made faults): `STATION: FAIL: stood; signs`. The load check: `LOAD fixed=311 roaming=76`, no ERROR.
+
+**Not verified**: why the check passed before (riders have been made since 2026-12-07; perhaps nobody stood in the walker's line until the crowds grew); the game itself is unchanged: a train that leaves the player's range still takes its riders with it (`core/trains.gd` 656-663).
+
+**Backlog**: item 709 is four now (`deathhang`, `trains`, `longdrive`, `worldkeeps`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
