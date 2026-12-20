@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 702: (red) Make the UI test repeatable — Mac, tools/ui.gd. At 7334496f8 the health assertion expected 25 ... · the files its item names · since 2026-12-20 09:31
 
 - PC · item 707, a ramp's end joined to the motorway at its lane's edge (walaby, 2026-12-20 08:16: "Yes, do it here") · `core/ways.gd`, `tools/check_ways.py`, `tools/make_region.py` · since 2026-12-20 08:16
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
@@ -182,7 +181,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-702. [sonnet medium] (alongside) (red) **Make the UI test repeatable** — Mac, tools/ui.gd. At 7334496f8 the health assertion expected 25 and read 28 after 0.4 s. Control the regeneration interval in the fixture and account for all 15 assertions against EXPECT 14. Prove a bad bar still fails. Together with the three layout findings above this made UI fail five checks. No health tuning or weakened checks. Keep the version assertion. Leave both 658 files untouched.
 
 704. [sonnet low] (alongside) (play fault) **A wanted player in a passenger seat is never shot at** — Mac (`mods/base/scripts/police.gd` `shoot_from`, `core/npc.gd` near line 3198). Gemini's audit R8-1 (`staging/gemini_desktop/reviews/code_audit_2026-12-19_complete.md`), **reproduced by Claude on the PC 2026-12-20 01:08 (the probe log's time)** at main 7e33f533b with a probe (`.test/p0/r8.gd` on the PC, not committed): the same sedan, a patrol car 10 m off with a clear view: the player at the wheel, `shoot_from` true (shots 0 to 1); in the passenger seat, false (no shot). Cause: a player in a vehicle has no collision (`core/player.gd`, layer 0 when seated), so the sight ray always hits the car, and both checks take it as reaching the target only when the car's `driver_id` is that player. Mend: also when the car holds the target in a passenger seat (`seat_of(peer) >= 0`), in both places. Done when a check (in `tools/combat.gd`'s or main's police-fire test, or a tool of its own) sees a patrol car and an officer on foot fire at a wanted passenger, fails on today's code, and the driver case still fires.
 
