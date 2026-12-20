@@ -157,7 +157,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 730: (red, intermittent) Ambient traffic's exit across a named join strays 2.96 m once — Mac (`mods/base/ ... · the files its item names · since 2026-12-20 13:25
 
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; paused since 2026-12-19 23:08 for the management meeting). The week's plan, agreed by Codex, Gemini and Claude on 2026-12-20, is in the DEVLOG under "walaby's direction". The PC may also run while his game is closed (walaby, the same answers), checking first every time. In hand, in order: reconcile the PC's main folder with main (its two stashes compared before anything is dropped), the two music commits renumbered and pushed, Gemini's review files read, checked for privacy and committed, then its R25-1 finding checked · since 2026-12-20 00:18
 
@@ -176,7 +175,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 
 
-730. [opus medium] (alongside) (red, intermittent) **Ambient traffic's exit across a named join strays 2.96 m once** — Mac (`mods/base/scripts/ambient.gd` near 1095 to 1160). 713 landed; Codex, Conversation 6: at 58c3c6288 the ambient exit peaked at 2.96 m from its lane over 1,060 frames against `tools/ramp_join.gd`'s 2.2 m (exit 2); replays at 56761d5b7 peaked at 1.69 m with careful, steady and hurried drivers alike, so it is not the driver profile; Codex is varying the other traffic next. Gemini's review 74 (`staging/gemini_desktop/reviews/review_ambient_exit_steering_713_2026-12-20_74.md`, read from the code): no speed preview into the next stretch (cars take the 16 m/s join at 31 m/s), a car not in lane 0 starts 3.5 to 7 m inside, and the progress along a join is measured on the centre chord, not the lane's chord. Reproduce first (Codex's run), then mend. Done when 20 runs of `--rampjoin` stay under 2.2 m on both joins and a fault (the old centre chord) fails it.
 
 
 
