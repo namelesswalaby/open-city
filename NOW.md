@@ -142,7 +142,6 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
-- Mac 2 · item 664: (red) remap: F2 and F4 as actions — Mac. (Gemini's diagnosis `staging/gemini/red_remap.md`, checked ... · the files its item names · since 2026-12-19 22:13
 
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private source links local, draft five artist profiles and document Polyester's five-minute cover of The Andy's *Smoke Town*. Check the catalogue against every playlist and file. Leave broadcasts and the museum alone.
 
@@ -156,7 +155,6 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 ## Queue for the Mac (Claudia), in order
 
 
-664. [sonnet medium] (alongside) (red) **remap: F2 and F4 as actions** — Mac. (Gemini's diagnosis `staging/gemini/red_remap.md`, checked by Claude on the PC 2026-12-19 11:08: still red, cause confirmed) `core/photo_mode.gd:430,436` read F4 and F2 by keycode (cbc314b16): make them actions `photo_clean` and `photo_weather` read through `is_action_pressed`, add both to `mods/base/controls/default.json` (with `pad_gap` and rows in `remap.photo`), and take out the direct "filming" entry at line 99. Done when `--host --remap` prints `REMAP: PASS` (today R2 fails, "photo_mode.gd:430", "photo_mode.gd:436"); R6, which rebinds help to F2, still passes; and the `OC_REMAP_FAULT=clash` run still fails. See staging/chatgpt/mac_checks_662_664.md. Use your isolated checkout only.
 
 682. [sonnet medium] (was 661, renumbered 2026-12-19 11:42: the number was taken twice) (play fix) (play fault: walaby, 2026-12-19 11:36: "why the fuck does me hitting a kestrel in a borg 220 make the borg go up on two wheels") **A heavy car is not tipped by hitting a light one** — Mac: `core/vehicle.gd` `_trip()`, the numbers in `mods/base/vehicles/`. Likely cause, read from the code, **not reproduced** (his game was open): the crash roll walaby asked for on 2026-12-06 ("as long as you land on your wheels it adds humor") gives a car roll and a hop whenever its own sideways change of speed in a knock passes `crash_roll.from` (Borg 220: 7 m/s, spin 1.7 rad/s and hop 0.85 m/s per m/s over it). It does not ask what was hit or which car did the hitting, so a 2,150 kg Borg glancing a 980 kg Kestrel (`mods/example_car/vehicles/kestrel.json`) at speed can be tripped. Proposed, walaby's to change: the trip counts only the shove the other body gave (its mass against this car's), so a heavy car hitting a light one is barely moved and the light one rolls; a wall still trips. First reproduce it (a Borg into a Kestrel's side at 20 to 25 m/s, and the other way round), then the change, and a check that fails with the old rule.
 
