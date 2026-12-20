@@ -827,8 +827,8 @@ func _physics_process(delta: float) -> void:
 				breath = minf(1.0, breath + delta / maxf(0.1, float(under_swim["breath_back"])))
 			# Chase camera: sit behind the car and turn with it. Looking around wears off after a moment.
 			_look_idle += delta
-			if _look_idle > 1.2 and vehicle.tank.is_empty():        # (a tank's gun points where you look: the view stays put)
-				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
+			if _look_idle > float(Controls.look.get("car_return_after", 3.0)) and vehicle.tank.is_empty():        # (a tank's gun points where you look: the view stays put)
+				car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * float(Controls.look.get("car_return_rate", 1.5))))
 			rotation.y = lerp_angle(rotation.y, _behind(vehicle) + car_look, minf(1.0, delta * 5.0))
 			_seat_view()
 			if _leave_step(delta):      # the use key held long enough in the air: out
@@ -2431,8 +2431,8 @@ func _skate_step(delta: float) -> void:
 		_pop_buffer = float(c["ollie"].get("buffer", 0.0))
 	# The view: looked around with the mouse, swinging back behind after a moment (as in a car).
 	_look_idle += delta
-	if _look_idle > 1.2 and not _trigger:
-		car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * 3.0))
+	if _look_idle > float(Controls.look.get("car_return_after", 3.0)) and not _trigger:
+		car_look = lerp_angle(car_look, 0.0, minf(1.0, delta * float(Controls.look.get("car_return_rate", 1.5))))
 	if pivot:
 		pivot.rotation.y = car_look
 	var g := get_gravity().length()

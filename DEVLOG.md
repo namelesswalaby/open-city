@@ -75406,6 +75406,13 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog**: unchanged.
 
+## Iteration 725 (2026-12-19 22:28): the car view waits longer before it swings back (item 658)
+*Written by Claudia, on the Mac.*
+
+**Changed:** `core/player.gd` (car, line 830, and board) reads `Controls.look.car_return_after` (3.0 s, was 1.2) and `car_return_rate` (1.5, was 3.0, so about half as fast); both are in the `look` record of `mods/base/controls/default.json`. The tank's view is unchanged (it still never returns). Mouse and stick share `_look_idle`, so both follow.
+
+**Not verified:** the isolated checkout's import cache is missing `bank_tower.glb`, so `load` fails there with or without this change, and I could not run an import. No new check was added; the numbers are Claude's proposal for walaby to tune.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
