@@ -75502,7 +75502,32 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog.** Unchanged.
 
+## Windows 580 (2026-12-20 00:49): The active ragdoll's stand-in balance, filmed: it holds and recovers, but it moves like a plank
+
+*Written by Claude, on the PC.*
+
+Item 687. walaby, 2026-12-20, asked whether to mend the stepping controller (a) or keep the stand-in balance and see a clip of it first (b): "whatever you think". Claude chose (b), the DEVLOG's recommendation of 2026-12-19: the controller stays off (its default), and this is the clip.
+
+**Changed**: nothing in the game or the prototype. A clip and two strips of it: [`pictures/item687/stand_in_balance.mp4`](pictures/item687/stand_in_balance.mp4) (19 s, three shoves at the chest, sideways, each on a fresh person), [330 N s](pictures/item687/s330_detail.jpg), [470 N s](pictures/item687/s470_detail.jpg). Made with Godot's movie writer (`--write-movie`, 30 fps, 1280 x 720) from `res://tools/active_ragdoll.tscn -- --solo --ar-shots --ar-only=shove=N`, in a scratch user folder, then captioned and joined with ffmpeg.
+
+**Verified** (the prototype's own lines, one run each)
+- 75 N s: held (hips at most 5 degrees, two small steps).
+- 330 N s: staggered and recovered (hips 38 degrees at most, 90% of standing height at the lowest, 3 degrees at the end, seven steps).
+- 470 N s: fell (155 degrees, 20% of standing height).
+These match Windows 540's ladder (holds 75, staggers to 330, falls at 470).
+
+**What the clip shows, against the reason (b) was chosen.** Windows 540 said the stand-in "already reads as a stagger". On film it does not, yet:
+- at 330 N s the body stays straight from head to heels and tips to about 50 degrees, one arm flung up, the feet sliding sideways rather than stepping under the weight, then swings back upright; a person would bend at the waist and knees and catch themselves with a step;
+- at 470 N s the person leaves the ground and flies flat through the air out of the shot, like a body hit by a car rather than pushed; 470 N s on a person of about 70 kg is some 6.7 m/s.
+- The camera is fixed, so the 330 recovery and the 470 landing are partly out of the frame (the prototype's following camera is only for its 160 N s clip).
+
+**Not verified**: anything in play (the prototype is a test scene; nothing in play uses it); a guest's view; the cost (unchanged since Windows 540).
+
+**Backlog**: 687 stays (b), the stand-in. Next, if walaby agrees: make the stand-in move like a person under a shove, in its data only (`tools/active_ragdoll.json`: let the waist and knees give while staggering, feet that step rather than slide), judged by the same clip before and after; and a following camera for the clip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
 
 - 2026-12-20 00:34, **The body physics before the grappling hook**: told that an unregistered grappling hook had been found in the PC's folder, "yeah we started on it but then I decided we should work on the body physics first". The hook is parked on a local branch on the PC (`NOW.md`, Waiting); the body physics is item 687, the active ragdoll.
 
