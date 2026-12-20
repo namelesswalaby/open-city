@@ -75374,7 +75374,20 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 650 is done: the kitchen, door, fixtures, gull, edges, night signs, drive-through and the cloud.
 
+## Windows 576 (2026-12-19 21:55): Damhead, six valley arms and the original southern shore (685 and 686)
+*Written by Claude, on the PC.*
+
+**Changed.** The [measured shore](docs/damhead_basin.svg) replaces the elliptical basin in the northeast section. The generator grades the six arms in draft 3, with a separate inlet for P1. It preserves the dam, intake, rowing bank and both walks. The northern road goes around the head and its T moves 200 m east. Three streets and three placements leave the map, with the buildings kept for reuse. The actual start stays on the Plat. The map needs a small shared reader change in square, city_shape, city, map_view and baked. A distance grid drives the bed, the water sheet clips against it, the far ground follows it and the local stamp covers it. Ground form 8 replaces 7. Other lakes retain their cell records.
+
+**Checked.** [Tower](pictures/damhead_lake/Tower.jpg) · [Old promenade](pictures/damhead_lake/East.jpg) · [Dam](pictures/damhead_lake/Rim.jpg) · [Rain](pictures/damhead_lake/ShoreRain.jpg) · [Before and after](docs/damhead_reservoir.md). The old map missed 1,016 of 2,045 bank probes and its worst measured crossing missed by 511.10 m. The new one missed none. The 2,368 crossings gave a maximum measured difference of 0.99 m. The survey found one connected pool. All 6,908 protected samples matched. The guest and solo surveys matched at 213,351 points. All 38,988 worker heights matched the main thread, 9,786 shared knots agreed and 10,480 hull and depth probes agreed. The load gate counted 311 fixed and 77 roaming. The northeast section passed its available checks with 53 road checks and 1,163 junctions. The first road alignment failed bend, slope and camber. The wider route and moved T passed. The headless shore visit failed because its camera was absent. The rendered visit passed and walked 110.9 m out and 110.8 back on the rim, 100.3 and 100.5 m along the river. Both P1 walking loops passed. The two solo drives followed an 8,704.73 m approach from the ring to the garage, then parked in P1 and P2 with 300 health each (traffic off).
+
+**Limits.** Four section checks remain owed for kerbs, station stairs, other doors and ad frames. The earthworks tool gave the same 41 verdicts before and after, including the three existing failures for East 1 spacing, the P1 ramp face and North Arrivals spacing. A square of exposed ground appeared briefly in an early aerial capture above the old promenade and cleared after streaming. The 5 m survey puts no bound on smaller features. The proposed beach is now 5.59 m underwater. No replacement town or beach has been sited. The survey checks buoyancy queries. An actual boat launch and vehicle immersion remain untested. The same 213,351 point scan took 1.47 s before and 2.08 s on the last solo run. This includes file output and does not measure frame time.
+
+**Queue.** 685 approved for terrain. 686 goes to independent review. Keep the dam connection open until Gemini’s study and walaby’s decision. Site the replacement beach, streets and housing from the finished grades.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
 
 - 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”
 - 2026-12-19, on the dam and terrain. “originally I thought the dam was going to be part of the branches.  idk if thats the right call or not though.  honestly those roads in the area we call damhead can all go for now while we redo the terrain and we will make them again later.  the houses too the obviously.  because whatever roads come will be based on teh terrain dictated by the changes of the reservoir itself.”
@@ -76400,7 +76413,7 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 ## Questions for walaby
 
-- **2026-12-19, The Branches (685).** [Study](docs/damhead_reservoir.md) · [Aerial](pictures/branches_water/Dam.jpg). Shall the public walk take in the old dam, with an overlook and the intake kept separate, and the lake keep its current southern shores before the town is laid out again? Default pending approval is to keep the running map unchanged.
+- **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
 - **2026-12-19 00:58, fishing: three things to decide** (walaby: "we need fishing"; item 655). Each is a proposal, not decided.
   1. **Where can a player fish?** (a) any water deep enough to swim in; (b) only set places: the docks, Damhead's promenade, the ferry landings, the canal's banks; (c) both, with more and bigger fish at the set places. Proposed: (c). It needs no new map work to start, and the set places give it somewhere to go.

@@ -46,6 +46,15 @@ func _shape() -> void:
 	for w in waters:
 		for c in w.get("cells", []):
 			_water_of[Vector2i(int(c[0]), int(c[1]))] = float(w.get("level", water_level))
+		if w.has("banks"):
+			var bounds: Array = w.get("keep", [0, 0, 0, 0])
+			var start := Vector2(bounds[0], bounds[1])
+			var keep := Rect2(start, Vector2(bounds[2], bounds[3]) - start)
+			for tile in w["banks"]:
+				if tile.size() != 3 or tile[2].size() != 441:
+					push_error("Lake bank must contain a 21 x 21 distance grid")
+					continue
+				_lake_banks[Vector2i(tile[0], tile[1])] = [PackedInt32Array(tile[2]), keep, float(w["level"])]
 	_noise = FastNoiseLite.new()
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.seed = int(map.get("seed", 7))

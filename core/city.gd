@@ -306,6 +306,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	_walk_keys.clear()
 	_build_sea()
 	_build_far_country()
+	_bank_samples.clear()
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.5)
 	far_ways = {}
 	if map.get("far_view", true):
@@ -407,7 +408,7 @@ func under_at(p: Vector3) -> Dictionary:
 ## water reads as before. Dry.off (--dry-break) is the old answer: one level everywhere.
 func water_over(p: Vector3) -> float:
 	var held := HeldWater.level_at(p.x, p.z, -INF)
-	var base: float = water_level if _water_of.is_empty() else float(_water_of.get(Vector2i(roundi(p.x / cell_size), roundi(p.z / cell_size)), water_level))
+	var base := _base_water(p.x, p.z)
 	var top := maxf(held, base)
 	if p.y >= top or Dry.off:
 		return top
@@ -2964,6 +2965,95 @@ func no_foot_between(a: Vector3, b: Vector3) -> bool:
 	return false
 
 
+## Temporary samples shared by the water mesh and the distant valley floor.
+## Adjacent tiles sample the same world coordinates (including the last row).
+var _bank_samples := {}
+
+
+func _bank_points(k: Vector2i) -> PackedVector3Array:
+	if _bank_samples.has(k):
+		return _bank_samples[k]
+	var points := PackedVector3Array()
+	var x0 := (k.x - 0.5) * cell_size
+	var z0 := (k.y - 0.5) * cell_size
+	for j in 21:
+		for i in 21:
+			var x := x0 + i * cell_size / 20.0
+			var z := z0 + j * cell_size / 20.0
+			points.append(Vector3(x, height(x, z), z))
+	_bank_samples[k] = points
+	return points
+
+
+## Intersect a bed triangle with the water plane. The two sides follow
+## opposite windings, as on the permanent intake and the old square sheets.
+static func _bank_triangle(verts: PackedVector3Array, level: float, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var poly := PackedVector3Array()
+	var last := c
+	for p: Vector3 in [a, b, c]:
+		if (p.y < level) != (last.y < level):
+			poly.append(last.lerp(p, (level - last.y) / (p.y - last.y)))
+		if p.y < level:
+			poly.append(Vector3(p.x, level, p.z))
+		last = p
+	var down := Vector3.DOWN * 0.01
+	for i in range(2, poly.size()):
+		verts.append_array([poly[0], poly[i - 1], poly[i], poly[0] + down, poly[i] + down, poly[i - 1] + down])
+
+
+func _bank_sheet(verts: PackedVector3Array, k: Vector2i, level: float) -> void:
+	var p := _bank_points(k)
+	for j in 20:
+		var i := j * 21
+		var end := i + 20
+		while i < end:
+			# Coalesce a submerged run into a single rectangle.
+			var a := i
+			while i < end and maxf(maxf(p[i].y, p[i+1].y), maxf(p[i+21].y, p[i+22].y)) < level:
+				i += 1
+			if i == a:
+				i += 1
+				if minf(minf(p[a].y, p[i].y), minf(p[a+21].y, p[i+21].y)) >= level:
+					continue
+			_bank_triangle(verts, level, p[a], p[i], p[i+21])
+			_bank_triangle(verts, level, p[a], p[i+21], p[a+21])
+
+
+## The four uncut corners can conceal an entire finger of the reservoir.
+## Use the very same triangles in the distant ground and in the clipped sheet.
+func _far_bank(k: Vector2i, wet: float, sand: Color, own: Color, verts: PackedVector3Array,
+		normals: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+	var points := _bank_points(k)
+	var first := verts.size()
+	var middle := Vector2(k) * cell_size
+	for j in 21:
+		for i in 21:
+			var n := j * 21 + i
+			var p := points[n]
+			var dx := points[n + int(i < 20)] - points[n - int(i > 0)]
+			var dz := points[n + 21 * int(j < 20)] - points[n - 21 * int(j > 0)]
+			var colour := (sand.darkened(clampf((wet - p.y) / 4.0, 0.0, 1.0) * 0.5) if p.y < wet + 1.2 else own).srgb_to_linear()
+			verts.append(p)
+			normals.append(dz.cross(dx).normalized())
+			colours.append(colour)
+			uvs.append(middle)
+			if i < 20 and j < 20:
+				var a := first + n
+				indices.append_array([a, a+1, a+22, a, a+22, a+21])
+	# Hide any gap where a coarse tile or a streamed replacement takes over.
+	for edge in [[0, 1], [20, 21], [440, -1], [420, -21]]:
+		for i in 21:
+			var a: int = first + edge[0] + i * edge[1]
+			var b := verts.size()
+			verts.append(verts[a] - Vector3.UP * far_skirt)
+			normals.append(normals[a])
+			colours.append(colours[a])
+			uvs.append(middle)
+			if i > 0:
+				var c: int = a - edge[1]
+				indices.append_array([c, a, b, c, b, b-1, c, b, a, c, b-1, b])
+
+
 ## The sea and its bed: an endless floor under everything, so nothing ever falls out of the world.
 func _build_sea() -> void:
 	var body := StaticBody3D.new()
@@ -3024,6 +3114,10 @@ func _build_sea() -> void:
 			# with the lake so the intake cannot disappear as the near blocks unload.
 			if outlet.get("cell") == c and _outlet_sheet(str(outlet.get("set", "")), mid, half, verts):
 				continue
+			var k := Vector2i(c[0], c[1])
+			if _lake_banks.has(k):
+				_bank_sheet(verts, k, level)
+				continue
 			var a := mid + Vector3(-half, 0, -half)
 			var b := mid + Vector3(half, 0, -half)
 			var d := mid + Vector3(half, 0, half)
@@ -3033,7 +3127,7 @@ func _build_sea() -> void:
 			continue
 		var normals := PackedVector3Array()
 		for v in verts.size():
-			normals.append(Vector3.UP if v % 12 < 6 else Vector3.DOWN)
+			normals.append(Vector3.UP if verts[v].y > level - 0.005 else Vector3.DOWN)
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = verts
@@ -3142,6 +3236,10 @@ func _build_far_country() -> void:
 					var own := land_color(k, land)      # (its field, wood or moor, when the country has land by rule)
 					if own != land:
 						lands_shown += 1
+					if _lake_banks.has(k):
+						_far_bank(k, wet, sand, own, verts, normals, colours, uvs, indices)
+						squares += 1
+						continue
 					var middle := Vector2(i * cell_size, j * cell_size)
 					var tints: Array = []
 					for corner: Vector3 in top:

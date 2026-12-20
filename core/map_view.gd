@@ -232,13 +232,14 @@ func _paint() -> void:
 				var b: float = city.corner_height(k + Vector2i(1, 0))
 				var c: float = city.corner_height(k + Vector2i(0, 1))
 				var d: float = city.corner_height(k + Vector2i(1, 1))
-				if maxf(maxf(a, b), maxf(c, d)) <= water:
+				var bank: bool = city._lake_banks.has(k)
+				if not bank and maxf(maxf(a, b), maxf(c, d)) <= water:
 					continue                       # open water
 				var x0 := (i - 0.5) * cs
 				var z0 := (j - 0.5) * cs
 				var own: Color = open if not city.has_lands() else city.land_color(k, unsoftened).lerp(paper, soften)      # (its field, wood or moor, when the country has land by rule)
 				own = _tinted(own, k)
-				if minf(minf(a, b), minf(c, d)) > water:
+				if not bank and minf(minf(a, b), minf(c, d)) > water:
 					_fill(x0, z0, x0 + cs, z0 + cs, own)
 					stats["land"] += 1
 					continue
@@ -248,7 +249,8 @@ func _paint() -> void:
 					for u in n:
 						var fu := (u + 0.5) / n
 						var fv := (v + 0.5) / n
-						if lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv) > water:
+						var y: float = city.height(x0 + fu * cs, z0 + fv * cs) if bank else lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv)
+						if y > water:
 							_fill(x0 + u * cs / n, z0 + v * cs / n, x0 + (u + 1) * cs / n, z0 + (v + 1) * cs / n, own)
 	# The ground: a block's own colour, and what is painted on it.
 	for k: Vector2i in city.cells:

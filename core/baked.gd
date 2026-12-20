@@ -54,7 +54,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 7                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings)
+const FORM := 8                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings. 7: no shaped banks)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/earthworks.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city_shape.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd"]   # (not core/city.gd since item 392: what it shaped is in city_shape.gd)
@@ -378,7 +378,7 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 			if cell == null and city.has_country:
 				cell = city.cell_at(q)
 			if not _cache_cell.has(q):
-				var e: Array = [q, city.water_of(q)]
+				var e: Array = [q, city.water_of(q), city._lake_banks.get(q)]
 				if cell != null:
 					if float(cell["rough"]) > 0.0 and not cell.has("rough_at"):
 						city._make_rough(q)

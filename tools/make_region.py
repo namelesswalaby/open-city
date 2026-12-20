@@ -86,6 +86,7 @@ OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 import sys
 sys.path.insert(0, HERE)
 import north_arrivals
+import damhead_lake
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
 import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC's item 320: its squares and scenes)
 import make_prison  # noqa: E402  (Wyrlstone State Prison west of the robot works, the PC's item 331: its squares and scenes)
@@ -358,10 +359,7 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               # The first Omni Mart filling station (the PC's item 376), on the Quarry Road's south side just past its
               # exit off the ring, the way to Stanehollow: tools/make_omni_mart.py writes the block, turned to the road.
               {"at": [22, 16], "block": "base:omni_mart_quarry_road"},
-              # Upper Street, north of the lake road and west of the Damhead crossroads.
-              {"at": [78, -53], "block": "base:damhead_upper"},
-              {"at": [75, -61], "block": "base:damhead_terrace"},
-              {"at": [75, -60], "block": "base:damhead_promenade"},
+              # Damhead's local streets and building pads wait for the new shore.
               # The Branches. D6 sets the model's origin. The two pairs of foundation
               # strips occupy the flanking squares, so field hedges must stop here.
               {"at": [61, -53], "block": "base:branches_w1_flank"},
@@ -2077,6 +2075,14 @@ def build():
     town_ends = {}          # a town's centre and its streets' ends, for Lake Road and Quarry Road (below)
     for t in lay["towns"]:
         name = t["name"]
+        if name == "lake_town":
+            # Keep only the driveway from the roundabout to the service road (602).
+            c = Curve(straight((7650., -5250.), (7950., -4850.), CELL))
+            link = way("lake_town_link", c, {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}, 4,
+                       soft=c.s[1:-1])
+            station(link, 0., c.p[0])
+            station(link, c.length, c.p[-1])
+            continue
         tx0, tz0 = snap_corner(t["at"][0]), snap_corner(t["at"][1])
         # A mill town sits on the river's bank, so nudge the centre to the nearest corner on
         # ground that is clear of the river bed and not on a country-road line.
@@ -2259,18 +2265,7 @@ def build():
     station(w, c.length, B)
     street_bridges.add(CRESCENT["name"])        # it ends on street corners: one net with the circle, as the street bridges
 
-    # Damhead: a residential loop off the through road, following the east
-    # shore past the rear entrances. Two T junctions, no dead end for traffic.
-    terrace = [(7950.0, -6250.0), (7650.0, -6250.0)]
-    terrace += bend(terrace[-1], (-1, 0), (7550.0, -6150.0), (0, 1))[1:]
-    terrace.append((7550.0, -5950.0))
-    terrace += bend(terrace[-1], (0, 1), (7650.0, -5850.0), (1, 0))[1:]
-    terrace.append((7950.0, -5850.0))
-    terrace_way = way("damhead_terrace", Curve(terrace),
-                      {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
-    terrace_way["most"] = 25.0
-
-    # A maintenance road from the end of the village street to the
+    # A maintenance road from the lake link to the
     # concrete deck's east apron. The dam itself carries no through traffic.
     access = Curve([(6488., -5450.), (6600., -5450.), (6750., -5435.), (6970., -5400.),
                     (7200., -5320.), (7420., -5260.), (7560., -5250.), (7650., -5250.)])
@@ -2687,15 +2682,10 @@ def build():
     for k in CANAL["corners"]:
         assert tuple(k) not in held, ("the canal under a block or a main road", k)
         H[tuple(k)] = CANAL["bed"]
-    # The reservoir: its bed, and the rim that holds it (the dam is the rim where the outflow leaves).
-    wet_cells = [(x, z) for z in range(j_lo, j_hi) for x in range(i_lo, i_hi) if in_lake((x * CELL, z * CELL))]
-    wet = set(wet_cells)
-    for k in H:
-        around = sum((k[0] + dx, k[1] + dz) in wet for dx in (-1, 0) for dz in (-1, 0))
-        if around == 4:
-            H[k] = RESERVOIR["bed"]
-        elif around:
-            H[k] = max(H[k], RESERVOIR["rim"])
+    # Keep the old ellipse only as the survey of the works and for unrelated road siting.
+    old = {(x, z) for z in range(-57, -53) for x in range(60, 71) if in_lake((x * CELL, z * CELL))}
+    reservoir = damhead_lake.basin(H, old, RESERVOIR)
+    wet_cells = reservoir["cells"]
     # Carry the crest past the lip of the outflow valley, then climb the
     # east shoulder at most nine metres per hundred. Leave wet corners alone.
     for i, y in enumerate([34, 42, 50, 59, 68, 77, 85], start=68):
@@ -3110,6 +3100,7 @@ def build():
                             road["slip_junctions"].append(idx)
 
     lake_road_junctions(out_ways)
+    damhead_lake.shoulder(out_ways)
 
     # Leave out whatever cannot be reached from the circle.
     group = {}
@@ -3237,8 +3228,7 @@ def build():
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
         "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()],
-        "waters": [{"name": "The reservoir", "level": RESERVOIR["level"], "cells": [list(c) for c in wet_cells],
-                    "outlet": {"cell": [64, -55], "set": "damhead_outlet"}}, hole_water],
+        "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()],

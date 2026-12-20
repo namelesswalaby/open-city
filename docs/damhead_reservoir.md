@@ -1,6 +1,42 @@
-# Damhead reservoir · review before construction
+# Damhead reservoir · the valley before the town
 
-**Item 685 · proposal for walaby**
+**Item 686 · first playable terrain pass**
+
+![Measured outlines of the old and new lake, with the protected inlet and access roads](damhead_basin.svg)
+
+The blue shore is sampled from the running region. The dashed line records the previous lake. The town can now follow the terrain. The dam, its intake and both walks remain in place. The architectural connection to The Branches is still open pending Gemini’s study.
+
+[View across the basin](../pictures/damhead_lake/Rim.jpg) · [From the headwater](../pictures/damhead_lake/Head.jpg) · [East shore](../pictures/damhead_lake/Shore.jpg) · [Rain](../pictures/damhead_lake/ShoreRain.jpg)
+
+| View | Original | New | In rain |
+| --- | --- | --- | --- |
+| Branches tower | [Clear](../pictures/damhead_lake/OriginalTower.jpg) | [Clear](../pictures/damhead_lake/Tower.jpg) | [Rain](../pictures/damhead_lake/TowerRain.jpg) |
+| Above the old promenade | [Clear](../pictures/damhead_lake/OriginalEast.jpg) | [Clear](../pictures/damhead_lake/East.jpg) | [Rain](../pictures/damhead_lake/EastRain.jpg) |
+
+## What changed
+
+- The [region generator](../tools/make_region.py) now uses [the same six arms](../tools/make_town_plan.py) as draft 3. [The basin compiler](../tools/damhead_lake.py) adds a 90 m inlet to P1 and keeps the old southern cells, including the whole outlet square. It blends back to the old grade within 65 m of that protected area. In the rest of the valley, the cut reaches a bed at 18 m under the 30 m surface.
+- The northern country road curves around the headwater. Its east junction moves 200 m east. The service road, roundabout and P1 link stay. Upper Street, the promenade, the terrace and three local roads are off the live map. Their assets remain available.
+- The former beach proposal is 5.59 m underwater. The old promenade and terrace centres are 7.85 and 12 m underwater. The actual start on the Plat is unchanged. No replacement beach, house, bridge or town street has been chosen.
+
+## How the shore is checked
+
+Each affected 100 m square stores a 21 × 21 grid of signed decimetres, including its shared edges. The terrain worker receives the same grid as the main thread. The rendered sheet is clipped to triangles sampled from the bed at 5 m spacing. The distant shore uses those triangles too. Point queries check the final ground, including roads and earthworks. The original intake still supplies its own sheet. Other water bodies keep their existing representation.
+
+The [survey](../tools/damhead_survey.gd) sampled the final region at 213,351 points on a 5 m grid. The [independent comparison](../tools/check_damhead.py) checks exposed lines and round ends every 10 m or less, then checks measured crossings in the other direction. The original basin missed 1,016 of 2,045 probes. The new one missed none. The largest difference over 2,368 crossings was 0.99 m. The survey found one connected pool. The figures describe the sampled shoreline. They exclude the retained southern shore, its blend and the P1 inlet. Across the protected rectangle, 6,908 samples of height and water level matched the old map at the recorded precision.
+
+Run from the project root with Godot on the path. Keep the first survey under a different name when comparing builds.
+
+```text
+godot --headless --path . res://tools/damhead_survey.tscn -- --solo --map=base:region --no-capture --seed=544 --rule=base:traffic=0 --shore-file=res://.test/damhead.csv
+python tools/check_damhead.py .test/damhead.csv
+```
+
+For a direct comparison add `--before .test/previous.csv` to the second command. Retain the matching `.pins` file.
+
+---
+
+## Item 685 · original design and survey
 
 **Shape the lake first.** Keep the dam, the upper walk and the inlet reached from public parking. Begin the winding valley north of those shores. Let the finished slopes, coves and dry benches determine Damhead’s roads, buildings and beach. The old roads in the drawing show where the land will change. They have no claim on the new waterline.
 
@@ -65,4 +101,4 @@ Use one record in the existing `waters` array. Keep `name`, `level`, optional `c
 - Walk both existing routes and run `--visit --visit-shore --visit-check` on the region, plus the P1 reservoir walk. Compare old and new heights and dry/wet results at the outlet, launch, upper rim and P1 path. Test boats, swimming, a submerged car, sealed rooms, held pools and the unchanged Sump. Compare server and client results and terrain build cost with the old lake.
 - Check the northeast section, a dry start, any retained doors and all replacement approaches. Post matched views from the tower and the old promenade position in clear weather and rain. Repeat the route checks when the town returns. Make any exception to the 3 m target visible on the review map.
 
-**For review.** Approve the water representation, protected south and terrain-first sequence before any lake build. The overlook is a separate design choice. No change to water, town placements or spawn is included here. The main costs are replacing the old basin, reshaping the slopes and reconnecting the roads. No construction time or performance saving has been measured.
+**Decision, December 19.** Walaby asked to start the reservoir and leave the dam connection open until Gemini’s study. The comparison above records the original proposal. The playable results are at the top of this page.

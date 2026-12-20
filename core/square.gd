@@ -52,6 +52,7 @@ var map: Dictionary = {}
 var cell_size := 100.0
 var water_level := 0.0
 var seabed := -6.0
+var _lake_banks: Dictionary = {}  # Vector2i -> [signed distances, protected rectangle, level], immutable after _shape
 var _water_of: Dictionary = {}   # Vector2i cell -> the level of the water lying in it (only cells of "waters")
 var _lands: Dictionary = {}      # Vector2i square -> land_at(), worked out once each
 var cells: Dictionary = {}       # Vector2i -> {block_id, block, root, live, stash, visited, pad, level; building, waking while under way}
@@ -138,8 +139,19 @@ var far: Dictionary = {}         # Vector2i -> the cell's stand-in, seen through
 ## water there (see "waters"), or a block scene's held sheet above either (a mill's pool behind its
 ## dam: core/held_water.gd). The ground may well be above it; that is dry land.
 func water_at(x: float, z: float) -> float:
-	var base: float = water_level if _water_of.is_empty() else float(_water_of.get(Vector2i(roundi(x / cell_size), roundi(z / cell_size)), water_level))
-	return HeldWater.level_at(x, z, base)
+	return HeldWater.level_at(x, z, _base_water(x, z))
+
+
+## The cell is a broad test. On a graded bank the final bed, including works,
+## decides where the lake ends. height() uses water_of, never this point test.
+func _base_water(x: float, z: float) -> float:
+	if _water_of.is_empty():
+		return water_level
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	var level := water_of(k)
+	if level != water_level and _lake_banks.has(k) and height(x, z) >= level:
+		return water_level
+	return level
 
 
 ## The same for a whole cell.
@@ -396,6 +408,8 @@ func _earth_lowest(k: Vector2i) -> float:
 	var cell = cells.get(k)
 	if cell == null and has_country:
 		cell = cell_at(k)
+	if _lake_banks.has(k):
+		return -INF  # the cut can lie below every corner
 	var lo := minf(minf(corner_height(k), corner_height(k + Vector2i(1, 0))), minf(corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1))))
 	if cell == null:
 		return lo
@@ -436,7 +450,7 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 	var tb: float = Earthworks.bare_t(plan, x, z)
 	var h: float
 	if tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
-		var plain := _block_of(cell_size, u, v, cell, _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise))
+		var plain := _block_of(cell_size, u, v, cell, _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise, _lake_banks.get(k)))
 		h = plain if tb >= 1.0 else lerpf(_block_of(cell_size, u, v, cell, _land(k, u, v)), plain, tb)
 	else:
 		h = _block_of(cell_size, u, v, cell, _land(k, u, v))
@@ -497,18 +511,20 @@ func _land(k: Vector2i, u: float, v: float) -> float:
 		cell = cell_at(k)
 	if cell != null and cell["rough"] > 0.0 and not cell.has("rough_at"):
 		_make_rough(k)
-	return _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), cell, water_of(k), _noise)
+	return _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), cell, water_of(k), _noise, _lake_banks.get(k))
 
 
 ## _land from what it is handed: the square's four corner heights (north-west, north-east,
 ## south-west, south-east), its entry (null, or with "rough_at" made where "rough" > 0), the
 ## water lying in it and the noise the ground rolls by.
-static func _land_of(cs: float, k: Vector2i, u: float, v: float, nw: float, ne: float, sw: float, se: float, cell, water: float, noise: FastNoiseLite) -> float:
+static func _land_of(cs: float, k: Vector2i, u: float, v: float, nw: float, ne: float, sw: float, se: float, cell, water: float, noise: FastNoiseLite, bank = null) -> float:
 	var ru := _ramp_of(cs, u)
 	var rv := _ramp_of(cs, v)
 	var north := lerpf(nw, ne, ru)
 	var south := lerpf(sw, se, ru)
 	var land := lerpf(north, south, rv)
+	if bank != null:
+		land = _basin(bank, cs, k, u, v, land)
 	if cell == null or cell["rough"] <= 0.0:
 		return land
 	# How strongly the ground rolls here: full in the middle of the block, and at each edge
@@ -524,6 +540,27 @@ static func _land_of(cs: float, k: Vector2i, u: float, v: float, nw: float, ne: 
 	var amp := lerpf(lerpf(r[sv + su], r[sv + 1], a), lerpf(r[3 + su], r[4], a), b)
 	amp = minf(amp, maxf(land - water - 1.0, 0.0) * 0.8)      # never dig a pond
 	return land + amp * noise.get_noise_2d(k.x * cs + u, k.y * cs + v)
+
+
+## One field for normal queries, worker snapshots and the far bank. Distances
+## are decimetres at 21 x 21 shared knots, including the last row and column.
+## Keep the old shoreline on the apron and fade out on the high slopes.
+static func _basin(bank: Array, cs: float, k: Vector2i, u: float, v: float, land: float) -> float:
+	var grid: PackedInt32Array = bank[0]
+	var x := clampf((u / cs + 0.5) * 20.0, 0.0, 20.0)
+	var z := clampf((v / cs + 0.5) * 20.0, 0.0, 20.0)
+	var i := mini(int(x), 19)
+	var j := mini(int(z), 19)
+	var a := j * 21 + i
+	var d := lerpf(lerpf(grid[a], grid[a + 1], x - i), lerpf(grid[a + 21], grid[a + 22], x - i), z - j) * 0.1
+	if d >= 100.0:
+		return land
+	var keep: Rect2 = bank[1]
+	var share := 1.0 - smoothstep(35.0, 100.0, d)
+	if keep.has_area():
+		var p := Vector2(k.x * cs + u, k.y * cs + v)
+		share *= smoothstep(0.0, 65.0, p.distance_to(p.clamp(keep.position, keep.end)))
+	return lerpf(land, float(bank[2]) + maxf(-12.0, 0.19 * d), share)
 
 
 static func _ramp_of(cs: float, s: float) -> float:
@@ -1448,7 +1485,7 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 			if cell == null and has_country:
 				cell = cell_at(q)
 			var e := {"c": PackedFloat64Array([corner_height(q), corner_height(q + Vector2i(1, 0)), corner_height(q + Vector2i(0, 1)), corner_height(q + Vector2i(1, 1))]),
-				"water": water_of(q), "cell": null, "grid": null, "earth": null}
+				"water": water_of(q), "bank": _lake_banks.get(q), "cell": null, "grid": null, "earth": null}
 			if cell != null:
 				if cell["rough"] > 0.0 and not cell.has("rough_at"):
 					_make_rough(q)
@@ -1516,13 +1553,13 @@ static func _heights_job(job: Dictionary) -> void:
 				var plan: Array = e["earth"]
 				var tb := Earthworks.bare_t(plan, q.x * cs + u, q.y * cs + v)
 				if tb > 0.0 and e["cell"] != null and e["cell"]["rough"] > 0.0:
-					var plain := _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], null, e["water"], noise))
-					h = plain if tb >= 1.0 else lerpf(_block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise)), plain, tb)
+					var plain := _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], null, e["water"], noise, e["bank"]))
+					h = plain if tb >= 1.0 else lerpf(_block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise, e["bank"])), plain, tb)
 				else:
-					h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
+					h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise, e["bank"]))
 				h = Earthworks.shape_from(plan, q.x * cs + u, q.y * cs + v, h)
 			else:
-				h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise))
+				h = _block_of(cs, u, v, e["cell"], _land_of(cs, q, u, v, c[0], c[1], c[2], c[3], e["cell"], e["water"], noise, e["bank"]))
 			if e["grid"] != null:
 				h = Ways.shape_from(e["grid"], segs, cs, q, q.x * cs + u, q.y * cs + v, h)
 			out[j * wide + i] = h - base
