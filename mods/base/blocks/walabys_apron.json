@@ -2,6 +2,7 @@
  "name": "Walaby's Road Stop",
  "roads": false,
  "pavement_ring": false,
+ "ways_through": true,
  "ground_color": "#57565a",
  "paint_reach": 50,
  "far_paint": true,

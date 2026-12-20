@@ -75551,6 +75551,23 @@ Item 687. walaby, 2026-12-20, to making the stand-in move like a person in its d
 
 **Backlog**: 687's stand-in stays as it is. The choice is walaby's again: (a) the stepping controller (research-sized: each try is about 10 minutes on the bench, and Windows 540 still falls when it steps), or (c) leave the active ragdoll and keep the passive one in play for now.
 
+## Windows 582 (2026-12-20 01:32): The roads built across Walaby's forecourt and the Branches' lake ramp are allowed there (item 692)
+
+*Written by Claude, on the PC.*
+
+Item 692, from item 630's reds: `tighten` found roads over four blocks' own ground: `walabys_entry` over Walaby's crossing, forecourt and apron (8, 52 to 54), `walabys_service` over the apron, and `branches_lake_ramp` over `branches_ramp_flank` (68, -53). Those roads were built to cross those blocks (items 636 and 602).
+
+**Changed** (data only, four hand-made block files): `"ways_through": true` in `mods/base/blocks/walabys_crossing.json`, `walabys_apron.json`, `walabys_forecourt.tscn` and `branches_ramp_flank.tscn`, the flag the avenue squares, the circle's greens and the Old Pit's track already carry for a road that crosses them by design. All four already had `"pavement_ring": false`, so nothing is drawn differently (`core/ways.gd` `_ring_at` and `tools/tighten.gd` line 907 give the same answer either way); only the checks now read the roads as meant to be there.
+
+**Verified** (the region map, headless, a scratch user folder)
+- `--host --tighten --map=base:region`: `pavement/block` **0**, was 5. The check still fails, `TIGHTEN: FAIL (60) pavement 60`: all 60 are `pavement/line` at ramp mouths, the Mac's (J5, `core/ways.gd`), now item 708.
+- `--tighten-make=block`: still fails, `pavement/block` 2 (its made ways across the bungalows), so the check still sees a road over a block that is not made for one.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR.
+
+**Not verified**: a picture (nothing drawn changed); `check_ways` (it reads the flag for its street rules, and these blocks make no streets: `"roads": false`).
+
+**Backlog**: 692 done for the PC; `tighten` waits on 708.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
