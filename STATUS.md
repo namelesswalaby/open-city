@@ -1,8 +1,8 @@
-Written 2026-12-19 22:05 by `tools/manage.py` from `origin/main` (ec54a30), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 22:15 by `tools/manage.py` from `origin/main` (cb7a89b), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 22:05
+ROUNDS: all clear at 2026-12-19 22:15
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -89,14 +89,14 @@ ROUNDS: all clear at 2026-12-19 22:05
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11114 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14619 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11124 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14629 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (walaby, 2026-12-18 night: "there seems to be a lot of ...
 
-**Next for the Mac:** [sonnet low] (alongside) (red) Recover and verify the quarry_crusher fix — Mac ( · [sonnet medium] (alongside) (red) remap: F2 and F4 as actions — Mac. (Gemini's d · [sonnet medium] (was 661, renumbered 2026-12-19 11:42: the number was taken twic · [sonnet low] (play fix) (play fault: walaby, 2026-12-19 09:21: "also the mouse c
+**Next for the Mac:** [sonnet medium] (was 661, renumbered 2026-12-19 11:42: the number was taken twic · [sonnet low] (play fix) (play fault: walaby, 2026-12-19 09:21: "also the mouse c · [sonnet medium] (alongside) (red) flybys F2 stands out of the no-fly ring — Mac. · [sonnet low] (alongside) (red) debughelp H5 picks land vehicles — Mac. (Gemini's
 
 **Next for the PC:** [opus high] (red) (play fault: walaby, 2026-12-19 11:31, at the east end's new e · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [sonnet low] (red) (from 630) `homes_py`, `homes_walk` and `homes_selftest`: ret · [sonnet medium] (red) (from 630) `tighten`: roads laid over a block's own ground
 
@@ -112,8 +112,8 @@ ROUNDS: all clear at 2026-12-19 22:05
 
 ## Needs Claudia
 
-- waits on Claudia since 2026-12-19 21:28 (36 min): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
-- waits on Claudia since 2026-12-19 21:33 (31 min): Codex · [ask!] 695 retry diagnosis, read only. In primary (first git worktree), inspect the latest 695 attempt in .test/watch_mac2.log and the relevant watcher ...
+- waits on Claudia since 2026-12-19 21:28 (46 min): Codex · [ask!] 648 recovery check. The 80-turn stop left the Mac claim open. In the primary builder checkout (find the first worktree with git worktree list, ...
+- waits on Claudia since 2026-12-19 21:33 (41 min): Codex · [ask!] 695 retry diagnosis, read only. In primary (first git worktree), inspect the latest 695 attempt in .test/watch_mac2.log and the relevant watcher ...
 - Queue warning: high effort with no reason given: 0 line(s)
 - 1 ask past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write clears it (item 396)
 
@@ -127,11 +127,12 @@ ROUNDS: all clear at 2026-12-19 22:05
 - PC · Codex · since ?
 - PC · item 599, level seven playtest follow-up for 596 · since 16:17 (53 h)
 - PC · item 687, the active ragdoll (test scene only) · since ?
-- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (23 h)
-- **FLAG** Mac's claim (item 648: (walaby, 2026-12-18 night: "th) has had no push touching its files for over 2 hours (since 22:12)
+- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (24 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 22:14 · Iteration 724: F2 and F4 filming keys become actions (item 664) · the Mac (builder)
+- 22:12 · Iteration 723: quarry crusher check expects the loading bank (item 662) · the Mac (builder, the sweep covers it)
 - 21:56 · Windows 576 (2026-12-19 21:55): Damhead, six valley arms and the original southern shore ( · the PC (builder)
 - 21:44 · Windows 575 (2026-12-19 21:44): Soft clouds: the sky's jagged Z gone (650, the last piece) · the PC (builder)
 - 21:30 · Windows 574 (2026-12-19 21:30): Gully's drive-through, built (650, piece 7) · the PC (builder)
@@ -196,8 +197,6 @@ ROUNDS: all clear at 2026-12-19 22:05
 - 00:02 · Windows 513 (2026-12-18 23:29): Gully's front door shut, with glass, a frame and a thresho · the PC (builder)
 - 00:02 · Windows 512 (2026-12-18 23:24): Gully's kitchen behind the counter (650, piece 1) · the PC (builder)
 - 23:42 · Windows 511 (2026-12-18 23:41): walaby's helicopter freezes, looked into; lit windows clea · the PC (builder, the sweep covers it)
-- 22:10 · Iteration 722: self-drive's speed caps move into data (item 645) · the Mac (builder)
-- 22:07 · Iteration 721: stealing a parked car is a crime if seen (item 640) · the Mac (builder)
 
 ## Failed or stalled
 
@@ -206,27 +205,27 @@ ROUNDS: all clear at 2026-12-19 22:05
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $0.45
+- Bea (sonnet, mac): $0.98
 - Dot (sonnet, mac): $0.29
-- In all: $0.73, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- In all: $1.27, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 98.0% used (last reading 2026-12-19 22:03); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($0.73); rate 5.032% a dollar, measured from 23 readings.
+- Weekly, all models: about 98.0% used (last reading 2026-12-19 22:14); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($1.27); rate 4.808% a dollar, measured from 26 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 98.0% of the week spent at 99.5% of it gone; at this pace the week ends at 98%.
-- Pace, Fable: 0.0% of the week spent at 99.5% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 98.0% of the week spent at 99.6% of it gone; at this pace the week ends at 98%.
+- Pace, Fable: 0.0% of the week spent at 99.6% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 22:03", "rate": 5.032, "share": 13.0, "source": "measured from 23 readings", "spent": 11.0, "start_week": 31.82, "usd_today": 0.73, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
+<!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 22:14", "rate": 4.8075, "share": 13.0, "source": "measured from 26 readings", "spent": 11.0, "start_week": 31.87, "usd_today": 1.27, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:04)
+## Process (today since 00:00, measured to the newest commit, 22:14)
 
-- **Mac**: 1324 min idle with an item it may take in the queue, of 1325 min watched (longest 1289 min, from 00:00); 1324 min idle in all
+- **Mac**: 1334 min idle with an item it may take in the queue, of 1335 min watched (longest 1289 min, from 00:00); 1334 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 87 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (3; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1341 min unclaimed, **1292 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1352 min unclaimed, **1292 min of them next for a free slot**
 - Mac 662. quarry_crusher expects the bank's pad (slot 2): queued 11:08, taken 22:02, 653 min unclaimed, **16 min of them next for a free slot**
 - Mac 695. Unblock the primary Mac checkout (slot 2): queued 21:31, taken 21:44, 13 min unclaimed, **12 min of them next for a free slot**
 
@@ -236,7 +235,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.73 over 0 landed Iteration entries
+- The Mac: $1.27 over 2 landed Iteration entries: $0.63 each, of which builders and architects $0.49 each
 - The PC: $0.00 over 63 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
