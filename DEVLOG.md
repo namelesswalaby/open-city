@@ -76075,6 +76075,32 @@ Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to w
 
 **Backlog.** Item 724 done once Codex's rerun agrees.
 
+## Windows 596 (2026-12-20 13:08): The east end rebuilt: roundabouts 130 m apart at the bridge's height, ramps to Indiana's lengths (item 660)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.737
+
+Item 660 (walaby, 2026-12-19 11:31 at the east end: "we're still building these fucked up ramps"; 2026-12-20 10:05, the roundabouts: "Close, like Carmel"). Built by an agent on the PC (Opus High) on a review branch (`review/660-east-end`), then checked by Codex (the runtime measurements) and Gemini (reviews 62, 68 and 71) before it came to main, as the three agreed today.
+
+**Changed** (`tools/make_region.py`, the east end's branch only, a small change to the deck code; `mods/base/maps/region.json` regenerated; `tools/east_end.gd`, `tools/sweep.json`)
+- **The roundabouts** are 130 m apart (were 480), centres (9550, -436.9) and (9550, -306.9), at the bridge's height (16.4 and 16.5 m), each a cut way on a filled shelf (earthworks `east_end_north`, `east_end_south`), with bare, unrolled land under the turn, the climb and the ring from 17 m off East-West's middle line (`east_end_north_bare`, `east_end_south_bare`). 130 m rather than 110: each end of the bridge keeps 20 m of road on the shelf that is not deck (the deck's parapets stood in the ring's lane otherwise). The deck stays level out to each ring, then comes down over 140 m at about 4.6%.
+- **The exit** `east_west_to_col_6_2_1` and **the entrance** `col_6_2_to_east_west_1` leave and join East-West at the outer lane's edge, joined by name (Windows 593's `"joins"`, places 181 and 179), 14.2 and 14.3 m off the middle line, at 0 degrees: 375 m and 598 m beside the motorway (Indiana: 335 m out, 558 m in, `docs/ramps.md`), a 400 m turn up to each ring, 769 m and 992 m long. Gemini's route audit's unit 2 (a 40 m ring) followed.
+- **East-West's run and the map's corner heights are unchanged** (diffed); it lost only one slip junction (185), where no ramp meets it now.
+- **A grade check** in `tools/east_end.gd`, trip E0: each ramp's drawn road every 0.5 m (`city.road_height`), up and down judged apart (5% up, 6% down at most, Indiana Design Manual 48-5.04(01)), measured across seams from the last sample (Gemini's review 71). Made fault `--eastend-break=grade` (one place of the exit's climb raised 3 m), in the sweep's `eastend` breaks.
+
+**Verified**
+- **Codex, independently** (Conversations 5 and 6): ring centres 130.0 m apart; ramp lengths 768.60 and 992.02 m; `city.road_height` over 3,537 intervals at 0.5 m or less: exit +4.553%, entrance -4.508%, no jump between stretches (it had found 9.85% and 10.79% on the first draft, which put it on hold); across the width at 17 to 20 m out, 242 cross-sections over the wheel tracks at most 1.68%, 0 of 32 stretches broken; E1, E2, E3 passed (92, 100, 124 s, health 300); the closed exit fails E1.
+- **Claude, after the rebase onto main** (a fresh user folder each run): `EASTEND: PASS`, E0 exit +4.56%/-1.26%, entrance +1.18%/-4.51%; `--eastend-break=grade`: E0 FAIL at +12.54%, `EASTEND: FAIL`; `check_ramps`: both ramps ok (T1, T2, T3), the other 58 unchanged (they fail, as before); `check_ways`: WAYS: PASS; `make_region.py` run again on main: `region.json` identical; the load check `LOAD fixed=311 roaming=77`, no ERROR, exit 0. The agent's runs on the branch: `check_earth` passes the four earthworks (its three old FAILs unchanged), `--rampjoin` PASS and its fault FAIL, `--eastend-break=exit` FAIL.
+- Pictures, D3D12: `pictures/item660/` (the exit and entrance at road level, the rings from the bridge, from above and the overhead).
+
+**Not verified / not done**
+- **Traffic**: the city's own cars on a named join still stray once in a while (730, the Mac's; 713 landed); no busy-hour drive yet.
+- **Paint**: the parallel lanes show two solid white lines where a dotted line belongs, and the taper is not drawn (each way has one width and one look end to end: it needs per-stretch paint and a narrowing way); the edge line jogs at each ring's landing.
+- `ramp_ends` cannot judge these two ramps (neither end has a drawn junction now); no guest drive; `art/map/plan_east_end.svg` not redrawn.
+
+**Backlog**: 730 (traffic on the join), the lane paint and taper (a new item, PC), 647's barricades (after the freeze), 659 (the other interchanges, after walaby's review of this one).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".
