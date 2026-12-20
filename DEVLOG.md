@@ -75686,6 +75686,8 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
+
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
 
 - 2026-12-20 00:34, **The body physics before the grappling hook**: told that an unregistered grappling hook had been found in the PC's folder, "yeah we started on it but then I decided we should work on the body physics first". The hook is parked on a local branch on the PC (`NOW.md`, Waiting); the body physics is item 687, the active ragdoll.
