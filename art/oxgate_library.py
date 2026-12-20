@@ -1,32 +1,26 @@
-"""Oxgate Landmark: Carnegie Public Library (30.00 x 35.00 m), a century-old Midwest town
-library of one tall storey on a raised rusticated basement, grand steps to its columned door,
-and a sunlit oak reading room with circulation desk, banker's-lamp tables, and bookstacks.
+"""Oxgate Landmark: Carnegie Public Library, a wedge (item 629; walaby, 2026-12-18: "Make it a wedge").
 
 Run with:  python3 art/build.py oxgate_library
 Writes mods/base/models/oxgate_library.glb and art/data/oxgate_library.json.
 
-A classic 1910s Midwest Carnegie Public Library:
-  * Footprint: exact 30.00 m wide along X (-15.00 .. +15.00) by 35.00 m deep along Z (-17.50 .. +17.50),
-    comprising a 30.00 x 28.50 m main library hall, a projecting 4-column Indiana-limestone
-    entrance portico (+Z, z = +11.00 .. +14.00), and a grand 10-step stone staircase (+14.00 .. +17.50).
-  * One soaring tall storey (6.40 m reading room height, eaves 8.20 m) in warm golden-buff brick
-    with limestone quoins and tall arched multi-pane windows resting on a raised rusticated
-    limestone basement (1.80 m above grade with basement half-windows).
-  * Low hipped warm-terracotta/slate roof (12.20 m) crowned by a central copper-trimmed glazed
-    reading-room skylight lantern (14.20 m), blank carved stone portico frieze (`sign_panel`),
-    and an open walk-in oak entrance portal (2.60 x 3.20 m, swung-in `door` leaves).
-  * Walkable Reading Room interior: oak floor, central circulation desk, four oak reading tables
-    topped with classic green banker's lamps, and five walkable rows of colourful oak bookstacks.
+Its outline is the signed-off downtown drawing's library lot (tools/plan_oxgate_downtown.py, row 2,
+"library"), whose north-west corner Market Road cuts off: five corners (LOT_WORLD). The hall stands
+0.6 m inside the lot's straight sides and far enough back from Market Road that its 4-column limestone
+portico and 10 steps stay on the lot. Golden-buff brick over a raised 1.80 m rusticated limestone
+basement, tall arched windows, a flat roof behind a limestone cornice with a copper-and-glass skylight
+lantern (a hipped roof does not fit a wedge), and the walkable oak reading room: the desk inside the
+door, reading tables with banker's lamps and bookstacks where they fit. The build checks that every
+point of the model stands within the five corners (LIBRARY_LOT: PASS).
 
-Measured the game's way (art/lib/oc_game.py): +X east, +Y up, +Z south (portico & steps face +Z).
-Zero on ground at the centre of the 30.00 x 35.00 m footprint.
+Measured the game's way (art/lib/oc_game.py): +X east, +Y up, +Z south. Zero on the ground at the
+middle of the lot's box (LOT_ZERO): placed there with no turn, it sits on its lot.
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import oc_build as oc
-from oc_game import Build, bl
+from oc_game import Build, bl, wall_pieces
 
 COLOURS = {
     "brick": "#b5865a",
@@ -121,135 +115,274 @@ def _reading_table(b, m, cx, cz):
             b.box((cx + lx, FLOOR_Y + 0.21, cz + sgn * 1.00), (0.10, 0.42, 0.34), m["oak_dark"])
 
 
+# --- The wedge (item 629; walaby, 2026-12-18: "Make it a wedge") ---------------------------------
+# The signed-off downtown drawing's library lot (tools/plan_oxgate_downtown.py, row 2, "library") has its
+# north-west corner cut off by Market Road: five corners, in the game's world. The model's zero is the
+# middle of their box, so placed at LOT_ZERO with no turn it sits on the lot.
+LOT_WORLD = [(-7914.6, 7803.1), (-7909.0, 7803.1), (-7909.0, 7839.0), (-7939.0, 7839.0), (-7939.0, 7832.4)]
+LOT_ZERO = ((-7939.0 + -7909.0) / 2, (7803.1 + 7839.0) / 2)
+LOT = [(x - LOT_ZERO[0], z - LOT_ZERO[1]) for x, z in LOT_WORLD]
+INSET = 0.60                       # the building's walls stand this far inside the lot's straight sides
+PORTICO_D = 2.60                   # the portico's depth out from the slanted front
+STEP_RUN, STEPS = 0.30, 10         # ten steps of 0.18 m up to the floor (1.80 m), 0.30 m each
+SETBACK = PORTICO_D + STEP_RUN * STEPS + 0.40   # the slanted front stands this far back from Market Road
+
+
+def _signed_area(poly):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) / 2.0
+
+
+def _builder_way(poly):
+    """The outline the builder's slab() wants (the way round its other outlines go)."""
+    return poly if _signed_area(poly) < 0 else poly[::-1]
+
+
+def _clip(poly, point, normal, offset):
+    """The part of a convex outline where (p - point) . normal >= offset."""
+    out = []
+    n = len(poly)
+    for k in range(n):
+        a, b = poly[k], poly[(k + 1) % n]
+        da = (a[0] - point[0]) * normal[0] + (a[1] - point[1]) * normal[1] - offset
+        db = (b[0] - point[0]) * normal[0] + (b[1] - point[1]) * normal[1] - offset
+        if da >= 0:
+            out.append(a)
+        if (da >= 0) != (db >= 0):
+            t = da / (da - db)
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
+
+
+def _grow(poly, by):
+    """A convex outline grown outward by `by` (a cornice's overhang), corner by corner from the middle."""
+    cx = sum(p[0] for p in poly) / len(poly)
+    cz = sum(p[1] for p in poly) / len(poly)
+    out = []
+    for x, z in poly:
+        dx, dz = x - cx, z - cz
+        d = (dx * dx + dz * dz) ** 0.5 or 1.0
+        out.append((x + dx / d * by, z + dz / d * by))
+    return out
+
+
+def _inside(poly, x, z, tol=0.01):
+    """Inside a convex outline (either way round), within `tol` metres."""
+    sign = 1.0 if _signed_area(poly) > 0 else -1.0
+    n = len(poly)
+    for k in range(n):
+        a, b = poly[k], poly[(k + 1) % n]
+        ex, ez = b[0] - a[0], b[1] - a[1]
+        length = (ex * ex + ez * ez) ** 0.5 or 1.0
+        if sign * (ex * (z - a[1]) - ez * (x - a[0])) / length < -tol:
+            return False
+    return True
+
+
+def _wedge():
+    """The hall's outline, the slanted front's two ends, and the front's way along and inward."""
+    e, a = LOT[4], LOT[0]                       # Market Road's edge, from the west side to the north
+    along = (a[0] - e[0], a[1] - e[1])
+    length = (along[0] ** 2 + along[1] ** 2) ** 0.5
+    d = (along[0] / length, along[1] / length)
+    inward = (-d[1], d[0])
+    if (LOT[2][0] - e[0]) * inward[0] + (LOT[2][1] - e[1]) * inward[1] < 0:
+        inward = (d[1], -d[0])                   # (pointing into the lot, away from the road)
+    xs = [p[0] for p in LOT]
+    zs = [p[1] for p in LOT]
+    box = [(min(xs) + INSET, max(zs) - INSET), (max(xs) - INSET, max(zs) - INSET),
+           (max(xs) - INSET, min(zs) + INSET), (min(xs) + INSET, min(zs) + INSET)]
+    hall = _clip(box, e, inward, SETBACK)
+    # The slanted front: the hall's edge that lies on the setback line.
+    front = None
+    for k in range(len(hall)):
+        p, q = hall[k], hall[(k + 1) % len(hall)]
+        on = [abs((v[0] - e[0]) * inward[0] + (v[1] - e[1]) * inward[1] - SETBACK) < 1e-6 for v in (p, q)]
+        if all(on):
+            front = (p, q)
+    return hall, front, d, inward
+
+
+def _point(p, d, inward, along=0.0, out=0.0):
+    """From p, `along` the front and `out` toward the road."""
+    return (p[0] + d[0] * along - inward[0] * out, p[1] + d[1] * along - inward[1] * out)
+
+
 def build():
     oc.reset()
     shiny = ("glass", "skylight", "brass", "lamp_green", "lamp_glow")
     m = {role: oc.mat(role, c, rough=0.26 if role in shiny else 0.87) for role, c in COLOURS.items()}
     b = Build("oxgate_library")
     b.first = m["brick"]
+    hall, front, d, inward = _wedge()
+    hall = _builder_way(hall)
+    f0, f1 = front
+    if (f1[0] - f0[0]) * d[0] + (f1[1] - f0[1]) * d[1] < 0:
+        f0, f1 = f1, f0                           # f0 to f1 runs along d
+    flen = ((f1[0] - f0[0]) ** 2 + (f1[1] - f0[1]) ** 2) ** 0.5
+    mid = ((f0[0] + f1[0]) / 2, (f0[1] + f1[1]) / 2)
 
-    # --- Raised Rusticated Indiana-Limestone Basement (-0.50 .. +1.80 m) & Oak Reading-Room Floor ---
-    b.box((0.0, (FLOOR_Y - 0.50) / 2, (N + MAIN_S) / 2), (WX + 0.24, FLOOR_Y + 0.50, MAIN_S - N + 0.24),
-          m["limestone_dark"], solid=True)
-    b.box((0.0, FLOOR_Y - 0.06, (N + MAIN_S) / 2), (WX + 0.44, 0.18, MAIN_S - N + 0.44), m["limestone_light"])
-    b.box((0.0, FLOOR_Y + 0.015, (N + MAIN_S) / 2), (WX - 2 * T, 0.03, MAIN_S - N - 2 * T), m["floor"])
-    # Basement half-windows recessed along the raised stone plinth!
-    for ux in (-11.0, -7.2, 7.2, 11.0):
-        b.box((ux, 0.96, MAIN_S + 0.13), (1.70, 0.86, 0.06), m["glass"])
-    for ux in (-10.5, -5.25, 0.0, 5.25, 10.5):
-        b.box((ux, 0.96, N - 0.13), (1.70, 0.86, 0.06), m["glass"])
-    for uz in (-13.0, -7.5, -2.0, 3.5, 8.0):
-        b.box((W - 0.13, 0.96, uz), (0.06, 0.86, 1.70), m["glass"])
-        b.box((E + 0.13, 0.96, uz), (0.06, 0.86, 1.70), m["glass"])
+    # --- The raised rusticated limestone basement, its cap and the oak floor (the wedge's outline) ---
+    b.slab(hall, -0.50, FLOOR_Y - 0.12, m["limestone_dark"], solid=True)
+    b.slab(_builder_way(_grow(hall, 0.22)), FLOOR_Y - 0.12, FLOOR_Y, m["limestone_light"])
+    b.slab(_builder_way(_grow(hall, -T)), FLOOR_Y, FLOOR_Y + 0.03, m["floor"])
 
-    # --- One Tall Main Reading-Room Brick Storey (y = 1.80 .. 8.20 m, 6.40 m high!) ---
-    # South Portico Front Wall (z = +11.00): OPEN 2.60 x 3.20 m main entrance + 4 tall arched reading windows
-    s_win_xs = (-11.0, -7.2, 7.2, 11.0)
-    b.wall("x", MAIN_S - T / 2, W, E, EAVE_Y, m["brick"],
-           gaps=[(0.0, 2.60, FLOOR_Y, FLOOR_Y + 3.20), (0.0, 2.60, FLOOR_Y + 3.45, FLOOR_Y + 4.45)] +
-                [(x, 2.20, 2.85, 6.85) for x in s_win_xs],
-           thick=T, bottom=FLOOR_Y)
-    for ux in s_win_xs:
-        _tall_win_x(b, m, ux, MAIN_S, 1)
-    # Entrance limestone surround, glazed fanlight transom & swung-in oak `door` leaves!
-    b.box((0.0, FLOOR_Y + 3.32, MAIN_S - 0.08), (2.80, 0.24, 0.24), m["bronze"], solid=True)
-    b.box((0.0, FLOOR_Y + 3.95, MAIN_S - T / 2), (2.60, 1.00, 0.06), m["glass"])
-    b.box((-1.56, FLOOR_Y + 2.35, MAIN_S + 0.08), (0.44, 4.70, 0.22), m["limestone_light"])
-    b.box((1.56, FLOOR_Y + 2.35, MAIN_S + 0.08), (0.44, 4.70, 0.22), m["limestone_light"])
-    b.box((0.0, FLOOR_Y + 4.75, MAIN_S + 0.10), (3.70, 0.36, 0.28), m["limestone_light"])
-    for ds in (-1, 1):
-        b.box((ds * 1.22, FLOOR_Y + 1.56, MAIN_S - T - 0.62), (0.08, 3.10, 1.16), m["door"])
+    # --- The walls: the straight sides as before (tall arched windows), the slanted front with the door ---
+    n = len(hall)
+    for k in range(n):
+        p, q = hall[k], hall[(k + 1) % n]
+        if {p, q} == {f0, f1}:
+            continue
+        if abs(p[1] - q[1]) < 1e-6:                     # along x, at z
+            a, c = sorted((p[0], q[0]))
+            z = p[1]
+            sgn = 1 if z > 0 else -1
+            wins = [a + (c - a) * (i + 1) / (int((c - a) / 5.5) + 1) for i in range(int((c - a) / 5.5))]
+            b.wall("x", z - sgn * T / 2, a, c, EAVE_Y, m["brick"], gaps=[(x, 2.20, 2.85, 6.85) for x in wins], thick=T, bottom=FLOOR_Y)
+            for x in wins:
+                _tall_win_x(b, m, x, z, sgn)
+        elif abs(p[0] - q[0]) < 1e-6:                   # along z, at x
+            a, c = sorted((p[1], q[1]))
+            x = p[0]
+            sgn = 1 if x > 0 else -1
+            wins = [a + (c - a) * (i + 1) / (int((c - a) / 5.5) + 1) for i in range(int((c - a) / 5.5))]
+            b.wall("z", x - sgn * T / 2, a, c, EAVE_Y, m["brick"], gaps=[(z, 2.20, 2.85, 6.85) for z in wins], thick=T, bottom=FLOOR_Y)
+            for z in wins:
+                _tall_win_z(b, m, z, x, sgn)
+    # The slanted front on Market Road: the door in its middle, tall windows either side.
+    wins = [t for t in (flen / 2 - 9.0, flen / 2 - 5.5, flen / 2 + 5.5, flen / 2 + 9.0) if 1.6 < t < flen - 1.6]
+    gaps = [(flen / 2, 2.60, FLOOR_Y, FLOOR_Y + 3.20), (flen / 2, 2.60, FLOOR_Y + 3.45, FLOOR_Y + 4.45)] + [(t, 2.20, 2.85, 6.85) for t in wins]
+    wall_c = _point(f0, d, inward, 0.0, -T / 2)       # the wall's middle line, half a wall inside the front
+    for t0, t1, y0, y1 in wall_pieces(0.0, flen, FLOOR_Y, EAVE_Y, gaps):
+        pa = _point(wall_c, d, inward, t0)
+        pb = _point(wall_c, d, inward, t1)
+        b.beam((pa[0], (y0 + y1) / 2, pa[1]), (pb[0], (y0 + y1) / 2, pb[1]), T, y1 - y0, m["brick"], solid=True)
+    for t, y0, y1 in [(t, 2.85, 6.85) for t in wins] + [(flen / 2, FLOOR_Y + 3.45, FLOOR_Y + 4.45)]:
+        w = 2.20 if y1 == 6.85 else 2.60
+        pa = _point(wall_c, d, inward, t - w / 2)
+        pb = _point(wall_c, d, inward, t + w / 2)
+        b.beam((pa[0], (y0 + y1) / 2, pa[1]), (pb[0], (y0 + y1) / 2, pb[1]), 0.06, y1 - y0, m["glass"])
+        sa = _point(f0, d, inward, t - w / 2 - 0.16, 0.08)
+        sb = _point(f0, d, inward, t + w / 2 + 0.16, 0.08)
+        b.beam((sa[0], y0 - 0.09, sa[1]), (sb[0], y0 - 0.09, sb[1]), 0.20, 0.18, m["limestone_light"])
+        b.beam((sa[0], y1 + 0.14, sa[1]), (sb[0], y1 + 0.14, sb[1]), 0.18, 0.28, m["limestone_light"])
+    # The door's limestone surround and its two oak leaves, swung in.
+    for side in (-1, 1):
+        sp = _point(f0, d, inward, flen / 2 + side * 1.56, 0.08)
+        b.box((sp[0], FLOOR_Y + 2.35, sp[1]), (0.44, 4.70, 0.44), m["limestone_light"])
+        la = _point(f0, d, inward, flen / 2 + side * 0.70, -(T + 0.55))
+        lb = _point(f0, d, inward, flen / 2 + side * 0.70, -(T + 1.65))
+        b.beam((la[0], FLOOR_Y + 1.56, la[1]), (lb[0], FLOOR_Y + 1.56, lb[1]), 0.08, 3.10, m["door"])
+    ha = _point(f0, d, inward, flen / 2 - 1.85, 0.10)
+    hb = _point(f0, d, inward, flen / 2 + 1.85, 0.10)
+    b.beam((ha[0], FLOOR_Y + 4.75, ha[1]), (hb[0], FLOOR_Y + 4.75, hb[1]), 0.28, 0.36, m["limestone_light"])
 
-    # West (-15.0) & East (+15.0) Walls: 5 tall sunlit reading-room windows each!
-    ew_win_zs = (-13.0, -7.5, -2.0, 3.5, 8.0)
-    for sgn, xf in ((-1, W), (1, E)):
-        b.wall("z", xf - sgn * (T / 2), N, MAIN_S, EAVE_Y, m["brick"],
-               gaps=[(z, 2.20, 2.85, 6.85) for z in ew_win_zs], thick=T, bottom=FLOOR_Y)
-        for uz in ew_win_zs:
-            _tall_win_z(b, m, uz, xf, sgn)
-
-    # North Rear Wall (-17.50): 5 tall rear stack windows
-    n_win_xs = (-10.5, -5.25, 0.0, 5.25, 10.5)
-    b.wall("x", N + T / 2, W, E, EAVE_Y, m["brick"],
-           gaps=[(x, 2.20, 2.85, 6.85) for x in n_win_xs], thick=T, bottom=FLOOR_Y)
-    for ux in n_win_xs:
-        _tall_win_x(b, m, ux, N, -1)
-
-    # Limestone Corner Quoins & Classical Dentil Eave Cornice (y = 8.20 m)
-    for sx in (-1, 1):
-        for sz_at in (N + 0.28, MAIN_S - 0.28):
-            for qy in [2.25 + k * 0.85 for k in range(7)]:
-                b.box((sx * (E - 0.28), qy, sz_at), (0.66, 0.44, 0.66), m["limestone_light"])
-    b.box((0.0, EAVE_Y, (N + MAIN_S) / 2), (WX + 1.20, 0.56, MAIN_S - N + 1.20), m["limestone_light"], solid=True)
-
-    # --- Projecting Classical 4-Column Limestone Portico (+11.00 .. +14.00) & Grand 10-Step Stairs (+14.00 .. +17.50) ---
-    b.box((0.0, (FLOOR_Y - 0.50) / 2, (MAIN_S + PORT_S) / 2), (11.60, FLOOR_Y + 0.50, PORT_S - MAIN_S), m["limestone_dark"], solid=True)
-    b.box((0.0, FLOOR_Y - 0.04, (MAIN_S + PORT_S) / 2), (11.84, 0.12, PORT_S - MAIN_S + 0.14), m["limestone_light"])
-    # 10 walkable limestone steps rising 0 -> 1.80 m (3.50 m run -> exact z = +17.50!)
-    for k in range(10):
-        st = FLOOR_Y - k * 0.18
-        b.box((0.0, st / 2, PORT_S + k * 0.35 + 0.175), (8.60, st, 0.35), m["limestone_light"], solid=True)
-    # Stone stair cheek walls & vintage Carnegie bronze globe lamps!
-    for sx in (-4.85, 4.85):
-        b.box((sx, 1.05, PORT_S + 1.75), (1.10, 2.10, 3.50), m["limestone_dark"], solid=True)
-        b.box((sx, 2.18, PORT_S + 1.75), (1.26, 0.18, 3.66), m["limestone_light"])
-        b.box((sx, 2.95, PORT_S + 2.90), (0.18, 1.38, 0.18), m["bronze"])
-        b.box((sx, 3.80, PORT_S + 2.90), (0.44, 0.44, 0.44), m["lamp_glow"])
-    # Four Fluted Limestone Ionic Columns supporting Entablature, BLANK Frieze & Pediment!
-    for cx in (-4.80, -1.75, 1.75, 4.80):
-        _column(b, m, cx, PORT_S - 0.48, FLOOR_Y, 7.65, r=0.40)
-    b.box((0.0, 8.15, (MAIN_S + PORT_S) / 2 + 0.10), (12.00, 1.00, PORT_S - MAIN_S + 0.48), m["limestone_light"], solid=True)
-    b.box((0.0, 8.15, PORT_S + 0.32), (8.80, 0.56, 0.10), m["sign_panel"])     # BLANK carved frieze ("PUBLIC LIBRARY")!
-    b.box((0.0, 8.78, (MAIN_S + PORT_S) / 2 + 0.16), (12.80, 0.30, PORT_S - MAIN_S + 0.78), m["limestone_light"])
-    b.gable((0.0, 8.93, (MAIN_S + PORT_S) / 2 + 0.10), (12.40, PORT_S - MAIN_S + 0.56), 2.35,
-            m["limestone_light"], ridge="z", ends=m["limestone"])
-
-    # --- Low-Pitched Warm Terracotta Hipped Roof & Central Reading-Room Skylight Lantern ---
-    b.seen.prism((0.0, -(N + MAIN_S) / 2, EAVE_Y + 0.24, WX + 1.10, MAIN_S - N + 1.10),
-                 (0.0, -(N + MAIN_S) / 2, RIDGE_Y, 10.60, 8.80), m["roof"])
-    b.solid.prism((0.0, -(N + MAIN_S) / 2, EAVE_Y + 0.24, WX + 1.10, MAIN_S - N + 1.10),
-                  (0.0, -(N + MAIN_S) / 2, RIDGE_Y, 10.60, 8.80), b.first)
-    # Central copper-and-glass skylight lantern over the reading room (y = 11.9 .. 14.3 m)
-    b.box((0.0, 12.50, -3.25), (9.60, 1.20, 7.80), m["copper"], solid=True)
+    # --- The eave cornice and a flat roof behind it (a hipped roof does not fit a wedge) ---
+    b.slab(_builder_way(_grow(hall, 0.60)), EAVE_Y - 0.28, EAVE_Y + 0.28, m["limestone_light"], solid=True)
+    b.slab(hall, EAVE_Y + 0.28, EAVE_Y + 0.52, m["roof"])
+    cx = sum(p[0] for p in hall) / len(hall)
+    cz = sum(p[1] for p in hall) / len(hall)
+    # The copper-and-glass skylight lantern over the reading room.
+    b.box((cx, EAVE_Y + 1.10, cz), (7.60, 1.20, 6.20), m["copper"], solid=True)
     for sgn in (-1, 1):
-        b.box((0.0, 12.55, -3.25 + sgn * 3.92), (8.60, 0.78, 0.06), m["skylight"])
-        b.box((sgn * 4.82, 12.55, -3.25), (0.06, 0.78, 6.80), m["skylight"])
-    b.seen.prism((0.0, 3.25, 13.10, 10.10, 8.30), (0.0, 3.25, 14.35, 3.20, 1.40), m["copper"])
+        b.box((cx, EAVE_Y + 1.15, cz + sgn * 3.12), (6.80, 0.78, 0.06), m["skylight"])
+        b.box((cx + sgn * 3.82, EAVE_Y + 1.15, cz), (0.06, 0.78, 5.40), m["skylight"])
+    b.seen.prism((cx, -cz, EAVE_Y + 1.70, 8.10, 6.70), (cx, -cz, EAVE_Y + 2.90, 2.60, 1.20), m["copper"])
 
-    # --- Walkable Grand Carnegie Reading Room Interior (y = 1.80 .. 7.90 m) ---
-    b.box((0.0, EAVE_Y - 0.20, (N + MAIN_S) / 2), (WX - 2 * T, 0.34, MAIN_S - N - 2 * T), m["plaster"], solid=True)
-    # Coffered oak ceiling beams
-    for cz in (-11.0, -4.5, 2.0, 7.5):
-        b.box((0.0, EAVE_Y - 0.52, cz), (WX - 2 * T, 0.30, 0.38), m["oak"])
-    # Central Oak Circulation Desk right inside the entrance (x = 0.0, z = +4.80)
-    b.box((0.0, FLOOR_Y + 0.54, 4.80), (4.60, 1.08, 1.15), m["oak"], solid=True)
-    b.box((0.0, FLOOR_Y + 1.12, 4.80), (4.80, 0.10, 1.30), m["oak_dark"], solid=True)
-    # Four Sunlit Oak Reading Tables with Green Banker's Lamps in the East & West Reading Wings!
-    for tx in (-9.60, 9.60):
-        for tz in (1.20, 6.20):
-            _reading_table(b, m, tx, tz)
-    # Five Parallel Walkable Rows of Tall Oak Bookstacks in the Rear Stack Alcove (z = -14.8 .. -4.2)
+    # --- The portico on Market Road: a stone platform, four columns, an entablature with a blank frieze ---
+    plat = [_point(mid, d, inward, -5.80, 0.0), _point(mid, d, inward, 5.80, 0.0),
+            _point(mid, d, inward, 5.80, PORTICO_D), _point(mid, d, inward, -5.80, PORTICO_D)]
+    b.slab(_builder_way(plat), -0.50, FLOOR_Y - 0.04, m["limestone_dark"], solid=True)
+    b.slab(_builder_way([_point(mid, d, inward, -5.92, -0.07), _point(mid, d, inward, 5.92, -0.07),
+                         _point(mid, d, inward, 5.92, PORTICO_D + 0.07), _point(mid, d, inward, -5.92, PORTICO_D + 0.07)]),
+           FLOOR_Y - 0.10, FLOOR_Y + 0.02, m["limestone_light"])
+    for t in (-4.80, -1.75, 1.75, 4.80):
+        cp = _point(mid, d, inward, t, PORTICO_D - 0.48)
+        _column(b, m, cp[0], cp[1], FLOOR_Y, 7.65, r=0.40)
+    ea = _point(mid, d, inward, -6.00, PORTICO_D / 2)
+    eb = _point(mid, d, inward, 6.00, PORTICO_D / 2)
+    b.beam((ea[0], 8.15, ea[1]), (eb[0], 8.15, eb[1]), PORTICO_D + 0.48, 1.00, m["limestone_light"], solid=True)
+    fa = _point(mid, d, inward, -4.40, PORTICO_D + 0.27)
+    fb = _point(mid, d, inward, 4.40, PORTICO_D + 0.27)
+    b.beam((fa[0], 8.15, fa[1]), (fb[0], 8.15, fb[1]), 0.10, 0.56, m["sign_panel"])     # the blank frieze ("PUBLIC LIBRARY")
+    # Ten walkable steps down to the pavement, each 0.18 m and 0.30 m, with stone cheeks and bronze lamps.
+    for k in range(STEPS):
+        top = FLOOR_Y - k * 0.18
+        o0 = PORTICO_D + k * STEP_RUN
+        step = [_point(mid, d, inward, -4.30, o0), _point(mid, d, inward, 4.30, o0),
+                _point(mid, d, inward, 4.30, o0 + STEP_RUN), _point(mid, d, inward, -4.30, o0 + STEP_RUN)]
+        b.slab(_builder_way(step), 0.0, top, m["limestone_light"], solid=True)
+    for side in (-1, 1):
+        ca = _point(mid, d, inward, side * 4.85, PORTICO_D)
+        cb = _point(mid, d, inward, side * 4.85, PORTICO_D + STEP_RUN * STEPS)
+        b.beam((ca[0], 1.05, ca[1]), (cb[0], 1.05, cb[1]), 1.10, 2.10, m["limestone_dark"], solid=True)
+        lp = _point(mid, d, inward, side * 4.85, PORTICO_D + STEP_RUN * STEPS - 0.40)
+        b.box((lp[0], 2.95, lp[1]), (0.18, 1.38, 0.18), m["bronze"])
+        b.box((lp[0], 3.80, lp[1]), (0.44, 0.44, 0.44), m["lamp_glow"])
+
+    # --- The oak reading room: its ceiling, the desk inside the door, tables and stacks where they fit ---
+    b.slab(_builder_way(_grow(hall, -T)), EAVE_Y - 0.37, EAVE_Y - 0.03, m["plaster"], solid=True)
+    inner = _grow(hall, -(T + 1.2))
+    desk = _point(mid, d, inward, 0.0, -4.0)
+    b.box((desk[0], FLOOR_Y + 0.54, desk[1]), (4.60, 1.08, 1.15), m["oak"], solid=True)
+    b.box((desk[0], FLOOR_Y + 1.12, desk[1]), (4.80, 0.10, 1.30), m["oak_dark"], solid=True)
+
+    def fits(x, z, hx, hz):
+        return all(_inside(inner, x + sx * hx, z + sz * hz) for sx in (-1, 1) for sz in (-1, 1))
+
+    placed = 0
+    tables = []
+    for tx in (-8.0, 0.0, 8.0):
+        for tz in (8.0, 13.0):
+            if placed < 4 and fits(tx, tz, 2.6, 1.6) and abs(tx - desk[0]) + abs(tz - desk[1]) > 5.0:
+                _reading_table(b, m, tx, tz)
+                tables.append((tx, tz))
+                placed += 1
+
+    def clear(x, z, hx, hz):
+        """Clear of the desk and the tables, with an aisle round them."""
+        for ox, oz, ax, az in [(desk[0], desk[1], 2.4, 0.7)] + [(tx, tz, 2.6, 1.6) for tx, tz in tables]:
+            if abs(x - ox) < hx + ax + 1.2 and abs(z - oz) < hz + az + 1.2:
+                return False
+        return True
+
+    # Bookstacks, 6 m long, 2.6 m apart: the first row across the room where three or more fit.
     book_mats = (m["book_red"], m["book_blue"], m["book_green"], m["book_ochre"])
-    for idx, sx in enumerate((-10.4, -5.2, 0.0, 5.2, 10.4)):
-        b.box((sx, FLOOR_Y + 1.15, -9.80), (0.72, 2.30, 9.60), m["oak_dark"], solid=True)
-        for k, by in enumerate((0.48, 0.96, 1.44, 1.92)):
-            b.box((sx, FLOOR_Y + by, -9.80), (0.82, 0.30, 9.10), book_mats[(idx + k) % 4])
+    stacks = 0
+    for zc in (-4.0, -2.0, -1.0, 0.0, 1.0):
+        xs = [x / 10.0 for x in range(-130, 131, 26) if fits(x / 10.0, zc, 0.45, 3.0) and clear(x / 10.0, zc, 0.45, 3.0)]
+        if len(xs) >= 3:
+            for idx, sx in enumerate(xs[:5]):
+                b.box((sx, FLOOR_Y + 1.15, zc), (0.72, 2.30, 6.00), m["oak_dark"], solid=True)
+                for k, by in enumerate((0.48, 0.96, 1.44, 1.92)):
+                    b.box((sx, FLOOR_Y + by, zc), (0.82, 0.30, 5.60), book_mats[(idx + k) % 4])
+                stacks += 1
+            break
+
+    # --- The lot, checked: every point of the model stands within the five corners (none on Market Road) ---
+    out = 0
+    for part in (b.seen, b.solid):
+        for v in part.bm.verts:
+            x, z = v.co.x, -v.co.y
+            if not _inside(LOT, x, z, tol=0.02):
+                out += 1
+    print("LIBRARY_LOT: %s (%d points outside the lot's five corners; %d reading tables, %d bookstacks)" % ("PASS" if out == 0 else "FAIL", out, placed, stacks))
+    if out:
+        raise SystemExit("LIBRARY_LOT: FAIL")
 
     notes = (
-        "Oxgate Carnegie Public Library (exact 30.00 x 35.00 m footprint; eaves 8.20 m, hipped roof "
-        "12.10 m, skylight lantern 14.35 m). Century-old Midwest town library of one soaring 6.40 m "
-        "storey in golden-buff brick over a raised 1.80 m rusticated Indiana-limestone basement with "
-        "half-windows, tall arched reading-room windows, 4-column classical limestone portico with "
-        "blank frieze (`sign_panel`), 10 walkable stone front steps with bronze globe lamps, open "
-        "2.60 x 3.20 m entrance, and walkable oak reading room with central circulation desk, four "
-        "reading tables with green banker's lamps, and five walkable bookstack aisles. Front faces +Z; "
-        "zero on ground. Solid collider: `solid-colonly`."
+        "Oxgate Carnegie Public Library, a wedge (item 629): its outline is the downtown drawing's library lot "
+        "(Market Road cuts its north-west corner), the slanted front on Market Road with the 4-column limestone "
+        "portico, blank frieze (`sign_panel`) and 10 walkable steps (0.18 m, 0.30 m); golden-buff brick over a "
+        "raised 1.80 m rusticated limestone basement; tall arched windows; a flat roof behind a limestone cornice "
+        "with a copper-and-glass skylight lantern; the walkable oak reading room with its desk inside the door, "
+        "reading tables and bookstacks. Zero on the ground at the middle of the lot's box: placed at %.1f, %.1f "
+        "with no turn it sits on its lot. Solid collider: `solid-colonly`." % LOT_ZERO
     )
     parts = [b.seen, b.solid]
     record = oc.export("oxgate_library", parts, notes=notes)
     b.solid.obj.hide_render = True
     b.solid.obj.hide_viewport = True
-    oc.preview("oxgate_library", record["size_m"], shots=(("front", 30, 18), ("back", 210, 18)), middle=bl((0, 6.8, 0.0)))
+    oc.preview("oxgate_library", record["size_m"], shots=(("front", 230, 20), ("back", 50, 20)), middle=bl((cx, 5.0, cz)))
 
 
 if __name__ == "__main__":

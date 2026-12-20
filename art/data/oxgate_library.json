@@ -1,15 +1,15 @@
 {
   "model": "oxgate_library",
   "file": "mods/base/models/oxgate_library.glb",
-  "bytes": 407792,
-  "blender": "5.3.0",
-  "built": "2026-12-14",
-  "build_seconds": 0.1,
-  "triangles": 7304,
+  "bytes": 261884,
+  "blender": "5.3.1",
+  "built": "2026-12-19",
+  "build_seconds": 0.43,
+  "triangles": 4592,
   "size_m": [
-    31.2,
-    35.68,
-    14.85
+    27.487,
+    32.943,
+    11.6
   ],
   "roles": [
     "book_blue",
@@ -37,7 +37,7 @@
     "sign_panel",
     "skylight"
   ],
-  "notes": "Oxgate Carnegie Public Library (exact 30.00 x 35.00 m footprint; eaves 8.20 m, hipped roof 12.10 m, skylight lantern 14.35 m). Century-old Midwest town library of one soaring 6.40 m storey in golden-buff brick over a raised 1.80 m rusticated Indiana-limestone basement with half-windows, tall arched reading-room windows, 4-column classical limestone portico with blank frieze (`sign_panel`), 10 walkable stone front steps with bronze globe lamps, open 2.60 x 3.20 m entrance, and walkable oak reading room with central circulation desk, four reading tables with green banker's lamps, and five walkable bookstack aisles. Front faces +Z; zero on ground. Solid collider: `solid-colonly`.",
+  "notes": "Oxgate Carnegie Public Library, a wedge (item 629): its outline is the downtown drawing's library lot (Market Road cuts its north-west corner), the slanted front on Market Road with the 4-column limestone portico, blank frieze (`sign_panel`) and 10 walkable steps (0.18 m, 0.30 m); golden-buff brick over a raised 1.80 m rusticated limestone basement; tall arched windows; a flat roof behind a limestone cornice with a copper-and-glass skylight lantern; the walkable oak reading room with its desk inside the door, reading tables and bookstacks. Zero on the ground at the middle of the lot's box: placed at -7924.0, 7821.1 with no turn it sits on its lot. Solid collider: `solid-colonly`.",
   "markers": [],
   "parts": [
     {
@@ -49,21 +49,20 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 5588,
+      "triangles": 3356,
       "roles": [
         "limestone_dark",
         "limestone_light",
         "floor",
-        "glass",
         "brick",
+        "glass",
         "bronze",
         "door",
-        "lamp_glow",
-        "sign_panel",
-        "limestone",
         "roof",
         "copper",
         "skylight",
+        "sign_panel",
+        "lamp_glow",
         "plaster",
         "oak",
         "oak_dark",
@@ -84,7 +83,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1716,
+      "triangles": 1236,
       "roles": [
         "brick"
       ]

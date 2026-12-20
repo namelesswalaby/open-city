@@ -74841,6 +74841,28 @@ Item 691, from item 630's reds. walaby, 2026-12-19, told the homes checks fail b
 
 **Backlog**: 691 done; 637 gives the spawn its own check when it moves to Walaby's.
 
+## Windows 549 (2026-12-19 19:41): Oxgate's library is a wedge on its lot (item 629)
+
+*Written by Claude, on the PC.*
+
+Item 629 (walaby, 2026-12-18, asked whether the library stays a rectangle: "Make it a wedge"; 2026-12-19: "you need to just stay busy").
+
+**Changed** (`art/oxgate_library.py`, rebuilt)
+- **Its outline is the library's lot** in the signed-off downtown drawing (`tools/plan_oxgate_downtown.py`, row 2), whose north-west corner Market Road cuts off: five corners, written in the script. The hall stands 0.6 m inside the lot's straight sides and 6 m back from Market Road, so the portico (2.6 m) and its ten steps (0.18 m risers, 0.30 m treads) stay on the lot. On this lot the hall comes out as a wedge of about 26 by 32 m.
+- **Kept**: the golden-buff brick, the raised 1.80 m rusticated limestone basement, tall arched windows on the straight sides, the 4-column limestone portico with its blank frieze, the steps with stone cheeks and bronze lamps, and the walkable oak reading room (the desk inside the door, three reading tables with banker's lamps, three bookstacks where they fit). **The portico and door now face the slanted Market Road front.**
+- **Changed**: a flat roof behind a limestone cornice in place of the hipped roof (a hipped roof does not fit a wedge with this builder); the skylight lantern stays.
+- The model's zero is the middle of the lot's box (-7924.0, 7821.05): placed there with no turn it sits on its lot. It is not placed on the map yet.
+
+**Verified**
+- The build checks every point of the model against the lot's five corners: `LIBRARY_LOT: PASS (0 points outside ...)`.
+- `python tools/model_holes.py oxgate_library`: `PASS`.
+- The builder's front and back previews: the slanted front square-on with its portico, columns and steps; from behind, the wedge's corner, the windows and the lantern.
+
+**Not verified**
+- Walking the doors and steps in the game (the model is not placed); pictures in the game.
+
+**Backlog**: item 629 done but for walking it once it is placed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches, “alright give me the instructions for gemini to finish the signs and you keep going on the parking interiors, foundations and lighting” and “why are all the columns still exposed, depending on what side of the area this is we could have something terraced here idk”.
