@@ -15,8 +15,14 @@ extends Node
 ##     keeps pace with it rather than crawling; an officer can hold someone walking (5.0 m/s)
 ##     but not someone sprinting. (--pursuit-old also takes "chase" away and puts the arrest
 ##     speed back to 3.5, so these fail too.)
+##   - item 697: the helicopter sees inside its camera's cone, and cover hides you from it: in the
+##     open it keeps you; under a deck it loses you and the stars drain; into a deck in car A and
+##     out in car B beyond "near", not found; under a tree's crown, not seen; at night, 10 m
+##     outside the beam's rim, not seen; the beam is the camera. (--air-break=sight, its sight
+##     as before item 697, must FAIL these.)
 ## Ends with PURSUIT: PASS or FAIL.
 
+const Daylight := preload("res://core/daylight.gd")
 var main: Node
 var cops: Node
 var me: Node3D
@@ -128,6 +134,9 @@ func run(m: Node) -> void:
 
 	# --- item 623: the police in the air ---
 	await _air()
+
+	# --- item 697: the helicopter's own sight, and how it is escaped ---
+	await _air_sight(home)
 
 	_clear()
 	cops.heat.clear()
@@ -323,7 +332,17 @@ func _air() -> void:
 	var sent_fig := str(Mods.defs.get(sent_id, {}).get("figure", ""))
 	_say(sent_id == str(cops.response.get("air", {}).get("vehicle", "")) and sent_fig.contains("police"),
 		"the helicopter sent is the police's own: %s, its body %s" % [sent_id, sent_fig])
-	_say(heli.searchlight_follow == me, "its searchlight follows the player")
+	# Item 697: its searchlight (the camera) is aimed by police.gd at the player, not by the vehicle.
+	var t_aim := _now()
+	var aim_off := 180.0
+	while _now() - t_aim < 3.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		await get_tree().physics_frame
+	if is_instance_valid(heli):
+		var cam: Vector3 = cops._air_cam(heli)
+		aim_off = rad_to_deg((heli.searchlight_at - cam).angle_to(me.global_position + Vector3.UP - cam))
+	_say(aim_off < 6.0, "its searchlight is aimed at the player (%.1f degrees off)" % aim_off)
 	# Item 705: it faces the player (its +Z, the nose, towards them), and sits behind a player on the move.
 	var run_dir := Vector3(1, 0, 0.4).normalized()
 	var t0 := _now()
@@ -413,6 +432,217 @@ func _air() -> void:
 		"shot down, it was wrecked and fell %.1f m in 4 s, and no other was sent at once (downed %d)" % [fell, int(cops.stats.get("air_downed", 0))])
 	cops.heat.clear()
 	_clear()
+
+
+## Item 697: a helicopter of its own, flown to the player at `at` and seeing them (null if none
+## came in 30 s). No unit on the ground: the helicopter alone is tested.
+func _air_fresh(at: Vector3) -> Node3D:
+	for a in cops.air.values():
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	cops.air.clear()
+	cops._air_next.clear()
+	if me.vehicle == null:
+		me.global_position = main.ground(Vector3(at.x, 0.0, at.z)) + Vector3.UP
+		me.velocity = Vector3.ZERO
+	var four := float(cops.response["level_at"][3]) + 0.5
+	var t0 := _now()
+	while _now() - t0 < 30.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		cops._last_unit[1] = cops._now() + 100000.0
+		_clear()
+		main.combat.heal(1)
+		var a = cops.air.get(1)
+		if a != null and is_instance_valid(a["node"]) and cops._air_sees(1) and _now() - t0 > 2.0:
+			return a["node"]
+		await get_tree().physics_frame
+	return null
+
+
+## Item 697: hold for `secs` with no unit on the ground, the heat left to drain (or held at `hold`
+## if over 0), the player moved by `walk` metres a second; how many looks saw them, of how many.
+func _air_hold(secs: float, hold: float = 0.0, walk: Vector3 = Vector3.ZERO) -> Vector2i:
+	var seen := 0
+	var looks := 0
+	var t0 := _now()
+	while _now() - t0 < secs:
+		if hold > 0.0:
+			cops.heat[1] = hold
+		cops._last_crime[1] = cops._now() - 100.0
+		cops._last_unit[1] = cops._now() + 100000.0
+		_clear()
+		main.combat.heal(1)
+		if walk != Vector3.ZERO:
+			var to: Vector3 = me.global_position + walk * get_physics_process_delta_time()
+			me.global_position = main.ground(Vector3(to.x, 0.0, to.z)) + Vector3.UP
+			me.velocity = Vector3.ZERO
+		looks += 1
+		if cops._air_sees(1):
+			seen += 1
+		await get_tree().physics_frame
+	return Vector2i(seen, looks)
+
+
+## Item 697: a deck or a bridge (a built thing over the road): a slab `long` by 24 m, 8 m over the ground at `at`.
+func _deck(at: Vector3, long: float) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "TestDeck"
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(long, 1.0, 24.0)
+	cs.shape = box
+	body.add_child(cs)
+	main.add_child(body)
+	body.global_position = main.ground(Vector3(at.x, 0.0, at.z)) + Vector3.UP * 8.5
+	return body
+
+
+func _air_sight(home: Vector3) -> void:
+	_clear()
+	cops.heat.clear()
+	var every_was = cops.response["reinforce_every"]
+	cops.response["reinforce_every"] = 100000.0
+	var conf: Dictionary = cops.response.get("air", {})
+	var four := float(cops.response["level_at"][3]) + 0.5
+	var open_at: Vector3 = main.ground(Vector3(home.x, 0.0, home.z))
+	# In the open, standing still: it keeps them, and the heat does not fall.
+	var heli := await _air_fresh(open_at)
+	_say(heli != null, "item 697: a helicopter came and found the player in the open")
+	if heli == null:
+		cops.response["reinforce_every"] = every_was
+		return
+	cops.heat[1] = four
+	var r := await _air_hold(8.0)
+	_say(r.x >= r.y * 0.9 and not cops.lost.get(1, false) and float(cops.heat.get(1, 0.0)) >= four - 0.3,
+		"standing still in the open, the helicopter keeps them (seen %d of %d, heat %.2f of %.2f)" % [r.x, r.y, float(cops.heat.get(1, 0.0)), four])
+	# Under a bridge: they walk under a deck 8 m up; it loses them and the stars drain.
+	var deck := _deck(open_at + Vector3(30, 0, 0), 60.0)
+	heli = await _air_fresh(open_at)
+	var lost_ok := false
+	var drained := 0.0
+	if heli != null:
+		await _air_hold(5.0, four, Vector3(6, 0, 0))
+		cops.heat[1] = four
+		r = await _air_hold(8.0)
+		drained = four - float(cops.heat.get(1, 0.0))
+		lost_ok = r.x == 0 and cops.lost.get(1, false) and drained > 0.5
+	_say(lost_ok, "under a bridge it loses them and the stars drain (seen %d of %d in 8 s, %.1f heat gone, lost %s)" % [r.x, r.y, drained, cops.lost.get(1, false)])
+	deck.queue_free()
+	# The swap: into a deck in car A, out in car B beyond "near": not found.
+	var deck_at: Vector3 = open_at + Vector3(0, 0, 40)
+	deck = _deck(deck_at + Vector3(60, 0, 0), 80.0)        # (from 20 m to 100 m along: car A starts in the open)
+	var swap_ok := false
+	var car_a: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), main.ground(deck_at) + Vector3.UP * 0.6), "transient": true})
+	await _wait(0.5)
+	me.global_position = car_a.global_position + Vector3(0, 0, 2.5)
+	me.pending_vehicle = car_a
+	car_a.rpc_id(1, "request_enter")
+	await _wait(0.8)
+	var in_a: bool = me.vehicle == car_a
+	heli = await _air_fresh(deck_at) if in_a else null
+	var a_seen: bool = heli != null and cops.air[1]["last_car"] == car_a
+	var car_b: Node3D = null
+	var found := -1
+	if a_seen:
+		for i in 60:                         # car A drives 30 m in under the deck, in a second
+			car_a.global_position += Vector3(0.5, 0, 0)
+			car_a.linear_velocity = Vector3.ZERO
+			cops.heat[1] = four
+			await get_tree().physics_frame
+		await _air_hold(3.0, four)
+		me._use()                            # (out, as the player gets out)
+		await _wait(0.5)
+		car_b = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), main.ground(deck_at + Vector3(60, 0, 0)) + Vector3.UP * 0.6), "transient": true})
+		await _wait(0.5)
+		me.global_position = car_b.global_position + Vector3(0, 0, 2.5)
+		me.pending_vehicle = car_b
+		car_b.rpc_id(1, "request_enter")
+		await _wait(0.8)
+		var out: Vector3 = deck_at + Vector3(float(conf.get("near", 40.0)) + 100.0, 0, 0)
+		car_b.global_position = main.ground(out) + Vector3.UP * 0.6
+		car_b.linear_velocity = Vector3.ZERO
+		r = await _air_hold(10.0, four)
+		found = r.x
+		swap_ok = me.vehicle == car_b and r.x == 0
+	_say(swap_ok, "into a deck in car A, out in car B %.0f m on: not found (in A %s, seen in A %s, in B %s, seen %d of %d)" % [float(conf.get("near", 40.0)) + 100.0, in_a, a_seen, car_b != null and me.vehicle == car_b, found, r.y])
+	if me.vehicle != null:
+		me._use()
+		await _wait(0.5)
+	for c in [car_a, car_b, deck]:
+		if is_instance_valid(c):
+			c.queue_free()
+	# Under a tree's crown (drawn only, no solid): not seen; the same helicopter saw them 20 m off.
+	var trunk := _a_trunk(open_at, 150.0)
+	var crown_ok := false
+	var crown_say := "no tree within 150 m"
+	if trunk != null:
+		var foot: Vector3 = trunk.global_position
+		var side := Vector3(1, 0, 0)
+		heli = await _air_fresh(foot + side * 20.0)
+		if heli != null:
+			await _air_hold(3.0, four, -side * (19.4 / 3.0))
+			me.global_position = main.ground(Vector3(foot.x + 0.6, 0.0, foot.z)) + Vector3.UP      # (the last step, to beside the trunk)
+			r = await _air_hold(6.0, four)
+			var off := Vector2(me.global_position.x - foot.x, me.global_position.z - foot.z).length()
+			crown_ok = r.x == 0
+			crown_say = "seen %d of %d, %.1f m from the trunk, the tree %.1f m tall" % [r.x, r.y, off, ((trunk.shape as BoxShape3D).size.y - 0.6) / 0.42]
+	_say(crown_ok, "under a tree's crown, the helicopter does not see them (%s)" % crown_say)
+	# At night: the beam is the cone; 10 m outside its rim, not seen.
+	var hour_was = Rules.get_value("base:time_of_day", 13.0)
+	Rules.set_value("base:time_of_day", 23.0)
+	await _wait(1.5)
+	var night_ok := false
+	var night_say := "the lamps did not light"
+	if Daylight.lamps:
+		heli = await _air_fresh(open_at)
+		if heli != null:
+			await _air_hold(2.0, four)
+			var cam: Vector3 = cops._air_cam(heli)
+			var aim: Vector3 = cops.air[1]["aim"]
+			var beam_dir: Vector3 = heli.searchlight_dir()
+			var beam_off := rad_to_deg(beam_dir.angle_to(aim)) if beam_dir != Vector3.ZERO else 180.0
+			var half := float(conf.get("cone_night_half", 11.0))
+			var spot_half := float(heli.searchlight.get("angle", 0.0))
+			# 10 m outside the rim, sideways to the beam, at the player's distance.
+			var to_me: Vector3 = me.global_position + Vector3.UP - cam
+			var side: Vector3 = aim.cross(Vector3.UP).normalized()
+			var lateral := to_me.length() * tan(deg_to_rad(half)) + 10.0
+			var put: Vector3 = me.global_position + side * lateral
+			me.global_position = main.ground(Vector3(put.x, 0.0, put.z)) + Vector3.UP
+			await _air_hold(0.15, four)      # (it looks ten times a second: the look before the step is not counted)
+			r = await _air_hold(0.35, four)
+			night_ok = r.x == 0 and beam_off < 5.0 and is_equal_approx(spot_half, half)
+			night_say = "seen %d of %d, %.1f m to the side; the drawn beam %.1f degrees off the camera, its half-angle %.0f, the cone's %.0f" % [r.x, r.y, lateral, beam_off, spot_half, half]
+	_say(night_ok, "at night, 10 m outside the beam's rim, not seen (%s)" % night_say)
+	Rules.set_value("base:time_of_day", hour_was)
+	cops.response["reinforce_every"] = every_was
+	for a in cops.air.values():
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	cops.air.clear()
+	cops._air_next.clear()
+	cops.heat.clear()
+	await _wait(1.0)
+
+
+## Item 697: the nearest tree trunk (a solid of a square's "Trees" body) within `within` of `at`.
+func _a_trunk(at: Vector3, within: float) -> CollisionShape3D:
+	var best: CollisionShape3D = null
+	var best_d := within
+	for k in main.city.cells:
+		if not main.city.is_loaded(k):
+			continue
+		for body in main.city.cells[k]["root"].get_children():
+			if not str(body.name).begins_with("Trees"):
+				continue
+			for c in body.get_children():
+				if c is CollisionShape3D and c.shape is BoxShape3D:
+					var d := Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length()
+					if d < best_d:
+						best_d = d
+						best = c
+	return best
 
 
 func _an_officer(at: Vector3) -> Node3D:

@@ -71,7 +71,8 @@ extends Node
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them (5.5 from item 603:
 ##                                    walking is 5.0, so only a sprint gets away; it was 3.5)
-##     "air": {"from_level": 4, "to_level": 6, "vehicle": "base:helicopter", "arrive_from": 300, "height": 45, "behind": 25, "speed": 40, "sight": 2.0, "again_after": 60, "gone_after": 8}
+##     "air": {"from_level": 4, "to_level": 6, "vehicle": "base:helicopter", "arrive_from": 300, "height": 90, "behind": 50, "speed": 40, "again_after": 60, "gone_after": 8,
+##             "range": 180, "cone_day_half": 15, "cone_night_half": 11, "turn": 12, "search": 40, "near": 40, "foot_near": 90, "sweep": 3, "sweep_most": 60, "crown": 0.26}
 ##                                    the police in the air (item 623): a helicopter for a player wanted
 ##                                    at from_level to to_level, coming from arrive_from metres off, kept
 ##                                    height metres over a place behind m behind them, at up to speed m/s;
@@ -152,6 +153,7 @@ const GRACE := 8.0            # seconds after a crime before heat can drain
 const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
 const ON_THE_WAY := 25.0      # a unit that has not reached its quarry yet keeps their heat up for this long
 const ViewCone := preload("res://core/view_cone.gd")
+const Daylight := preload("res://core/daylight.gd")
 
 var heat: Dictionary = {}          # peer id -> heat (host only)
 var lost: Dictionary = {}          # peer id -> true while out of sight and their heat draining (host only)
@@ -179,7 +181,21 @@ var break_dead := OS.get_cmdline_user_args().has("--police-break=dead")    # mad
 # not sent for "again_after" seconds. When the player is no longer wanted at its levels it climbs
 # and flies off, and is taken away out of sight. Host only; the vehicle is shared as any vehicle is.
 #     --air-break=off    made fault: none is sent (tools/pursuit.gd's air case must FAIL)
-var air: Dictionary = {}           # peer id -> {"node": the helicopter, "since", "leaving", "gone_at"}
+# Item 697 (walaby, 2026-12-20: "Yes, with Gemini's fixes", docs/police_air.md and Gemini's R26): its
+# own sight, so it can be escaped. It sees only inside a cone from its camera under the nose (by
+# day "cone_day_half" degrees off its axis, at night the searchlight's "cone_night_half", the beam's
+# own angle), the camera turning "turn" degrees a second, within "range" made shorter once by the
+# weather's "seen" but never shorter than its own place ("height" and "behind"). Roofs, bridges,
+# decks and walls hide you, and tree crowns ("crown": a crown's radius as a share of the tree's
+# height); a car, a person or a lamp post in the way does not. Lost, it circles where it last saw
+# you, the camera sweeping outward ("sweep" metres a second, to "sweep_most"), for "search"
+# seconds, then gives up and flies off; it knows you again only within "near" of that place, in
+# the car it lost you in, or on foot within "foot_near" (or with a gun out). A ground unit that
+# sees you tells it where you are. The camera is the searchlight: police.gd aims it and writes the
+# vehicle's shared searchlight_at, so the beam a guest sees at night is the cone it sees with.
+#     --air-break=sight  made fault: it sees as before item 697, any clear line within 140 m
+var air_old_sight := OS.get_cmdline_user_args().has("--air-break=sight")
+var air: Dictionary = {}           # peer id -> {"node": the helicopter, "since", "leaving", "gone_at", "aim", "last_at", "last_car", "lost_at", "sees", "look", "gave_up"}
 var _air_next: Dictionary = {}     # peer id -> no new one before this (after one was shot down)
 var air_off := OS.get_cmdline_user_args().has("--air-break=off")
 var stats := {"crimes": 0, "max_level": 0, "units_spawned": 0, "busts": 0, "armour_calls": 0, "refused": {}, "shots": 0, "dismounts": 0, "remounts": 0, "arrivals": [], "when": [], "roadblocks": 0, "seen_far": 0}
@@ -545,8 +561,9 @@ func sees(p: Node3D, peer: int) -> bool:
 			var hit := space.intersect_ray(q)
 			# (Another unit's vehicle or an officer in the way hides nobody.)
 			if hit.is_empty() or _is_police(hit.collider):
+				_air_told(peer, p)
 				return true
-	return _air_sees(peer, at, reach, skip, space)
+	return _air_sees(peer)
 
 
 func _is_police(n) -> bool:
@@ -716,11 +733,15 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
 		node.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		node.freeze = true                   # flown by this script, not by its rotor
 		node.autopilot = true                # (its lights and searchlight count it as flown)
-		node.searchlight_follow = whom
-		air[peer] = {"node": node, "since": _now(), "leaving": false, "gone_at": 0.0}
+		node.searchlight_aimed = not air_old_sight      # (item 697: aimed from here, below)
+		if air_old_sight:
+			node.searchlight_follow = whom
+		# It is sent to where the dispatch last had them, and looks for them from there.
+		air[peer] = {"node": node, "since": _now(), "leaving": false, "gone_at": 0.0, "aim": Vector3.DOWN,
+			"last_at": whom.global_position, "last_car": _car_of(whom), "lost_at": _now(), "sees": false, "look": 0.0, "gave_up": false}
 		stats["air_sent"] = int(stats.get("air_sent", 0)) + 1
 	elif a != null:
-		a["leaving"] = not wanted
+		a["leaving"] = not wanted or bool(a.get("gave_up", false))
 
 
 ## Item 623, every frame: each helicopter flies towards its place over its player (behind them as
@@ -744,27 +765,78 @@ func _fly_air(main: Node, delta: float) -> void:
 		var leaving: bool = a["leaving"] or p == null or level_of(int(peer)) < int(conf.get("from_level", 4))
 		var here: Vector3 = v.global_position
 		var goal: Vector3
+		var want_at := Vector3.ZERO           # (item 697: where the camera wants to look)
 		if leaving:
 			v.searchlight_follow = null
+			v.searchlight_aimed = false      # (its beam looks ahead of it again)
 			goal = here + v.global_basis.z * 60.0 + Vector3.UP * 12.0
 			a["gone_at"] = float(a["gone_at"]) + delta if not watched(main, v) else 0.0
 			if float(a["gone_at"]) > float(conf.get("gone_after", 8.0)) or here.distance_to(p.global_position if p != null else here) > float(conf.get("arrive_from", 300.0)) * 2.0:
 				v.queue_free()
 				air.erase(peer)
 				continue
-		else:
+		elif air_old_sight:
 			var move: Vector3 = moving.get(peer, Vector3.ZERO)
 			move.y = 0.0
 			var back: Vector3 = -move.normalized() if move.length() > 1.0 else (here - p.global_position).normalized()
 			back.y = 0.0
 			back = back.normalized() if back.length() > 0.01 else Vector3.BACK
-			goal = p.global_position + back * float(conf.get("behind", 25.0))
-			goal.y = maxf(p.global_position.y, main.ground(goal).y) + float(conf.get("height", 45.0))
+			goal = p.global_position + back * 25.0
+			goal.y = maxf(p.global_position.y, main.ground(goal).y) + 45.0
+		else:
+			# Item 697: look (ten times a second), then fly and aim by what it knows.
+			a["look"] = float(a["look"]) - delta
+			if float(a["look"]) <= 0.0:
+				a["look"] = 0.1
+				a["sees"] = _air_look(int(peer), a, p)
+				if a["sees"]:
+					a["last_at"] = p.global_position
+					a["last_car"] = _car_of(p)
+					a["lost_at"] = -1.0
+				elif float(a["lost_at"]) < 0.0:
+					a["lost_at"] = _now()
+					stats["air_lost"] = int(stats.get("air_lost", 0)) + 1
+			var lost_for: float = _now() - float(a["lost_at"]) if float(a["lost_at"]) >= 0.0 else -1.0
+			if lost_for > float(conf.get("search", 40.0)) and not a["gave_up"]:
+				a["gave_up"] = true          # (it flies off at the next half-second step, and no other comes for a while)
+				_air_next[peer] = _now() + float(conf.get("again_after", 60.0))
+				stats["air_gave_up"] = int(stats.get("air_gave_up", 0)) + 1
+			var round_at: Vector3 = p.global_position if lost_for < 0.0 else a["last_at"]
+			var back: Vector3
+			if lost_for < 0.0:
+				var move: Vector3 = moving.get(peer, Vector3.ZERO)
+				move.y = 0.0
+				back = -move.normalized() if move.length() > 1.0 else (here - p.global_position).normalized()
+				want_at = p.global_position
+			else:
+				# Lost: it circles the last place, the camera sweeping outward from it.
+				back = Vector3(cos(lost_for * 0.25), 0.0, sin(lost_for * 0.25))
+				var r := minf(float(conf.get("sweep", 3.0)) * lost_for, float(conf.get("sweep_most", 60.0)))
+				want_at = round_at + Vector3(cos(lost_for * 0.9), 0.0, sin(lost_for * 0.9)) * r
+			back.y = 0.0
+			back = back.normalized() if back.length() > 0.01 else Vector3.BACK
+			goal = round_at + back * float(conf.get("behind", 50.0))
+			goal.y = maxf(round_at.y, main.ground(goal).y) + float(conf.get("height", 90.0))
+			# The camera turns towards it at its own pace; the searchlight is the camera.
+			var cam := _air_cam(v)
+			var to_want := want_at - cam
+			if to_want.length() > 0.5:
+				var aim: Vector3 = a["aim"]
+				var most_turn := deg_to_rad(float(conf.get("turn", 12.0))) * delta
+				var ang := aim.angle_to(to_want.normalized())
+				if ang <= most_turn:
+					aim = to_want.normalized()
+				else:
+					var axis := aim.cross(to_want.normalized())
+					axis = axis.normalized() if axis.length() > 0.0001 else Vector3.RIGHT
+					aim = aim.rotated(axis, most_turn).normalized()
+				a["aim"] = aim
+			v.searchlight_at = cam + (a["aim"] as Vector3) * maxf(1.0, to_want.length())
 		var step: Vector3 = goal - here
 		var most := float(conf.get("speed", 40.0)) * delta
 		if step.length() > most:
 			step = step.normalized() * most
-		var face: Vector3 = (p.global_position if (p != null and not leaving) else goal) - here
+		var face: Vector3 = ((p.global_position if want_at == Vector3.ZERO else want_at) if (p != null and not leaving) else goal) - here
 		face.y = 0.0
 		var basis: Basis = v.global_basis
 		if face.length() > 1.0:
@@ -773,17 +845,138 @@ func _fly_air(main: Node, delta: float) -> void:
 		v.global_transform = Transform3D(basis, here + step)
 
 
-## Whether player `peer`'s helicopter (item 623) has a clear line to `at` within its reach.
-func _air_sees(peer: int, at: Vector3, reach: float, skip: Array, space) -> bool:
+## Whether player `peer`'s helicopter (item 623) sees them: what it last found when it looked (item 697).
+func _air_sees(peer: int) -> bool:
 	var a = air.get(peer)
 	if a == null or not is_instance_valid(a["node"]) or a["node"].wrecked or a["leaving"]:
 		return false
+	if air_old_sight:
+		var p: Node3D = get_tree().current_scene.players.get_node_or_null(str(peer))
+		return p != null and _air_line(a["node"], p, 140.0 * _seen_share(), true)
+	return bool(a.get("sees", false))
+
+
+## Item 697: a ground unit that sees player `p` radios it: the helicopter knows where they are, and
+## in what, and looks for them from there.
+func _air_told(peer: int, p: Node3D) -> void:
+	var a = air.get(peer)
+	if a == null or a.get("sees", true):
+		return
+	a["last_at"] = p.global_position
+	a["last_car"] = _car_of(p)
+	a["lost_at"] = _now()
+
+
+## Item 697: the car `p` is in, or null on foot.
+func _car_of(p: Node) -> Node:
+	var car = p.get("vehicle") if bool(p.get("in_car")) else null
+	return car if car is Node and is_instance_valid(car) else null
+
+
+## Item 697: where the helicopter's camera is (the searchlight's place under its nose).
+func _air_cam(v: Node3D) -> Vector3:
+	var at: Array = [0, -1.5, 0]
+	if v.get("searchlight") is Dictionary and v.searchlight.has("pos"):
+		at = v.searchlight["pos"]
+	return v.global_transform * Vector3(float(at[0]), float(at[1]), float(at[2]))
+
+
+## Item 697: does the helicopter see player `p` now: within its reach, inside its camera's cone,
+## someone it knows again if it has lost them, and not under cover.
+func _air_look(peer: int, a: Dictionary, p: Node3D) -> bool:
+	var conf: Dictionary = response.get("air", {})
 	var v: Node3D = a["node"]
-	if v.global_position.distance_to(at) > reach * float(response.get("air", {}).get("sight", 2.0)):
+	var at: Vector3 = p.global_position + Vector3.UP
+	var cam := _air_cam(v)
+	var own := Vector2(float(conf.get("height", 90.0)), float(conf.get("behind", 50.0))).length() + 15.0
+	var reach := maxf(float(conf.get("range", 180.0)) * _seen_share(), own)      # (R26-1: the weather once, never less than its own place)
+	if cam.distance_to(at) > reach:
 		return false
-	var q := PhysicsRayQueryParameters3D.create(v.global_position + Vector3.DOWN * 1.5, at, 0xFFFFFFFF, skip + [v.get_rid()])
-	var hit: Dictionary = space.intersect_ray(q)
-	return hit.is_empty() or _is_police(hit.collider)
+	var half := float(conf.get("cone_night_half" if Daylight.lamps else "cone_day_half", 15.0))
+	if rad_to_deg((a["aim"] as Vector3).angle_to(at - cam)) > half:
+		return false
+	if float(a["lost_at"]) >= 0.0:
+		var last: Vector3 = a["last_at"]
+		var off := p.global_position.distance_to(last)
+		var car := _car_of(p)
+		var knows: bool = off <= float(conf.get("near", 40.0)) \
+			or (car != null and car == a["last_car"]) \
+			or (car == null and (off <= float(conf.get("foot_near", 90.0)) or weapon_out(peer)))
+		if not knows:
+			return false
+	return _air_line(v, p, reach, false)
+
+
+## Item 697: a clear line from the helicopter's camera to `p`. Cover is what is built: a car, a
+## person, a loose thing, a lamp post or a tree trunk in the way is looked past (up to six), and a
+## tree's crown, which has no solid of its own, is tested from its trunk. `old`: before item 697, any
+## clear line from its belly, a car or a person in the way hiding them.
+func _air_line(v: Node3D, p: Node3D, reach: float, old: bool) -> bool:
+	var at: Vector3 = p.global_position + Vector3.UP
+	var from: Vector3 = v.global_position + Vector3.DOWN * 1.5 if old else _air_cam(v)
+	if from.distance_to(at) > reach:
+		return false
+	var skip: Array = [v.get_rid()]
+	for n in [p, p.get("vehicle")]:
+		if n is CollisionObject3D and is_instance_valid(n):
+			skip.append(n.get_rid())
+	var space := p.get_world_3d().direct_space_state
+	for i in 7:
+		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 0xFFFFFFFF, skip))
+		if hit.is_empty() or _is_police(hit.collider):
+			break
+		var c = hit.collider
+		if old or i == 6 or (c is StaticBody3D and not str(c.name).begins_with("Trees") and str(c.name) != "Lamps"):
+			return false
+		skip.append(hit.rid)
+	return old or not _under_crowns(from, at, space)
+
+
+## Item 697 (R26-2): is the line from `from` to `at` through a tree's crown? The trunks are solid
+## (core/square.gd's _trunk: a box trunk_h + 0.6 tall, its foot 0.3 under the ground, trunk_h 0.42
+## of the tree's height); the crown is drawn only, so it is taken as a round column from the trunk's top to the tree's.
+func _under_crowns(from: Vector3, at: Vector3, space) -> bool:
+	var share := float(response.get("air", {}).get("crown", 0.26))
+	var ball := SphereShape3D.new()
+	ball.radius = 8.0
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.transform = Transform3D(Basis(), at + (from - at).normalized() * 4.0)
+	# (The ground answers once a piece: what is not a tree is left out and the trees asked for again.)
+	var hits: Array = []
+	for round in 4:
+		var got: Array = space.intersect_shape(q, 64)
+		var others: Array = []
+		for r in got:
+			if r["collider"] is StaticBody3D and str(r["collider"].name).begins_with("Trees"):
+				hits.append(r)
+			elif not others.has(r["rid"]):
+				others.append(r["rid"])
+		if got.size() < 64 or others.is_empty():
+			break
+		q.exclude = q.exclude + others
+		hits.clear()
+	for r in hits:
+		var body = r["collider"]
+		if not (body is StaticBody3D and str(body.name).begins_with("Trees")):
+			continue
+		var cs = body.shape_owner_get_owner(body.shape_find_owner(int(r["shape"])))
+		if not (cs is CollisionShape3D and cs.shape is BoxShape3D):
+			continue
+		var trunk_h: float = (cs.shape as BoxShape3D).size.y - 0.6
+		var h := trunk_h / 0.42
+		var foot: Vector3 = cs.global_position - Vector3.UP * (trunk_h * 0.5 - 0.3)
+		# The crown: from the trunk's top to the tree's, "crown" of its height out from the trunk.
+		var low: float = maxf(foot.y + trunk_h, at.y)
+		var high: float = foot.y + h
+		if high <= low or absf(from.y - at.y) < 0.01:
+			continue                         # (a crown below them hides nothing)
+		for i in 5:
+			var y: float = lerpf(low, high, i / 4.0)
+			var on: Vector3 = at.lerp(from, (y - at.y) / (from.y - at.y))
+			if Vector2(on.x - foot.x, on.z - foot.z).length() < h * share:
+				return true
+	return false
 
 
 ## Whether officer `o` can take hold of player `p` (moving at `speed`, as the host sees it):

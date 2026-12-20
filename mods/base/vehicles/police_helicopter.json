@@ -10,11 +10,11 @@
       -1.1,
       2.2
     ],
-    "range": 110,
+    "range": 180,
     "angle": 11,
     "energy": 14,
     "ahead": 22,
-    "turn": 2.5,
+    "turn": 8,
     "_about": "a beam under the nose, lit at night while flown; it follows what a police unit is after, or the ground ahead; the siren key switches it (item 298)"
   },
   "mass": 1100,

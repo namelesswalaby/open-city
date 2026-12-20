@@ -75906,6 +75906,35 @@ Item 707, the Mac's code built on the PC (walaby, 2026-12-20 08:16, asked whethe
 
 **Not verified.** A real leave-to-title in a running game; the check stands in a second shader for the new scene's. R2 on a full checkout.
 
+## Iteration 740 (2026-12-20 10:39): the police helicopter sees with its own camera, and can be escaped (item 697)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.728
+
+Item 697 (walaby, 2026-12-20 08:16, asked whether to build `docs/police_air.md`: "Yes, with Gemini's fixes"). Built on 704 and 705, as asked.
+
+**Changed**
+- `mods/base/scripts/police.gd`: the helicopter no longer sees along any clear line within 140 m. Ten times a second it looks: within `"range"` (180 m) made shorter **once** by the weather's `seen`, never shorter than its own place (`hypot(height, behind)` + 15 m: 118 m), so fog cannot blind it over an open field (R26-1); inside its camera's cone, a **half-angle** (R26-4), `"cone_day_half"` 15 by day and `"cone_night_half"` 11 at night, the searchlight's own `angle`; and through cover. Cover is what is built (a `StaticBody3D`: roofs, bridges, decks, walls); a car, a person, a loose thing, a lamp post or a trunk in the way is looked past, up to six (R26-2). Tree crowns, which have no solid, are tested from their trunks (`_under_crowns`: the trunk box `core/square.gd` makes gives the tree's height; the crown is a round column from the trunk's top to the tree's, `"crown"` 0.26 of the height out).
+- Lost, it circles the last place it saw you, its camera sweeping outward (`"sweep"` 3 m/s to `"sweep_most"` 60 m) for `"search"` 40 s, then gives up, flies off and none comes for `again_after`. It knows you again only within `"near"` (40 m) of that place, in the car it lost you in, or **on foot** within `"foot_near"` (90 m) or with a gun out (R26-6: walking out of a deck on foot near by is not an escape; driving out in another car is). A ground unit that sees you radios your place and car to it.
+- It flies at `"height"` 90 m and `"behind"` 50 m (the draft's 5), and faces where its camera looks (the player while it has them: 705's check still passes).
+- **The beam is the camera** (R26-3): `police.gd` turns one aim at `"turn"` 12° a second (R26-5: the draft's 25 swept the ground at 45 m/s, faster than any car turns; 12 is 22 m/s at its range) and writes it into the vehicle's shared `searchlight_at`, by day too. `core/vehicle.gd`: a new host-only `searchlight_aimed` stops the vehicle overwriting it (the civilian helicopter's beam, `searchlight_follow`, is unchanged). `mods/base/vehicles/police_helicopter.json`: the beam's `range` 110 → 180 (it reached only 65 m out from 90 m up), `turn` 2.5 → 8 (the drawn beam keeps up with the aim: 1° behind it in the check).
+- `mods/base/police/response.json` `"air"`: the new numbers; `"sight": 2.0` gone. `--air-break=sight` puts the old sight back (any line within 140 m, 45 m up, 25 m behind).
+- `tools/pursuit.gd`: "its searchlight follows the player" became "is aimed at the player" (0.3° off); five new cases with no ground unit, the helicopter alone: in the open it keeps you; under a deck 8.5 m up (a slab the check lays) it loses you and the stars drain; car A into a deck, car B out 140 m on, not found; beside a tree's trunk under its crown, not seen; at night, 10 m outside the beam's rim, not seen, and the drawn beam on the camera's axis with the cone's half-angle. `tools/sweep.json`: `pursuit`'s `secs` 300 → 360 (a pass took 267 s with the new cases; looser).
+
+**Verified**
+- `python3 tools/check.py load pursuit`: both PASS (`LOAD fixed=311`, no ERROR, exit 0). The new lines: open, seen 481 of 481 looks, heat 12.30 of 12.50 (the first half second before the half-second sight step); bridge, seen 0 of 480 in 8 s, 4.0 heat gone, lost; swap, seen in A, 0 of 602 in B; tree (7.4 m, 0.6 m from its trunk), 0 of 360; night, 0 of 21 at 32 m to the side, the drawn beam 1.0° off the camera, half-angles 11 and 11. Facing dot 1.00.
+- **Each fails before the change** (`--air-break=sight`, run by putting it in `pursuit`'s `break` for one run): swap seen 592 of 598, tree 360 of 360, night 24 of 24 with the drawn beam 41.5° off the camera: `PURSUIT: FAIL (3)`.
+
+**Not verified**
+- **The bridge case passes on the old sight too**: a solid deck always broke the old line. What is new under a bridge is the search and the giving up. To fail it before, the case would need a ground unit on the deck (R26-5's other half, below).
+- **R26-5's ground half is not done**: a ground unit within `LOSE_RADIUS` (35 m) still keeps you "in sight" with no line, so a cruiser on the bridge over you stops the drain. The new cases take every ground unit away. Proposed: count a unit only within 6 m of your height unless it has a line (an item for the Mac).
+- The crown's width (0.26 of the height) is a guess from the plain stand-in trees (0.24); the Blender trees' crowns were not measured. A lone street tree hides someone standing by its trunk.
+- The deck and bridge are a slab the check lays, not one of the map's bridges or the parking deck. A guest's view of the beam (`searchlight_at` is shared; read, not run). The look on screen at 90 m up, and whether the player can find it there, is the PC's to judge. The 40 s search's give-up and fly-off has no check of its own.
+- Nothing pictured.
+
+**Backlog**: R26-5's ground unit over a bridge (above), then the rest of "Queue for the Mac".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 10:05 (when read), **The east end's roundabouts close together, like Carmel's** (item 660). Asked whether the rebuilt east end keeps its two roundabouts 480 m apart (only the ramps rebuilt) or pulls them close like Keystone Parkway's in Carmel (under 88.4 m between centres, American Structurepoint, ASPIRE, Fall 2010), on raised ground at the bridge's height with the ramps climbing to them: "Close, like Carmel". The slip lanes along the motorway keep Indiana's lengths either way (`docs/ramps.md`).

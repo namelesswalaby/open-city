@@ -210,6 +210,7 @@ var searchlight: Dictionary = {}  # "searchlight": {"pos", "range", "angle", "en
 var searchlight_on := true        # the driver switches it (the siren's key, in a vehicle with no siren). Shared.
 var searchlight_at := Vector3.ZERO  # where it points, worked out by the host: the followed thing, or the ground ahead. Shared.
 var searchlight_follow: Node3D = null  # host only: what it follows (a police unit's target); null: the ground ahead
+var searchlight_aimed := false     # host only: whoever flies it writes searchlight_at itself (item 697: the police helicopter's camera, mods/base/scripts/police.gd)
 var _spot: SpotLight3D = null
 var siren_tone := 0               # 0 the first tone, 1 the second: a press of the horn while the siren goes swaps them, and it stays. Shared.
 var _lamps: Array = []            # the roof lights ("lights" in the file): they flash in turn while the siren is going, or the beacons are
@@ -2178,7 +2179,7 @@ func _physics_process(delta: float) -> void:
 		siren = false
 	if not siren and siren_tone != 0:
 		siren_tone = 0
-	if not searchlight.is_empty():
+	if not searchlight.is_empty() and not searchlight_aimed:
 		searchlight_at = searchlight_aim_point()
 	if beacons and (wrecked or flooded):
 		beacons = false
