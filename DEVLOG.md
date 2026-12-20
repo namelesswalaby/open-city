@@ -75304,6 +75304,28 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - The used-car lot (9w), the last pad.
 
+## Windows 573 (2026-12-19 21:23): Oak Street Auto's tall sign lit at night: the whole strip lit
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The used-car lot (`oxgate_strip_9w`), the last of the strip's 18 pads, has its tall sign lit at night: one line in `NIGHT_LIT` (`tools/make_oxgate_crossroads.py`). Of the 18 pads only `oxgate_strip_9w.tscn` changed. [From the highway at 22:00](pictures/item650/game_usedcars9w_night.jpg).
+- With it every tall sign on Oxgate's highway strip is lit after dark (18), and every gas canopy (6): 24 night lights, Windows 550 to here, each pad its own commit.
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, all 24 lights `yes`. The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. The picture: OAK STREET AUTO lit.
+
+**Not verified**
+
+- The frame time of the whole strip at night, driving it: not measured. Each light is a shader on a role's surfaces, no light or shadow, so it should cost little; it was not measured.
+- The signs' lower panels (the anchor's name) stay unlit: painted panels in the model, a look call for walaby.
+
+**Backlog**
+
+- Item 650: (7) Gully's drive-through, and the sky's broken cloud.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”
