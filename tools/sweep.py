@@ -108,6 +108,8 @@ def program(argv, dirs=PROGRAM_DIRS):
     """argv with its program found (item 415): `twocopy` runs `pwsh`, which Homebrew puts where a sweep started
     without a login shell (the Mac mini's, by ssh) does not look, and then `nice` ended it in 2 s with no line
     saying why. On PATH, else in Homebrew's folders; if nowhere, a Python line that says so in the check's log."""
+    if argv and argv[0] == "python3":      # item 712: the running Python, so one sweep.json serves a machine with only `python`
+        return [sys.executable] + argv[1:]
     if not argv or "/" in argv[0] or shutil.which(argv[0]):
         return argv
     if os.environ.get("OC_SWEEP_BREAK") == "program":      # the fault sweep_program shows is caught: PATH only, as before
@@ -634,7 +636,7 @@ def selftest():
     said = subprocess.run(gone, capture_output=True, text=True, timeout=30)
     shutil.rmtree(tmpd, ignore_errors=True)
     check("a script's program is found in Homebrew's folders when not on PATH; one found nowhere prints why and exits 127 (item 415)",
-          found == [fake, "-x"] and program(["python3", "a"]) == ["python3", "a"] and program(["/bin/sh"]) == ["/bin/sh"]
+          found == [fake, "-x"] and program(["python3", "a"]) == [sys.executable, "a"] and program(["/bin/sh"]) == ["/bin/sh"]
           and said.returncode == 127 and "'oc_no_such_prog_415' is not on this machine" in said.stdout)
     gb = {"name": "p", "args": ["--host"], "guest": ["--p"], "guest_break": ["--p-break=pos"]}
     h6, g6 = command(gb, "/w", 7, "g", broken=True)
