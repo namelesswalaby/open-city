@@ -54,7 +54,7 @@
       "color": "#2040ff"
     }
   ],
-  "sounds": "base:car", "sound_pitch": 1.04,
+  "sounds": "base:police_v8",
   "map_mark": { "color": "#5b8cff", "shape": "square", "size": 3.5, "when": "wanted" },
   "figure": "base:sedan",
   "crash_from": 3.5,

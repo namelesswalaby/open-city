@@ -74931,6 +74931,31 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - The other strip centers' signs, one at a time: Station Square (1e), The Wayfarer (2w, with a canopy), Elm Corner Shops (2e, a canopy), Main Street Commons (5e, a canopy), Walnut Plaza (7w, a canopy), and the eight without one.
 
+## Windows 553 (2026-12-19 20:15): A V8 for the police cars (642, first part)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- walaby, 2026-12-18: "the cop car still sounds like a lawn mower". The police car and the county cruiser played `base:car`, the first day's engine. Now both play `base:police_v8` (`mods/base/car_sounds/police_v8.json`), a new loop `mods/base/sounds/police_v8.wav` made by `tools/make_police_v8.py`: a V8 recorded at 2400 rpm, the Borg 220's cross-plane firing order (Windows 427) but evener firings, both banks nearly as loud (dual exhaust), less wander at idle, a deeper trunk and more rasp at the top. Idle 720 rpm, redline 5600, shift speeds 11, 21, 33, 46 m/s, engine gain -4 dB. The police car's `sound_pitch` 1.04 (set for the old loop) is gone; the county cruiser's 0.88 is now 0.94, a touch deeper than the city's car. One vehicle line each, as the item asked.
+- `tools/sounds.py`: `borg_v8.wav` and `police_v8.wav` given their kind, `loop: vehicle` (the Borg's had none, a standing S5 fault). `docs/credits.md`: the new file's line.
+
+**What was checked**
+
+- Measured, not heard (no one listened on this machine): spectral centroid of the old `engine.wav` 3,587 Hz, the Borg's 866 Hz, the police V8's 1,181 Hz; energy under 200 Hz 60 %, 88 %, 67 %. RMS -12.8 dBFS (the Borg's -14.1), +3.1 dB from its kind's median, inside S5's 10 dB.
+- `SOUNDS: FAIL (284 files, 304 named, 1 faults)`: was 3 faults before this change (the Borg's and this file's "no kind", and `m4.wav`'s); the one left is `m4.wav` with no kind, not this change's. `SOUND_FILES` was already red (37 faults, the Branches' files without credits), unchanged here.
+- The load check on its own after reimport: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0; its `SYNC car sounds` line lists `base:police_v8 engine yes skid yes horn yes crashes 3 gears 4`.
+
+**Not verified**
+
+- Not heard. Whether it still says "lawn mower" is walaby's ear to judge, in a chase and at a traffic stop.
+- One loop stretched from x0.30 at idle to x2.33 at redline (2.9 octaves), the same weakness item 679 names for the Borg.
+- The SPI car, ambulance, fire engine, vans, pickup, sedan and army truck still play `base:car`: the trucks next, deeper and louder outside the cab (item 642's second part).
+
+**Backlog**
+
+- Item 642: the trucks (fire engine, army truck, vans) next. Item 679 (several loops a vehicle) is the Mac's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”

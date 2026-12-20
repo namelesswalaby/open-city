@@ -84,7 +84,7 @@ HOP_S = 0.1
 # Each stand-in's kind: sounds that play in the same way and should arrive at about the same level.
 # A new stand-in goes here, or it is reported as "kind not known" (a FAIL, so it is not missed).
 KINDS = {
-    "loop: vehicle": ["engine.wav", "skid.wav", "horn.wav", "jet_engine.wav", "aero_engine.wav",
+    "loop: vehicle": ["engine.wav", "borg_v8.wav", "police_v8.wav", "skid.wav", "horn.wav", "jet_engine.wav", "aero_engine.wav",
                       "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav", "siren_yelp.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
                       "skateboard_grind.ogg", "armored_diesel.wav", "inboard_v8.wav", "tiller_skiff.wav",

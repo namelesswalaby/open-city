@@ -203,6 +203,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/place_mill.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_pub.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_quarry.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/police_v8.wav`: `tools/make_police_v8.py`; synthesised
 - `mods/base/sounds/power_fist.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/punch.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/quarry_belt.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
