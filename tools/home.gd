@@ -46,6 +46,7 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	Rules.set_value("base:respawn_on_click", false)
+	Rules.set_value("base:wake_places", 0)    # item 703: nobody answers but this check
 	var me: Node3D = main.local_player()
 
 	# The places, stood here and shared for the guest to stand too.

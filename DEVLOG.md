@@ -75490,6 +75490,18 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog.** Keep the editing hold in place.
 
+## Iteration 729 (2026-12-20 00:39): `comeback` and `home` switch the wake places off for their no-answer cases (item 703)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Since Windows 492 the wake places answered `player_comes_back` for every death and arrest, so the "nobody answers" cases of `comeback` (C3, C6) and `home` (K8, K9) could not happen. New rule `base:wake_places` (`mods/base/rules/wake_places.json`, default 1); at 0 `wake_places.gd` answers nothing. `tools/come_back.gd` and `tools/home.gd` set it to 0 on the host. No assertion was loosened; `tools/wake_places.gd` runs with the default and still tests the answers. A mod can use the rule too.
+
+**Verified.** `comeback` PASS, `home` PASS, `wake_places` prints `WAKEPLACES: PASS`. `--comeback-blind` fails comeback (5) and `--home-break=unchecked` fails home (6).
+
+**Not verified.** In this checkout `load` and `wake_places` are marked FAIL only by `ERROR: Cannot open file res://.godot/imported/bank_tower.glb...` (an asset not yet imported in this worktree; not from this change). Whether the sweep ran `comeback` at the last report was not looked into.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:34, **The body physics before the grappling hook**: told that an unregistered grappling hook had been found in the PC's folder, "yeah we started on it but then I decided we should work on the body physics first". The hook is parked on a local branch on the PC (`NOW.md`, Waiting); the body physics is item 687, the active ragdoll.

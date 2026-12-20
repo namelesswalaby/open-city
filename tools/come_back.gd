@@ -53,6 +53,7 @@ func run(m: Node) -> void:
 		return
 	var gid: int = guest.peer_id
 	Rules.set_value("base:respawn_on_click", false)
+	Rules.set_value("base:wake_places", 0)    # item 703: the wake places stay quiet; only this check answers
 
 	# C1: the guest joined at the hook's place. Give its machine a moment to send its body.
 	var join_at := _place(JOIN_OFF)

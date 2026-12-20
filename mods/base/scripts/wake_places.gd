@@ -7,6 +7,7 @@ extends Node
 ## The places are data (mods/base/wake/places.json): block ids, read from the map's squares, so
 ## a station or hospital on any map, or a mod's, counts. The host answers the hook
 ## player_comes_back (core/main.gd come_back_at); tools/wake_places.gd checks it.
+##     rule base:wake_places 0 switches the answers off (a mod, or a check that needs nobody to answer)
 ##     --wake-break=off   made fault: never answers (tools/wake_places.gd must FAIL)
 
 var places: Dictionary = {}
@@ -24,7 +25,7 @@ func _ready() -> void:
 
 
 func _answer(info) -> void:
-	if _off or not multiplayer.is_server():
+	if _off or not multiplayer.is_server() or float(Rules.get_value("base:wake_places", 1.0)) <= 0.0:
 		return
 	var why := str(info.get("why", ""))
 	var rule = places.get(why)
