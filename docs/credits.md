@@ -258,6 +258,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/train_chime.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/train_roar.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/train_squeal.wav`: `tools/make_train_sounds.py`; synthesised
+- `mods/base/sounds/truck_diesel.wav`: `tools/make_truck_diesel.py`; synthesised
 - `mods/base/sounds/tyres_wet.wav`: `tools/make_weather_sounds.py`; synthesised
 - `mods/base/sounds/wind.wav`: `tools/make_weather_sounds.py`; synthesised
 <!-- end of sound files -->

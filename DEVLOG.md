@@ -74956,6 +74956,31 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 642: the trucks (fire engine, army truck, vans) next. Item 679 (several loops a vehicle) is the Mac's.
 
+## Windows 554 (2026-12-19 20:20): A diesel for the fire engine and the army truck (642, second part)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The trucks played the first day's car engine too, pitched down (the fire engine to x0.74). Now the fire engine and the army truck play `base:truck_diesel` (`mods/base/car_sounds/truck_diesel.json`): a new loop `mods/base/sounds/truck_diesel.wav` made by `tools/make_truck_diesel.py`, a big inline-six turbodiesel recorded at 1800 rpm, six even firings every two turns, each with a diesel's knock (2 ms of band noise at 2.3 kHz) over a deep exhaust (bands at 45, 90 and 180 Hz), and a faint turbo whine. Idle 600 rpm, redline 2700, five gears (shift at 6, 11, 17, 24, 32 m/s), louder and heard further than a car (engine gain -1 dB, reach 16 m; a car's -3 dB and 9 m), as walaby asked of the trucks on 2026-12-13: "deeper and louder outside the cab".
+- Their old pitches were for the car loop: the fire engine's 0.74 is now 0.95, the army truck's 0.92 removed.
+- `tools/sounds.py`: the file's kind, `loop: vehicle`. `docs/credits.md`: its line.
+
+**What was checked**
+
+- Measured, not heard: 97 % of its energy under 200 Hz (the car loop 60 %, the armoured truck's diesel 82 %), centroid 1,721 Hz (the car's 3,587); RMS -12.2 dBFS, +3.3 dB from its kind's median, inside S5's 10 dB; the seam's jump 0.007 against the file's 99.9th percentile step of 0.028.
+- `SOUNDS: FAIL (285 files, 305 named, 1 faults)`: the one fault, `m4.wav` with no kind, is not this change's (it stood before Windows 553 too).
+- Reimported, then the load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0; `base:truck_diesel engine yes skid yes horn yes crashes 3 gears 5`.
+
+**Not verified**
+
+- Not heard: walaby's ear on a fire engine going by, and inside its cab.
+- The ambulance, the vans and the police van still play `base:car` (smaller engines: a petrol or light diesel each, next if he wants them). The SPI car, sedan and pickup too.
+
+**Backlog**
+
+- Item 642: the vans and the ambulance, if walaby wants them after hearing these. Item 679 (several loops a vehicle) is the Mac's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
