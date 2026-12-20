@@ -8,7 +8,7 @@ extends Node
 ## Reads the block scene the city's way (core/block_scene.gd), stands its pieces high over the
 ## city on a patch of ground of its own, and checks:
 ##   P1 (all) the scene is read under its name; its buildings are the ones listed (and not the road,
-##      the deck, the gateway, the bank, the wagons, the lorries or a fence piece); no streets and no
+##      the deck, the gateway, the wagons, the lorries or a fence piece); no streets and no
 ##      pavement ring; its things installed; the base map's square holds it;
 ##   P2 the gate: every fence piece solid; the gateway open between its posts; the hut's front
 ##      solid, its door shut; the weighbridge's deck at 0.3 m; a car driven along the haul road from
@@ -89,7 +89,7 @@ func run(m: Node) -> void:
 	var bname: String = {"gate": "quarry_gate", "crusher": "quarry_crusher", "yard": "quarry_yard"}[kind]
 	var title: String = {"gate": "The Quarry Gate", "crusher": "The Crusher", "yard": "The Lorry Yard"}[kind]
 	var square: Array = {"gate": [74, 54], "crusher": [74, 53], "yard": [74, 55]}[kind]
-	var wanted: Array = {"gate": ["Hut"], "crusher": ["Crusher"], "yard": ["Shed", "Workshop"]}[kind]
+	var wanted: Array = {"gate": ["Hut"], "crusher": ["Crusher", "LoadingBank"], "yard": ["Shed", "Workshop"]}[kind]
 	var scene := "res://mods/base/blocks/%s.tscn" % bname
 	var block: Dictionary = BlockScene.read(scene)
 	_say(not block.is_empty() and str(block.get("name", "")) == title, "P1 the block scene %s is read, its name %s" % [scene, block.get("name", "?")])
