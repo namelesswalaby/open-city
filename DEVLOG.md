@@ -76242,6 +76242,32 @@ Item 734, the first of the five repairs from the reconciliation of 2026-12-20, b
 
 **Backlog**: 734 merged, awaiting verification (readers: Codex, then Gemini). 735 is queued only after 734 is accepted.
 
+## Windows 601 (2026-12-20 18:27): 734 mended: the queue's own shapes, a plain bullet, and a status before a title
+
+*Written by Claude, on the PC.*
+
+Item 734 stays open. Codex's verification of Windows 600 (plan doc, Conversation 15, 18:14) found two real queue formats the whole-file rule missed: `659. **Waits on 660.** [opus medium] ...`, whose role comes later on the line, and `644. (the same: ...) **The controls menu**`, which has none; a different job numbered 644 or 659 under Waiting went unflagged. Gemini Desktop's order (Conversation 16, 18:17) adds three more shapes: a plain bullet under Waiting (`- 554. Check the 22 new outfits`, a third use of 554), a version written `1.0` in a bold lead, and a status in bold before an item's title (`**Merged, ...**`, `**Done, ...**`), which must not break the allowance for one job listed twice under one title. `tools/queue_lint.py` only; the version is not advanced (a tool).
+
+**Changed** (`tools/queue_lint.py`)
+- Inside a "Queue for" section every numbered line defines its item, wherever its `[role]` sits or with none; it is a `[vera]` check only when the line starts with `[vera`.
+- Under Waiting a plain bullet `- N. ...` defines item N.
+- A bold lead's number followed by `.digit` (`1.0`) is a version, not an item.
+- A definition's title skips bold runs that are a status (Merged, Done, Waits on, Free to build, On hold, Researched first, Built, Blocked, Paused).
+- Outside the queues a numbered line still needs its `[role]`, so the 1 to 15 walkthrough under "For walaby to try" defines nothing.
+- Six more self-test cases: (a) 659 with its role later and (a) 644 with none, each against a different job under Waiting, must fail; (b) a plain `- 554.` bullet against a different job must fail; (c) the same job listed twice, one marked merged, passes; (d) the walkthrough list passes; (e) a `1.0` version passes.
+
+**Verified** (on the PC, at a016851e3 plus this change)
+- `--self-test`: `QUEUE_LINT_SELFTEST: PASS`.
+- `OC_QUEUE_LINT_BREAK=wholefile`: `FAIL (6)`, the six cross-section and new-shape cases, each "must fail naming item N ... got []".
+- The twelve cases on the file as it was before Windows 600: the six must-fail cases are not flagged, the six must-pass pass (`OLD CODE vs ITEM 734 CASES: FAIL (6)`).
+- Today's NOW, read-only: still exactly 554 (now naming its three jobs, the plain bullet included), 555, 574, 575 and 580; `QUEUE_LINT: FAIL (24)`, Codex's 24 after the PC's HOLD came back.
+- Codex's probe, on copies of today's NOW: `- **644 · Different job**` or `- **659 · Different job**` added under Waiting is flagged, each once.
+- `python tools/manage.py selftest`: identical output with this file and with the one before Windows 600.
+
+**Not verified**: a run on the Mac; Codex's re-verification and Gemini's acceptance. Other ways of writing a number not listed here are not checked.
+
+**Backlog**: 734 merged again, awaiting verification (Codex, then Gemini). 735 waits for 734's acceptance.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

@@ -104,12 +104,23 @@ def reds_first(secs):
 # define nothing. The same number may stand in two places only when both carry the same title (an item queued and
 # listed for walaby to try). OC_QUEUE_LINT_BREAK=wholefile turns this off and brings back the old per-queue rule.
 ITEM_LINE = re.compile(r"^(\d+)\. \[(\w+)[^\]]*\]\s*(.*)")
-BOLD_LEAD = re.compile(r"^(?:- )?\*\*(\d+)(?:[\.,]| ·| and| –|–)\s*(.*)")
+BOLD_LEAD = re.compile(r"^(?:- )?\*\*(\d+)(?!\.\d)(?:[\.,]| ·| and| –|–)\s*(.*)")     # (?!\.\d): "1.0" is a version, not item 1
+# 734's mend (Codex 18:14, Gemini 18:17): inside a "Queue for" section every numbered line defines its item, whether its
+# [role] comes straight after the number, later on the line (659. **Waits on 660.** [opus medium] ...) or not at all
+# (644. (the same: ...) **The controls menu**); under Waiting a plain bullet "- 554. ..." defines one too. Outside those,
+# a numbered line needs its [role] (so the 1 to 15 walkthrough under "For walaby to try" defines nothing).
+QUEUE_DEF = re.compile(r"^(\d+)(?!\.\d)\.\s+(.*)")
+WAIT_BULLET = re.compile(r"^- (\d+)(?!\.\d)\.\s+(.*)")
+# A status written in bold before an item's title ("**Merged, ...**", "**Done, ...**") is not its title, so marking an
+# item merged or done never breaks the same-title allowance for an item listed twice.
+STATUS = re.compile(r"^(merged|done|waits on|free to build|on hold|researched first|built|blocked|paused)\b", re.I)
 
 def _title(rest):
-    """A definition's title, for comparing two uses of one number: the first bold run, else the start of the text."""
-    m = re.search(r"\*\*(.+?)\*\*", rest)
-    t = m.group(1) if m else rest[:60]
+    """A definition's title, for comparing two uses of one number: its first bold run that is not a status, else the start of the text."""
+    for t in re.findall(r"\*\*(.+?)\*\*", rest):
+        if not STATUS.match(t.strip()):
+            return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+    t = re.sub(r"\*\*.*?\*\*", " ", rest)[:60] if re.search(r"\*\*", rest) else rest[:60]
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
 def whole_file_ids(text):
@@ -121,10 +132,18 @@ def whole_file_ids(text):
             sec = ln[3:].strip()
             continue
         m = ITEM_LINE.match(ln)
+        q = QUEUE_DEF.match(ln) if sec.startswith("Queue for") else None
+        w = WAIT_BULLET.match(ln) if sec.startswith("Waiting") else None
         if m:
             n, role, rest = m.group(1), m.group(2), m.group(3)
             series = "check" if role == "vera" else "item"
             title = _title(rest)
+        elif q:
+            n, rest = q.group(1), q.group(2)
+            series, title = ("check" if rest.startswith("[vera") else "item"), _title(rest)
+        elif w:
+            n, rest = w.group(1), w.group(2)
+            series, title = "item", _title(rest)
         else:
             b = BOLD_LEAD.match(ln)
             if not b:
@@ -232,6 +251,19 @@ WHOLE_FILE_CASES = [
      "## Queue for the PC (Claude), in order\n602. [opus medium] **The Branches**\n## For walaby to try\n- **602 · The Branches.** Windows 571\n", None),
     ("a number in prose and in an In hand claim (not definitions)",
      "## In hand\n- Mac · item 660: the east end · since 2026-12-20 09:00\n## Queue for the PC (Claude), in order\n659. [opus medium] **Waits on 660.** a ring at every ramp top\n660. [opus high] **The east end**\n", None),
+    # 734's mend (Codex 18:14, Gemini 18:17): the real queue's other shapes
+    ("(a) a queue line whose [role] comes later, 659, against a different job under Waiting",
+     "## Queue for the PC (Claude), in order\n659. **Waits on 660.** [opus medium] **A roundabout at every ramp top**\n## Waiting\n- **659 · Another job**\n", "item 659"),
+    ("(a) a queue line with no [role] at all, 644, against a different job under Waiting",
+     "## Queue for the PC (Claude), in order\n644. (the same: \"out of date\") **The controls menu** — PC\n## Waiting\n- **644 · Different job**\n", "item 644"),
+    ("(b) a plain bullet under Waiting, - 554., against a different job",
+     "## For walaby to try\n- **554. The navy suit, Windows 407**\n## Waiting\n- 554. Check the 22 new outfits by Gully's\n", "item 554"),
+    ("(c) a status before the title: the same job listed twice, one marked merged (allowed)",
+     "## Queue for the PC (Claude), in order\n734. [sonnet medium] (repair, 1 of 5) **Merged, awaiting verification: 0dd87f9e9.** **One number, one job**\n## For walaby to try\n- **734 · One number, one job**\n", None),
+    ("(d) the numbered walkthrough under For walaby to try (defines nothing)",
+     "## For walaby to try\n1. **Ride the metro out to the quarry**\n2. **The Old Hole**\n## Queue for the Mac (Claudia), in order\n1. [bea] **plain job**\n2. [bea] **another job**\n", None),
+    ("(e) a version written 1.0 in a bold lead (not item 1)",
+     "## Queue for the Mac (Claudia), in order\n1. [bea] **plain job**\n## Waiting\n- **1.0 release notes**, held\n", None),
 ]
 
 def whole_file_cases():
