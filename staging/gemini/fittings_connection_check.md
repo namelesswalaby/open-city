@@ -37,3 +37,40 @@
 2. **Elevated crossing overview (paired context shot):**
    - **Camera:** `(9485.0, ground + 24.0, -305.0)` looking toward `(9560.0, ground + 1.0, -372.0)`.
    - **Checks:** Shows the west-face underpass barricade/Jersey seal (`x = 9524..9532`), the `col_6_2` bridge (`x = 9550`), and the cut road edge (`x = 9572`) together in one frame.
+
+---
+
+## 4. Branches / Trailhead / Garage Fittings Audit (36 items, checked on `ebe1ac88f`)
+
+- **Mesh integrity:** `python3 tools/model_holes.py` across all 35 GLB files (`kit_trailhead_kiosk` through `kit_jack_pine` + `branches_signs`) → **`MODEL_HOLES: PASS (35 models, 69 parts: no inside-out shells, flipped or turned-in faces, or backwards normals)`**. Zero regeneration needed.
+
+### A. Directly wired as `.glb` instances on `ebe1ac88f` (3 items)
+| Item | Model | Live placement evidence |
+|---|---|---|
+| 3 | `kit_wheel_stop` | `mods/base/sets/branches_garage.gd:5, 112-130` (MultiMesh batched across all P1 & P2 stall runs via `Stops_*` markers). |
+| 12 | `kit_clearance_bar` | `mods/base/sets/branches_garage.gd:6, 169-182` (batched across all three inbound P1 aisles with `clearance.svg`). |
+| 13 | `kit_level_sign` | `mods/base/sets/branches_garage.gd:7, 144-165` (`Plate` part batched onto P1/P2 columns with `level_p1.svg`/`level_p2.svg`; `Hanging` twin deliberately skipped to protect headroom). |
+
+### B. Superseded / already baked into bespoke garage geometry (6 items — do not duplicate)
+| Item | Model | Existing built-in equivalent on `ebe1ac88f` |
+|---|---|---|
+| 8 | `kit_soffit_light` | `art/branches_garage.py:108-138, 203-213` (steel raceways + linear lamps baked into `branches_garage.glb`). |
+| 10 | `kit_lot_column_wrap` | `art/branches_garage.py:91-102` (impact boots, enamel reflectors & P1/P2 floor-colour collars baked over column sleeves). |
+| 11 | `kit_garage_gate` | `mods/base/sets/branches_garage.gd:167-168` explicitly notes *"The east edge is open across all three aisles, including the north route to P2. Mark the inbound halves only. No gate."* |
+| 14 | `kit_stair_lift_door` | `art/branches_garage.py:308-375` + `mods/base/sets/branches_trail_access.tscn:10` (fluted landing surrounds, call panels & `branches_leaf.glb` sliding shaft doors already built in). |
+| 15 | `kit_deck_parapet` | `art/branches_garage.py:140-145` & `art/branches_parking.py` (structural deck edge & north ramp parapets). |
+| 16 | `kit_trench_drain` | `art/branches_garage.py:302-306` (`5.9 m` flush iron slot drains baked at `x = 5.25, 86.71` across all 3 aisles on P1 & P2). |
+
+### C. First missing connection in the 36-item kit: `kit_trailhead_kiosk`
+- **Model on disk:** `mods/base/models/kit_trailhead_kiosk.glb` (`art/kit_trailhead_kiosk.py`, `art/data/kit_trailhead_kiosk.json`): `2.56 × 1.50 × 3.065 m`, `684` tris (2 parts: `kit_trailhead_kiosk` + `solid-colonly`), `+Z` visitor front, blank `1.60 × 1.00 m` map board + `1.80 × 0.30 m` header (`sign_panel`), `MODEL_HOLES: PASS`.
+- **Runtime/map references on `ebe1ac88f`:** **0** across `mods/`, `core/`, and `tools/`.
+- **Current target site files:** `mods/base/blocks/branches_ramp_flank.tscn:14-18` instances `mods/base/models/branches_lake_walk.glb` (`art/branches_lake_walk.py`, heights in `art/data/branches_lake_walk_heights.json`), which builds only the ramp sidewalk, service-road zebra crossing, and `2.0 m` crushed-stone path starting at `(6760.7, 34.93, -5440.0)` north to the reservoir arrival at `(6767.7, 30.40, -5580.0)` — currently dressed only with bare directional sign posts (`mods/base/sets/branches_route.gd`, proof `pictures/branches_water/Path.jpg`).
+- **Proposed in-game verification view (if wired into `branches_ramp_flank.tscn`):**
+  - **Camera:** `(6760.7, 36.6, -5433.0)` (on the north edge of the `damhead_service` crossing) looking north toward `(6763.0, 36.3, -5442.0)` — verifies kiosk placement clear east of the `2.0 m` path mouth, post grounding on the sloped verge (`~34.9 m`), `+Z` front readability, and clean blank `sign_panel` proportions before trail map artwork is applied.
+
+### D. Remaining unconnected fittings (26 more items — 0 runtime refs, all `MODEL_HOLES: PASS`)
+- **Trailhead & P1 lot companions (`branches_ramp_flank.tscn` / `branches_garage.gd`, 6 items):** `kit_trail_milepost`, `kit_lot_bollard` (`Bollard` + hinged `Gate` at the crushed-stone path mouth), `kit_water_edge_rail` (at the `(6767.7, -5580)` bank arrival), `kit_bike_rack`, `kit_waste_station`, `kit_ev_charger`.
+- **Branches sign parts (`mods/base/blocks/branches_w1.tscn:197-199`, `branches_signage.gd`, item 577, 2 items):** `SouthExit` and `AptPlaque` exist inside `mods/base/models/branches_signs.glb` but are not yet listed in `branches_w1.tscn`'s `places` array (`NOW.md:295`: places unsettled).
+- **Station level public floor (`y = 34 m`, 7 items, awaiting blank-panel text approval & placement):** `kit_branches_ticket_desk`, `kit_branches_cafe_counter`, `kit_branches_gift_shelves`, `kit_branches_bike_rack_rental`, `kit_branches_lockers`, `kit_branches_exhibit_case`, `kit_branches_housing_desk`.
+- **Residential garden & roof forest (11 items, awaiting placement):** `kit_raised_bed`, `kit_seed_cabinet`, `kit_porch_rocker`, `kit_compost_bins`; `kit_boardwalk`, `kit_pond_weir`, `kit_forestry_shed`, `kit_sketch_boulder`, `kit_wind_chime_post`, `kit_mast_beacon`, `kit_jack_pine`.
+
