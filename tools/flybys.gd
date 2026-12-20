@@ -24,6 +24,7 @@ extends Node
 ## Ends FLYBYS: PASS or FLYBYS: FAIL (n).
 
 const Pilot := preload("res://core/pilot.gd")
+const Weather := preload("res://core/weather.gd")
 
 const DT := 0.1
 const COUNT := 500
@@ -249,6 +250,11 @@ func _boxes_at(q: Vector3) -> Array:
 # --- F2 ---
 
 func _timer() -> void:
+	# (stand in open country outside every no-fly square: the region's spawn is beside base:towers)
+	var me: Node3D = main.local_player()
+	var was_at: Vector3 = me.global_position
+	me.global_position = Vector3(3105.0, Pilot.top_at(city, 3105.0, 2105.0) + 1.0, 2105.0)
+	_check("the timer's spot is open sky outside every no-fly zone", Pilot.zone_top(city, 3105.0, 2105.0) == -INF and Weather.open_at(me.global_position + Vector3.UP) >= 0.5)
 	fb.break_mode = brk
 	fb.due = 5.0
 	fb.hold_test = "indoors"
@@ -269,6 +275,7 @@ func _timer() -> void:
 	main._keep_world(d)
 	_check("the world's file carries it (\"flybys\" %s)" % str(d.get("flybys")), d.get("flybys") is Dictionary)
 	fb.due = 1.0e9
+	me.global_position = was_at
 
 
 # --- F4: the weather is asked for at most three times a second ---

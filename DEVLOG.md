@@ -75696,6 +75696,15 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 **Version.** not advanced (tools only)
 
+## Iteration 731 (2026-12-20 09:07): flybys F2 stands in open country (item 665)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/flybys.gd` `_timer()` moves the player to (3105, 2105) for the door-delay check and puts them back; the region's spawn is inside `base:towers`' no-fly zone, so `held_why()` said "no-fly" and the delay was never reached. A new check asserts the spot has `Pilot.zone_top == -INF` and `Weather.open_at >= 0.5`. The tool also lacked a `Weather` preload (added). `tools/sweep.json` lists `--flybys-break=timer` among flybys' break switches. Test-only: game version unchanged.
+
+**Verified.** `--map=base:region --flybys`: F2 lines now pass (held indoors 5.0 s before, 5.00 s after; next 7.97 s off on leaving; kept with the world). With `--flybys-break=timer` F2 fails twice (1.98 s; 1.95 s). The spot check passes.
+
+**Not verified / still red.** `flybys` is still not `FLYBYS: PASS`: a separate F1 fault, "no plane touched land ... (10 did)", small hills planes 0.4 to 0.7 m under the land near (6900, -7000). It is earlier than F2 and not this item's; it needs its own item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
