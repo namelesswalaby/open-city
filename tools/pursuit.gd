@@ -141,7 +141,7 @@ func run(m: Node) -> void:
 	_clear()
 	cops.heat.clear()
 	print("PURSUIT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 func _sight(home: Vector3) -> void:
@@ -188,6 +188,33 @@ func _sight(home: Vector3) -> void:
 	cops.response["reinforce_every"] = every_was
 	_say(kept >= 2.99 and drained < 2.5, "a unit 55 m off with a clear line keeps the heat up (3.0 to %.2f in 3 s); behind a building it drains (to %.2f)" % [kept, drained])
 	cops.heat.erase(1)
+	_clear()
+
+	# Item 725: a cruiser on a deck above a hidden player, 10 m off, does not keep them seen.
+	var deck := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(60, 1, 60)
+	cs.shape = bx
+	deck.add_child(cs)
+	main.add_child(deck)
+	deck.global_position = home + Vector3(0, 8.0, 0)
+	var car2: Node = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), home + Vector3(10, 9.6, 0)), "transient": true})
+	car2.freeze = true
+	cops.units.append({"node": car2, "target": 1, "row": cops.row_of(2), "crew_in": 0, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": cops._now() - 100.0, "met": true})
+	var every2 = cops.response["reinforce_every"]
+	cops.response["reinforce_every"] = 100000.0
+	cops.heat[1] = 3.0
+	cops._last_crime[1] = cops._now() - 100.0
+	cops._last_unit[1] = cops._now() + 100000.0
+	await _wait(1.0)
+	cops.heat[1] = 3.0
+	await _wait(3.0)
+	var deck_heat := float(cops.heat.get(1, 0.0))
+	cops.response["reinforce_every"] = every2
+	_say(deck_heat < 2.5, "a cruiser on a deck 9 m above, with the slab between, does not keep them seen (3.0 to %.2f in 3 s)" % deck_heat)
+	cops.heat.erase(1)
+	deck.queue_free()
 	_clear()
 
 
@@ -404,8 +431,9 @@ func _air() -> void:
 		main.combat.heal(1)
 		await get_tree().physics_frame
 	var rfell: float = rhigh - heli.global_position.y if is_instance_valid(heli) else 0.0
-	_say(is_instance_valid(heli) and not heli.wrecked and not heli.freeze and not cops.air.has(1) and rfell > 3.0,
-		"its rotor shot off, the helicopter was let go and fell %.1f m in 3 s" % rfell)
+	var rok := is_instance_valid(heli)
+	_say(rok and not heli.wrecked and not heli.freeze and not cops.air.has(1) and rfell > 3.0,
+		"its rotor shot off, the helicopter was let go and fell %.1f m in 3 s (valid %s, wrecked %s, frozen %s, still sent %s)" % [rfell, rok, rok and heli.wrecked, rok and heli.freeze, cops.air.has(1)])
 	cops._air_next.erase(1)
 	t0 = _now()
 	heli = null

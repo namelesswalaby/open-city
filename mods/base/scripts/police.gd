@@ -148,6 +148,7 @@ extends Node
 
 const Hours := preload("res://core/hours.gd")
 const Footsteps := preload("res://core/footsteps.gd")
+const LEVEL_GAP := 5.0       # item 725: a unit this far above or below needs a clear line to see them
 const LOSE_RADIUS := 35.0    # no unit or officer within this: heat drains
 const GRACE := 8.0            # seconds after a crime before heat can drain
 const BRAKING := 5.0          # m/s2 a unit counts on when it slows for someone on foot
@@ -652,7 +653,9 @@ func _physics_process(delta: float) -> void:
 		for u in units:
 			if u["target"] != peer:
 				continue
-			if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(here) < LOSE_RADIUS:
+			# Item 725: a cruiser on a deck above or below, with a solid between, does not see them.
+			if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(here) < LOSE_RADIUS \
+					and (absf(u["node"].global_position.y - here.y) < LEVEL_GAP or _line(u["node"], p)):
 				in_sight = true
 				u["met"] = true
 			# A unit still on its way to them for the first time: they are not forgotten before it gets there.

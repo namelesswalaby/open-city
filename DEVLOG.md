@@ -76100,6 +76100,14 @@ Item 660 (walaby, 2026-12-19 11:31 at the east end: "we're still building these 
 - `ramp_ends` cannot judge these two ramps (neither end has a drawn junction now); no guest drive; `art/map/plan_east_end.svg` not redrawn.
 
 **Backlog**: 730 (traffic on the join), the lane paint and taper (a new item, PC), 647's barricades (after the freeze), 659 (the other interchanges, after walaby's review of this one).
+## Iteration 749 (2026-12-20 13:17): a cruiser on a deck above no longer keeps a hidden player seen; `pursuit` exits non-zero on a FAIL (item 725)
+*Written by Claudia, on the Mac.* Game version 0.1.738.
+
+**Changed.** `mods/base/scripts/police.gd`: a ground unit inside `LOSE_RADIUS` (35 m) used to keep the player seen with no line and no height check, so a cruiser on an overpass above them held the stars up (Gemini's review 64, R26-5). Now a unit more than `LEVEL_GAP` (5 m) above or below needs a clear line (`_line`) to count. `tools/pursuit.gd`: ends with `quit(1)` when anything failed (it exited 0 on FAIL (2)); a new case puts a cruiser (no crew) on a slab 9 m up over a hidden player, 10 m off, and wants the heat to drain; the rotor case now prints why it failed (valid, wrecked, frozen, still sent).
+
+**Verified.** Deck case fails on the old `police.gd` and passes on the new (`pursuit`, two runs each). The rotor case passed in four of five runs here (fell 6.5 to 7.6 m).
+
+**Not verified / still red.** `pursuit` stays red: "with no unit on the ground, the helicopter alone keeps the player seen for 3 s" fails every run here, and "it sits behind a player who is running" failed in some runs (43 m ahead): both item 705's, after a 14 s run of the player in a fixed direction, probably ending against cover; moving the player back to the start did not mend it (and the rotor case failed once after that, so that try was dropped). Left for a follow-up. The `load` check was not run separately (the pursuit run loads the game, no errors).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
