@@ -7,7 +7,7 @@ scan first (a line that fails is not posted and is named on the screen).
 
 - `python3 tools/discord_changelog.py --dry-run` prints what it would post and keeps no state.
 - `python3 tools/discord_changelog.py --selftest` ends with `DISCORD_CHANGELOG: PASS` (`--break` shows it can fail).
-- The headings it looks for are `## Iteration N (...)` (shown as `v0.N`) and `## Windows N (...)`.
+- The headings it looks for are `## Iteration N (...)` and `## Windows N (...)`. An entry that records `**Version.** 0.S.B` is shown as `v0.S.B` (the same number from either machine, item 634); an entry from before that keeps `v0.N` (Mac) or `Windows build N`; one with no recorded version (a report or test-only entry) is shown by its heading.
   At most 5 lines go in one message. The headings already seen are kept in `.test/discord_changelog.json`.
   The first run posts only the newest 3, so the channel is not flooded.
 - The webhook address is read from `~/.config/opencity/discord_changelog_webhook`, a file outside the

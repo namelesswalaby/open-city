@@ -75425,6 +75425,20 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog.** If it happens again: note the angle and speed; a corner-hit case in `_mass` is the next step.
 
+## Iteration 727 (2026-12-19 23:02): one build label, 0.stage.build, on screen and in the changelog (item 634)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.726 (carried over once from 0.726, not advanced)
+
+**What changed.** `config/version` is `0.1.726`. New `tools/version_check.py`: the one rule (a game-changing entry on either machine records `**Version.** 0.S.B`; the newest recorded one is what `project.godot` must show, or the very next build; a test-only entry has no line). `tools/ui.gd` no longer reads the second part as an iteration: `_version_problem` holds the label to the format and to the DEVLOG's newest recorded version (an exported copy without the DEVLOG is held to the format only). `tools/discord_changelog.py` labels an entry with its recorded version (`v0.1.727`); older entries keep `v0.N` (Mac) and `Windows build N`; an entry with no label shows its heading. `CONTRIBUTING.md` and `docs/discord/README.md` say so. New check `version634` in `tools/sweep.json`. The two heading counters are unchanged.
+
+**Verified.** `version634` fixtures: Mac and PC entries, a test-only entry, 0.1.999 to 0.1.1000, a stage change to 0.2.0, a stale label, a skipped one, nine malformed labels. `--break` makes it fail (16 verdicts). `discord_changelog --selftest` has new fixtures for both machines, a test-only entry and a malformed label; it passes. Offline only; no webhook touched.
+
+**Not verified.** The on-screen check (`-- --host --ui`, `_version_problem` in `tools/ui.gd`): this checkout has no import cache, and the tool list refused a Godot import and a direct run, so that GDScript was not parsed or run. `load` fails here only on missing `.godot/imported` files (`LOAD fixed=311 roaming=77` printed). The Python half is checked.
+
+**Backlog.** A game change missing its `**Version.**` line is not detected by a script (only a stale number is). Builders record the line each time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”

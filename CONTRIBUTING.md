@@ -460,7 +460,7 @@ The title screen and the top left of the game show `config/version` from
 `project.godot`. From 634, read it as `0.stage.build`. M1 starts with the existing
 number carried over as `0.1.726` if the previous build was `0.726`. The next game
 change on either machine is then `0.1.727`. Record that version in the DEVLOG
-entry, keeping the usual Mac or Windows heading. Check the latest main before
+entry as its own line, `**Version.** 0.1.727`, just under the `Written by` line, keeping the usual Mac or Windows heading. `python3 tools/version_check.py` checks `project.godot` against it; a test-only entry has no such line. Check the latest main before
 pushing and recheck after resolving any collision. A report, test-only change
 or repeat package leaves the version alone. Only walaby changes stages or
 calls 1.0.0. Stage 2 would start at `0.2.0`, reach `0.2.573` at build 573 and

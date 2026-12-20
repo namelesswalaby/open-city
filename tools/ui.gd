@@ -49,11 +49,10 @@ func run(m: Node) -> void:
 	# --- the version ---
 	var version := str(ProjectSettings.get_setting("application/config/version", ""))
 	var first: Label = main.status_box.get_child(0)
-	var logged := _last_iteration()
-	var number := int(version.get_slice(".", 1)) if version.contains(".") else -1
+	var problem := _version_problem(version)
 	_say(version != "" and first.text.contains("v" + version) and main.mode_label.get_index() == 1 and main.mode_label.text == Modes.display_name()
-			and (logged < 0 or number == logged or number == logged + 1),
-		"the version (%s) is the first line of the panel at the top left ('%s'), the mode the second ('%s'); the DEVLOG's last iteration is %d, so the version is that or the next" % [version, first.text, main.mode_label.text, logged])
+			and problem == "",
+		"the version (%s) is the first line of the panel at the top left ('%s'), the mode the second ('%s'); %s" % [version, first.text, main.mode_label.text, problem if problem != "" else "it is 0.stage.build and agrees with the DEVLOG's newest recorded version"])
 
 	# --- a pad's kind from its name ---
 	var names := {
@@ -353,16 +352,34 @@ func _unbound(row: Dictionary) -> Array:
 
 
 ## The number of the last "## Iteration N" in the DEVLOG, or -1 with no DEVLOG to read.
-func _last_iteration() -> int:
+## What is wrong with the label, or "" (item 634; the same rule as tools/version_check.py): it is
+## 0.stage.build, and it is the newest `**Version.** 0.S.B` the DEVLOG records or the very next build.
+## An exported copy without the DEVLOG is held to the format only.
+func _version_problem(version: String) -> String:
+	var rx := RegEx.new()
+	rx.compile("^0\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+	var m := rx.search(version)
+	if m == null:
+		return "malformed label '%s' (want 0.stage.build)" % version
 	var file := FileAccess.open("res://DEVLOG.md", FileAccess.READ)
 	if file == null:
-		return -1
-	var last := -1
+		return ""
+	var line_rx := RegEx.new()
+	line_rx.compile("^\\*\\*Version\\.\\*\\* 0\\.(\\d+)\\.(\\d+)")
+	var last := Vector2i(-1, -1)
 	while not file.eof_reached():
 		var line := file.get_line()
-		if line.begins_with("## Iteration "):
-			last = maxi(last, int(line.substr(13).get_slice(" ", 0)))
-	return last
+		if line.begins_with("## walaby's direction"):
+			break
+		var v := line_rx.search(line)
+		if v:
+			last = Vector2i(int(v.get_string(1)), int(v.get_string(2)))
+	if last.x < 0:
+		return ""
+	var cur := Vector2i(int(m.get_string(1)), int(m.get_string(2)))
+	if cur == last or cur == Vector2i(last.x, last.y + 1) or cur == Vector2i(last.x + 1, 0):
+		return ""
+	return "stale or skipped label; the DEVLOG's newest recorded version is 0.%d.%d" % [last.x, last.y]
 
 
 ## A picture of every button of every kind of pad, and some keys, drawn large.

@@ -32,13 +32,23 @@ def load_privacy():
     return m
 
 
+def load_version_check():
+    spec = importlib.util.spec_from_file_location("oc_version_check", os.path.join(ROOT, "tools", "version_check.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def headings(text):
-    """[(key, kind, n, title)] in file order; the DEVLOG's newest entries sit near the end."""
+    """[(key, kind, n, title, version)] in file order; the DEVLOG's newest entries sit near the end.
+    version is the entry's recorded `**Version.** 0.S.B` (item 634), or ''."""
     out = []
+    rec = load_version_check().entries(text)
     for line in text.splitlines():
         m = HEAD.match(line)
         if m:
-            out.append(("%s %s" % (m.group(1), m.group(2)), m.group(1), int(m.group(2)), m.group(4).strip()))
+            out.append(("%s %s" % (m.group(1), m.group(2)), m.group(1), int(m.group(2)), m.group(4).strip(),
+                        rec.get("%s %s" % (m.group(1), m.group(2)), "")))
     return out
 
 
@@ -57,9 +67,22 @@ def commit_of(key):
     return r[0] if r else ""
 
 
+def label_of(kind, n, version):
+    """The recorded build label for a game change on either machine; an entry from before 634 keeps its
+    old one (Mac: v0.N, Windows: Windows build N), and one with no label (a report or test-only entry)
+    is named by its heading."""
+    if version and load_version_check().parse(version):
+        return "v" + version
+    if kind == "Iteration" and n <= 726:
+        return "v0.%d" % n
+    if kind == "Windows" and n <= 576:
+        return "Windows build %d" % n
+    return "%s %d" % (kind, n)
+
+
 def make_line(h, slug, commit_fn=commit_of):
-    key, kind, n, title = h
-    label = ("v0.%d" % n) if kind == "Iteration" else ("Windows build %d" % n)
+    key, kind, n, title, version = h
+    label = label_of(kind, n, version)
     line = "**%s** — %s" % (label, title or key)
     c = commit_fn(key)
     if c and slug:
@@ -136,6 +159,15 @@ def selftest():
     ok("private word refused", refused == ["Iteration 8"] and not any("zebedee" in x for x in posted))
     ok("version and link in a line", any(x.startswith("**v0.9**") and "o/r/commit/abcdef0123" in x for x in posted))
     ok("windows line", any(x.startswith("**Windows build 3**") for x in posted))
+    vd = ("## Iteration 727 (x): mac change\n\n**Version.** 0.1.727\n\n## Windows 577 (x): pc change\n\n**Version.** 0.1.728\n\n"
+          "## Iteration 728 (x): test only\n\n**What changed.** none\n\n## Iteration 729 (x): bad\n\n**Version.** 0.727\n")
+    vl = []
+    run(vd, {"Iteration 1"}, vl.append, [], "", cf, p)
+    vt = "\n".join(vl)
+    ok("mac label is the recorded one", "**v0.1.727** — mac change" in vt)
+    ok("pc label is the recorded one", "**v0.1.728** — pc change" in vt)
+    ok("test-only entry has no build label", "**Iteration 728** — test only" in vt)
+    ok("malformed label is not shown", "0.727" not in vt and "**Iteration 729**" in vt)
     ok("first run posts at most 3", len(posted) <= FIRST_RUN)
     n = len(sent)
     posted2, refused2, seen2 = run(d, seen, sent.append, fake_words, "o/r", cf, p)
