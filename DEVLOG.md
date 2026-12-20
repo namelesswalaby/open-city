@@ -75439,6 +75439,16 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Backlog.** A game change missing its `**Version.**` line is not detected by a script (only a stale number is). Builders record the line each time.
 
+## Iteration 728 (2026-12-19 23:03): debughelp H5 no longer picks the motorboat (item 666)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/debug_helpers.gd` H5 leaves out vehicle defs with `"boat"` before taking its first, middle and last (the motorboat is moved to the water by design), and prints `def_id` instead of "?". Test only, so the game version stays.
+
+**Verified:** `--host --debughelp` printed `H5 3 of 3 vehicles (airliner, motorcycle, van)`, H2 slow motion ok, `DEBUGHELP: PASS`.
+
+**Not verified:** check.py still reads FAIL in this fresh checkout, because its `.godot/imported` models (bank_tower.glb and others) were never imported here and the import was not allowed; that is the checkout, not the change. `--debughelp-break=gate` and `=slow` were not rerun.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”

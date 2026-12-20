@@ -215,7 +215,7 @@ func _host() -> void:
 		"H4 traffic off: the rule %s, the town's cars near %d -> %d; on again, the rule %s" % [off_rule, cars0, cars1, Rules.get_value("base:traffic")])
 
 	# H5
-	var list := Helpers.vehicles()
+	var list := Helpers.vehicles().filter(func(e): return not Mods.defs[e[0]].get("boat", false))   # (a boat is put on the water, not in front)
 	var picks: Array = [list[0][0], list[list.size() / 2][0], list[list.size() - 1][0]] if list.size() >= 3 else []
 	var made := 0
 	for id in picks:
@@ -228,7 +228,7 @@ func _host() -> void:
 		if found:
 			var to := found.global_position - me.global_position
 			var ahead := to.dot(-me.global_basis.z)
-			print("DEBUGHELP   spawned %s (%s) %.1f m off, %.1f m ahead" % [id, found.get("def").get("id") if found.get("def") is Dictionary else "?", to.length(), ahead])
+			print("DEBUGHELP   spawned %s (%s) %.1f m off, %.1f m ahead" % [id, str(found.get("def_id")), to.length(), ahead])
 			if ahead > 0.0 and to.length() < 25.0:
 				made += 1
 			main.request_remove(found.name)
