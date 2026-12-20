@@ -16,7 +16,7 @@ tools/make_region.py (HOME_PLOTS, HOUSEBOAT) and stood by core/home.gd.
   H4 none is within 5 m of a way's strip (core/ways.gd: lanes, median, shoulder, kerb and
      pavement; tools/check_town.py half_width).
   H5 none is within 60 m of the metro's line or on a square of one of its stations (its mouths).
-  H6 the map's spawn is in the garden of the home by the start (SPAWN_HOME; the PC's item 314): beside
+  H6 RETIRED 2026-12-19 (item 691: the spawn goes to Walaby's, item 637). It was: the map's spawn is in the garden of the home by the start (SPAWN_HOME; the PC's item 314): beside
      its path (SPAWN_SIDE, item 336: so a body joining is not in the way up it), in front of its door, far enough out that a player joining (put up to 2 m from the
      spawn at random, core/main.gd) is clear of its walls and its porch, and "spawn_yaw" faces away
      from the door, to the street. `--break=spawn` puts the spawn back where it was before (FAIL).
@@ -25,7 +25,8 @@ tools/make_region.py (HOME_PLOTS, HOUSEBOAT) and stood by core/home.gd.
      a body 0.9 m wide (a carried one, a ragdoll), the stairs 40 degrees or less with 2.1 m clear
      over them, six beds each in a bedroom of its own with a window, the home's bed and wake point in
      the main bedroom, two bathrooms, the garage's two car berths inside it and its roller door in its
-     front with the drive reached, and the map's spawn clear and walked to the door.
+     front with the drive reached, and a body in the garden beside the path (where the spawn stood until
+     item 527) clear and walked to the door.
      `--break=doorway` shuts a bedroom's doorway, `--break=bed` takes a bed away (FAIL).
 
 Ends with HOMES: PASS or HOMES: FAIL (n of m). Exit code 0 on PASS, 1 on FAIL.
@@ -193,27 +194,10 @@ def check(m, looks, defs):
                 bad.append("%s: %.0f m from %s%s" % (h.get("id"), gap, line.get("name"), ", on a station's square" if k in mouths else ""))
     v.append(("H5 every home is %.0f m or more from the metro and off its stations' squares%s" % (METRO_GAP, ": %s" % bad if bad else ""), not bad))
 
-    # H6
-    bad = []
-    h = next((h for h in homes if h.get("id") == SPAWN_HOME), None)
-    sp = m.get("spawn")
-    if h is None or not isinstance(sp, list) or len(sp) < 3:
-        bad.append("no %s, or no spawn" % SPAWN_HOME)
-    else:
-        yaw = float(h.get("yaw", 0.0))
-        dx, dz = sp[0] - h["at"][0], sp[2] - h["at"][1]
-        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-        lx, lz = dx * c - dz * s_, dx * s_ + dz * c          # into the home's own space (turn()'s inverse)
-        door = home_walk.parts(home_walk.parse(scenes.get(h.get("home"), ""))).get("door") or (0.0, 0.0, 0.0)
-        lx -= door[0]                                         # the path runs from the door (the house's is 0.55 m west of its middle)
-        if not SPAWN_SIDE[0] <= abs(lx) <= SPAWN_SIDE[1] or not SPAWN_FRONT[0] <= lz <= SPAWN_FRONT[1]:
-            bad.append("the spawn is at (%.1f, %.1f) from %s's door, not %.1f to %.0f m beside its path, %.0f to %.0f m in front" % (lx, lz, SPAWN_HOME, SPAWN_SIDE[0], SPAWN_SIDE[1], SPAWN_FRONT[0], SPAWN_FRONT[1]))
-        elif lz - JOIN_SCATTER < GROUNDS.get(h.get("home"), GROUND)[3]:
-            bad.append("a player joining may stand %.1f m in front, in the door's way out" % (lz - JOIN_SCATTER))
-        face = (float(m.get("spawn_yaw", 0.0)) - yaw) % 360.0
-        if abs(face - 180.0) > 45.0:
-            bad.append("spawn_yaw %.0f faces the house, not the street" % float(m.get("spawn_yaw", 0.0)))
-    v.append(("H6 the spawn is in %s's garden, beside its path, in front of its door, facing the street%s" % (SPAWN_HOME, ": %s" % bad if bad else ""), not bad))
+    # H6, retired 2026-12-19 (item 691): the map's spawn is no longer the cottage's garden. It moved to
+    # the Circle for item 527, and goes to Walaby's (item 637; walaby, 2026-12-19: "we were gonna move
+    # the spawn to walabys once it was done I thought"); 637 gives the spawn a check of its own there.
+    # Looser: nothing here ties the map's spawn to a home any more. H7 still walks from the garden.
 
     # H7
     walked = False
@@ -225,13 +209,10 @@ def check(m, looks, defs):
                 v.append(("H7 %s: its front door has %.1f m clear of solids on both sides%s" % (hid, home_walk.DOOR_CLEAR, ": %s" % bad if bad else ""), not bad))
             continue
         walked = True
-        spawn_local = None
-        sh = next((h for h in homes if h.get("id") == SPAWN_HOME and h.get("home") == hid), None)
-        if sh is not None and isinstance(sp, list) and len(sp) >= 3:
-            yaw = float(sh.get("yaw", 0.0))
-            dx, dz = sp[0] - sh["at"][0], sp[2] - sh["at"][1]
-            c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-            spawn_local = (dx * c - dz * s_, 0.0, dx * s_ + dz * c)
+        # From the garden, beside the path, where the spawn stood until item 527 (item 691): a body
+        # standing there walks to the door. The home's own space, so the map's spawn does not matter.
+        door = home_walk.parts(home_walk.parse(text)).get("door") or (0.0, 0.0, 0.0)
+        spawn_local = (door[0] + (SPAWN_SIDE[0] + SPAWN_SIDE[1]) * 0.5, 0.0, (SPAWN_FRONT[0] + SPAWN_FRONT[1]) * 0.5)
         for what, ok in home_walk.verdicts(text, spawn_local):
             v.append(("H7 %s: %s" % (hid, what), ok))
     if not walked:
@@ -300,15 +281,7 @@ def selftest(m, looks, defs):
         """a cottage stands by the metro"""
         mm["homes"][land]["at"] = [l0[0] + 30.0, l0[1]]
 
-    def old_spawn(mm):
-        """the spawn is where it was before item 314"""
-        mm["spawn"] = [-200.0, 1.0, -559.0]
-
-    def faces_in(mm):
-        """the spawn faces the house"""
-        mm["spawn_yaw"] = 0.0
-
-    for n, ch in [(0, unknown), (0, twice), (1, no_plot), (1, hedge), (2, ashore), (3, on_way), (4, by_metro), (5, old_spawn), (5, faces_in)]:
+    for n, ch in [(0, unknown), (0, twice), (1, no_plot), (1, hedge), (2, ashore), (3, on_way), (4, by_metro)]:
         wrong += made(n, ch)
 
     # H7, on the house's scene made wrong
@@ -383,8 +356,7 @@ def main():
     m = json.load(open(path, encoding="utf-8"))
     looks = json.load(open(check_town.LOOKS, encoding="utf-8"))
     defs = load_defs(ROOT)
-    if "--break=spawn" in sys.argv:
-        m["spawn"] = [-200.0, 1.0, -559.0]
+    # (--break=spawn went with H6, 2026-12-19: the sweep breaks homes_py with --break=doorway now.)
     if "--break=doorway" in sys.argv:
         defs[3]["base:house"] = shut_doorway(defs[3]["base:house"])
     if "--break=bed" in sys.argv:

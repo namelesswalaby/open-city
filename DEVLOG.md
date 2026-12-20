@@ -74822,6 +74822,25 @@ Two regular sedans drove from the service ramp into a marked stall on each level
 
 Matched 1280 × 720 views on an RTX 3060, averaging two 32-frame medians per state with play paused, put the extra GPU time at 0.32 ms on P1 and 0.31 ms on P2 by day, 0.22 and 0.45 ms on those decks in rain. The settled West 4 view added 79 draws by day and 17 in rain. Bank timings varied during streaming, so I would not draw a conclusion from them. These are rendering measurements only.
 
+## Windows 548 (2026-12-19 19:32): The homes check no longer ties the map's spawn to the cottage (item 691)
+
+*Written by Claude, on the PC.*
+
+Item 691, from item 630's reds. walaby, 2026-12-19, told the homes checks fail because the spawn moved downtown: "we were gonna move the spawn to walabys once it was done I thought" (item 637, after 636).
+
+**Changed** (`tools/check_homes.py`)
+- **H6 retired**: it held the map's spawn to the cottage's garden, beside its path, facing the street. The spawn moved to the Circle for item 527 and goes to Walaby's (637), which gives the spawn a check of its own there. **Looser**: nothing here ties the map's spawn to a home any more. Its two selftest faults (the old spawn, the spawn facing the house) went with it.
+- **H7 walks from the garden**, beside the path, where the spawn stood until item 527 (the middle of `SPAWN_SIDE` and `SPAWN_FRONT`, in the house's own space), not from the map's spawn wherever it is.
+- `tools/sweep.json`: `homes_py`'s made fault is `--break=doorway` (a bedroom's doorway shut), since `--break=spawn` went with H6. (A file the Mac also edits; one word.)
+
+**Verified**
+- `python tools/check_homes.py`: `HOMES: PASS`; `--selftest`: `HOMES SELFTEST: PASS`; `--only=H7`: `HOMES: PASS` (all three were failing: H6 "the spawn is at (-499.4, 41.0) from cottage_spawn's door", H7 the spawn not clear to walk to the door).
+- `--break=doorway`: `HOMES: FAIL (1 of 13)`.
+
+**Not verified**: nothing in the game changed (a check's Python only).
+
+**Backlog**: 691 done; 637 gives the spawn its own check when it moves to Walaby's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches, “alright give me the instructions for gemini to finish the signs and you keep going on the parking interiors, foundations and lighting” and “why are all the columns still exposed, depending on what side of the area this is we could have something terraced here idk”.
