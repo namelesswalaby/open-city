@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station.glb" id="kit_gas_station"]
@@ -117,6 +118,24 @@ metadata/walk_in = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, 4.5)
 metadata/pad = false
 metadata/height = 8.0
+
+[node name="NightLit" type="Node3D" parent="Buildings/Sign"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "lamp_sign"
+share = 1.0
+glass = Color(1, 0.957, 0.863, 1)
+lamp = Color(1, 0.93, 0.8, 1)
+power = 1.6
+
+[node name="NightLit" type="Node3D" parent="Buildings/OutGasStation"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "lamp_canopy"
+share = 1.0
+glass = Color(1, 0.965, 0.875, 1)
+lamp = Color(1, 0.93, 0.8, 1)
+power = 2.2
 
 [node name="Bays" type="Node3D" parent="."]
 
