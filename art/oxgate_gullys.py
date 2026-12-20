@@ -129,15 +129,48 @@ def diner(b, m):
     # The sidewalk meets the existing level verge at the edge of this tenant's frontage.
     b.box((0,.01,11.55), (13.6,.126,3.1), m["apron"])
     b.box((0,.001,18.14), (2.42,.095,10.08), m["apron"])
-    for side in (-1,1):
-        b.box((side*6.38,.004, 1.5), (.76,.115,17), m["apron"])
-    b.box((-8.49,-.017,1.15), (3.45,.076,20.0), m["blacktop"])
+    b.box((6.38,.004, 1.5), (.76,.115,17), m["apron"])
     # Concrete edges where the lawn meets the paving (item 650, piece 5: the critic saw "grass runs
     # straight to the concrete with no curb"): both sides of the front path, and the apron's front
     # edge either side of it. 10 cm wide, 12 cm high, so the grass stops at an edge.
     for side in (-1, 1):
         b.box((side*1.26,.06,18.14), (.10,.12,10.08), m["apron"])
         b.box((side*4.03,.06,13.15), (5.54,.12,.10), m["apron"])
+
+
+def drive_through(b, m):
+    """The drive-through (NOW.md item 650, piece 7; walaby, 2026-12-18: "Build the drive-through"): a one-way lane down
+    the cafe's west wall (-X), entered behind the building and left past the front, the building on the driver's left.
+    A 0.3 m curb along the wall, a 3.4 m lane (x -9.7 .. -6.3), so a car down its middle has its driver's door about
+    0.8 m from the kit's pickup window (z -1.80) and pay window (z -5.40). A curb on the lot's side keeps it apart
+    from the lot, with the entry and the exit left open; arrows on the lane; at the building's back corner, on the
+    driver's side, the menu board and the speaker post where a car stops to order, a car's length before the pay window. Paint and fittings only: nothing solid."""
+    lane = m["blacktop"]
+    b.box((-8.0, -.017, -2.0), (3.4, .076, 22.0), lane)                      # z -13 .. +9: the way in opens on the aisle behind
+    b.box((-6.15, .06, -2.0), (.30, .12, 16.0), m["apron"])                 # the curb along the wall, z -10 .. +6
+    b.box((-9.75, .06, -3.0), (.10, .12, 18.0), m["apron"])                 # the curb on the lot's side, z -12 .. +6
+    for z in (-12.2, -3.6, 5.0):                                            # arrows, pointing the way the cars go (+Z)
+        b.box((-8.0, .024, z), (.16, .004, 1.3), m["lane_paint"])
+        b.slab([(-8.45, z + .65), (-8.0, z + 1.35), (-7.55, z + .65)], .022, .026, m["lane_paint"])
+    # The menu board: on two posts at the lane's left edge behind the building's corner, facing the lane (-X), beside
+    # the speaker. Both stand short of the drive aisle between the building and the double row of bays (x -5.8 .. 0.7 in
+    # the block): the lane's mouth opens on that aisle, so no bay line moves.
+    zb, xb = -12.0, -6.05
+    for dz in (-.85, .85):
+        b.box((xb + .04, .75, zb + dz), (.09, 1.5, .09), m["chrome"])
+    b.box((xb, 1.55, zb), (.12, 1.35, 2.0), m["black"])
+    b.box((xb - .07, 2.08, zb), (.02, .26, 1.86), m["sign_red"])
+    unit = strokes.fit("ORDER HERE", 1.5, .022)
+    strokes.paint(b, m["lamp_sign"], "ORDER HERE", (xb - .09, 2.08, zb), (0, 1), unit, unit * .9)
+    for i, (_, price, colour) in enumerate(MENU):
+        y = 1.78 - i * .3
+        b.box((xb - .07, y, zb), (.02, .24, 1.86), m[colour])
+        unit = strokes.fit(price, .9, .02)                                  # the prices only: the names are inside
+        strokes.paint(b, m["sign_gold"], price, (xb - .09, y, zb), (0, 1), unit, unit * .9)
+    # The speaker post, where the driver's window stops: a steel post, the speaker box at a car window's height.
+    b.box((-6.2, .55, -10.55), (.12, 1.1, .12), m["chrome"])
+    b.box((-6.28, 1.18, -10.55), (.26, .36, .3), m["black"])
+    b.box((-6.42, 1.2, -10.55), (.02, .2, .22), m["steel"])
 
 
 def kitchen(b, m):
@@ -257,7 +290,7 @@ def front_door(b, m):
 
 oc.reset()
 COLOURS.update(cherry="#bb2821", lamp_trim="#ffe4a6", enamel="#ffe6b5", chrome="#afbdc2",
-               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c", glass="#253844", stucco="#ece5d5")
+               apron="#aba391", blacktop="#49464a", patty="#5b3322", fry_oil="#b9842c", lane_paint="#e8e4d8", black="#1d1f22", steel="#7d858b", glass="#253844", stucco="#ece5d5")
 m = {role: oc.mat(role, colour, rough=0.4 if role == "lamp_sign" else 0.85) for role, colour in COLOURS.items()}
 b = Build("oxgate_gullys")
 
@@ -265,6 +298,7 @@ diner(b, m)
 kitchen(b, m)
 front_door(b, m)
 ceiling(b, m)
+drive_through(b, m)
 
 # The fascia.
 b.box((0, SIGN_Y, SIGN_Z + 0.02), (SIGN_W, SIGN_H, 0.04), m["sign_red"])

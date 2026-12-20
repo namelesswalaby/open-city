@@ -75326,6 +75326,29 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 650: (7) Gully's drive-through, and the sky's broken cloud.
 
+## Windows 574 (2026-12-19 21:30): Gully's drive-through, built (650, piece 7)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- walaby, 2026-12-18: "Build the drive-through". The cafe kit had a pickup window and a pay window on its west wall and nothing outside them. `art/oxgate_gullys.py` (`drive_through()`, in Gully's dress only, nothing solid) now lays a one-way lane down that wall: entered behind the building from the drive aisle, left past the front, the building on the driver's left. A 3.4 m lane with a 0.3 m curb along the wall, so a car down its middle has its driver's door about 0.8 m from the windows; a curb on the lot's side keeping it apart from the lot, its ends left open; three arrows; at the back corner, on the driver's side, a menu board (ORDER HERE and the three prices: the names are on the board inside) and a speaker post, one car's length before the pay window. The old side strip of paving on that wall gave way to the lane.
+- The lot: the lane's mouth stops at the edge of the 6.5 m drive aisle between the building and the double row of bays, and the board and speaker stand behind the building's corner, out of the aisle; so no bay line moved. (A first try ran the lane 4 m into the aisle with the board in it; the picture camera, set at the lane's mouth, landed inside a car parked in the row. Pulled back.)
+- Pictures, 1280 x 720 on the region map: [the driver's view entering the lane](pictures/item650/game_gullys_dt_driver.jpg), [from above by day](pictures/item650/game_gullys_dt_overview.jpg), [at night](pictures/item650/game_gullys_dt_overview_night.jpg).
+
+**What was checked**
+
+- Gully's dress: 18,896 triangles (was 15,140: +3,756, most of it the board's lettering; a first version with the menu's names and a painted DRIVE THRU came to 23,648 and was cut back). `MODEL_HOLES: PASS`. Reimported, then the load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified**
+
+- No car was driven through it: whether a car's driver door meets the window is measured from the model, not tried. Nothing happens at the window or the speaker (no ordering): that is a system, not this piece.
+- Frame time not measured. The board is not lit at night (its faces are plain colours).
+
+**Backlog**
+
+- Item 650: only the sky's broken cloud left, its own piece for the whole sky.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”
