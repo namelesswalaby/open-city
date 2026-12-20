@@ -155,7 +155,6 @@ Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for t
 ## In hand
 
 - PC · **Paused 2026-12-19 23:08** (walaby: "finish waht youre doing and pause so we can have a management meeting"). Claude on the PC starts nothing new until walaby resumes it.
-- Mac 2 · item 665: (red) flybys F2 stands out of the no-fly ring — Mac. (Gemini's diagnosis `staging/gemini/red_flybys. ... · the files its item names · since 2026-12-19 23:04
 
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private source links local, draft five artist profiles and document Polyester's five-minute cover of The Andy's *Smoke Town*. Check the catalogue against every playlist and file. Leave broadcasts and the museum alone.
 
