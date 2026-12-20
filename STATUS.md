@@ -1,8 +1,8 @@
-Written 2026-12-19 23:07 by `tools/manage.py` from `origin/main` (3126a16), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 23:17 by `tools/manage.py` from `origin/main` (7363b3a), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 23:07
+ROUNDS: all clear at 2026-12-19 23:17
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -95,15 +95,15 @@ ROUNDS: all clear at 2026-12-19 23:07
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
-- **Mac 2** · Bea · (red) flybys F2 stands out of the no-fly ring — Mac. (Gemini's diagnosis ... · since 23:04
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11176 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14681 minutes: its watcher may be down)**
+- **Mac 2** · idle, nothing queued for it
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11186 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14691 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (walaby, 2026-12-18 night: "there seems to be a lot of ...
 
-**Next for the Mac:** [sonnet medium] (alongside) (red) flybys F2 stands out of the no-fly ring — Mac. · [sonnet medium] (alongside) (red) Helicopter instruments overlap the driving dis · [sonnet low] (alongside) (red) The Branches' sounds at 44100 Hz — Mac (tools, so · [sonnet medium] (alongside) (play fix) Borg 220 versus the actual Kestrel — Mac,
+**Next for the Mac:** [sonnet medium] (alongside) (red) flybys F2 stands out of the no-fly ring — Mac. · [sonnet medium] (alongside) (red) Helicopter instruments overlap the driving dis · [sonnet low] (alongside) (red) The Branches' sounds at 44100 Hz — Mac (tools, so · [sonnet medium] (alongside) (red) Committed version verification after 634 — Mac
 
 **Next for the PC:** [opus high] (red) (play fault: walaby, 2026-12-19 11:31, at the east end's new e · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [sonnet medium] (red) (from 630) `tighten`: roads laid over a block's own ground · [opus medium] (red) Damhead walking connection — PC map lane. Use `staging/chatg
 
@@ -130,12 +130,12 @@ ROUNDS: all clear at 2026-12-19 23:07
 
 ## In hand
 
-- Mac 2 · item 665: (red) flybys F2 stands out of the no-fly ring — Mac. (Gemini · since 23:04
+- PC · **Paused 2026-12-19 23:08** (walaby: "finish waht youre doing and paus · since ?
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private  · since ?
 - PC · Codex · since ?
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (54 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (55 h)
 - PC · item 687, the active ragdoll (test scene only) · since ?
-- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (24 h)
+- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (25 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
@@ -218,26 +218,26 @@ ROUNDS: all clear at 2026-12-19 23:07
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $0.15
-- In all: $0.15, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $0.29
+- In all: $0.29, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 0.0% used (last reading 2026-12-19 23:03); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.15); rate 0.100% a dollar, a guess (roles.json).
+- Weekly, all models: about 0.0% used (last reading 2026-12-19 23:11); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.29); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 0.0% of the week spent at 0.0% of it gone; at this pace the week ends at 0%.
-- Pace, Fable: 0.0% of the week spent at 0.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 0.0% of the week spent at 0.1% of it gone; at this pace the week ends at 0%.
+- Pace, Fable: 0.0% of the week spent at 0.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 7.96, "last_reading": "2026-12-19 23:03", "rate": 0.1, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0.15, "week": 0.0}, "day": "2026-12-19", "fable": {"days": 7.96, "last_reading": "", "rate": 0.25, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
+<!-- budget {"all": {"days": 7.96, "last_reading": "2026-12-19 23:11", "rate": 0.1, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0.29, "week": 0.0}, "day": "2026-12-19", "fable": {"days": 7.96, "last_reading": "", "rate": 0.25, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:04)
+## Process (today since 00:00, measured to the newest commit, 23:14)
 
-- **Mac**: 1384 min idle with an item it may take in the queue, of 1385 min watched (longest 1289 min, from 00:00); 1384 min idle in all
+- **Mac**: 1394 min idle with an item it may take in the queue, of 1395 min watched (longest 1289 min, from 00:00); 1394 min idle in all
 
-Items unclaimed over 10 minutes after they were queued: 91 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
+Items unclaimed over 10 minutes after they were queued: 93 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1402 min unclaimed, **1292 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1411 min unclaimed, **1292 min of them next for a free slot**
 - Mac 658. Camera return regression test still owed (slot 2): queued 22:28, taken 22:58, 29 min unclaimed, **27 min of them next for a free slot**
 - Mac 662. quarry_crusher expects the bank's pad (slot 2): queued 11:08, taken 22:02, 653 min unclaimed, **16 min of them next for a free slot**
 - Mac 695. Unblock the primary Mac checkout (slot 2): queued 21:31, taken 21:44, 13 min unclaimed, **12 min of them next for a free slot**
@@ -248,7 +248,7 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $2.60 over 6 landed Iteration entries: $0.43 each, of which builders and architects $0.39 each
+- The Mac: $2.74 over 6 landed Iteration entries: $0.46 each, of which builders and architects $0.41 each
 - The PC: $0.00 over 64 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
