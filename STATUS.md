@@ -1,8 +1,8 @@
-Written 2026-12-20 09:10 by `tools/manage.py` from `origin/main` (9048ce1), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-20 09:20 by `tools/manage.py` from `origin/main` (f302b03), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: 1 at 2026-12-20 09:10
+ROUNDS: 1 at 2026-12-20 09:20
 - **1 wait on Claudia over 2 h** (the oldest: Claude on the PC · The manager has no sweep to read, so "no check ...) · since 2026-12-20 01:50 · Claudia's · fallback: her wake script (`tools/claudia_wake.sh`) wakes her · at its next look
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
@@ -98,15 +98,15 @@ ROUNDS: 1 at 2026-12-20 09:10
 ## Who is doing what
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
-- **Mac 2** · Bea · (play fault: a save loss, reproduced by Codex on Windows, `staging/chatgpt/arrest_reload_690.md`; ... · since 09:08
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11779 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 15284 minutes: its watcher may be down)**
+- **Mac 2** · Bea · (red) The Branches' sounds at 44100 Hz — Mac (tools, sounds). (Gemini's diagnosis ... · since 09:18
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11789 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 15294 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
 - **Mac**: busy · in hand: (walaby, 2026-12-18 night: "there seems to be a lot of ...
 
-**Next for the Mac:** [sonnet low] (alongside) (play fault: a save loss, reproduced by Codex on Window · [sonnet medium] (alongside) (red) Helicopter instruments overlap the driving dis · [sonnet low] (alongside) (red) The Branches' sounds at 44100 Hz — Mac (tools, so · [sonnet medium] (alongside) (red) On-foot weapons row clips on the right — Mac H
+**Next for the Mac:** [sonnet low] (alongside) (red) The Branches' sounds at 44100 Hz — Mac (tools, so · [sonnet medium] (alongside) (red) On-foot weapons row clips on the right — Mac H · [sonnet medium] (alongside) (red) Make the UI test repeatable — Mac, tools/ui.gd · [sonnet low] (alongside) (play fault) A wanted player in a passenger seat is nev
 
 **Next for the PC:** [opus high] Waits on 707 (a ramp joined at its lane edge); the lengths are read, · [opus medium] (red) (walaby's playtest, 2026-12-18 evening, with screenshots: "f · [sonnet medium] (red) (from 630) `tighten`: roads laid over a block's own ground · [opus medium] (red) Damhead walking connection — PC map lane. Use `staging/chatg
 
@@ -123,12 +123,7 @@ ROUNDS: 1 at 2026-12-20 09:10
 ## Needs Claudia
 
 - **OVERDUE** waits on Claudia since 2026-12-20 01:50 (7 h): Claude on the PC · The manager has no sweep to read, so "no check went red" is not evidence `[ask]`. `STATUS.md` says "The sweep: none saved yet" and, under ...
-- Queue fault: Queue for the Mac (Claudia), in order: item 690 has two tags ['alongside', 'alongside'] (mend: keep one)
 - Queue fault: In hand: a pause or hold with no end: PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resume today"; pa (mend: add `until:` and what ends it, a time or an event)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 693 sits below new work (item 690) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 668 sits below new work (item 690) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 701 sits below new work (item 690) (mend: move it above, plan step 6: reds first)
-- Queue fault: Queue for the Mac (Claudia), in order: red item 702 sits below new work (item 690) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 708 sits below new work (item 707) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 667 sits below new work (item 707) (mend: move it above, plan step 6: reds first)
 - Queue fault: Queue for the Mac (Claudia), in order: red item 672 sits below new work (item 707) (mend: move it above, plan step 6: reds first)
@@ -149,18 +144,20 @@ ROUNDS: 1 at 2026-12-20 09:10
 
 ## In hand
 
-- Mac 2 · item 690: (play fault: a save loss, reproduced by Codex on Windows, `s · since 09:08
-- PC · item 707, a ramp's end joined to the motorway at its lane's edge (wala · since 08:16
+- Mac 2 · item 668: (red) The Branches' sounds at 44100 Hz — Mac (tools, sounds) · since 09:18
+- PC · item 707, a ramp's end joined to the motorway at its lane's edge (wala · since 08:16 (1 h)
 - PC · **Resumed 2026-12-20 00:18** (walaby, answering the week's plan: "Resu · since 23:08 (10 h)
 - PC · Codex · since ?
-- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (64 h)
+- PC · item 599, level seven playtest follow-up for 596 · since 16:17 (65 h)
 - PC · item 687, the active ragdoll (test scene only) · since ?
-- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (34 h)
-- **FLAG** PC's claim (**Resumed 2026-12-20 00:18** (walaby, an) has had no push touching its files for over 2 hours (since 03:14)
-- **FLAG** PC's claim (item 599, level seven playtest follow-up) has had no push touching its files for over 2 hours (since 03:14)
+- Mac · item 648: (walaby, 2026-12-18 night: "there seems to be a lot of issue · since 22:12 (35 h)
 
 ## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)
 
+- 09:17 · Iteration 733: helicopter instruments no longer lie over the driving HUD (item 693) · the Mac (builder)
+- 09:16 · Windows 590 (2026-12-20 09:15): A film of the stepping controller catching 110 N s · the PC (builder)
+- 09:11 · Windows 589 (2026-12-20 09:11): The stepping controller holds its heading, and steps now b · the PC (builder, the sweep covers it)
+- 09:10 · Iteration 732: an arrest no longer loses the world's money at the next load (item 690) · the Mac (builder)
 - 09:07 · Iteration 731: flybys F2 stands in open country (item 665) · the Mac (builder, the sweep covers it)
 - 08:56 · Iteration 730: committed version check (item 700) · the Mac (builder, the sweep covers it)
 - 03:14 · Windows 588 (2026-12-20 03:14): deathhang switches the wake places off, as comeback and ho · the PC (builder, the sweep covers it)
@@ -231,7 +228,6 @@ ROUNDS: 1 at 2026-12-20 09:10
 - 09:51 · Windows 529 (2026-12-19 09:51): The east end's drawing shows the way on as plainly as the  · the PC (builder)
 - 09:48 · Windows 528 (2026-12-19 09:48): The east end's ramp tops get roundabouts, a figure 8 (item · the PC (builder)
 - 09:45 · Windows 527 (2026-12-19 09:45): The east end of East–West drawn: a diamond cut down in a h · the PC (builder)
-- 09:11 · Windows 526 (2026-12-19 09:10): walaby's night flight with nothing else running: no freeze · the PC (builder, nothing to test)
 
 ## Failed or stalled
 
@@ -240,22 +236,22 @@ ROUNDS: 1 at 2026-12-20 09:10
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $0.95
-- In all: $0.95, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Bea (sonnet, mac): $1.50
+- In all: $1.50, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 3.0% used (last reading 2026-12-20 09:08); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 3.0% ($0.95); rate 3.127% a dollar, measured from 6 readings.
+- Weekly, all models: about 3.0% used (last reading 2026-12-20 09:18); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 3.0% ($1.50); rate 2.225% a dollar, measured from 8 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 3.0% of the week spent at 6.0% of it gone; at this pace the week ends at 50%.
-- Pace, Fable: 0.0% of the week spent at 6.0% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 3.0% of the week spent at 6.1% of it gone; at this pace the week ends at 49%.
+- Pace, Fable: 0.0% of the week spent at 6.1% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-20 09:08", "rate": 3.1272, "share": 14.37, "source": "measured from 6 readings", "spent": 3.0, "start_week": 0.0, "usd_today": 0.95, "week": 3.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-20 09:18", "rate": 2.2249, "share": 14.37, "source": "measured from 8 readings", "spent": 3.0, "start_week": 0.0, "usd_today": 1.5, "week": 3.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 09:08)
+## Process (today since 00:00, measured to the newest commit, 09:18)
 
-- **Mac**: 549 min idle with an item it may take in the queue, of 549 min watched (longest 549 min, from 00:00); 549 min idle in all
+- **Mac**: 559 min idle with an item it may take in the queue, of 559 min watched (longest 559 min, from 00:00); 559 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 79 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
@@ -267,8 +263,8 @@ Sessions that ended without a landed entry (0 of 0 builder and architect session
 
 Cost per landed item (list price, sessions only; chats are not counted):
 
-- The Mac: $0.95 over 3 landed Iteration entries: $0.32 each, of which builders and architects $0.32 each
-- The PC: $0.00 over 12 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
+- The Mac: $1.50 over 5 landed Iteration entries: $0.30 each, of which builders and architects $0.30 each
+- The PC: $0.00 over 14 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 
