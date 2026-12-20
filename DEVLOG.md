@@ -75385,6 +75385,16 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Queue.** 685 approved for terrain. 686 goes to independent review. Keep the dam connection open until Gemini’s study and walaby’s decision. Site the replacement beach, streets and housing from the finished grades.
 
+## Iteration 723 (2026-12-19 22:11): quarry crusher check expects the loading bank (item 662)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/quarry_works.gd`: P1 now expects `Crusher` and `LoadingBank` (the scene puts LoadingBank under Siding), and the header comment no longer says the bank is excluded. The P3 control and the level-ground rule are untouched.
+
+**Verified.** One-check sweeps in a private local clone under `.test/`, the project runner's Godot from PATH, one core each: `quarry_crusher` PASS (21 s; P1 lists "Crusher, LoadingBank", every P2 and P3 line ok, `QUARRY: PASS`). With `--break=quarry_crusher` (`--quarry-fat`) it FAILS on P3 only, two lines (walking in under the tower, climbing the stair), `QUARRY: FAIL (2)`. Imports succeeded. The only `ERROR` line in both logs is Godot's exit note "2 resources still in use at exit", with no script or parse error.
+
+**Not verified.** The rest of the sweep (the independent sweep judges it).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
