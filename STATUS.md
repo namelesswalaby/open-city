@@ -1,8 +1,8 @@
-Written 2026-12-19 22:46 by `tools/manage.py` from `origin/main` (70ef61d), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-19 22:57 by `tools/manage.py` from `origin/main` (40da598), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 22:46
+ROUNDS: all clear at 2026-12-19 22:57
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -96,8 +96,8 @@ ROUNDS: all clear at 2026-12-19 22:46
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11155 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14660 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11166 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14671 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -222,21 +222,21 @@ ROUNDS: all clear at 2026-12-19 22:46
 
 - Weekly, all models: about 98.0% used (last reading 2026-12-19 22:32); today's share 13.0% (1.0 days to the reset, 0% kept back), spent 11.0% ($2.03); rate 4.551% a dollar, measured from 30 readings.
 - Weekly, Fable: about 0.0% used (last reading none); today's share 100.0% (1.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 98.0% of the week spent at 99.9% of it gone; at this pace the week ends at 98%.
-- Pace, Fable: 0.0% of the week spent at 99.9% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 98.0% of the week spent at 100.0% of it gone; at this pace the week ends at 98%.
+- Pace, Fable: 0.0% of the week spent at 100.0% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-19 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 1.0, "last_reading": "2026-12-19 22:32", "rate": 4.5506, "share": 13.0, "source": "measured from 30 readings", "spent": 11.0, "start_week": 31.93, "usd_today": 2.03, "week": 98.0}, "day": "2026-12-19", "fable": {"days": 1.0, "last_reading": "", "rate": 0.25, "share": 100.0, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-19 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 22:45)
+## Process (today since 00:00, measured to the newest commit, 22:46)
 
-- **Mac**: 1365 min idle with an item it may take in the queue, of 1366 min watched (longest 1289 min, from 00:00); 1365 min idle in all
+- **Mac**: 1366 min idle with an item it may take in the queue, of 1367 min watched (longest 1289 min, from 00:00); 1366 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 91 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (4; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1382 min unclaimed, **1292 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1384 min unclaimed, **1292 min of them next for a free slot**
 - Mac 662. quarry_crusher expects the bank's pad (slot 2): queued 11:08, taken 22:02, 653 min unclaimed, **16 min of them next for a free slot**
-- Mac 658. Camera return regression test still owed (slot 2): queued 22:28, still waiting, 16 min unclaimed, **14 min of them next for a free slot**
+- Mac 658. Camera return regression test still owed (slot 2): queued 22:28, still waiting, 18 min unclaimed, **15 min of them next for a free slot**
 - Mac 695. Unblock the primary Mac checkout (slot 2): queued 21:31, taken 21:44, 13 min unclaimed, **12 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
