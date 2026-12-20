@@ -613,13 +613,18 @@ EAST_END_TAPER = 300 * 0.3048   # the exit's beginning taper (48-4.01(02))
 EAST_END_DECEL = 800 * 0.3048   # its parallel lane beside the motorway (48-4.01(04))
 EAST_END_ACCEL = 1230 * 0.3048  # the entrance's acceleration lane (Figure 48-4H)
 EAST_END_MERGE = 600 * 0.3048   # its merge taper (48-4.02(02))
-EAST_END_CURVE = 240.0          # each ramp's turn between the motorway and the ring, along the motorway, where it climbs
+EAST_END_CURVE = 400.0          # each ramp's turn between the motorway and the ring, along the motorway, where it climbs (240 m left 140 m
+                                # to climb 7 m past the motorway's levelled land: over 5%)
 EAST_END_LANDING = 30.0         # level and straight into the ring's place
 EAST_END_GRADE = 0.05           # the climb at its steepest, at most (5% up; 48-5.04(01))
 EAST_END_FACE = 20.0            # the shelf's fill comes down to the land over this (smoothstep: 1 in 2 at its steepest for 7 m)
 EAST_END_SHELF = ROUNDABOUT_ICD / 2 + 4.0             # ...and is level this far from a ring's centre
 EAST_END_CLEAR = 27.0           # the climb's places carry heights this far or more off East-West's middle line, past the land it levels (core/ways.gd)
-EAST_END_LIFT = 3.0             # ...the first EAST_END_LIFT over the map's land: the game rolls open country up to 2.5 m, and a cut with the land over it has walls
+EAST_END_LIFT = 0.2             # ...the first this much over the land as the game makes it, which is not rolled there (EAST_END_BARE)
+EAST_END_BARE = 17.0            # the land round each ramp's turn and climb and its ring is bare (core/earthworks.gd): no roll, no field
+                                # or tree by rule, from this far off East-West's middle line (its places keep theirs). Rolled, the land
+                                # under the turn's first places stood up to 2 m off the motorway's, and the road climbed 10% to meet it
+                                # (Codex, measuring review/660)
 EAST_END_STEP_Y = 0.5           # the fill under a climb, a level every this many metres up
 EAST_END_SIDE = 7.0             # ...each level this far each side of the ramp's middle line (its paving and core/ways.gd's LEVEL), then down over EAST_END_FACE
 EAST_END_INNER = 20.0           # ...and no fill nearer East-West's middle line than this: its places and paving keep their land
@@ -3173,6 +3178,19 @@ def build():
         def eased(u):
             u = min(1.0, max(0.0, u))
             return u * u * (3.0 - 2.0 * u)
+        def game_land(p):
+            """The land at p as the game makes it where it does not roll: the corners eased between (core/square.gd
+            _land_of and _ramp_of, ROAD_HALF 7, RAMP_EASE 0.14; tools/check_earth.py Land.at)."""
+            def ramp_of(u):
+                t = max(0.0, min(1.0, (u + CELL * 0.5 - 7.0) / (CELL - 14.0)))
+                if t < 0.14:
+                    return t * t / (2.0 * 0.14 * 0.86)
+                if t > 0.86:
+                    return 1.0 - (1.0 - t) * (1.0 - t) / (2.0 * 0.14 * 0.86)
+                return (t - 0.07) / 0.86
+            i, j = int(math.floor(p[0] / CELL + 0.5)), int(math.floor(p[1] / CELL + 0.5))
+            tx, tz = ramp_of(p[0] - i * CELL), ramp_of(p[1] - j * CELL)
+            return (H[(i, j)] * (1 - tx) + H[(i + 1, j)] * tx) * (1 - tz) + (H[(i, j + 1)] * (1 - tx) + H[(i + 1, j + 1)] * tx) * tz
         def clear_of_places(s, way):
             """s moved `way` (-1 west, 1 east) until it is EAST_END_KEEP or more along from every place of East-West's (J7)."""
             while any(abs(s - a) < EAST_END_KEEP for a in acc):
@@ -3192,6 +3210,11 @@ def build():
             turn = [(s_c + EAST_END_CURVE * n / 10, side * (EAST_END_LANE + (abs(d_l) - EAST_END_LANE) * eased(n / 10))) for n in range(11)]
             high = [q for q in turn if abs(q[1]) >= EAST_END_CLEAR]  # the turn's places past the motorway's levelled land carry the climb's heights
             gore = (clear_of_places(s_c, -1), side * EAST_END_LANE)
+            low = []                                         # ...those nearer lie on the land (bare: the game's land, unrolled), off East-West's places
+            for q in turn[1:]:
+                if abs(q[1]) < EAST_END_CLEAR:
+                    s_q = clear_of_places(q[0], 1)
+                    low.append((s_q, side * (EAST_END_LANE + (abs(d_l) - EAST_END_LANE) * eased((s_q - s_c) / EAST_END_CURVE))))
             # the parallel lane (land places: the motorway's own surface): an exit's taper and lane before the
             # gore, an entrance's lane and taper after it, none of its places beside one of East-West's
             if exit_:
@@ -3203,22 +3226,22 @@ def build():
                 s0 = clear_of_places(s1 - EAST_END_MERGE, -1)
                 lane = [gore] + [(clear_of_places(gore[0] - (gore[0] - s1) * n / 4, -1), -EAST_END_LANE) for n in (1, 2, 3)] + [(s1, -EAST_END_LANE),
                         (clear_of_places((s1 + s0) / 2, -1), -(EAST_END_LANE + EAST_END_NOSE) / 2), (s0, -EAST_END_NOSE)]
-            # the climb: from the first high place, EAST_END_LIFT over the map's land (the game rolls the land up to
-            # 2.5 m, and a cut with the land over it gets walls), eased to the ring's height at the landing
+            # the climb: from the first high place, EAST_END_LIFT over the land there (bare, so the game's land is the
+            # map's corners eased, and a cut with the land over it would get walls), eased to the ring's height at the landing
             ups = [place_at(*q) for q in high] + [tuple(w_place[:2])]          # (the turn's last place is the landing's start)
             along = [0.0]
             for a, b in zip(ups, ups[1:]):
                 along.append(along[-1] + dist(a, b))
-            y1 = land(ups[0]) + EAST_END_LIFT
+            y1 = game_land(ups[0]) + EAST_END_LIFT
             ys = [y1 + (top - y1) * eased(a / along[-2]) for a in along[:-1]] + [top]
             g = place_at(*gore)
             h_g = land(g)
             if exit_:
-                pts = [place_at(*q) for q in lane] + ups
-                hs = [None] * len(lane) + ys
+                pts = [place_at(*q) for q in lane + low] + ups
+                hs = [None] * len(lane + low) + ys
             else:
-                pts = list(reversed(ups)) + [place_at(*q) for q in lane]
-                hs = list(reversed(ys)) + [None] * len(lane)
+                pts = list(reversed(ups)) + [place_at(*q) for q in list(reversed(low)) + lane]
+                hs = list(reversed(ys)) + [None] * len(low + lane)
             name = "east_west_to_col_6_2_1" if exit_ else "col_6_2_to_east_west_1"
             for p in pts:
                 assert off_corner_xz(p), "%s: a place on a corner of the squares at %s" % (name, p)
@@ -3227,9 +3250,9 @@ def build():
             for a, b, c in zip(pts, pts[1:], pts[2:]):
                 bent = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
                 assert math.degrees(bent) <= 15.0, "%s: a bend of %.1f degrees at %s" % (name, math.degrees(bent), b)
-            prof = [h if h is not None else land(p) for p, h in zip(pts, hs)]
+            prof = [h if h is not None else game_land(p) for p, h in zip(pts, hs)]
             prof[pts.index(g)] = h_g
-            steepest = max(abs(prof[n + 1] - prof[n]) / dist(pts[n], pts[n + 1]) for n in range(len(pts) - 1) if hs[n] is not None or hs[n + 1] is not None)
+            steepest = max(abs(prof[n + 1] - prof[n]) / dist(pts[n], pts[n + 1]) for n in range(pts.index(g) if exit_ else 0, pts.index(g) if not exit_ else len(pts) - 1))
             assert steepest <= EAST_END_GRADE + 1e-6, "%s: a grade of %.1f%%" % (name, steepest * 100)
             run_ = [[round(p[0], 1), round(p[1], 1)] + ([round(h, 1)] if h is not None else []) for p, h in zip(pts, hs)]
             first_high = min(n for n, h in enumerate(hs) if h is not None)
@@ -3271,6 +3294,16 @@ def build():
                 inner = [place_at(q[0], side * max(EAST_END_INNER, side * q[1] - EAST_END_SIDE - EAST_END_FACE)) for q in part]
                 levels.append({"y": round(y, 2), "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in outer + list(reversed(inner))]})
                 y += EAST_END_STEP_Y
+            far = max(abs(d_w), abs(d_l)) + EAST_END_SHELF + EAST_END_FACE + 10.0
+            s_a, s_b = min(gore[0], s_w) - 10.0, frame(ring_c)[0] + EAST_END_SHELF + EAST_END_FACE + 10.0
+            bare = [place_at(s_, side * d_) for s_, d_ in ((s_a, EAST_END_BARE), (s_b, EAST_END_BARE), (s_b, far), (s_a, far))]
+            if not exit_:
+                bare.reverse()
+            east_end_earth.append({"name": "east_end_%s_bare" % ("north", "south")[k], "kind": "works", "face": 3.0, "bare": True, "color": "",
+                                   "levels": [{"y": -50.0, "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in bare]}],     # (a fill far under the land: it only marks the bare ground)
+                                   "ramps": [],
+                                   "ways": [EAST_END[1], col["name"], col["name"] + "_bridge", col["name"] + "_south",
+                                            "roundabout_east_end_north", "roundabout_east_end_south", "east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]})
             east_end_earth.append({"name": "east_end_%s" % ("north", "south")[k], "kind": "works", "face": EAST_END_FACE, "bare": False, "color": "",
                                    "levels": levels, "ramps": [],
                                    "ways": [EAST_END[1], col["name"], col["name"] + "_bridge", col["name"] + "_south",
