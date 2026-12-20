@@ -76145,6 +76145,8 @@ After Windows 595, Codex's check (Conversation 6, 12:45): a copy following any b
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-20 13:36 (when read), **The idle camera's cuts, seen in a film**: shown Codex's cinematic idle camera (still shots that cut, following the car, no spin; `pictures/item732/idle_cam_732.mp4`): "yes thank you that doesnt make me motion sick". The HUD staying up during the shots was put to him; no word on it, so it stays.
+
 - 2026-12-20 13:01 (when read), **The idle camera, landed on the PC.** walaby asked Codex for a cinematic idle camera without the spinning; the camera is `core/` (the Mac's lane), and Codex is testing a patch. Asked whether the PC may land it: "Yes, do it here".
 
 - 2026-12-20 12:57 (when read), **The plan doc's finished tabs move to a private archive.** Asked whether Codex may move the archived conversation tabs out of the shared Doc into a private archive Doc (to cut what each read costs): "Yes, move them". They stay intact and private; nothing is deleted or published.
