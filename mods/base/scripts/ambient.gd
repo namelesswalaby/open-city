@@ -146,6 +146,7 @@ var walkers: Array = []         # [{node, from, age}]
 var on_foot: Array = []         # drivers put out of their cars: people on foot who are not counted against the pedestrians rule
 var cars: Array = []            # [{node, a, b, from, wait}]
 var join_lanes := true          # false only for tools/ramp_join.gd --rampjoin-break=ambient-lane (the old lane on a join, to show its check fails)
+var join_aim := true            # false only for tools/ramp_join.gd --rampjoin-break=ambient-aim (a join's lane taken at the car, not its aim: item 730)
 var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen": 0, "cars_seen": 0, "walker_avg_speed": 0.0, "went_round": 0, "gave_up": 0,
 	"stops": 0, "rolled": 0, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": {},
 	"gave_way": 0, "gave_way_stood": 0, "through": 0, "through_slowest": INF, "through_share": 0.0,
@@ -1121,19 +1122,27 @@ func _drive(main: Node, delta: float) -> void:
 					obstacles = _stopped_cars(all_cars)
 					scanned = true
 				block = _blocker(c, v, from, dir, done, span.length(), obstacles, city)
-		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], clampf(done / maxf(span.length(), 0.1), 0.0, 1.0)) + aside
+		# The lane is taken where the car aims, not where it is: across a named join it slopes 10 m over
+		# its 60 m (from the motorway's outer lane to the ramp's), and the lane at the car's own place,
+		# 10 m short of the aim, put the aim 1.7 m outside it, and the car with it (item 730). Elsewhere
+		# a lane is the same all along and this changes nothing.
 		var look_on := WRECK_ROUND_LOOK if c.get("round") != null else 10.0
-		var target: Vector3 = from + dir * clampf(done + look_on, 7.0, span.length()) + _right(dir) * lane
+		var aim_at: float = clampf(done + look_on, 7.0, span.length())
+		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_at, done, span.length())) + aside
+		var target: Vector3 = from + dir * aim_at + _right(dir) * lane
 		if on_way:
 			# A way bends at its places and is driven fast: look further ahead, and past the
 			# place into the next stretch (in its own lane there), so the bend is followed.
 			var look := maxf(look_on, v.linear_velocity.length() * 0.7)
 			if done + look > span.length() and c["next"] != c["a"]:
 				var there: Vector3 = city.corner_pos(c["b"])
-				var onward_dir: Vector3 = ((city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)).normalized()
-				target = there + onward_dir * (done + look - span.length()) + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"], 0.0) + aside)
+				var onward: Vector3 = (city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)
+				var onward_dir: Vector3 = onward.normalized()
+				var past: float = done + look - span.length()
+				target = there + onward_dir * past + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"], _lane_t(past, 0.0, onward.length())) + aside)
 			else:
-				target = from + dir * clampf(done + look, 7.0, span.length()) + _right(dir) * lane
+				var aim_way: float = clampf(done + look, 7.0, span.length())
+				target = from + dir * aim_way + _right(dir) * (_lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_way, done, span.length())) + aside)
 			_watch_way(city, c, v, way)
 		# A turning that doubles back is begun well before the junction, round an arc.
 		var hairpin: bool = c["next"] != c["a"] and dist < 45.0 and c["back"] <= 0.0 and _hairpin(city, c["a"], c["b"], c["next"])
@@ -2032,6 +2041,13 @@ func _straight_on(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
 ## (0 at a, 1 at b), from the motorway's outer lane to the ramp's: never the streets' offset, which
 ## would aim at the motorway's middle line or its rail (item 713). A car merging gives way as any car
 ## does to the one ahead in its lane (no line is painted at a join).
+## How far along a stretch of `length` m (0 to 1) to take its lane for a car aiming at `aim` m along it
+## from `done` m along it: at the aim (item 730), or at the car's own place for
+## tools/ramp_join.gd --rampjoin-break=ambient-aim, the old fault, to show its check fails.
+func _lane_t(aim: float, done: float, length: float) -> float:
+	return clampf((aim if join_aim else done) / maxf(length, 0.1), 0.0, 1.0)
+
+
 func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int, t: float = 0.5) -> float:
 	if join_lanes and city.ways != null and city.ways.is_join(a, b):
 		return city.ways.join_lane(a, b, t)

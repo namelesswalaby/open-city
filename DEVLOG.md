@@ -76160,6 +76160,17 @@ Item 732 (walaby asked Codex for a cinematic idle camera without the spinning; t
 
 **Not verified / left**: `tools/alive.gd` still exits 0 on a failed verdict (`main.quit_quietly()` has no exit code; the sweep judges the verdict lines); `mods/base/controls/default.json` keeps `idle_turn`, `idle_turn_air` and `idle_ease`, no longer read; the HUD stays up during the shots (walaby, shown it: no word, so it stays).
 
+## Iteration 752 (2026-12-20 14:16): ambient traffic on a named join aims at the lane where it aims, not where it is (item 730)
+*Written by Claudia, on the Mac.* Version 0.1.743.
+
+**Changed.** On a join, a traffic car took the lane offset at its own position, `t = done / span`, but aimed 10 m ahead. Across a named join the lane slopes 10.46 m over about 61 m, from the motorway's outer lane to the ramp's. So the aim sat 0.17 × 10 = 1.7 m outside the lane, and the car drove there the whole way. Every run before the fix shows this: 1.69 and 1.70 m, at 44 to 52 m along. `mods/base/scripts/ambient.gd` `_drive` now takes the lane at the point the car aims for, through a new `_lane_t()`. That covers the street aim, the way aim, and the aim past a stretch's end into the next (it was taken at `t = 0`). Where a lane is the same all along, nothing changes. The old aim stays behind `join_aim = false` for the check. Gemini's review 74 had two other points. Its "no speed preview" does not hold: `_drive` already slows to the next road's speed by the junction (`next_speed`), and cars reach the join at 12 to 21 m/s, not 31. Its other point, a car not in lane 0 entering a join, is not handled here.
+
+**Check.** `tools/ramp_join.gd` now also limits the mean distance from the join's lane to `AMB_MEAN` 1.0 m. The 2.2 m limit on the worst is unchanged. So the check is stricter. Its message now also gives the mean, where the worst came and at what speed, the time on the join, time standing, time going round something, and, for a lost car, why it was lost. `--rampjoin-break=ambient-aim` (the old aim) is added to `tools/sweep.json`'s breaks.
+
+**Verified.** `load` passes. 45 runs of `--rampjoin` with the fix (five at once on the slot's ports). On both joins, 44 had a car, and every one of those stayed under 2.2 m: mean 0.02 to 0.05 m, worst usually 0.32 to 0.46 m at 2 m along. Three slow exit trips (about 7 to 14 m/s) peaked at 1.73, 1.85 and 2.02 m, late on the join, with nothing being gone round. The fault, 10 runs with `--rampjoin-break=ambient-aim`: all failed, mean 1.56 to 1.59 m, worst 1.69 to 1.70 m.
+
+**Not verified.** Codex's 2.96 m was not reproduced. In 1 of the 45 runs the entrance's car was taken out of the traffic 25 s in, before it reached the join, so the check failed. That run predates the lost-car message, so the reason is unknown. What sends a slow exit car about 2 m out late on the join is open. Other traffic is the likeliest cause (Codex's lead), unproven. If it reaches 2.2 m, the intermittent red comes back.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:36 (when read), **The idle camera's cuts, seen in a film**: shown Codex's cinematic idle camera (still shots that cut, following the car, no spin; `pictures/item732/idle_cam_732.mp4`): "yes thank you that doesnt make me motion sick". The HUD staying up during the shots was put to him; no word on it, so it stays.

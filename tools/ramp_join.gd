@@ -31,7 +31,8 @@ const MOTOR_Z := 1500.0      # the motorway's middle line, east to west
 const EDGE_OFF := 14.25      # a ramp's middle line this far off it: the outer lane's edge (12.5 m) and half a lane
 const OFF_PLACE := 10        # the exit is named to this place of the motorway (x -500)...
 const ON_PLACE := 20         # ...and the entrance to this one (x 500)
-const AMB_OFF := 2.2         # metres an ambient car may be from a join's lane middle
+const AMB_OFF := 2.2         # metres an ambient car may be from a join's lane middle at worst
+const AMB_MEAN := 1.0        # ...and on average over the join (item 730: its lane taken at its aim, about 0.2; the old aim, --rampjoin-break=ambient-aim, 1.7 m out all along)
 const STILL_MOST := 8.0      # seconds a trip may stand still, as tools/east_end.gd
 
 var main: Node
@@ -158,11 +159,15 @@ func run(m: Node) -> void:
 ## ambient: ambient traffic (mods/base/scripts/ambient.gd, item 713) sent along the motorway takes the
 ## exit and the entrance: on each join it keeps within AMB_OFF m of join_lane() (never the streets'
 ## 3.5 m, which would aim at the motorway's middle line or its rail) and comes off the join onto the
-## next road. --rampjoin-break=ambient-lane gives it the old lane on a join, and this must FAIL.
+## next road. --rampjoin-break=ambient-lane gives it the old lane on a join, and this must FAIL;
+## --rampjoin-break=ambient-aim takes a join's lane at the car, not at the point it aims for (item 730:
+## 1.7 m out, against 0.3 to 0.5 m), and this must FAIL too.
 func _ambient_trips(me: Node, ways: RefCounted, mk: Array, off_keys: Array, on_keys: Array, routes: Array) -> void:
 	var ambient: Node = Hooks.get_node("base_ambient")
 	if "--rampjoin-break=ambient-lane" in OS.get_cmdline_user_args():
 		ambient.join_lanes = false
+	if "--rampjoin-break=ambient-aim" in OS.get_cmdline_user_args():
+		ambient.join_aim = false
 	if me.vehicle != null:
 		me._use()
 		await get_tree().create_timer(0.8).timeout
@@ -200,16 +205,23 @@ func _ambient_trips(me: Node, ways: RefCounted, mk: Array, off_keys: Array, on_k
 		Rules.set_value("base:traffic", 4)
 		var joined := false
 		var looks := 0
+		var err_sum := 0.0
 		var worst := 0.0
 		var worst_at := ""
 		var lost := ""
 		var done := false
+		var on_join := 0.0         # (item 730: what a long stay on the join was: seconds on it, standing, going round, the traffic's go-rounds)
+		var stood := 0.0
+		var aside_t := 0.0
+		var rounds0 := 0
 		var t := 0.0
 		while t < 120.0:
 			await get_tree().physics_frame
 			t += get_physics_process_delta_time()
 			if not is_instance_valid(car["node"]) or not ambient.cars.has(car):
-				lost = ", taken out of the traffic %.0f s after" % t
+				var why: String = "freed" if not is_instance_valid(car["node"]) else ("wrecked" if car["node"].wrecked else "let go")
+				var last_gone: Array = ambient.gone_log[-1] if not ambient.gone_log.is_empty() else []
+				lost = ", taken out of the traffic %.0f s after (%s; the traffic's last car taken off: %s)" % [t, why, last_gone]
 				break
 			var v: Node3D = car["node"]
 			var n := route.find(car["b"])
@@ -217,7 +229,14 @@ func _ambient_trips(me: Node, ways: RefCounted, mk: Array, off_keys: Array, on_k
 				car["next"] = route[n + 1]
 			me.global_position = Vector3(v.global_position.x, v.global_position.y + 25.0, v.global_position.z)
 			if ways.is_join(car["a"], car["b"]):
+				if not joined:
+					rounds0 = int(ambient.stats["went_round"])
 				joined = true
+				on_join += get_physics_process_delta_time()
+				if v.linear_velocity.length() < 0.5:
+					stood += get_physics_process_delta_time()
+				if car["dodge"] > 0.0 or car["back"] > 0.0 or car.get("round") != null:
+					aside_t += get_physics_process_delta_time()
 				var fa: Vector2 = city.corner_flat(car["a"])
 				var fb: Vector2 = city.corner_flat(car["b"])
 				var dn := (fb - fa).normalized()
@@ -227,15 +246,16 @@ func _ambient_trips(me: Node, ways: RefCounted, mk: Array, off_keys: Array, on_k
 				if along > 2.0 and along < span - 2.0:
 					var err := absf((p - fa).dot(Vector2(-dn.y, dn.x)) - ways.join_lane(car["a"], car["b"], along / span))
 					looks += 1
+					err_sum += err
 					if err > worst:
 						worst = err
-						worst_at = " at (%.0f, %.0f)" % [p.x, p.y]
+						worst_at = " at (%.0f, %.0f), %.0f m along, %.1f m/s, dodging %s" % [p.x, p.y, along, v.linear_velocity.length(), car["dodge"] > 0.0 or car["back"] > 0.0]
 			elif joined:
 				done = true         # off the join, onto the next road
 				break
-		_check(done and lost == "" and looks > 3 and worst < AMB_OFF,
-			"ambient %s: a car sent along the %s %s the join, %d lane looks, at most %.2f m from the join's lane%s%s" % [
-				trip[0], trip[1], "took" if joined else "did NOT take", looks, worst, worst_at, lost])
+		_check(done and lost == "" and looks > 3 and worst < AMB_OFF and err_sum / maxf(looks, 1) < AMB_MEAN,
+			"ambient %s: a car sent along the %s %s the join, %d lane looks, %.2f m from the join's lane on average, at most %.2f m%s%s; %.1f s on the join, %.1f s of it standing, %.1f s going round something, the traffic's go-rounds meanwhile %d" % [
+				trip[0], trip[1], "took" if joined else "did NOT take", looks, err_sum / maxf(looks, 1), worst, worst_at, lost, on_join, stood, aside_t, int(ambient.stats["went_round"]) - rounds0 if joined else 0])
 		if is_instance_valid(car["node"]):
 			ambient.cars.erase(car)
 			car["node"].queue_free()
