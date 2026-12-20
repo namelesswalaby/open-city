@@ -71,8 +71,25 @@ func run(m: Node) -> void:
 		await _hits()
 	if only in ["", "flips"]:
 		await _flips()
+	if only in ["", "mass"]:
+		await _mass()
 	print("ROLL: %s (%d verdicts, %d failed)" % ["PASS" if fails == 0 else "FAIL", verdicts, fails])
 	main.quit_quietly()
+
+
+## Item 682 (walaby: "why does me hitting a kestrel in a borg 220 make the borg go up on two
+## wheels"): a heavy car into a light one's side at HARD m/s is not itself tripped; the light
+## one is. (A wall still trips: "hard" above.)
+func _mass() -> void:
+	if not (Mods.defs.has("base:borg_220") and Mods.defs.has("base:sedan")):
+		return
+	var r: Dictionary = await _tbone(_slot(), HARD, "base:sedan", 4.0, "base:borg_220")
+	print("ROLL mass borg into sedan: %s" % r)
+	_verdict(r.get("touched", false), "the Borg hit the sedan")
+	_verdict(r.get("s_tripped", 1.0) == 0.0 and r.get("s_up", 0.0) > 0.8, "a Borg (2150 kg) into a sedan's side (1100 kg) at %.0f m/s is not tripped itself (trip %.1f m/s, up %.2f)" % [HARD, r.get("s_tripped", -1.0), r.get("s_up", -1.0)])
+	var q: Dictionary = await _tbone(_slot(), HARD, "base:borg_220", 4.0, "base:sedan")
+	print("ROLL mass sedan into borg: %s" % q)
+	_verdict(q.get("touched", false), "the sedan hit the Borg")
 
 
 func _lanes() -> void:
@@ -339,14 +356,14 @@ func _swipe(from_x: float, wall: bool) -> Dictionary:
 
 
 ## A parked van, and a pickup driven square into its side.
-func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: float = 3.5) -> Dictionary:
+func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: float = 3.5, striker: String = "base:pickup") -> Dictionary:
 	var me: Node3D = main.local_player()
 	me.position = main.ground(Vector3(from_x - 4.0, 1.0, ROAD_Z - 20.0))
 	await _wait(2.5)
 	var where: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z))
 	var van: RigidBody3D = await _spawn_free(victim, Transform3D(Basis(Vector3.UP, PI * 0.5), where))
 	var from: Vector3 = main.ground(Vector3(from_x, 0.6, ROAD_Z + 7.0)) + Vector3(0, 0.1, 0)
-	var pickup: RigidBody3D = await _spawn_free("base:pickup", Transform3D(Basis(Vector3.UP, PI), from))
+	var pickup: RigidBody3D = await _spawn_free(striker, Transform3D(Basis(Vector3.UP, PI), from))
 	var out := {"touched": false, "pushed": 0.0, "lean": 0.0, "up": 1.0}
 	if van == null or pickup == null:
 		return out
@@ -363,10 +380,12 @@ func _tbone(from_x: float, speed: float, victim: String = "base:van", secs: floa
 		t += get_physics_process_delta_time()
 		out["lean"] = maxf(out["lean"], lean_of(van))
 		out["up"] = minf(out["up"], van.global_basis.y.y)
+		out["s_up"] = minf(out.get("s_up", 1.0), pickup.global_basis.y.y)
 		out["knock"] = maxf(out.get("knock", 0.0), van.last_knock)
 		still = still + get_physics_process_delta_time() if van.linear_velocity.length() < 0.3 and van.angular_velocity.length() < 0.3 else 0.0
 	out["end_up"] = van.global_basis.y.y
 	out["tripped"] = snappedf(van.last_trip, 0.1)
+	out["s_tripped"] = snappedf(pickup.last_trip, 0.1)
 	out["knock"] = snappedf(out["knock"], 0.1)
 	out["pushed"] = snappedf((van.global_position - at0).length(), 0.01)
 	out["touched"] = out["pushed"] > 0.2

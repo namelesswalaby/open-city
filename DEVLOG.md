@@ -75413,6 +75413,18 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 **Not verified:** the isolated checkout's import cache is missing `bank_tower.glb`, so `load` fails there with or without this change, and I could not run an import. No new check was added; the numbers are Claude's proposal for walaby to tune.
 
+## Iteration 726 (2026-12-19 22:30): a heavy car hitting a light one: not reproduced (item 682)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** No game code. `tools/roll.gd` `_tbone` takes a striker; a new part `--rollonly=mass` (check `rollmass`) drives a Borg 220 (2150 kg) into a parked sedan's side (1100 kg) at 22 m/s, and the sedan into the Borg.
+
+**Verified.** Borg into sedan: the Borg's own knock did not pass `crash_roll.from` (`last_trip` 0.0), so `_trip` did not fire on it; the sedan was knocked 16.7 m/s and tripped, as it should. It leant to about 0.82 up at worst (body riding up on the sedan), not a trip. Sedan into Borg: neither tripped. So the suspected cause (the roll counting the Borg's own change of speed) is not what happens in a square side hit. `rollmass` passes (3 verdicts); it guards that case but cannot be made to fail by the old rule, because the old rule already behaves.
+
+**Not verified.** The Kestrel itself (an example mod, not loaded in headless), a glancing or corner hit, and a hit while the Borg is steering. walaby's moment may be a lean from riding up over the other car, or an angled hit. Per the item, no tuning of `_trip` without a reproduction; `core/vehicle.gd` is unchanged.
+
+**Backlog.** If it happens again: note the angle and speed; a corner-hit case in `_mass` is the next step.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
