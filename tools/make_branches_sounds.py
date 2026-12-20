@@ -8,6 +8,8 @@ from pathlib import Path
 import random
 import wave
 
+import make_place_sounds
+make_place_sounds.set_rate(44100)
 from make_place_sounds import (RATE, M, TAU, add, band_noise, burst,
                                loop, lowpass, norm, periodic, ring, tone)
 

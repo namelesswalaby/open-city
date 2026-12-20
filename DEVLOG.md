@@ -75768,6 +75768,18 @@ Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active
 **Not verified.** `load` and `hudfocus_guest` are marked FAIL by check.py in this checkout only because `bank_tower.glb` is not imported here (a missing `.godot/imported` file); the guest's own verdict line is PASS. Not looked at on the PC's renderer.
 >>>>>>> 0147cd39b (Iteration 733: helicopter instruments no longer lie over the driving HUD (item 693))
 
+## Iteration 734 (2026-12-20 09:23): The Branches' sounds at 44100 Hz (item 668)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/make_place_sounds.py` gains `set_rate(rate)`, which rebinds RATE, FADE, N and M; `tools/make_branches_sounds.py` calls it with 44100 before importing them, so no globals are patched. The 16 files in `mods/base/sounds/branches/` were made again (a new random series, so they sound a little different).
+
+**Verified.** All 16 files read 44100 Hz by Python's `wave`. `check.py sounds`: `SOUNDS: PASS (285 files, 305 named, 0 faults)`.
+
+**Not verified.** `tools/sound_rates.py` could not run in this checkout: numpy is not installed for its Python, so R1 and R2 are unchecked here (R1 is shown by the rate read above; the files are made at 44100 Hz, not stretched, so R2 should hold). The sweep, where numpy exists, will judge it.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

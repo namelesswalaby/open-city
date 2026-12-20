@@ -55,6 +55,15 @@ FADE = int(0.25 * RATE)
 LOOP_S = 8.0
 N = int(LOOP_S * RATE)
 M = N + FADE
+
+
+def set_rate(rate):
+    """Make every later sound at this rate (a sound script calls it before it imports RATE, N, M)."""
+    global RATE, FADE, N, M
+    RATE = rate
+    FADE = int(0.25 * RATE)
+    N = int(LOOP_S * RATE)
+    M = N + FADE
 RMS_DB = -24.0
 PEAK_DB = -3.0
 TAU = 2 * math.pi
