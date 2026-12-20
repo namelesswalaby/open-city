@@ -1,8 +1,8 @@
-Written 2026-12-19 23:59 by `tools/manage.py` from `origin/main` (ebe1ac8), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-20 00:09 by `tools/manage.py` from `origin/main` (723f680), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-19 23:59
+ROUNDS: all clear at 2026-12-20 00:09
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -96,8 +96,8 @@ ROUNDS: all clear at 2026-12-19 23:59
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11228 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14733 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11238 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14743 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -196,17 +196,6 @@ ROUNDS: all clear at 2026-12-19 23:59
 - 01:19 · Windows 525 (2026-12-19 01:19): Walaby's access road runs on to the pumps (item 636) · the PC (builder)
 - 01:12 · Windows 524 (2026-12-19 01:12): Walaby's pumps stand 30 m from the store, not 140 (item 63 · the PC (builder)
 - 00:40 · Windows 523 (2026-12-19 00:39): walaby's flight flown again from his play log; the long fr · the PC (builder, the sweep covers it)
-- 00:02 · Windows 522 (2026-12-18 23:58): The Plat's two slip mouths on North–South face up as well · the PC (builder)
-- 00:02 · Windows 521 (2026-12-18 23:53): The North–South / East–West interchange's slip mouths face · the PC (builder)
-- 00:02 · Windows 520 (2026-12-18 23:46): A junction's surface follows the land, so the grass no lon · the PC (builder)
-- 00:02 · Windows 519 (2026-12-18 23:40): The Plat's ramp onto North–South runs its last 112 m strai · the PC (builder)
-- 00:02 · Windows 518 (2026-12-18 23:31): A check that a ramp is paved from end to end, and it fails · the PC (builder, the sweep covers it)
-- 00:02 · Windows 517 (2026-12-18 23:39): One WALABY'S on the store, not three (item 636) · the PC (builder)
-- 00:02 · Windows 516 (2026-12-18 23:38): Walaby's Road Stop has one forecourt, not six squares of i · the PC (builder)
-- 00:02 · Windows 515 (2026-12-18 23:33): Gully's gull on a mounting plate, and one white line under · the PC (builder)
-- 00:02 · Windows 514 (2026-12-18 23:31): Gully's ceiling fixtures framed and plated (650, piece 3) · the PC (builder)
-- 00:02 · Windows 513 (2026-12-18 23:29): Gully's front door shut, with glass, a frame and a thresho · the PC (builder)
-- 00:02 · Windows 512 (2026-12-18 23:24): Gully's kitchen behind the counter (650, piece 1) · the PC (builder)
 
 ## Failed or stalled
 
@@ -215,27 +204,27 @@ ROUNDS: all clear at 2026-12-19 23:59
 
 ## Cost today (list price)
 
-- Bea (sonnet, mac): $0.29
-- In all: $0.29, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
+- Nothing yet.
+- In all: $0.00, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
 
 ## The plan's budget
 
-- Weekly, all models: about 0.0% used (last reading 2026-12-19 23:11); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.29); rate 0.100% a dollar, a guess (roles.json).
-- Weekly, Fable: about 0.0% used (last reading none); today's share 12.6% (8.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 0.0% of the week spent at 0.6% of it gone; at this pace the week ends at 0%.
-- Pace, Fable: 0.0% of the week spent at 0.6% of it gone; at this pace the week ends at 0%.
+- Weekly, all models: about 0.0% used (last reading 2026-12-19 23:11); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.100% a dollar, a guess (roles.json).
+- Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
+- Pace, all models: 0.0% of the week spent at 0.7% of it gone; at this pace the week ends at 0%.
+- Pace, Fable: 0.0% of the week spent at 0.7% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 7.96, "last_reading": "2026-12-19 23:11", "rate": 0.1, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0.29, "week": 0.0}, "day": "2026-12-19", "fable": {"days": 7.96, "last_reading": "", "rate": 0.25, "share": 12.57, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-19 23:11", "rate": 0.1, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 23:49)
+## Process (today since 00:00, measured to the newest commit, 23:59)
 
-- **Mac**: 1429 min idle with an item it may take in the queue, of 1430 min watched (longest 1289 min, from 00:00); 1429 min idle in all
+- **Mac**: 1439 min idle with an item it may take in the queue, of 1440 min watched (longest 1289 min, from 00:00); 1439 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 96 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (5; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1446 min unclaimed, **1292 min of them next for a free slot**
-- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 11:08, still waiting, 760 min unclaimed, **42 min of them next for a free slot**
+- Mac 537. `ahead`, one slow loading step (slot 1): queued 23:42, still waiting, 1457 min unclaimed, **1292 min of them next for a free slot**
+- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 11:08, still waiting, 770 min unclaimed, **52 min of them next for a free slot**
 - Mac 658. Camera return regression test still owed (slot 2): queued 22:28, taken 22:58, 29 min unclaimed, **27 min of them next for a free slot**
 - Mac 662. quarry_crusher expects the bank's pad (slot 2): queued 11:08, taken 22:02, 653 min unclaimed, **16 min of them next for a free slot**
 - Mac 695. Unblock the primary Mac checkout (slot 2): queued 21:31, taken 21:44, 13 min unclaimed, **12 min of them next for a free slot**
