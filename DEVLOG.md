@@ -75001,6 +75001,32 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - The strip's other signs, one at a time: Elm Corner Shops (2e), Main Street Commons (5e) and Walnut Plaza (7w) with canopies, then the nine without one.
 
+## Windows 556 (2026-12-19 20:57): A name that fits the face, the data (651, the PC's half)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- walaby, 2026-12-18: "theres someone that looks like a man but theyre called opal". A street person's first name and their body are drawn independently. What I found, reading the code: each of the 45 street designs (`mods/base/models/people/01.json` to `45.json`) has its hair and any beard built in; the hair and beard pieces in `figures/person.json` "variants" only dress the player's own figure (design 0, `core/human_geometry.gd` `load_design`). So the beard does not need its own rule: a woman's name on a man's design is the whole fault.
+- `mods/base/people/names.json`: three new lists beside the old one: `women` (63: the old list's first 64 less Cass), `men` (the old list's last 64) and `either` (Cass, and seven new: Alex, Charlie, Frankie, Jo, Morgan, Robin, Sam). The old `first` list is left as it was, so nothing changes in the game until the Mac's half (item 694) draws from the three.
+- `mods/base/figures/person.json`: `human_rig.reads` marks each design "woman" or "man": 24 women, 21 men, none "either". Checked by eye against the game's own lineup (`tools/figure_lineup.tscn`, three designs a run, fifteen runs): [all 45](pictures/item651/bodies_01-45.jpg). The marks agree with `docs/people_looks.md` for 01 to 23, with the comments in `art/older_folk.py` and `art/workwear.py` for 24 to 45 (each named on an earlier design's head), and with `human_rig.forms` (a woman's form on exactly the 24 marked woman). The nearest to either are 05 and 17 (long curls, no beard); both have a man's build and no woman's form, so both are marked man.
+- A check, `tools/check_name_fit.py`: N1 the three lists, none empty, no name in two; N2 every woman's and man's name still in `first`; N3 every design 01 to `count` marked; N4 the marks agree with the forms.
+
+**What was checked**
+
+- `NAME_FIT: 63 women's names, 64 men's, 8 either; 45 designs: 24 women, 21 men, 0 either`, `NAME_FIT: PASS`. Shown to fail: `--break=overlap` (Abel in both lists), `--break=unmarked` (05 unmarked), `--break=form` (02 given a woman's form) each print their fault and `FAIL`.
+- The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified**
+
+- Nothing in play changes yet: the names are still drawn from `first` until item 694 lands on the Mac.
+- The police roster (`rosters.police`) is all men's names; whether a policewoman's figure exists to take a woman's name was not looked at.
+- Whether walaby reads 05 and 17 as men, as marked: one look at the sheet settles it.
+
+**Backlog**
+
+- Item 694 (the Mac): draw the first name from the list that fits the design.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
