@@ -75127,6 +75127,22 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Eight centers' signs left: Rail Street Plaza (1w), Avenue Shops (4e), Crossroads Center (5w), Court Street Plaza (6w), Courtside Shops (6e), Walnut Auto Center (7e), Poplar Center (8w), Poplar Shops (8e), Oak Street Plaza (9e).
 
+## Windows 562 (2026-12-19 21:18): Rail Street Plaza's tall sign lit at night
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- One more center of Oxgate's strip lit at night, one at a time: Rail Street Plaza (`oxgate_strip_1w`), its tall sign's cabinet, one line in `NIGHT_LIT` (`tools/make_oxgate_crossroads.py`). Of the 18 pads only `oxgate_strip_1w.tscn` changed. [From the highway at 22:00](pictures/item650/game_rail1w_night.jpg).
+
+**What was checked**
+
+- `OXGATE_STRIP: PASS (18 of 18 pads)`, `oxgate_strip_1w's Sign lit at night by its lamp_sign: yes`. The load check on its own, with this sign and the others lit beside it in the same run: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. The picture, 1280 x 720 on the region map: the sign's name lit.
+
+**Not verified**
+
+- Frame time not measured; not seen in rain.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, the Branches (602). “alright give me the instructions for gemini to do the reservoir and approach signs and you keep going on the parking and the drive from the ring”
