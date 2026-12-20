@@ -1,8 +1,8 @@
-Written 2026-12-20 03:37 by `tools/manage.py` from `origin/main` (9719e3c), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
+Written 2026-12-20 03:48 by `tools/manage.py` from `origin/main` (59c0c41), the watch logs and the cost logs. Generated: never edit or merge it; the Mac is its only writer.
 
 # The Rounds
 
-ROUNDS: all clear at 2026-12-20 03:37
+ROUNDS: all clear at 2026-12-20 03:48
 
 ## The daily note (2026-12-19 19:00; drafted by `tools/manage.py` at 2026-12-19 19:01, kept until tomorrow's)
 
@@ -98,8 +98,8 @@ ROUNDS: all clear at 2026-12-20 03:37
 
 - **Mac** · Bea · (walaby, 2026-12-18 night: "there seems to be a lot of issues that could be sorted out if we had ... · since 22:12
 - **Mac 2** · idle, nothing queued for it
-- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11446 minutes: its watcher may be down)**
-- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14951 minutes: its watcher may be down)**
+- **PC** · idle: nothing queued since 21:10 **(no heartbeat for 11457 minutes: its watcher may be down)**
+- **PC 2** · idle: PC 2 has a claim in hand: - PC 2 · paused: walaby is moving the machines (Claudia) · since 2026-12-09 18:14 · ... **(no heartbeat for 14962 minutes: its watcher may be down)**
 
 ## Idle now (item 402: a standing slot idle 10 min with nothing queued for it gets the next line of `docs/org/milestone.md`'s ranked list; 2 lines left for slot 1, 0 for slot 2; standing slots: the Mac 1, the PC 0)
 
@@ -236,19 +236,19 @@ ROUNDS: all clear at 2026-12-20 03:37
 
 - Weekly, all models: about 1.0% used (last reading 2026-12-20 00:54); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 1.0% ($0.45); rate 0.100% a dollar, a guess (roles.json).
 - Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
-- Pace, all models: 1.0% of the week spent at 2.7% of it gone; at this pace the week ends at 37%.
-- Pace, Fable: 0.0% of the week spent at 2.7% of it gone; at this pace the week ends at 0%.
+- Pace, all models: 1.0% of the week spent at 2.8% of it gone; at this pace the week ends at 35%.
+- Pace, Fable: 0.0% of the week spent at 2.8% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
 <!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-20 00:54", "rate": 0.1, "share": 14.37, "source": "a guess (roles.json)", "spent": 1.0, "start_week": 0.0, "usd_today": 0.45, "week": 1.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
-## Process (today since 00:00, measured to the newest commit, 03:27)
+## Process (today since 00:00, measured to the newest commit, 03:37)
 
-- **Mac**: 208 min idle with an item it may take in the queue, of 208 min watched (longest 208 min, from 00:00); 208 min idle in all
+- **Mac**: 218 min idle with an item it may take in the queue, of 218 min watched (longest 218 min, from 00:00); 218 min idle in all
 
 Items unclaimed over 10 minutes after they were queued: 73 today. Of them, the next item for a slot for over 10 minutes while that slot was free, no session running and no claim in hand (1; the longest first, ten shown; the PC's sessions cannot be seen from here, only its claims):
 
-- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 23:12, still waiting, 254 min unclaimed, **188 min of them next for a free slot**
+- Mac 665. flybys F2 stands out of the no-fly ring (slot 2): queued 23:12, still waiting, 265 min unclaimed, **198 min of them next for a free slot**
 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
