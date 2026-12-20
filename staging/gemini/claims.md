@@ -1,6 +1,11 @@
 AUDIT DONE · 2026-12-19 13:00 (all 35 Python checks, all 11 headless Godot checks incl. full-budget eastend/bankwalk/kerbwalk/roadwalk, inventory, all 22 sections, 301-block ledger + MAX_PAINT/Bank findings, people_paths, units + 11 SVGs, README complete; 24 day pictures staged in views.json, deferred per Rule 7 while external sweep.py loop runs continuously)
 
-# Freeze work · 20 December (PACK.md agreed order, d9e87e99c)
+# Freeze work, round 2 · 20 December (PACK.md, 1c3cc06da)
+- round 2 part 1 (14 runnable Python checks in staging/gemini/checks/, #660/#708 first then Top 10) · claimed 2026-12-20 14:26 · done 2026-12-20 14:35 (all 14 checks written, --selftest PASS 14/14, all --break= faults FAIL, live + break outputs recorded at EOF on a40619f61)
+- round 2 part 2 (re-audit landed East End #660 / Windows 596 in east_west.md & country_north_east.md) · claimed 2026-12-20 14:26
+- round 2 part 3 (design_733_lane_paint.md + dimensioned SVG for #733) · claimed 2026-12-20 14:26
+
+# Freeze work, round 1 · 20 December (PACK.md agreed order, d9e87e99c)
 - part 1 (audit_routes/checks.md — 15 blocks + 61 wrong, #660/#708 first then Top 10) · claimed 2026-12-20 11:16 · done 2026-12-20 11:32, re-run & updated 11:58 on 589ab442d (incl. Iteration 742 / item 713 ramp_join ambient coverage)
 - part 2 (24 day pictures, audit_routes/views.json) · deferred at 2026-12-20 11:16, re-checked 11:36, 11:37, 11:50 & 11:58 (continuous sweep Godot workers active on Sherry in open-city-studio/.test/wt_sweep; will capture windowed as soon as Sherry is idle)
 - part 3 (12 unpictured models' front & back previews) · claimed 2026-12-20 11:32 · done 2026-12-20 11:35, pushed 5dfcd171c (all 12 models had scripts in art/; 24 preview PNGs rendered from existing GLBs via oc_build.preview, 0 models changed)
