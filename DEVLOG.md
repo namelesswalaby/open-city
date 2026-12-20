@@ -76449,6 +76449,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:27, **Backlog pass, PC and Gemini.** Moved pushed work 602, 625, 650, 685, 686 and 691 to review with evidence and the outstanding checks. Kept the 614 play note with its poses. Folded 576 into the existing 636 approach check. The PC data half of 651 is in Windows 556 and the remaining work stays on 694. Keep 637 behind the approach check, separate from North Arrivals. The art pack now distinguishes delivered models from in-game use. No active claim, design approval or independent verdict changed.
 
+- 2026-12-19 22:28, **Returned 658 for verification.** The watcher removed the item after 229876c38. The two controls changed but the promised timing test was absent and load could not pass in the linked import cache. The bank tower model and its import metadata are tracked. Recheck load with fresh imports. Preserve the current driving assignment and proposed feel.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
