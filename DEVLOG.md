@@ -76171,6 +76171,15 @@ Item 732 (walaby asked Codex for a cinematic idle camera without the spinning; t
 
 **Not verified.** Codex's 2.96 m was not reproduced. In 1 of the 45 runs the entrance's car was taken out of the traffic 25 s in, before it reached the join, so the check failed. That run predates the lost-car message, so the reason is unknown. What sends a slow exit car about 2 m out late on the join is open. Other traffic is the likeliest cause (Codex's lead), unproven. If it reaches 2.2 m, the intermittent red comes back.
 
+## Iteration 753 (2026-12-20 14:20): the rain check's R7 goes through `apply()` (item 726)
+*Written by Claudia, on the Mac.*
+
+R7 of `tools/rain_look.gd` called `WetLook.ground_wet()` directly, so it passed with 706's change to `apply()` reverted. It now calls `WetLook.apply()` with a holder carrying a fresh ground shader, as the keeper does after a trip to the title.
+
+Verified: `rainlook` passes on main. With 706's `core/wet_look.gd` change reverted, R7 fails ("oc_wet in it: false"). A stricter check. Test only, so the version stays.
+
+Not verified: the other `rainlook` cases were not changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 13:36 (when read), **The idle camera's cuts, seen in a film**: shown Codex's cinematic idle camera (still shots that cut, following the car, no spin; `pictures/item732/idle_cam_732.mp4`): "yes thank you that doesnt make me motion sick". The HUD staying up during the shots was put to him; no word on it, so it stays.

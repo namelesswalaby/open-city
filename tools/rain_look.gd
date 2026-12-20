@@ -100,7 +100,8 @@ func run(m: Node) -> void:
 	fresh.code = "shader_type spatial;\nvoid fragment() {\n" + WetLook.GROUND_END
 	var again := false
 	if brk != "title":
-		again = WetLook.ground_wet(_Holder.new(fresh))
+		WetLook.apply(_Holder.new(fresh), WetLook.wet, WetLook.rain)   # through apply(), as the keeper does
+		again = fresh.code.contains("oc_wet")
 	_check("R7 a new city's ground shader is made wet too (oc_wet in it: %s)" % fresh.code.contains("oc_wet"), again and fresh.code.contains("oc_wet"))
 
 	if census:
