@@ -12,6 +12,8 @@ extends Node
 ##   joins    the map's ways read without a fault, and both joins linked, one way, the ramp's way round;
 ##   drawn    nothing is drawn for a join: the motorway's two places stay plain places of two arms,
 ##            with no junction made there, and no stretch of road lies along a join;
+##   lane     at the motorway's end of each join, join_lane() is the motorway's outer lane (lane 0),
+##            measured square to the join (it was the innermost, 6.8 m off, until 2026-12-20);
 ##   route    the way by road (city.route, the path search) from the motorway onto the exit, and from
 ##            the entrance back onto the motorway, through the two joins;
 ##   off, on  a sedan on self-drive (N) with a pin takes them: from the eastbound carriageway off at
@@ -111,6 +113,23 @@ func run(m: Node) -> void:
 		"drawn: motorway places %d and %d have %d and %d arms, %s; the ramps' joined ends have %d and %d; %d stretches of road along a join" % [
 			OFF_PLACE, ON_PLACE, city.arms(off_from).size(), city.arms(on_to).size(),
 			"no junction made at either" if not recs.has(off_from) and not recs.has(on_to) else "a junction made", city.arms(off_keys[0]).size(), city.arms(on_keys[-1]).size(), joined_segs])
+
+	# lane: across a join a car starts (an exit) or ends (an entrance) in the motorway's OUTER lane,
+	# lane 0 by core/ways.gd lane_offset(), its middle measured square to the join (2026-12-20: the
+	# helper took the innermost lane, 6.8 m off, and every other verdict here still passed; Codex,
+	# staging/chatgpt/ramp_lane_713.md).
+	var mdef: Dictionary = _way("motorway")
+	var outer: float = Ways.lane_offset(mdef, 0)
+	var lanes := []
+	for pair in [[off_from, off_keys[0], 0.0, OFF_PLACE], [on_keys[-1], on_to, 1.0, ON_PLACE]]:
+		var d: Vector2 = (ways.flat(pair[1]) - ways.flat(pair[0])).normalized()
+		var md: Vector2 = (ways.flat(mk[pair[3] + 1]) - ways.flat(mk[pair[3] - 1])).normalized()
+		var want: float = outer * absf(md.dot(d))
+		var got: float = ways.join_lane(pair[0], pair[1], pair[2])
+		lanes.append([got, want])
+	_check(absf(absf(lanes[0][0]) - lanes[0][1]) < 0.1 and absf(absf(lanes[1][0]) - lanes[1][1]) < 0.1,
+		"lane: at the motorway's end of each join the car is in its outer lane (%.2f m off its middle line, %.3f m square to the join): the exit's %.3f m, the entrance's %.3f m" % [
+			outer, lanes[0][1], lanes[0][0], lanes[1][0]])
 
 	# route: the path search through the joins.
 	var west := Vector3(-800.0, 0.0, MOTOR_Z + 5.0)

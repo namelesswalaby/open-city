@@ -356,7 +356,7 @@ func join_lane(a: Vector2i, b: Vector2i, t: float) -> float:
 	var before: Vector2i = mk[pl - 1] if pl > 0 else (mk[mk.size() - 2] if mw["closed"] else mk[pl])
 	var after: Vector2i = mk[pl + 1] if pl + 1 < mk.size() else mk[pl]
 	var md := (flat(after) - flat(before)).normalized() * (1.0 if j["side"] == "right" else -1.0)
-	var at_motor := Vector2(-md.y, md.x).dot(across) * lane_offset(mw, lanes_each_way(mw) - 1)
+	var at_motor := Vector2(-md.y, md.x).dot(across) * lane_offset(mw, 0)      # lane 0 is the outer lane, beside the shoulder (Codex, 2026-12-20: it was the innermost)
 	var rk: Array = ramp["keys"]
 	var exit: bool = j["to"] == rk[0]
 	var rd := (flat(rk[1]) - flat(rk[0])).normalized() if exit else (flat(rk[rk.size() - 1]) - flat(rk[rk.size() - 2])).normalized()

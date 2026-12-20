@@ -75694,8 +75694,6 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 **Not verified.** No sweep or release wiring: the check is not yet run over a range of commits before packing, and the trusted source for stage approval is left to the caller. Windows 577 not rerun (classifier treats it as test-only).
 
-**Version.** not advanced (tools only)
-
 ## Iteration 731 (2026-12-20 09:07): flybys F2 stands in open country (item 665)
 *Written by Claudia, on the Mac.*
 
@@ -75953,6 +75951,30 @@ So the two are told apart: the Borg never **trips** from hitting a Kestrel (`las
 **Not verified.** An angled striker, a hit while steering, other speeds, a guest's view. Whether a 70-degree lean is too much is a feel verdict, walaby's; the item says no handling change.
 
 **Backlog.** If that lean is judged wrong, tune the Borg's roll stiffness as its own item.
+
+## Windows 594 (2026-12-20 10:47): A named join takes the motorway's outer lane, and the ramp join check now measures it
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.730
+
+Items 707 and 713. Codex found it (2026-12-20 10:30 in the week's plan doc, `staging/chatgpt/ramp_lane_713.md`): `join_lane()` (`core/ways.gd`, Windows 593) took the motorway's lane `lanes_each_way - 1`, which is the innermost (by `lane_offset()`, lane 0 is the outer lane, beside the shoulder). On East–West's six lanes that is 3.75 m off the middle line instead of 10.75 m: a car on a join aimed 6.8 m too far in. Every verdict of `RAMPJOIN` still passed, so the check could not see it.
+
+**Changed**
+- `core/ways.gd` `join_lane()`: the motorway's lane 0 (Codex's one line).
+- `tools/ramp_join.gd`: a sixth part, **lane**: at the motorway's end of each join, `join_lane()` must be the outer lane's middle measured square to the join, within 0.1 m.
+- `DEVLOG.md`: Iteration 730's `**Version.** not advanced (tools only)` line taken out, as Codex asked (09:01): the version check read "not" as its label (`VERSION_634: FAIL the DEVLOG records a malformed label 'not'`); a tools-only entry carries no Version line.
+- A correction to Windows 593: "at 14.25 m by 1.65 m" is the distance from the ramp's middle line to the motorway's rail (15.9 m); the margin inside the band where the rail opens (12.35 m) is 1.90 m (Gemini, review 46). And `check_ways`' join judge accepts an end as close as 3.75 m to the middle line and a ramp at up to 89 degrees (Codex, 10:20, R46): it does not yet judge the lane or the angle; 660 measures both itself until it does.
+
+**Verified** (in a clean worktree at 051d70ced, a fresh user folder each run)
+- `--host --rampjoin`: `RAMPJOIN: PASS`, the lane part "the exit's 10.459 m, the entrance's 10.459 m" against 10.459 m wanted (10.75 m, square to a join 60 m long and 14.25 m across); off and on reach their pins (2 m in 52 s, 3 m in 56 s).
+- With the old line put back: `RAMPJOIN FAIL lane: ... the exit's 3.649 m, the entrance's 3.649 m`, `RAMPJOIN: FAIL` (Codex's 3.649 m).
+- `--rampjoin-break=nojoin`: `RAMPJOIN: FAIL`.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0. `python tools/version_check.py`: `VERSION_634: PASS 0.1.730`.
+
+**Not verified**: ambient traffic on a join (713, unchanged); a car's actual path across a join against the rail.
+
+**Backlog**: 660 (building on the PC), 713 (the Mac), `check_ways`' join judge to check the lane and the angle (the Mac's file; Codex's R46 cases).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
