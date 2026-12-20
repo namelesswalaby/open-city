@@ -1,13 +1,16 @@
 """A stand-in for GitHub on this machine, for tools/updater_test.ps1: it answers what
 core/updater.gd asks, out of this checkout's own git history, so nothing leaves the machine.
 
-    /api/repos/<owner>/<name>/commits/<branch>      the newest commit (the one given with --newest)
+    /api/repos/<owner>/<name>/commits/<branch>      the newest commit: for "main" the one given with --newest; for
+                                                    "approved" the commit in the file given with --approved
+                                                    (404 when it is empty or missing, as GitHub before the branch
+                                                    exists); for any other branch 404 (item 721)
     /api/repos/<owner>/<name>/compare/<a>...<b>     which files changed, as GitHub's comparison says it
     /raw/<owner>/<name>/<commit>/<path>             one file as that commit has it
     /site/<owner>/<name>/archive/<commit>.zip       the whole commit as a zip with one folder in it
 
 A path listed in the file given with --broken is answered 404 (to try a fetch that fails).
-    python tools/updater_server.py --port 8766 --newest <sha> [--broken file]
+    python tools/updater_server.py --port 8766 --newest <sha> [--broken file] [--approved file]
 """
 import argparse, json, os, subprocess, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,7 +44,12 @@ class Handler(BaseHTTPRequestHandler):
         if args.broken and os.path.exists(args.broken):
             broken = set(open(args.broken).read().split())
         if parts[:2] == ["api", "repos"] and len(parts) >= 6 and parts[4] == "commits":
-            return self.answer(200, args.newest.encode(), "text/plain")
+            if parts[5] == "main":
+                return self.answer(200, args.newest.encode(), "text/plain")
+            approved = open(args.approved).read().strip() if parts[5] == "approved" and args.approved and os.path.exists(args.approved) else ""
+            if approved:
+                return self.answer(200, approved.encode(), "text/plain")
+            return self.answer(404, b'{"message": "No commit found for SHA"}', "application/json")
         if parts[:2] == ["api", "repos"] and len(parts) >= 6 and parts[4] == "compare":
             a, _, b = parts[5].partition("...")
             if git("cat-file", "-e", a + "^{commit}").returncode != 0 or git("cat-file", "-e", b + "^{commit}").returncode != 0:
@@ -76,5 +84,6 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--newest", required=True)
     ap.add_argument("--broken", default="")
+    ap.add_argument("--approved", default="")
     args = ap.parse_args()
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

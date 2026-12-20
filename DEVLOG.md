@@ -76000,6 +76000,29 @@ Items 707 and 713. Codex found it (2026-12-20 10:30 in the week's plan doc, `sta
 **Not verified.** The failed-write refusal and a failed `reload_current_scene()` have no check. If the reload fails after the resets, saving stays off, so the good file is kept rather than overwritten, but the running world is not saved again. The detached-node error in `branches_directions.gd:13` after a fast exit (Codex's note) is not touched.
 **Backlog.** A check for the refused write (a folder in place of `world.json.new`).
 
+## Windows 595 (2026-12-20 11:57): The copy players get follows an approved branch, not the tip of main (item 721)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.733
+
+Item 721 (walaby, 2026-12-20, asked whether handed-out copies should update to whatever was pushed last: "Pinned by default"). Built from Gemini's review 58 (`staging/gemini_desktop/reviews/review_pinned_default_updater_721_2026-12-20_58.md`): today's `-Pinned` means "never updates", where the choice was "updates only to an approved build", so the two are kept apart.
+
+**Changed** (the PC's lane: how players get the game)
+- `tools/pack.ps1`: a copy follows the branch **`approved`** by default (`install.json` `"branch": "approved"`). walaby approves a build by moving that branch to it (`git push origin <sha>:refs/heads/approved`), or tells Claude to; no agent moves it on its own. `-FollowMain` makes the old kind, following main (for testers). `-Pinned` is unchanged: a copy that never updates (#501, Saturday's test). The zip's README says which kind it is.
+- `core/updater.gd`: GitHub's 404 for a branch other than main (the `approved` branch before it exists) ends as "newest", "no newer version has been approved: this is the newest", not "offline" ("GitHub could not be reached"), which it would have said.
+- `tools/updater_server.py` (the stand-in for GitHub): the `approved` branch, read from a file the test changes (empty: 404, as GitHub).
+- `tools/updater_test.ps1`: three cases more (10 verdicts, was 7).
+
+**Verified** (Windows, in a clean worktree, a scratch user folder, `-Old` the commit before Windows 594)
+- `powershell -File tools/updater_test.ps1 -Old eb32a05f9~1`: the three new cases pass: following `approved` at the commit it has while main is newer, it fetches nothing and stays as it is (6 s); with no approved build yet it says none newer has been approved, not offline, and fetches nothing (7 s); when `approved` moves to the newest commit the copy fetches it, starts again and is the newest, the deleted script back (46 s). Five of the six old cases pass too (files one by one, 10 files in 50 s; nothing new; a failed fetch changes nothing; no network says so; a file held open is kept and written at the next start).
+- **One old case fails, not from this change**: a commit GitHub does not know, the whole zip. The update itself worked (`put in place: 5427 files ... from the whole zip`, 11:48:32 to 11:54:44, its update.log), but took 6 min 12 s, past the case's 400 s, before the copy's second start. In Windows 5 (2026-12-05) the whole zip was 718 files in 25 s: the game has grown. Item 723. `UPDATER: FAIL (1)` until then.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified**: a real GitHub `approved` branch (none exists: walaby's to make); a copy made with the old default (it still follows main, so copies already handed out keep following main until a new zip is downloaded); Codex's independent run.
+
+**Backlog**: 723 (the whole zip's 6 minutes); #501's pinned build is unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 10:51 (when read), **The plan to 2 January: a freeze, a pinned copy, witnesses, a mouse slider.** Asked to have Codex, Gemini and Claude "work out the new plan between you three" (10:43), they agreed one (the week's plan doc, Conversation 3 and its Development plan tab): this week's slate first (the save fixes, the east end, the broken checks, Saturday's two-machine test), then bug fixes in week two (camera, spawn clearance, a broken script mod refused visibly, the stuck driving panel reproduced first, the doubled get-in prompt). His answers to the choices that were his: **B1** pause new towns, districts, buildings, vehicles and weapons through 2 January, work already started finished: "Yes, pause to Jan 2"; **B2** the copy players get: "Pinned by default" (it updates only to a build he approved, not to the tip of main); tools/ stays in it (not chosen); **B3** feel: "Witnesses call in gunfire" (tried, tested and shown to him before it stays); not chosen, so unchanged: a slower arrest and court screen, starting new arrivals on Hands, a longer day or later start; **B4/B5** options and process: "Mouse-look speed slider"; not chosen: a Graphics tab, a daily 10-minute play check, status reports off main.

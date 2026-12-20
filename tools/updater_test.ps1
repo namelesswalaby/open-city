@@ -9,6 +9,9 @@
 #   - a commit GitHub does not know: the whole zip instead
 #   - a fetch that fails half way: nothing is changed
 #   - no network: it says so and stays as it is
+#   - the approved branch (item 721): a copy that follows "approved" takes no newer commit of main
+#     while the approved one is the commit it has; with no approved build yet it says it is the
+#     newest, not that GitHub could not be reached; and when "approved" moves on it updates to it
 #   - a file held open by another program (Windows will not overwrite it): the rest is put in
 #     place, that one is kept and written at the next start, before anything loads, and the
 #     log names it (walaby, 2026-12-06: "it keeps saying 1/97 couldnt be written", item 30)
@@ -50,14 +53,16 @@ if ($fresh) {
 
 $broken = Join-Path $T "broken.txt"
 Set-Content $broken "" -Encoding ascii
-$server = Start-Process python -ArgumentList @("`"$(Join-Path $PSScriptRoot 'updater_server.py')`"", '--port', $Port, '--newest', $new, '--broken', "`"$broken`"") -RedirectStandardOutput (Join-Path $T "server.log") -RedirectStandardError (Join-Path $T "server.err") -PassThru -WindowStyle Hidden
+$approved = Join-Path $T "approved.txt"      # the commit the stand-in's "approved" branch is at (empty: no such branch yet)
+Set-Content $approved "" -Encoding ascii
+$server = Start-Process python -ArgumentList @("`"$(Join-Path $PSScriptRoot 'updater_server.py')`"", '--port', $Port, '--newest', $new, '--broken', "`"$broken`"", '--approved', "`"$approved`"") -RedirectStandardOutput (Join-Path $T "server.log") -RedirectStandardError (Join-Path $T "server.err") -PassThru -WindowStyle Hidden
 Start-Sleep -Seconds 2
 $env:OC_REPO = "t/game"; $env:OC_RAW = "http://127.0.0.1:$Port/raw"; $env:OC_SITE = "http://127.0.0.1:$Port/site"; $env:OC_UPDATE_QUIT = "1"
 $env:OC_UPDATE_PICTURE = (Join-Path $T "box.png")       # what the box looks like half way through the first case
 $here = "http://127.0.0.1:$Port/api"
 
-function Spoil($mark) {
-    (@{ repo = "t/game"; branch = "main"; commit = $mark } | ConvertTo-Json) | Set-Content $markFile -Encoding ascii
+function Spoil($mark, $branch = "main") {
+    (@{ repo = "t/game"; branch = $branch; commit = $mark } | ConvertTo-Json) | Set-Content $markFile -Encoding ascii
     Remove-Item $lostHere -Force -ErrorAction SilentlyContinue
     $p = Join-Path $game "project.godot"
     (Get-Content -Raw $p) -replace '(?m)^config/version="[^"]*"', 'config/version="0.001"' | Set-Content $p -Encoding ascii -NoNewline
@@ -132,6 +137,24 @@ $r = Play "http://127.0.0.1:9/api" 120
 $untouched = ((Get-Content -Raw $markFile) -match $oldSha) -and ((Get-Content -Raw (Join-Path $game "project.godot")) -match 'config/version="0.001"')
 Say ($r.starts -eq 1 -and $r.text -match 'offline \(have' -and $untouched) ("with no network it says GitHub could not be reached and stays as it is ({0}), in {1:n0} s" -f $untouched, $r.took)
 
+# --- the approved branch (item 721) ---
+# Approved is the commit the copy has, while main has moved on: nothing is fetched.
+Spoil $oldSha "approved"
+Set-Content $approved $oldSha -Encoding ascii
+$r = Play $here 120
+$untouched = ((Get-Content -Raw $markFile) -match $oldSha) -and ((Get-Content -Raw (Join-Path $game "project.godot")) -match 'config/version="0.001"')
+Say ($r.starts -eq 1 -and $r.text -match 'newest \(have' -and $r.text -notmatch 'put in place' -and $untouched) ("following 'approved' (at the commit it has) while main is at {0}, it fetches nothing and stays as it is ({1}), in {2:n0} s" -f $new.Substring(0, 7), $untouched, $r.took)
+# No approved build yet (GitHub's 404 for a branch that does not exist): the newest, not offline.
+Set-Content $approved "" -Encoding ascii
+$r = Play $here 120
+Say ($r.starts -eq 1 -and $r.text -match 'newest \(have' -and $r.text -match 'no newer version has been approved' -and $r.text -notmatch 'offline' -and $r.text -notmatch 'put in place') ("with no approved build yet it says none newer has been approved, not that GitHub could not be reached, and fetches nothing, in {0:n0} s" -f $r.took)
+# Approved moves on to the newest commit: the copy updates to it.
+Set-Content $approved $new -Encoding ascii
+$r = Play $here 300
+$w = Whole
+Set-Content $approved "" -Encoding ascii
+Say ($r.starts -eq 2 -and $r.text -match 'put in place' -and $r.text -match 'newest \(have' -and $w.ok) ("when 'approved' moves to {0} the copy fetches it, starts again and is the newest, in {1:n0} s; {2}" -f $new.Substring(0, 7), $r.took, $w.says)
+
 }
 
 # --- a file held open by another program ---
@@ -162,7 +185,7 @@ else {
 }
 
 if (-not $server.HasExited) { $server.Kill() }      # (the stand-in server, started here)
-$want = 7; if ($Only -eq "held") { $want = 2 }
+$want = 10; if ($Only -eq "held") { $want = 2 }
 if ($said -ne $want) { "UPDATER FAIL: $said verdicts, $want expected"; $failed++ }
 if ($failed -eq 0) { "UPDATER: PASS"; exit 0 }
 "UPDATER: FAIL ($failed)"; exit 1

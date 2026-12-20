@@ -10,22 +10,29 @@
 # What a player's copy leaves out is listed in launcher.json ("leave_out").
 # Godot's program is the official one, not Steam's: fetch Godot_v<version>_win64.exe.zip from
 # Godot's releases on GitHub once and unpack it into .test/godot_official/, or pass -Godot.
+# A copy follows the branch "approved" by default (item 721; walaby, 2026-12-20, asked whether
+# handed-out copies should update to whatever was pushed last: "Pinned by default"): it updates only
+# to a build walaby has approved, when he (or Claude on his word, never on its own) moves that
+# branch to it: git push origin <sha>:refs/heads/approved. Until the branch exists, a copy says it
+# is the newest. -FollowMain makes the old kind, following the tip of main (for testers).
 # -Pinned makes a copy that stays at its commit (item 501, for a playtest: every player on one
 # build): no install.json, so core/updater.gd asks nobody and fetches nothing, and the zip
 # carries the commit in its name (OpenCity-windows-<sha7>.zip). Give it an -Out of its own:
 # the default folder is wiped by every run, and its update.log with it.
-# Usage:  powershell -File tools/pack.ps1 [-Zip] [-Pinned] [-NoCheck] [-Commit <sha>] [-Out <folder>]
+# Usage:  powershell -File tools/pack.ps1 [-Zip] [-Pinned | -FollowMain] [-NoCheck] [-Commit <sha>] [-Out <folder>]
 param(
     [string]$Godot = "",
     [string]$Commit = "HEAD",
     [string]$Out = "",
     [string]$Repo = "namelesswalaby/open-city",
-    [string]$Branch = "main",
+    [string]$Branch = "approved",   # the branch the copy follows (item 721); -FollowMain for "main"
     [switch]$Zip,        # also write OpenCity-windows.zip beside the folder
     [switch]$Pinned,     # a copy that never updates itself: no install.json
+    [switch]$FollowMain, # the old kind: follows the tip of main
     [switch]$NoCheck
 )
 $ErrorActionPreference = 'Stop'
+if ($FollowMain) { $Branch = "main" }
 $proj = Split-Path -Parent $PSScriptRoot
 $conf = Get-Content -Raw (Join-Path $proj "launcher.json") | ConvertFrom-Json
 if (-not $Godot) { $Godot = Join-Path $proj (".test\godot_official\Godot_v{0}_win64.exe" -f $conf.godot) }
@@ -98,8 +105,11 @@ Start OpenCity.exe. It is the Godot engine's own program (signed by Godot's make
 the game is the folder of plain files beside it. Keep them together.
 
 $(if ($Pinned) { "This copy is pinned to one version (commit $($sha.Substring(0, 7))) so that everyone in a
-session plays the same build. It does not update itself: a newer one comes as a new zip." } else { "At the title screen the game looks for a newer version and, if there is one, fetches the
-files that changed and starts again. Nothing to install and no launcher. What it did is
+session plays the same build. It does not update itself: a newer one comes as a new zip." } elseif ($Branch -eq "main") { "At the title screen the game looks for a newer version and, if there is one, fetches the
+files that changed and starts again. This copy follows every change as it is made (a tester's
+copy). Nothing to install and no launcher. What it did is written to update.log." } else { "At the title screen the game looks for a newer approved version (the branch '$Branch') and, if
+there is one, fetches the files that changed and starts again. It takes only builds that have
+been approved, never work in progress. Nothing to install and no launcher. What it did is
 written to update.log." })
 
 Choose "Host a game". A second copy, on this machine or another, can "Join a game" at the
