@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_flats_grocer",
+  "file": "mods/base/models/oxgate_flats_grocer.glb",
+  "bytes": 185664,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.15,
+  "triangles": 3228,
+  "size_m": [
+    15.6,
+    13.91,
+    5.65
+  ],
+  "roles": [
+    "brick",
+    "chrome",
+    "concrete",
+    "cream",
+    "glass",
+    "lamp",
+    "market_green",
+    "market_red",
+    "produce_green",
+    "produce_orange",
+    "produce_red",
+    "roof",
+    "sign_panel",
+    "steel",
+    "tile_accent",
+    "tile_floor",
+    "wood_crate"
+  ],
+  "notes": "Standing List Round 23 (4/4): 1958 Oxgate Bottom Road Flats Corner Grocery (`oxgate_flats_grocer`, ~15.40 x 13.40 x 5.65 m, +Z Bottom Road storefront, 2 parts `oxgate_flats_grocer` + `solid-colonly`, role `sign_panel`). Independent working-class brick & painted-block neighborhood grocery pairing beside `oxgate_laundromat` on Bottom Road (town service #41): stepped market parapet carrying a blank `sign_panel` fascia (9.40 x 0.94 m), red-and-cream striped sloped awnings shading outdoor wooden produce stands brimming with fruit/veg crates, sidewalk bag-ice chest, full-height display glass, step-free open +Z/-Z doors, walkable checkered-tile interior with two double-sided stocked grocery gondolas, front-west checkout counter, rear glass-front refrigerated dairy/deli case with blank price board, rear alley delivery pallets/dumpster & twin rooftop cooler condensers.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_flats_grocer",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3000,
+      "roles": [
+        "tile_floor",
+        "concrete",
+        "tile_accent",
+        "brick",
+        "cream",
+        "glass",
+        "chrome",
+        "steel",
+        "market_green",
+        "roof",
+        "market_red",
+        "sign_panel",
+        "lamp",
+        "wood_crate",
+        "produce_red",
+        "produce_green",
+        "produce_orange"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
