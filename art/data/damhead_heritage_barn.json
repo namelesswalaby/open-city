@@ -1,0 +1,79 @@
+{
+  "model": "damhead_heritage_barn",
+  "file": "mods/base/models/damhead_heritage_barn.glb",
+  "bytes": 213868,
+  "blender": "5.3.0",
+  "built": "2026-12-19",
+  "build_seconds": 0.17,
+  "triangles": 3716,
+  "size_m": [
+    14.769,
+    21.0,
+    12.94
+  ],
+  "roles": [
+    "barn_red",
+    "cedar",
+    "glass",
+    "iron",
+    "lamp",
+    "limestone",
+    "oak",
+    "oak_dark",
+    "paver",
+    "planter_leaf",
+    "roof_metal",
+    "roof_rib",
+    "sign_panel",
+    "stone",
+    "straw",
+    "trim_white"
+  ],
+  "notes": "Standing List Round 23 (2/4): 1894 Damhead Preserved Greenway Gambrel Barn (`damhead_heritage_barn`, ~15.00 x 20.60 x 12.60 m, +Z greenway trail front, 2 parts `damhead_heritage_barn` + `solid-colonly`, role `sign_panel`). Restored Hamilton-County heritage red gambrel-roof timber barn on a coursed fieldstone foundation beside `damhead_medical_office`: standing-seam dark-metal 4-segment gambrel roof with projecting +Z hay-fork hood & twin white louvered square ridge cupolas with weathervanes, wide step-free open +Z/-Z walk-through portals with slid-open red-and-white X-braced doors on steel tracks, exposed oak timber bents, stalls, straw-stacked haylofts & enamel barn pendants inside, plus flush travertine apron, boxwood planters, cedar trailside bench, blank lintel signboard & dressed Indiana-limestone municipal heritage marker plaque (`sign_panel`).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_heritage_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3488,
+      "roles": [
+        "oak_dark",
+        "paver",
+        "stone",
+        "limestone",
+        "barn_red",
+        "trim_white",
+        "glass",
+        "iron",
+        "roof_metal",
+        "roof_rib",
+        "oak",
+        "lamp",
+        "straw",
+        "sign_panel",
+        "planter_leaf",
+        "cedar"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "barn_red"
+      ]
+    }
+  ]
+}
