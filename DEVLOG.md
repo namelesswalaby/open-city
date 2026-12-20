@@ -76415,6 +76415,8 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - 2026-12-19 22:05, **Quarry test prerequisite.** The isolated builder reported a refused model import (ec54a3032). Check the documented Mac import under existing builder permissions before further work. A refusal stops this handoff. No permission change, alternate runner, test waiver or primary checkout access.
 
+- 2026-12-19 22:08, **Isolated quarry validation.** The builder confirmed the documented Mac application is absent (763975cb5). Use the existing one-check runner with its normal installed engine selection and a private test clone inside the isolated checkout. Its scratch sweep must stay separate from both the primary and the independent build sweep. The normal and negative verdicts are still required.
+
 ## Questions for walaby
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
