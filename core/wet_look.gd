@@ -32,6 +32,7 @@ static var rain := 0.0
 static var _data: Dictionary = {}
 static var _pass: ShaderMaterial
 static var _pattern_done: Material      # the laid ways' material the look's numbers were last put on
+static var ground_shader: Shader = null   # the one made wet (by identity: a new scene brings a new shader)
 static var ground_done := false          # the squares' ground shader carries the wet
 
 ## Where the wet goes into the ground's shader: its last two lines, as core/square.gd has them.
@@ -84,7 +85,7 @@ static func apply(city: Node, wet_now: float, rain_now: float) -> void:
 		RenderingServer.global_shader_parameter_set("oc_rain", rain_now)
 	wet = wet_now
 	rain = rain_now
-	if wet > 0.0 and not ground_done and city != null:
+	if wet > 0.0 and city != null and (not ground_done or city.get("_ground_shader") != ground_shader):
 		ground_wet(city)
 	if wet > 0.0 and not buildings_done:
 		buildings_wet()
@@ -194,11 +195,11 @@ static func surface_of(material_name: String) -> String:
 ## shader is not made yet or is not the text this expects (then the ground stays dry, and
 ## tools/weather_look.gd's G3 says so).
 static func ground_wet(city: Node) -> bool:
-	if ground_done:
-		return true
 	var shader: Shader = city.get("_ground_shader")
 	if shader == null:
 		return false
+	if ground_done and shader == ground_shader:
+		return true
 	var code := shader.code
 	if not code.contains(GROUND_END) or not code.contains("shader_type spatial;"):
 		push_warning("WetLook: the ground's shader is not the one this knows (core/square.gd, GROUND_SHADER); the ground is drawn dry.")
@@ -208,6 +209,7 @@ static func ground_wet(city: Node) -> bool:
 	code = code.replace("shader_type spatial;", "shader_type spatial;\n" + inlined())
 	shader.code = code
 	ground_done = true
+	ground_shader = shader
 	return true
 
 

@@ -75897,6 +75897,15 @@ Item 707, the Mac's code built on the PC (walaby, 2026-12-20 08:16, asked whethe
 
 **Backlog**: 660 is free to build (the PC, Opus High); 713 (ambient traffic on a join, the Mac) before it is played.
 
+## Iteration 739 (2026-12-20 09:53): the roads stay wet after a trip to the title (item 706)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `core/wet_look.gd` kept `ground_done` as a bool, but the ground shader belongs to each scene, so after leaving to the title and starting again in rain the new city's ground was never made wet. It now also remembers the Shader it wetted (`ground_shader`, compared by identity) and wets any other one.
+
+**Verified.** `tools/rain_look.gd` has a new R7: a fresh ground shader handed to `WetLook.ground_wet` after an earlier one must come back carrying `oc_wet` (`--rainlook-break=title` skips it, so it fails). R7 and R3 pass. R2 (sheds' metal, quarry yard) fails in this checkout with and without the change (0 materials found; this checkout's imported models are missing), so `rainlook` as a whole is not green here.
+
+**Not verified.** A real leave-to-title in a running game; the check stands in a second shader for the new scene's. R2 on a full checkout.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

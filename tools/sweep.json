@@ -276,7 +276,7 @@
     {"name": "looklessons_air", "args": ["--host", "--map=base:region", "--looklessons", "--looklessons-air"], "pass": "^LOOKLESSONS: PASS", "secs": 180, "weight": 1, "break": ["--looklessons-break=air"]},
     {"name": "fogstorm", "args": ["--host", "--fogstorm"], "pass": "^FOGSTORM: PASS", "secs": 90, "weight": 1, "break": ["--fogstorm-break=cone"]},
     {"name": "ridecheck", "args": ["--host", "--map=base:region", "--ridecheck"], "pass": "^RIDECHECK: PASS", "secs": 120, "weight": 1, "break": ["--ridecheck-break=under", "--ridecheck-break=night"]},
-    {"name": "rainlook", "args": ["--host", "--map=base:region", "--rainlook", "--weather=rain"], "pass": "^RAINLOOK: PASS", "secs": 120, "weight": 1, "break": ["--rainlook-break=walls"]},
+    {"name": "rainlook", "args": ["--host", "--map=base:region", "--rainlook", "--weather=rain"], "pass": "^RAINLOOK: PASS", "secs": 120, "weight": 1, "break": ["--rainlook-break=walls", "--rainlook-break=title"]},
     {"name": "skylook", "args": ["--host", "--skylook"], "pass": "^SKYLOOK: PASS", "secs": 120, "weight": 1, "break": ["--skylook-break"]},
     {"name": "weatherlook", "args": ["--host", "--weatherlook"], "pass": "^WEATHERLOOK: PASS", "secs": 150, "weight": 1, "break": ["--weatherlook-break"]},
     {"name": "nightjoin", "args": ["--host", "--nightjoin"], "guest": ["--nightjoin"], "guest_pass": "^NIGHTJOIN guest sees", "pass": "^NIGHTJOIN: PASS", "secs": 150, "weight": 2, "break": ["--nightjoin-break"]},

@@ -21,6 +21,12 @@ extends Node
 const WetLook := preload("res://core/wet_look.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 
+class _Holder extends Node:
+	var _ground_shader: Shader
+	func _init(s: Shader) -> void:
+		_ground_shader = s
+
+
 var main: Node
 var failed := 0
 var brk := ""
@@ -88,6 +94,14 @@ func run(m: Node) -> void:
 	var gutter := float(WetLook.data().get("gutter", 0.0))
 	_check("R3 the gutters: the ground's shader wet (%s), runs water by the kerb (%s), wet.json gutter %.2f" % [WetLook.ground_done, code.contains("oc_gutter"), gutter],
 		WetLook.ground_done and code.contains("oc_gutter") and gutter > 0.0)
+
+	# R7 a new scene (after a trip to the title) brings a new ground shader: it must get the wet too
+	var fresh := Shader.new()
+	fresh.code = "shader_type spatial;\nvoid fragment() {\n" + WetLook.GROUND_END
+	var again := false
+	if brk != "title":
+		again = WetLook.ground_wet(_Holder.new(fresh))
+	_check("R7 a new city's ground shader is made wet too (oc_wet in it: %s)" % fresh.code.contains("oc_wet"), again and fresh.code.contains("oc_wet"))
 
 	if census:
 		await _go(Vector3(7112, 0, 5470))
