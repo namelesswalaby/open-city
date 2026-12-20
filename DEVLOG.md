@@ -76216,6 +76216,32 @@ Item 723 (red): told it is a commit GitHub does not know, a player's copy fetche
 
 **Backlog**: unchanged; 723 done.
 
+## Windows 600 (2026-12-20 18:12): One number, one job, across the whole of NOW (item 734, repair 1 of 5)
+
+*Written by Claude, on the PC.*
+
+Item 734, the first of the five repairs from the reconciliation of 2026-12-20, built on the PC by walaby's word through Gemini Desktop's order (plan doc, Conversation 15, 17:58; DEVLOG, the same day). `tools/queue_lint.py` is the Mac's file; nothing else changed. The version is not advanced: a tool, not the game.
+
+**Changed** (`tools/queue_lint.py`)
+- `whole_file_ids()`: a number that defines an item (a line starting `574. [bea] ...`, or a bold lead such as `- **574 · ...**` or `**574. ...**`) names one job in every section of NOW, the top of the file included. The same number may stand in two places only when both carry the same title. A `[vera]` check is numbered in its own series and may share a number with a builder's item (`tools/pool.py`, its self-test near line 402). Numbers in prose and in In hand claims define nothing. A range (`574–576`) defines its first number only.
+- The old rule (a repeat inside one queue) runs only when the new one is turned off by the made fault, `OC_QUEUE_LINT_BREAK=wholefile`, so one duplicate is not reported twice. The new fault keeps the words "appears twice", which `tools/manage.py`'s self-test reads.
+- Six cases in the self-test (`WHOLE_FILE_CASES`): three that must fail (a builder item across two sections, a `[vera]` check across two sections, a duplicate in bold leads under Waiting) and three that must pass (a builder item and a check sharing a number, one job listed twice under the same title, numbers in prose and in a claim). The reds-first fixture's PC items are renumbered 11 and 12: it had reused 1 and 2 for other jobs, which the new rule forbids.
+- NOW is read as UTF-8: on Windows the old code could not read today's NOW at all (`UnicodeDecodeError`).
+
+**Verified** (on the PC, at 58510cc29 plus this change)
+- (i) The new cases on the old code (the file as it was, loaded beside the new one): the three must-fail cases are not flagged (`OLD CODE vs ITEM 734 CASES: FAIL (3)`, "nothing flagged" for each), the three must-pass cases pass.
+- (ii) `python tools/queue_lint.py --self-test`: `QUEUE_LINT_SELFTEST: PASS`.
+- (iii) `OC_QUEUE_LINT_BREAK=wholefile`: `QUEUE_LINT_SELFTEST: FAIL (3)`, the three cross-section cases, for the intended reason ("must fail naming item 574 ... got []").
+- (iv) Today's NOW, read-only: five whole-file faults, exactly 554, 555, 574, 575 and 580, and no other number (`QUEUE_LINT: FAIL (23)`: the 18 faults Codex counted at 2030be71a and these five).
+- `python tools/manage.py selftest`, run with the new file and with the old one in a copy of `tools/`: identical output. Its one failure ("the gate's figure ...") is there with the old file too.
+
+**Not verified**
+- A run on the Mac; Codex's independent verification and Gemini's acceptance (the item stays in NOW until both).
+- The lint is still not in the push guard: NOW's existing faults (these five and the other 18) are to be cleaned first, after 738.
+- Bold leads written other ways (`- **580 follow-up.**`) define nothing; if a number is written so, it is not checked.
+
+**Backlog**: 734 merged, awaiting verification (readers: Codex, then Gemini). 735 is queued only after 734 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

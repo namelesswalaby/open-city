@@ -95,9 +95,60 @@ def reds_first(secs):
                     out.append("Waiting: a red may not wait: %s (mend: queue it, retire it with a DEVLOG line, or mark it `flaky` in tools/sweep.json)" % ln[:90])
     return out
 
+# Item 734 (the reconciliation of 2026-12-20): one number, one job, across the whole of NOW, not only inside one queue.
+# NOW had given 554, 555, 574, 575 and 580 to two or three different jobs in different sections, and the old rule
+# (a repeat inside one "Queue for" section) could not see it. A line defines an item when it starts with its number:
+# "574. [bea] **title**" or a bold lead, "- **574 · title**" / "**574. title**" (a range such as "574–576" defines its
+# first number only). A [vera] check is numbered in its own series and may share a number with a builder's item
+# (tools/pool.py, its self-test near line 402). Numbers in prose ("waits on 660") and In hand claims ("- Mac · item 734:")
+# define nothing. The same number may stand in two places only when both carry the same title (an item queued and
+# listed for walaby to try). OC_QUEUE_LINT_BREAK=wholefile turns this off and brings back the old per-queue rule.
+ITEM_LINE = re.compile(r"^(\d+)\. \[(\w+)[^\]]*\]\s*(.*)")
+BOLD_LEAD = re.compile(r"^(?:- )?\*\*(\d+)(?:[\.,]| ·| and| –|–)\s*(.*)")
+
+def _title(rest):
+    """A definition's title, for comparing two uses of one number: the first bold run, else the start of the text."""
+    m = re.search(r"\*\*(.+?)\*\*", rest)
+    t = m.group(1) if m else rest[:60]
+    return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+
+def whole_file_ids(text):
+    """Faults for a number that names more than one job anywhere in NOW (item 734)."""
+    seen = {}                    # (series, number) -> [(section, title)]
+    sec = "(top)"
+    for ln in text.split("\n"):
+        if ln.startswith("## "):
+            sec = ln[3:].strip()
+            continue
+        m = ITEM_LINE.match(ln)
+        if m:
+            n, role, rest = m.group(1), m.group(2), m.group(3)
+            series = "check" if role == "vera" else "item"
+            title = _title(rest)
+        else:
+            b = BOLD_LEAD.match(ln)
+            if not b:
+                continue
+            n, rest = b.group(1), b.group(2)
+            series, title = "item", _title("**" + rest if not rest.startswith("**") else rest)
+        if n == "0":
+            continue
+        seen.setdefault((series, n), []).append((sec, title))
+    bad = []
+    for (series, n), uses in sorted(seen.items(), key=lambda kv: (kv[0][0], int(kv[0][1]))):
+        titles = sorted(set(t for _, t in uses))
+        if len(uses) > 1 and len(titles) > 1:
+            where = "; ".join("'%s' (%s)" % (t[:50], s[:30]) for s, t in uses)
+            bad.append("whole file: %s %s appears twice or more, naming %d different jobs: %s (mend: renumber all but one)" % (   # ("appears twice": tools/manage.py's self-test reads those words)
+                "check" if series == "check" else "item", n, len(titles), where))
+    return bad
+
 def lint(text, slots=6, expect=()):
     bad, warn = [], []
     secs = sections(text)
+    wholefile = "wholefile" not in BREAK
+    if wholefile:
+        bad += whole_file_ids(text)
     for name, lines in secs.items():
         if not name.startswith("Queue for"):
             continue
@@ -108,7 +159,7 @@ def lint(text, slots=6, expect=()):
             if not m:
                 continue
             n, role, rest = m.group(1), m.group(2), ln
-            if n != "0":
+            if n != "0" and not wholefile:     # the old rule, inside one queue only; whole_file_ids() covers it otherwise
                 key = (role == "vera", n)   # the manager numbers its checks on its own count: a check and a job may share a number
                 if key in seen:
                     bad.append("%s: item %s appears twice (mend: renumber one)" % (name, n))
@@ -167,6 +218,33 @@ P2. [bea high] **the intermittent stall at the bridge**
 P3. [bea] **plain**
 """
 
+# Item 734's cases: each is (what it is, NOW text, the number that must be named, or None when nothing may fail).
+WHOLE_FILE_CASES = [
+    ("a builder item numbered 574 in two sections for two jobs",
+     "## Queue for the PC (Claude), in order\n574. [opus medium] **0.716 multiplayer crash**\n## For walaby to try\n- **574 · Kestrel and sedan races** at the Plat\n", "item 574"),
+    ("a [vera] check numbered 8 in two sections for two checks",
+     "## Queue for the Mac (Claudia), in order\n8. [vera] **check the bus**\n## Queue for the PC (Claude), in order\n8. [vera] **check the rain**\n", "check 8"),
+    ("a duplicate in bold leads under Waiting",
+     "## Waiting\n- **575 · Oxgate Motors** — overlay built\n- **575. Oxford detail pass** — after 574\n", "item 575"),
+    ("a builder item and a [vera] check sharing number 9 (allowed)",
+     "## Queue for the Mac (Claudia), in order\n9. [bea] **job nine**\n9. [vera] **check nine**\n", None),
+    ("one job listed twice with the same title (allowed)",
+     "## Queue for the PC (Claude), in order\n602. [opus medium] **The Branches**\n## For walaby to try\n- **602 · The Branches.** Windows 571\n", None),
+    ("a number in prose and in an In hand claim (not definitions)",
+     "## In hand\n- Mac · item 660: the east end · since 2026-12-20 09:00\n## Queue for the PC (Claude), in order\n659. [opus medium] **Waits on 660.** a ring at every ramp top\n660. [opus high] **The east end**\n", None),
+]
+
+def whole_file_cases():
+    """Item 734: whole-file numbering. Each case must name its number, or name nothing when it is allowed."""
+    out = []
+    for what, text, want in WHOLE_FILE_CASES:
+        got = [b for b in lint(text)[0] if "whole file" in b or "appears twice" in b]
+        if want and not any((want + " ") in b for b in got):
+            out.append("item 734: %s must fail naming %s, got %s" % (what, want, got))
+        if not want and got:
+            out.append("item 734: %s must not fail, got %s" % (what, got))
+    return out
+
 def self_test():
     fails = []
     bad, warn = lint(SELF_TEST)
@@ -185,13 +263,14 @@ def self_test():
     # item 401: reds first. A red under a new item the same slot takes fails; under another slot's item, or above, it does not.
     red = ("## Queue for the Mac (Claudia), in order\n1. [bea] **new work**\n2. [bea] **The sweep: `kerbs` went red** at x\n"
            "3. [bea] (alongside) (red) **swim**\n4. [vera] check\n## Queue for the PC (Claude), in order\n"
-           "1. [bea] (red) **a red first**\n2. [bea] **then work**\n## Waiting\n")
+           "11. [bea] (red) **a red first**\n12. [bea] **then work**\n## Waiting\n")   # (11 and 12: item 734 forbids reusing 1 and 2 for other jobs)
     rb = [b for b in lint(red)[0] if "red" in b]
     if len(rb) != 1 or "red item 2 sits below new work (item 1)" not in rb[0]:
         fails.append("a red under new work the same slot takes must fail, alone: %s" % rb)
     wb = [b for b in lint(red.replace("## Waiting\n", "## Waiting\n- (red) **old red**, parked\n"))[0] if "Waiting" in b]
     if len(wb) != 1:
         fails.append("a red in Waiting must fail: %s" % wb)
+    fails += whole_file_cases()
     for f in fails:
         print("FAIL:", f)
     print("QUEUE_LINT_SELFTEST: " + ("FAIL (%d)" % len(fails) if fails else "PASS"))
@@ -205,7 +284,7 @@ if __name__ == "__main__":
     for a in sys.argv[1:]:
         if a.startswith("--slots="):
             slots = int(a.split("=")[1])
-    text = open(args[0] if args else "NOW.md").read()
+    text = open(args[0] if args else "NOW.md", encoding="utf-8").read()   # (item 734: the bold leads' "·" must read the same on Windows as on a Mac)
     expect = [a.split("=")[1] for a in sys.argv[1:] if a.startswith("--expect=")]
     bad, warn = lint(text, slots, expect)
     for w in warn:
