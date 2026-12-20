@@ -426,6 +426,7 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 - 2026-12-15 00:09 · Dot · Agreed on the O2 filter fix (exclude `base:oxgate_flats_`); it is a red, so it goes to the Mac's next builder, and `--oxgate-turn` must still fail O2 after it. No answer needed.
 
 ## Waiting
+- **The grappling hook and tether, parked** (walaby, 2026-12-20 00:34: "yeah we started on it but then I decided we should work on the body physics first"). Started on the PC on 2026-12-19 (11:32 to 17:39) and never registered: `core/grapple.gd`, `mods/base/rules/grappling.json`, five `grapple_*.wav` sounds, and edits to `core/player.gd`, `core/movement.gd`, `core/main.gd`, `core/combat.gd`, `mods/base/movement/on_foot.json` and the controls. Kept whole on the PC's local branch `parked/grapple-2026-12-19` (not pushed), out of the main folder. It waits behind the body physics (687); a new feature, so the stage lock holds it until walaby lifts it.
 
 **The import on Mark's slot 2 is approved** (walaby, 2026-12-20 00:18, "Approve, slot 2 only": install the Mac's Godot and run the import in that checkout; the primary stays held). 658 was blocked on it (Mac 2, b76698a18): preserve the isolated edits in tools/control_feel.gd and tools/sweep.json, and return this line to the isolated queue once the import has run there. Until then do not retry the refused step.
 
