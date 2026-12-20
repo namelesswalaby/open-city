@@ -698,7 +698,7 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
 	if a != null and not is_instance_valid(a["node"]):
 		air.erase(peer)
 		a = null
-	if a != null and (a["node"].wrecked or a["node"].flooded):
+	if a != null and _air_downed(a["node"]):
 		a["node"].freeze = false             # shot down: it falls as any wreck does, and burns
 		a["node"].autopilot = false
 		air.erase(peer)
@@ -726,6 +726,11 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
 ## Item 623, every frame: each helicopter flies towards its place over its player (behind them as
 ## they move, at "height"), at up to "speed", turning to face them; one leaving climbs and flies
 ## on, and is taken away once it has been out of every player's view for a while ("gone_after").
+## Item 705: a helicopter that is a wreck, flooded, or has lost its rotor or tail rotor is downed.
+func _air_downed(v: Node) -> bool:
+	return v.wrecked or v.flooded or v.has_lost("rotor") or v.has_lost("tail_rotor")
+
+
 func _fly_air(main: Node, delta: float) -> void:
 	if air.is_empty():
 		return
@@ -733,7 +738,7 @@ func _fly_air(main: Node, delta: float) -> void:
 	for peer in air.keys():
 		var a: Dictionary = air[peer]
 		var v = a["node"]
-		if not is_instance_valid(v) or v.wrecked:
+		if not is_instance_valid(v) or _air_downed(v):
 			continue                         # (the half-second step lets a wreck fall)
 		var p: Node3D = main.players.get_node_or_null(str(peer))
 		var leaving: bool = a["leaving"] or p == null or level_of(int(peer)) < int(conf.get("from_level", 4))
@@ -741,16 +746,16 @@ func _fly_air(main: Node, delta: float) -> void:
 		var goal: Vector3
 		if leaving:
 			v.searchlight_follow = null
-			goal = here + (-v.global_basis.z) * 60.0 + Vector3.UP * 12.0
+			goal = here + v.global_basis.z * 60.0 + Vector3.UP * 12.0
 			a["gone_at"] = float(a["gone_at"]) + delta if not watched(main, v) else 0.0
 			if float(a["gone_at"]) > float(conf.get("gone_after", 8.0)) or here.distance_to(p.global_position if p != null else here) > float(conf.get("arrive_from", 300.0)) * 2.0:
 				v.queue_free()
 				air.erase(peer)
 				continue
 		else:
-			var move: Vector3 = p.global_position - (_was_at.get(peer, p.global_position) as Vector3)
+			var move: Vector3 = moving.get(peer, Vector3.ZERO)
 			move.y = 0.0
-			var back: Vector3 = -move.normalized() if move.length() > 0.01 else (here - p.global_position).normalized()
+			var back: Vector3 = -move.normalized() if move.length() > 1.0 else (here - p.global_position).normalized()
 			back.y = 0.0
 			back = back.normalized() if back.length() > 0.01 else Vector3.BACK
 			goal = p.global_position + back * float(conf.get("behind", 25.0))
@@ -763,7 +768,7 @@ func _fly_air(main: Node, delta: float) -> void:
 		face.y = 0.0
 		var basis: Basis = v.global_basis
 		if face.length() > 1.0:
-			var want := Basis.looking_at(face.normalized(), Vector3.UP)
+			var want := Basis.looking_at(face.normalized(), Vector3.UP, true)
 			basis = Basis(basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), clampf(delta * 1.5, 0.0, 1.0)))
 		v.global_transform = Transform3D(basis, here + step)
 

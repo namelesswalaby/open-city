@@ -324,9 +324,28 @@ func _air() -> void:
 	_say(sent_id == str(cops.response.get("air", {}).get("vehicle", "")) and sent_fig.contains("police"),
 		"the helicopter sent is the police's own: %s, its body %s" % [sent_id, sent_fig])
 	_say(heli.searchlight_follow == me, "its searchlight follows the player")
+	# Item 705: it faces the player (its +Z, the nose, towards them), and sits behind a player on the move.
+	var run_dir := Vector3(1, 0, 0.4).normalized()
+	var t0 := _now()
+	var face_dot := -1.0
+	var behind_dot := 1.0
+	var run_start := me.global_position
+	while _now() - t0 < 14.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		main.combat.heal(1)
+		me.global_position += run_dir * 12.0 * get_physics_process_delta_time()
+		await get_tree().physics_frame
+	if is_instance_valid(heli):
+		var off: Vector3 = me.global_position - heli.global_position
+		off.y = 0.0
+		face_dot = heli.global_basis.z.dot(off.normalized())
+		behind_dot = (heli.global_position - me.global_position).dot(run_dir)
+	_say(face_dot > 0.8, "the helicopter faces the player, nose first (dot %.2f)" % face_dot)
+	_say(behind_dot < -5.0, "it sits behind a player who is running (%.1f m along their way; ahead is positive)" % behind_dot)
 	# With every ground unit taken away, the helicopter alone keeps them seen.
 	var seen_all := true
-	var t0 := _now()
+	t0 = _now()
 	while _now() - t0 < 3.0:
 		cops.heat[1] = four
 		cops._last_crime[1] = cops._now()
@@ -355,6 +374,31 @@ func _air() -> void:
 		await get_tree().physics_frame
 	if heli == null:
 		_say(false, "back at four, another helicopter came")
+		return
+	# Item 705: its rotor shot off (the hull whole), it is let go and falls.
+	var rhigh := heli.global_position.y
+	heli.lost = "rotor"
+	t0 = _now()
+	while _now() - t0 < 3.0:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		main.combat.heal(1)
+		await get_tree().physics_frame
+	var rfell: float = rhigh - heli.global_position.y if is_instance_valid(heli) else 0.0
+	_say(is_instance_valid(heli) and not heli.wrecked and not heli.freeze and not cops.air.has(1) and rfell > 3.0,
+		"its rotor shot off, the helicopter was let go and fell %.1f m in 3 s" % rfell)
+	cops._air_next.erase(1)
+	t0 = _now()
+	heli = null
+	while _now() - t0 < 25.0 and heli == null:
+		cops.heat[1] = four
+		cops._last_crime[1] = cops._now()
+		var a2 = cops.air.get(1)
+		if a2 != null and is_instance_valid(a2["node"]) and a2["node"].global_position.distance_to(me.global_position) < 120.0:
+			heli = a2["node"]
+		await get_tree().physics_frame
+	if heli == null:
+		_say(false, "after the rotor, another helicopter came")
 		return
 	var high := heli.global_position.y
 	main.combat.damage(heli, 100000.0, 1, {})

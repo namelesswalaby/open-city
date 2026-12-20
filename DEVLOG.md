@@ -75857,6 +75857,16 @@ Item 646 (walaby's playtest, 2026-12-18: "im still seeing block text billboards,
 
 **Backlog**: 646 done. 707 (building on the PC) and 660 next; 687's forward step.
 
+## Iteration 738 (2026-12-20 09:48): the police helicopter faces the player, keeps behind them and falls with its rotor gone (item 705)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `mods/base/scripts/police.gd`: `_fly_air` turned with `Basis.looking_at(face)`, which points -Z at the player, so the helicopter faced away (vehicles' forward is +Z) and, leaving, flew tail first. It now uses `looking_at(..., true)` and leaves along +Z. The "behind" place used `_was_at`, already overwritten that frame, so the movement was always zero; it now uses the smoothed `moving[peer]`. New `_air_downed`: a wreck, flooded, or a hull that has lost its `rotor` or `tail_rotor` is downed (unfrozen, falls, the next one after `again_after`), in both `_air_step` and `_fly_air`. `tools/pursuit.gd` gained three checks: faces the player, sits behind a running player, and falls when its rotor is shot off.
+
+**Verified.** `python3 tools/check.py pursuit`: all ten air lines pass (facing dot 1.00, 25.0 m behind a runner, rotor-less fell 7.3 m in 3 s). With the old `police.gd` the facing check fails (dot -1.00) and the rotor check fails (fell -0.6 m). The run's only complaint is a missing import cache for `bank_tower.glb` in this checkout, not from this change.
+
+**Not verified.** The "sits behind" check passes on the old code too (the old fallback also kept the helicopter where it was), so it is weak. The tail-rotor path is the same line as the rotor but has no check of its own. No game version advance (DEVLOG numbers and `project.godot` have drifted apart; left for Claudia).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
