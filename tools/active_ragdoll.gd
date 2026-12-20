@@ -5,7 +5,9 @@ extends Node
 ##     godot --path . res://tools/active_ragdoll.tscn -- --solo [--ar-break=springs] [--ar-shots] [--ar-quick]
 ## A film of one shove, the camera following (Windows 581): godot --path . --write-movie x.avi --fixed-fps 30
 ##     res://tools/active_ragdoll.tscn -- --solo --ar-shots --ar-follow --ar-only=shove=330 (in a fresh user folder)
-## Its bench: python tools/active_ragdoll_bench.py --runs=5 (each run in a fresh user folder; all must agree).
+## Its bench: python tools/active_ragdoll_bench.py --runs=5 (each run in a fresh user folder; all must agree;
+## on base:region at its spawn, the json's "bench_at"). The controller: add -- --ar-control. A try without
+## editing the json: --ar-set=control.yaw_kp=0 (a section, a key, a JSON value).
 ## With a window only: a headless machine builds no human rig, which gives the body its shape. With
 ## --ar-shots it saves pictures in .test/active_ragdoll/.
 ##
@@ -44,6 +46,7 @@ var clip_n := 0
 var stepping_now := true          # the shove ladder runs twice: with stepping and without
 var quick := false                # --ar-quick: standing, the one ladder, nothing else (tools/active_ragdoll_bench.py)
 var follow := false               # --ar-follow (with --ar-shots): the camera follows every shoved person, for a film (--write-movie)
+var spot := Vector3(0, 0, 9)      # where each person stands: the json's "bench_at" for the map (base:city's (0, 9) before 2026-12-20)
 
 
 func _ready() -> void:
@@ -58,6 +61,12 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--ar-break="):
 			breaking = arg.get_slice("=", 1)
+		if arg.begins_with("--ar-set="):
+			# A try without touching the file: --ar-set=control.yaw_kp=0 (a section, a key, a value as JSON)
+			var path := arg.get_slice("=", 1).split(".")
+			var val = JSON.parse_string(arg.get_slice("=", 2))
+			if path.size() == 2 and conf.has(path[0]) and val != null:
+				conf[path[0]][path[1]] = val
 	shots = "--ar-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
 	quick = "--ar-quick" in OS.get_cmdline_user_args()
 	follow = shots and "--ar-follow" in OS.get_cmdline_user_args()
@@ -86,15 +95,18 @@ func run() -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
+	var at: Array = (conf.get("bench_at", {}) as Dictionary).get(main.map_id, [0.0, 9.0])
+	spot = Vector3(float(at[0]), 0.0, float(at[1]))
+	print("ACTIVE_RAGDOLL bench on %s at (%.0f, %.0f)" % [main.map_id, spot.x, spot.z])
 	var me: Node3D = main.local_player()
-	me.global_position = main.ground(Vector3(-12, 0.1, 22))
+	me.global_position = main.ground(spot + Vector3(-12, 0.1, 13))
 	if shots:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "clip"))
 		get_window().size = Vector2i(1280, 720)
 		cam = Camera3D.new()
 		cam.fov = 45.0
 		main.add_child(cam)
-		cam.look_at_from_position(main.ground(Vector3(0.0, 1.6, 15.0)), main.ground(Vector3(0.0, 0.9, 9.0)), Vector3.UP)
+		cam.look_at_from_position(main.ground(spot + Vector3(0.0, 1.6, 6.0)), main.ground(spot + Vector3(0.0, 0.9, 0.0)), Vector3.UP)
 		cam.current = true
 	await wait_s(1.0)
 	await _clear_street()
@@ -145,7 +157,6 @@ func _clear_street() -> void:
 func _street_left() -> Array:
 	var near := 0
 	var cars := 0
-	var spot := Vector3(0, 0, 9)
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if (n as Node3D).global_position.distance_to(spot) < 40.0:
 			near += 1
@@ -162,7 +173,7 @@ func _spring_check() -> void:
 	for on in [true, false]:
 		var holder := Node3D.new()
 		main.add_child(holder)
-		holder.global_position = main.ground(Vector3(20, 3.0, 9))
+		holder.global_position = main.ground(spot + Vector3(20, 3.0, 0))
 		var anchor := StaticBody3D.new()
 		anchor.collision_layer = 0
 		anchor.collision_mask = 0
@@ -228,6 +239,7 @@ class Powered extends Node:
 	var _since_step := 9.0
 	var leg_len := 0.9
 	var foot_at := {}                 # "_l"/"_r" -> the foot's sole in its shin's own space
+	var _heading := Vector3.ZERO      # the way the hips faced when the controller took them (yaw_kp, yaw_kd)
 
 	func build(p: Node3D, c: Dictionary, springs: bool, with_feet := false) -> void:
 		person = p
@@ -562,6 +574,15 @@ class Powered extends Node:
 		var tilt := up.angle_to(Vector3.UP)
 		var wh := Vector3(hips.angular_velocity.x, 0.0, hips.angular_velocity.z)
 		var want := (axis.normalized() * tilt if axis.length() > 0.0001 else Vector3.ZERO) * float(cc["trunk_kp"]) - wh * float(cc["trunk_kd"])
+		if float(cc.get("yaw_kp", 0.0)) > 0.0 or float(cc.get("yaw_kd", 0.0)) > 0.0:
+			# The heading held too (2026-12-20): a shove's steps set the hips spinning about the upright
+			# (3.5 radians a second at 75 N s), and a step aimed in the hips' own frame then went astray.
+			# Given through the hips' joints like the rest, so the feet on the ground push back.
+			var fwd := Vector3(hips.global_basis.z.x, 0.0, hips.global_basis.z.z).normalized()
+			if _heading == Vector3.ZERO:
+				_heading = fwd
+			var yaw_err := fwd.signed_angle_to(_heading, Vector3.UP)
+			want.y = yaw_err * float(cc.get("yaw_kp", 0.0)) - hips.angular_velocity.y * float(cc.get("yaw_kd", 0.0))
 		dbg["want"] = want
 		var c := centre()
 		var com: Vector3 = c[0]
@@ -767,7 +788,7 @@ func _snap(label: String) -> void:
 # --- A2: standing, left alone ----------------------------------------------------------------------
 
 func _stand_check() -> void:
-	var pw: Powered = await _powered(Vector3(0, 0, 9))
+	var pw: Powered = await _powered(spot)
 	pw.trace = "--ar-trace" in OS.get_cmdline_user_args()
 	await wait_s(float(conf["settle_s"]))
 	pw.stand_h = pw.bodies["hips"].global_position.y        # (taken once they have settled, not as built)
@@ -797,7 +818,7 @@ func _ladder(label: String) -> Array:
 	var outcomes := []
 	var rank := {"held": 0, "staggered": 1, "fell": 2}
 	for impulse in conf["shoves"]:
-		var pw: Powered = await _powered(Vector3(0, 0, 9))
+		var pw: Powered = await _powered(spot)
 		await wait_s(float(conf["settle_s"]))
 		pw.stand_h = pw.bodies["hips"].global_position.y
 		var chest: RigidBody3D = pw.bodies["torso"]
@@ -909,7 +930,7 @@ func _cost() -> void:
 	for count in [0, 1, crowd]:
 		var people: Array = []
 		for i in count:
-			people.append(await _powered(Vector3(-7.0 + i * 2.0, 0, 9)))
+			people.append(await _powered(spot + Vector3(-7.0 + i * 2.0, 0, 0)))
 		await wait_s(1.0)
 		var script0 := 0
 		for pw in people:

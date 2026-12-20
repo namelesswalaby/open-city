@@ -3,6 +3,7 @@
     python tools/active_ragdoll_bench.py [--runs=5] [--godot=<godot.exe>] [--break=jitter|bake|ground|noise] [-- <more args>]
 
 Runs tools/active_ragdoll.tscn (with a window: the human rig gives the body its shape) --runs times,
+on base:region (the game's own map, at its spawn) unless the extra args name another --map=,
 each with APPDATA pointed at a fresh scratch folder of its own, so no run reads or writes the game's
 real user folder (its baked squares, saved world, options) and none sees another's. Each run is
 --solo --ar-quick: standing, then the shove ladder. The bench passes when every run gives the same
@@ -52,6 +53,8 @@ def one_run(godot, extra, index, scratch, seed_bake=False):
     env = dict(os.environ)
     env["APPDATA"] = home
     env["USERPROFILE"] = home
+    if not any(x.startswith("--map=") for x in extra):
+        extra = extra + ["--map=base:region"]     # the game's own map (2026-12-20; walaby: "why are we still testing in the old map?")
     cmd = [godot, "--path", ROOT, "res://tools/active_ragdoll.tscn", "--", "--solo", "--ar-quick"] + extra
     try:
         out = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=900).stdout

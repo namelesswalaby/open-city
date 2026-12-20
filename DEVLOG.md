@@ -75714,6 +75714,35 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 **Not verified.** `load` fails in this checkout only because `bank_tower.glb` is not imported here (a missing `.godot/imported` file); no script error. The PC's check 03 candidate was not compared.
 
+## Windows 589 (2026-12-20 09:11): The stepping controller holds its heading, and steps now beat standing still: 110 N s against 75
+
+*Written by Claude, on the PC.*
+
+Item 687. walaby, 2026-12-20 08:16, asked which next for the active ragdoll: "(a) Stepping controller". Test scene only; nothing in play changes, and the controller is still off by default (`control.on` false: the bench turns it on with `--ar-control`).
+
+**What was wrong.** Windows 540 left it falling when it stepped: standing still it held 75 N s, stepping only 50. A trace of the 75 N s shove (`--ar-trace`) showed the hips spinning about the upright as soon as the first foot lifted, up to 3.5 radians a second. The controller holds the trunk upright about the two level axes only; nothing held its heading, and each step is aimed in the hips' own frame, so a spinning body sent its feet astray and fell over the way it had turned.
+
+**Changed** (`tools/active_ragdoll.gd`, `.json`, `tools/active_ragdoll_bench.py`)
+- **The heading held** (`control.yaw_kp` 1500, `yaw_kd` 250): the way the hips faced when the controller took them is held through the hips' joints like the rest of the trunk's correction, equal and opposite on hips and thigh, so only the feet's grip on the ground pushes back. No force from outside. 0 and 0 leave the heading free, as before.
+- **`--ar-set=section.key=value`**: a try without editing the json (each value read as JSON).
+- **The bench stands on the game's own map** (walaby, 2026-12-20 08:43, of the checks: "why are we still testing in the old map?"): `"bench_at"` gives the spot by map, base:region's its spawn (-200, -559), base:city's the old (0, 9); every position the scene uses is measured from it. `active_ragdoll_bench.py` adds `--map=base:region` unless told another map.
+
+**Tried and taken out** (each made it worse or no better, judged by the same ladder): aiming the swinging hip's own spring at the step (it had pulled the leg back to standing, 1200 N m a radian against the swing's 600; feet landed 0.43 m off instead of 0.50, no shove more held); no forced change of foot (`step.alternate_s` 0); stepping with whichever foot lands nearer the weight. With all three and the heading hold together it held only 75, not 110: the heading hold alone is better.
+
+**Verified** (with a window, in a clean worktree, each run in a fresh user folder; godot `--path . res://tools/active_ragdoll.tscn -- --solo --ar-control`)
+- **base:city, full run**: `ACTIVE_RAGDOLL: PASS`. A5 for the first time: "the biggest shove survived: 110 N s stepping, 75 N s standing still". Stepping: held to 75 (one step, feet within 0.12 m of where they were sent), staggered at 110 and stood again (two steps), fell from 160. Standing still: held to 75, fell from 110.
+- **base:region, full run**: `ACTIVE_RAGDOLL: PASS`; stepping held 110 outright (one step, hips at most 10 degrees), fell from 160; standing still fell from 110; A5 "110 N s stepping, 75 N s standing still".
+- **The bench**, `python tools/active_ragdoll_bench.py --runs=3 -- --ar-control`: on base:city and on base:region, `ACTIVE_RAGDOLL_BENCH: PASS`, "3 runs, 10 measures; all agree" (every shove's outcome and tilt the same in all three).
+- **Made faults**: `--ar-break=steps`: A5 FAILED (75 and 75), `ACTIVE_RAGDOLL: FAIL`. The heading free (`--ar-set=control.yaw_kp=0 --ar-set=control.yaw_kd=0`): back to Windows 540, A5 FAILED, "50 N s stepping, 75 N s standing still".
+- Cost, the controller on: script 0.063 ms a step for one person.
+- The load check in the same worktree: `LOAD fixed=311 roaming=77`, no ERROR, exit 0 (the scene is not loaded by the game).
+
+**Not verified**: how it looks (no film yet of the controller's step); shoves from the front or back (the ladder shoves sideways only); anything in play; the Mac.
+
+**What it shows**: the step was not too short or too slow; the body turned under it. Held to its heading, a person now catches a shove by stepping that standing still cannot take. It still goes down from 160 N s, with one step: a second, quicker step, or the arms thrown out, is the next thing to try.
+
+**Backlog**: 687 next: a film of the controller catching 110 N s (`--ar-follow`), then the ladder shoved from the front and back, then 160 N s. 707 (the PC, building) and 660 first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
