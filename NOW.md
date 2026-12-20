@@ -153,6 +153,8 @@ Historical play list covering what had landed and wants his eye or his hands, **
 Not on the map yet, so not to try: the shopping mall (Windows 97; it waits for the districts' fill). Earlier lines still untried (grinding, the pad, wounds, Single player, the handbrake: Iterations 145 to 178, Windows 61) are in this file's history (`git log -p NOW.md`) and in the DEVLOG. A line leaves when he has tried it. `tools/manage.py` shows this list at the top of `STATUS.md`.
 
 ## In hand
+
+- PC · **Paused 2026-12-19 23:08** (walaby: "finish waht youre doing and pause so we can have a management meeting"). Claude on the PC starts nothing new until walaby resumes it.
 - Mac 2 · item 665: (red) flybys F2 stands out of the no-fly ring — Mac. (Gemini's diagnosis `staging/gemini/red_flybys. ... · the files its item names · since 2026-12-19 23:04
 
 - PC · Music catalogue, 2026-12-19. Index the radio recordings, keep private source links local, draft five artist profiles and document Polyester's five-minute cover of The Andy's *Smoke Town*. Check the catalogue against every playlist and file. Leave broadcasts and the museum alone.
@@ -283,7 +285,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated checks only. Guest fault log and paired replay required for crash closure. See verification below.
 
-581. [sonnet medium] **Aircraft shadows in rain** — PC. Compare the same flyby in sun, drizzle, rain and storm, on foot and driving. Check the shadow from the road and plane visibility looking up. Leave pilots and traffic unchanged.
+581. [sonnet medium] **Aircraft shadows in rain** — PC. **Tried 2026-12-19 23:08, no finding**: `tools/shots.gd` views with `rules` `base:weather_hold` 1, 3, 4, 5 and a `base:plane` stood 26 m over the highway by Gully's: all four pictures came out clear, and no plane is in any of them. The views' weather rule did not take, and the plane either did not spawn or fell out of frame in 0.35 s. Next time: `--weather=` a run each, and a plane held in the air (or a flyby's own plane). Compare the same flyby in sun, drizzle, rain and storm, on foot and driving. Check the shadow from the road and plane visibility looking up. Leave pilots and traffic unchanged.
 
 579. [sonnet medium] (walaby, 2026-12-16) **Rain at first sight** — PC weather and start-up diagnosis. At the Circle compare a dry start, an existing rainstorm and a guest joining in rain. Include the first five seconds. Check actual first rendered drops against puddle rings, sound, the local camera, ground and roof cover, then walk under cover and back out. Preserve gradual weather changes during play. Check pedestrian network build times separately before increasing crowd sizes. Moving the spawn or adding a fixed delay remains undecided.
 
