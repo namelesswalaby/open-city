@@ -318,6 +318,11 @@ func _air() -> void:
 	_say(heli != null and placed >= 0.0, "at four a helicopter came and took its place over the player (after %.1f s; sent %d)" % [placed, int(cops.stats.get("air_sent", 0))])
 	if heli == null:
 		return
+	# Item 699: the police's own body, not the red civilian one (the vehicle the response names, its figure a police one).
+	var sent_id := str(heli.get("def_id"))
+	var sent_fig := str(Mods.defs.get(sent_id, {}).get("figure", ""))
+	_say(sent_id == str(cops.response.get("air", {}).get("vehicle", "")) and sent_fig.contains("police"),
+		"the helicopter sent is the police's own: %s, its body %s" % [sent_id, sent_fig])
 	_say(heli.searchlight_follow == me, "its searchlight follows the player")
 	# With every ground unit taken away, the helicopter alone keeps them seen.
 	var seen_all := true

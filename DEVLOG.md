@@ -75568,6 +75568,28 @@ Item 692, from item 630's reds: `tighten` found roads over four blocks' own grou
 
 **Backlog**: 692 done for the PC; `tighten` waits on 708.
 
+## Windows 583 (2026-12-20 01:43): The police send their own helicopter, navy with POLICE on its side (item 699)
+
+*Written by Claude, on the PC.*
+
+Item 699 (from Windows 503 and 545): at four stars the police sent the red civilian helicopter. Gemini's `police_helicopter.glb` (Windows 545 mended its faces) was made for them and placed nowhere.
+
+**Changed**
+- `mods/base/vehicles/police_helicopter.json` (new): the civilian helicopter's numbers unchanged (flight, health, sounds, searchlight), its figure `base:police_helicopter`, colour `#1f2a44` (the patrol car's navy, which the model's own paint is), and `"hidden": true`, so it is not in the spawn menu and the debug helpers' list (`core/debug/helpers.gd`) is unchanged.
+- `mods/base/figures/police_helicopter.json` (new): the civilian figure with `models/police_helicopter.glb`; the same three parts (`chassis`, `rotor`, `tail_rotor`), so rotor wear and loss work the same.
+- `mods/base/police/response.json`: `"air"`'s `"vehicle"` is `base:police_helicopter`. (A file the Mac also edits; one value.)
+- `tools/pursuit.gd`: one verdict more, that the helicopter sent is the vehicle the response names and its figure a police one. (A Mac tool; three lines.)
+
+**Verified** (host, a scratch user folder)
+- `--host --pursuit`: `PURSUIT: PASS`, with "the helicopter sent is the police's own: base:police_helicopter, its body base:police_helicopter", the searchlight following the player, and the helicopter alone keeping the player seen.
+- With `"air"` put back to `base:helicopter` for one run: `PURSUIT: FAIL (1)`, that verdict, so the check sees the wrong body.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR; mods now 74 spawnable things (73 before).
+- Pictures, by day, the HUD hidden, from a probe (four stars on the runway): [the police one close, level with it](pictures/item699/police_close.jpg), [from the ground under it, the rotor's disc clear](pictures/item699/police_from_ground.jpg), [a civilian one spawned beside it, still red](pictures/item699/civilian_close.jpg).
+
+**Not verified**: a guest's view (the body is built on each machine from the shared vehicle's def, as every vehicle's is; not looked at); night and the searchlight's beam on screen; how it flies, which is item 705 (it faces away from the player, Gemini's R4-1).
+
+**Backlog**: 699 done but for a guest's look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:47, **The active ragdoll: "whatever you think"**, asked whether to mend the stepping controller or keep the stand-in balance and see a clip first. Claude chose the stand-in (b), the recommendation of 2026-12-19; the clip is Windows 580.
