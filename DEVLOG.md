@@ -75684,6 +75684,18 @@ From Windows 586: the core check `deathhang` failed alone at main, D1 "foot, arr
 
 **Backlog**: item 709 is three now (`trains`, `longdrive`, `worldkeeps`).
 
+## Iteration 730 (2026-12-20 08:56): committed version check (item 700)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/version_check.py` gains `committed()`, `classify()` and `--committed REV`: for a pushed commit it compares the parent's label, the commit's `project.godot` label and the commit's new DEVLOG entry alone. A game change (any path under `core/` or `mods/` that is not a README) needs exactly one `**Version.**` line equal to the displayed label and exactly the next build; a stage jump needs `--stage-approved`; a test-only change keeps the label. Paths that are neither (`art/`, say) are reported as "review by hand". The preview check (`problem()`) is untouched. Based on Codex's candidate, `staging/chatgpt/committed_version_700.md`.
+
+**Verified.** `version634` selftest PASS, now with 27 committed fixtures on both heading lanes (Iteration and Windows) plus the classifier and entry parser; `--break` makes it FAIL. On real history `--committed d59682701` FAILs "missing or mismatched entry" (the runtime change that reused 0.1.726), and a commit of tools only passes.
+
+**Not verified.** No sweep or release wiring: the check is not yet run over a range of commits before packing, and the trusted source for stage approval is left to the caller. Windows 577 not rerun (classifier treats it as test-only).
+
+**Version.** not advanced (tools only)
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".
