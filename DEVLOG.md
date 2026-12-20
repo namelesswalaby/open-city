@@ -75349,6 +75349,31 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Item 650: only the sky's broken cloud left, its own piece for the whole sky.
 
+## Windows 575 (2026-12-19 21:44): Soft clouds: the sky's jagged Z gone (650, the last piece)
+
+*Written by Claude, on the PC.*
+
+**What changed**
+
+- The art critic saw "a jagged Z-shaped cloud" over Gully's, and it was over the whole game: a clear day's clouds drew as thin straight-edged scraps. The cause, in `core/night_look.gd`'s sky shader: the cloud layer was three octaves of value noise on one square grid, and a clear day's thin cover (sky.json `clouds` 0.28) keeps only the noise's peaks, where value noise's outlines run straight. Two tries that did not mend it, seen in pictures: turning the octaves and warping the first (the straight runs only pointed different ways), and the sky's own five-octave `fbm` (the same, in more directions).
+- Now the layer is three turned octaves of gradient noise (`gnoise`: a unit slope at each corner, a quintic fade), whose outlines curve, on a hash with no `sin` in it (`hs`): with sin's hash the gradient noise still showed a straight cut through one cloud, where that hash repeats along a line of the grid. The lumps under a lid (`fbm`, `h2`) are unchanged.
+- The amount of cloud kept: measured on 300,000 samples, the share of sky under cloud is the same as before at a cover of 0.45, 0.6 and 0.8, and a little more at a clear day's 0.28 (0.69 % of the sky, was 0.52 %). The weather's cloud numbers keep their meaning.
+- [Before and after](pictures/item650/sky_clouds_before_after.jpg): left the old, right the new; over Gully's at 14:00, looking up, and at dusk.
+
+**What was checked**
+
+- `SKYLOOK: PASS` (the sky's own check, in a window). The load check on its own: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. The pictures were taken in a window, so the shader compiled; the run's log has no shader error.
+
+**Not verified**
+
+- Frame time: the layer costs twelve corner hashes and four sin/cos pairs a sky pixel where it cost twelve hashes; not measured.
+- Under the weather (overcast, rain, storm) the lumps are as before and were not pictured again; seen only on clear days and at dusk.
+- Not seen on the Mac's renderer.
+
+**Backlog**
+
+- Item 650 is done: the kitchen, door, fixtures, gull, edges, night signs, drive-through and the cloud.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-19, walaby on The Branches. “alright give me the instructions for gemini to do the riverwalk commercial concepts and you get started on the reservoir and finish up 602”

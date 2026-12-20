@@ -62,6 +62,31 @@ float noise(vec2 p) {
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// A hash with no sin in it (Dave Hoskins' "hash without sine"): sin's hash repeats itself along some
+// lines of the grid once the numbers grow, which drew straight cuts through the gradient noise below.
+float hs(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+// Gradient noise, -0.5 .. 0.5 or so (item 650): a unit slope at each corner and a quintic fade. Its
+// outlines curve where value noise's run straight.
+float gnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a0 = hs(i) * 6.2831853;
+	float a1 = hs(i + vec2(1.0, 0.0)) * 6.2831853;
+	float a2 = hs(i + vec2(0.0, 1.0)) * 6.2831853;
+	float a3 = hs(i + vec2(1.0, 1.0)) * 6.2831853;
+	float g0 = dot(vec2(cos(a0), sin(a0)), f);
+	float g1 = dot(vec2(cos(a1), sin(a1)), f - vec2(1.0, 0.0));
+	float g2 = dot(vec2(cos(a2), sin(a2)), f - vec2(0.0, 1.0));
+	float g3 = dot(vec2(cos(a3), sin(a3)), f - vec2(1.0, 1.0));
+	return mix(mix(g0, g1, u.x), mix(g2, g3, u.x), u.y);
+}
+
 // Five octaves, each turned against the last, so no cell's edge lines up (the lumps under a lid).
 float fbm(vec2 p) {
 	float total = 0.0;
@@ -126,7 +151,15 @@ void sky() {
 		// down its lumps drew as torn slivers and flat hard-edged discs, seen most from the air at
 		// dusk. Squeezed less, softer and fainter low down, the layer thins into the haze instead.)
 		vec2 uv = d.xz / (max(up, 0.0) + 0.3) * 1.6 + drift;
-		float n = noise(uv) * 0.55 + noise(uv * 2.7 + 3.1 + drift * 0.6) * 0.3 + noise(uv * 6.3 + 7.7 - drift * 0.4) * 0.15;
+		// (Item 650: the layer was three octaves of value noise. Value noise's outlines run straight
+		// inside every cell, and a clear day's thin cover keeps only its peaks, so it drew jagged,
+		// straight-edged scraps, a Z of cloud; turning the octaves only pointed the straight runs
+		// different ways. Now the same three octaves of gradient noise, each turned against the last,
+		// whose outlines curve. Its share of sky under cloud matches the old layer's at a cover of
+		// 0.45 to 0.8 and is a little more at clear's 0.28 (0.68 % of the sky, was 0.52 %), measured
+		// on 300,000 samples.)
+		float n = 0.5 + gnoise(uv) * 0.55 + gnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 2.7 + 3.1 + drift * 0.6) * 0.3
+			+ gnoise(mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * uv * 6.3 + 7.7 - drift * 0.4) * 0.15;
 		float low = 1.0 - smoothstep(0.0, 0.3, up);
 		float soft = 0.3 + 0.25 * overcast + 0.3 * low;
 		c = smoothstep(1.0 - clouds, 1.0 - clouds + soft, n);
