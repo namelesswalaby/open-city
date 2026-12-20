@@ -75780,6 +75780,32 @@ Made with: `godot --path . --write-movie f.avi --fixed-fps 30 res://tools/active
 
 **Backlog.** Unchanged.
 
+## Windows 591 (2026-12-20 09:23): The stepping controller shoved from behind and from the front: steps still beat standing still
+
+*Written by Claude, on the PC.*
+
+Item 687, after Windows 589 (which shoved sideways only). Test scene only; the controller still off by default.
+
+**Changed** (`tools/active_ragdoll.gd`)
+- **`"shove_way"`** (the json's, default `[1, 0, 0]`, sideways as before): which way the ladder's shove goes, on the world's axes.
+- **`--ar-set` takes a top-level key too** (`--ar-set=shove_way=[0,0,1]`). As Windows 589 left it, it read only `section.key`, so a top-level key was dropped without a word; now a key it cannot set is an `ERROR` line, and each one set prints `ACTIVE_RAGDOLL set <key>` (checked with `--ar-set=bogus.x=1`: "ERROR: --ar-set: no section bogus").
+
+**Verified** (with a window, a fresh user folder each, base:region at its spawn, the controller on, full runs). The person faces +z (its face is toward a camera at +z in Windows 590's film).
+
+| the shove | stepping: survives up to | falls from | standing still: survives up to | A5 |
+| --- | --- | --- | --- | --- |
+| sideways, +x (Windows 589) | 110 N s (1 step) | 160 | 75 | ok |
+| into the back, +z | 75 N s (staggered, 5 steps) | 110 | 50 (staggered) | ok, 75 against 50 |
+| into the front, -z | 110 N s (2 steps) | 160 | 50 | ok, 110 against 50 |
+
+A3 holds every way (the outcome only gets worse as the shove grows).
+
+**What it shows**: stepping helps every way it was shoved. Pushed from behind is the weakest: it needs five steps for 75 N s and the feet land up to 0.55 m from where they were sent, so its forward steps are short; backward steps are surer (two steps for 110 N s, within 0.30 m).
+
+**Not verified**: the bench's repeatability for the two new ways (one run each); a film of them; anything in play.
+
+**Backlog**: 687: the forward step (pushed from behind), then 160 N s. 707 and 660 first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 08:16, **Three answers, from the week's plan.** The two designs Codex, Gemini and Claude chose to bring him: the police helicopter's own sight (697, `docs/police_air.md`): "Yes, with Gemini's fixes" (Gemini's review R26: its reach in weather, tree crowns as cover and cars not, the beam and its sight one thing); the active ragdoll (687), since the stand-in cannot be tuned out of moving like a plank: "(a) Stepping controller". And 707 (a ramp joined to the motorway at its lane's edge, the Mac's code, with both Mac slots unable to take it): "Yes, do it here", so the PC builds it, then the east end (660). Told Mark's second builder has sat idle since 00:54 (its top job stopped on a refused import): "ok ill have to restart mark in a bit, remind me in like 30 minuts".

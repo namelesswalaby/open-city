@@ -63,11 +63,19 @@ func _ready() -> void:
 		if arg.begins_with("--ar-break="):
 			breaking = arg.get_slice("=", 1)
 		if arg.begins_with("--ar-set="):
-			# A try without touching the file: --ar-set=control.yaw_kp=0 (a section, a key, a value as JSON)
+			# A try without touching the file: --ar-set=control.yaw_kp=0 or --ar-set=shove_way=[0,0,1] (a key, or a section and a key, and a JSON value)
 			var path := arg.get_slice("=", 1).split(".")
 			var val = JSON.parse_string(arg.get_slice("=", 2))
-			if path.size() == 2 and conf.has(path[0]) and val != null:
-				conf[path[0]][path[1]] = val
+			if val == null:
+				push_error("--ar-set: %s is not a JSON value" % arg.get_slice("=", 2))
+			elif path.size() == 1 or (path.size() == 2 and conf.has(path[0])):
+				if path.size() == 1:
+					conf[path[0]] = val
+				else:
+					conf[path[0]][path[1]] = val
+				print("ACTIVE_RAGDOLL set %s" % arg.get_slice("=", 1))
+			else:
+				push_error("--ar-set: no section %s" % path[0])
 	shots = "--ar-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
 	quick = "--ar-quick" in OS.get_cmdline_user_args()
 	follow = shots and "--ar-follow" in OS.get_cmdline_user_args()
@@ -826,7 +834,8 @@ func _ladder(label: String) -> Array:
 		await wait_s(float(conf["settle_s"]))
 		pw.stand_h = pw.bodies["hips"].global_position.y
 		var chest: RigidBody3D = pw.bodies["torso"]
-		chest.apply_impulse(Vector3(float(impulse), 0, 0), chest.global_basis.y * 0.3)
+		var way: Array = conf.get("shove_way", [1.0, 0.0, 0.0])     # which way the shove goes (the world's axes; +x sideways to the person)
+		chest.apply_impulse(Vector3(float(way[0]), float(way[1]), float(way[2])).normalized() * float(impulse), chest.global_basis.y * 0.3)
 		var worst := 0.0
 		var least := 9.0
 		var t := 0.0
