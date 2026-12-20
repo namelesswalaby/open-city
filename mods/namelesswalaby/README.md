@@ -83,7 +83,9 @@ mod's place can name any station the same way.
 
 # Current rotation
 
-The table below supersedes the earlier track lists. Times are for one full rotation.
+See the [recording catalogue](../../docs/music/recordings.md) for the individual files and the
+[five artist profiles](../../docs/music/README.md) for their stories and working credits.
+The table below supersedes the earlier track lists. Times are rounded once per rotation.
 Uneasy Brew now plays on Steel & Dust. Smoke Town uses the original file rounded_sub_bass.mp3.
 
 | FM | Station | Tracks | Duration |
@@ -95,8 +97,8 @@ Uneasy Brew now plays on Steel & Dust. Smoke Town uses the original file rounded
 | 94.5 | Steel & Dust | 8 | 27:08 |
 | 95.7 | Blue Current | 2 | 7:41 |
 | 98.3 | Riff Machine | 10 | 36:22 |
-| 100.7 | Low Light | 7 | 26:17 |
-| 101.9 | Breakline | 3 | 9:17 |
+| 100.7 | Low Light | 7 | 26:16 |
+| 101.9 | Breakline | 4 | 12:51 |
 | 105.9 | After Five | 9 | 30:47 |
 
 After Five absorbed Brass Circuit's Hallucinated Horns. Pulse Width is off the dial.
@@ -112,7 +114,7 @@ Polyester plays math rock on Seven. The Andy's are an android band whose
 Low Light tracks are Smoke Town and Sodium Lights. Downtime, a computer in a
 steel cabinet that makes music and a light show in its spare cycles, plays Idle
 Process here and on 103.5. STATIC plays
-Fries in the Bag (It's Over).
+Fries in the Bag (It's Over) and the Breakline Jungle Mix of Longing for Pistachios.
 Onomatopoeia plays Already Started, Five Is Plenty and Round Again (Not Really).
 Harbor Lights reworks Harbour Lights and Hallucinated Horns reworks Hallucinated
 Horn Section. The recordings are separate from the game's MIT licence.

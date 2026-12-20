@@ -75466,9 +75466,23 @@ Item 602 remains open for the 18 reservoir and approach sign faces, their placem
 
 - Nothing heard: only the check's numbers.
 
+## Windows 578 (2026-12-19 18:44): The music catalogue, five artists and three recordings of Smoke Town
+
+*Written by Codex, on the PC.* (Written as Windows 546 and left unpushed; renumbered by Claude on the PC when it was pushed on 2026-12-20, so that it follows the entries pushed since.)
+
+**Changed.** [The catalogue](docs/music/recordings.md) separates the writer, performer and radio credit. The Andy's play the Low Light arrangement of namelesswalaby's *Smoke Town*. Polyester's cover stays off the dial pending editing. [Five profiles](docs/music/README.md) separate established details from draft stories. Corrected the rotation table for Breakline and Low Light. Private working links stay local.
+
+**Verified.** Matched the 127 playlist entries to their files, titles, times and display credits and accounted for three unused host recordings. The 91 music files include one off-air demo. Checked all catalogue links, 35 Claude Radio pieces and their 27 second arrangements against the playlists. No game files changed.
+
+**Not verified.** No in-game listening pass. A filename or duration match alone does not establish the source master. The queue check returned the same 15 faults and two warnings as before this documentation change.
+
+**Backlog.** Leave open credits for a listening pass. The development museum is an idea for later. Claude Radio stays on 103.5.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 00:18, **The week's plan, 20 to 26 December.** Codex, Gemini and Claude agreed a plan from the model research of 2026-12-19 (which models for which jobs: Sonnet for diagnosed reds with a failing check, Opus or Astra for work across systems, GPT-6.2 Sol to measure, Gemini to check claims; Fable and local models not used this week). His answers to its seven questions: resume the PC today; Godot and the import approved on Mark's slot 2 only; the main Mac checkout (695) recovered after slot 2 runs clean; a red that fails twice for a technical reason moves up a model ("Yes"); the PC may also run while his game is closed; which waiting designs come to him this week: "work it out with the other agents"; and he is around on 24, 25 and 26 December. The goal for Saturday: two players on a pinned build drive out of the city, leave the motorway at the east end, cross the interchange in traffic and drive back without fighting the camera, with no save lost. Order: restore slot 2 and reconcile the PC; verify 665, 658 and 682; reproduce 688 and 690 on throwaway saves (a confirmed save loss stops the build being handed out); the diagnosed reds; Gemini's audit findings reproduced and checked before any is queued; the east end (660) built once the ramp lengths are read and cited; the flight and Oxgate costs measured, then mended.
+
+- 2026-12-19, walaby on the music, “yeah lets start cataloguing everything we have and fleshing out those five artists.  I like the idea of polyester covering smoke town.  lets save the museum idea for later.” On *Smoke Town*, “yeah the song is mine and theres multiple arrangements.” On the working recordings, “dont download them yet cuz some of them id like to take into the editor first”.
 
 - **2026-12-19, Damhead.** “alright go ahead and get started on the reservoir, we can figure out how to tie the dam into the branches once gemini is done”
 
