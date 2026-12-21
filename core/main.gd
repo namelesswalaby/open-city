@@ -3456,7 +3456,7 @@ func _autotest() -> void:
 		for _i in 6:
 			await get_tree().physics_frame
 		var seated: bool = sedan.seat_of(1) >= 0
-		var sight2 := PhysicsRayQueryParameters3D.create(cop.global_position + Vector3.UP * 1.0, walker.global_position)
+		var sight2 := PhysicsRayQueryParameters3D.create(cop.global_position + Vector3.UP * 1.5, walker.global_position + Vector3.UP * (0.6 if walker.in_car else 1.0))
 		sight2.exclude = [cop.get_rid()]
 		var hit2 := cop.get_world_3d().direct_space_state.intersect_ray(sight2)
 		var blocked: bool = not hit2.is_empty() and hit2.collider == sedan
