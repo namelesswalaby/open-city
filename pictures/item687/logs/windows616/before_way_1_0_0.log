@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 45392, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --ar-quick --ar-set=shove_way=[1,0,0] --map=base:region
+ACTIVE_RAGDOLL set shove_way
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 138 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+ACTIVE_RAGDOLL A1: ok. a joint's spring set to 30 degrees: 30.0 with the spring on, 0.0 with it off (Jolt counts the angle the other way round)
+ACTIVE_RAGDOLL A2: ok. left alone for 3 s: the hips tilted at most 2.3 degrees and stayed at 100% of standing height
+ACTIVE_RAGDOLL stepping shove 15 N s: held (hips tilted at most 2 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)

@@ -25,13 +25,17 @@ extends Node
 ##   A3 the shoves, one at a time on a fresh person: the smallest is held, the largest fells them, and
 ##      no shove fells them that a bigger one only staggers (the outcome only gets worse as the shove
 ##      grows). Prints each shove's outcome.
-##   A4 the cost: the controller's script time a person a step, and Jolt's step with 1 and with the
-##      crowd's number of people standing, against none (measured, judged only that it was measured).
+##   A4 the cost: the controller's script time a person a step, and Jolt's step with the json's
+##      "crowds" (1, 8 and 20 people), standing and then stepping after a shove, against none
+##      (measured, judged only that it was measured).
 ##   A5 the balance (part 3): the shove ladder runs twice, stepping and standing still (the same
 ##      controller, no steps); stepping must survive a bigger shove than standing still does. Where
 ##      the feet landed is printed, not judged.
+##   A6 the shove each way (2026-12-21): stepping, a fresh person shoved once from each way of the
+##      json's "way_checks" must not fall; from behind it is the forward step.
 ## --ar-break=springs builds everyone with the springs off: A2 and A3 must FAIL. --ar-break=steps
-## turns the stepping off: A5 must FAIL.
+## turns the stepping off: A5 must FAIL. --ar-break=toes lets the swinging foot hang toe down, as before
+## 2026-12-21: A6 must FAIL.
 
 const OUT := "res://.test/active_ragdoll/"
 const FAR := 1000000
@@ -82,10 +86,26 @@ func _ready() -> void:
 	call_deferred("run")
 
 
+var said := {}                    # the verdicts given: a run that did not give one it owes FAILs (2026-12-21: a script error in A4 ended it unsaid, and the run said PASS)
+
+
 func say(name: String, ok: bool, what: String) -> void:
 	print("ACTIVE_RAGDOLL %s: %s. %s" % [name, "ok" if ok else "FAILED", what])
+	said[name] = ok
 	if not ok:
 		failed = true
+
+
+## The run's last line: FAIL if any verdict failed or one it owes was never given.
+func verdict(owed: Array) -> void:
+	var missing := []
+	for n in owed:
+		if not said.has(n):
+			missing.append(n)
+	if not missing.is_empty():
+		print("ACTIVE_RAGDOLL %s never given" % ", ".join(PackedStringArray(missing)))
+		failed = true
+	print("ACTIVE_RAGDOLL: %s" % ("FAIL" if failed else "PASS"))
 
 
 func wait_steps(n: int) -> void:
@@ -136,11 +156,13 @@ func run() -> void:
 	await _spring_check()
 	await _stand_check()
 	await _shove_ladder()
+	if not quick:
+		await _way_checks()
 	var left := _street_left()
 	say("A0", left[0] == 0 and left[1] == 0, "the bench's street stayed empty: %d people within 40 m and %d cars within 20 m at the end" % left)
 	if not quick:
 		await _cost()
-	print("ACTIVE_RAGDOLL: %s" % ("FAIL" if failed else "PASS"))
+	verdict(["A0", "A1", "A2", "A3"] if quick else ["A0", "A1", "A2", "A3", "A4", "A5", "A6"])
 	get_tree().quit(1 if failed else 0)
 
 
@@ -252,6 +274,8 @@ class Powered extends Node:
 	var leg_len := 0.9
 	var foot_at := {}                 # "_l"/"_r" -> the foot's sole in its shin's own space
 	var _heading := Vector3.ZERO      # the way the hips faced when the controller took them (yaw_kp, yaw_kd)
+	var no_toe_lift := false          # --ar-break=toes: the swinging foot hangs at rest under its shin, as before 2026-12-21
+	var least_clear := INF            # the lowest the swinging foot's lowest corner came, from a tenth of a step in to its landing (m)
 
 	func build(p: Node3D, c: Dictionary, springs: bool, with_feet := false) -> void:
 		person = p
@@ -472,11 +496,11 @@ class Powered extends Node:
 		if trying and springs_on and controlled:
 			_control(_delta)
 			_t_alive += _delta
-			if trace and Engine.get_physics_frames() % 10 == 0:
+			if trace and Engine.get_physics_frames() % (3 if not _step.is_empty() else 10) == 0:
 				var hp: RigidBody3D = bodies["hips"]
-				print("AR_TRACE t=%.2f tilt=%.1f up=%s hipsw=%s want=%s l=%s r=%s step=%s com_off=%s feet=%s %s target=%s cap=%s" % [_t_alive, rad_to_deg(tilt), _v(up), _v(hp.angular_velocity), _v(dbg.get("want", Vector3.ZERO)),
+				print("AR_TRACE t=%.2f tilt=%.1f up=%s hipsw=%s want=%s l=%s r=%s step=%s com_off=%s feet=%s %s target=%s cap=%s swh=%.2f clear=%.2f" % [_t_alive, rad_to_deg(tilt), _v(up), _v(hp.angular_velocity), _v(dbg.get("want", Vector3.ZERO)),
 					_v(dbg.get("_l", Vector3.ZERO)), _v(dbg.get("_r", Vector3.ZERO)), _step.get("side", "-"), _v(dbg.get("com_off", Vector3.ZERO)),
-					_v(foot("_l") - hp.global_position), _v(foot("_r") - hp.global_position), _v(dbg.get("target", Vector3.ZERO) - hp.global_position), _v(dbg.get("capture", Vector3.ZERO) - hp.global_position)])
+					_v(foot("_l") - hp.global_position), _v(foot("_r") - hp.global_position), _v(dbg.get("target", Vector3.ZERO) - hp.global_position), _v(dbg.get("capture", Vector3.ZERO) - hp.global_position), float(dbg.get("swing_h", 0.0)), float(dbg.get("swing_clear", 0.0))])
 		elif trying and springs_on:
 			var axis := up.cross(Vector3.UP)
 			var torque := axis.normalized() * tilt * float(u["gain"]) if axis.length() > 0.0001 else Vector3.ZERO
@@ -614,9 +638,11 @@ class Powered extends Node:
 			var side := "_l" if capture.distance_to(a2) < capture.distance_to(b2) else "_r"
 			if side == _last_side and _since_step < float(conf["step"]["alternate_s"]):
 				side = "_r" if side == "_l" else "_l"
-			_step = {"side": side, "t": 0.0, "target": _reach(capture, side, a2, b2)}
+			_step = {"side": side, "t": 0.0, "target": _reach(capture, side, a2, b2, float(cc.get("max_m", conf["step"]["max_m"])))}
 			_last_side = side
 			steps += 1
+			if cc.has("swing_friction"):
+				_grip(side, float(cc["swing_friction"]))
 			_loose_t = float(conf["step"]["loose_s"])
 			for n in conf["step"]["loosen"]:
 				if n in cc.get("keep_firm", []):
@@ -653,7 +679,7 @@ class Powered extends Node:
 		var step_s := float(cc["step_s"])
 		var t := float(_step["t"])
 		if t < step_s * 0.9:
-			_step["target"] = _reach(capture, side, a2, b2)       # in the air the foot follows the weight
+			_step["target"] = _reach(capture, side, a2, b2, float(cc.get("max_m", conf["step"]["max_m"])))       # in the air the foot follows the weight
 		var target: Vector3 = _step["target"]
 		dbg["step_t"] = t
 		dbg["target"] = target
@@ -664,15 +690,57 @@ class Powered extends Node:
 			set_target("shin" + side, deg_to_rad(float(st["knee_lift_deg"])), 0.0)
 		else:
 			set_target("shin" + side, 0.0, 0.0)
+		if bool(cc.get("level_swing_foot", false)) and bodies.has("foot" + side) and not no_toe_lift:
+			_level_foot(side)
 		var tau_sw := _leg_pd(side, aim, cc, true)
 		_hip_torque(side, tau_sw, cc)
 		_hip_torque(stand_side, -want - tau_sw, cc)
 		_ankle(stand_side, com, vel, 1.0, cc)
 		var sole := foot(side)
+		dbg["swing_h"] = sole.y - float(_sole_y[side])
+		dbg["swing_at"] = sole - hips.global_position
+		dbg["swing_clear"] = _clearance(side)
+		if t > step_s * 0.1 and t < step_s:
+			least_clear = minf(least_clear, float(dbg["swing_clear"]))
 		if (t > step_s and sole.y - float(_sole_y[side]) < 0.04) or t > step_s * 2.0:
 			landed_off.append(Vector2(sole.x, sole.z).distance_to(Vector2(target.x, target.z)))
+			if joints.has("foot" + side):
+				set_target("foot" + side, 0.0, 0.0)
+			if cc.has("swing_friction"):
+				_grip(side, float(conf.get("feet_friction", 1.0)))
 			_step = {}
 			_since_step = 0.0
+
+	## The swinging foot kept level with the ground (2026-12-21): its ankle's spring is aimed against the
+	## shin's own pitch, as a walker lifts the toes in the swing. Held at rest under the shin, the foot of
+	## a leg swung from a trunk pitched forward points its toe at the ground and stubs it.
+	func _level_foot(side: String) -> void:
+		var sb: Basis = (bodies["shin" + side] as RigidBody3D).global_basis.orthonormalized()
+		var upright := Vector3.UP - sb.x * Vector3.UP.dot(sb.x)
+		if upright.length() < 0.01:
+			return
+		var pitch := upright.normalized().signed_angle_to(sb.y, sb.x)      # how far the shin has turned about its own X from upright
+		var most := deg_to_rad(float(conf["feet"]["ankle"].get("swing", 35.0)))
+		set_target("foot" + side, clampf(-pitch, -most, most), 0.0)
+
+	## A foot's grip on the ground.
+	func _grip(side: String, friction: float) -> void:
+		var b: RigidBody3D = bodies.get("foot" + side, bodies["shin" + side])
+		var pm := PhysicsMaterial.new()
+		pm.friction = friction
+		b.physics_material_override = pm
+
+	## How high the lowest corner of a foot's sole is above where the sole stood (m): under 0 it is in
+	## the ground, touching it.
+	func _clearance(side: String) -> float:
+		var b: RigidBody3D = bodies.get("foot" + side, bodies["shin" + side])
+		var cs: CollisionShape3D = b.get_child(0)
+		var h: Vector3 = (cs.shape as BoxShape3D).size * 0.5
+		var low := INF
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				low = minf(low, (b.global_transform * (cs.position + Vector3(h.x * sx, -h.y, h.z * sz))).y)
+		return low - float(_sole_y[side])
 
 	## The torque that turns a thigh toward pointing at `aim` from its hip: a joint's, on the thigh
 	## (the hips take the other half of it in _hip_torque).
@@ -724,13 +792,15 @@ class Powered extends Node:
 
 	## Where a step puts the foot: the capture point, a little beyond, no farther than "max_m" from the
 	## foot that stays.
-	func _reach(capture: Vector3, side: String, a2: Vector3, b2: Vector3) -> Vector3:
+	func _reach(capture: Vector3, side: String, a2: Vector3, b2: Vector3, most := -1.0) -> Vector3:
 		var st: Dictionary = conf["step"]
+		if most < 0.0:
+			most = float(st["max_m"])
 		var stance := b2 if side == "_l" else a2
 		var reach := capture + (capture - stance).normalized() * float(st["extra_m"])
 		var long := reach - stance
-		if long.length() > float(st["max_m"]):
-			reach = stance + long.normalized() * float(st["max_m"])
+		if long.length() > most:
+			reach = stance + long.normalized() * most
 		return reach
 
 	func _process(_delta: float) -> void:
@@ -770,6 +840,7 @@ func _powered(at: Vector3) -> Powered:
 	var pw := Powered.new()
 	pw.stepping_on = breaking != "steps" and stepping_now
 	pw.trace = "--ar-trace" in OS.get_cmdline_user_args()
+	pw.no_toe_lift = breaking == "toes"
 	pw.process_priority = 100
 	main.add_child(pw)
 	var controlling: bool = bool(conf.get("control", {}).get("on", false)) or "--ar-control" in OS.get_cmdline_user_args()
@@ -864,12 +935,13 @@ func _ladder(label: String) -> Array:
 		elif worst > float(conf["held_tilt"]):
 			what = "staggered"
 		await _snap("ar_3_after_%03d" % int(impulse))
-		outcomes.append([float(impulse), what, worst, least, pw.steps, pw.landed_off.duplicate()])
+		outcomes.append([float(impulse), what, worst, least, pw.steps, pw.landed_off.duplicate(), pw.least_clear])
 		var off := 0.0
 		for o in pw.landed_off:
 			off = maxf(off, o)
-		print("ACTIVE_RAGDOLL %s shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end; %d steps, feet landed within %.2f m of where they were sent, the weight ran %.2f m past a leg's reach)" % [
-			label, impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun])
+		print("ACTIVE_RAGDOLL %s shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end; %d steps, feet landed within %.2f m of where they were sent, the weight ran %.2f m past a leg's reach%s)" % [
+			label, impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun,
+			"; the swinging foot's lowest corner %.2f m off the ground at its lowest in the swing" % pw.least_clear if pw.least_clear < INF else ""])
 		_drop(pw)
 		await wait_s(0.3)
 	return outcomes
@@ -911,6 +983,32 @@ func _shove_ladder() -> void:
 		"the biggest shove survived: %.0f N s stepping, %.0f N s standing still; feet landed within %.2f m of their targets" % [survive_on, survive_off, worst_off])
 
 
+## A6, the shove each way (2026-12-21): the ladder above goes one way only (the json's "shove_way"). A
+## stepping person is shoved once from each way in "way_checks" at its "shove" N s and must not fall.
+## From behind (+z, the person faces +z) it is the forward step: before 2026-12-21 the swinging foot hung
+## toe down under a trunk pitched forward, stubbed its toe on the street and dragged, and the person fell
+## from 110 N s (Windows 591: "lands up to 0.55 m short"). --ar-break=toes puts that back: A6 must fail.
+func _way_checks() -> void:
+	var wc: Dictionary = conf.get("way_checks", {})
+	if wc.is_empty():
+		return
+	var kept_shoves: Array = conf["shoves"]
+	var kept_way = conf.get("shove_way", [1.0, 0.0, 0.0])
+	var bad := []
+	var said := []
+	stepping_now = true
+	for way in wc["ways"]:
+		conf["shoves"] = [float(wc["shove"])]
+		conf["shove_way"] = way
+		var o: Array = (await _ladder("way [%s]" % ",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x))))))[0]
+		said.append("[%s] %s in %d steps" % [",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x)))), o[1], o[4]])
+		if o[1] == "fell":
+			bad.append(way)
+	conf["shoves"] = kept_shoves
+	conf["shove_way"] = kept_way
+	say("A6", bad.is_empty(), "stepping, shoved %.0f N s each way (the person faces +z; [0,0,1] is into the back): %s" % [float(wc["shove"]), "; ".join(PackedStringArray(said))])
+
+
 ## The biggest shove before the first fall (0 if the first falls).
 func _survives(outcomes: Array) -> float:
 	var best := 0.0
@@ -938,41 +1036,60 @@ func _cost() -> void:
 	last.process_physics_priority = FAR
 	last.on_step = func(): _t_last_script = Time.get_ticks_usec()
 	main.add_child(last)
-	var crowd := int(conf["crowd"])
+	# 1, 8 and 20 people (2026-12-21, Gemini and Codex: the cost for 1, 8 and 20), standing in a grid 2 m
+	# apart (they do not touch one another), measured twice: standing, and while stepping after a
+	# shove of "cost_shove" N s sideways each.
+	var counts: Array = [0]
+	counts.append_array(conf.get("crowds", [1, int(conf["crowd"])]))
 	var rows := []
-	for count in [0, 1, crowd]:
+	for c in counts:
+		var count := int(c)
 		var people: Array = []
 		for i in count:
-			people.append(await _powered(spot + Vector3(-7.0 + i * 2.0, 0, 0)))
+			people.append(await _powered(spot + Vector3(-4.0 + 2.0 * (i % 5), 0, -4.0 + 2.0 * int(i / 5))))
 		await wait_s(1.0)
-		var script0 := 0
-		for pw in people:
-			script0 += pw.script_usec
-		_after_usec = 0
-		_after_n = 0
-		var steps0 := Engine.get_physics_frames()
-		var t := 0.0
-		while t < 3.0:
-			await get_tree().process_frame
-			if _t_last_script > 0:
-				_after_usec += Time.get_ticks_usec() - _t_last_script
-				_after_n += 1
-			t += get_process_delta_time()
-		var steps := maxi(Engine.get_physics_frames() - steps0, 1)
-		var script1 := 0
-		for pw in people:
-			script1 += pw.script_usec
-		var standing := 0
-		for pw in people:
-			if pw.trying:
-				standing += 1
-		rows.append([count, float(script1 - script0) / steps / 1000.0, float(_after_usec) / maxi(_after_n, 1) / 1000.0, standing])
+		var row := [count]
+		for phase in ["standing", "stepping"]:
+			if phase == "stepping":
+				for pw in people:
+					var chest: RigidBody3D = pw.bodies["torso"]
+					chest.apply_impulse(Vector3.RIGHT * float(conf.get("cost_shove", 75.0)), chest.global_basis.y * 0.3)
+			var script0 := 0
+			var steps_taken0 := 0
+			for pw in people:
+				script0 += pw.script_usec
+				steps_taken0 += pw.steps
+			_after_usec = 0
+			_after_n = 0
+			var frames0 := Engine.get_physics_frames()
+			var t := 0.0
+			while t < 3.0:
+				await get_tree().process_frame
+				if _t_last_script > 0:
+					_after_usec += Time.get_ticks_usec() - _t_last_script
+					_after_n += 1
+				t += get_process_delta_time()
+			var frames := maxi(Engine.get_physics_frames() - frames0, 1)
+			var script1 := 0
+			var steps_taken := 0
+			for pw in people:
+				script1 += pw.script_usec
+				steps_taken += pw.steps
+			var standing := 0
+			for pw in people:
+				if pw.trying:
+					standing += 1
+			row.append([float(script1 - script0) / frames / 1000.0, float(_after_usec) / maxi(_after_n, 1) / 1000.0, standing, steps_taken - steps_taken0])
+		rows.append(row)
 		for pw in people:
 			_drop(pw)
 		await wait_s(0.5)
 	last.queue_free()
-	var base: float = rows[0][2]
+	var base: float = rows[0][1][1]
 	var line := []
 	for r in rows:
-		line.append("%d people: script %.3f ms a step, Jolt and the rest %.3f ms a step (%+.3f against none), %d still standing" % [r[0], r[1], r[2], r[2] - base, r[3]])
-	say("A4", rows.size() == 3, "; ".join(line))
+		var st: Array = r[1]
+		var sp: Array = r[2]
+		line.append("%d people: standing, script %.3f ms a step, Jolt and the rest %.3f ms (%+.3f against none); stepping, script %.3f ms, Jolt and the rest %.3f ms (%+.3f), %d steps taken, %d still standing" % [
+			r[0], st[0], st[1], st[1] - base, sp[0], sp[1], sp[1] - base, sp[3], sp[2]])
+	say("A4", rows.size() == counts.size(), "; ".join(line))

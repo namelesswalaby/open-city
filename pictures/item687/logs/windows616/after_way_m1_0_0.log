@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 58252, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --ar-quick --ar-set=shove_way=[-1,0,0] --ar-set=control.level_swing_foot=true --map=base:region
+ACTIVE_RAGDOLL set shove_way
+ACTIVE_RAGDOLL set control.level_swing_foot
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 132 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+WATCHDOG: a frame took 10.6 s (doing: nothing named); the last 200 lines are in stall_2026-12-21_08-54-26.txt
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+ACTIVE_RAGDOLL A1: ok. a joint's spring set to 30 degrees: 30.0 with the spring on, 0.0 with it off (Jolt counts the angle the other way round)
+ACTIVE_RAGDOLL A2: ok. left alone for 3 s: the hips tilted at most 2.3 degrees and stayed at 100% of standing height
+ACTIVE_RAGDOLL stepping shove 15 N s: held (hips tilted at most 3 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 30 N s: held (hips tilted at most 3 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 50 N s: held (hips tilted at most 5 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 75 N s: held (hips tilted at most 8 degrees, lowest 97% of standing height, 2 degrees at the end; 1 steps, feet landed within 0.16 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 110 N s: held (hips tilted at most 8 degrees, lowest 94% of standing height, 2 degrees at the end; 2 steps, feet landed within 0.30 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 160 N s: fell (hips tilted at most 101 degrees, lowest 10% of standing height, 92 degrees at the end; 3 steps, feet landed within 0.53 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 230 N s: fell (hips tilted at most 103 degrees, lowest 19% of standing height, 87 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 330 N s: fell (hips tilted at most 110 degrees, lowest 10% of standing height, 85 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping shove 470 N s: fell (hips tilted at most 169 degrees, lowest 20% of standing height, 76 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL A3: ok. stepping: held up to 110 N s, fell from 160 N s; the outcome only got worse as the shove grew: true
+ACTIVE_RAGDOLL A0: ok. the bench's street stayed empty: 0 people within 40 m and 0 cars within 20 m at the end
+ACTIVE_RAGDOLL: PASS
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 200 kept as built, written in 2850.8 ms (slowest 278.08 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 26, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 1, "buildings: a node with a script (res://core/blocks/stand_at.gd)": 1 }; stamps worked out 974 (0.84 ms each, most 115.58), index not trusted; files refused and deleted: none
+BAKE HASHES: 80 model and scene files read for the stamps in 40.2 ms (most 2.6 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 380.5 ms; title: 252 dear squares (7 baked, 0 fresh, 35 the loader's, 0 refused), 967 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 1311 pieces, 0 squares baked, 0 checked fresh, 3 let go half built, 1571.2 ms (most 28.97, piece (-3, 5)); the stage at the end: stamps

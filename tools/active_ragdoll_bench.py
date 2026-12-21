@@ -1,6 +1,6 @@
 """The active ragdoll's bench (item 687; walaby, 2026-12-19: "Fix the bench first").
 
-    python tools/active_ragdoll_bench.py [--runs=5] [--godot=<godot.exe>] [--break=jitter|bake|ground|noise] [-- <more args>]
+    python tools/active_ragdoll_bench.py [--runs=5] [--godot=<godot.exe>] [--logs=<folder>] [--break=jitter|bake|ground|noise|timeout] [-- <more args>]
 
 Runs tools/active_ragdoll.tscn (with a window: the human rig gives the body its shape) --runs times,
 on base:region (the game's own map, at its spawn) unless the extra args name another --map=,
@@ -16,9 +16,14 @@ copied, never written to): 2026-12-19's runs disagreed with one another while th
 --break=ground builds the first person the moment the game starts, with no wait for solid ground and
 no pause to clear the street (the prototype's --ar-no-ground-wait and --ar-keep-street): in a fresh
 folder the city is still being built round the spot, and the runs must then disagree, or the bench
-cannot tell. Ends ACTIVE_RAGDOLL_BENCH: PASS or FAIL.
+cannot tell. --break=timeout gives each run 20 s, so it is cut off after standing: the bench must FAIL
+(2026-12-21: two such runs agreed and it said PASS). A run counts only if it ended by itself, printed
+its verdict, the A2 standing reading and an outcome for every shove. --logs=<folder> keeps every run's
+whole output. --selftest judges made-up output, no game: a whole run must pass and every short one fail.
+Ends ACTIVE_RAGDOLL_BENCH: PASS or FAIL.
 """
 import glob
+import json
 import os
 import re
 import shutil
@@ -41,6 +46,9 @@ def godot_path(args):
     return found[0] if found else "godot"
 
 
+TIMEOUT = [900]   # seconds a run may take (--break=timeout: 20)
+EXTRA = []        # the prototype's own args, for ladder()
+logs = ""         # --logs=<folder>: keep each run's whole output there (run1.log, ...)
 REAL_BAKE = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "Open City", "baked")
 
 
@@ -56,10 +64,22 @@ def one_run(godot, extra, index, scratch, seed_bake=False):
     if not any(x.startswith("--map=") for x in extra):
         extra = extra + ["--map=base:region"]     # the game's own map (2026-12-20; walaby: "why are we still testing in the old map?")
     cmd = [godot, "--path", ROOT, "res://tools/active_ragdoll.tscn", "--", "--solo", "--ar-quick"] + extra
+    code = None
     try:
-        out = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=900).stdout
+        done = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT[0])
+        out = done.stdout
+        code = done.returncode
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+    if logs:
+        with open(os.path.join(logs, "run%d.log" % index), "w", encoding="utf-8") as f:
+            f.write(out)
+    return judge(out, code)
+
+
+def judge(out, code):
+    """One run's readings from its output and exit code (None: it timed out). A key "error" means the
+    run does not count."""
     got = {}
     for m in LINE.finditer(out):
         if m.group(1):
@@ -68,7 +88,75 @@ def one_run(godot, extra, index, scratch, seed_bake=False):
             got["shove %s" % m.group(4)] = (m.group(5), float(m.group(6)))
     if "SCRIPT ERROR" in out or "Parse Error" in out:
         got["error"] = ("script error", 0.0)
+    # A run that did not finish counts against the bench, never for it (2026-12-21, Codex: two runs
+    # that both timed out after standing agreed with each other and the bench said PASS). A run must end
+    # by itself with exit 0 or 1 (the prototype's own PASS or FAIL), print its verdict line, and give
+    # an outcome for every shove of the ladder, and (unless it was asked for one shove only) the A2
+    # standing reading (Codex, 2026-12-21: runs with all nine shoves but no A2 line still agreed).
+    if code is None:
+        got["error"] = ("timed out", 0.0)
+    elif code not in (0, 1) or not re.search(r"^ACTIVE_RAGDOLL: (PASS|FAIL)", out, re.M):
+        got["error"] = ("ended early, exit %s" % code, 0.0)
+    missing = ["%.0f" % x for x in ladder() if "shove %.0f" % x not in got]
+    if missing and "error" not in got:
+        got["error"] = ("no outcome for shove %s" % ", ".join(missing), 0.0)
+    if "stand" not in got and "error" not in got and not any(a.startswith("--ar-only=") for a in EXTRA):
+        got["error"] = ("no A2 standing reading", 0.0)
     return got
+
+
+def compare(results, within=2.0):
+    """(passed, why) for a list of runs' readings: every run counts, and all agree."""
+    keys = sorted(set().union(*[set(r) for r in results])) if results else []
+    differ = []
+    for k in keys:
+        vals = [r.get(k) for r in results]
+        if any(v is None for v in vals):
+            differ.append("%s missing in a run" % k)
+            continue
+        if len(set(v[0] for v in vals)) > 1 or max(v[1] for v in vals) - min(v[1] for v in vals) > within:
+            differ.append("%s: %s" % (k, ", ".join("%s %.0f" % v for v in vals)))
+    bad = ["run %d %s" % (i + 1, r["error"][0]) for i, r in enumerate(results) if "error" in r]
+    ok = bool(keys) and not differ and not bad
+    why = "all agree" if ok else "; ".join((["a run did not count: " + ", ".join(bad)] if bad else []) + (["they differ: " + "; ".join(differ)] if differ else []))
+    return ok, "%d runs, %d measures; %s" % (len(results), len(keys), why)
+
+
+def selftest():
+    """The bench's own judging, on made-up output (no game): a whole run passes; each way a run can
+    fall short must fail. Ends ACTIVE_RAGDOLL_BENCH_SELFTEST: PASS or FAIL."""
+    shoves = ladder()
+    stand = "ACTIVE_RAGDOLL A2: ok. left alone for 3 s: the hips tilted at most 2.3 degrees and stayed at 100% of standing height\n"
+    def shove_line(x):
+        return "ACTIVE_RAGDOLL stepping shove %.0f N s: %s (hips tilted at most 5 degrees, lowest 100%% of standing height\n" % (x, "held" if x < 160 else "fell")
+    whole = stand + "".join(shove_line(x) for x in shoves) + "ACTIVE_RAGDOLL: PASS\n"
+    cases = [
+        ("two whole runs", [(whole, 0), (whole, 0)], True),
+        ("no A2 standing reading", [(whole.replace(stand, ""), 0), (whole.replace(stand, ""), 0)], False),
+        ("both timed out after standing", [(stand, None), (stand, None)], False),
+        ("no outcome for the 160", [(whole.replace(shove_line(160), ""), 0)] * 2, False),
+        ("crashed after the ladder (exit 0xC0000005)", [(whole.replace("ACTIVE_RAGDOLL: PASS\n", ""), 3221225477)] * 2, False),
+        ("no verdict line", [(whole.replace("ACTIVE_RAGDOLL: PASS\n", ""), 0)] * 2, False),
+        ("a script error", [(whole + "SCRIPT ERROR: x\n", 0)] * 2, False),
+        ("the runs disagree", [(whole, 0), (whole.replace("shove 110 N s: held", "shove 110 N s: fell"), 0)], False),
+    ]
+    wrong = 0
+    for name, runs, want in cases:
+        ok, why = compare([judge(o, c) for o, c in runs])
+        right = ok == want
+        wrong += 0 if right else 1
+        print("ACTIVE_RAGDOLL_BENCH_SELFTEST %s: %s, %s (%s)" % (name, "PASS" if ok else "FAIL", "as it should" if right else "WRONG", why))
+    print("ACTIVE_RAGDOLL_BENCH_SELFTEST: %s" % ("PASS" if not wrong else "FAIL"))
+    return wrong == 0
+
+
+def ladder():
+    """The shoves the json asks for, or the one --ar-only=shove= gives."""
+    for a in EXTRA:
+        if a.startswith("--ar-only=shove="):
+            return [float(a.split("=", 2)[2])]
+    with open(os.path.join(ROOT, "tools", "active_ragdoll.json"), encoding="utf-8") as f:
+        return [float(x) for x in json.load(f)["shoves"]]
 
 
 def main():
@@ -91,8 +179,18 @@ def main():
             extra += ["--ar-no-ground-wait", "--ar-keep-street"]
         if a == "--break=bake":
             seed = True
+        if a == "--break=timeout":
+            TIMEOUT[0] = 20
         if a == "--break=jitter":
             extra.append("--ar-break=jitter")
+    global logs
+    if "--selftest" in args:
+        sys.exit(0 if selftest() else 1)
+    for a in args:
+        if a.startswith("--logs="):
+            logs = a.split("=", 1)[1]
+            os.makedirs(logs, exist_ok=True)
+    EXTRA.extend(extra)
     godot = godot_path(args)
     scratch = tempfile.mkdtemp(prefix="ar_bench_")
     results = []
@@ -103,17 +201,8 @@ def main():
             print("ACTIVE_RAGDOLL_BENCH run %d: %s" % (i + 1, ", ".join("%s %s %.0f" % (k, v[0], v[1]) for k, v in sorted(got.items()))), flush=True)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
-    keys = sorted(set().union(*[set(r) for r in results]))
-    differ = []
-    for k in keys:
-        vals = [r.get(k) for r in results]
-        if any(v is None for v in vals):
-            differ.append("%s missing in a run" % k)
-            continue
-        if len(set(v[0] for v in vals)) > 1 or max(v[1] for v in vals) - min(v[1] for v in vals) > within:
-            differ.append("%s: %s" % (k, ", ".join("%s %.0f" % v for v in vals)))
-    ok = bool(keys) and not differ and "error" not in keys
-    print("ACTIVE_RAGDOLL_BENCH: %d runs, %d measures; %s" % (runs, len(keys), "all agree" if ok else "they differ: " + "; ".join(differ)))
+    ok, why = compare(results, within)
+    print("ACTIVE_RAGDOLL_BENCH: %s" % why)
     print("ACTIVE_RAGDOLL_BENCH: %s" % ("PASS" if ok else "FAIL"))
     sys.exit(0 if ok else 1)
 

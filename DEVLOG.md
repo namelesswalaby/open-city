@@ -76821,6 +76821,45 @@ Codex's verification of Windows 614 (New Crucible row 33, 08:38): "The hook pass
 
 **Backlog.** As in NOW.md.
 
+## Windows 616 (2026-12-21 09:34): The forward step no longer stubs its toe: shoved from behind, the stepping controller survives 230 N s, not 75
+
+*Written by Claude, on the PC.*
+
+Item 687 (walaby, 2026-12-21 08:37: "yeah we need to get it going we cant waste any more time"; Gemini's scope for 687a, row 37). Test scene only: nothing in play changes, the controller is still off by default (every run below adds `--ar-control`), and the game's version is not advanced.
+
+**What was wrong** (Windows 591: "pushed from behind, it lands up to 0.55 m short"). A trace of today's code shoved 110 N s into the back (`--ar-trace`, now with the swinging foot's height and the height of its lowest corner): the sole's middle rose 0.08 m, but its lowest corner stayed at 0.00 m for the whole swing, and the swinging foot moved forward no faster than the hips, about 0.3 m behind them. The trunk pitches forward under a shove from behind; the leg swings from it with the foot held at rest under the shin, so the toe points down and drags on the street. Its grip (1.4) held it back. Shoved from the front the heel leads, which is short, so backward steps were surer. Stronger swing gains alone, a lower knee lift and a longer reach (each tried, with the toe still down) did not save 110 N s from behind.
+
+**Changed** (`tools/active_ragdoll.gd`, `.json`, `tools/active_ragdoll_bench.py`)
+- **The swinging foot is kept level** (`control.level_swing_foot`, on): while a foot is in the air its ankle's spring is aimed against the shin's own pitch, so the toes lift as a walker's do; at landing the spring goes back to rest.
+- **A6, the shove each way**: stepping, a fresh person is shoved once from each way in `way_checks` (now 110 N s into the back) and must not fall. `--ar-break=toes` lets the foot hang toe down as before: A6 must fail.
+- **A run that leaves a verdict unsaid fails**: a script error in the cost ended it with A4 never said, and the run still said PASS. Now the last line is FAIL if any of A0 to A6 is missing (A0 to A3 for `--ar-quick`).
+- **A4 measures 1, 8 and 20 people** (`crowds`; Gemini's scope and Codex's request), in a grid 2 m apart, standing and then stepping after a 75 N s shove each.
+- **The bench no longer passes on runs that did not finish** (Codex, rows 40 and 48): a run counts only if it ended by itself (exit 0 or 1), printed its verdict, gave its A2 standing reading and an outcome for every shove. `--break=timeout` (20 s a run) must fail. `--logs=<folder>` keeps each run's output. `--selftest` judges made-up output, no game: a whole run passes, and runs with no A2 line, timed out after standing, with no 160, crashed, with no verdict line, with a script error, or disagreeing must each fail.
+- The trace prints the swinging foot's height and its lowest corner; the ladder's line says how low that corner came in the swing.
+
+**Verified** (with a window, base:region at its spawn, a fresh user folder each, the controller on). The logs are in `pictures/item687/logs/windows616/`.
+
+| the shove | before: stepping survives | after | before: falls from | after |
+| --- | --- | --- | --- | --- |
+| into the back, +z | 75 N s (5 steps) | **230** (4 steps) | 110 | 330 |
+| into the front, -z | 110 (2 steps) | 110 (2 steps) | 160 | 160 |
+| sideways, +x | 110 (Windows 589) | 110 (2 steps) | 160 | 160 |
+| sideways, -x | 110 (2 steps) | 110 (2 steps) | 160 | 160 |
+
+- The four ways each as `--ar-quick` ladders (`before_way_*.log`, `after_way_*.log`, the after made with `--ar-set=control.level_swing_foot=true` before it became the default). The "before" +x run crashed after its first shove (exit 0xC0000005, four copies running at once); its numbers are Windows 589's. Two more of the morning's exploratory runs crashed the same way while six copies built the city at once (frames of 17 to 20 s); none crashed with three or fewer.
+- **The full run** (`full_controller_on.log`): `ACTIVE_RAGDOLL: PASS`. A1 30.0/0.0; A2 2.3 degrees; the stepping ladder held to 110 and fell from 160 (A3 ok); standing still fell from 110 (A5: 110 against 75); A6 "[0,0,1] staggered in 6 steps"; A0 ok.
+- **A4, the cost** (the same run): the controller's script 0.068 ms a physics step for 1 person, 0.282 ms for 8, 0.660 ms for 20 standing; 0.076, 0.298 and 0.668 ms stepping (1, 8 and 20 steps taken, everyone still standing). "Jolt and the rest" (the time from the last script to the next frame) read 0.32 to 0.50 ms with no clear rise against none: it is noisy at this size and does not separate Jolt's share.
+- **A6 can fail**: `--ar-break=toes` (`fault_toes.log`, run before the cost's script error was mended, so it also shows that error): A6 FAILED, "[0,0,1] fell in 2 steps", `ACTIVE_RAGDOLL: FAIL`. Today's code, shoved 110 N s from behind, fell (`trace_before_behind_110.log`).
+- **The bench**, `python tools/active_ragdoll_bench.py --runs=3 --logs=... -- --ar-control` (`bench_run*.log`): PASS, "3 runs, 10 measures; all agree". `--break=timeout`, 2 runs: FAIL, "run 1 timed out, run 2 timed out". `--selftest`: PASS (8 cases, each as it should); with the A2 requirement taken out it says the run with no A2 line passes, "WRONG", and FAILs.
+- The load check: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Not verified**
+- The bench's `--break=timeout` and the load check ran while a copy of the player's build (`.test/pack/`) was open, started 09:32; the check before them saw it and the command went on regardless. No other run overlapped it.
+- A film of the forward step; a reader's view of it; anything in play; the Mac.
+- How it looks: the forward catch takes 4 to 6 steps at 110 to 230 N s, more than a person would.
+
+**Backlog**: 687a: 160 N s every way (the front and both sides still fall from 160), its film, then the steps' look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
