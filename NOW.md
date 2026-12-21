@@ -28,8 +28,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - Mac · HOLD: walaby's full stop, 2026-12-20 14:59; no item is taken until he restarts development; until: walaby restarts development · nothing · since 2026-12-20 14:59
 - PC · HOLD: walaby's full stop, 2026-12-20 14:59; no item is taken until he restarts development; until: walaby restarts development · nothing · since 2026-12-20 14:59
-- Mac 3 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
-- Mac 4 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
 - Mac 5 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
 - Mac 6 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
 - PC (all slots) · HOLD until: walaby restarts development · every PC slot (item 773), beside the per-slot lines above · since 2026-12-21 08:09
