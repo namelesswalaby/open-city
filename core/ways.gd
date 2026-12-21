@@ -1560,6 +1560,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					# (a few stations at a time, in later parts of the job: item 39, they were most of a circle stretch's time)
 					(job["kerb_todo"] as Array).append([sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off, kerb.get("grind", true) and kerb_grind_marks, 0])
 	# The paint.
+	var slip_near: bool = not roads_near.is_empty()
 	var edge0 := _intact_shoulder(p["ends"][0], p["ends"][1]) if inner0 != m0 else 0.0
 	var edge1 := -_intact_shoulder(p["ends"][1], p["ends"][0]) if inner1 != m1 else 0.0
 	for paint in look.get("paint", []):
@@ -1584,6 +1585,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
 					var from := maxf(s, start)
 					var to := minf(s + on, finish)
+					# A slip leaves the through lanes' paint on, but not where the ramp's own
+					# lanes lie across it (J5: a dash's ends and middle in another road's lanes).
+					if to > from and slip_near and _dash_in_carriageway(roads_near, st, c, from, to, off):
+						to = from
 					if to > from:
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
 						if keep_drawn:
@@ -3599,6 +3604,15 @@ func _cut_from(id: int, j: Vector2i, depth: int) -> float:
 			continue
 		return maxf(0.0, _cut_from(next, n, depth + 1) - flat(j).distance_to(flat(n)))
 	return 0.0
+
+
+# Whether a dash's ends or middle (at c across, from..to along) lie in another road's carriageway.
+func _dash_in_carriageway(near: Dictionary, st: Array, c: float, from: float, to: float, off: Vector3) -> bool:
+	for d: float in [from, (from + to) * 0.5, to]:
+		var at := _station(st, d)
+		if in_carriageway(near, at[0] + at[1] * c + off):
+			return true
+	return false
 
 
 # What a dash of paint drew, kept for the finder: its two ends and its middle, in the world.

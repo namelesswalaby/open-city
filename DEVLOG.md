@@ -77435,6 +77435,22 @@ Item 774, run 5, slot 2's one-shot run (Codex row 177, Gemini row 179). Run 4 is
 
 **Not verified.** The item's "ten `--host --carfire=street` runs": the session's tool rules refused a loop and a piped single run, so only the one full `carfire` run passed. Owed: ten street runs. `config/version` not advanced.
 
+## Iteration 763 (2026-12-21 14:00): the motorway's lane lines stop where a ramp's lanes lie across them (item 708)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.752
+
+`tighten` failed with 58 `pavement/line` faults (J5): the motorways' lane and centre-line dashes ran on through the lanes of every ramp that joins them. Cause: at a slip, `core/ways.gd` leaves the through lanes' paint intact (`inner0`/`inner1`), and a ramp starts on the motorway's middle at 20 to 25 degrees, so for 40 m its lanes lie across the lane lines.
+
+**Changed** (`core/ways.gd`, one place): in the paint loop a dash whose two ends or middle lie in another road's carriageway (`in_carriageway` over `roads_near`, the same list the kerbs are cut against) is left out, by the new `_dash_in_carriageway`. It is off with `--tighten-uncut` (`cut_junctions`), as the kerb cut is. Not item 707's rebuild of the mouths as parallel lanes: if 707 changes what is drawn there, this cut only stays a guard.
+
+**Verified.** `tighten`: FAIL 58 before (60 on the PC's log), `TIGHTEN: PASS` after. A first version limited to slip ends left 4 (a ring/lake-road ramp, two mill-town junctions), so the cut holds for every stretch. `load` PASS.
+
+**Not verified.** A picture of the gap in the lines at a ramp (it is Windows' look to judge); the other checks the sweep runs over `core/ways.gd`; tighten's made faults beyond `--tighten-uncut`.
+
+**Backlog.** 707 and 660 rebuild the ramp mouths; look at the lines there again afterwards.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
