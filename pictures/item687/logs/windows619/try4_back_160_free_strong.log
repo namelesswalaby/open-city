@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 12440, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --map=base:region --ar-set=shove_way=[0,0,1] --ar-only=shove=160 --ar-trace --ar-set=control.free_swing_hip=true --ar-set=control.tilt_first=true --ar-set=control.hip_most=3000 --ar-set=control.trunk_kd=300
+ACTIVE_RAGDOLL set shove_way
+ACTIVE_RAGDOLL set control.free_swing_hip
+ACTIVE_RAGDOLL set control.tilt_first
+ACTIVE_RAGDOLL set control.hip_most
+ACTIVE_RAGDOLL set control.trunk_kd
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 90 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+ACTIVE_RAGDOLL bench at (-200.0, -559.0) is not clear: Lamps within 3.0 m
+ACTIVE_RAGDOLL bench moved to (-201.4, -560.4), 2 m from (-200.0, -559.0): nothing stands and the ground is level within 3.0 m
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+AR_TRACE t=0.07 tilt=0.0 up=(0.00,1.00,-0.00) hipsw=(-0.02,-0.06,-0.03) want=(5.47,17.19,8.14) l=(-1.72,-8.49,-10.13) r=(-3.75,-8.70,1.99) step=- com_off=(-0.00,0.96,-0.04) feet=(0.12,-0.97,0.05) (-0.11,-0.97,0.05) target=(201.41,-8.87,560.41) cap=(201.41,-8.87,560.41) swh=0.00 clear=0.00
+AR_TRACE t=0.23 tilt=0.6 up=(-0.00,1.00,0.01) hipsw=(0.09,-0.00,0.01) want=(-47.43,3.78,-4.22) l=(24.98,-1.27,-9.36) r=(22.45,-2.51,13.58) step=- com_off=(-0.00,0.97,-0.03) feet=(0.11,-0.98,0.03) (-0.11,-0.98,0.03) target=(201.42,-8.87,560.39) cap=(201.42,-8.87,560.39) swh=0.00 clear=0.00
+AR_TRACE t=0.40 tilt=1.4 up=(-0.00,1.00,0.02) hipsw=(0.08,0.01,-0.00) want=(-69.94,3.43,-1.49) l=(35.66,-0.53,-10.70) r=(34.28,-2.89,12.19) step=- com_off=(-0.00,0.96,-0.02) feet=(0.11,-0.98,0.02) (-0.11,-0.98,0.02) target=(201.42,-8.86,560.38) cap=(201.42,-8.86,560.38) swh=0.00 clear=0.00
+AR_TRACE t=0.57 tilt=2.0 up=(-0.00,1.00,0.03) hipsw=(0.05,0.00,-0.00) want=(-75.41,4.33,-0.78) l=(38.35,-0.71,-10.81) r=(37.06,-3.62,11.59) step=- com_off=(-0.00,0.97,-0.01) feet=(0.11,-0.98,0.01) (-0.11,-0.98,0.01) target=(201.42,-8.87,560.37) cap=(201.42,-8.87,560.37) swh=0.00 clear=0.00
+AR_TRACE t=0.73 tilt=2.2 up=(-0.00,1.00,0.04) hipsw=(0.03,0.00,-0.00) want=(-77.64,5.32,-1.16) l=(39.27,-1.05,-10.73) r=(38.37,-4.27,11.89) step=- com_off=(0.00,0.97,-0.00) feet=(0.11,-0.98,0.00) (-0.11,-0.98,0.00) target=(201.42,-8.87,560.36) cap=(201.42,-8.87,560.36) swh=0.00 clear=0.00
+AR_TRACE t=0.90 tilt=2.3 up=(-0.00,1.00,0.04) hipsw=(0.00,-0.00,-0.00) want=(-73.93,6.51,0.40) l=(37.41,-1.62,-11.31) r=(36.52,-4.89,10.92) step=- com_off=(0.00,0.96,-0.00) feet=(0.11,-0.98,0.00) (-0.11,-0.98,0.00) target=(201.42,-8.87,560.36) cap=(201.42,-8.87,560.36) swh=0.00 clear=0.00
+AR_TRACE t=1.05 tilt=15.3 up=(-0.00,0.96,0.26) hipsw=(6.23,-3.93,-0.70) want=(-2348.53,1097.27,206.35) l=(2682.25,-1089.35,-309.06) r=(-333.72,-7.92,102.70) step=_r com_off=(0.00,0.96,0.08) feet=(0.11,-0.98,-0.08) (-0.11,-0.98,-0.06) target=(-0.00,-8.87,0.85) cap=(0.00,-8.87,0.80) swh=-0.00 clear=-0.01
+AR_TRACE t=1.10 tilt=25.1 up=(-0.02,0.91,0.42) hipsw=(2.87,-2.00,-0.75) want=(-1646.66,862.75,195.53) l=(1677.31,-862.89,-199.08) r=(-30.65,0.15,3.54) step=_r com_off=(-0.02,0.93,0.15) feet=(0.09,-0.95,-0.25) (-0.05,-0.95,0.00) target=(0.02,-8.86,0.75) cap=(0.01,-8.86,0.81) swh=0.02 clear=0.01
+AR_TRACE t=1.15 tilt=31.2 up=(-0.02,0.86,0.52) hipsw=(1.92,-0.92,-0.46) want=(-1554.75,712.37,108.48) l=(1471.88,-718.03,-108.03) r=(82.87,5.66,-0.45) step=_r com_off=(-0.05,0.88,0.16) feet=(0.10,-0.89,-0.39) (0.01,-0.90,0.12) target=(0.03,-8.83,0.61) cap=(0.02,-8.83,0.82) swh=0.03 clear=0.02
+AR_TRACE t=1.20 tilt=36.2 up=(-0.03,0.81,0.59) hipsw=(2.08,-2.43,-0.34) want=(-1760.59,1230.21,48.97) l=(1733.37,-1233.88,-50.07) r=(27.22,3.67,1.10) step=_r com_off=(-0.07,0.84,0.18) feet=(0.12,-0.82,-0.52) (0.02,-0.87,0.21) target=(0.05,-8.78,0.48) cap=(0.02,-8.78,0.80) swh=0.01 clear=-0.00
+AR_TRACE t=1.25 tilt=42.3 up=(-0.05,0.74,0.67) hipsw=(2.17,-1.60,-0.44) want=(-1977.73,1215.45,32.91) l=(1918.34,-1240.48,-68.93) r=(59.39,25.03,36.02) step=_r com_off=(-0.07,0.78,0.21) feet=(0.15,-0.73,-0.64) (0.00,-0.83,0.28) target=(0.05,-8.72,0.36) cap=(0.01,-8.72,0.79) swh=-0.01 clear=-0.02
+AR_TRACE t=1.30 tilt=49.0 up=(-0.07,0.66,0.75) hipsw=(2.32,-0.49,-0.08) want=(-2230.65,1081.71,-120.50) l=(2208.39,-1121.78,34.17) r=(22.26,40.07,86.33) step=_r com_off=(-0.08,0.71,0.27) feet=(0.18,-0.64,-0.74) (-0.02,-0.80,0.26) target=(0.06,-8.67,0.26) cap=(-0.00,-8.67,0.74) swh=-0.02 clear=-0.03
+ACTIVE_RAGDOLL stepping [0,0,1] shove 160 N s: fell (hips tilted at most 88 degrees, lowest 23% of standing height, 80 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.03 m off the ground at its lowest in the swing; touched besides the street: Ground (forearm_l at -0.01 m, 1.3 m from the spot))
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 52 kept as built, written in 432.8 ms (slowest 24.24 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 19, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 52 (3.72 ms each, most 59.10), index not trusted; files refused and deleted: none
+BAKE HASHES: 58 model and scene files read for the stamps in 20.9 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 294.2 ms; title: 252 dear squares (0 baked, 0 fresh, 9 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 11 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 2134.3 ms (most 2130.61, piece (-5, -7)); the stage at the end: dear
+try4_back_160_free_strong exit 0

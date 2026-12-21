@@ -1,0 +1,12 @@
+ACTIVE_RAGDOLL_BENCH_SELFTEST two whole runs: PASS, as it should (2 runs, 10 measures; all agree)
+ACTIVE_RAGDOLL_BENCH_SELFTEST no A2 standing reading: FAIL, as it should (2 runs, 10 measures; a run did not count: run 1 no A2 standing reading, run 2 no A2 standing reading)
+ACTIVE_RAGDOLL_BENCH_SELFTEST both timed out after standing: FAIL, as it should (2 runs, 2 measures; a run did not count: run 1 timed out, run 2 timed out)
+ACTIVE_RAGDOLL_BENCH_SELFTEST no outcome for the 160: FAIL, as it should (2 runs, 10 measures; a run did not count: run 1 no outcome for shove 160, run 2 no outcome for shove 160)
+ACTIVE_RAGDOLL_BENCH_SELFTEST crashed after the ladder (exit 0xC0000005): FAIL, as it should (2 runs, 11 measures; a run did not count: run 1 ended early, exit 3221225477, run 2 ended early, exit 3221225477)
+ACTIVE_RAGDOLL_BENCH_SELFTEST no verdict line: FAIL, as it should (2 runs, 11 measures; a run did not count: run 1 ended early, exit 0, run 2 ended early, exit 0)
+ACTIVE_RAGDOLL_BENCH_SELFTEST a script error: FAIL, as it should (2 runs, 11 measures; a run did not count: run 1 script error, run 2 script error)
+ACTIVE_RAGDOLL_BENCH_SELFTEST the runs disagree: FAIL, as it should (2 runs, 10 measures; they differ: shove 110 [1,0,0]: held 5, fell 5)
+ACTIVE_RAGDOLL_BENCH_SELFTEST the same outcomes, shoved different ways: FAIL, as it should (2 runs, 19 measures; they differ: shove 110 [-1,0,0] missing in a run; shove 110 [1,0,0] missing in a run; shove 15 [-1,0,0] missing in a run; shove 15 [1,0,0] missing in a run; shove 160 [-1,0,0] missing in a run; shove 160 [1,0,0] missing in a run; shove 230 [-1,0,0] missing in a run; shove 230 [1,0,0] missing in a run; shove 30 [-1,0,0] missing in a run; shove 30 [1,0,0] missing in a run; shove 330 [-1,0,0] missing in a run; shove 330 [1,0,0] missing in a run; shove 470 [-1,0,0] missing in a run; shove 470 [1,0,0] missing in a run; shove 50 [-1,0,0] missing in a run; shove 50 [1,0,0] missing in a run; shove 75 [-1,0,0] missing in a run; shove 75 [1,0,0] missing in a run)
+ACTIVE_RAGDOLL_BENCH_SELFTEST no clear spot, ended there: FAIL, as it should (2 runs, 1 measures; a run did not count: run 1 no clear spot (no clear spot), run 2 no clear spot (no clear spot))
+ACTIVE_RAGDOLL_BENCH_SELFTEST an unclear spot kept, and the run went on (as before Windows 619): FAIL, as it should (2 runs, 11 measures; a run did not count: run 1 no clear spot (kept where it is), run 2 no clear spot (kept where it is))
+ACTIVE_RAGDOLL_BENCH_SELFTEST: PASS

@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 35692, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --map=base:region --ar-keep-spot
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 105 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+WATCHDOG: a frame took 20.3 s (doing: nothing named); the last 200 lines are in stall_2026-12-21_12-01-44.txt
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+ACTIVE_RAGDOLL bench at (-200.0, -559.0) is not clear: Lamps within 3.0 m
+ERROR: ACTIVE_RAGDOLL bench: no clear spot: (-200.0, -559.0) is not clear (Lamps within 3.0 m) and --ar-keep-spot keeps it (the made fault); nobody is shoved
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _clear_spot (res://tools/active_ragdoll.gd:224)
+       [1] run (res://tools/active_ragdoll.gd:155)
+       [2] _clear_street (res://tools/active_ragdoll.gd:204)
+       [3] wait_s (res://tools/active_ragdoll.gd:127)
+       [4] wait_steps (res://tools/active_ragdoll.gd:123)
+ACTIVE_RAGDOLL bench: no clear spot: (-200.0, -559.0) is not clear (Lamps within 3.0 m) and --ar-keep-spot keeps it (the made fault); nobody is shoved
+ACTIVE_RAGDOLL: FAIL
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 27 kept as built, written in 196.5 ms (slowest 18.10 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 11, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 27 (4.60 ms each, most 56.07), index not trusted; files refused and deleted: none
+BAKE HASHES: 50 model and scene files read for the stamps in 16.8 ms (most 2.5 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 316.2 ms; title: 252 dear squares (0 baked, 0 fresh, 9 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 11 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 1077.8 ms (most 1074.64, piece (-5, -7)); the stage at the end: dear
+fault_keep_spot exit 1

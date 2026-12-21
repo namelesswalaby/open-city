@@ -77001,6 +77001,41 @@ Item 687a (walaby's go at 10:27, New Crucible row 76; step 1 of Gemini's row 73 
 
 **Backlog**: 687a: 160 N s into the back (the forward step falls short: the body pitches forward stiff from the ankles before the first step lands); A3's order on -x. Then 687b, after Codex's check.
 
+## Windows 619 (2026-12-21 12:07): A bench with no clear spot now ends FAIL before anyone is shoved, and every shove line and summary names its way; 160 N s into the back still falls (A6) and -x still holds 160 after staggering at 110 (A3), NOT FINISHED
+
+*Written by Claude, on the PC.*
+
+Item 687a, the mend Gemini ordered at 11:40 (New Crucible row 125), cut down at 11:55 (row 133: walaby films today, so no more tuning of the shove into the back; land the bench's checks only). Test scene and its bench only: nothing in play changes, the controller is still off by default (every run adds `--ar-control`), and the game's version is not advanced.
+
+**Changed** (`tools/active_ragdoll.gd`, `tools/active_ragdoll_bench.py`; `tools/active_ragdoll.json` is unchanged)
+- **No clear spot ends the run** (Codex row 124: "Reject no-clear-spot errors even if the bench continues"). If no clear spot is found within 30 m, or `--ar-keep-spot` keeps an unclear one (the made fault), the run prints `ACTIVE_RAGDOLL bench: no clear spot: ...` and an `ERROR` line, then `ACTIVE_RAGDOLL: FAIL`, and exits 1 before anyone is shoved. Before, `--ar-keep-spot` went on and shoved people at the lamp post.
+- **Every shove line names its way**: `stepping [-1,0,0] shove 110 N s: staggered (...)`. The A6 lines already did.
+- **A3 keeps the order in its summary**: the way, each shove's outcome, tilt and steps in order, and where the order broke (`160 held after 110 staggered`). A6's summary gives each way's outcome, steps, most tilt and what it touched.
+- **The bench** (`active_ragdoll_bench.py`) reads the way from each line and keys every measure by it (`shove 160 [1,0,0]`). A log saying "no clear spot", or the old "kept where it is", does not count. Three new selftest cases: the same outcomes on different ways must not agree; a run that ended at "no clear spot" fails; a run that kept an unclear spot and went on fails.
+
+**Verified** (with a window, a fresh user folder each, the controller on; before every launch the check for another copy of the game read 0). Logs: `pictures/item687/logs/windows619/`.
+- **The made fault, `--ar-keep-spot`** (`fault_keep_spot.log`): "no clear spot: (-200.0, -559.0) is not clear (Lamps within 3.0 m) and --ar-keep-spot keeps it (the made fault); nobody is shoved", `ACTIVE_RAGDOLL: FAIL`, exit 1. No shove line.
+- **The full run, its ladder on -x** (`full_controller_on_way_m1_0_0.log`, `--ar-set=shove_way=[-1,0,0]`), at the clear spot (-201.4, -560.4). `ACTIVE_RAGDOLL: FAIL`, exit 1. A0, A1 (30.0/0.0), A2 (2.3 degrees), A4 and A5 (160 stepping against 75 standing still) ok. No script error.
+  - **A3 FAILED, as Windows 618 found**: "160 held after 110 staggered". The -x ladder: 75 held (10 degrees, 1 step), 110 staggered (15 degrees, 1 step), 160 held (10 degrees, 1 step), fell from 230. The check still catches the order. This is the -x violation, live, not a replay.
+  - **A6 FAILED, not loosened**: into the back [0,0,1] fell in 3 steps (95 degrees, then on its forearm); into the front [0,0,-1] staggered in 3 steps (16 degrees); +x staggered in 2 (17 degrees); -x held in 1 (10 degrees). Into the back, 110 N s still survives (Windows 618: 2 steps, 16 degrees); this run did not ladder +z.
+- **The bench's selftest** (`bench_selftest.txt`): PASS, 11 cases, each as it should be. With the no-clear-spot check taken out (`bench_selftest_without_spot_check.txt`), the case "an unclear spot kept, and the run went on" passes, which is WRONG, and the selftest FAILs.
+- **The load check** (`load_check.log`): `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Tried, not landed** (the logs are kept, `trace_*`, `try*_*`, `tuned_not_landed_*`). Before row 133 stopped the work, traces of 160 N s into the back showed three things:
+- The swinging foot rose only 0.05 m at most and dragged.
+- The hip's own spring (kept under the controller) held the swinging leg back. The foot stayed 0.3 to 0.4 m behind the hips as they ran forward.
+- The standing hip sat at its 2000 N m limit, with up to 1117 N m of it spent holding the heading.
+
+A lifted swing (knee 70 degrees, 0.25 m, for 0.7 of the step), the swinging hip's spring at 0.3 of its strength, and the tilt served before the heading at the limit made 160 N s into the back stagger in 4 steps (35 degrees). But in the full run with those settings (stopped by me after A0, before A4, when row 133 came), **160 into the front fell** (2 steps). On -x the ladder was in order (110 and 160 staggered), and +x staggered from 75. A trade, not a mend, so it was reverted. At 0 and 0.6 of the spring, and with a stronger trunk (hip 3000 N m), the back still fell.
+
+**Not verified**
+- No film. The bench (`active_ragdoll_bench.py --runs=3`) was not run on the game after its change, only its selftest.
+- The +x and +z ladders were not run on this revision. Their numbers are Windows 618's.
+- `--ar-only=shove=` films end at a clear spot or FAIL the same way, but this was not run.
+- With `--ar-keep-spot` now ending the run, A6's refusal of a shove survived against a lamp post cannot be made again. Its evidence is Windows 618's `fault_keep_spot_lamp_post.log`.
+
+**Backlog**: 687a stays open: A6 (160 N s into the back falls) and A3's order on -x (110 staggers at 15 degrees, 160 holds at 10). The tried settings above are a lead: they hold the back but drop the front. Then 687b, after Codex's check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

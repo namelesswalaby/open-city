@@ -36,8 +36,9 @@ extends Node
 ## --ar-break=springs builds everyone with the springs off: A2 and A3 must FAIL. --ar-break=steps
 ## turns the stepping off: A5 must FAIL. --ar-break=toes lets the swinging foot hang toe down, as before
 ## 2026-12-21: A6 must FAIL. People are shoved only where nothing stands and the ground is level within
-## the json's "bench_clear_m" (the nearest such spot to "bench_at"; --ar-keep-spot keeps "bench_at" as
-## the made fault), and a shove survived by touching anything but the street does not count in A6.
+## the json's "bench_clear_m" (the nearest such spot to "bench_at"); with no such spot the run ends FAIL
+## at once (--ar-keep-spot keeps "bench_at", the made fault: it must end FAIL, exit 1, "no clear spot").
+## A shove survived by touching anything but the street does not count in A6.
 
 const OUT := "res://.test/active_ragdoll/"
 const FAR := 1000000
@@ -151,7 +152,12 @@ func run() -> void:
 			(layer as CanvasLayer).visible = false      # a film shows the person, not the hints and the map
 	await wait_s(1.0)
 	await _clear_street()
-	await _clear_spot()
+	if not _clear_spot():
+		# No clear spot is a failed bench, never a run that goes on (2026-12-21, Codex row 124: "Reject
+		# no-clear-spot errors even if the bench continues"): nothing shoved there counts.
+		print("ACTIVE_RAGDOLL: FAIL")
+		get_tree().quit(1)
+		return
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--ar-only=shove="):
 			conf["shoves"] = [float(arg.get_slice("=", 2))]
@@ -202,19 +208,22 @@ func _clear_street() -> void:
 ## kerb just past it, and a person shoved into the back at 160 N s was held up by the post, head first,
 ## and counted as having caught themselves. Now no person is shoved where anything stands, or the ground
 ## steps, within "bench_clear_m" of the spot: if "bench_at" is not clear, the nearest clear spot round it
-## is used (rings 2 m apart), and said. --ar-keep-spot keeps "bench_at" whatever is there (a made fault).
-func _clear_spot() -> void:
+## is used (rings 2 m apart), and said. With none within 30 m, or with --ar-keep-spot (which keeps "bench_at"
+## whatever is there, a made fault), the run says "no clear spot" and ends FAIL, exit 1, before anyone is
+## shoved (2026-12-21, Windows 619: before, --ar-keep-spot went on and shoved people at the lamp post).
+func _clear_spot() -> bool:
 	var r := float(conf.get("bench_clear_m", 0.0))
 	if r <= 0.0:
-		return
+		return true
 	var why := _in_the_way(spot, r)
 	if why == "":
 		print("ACTIVE_RAGDOLL bench at (%.1f, %.1f): nothing stands and the ground is level within %.1f m" % [spot.x, spot.z, r])
-		return
+		return true
 	print("ACTIVE_RAGDOLL bench at (%.1f, %.1f) is not clear: %s" % [spot.x, spot.z, why])
 	if "--ar-keep-spot" in OS.get_cmdline_user_args():
-		print("ACTIVE_RAGDOLL bench: kept where it is (--ar-keep-spot, a made fault)")
-		return
+		push_error("ACTIVE_RAGDOLL bench: no clear spot: (%.1f, %.1f) is not clear (%s) and --ar-keep-spot keeps it (the made fault); nobody is shoved" % [spot.x, spot.z, why])
+		print("ACTIVE_RAGDOLL bench: no clear spot: (%.1f, %.1f) is not clear (%s) and --ar-keep-spot keeps it (the made fault); nobody is shoved" % [spot.x, spot.z, why])
+		return false
 	for ring in range(1, 16):
 		for k in 16:
 			var a := TAU * k / 16.0
@@ -222,8 +231,10 @@ func _clear_spot() -> void:
 			if _in_the_way(at, r) == "":
 				print("ACTIVE_RAGDOLL bench moved to (%.1f, %.1f), %.0f m from (%.1f, %.1f): nothing stands and the ground is level within %.1f m" % [at.x, at.z, 2.0 * ring, spot.x, spot.z, r])
 				spot = at
-				return
-	push_error("ACTIVE_RAGDOLL bench: no clear spot within 30 m")
+				return true
+	push_error("ACTIVE_RAGDOLL bench: no clear spot within 30 m of (%.1f, %.1f); nobody is shoved" % [spot.x, spot.z])
+	print("ACTIVE_RAGDOLL bench: no clear spot within 30 m of (%.1f, %.1f); nobody is shoved" % [spot.x, spot.z])
+	return false
 
 
 ## What stands within r of a spot, or where the ground is not level with it ("" when clear): rays down
@@ -1046,8 +1057,9 @@ func _ladder(label: String) -> Array:
 		var off := 0.0
 		for o in pw.landed_off:
 			off = maxf(off, o)
+		# The way goes on every line (2026-12-21, Codex row 124: keep the directions in the logs): "stepping [-1,0,0] shove ...".
 		print("ACTIVE_RAGDOLL %s shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end; %d steps, feet landed within %.2f m of where they were sent, the weight ran %.2f m past a leg's reach%s)" % [
-			label, impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun,
+			label if label.begins_with("way") else "%s %s" % [label, _way_str(way)], impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun,
 			("; the swinging foot's lowest corner %.2f m off the ground at its lowest in the swing" % pw.least_clear if pw.least_clear < INF else "") +
 			("; touched besides the street: " + ", ".join(PackedStringArray(leant)) if not leant.is_empty() else "")])
 		_drop(pw)
@@ -1067,9 +1079,14 @@ func _shove_ladder() -> void:
 		still = await _ladder("standing")
 		stepping_now = true
 	var worse_only := true
+	var broke := []                   # where the order broke: "160 held after 110 staggered"
 	for i in range(1, outcomes.size()):
 		if rank[outcomes[i][1]] < rank[outcomes[i - 1][1]]:
 			worse_only = false
+			broke.append("%.0f %s after %.0f %s" % [outcomes[i][0], outcomes[i][1], outcomes[i - 1][0], outcomes[i - 1][1]])
+	var ladder_said := []             # each shove's outcome, tilt and steps, in order (Codex row 124: keep the order in the summary)
+	for o in outcomes:
+		ladder_said.append("%.0f %s %.0f deg %d steps" % [o[0], o[1], o[2], o[4]])
 	var held_up_to := 0.0
 	var fell_from := -1.0
 	for o in outcomes:
@@ -1078,7 +1095,9 @@ func _shove_ladder() -> void:
 		if o[1] == "fell" and fell_from < 0.0:
 			fell_from = o[0]
 	say("A3", outcomes[0][1] == "held" and outcomes[-1][1] == "fell" and worse_only,
-		"stepping: held up to %.0f N s, fell from %.0f N s; the outcome only got worse as the shove grew: %s" % [held_up_to, fell_from, worse_only])
+		"stepping %s: held up to %.0f N s, fell from %.0f N s; the outcome only got worse as the shove grew: %s%s (%s)" % [
+			_way_str(conf.get("shove_way", [1.0, 0.0, 0.0])), held_up_to, fell_from, worse_only,
+			"" if broke.is_empty() else ", " + "; ".join(PackedStringArray(broke)), ", ".join(PackedStringArray(ladder_said))])
 	var survive_on := _survives(outcomes)
 	var survive_off := _survives(still) if not quick else 0.0
 	var worst_off := 0.0
@@ -1112,13 +1131,18 @@ func _way_checks() -> void:
 		conf["shove_way"] = way
 		var o: Array = (await _ladder("way [%s]" % ",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x))))))[0]
 		var leant: Array = o[7]
-		said.append("[%s] %s in %d steps%s" % [",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x)))), o[1], o[4],
+		said.append("[%s] %s in %d steps, %.0f degrees at most%s" % [",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x)))), o[1], o[4], o[2],
 			"" if leant.is_empty() else ", but it touched " + ", ".join(PackedStringArray(leant))])
 		if o[1] == "fell" or not leant.is_empty():
 			bad.append(way)                 # a person held up by a lamp post did not catch themselves
 	conf["shoves"] = kept_shoves
 	conf["shove_way"] = kept_way
 	say("A6", bad.is_empty(), "stepping, shoved %.0f N s each way (the person faces +z; [0,0,1] is into the back): %s" % [float(wc["shove"]), "; ".join(PackedStringArray(said))])
+
+
+## A way as the logs write it: [0,0,1].
+func _way_str(way) -> String:
+	return "[%s]" % ",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x))))
 
 
 ## The biggest shove before the first fall (0 if the first falls).

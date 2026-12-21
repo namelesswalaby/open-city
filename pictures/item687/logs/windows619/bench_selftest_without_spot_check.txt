@@ -1,0 +1,3 @@
+ACTIVE_RAGDOLL_BENCH_SELFTEST no clear spot, ended there: FAIL, as it should (2 runs, 1 measures; a run did not count: run 1 no outcome for shove 15, 30, 50, 75, 110, 160, 230, 330, 470, run 2 no outcome for shove 15, 30, 50, 75, 110, 160, 230, 330, 470)
+ACTIVE_RAGDOLL_BENCH_SELFTEST an unclear spot kept, and the run went on (as before Windows 619): PASS, WRONG (2 runs, 10 measures; all agree)
+selftest with the no-clear-spot check taken out: FAIL

@@ -33,7 +33,10 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINE = re.compile(r"ACTIVE_RAGDOLL (?:(A2): (ok|FAILED)\. left alone for 3 s: the hips tilted at most ([0-9.]+)"
-                  r"|stepping shove ([0-9.]+) N s: (\w+) \(hips tilted at most ([0-9.]+) degrees)")
+                  r"|stepping (?:(\[[-0-9,]+\]) )?shove ([0-9.]+) N s: (\w+) \(hips tilted at most ([0-9.]+) degrees)")
+# No clear spot (Windows 619; Codex, 2026-12-21: "Reject no-clear-spot errors even if the bench continues"):
+# the prototype now ends there, and a log that says it, or that a run kept an unclear spot, never counts.
+NO_SPOT = re.compile(r"ACTIVE_RAGDOLL bench: (no clear spot|kept where it is)")
 
 
 def godot_path(args):
@@ -85,9 +88,13 @@ def judge(out, code):
         if m.group(1):
             got["stand"] = (m.group(2), float(m.group(3)))
         else:
-            got["shove %s" % m.group(4)] = (m.group(5), float(m.group(6)))
+            # The way, when the line gives it (from Windows 619), is part of the measure: "shove 160 [1,0,0]".
+            got["shove %s%s" % (m.group(5), " " + m.group(4) if m.group(4) else "")] = (m.group(6), float(m.group(7)))
     if "SCRIPT ERROR" in out or "Parse Error" in out:
         got["error"] = ("script error", 0.0)
+    spot = NO_SPOT.search(out)
+    if spot:
+        got["error"] = ("no clear spot (%s)" % spot.group(1), 0.0)
     # A run that did not finish counts against the bench, never for it (2026-12-21, Codex: two runs
     # that both timed out after standing agreed with each other and the bench said PASS). A run must end
     # by itself with exit 0 or 1 (the prototype's own PASS or FAIL), print its verdict line, and give
@@ -97,7 +104,7 @@ def judge(out, code):
         got["error"] = ("timed out", 0.0)
     elif code not in (0, 1) or not re.search(r"^ACTIVE_RAGDOLL: (PASS|FAIL)", out, re.M):
         got["error"] = ("ended early, exit %s" % code, 0.0)
-    missing = ["%.0f" % x for x in ladder() if "shove %.0f" % x not in got]
+    missing = ["%.0f" % x for x in ladder() if not any(k == "shove %.0f" % x or k.startswith("shove %.0f [" % x) for k in got)]
     if missing and "error" not in got:
         got["error"] = ("no outcome for shove %s" % ", ".join(missing), 0.0)
     if "stand" not in got and "error" not in got and not any(a.startswith("--ar-only=") for a in EXTRA):
@@ -128,7 +135,7 @@ def selftest():
     shoves = ladder()
     stand = "ACTIVE_RAGDOLL A2: ok. left alone for 3 s: the hips tilted at most 2.3 degrees and stayed at 100% of standing height\n"
     def shove_line(x):
-        return "ACTIVE_RAGDOLL stepping shove %.0f N s: %s (hips tilted at most 5 degrees, lowest 100%% of standing height\n" % (x, "held" if x < 160 else "fell")
+        return "ACTIVE_RAGDOLL stepping [1,0,0] shove %.0f N s: %s (hips tilted at most 5 degrees, lowest 100%% of standing height\n" % (x, "held" if x < 160 else "fell")
     whole = stand + "".join(shove_line(x) for x in shoves) + "ACTIVE_RAGDOLL: PASS\n"
     cases = [
         ("two whole runs", [(whole, 0), (whole, 0)], True),
@@ -139,6 +146,9 @@ def selftest():
         ("no verdict line", [(whole.replace("ACTIVE_RAGDOLL: PASS\n", ""), 0)] * 2, False),
         ("a script error", [(whole + "SCRIPT ERROR: x\n", 0)] * 2, False),
         ("the runs disagree", [(whole, 0), (whole.replace("shove 110 N s: held", "shove 110 N s: fell"), 0)], False),
+        ("the same outcomes, shoved different ways", [(whole, 0), (whole.replace("[1,0,0]", "[-1,0,0]"), 0)], False),
+        ("no clear spot, ended there", [("ACTIVE_RAGDOLL bench: no clear spot: (-200.0, -559.0) is not clear (Lamps within 3.0 m)\nACTIVE_RAGDOLL: FAIL\n", 1)] * 2, False),
+        ("an unclear spot kept, and the run went on (as before Windows 619)", [("ACTIVE_RAGDOLL bench: kept where it is (--ar-keep-spot, a made fault)\n" + whole, 0)] * 2, False),
     ]
     wrong = 0
     for name, runs, want in cases:

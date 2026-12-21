@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 34064, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --map=base:region --ar-set=shove_way=[-1,0,0] --ar-quick
+ACTIVE_RAGDOLL set shove_way
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 91 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+ACTIVE_RAGDOLL bench at (-200.0, -559.0) is not clear: Lamps within 3.0 m
+ACTIVE_RAGDOLL bench moved to (-201.4, -560.4), 2 m from (-200.0, -559.0): nothing stands and the ground is level within 3.0 m
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+ACTIVE_RAGDOLL A1: ok. a joint's spring set to 30 degrees: 30.0 with the spring on, 0.0 with it off (Jolt counts the angle the other way round)
+ACTIVE_RAGDOLL A2: ok. left alone for 3 s: the hips tilted at most 2.3 degrees and stayed at 100% of standing height
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 15 N s: held (hips tilted at most 3 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 30 N s: held (hips tilted at most 3 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 50 N s: held (hips tilted at most 5 degrees, lowest 100% of standing height, 2 degrees at the end; 0 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 75 N s: held (hips tilted at most 12 degrees, lowest 96% of standing height, 2 degrees at the end; 1 steps, feet landed within 0.19 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.01 m off the ground at its lowest in the swing)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 110 N s: staggered (hips tilted at most 35 degrees, lowest 82% of standing height, 2 degrees at the end; 3 steps, feet landed within 0.26 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.02 m off the ground at its lowest in the swing)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 160 N s: staggered (hips tilted at most 25 degrees, lowest 80% of standing height, 2 degrees at the end; 3 steps, feet landed within 0.39 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.03 m off the ground at its lowest in the swing)
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 230 N s: fell (hips tilted at most 97 degrees, lowest 10% of standing height, 94 degrees at the end; 4 steps, feet landed within 0.61 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.03 m off the ground at its lowest in the swing; touched besides the street: Ground (forearm_l at -0.00 m, 2.7 m from the spot))
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 330 N s: fell (hips tilted at most 93 degrees, lowest 22% of standing height, 83 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.02 m off the ground at its lowest in the swing; touched besides the street: Ground (upper_arm_r at -0.01 m, 2.3 m from the spot))
+ACTIVE_RAGDOLL stepping [-1,0,0] shove 470 N s: fell (hips tilted at most 160 degrees, lowest 20% of standing height, 83 degrees at the end; 1 steps, feet landed within 0.00 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.02 m off the ground at its lowest in the swing; touched besides the street: Ground (head at 0.01 m, 2.6 m from the spot))
+ACTIVE_RAGDOLL A3: ok. stepping [-1,0,0]: held up to 75 N s, fell from 230 N s; the outcome only got worse as the shove grew: true (15 held 3 deg 0 steps, 30 held 3 deg 0 steps, 50 held 5 deg 0 steps, 75 held 12 deg 1 steps, 110 staggered 35 deg 3 steps, 160 staggered 25 deg 3 steps, 230 fell 97 deg 4 steps, 330 fell 93 deg 1 steps, 470 fell 160 deg 1 steps)
+ACTIVE_RAGDOLL A0: ok. the bench's street stayed empty: 0 people within 40 m and 0 cars within 20 m at the end
+ACTIVE_RAGDOLL: PASS
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 200 kept as built, written in 2078.7 ms (slowest 45.84 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 26, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 1, "buildings: a node with a script (res://core/blocks/stand_at.gd)": 1 }; stamps worked out 1809 (0.46 ms each, most 50.97), index not trusted; files refused and deleted: none
+BAKE HASHES: 90 model and scene files read for the stamps in 26.4 ms (most 2.1 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 308.6 ms; title: 252 dear squares (5 baked, 1 fresh, 35 the loader's, 0 refused), 1802 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 2141 pieces, 0 squares baked, 0 checked fresh, 6 let go half built, 5050.4 ms (most 2168.59, piece (-5, -7)); the stage at the end: stamps
+ladder_way_m1_0_0 exit 0
