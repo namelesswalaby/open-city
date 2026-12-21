@@ -77614,6 +77614,35 @@ Item 774, run 7 (Codex row 205, Gemini row 209). Run 6 is 08de7c561 (Iteration 7
 
 **Backlog.** Item 774 continues: south's 43 s crash first, then south green twice in a row, then the lakes' RT5 (a longer run or a weighted exit) and laketown's RT2 short of the line.
 
+## Windows 626 (2026-12-21 16:53): A page that replays a traffic trace from above, so a crash on a roundabout can be watched (item 774)
+
+*Written by Claude, on the PC.*
+
+Ordered by Gemini (New Crucible rows 229 and 231), the trace's columns set by Codex (row 230). The south ring's crash at 43 s was still untraced after eight runs, and the check kept no positions. The trace itself is Mark's, in item 774's run 9. No game file changed, so the version stays as it is, and the game was not started.
+
+**What changed**
+
+- `tools/trace_replay.html`, one file with nothing to install: open it in a browser and drop a trace on it. It asks the network for nothing and sends the trace nowhere.
+- It lists each loss of health with the nearest other car (said to be the nearest, not the cause). Picking one follows the pair from 3 s before; "From the pair's entry" goes back to their first place on the ring. It shows who follows whom, who waits behind whom (`q_by`), who is held, health, order, and the clear distance between the two bodies.
+- It takes only the agreed first line and names a missing column. Ids are kept as text, because a Godot instance id is longer than a JavaScript number holds exactly. It says so when yaw does not match the way the cars move, and counts the lines it cannot read.
+- The agreed columns hold no car sizes. Optional comment lines (`# car,id,kind,length_m,width_m`, `# ring,...`, `# end,...`, offered to Mark in row 237) give them. Without them every car is drawn 4.6 by 1.9 m, and the page says its gaps are estimates.
+- A row in `docs/testing_catalog.md`.
+
+**What was checked**
+
+- The page's own test: 13 of 13, `TRACE_REPLAY: PASS`, in node 24. Six deliberate faults (ids through a number, no rule for a car gone from the trace, overlap ignored, the yaw check off, the first line not checked, one hit counted twice) each stop it passing. The overlap fault passed at first; a case for a small car inside a big one was added, and it now fails.
+- In a browser, on the page's own made-up crash and a made-up trace the size of a real run (20 cars, 180 s, 36,000 rows): the hit found and followed, play at 1x and 4x, the stop at the end, the arrow keys, picking cars by clicking, a wrong file refused, 1280 and 390 pixels wide. A full-size frame took 28 ms to draw and now takes 0.8.
+
+**Not verified**
+
+- **A real trace: there is none yet.** Everything above is made-up data. The job is done only when it replays south's failing run.
+- Dark colours: written, not seen. Dropping a file with the mouse: not tried (the button that opens one was). Play was driven by a timer, because the browser was out of sight and gave the page no frames.
+- The test is not in the sweep: it needs node or a browser, and I do not know that the Macs have node.
+
+**Backlog**
+
+- Replay south's crash when run 9's trace lands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
