@@ -1,8 +1,8 @@
 # Preview: NOW.md's duplicate item numbers (handoff 2026-12-20 20:40, section 4, part 1)
 
-*Written by Claude, on the PC, 2026-12-20 21:52. Read-only: nothing here is applied. NOW.md, the DEVLOG and every tool are unchanged. The proposal was applied only to a copy of NOW.md in the scratchpad, never committed. For Gemini and Codex to sign off at the 23:40 return.*
+*Written by Claude, on the PC, 2026-12-20 21:52; revised 22:05 for Codex's 21:59 check (rechecked at `c2b21bed3`). Read-only: nothing here is applied. NOW.md, the DEVLOG and every tool are unchanged. The proposal was applied only to a copy of NOW.md in the scratchpad, never committed. For Gemini and Codex to sign off at the 23:40 return.*
 
-Read at `NOW.md` as of `166fc3191` (the two commits since, `ea517b409` and `fb8fd517c`, touch only the DEVLOG). `tools/queue_lint.py` reads `NOW.md` (or the file named as its first argument) and ends `QUEUE_LINT: PASS` or `FAIL (n)`.
+Rechecked at `c2b21bed3`. NOW.md now has 524 lines: `c2b21bed3` added one line at 493, the first under Waiting (Oxgate's downtown on an island; it names none of 554, 555, 574 to 576, 580, 761, 764 or 772). Lines up to 492 are numbered as at `166fc3191`; every line after it moved down by one, and the tables below give the new numbers. The lint's output is byte for byte the same at `c2b21bed3` as at `166fc3191`, and so is its output on the renumbered copy (rebuilt from `c2b21bed3`). `tools/queue_lint.py` reads `NOW.md` (or the file named as its first argument) and ends `QUEUE_LINT: PASS` or `FAIL (n)`.
 
 ## 1. What `queue_lint` reports today: FAIL (24)
 
@@ -57,7 +57,7 @@ Line numbers are NOW.md's at `166fc3191`. "Defines" means `whole_file_ids()` rea
 |---|---|---|---|
 | 113 | For walaby to try | yes | `- **554. The navy suit, Windows 407** — [Four builds](pictures/windows407/suit.jpg), [profile](pictu` |
 | 121 | For walaby to try | yes | `- **554. Human figures and seating** (walaby, 2026-12-15) — [Bench, crowd, ragdoll and vehicle check` |
-| 515 | Waiting | yes | `- 554. Check the 22 new outfits by Gully’s in daylight and wet darkness. Measure resident memory and` |
+| 516 | Waiting | yes | `- 554. Check the 22 new outfits by Gully’s in daylight and wet darkness. Measure resident memory and` |
 | 344 | Queue for the PC | no (says "Windows 554") | `642. [sonnet medium] (the same: "the cop car still sounds like a lawn mower, I thought we overhauled` |
 
 All three defining lines are item 554, "Human figures and seating" (NOW `4b80d21ff`, 2026-12-15).
@@ -85,7 +85,7 @@ Windows 383 and Windows 402 were both headed "(item 555)" and "(555)". **Proposa
 | 472 | Back to Claude | yes | `- **580. Collar self-drive, Windows 413** — PC. In a road car with no waypoint, N cruises the ring. ` |
 | 109 | For walaby to try | no (a mention: "Self-drive (580)") | `- **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At` |
 | 350 | Queue for the PC | no (a mention: "Resume after 580") | `574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated c` |
-| 503 | Waiting | no (says "Windows 580") | `687. [opus high] **Researched first (walaby, 2026-12-20 14:44: "why dont you put it to the crucible"` |
+| 504 | Waiting | no (says "Windows 580") | `687. [opus high] **Researched first (walaby, 2026-12-20 14:44: "why dont you put it to the crucible"` |
 
 Item 580 is self-drive. Line 109 says "Self-drive (580)", and the 17 December evidence is the self-drive trip to Plat, commit `a80346e1b` "(580)". **Proposal:**
 
@@ -98,12 +98,12 @@ Item 580 is self-drive. Line 109 says "Self-drive (580)", and the 17 December ev
 |---|---|---|---|---|
 | 109 | For walaby to try | yes (574 only: a range defines its first number) | the Studio's races | `- **574–576. [Kestrel and sedan, two races and the camera](staging/chatgpt/driving/README.md)** — At` |
 | 350 | Queue for the PC | yes | the PC's 574 | `574. [opus medium] **0.716 multiplayer crash and upstream inlet** — PC. Resume after 580. Isolated c` |
-| 513 | Waiting | yes | the PC's 574 | `- **574 · playtest verification** — See the individual checks in DEVLOG. The two-copy suite remains ` |
-| 510 | Waiting | no ("under 574") | the PC's 574 | `- **582. Host crash at the North Side school.** Windows 430 reproduced the light errors on the rig a` |
+| 514 | Waiting | yes | the PC's 574 | `- **574 · playtest verification** — See the individual checks in DEVLOG. The two-copy suite remains ` |
+| 511 | Waiting | no ("under 574") | the PC's 574 | `- **582. Host crash at the North Side school.** Windows 430 reproduced the light errors on the rig a` |
 | 356 | Queue for the PC | yes (575); mentions 574 ("After 574") | the PC's 575 | `575. [opus medium] (walaby, 2026-12-16) **Oxford detail pass, Oxgate in game** — PC art. After 574, ` |
 | 358 | Queue for the PC | no ("Lettering for 575 and 576") | the PC's 575 and 576 | `**Lettering for 575 and 576** (walaby, 2026-12-16). The two businesses should have distinct letterin` |
-| 512 | Waiting | yes | the PC's 575 | `- **575 · Oxgate Motors** — Overlay built, placement and matching Gully’s checked by the generator. ` |
-| 511 | Waiting | not seen by the tool (it reads 576 only at the start of a range) | the PC's 576 | `- **576 · Walaby’s Road Stop** — 545 resumed for the requested detail pass. Front doors, dining, cou` |
+| 513 | Waiting | yes | the PC's 575 | `- **575 · Oxgate Motors** — Overlay built, placement and matching Gully’s checked by the generator. ` |
+| 512 | Waiting | not seen by the tool (it reads 576 only at the start of a range) | the PC's 576 | `- **576 · Walaby’s Road Stop** — 545 resumed for the requested detail pass. Front doors, dining, cou` |
 | 476 | Back to Claude | no ("resumed under 576") | the PC's 576 | `- **545. Walaby’s Road Stop · shop detail resumed under 576** (2026-12-16). [Road Stop 005 and the E` |
 | 329 | Queue for the PC | no ("detail check from 576") | the PC's 576 | `636. [sonnet medium] **Walaby’s Road Stop, drive and walk the finished approach** — PC, includes the` |
 | 30 | For walaby to try | no (says "Windows 574 and 575") | neither | `- **650 · Gully’s.** Windows 574 and 575, ending at 86e0f2479. Try the drive-through, then look at t` |
@@ -119,13 +119,13 @@ Item 580 is self-drive. Line 109 says "Self-drive (580)", and the 17 December ev
 
 | Old | New | The PC's job | Lines changed in NOW.md |
 |---|---|---|---|
-| 574 | **761** | 0.716 multiplayer crash and upstream inlet | 350 (`761. [opus medium] ...`), 356 (`After 761,`), 510 (`under 761.`), 513 (`- **761 · 0.716 multiplayer crash and upstream inlet** — playtest verification. See ...`) |
-| 575 | **764** | Oxford detail pass, Oxgate in game (Oxgate Motors) | 356 (`764. [opus medium] ...`), 358 (`**Lettering for 764 and 772**`), 512 (`- **764 · Oxford detail pass, Oxgate in game** — Oxgate Motors. Overlay built ...`) |
-| 576 | **772** | Walaby’s Road Stop, detail pass (545 resumed) | 329 (`detail check from 772.`), 358, 476 (`resumed under 772**`), 511 (`- **772 · Walaby’s Road Stop** — ...`) |
+| 574 | **761** | 0.716 multiplayer crash and upstream inlet | 350 (`761. [opus medium] ...`), 356 (`After 761,`), 511 (`under 761.`), 514 (`- **761 · 0.716 multiplayer crash and upstream inlet** — playtest verification. See ...`) |
+| 575 | **764** | Oxford detail pass, Oxgate in game (Oxgate Motors) | 356 (`764. [opus medium] ...`), 358 (`**Lettering for 764 and 772**`), 513 (`- **764 · Oxford detail pass, Oxgate in game** — Oxgate Motors. Overlay built ...`) |
+| 576 | **772** | Walaby’s Road Stop, detail pass (545 resumed) | 329 (`detail check from 772.`), 358, 476 (`resumed under 772**`), 512 (`- **772 · Walaby’s Road Stop** — ...`) |
 
-Lines 513 and 512 take their queue line's bold title. Otherwise the tool would read "761 · playtest verification" and "764 · Oxgate Motors" as different jobs. Their old words stay, after the dash.
+Lines 514 and 513 take their queue line's bold title. Otherwise the tool would read "761 · playtest verification" and "764 · Oxgate Motors" as different jobs. Their old words stay, after the dash.
 
-576 is not one of the tool's faults. It is the same collision as 574 and 575: line 511 is the PC's 576 and line 109 is the Studio's. The lint cannot see it because "574–576" defines only 574. The proposal renumbers it with the others, and "Lettering for 575 and 576" names both.
+576 is not one of the tool's faults. It is the same collision as 574 and 575: line 512 is the PC's 576 and line 109 is the Studio's. The lint cannot see it because "574–576" defines only 574. The proposal renumbers it with the others, and "Lettering for 575 and 576" names both.
 
 **Why 761, 764 and 772.**
 
@@ -170,7 +170,7 @@ Search used: `git grep -nwE "57[456]"` over `*.md *.py *.gd *.ps1 *.sh *.html`, 
 
 - **4 In hand holds with no `until:`** (the rule of item 394).
   - **The fault:** the three HOLD lines (`Mac`, `Mac 2`, `PC`, 2026-12-20 14:59) and the stale `PC · **Resumed 2026-12-20 00:18**` line. The last is matched by "paused since", and the 14:59 HOLD replaced it.
-  - **Smallest fix:** append ` · until: walaby restarts development` to each of the three HOLD lines. For the Resumed line, append ` · until: replaced by the 14:59 HOLD above`, or move it to the archive (section 3 of the split preview leaves it, because `pool.py look` reads In hand).
+  - **Smallest fix:** append ` · until: walaby restarts development` to each of the three HOLD lines. For the Resumed line, append ` · until: replaced by the 14:59 HOLD above`, or move it to the archive (the split preview leaves In hand alone, because `pool.py look` reads it).
   - This changes no `pool.py look` answer: the claim prefix still matches.
 - **11 Mac reds below new work 707.**
   - **The fault:** the reds at NOW lines 227 to 253 (708, then 709 and 710, then 667, 672 to 677, 653, 654, 537) sit below 707 (line 211, a `Done` line) and below 714 to 720.
@@ -186,9 +186,9 @@ Search used: `git grep -nwE "57[456]"` over `*.md *.py *.gd *.ps1 *.sh *.html`, 
 
 `NOW_renumbered.md`, in the scratchpad, made by a script that applies 15 exact replacements. Each replacement had to match exactly once, or the script stops.
 
-- It changes 14 lines and the line count is unchanged at 523.
-- Five of the replacements give the same title: 554 (lines 113 and 515), 555 (115) and 580 (468 and 472).
-- Ten renumber: 574 to 761, 575 to 764 and 576 to 772, at lines 329, 350, 356 (twice), 358, 476, 510, 511, 512 and 513.
+- It changes 14 lines and the line count is unchanged at 524 (rebuilt from `c2b21bed3`).
+- Five of the replacements give the same title: 554 (lines 113 and 516), 555 (115) and 580 (468 and 472).
+- Ten renumber: 574 to 761, 575 to 764 and 576 to 772, at lines 329, 350, 356 (twice), 358, 476, 511, 512, 513 and 514.
 
 `PYTHONUTF8=1 python tools/queue_lint.py <the copy>`: **`QUEUE_LINT: FAIL (19)`**.
 
@@ -196,4 +196,4 @@ Search used: `git grep -nwE "57[456]"` over `*.md *.py *.gd *.ps1 *.sh *.html`, 
 - **The 19 that remain** are byte for byte the 19 non-number faults of section 1: 4 holds and 15 reds-first.
 - **If the copy is also split** as in `playtest_split_preview.md` (renumbering first), its trimmed NOW still gives `FAIL (19)` with 0 whole-file faults.
 
-**Order matters: renumber before the split.** The split alone also drops the 554 and 555 faults from NOW (on the trimmed NOW without renumbering: 22 faults, still 574, 575 and 580). It does that only by moving lines into `PLAYTEST.md`, which the lint does not read, so the Studio-against-PC collision on 574 would go on and nothing would see it.
+**Order matters: renumber before the split.** The split alone also drops the 554 and 555 faults from NOW (on the trimmed NOW without renumbering: 22 faults, still 574, 575 and 580). It does that only by moving lines into the play-list file, which the lint does not read, so the Studio-against-PC collision on 574 would go on and nothing would see it.
