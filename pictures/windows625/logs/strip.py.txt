@@ -1,0 +1,18 @@
+import sys
+from PIL import Image, ImageDraw
+# strip.py <frames prefix> <first> <last> <step> <x0,y0,x1,y1> <cols> <scale> <shove frame> <out.jpg>
+pre, a, b, step = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+box = [int(v) for v in sys.argv[5].split(',')]
+cols, s, shove, out = int(sys.argv[6]), float(sys.argv[7]), int(sys.argv[8]), sys.argv[9]
+fr = list(range(a, b + 1, step))
+w, h = int((box[2] - box[0]) * s), int((box[3] - box[1]) * s)
+rows = (len(fr) + cols - 1) // cols
+sheet = Image.new('RGB', (cols * w, rows * h), 'black')
+for i, n in enumerate(fr):
+    im = Image.open('%s%04d.png' % (pre, n)).convert('RGB').crop(box).resize((w, h), Image.LANCZOS if s < 1 else Image.NEAREST)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 150, 16), fill=(0, 0, 0))
+    d.text((4, 3), 'clip f%d  %+.2fs' % (n, (n - shove) / 30.0), fill=(255, 230, 0))
+    sheet.paste(im, ((i % cols) * w, (i // cols) * h))
+sheet.save(out, quality=88)
+print(out, sheet.size, len(fr))

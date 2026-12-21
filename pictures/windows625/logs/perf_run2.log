@@ -1,0 +1,108 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 10116, debug build (Godot's editor program), switches: <folder> -- --solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1 --w625=perf --w625-run=2
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 85 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+W625 mode perf run 2, rule true, hour 22.0, weather true
+W625 square (-64, 78) loaded after 0.5 s: true
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+W625 window (1920, 1080), render texture (3200.0, 1800.0), screen (4096, 2160)
+W625 person 6.4 m from camera, player 6.0 m; person 3.92 m and player 4.44 m from the door's middle
+W625 SHOVE at movie frame 1689 (sample 225)
+W625 t 0.04 s frame 1692: person at (2.6, 0.85, 11.8) (door 3.92 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.09 s frame 1698: person at (2.75, 0.86, 11.72) (door 3.96 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.15 s frame 1704: person at (2.93, 0.84, 11.63) (door 4.03 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.21 s frame 1710: person at (3.12, 0.79, 11.52) (door 4.10 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.27 s frame 1716: person at (3.28, 0.75, 11.42) (door 4.16 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.32 s frame 1722: person at (3.37, 0.74, 11.38) (door 4.21 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.37 s frame 1728: person at (3.45, 0.74, 11.36) (door 4.26 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.42 s frame 1734: person at (3.51, 0.76, 11.34) (door 4.29 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.48 s frame 1740: person at (3.57, 0.78, 11.31) (door 4.33 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.54 s frame 1746: person at (3.63, 0.8, 11.28) (door 4.36 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.59 s frame 1752: person at (3.68, 0.81, 11.26) (door 4.39 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.64 s frame 1758: person at (3.73, 0.8, 11.24) (door 4.42 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.70 s frame 1764: person at (3.77, 0.78, 11.22) (door 4.45 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.75 s frame 1770: person at (3.79, 0.79, 11.21) (door 4.46 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.81 s frame 1776: person at (3.81, 0.83, 11.2) (door 4.47 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.86 s frame 1782: person at (3.83, 0.85, 11.2) (door 4.48 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.92 s frame 1788: person at (3.84, 0.85, 11.18) (door 4.49 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 0.97 s frame 1794: person at (3.85, 0.84, 11.17) (door 4.50 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.04 s frame 1800: person at (3.87, 0.82, 11.16) (door 4.50 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.09 s frame 1806: person at (3.88, 0.82, 11.16) (door 4.51 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.16 s frame 1812: person at (3.89, 0.83, 11.15) (door 4.51 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.21 s frame 1818: person at (3.9, 0.83, 11.14) (door 4.52 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.27 s frame 1824: person at (3.9, 0.83, 11.14) (door 4.52 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.35 s frame 1830: person at (3.9, 0.83, 11.12) (door 4.51 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.42 s frame 1836: person at (3.91, 0.83, 11.11) (door 4.51 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.48 s frame 1842: person at (3.91, 0.82, 11.11) (door 4.51 m), staggering true, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W625 t 1.55 s frame 1848: person at (3.92, 0.82, 11.1) (door 4.52 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.60 s frame 1854: person at (3.94, 0.82, 11.1) (door 4.53 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.65 s frame 1860: person at (3.94, 0.82, 11.09) (door 4.53 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.70 s frame 1866: person at (3.95, 0.82, 11.09) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.75 s frame 1872: person at (3.95, 0.82, 11.09) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.85 s frame 1878: person at (3.96, 0.82, 11.09) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.89 s frame 1884: person at (3.96, 0.82, 11.09) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.94 s frame 1890: person at (3.96, 0.82, 11.09) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 1.99 s frame 1896: person at (3.97, 0.82, 11.09) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.05 s frame 1902: person at (3.97, 0.82, 11.08) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.15 s frame 1908: person at (3.97, 0.82, 11.08) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.20 s frame 1914: person at (3.97, 0.82, 11.08) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.26 s frame 1920: person at (3.97, 0.82, 11.08) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.31 s frame 1926: person at (3.97, 0.82, 11.08) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.36 s frame 1932: person at (3.97, 0.82, 11.08) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.41 s frame 1938: person at (3.97, 0.82, 11.07) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.46 s frame 1944: person at (3.97, 0.82, 11.07) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.51 s frame 1950: person at (3.97, 0.82, 11.07) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.57 s frame 1956: person at (3.97, 0.82, 11.07) (door 4.54 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.62 s frame 1962: person at (3.97, 0.82, 11.07) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.68 s frame 1968: person at (3.98, 0.82, 11.07) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.73 s frame 1974: person at (3.98, 0.82, 11.07) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.78 s frame 1980: person at (3.98, 0.82, 11.07) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.83 s frame 1986: person at (3.98, 0.82, 11.07) (door 4.55 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.90 s frame 1992: person at (3.99, 0.82, 11.07) (door 4.56 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 2.95 s frame 1998: person at (3.99, 0.82, 11.07) (door 4.56 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.00 s frame 2004: person at (3.99, 0.82, 11.07) (door 4.56 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.05 s frame 2010: person at (4.0, 0.82, 11.07) (door 4.57 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.12 s frame 2016: person at (4.0, 0.81, 11.07) (door 4.57 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.17 s frame 2022: person at (4.0, 0.81, 11.07) (door 4.57 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.22 s frame 2028: person at (4.01, 0.81, 11.07) (door 4.58 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.28 s frame 2034: person at (4.01, 0.81, 11.07) (door 4.58 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.35 s frame 2040: person at (4.02, 0.81, 11.07) (door 4.59 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.40 s frame 2046: person at (4.02, 0.81, 11.07) (door 4.59 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.46 s frame 2052: person at (4.03, 0.81, 11.07) (door 4.59 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.52 s frame 2058: person at (4.03, 0.81, 11.06) (door 4.60 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.57 s frame 2064: person at (4.04, 0.81, 11.06) (door 4.60 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.64 s frame 2070: person at (4.04, 0.81, 11.06) (door 4.60 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.70 s frame 2076: person at (4.05, 0.81, 11.05) (door 4.60 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.76 s frame 2082: person at (4.05, 0.81, 11.05) (door 4.61 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.82 s frame 2088: person at (4.06, 0.81, 11.04) (door 4.61 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.88 s frame 2094: person at (4.06, 0.8, 11.04) (door 4.61 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 3.95 s frame 2100: person at (4.07, 0.8, 11.03) (door 4.61 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.02 s frame 2106: person at (4.08, 1.2, 11.03) (door 4.62 m), staggering false, loose true, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.09 s frame 2112: person at (4.08, 1.13, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.17 s frame 2118: person at (4.08, 1.05, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.23 s frame 2124: person at (4.08, 0.94, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.30 s frame 2130: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.36 s frame 2136: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.42 s frame 2142: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.49 s frame 2148: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.55 s frame 2154: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.61 s frame 2160: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.68 s frame 2166: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.74 s frame 2172: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.80 s frame 2178: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.86 s frame 2184: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.93 s frame 2190: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 t 4.99 s frame 2196: person at (4.08, 0.85, 11.02) (door 4.62 m), staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W625 END frame 2198
+W625 FRAME ms (2 s before to 5 s after, 734 frames) p50 10.34 p99 20.34 worst 52.28 mean 9.55; over 16.7 ms: 11; over 33.3 ms: 4
+W625 GPU ms p50 2.48 p99 3.88 max 4.64; DRAWS p50 1124 max 1124
+W625 people 7, vehicles 64
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 121 kept as built, written in 597.5 ms (slowest 22.06 ms); 123 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 29, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 680 (0.57 ms each, most 25.39), index not trusted; files refused and deleted: none
+BAKE HASHES: 330 model and scene files read for the stamps in 89.1 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 124.5 ms; title: 252 dear squares (1 baked, 0 fresh, 14 the loader's, 0 refused), 585 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 869 pieces, 0 squares baked, 0 checked fresh, 2 let go half built, 835.1 ms (most 19.55, dear (-69, 68)); the stage at the end: stamps

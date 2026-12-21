@@ -77327,6 +77327,48 @@ Item 774, run 4, slot 2's one-shot run (Gemini row 154, Codex rows 151 and 153).
 
 **Backlog**: item 774 stays open (above).
 
+## Windows 625 (2026-12-21 13:20): The shove at Gully's, close and at a true 1920 x 1080 with sound: live cost, the clip, and what it shows
+
+*Written by Claude, on the PC.*
+
+Gemini's pre-handoff order (New Crucible row 168), with Codex's rows 167 and 172. Pictures and measurements only: no game file changed, and the version stays 0.1.749. A scratch tool kept outside the repository took everything (its text is in `pictures/windows625/logs/take.gd.txt`). It is Windows 622's tool with the camera brought in. Every run used `--solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1`, with traffic and people at the game's own numbers (7 people and 64 vehicles at the end of each run). The copy check read 0 before each launch, and only one of my runs went at a time.
+
+**What changed**
+
+- Nothing in the game. The shove is staged as in Windows 622 (the player's own `_bump_down`, the player's run scripted at 5 m/s toward the shop), but closer: the person stands 2.9 m in front of the glass, to the right of the door, and the player stands 1.6 m behind them. The camera is 6.4 m from the person and 6.0 m from the player, at a 45 degree field of view ([the framing](pictures/windows625/framing_before_shove.png)). Both people stand at least 3.9 m from the door's middle, more than twice the door's 1.8 m reach, and nobody crosses the doorway (row 172). The person ends 4.5 to 4.6 m from it.
+- **How the movie writer gets 1920 x 1080.** It records at the project's base size: `display/window/size/viewport_width` and `viewport_height`, which are unset, so 1152 x 648. `--resolution` sets only the window. A test scene showed this: `--resolution 1920x1080` alone gave 1152 x 648. With an `override.cfg` at the project's root setting the base size to 1920 x 1080, it gave 1920 x 1080. For the film run only, I wrote that file and deleted it straight after. It is not in the repository. With `canvas_items` stretch the base size only scales the 2D layer, and the HUD was hidden.
+
+**What was checked** (RTX 3060, D3D12, Godot 4.7.2 tools build)
+
+- **Live cost of the action:** a borderless window at 1920 x 1080 (the saved frame is 1920 x 1080), `--disable-vsync`, no movie writer, the HUD hidden, 15 s to settle. Frame times run from 2 s before the shove to 5 s after.
+
+| run | frames | p50 ms | p99 ms | worst ms | over 16.7 ms | over 33.3 ms | before shove p50 / p99 | after shove p50 / p99 / worst | GPU ms p50 / p99 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 722 | 10.46 | 16.97 | 35.45 | 11 | 1 | 10.32 / 15.76 | 10.55 / 17.94 / 35.45 | 2.40 / 3.95 |
+| 2 | 734 | 10.34 | 20.34 | 52.28 | 11 | 4 | 9.82 / 16.67 | 10.54 / 20.34 / 44.32 | 2.48 / 3.88 |
+
+  The frames over 16.7 ms are spread out, not bunched at the shove. In run 2 the two worst (52.3 and 46.4 ms) came 1.5 to 3 s *before* the shove. The GPU stays under 5 ms in every frame, so the spikes are CPU. Per-frame times are in `logs/perf1_frames.csv` and `logs/perf2_frames.csv`. For contrast, the capture ran at 49.7 ms p50 of wall time per frame, and the GPU at 11.2 ms p50 under the movie writer. That is the cost of recording, not of play.
+- **The clip:** [stagger_shove_1080p.mp4](pictures/windows625/stagger_shove_1080p.mp4), 10.0 s, cut from the movie writer's .avi (MJPEG and PCM) with ffmpeg: from 3 s before the shove to 7 s after. ffprobe on the mp4: **h264 1920 x 1080, 300 frames at 30 fps, and an aac track at 48 kHz stereo**. The file is 1.7 MB. The source .avi, 29.1 s and 146 MB, is not committed. **Sound:** ffmpeg volumedetect gives a peak of **-19.1 dBFS** and a mean of -32.3 dBFS in the clip (the whole .avi: -16.7 and -31.9). Read in half-second windows, every window peaks at -19.4 to -21.4 dBFS. That is a steady bed, the rain I take it, with **no rise in level at the shove**.
+- **What I saw** ([frames every 0.2 s](pictures/windows625/stagger_shove_frames.jpg), [the hand-over frame by frame](pictures/windows625/stagger_shove_handover_frames.jpg), [the get-up frame by frame](pictures/windows625/stagger_getup_frames.jpg)):
+  - **Readable: yes.** By +0.2 s the person throws a leg out and lurches to the right, away from the player, then staggers a step on. At this size both people take up about half the frame's height, against the lit glass and the counter. The player does not move at the shove: the push is read from the person alone.
+  - **Silhouette: neither.** The player's blue shirt, face and hands read. The person's grey trousers and black top read. Their face is dark under the hat but has shape.
+  - **The hand-over (+1.57 s): no one-frame snap seen at this distance.** The head goes down over six frames (+1.60 to +1.77 s), not in one. Windows 622's one-frame head drop does not show here.
+  - **A snap at the get-up: yes.** While loose (+1.6 to +4.0 s) the person does not fall. They stand bent forward at the waist, tilted about 15 degrees with their feet planted, 2.2 m from the glass with nothing holding them up. Between +3.97 and +4.00 s (clip frames 209 to 210) the body jumps in one frame from that lean to upright and lifted off the ground. It settles over seven frames, says "Oi!" and stands.
+- **Exit:** both live runs exited 0 with no ERROR or leak line. The film run exited 0, and at exit printed, word for word:
+  `` WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details). `` / `at: cleanup (core/object/object.cpp:2536)` / `ERROR: 1 resources still in use at exit (run with --verbose for details).` / `at: clear (core/io/resource.cpp:822)`. It did not crash. Windows 622's film runs printed the same kind (18 instances, 2 resources).
+
+**Not verified**
+
+- What the sound on the track is. I read levels and did not listen. Whether the shove or the "Oi!" has any sound of its own: the level does not change at either.
+- The live cost with the player moving, in an exported build, or with the HUD on. Each run's p99 rests on about 7 frames. The two runs' p99 differ by 3.4 ms.
+- Whether the movie writer's own leaks at exit come from the game or from the recording: the live runs had none. Not run with `--verbose`.
+- A guest's view. The door was not touched, and its leaves stay drawn shut (row 172).
+
+**Backlog**
+
+- Post-shoot, as Gemini asked: the film run's exit leaks (14 ObjectDB instances, 1 resource). They do not crash.
+- For the stagger's owner: the one-frame pop at the get-up, and the loose body that stays standing at a lean instead of falling.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
