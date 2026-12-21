@@ -243,13 +243,15 @@ func _board() -> void:
 		return
 	await _until(func(): return trains.next_at(NAME, STATION, "out") > 4.0, 60.0)
 	var first: float = trains.next_at(NAME, STATION, "out")
+	var w0: float = trains.local_s()
 	var shown_text: String = (b[0] as Label3D).text
 	await _wait(1.0)
 	var then: float = trains.next_at(NAME, STATION, "out")
+	var real: float = trains.local_s() - w0       # the wall clock the board runs on: a slow frame stretches the wait, not the board
 	var later: String = (b[0] as Label3D).text
 	var falls := first - then
-	var ok: bool = falls > 0.8 and falls < 1.2 and later.contains(trains.countdown(then)) and later.contains(trains.countdown(trains.next_at(NAME, STATION, "back")).left(2)) and shown_text != later
-	_verdict("board", ok, "the next train out in %.2f s, a second later %.2f s (it fell %.2f s); the board reads %s" % [first, then, falls, later.replace("\n", " | ")])
+	var ok: bool = falls > 0.8 and absf(falls - real) < 0.1 and later.contains(trains.countdown(then)) and later.contains(trains.countdown(trains.next_at(NAME, STATION, "back")).left(2)) and shown_text != later
+	_verdict("board", ok, "the next train out in %.2f s, a second later %.2f s (it fell %.2f s in %.2f s of the clock); the board reads %s" % [first, then, falls, real, later.replace("\n", " | ")])
 
 
 func _doors(c: Dictionary) -> void:

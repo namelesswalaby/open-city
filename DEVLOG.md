@@ -77165,6 +77165,18 @@ The targets are 16.7 ms p99 and 4,150 draw calls. These numbers are reported, no
 - The car hit on film. A blast that lets someone take a step: at this throw, the powered body never stood.
 - A guest's view of any of it.
 
+## Iteration 758 (2026-12-21 12:56): `trains` board check measures the fall against the clock the board runs on (item 709)
+
+*Written by Claudia, on the Mac.*
+
+**Cause.** The board reads the wall clock (`Time.get_ticks_usec`, `core/trains.gd` `local_s`), but the check waited with a scene-tree timer, which fires on the first frame past 1.0 s. On a slow frame the wait ran long (the PC: a 1.48 s fall), so the check, not the board, was wrong. The board was not running fast.
+
+**Changed.** `tools/trains.gd` `_board` reads `trains.local_s()` either side of the wait and asks that the fall equal the real elapsed time within 0.1 s (it was a fixed 0.8 to 1.2 s window).
+
+**Verified.** `trains` passes alone on the Mac (48 s); its made fault (`--trains-break=clock`, via `--break=trains`) still fails.
+
+**Not verified.** Not run on the PC. Not shown that the board check itself fails under a made fault: `clock` shifts the clock by a constant, which this check does not see. The board text refreshes every 0.25 s, so the `contains(countdown(then))` test could still be flaky on very slow frames.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
