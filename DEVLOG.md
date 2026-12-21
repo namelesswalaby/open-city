@@ -77369,6 +77369,15 @@ Gemini's pre-handoff order (New Crucible row 168), with Codex's rows 167 and 172
 - Post-shoot, as Gemini asked: the film run's exit leaks (14 ObjectDB instances, 1 resource). They do not crash.
 - For the stagger's owner: the one-frame pop at the get-up, and the loose body that stays standing at a lean instead of falling.
 
+## Iteration 761 (2026-12-21 13:29): `trains` freshness is measured from the board's own redraw time, and a board that stops refreshing for 0.8 s fails it alone (item 709, Codex row 176)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Iteration 759 judged freshness by finding which lag made the board's text match, but a countdown is rounded to whole seconds, so a stale board could read as lag zero. `core/trains.gd` now stamps each board label with the clock reading at which its text was made (`drawn_s`), and `tools/trains.gd` watches that stamp for one second after the wait and takes the oldest age seen: it must be 0.45 s or less (a refresh is 0.25 s plus a frame or two). The text-lag search stays for the lines check. New made fault `--trains-break=stale` (boards redrawn every 0.8 s instead of 0.25 s), listed in `tools/sweep.json`.
+
+**Verified (Mac, slot 4).** `load` PASS; `trains` alone PASS (oldest redraw about 0.25 s). Each fault run alone, only that fault on: `stale` FAIL board (oldest redraw 0.79 s; an earlier single-look version read 0.47 s and could have passed by luck, which is why it watches for a second), `rows` FAIL board, `wrongtime` FAIL board, `drift` FAIL board (and speed, stopping and joined, as before). The check got stricter.
+
+**Not verified.** The PC's standalone `trains` run is still owed, after the shoot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

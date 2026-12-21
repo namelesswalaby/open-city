@@ -55,6 +55,7 @@ var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_rows := false             # made fault (--trains-break=rows): the board's out and back rows swapped (tools/trains.gd's "board" must FAIL)
 var break_wrongtime := false        # made fault (--trains-break=wrongtime): the board shows 37 s too much (0:59 where 0:22 is due)
+var break_stale := false            # made fault (--trains-break=stale): the boards are redrawn only every 0.8 s, so they show what was true up to 0.8 s ago
 var break_drift := false            # made fault (--trains-break=drift): the trains' clock runs half as fast again as the wall's
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
 var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
@@ -133,6 +134,8 @@ func _ready() -> void:
 			break_rows = true
 		elif arg == "--trains-break=wrongtime":
 			break_wrongtime = true
+		elif arg == "--trains-break=stale":
+			break_stale = true
 		elif arg == "--trains-break=drift":
 			break_drift = true
 		elif arg == "--lines-break=patience":
@@ -690,7 +693,7 @@ func _physics_process(delta: float) -> void:
 			_clear_stranded()
 	_board_in -= delta
 	if _board_in <= 0.0:
-		_board_in = 0.25
+		_board_in = 0.8 if break_stale else 0.25
 		_boards_to_faces()
 		for b: Array in boards:
 			_board_text(b)
@@ -2158,3 +2161,4 @@ func _board_text(b: Array) -> void:
 		o = k
 		k = t
 	(b[0] as Label3D).text = "%s\n>  %s\n<  %s" % [top, countdown(o), countdown(k)]
+	(b[0] as Label3D).set_meta("drawn_s", local_s())          # when this text was made, on the clock the checks read

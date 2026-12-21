@@ -30,7 +30,7 @@ extends Node
 ##             and its trains 1 and 2 are within 0.5 m
 ## Made faults: --trains-break=clock (either copy): that copy's clock a second out; speed and
 ## stopping FAIL. --trains-break=rows (board rows swapped), --trains-break=wrongtime (the board shows 0:59
-## for a 0:22 due) and --trains-break=drift (the clock runs 1.5 times fast) each FAIL board. Ends with TRAINS: PASS or TRAINS: FAIL.
+## for a 0:22 due) and --trains-break=stale (the boards redrawn only every 0.8 s) and --trains-break=drift (the clock runs 1.5 times fast) each FAIL board. Ends with TRAINS: PASS or TRAINS: FAIL.
 
 const NAME := "tool_line"
 const STATION := "tool_station"
@@ -263,11 +263,18 @@ func _board() -> void:
 				break
 	var lines_ok: bool = lag >= 0.0
 	# (2) freshness, apart: the lag is within a refresh (0.25 s) and a frame or two, so one rounding across a refresh does not fail it.
-	var fresh_ok: bool = lag >= 0.0 and lag <= 0.45
+	# Measured from the board's own refresh time (the label's drawn_s), not inferred from its text: a rounded string cannot tell 0.7 s stale from fresh.
+	# Watched for a second, the worst age counts: a board that waits 0.8 s between redraws is caught at its oldest, not by luck of one look.
+	var age := 0.0
+	var until: float = trains.local_s() + 1.0
+	while trains.local_s() < until:
+		age = maxf(age, trains.local_s() - float((b[0] as Label3D).get_meta("drawn_s", -100.0)))
+		await get_tree().process_frame
+	var fresh_ok: bool = age >= 0.0 and age <= 0.45
 	# (3) the board's clock keeps the wall clock's speed over the wait (a drift fails here; a constant shift would not).
 	var speed_ok: bool = falls > 2.5 and absf(falls - real) < 0.1
 	var ok: bool = lines_ok and fresh_ok and speed_ok and shown_text != later
-	_verdict("board", ok, "the next train out in %.2f s, %.2f s of the clock later %.2f s (it fell %.2f s); lines %s, fresh %s (lag %.2f s), speed %s; the board reads %s" % [first, real, then, falls, lines_ok, fresh_ok, lag, speed_ok, later.replace("\n", " | ")])
+	_verdict("board", ok, "the next train out in %.2f s, %.2f s of the clock later %.2f s (it fell %.2f s); lines %s, fresh %s (oldest redraw seen %.2f s old; text lag %.2f s), speed %s; the board reads %s" % [first, real, then, falls, lines_ok, fresh_ok, age, lag, speed_ok, later.replace("\n", " | ")])
 
 
 func _doors(c: Dictionary) -> void:
