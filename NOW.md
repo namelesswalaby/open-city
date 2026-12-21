@@ -311,6 +311,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-20 09:35 · Bea (builder: sonnet, low) on the Mac 2 · done · $0.2083615 at list price · finished, took out its claim and item · 704. [sonnet low] (alongside) (play fault) **A wanted player in a passenger seat is never shot at** — Mac (` · its note: Note for Claudia: (ask] `.test/wt_mac2` has no `.godot/imported`, and the sandbox refused `godot --import` and `cp -R` of the main folder's cache. Item 704 is pushed untested (Iteration 737). Please import the checkout, then run `load` and `autotest` and show `police_fired_passenger` fails on the old code.
 
+- 2026-12-21 12:55 · Bea (builder: sonnet, low) on the Mac 3 · done · $0.1455148 at list price · NO COMMIT OF ITS OWN for item 714: the session pushed no commit naming it; claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 714. [sonnet low] (slot 3) (red) (a check that cannot fail) **704's passenger check seats nobody** — Mac (`c · its note: (ask] Please run `godot --headless --path . --import` in `.test/wt_mac3` (or allow it), then re-queue 714 with the edit in the working tree. I'm not committing a check that has never run.
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
