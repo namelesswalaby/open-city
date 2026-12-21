@@ -76430,6 +76430,38 @@ From the reconciliation (P2-C01): with no complete sweep result for the newest g
 
 **Backlog**: 736 merged, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
 
+## Windows 606 (2026-12-20 20:55): 736 mended: a kept daily note's Reds follow the current build (item 736, repair 3 of 5)
+
+*Written by Claude, on the PC.*
+
+Codex, the acting gate until Gemini returns, asked at 20:49 for the gap Windows 605 left open. A daily note is drafted once a day and kept. Windows 605 changed only a kept "None at the last sweep" line. So a kept Reds section that already named build A as unknown, or held a red line of A's sweep, went on naming A after a newer build B landed, and after B's own sweep came in. This entry mends that. `tools/manage.py` is the Mac's file, built here on walaby's word through Gemini Desktop. The version is not advanced (tools only).
+
+**Changed**
+- `tools/manage.py`: a new `reds_section(reds, unknown)` gives the daily note's Reds lines. `daily_note()` draws them from it, and so does `note_lines()` for a note kept from earlier in the day: only the lines between "### Reds" and the next blank line are rewritten, every other line of the dated note stays as it was drafted, and the kept copy in the state is not changed.
+  - With no complete sweep for the newest build B: only the "No sweep result for B: unknown, not clean." line.
+  - With B's complete sweep: each lane's reds, or "- None at the last sweep." when it is green.
+- `OC_MANAGE_BREAK=sweep_known` turns the rewriting off too, which restores the old behaviour.
+- `selftest()`: five transitions of a kept note, each checked twice: its Reds, and every other line unchanged.
+  - A unknown, then B unknown: names B, never A.
+  - A unknown, then B's green sweep: "None at the last sweep".
+  - A unknown, then B's sweep with a red: B's red.
+  - A red at A, then B unknown: B's unknown line, with A's red not in it.
+  - A red at A, then B's green sweep: "None at the last sweep".
+- Choice the order did not settle: while B's sweep is unknown, the daily note's Reds show only the unknown line, not the older sweep's reds. Those were not B's, and they stay under "Needs attention", where each names its build. In Windows 605 a fresh draft listed them beside the unknown line.
+
+**Verified** (on the PC, at ebfcbf570 plus this change)
+- `python tools/manage.py selftest`: `MANAGE: FAIL` on the one check that was already failing, the gate's figure (Windows-only: `gate_figure()` reads the published STATUS.md on win32). Its output is byte-identical (`cmp`) to 463cc0800's. Every item 736 check passes, the ten new ones included.
+- **The new checks fail on ea0530b87's code.** A temporary copy of `tools/` from ea0530b87, its `manage.py` with this change's self-test spliced on, fails exactly the five transition checks:
+  - A unknown then B unknown, B green, or B red: the note still names Windows 8 (A);
+  - A's red then B unknown or B green: the note still says "1 in the Mac's lane: walk".
+  - The five "every other line kept" checks pass on the old code too, as they should: it changed nothing.
+- `OC_MANAGE_BREAK=sweep_known python tools/manage.py selftest` fails 29 item 736 checks, beside the gate check: the 25 from Windows 605 and four of the five new transitions. The fifth, A unknown then B green, passes under the break because both sides are empty then.
+- The real report path, `python tools/manage.py` with `OC_SWEEP_DIR` set to an empty folder, exits 0. It says "- No sweep result for Windows 605 (ea0530b): unknown, not clean." under "Needs attention" and under the daily note's Reds. STATUS.md was not written.
+
+**Not verified**: no run on the Mac, nor on Mark's real sweep folder. The `write` path with a real kept note in `.test/manage_state.json` was not run on this PC. Codex's verification (acting gate) and Gemini's acceptance are still to come.
+
+**Backlog**: 736 merged again, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

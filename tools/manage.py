@@ -1604,6 +1604,19 @@ def note_due(now):
     return at if now >= at else at - dt.timedelta(days=1)
 
 
+def reds_section(reds, unknown=()):
+    """The daily note's Reds lines. With no complete sweep of the newest build (item 736), only sweep_unknown()'s line:
+    the older sweep's reds are not this build's (they stay under "Needs attention", named by their build). Else each
+    lane's reds, or "None at the last sweep." With OC_MANAGE_BREAK=sweep_known, the reds as before."""
+    if unknown and on("sweep_known"):
+        return list(unknown)
+    L = []
+    for lane in sorted(set(reds.values())):
+        ns = sorted(n for n, l in reds.items() if l == lane)
+        L.append("- %d in the %s's lane: %s%s" % (len(ns), lane, ", ".join(ns[:8]), " and %d more" % (len(ns) - 8) if len(ns) > 8 else ""))
+    return L or ["- None at the last sweep."]
+
+
 def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno, unknown=()):
     """The note's lines. lands: [(time, subject)] landed in the 24 h before <at>; tries: walaby's "to try" lines;
     pace_all: pace()'s dict or None; reds: {check: lane}; qd: questions_dated(); sayno: bullet lines;
@@ -1620,12 +1633,7 @@ def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno, unknown=())
     L += ["", "### The budget's pace", ""]
     L += ["- %.1f%% of the week spent at %.1f%% of it gone; at this pace the week ends at %.0f%%." % (
         pace_all["spent"], pace_all["gone"], pace_all["forecast"])] if pace_all else ["- No figure yet: the week has no readings."]
-    L += ["", "### Reds", ""]
-    for lane in sorted(set(reds.values())):
-        ns = sorted(n for n, l in reds.items() if l == lane)
-        L.append("- %d in the %s's lane: %s%s" % (len(ns), lane, ", ".join(ns[:8]), " and %d more" % (len(ns) - 8) if len(ns) > 8 else ""))
-    L += list(unknown)
-    L += [] if reds or unknown else ["- None at the last sweep."]
+    L += ["", "### Reds", ""] + reds_section(reds, unknown)
     L += ["", "### Say no by tomorrow if you disagree", ""]
     L += sayno or ["- Nothing."]
     L += ["", "### Questions, with the date each default is taken", ""]
@@ -1642,8 +1650,12 @@ def note_lines(devlog, git, now, st, tries, b, reds, write, unknown=()):
     kept = st.get("daily_note") or {}
     if kept.get("at") == at.strftime(NOW_FMT) and kept.get("lines"):
         lines = kept["lines"]
-        # item 736: a note kept from earlier in the day never says "None at the last sweep" while the build's sweep is unknown
-        lines = [x for l in lines for x in (list(unknown) if unknown and l == "- None at the last sweep." else [l])]
+        # item 736: a note kept from earlier in the day has its Reds rewritten to the current build's state (unknown, its
+        # reds, or none); every other line of the dated note is kept as drafted
+        if on("sweep_known") and "### Reds" in lines:
+            i = lines.index("### Reds") + 2
+            j = lines.index("", i) if "" in lines[i:] else len(lines)
+            lines = lines[:i] + reds_section(reds, unknown) + lines[j:]
     else:
         lands = [(t, s) for t, h, s, m, r, j in landed(git, None) if at - dt.timedelta(days=1) < t <= at]
         sayno = [l for l in last_section(devlog, "Say no by tomorrow").splitlines() if l.startswith("- ")]
@@ -3287,6 +3299,30 @@ def selftest():
     check("736: a daily note kept from earlier in the day says unknown, not clean, not \"None at the last sweep\" (%s)" % kl[kl.index("### Reds"):kl.index("### Reds") + 4],
           "- No sweep result for Windows 9 (9999999): unknown, not clean." in kl and "- None at the last sweep." not in kl
           and "- None at the last sweep." in kst["daily_note"]["lines"])
+    # the mend (Codex, 20:49): a kept note's Reds follow the current build both ways, from unknown and from a red,
+    # and nothing else in the dated note changes
+    sB, sA = sweep_unknown(None, newest_build(built)), sweep_unknown(None, newest_build(built[:1]))
+    nA = "- No sweep result for Windows 8 (8888888): unknown, not clean."
+
+    def kept_after(kept_reds, kept_unknown, reds_, unknown_):
+        """(the kept note's lines, the note's lines an hour later, the Reds lines then, the rest equal?)"""
+        k = daily_note(nat, nat, [(nat, "Windows 8 (x)")], ["try 1"], pace(pnow, pb), kept_reds,
+                       [("Open one?", "yes", "2026-12-10")], ["- drop the old check"], kept_unknown)
+        st_ = {"daily_note": {"at": nat.strftime(NOW_FMT), "lines": list(k)}}
+        got_ = note_lines("", None, nat + dt.timedelta(hours=1), st_, [], None, reds_, False, unknown_)
+        cut = lambda ls: (ls[:ls.index("### Reds") + 2], ls[ls.index("### Say no by tomorrow if you disagree") - 1:])
+        ri = got_.index("### Reds") + 2
+        return k, got_, got_[ri:got_.index("", ri)], cut(k) == cut(got_) and st_["daily_note"]["lines"] == k
+    for label, kr, ku, r_, u_, want in (
+            ("A unknown, then B unknown: names B, never A", {}, sA, {}, sB, sB),
+            ("A unknown, then B's green sweep: none at the last sweep", {}, sA, {}, [], ["- None at the last sweep."]),
+            ("A unknown, then B's sweep with a red: B's red", {}, sA, {"kerbs": "PC"}, [], ["- 1 in the PC's lane: kerbs"]),
+            ("a red at A, then B unknown (A's sweep still the newest saved): B unknown, A's red not in it", {"walk": "Mac"}, [], {"walk": "Mac"}, sB, sB),
+            ("a red at A, then B's green sweep: none at the last sweep", {"walk": "Mac"}, [], {}, [], ["- None at the last sweep."])):
+        k_, g_, reds7, rest = kept_after(kr, ku, r_, u_)
+        check("736 kept note, %s (%s)" % (label, reds7), reds7 == want and nA not in g_ and "walk" not in "".join(reds7))
+        check("736 kept note, %s: every other line of the dated note is kept as drafted" % label, rest and len(g_) == len(k_) - len(
+            k_[k_.index("### Reds") + 2: k_.index("", k_.index("### Reds") + 2)]) + len(reds7))
     check("736: with no build in the 48 hours or the last 200 commits, the head is named",
           sweep_unknown(None, newest_build([(tb, "3" * 40, "NOW: x", [])]), "3" * 40) == ["- No sweep result for 3333333: unknown, not clean."])
     # item 57: the manager's own process. A (slot 2) tag no watcher reads is a fault under "Needs Claudia";
