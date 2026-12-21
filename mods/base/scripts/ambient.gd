@@ -171,7 +171,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
-var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car
+var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth
 
 
 func _ready() -> void:
@@ -1228,6 +1228,15 @@ func _drive(main: Node, delta: float) -> void:
 		var thing: Object = _ahead(v, speed * c["gap"] * lerpf(1.0, c["wet_gap"], wet_k), city, c if on_way or city.is_way(c["b"], c["next"]) else {})
 		if thing != null and ((c.get("round") != null and is_same(thing, c["round"])) or (not block.is_empty() and is_same(thing, block["node"]))):
 			thing = null                  # the wreck it is going round, or coming up to: dealt with below, not by standing on the brakes where the look first met it
+		# Leaving a ring's place by an arm, the look across the mouth meets the car standing at the entering line
+		# of that arm, in the other lane, which waits for this one (the mouth rule): it is not in the way. At north's
+		# place 8 a leaving pickup stood for it and the two waited on each other (item 774, run 5).
+		if thing != null and thing.get("autopilot") == true and not rbt_break.has("faceoff") and _ring_place(city, c["a"]):
+			for o in cars:
+				if is_same(o["node"], thing):
+					if o["a"] == c["b"] and o["b"] == c["a"] and o["line"] == "held":
+						thing = null
+					break
 		var queued: bool = thing != null and thing.get("autopilot") == true and not thing.wrecked and thing.global_basis.z.dot(v.global_basis.z) > 0.5
 		# The traffic car ahead in this lane of this stretch, by how far along the road it
 		# is, not by a look along this car's nose (which misses a car round a bend, or one
@@ -1499,7 +1508,10 @@ func _drive(main: Node, delta: float) -> void:
 				if first:
 					c["first_for"] = float(c.get("first_for", 0.0)) + dt
 				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"])
-				if (turn and c["held"] >= c["pause"]) or float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
+				# The line's patience never lets a car on from a ring's arm while one leaving by that arm is still in
+				# the mouth: at north's place 8 it let the waiting car go into the leaver, nose to nose (item 774, run 5).
+				var mouth: bool = not turn and not rbt_break.has("limit") and _mouth_busy(j, v, city, sizes, c["a"])
+				if (turn and c["held"] >= c["pause"]) or (not mouth and float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT)):
 					if not turn:
 						stats["went_anyway"] += 1
 					if kind == "give_way":
@@ -2119,11 +2131,8 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 	# At a ring's place, a car coming on from a two-way arm gives way to one leaving by that arm until the
 	# leaver is past its line (RING_LEAVE_CLEAR beyond it): a long vehicle turning off swings across the
 	# mouth, and the car let on met it head on there and both stood (item 774's third pass, RT4 and RT2).
-	if from_arm != null and not rbt_break.has("mouth") and _ring_place(city, j):
-		for o in cars:
-			var node = o["node"]
-			if is_instance_valid(node) and node != me and o["a"] == j and o["b"] == from_arm and _off(node, mid) < sizes.x + RING_LEAVE_CLEAR:
-				return false
+	if _mouth_busy(j, me, city, sizes, from_arm):
+		return false
 	if _crossing.has(j):
 		var other: Dictionary = _crossing[j]
 		var node = other["node"]
@@ -2154,6 +2163,18 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 
 
 const RING_LEAVE_CLEAR := 4.0    # metres past the line a car leaving a ring by an arm must be before one comes on from that arm
+## Is a car leaving a ring's place j by the arm from_arm still in its mouth (the mouth rule above)?
+func _mouth_busy(j: Vector2i, me: Node3D, city: Node, sizes: Vector2, from_arm = null) -> bool:
+	if from_arm == null or rbt_break.has("mouth") or not _ring_place(city, j):
+		return false
+	var mid: Vector3 = city.corner_pos(j)
+	for o in cars:
+		var node = o["node"]
+		if is_instance_valid(node) and node != me and o["a"] == j and o["b"] == from_arm and _off(node, mid) < sizes.x + RING_LEAVE_CLEAR:
+			return true
+	return false
+
+
 ## Is this junction a place on a roundabout (a ring way's stretch meets it)?
 func _ring_place(city: Node, j: Vector2i) -> bool:
 	for n: Vector2i in city.arms(j):

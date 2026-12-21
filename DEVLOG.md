@@ -77377,6 +77377,53 @@ Gemini's pre-handoff order (New Crucible row 168), with Codex's rows 167 and 172
 **Verified (Mac, slot 4).** `load` PASS; `trains` alone PASS (oldest redraw about 0.25 s). Each fault run alone, only that fault on: `stale` FAIL board (oldest redraw 0.79 s; an earlier single-look version read 0.47 s and could have passed by luck, which is why it watches for a second), `rows` FAIL board, `wrongtime` FAIL board, `drift` FAIL board (and speed, stopping and joined, as before). The check got stricter.
 
 **Not verified.** The PC's standalone `trains` run is still owed, after the shoot.
+## Iteration 762 (2026-12-21 13:55): the roundabout check no longer excuses a car past its line or for a departing ring car, and a ring's leaver no longer waits for the car at its arm's line (item 774, run 5; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, run 5, slot 2's one-shot run (Codex row 177, Gemini row 179). Run 4 is 54e6a4530, the second commit headed Iteration 760. Part (1) is done, with one of its two controls shown. (2) is mended but north is not stable. (3) and (5) are diagnosed, not mended. (4) is not resolved. (6) has been run, and the six-arm junction is red. The game changed (`mods/base/scripts/ambient.gd`). `ways.height_on` is not touched.
+
+**Version.** 0.1.751
+
+**What changed**:
+- **(1) RT2's excuse** (`tools/roundabout_traffic.gd`). This is **stricter**:
+  - `_ring_traffic` counts a ring car only while it is coming to the place within GAP (`b` is the place), or while it is still in the place's box. A car that has passed the place and is going away no longer counts, as `_junction_free` already treats it.
+  - `_excused` refuses a held car more than `PAST_LINE` (1.5 m) past its line. Before this, a car 7 m past its line, in the place, was excused. The heaviest car stood 1.0 to 1.2 m past in item 389.
+  - New controls: `--rbt-break=heldpast` (a car 5 to 9 m past its line, ring traffic near, marked held and kept still 9 s) and `--rbt-break=helddepart` (a car at its line whose only ring car near has passed the place; every car near the ring is kept still 9 s with it). `heldpast` is added to `rbtraffic_south`'s break list.
+  - A control that never finds its case now prints `RBTRAFFIC break <name>: never applied`.
+- **(2) North's face-off** (`ambient.gd`):
+  - A car leaving a ring's place by an arm ignores what its look meets when that is the traffic car held at the same arm's entering line (the reverse stretch). That car waits for the leaver under the mouth rule. `--rbt-break=faceoff` puts the old look back.
+  - The line's patience (`GIVE_WAY_LIMIT`) no longer sends a car on while the mouth rule holds it. The mouth rule is now `_mouth_busy`, read by `_junction_free` and by the line. `--rbt-break=limit` puts the old patience back.
+
+**Verified** (Mark, headless, `--map=base:region`, clear, traffic 16, 180 s a run, `tools/check.py --from` with copies of the sweep entries, `exit0` on, 13:26 to 13:54; every run ended on its own verdict):
+- `load`: `LOAD: PASS` (`fixed=311`, exit 0) after each script change and after the merge mend was taken out.
+- **heldpast**, south, 1 run: **FAIL** RT2 for its intended reason: `a base:pickup stood 8 s at radius 26.5 ... line 'held', not excused: 5.0 m past its line [break heldpast]`. North, 1 run: it applied at 175 s, too late to judge. The run was red before that, on RT1 (below).
+- **helddepart**, 4 runs: never applied. A car at its line with only a departing ring car near never came up in 180 s. So **the departing mend has no control shown**. The evidence is the diff.
+- **North**, plain, after the face-off and limit mends: PASS, PASS (two running), then FAIL on RT1 1.38 m, FAIL on RT1 2.00 m, and one red where a sedan was dragged 37 m down an arm beside a leaving pickup. With `limit` and `faceoff` both broken: PASS (one run, so no control).
+- **South**, plain: 2 of 7 green. The reds were RT1 at 1.09 to 2.67 m. In two runs RT2 also went red: a Borg 220 stood at full throttle on the link bridge's approach (stretch 1034>1035), nothing ahead. That is the bridge's land height, the PC's `ways.height_on`.
+- **(3) RT1's residue, found**: in each red read (south s2 and s3, north past2), two cars went round **abreast in the one lane**, 1.8 to 2.5 m apart side by side. The outer car was 1.7 to 3 m off the lane, and twice was dragged down an arm by a leaving car. Cause: the ring's leader search counts a car ahead only while `ring_gap > -1`. A car drawn level with another no longer sees it, and `want` falls to the other's own speed, so it never drops back.
+- **A merge mend tried and taken out**: `_junction_free` at a ring place also counted the ring car one 7 m stretch back. South went 1 of 6 green with it, worst 6.52 and 4.86 m, against 2 of 7 without. North went 3 of 3 green. It was not shown to help, so it is not in this commit.
+- **(4) `--rbt-break=mouth`**, south, 3 runs: all FAIL, but on RT1 alone (2.65 m and others); RT2 was green each time. It still does not fail for its own reason. The mouth rule is **kept, not retired**: the line's patience now reads it (above).
+- **(5)** Lake Town, 1 run: RT1 to RT4 green (the arm queue was not seen); RT5 red, 9 of 13 movements not seen. Lake Fields, 2 runs: RT1 1.63 m, RT4 5 and 1 health, RT5 red.
+- **(6)** `traffic`: `TRAFFIC: PASS`, exit 0. This ran on the face-off and limit build, from before the merge mend was tried. `junctions --junctions-only=six --junctions-pick=0`, 2 runs, executed (N=27 cars, 21 through): **FAIL** "six arms" both times. At the lit junction (-1, -5), a Borg 220 from W stood 56 s 40 m out, nothing ahead, under a light. None of this run's mends acts at a junction that is not a ring place, but that is not shown: no run on run 4's parent.
+
+**Not verified**:
+- The departing mend's control (helddepart never applied).
+- `faceoff` and `limit` as controls: the face-off is chance.
+- `junctions` six-arm on the build before item 774, to say whether its red is older.
+- `traffic` after the merge mend was taken out: `ambient.gd` is back to the tested face-off and limit code, plus nothing.
+- One process slip: the merge mend was written into `ambient.gd` while the traffic, six-arm and north batch ran in this checkout. Those copies had loaded their scripts at start, so they ran the code without it.
+
+**Left for item 774**, in order:
+1. Two abreast on a ring: let the leader search count a ring car whose middle is ahead even when alongside (drop the `ring_gap > -1` floor on rings), and when `room < 0` slow below the leader's speed to drop back. Add `--rbt-break=abreast`. The edit was written but not applied for lack of turns.
+2. Then north and south on after two green runs in a row each.
+3. helddepart: a way to reach its case (it was never reached in 4 runs), or Gemini's word that the diff stands for it.
+4. `--rbt-break=mouth`: it still fails only on RT1. Retire the control, keeping the rule that the line's patience reads, or show RT2.
+5. Lake rings: Lake Fields' RT1 and RT4, and RT5 on both (a longer run or a pick of movements).
+6. `junctions` six-arm red at (-1, -5): a run on the build before item 774 to say whose it is.
+7. The PC: the bridge's land height (`ways.height_on` on 1032>1031) and the Borg 220 standing on its approach.
+
+**Backlog**: item 774 stays open (above).
 
 ## Iteration 762 (2026-12-21 13:57): a driverless vehicle puts nobody out, and the carfire check picks only a car with a driver (item 672)
 

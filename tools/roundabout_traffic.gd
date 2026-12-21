@@ -29,7 +29,9 @@ extends Node
 ## bridge from the south ring the front car met the land under the deck and stood) and --rbt-break=mouth
 ## (a car comes on from an arm with one leaving by it in the mouth). And --rbt-break=heldstand (item 774's fourth
 ## pass): a car at its own give-way line with no ring traffic near, marked held and kept still 9 s: RT2 must
-## FAIL, for a held car is excused only at its line with ring traffic within GAP (_excused). Each why line follows the queue to its
+## FAIL, for a held car is excused only at its line with ring traffic within GAP (_excused). And (item 774, run 5)
+## --rbt-break=helddepart (a held car at its line whose only ring car near has passed the place, going away) and
+## --rbt-break=heldpast (a held car 5 to 9 m past its line, with ring traffic near): RT2 must FAIL on each. Each why line follows the queue to its
 ## front ("CHAIN") and says what the front car's look meets.
 
 const RUN := 180.0
@@ -41,6 +43,7 @@ const MIN_IN := 10
 const NEAR := 25.0
 const HOLD_FOR := 61.0
 const STAND_FOR := 9.0          # the "stand" control: an unheld stop longer than STAND
+const PAST_LINE := 1.5          # metres past its give-way line a held car may stand and still be excused (ambient's heaviest car stood 1.0 to 1.2 m past, item 389)
 const ON_RING := 1.75 + 2.0     # metres from the lane's middle radius that count as on the ring, for RT4 (the lane is 3.5 m; a car's half width)
 const MOVES := {
 	"roundabout_east_end_north": [[0, 4], [0, 8], [8, 0], [8, 4]],
@@ -153,6 +156,9 @@ func _run() -> void:
 	_say("RT4", "no harm on the ring")
 	_say("RT5", "movements seen %s; %d cars came on (%d taken out of the traffic while on)" % [moves_seen.keys(), came_on, gone])
 	print("RBTRAFFIC out (a diagnostic): leaving by an arm, worst %.2f m off its lane (%s); %d over the crown into the entering lane %s" % [out_worst, out_worst_who, out_crossed.size(), out_crossed.slice(0, 8)])
+	for what in ["hold", "stand", "heldstand", "helddepart", "heldpast"]:
+		if brk.has(what) and not holds.any(func(h): return h["what"] == what):
+			print("RBTRAFFIC break %s: never applied, no car found in its case (this run says nothing of it)" % what)
 	var bad := 0
 	for k in fails:
 		bad += fails[k].size()
@@ -322,6 +328,33 @@ func _watch(dt: float) -> void:
 			if Vector2(v.global_position.x - hm.x, v.global_position.z - hm.z).length() - hs.x - float(c.get("half", 2.0)) < 3.0 and _ring_traffic(c["b"], v, hs, c["a"]) == "":
 				holds.append({"what": "heldstand", "car": v, "c": c, "pose": v.global_transform, "until": clock + STAND_FOR})
 				print("RBTRAFFIC break heldstand: a %s marked held at its line at place %d, no ring traffic, held still %.0f s from %.0f s" % [v.def_id, index_of[c["b"]], STAND_FOR, clock])
+		# The helddepart and heldpast controls (item 774, run 5; Codex row 177), each a car of its own, marked held and
+		# kept still STAND_FOR s: RT2 must FAIL. helddepart: a car at its own line when the only ring car near the
+		# place has passed it and is going away (one the old excuse counted). heldpast: a car on an arm coming to a
+		# place of the ring, 5 to 9 m past its line, with ring traffic near (the old excuse let it off).
+		for what in ["helddepart", "heldpast"]:
+			if brk.has(what) and clock > 10.0 and not on and index_of.has(c["b"]) and not holds.any(func(h): return h["what"] == what or h["car"] == v) \
+					and city.line_at(c["a"], c["b"]) == "give_way":
+				var cs: Vector2 = ambient._sizes(city, c["b"], c["a"])
+				var cm: Vector3 = city.corner_pos(c["b"])
+				var tl: float = Vector2(v.global_position.x - cm.x, v.global_position.z - cm.z).length() - cs.x - float(c.get("half", 2.0))
+				var ok := false
+				if what == "helddepart":
+					ok = tl < 3.0 and tl > -PAST_LINE and _ring_traffic(c["b"], v, cs, c["a"]) == "" and _departing(c["b"], v, cs) != ""
+				else:
+					ok = tl < -5.0 and tl > -9.0 and _ring_traffic(c["b"], v, cs, c["a"]) != ""
+				if ok:
+					holds.append({"what": what, "car": v, "c": c, "pose": v.global_transform, "until": clock + STAND_FOR})
+					print("RBTRAFFIC break %s: a %s marked held at place %d, %.1f m from its line (%s), held still %.0f s from %.0f s" % [what, v.def_id, index_of[c["b"]], tl, _departing(c["b"], v, cs) if what == "helddepart" else _ring_traffic(c["b"], v, cs, c["a"]), STAND_FOR, clock])
+					if what == "helddepart":
+						# Every other car near the ring is kept still too, the departing one within the old excuse's
+						# reach of the place: so nothing comes to the place in the 9 s, and the departing car is all
+						# the excuse there is (the old _ring_traffic counted it; RT2 then said nothing).
+						for o: Dictionary in ambient.cars:
+							var u = o["node"]
+							if is_instance_valid(u) and u != v and absf((Vector2(u.global_position.x, u.global_position.z) - ring["c"]).length() - float(ring["r"])) < NEAR \
+									and not holds.any(func(h): return h["car"] == u):
+								holds.append({"what": "helddepart_still", "car": u, "pose": u.global_transform, "until": clock + STAND_FOR})
 		# Standing near the ring.
 		if near and v.linear_velocity.length() < 0.5:
 			# Held is excused only at its own give-way line, with real ring traffic within GAP (spec line 127;
@@ -376,6 +409,8 @@ func _excused(c: Dictionary, v: Node3D) -> String:
 	var to_line: float = Vector2(v.global_position.x - mid.x, v.global_position.z - mid.z).length() - sizes.x - float(c.get("half", 2.0))     # (as ambient measures it)
 	if to_line > 3.0:
 		return "%.1f m short of its line" % to_line
+	if to_line < -PAST_LINE:
+		return "%.1f m past its line" % -to_line     # (item 774, run 5: before it a car 7 m past its line, in the place, was excused)
 	if _ring_traffic(j, v, sizes, c["a"]) == "":
 		return "no ring traffic within GAP of place %d" % index_of[j]
 	return ""
@@ -392,10 +427,24 @@ func _ring_traffic(j: Vector2i, me_car: Node3D, sizes: Vector2, arm: Vector2i) -
 			continue
 		var off: float = ambient._off(u, mid)
 		var pace: float = u.linear_velocity.length()
-		if _on_ring(o) and (o["b"] == j or o["a"] == j) and off < sizes.y + maxf(pace, 3.6) * ambient.GAP:
+		# Coming to the place within GAP, or still in its box. One that has passed the place and is going away
+		# is no traffic to give way to (item 774, run 5; Codex row 177: a departing ring car counted as one coming).
+		if _on_ring(o) and ((o["b"] == j and off < sizes.y + maxf(pace, 3.6) * ambient.GAP) or (o["a"] == j and off < sizes.y)):
 			return "a %s %.1f m from the place at %.1f m/s" % [u.def_id, off, pace]
 		if o["a"] == j and o["b"] == arm and off < sizes.x + ambient.RING_LEAVE_CLEAR:
 			return "a %s leaving by an arm, %.1f m from the place" % [u.def_id, off]
+	return ""
+
+
+## A ring car that has passed place j and is going away, within what the old excuse counted (a control's pick).
+func _departing(j: Vector2i, me_car: Node3D, sizes: Vector2) -> String:
+	var mid: Vector3 = city.corner_pos(j)
+	for o: Dictionary in ambient.cars:
+		var u = o["node"]
+		if is_instance_valid(u) and u != me_car and _on_ring(o) and o["a"] == j and o["b"] != j:
+			var off: float = ambient._off(u, mid)
+			if off >= sizes.y and off < sizes.y + maxf(u.linear_velocity.length(), 3.6) * ambient.GAP:
+				return "a %s going away %.1f m from the place" % [u.def_id, off]
 	return ""
 
 
