@@ -31,6 +31,14 @@ repository in a temporary folder, with a stand-in `claude` that ends as a real s
       one more commit, the item's line untouched, one "WATCH: hold:" line; a second look starts and commits nothing
   8b  item 773: the refresh just before the start fails (origin's upload-pack refuses the first fetch after the claim)
       no session starts, the claim is given back, the item's line untouched, one "WATCH: hold:" line naming the refresh
+  8c  item 773's mend (Codex 07:46): PC slot 3, a "(slot 3)" queue item, and the first fetch after the claim refused (it is
+      the slot checkout's): no session, the claim given back on origin, the item's line intact, and the work left in the
+      slot's checkout (an untracked file, a changed tracked one) untouched
+  8d  the same for a pool line taken by PC slot 3: the claim out, the line back on top of the pool unmarked
+  8e  PC slot 3's checkout holds a change to NOW.md, so it cannot be checked out at the claim: the claim given back,
+      the change left as it is
+  8f, 8g, 8h  (Codex 07:50) the failed fetch after the claim on other slots and the Mac: a shared "(any)" pool line on
+      Mac slot 3, an "(alongside)" queue item on Mac slot 2, a "(slot 6)" queue item on PC slot 6; each as 8c and 8d
 Every case also has an identical copy of the item's line under "For walaby to try", before the PC's queue
 (Codex 19:41): it is never marked.
 
@@ -39,7 +47,7 @@ a merged 735, and 735 again (once its state allows) after an open one.
 
   python tools/watch_finish_test.py [--case 1,4a]        ends WATCH_FINISH: PASS or WATCH_FINISH: FAIL
   OC_WATCH_BREAK=finish python tools/watch_finish_test.py   the old rule (the item taken out): its cases FAIL
-  OC_WATCH_BREAK=holdcheck python tools/watch_finish_test.py --case 8a,8b   no fresh look before the start: both FAIL
+  OC_WATCH_BREAK=holdcheck python tools/watch_finish_test.py --case 8a,8b,8c,8d,8e,8f,8g,8h   the old path after a claim: all FAIL
 
 On Windows it runs Git's own bash (OC_BASH names another); where bash's python3 is the Microsoft Store's
 stand-in, or shasum is missing, a shim in the temporary folder stands in (nothing is installed), and python is
@@ -58,7 +66,7 @@ NOW = ("# Who\n\n## In hand\n\n## For walaby to try\n\n%s\n\n## Queue for the Ma
        "## Queue for the PC (Claude), in order\n\n%s\n%s\n%s\n\n"
        "## Pool\n\nAny idle slot takes the top line.\n\n## Back to Claudia\n\n## Back to Claude\n") % (ITEM, ITEM, CARRIED, NEXT)
 MERGED = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **The watcher's test item**"
-CASES = ["1", "1b", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d", "7e", "8a", "8b"]
+CASES = ["1", "1b", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d", "7e", "8a", "8b", "8c", "8d", "8e", "8f", "8g", "8h"]
 BUS, TRAM = "735. [bea] (red) **Verify the bus**", "735. [vera] **Check the tram**"   # Codex's lines, 19:09
 NOWBUS = NOW.replace(ITEM, BUS)
 BUSCLAIM = "- PC · item 735: Verify the bus · the files its item names · since 2026-12-20 18:40\n"
@@ -139,7 +147,7 @@ def fake_claude(case):
         sh += ["echo '%s'" % (RESULT_CAP % ""), "exit 1"]
     elif case == "5b":
         sh += ["echo '%s'" % (RESULT_CAP % ',"result":"Looked and found it mended.\\nNOTHING TO DO: item 735"'), "exit 1"]
-    else:                # 7a, 7b, 8a, 8b: the watcher must not start a session at all
+    else:                # 7a, 7b, 8a to 8h: the watcher must not start a session at all
         sh += ["echo '{\"type\":\"result\",\"is_error\":true}'", "exit 1"]
     return "\n".join(sh) + "\n"
 
@@ -218,14 +226,14 @@ def own_work(root, msg):
     git(root, "commit", "-qm", msg)
 
 
-def watcher(case, root, d, bash, env0):
+def watcher(case, root, d, bash, env0, slot="1", machine=MACHINE):
     """The stand-in claude for the case, and a function that runs watch.sh --once and returns what it said."""
     fake = os.path.join(d, "claude")
     open(fake, "w", newline="\n").write(fake_claude(case))
     os.chmod(fake, 0o755)
     ran = os.path.join(d, "ran.txt")
     open(os.path.join(d, "dup.py"), "w", encoding="utf-8").write(DUP)
-    env = dict(env0, OC_MACHINE=MACHINE, OC_SLOT="1", OC_CLAUDE=fwd(fake), OC_FAKE_RAN=fwd(ran), OC_FAKE_DUP=fwd(os.path.join(d, "dup.py")),
+    env = dict(env0, OC_MACHINE=machine, OC_SLOT=slot, OC_CLAUDE=fwd(fake), OC_FAKE_RAN=fwd(ran), OC_FAKE_DUP=fwd(os.path.join(d, "dup.py")),
                OC_WATCH_RETRY_WAIT="0",
                OC_POOL_WAIT="0", OC_FETCH_RETRY_WAIT="0", OC_WATCH_MINUTES="3")
     env.pop("OC_POOL_BREAK", None)
@@ -334,9 +342,10 @@ HOOK = """#!/bin/sh
 while read old new ref; do
   [ "$ref" = refs/heads/main ] || continue
   [ -f "%(done)s" ] && continue
-  [ "$(git log -1 --format=%%s "$new")" = "NOW: PC takes item 735" ] || continue
+  [ "$(git log -1 --format=%%s "$new")" = "%(subj)s" ] || continue
   : > "%(done)s"
-  if [ "%(case)s" = 8b ]; then : > "%(fail)s"; continue; fi
+  if [ "%(mode)s" = fail ]; then : > "%(fail)s"; continue; fi
+  [ "%(mode)s" = hold ] || continue
   idx="%(idx)s"; rm -f "$idx"
   GIT_INDEX_FILE="$idx" git read-tree "$new"
   blob=$(git show "$new:NOW.md" | awk -v h="%(line)s" '{print} $0=="## In hand"{print h}' | git hash-object -w --stdin)
@@ -360,7 +369,8 @@ def hold_case(case, bash, env0, tmp):
     for k, v in (("user.email", "origin@test"), ("user.name", "origin")):
         git(origin, "config", k, v)
     keys = {"done": fwd(os.path.join(d, "hook_done")), "fail": fwd(os.path.join(d, "fail_next_fetch")),
-            "idx": fwd(os.path.join(d, "hook_index")), "case": case, "line": HOLD_LINE}
+            "idx": fwd(os.path.join(d, "hook_index")), "line": HOLD_LINE, "subj": "NOW: PC takes item 735",
+            "mode": "hold" if case == "8a" else "fail"}
     hook = os.path.join(origin, "hooks", "post-receive")
     open(hook, "w", encoding="utf-8", newline="\n").write(HOOK % keys)
     os.chmod(hook, 0o755)
@@ -396,7 +406,79 @@ def hold_case(case, bash, env0, tmp):
     return checks, said
 
 
+# Item 773's mend (Codex 07:46, 07:50): which machine, slot and kind of claim each case takes, and what goes wrong after it
+SLOTCASES = {"8c": ("pc", 3, "queue", "fail"), "8d": ("pc", 3, "pool", "fail"), "8e": ("pc", 3, "queue", "conflict"),
+             "8f": ("mac", 3, "pool", "fail"), "8g": ("mac", 2, "queue", "fail"), "8h": ("pc", 6, "queue", "fail")}
+
+
+def slot_case(case, bash, env0, tmp):
+    """8c to 8h (item 773's mend): a slot of 2 or more; between its claim and its start its checkout cannot be brought to
+    origin/main (the first fetch after the claim refused; 8e: a change to NOW.md left in it). Nothing starts, the claim is
+    given back on origin, the item or pool line is intact (a pool line back on top, unmarked), and the work left in the
+    slot's checkout is untouched."""
+    machine, slot, kind, fault = SLOTCASES[case]
+    label = ("PC" if machine == "pc" else "Mac") + " %d" % slot
+    qhead = "## Queue for the PC" if machine == "pc" else "## Queue for the Mac"
+    if kind == "pool":
+        line = "P1. [bea] %s **A pool job for %s**" % ("(pc)" if machine == "pc" else "(any)", label)
+        now = NOW.replace("## Pool\n\nAny idle slot takes the top line.\n", "## Pool\n\nAny idle slot takes the top line.\n\n%s\n" % line)
+        subj = "NOW: %s takes pool P1 (the watcher)" % label
+    else:
+        line = "735. [bea] (red) %s **The watcher's test item, for %s**" % ("(alongside)" if slot == 2 else "(slot %d)" % slot, label)
+        now = NOW.replace(ITEM, line) if machine == "pc" else NOW.replace(
+            "## Queue for the Mac (Claudia), in order\n\n", "## Queue for the Mac (Claudia), in order\n\n%s\n" % line)
+        subj = "NOW: %s takes item 735" % label
+    d, root = make_root(case, tmp, now)
+    origin = os.path.join(d, "origin.git")
+    keys = {"done": fwd(os.path.join(d, "hook_done")), "fail": fwd(os.path.join(d, "fail_next_fetch")),
+            "idx": fwd(os.path.join(d, "hook_index")), "line": HOLD_LINE, "subj": subj, "mode": fault}
+    hook = os.path.join(origin, "hooks", "post-receive")
+    open(hook, "w", encoding="utf-8", newline="\n").write(HOOK % keys)
+    os.chmod(hook, 0o755)
+    up = os.path.join(d, "upload-pack.sh")
+    open(up, "w", encoding="utf-8", newline="\n").write(UPLOAD % keys)
+    os.chmod(up, 0o755)
+    git(root, "config", "remote.origin.uploadpack", fwd(up))
+    # the slot's checkout, made before the watcher runs, with work left in it
+    wt = os.path.join(root, ".test", "wt_%s%d" % (machine, slot))
+    git(root, "worktree", "add", "-q", "--detach", wt, "origin/main")
+    open(os.path.join(wt, "left.txt"), "w", newline="\n").write("work left in the slot's checkout\n")
+    changed = "NOW.md" if fault == "conflict" else ".gitignore"     # 8e: a change the claim commit's checkout would overwrite
+    with open(os.path.join(wt, changed), "a", newline="\n") as f:
+        f.write("a local change\n")
+    before = open(os.path.join(wt, changed), encoding="utf-8").read()
+    head0 = git(root, "rev-parse", "origin/main").stdout.strip()
+    watch, ran = watcher(case, root, d, bash, env0, str(slot), machine)
+    said = watch()
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "%s..origin/main" % head0).stdout.splitlines()
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    hand = section(final, "## In hand")
+    told = [l for l in said.splitlines() if "cannot go to origin/main after the claim" in l]
+    checks = [("the watcher claimed it as %s (%s)" % (label, subj), subj in log),
+              ("no session was started", runs(ran) == 0),
+              ("the claim is out of In hand on origin", not any(l.startswith("- %s ·" % label) for l in hand)),
+              ("the claim was given back in a commit of its own",
+               any(l.startswith("NOW: %s gives back" % label) and "before starting" in l for l in log)),
+              ("one line says nothing started and the claim was given back",
+               len(told) == 1 and "nothing started" in told[0] and "the claim given back" in told[0]),
+              ("the work left in the slot's checkout is untouched (left.txt, the change to %s)" % changed,
+               os.path.exists(os.path.join(wt, "left.txt")) and open(os.path.join(wt, changed), encoding="utf-8").read() == before)]
+    if fault == "fail":   # the made fault was used: armed at the claim, spent by the first fetch after it
+        checks.insert(1, ("the first fetch after the claim was refused", os.path.exists(os.path.join(d, "hook_done"))
+                          and not os.path.exists(os.path.join(d, "fail_next_fetch"))))
+    if kind == "pool":
+        checks.append(("the pool line is back on top of the pool, unmarked",
+                       [l for l in section(final, "## Pool") if l.startswith("P")] == [line]))
+    else:
+        checks.append(("the item's line is intact in its queue", [l for l in section(final, qhead) if l.startswith("735. ")] == [line]))
+    subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+    return checks, said
+
+
 def one_case(case, bash, env0, tmp):
+    if case in SLOTCASES:
+        return slot_case(case, bash, env0, tmp)
     if case in ("8a", "8b"):
         return hold_case(case, bash, env0, tmp)
     if case in ("7c", "7d"):

@@ -76602,6 +76602,46 @@ Item 773, Gemini Desktop's order at 06:50, built on the PC by hand (the watchers
 - 774 (the east end's roundabouts) is the Mac's next, after 773.
 - Whether a HOLD stops `[ask!]` mail sessions: Gemini's to say.
 
+## Windows 611 (2026-12-21 08:00): 773 mended: a claim is given back when anything fails before its session starts (item 773)
+
+*Written by Claude, on the PC.*
+
+Item 773's mend, from Codex's verification of Windows 610 (305731c91) at 07:46 and 07:50. Item 773's own words in NOW.md say "a refresh that fails, starts nothing and releases the claim", and that held only for slot 1. On slots 2 and up, the first fetch after a claim is the slot checkout's (`slot_wt`). When it failed, the watcher returned before `hold_recheck` and left the claim in hand for a human: no session started, but origin held only the claim commit. Codex found this for a queue item on PC slot 3, and then for a shared pool line on Mac slot 3 and queue items on Mac slot 2 and PC slot 6. His ordinary starts on PC slots 1 and 6 saw the right claim commit. Gemini's 07:36 reading, that a launched session starts before its own claim commit, was checked and did not hold. The claim's push moves `origin/main`, and a stand-in session on 305731c91 recorded HEAD = origin's main = "NOW: PC takes item 735" in cases 1 and 2. Nothing was changed for that reading.
+
+**Changed**
+- `tools/watch.sh`, `give_back_claim`: one way to give a claim back before its session starts. A queue item uses `qunclaim --why` and stays queued. A pool line uses `release --why` and goes back on top of the pool unmarked. It works in a checkout of its own (`mkwt`), so the slot's checkout and any work left in it are never touched. As before, a claim that cannot be given back stays in hand but is dropped from `.mine`, so `stale_claim` releases it on a later look. `hold_recheck` now uses it.
+- Every failure between the claim and the start now gives the claim back, logs one line and starts nothing:
+  - a slot of 2 or more whose checkout cannot be brought to origin/main after the claim: a failed fetch, or work left in it that the checkout would overwrite. The checkout's files are left as they are, and `slot_wt` only ever checks out without force.
+  - slot 1's main folder failing to fast-forward: still a STOP for a human, and now the claim is given back first.
+  - the final HOLD check just before launch (`hold_recheck`), which stays where it was.
+- `OC_WATCH_BREAK=holdcheck` now brings back the whole old path after a claim: no fresh look, and a failure leaves the claim in hand.
+
+**Verified** (on the PC, Python 3.14, Git's bash, base 05630a610, `PYTHONUTF8=1`)
+- `python tools/watch_finish_test.py`: `WATCH_FINISH: PASS (22 cases)`: the 14 cases before 773, 8a and 8b, and the six new ones.
+- New cases, each the real `tools/watch.sh --once` on a private origin, with work left in the slot's checkout (an untracked file and a changed `.gitignore`). In each, origin's post-receive hook arms one refused fetch at the claim commit, and the case checks that this fetch was spent:
+  - 8c: a "(slot 3)" queue item on PC slot 3.
+  - 8d: a "(pc)" pool line on PC slot 3.
+  - 8e: PC slot 3 again, its checkout holding a change to NOW.md that the claim commit would overwrite (no refused fetch).
+  - 8f: a shared "(any)" pool line on Mac slot 3.
+  - 8g: an "(alongside)" queue item on Mac slot 2.
+  - 8h: a "(slot 6)" queue item on PC slot 6.
+  - Each passes: no session, the claim out of In hand on origin in a "gives back ... before starting" commit, one log line, the item's line intact (or the pool line back on top, unmarked), and the checkout's work untouched.
+- The same six against 305731c91's `tools/` (a temporary copy): 6 of 6 FAIL: in each the claim stays in hand on origin, with no give-back commit and no log line; 8d and 8f also leave the pool line out of the pool. No session started there either.
+- `OC_WATCH_BREAK=holdcheck`, cases 8a to 8h: 8 of 8 FAIL. In 8a to 8d and 8f to 8h a session starts: the old fetch after the claim takes the refused fetch, as before item 773. In 8e the claim stays in hand.
+- `python tools/pool.py selftest`: `POOL: PASS` (pool.py is unchanged by this mend). `OC_POOL_BREAK=machinehold`: `POOL: FAIL (13)`, as before.
+- No Godot run.
+
+**Not verified**
+- Slot 1's fast-forward failure giving the claim back before its STOP: no case makes the main folder unable to fast-forward.
+- A claim that cannot be given back (origin unreachable for every try): left to `stale_claim` on a later look, as in Windows 610, and not run here.
+- No run on the Mac or on Mark: the Mac's slots were simulated by `OC_MACHINE=mac` in Git's bash on the PC.
+- Codex's independent verification; Gemini's acceptance.
+
+**Backlog**
+- 773 waits again for Codex's verification and then acceptance.
+- 774 (the east end's roundabouts) is the Mac's next, after 773.
+- Whether a HOLD stops `[ask!]` mail sessions: Gemini's to say (Windows 610).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

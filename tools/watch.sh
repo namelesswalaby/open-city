@@ -386,13 +386,11 @@ stale_claim() {
 # session started with no fresh look in between, so a HOLD that landed after the look started a session anyway. Just
 # before a session starts, origin/main is fetched afresh and tools/pool.py held asks whether a HOLD now covers this
 # slot (its machine's "(all slots)" line, "All machines", or the slot's own). If one does, or the refresh failed,
-# nothing starts: the watcher's claim is given back (qunclaim for a queue item, release --why for a pool line, which
-# goes back on top of the pool unmarked), and one line is logged. Its state is not written, so the item is taken
-# afresh once the hold is lifted. A claim that cannot be given back (no checkout, or the push fails) stays in hand but
-# is no longer counted as this process's own, so stale_claim releases it on a later look. Returns 1 when it stopped.
-# OC_WATCH_BREAK=holdcheck is the made fault: no fresh look (the old fetch after the claim, and the start).
+# nothing starts and the claim is given back (give_back_claim), with one line logged. Returns 1 when it stopped.
+# OC_WATCH_BREAK=holdcheck is the made fault: no fresh look (the old fetch after the claim, and the start), and a
+# failure between the claim and the start leaves the claim in hand, as before item 773.
 hold_recheck() {
-  local why h ro="" rrc=1
+  local why h
   if [ "${OC_WATCH_BREAK:-}" = holdcheck ]; then return 0; fi
   if ! fetch_main; then
     why="the refresh of origin/main failed"
@@ -401,24 +399,35 @@ hold_recheck() {
     [ -n "$h" ] || return 0
     why="a HOLD now covers $CLAIM: $(printf %s "${h:0:110}" | sed 's/\[ask/(ask/g')"
   fi
-  if [ "$KIND" = pool ] || [ "$WCLAIM" = 1 ]; then
-    if mkwt; then
-      if [ "$KIND" = pool ]; then
-        ro=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')" --why "${why%%:*}"; } 2>&1 ); rrc=$?
-      else
-        ro=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line - --why "${why%%:*}"; } 2>&1 ); rrc=$?
-      fi
-      rmwt; printf '%s\n' "$ro" >> "$LOG"; ro=$(printf '%s\n' "$ro" | { grep -m1 -E '^(QUEUE|POOL): ' || true; } | sed -E 's/^(QUEUE|POOL): //')
-    fi
-    if [ "$rrc" != 0 ]; then
-      { grep -vx "$$ ${TEXT%%.*}" "$MINE" 2>/dev/null || true; } > "$MINE.t"; mv "$MINE.t" "$MINE"
-      ro="the claim could not be given back (${ro:-no checkout could be made}); stale_claim releases it on a later look"
-    fi
-  else
-    ro="no claim of the watcher's to give back"
-  fi
-  log "WATCH: hold: $why; nothing started on ${TEXT:0:60}; $ro"
+  give_back_claim "${why%%:*}"
+  log "WATCH: hold: $why; nothing started on ${TEXT:0:60}; $GB"
   return 1
+}
+
+# Item 773's mend (Codex 2026-12-21 07:46): anything that fails between the claim and the start (the slot's checkout
+# not brought to origin/main, a failed fetch, the main folder not fast-forwarded, the hold check) starts nothing and
+# gives the watcher's claim back: qunclaim --why for a queue item (its line stays queued), release --why for a pool
+# line (back on top of the pool, unmarked: nothing was tried). It works in a checkout of its own (mkwt), so the slot's
+# checkout, and any work left in it, is never touched. The state is not written, so the item is taken afresh later. A
+# claim that cannot be given back (no checkout, or its push fails) stays in hand but is no longer counted as this
+# process's own, so stale_claim releases it on a later look. Argument: why, short (it goes into the commit message).
+# Sets GB to what happened; returns 0 when given back (or there was no claim of the watcher's), 1 when not.
+give_back_claim() {
+  local ro="" rrc=1
+  if [ "$KIND" != pool ] && [ "$WCLAIM" != 1 ]; then GB="no claim of the watcher's to give back"; return 0; fi
+  if mkwt; then
+    if [ "$KIND" = pool ]; then
+      ro=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')" --why "$1"; } 2>&1 ); rrc=$?
+    else
+      ro=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line - --why "$1"; } 2>&1 ); rrc=$?
+    fi
+    rmwt; printf '%s\n' "$ro" >> "$LOG"; ro=$(printf '%s\n' "$ro" | { grep -m1 -E '^(QUEUE|POOL): ' || true; } | sed -E 's/^(QUEUE|POOL): //')
+  fi
+  if [ "$rrc" != 0 ]; then
+    { grep -vx "$$ ${TEXT%%.*}" "$MINE" 2>/dev/null || true; } > "$MINE.t"; mv "$MINE.t" "$MINE"
+    GB="the claim could not be given back (${ro:-no checkout could be made}); stale_claim releases it on a later look"; return 1
+  fi
+  GB="the claim given back: $ro"; return 0
 }
 
 step() {
@@ -553,10 +562,18 @@ step() {
   CLAIMSHA=$(git rev-parse origin/main)
 
   if [ "$SLOT" != 1 ]; then
-    slot_wt || { log "WATCH: the checkout .test/wt_$MACHINE$SLOT cannot go to origin/main after the claim (work left in it?); the claim stays for a human, the watcher carries on"; return 0; }
+    if ! slot_wt; then
+      if [ "${OC_WATCH_BREAK:-}" = holdcheck ]; then   # the made fault: the claim left in hand, as before item 773's mend
+        log "WATCH: the checkout .test/wt_$MACHINE$SLOT cannot go to origin/main after the claim (work left in it?); the claim stays for a human, the watcher carries on"; return 0
+      fi
+      give_back_claim "its checkout could not go to origin/main"
+      log "WATCH: the checkout .test/wt_$MACHINE$SLOT cannot go to origin/main after the claim (a failed fetch, or work left in it, which is left as it is); nothing started on ${TEXT:0:60}; $GB"; return 0
+    fi
     WORKDIR="$WT"
   elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-    clear_incoming; git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
+    clear_incoming; git merge --ff-only origin/main >>"$LOG" 2>&1 || {
+      GB="the claim stays"; [ "${OC_WATCH_BREAK:-}" = holdcheck ] || give_back_claim "the main folder could not fast-forward"
+      log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines); nothing started; $GB"; return 1; }
   fi
   hold_recheck || return 0   # item 773: a HOLD that landed since the look, or a refresh that failed, starts nothing
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
