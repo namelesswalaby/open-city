@@ -428,7 +428,24 @@ func _in_its_way(c: Dictionary) -> String:
 	if thing != null:
 		said = "ahead: %s %s at %s, %.1f m off" % [thing.get("def_id") if thing.get("def_id") != null else thing.name, _doing(thing) if thing.is_in_group("vehicles") else "", Vector2(thing.global_position.x, thing.global_position.z).round(), thing.global_position.distance_to(v.global_position)]
 	var b: Vector2i = c["b"]
-	return "%s; junction %s free: %s; queue there %d" % [said, b, ambient._junction_free(b, v, get_tree().get_nodes_in_group("vehicles"), city, ambient._sizes(city, b, c["a"])), ambient._queues.get(b, []).size()]
+	# What else ambient's step reads (item 774, run 7: a car from W stood 41 m out under its light, nothing ahead): the
+	# light it is shown, its nose to the line, whether it is stopping and from where, a person on foot ahead, and the
+	# bus's flank hold.
+	var sz: Vector2 = ambient._sizes(city, b, c["a"])
+	var nose: float = Vector2(v.global_position.x, v.global_position.z).distance_to(city.corner_flat(b)) - sz.x - float(c.get("half", 2.0))
+	var foot: Array = ambient._walker_ahead(v, v.linear_velocity.length()) if city.lane_guard else []
+	var more := "shows '%s', nose %.1f m to the line, over %s, stopping %s (%s), q_by %s room %.1f, on foot ahead %s, flank %s, wreck %s" % [
+		city.light_for(c["a"], b) if city.line_at(c["a"], b) == "light" else "-", nose, c.get("over", false), c.get("stopping", false), c.get("stop_from", ""),
+		c.get("q_by"), float(c.get("q_room", INF)), "none" if foot.is_empty() else "%s %.1f m (beside %s) at %s" % [foot[0].name, foot[1], foot[2], Vector2(foot[0].global_position.x, foot[0].global_position.z).round()],
+		c.has("flank_from"), c.get("wreck")]
+	var q = c.get("q_by")
+	if q is Node3D and is_instance_valid(q):
+		var qd := ""
+		for o: Dictionary in ambient.cars:
+			if o["node"] == q:
+				qd = ", its stretch %s>%s lane %s, line '%s', over %s, stopping %s, through %s, wait %.1f s, q_by %s" % [o["a"], o["b"], o["lane"], o.get("line", ""), o.get("over", false), o.get("stopping", false), o.get("through", false), o.get("wait", 0.0), o.get("q_by")]
+		more += "; the car it queues behind: a %s at %s (%.1f m off), %s%s" % [q.get("def_id"), Vector2(q.global_position.x, q.global_position.z).round(), q.global_position.distance_to(v.global_position), _doing(q), qd]
+	return "%s; junction %s free: %s; queue there %d; %s" % [said, b, ambient._junction_free(b, v, get_tree().get_nodes_in_group("vehicles"), city, sz), ambient._queues.get(b, []).size(), more]
 
 
 ## What a traffic car near the junction is doing, for a report: where from and to, its line, its speed.

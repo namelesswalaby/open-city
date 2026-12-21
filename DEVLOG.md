@@ -77527,6 +77527,54 @@ Item 774, run 6 (Codex row 195, Gemini row 197). Run 5 is 70dc12dd6, the second 
 
 **Backlog**: item 672 awaits verification.
 
+## Iteration 767 (2026-12-21 14:59): the helddepart verdict needs its staged pair and the whole hold, else UNKNOWN; two checks for it in the sweep; the six-arm junction's red traced to the light's green spent waiting on the box (item 774, run 7; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, run 7 (Codex row 205, Gemini row 209). Run 6 is 08de7c561 (Iteration 765). Only tests changed (`tools/roundabout_traffic.gd`, `tools/junction_traffic.gd`, `tools/sweep.json`), so the game is unchanged and the version stays **0.1.754**.
+
+**What changed**:
+- **(1) The helddepart verdict** (`tools/roundabout_traffic.gd`, near the old lines 143 and 177). Before this run, a hold staged near the end of the 180 s run passed on 5 s of the hold, and one staged at 180 s passed with no samples at all. Now:
+  - The run's loop goes on past `RUN` until a staged hold has run whole.
+  - A verdict needs three things: a valid staged pair (the staged car in the case, between the box and the old reach); neither car freed or dropped from ambient's cars during the hold (checked every step); and at least `STAND_FOR - 0.25` s of the hold scored (stood plus excused). Without all three the run prints why, then `RBTRAFFIC: UNKNOWN`, exit 3. It is never PASS.
+  - The gate has two controls of its own: `--rbt-break=depshort` cuts the run 5 s into the hold, and `--rbt-break=depnone` cuts it at the staging.
+- **Two sweep checks** (`tools/sweep.json`), on, weight 1, about 45 s each, East End South:
+  - `rbtraffic_heldcontrol` runs `--rbt-break=helddepart`. Its green is the tool's `helddepart FAIL` over the whole hold. Its break is `departcount` (the old predicate), under which that failure must go away.
+  - `rbtraffic_depgate` runs helddepart plus departcount and must PASS with exit 0. Its break is `depshort`, which must end UNKNOWN.
+- **(2) The six-arm trace** (`tools/junction_traffic.gd`, `_in_its_way`, diagnostics only). A stand line now also gives: the light the car is shown, its nose to the line, whether it is stopping, any person on foot ahead (ambient's `_walker_ahead`), the bus's flank hold, and the car it queues behind (`q_by`) with that car's stretch, line, wait and own `q_by`.
+- **(3)** The four ring checks keep their off reasons, rewritten with this run's numbers.
+
+**Verified** (Mark, headless, `--map=base:region`, 14:38 to 14:59, exit codes recorded by `tools/check.py`):
+- `load`: PASS (`fixed=311`, exit 0).
+- `rbtraffic_heldcontrol`: PASS. "the entrant stood 9.0 s not excused (no ring traffic within GAP of place 0 (read against the staged car alone); the staged car ... on the ring true, 11.8 m from the place)".
+  - With `--break`: FAIL for its reason. "helddepart ok: ... 9.0 s excused (a base:pickup 11.5 m from the place at 0.0 m/s) ... predicate reversed", and the run's `RBTRAFFIC: PASS`.
+- `rbtraffic_depgate`: PASS, exit 0.
+  - With `--break` (depshort): FAIL on `RBTRAFFIC: UNKNOWN`, "no verdict, only 5.0 s of the 9 s hold scored (stood 0.0 s, excused 5.0 s ...)". Before this run, those numbers gave PASS.
+- **(2) Six-arm**: `--junctions --junctions-only=six --junctions-pick=0 --junctions-why`, 6 runs on today's ambient. **FAIL** every time: 20 to 23 cars through of 22 to 25. Still red; not mended. What the trace shows at (-1, -5):
+  - The car at the front of W's queue (a Borg 220 or a runabout, W>N or W>NE) has its green (line `go`, 2.9 m from the line) and stands at 0.1 m/s with nothing ahead. `_junction_free` is false, which means ambient's "crossing" in its step: a car moving within the box. The six-arm box is about 30 m across, and the last phase's cars are still in it. The green runs out (line `go` goes back to `''` on amber), and the car waits for the next round.
+  - The cars behind it stand 11 to 14 m back (`q_by` the front car), the "stood 56 s" car. The check's `_queued_behind` looks only 15 m middle to middle and misses them, so their wait is not counted as queued.
+  - In one run the red was 1 "phases at once" alone: NE>S (phase 0) and N>S (phase 1) both moving within 10 m of the middle at step 3.
+  - Nobody on foot, no flank hold and no wreck in any stand line.
+- **(3) Rings**, plain runs with `--even-off`:
+  - South: PASS once, then FAIL on RT1 (a kestrel 1.81 m off, stretch 5>6). That is not two in a row, so it stays off.
+  - North: FAIL on RT1 (1.67 m, stretch 1>2).
+  - Lake Town: FAIL on RT1 (1.14 m) and RT5 (0>6 and others not seen; 36 cars on).
+  - Lake Fields: FAIL on RT1 (1.16 m) and RT5 (3>6, 3>11 and others; 24 cars on).
+
+**Not verified**:
+- `--rbt-break=depnone` was written but not run. It is the same gate as depshort, cut at the staging.
+- The "valid pair" branch (a staged car freed mid-hold) has no control of its own.
+- The six-arm mend itself.
+
+**Left for item 774**, in order:
+1. The six-arm junction (as run 6 said, better **its own item**: it is ambient's light logic, older than item 774).
+   - The green is spent waiting for a 30 m box to clear. One mend is to keep the light's all-red until the box is clear; another is to let a green car go when the only car moving in the box is leaving by another arm, away from its path.
+   - The check's `_queued_behind` should use the leader's bumper gap, as ambient does.
+2. Two abreast on a ring (RT1 on all four rings this run): run 5's first item, not begun.
+3. `--rbt-break=mouth`, and the lake rings' RT5.
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

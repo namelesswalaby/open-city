@@ -35,7 +35,10 @@ extends Node
 ## entrant, picked without the predicate under test) is held, a ring car is put DEPART_OUT m past that place going
 ## away, and only the entrant is scored, its excuse read against the staged car alone: it must FAIL (stood more than
 ## STAND s not excused). With --rbt-break=departcount as well (the old predicate, which counted a departing ring
-## car) that failure must disappear: PASS. A run whose case never comes ends "RBTRAFFIC: UNKNOWN". Each why line follows the queue to its
+## car) that failure must disappear: PASS. A run whose case never comes ends "RBTRAFFIC: UNKNOWN", and so does one
+## whose staged pair was not in the case, was lost, or had less than the whole hold scored (item 774, run 7: a hold
+## staged near the end is run whole); --rbt-break=depshort (the run cut 5 s into the hold) and --rbt-break=depnone (cut
+## at the staging) are that gate's controls, each with helddepart: UNKNOWN, never PASS. Each why line follows the queue to its
 ## front ("CHAIN") and says what the front car's look meets.
 
 const RUN := 180.0
@@ -140,14 +143,16 @@ func _run() -> void:
 	Rules.set_value("base:traffic", 16)
 	var moves: Array = MOVES.get(name, _moves_allowed())
 	print("RBTRAFFIC through movements to see: %s" % [moves])
-	while clock < RUN:
+	while clock < RUN or (not dep.is_empty() and clock <= float(dep["until"]) + 0.5):     # (a hold staged near the end is run whole: item 774, run 7)
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		clock += dt
 		_hold_me()
 		_watch(dt)
+		if not dep.is_empty() and (brk.has("depnone") or (brk.has("depshort") and clock > float(dep["from"]) + 5.0)):
+			break     # the gate's own controls (item 774, run 7): the run cut 5 s into the hold, or at its staging: UNKNOWN, never PASS
 		if not dep.is_empty() and clock > float(dep["until"]) + 0.5:
-			break     # the helddepart control is scored on its entrant alone: nothing after its hold counts
+			break    # the helddepart control is scored on its entrant alone: nothing after its hold counts
 	# Cars still on the ring at the end: judged on time only if they came on long enough ago.
 	for id in cars:
 		var s: Dictionary = cars[id]
@@ -171,6 +176,21 @@ func _run() -> void:
 		# The control is scored on its entrant alone (item 774, run 6): every other line above is a diagnostic.
 		if dep.is_empty():
 			print("RBTRAFFIC break helddepart: never applied, no car found at its line (this run says nothing of it)")
+			print("RBTRAFFIC: UNKNOWN")
+			get_tree().quit(3)
+			return
+		# A verdict needs a valid staged pair and the whole hold scored (item 774, run 7; Codex row 205): before it a hold
+		# staged near the run's end passed on 5 s of it, and one staged at 180 s passed with no samples at all.
+		var scored: float = float(dep["stood"]) + float(dep["excused"])
+		var bad_case := ""
+		if not bool(dep["in_case"]):
+			bad_case = "the staged car was not in the case"
+		elif bool(dep["lost"]):
+			bad_case = "the staged pair was lost during the hold (%s)" % dep["lost_why"]
+		elif scored < STAND_FOR - 0.25:
+			bad_case = "only %.1f s of the %.0f s hold scored" % [scored, STAND_FOR]
+		if bad_case != "":
+			print("RBTRAFFIC break helddepart: no verdict, %s (stood %.1f s, excused %.1f s; %s)" % [bad_case, dep["stood"], dep["excused"], dep["case"]])
 			print("RBTRAFFIC: UNKNOWN")
 			get_tree().quit(3)
 			return
@@ -236,6 +256,13 @@ func _watch(dt: float) -> void:
 					h["cd"][f] = h["ab"][f]      # the staged departing car: its stretch kept at the place and the one after
 			if h.has("c"):
 				h["c"]["line"] = "held"       # the heldstand control: marked held as at a line, whatever ambient says
+	if not dep.is_empty() and clock < float(dep["until"]) and not bool(dep["lost"]):
+		if not is_instance_valid(dep["entrant"]) or not is_instance_valid(dep["staged"]):
+			dep["lost"] = true
+			dep["lost_why"] = "a car of it freed at %.1f s" % clock
+		elif not ambient.cars.any(func(o): return o["node"] == dep["staged"]):
+			dep["lost"] = true
+			dep["lost_why"] = "the staged car left ambient's cars at %.1f s" % clock
 	var mid: Vector2 = ring["c"]
 	var r0: float = ring["r"]
 	var alive: Dictionary = {}
@@ -497,6 +524,7 @@ func _stage_departing(c: Dictionary, v: Node3D, j: Vector2i) -> void:
 	var off: float = ambient._off(u, city.corner_pos(j))
 	var reach: float = sizes.y + 3.6 * ambient.GAP
 	dep = {"entrant": v, "staged": u, "j": j, "until": clock + STAND_FOR, "from": clock, "stood": 0.0, "excused": 0.0, "why": "", "why_ok": "",
+			"in_case": off >= sizes.y and off < reach, "lost": false, "lost_why": "",
 			"case": "staged %.1f m from the place (box %.1f, old reach %.1f): %s" % [off, sizes.y, reach, "in the case" if off >= sizes.y and off < reach else "NOT in the case"]}
 	print("RBTRAFFIC break helddepart: entrant a %s at place %d's line (from %s); staged a %s going away to %s, %s; both held still %.0f s from %.0f s%s" % [v.def_id, index_of[j], c["a"], u.def_id, n, dep["case"], STAND_FOR, clock, " [departcount: the old predicate]" if brk.has("departcount") else ""])
 
