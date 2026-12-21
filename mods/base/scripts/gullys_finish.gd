@@ -35,16 +35,17 @@ func _on_block(info: Dictionary) -> void:
 	var sign := block.get_node_or_null("OutFastFoodGullys")
 	if cafe == null or sign == null:
 		return
+	finish(cafe)
+	finish(sign)
+
+
+## Gives a model's roles this branch's look. The front door's leaves ask for it too (gullys_door.gd).
+static func finish(model: Node) -> void:
 	if opaque == null:
 		opaque = Shader.new()
 		opaque.code = Look.with_snap(SURFACES)
 		glazing = Shader.new()
 		glazing.code = Look.with_snap(GLASS)
-	_finish(cafe)
-	_finish(sign)
-
-
-func _finish(model: Node) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i) as BaseMaterial3D
@@ -52,7 +53,7 @@ func _finish(model: Node) -> void:
 				continue
 			var role := source.resource_name
 			if role == "door_leaf":
-				# The kit's swung-in door leaves: this branch hangs its own, shut (art/oxgate_gullys.py, front_door).
+				# The kit's swung-in door leaves: this branch hangs its own (gullys_door.gd).
 				if hidden == null:
 					hidden = ShaderMaterial.new()
 					hidden.shader = Shader.new()

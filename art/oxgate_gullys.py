@@ -82,7 +82,6 @@ def diner(b, m):
         b.box((side * 3.55, .80, 9), (4.0, .12, .31), cream)
         b.box((side * 3.55, 2.53, 8.97), (3.8, .049, .10), steel)
         b.box((side * .958, 1.28, 9), (.115, 2.44, .09), steel)
-        b.box((side * .816, 1.12, 8.56), (.039, .63, .045), steel)
         # A warm pendant between each pair of seats, a piped backrest and table service.
         for z in (1.6, 4.2, 6.8):
             cx = side * 4.45
@@ -265,27 +264,17 @@ def ceiling(b, m):
 
 
 def front_door(b, m):
-    """The front door shut (NOW.md item 650, piece 2): a pair of glass leaves in aluminium stiles and rails, closed in
-    the kit's 1.80 x 2.30 m opening (x -0.90 .. 0.90, wall face z 8.72 .. 9.00), a frame round it and a threshold. The
-    kit's swung-in leaves are hidden on this branch by the finish (role `door_leaf`). Not solid: people walk in through
-    it as before (no door opens yet)."""
-    frame, glass, dark = m["chrome"], m["glass"], m["gull_eye"]
+    """What stays still of the front door (NOW.md item 650, piece 2; the leaves came out in item 687a's mend): the frame
+    round the kit's 1.80 x 2.30 m opening (x -0.90 .. 0.90, wall face z 8.72 .. 9.00), a threshold, and the closer on the
+    head's inside, clear of the leaves, which swing out. The two leaves are a model of their own, hinged at the jambs
+    (art/oxgate_gullys_doors.py), hung and swung by mods/base/scripts/gullys_door.gd."""
+    frame, dark = m["chrome"], m["gull_eye"]
     z, y0 = 8.86, 0.08
     for sx in (-1, 1):
         b.box((sx * .87, y0 + 1.15, z), (.06, 2.30, .16), frame)                              # a jamb
-        cx = sx * .43
-        b.box((cx, y0 + 1.12, z), (.80, 2.16, .02), glass)                                    # the leaf's glass
-        for ex in (-.39, .39):
-            b.box((cx + ex, y0 + 1.12, z), (.06, 2.20, .06), frame)                           # its stiles
-        b.box((cx, y0 + .14, z), (.84, .24, .06), frame)                                      # the kick rail
-        b.box((cx, y0 + 2.17, z), (.84, .08, .06), frame)                                     # the top rail
-        b.box((cx, y0 + 1.02, z + .07), (.62, .04, .04), frame)                               # the push bar, outside
-        for ex in (-.28, .28):
-            b.box((cx + ex, y0 + 1.02, z + .045), (.03, .04, .05), frame)
-        b.box((sx * .08, y0 + 1.10, z - .06), (.03, .40, .03), frame)                         # a pull handle, inside
     b.box((0, y0 + 2.27, z), (1.80, .10, .16), frame)                                         # the head
     b.box((0, y0 + .012, z), (1.80, .024, .36), frame)                                        # the threshold
-    b.box((0, y0 + 2.15, z + .07), (.24, .05, .05), dark)                                     # the closer
+    b.box((0, y0 + 2.15, z - .07), (.24, .05, .05), dark)                                     # the closer
 
 
 oc.reset()

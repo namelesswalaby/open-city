@@ -10,14 +10,16 @@ extends Node
 ##   N3 by day (the street lamps off) Gully's lamps are off too;
 ##   and it prints the lamps' cost: GPU and frame time for the same paused view, lamps on and off in turn.
 ##     godot --path . --disable-vsync tools/gullys_night.tscn -- --solo --map=base:region --weather=rain --time=22
-## Ends with GULLYS_NIGHT: PASS or FAIL. To see it fail: --break takes the lamps away (N1 fails). Pictures
-## go to .test/gullys_night/.
+## Ends with GULLYS_NIGHT: PASS or FAIL. To see it fail: --break takes the lamps away (N1 and N2 fail),
+## --gullys-night-noref leaves the plain cafe out (N1 has nothing to compare with), --gullys-night-relit lets the lamps
+## come back on before the picture without them (N2). Pictures go to .test/gullys_night/.
 
 const Daylight := preload("res://core/daylight.gd")
 const GULLYS := Vector2i(-64, 78)
 const PLAIN := Vector2i(-64, 76)
 const RATIO := 1.8
 const SPILL := 2.0
+const LEAST := 8.0          # the least luma a shirt in the plain cafe can have and still be a reading (Windows 622: 34)
 
 var main: Node
 var cam: Camera3D
@@ -204,21 +206,31 @@ func run() -> void:
 	var img: Image = await _shot("street_%s" % ("night" if night else "day"))
 	for p in paving:
 		with_lamps += _luma(_sample(img, c.global_transform * p, 4))
+	# The lamps' own script puts them back on once a second, so it is held while they are off.
+	var keeper: Node = lamps.get_parent() if lamps != null else null
 	if lamps != null:
+		if not "--gullys-night-relit" in OS.get_cmdline_user_args():
+			keeper.set_process(false)
 		lamps.visible = false
+		await _wait(1.2)
 	img = await _shot("street_lamps_off")
+	var were_off := lamps != null and not lamps.visible
 	for p in paving:
 		without += _luma(_sample(img, c.global_transform * p, 4))
 	if lamps != null:
 		lamps.visible = Daylight.lamps
+		keeper.set_process(true)
 	with_lamps /= paving.size()
 	without /= paving.size()
 	# The plain cafe, the same view.
-	var plain := await _go(PLAIN, "OutFastFood")
+	var plain := await _go(PLAIN, "OutFastFood") if not "--gullys-night-noref" in OS.get_cmdline_user_args() else null
 	var dark := Color()
 	if plain != null:
 		dark = await _inside(plain, "plain_cafe_%s" % ("night" if night else "day"))
 	if night:
+		# With nothing to compare with, neither number says anything: that is a failure, not a pass.
+		_say(plain != null and _luma(dark) >= LEAST, "N1 the plain cafe gave a picture to compare with: shirt luma %.1f (at least %.1f wanted)" % [_luma(dark), LEAST])
+		_say(were_off, "N2 Gully's lamps were off when the paving was taken without them")
 		_say(_luma(lit) >= RATIO * _luma(dark), "N1 the player's shirt in Gully's %s against %s in the plain cafe: %.2f times (at least %.1f wanted)" % [_rgb(lit), _rgb(dark), _luma(lit) / maxf(_luma(dark), 0.01), RATIO])
 		_say(absf(with_lamps - without) <= SPILL, "N2 the paving outside the door: luma %.1f with the lamps, %.1f without (at most %.1f apart)" % [with_lamps, without, SPILL])
 	else:

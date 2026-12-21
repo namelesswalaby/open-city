@@ -1,0 +1,52 @@
+{
+  "model": "oxgate_gullys_doors",
+  "file": "mods/base/models/oxgate_gullys_doors.glb",
+  "bytes": 16388,
+  "blender": "5.3.1",
+  "built": "2026-12-21",
+  "build_seconds": 0.18,
+  "triangles": 264,
+  "size_m": [
+    1.67,
+    0.18,
+    2.18
+  ],
+  "roles": [
+    "chrome",
+    "glass"
+  ],
+  "notes": "Oxgate's highway strip: the two glass leaves of Gully's front door, `leaf_w` and `leaf_e`, each with its joint at its jamb, in the cafe's own metres. Hung and swung out by mods/base/scripts/gullys_door.gd. Drawn only: the script's own box is what stops a body while they are shut.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "leaf_w",
+      "hangs_from": null,
+      "joint_m": [
+        -0.835,
+        -8.89,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "glass",
+        "chrome"
+      ]
+    },
+    {
+      "name": "leaf_e",
+      "hangs_from": null,
+      "joint_m": [
+        0.835,
+        -8.89,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "glass",
+        "chrome"
+      ]
+    }
+  ]
+}

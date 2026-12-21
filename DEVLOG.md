@@ -77711,6 +77711,47 @@ Codex's check of Windows 626 (New Crucible row 242) found that a health of `bad`
 
 - Item 774, next: stage the nose-in-the-look pair (the outer car yielding, its nose across the inner's look) as a fifth abreast case, so sticklook fails on demand. Trace south's place-4 merge (an entrant coming on level with a ring car) and mend its give-way. Feed the lake rings' quiet arms (a longer run, or cars started on them) so that RT5 can see every movement. Run junctions by hand, one kind at a time.
 
+## Windows 628 (2026-12-21 17:28): Gully's front doors swing open for whoever walks up, and shut behind them
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.757
+
+The first piece of the Oxgate stretch walaby released the PC for (New Crucible rows 240 and 241). Since Windows 623 the door stopped a body when nobody was near, but its glass never moved: people walked through drawn, shut leaves.
+
+![Gully's doors: shut, swinging, somebody going through, and shut from inside](pictures/windows628/gullys_doors.jpg)
+
+**What changed**
+
+- The two glass leaves are a model of their own, hinged at the jambs (`art/oxgate_gullys_doors.py`, 264 triangles). The frame, threshold and closer stay in Gully's model.
+- They swing out as anybody on foot, player or person, comes near from either side, in 0.45 s, and take 1.3 s to come back once nobody is there (`mods/base/scripts/gullys_door.gd`). They open sooner for somebody coming fast. The body that stops people goes as the leaves start to open and is back only when they are quite shut.
+- Out, with the push bar inside and the pull outside, as a dining room for fifty or more needs in the International Building Code (1010.1.2.1, read in secondary sources, not the code itself). Before, the push bar was drawn outside.
+- Two old pull handles are gone. They were drawn for the kit cafe's swung-in doors, which this branch has hidden since Windows 513, so they hung in the air just inside.
+- `tools/gullys_door.gd` is stricter. Its nine rays must hit the door's own body, not just anything. It also tests the drawn door: glass, seam and frame when shut, both glass columns clear while somebody crosses, and how near the leaves come. It adds a second person arriving as the first leaves, the real player walking and running, and the square unloaded and loaded again. It runs in two halves, both in the sweep.
+- `tools/gullys_night.gd` now fails when the plain cafe gives nothing to compare with, or when Gully's lamps were not off for the picture without them. Its lamps' own script could put them back on during that picture.
+
+**What was checked** (on main with Iteration 769 in it, unless said)
+
+- `GULLYS_DOOR: PASS`, both halves. Shut: 9 of 9 rays on the door's own body; glass 3/3 and 3/3, seam 0/3, frame 3/3 and 3/3. In the doorway: 0, 0, 0, frame still 3/3 and 3/3. The nearest leaf was 0.71 m from the middle of a person or a player walking at 5.0 m/s, and 0.47 m from one running at 8.5 m/s (they are 0.35 m round).
+- The first version failed this: the player reached the door while the leaves were still swinging and went through the glass. That is why it opens sooner for a fast one.
+- Five deliberate faults each turn it red: the body taken away, another body in front of it, one leaf stuck (3 glass hits left), a walker in no list, the door shutting on the second person. They ran before the old handles came out and before the merge with Iteration 769.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `GULLYS_NIGHT: PASS` at 22:00 in rain (shirt 70.9 against 34.7, 2.05 times; paving 115.5 both ways), and its two new faults each turn it red. Run before the old handles came out.
+- Looked at in daylight, in a 1920 x 1080 window: shut, swinging, open and shut from inside. The leaves cost 0.03 ms of GPU time in one run and 0.11 in another, shown and hidden in turn.
+
+**Not verified**
+
+- A second machine. Each copy works the door from the bodies it sees, as a home's front door does; no guest was run.
+- The leaves at night: the night check's pictures were taken with them, and nobody has judged them.
+- An open leaf stops nobody: somebody walking along the wall passes through it.
+- The door makes no sound. There is no door sound in the game to use, and one made for it should be heard by walaby.
+- The night check needs a window, so it is not in the sweep.
+
+**Backlog**
+
+- Next here: a shoved person who really falls and gets up cleanly (687b-2), then the drive, eat, leave and come back trip.
+- A door sound for Gully's, from walaby or as a stand-in he hears first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
