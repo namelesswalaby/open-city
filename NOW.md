@@ -25,6 +25,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 - Mac 2 · item 774: (play fault) Continued, run 5: 54e6a4530 (run 4, the second commit headed Iteration 760) has a scope ... · the files its item names · since 2026-12-21 13:24
 - Mac 3 · item 708: (red) `tighten`: the motorway's lines run on through every ramp's mouth (J5) — Mac (`core/ways.gd`, ... · the files its item names · since 2026-12-21 13:52
+- Mac 4 · item 672: (red) (flaky) carfire sets alight a car with a driver, and the robot bus stays empty — Mac. (Gemini' ... · the files its item names · since 2026-12-21 13:52
 
 **REPAIR PHASE (walaby, 2026-12-20 16:52: "Start the repair phase"; 17:56, Gemini Desktop leads): only the five record faults are worked, one at a time on the PC, the next queued only after the last is accepted; the Mac's builders stay on HOLD and everything else stays held.** **FULL STOP (walaby, 2026-12-20, to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"; to Claude, 14:57: "NO YOURE SUPPOSED TO STOP AND GET WITH THE OTHER AGENTS").** No builder takes an item, no claims, tests, launches or landings, until walaby explicitly restarts development. Codex, Gemini and Claude plan the full project reconciliation (what exists, what passed, what is open, what was never tested) in the plan doc. Written 2026-12-20 14:59.
 
