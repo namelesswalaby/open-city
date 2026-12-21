@@ -77115,6 +77115,24 @@ Item 687b-1, the minimum slice for walaby's music video (Gemini's spec, plan-she
 
 **Backlog**: 687b-2: the stuck parts after blowing yourself up (row 25: Gemini's reading does not hold as written: a pulp always fills the lost list (`core/combat.gd` `hit_body`), so the body is rebuilt at the respawn; the cause is not yet reproduced); guest sync; the get-up from the pose. A film of a shove with the rule on, with a window.
 
+## Windows 621 (2026-12-21 12:36): The stagger's check covers the hand-over: no flash to standing, and an evicted body is handed over once
+
+*Written by Claude, on the PC.*
+
+Item 687b-1, Codex's preflight (plan-sheet row 150), made a required bar by Gemini (row 154): the last stagger frame against the first passive frame, a ninth nearer person arriving mid-stagger, and the rule-off path. No game behaviour changed: the version stays 0.1.747. `core/stagger.gd` gains a recorder the check turns on (off in play) and two made faults; `tools/stagger.gd` three checks.
+
+**Changed**
+- `tools/stagger.gd`: **P1**: every hand-over is measured on the first frame `core/limp.gd` draws after it, after `core/limp.gd` has drawn (the check's process priority 1000): each limb and the hips at most 0.08 m and 12 degrees from where the powered body left them (the torso is left out: in `core/limp.gd` it is one with the person's own body, so its own bend is lost by design). **E1**: the thirteenth now arrives 0.3 s into the eight's stagger, and the farthest is taken at that moment: it must be evicted once and handed over exactly once, and every one left staggering handed over once. **R1** is now sampled every physics step: never held for a stagger at any step, all loose as before, no Stagger node.
+- `core/stagger.gd`: `record`/`handed` (each hand-over's pose and frame, for the check only); `--stagger-break=pose` (`core/limp.gd` started standing, not from the pose) and `--stagger-break=twice` (an evicted body left on the list, so it is handed over again). `tools/sweep.json`: both added to the check's breaks.
+
+**Verified** (headless; one other copy was running, a teammate's headless check from another folder, so mine ran beside it: my first two ran together, three copies in all, one over the PC's limit of two; after that one at a time)
+- `tools/stagger.tscn -- --solo`: `STAGGER: PASS`, exit 0, no ERROR. R1: 10 of 10 loose by step 2, held at no step, no Stagger node. P1: 10 hand-overs, at most 0.000 m and 0.0 degrees. E1: 1 eviction, handed over 1 time; the 8 left each once. R2, R3 as in Windows 620.
+- The made faults, each exit 1: `--stagger-break=pose`: P1 FAILED (0.774 m, 237.9 degrees, worst forearm_r). `--stagger-break=twice`: E1 FAILED ("handed over 2 time(s)"; R2 too, and P1, since the second `core/limp.gd` start returns early on a body already loose: the early latch Codex asked about). `--stagger-break=rule`: R1 FAILED ("held for a stagger at any step 32 times, Stagger node made"). `--stagger-break=cap`: R2 and E1 FAILED.
+- A first run of E1 FAILED for the check's own reason: it read the evicted person's id after they had been taken off the street. Mended.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified**: P1 is measured headless, where there is no human rig: the skin drawn from the parts with a window is not judged. Its 0.000 m says the passive bodies start exactly at the pose; whether the joints then snap (Jolt measuring the limits from the pose) is not seen. The rest as in Windows 620.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

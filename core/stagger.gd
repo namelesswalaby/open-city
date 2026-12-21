@@ -18,6 +18,10 @@ var active: Dictionary = {}        # the person's instance id -> {npc, body, t, 
 var _asked: Array = []             # [npc, why, info]: built on the next physics step, once the blow's push is in their speed
 var stats := {"asked": 0, "built": 0, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 0}
 var break_cap := "--stagger-break=cap" in OS.get_cmdline_user_args()     # made fault (tools/stagger.gd): no cap
+var break_pose := "--stagger-break=pose" in OS.get_cmdline_user_args()   # made fault: the passive ragdoll starts standing straight, not from the pose
+var break_twice := "--stagger-break=twice" in OS.get_cmdline_user_args() # made fault: an evicted body stays on the list and is handed over again
+var record := false                # tests (tools/stagger.gd): each hand-over kept in `handed`
+var handed: Array = []             # {id, npc, pose (part -> transform), frame, evicted}
 
 
 ## Ask for a stagger (host). With the rule off: nothing, and no node is made.
@@ -100,7 +104,7 @@ func _take(npc: Node, why: String, info: Dictionary, eye: Vector3) -> void:
 			_passive(npc)
 			return
 		stats["evicted"] += 1
-		_hand_over(active[far_id])
+		_hand_over(active[far_id], true)
 	_build(npc, why, info, flat)
 
 
@@ -221,11 +225,12 @@ func _poke(e: Dictionary, info: Dictionary) -> void:
 
 ## The powered body goes; the person's own body takes the hips' place and speed, and the passive
 ## ragdoll starts from the pose.
-func _hand_over(e: Dictionary) -> void:
+func _hand_over(e: Dictionary, evicted := false) -> void:
 	var npc = e["npc"]
 	var body: Node = e["body"]
+	var keep := break_twice and evicted
 	for id in active.keys():
-		if active[id] == e:
+		if active[id] == e and not keep:
 			active.erase(id)
 	stats["handed"] += 1
 	if is_instance_valid(npc) and npc.is_inside_tree():
@@ -233,6 +238,11 @@ func _hand_over(e: Dictionary) -> void:
 		for part_name in body.bodies:
 			var b: RigidBody3D = body.bodies[part_name]
 			pose[part_name] = [b.global_transform.orthonormalized(), b.linear_velocity, b.angular_velocity]
+		if record:
+			var at := {}
+			for part_name in pose:
+				at[part_name] = pose[part_name][0]
+			handed.append({"id": npc.get_instance_id(), "npc": npc, "pose": at, "frame": Engine.get_process_frames(), "evicted": evicted})
 		var hips: RigidBody3D = body.bodies["hips"]
 		npc.global_transform = hips.global_transform * (e["k"] as Transform3D).affine_inverse()
 		var saved: Dictionary = e["saved"]
@@ -249,9 +259,10 @@ func _hand_over(e: Dictionary) -> void:
 		var fig: Node3D = npc.figure
 		if npc.limp and npc._limp != null:
 			npc._limp_shown = true
-			npc._limp.start(pose)
+			npc._limp.start({} if break_pose else pose)
 		elif fig != null:
 			for part_name in fig.parts:
 				fig.parts[part_name].transform = fig.rest_of(part_name)
 			fig.limp = false
-	body.queue_free()
+	if not keep:
+		body.queue_free()
