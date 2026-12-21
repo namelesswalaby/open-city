@@ -77209,6 +77209,42 @@ walaby's play fault (row 56): "the front door has no collision". Gemini's order,
 
 - The second play fault, people inside Gully's at night, is the next entry.
 
+## Windows 624 (2026-12-21 13:11): At night the people inside Gully's are lit like its room: two spot lamps under the ceiling's panels
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.749
+
+walaby's play fault (row 56): "going into gullys at night time still shows a players night time texture?". Gemini's order, New Crucible rows 161 and 166.
+
+**What changed**
+
+- The cause, from Windows 622's pictures: Gully's room glows at night by its own paint (`gullys_finish.gd`, the night EMISSION fill in SURFACES), and that lights nobody standing in it. A player inside kept the street's night shading: shirt 31/34/52 in Gully's and in the dark plain café alike.
+- New `mods/base/scripts/gullys_night.gd`: two spot lamps without shadows shine straight down from the ceiling's two light panels (3.20 m up, z 1.80 and 5.40 of Gully's own metres). They have a 70 degree cone, a 4.6 m reach that stops short of the street past the door, energy 2.0, and the room's warm colour. They are on while the street lamps are (`Daylight.lamps`), checked once a second, and off by day. Gully's room is not dimmed: the finish is unchanged.
+- Spots, not omni lamps: a first try with two omni lamps put a hot spot on the painted ceiling. Pointed down, the spots leave it as it was.
+- Like the door (Windows 623), the lamps hang under the mod script's node, not the block, because the square's cache keeps lamps (`core/baked.gd`). They are made on `cell_loaded` and freed on `cell_unloaded`.
+- New check `tools/gullys_night.gd` (`tools/gullys_night.tscn`), drawn at 1920 x 1080 with Windows 622's camera and player. N1: at night the player's shirt in Gully's reads at least 1.8 times as bright as in the unchanged café of `oxgate_strip_1e`. N2: the paving outside the door changes by at most 2 in luma with the lamps on and off. N3: by day the lamps are off. It also prints the cost. `--break` takes the lamps away.
+
+**What was checked** (RTX 3060, D3D12, Godot 4.7.2 tools build, 1920 x 1080, region, rain at 22:00, the same view as [Windows 622's](pictures/windows622/night_inside_gullys.png))
+
+- **GULLYS_NIGHT: PASS.** The player's shirt in Gully's went from 31/34/52 (luma 34.7) before to **65/71/88 (luma 70.9)**, against 31/34/52 in the plain café: 2.05 times ([after](pictures/windows624/night_inside_gullys_lit.png)). By day the same shirt reads 44/70/146 (luma 70.3), so at night inside it now reads about as bright as by day. Gully's left wall is unchanged at 130/115/98, so the room is not dimmed.
+- **No spill:** the paving outside the door is luma 115.5 with the lamps and 115.5 without ([the street](pictures/windows624/night_street_outside_door.png)).
+- **`--break`: N1 FAIL**, the shirt 31/34/52 against 31/34/52 (1.00 times).
+- **By day** (clear, 13:00): N3 PASS. The lamps are hidden while the street lamps are off ([inside by day](pictures/windows624/day_inside_gullys.png)). The shirt is 44/70/146 in both cafés.
+- **Cost** (ART_DIRECTION step 5), the same view paused, `--disable-vsync`, four 1.5 s samples each, lamps on and off in turn. At night: GPU 2.160 to 2.332 ms (+0.17), frame 2.367 to 2.530 ms (+0.16). Forced on by day: GPU 2.759 to 3.095 ms (+0.34). Each figure comes from one run.
+- The door check (Windows 623) is unchanged. Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified**
+
+- People other than the player: they wear the same figure, but none was measured inside.
+- Dusk, when the lamps come on with the street lamps at full energy. They do not fade in with the room's fill.
+- A guest's view, an exported build, and the cost with the city moving rather than paused.
+- Whether the cost repeats: these lamps are on this one café only.
+
+**Backlog**
+
+- None from this entry. Both of walaby's row 56 faults are landed for Codex's check and Gemini's acceptance.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
