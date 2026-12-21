@@ -77752,6 +77752,49 @@ The first piece of the Oxgate stretch walaby released the PC for (New Crucible r
 - Next here: a shoved person who really falls and gets up cleanly (687b-2), then the drive, eat, leave and come back trip.
 - A door sound for Gully's, from walaby or as a stand-in he hears first.
 
+## Iteration 770 (2026-12-21 18:04): a level pair with a stale look gives one yielder in both orders; RT5 tells pending and lost from blocked, with a real blocked exit; an entrant sees ring traffic along the arc (item 774, run 10; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.758
+
+**What changed.**
+
+- (a) Codex row 248. In `mods/base/scripts/ambient.gd` near 1280, the ring's leader rule now has a mirror. A car whose own look (as it was last step) is stopped by the other car's body yields to it. Run 9 had only one side: the other car's look stopped by this one means this one goes first. So when a level pair's inner car kept a stale q_by on the outer, neither led on step one, in both orders. When both looks are on each other, the arc alone decides (`_ring_ahead`). `--rbt-break=nomirror` puts run 9 back.
+  - A yielding inner car on a ring also drops back as a rate of turn (near 1420). It reads the outer leader's speed scaled by the two radii. At the leader's m/s it turned faster and hardly fell back: the first staged case took 12.6 s to clear, against 12 allowed.
+  - `tools/roundabout_traffic.gd` has two new abreast cases, "nose contact" and "nose contact, order reversed". The pair is staged level. The inner's q_by is left on the outer, and the outer yields to the inner (run 8's sticky rule). On step one the inner alone must yield, the inner must stay the yielder, and the outer must move at least 1 m in 2 s. `rbtraffic_abreast` lists breaks `nomirror`, `sticklook` and `order` beside `abreast`.
+- (b) Each RT5 movement given to cars but never seen gets a label (`_rt5_label`):
+  - blocked: at least one of its cars had its whole 60 s on the ring without leaving by it. That includes a car ambient took out of the traffic after those 60 s.
+  - pending: all its cars were still within their 60 s at the end (an assignment made at 179 s and in flight at 180 s).
+  - lost: its cars were taken out sooner.
+  - Blocked is an RT5 FAIL. Pending or lost alone ends `RBTRAFFIC: UNKNOWN (RT5 pending)` or `(RT5 lost)` with exit 3, never PASS. Five made-up cases check the labels on every run (`_rt5_selftest`).
+  - A real blocked exit: `--rbt-break=blockexit` holds every car given the run's first movement still on the ring to the end. The new check `rbtraffic_blockexit` wants `RBTRAFFIC blockexit: named` and exit 2. Its break, `allpending`, calls every unseen movement pending.
+- (c) South's merge. Run c's trace has the one hit on the ring in that run (46.4 s, 4.4 health): car 25 came off the arm onto the ring at place 8 at 45.5 s. Ring car 26, a Kestrel, was then on stretch 6>7, two 7 m stretches back, at 7.1 m/s. It ran into 25. `_junction_free` counted only a ring car whose stretch ends at the place. Now an entrant at a ring place also gives way to any car on that ring with less than `bx + speed * GAP` of arc to go to the place. `--rbt-break=merge` puts the old rule back. The trace is `pictures/item774/run10_south_c_t16-76.csv` (16 to 76 s, the header of run 9), for the replay page.
+
+**What was verified** (this slot's checkout; every log also has the `ERROR` lines of "Not verified" below, so `tools/check.py` called each run FAIL, and the verdicts here are the tool's own final lines).
+
+- rbtraffic_abreast: PASS on all six cases, before and after (c)'s mend. Nose contact: step one "the inner yields" in both orders. The bumpers cleared in 1.9 s and 1.2 s.
+- Each break turns it red, each for its own reason:
+  - `nomirror`: "neither leads" on step one, in both orders (run 9's fault).
+  - `sticklook`: "the outer yields", in both orders.
+  - `order`: "both lead" in the reversed order only.
+- rbtraffic_blockexit: `named`, twice. One run gave "blocked exit 4>8: given to 2 cars, none left by it (2 failed, 0 pending, 0 lost)", the other the same for 0>8 (1 car). It was `not named` on the first try: the cars were held 5 m short of the exit, and both cars given 4>8 left by it. It was also `not named` in a run where both held cars were taken out of the traffic (lost). That is why a car taken out after its 60 s now counts as failed.
+- The allpending break: `not named` twice (red, as wanted), and the self-test caught it as well.
+- South, before (c)'s mend: 1 PASS in 5 runs. The other four were red: RT4 (a pickup lost 4 health at 35 s), RT1 (1.36 m, a Kestrel on stretch 4>5), RT2 (a pickup stood 8.9 s on an arm) and RT4 (the traced merge).
+- South, after (c)'s mend: 1 PASS (traced) and 2 red on RT2 only. Sedans were held at their line 25 to 26.1 s, and a runabout and a sedan stood 8 s or more on the arms. None of the three had RT1 or RT4.
+- Lake Town and Lake Fields, once each, before (c)'s mend: red. Lake Town had RT1 at 1.37 m (a Kestrel on stretch 10>11) and Lake Fields RT1 at 1.67 m (a sedan on stretch 7>8). The rest of those lines were not read.
+
+**Not verified.**
+
+- The load check, and every check's "no ERROR" clause. This checkout has not imported Windows 628's `oxgate_gullys_doors.glb`, so every run here prints `ERROR` and `Parse Error` lines for `mods/base/scripts/gullys_door.gd`. The import (`godot --headless --path . --import`) was refused in this session's tools. The load check's own line was `LOAD fixed=311 roaming=77`, before any change of this run.
+- South is not 2 of 2 green. Every red after the merge mend was on RT2, from entrants who now wait longer, and that is unmended. Whether the merge rule is too strict, or the arms simply queue, is not found.
+- traffic and junctions were not rerun after these ambient changes (part d). The lakes were run only before the merge mend.
+- Whether the radius-scaled drop-back changes anything on the full rings beyond the abreast cases.
+
+**Backlog**
+
+- Item 774, next: south's RT2 after the merge rule (why entrants wait 25 s: trace one, and check the arc rule against a ring car that has stopped). Then the lakes and traffic with exit 0, and junctions one kind at a time. The import in this slot's checkout is owed first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

@@ -86,6 +86,8 @@ var left_by_exit := 0
 var gone := 0
 var brk: Array = []             # the --rbt-break faults given, every one of them
 var holds: Array = []           # the hold and stand controls' cars: {"what", "for", "car", "pose", "until"}, each a car of its own
+var rt5_unknown: Array = []    # RT5 movements given but not seen, and not blocked: pending or lost (item 774, run 10)
+var blockexit_mk := ""          # --rbt-break=blockexit: the first movement given, whose cars are held shut at their exit
 var dep: Dictionary = {}        # the helddepart control's case: its entrant, staged car and score (item 774, run 6)
 var _stand := Vector3.INF
 var _whys := 0
@@ -185,6 +187,9 @@ func _run() -> void:
 	# RT5 (item 774, run 9): an arm never fed is its own fault; a movement given to cars but never completed is a
 	# blocked exit, named; only exits seen are credited.
 	var unfed: Dictionary = {}
+	var rt5_self := _rt5_selftest()
+	if rt5_self != "":
+		fails["RT5"].append(rt5_self)
 	for m: Array in moves:
 		var mk := "%d>%d" % m
 		if moves_seen.has(mk):
@@ -196,7 +201,14 @@ func _run() -> void:
 		elif int(assigned.get(mk, 0)) == 0:
 			fails["RT5"].append("no car was given %s (%d came on at place %d)" % [mk, arrivals[m[0]], m[0]])
 		else:
-			fails["RT5"].append("blocked exit %s: given to %d cars, none left by it" % [mk, assigned[mk]])
+			var lab := _rt5_label(mk, cars, clock)
+			if lab[0] == "blocked":
+				fails["RT5"].append("blocked exit %s: given to %d cars, none left by it (%s)" % [mk, assigned[mk], lab[1]])
+			else:
+				rt5_unknown.append("%s exit %s: given to %d cars, none left by it yet (%s)" % [lab[0], mk, assigned[mk], lab[1]])
+	if brk.has("blockexit"):
+		var named: bool = blockexit_mk != "" and fails["RT5"].any(func(f): return String(f).begins_with("blocked exit %s:" % blockexit_mk))
+		print("RBTRAFFIC blockexit: %s (the exit %s held shut%s)" % ["named" if named else "not named", blockexit_mk if blockexit_mk != "" else "never chosen", "; RT5 %s" % [fails["RT5"].slice(0, 4)]])
 	if came_on < MIN_IN:
 		fails["RT5"].append("only %d cars came on, %d needed" % [came_on, MIN_IN])
 	_say("RT1", "in the lane: worst %.2f m off its middle (%s) over %d samples (%.1f m allowed)" % [lane_worst, lane_worst_who, lane_samples, LANE_OFF])
@@ -242,8 +254,59 @@ func _run() -> void:
 	var bad := 0
 	for k in fails:
 		bad += fails[k].size()
+	# A movement given but still in flight at the end, or whose cars were all taken out of the traffic, was not seen:
+	# not a pass and not a blocked exit (item 774, run 10, RT5): UNKNOWN, named, unless something else failed.
+	if bad == 0 and not rt5_unknown.is_empty():
+		print("RBTRAFFIC RT5: unknown, %s" % [rt5_unknown])
+		print("RBTRAFFIC: UNKNOWN (RT5 %s)" % rt5_unknown[0].get_slice(" ", 0))
+		get_tree().quit(3)
+		return
+	if not rt5_unknown.is_empty():
+		print("RBTRAFFIC RT5: also unknown, %s" % [rt5_unknown])
 	print("RBTRAFFIC: ", "PASS" if bad == 0 else "FAIL")
 	get_tree().quit(0 if bad == 0 else 2)
+
+
+## RT5 (item 774, run 10; Codex row 248): why a movement given to cars was never seen. "blocked" when at least one car
+## given it had its whole EXIT_IN s on the ring and did not leave by it (it left by another exit, or is still on);
+## "pending" when every such car was still on the ring within its EXIT_IN s at the end (an assignment made at 179 s
+## and in flight at 180 s); "lost" when the rest were taken out of the traffic while on. Returns [label, counts].
+## --rbt-break=allpending calls every one pending (the opposite mistake: rbtraffic_blockexit must then turn red).
+func _rt5_label(mk: String, recs: Dictionary, now: float) -> Array:
+	var failed := 0
+	var pending := 0
+	var lost := 0
+	for id in recs:
+		var s: Dictionary = recs[id]
+		if s["entered"] < 0.0 or "%d>%d" % [s["in"], s["exit"]] != mk:
+			continue
+		if s["gone"] and s["left"] < 0.0 and float(s.get("gone_at", now)) - s["entered"] > EXIT_IN:
+			failed += 1     # (its whole EXIT_IN on the ring without leaving by it, then taken out of the traffic: ambient's stuck rule)
+		elif s["gone"]:
+			lost += 1
+		elif s["left"] < 0.0 and now - s["entered"] <= EXIT_IN:
+			pending += 1
+		else:
+			failed += 1
+	var counts := "%d failed, %d pending, %d lost" % [failed, pending, lost]
+	if failed > 0 and not brk.has("allpending"):
+		return ["blocked", counts]
+	return ["pending" if pending > 0 or brk.has("allpending") else "lost", counts]
+
+
+## The labels on made-up cars, every run (item 774, run 10): given 0>3 at 179 s and on the ring at 180 s is pending;
+## given at 100 s and still on at 180 s is blocked; one that left by another exit is blocked; one taken out is lost.
+## Returns "" or the fault.
+func _rt5_selftest() -> String:
+	var rec := func(entered: float, left: float, gone: bool, ex: int) -> Dictionary:
+		return {"entered": entered, "left": left, "gone": gone, "in": 0, "exit": ex}
+	var cases := [["pending", {1: rec.call(179.0, -1.0, false, 3)}], ["blocked", {1: rec.call(100.0, -1.0, false, 3)}],
+		["blocked", {1: rec.call(100.0, 130.0, false, 3), 2: rec.call(179.0, -1.0, false, 3)}], ["lost", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 80.0})}],["blocked", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 120.0})}]]
+	for k: Array in cases:
+		var got: String = _rt5_label("0>3", k[1], 180.0)[0]
+		if got != k[0]:
+			return "the RT5 label's self-test: %s wanted, %s given (%s)" % [k[0], got, k[1]]
+	return ""
 
 
 ## RT5's exit for a car just come on at place `inp` (item 774, run 9; the check only, the game stays random): of the
@@ -397,6 +460,8 @@ func _watch(dt: float) -> void:
 			if s["exit"] >= 0:
 				var mk := "%d>%d" % [s["in"], s["exit"]]
 				assigned[mk] = int(assigned.get(mk, 0)) + 1
+				if brk.has("blockexit") and blockexit_mk == "":
+					blockexit_mk = mk
 			s["exit_key"] = ex[0] if not ex.is_empty() else null
 			s["arm"] = ex[1] if not ex.is_empty() else null
 			came_on += 1
@@ -434,6 +499,12 @@ func _watch(dt: float) -> void:
 							_why(c, v, "RT1 %.2f m off the lane, out %.1f s" % [off, clock - float(s["out_since"])])
 					elif off <= LANE_OFF:
 						s["out_since"] = -1.0
+			# --rbt-break=blockexit (item 774, run 10): every car given the first movement given is held still on the ring
+			# from the step it comes on to the run's end, so none can leave by it: a blocked exit, which RT5 must name.
+			# (Held 5 m short of the exit's place instead, a car was caught already turning off, and both cars given it left.)
+			if brk.has("blockexit") and s["exit_key"] != null and "%d>%d" % [s["in"], s["exit"]] == blockexit_mk and not holds.any(func(h): return h["car"] == v):
+				holds.append({"what": "blockexit", "car": v, "pose": v.global_transform, "until": INF})
+				print("RBTRAFFIC break blockexit: a %s held still at %.0f s on the ring, given %s" % [v.def_id, clock, blockexit_mk])
 			# Past its exit's place still on the ring: it missed it.
 			if s["exit_key"] != null and c["a"] == s["exit_key"] and not s["passed"]:
 				s["passed"] = true
@@ -549,6 +620,7 @@ func _watch(dt: float) -> void:
 	for id in cars:
 		if not alive.has(id) and not cars[id]["gone"]:
 			cars[id]["gone"] = true
+			cars[id]["gone_at"] = clock     # (RT5: taken out after its whole EXIT_IN on the ring, it had already failed its exit)
 			if cars[id]["entered"] >= 0.0 and cars[id]["left"] < 0.0:
 				gone += 1
 
@@ -767,7 +839,13 @@ func _why(c: Dictionary, v: Node3D, what: String) -> void:
 ## neither. Other traffic that comes within ABREAST_CLEAR m of the ring is taken off while a case runs. Ends
 ## "RBTRAFFIC abreast: PASS", "FAIL" or "UNKNOWN" (a case with no two cars to stage, or one lost). --rbt-break=abreast
 ## (ambient's old rule) must FAIL.
-const ABREAST_CASES := [["level", 0.0, false], ["the outer 1 cm ahead", 0.01, false], ["the outer 1 cm behind", -0.01, false], ["level, order reversed", 0.0, true]]
+## Run 10 (Codex row 248, Gemini row 252): two nose-contact cases, as order and reversed. The pair is staged level with
+## the inner car's q_by left on the outer (stale: its look stopped by the outer's nose last step) and the outer yielding
+## to the inner (its lead, the sticky rule of run 8). On the first step exactly one must have a leader, the inner (its
+## look is stopped, so the outer goes first and moves next), the same in both orders; --rbt-break=sticklook and
+## --rbt-break=order must each turn that red.
+const ABREAST_CASES := [["level", 0.0, false, false], ["the outer 1 cm ahead", 0.01, false, false], ["the outer 1 cm behind", -0.01, false, false], ["level, order reversed", 0.0, true, false],
+		["nose contact", 0.0, false, true], ["nose contact, order reversed", 0.0, true, true]]
 const ABREAST_FOR := 30.0       # seconds a case is watched
 const ABREAST_OPEN := 12.0      # seconds by which the bumpers must be clear
 const ABREAST_SPEED := 6.0      # m/s at the lane's middle
@@ -841,6 +919,16 @@ func _abreast() -> void:
 			var ib: int = ambient.cars.find(two[1])
 			ambient.cars[ia] = two[1]
 			ambient.cars[ib] = two[0]
+		if bool(cs[3]):
+			# Last step as if it had happened: the inner's look on the outer's nose, the outer yielding to the inner.
+			two[0]["q_by"] = keep[1]
+			two[0]["lead"] = null
+			two[0]["lead_ring"] = false
+			two[1]["q_by"] = null
+			two[1]["lead"] = keep[0]
+			two[1]["lead_ring"] = true
+			for i in 2:
+				two[i]["seen_at"] = -1
 		var exits: Array = [two[0].get("rb_exit", []), two[1].get("rb_exit", [])]
 		var hp: Array = [float(keep[0].health), float(keep[1].health)]
 		print("RBTRAFFIC abreast %s: a %s inside, a %s outside, at place %d going to %d; exits chosen %s and %s; order in ambient's cars %s" % [cs[0], keep[0].def_id, keep[1].def_id, index_of[j], index_of[n], exits[0], exits[1], "reversed" if cs[2] else "as it was"])
@@ -853,6 +941,9 @@ func _abreast() -> void:
 		var left: Array = [false, false]
 		var left_ok: Array = [false, false]
 		var lost := ""
+		var first := true
+		var moved: Array = [0.0, 0.0]
+		var at0: Array = [keep[0].global_position, keep[1].global_position]
 		while clock - t0 < ABREAST_FOR:
 			await get_tree().physics_frame
 			clock += get_physics_process_delta_time()
@@ -861,6 +952,19 @@ func _abreast() -> void:
 			if not is_instance_valid(keep[0]) or not is_instance_valid(keep[1]) or not ambient.cars.has(two[0]) or not ambient.cars.has(two[1]):
 				lost = "a car of the pair left ambient's cars at %.1f s" % (clock - t0)
 				break
+			if first and bool(cs[3]):
+				# Step one, read before ambient's second step: who leads whom.
+				first = false
+				var g0: bool = two[0].get("lead") == keep[1]
+				var g1: bool = two[1].get("lead") == keep[0]
+				var says := "both lead" if g0 and g1 else ("neither leads" if not g0 and not g1 else ("the inner yields" if g0 else "the outer yields"))
+				var qb0 = two[0].get("q_by")
+				print("RBTRAFFIC abreast %s: step one, %s (the inner's q_by now %s)" % [cs[0], says, "the outer" if qb0 == keep[1] else ("none" if qb0 == null else "something else")])
+				if not (g0 and not g1):
+					bad.append("%s: on step one %s (the inner, whose look is on the outer's nose, must yield)" % [cs[0], says])
+			if bool(cs[3]) and clock - t0 <= 2.0:
+				for i in 2:
+					moved[i] = (keep[i].global_position - at0[i]).length()
 			for i in 2:
 				if float(keep[i].health) < hp[i] - 0.01:
 					bad.append("%s: the %s lost %.0f health at %.1f s" % [cs[0], keep[i].def_id, hp[i] - float(keep[i].health), clock - t0])
@@ -891,6 +995,12 @@ func _abreast() -> void:
 		if lost != "":
 			unknown.append("%s: %s" % [cs[0], lost])
 			continue
+		if bool(cs[3]):
+			print("RBTRAFFIC abreast %s: in the first 2 s the inner moved %.1f m, the outer %.1f m" % [cs[0], moved[0], moved[1]])
+			if yielder != 0:
+				bad.append("%s: the yielder was %s, not the inner" % [cs[0], who])
+			if moved[1] < 1.0:
+				bad.append("%s: the outer, which goes first, moved %.1f m in 2 s" % [cs[0], moved[1]])
 		if yielder < 0 or both > 0 or neither > 2 or flips > 0:
 			bad.append("%s: no one consistent yielder (%s; both %d, neither %d, changes %d)" % [cs[0], who, both, neither, flips])
 		if opened < 0.0 or opened > ABREAST_OPEN:

@@ -1277,7 +1277,16 @@ func _drive(main: Node, delta: float) -> void:
 						var o_lead = _ring_seen(o, "lead")
 						var o_qby = _ring_seen(o, "q_by")
 						var o_blocked: bool = is_same(o_qby, v) and not rbt_break.has("sticklook")
-						if o_blocked:
+						# And the mirror (item 774, run 10; Codex row 248): this one's own look (as it was last step) stopped
+						# by o's body means o goes first and this one yields. Without it, a level pair whose inner car kept a
+						# stale q_by on the outer gave neither a leader on the first step, in both orders. Both looks on each
+						# other: the arc alone decides (_ring_ahead, the same answer whichever is stepped first).
+						var me_blocked: bool = is_same(_ring_seen(c, "q_by"), o["node"]) and not rbt_break.has("sticklook") and not rbt_break.has("nomirror")     # (--rbt-break=nomirror: run 9 as it was)
+						if o_blocked and me_blocked:
+							pass
+						elif me_blocked:
+							ahead = true
+						elif o_blocked:
 							ahead = false     # (its look is stopped by this one's body: this one goes first, even if it was yielding to o. Item 774, run 9: at south two runabouts stood level 25 s on stretch 4>5, the outer yielding to the inner, the inner's look on the outer's nose; then both backed out into each other. --rbt-break=sticklook puts run 8's order back)
 						elif is_same(o["node"], was_lead) and arc > -float(c["half"]) - float(o["half"]):
 							ahead = true
@@ -1408,7 +1417,16 @@ func _drive(main: Node, delta: float) -> void:
 			if room < 0.0 and lead_ring and not rbt_break.has("abreast"):
 				# Overlapping the car ahead on a ring (drawn level with it): drop back, not just keep its pace, or the
 				# overlap lasts the whole way round (item 774, run 8).
-				want = minf(want, maxf(0.0, leader["node"].linear_velocity.length() - RING_DROP))
+				# Its pace is read as a rate of turn (item 774, run 10): an inner follower at the outer leader's m/s turns
+				# faster than it and so never drops back (the staged nose contact cleared in 12.6 s, against 2.6 s the
+				# other way round). Only ever slower, never sped up for an outer follower.
+				var lead_pace: float = leader["node"].linear_velocity.length()
+				if ring_mid != Vector2.INF:
+					var my_r: float = (Vector2(v.global_position.x, v.global_position.z) - ring_mid).length()
+					var its_r: float = (Vector2(leader["node"].global_position.x, leader["node"].global_position.z) - ring_mid).length()
+					if its_r > 1.0:
+						lead_pace *= clampf(my_r / its_r, 0.5, 1.0)
+				want = minf(want, maxf(0.0, lead_pace - RING_DROP))
 		# Somebody on foot on its line ahead (item 213; mods/base/people/road_sense.json): slower,
 		# down to a walking pace beside them and to a stand short of one in front of it; a short
 		# horn, once, for one standing in its lanes; and they are asked to step out of its way.
@@ -2200,6 +2218,29 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		var off: float = _off(node, mid)
 		if off < bx + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
 			return false
+	# At a ring's place, ring traffic coming round to it, measured along the arc (item 774, run 10): a ring's stretch
+	# is 7 m, so the rule above saw only the car on the last stretch before the place, and at south a Kestrel two
+	# stretches back at 7 m/s (2 s away, GAP is 3.5) met a car let on at place 8. --rbt-break=merge: as before.
+	if not rbt_break.has("merge"):
+		var rg: Dictionary = {}
+		for n: Vector2i in city.arms(j):
+			rg = _ring(city, city.way_of(j, n))
+			if not rg.is_empty():
+				break
+		if not rg.is_empty():
+			var rmid: Vector2 = rg["c"]
+			var at_j: float = (Vector2(mid.x, mid.z) - rmid).angle()
+			for o in cars:
+				var node = o["node"]
+				if not is_instance_valid(node) or node == me or node.wrecked or not _on_ring_of(city, o, int(rg["index"])):
+					continue
+				var rel := Vector2(node.global_position.x, node.global_position.z) - rmid
+				if absf(rel.length() - float(rg["r"])) > 4.0:
+					continue
+				var spin: float = signf(wrapf((city.corner_flat(o["b"]) - rmid).angle() - (city.corner_flat(o["a"]) - rmid).angle(), -PI, PI))
+				var behind: float = wrapf((at_j - rel.angle()) * spin, -PI, PI) * float(rg["r"])     # (arc metres it has to go to reach this place)
+				if behind > 0.0 and behind < bx + node.linear_velocity.length() * GAP:
+					return false
 	for other in all_cars:                # a car somebody is driving, heading this way
 		if other == me or not is_instance_valid(other) or other.get("autopilot") == true:
 			continue
