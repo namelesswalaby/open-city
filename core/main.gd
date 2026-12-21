@@ -3447,14 +3447,26 @@ func _autotest() -> void:
 	combat_test["police_view"] = "clear" if between.is_empty() or between.collider == walker else "%s (%s) at %s; the player at %s, dead %s" % [between.collider.name, between.collider.get_parent().name, between.position, walker.global_position, combat.is_dead(1)]
 	combat_test["police_fired"] = Hooks.get_node("base_police").shoot_from(self, cop, walker) and combat.stats["shots"] == shots_before + 1
 	# A wanted passenger (item 704): the sedan between them holds the target in a seat, so the car still fires.
-	var sedan: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), walker.position + Vector3(0, 0.3, 3)), "transient": true})
+	var sedan: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), walker.position + Vector3(5, 0.3, 0)), "transient": true})
 	await get_tree().create_timer(0.3).timeout
 	if is_instance_valid(sedan) and sedan.has_method("seat_of") and sedan.riders.size() > 0:
-		sedan.riders[0] = 1
+		# Seat the player for real (the path the game uses), then check the sedan stands in the line of sight.
+		walker.pending_ride = sedan
+		sedan.request_ride(0)
+		for _i in 6:
+			await get_tree().physics_frame
+		var seated: bool = sedan.seat_of(1) >= 0
+		var sight2 := PhysicsRayQueryParameters3D.create(cop.global_position + Vector3.UP * 1.0, walker.global_position)
+		sight2.exclude = [cop.get_rid()]
+		var hit2 := cop.get_world_3d().direct_space_state.intersect_ray(sight2)
+		var blocked: bool = not hit2.is_empty() and hit2.collider == sedan
 		var shots_pass: int = combat.stats["shots"]
 		var pass_ok: bool = Hooks.get_node("base_police").shoot_from(self, cop, walker)
-		combat_test["police_fired_passenger"] = pass_ok and combat.stats["shots"] == shots_pass + 1
-		sedan.riders[0] = 0
+		combat_test["police_fired_passenger"] = seated and blocked and pass_ok and combat.stats["shots"] == shots_pass + 1
+		combat_test["police_passenger_view"] = "seated %s, sedan in the way %s" % [seated, blocked]
+		combat_test["police_passenger_view"] += ", hit %s, player at %s, sedan at %s, fired %s, shots %d to %d" % [hit2.get("collider"), walker.global_position, sedan.global_position, pass_ok, shots_pass, combat.stats["shots"]]
+		walker.pending_ride = null    # (the headless body never boards on its own; the host's seat is what the police read)
+		sedan.drop_rider(1)      # so the seat does not leak into the next test
 	sedan.queue_free()
 	cop.queue_free()
 	await get_tree().create_timer(0.3).timeout
@@ -5071,7 +5083,7 @@ func _checks() -> void:
 	_check("a shot at a car reaches its driver, weakened", is_equal_approx(float(combat_test.get("driver_health", 0.0)), 65.0))
 	_check("a car at speed hurts and throws a player on foot", float(combat_test.get("run_over_health", 100.0)) < 95.0 and float(combat_test.get("run_over_thrown", 0.0)) > 0.5)
 	_check("a patrol car with a clear view fires (its view: %s)" % combat_test.get("police_view", "not looked at"), combat_test.get("police_fired", false))
-	_check("a patrol car fires at a wanted passenger in a seat (item 704)", combat_test.get("police_fired_passenger", false))
+	_check("a patrol car fires at a wanted passenger in a seat (item 704; %s)" % combat_test.get("police_passenger_view", "not looked at"), combat_test.get("police_fired_passenger", false))
 	_check("a player with no health left dies", combat_test.get("guest_died", false))
 	_check("a dead player lies where they fell until they click, not coming back when the respawn time is up", combat_test.get("guest_waits", false))
 	_check("a guest's click after the respawn time brings them back, one that came too soon did not (back %.1f s after the time; the click is 0.7 s after)" % float(combat_test.get("guest_clicked_back_in", -1.0)), float(combat_test.get("guest_clicked_back_in", 9.0)) > 0.2 and float(combat_test.get("guest_clicked_back_in", 9.0)) < 2.5)

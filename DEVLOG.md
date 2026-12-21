@@ -77262,6 +77262,15 @@ walaby's play fault (row 56): "going into gullys at night time still shows a pla
 
 **Backlog.** Item 709: Codex's verification; the PC's standalone run.
 
+## Iteration 760 (2026-12-21 13:15): 704's passenger check seats the player for real and stands the sedan between them and the patrol car (item 714)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `police_fired_passenger` in the combat part of `_autotest()` (`core/main.gd`) used to put the sedan 3 m along z while the patrol car stood 10 m along x, and only wrote `sedan.riders[0] = 1`. Now the sedan stands 5 m along x, between the two; the player is boarded the way the game does it (`pending_ride`, `request_ride(0)`), and the check needs three things: the host's seat holds the player, the line from the car to the player hits the sedan, and the car fires (shots go up by one). The failing line now says what it saw. The seat is dropped afterwards so it does not leak into the next test.
+
+**Verified.** `twocopy` host half: the check passes on main (seated, sedan in the way, fired, shots 6 to 7). With 737's two changes taken back out (`core/npc.gd`, `mods/base/scripts/police.gd` from 90c0856f8^) it fails for the intended reason: seated, sedan in the way, fired false, shots 6 to 6. Stricter than before.
+
+**Not verified.** The headless body does not finish boarding (`walker.vehicle` stays null), so the check reads the host's seat, which is what the police read. The line's aim point is the player's position, not a metre above it: the seated player is below the sedan's roofline. Other `twocopy` checks were red in the same runs (not touched here).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
