@@ -33,6 +33,7 @@
     {"cat": "weapons", "rule": "base:lock_on"},
     {"cat": "weapons", "rule": "base:hands_mode"},
     {"cat": "weapons", "rule": "base:gore"},
+    {"cat": "weapons", "rule": "base:active_ragdoll"},
 
     {"cat": "people", "spawn_group": "npc"},
     {"cat": "people", "rule": "base:pedestrians"},

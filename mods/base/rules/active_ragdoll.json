@@ -1,0 +1,179 @@
+{
+  "name": "Active ragdoll (stagger)",
+  "type": "bool",
+  "default": false,
+  "help": "People near the camera who are shoved, hit by a slow car, knocked down by a shot or thrown by a far blast stagger a few steps on their own legs before they fall, then go loose. At most a few at once, the nearest. Off: they fall loose at once, as before. The host's choice.",
+  "_about": "Item 687b-1 (core/stagger.gd, core/active_body.gd; walaby, 2026-12-19: \"Yes, prototype it\"; for the music video, 2026-12-21). Host only; people on foot only, not players. 'most': at most this many people staggering at once, the nearest to the camera; a nearer one sends the farthest loose at once. 'near_m': farther from the camera than this, they fall loose as before. 'stagger_below' (m/s): thrown faster than this (a fast car, a close blast), they fall loose as before. 'stagger_s': [least, most] seconds of stepping, longer the harder the push (least at no speed, most at 'stagger_below'). 'decay_s': then the springs fade to nothing over this long, and the passive ragdoll (core/limp.gd) takes over from the pose. 'shot_push' (N s): a shot that floors them pushes the chest this hard along the shot (a hit gives the body no speed of its own); 'poke_push' (N s): a shot or a blast at someone already staggering pushes the part it hits. 'car_clear_m': a vehicle this near coming at them faster than 2 m/s ends the stagger at once (a staggering body is moved by the controller, and would stop a car dead). 'controller': the active body's numbers, a copy of tools/active_ragdoll.json's (Windows 618, the controller on) at eeb5bc2b4; the test scene keeps its own.",
+  "most": 8,
+  "near_m": 35.0,
+  "stagger_below": 4.5,
+  "stagger_s": [
+    0.6,
+    1.4
+  ],
+  "decay_s": 0.25,
+  "shot_push": 90.0,
+  "poke_push": 60.0,
+  "car_clear_m": 2.5,
+  "controller": {
+    "parts": {
+      "hips": {
+        "mass": 12.0
+      },
+      "torso": {
+        "mass": 20.0,
+        "swing": 30,
+        "twist": 25,
+        "stiffness": 1400,
+        "damping": 60
+      },
+      "head": {
+        "mass": 4.0,
+        "swing": 35,
+        "twist": 30,
+        "stiffness": 120,
+        "damping": 6,
+        "along": "up"
+      },
+      "upper_arm_l": {
+        "mass": 2.0,
+        "swing": 85,
+        "twist": 40,
+        "stiffness": 90,
+        "damping": 4
+      },
+      "upper_arm_r": {
+        "mass": 2.0,
+        "swing": 85,
+        "twist": 40,
+        "stiffness": 90,
+        "damping": 4
+      },
+      "forearm_l": {
+        "mass": 1.5,
+        "hinge": [
+          -140,
+          5
+        ],
+        "stiffness": 40,
+        "damping": 2
+      },
+      "forearm_r": {
+        "mass": 1.5,
+        "hinge": [
+          -140,
+          5
+        ],
+        "stiffness": 40,
+        "damping": 2
+      },
+      "thigh_l": {
+        "mass": 7.0,
+        "swing": 65,
+        "twist": 15,
+        "stiffness": 1200,
+        "damping": 50,
+        "spread": 30
+      },
+      "thigh_r": {
+        "mass": 7.0,
+        "swing": 65,
+        "twist": 15,
+        "stiffness": 1200,
+        "damping": 50,
+        "spread": 30
+      },
+      "shin_l": {
+        "mass": 4.0,
+        "hinge": [
+          -5,
+          140
+        ],
+        "stiffness": 900,
+        "damping": 40
+      },
+      "shin_r": {
+        "mass": 4.0,
+        "hinge": [
+          -5,
+          140
+        ],
+        "stiffness": 900,
+        "damping": 40
+      }
+    },
+    "upright": {
+      "gain": 2600,
+      "damp": 260,
+      "most": 900,
+      "gives_at": 50,
+      "limp_share": 0.05
+    },
+    "support": {
+      "gain": 9000,
+      "damp": 900,
+      "most": 900
+    },
+    "feet_friction": 1.4,
+    "step": {
+      "trigger_m": 0.1,
+      "extra_m": 0.05,
+      "max_m": 0.6,
+      "lift_s": 0.1,
+      "swing_s": 0.16,
+      "plant_s": 0.12,
+      "knee_lift_deg": 45,
+      "loosen": {
+        "torso": 0.35,
+        "head": 0.5,
+        "upper_arm": 0.12,
+        "forearm": 0.2
+      },
+      "loose_s": 0.8,
+      "land_within_m": 0.2,
+      "reach_deg": 35,
+      "alternate_s": 0.6
+    },
+    "control": {
+      "on": true,
+      "trunk_kp": 1800,
+      "trunk_kd": 160,
+      "stand_kp": 900,
+      "stand_kd": 60,
+      "swing_kp": 1500,
+      "swing_kd": 80,
+      "hip_most": 2000,
+      "step_s": 0.32,
+      "lift_part": 0.45,
+      "lift_m": 0.12,
+      "ankle_kp": 900,
+      "ankle_kd": 250,
+      "foot_half_m": 0.1,
+      "keep_hip_springs": true,
+      "keep_firm": [
+        "torso",
+        "head"
+      ],
+      "trigger_m": 0.2,
+      "yaw_kp": 1500,
+      "yaw_kd": 250,
+      "level_swing_foot": true,
+      "max_m": 1.0,
+      "swing_friction": 0.3
+    },
+    "feet": {
+      "on": true,
+      "mass": 1.0,
+      "shoe_share": 0.95,
+      "ankle_most": 400,
+      "ankle": {
+        "swing": 35,
+        "spread": 15,
+        "twist": 5,
+        "stiffness": 260,
+        "damping": 12,
+        "mass": 1.0
+      }
+    }
+  }
+}

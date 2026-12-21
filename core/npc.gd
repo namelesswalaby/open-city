@@ -209,6 +209,7 @@ var _last_strike := -10.0     # when they last threw a blow (host): the guard is
 var limp := false             # lying loose: limbs hang and flop. Set by the host, shared with everyone.
 var _limp_shown := false
 var _limp: Node               # the ragdoll (core/limp.gd), if the figure describes one
+var staggering := false       # host: a powered stagger (core/stagger.gd, rule base:active_ragdoll) holds the limp until it hands over
 var _lost_shown := ""
 var _wear: Dictionary = {}    # damage taken per part (host only)
 var _bled_by := 0
@@ -216,6 +217,7 @@ var _bled_by_who := 0          # the person whose blow left them bleeding (a per
 
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
+const Stagger := preload("res://core/stagger.gd")
 const Aboard := preload("res://core/aboard.gd")
 const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
@@ -838,7 +840,7 @@ func _process(delta: float) -> void:
 	if drawn != _drawn_shown:
 		_drawn_shown = drawn
 		_show_drawn()
-	if limp != _limp_shown:
+	if limp != _limp_shown and not staggering:
 		_limp_shown = limp
 		if _limp:
 			if limp:
@@ -1124,6 +1126,7 @@ func _physics_process(delta: float) -> void:
 	elif fast:
 		_upright(false)
 		knocked = 4.0
+		_stagger("hit")
 		var by := culprit()
 		if by == 0:
 			for v in get_tree().get_nodes_in_group("vehicles"):
@@ -2254,6 +2257,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	else:
 		_upright(false)
 		knocked = 4.0
+		if not fatal:
+			_stagger("blast" if bool(info.get("blast", false)) else "shot", info)
 		if by_hand and multiplayer.is_server():
 			_alarm()                 # (floored by a blow: a gun is heard instead, hear_shot)
 	Hooks.emit("npc_hurt", {"entity": self, "by": by, "by_who": by_who, "amount": amount, "fatal": fatal or health <= 0.0})     # ("fatal": this blow kills: crimes/assault.json, item 604)
@@ -2622,6 +2627,7 @@ func _pressing(p: Node3D) -> bool:
 func _bump_down(p: Node3D) -> void:
 	_upright(false)
 	knocked = float(_bumps().get("down_secs", 2.5))
+	_stagger("shove")
 	_bump_by = p.peer_id
 	Mood.regard_by(self, p.peer_id, "bumped")
 	bumped_down += 1
@@ -3518,6 +3524,15 @@ func _upright(on: bool) -> void:
 	if physics_material_override:
 		physics_material_override.friction = 0.0 if on else lying_friction
 	angular_damp = 0.0 if on else 2.5
+
+
+## Item 687b-1, host: knocked off their feet by a shove, a hit, a shot or a blast: with the rule
+## base:active_ragdoll on they may stagger on their own legs first (core/stagger.gd decides: near the
+## camera, at most a few). With it off, Stagger.ask returns at once and nothing changes.
+func _stagger(why: String, info: Dictionary = {}) -> void:
+	if not multiplayer.is_server() or figure == null or _limp == null or _limp.active or dead or legless or not robot.is_empty() or aboard != "" or seat != "":
+		return
+	Stagger.ask(self, why, info)
 
 
 # --- Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json) --------------------

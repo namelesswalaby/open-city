@@ -59,7 +59,9 @@ func can() -> bool:
 	return figure != null and core != null and not figure.def.get("limp", {}).is_empty()
 
 
-func start() -> void:
+## `pose` (core/stagger.gd, item 687b-1): part name -> [its world transform, speed, spin] where a
+## powered body left it. The bodies and joints are made standing as always, then put there.
+func start(pose: Dictionary = {}) -> void:
 	if active or not can() or not core.is_inside_tree():
 		return
 	var spec: Dictionary = figure.def["limp"]
@@ -142,6 +144,12 @@ func start() -> void:
 		joint.node_a = joint.get_path_to(above)
 		joint.node_b = joint.get_path_to(body)
 		_joints[part_name] = joint
+	for part_name in pose:
+		if bodies.has(part_name):
+			var b: RigidBody3D = bodies[part_name]
+			b.global_transform = pose[part_name][0]
+			b.linear_velocity = pose[part_name][1]
+			b.angular_velocity = pose[part_name][2]
 
 
 ## Stop being limp. The limbs go back to where the figure holds them over `blend` seconds.

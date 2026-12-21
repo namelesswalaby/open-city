@@ -77082,6 +77082,39 @@ Item 774, run 3, slot 2's one-shot run (Gemini rows 116 and 124, Codex row 117).
 
 **Backlog**: item 774 stays open (above).
 
+## Windows 620 (2026-12-21 12:29): The stagger in play, behind a rule (off by default): people near the camera knocked down stagger on their own legs, then fall loose
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.747
+
+Item 687b-1, the minimum slice for walaby's music video (Gemini's spec, plan-sheet rows 131 and 133; go at rows 148 and 149). Host only, people on foot only (not players), behind the new rule `base:active_ragdoll`, **off by default**: with it off nothing in play changes and no new node is made. The explosion-respawn stuck parts (walaby's row 25) are not in this: deferred to 687b-2, with Gemini's agreement. Files in the Mac's lane, kept small: `core/npc.gd` (four hooks), `core/limp.gd` (one argument).
+
+**How walaby turns it on:** in the game press R (the menu opens on the rules), find "Active ragdoll (stagger)" (also under Weapons, beside Gore) and switch it on; or start with `--rule=base:active_ragdoll=1`.
+
+**Changed**
+- `core/active_body.gd` (new): the 687a controller in play, ported from the test scene's class `Powered` (`tools/active_ragdoll.gd` at eeb5bc2b4, lines 330-926) with its formulas unchanged; left out are one printed line and the record of what the parts lean on. The test scene keeps its own copy while 687a is tuned.
+- `core/stagger.gd` (new): the manager. A person knocked down is held back from the passive ragdoll for one physics step, so the blow's push is in their speed; then, if they are within 35 m of the camera, on their feet, whole, and thrown slower than 4.5 m/s, they get a powered body: the 687a controller with feet, for 0.6 to 1.4 s (longer the harder the push), the springs fading over 0.25 s, and then `core/limp.gd` takes over from the pose they are in. At most 8 at once, the nearest to the camera: a nearer one sends the farthest loose at once. The shared body follows the staggering hips, so shots, blasts and the camera find them where they are; a shot or a blast at someone staggering pushes the part it hits; a vehicle within 2.5 m coming at them faster than 2 m/s ends the stagger first, so the car meets a loose body as before. Someone taken out of the world mid-stagger takes the powered body with them.
+- `core/npc.gd`: `_stagger()` called where a person is knocked down: thrown by something (a car; the `fast` branch), floored by a hit that does not kill (a shot, or a blast outside `pulps_within`: `hurt`), run into by a player (`_bump_down`). It returns at once unless the rule is on. `staggering` holds the limp back while a stagger is decided or under way.
+- `core/limp.gd`: `start(pose)`: the bodies and joints are made standing as always, then put where the powered body left each part, with its speed and spin.
+- `mods/base/rules/active_ragdoll.json` (new): the rule, its numbers (`most` 8, `near_m`, `stagger_below`, `stagger_s`, `decay_s`, `shot_push`, `poke_push`, `car_clear_m`) and `controller`, a copy of `tools/active_ragdoll.json`'s with the controller on (Windows 618's). `mods/base/menu/base.json`: the rule's row beside Gore.
+- `tools/stagger.gd`, `tools/stagger.tscn` (new), in `tools/sweep.json` as `stagger` (PC lane).
+
+**Verified** (headless; before every launch the check for another copy read 0)
+- `tools/stagger.tscn -- --solo`: `STAGGER: PASS`, exit 0, no ERROR. R1, the rule off: 10 of 10 loose in `core/limp.gd` at once, none held, no Stagger node. R2, the rule on, twelve knocked down in one step: 8 staggering, the nearest eight; a thirteenth nearer than all taken and the farthest sent loose (evicted 1); never more than 8 at once. R3: 2 s on, no powered body left, 9 of 9 staggered people loose in `core/limp.gd` with their own bodies unfrozen and their collision back; a shot that floors someone staggers them.
+- The made faults: `--stagger-break=rule` (the rule ignored): R1 FAILED ("2 of 10 loose ..., 8 held for a stagger, Stagger node made"), exit 1. `--stagger-break=cap` (no cap): R2 FAILED ("12 staggering (at most 13 at once), the nearest eight NO ..., the farthest NOT sent loose"), exit 1.
+- What the faults found: the rule fault's run freed people mid-stagger and the powered bodies went on drawing figures that were gone (SCRIPT ERRORs). Mended (the body goes with the person); the rerun has no error. A first R3 counted people who had gone loose at once and were already up again; it now counts those staggered. One run of R2 FAILED with the nearest eight wrong: one of the twelve had sat down or set off for a seat before the shove and never asked (core/npc.gd lets nobody on a seat stagger); R2 now expects the nearest eight of those who can, and says how many could ("11 of 12" in the run after the merge).
+- After merging Iteration 757: the check again PASS; `--ruleshelp` PASS (66 rules); `--trainer` PASS; `--words` PASS.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified**
+- How it looks: nothing seen with a window yet (a headless machine builds no human rig, so no feet and short legs; the balance is judged by the 687a bench, which still falls into the back at 160 N s). Whether the hand-over from the powered body to the passive ragdoll pops (the torso's own bend is lost; Jolt may measure the limits from the staggered pose).
+- A car hitting a staggering person, a grenade nearby, and several shots at one in real play.
+- What a guest sees (687b-2): their own passive limbs at once, the shared body following the host's staggering hips.
+- The cost with 8 staggering in play (the bench measured the controller's script at 0.28 ms a physics step for 8).
+
+**Backlog**: 687b-2: the stuck parts after blowing yourself up (row 25: Gemini's reading does not hold as written: a pulp always fills the lost list (`core/combat.gd` `hit_body`), so the body is rebuilt at the respawn; the cause is not yet reproduced); guest sync; the get-up from the pose. A film of a shove with the rule on, with a window.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
