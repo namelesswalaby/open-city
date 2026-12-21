@@ -171,7 +171,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
-var rbt_break := ""             # tests only (tools/roundabout_traffic.gd): "aim" drives the rings as before item 774; "lap" passes the chosen exit once
+var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once
 
 
 func _ready() -> void:
@@ -184,7 +184,7 @@ func _ready() -> void:
 			reach[key] = float(file.get(key, reach[key]))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--rbt-break="):
-			rbt_break = arg.get_slice("=", 1)
+			rbt_break.append(arg.get_slice("=", 1))
 	if OS.get_cmdline_user_args().has("--think-all"):       # (perf/overnight's switch: every car decides every step, as before)
 		reach["think_every"] = 1.0
 	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
@@ -1160,7 +1160,7 @@ func _drive(main: Node, delta: float) -> void:
 		# On a roundabout, a point RING_LOOK along the lane's own arc from the car's place on it, not a
 		# chord to the place after next (item 774). Its lane is taken outward or inward from the arc, and a
 		# dodge goes outward only, never onto the island.
-		var ring: Dictionary = _ring(city, way) if on_way and rbt_break != "aim" else {}
+		var ring: Dictionary = _ring(city, way) if on_way and not rbt_break.has("aim") else {}
 		if not ring.is_empty():
 			var mid: Vector2 = ring["c"]
 			var rel := Vector2(v.global_position.x, v.global_position.z) - mid
@@ -1958,7 +1958,7 @@ func _ring_on(city: Node, ring: Dictionary, k: Vector2i) -> Vector2i:
 func _next_for(city: Node, c: Dictionary) -> Vector2i:
 	var a: Vector2i = c["a"]
 	var b: Vector2i = c["b"]
-	var ring: Dictionary = {} if rbt_break == "aim" else _ring(city, city.way_of(a, b))
+	var ring: Dictionary = {} if rbt_break.has("aim") else _ring(city, city.way_of(a, b))
 	if ring.is_empty():
 		c["rb_ring"] = -1
 		return _pick_next(city, a, b)
@@ -1983,7 +1983,7 @@ func _next_for(city: Node, c: Dictionary) -> Vector2i:
 		c["rb_exit"] = ways_off.pick_random() if not ways_off.is_empty() else []
 	var out: Array = c.get("rb_exit", [])
 	if not out.is_empty() and b == out[0]:
-		if rbt_break == "lap" and not bool(c.get("rb_lapped", false)):
+		if rbt_break.has("lap") and not bool(c.get("rb_lapped", false)):
 			c["rb_lapped"] = true             # (the break: past its exit once, the extra lap RT3 must see)
 		else:
 			return out[1]

@@ -76920,6 +76920,47 @@ Item 774, walaby's play fault (2026-12-20 21:23), to the spec `staging/claude_pc
 
 **Backlog**: item 774 stays open (above).
 
+## Iteration 756 (2026-12-21 11:29): the roundabout check's RT2 counts a stand, each control fails alone, the four ring checks off while red (item 774, continued; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774's second pass, slot 2's one-shot run (Gemini, sheet rows 77 and 80). Points (1) to (3) of what was left are done. Points (4) to (6) are not. No game behaviour changed: the version stays 0.1.745.
+
+**What changed**:
+- **RT2 counted no stand** (Codex row 79). In `tools/roundabout_traffic.gd` the `else` that should end a stand belonged to the 5 s diagnostic line. It reset the stand timer on every step the line was not printed, so an unheld stop never got past one step. The stand timer now resets only when the car moves or leaves the ring's 25 m. Iteration 755's "RT2 green every run" was this false pass.
+- **A new control, `--rbt-break=stand`**: the first car on is held still for 9 s, not at a line. RT2 must FAIL on it.
+- **RT2 now excuses a queue, which makes it looser than the spec.** Once the timer counted, every run showed cars standing over 8 s in queues behind a car held at a line, down an arm within 25 m of the lane. RT2 now also excuses a car that ambient counts as waiting (its `_at_lights`: at a line or a light, or queued behind a car that is), for up to 50 s (`QUEUE_LIMIT`, two give-way limits). The spec excuses only the car at the line itself. Gemini should rule on this reading.
+- **`--rbt-break` keeps every flag.** Before, `mods/base/scripts/ambient.gd` and the tool each kept only the last one, so `check.py --break=rbtraffic_south` ran `hold` alone. Both now keep a list, and every fault given is applied. This is a tests-only switch, and the game is unchanged.
+- **Each `why` line now says whether ambient counts the car as waiting.**
+- **The four ring checks in `tools/sweep.json` are off while they are red.** Each has its reason in `off`, and each still runs with `--even-off`.
+
+**Verified** (Mark, headless, `--map=base:region`, clear, 13:00, traffic 16, 180 s a run; through `tools/check.py`, the controls from a copy of the south entry with one switch each):
+- **Each control fails alone, on its own check** (south ring):
+  - `aim`: RT1 5.20 m, and RT3 0 of 31 cars left by their exit.
+  - `lap`: RT3, every car passed its exit (0 of 13).
+  - `hold`: RT3, 70 s against 60.
+  - `stand`: RT2, and the first stand named is the held car's ("stood 8 s at radius 26.4 at 11 s"). It also fails on the queue reading.
+  - The other checks went red in those runs too, as the faults spill over.
+- **South, normal, two runs.** The first ran before the queue reading, the second after. RT2 is red in both: stands up to 25.1 s. RT1 0.98 and 3.67 m. RT4 green in one run, 17 health lost in the other. RT5 green in both.
+  - What the `why` lines show: the exit at place 0 backs up along the link road to the north ring. The front car of that queue stands at radius 36 to 41 with nobody within 12 m, and ambient does not count it as waiting. The ring then stops behind the car turning off there, and the rest of the ring waits on it.
+- **North, three runs.** RT2 red (25.1 s) before the queue reading. After it, one PASS and one FAIL: an 8.8 s stand at radius 41.9, on the link road from the south ring, with the south ring's traffic passing it the other way.
+- **Lake Fields, one run.** RT1 to RT4 ok. RT5: 7 movements seen in 180 s, not all of them.
+- **Lake Town, one run.** RT1 1.62 m, RT2 8.2 s, RT4 27 health on a runabout, RT5 missing movements. RT3 ok.
+- `load`: `LOAD: PASS` (`fixed=311`), after the `ambient.gd` change.
+
+**Not verified**:
+- The old tool was not run against the 9 s control. That RT2 passed falsely before is read from the code and from Iteration 755's green RT2s, against the 25 s stands the mended timer finds on the same rings.
+- `traffic` and `junctions` were not run. `ambient.gd` changed only in how it reads its test switch.
+
+**Left for item 774**, in order:
+1. The link road between the east end's two rings. Find what the front car of the queue stands for (nobody within 12 m, not waiting), so the exit at south's place 0 stops backing onto the ring. Then turn `rbtraffic_south` and `_north` on.
+2. Long vehicles at a two-way arm's mouth: a car coming on gives way to one leaving (RT4).
+3. Lake Town's RT1, RT2 and RT4.
+4. RT5 on the quiet arms and the lake rings: watch until every movement is seen, or give a quiet arm's cars the least-tried exit.
+5. Gemini to rule on RT2's queue reading (above).
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
