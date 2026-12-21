@@ -77177,6 +77177,38 @@ The targets are 16.7 ms p99 and 4,150 draw calls. These numbers are reported, no
 
 **Not verified.** Not run on the PC. Not shown that the board check itself fails under a made fault: `clock` shifts the clock by a constant, which this check does not see. The board text refreshes every 0.25 s, so the `contains(countdown(then))` test could still be flaky on very slow frames.
 
+## Windows 623 (2026-12-21 13:04): Gully's front door is solid while nobody is at it, and opens both ways for whoever walks up
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.748
+
+walaby's play fault (row 56): "the front door has no collision". Gemini's order, New Crucible rows 161 and 166.
+
+**What changed**
+
+- The cause, as Codex and the diagnosis said: `art/oxgate_gullys.py` `front_door` draws the two glass leaves shut with no collision (Windows 513), and `gullys_finish.gd` hides the kit's open leaves, so a body walked through drawn glass.
+- New `mods/base/scripts/gullys_door.gd`: a door box (`core/door_box.gd`, as a shut shop's) fills the kit's 1.80 x 2.30 m opening at z 8.86 of Gully's own metres. Every 0.15 s it opens while any player on foot or any person (group `npcs`) is within 1.8 m across the ground of the doorway's middle, and shuts when nobody is. Every machine runs it from what it sees, as a home's front door does. Its mesh is dropped: the art already draws the leaves, so the box is felt, not drawn.
+- The box hangs under the mod script's own node, not the block, so nothing goes into the square's cache. It is made on each `cell_loaded` and freed on `cell_unloaded`. No art, GLB or finish change.
+- New check `tools/gullys_door.gd` (`tools/gullys_door.tscn`), in the real game on the region map: G1 shut with nobody near, G2 a person walks from the street to the counter and back out (item 555's walk), and the door shuts behind them, G3 the unchanged kit café of `oxgate_strip_1e` has no such body. Two controls: `--break` takes the box away before G1; `--gullys-door-stranger` makes the walker nobody the door knows.
+
+**What was checked**
+
+- `godot --path . tools/gullys_door.tscn -- --solo --map=base:region`, twice: **GULLYS_DOOR: PASS**. G1 9 of 9 rays across the doorway hit `FrontDoor`, player 25.8 m off, nobody near. G2 at the counter (0.57, 1.29) and back out at (0.00, 13.72), and 9 of 9 hit again after. G3 0 of 9.
+- `--break`: G1 **FAIL**, 0 of 9 rays hit (the code as it stood). `--gullys-door-stranger`: G2 **FAIL**, the walker stopped at z 9.26 against the shut door. So the box stops a body, and G2 passes only because the door opens.
+- Item 555 has no standing walk tool (Windows 402 walked it by hand). G2 is that walk and is green.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified**
+
+- The leaves do not swing on screen: a body passes the drawn shut glass while the box is open. Swinging them needs the GLB's leaves as their own meshes.
+- A car rammed into the door is stopped by it, as by a wall. A shot does not break it.
+- A guest's view, and a real pedestrian choosing that door. Their paths were not traced.
+
+**Backlog**
+
+- The second play fault, people inside Gully's at night, is the next entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
