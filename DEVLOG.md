@@ -77667,6 +77667,50 @@ Codex's check of Windows 626 (New Crucible row 242) found that a health of `bad`
 
 - As Windows 626: replay south's crash when run 9's trace lands.
 
+## Iteration 769 (2026-12-21 17:20): south's ring crash caught by a 10 Hz trace and mended (two cars level, the yielder's nose in the leader's look); depnone and deplose want their named reasons; RT5 gives each car its entry's least-tried exit and names what is missing (item 774, run 9; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.756 (Iteration 768 took 0.1.755 but wrote it as "Game version 0.1.755", a form `tools/version_check.py` does not read).
+
+**What changed.**
+
+- (a) Codex row 222. In `tools/roundabout_traffic.gd`, every UNKNOWN now names its reason on the final line: `RBTRAFFIC: UNKNOWN (never applied)`, `(not in the case)`, `(lost: the entrant)`, `(lost: the staged car)`, `(lost: freed)` and `(short)`. `rbtraffic_depnone` wants `UNKNOWN (short)` and `rbtraffic_deplose` wants `UNKNOWN (lost: the entrant)`, each with exit 3. Both now fail on any line with "never applied". The deplose control no longer marks its own loss. It only takes the entrant out of ambient's cars, 2 s into the hold and before the real membership check, and that check alone marks it lost. deplose's break is now `--rbt-break=nomember`, which deletes that check.
+- (b) `--rbt-trace=<file.csv>` writes every traffic car each 0.1 s of game time, plus a row on any step where a car loses health. The header is exactly `t_s,tick,id,x_m,z_m,speed_mps,yaw_rad,place,lead_id,q_by_id,held,hp,order`. Positions are world x and z. Yaw is 0 toward +X and rises toward +Z. Ids are 1, 2, ... in the order the cars are first seen, so they stay the same for the run. `place` is the ring place of the car's stretch. `lead_id` and `q_by_id` are blank when there is none, or when q_by is not traffic. `held` is 0 or 1. `order` is the car's index in ambient's cars that step. The PC's replay page (Windows 626, 627) reads it.
+- (c) South's crash, caught twice in six traced runs (none in the first two). In one run cars 35 and 36, both runabouts, stood level on stretch 4>5 (radius 19.9 and 17.4, 0.3 m of arc apart) for 25 s:
+  - 35, the outer car, yielded to 36 (lead 36). This was run 8's sticky rule: a car keeps yielding to the one it yielded to.
+  - 36's look was stopped by 35's nose (q_by 35).
+  - Run 8's release ("o's look is stopped by this one, so it does not lead") was checked after the sticky rule, so 35 never let go.
+  - At 25 s both began the stuck-car back-up and dodge, reversed at up to 8 m/s, and met: 35 lost 10 health, 36 lost 13 (RT4, and RT1 at 8.8 m).
+
+  In the other run (159 s), a runabout and a pickup had queued at places 6 and 8 behind the same car. They moved off together at 157 s and met at 158.9 s (the runabout lost 56 health, the pickup 2). That run was traced but not analysed further. In `mods/base/scripts/ambient.gd` near 1270, a car whose look is stopped by this one's body no longer leads it, even if this one was yielding to it. That check now comes first, so the yielder whose nose is in the way goes first. A car on the ring now reads another's lead and q_by as they were at the end of the last step (`_ring_seen`), whichever of the two is stepped first. Before, a car already stepped showed this step's values and one not yet stepped showed the last step's. `--rbt-break=sticklook` puts run 8's order back, and `--rbt-break=order` the order-dependent read.
+- (d) RT5, in the check only (the game's own pick stays random). When a car comes onto the ring, the check gives it the exit least given so far from its entry place, from the ways off ambient would choose from. This is the new `ambient._ring_ways_off`, the loop `_next_for` used, now a function both call. Its next road is then worked out again. The check counts three things apart: arrivals by entry place, exits given, and exits completed. Only exits seen completed are credited. A missing movement now fails as one of three things: `the arm at place N was never fed`, `no car was given i>o (n came on at place i)`, or `blocked exit i>o: given to n cars, none left by it`. `--rbt-break=random` gives back the game's pick.
+
+**What was verified** (the slot's own checkout, `python3 tools/check.py`).
+
+- load: PASS (`LOAD fixed=311`, exit 0).
+- rbtraffic_depnone: PASS, `UNKNOWN (short)`, exit 3. rbtraffic_deplose: PASS, `UNKNOWN (lost: the entrant)`, exit 3.
+- The deplose break (nomember, the membership check deleted): FAIL, as wanted. The run ended `UNKNOWN (short)` (2.0 s of the 9 s hold scored), not the named reason.
+- After the mend:
+  - rbtraffic_abreast: PASS, all four cases including order reversed.
+  - rbtraffic_north: PASS.
+  - South, four runs: two PASS. One run was red on RT1 at 1.02 m and on RT4: a runabout lost 6 health at 126 s, again level with a Borg 220 on stretch 4>5 as it came on from place 4, with no lead and no q_by. That one was not traced. One run (traced) was red on RT2 only: a Borg 220 stood 9.5 s on place 8's arm at 175 s. The three traced runs had no harm.
+  - Lake Town: red on RT1 (1.86 m), RT2 (a Borg 220 held 5.0 m short of its line, as run 8 found) and RT5. RT5 now shows uneven feeding: place 9 had 20 cars come on, places 0, 3 and 12 one each. Place 0 was fed this time (0>3 seen), so the "never fed" fault did not come up.
+  - Lake Fields: red on RT2, RT4 (a Kestrel lost under 1 health) and RT5. Place 11 had one car come on, so 11>3 and 11>6 were never given.
+- traffic: PASS with exit 0, run alone, both on this change and on Iteration 768's ambient (170 s each). Run beside four other runs it was red once, on "keep their speed straight through" at 0.78. That was the machine's load, not the change, since the old ambient passed alone too.
+
+**Not verified.**
+
+- junctions: UNKNOWN. The run went past its 600 s limit with no result line (its off reason says about 160 s for each kind and pick, run one at a time by hand).
+- South is not 2 of 2 green. The place-4 merge (a car coming on level with a ring car) is not mended, and the 126 s RT4 was not traced.
+- Neither `sticklook` nor `order` has a check shown to fail: the crash comes about one run in three, so no single run can show the break.
+- The yielder's id across both iteration orders is covered only by rbtraffic_abreast's reversed case, not by a staged nose-in-the-look pair.
+- The six-arm junction is item 775's.
+
+**Backlog**
+
+- Item 774, next: stage the nose-in-the-look pair (the outer car yielding, its nose across the inner's look) as a fifth abreast case, so sticklook fails on demand. Trace south's place-4 merge (an entrant coming on level with a ring car) and mend its give-way. Feed the lake rings' quiet arms (a longer run, or cars started on them) so that RT5 can see every movement. Run junctions by hand, one kind at a time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

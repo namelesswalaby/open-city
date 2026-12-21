@@ -1272,9 +1272,16 @@ func _drive(main: Node, delta: float) -> void:
 					if not rbt_break.has("abreast") and ring_gap < 0.0:
 						# Once one of two overlapping cars yields, it keeps yielding to that one until they are clear, and the
 						# other never yields back: a centimetre gained in a step does not swap them (item 774, run 8).
-						if is_same(o["node"], was_lead) and arc > -float(c["half"]) - float(o["half"]):
+						# What o did last step, whichever of the two is stepped first this step (item 774, run 9: o's own fields
+						# are this step's once o has been stepped, and the last step's before, so the yielder hung on the order).
+						var o_lead = _ring_seen(o, "lead")
+						var o_qby = _ring_seen(o, "q_by")
+						var o_blocked: bool = is_same(o_qby, v) and not rbt_break.has("sticklook")
+						if o_blocked:
+							ahead = false     # (its look is stopped by this one's body: this one goes first, even if it was yielding to o. Item 774, run 9: at south two runabouts stood level 25 s on stretch 4>5, the outer yielding to the inner, the inner's look on the outer's nose; then both backed out into each other. --rbt-break=sticklook puts run 8's order back)
+						elif is_same(o["node"], was_lead) and arc > -float(c["half"]) - float(o["half"]):
 							ahead = true
-						elif (is_same(o.get("lead"), v) and o.get("lead_ring", false)) or is_same(o.get("q_by"), v):
+						elif (is_same(o_lead, v) and _ring_seen(o, "lead_ring")) or is_same(o_qby, v):
 							ahead = false     # (it yields to this one, or its look is stopped by this one's body: at north a sedan's look met a Borg 220 that yielded to it by arc, and both stood)
 					if ahead and level and ring_gap < room:
 						room = ring_gap
@@ -1294,6 +1301,11 @@ func _drive(main: Node, delta: float) -> void:
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
+		if int(c.get("seen_at", -1)) != Engine.get_physics_frames():     # (last step's, kept for the cars stepped after this one: _ring_seen)
+			c["seen_at"] = Engine.get_physics_frames()
+			c["was_lead"] = c.get("lead")
+			c["was_lead_ring"] = c.get("lead_ring", false)
+			c["was_q_by"] = c.get("q_by")
 		c["lead"] = leader["node"] if not leader.is_empty() else null     # (the car it follows: tools/roundabout_traffic.gd's abreast cases, item 774, run 8)
 		c["lead_ring"] = lead_ring
 		c["q_by"] = thing                 # (what it waits behind, and the room to it: tools/roundabout_traffic.gd's why lines)
@@ -2014,21 +2026,7 @@ func _next_for(city: Node, c: Dictionary) -> Vector2i:
 	if int(c.get("rb_ring", -1)) != int(ring["index"]):
 		c["rb_ring"] = int(ring["index"])
 		c["rb_lapped"] = false
-		var ways_off: Array = []
-		var prev := a
-		var k := b
-		var seen := {}
-		while not seen.has(k):
-			seen[k] = true
-			for n: Vector2i in _choices(city, prev, k):
-				var w = city.way_of(k, n)
-				if (w == null or int(w["index"]) != int(ring["index"])) and not (k == a and n == c.get("came", Vector2i(-99999, -99999))):
-					ways_off.append([k, n])
-			var on := _ring_on(city, ring, k)
-			if on == k:
-				break
-			prev = k
-			k = on
+		var ways_off: Array = _ring_ways_off(city, ring, c)
 		c["rb_exit"] = ways_off.pick_random() if not ways_off.is_empty() else []
 	var out: Array = c.get("rb_exit", [])
 	if not out.is_empty() and b == out[0]:
@@ -2038,6 +2036,29 @@ func _next_for(city: Node, c: Dictionary) -> Vector2i:
 			return out[1]
 	var on := _ring_on(city, ring, b)
 	return on if on != b else _pick_next(city, a, b)
+
+
+## The ways off a ring a car just come onto it (its stretch a>b on the ring) may choose from: [place, arm] for each
+## road off at each place round from b, never back down the arm it came by (tools/roundabout_traffic.gd's RT5 gives
+## each car the least tried of these, item 774, run 9).
+func _ring_ways_off(city: Node, ring: Dictionary, c: Dictionary) -> Array:
+	var a: Vector2i = c["a"]
+	var ways_off: Array = []
+	var prev := a
+	var k: Vector2i = c["b"]
+	var seen := {}
+	while not seen.has(k):
+		seen[k] = true
+		for n: Vector2i in _choices(city, prev, k):
+			var w = city.way_of(k, n)
+			if (w == null or int(w["index"]) != int(ring["index"])) and not (k == a and n == c.get("came", Vector2i(-99999, -99999))):
+				ways_off.append([k, n])
+		var on := _ring_on(city, ring, k)
+		if on == k:
+			break
+		prev = k
+		k = on
+	return ways_off
 
 
 ## The roads a car coming from a into b may take on from b (tools/junction_traffic.gd asks
@@ -2207,6 +2228,15 @@ func _mouth_busy(j: Vector2i, me: Node3D, city: Node, sizes: Vector2, from_arm =
 ## (item 774, run 8; --rbt-break=abreast: neither, as before).
 func _ring_ahead(arc: float, o: Node, v: Node) -> bool:
 	return arc > 0.0 or (arc == 0.0 and o.get_instance_id() < v.get_instance_id() and not rbt_break.has("abreast"))
+
+
+## A field of car o as it was at the end of the last step: if o has been stepped this physics step already, the
+## value it had before (item 774, run 9), so two cars on a ring read each other the same whichever is stepped first.
+## --rbt-break=order reads o's own field, as before run 9.
+func _ring_seen(o: Dictionary, key: String):
+	if not rbt_break.has("order") and int(o.get("seen_at", -1)) == Engine.get_physics_frames():
+		return o.get("was_" + key, false if key == "lead_ring" else null)
+	return o.get(key, false if key == "lead_ring" else null)
 
 
 ## Is a car's stretch on the ring way with this index (item 774, run 8)?

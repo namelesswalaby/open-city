@@ -20,6 +20,8 @@ extends Node
 ##       least once (the east end pair as the spec lists them; the lake rings every pair the map
 ##       allows), and at least MIN_IN cars come on.
 ## Run:  godot --headless --path . tools/roundabout_traffic.tscn -- --solo --map=base:region --no-capture --weather=clear --rbt=roundabout_east_end_south
+## --rbt-trace=<file.csv> (item 774, run 9) writes every traffic car each 0.1 s, and on any step it loses health, with
+## the header t_s,tick,id,x_m,z_m,speed_mps,yaw_rad,place,lead_id,q_by_id,held,hp,order (see _trace_row).
 ## Ends "RBTRAFFIC: PASS" or "FAIL". Controls: --rbt-break=aim (the rings driven as before item 774:
 ## RT1 must FAIL), --rbt-break=lap (each car passes its exit once: RT3 must FAIL), --rbt-break=hold
 ## (the first car on is held still for 61 s: RT3 must FAIL on its time), --rbt-break=stand (the first car
@@ -76,6 +78,9 @@ var held_worst := 0.0
 var queue_worst := 0.0
 var turned_most := 0.0
 var moves_seen: Dictionary = {}
+var arrivals: Dictionary = {}    # RT5 (item 774, run 9): cars come on, by entry place
+var assigned: Dictionary = {}    # "in>out" -> exits the check gave (each car its entry's least-tried, as tools/junction_traffic.gd does)
+var completed: Dictionary = {}   # "in>out" -> cars seen to leave by that exit (only these are credited)
 var came_on := 0
 var left_by_exit := 0
 var gone := 0
@@ -90,6 +95,12 @@ var _bridge_moving := 0
 var out_worst := 0.0            # leaving by an arm: the worst distance from its lane's middle (a diagnostic)
 var out_worst_who := ""
 var out_crossed: Array = []     # leavers whose middle was over the crown, in the entering lane
+var trace: FileAccess = null    # --rbt-trace=<file.csv>: every traffic car at 10 Hz, and on the step of any damage (item 774, run 9)
+var trace_ids: Dictionary = {}  # node instance id -> the trace's own id (1, 2, ... in the order first seen: stable for the run)
+var trace_tick := 0
+var trace_rows := 0
+const TRACE_HEADER := "t_s,tick,id,x_m,z_m,speed_mps,yaw_rad,place,lead_id,q_by_id,held,hp,order"
+const TRACE_EVERY := 0.1
 
 
 func _ready() -> void:
@@ -97,6 +108,12 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--rbt-break="):
 			brk.append(arg.get_slice("=", 1))
+		if arg.begins_with("--rbt-trace="):
+			trace = FileAccess.open(arg.get_slice("=", 1), FileAccess.WRITE)
+			if trace == null:
+				print("RBTRAFFIC trace: cannot write %s" % arg.get_slice("=", 1))
+			else:
+				trace.store_line(TRACE_HEADER)
 	call_deferred("_run")
 
 
@@ -156,21 +173,37 @@ func _run() -> void:
 			break     # the gate's own controls (item 774, run 7): the run cut 5 s into the hold, or at its staging: UNKNOWN, never PASS
 		if not dep.is_empty() and clock > float(dep["until"]) + 0.5:
 			break    # the helddepart control is scored on its entrant alone: nothing after its hold counts
+	if trace != null:
+		trace.close()
+		print("RBTRAFFIC trace: %d rows of %d cars, %d steps" % [trace_rows, trace_ids.size(), trace_tick])
+		trace = null
 	# Cars still on the ring at the end: judged on time only if they came on long enough ago.
 	for id in cars:
 		var s: Dictionary = cars[id]
 		if s["entered"] >= 0.0 and s["left"] < 0.0 and not s["gone"] and clock - s["entered"] > EXIT_IN:
 			fails["RT3"].append("a %s came on at place %d at %.0f s and is still on the ring at %.0f s (chose place %d)" % [s["kind"], s["in"], s["entered"], clock, s["exit"]])
+	# RT5 (item 774, run 9): an arm never fed is its own fault; a movement given to cars but never completed is a
+	# blocked exit, named; only exits seen are credited.
+	var unfed: Dictionary = {}
 	for m: Array in moves:
-		if not moves_seen.has("%d>%d" % m):
-			fails["RT5"].append("no car went %d>%d" % m)
+		var mk := "%d>%d" % m
+		if moves_seen.has(mk):
+			continue
+		if int(arrivals.get(m[0], 0)) == 0:
+			if not unfed.has(m[0]):
+				unfed[m[0]] = true
+				fails["RT5"].append("the arm at place %d was never fed: no car came on there in %.0f s" % [m[0], clock])
+		elif int(assigned.get(mk, 0)) == 0:
+			fails["RT5"].append("no car was given %s (%d came on at place %d)" % [mk, arrivals[m[0]], m[0]])
+		else:
+			fails["RT5"].append("blocked exit %s: given to %d cars, none left by it" % [mk, assigned[mk]])
 	if came_on < MIN_IN:
 		fails["RT5"].append("only %d cars came on, %d needed" % [came_on, MIN_IN])
 	_say("RT1", "in the lane: worst %.2f m off its middle (%s) over %d samples (%.1f m allowed)" % [lane_worst, lane_worst_who, lane_samples, LANE_OFF])
 	_say("RT2", "no standing: longest stand %.1f s (%.0f allowed), longest held at the line %.1f s (%.0f allowed), of that standing counted as waiting by ambient %.1f s (a diagnostic, not excused)" % [stand_worst, STAND, held_worst, ambient.GIVE_WAY_LIMIT, queue_worst])
 	_say("RT3", "the chosen exit: %d of %d cars on left by it, at most %.0f degrees round" % [left_by_exit, came_on, turned_most])
 	_say("RT4", "no harm on the ring")
-	_say("RT5", "movements seen %s; %d cars came on (%d taken out of the traffic while on)" % [moves_seen.keys(), came_on, gone])
+	_say("RT5", "movements seen %s; %d cars came on (%d taken out of the traffic while on); arrivals by place %s, exits given %s, exits completed %s" % [moves_seen.keys(), came_on, gone, arrivals, assigned, completed])
 	print("RBTRAFFIC out (a diagnostic): leaving by an arm, worst %.2f m off its lane (%s); %d over the crown into the entering lane %s" % [out_worst, out_worst_who, out_crossed.size(), out_crossed.slice(0, 8)])
 	for what in ["hold", "stand", "heldstand", "heldpast"]:
 		if brk.has(what) and not holds.any(func(h): return h["what"] == what):
@@ -179,22 +212,26 @@ func _run() -> void:
 		# The control is scored on its entrant alone (item 774, run 6): every other line above is a diagnostic.
 		if dep.is_empty():
 			print("RBTRAFFIC break helddepart: never applied, no car found at its line (this run says nothing of it)")
-			print("RBTRAFFIC: UNKNOWN")
+			print("RBTRAFFIC: UNKNOWN (never applied)")     # (each UNKNOWN names its reason: depnone and deplose want their own, item 774, run 9)
 			get_tree().quit(3)
 			return
 		# A verdict needs a valid staged pair and the whole hold scored (item 774, run 7; Codex row 205): before it a hold
 		# staged near the run's end passed on 5 s of it, and one staged at 180 s passed with no samples at all.
 		var scored: float = float(dep["stood"]) + float(dep["excused"])
 		var bad_case := ""
+		var tag := ""
 		if not bool(dep["in_case"]):
 			bad_case = "the staged car was not in the case"
+			tag = "not in the case"
 		elif bool(dep["lost"]):
 			bad_case = "the staged pair was lost during the hold (%s)" % dep["lost_why"]
+			tag = "lost: %s" % dep["lost_tag"]
 		elif scored < STAND_FOR - 0.25:
 			bad_case = "only %.1f s of the %.0f s hold scored" % [scored, STAND_FOR]
+			tag = "short"
 		if bad_case != "" and not brk.has("nogate"):     # (nogate: the gate taken out, as before run 7: rbtraffic_depnone's and _deplose's break)
 			print("RBTRAFFIC break helddepart: no verdict, %s (stood %.1f s, excused %.1f s; %s)" % [bad_case, dep["stood"], dep["excused"], dep["case"]])
-			print("RBTRAFFIC: UNKNOWN")
+			print("RBTRAFFIC: UNKNOWN (%s)" % tag)
 			get_tree().quit(3)
 			return
 		var dfail: bool = float(dep["stood"]) > STAND
@@ -207,6 +244,52 @@ func _run() -> void:
 		bad += fails[k].size()
 	print("RBTRAFFIC: ", "PASS" if bad == 0 else "FAIL")
 	get_tree().quit(0 if bad == 0 else 2)
+
+
+## RT5's exit for a car just come on at place `inp` (item 774, run 9; the check only, the game stays random): of the
+## ways off its ring that ambient would choose from (ambient's _ring_ways_off), the one this entry has been given
+## least, as tools/junction_traffic.gd's _least_tried; ambient's own pick is overwritten and its next road worked out
+## again from it.
+func _least_tried_exit(c: Dictionary, inp: int) -> Array:
+	var offs: Array = ambient._ring_ways_off(city, ring, c)
+	if offs.is_empty():
+		return c.get("rb_exit", [])
+	var best: Array = []
+	var least := 1 << 30
+	for o: Array in offs:
+		var n: int = int(assigned.get("%d>%d" % [inp, int(index_of.get(o[0], -1))], 0))
+		if n < least:
+			least = n
+			best = o
+	c["rb_exit"] = best
+	c["next"] = ambient._next_for(city, c)
+	return best
+
+
+func _trace_id(u) -> String:
+	if u == null or not is_instance_valid(u):
+		return ""
+	var iid: int = u.get_instance_id()
+	if not trace_ids.has(iid):
+		trace_ids[iid] = trace_ids.size() + 1
+	return str(trace_ids[iid])
+
+
+## One row of the trace (item 774, run 9; the PC's replay page reads it): world metres (+Z as the world's), yaw 0
+## toward +X and rising toward +Z, the ring place of the stretch the car is on (blank off the ring's places), the
+## car it follows and the thing it queues behind by the trace's ids (blank when none, or not traffic), held 0 or 1,
+## health, and its index in ambient's cars that step (the order ambient steps them in).
+func _trace_row(c: Dictionary, v: Node3D, order: int) -> void:
+	var fw: Vector3 = v.global_basis.z
+	var place = index_of.get(c["a"], null)
+	var qb = c.get("q_by")
+	var q_id := ""
+	if qb != null and is_instance_valid(qb) and ambient.cars.any(func(o): return o["node"] == qb):
+		q_id = _trace_id(qb)
+	trace.store_line("%.3f,%d,%s,%.3f,%.3f,%.3f,%.4f,%s,%s,%s,%d,%.2f,%d" % [clock, trace_tick, _trace_id(v), v.global_position.x, v.global_position.z,
+		v.linear_velocity.length(), atan2(fw.z, fw.x), "" if place == null else str(place), _trace_id(c.get("lead")), q_id,
+		1 if c.get("line", "") == "held" else 0, float(v.health), order])
+	trace_rows += 1
 
 
 func _say(rt: String, what: String) -> void:
@@ -259,22 +342,34 @@ func _watch(dt: float) -> void:
 					h["cd"][f] = h["ab"][f]      # the staged departing car: its stretch kept at the place and the one after
 			if h.has("c"):
 				h["c"]["line"] = "held"       # the heldstand control: marked held as at a line, whatever ambient says
+	# The deplose control (item 774, run 9; Codex row 222): the entrant is taken out of ambient's cars 2 s into the
+	# hold, still a node, BEFORE the membership check below, and nothing here marks it lost: the real check must find
+	# it. --rbt-break=nomember deletes that check, and deplose must then turn red (it ends UNKNOWN (short), not lost).
+	if brk.has("deplose") and not dep.is_empty() and not bool(dep.get("taken", false)) and clock > float(dep["from"]) + 2.0:
+		dep["taken"] = true
+		ambient.cars = ambient.cars.filter(func(o): return o["node"] != dep["entrant"])
+		print("RBTRAFFIC break deplose: the entrant taken out of ambient's cars at %.1f s, 2 s into its hold" % clock)
 	if not dep.is_empty() and clock < float(dep["until"]) and not bool(dep["lost"]):
 		if not is_instance_valid(dep["entrant"]) or not is_instance_valid(dep["staged"]):
 			dep["lost"] = true
+			dep["lost_tag"] = "freed"
 			dep["lost_why"] = "a car of it freed at %.1f s" % clock
 		elif not ambient.cars.any(func(o): return o["node"] == dep["staged"]):
 			dep["lost"] = true
+			dep["lost_tag"] = "the staged car"
 			dep["lost_why"] = "the staged car left ambient's cars at %.1f s" % clock
-		elif not ambient.cars.any(func(o): return o["node"] == dep["entrant"]) or brk.has("deplose"):
+		elif not brk.has("nomember") and not ambient.cars.any(func(o): return o["node"] == dep["entrant"]):
 			dep["lost"] = true     # (item 774, run 8; Codex row 213: an entrant taken out of the traffic but still a node was scored on nothing)
-			dep["lost_why"] = "the entrant left ambient's cars at %.1f s%s" % [clock, " (deplose: taken out by the control)" if brk.has("deplose") else ""]
-			if brk.has("deplose"):
-				ambient.cars = ambient.cars.filter(func(o): return o["node"] != dep["entrant"])
+			dep["lost_tag"] = "the entrant"
+			dep["lost_why"] = "the entrant left ambient's cars at %.1f s" % clock
 	var mid: Vector2 = ring["c"]
 	var r0: float = ring["r"]
 	var alive: Dictionary = {}
+	trace_tick += 1
+	var sample: bool = trace != null and int(clock / TRACE_EVERY) != int((clock - dt) / TRACE_EVERY)
+	var order := -1
 	for c: Dictionary in ambient.cars:
+		order += 1
 		var v = c["node"]
 		if not is_instance_valid(v):
 			continue
@@ -295,7 +390,13 @@ func _watch(dt: float) -> void:
 			s["entered"] = clock
 			s["in"] = int(index_of.get(c["a"], -1))
 			var ex: Array = c.get("rb_exit", [])
+			arrivals[s["in"]] = int(arrivals.get(s["in"], 0)) + 1
+			if not brk.has("random"):     # (--rbt-break=random: the game's own random pick, as before run 9)
+				ex = _least_tried_exit(c, s["in"])
 			s["exit"] = int(index_of.get(ex[0], -1)) if not ex.is_empty() else -1
+			if s["exit"] >= 0:
+				var mk := "%d>%d" % [s["in"], s["exit"]]
+				assigned[mk] = int(assigned.get(mk, 0)) + 1
 			s["exit_key"] = ex[0] if not ex.is_empty() else null
 			s["arm"] = ex[1] if not ex.is_empty() else null
 			came_on += 1
@@ -344,6 +445,7 @@ func _watch(dt: float) -> void:
 				if not s["passed"]:
 					left_by_exit += 1
 				moves_seen["%d>%d" % [s["in"], by]] = true
+				completed["%d>%d" % [s["in"], by]] = int(completed.get("%d>%d" % [s["in"], by], 0)) + 1
 			else:
 				fails["RT3"].append("a %s chose place %d and left at %s" % [s["kind"], s["exit"], c["a"]])
 			if clock - s["entered"] > EXIT_IN:
@@ -441,6 +543,8 @@ func _watch(dt: float) -> void:
 			fails["RT4"].append("a %s lost %.0f health at radius %.1f at %.0f s" % [v.def_id, float(s["hp"]) - float(v.health), r, clock])
 			if _whys < 40:
 				_why(c, v, "hurt")
+		if trace != null and (sample or float(v.health) < float(s["hp"]) - 0.01):     # (a damage step gets its row between samples)
+			_trace_row(c, v, order)
 		s["hp"] = float(v.health)
 	for id in cars:
 		if not alive.has(id) and not cars[id]["gone"]:
@@ -532,7 +636,7 @@ func _stage_departing(c: Dictionary, v: Node3D, j: Vector2i) -> void:
 	var off: float = ambient._off(u, city.corner_pos(j))
 	var reach: float = sizes.y + 3.6 * ambient.GAP
 	dep = {"entrant": v, "staged": u, "j": j, "until": clock + STAND_FOR, "from": clock, "stood": 0.0, "excused": 0.0, "why": "", "why_ok": "",
-			"in_case": off >= sizes.y and off < reach, "lost": false, "lost_why": "",
+			"in_case": off >= sizes.y and off < reach, "lost": false, "lost_why": "", "lost_tag": "",
 			"case": "staged %.1f m from the place (box %.1f, old reach %.1f): %s" % [off, sizes.y, reach, "in the case" if off >= sizes.y and off < reach else "NOT in the case"]}
 	print("RBTRAFFIC break helddepart: entrant a %s at place %d's line (from %s); staged a %s going away to %s, %s; both held still %.0f s from %.0f s%s" % [v.def_id, index_of[j], c["a"], u.def_id, n, dep["case"], STAND_FOR, clock, " [departcount: the old predicate]" if brk.has("departcount") else ""])
 
