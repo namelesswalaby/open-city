@@ -599,6 +599,14 @@ def loop():
         shutil.rmtree(lock, ignore_errors=True)
 
 
+def lane_faults(checks, now_text):
+    """Item 737: [(check, lane)] for each check whose lane (default "Mac") has no '## Queue for the <lane> (' heading
+    in NOW.md's text, case counted: tools/manage.py queues a red at the top of its lane's queue, and a lane written
+    "pc" or "P" had sent the reds nowhere."""
+    return [(c["name"], c.get("lane", "Mac")) for c in checks
+            if not re.search(r"^## Queue for the " + re.escape(c.get("lane", "Mac")) + r" \(", now_text, re.M)]
+
+
 # ---------------------------------------------------------------- the selftest
 
 def selftest():
@@ -617,6 +625,18 @@ def selftest():
     check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
     check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
     check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))
+    # item 737: every check's lane is a queue's heading in NOW.md, written as the heading writes it
+    try:
+        now_md = open(os.path.join(os.path.dirname(HERE), "NOW.md"), encoding="utf-8").read()
+    except OSError:
+        now_md = None
+    lf = lane_faults(checks, now_md) if now_md is not None else [("NOW.md", "not found")]
+    check("every check's lane has a '## Queue for the <lane> (' heading in NOW.md (%s)" % (
+        ", ".join("`%s` lane `%s`" % x for x in lf) or "all match"), not lf)
+    qs = "## Queue for the Mac (Claudia), in order\n\n## Queue for the PC (Claude), in order\n"
+    check("a lane written 'pc' or 'P' matches no queue heading; 'PC' and the default 'Mac' do (item 737)",
+          lane_faults([{"name": "a", "lane": "pc"}, {"name": "b", "lane": "P"}, {"name": "c", "lane": "PC"}, {"name": "d"}], qs)
+          == [("a", "pc"), ("b", "P")])
     h, g = command({"name": "b", "args": ["--host", "--blood"], "guest": ["--blood"]}, "/w", 24703, "god")
     check("a guest joins its host's port", g == ["god", "--headless", "--path", "/w", "--", "--port=24703", "--join=127.0.0.1", "--blood"] and "--port=24703" in h)
     h2, _ = command({"name": "k", "args": ["--host", "--kerbs"], "break": ["--kerbs-none"]}, "/w", 1, "g", broken=True)

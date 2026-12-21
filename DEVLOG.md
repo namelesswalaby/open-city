@@ -76506,6 +76506,35 @@ Codex, the acting gate until Gemini returns, posted at 20:53, while Windows 606 
 
 **Backlog**: 736 merged again, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
 
+## Windows 608 (2026-12-20 21:21): A sweep red whose lane matches no queue is said, never silently dropped (item 737, repair 4 of 5)
+
+*Written by Claude, on the PC.*
+
+Item 737, built on the PC on walaby's word (the acting gate through 23:45 ET) and Codex's unlock at 21:05, to Gemini's pre-locked specification (`staging/gemini_desktop/HANDOFF_2026-12-20_2040_3HR_WINDOW.md`, section 2). The files are the Mac's (`tools/manage.py`, `tools/sweep.py`, `tools/sweep.json`). From the reconciliation: the `zones` check's lane was written "pc", which matched no queue heading, so its reds were recorded as queued and never reached a queue.
+
+**Changed**
+- `tools/manage.py`: `queue_head()` finds a machine's queue heading anchored and without regard to case (`re.escape(machine)` then `(?: \(|$)`, `re.M | re.I`): "pc" finds `## Queue for the PC (Claude), in order`; "P", "Mars" and "Ma" find nothing, and "Mac" no longer takes a `Macintosh` heading. `put_top_checked()` returns (text, whether a line went in); `put_top()` wraps it and still returns a `str`, so `add_verifier()` is unchanged.
+- `sweep_moves()` (its work now in `sweep_plan()`): both the grouped flood (more than `SWEEP_FLOOD`, always the Mac's queue) and the single red record a check in `sweep_queued` only when a line really went in. Every miss is a move, logged by `write` even when NOW.md is not written, and a line under "Needs Claudia": "- Sweep red not queued: `<name>` (lane `<lane>` matched no queue heading)." The report finds those lines by running the move on a copy of the state (`sweep_unqueued()`), so `report` and `write` both say it. An unrecorded red is tried again at each write, so it is queued once its lane's heading matches.
+- `OC_MANAGE_BREAK=sweep_lane` restores the old match (the lane as a prefix, case counted) and the old recording of every red as queued.
+- `tools/sweep.json`: `zones`' lane is "PC".
+- `tools/sweep.py`: `lane_faults()`; the self-test fails when a check's lane (default "Mac") has no `## Queue for the <lane> (` heading in the NOW.md beside `tools/` (case counted, so "pc" is caught before a commit), naming each such check, and fails when NOW.md cannot be read. A second check shows "pc" and "P" are caught and "PC" and the default "Mac" are not.
+
+**Verified** (on the PC, Python 3.14, base 3b59e9d4d)
+- `python tools/manage.py selftest`: the six new checks pass (exact headings; `put_top`'s `str` return; (a) "pc" put on top of the PC's queue and recorded; (b) "P" and "Mars" in the single-red branch: nothing put in, not recorded, said in the moves and under Needs Claudia; (b) a flood of 8 reds with no Mac queue: nothing put in, none recorded, all 8 said). The run ends `MANAGE: FAIL` on one check only, "the gate's figure", which fails the same at the base (below).
+- `OC_MANAGE_BREAK=sweep_lane`: all six new checks fail. On a temporary copy of the base's `manage.py` with the new checks put in (and test-only shims giving the old behaviour), all six fail too.
+- The report itself (`python tools/manage.py report`, read-only, on a made sweep file in `.test/`): a red with lane "P" is said under Needs Claudia, one with lane "pc" is not (it would be queued); with `sweep_lane` broken, neither is said.
+- `python tools/sweep.py selftest`: the new checks pass with `zones` "PC". On temporary copies of `sweep.json` with `zones` "pc" and "P", it fails naming "`zones` lane `pc`" and "`zones` lane `P`". The run ends `SWEEP: FAIL` on one check only, "a timed-out run is stopped", which fails the same at the base.
+- Already red before this change, the same at the base: `manage.py`'s "the gate's figure" on this PC; `sweep.py`'s "a timed-out run is stopped" on this PC; and `sweep.py selftest` stops with a `ValueError` from `os.path.relpath` when the temporary folder is on another drive than the repository (run here with `TEMP` on the repository's drive). None is mended here.
+- No Godot run (none needed: no game file changed).
+
+**Not verified**
+- No run on the Mac (where the sweep and the manager run): the two self-tests there, and a real `write` on a real sweep with a miss.
+- Codex's independent verification; Gemini's acceptance at her return (23:40 ET).
+
+**Backlog**
+- 738 (repair 5 of 5), on Codex's unlock after 737 passes.
+- The three PC-only reds above, for their lane: `manage.py`'s "the gate's figure"; `sweep.py`'s "a timed-out run is stopped" and its temporary folder across drives.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

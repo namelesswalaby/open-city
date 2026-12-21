@@ -347,11 +347,28 @@ def free_number(text, want):
     return max(used | {0}) + 1
 
 
+# Item 737: a lane is matched to its queue's heading anchored and without regard to case ("pc" finds "## Queue for the
+# PC (Claude), in order"; "P" and "Mars" find nothing), and a sweep red whose lane matches no heading is not recorded as
+# queued but said under "Needs Claudia". OC_MANAGE_BREAK=sweep_lane restores the old match (the lane as a prefix, case
+# counted) and the old recording of every red as queued, inserted or not (its selftest fails).
+def queue_head(text, machine):
+    """The match of a machine's '## Queue for the <machine> (' heading in NOW.md's text, or None."""
+    if on("sweep_lane"):
+        return re.search(r"^## Queue for the " + re.escape(machine) + r"(?: \(|$).*\n", text, re.M | re.I)
+    return re.search(r"^## Queue for the " + machine + r".*\n", text, re.M)
+
+
 def put_top(text, machine, make):
     """NOW.md with the line make(number) put at the top of a machine's queue; nothing else changes."""
-    head = re.search(r"^## Queue for the " + machine + r".*\n", text, re.M)
+    return put_top_checked(text, machine, make)[0]
+
+
+def put_top_checked(text, machine, make):
+    """(NOW.md with the line make(number) put at the top of a machine's queue, whether a line was put in): the text
+    unchanged and False when no queue heading matches the machine."""
+    head = queue_head(text, machine)
     if not head:
-        return text
+        return text, False
     body_start = head.end()
     nxt = re.search(r"^## ", text[body_start:], re.M)
     body_end = body_start + nxt.start() if nxt else len(text)
@@ -362,9 +379,11 @@ def put_top(text, machine, make):
     if first:
         spaced = re.search(r"^\d+\. .*\n(?:[ \t]+.*\n)*\n\d+\. ", body, re.M) is not None
         pos = body_start + first.start()
-        return text[:pos] + line + ("\n" if spaced else "") + text[pos:]
-    pos = body_end
-    return text[:pos].rstrip("\n") + "\n\n" + line + "\n" + text[pos:]
+        out = text[:pos] + line + ("\n" if spaced else "") + text[pos:]
+    else:
+        pos = body_end
+        out = text[:pos].rstrip("\n") + "\n\n" + line + "\n" + text[pos:]
+    return out, out != text
 
 
 # ---------------------------------------------------------------- the sweep (tools/sweep.py, item 41)
@@ -590,10 +609,28 @@ def lane_red_lines(r, flaky=None):
 
 def sweep_moves(now_text, r, st):
     """The manager's move for the sweep: one [bea] line at the top of the lane's queue for each check that went
-    red twice, never the same check twice while it stays red (st["sweep_queued"]); a check green again is forgotten."""
-    moves = []
+    red twice, never the same check twice while it stays red (st["sweep_queued"]); a check green again is forgotten.
+    A red whose lane matches no queue heading is not recorded as queued, and the moves say so (item 737)."""
+    now_text, moves, misses = sweep_plan(now_text, r, st)
+    return now_text, moves + [unqueued_line(n, lane)[2:] for n, lane in misses]
+
+
+def unqueued_line(name, lane):
+    """Item 737: the 'Needs Claudia' line for a sweep red that no queue took."""
+    return "- Sweep red not queued: `%s` (lane `%s` matched no queue heading)." % (name, lane)
+
+
+def sweep_unqueued(now_text, r, st):
+    """Item 737: 'Needs Claudia' lines for the reds of sweep r that the manager's move would find no queue for, on a
+    copy of the state (the report says it whether or not it writes)."""
+    return [unqueued_line(n, lane) for n, lane in sweep_plan(now_text, r, dict(st))[2]]
+
+
+def sweep_plan(now_text, r, st):
+    """sweep_moves' work: (NOW.md, the moves, [(check, lane)] of the reds whose lane matched no queue heading)."""
+    moves, misses = [], []
     if not r:
-        return now_text, moves
+        return now_text, moves, misses
     queued = dict(st.get("sweep_queued", {}))
     for name, x in r["checks"].items():
         if x["verdict"] == "PASS":
@@ -612,17 +649,20 @@ def sweep_moves(now_text, r, st):
         lines = "; ".join("%d: %s (%s)" % (len(v), ", ".join("`%s`" % x for x in v[:12]) + (" ..." if len(v) > 12 else ""), k)
                           for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1])))
         lane = "Mac"
-        now_text = put_top(now_text, lane, lambda num: scrub_all(
+        now_text, put = put_top_checked(now_text, lane, lambda num: scrub_all(
             "%d. [bea] **The sweep: %d checks went red at once** at %s (%s; put here by the manager, `tools/manage.py`, "
             "as one item, since so many at once most likely share a cause): grouped by why, %s. Find the shared cause of "
             "each group first (a rule of the sweep's own, a guest's error, a tool), mend it, and rerun them "
             "(`python3 tools/sweep.py run <build> --only=<names>`); say plainly which stay red for reasons of their own, "
             "for Claudia to queue.\n" % (num, len(fresh), build_name(r), r["commit"][:7], lines.replace("`", "`"))))
-        for n in fresh:
-            queued[n] = r["commit"]
-        moves.append("queued one [bea] item for %d checks the sweep saw go red at once" % len(fresh))
+        if put or not on("sweep_lane"):
+            for n in fresh:
+                queued[n] = r["commit"]
+            moves.append("queued one [bea] item for %d checks the sweep saw go red at once" % len(fresh))
+        else:
+            misses += [(n, lane) for n in fresh]
         st["sweep_queued"] = queued
-        return now_text, moves
+        return now_text, moves, misses
     for name in r.get("regressed", []):
         x = r["checks"][name]
         tag = "**The sweep: `%s` went red**" % name
@@ -631,16 +671,19 @@ def sweep_moves(now_text, r, st):
         lane = x.get("lane", "Mac")
         tail = " / ".join(l.strip() for l in x.get("tail", [])[-6:] if l.strip())[:600].replace("`", "'")
         lp = (x.get("last_pass") or "?")[:7]
-        now_text = put_top(now_text, lane, lambda num: scrub_all(
+        now_text, put = put_top_checked(now_text, lane, lambda num: scrub_all(
             "%d. [bea] %s at %s (%s; it last passed at %s, so the cause is in `git log %s..%s`; put here by the manager, "
             "`tools/manage.py`, because the sweep ran it twice and it failed both times): find why and mend it, or say whose "
             "it is. The run: `python3 tools/sweep.py show %s`, its log `.test/sweep/logs/%s/%s.log`. Why: %s. The log's tail: `%s`\n" % (
                 num, tag, build_name(r), r["commit"][:7], lp, lp, r["commit"][:7], r["commit"][:7],
                 r["commit"][:7], name, plain(x.get("why", ""), 200), tail)))
+        if not put and on("sweep_lane"):
+            misses.append((name, lane))
+            continue
         queued[name] = r["commit"]
         moves.append("queued a [bea] item for the sweep's red `%s` at the top of the %s's queue" % (name, lane))
     st["sweep_queued"] = queued
-    return now_text, moves
+    return now_text, moves, misses
 
 
 TRIGGER = re.compile(r"(?i)\b(waits for (a|the|walaby)\b|wait for the new|for a later round|is left for|left for a (later|follow|design)|"
@@ -1892,6 +1935,7 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     claudia = waits_lines(waits) + claudia
     claudia += ["- %d ask%s past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write "
                 "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
+    claudia += sweep_unqueued(now_text, sw, st)     # item 737: a sweep red whose lane matches no queue heading
     note = note_lines(devlog, git, now, st, try_list(now_text), b, reds_of(sw), write, unknown)   # item 411: the daily note
     L[2:2] = rounds_block(now, rl) + note    # the Rounds under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
@@ -3239,6 +3283,37 @@ def selftest():
     nf, mf = sweep_moves(swq, many, {})
     check("many checks red at once are one item, grouped by why", len(mf) == 1 and nf.count("went red at once") == 1
           and "6: `c0`" in nf and "2: `c6`, `c7`" in nf and "went red**" not in nf)
+    # item 737: a lane is matched to its queue's heading anchored and without regard to case; a red whose lane matches
+    # no heading is not recorded as queued and is said under Needs Claudia, in both branches (OC_MANAGE_BREAK=sweep_lane fails these)
+    heads = "# NOW\n\n## Queue for the Macintosh (x), in order\n\n9. [bea] **m**\n\n" + swq.split("\n\n", 1)[1]
+    hit = lambda t, m: (queue_head(t, m) or [""])[0].strip()
+    check("exact headings: 'pc' and 'PC' find '## Queue for the PC (Claude), in order', 'Mac' its own, not 'Macintosh'; 'P', 'Mars' and 'Ma' find none",
+          hit(heads, "pc") == hit(heads, "PC") == "## Queue for the PC (Claude), in order" and hit(heads, "Mac") == "## Queue for the Mac (Claudia), in order"
+          and hit(heads, "Macintosh") == "## Queue for the Macintosh (x), in order" and not any(hit(heads, m) for m in ("P", "Mars", "Ma", "C")))
+    vq2 = add_verifier(swq, "PC", "Windows 5 (x): y", "d" * 40, dt.datetime(2026, 12, 6, 15, 0))
+    check("put_top keeps its str return for add_verifier, and put_top_checked says whether a line went in",
+          isinstance(vq2, str) and top_item(vq2, "PC").startswith("[vera]") and put_top_checked(swq, "PC", lambda n: "%d. x\n" % n)[1]
+          and put_top_checked(swq, "P", lambda n: "%d. x\n" % n) == (swq, False))
+    one = lambda lane, nm: dict(sw, red=[nm], regressed=[nm], checks={nm: dict(red, lane=lane), "load": P})
+    lst = {}
+    la, ma = sweep_moves(swq, one("pc", "lanecase"), lst)
+    check("(a) a red with lane 'pc' goes on top of the PC's queue and is recorded as queued",
+          top_item(la, "PC").startswith("[bea] **The sweep: `lanecase` went red**") and "lanecase" in lst.get("sweep_queued", {})
+          and len(ma) == 1 and "not queued" not in ma[0] and sweep_unqueued(swq, one("pc", "lanecase"), {}) == [])
+    for lane in ("P", "Mars"):
+        bst = {}
+        lb, mb = sweep_moves(swq, one(lane, "lanebad"), bst)
+        say = "- Sweep red not queued: `lanebad` (lane `%s` matched no queue heading)." % lane
+        check("(b) single red, lane '%s': nothing put in, not recorded as queued, said in the moves and under Needs Claudia" % lane,
+              lb == swq and "lanebad" not in bst.get("sweep_queued", {}) and mb == [say[2:]]
+              and sweep_unqueued(swq, one(lane, "lanebad"), {}) == [say])
+    nomac = swq.replace("## Queue for the Mac (Claudia), in order\n\n3. [bea] **y**\n\n", "")
+    fst = {}
+    lf, mf2 = sweep_moves(nomac, many, fst)
+    said = sweep_unqueued(nomac, many, {})
+    check("(b) a flood of %d reds with no Mac queue: nothing put in, none recorded as queued, every one said" % len(many["regressed"]),
+          lf == nomac and not fst.get("sweep_queued") and len(mf2) == len(said) == 8
+          and all("- Sweep red not queued: `c%d` (lane `Mac` matched no queue heading)." % i in said for i in range(8)))
     # item 401: reds first. Each red's age, the flaky mark (not a red, counted), more than five in a lane a Rounds line.
     rst, r0 = {}, dt.datetime(2026, 12, 6, 18, 0)
     track_reds(dict(sw, finished="2026-12-06 15:20:00"), rst, r0, {"old": "fails one run in ten, since 2026-12-06"})
@@ -3747,6 +3822,9 @@ def main(argv):
         text, new_now, moves = report(git=Git("HEAD"), write=True)
         moves = keep_moves(moves, CFG)
         print("MANAGE: " + waits_post(WAITS_OUT[0]))
+        for m in moves:     # item 737: a sweep red no queue took is logged whether or not NOW.md is written
+            if m.startswith("Sweep red not queued"):
+                print("MANAGE: " + m)
         old_now = open("NOW.md", encoding="utf-8").read() if os.path.exists("NOW.md") else ""
         changed = not rounds_same(old, text)
         if changed:
@@ -3774,7 +3852,8 @@ def main(argv):
                     st["story_look"] = dt.datetime.now().strftime(NOW_FMT)
                     state_save(st)
                 for m in moves:
-                    print("MANAGE: " + m)
+                    if not m.startswith("Sweep red not queued"):
+                        print("MANAGE: " + m)
         print("MANAGE: changed" if changed else "MANAGE: same")
         return 0
     if cmd == "score":      # print the day's scorecard line as `write` would put it in docs/org/score.csv
