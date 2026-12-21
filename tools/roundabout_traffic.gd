@@ -27,7 +27,9 @@ extends Node
 ## more than once, one fault each: every one given is applied. Two more are ambient's own (item 774's
 ## third pass): --rbt-break=look (the look ahead from the stretch's height alone, as before: on the link
 ## bridge from the south ring the front car met the land under the deck and stood) and --rbt-break=mouth
-## (a car comes on from an arm with one leaving by it in the mouth). Each why line follows the queue to its
+## (a car comes on from an arm with one leaving by it in the mouth). And --rbt-break=heldstand (item 774's fourth
+## pass): a car at its own give-way line with no ring traffic near, marked held and kept still 9 s: RT2 must
+## FAIL, for a held car is excused only at its line with ring traffic within GAP (_excused). Each why line follows the queue to its
 ## front ("CHAIN") and says what the front car's look meets.
 
 const RUN := 180.0
@@ -70,6 +72,12 @@ var brk: Array = []             # the --rbt-break faults given, every one of the
 var holds: Array = []           # the hold and stand controls' cars: {"what", "for", "car", "pose", "until"}, each a car of its own
 var _stand := Vector3.INF
 var _whys := 0
+var _rt1_whys := 0
+var _bridge_lines := 0
+var _bridge_moving := 0
+var out_worst := 0.0            # leaving by an arm: the worst distance from its lane's middle (a diagnostic)
+var out_worst_who := ""
+var out_crossed: Array = []     # leavers whose middle was over the crown, in the entering lane
 
 
 func _ready() -> void:
@@ -144,6 +152,7 @@ func _run() -> void:
 	_say("RT3", "the chosen exit: %d of %d cars on left by it, at most %.0f degrees round" % [left_by_exit, came_on, turned_most])
 	_say("RT4", "no harm on the ring")
 	_say("RT5", "movements seen %s; %d cars came on (%d taken out of the traffic while on)" % [moves_seen.keys(), came_on, gone])
+	print("RBTRAFFIC out (a diagnostic): leaving by an arm, worst %.2f m off its lane (%s); %d over the crown into the entering lane %s" % [out_worst, out_worst_who, out_crossed.size(), out_crossed.slice(0, 8)])
 	var bad := 0
 	for k in fails:
 		bad += fails[k].size()
@@ -196,6 +205,8 @@ func _watch(dt: float) -> void:
 			hv.global_transform = h["pose"]
 			hv.linear_velocity = Vector3.ZERO
 			hv.angular_velocity = Vector3.ZERO
+			if h.has("c"):
+				h["c"]["line"] = "held"       # the heldstand control: marked held as at a line, whatever ambient says
 	var mid: Vector2 = ring["c"]
 	var r0: float = ring["r"]
 	var alive: Dictionary = {}
@@ -247,6 +258,17 @@ func _watch(dt: float) -> void:
 						lane_worst_who = "a %s at %.0f s, radius %.1f, stretch %d>%d, back %.1f, dodge %.1f, still %.1f" % [v.def_id, clock, r, index_of.get(c["a"], -1), index_of.get(c["b"], -1), c["back"], c["dodge"], c["still"]]
 					if off > LANE_OFF and fails["RT1"].size() < 40:
 						fails["RT1"].append("a %s %.2f m off at %.0f s (radius %.1f)" % [v.def_id, off, clock, r])
+					# Why lines for RT1, on a cap of their own (item 774's fourth pass: north's runaway at 168 s came
+					# after the general cap of 40 was spent): when a car first leaves the lane, and each 5 s it stays out.
+					if off > LANE_OFF and _rt1_whys < 30:
+						var first_out: bool = float(s.get("out_since", -1.0)) < 0.0
+						if first_out:
+							s["out_since"] = clock
+						if first_out or int((clock - float(s["out_since"])) / 5.0) != int((clock - dt - float(s["out_since"])) / 5.0):
+							_rt1_whys += 1
+							_why(c, v, "RT1 %.2f m off the lane, out %.1f s" % [off, clock - float(s["out_since"])])
+					elif off <= LANE_OFF:
+						s["out_since"] = -1.0
 			# Past its exit's place still on the ring: it missed it.
 			if s["exit_key"] != null and c["a"] == s["exit_key"] and not s["passed"]:
 				s["passed"] = true
@@ -262,9 +284,50 @@ func _watch(dt: float) -> void:
 				fails["RT3"].append("a %s chose place %d and left at %s" % [s["kind"], s["exit"], c["a"]])
 			if clock - s["entered"] > EXIT_IN:
 				fails["RT3"].append("a %s took %.0f s from place %d to leave at place %d (%.0f allowed)" % [s["kind"], clock - s["entered"], s["in"], by, EXIT_IN])
+		# Leaving by an arm (a diagnostic, item 774's fourth pass): how far the car's middle is from its own lane's
+		# middle 2 to 12 m down the arm, and whether it is over the crown into the entering lane.
+		if not on and s["left"] >= 0.0 and c["a"] == s["exit_key"]:
+			var fa: Vector3 = city.corner_pos(c["a"])
+			var dv: Vector3 = ((city.corner_pos(c["b"]) - fa) * Vector3(1, 0, 1)).normalized()
+			var along: float = ((v.global_position - fa) * Vector3(1, 0, 1)).dot(dv)
+			if along > 2.0 and along < 12.0:
+				var side: float = ((v.global_position - fa) * Vector3(1, 0, 1)).dot(ambient._right(dv))
+				var want: float = ambient._lane_off(city, c["a"], c["b"], c["lane"])
+				var err := absf(side - want)
+				if err > out_worst:
+					out_worst = err
+					out_worst_who = "a %s (%.1f m long) leaving at place %d, %.1f m down the arm, %.2f m right of the crown for %.2f" % [v.def_id, float(c["half"]) * 2.0, index_of.get(c["a"], -1), along, side, want]
+				if want != 0.0 and signf(side) != signf(want) and not s.get("crossed", false):     # (a one-way arm, its lane on the crown, has no entering lane)
+					s["crossed"] = true
+					out_crossed.append("%s at %.0f s, place %d" % [v.def_id, clock, index_of.get(c["a"], -1)])
+		# The link bridge's look (part c): its own cap, before and apart from the why lines'.
+		var slow: bool = v.linear_velocity.length() < 1.0      # (a standing car on a cap of 24, a moving one, for comparison, on one of 6)
+		if (_bridge_lines < 24 if slow else _bridge_moving < 6) and clock - float(s.get("bridge_at", -9.0)) >= 3.0:
+			var bw = city.way_of(c["a"], c["b"])
+			var bn = city.way_of(c["b"], c["next"]) if c["next"] != c["b"] else null
+			if (bw != null and bw["name"] == "col_6_2_bridge") or (bn != null and bn["name"] == "col_6_2_bridge"):
+				s["bridge_at"] = clock
+				if slow:
+					_bridge_lines += 1
+				else:
+					_bridge_moving += 1
+				_bridge_look(c, v)
+		# The heldstand control (item 774's fourth pass): a car at its own give-way line on an arm, at a moment
+		# with no ring traffic within GAP of the place, marked held and kept still STAND_FOR s: RT2 must FAIL,
+		# for "held" alone excuses nothing.
+		if brk.has("heldstand") and clock > 10.0 and not on and index_of.has(c["b"]) and not holds.any(func(h): return h["what"] == "heldstand" or h["car"] == v) \
+				and city.line_at(c["a"], c["b"]) == "give_way" and v.linear_velocity.length() < 1.0:
+			var hs: Vector2 = ambient._sizes(city, c["b"], c["a"])
+			var hm: Vector3 = city.corner_pos(c["b"])
+			if Vector2(v.global_position.x - hm.x, v.global_position.z - hm.z).length() - hs.x - float(c.get("half", 2.0)) < 3.0 and _ring_traffic(c["b"], v, hs, c["a"]) == "":
+				holds.append({"what": "heldstand", "car": v, "c": c, "pose": v.global_transform, "until": clock + STAND_FOR})
+				print("RBTRAFFIC break heldstand: a %s marked held at its line at place %d, no ring traffic, held still %.0f s from %.0f s" % [v.def_id, index_of[c["b"]], STAND_FOR, clock])
 		# Standing near the ring.
 		if near and v.linear_velocity.length() < 0.5:
-			if c.get("line", "") == "held":
+			# Held is excused only at its own give-way line, with real ring traffic within GAP (spec line 127;
+			# item 774's fourth pass: before it, any car ambient marked "held" was excused, wherever it stood).
+			var excuse := _excused(c, v) if c.get("line", "") == "held" else "not held"
+			if excuse == "":
 				held_worst = maxf(held_worst, float(c.get("held", 0.0)))
 				if float(c.get("held", 0.0)) > ambient.GIVE_WAY_LIMIT and fails["RT2"].size() < 40:
 					fails["RT2"].append("a %s held at its line %.0f s at %.0f s" % [v.def_id, c["held"], clock])
@@ -277,7 +340,7 @@ func _watch(dt: float) -> void:
 				stand_worst = maxf(stand_worst, s["still"])
 				if s["still"] > STAND and not s.get("said_still", false):
 					s["said_still"] = true
-					fails["RT2"].append("a %s stood %.0f s at radius %.1f at %.0f s (%s, %.0f s of it waiting by ambient)%s" % [v.def_id, STAND, r, clock, "on the ring" if on else "off it", float(s.get("queued", 0.0)), " [break " + ",".join(holds.filter(func(h): return h["car"] == v).map(func(h): return h["what"])) + "]" if holds.any(func(h): return h["car"] == v) else ""])
+					fails["RT2"].append("a %s stood %.0f s at radius %.1f at %.0f s (%s, %.0f s of it waiting by ambient; line '%s', not excused: %s)%s" % [v.def_id, STAND, r, clock, "on the ring" if on else "off it", float(s.get("queued", 0.0)), c.get("line", ""), excuse," [break " + ",".join(holds.filter(func(h): return h["car"] == v).map(func(h): return h["what"])) + "]" if holds.any(func(h): return h["car"] == v) else ""])
 					if _whys < 40:
 						_why(c, v, "stood")
 				if int(s["still"] / 5.0) != int((s["still"] - dt) / 5.0) and _whys < 40:
@@ -295,6 +358,83 @@ func _watch(dt: float) -> void:
 			cars[id]["gone"] = true
 			if cars[id]["entered"] >= 0.0 and cars[id]["left"] < 0.0:
 				gone += 1
+
+
+## Is a car ambient marks "held" excused from RT2's 8 s? Only at its own give-way line, on an arm coming
+## onto a place of this ring, with ring traffic within GAP of that place (spec line 127). Gives "" when it
+## is, else why not (item 774's fourth pass).
+func _excused(c: Dictionary, v: Node3D) -> String:
+	if _on_ring(c):
+		return "held on the ring, at no line"
+	var j: Vector2i = c["b"]
+	if not index_of.has(j):
+		return "held coming to no place of this ring"
+	if city.line_at(c["a"], j) != "give_way":
+		return "no give-way line at %s from %s" % [j, c["a"]]
+	var sizes: Vector2 = ambient._sizes(city, j, c["a"])
+	var mid: Vector3 = city.corner_pos(j)
+	var to_line: float = Vector2(v.global_position.x - mid.x, v.global_position.z - mid.z).length() - sizes.x - float(c.get("half", 2.0))     # (as ambient measures it)
+	if to_line > 3.0:
+		return "%.1f m short of its line" % to_line
+	if _ring_traffic(j, v, sizes, c["a"]) == "":
+		return "no ring traffic within GAP of place %d" % index_of[j]
+	return ""
+
+
+## The ring traffic a car at place j's line gives way to: another car on this ring coming to j (or in it)
+## within the junction's box plus GAP seconds at its pace (3.6 m/s at least, as ambient's _junction_free),
+## or one leaving by the arm, still in the mouth. "" when there is none.
+func _ring_traffic(j: Vector2i, me_car: Node3D, sizes: Vector2, arm: Vector2i) -> String:
+	var mid: Vector3 = city.corner_pos(j)
+	for o: Dictionary in ambient.cars:
+		var u = o["node"]
+		if not is_instance_valid(u) or u == me_car:
+			continue
+		var off: float = ambient._off(u, mid)
+		var pace: float = u.linear_velocity.length()
+		if _on_ring(o) and (o["b"] == j or o["a"] == j) and off < sizes.y + maxf(pace, 3.6) * ambient.GAP:
+			return "a %s %.1f m from the place at %.1f m/s" % [u.def_id, off, pace]
+		if o["a"] == j and o["b"] == arm and off < sizes.x + ambient.RING_LEAVE_CLEAR:
+			return "a %s leaving by an arm, %.1f m from the place" % [u.def_id, off]
+	return ""
+
+
+## The look on the east end's link bridge (item 774's fourth pass, part c; Codex row 153): for a car on
+## col_6_2_bridge or coming to it, every 3 s on a cap of its own, the look _ahead makes from the same place with
+## LOOK_FALL's floor (on) and without it (off, as --rbt-break=look): for each end of the look, the stretch
+## _road_y samples, whether that stretch is a deck, the road's height there, and the first thing the look meets.
+func _bridge_look(c: Dictionary, v: Node3D) -> void:
+	var fw: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var nose := 2.4
+	if v.get("body_size") is Vector3:
+		nose = maxf(2.4, v.body_size.z * 0.5 - 1.0)
+	var reach := maxf(4.0, v.linear_velocity.length() * 1.1)
+	var fa: Vector2 = city.corner_flat(c["a"])
+	var fb: Vector2 = city.corner_flat(c["b"])
+	var parts: Array = []
+	for floored in [true, false]:
+		var floor_y: float = v.global_position.y - 0.5 if floored else -INF
+		var from: Vector3 = v.global_position + fw * nose
+		var said: Array = []
+		var met := "nothing"
+		for d in [nose, nose + reach * 0.5, nose + reach]:
+			var p: Vector3 = v.global_position + fw * d
+			var past: bool = (Vector2(p.x, p.z) - fa).dot(fb - fa) > (fb - fa).length_squared()
+			var e: Array = [c["b"], c["next"]] if past else [c["a"], c["b"]]
+			var ry: float = ambient._road_y(city, c, p)
+			p.y = maxf(ry, floor_y - ambient.LOOK_FALL * d) + 0.7
+			said.append("%.1f m: stretch %s>%s deck %s road %.2f look %.2f" % [d, e[0], e[1], city.ways.is_deck(e[0], e[1]), ry, p.y])
+			if d == nose:
+				from = p
+			elif met == "nothing":
+				var q := PhysicsRayQueryParameters3D.create(from, p)
+				q.exclude = [v.get_rid()]
+				var hit: Dictionary = v.get_world_3d().direct_space_state.intersect_ray(q)
+				if not hit.is_empty():
+					met = "%s at %s normal.y %.2f%s" % [hit["collider"].name, hit["position"], hit["normal"].y, " (stops it)" if hit["normal"].y <= 0.7 else ""]
+				from = p
+		parts.append("look %s: %s; first met: %s" % ["on" if floored else "off", ", ".join(said), met])
+	print("RBTRAFFIC bridge %.1f s: a %s at %s, %.1f m/s, still %.1f; %s" % [clock, v.def_id, v.global_position, v.linear_velocity.length(), float(c["still"]), " | ".join(parts)])
 
 
 ## What a car near the ring had about it, when it stood or was hurt (the first 40, for the log).

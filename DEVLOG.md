@@ -77271,6 +77271,62 @@ walaby's play fault (row 56): "going into gullys at night time still shows a pla
 
 **Not verified.** The headless body does not finish boarding (`walker.vehicle` stays null), so the check reads the host's seat, which is what the police read. The line's aim point is the player's position, not a metre above it: the seated player is below the sedan's roofline. Other `twocopy` checks were red in the same runs (not touched here).
 
+## Iteration 760 (2026-12-21 13:17): the roundabout check excuses a held car only at its own line with ring traffic near, long vehicles turn off the ring earlier, and a car pushed off a ring steers back (item 774, run 4; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, run 4, slot 2's one-shot run (Gemini row 154, Codex rows 151 and 153). Parts (a) and (e) are done, (b) is mended in part, (c) is shown, and (d) is begun. The game changed (`mods/base/scripts/ambient.gd`). `ways.height_on` is not touched.
+
+**Version.** 0.1.750
+
+**What changed**:
+- **(a) RT2's held excuse** (`tools/roundabout_traffic.gd`, `_excused` and `_ring_traffic`). Before this, any car ambient marked `held` was excused from the 8 s limit, wherever it stood. Now a held car is excused only when all of these hold:
+  - it is on an arm, not on the ring;
+  - it is coming to a place of this ring, with a `give_way` line from its arm;
+  - it is within 3 m of that line, measured as ambient measures it;
+  - real ring traffic is within GAP: another car on the ring coming to or in that place, within the junction's box plus `GAP` s at its pace (at least 3.6 m/s, as `_junction_free` has it), or a car leaving by that arm still in its mouth.
+
+  Each RT2 fail now says the car's line and why it was not excused. This is **stricter**. The new control is `--rbt-break=heldstand`: a car at its own give-way line, picked at a moment with no ring traffic near, is marked held and kept still for 9 s. It is added to `rbtraffic_south`'s break list.
+- **(b) The long leaver's exit** (`ambient.gd`, ring `turn_at`). A vehicle longer than a car turns off the ring earlier, by twice its extra length: `RING_OUT_AT` + 2 × (half − `CAR_HALF`). At 5 m a Borg 220 swung wide at north's place 8: its middle was on the crown and its nose in the entering lane, against the car held at the line there, and both stood. `--rbt-break=exit` puts the old turn back.
+- **(b) North's RT1 runaway, found** (`ambient.gd`, the ring's pure-pursuit steer). Pure pursuit is now used only while the aim is ahead of the back axle. A car pushed off the ring down an arm faces away from its ring aim, and pure pursuit then gives almost no lock (steer 0.07). So the car drove straight on, still on its ring stretch: in one south run a runabout was shoved out at place 8 at 24.7 s and was 48 m off by 34 s, standing against `WayThings`. With the aim behind, the bearing's full lock is used instead. `--rbt-break=behind` puts the old steer back. RT1 has why lines of its own now, on a cap of 30 apart from the general 40: one when a car first leaves the lane, then one every 5 s it stays out. They found this runaway.
+- **(c) The link bridge's look** (`_bridge_look`). The log covers any car on `col_6_2_bridge` or coming to it: 24 slow cars and 6 moving ones, every 3 s each, on a cap apart from the why lines. At three points along the look it prints: the stretch `_road_y` samples, `ways.is_deck` for it, the road's height there and the look's height. It does this from the same position with `LOOK_FALL`'s floor (on) and without it (off), with the first thing each look meets.
+- **Diagnostic**: an `RBTRAFFIC out` line gives a leaving car's worst distance from its lane's middle 2 to 12 m down the arm, and how many leavers were over the crown. This is not a verdict.
+- **(e)** The four `rbtraffic_*` entries in `tools/sweep.json` now carry `"exit0": true`, so a run that prints PASS but exits other than 0 is FAIL. All four stay **off**, with new reasons.
+
+**Verified** (Mark, headless, `--map=base:region`, clear, 13:00, traffic 16, 180 s a run, through `tools/check.py --from` with copies of the sweep entries, `exit0` on; a PASS line here is also exit 0; every run below ended on its own verdict, none timed out):
+- **(a)** `heldstand`, 2 runs of its own on the south ring: both **FAIL** RT2 for the intended reason, `line 'held', not excused: no ring traffic within GAP of place 4 [break heldstand]`. That was a sedan at 14 s in one run and a pickup at 12 s in the other.
+- **(b) exit**, one run each with `--rbt-break=exit` and the runaway mend not yet in:
+  - South: RT2 49.6 s, 3 leavers over the crown.
+  - North: RT2 11.6 s.
+  - With the mend, the same build: north PASS, and south 0 leavers over the crown.
+- **(b) runaway**: before its mend, 2 of 5 south-ring runs had a car far off (13.68 m and 47.98 m; controls included). After it, none in 8: the worst RT1 was 2.96 m (the mouth control), and 1.95 m in plain runs.
+- **South with both mends**: PASS, PASS, PASS, then FAIL on RT1 alone (a sedan 1.95 m off at 44 s, stretch 9>10).
+- **North with both mends**: PASS, PASS, then FAIL twice:
+  - RT2 20.2 s.
+  - RT2 91.7 s with RT1 1.97 m. This one is a face-off at place 8's mouth. A pickup leaving, in its own lane, had its look on a runabout at the entering line. The runabout waited for the pickup in its mouth (the mouth rule). At 25 s the line's limit let the runabout go anyway, and the two stood nose to nose behind a queue.
+- **(c)** `--rbt-break=look`, 2 runs of its own: both **FAIL**. In the second, 18 bridge lines show the stop:
+  - The look **off** meets `Ground` (normal.y 0.38) on stretch 1032>1031 (not a deck), road 10.72 m under a car riding at 16.3 m.
+  - The look **on**, from the same position, meets nothing.
+  - In the plain south run, every floored look that stopped (5 of 30) stopped on a traffic car.
+- **The mouth control** (`--rbt-break=mouth`), 2 runs of its own: both FAIL, but only on RT1 (1.01 and 2.96 m, near place 0). RT2 was green in both. So it does not fail for the reason it guards: with the exit mend in, the mouth rule's own effect is not shown.
+- **(d)** Lake Town, one run: RT1 0.84, RT3 and RT4 ok. RT2 red: a queue on an arm behind a pickup held 25 s at its line. RT5 red: 0>3 and others not seen. Lake Fields, two runs: RT1 1.79 and 1.53 m, RT5 7 and 9 movements of 12, and in one run RT2 25.1 s and RT4 24 health.
+- `load`: `LOAD: PASS` (`fixed=311`, exit 0) after the script changes.
+
+**Not verified**:
+- `--rbt-break=behind` was not run: the runaway is chance, so it is no reliable control. The evidence is the before and after counts above.
+- `junctions` as an executed six-arm run, (d), was not run. `traffic` was not rerun after the steering changes: the changes are ring-only (inside `if not ring.is_empty()`), but that is unchecked.
+- RT5 on the quiet arms was not looked at.
+
+**Left for item 774**, in order:
+1. North place 8's face-off: a leaver's look should not stop for a car standing at its line in the opposite lane, the arm's reverse stretch. And the line's 25 s limit should not let a car go while the mouth rule holds it. Then north on, after two green runs in a row.
+2. South's residual RT1 (1.95 m, stretch 9>10) and its RT4 (one run, 9 health at radius 26). The why lines are in `.test/check/` on Mark.
+3. `--rbt-break=mouth` failing on RT2 for its own reason, or the mouth rule retired if the exit mend makes it moot.
+4. The lake rings: Lake Town's arm queue and RT5, and Lake Fields' RT1 and RT5.
+5. `junctions` as an executed six-arm run, exit 0.
+6. The PC: the bridge's land height (`ways.height_on` on 1032>1031) stays its item.
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

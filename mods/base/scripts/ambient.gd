@@ -171,7 +171,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
-var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it
+var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car
 
 
 func _ready() -> void:
@@ -1197,7 +1197,10 @@ func _drive(main: Node, delta: float) -> void:
 		if not ring.is_empty():
 			# On the ring it moves on once past the place; to leave, a little before its exit's place.
 			var leaving: bool = _ring(city, city.way_of(c["b"], c["next"])).is_empty()
-			turn_at = RING_OUT_AT if leaving else 0.0
+			# A longer vehicle turns off earlier by twice what it is longer than a car: at RING_OUT_AT a Borg 220
+			# (5.9 m) swung wide onto the arm, its middle on the crown and its nose in the entering lane, against
+			# the car held at the line there, and both stood (item 774's fourth pass, north ring place 8).
+			turn_at = RING_OUT_AT + (2.0 * maxf(0.0, float(c["half"]) - CAR_HALF) if not rbt_break.has("exit") else 0.0) if leaving else 0.0
 		if dist < turn_at or round_done > 0.5:      # at the junction (or half round a turning that doubles back, which never comes that near its middle): on to the road it chose on the way here, and choose the one after
 			if c.get("through", false):       # it had the right of way and went straight on: how fast?
 				stats["through"] += 1
@@ -1563,7 +1566,12 @@ func _drive(main: Node, delta: float) -> void:
 			var wb: float = c["wb"]
 			var lz: float = local.z + wb * 0.5
 			var ld2: float = maxf(1.0, local.x * local.x + lz * lz)
-			v.in_steer = clampf(atan(wb * 2.0 * local.x / ld2) / maxf(0.05, float(v.max_steer)), -1.0, 1.0)
+			# Only while the aim is ahead of the back axle. With it behind (a car pushed off the ring down an arm,
+			# facing away), pure pursuit gives next to no lock, and the car drove straight on away from its ring:
+			# a runabout shoved out at the south ring's place 8 was 48 m off at 34 s, still on its ring stretch
+			# (item 774's fourth pass; north's runaway at 168 s the same). Then the bearing's full lock, above.
+			if lz > 0.0 or rbt_break.has("behind"):
+				v.in_steer = clampf(atan(wb * 2.0 * local.x / ld2) / maxf(0.05, float(v.max_steer)), -1.0, 1.0)
 		if hold:
 			v.in_throttle = 0.0
 			v.in_brake = 1.0
