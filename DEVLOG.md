@@ -76535,6 +76535,36 @@ Item 737, built on the PC on walaby's word (the acting gate through 23:45 ET) an
 - 738 (repair 5 of 5), on Codex's unlock after 737 passes.
 - The three PC-only reds above, for their lane: `manage.py`'s "the gate's figure"; `sweep.py`'s "a timed-out run is stopped" and its temporary folder across drives.
 
+## Windows 609 (2026-12-20 21:36): A partial or broken sweep never takes a full run's place (item 738, repair 5 of 5)
+
+*Written by Claude, on the PC.*
+
+Item 738, built on the PC on walaby's word (the acting gate through 23:45 ET) and Codex's unlock at 21:24, to Gemini's pre-locked specification (`staging/gemini_desktop/HANDOFF_2026-12-20_2040_3HR_WINDOW.md`, section 3), with Codex's two additions at 21:29. The file is the Mac's (`tools/sweep.py`). From the reconciliation (P2-C04, P2-C05): every run wrote `out/<commit>.json`, whether it ran every check, `--only` some or `--break` some on purpose, so `once()` skipped that build and it never got a real result.
+
+**Changed**
+- `tools/sweep.py`: `result_dir()` says where a run goes: a full run to `out/`, a `--break` run to `out/break/`, an `--only` run to `out/partial/`; a run given both is a broken run. The result is `<that folder>/<commit>.json` and its logs `<that folder>/logs/<sha7>/`, so a partial or broken run neither makes nor changes `out/<commit>.json` or the full run's logs. `running.json` stays in `out/` (the manager reads it there) and is taken away in a `finally`, so a run that raises leaves none, and its error goes on unchanged.
+- `swept()`: the one test of whether a build has a full result; `once()` uses it, and so does the self-test.
+- `show` prints "PARTIAL (only ...)" or "BROKEN on purpose (...)" under the heading of such a result (the spec's controls left this undone; the reconciliation's wording asked for it); `show --partial` and `show --broken` read those folders.
+- `OC_SWEEP_BREAK=isolated` restores the single path (the self-test fails).
+- The self-test's controls, in a temporary folder with stand-ins for the checkout and the runner (no Godot, no git): (a) a partial run writes `out/partial/<sha>.json`, leaves `out/<sha>.json` absent, `swept()` false (`once()` would sweep it), `manage.sweep_latest()` `(None, None)`, no `running.json`; (b) the same for a broken run in `out/break/`; a full run is read by both; (c) a partial and a broken run after a full one leave its file byte for byte; a runner that raises after `running.json` is written leaves none, and the same exception object comes out; `--only` with `--break` writes `out/break/` only; `show`'s labels.
+- **Old files are not rewritten.** A `.test/sweep/<commit>.json` saved before this change by a run with `--only` or `--break` is still at the top level: it says so itself (`"only"` or `"broken"` set), item 736's `sweep_complete()` already leaves it out of the manager's report, but `once()` still takes that build as swept. Which files on Mark these are was not looked at (no run there).
+
+**Verified** (on the PC, Python 3.14, base b290f5a52, with `TEMP` on the repository's drive)
+- `python tools/sweep.py selftest`: every new check passes; the run ends `SWEEP: FAIL` on one check only, "a timed-out run is stopped", which fails the same at the base.
+- `OC_SWEEP_BREAK=isolated`: fails (a) twice, (b) twice, (c), and "--only with --break"; `OC_SWEEP_BREAK=1` still fails.
+- A temporary copy of the base's `sweep.py` with only the new checks put in: all eight new checks fail, among them the raising runner (`running.json` left behind) and `--only` with `--break`.
+- `python tools/manage.py selftest`: not changed; it ends `MANAGE: FAIL` on "the gate's figure" alone, the same at the base.
+- No Godot run (no game file changed).
+
+**Not verified**
+- No run on the Mac or on Mark's real sweep folder: a real `run --only` and `--break` there, and which of Mark's saved files are partial or broken.
+- Codex's independent verification; Gemini's acceptance at her return (23:40 ET).
+
+**Backlog**
+- 738 waits for Codex's verification and Gemini's acceptance (23:40 ET).
+- The three PC-only reds, for their lane: `manage.py`'s "the gate's figure"; `sweep.py`'s "a timed-out run is stopped" and its temporary folder across drives.
+- Mark's saved results from `--only` or `--break` runs at the top level: list them, and say whether to move them (walaby's or the Mac's call; nothing here moves them).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

@@ -8,13 +8,15 @@ require AI"). It is a script, not a model: it costs nothing.
   python3 tools/sweep.py once          sweep the newest build on origin/main if it has no result yet, then stop
   python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun]
                                        sweep one commit (default origin/main's newest build) now, whatever is saved
-  python3 tools/sweep.py show [<commit>] [--core]
+  python3 tools/sweep.py show [<commit>] [--core] [--partial | --broken]
                                        one line a check from a saved result (default the newest), the core
-                                       checks marked `core`, then "CORE: n of m green"; --core lists only them
+                                       checks marked `core`, then "CORE: n of m green"; --core lists only them;
+                                       --partial and --broken read the --only and --break runs (item 738)
   python3 tools/sweep.py regrade [<since>]  the saved passes (finished on or after <since>, e.g. 2026-12-07)
                                        that their guest's whole log turns into a FAIL (item 255)
   python3 tools/sweep.py selftest      ends SWEEP: PASS or SWEEP: FAIL; OC_SWEEP_BREAK=1 shows it fails
-                                       (OC_SWEEP_BREAK=core: `show --core` lets every check through, and it fails)
+                                       (OC_SWEEP_BREAK=core: `show --core` lets every check through, and it fails;
+                                       OC_SWEEP_BREAK=isolated: a partial or broken run writes the build's result)
 
 The core set is the gate: the checks marked "core": true in sweep.json guard what a player does. A red among
 them is a job; a red outside them is reported and waits. The sweep still runs every check.
@@ -31,7 +33,9 @@ with a window (walaby playing). A check marked 'alone' (one that judges time: a 
 once the machine's load is at most half its cores or after ALONE_WAIT seconds (Iteration 176's busy sweeps
 turned these red when the build was fine). A newer build that lands mid-sweep waits until this one is done; then the
 newest is taken and the ones between are skipped. The result is .test/sweep/<commit>.json: each check PASS,
-FAIL, TIMEOUT or OFF, its seconds and the last 30 lines of its log (whole logs in .test/sweep/logs/).
+FAIL, TIMEOUT or OFF, its seconds and the last 30 lines of its log (whole logs in .test/sweep/logs/). A run with
+--only goes to .test/sweep/partial/ and one with --break to .test/sweep/break/ instead, so neither is taken for the
+build's result (item 738).
 
 A check that passed in the last sweep that ran it and fails now is run once more: failing again it is
 "regressed" (with the commit it last passed at), and tools/manage.py shows it under "Needs attention" and
@@ -466,13 +470,48 @@ def checkout(commit):
         log("SWEEP: the import ran over 600 s; going on")
 
 
+# Item 738: only a full run of a build takes its place. A run with checks broken on purpose (--break) writes
+# out/break/<commit>.json, a run of some checks (--only) out/partial/<commit>.json, each with its logs beside it; only
+# a full run writes out/<commit>.json, the file once() and tools/manage.py read. So a partial or broken run never makes
+# or changes a build's result, and once() still sweeps that build in full. running.json is taken away however the run
+# ends (and its error goes on as it was). Files saved before item 738 are left as they are: a top-level file with
+# "only" or "broken" set is one of those.
+# OC_SWEEP_BREAK=isolated restores the single path (the selftest fails).
+def result_dir(out, only=None, broken=()):
+    """Where a run's result and logs go: out itself for a full run, out/break or out/partial for the others. A run
+    given both --break and --only is a broken run."""
+    if os.environ.get("OC_SWEEP_BREAK") == "isolated":
+        return out
+    return os.path.join(out, "break") if broken else os.path.join(out, "partial") if only else out
+
+
+def swept(commit, out=None):
+    """Has <commit> a full run's result? once() sweeps a build only when it has not."""
+    return os.path.exists(os.path.join(out or OUT, commit + ".json"))
+
+
 def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=None):
     out = out or OUT
     os.makedirs(out, exist_ok=True)
+    running = os.path.join(out, "running.json")
+    with open(running, "w", encoding="utf-8") as f:
+        json.dump({"commit": commit, "subject": subject, "started": now()}, f)
+    try:
+        return sweep_run(commit, subject, only, broken, out, rerun, cores)
+    finally:
+        try:
+            os.remove(running)
+        except OSError:
+            pass
+
+
+def sweep_run(commit, subject, only, broken, out, rerun, cores):
     t0 = time.time()
     started = now()
-    json.dump({"commit": commit, "subject": subject, "started": started}, open(os.path.join(out, "running.json"), "w"))
-    log("SWEEP: %s %s: checking out" % (commit[:7], subject[:60]))
+    base = result_dir(out, only, broken)
+    os.makedirs(base, exist_ok=True)
+    log("SWEEP: %s %s: checking out%s" % (commit[:7], subject[:60], " (broken: %s)" % ", ".join(sorted(broken)) if broken
+                                           else " (partial: %s)" % ", ".join(sorted(only)) if only else ""))
     checkout(commit)
     lst = os.path.join(WT, "tools", "sweep.json")
     checks = load_checks(lst if os.path.exists(lst) else os.path.join(HERE, "sweep.json"), only)   # a build from before the sweep: today's list
@@ -481,7 +520,7 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
             c["off"] = "not in this build"
     on = [c for c in checks if not c.get("off")]
     log("SWEEP: %s: %d checks (%d left out), %d cores" % (commit[:7], len(on), len(checks) - len(on), cores or os.cpu_count()))
-    logdir = os.path.join(out, "logs", commit[:7])
+    logdir = os.path.join(base, "logs", commit[:7])
     earlier = [r for r in results(out) if r.get("commit") != commit]
     first = run_all(on, WT, logdir, broken, cores, est=expected(on, earlier))
     again = [c for c in on if rerun and needs_rerun(c["name"], first[c["name"]], earlier)]
@@ -497,12 +536,8 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
     r = {"commit": commit, "subject": subject, "started": started, "finished": now(), "seconds": round(time.time() - t0),
          "cores": cores or os.cpu_count(), "broken": sorted(broken), "only": sorted(only) if only else None, "checks": res}
     r.update(summary(res))
-    path = os.path.join(out, commit + ".json")
+    path = os.path.join(base, commit + ".json")
     json.dump(r, open(path, "w", encoding="utf-8"), indent=1)
-    try:
-        os.remove(os.path.join(out, "running.json"))
-    except OSError:
-        pass
     log("SWEEP: %s done in %d min: %d of %d passing%s%s" % (commit[:7], r["seconds"] // 60, r["passing"], r["total"],
         "; red: " + ", ".join(r["red"]) if r["red"] else "", "; regressed: " + ", ".join(r["regressed"]) if r["regressed"] else ""))
     return r
@@ -526,6 +561,10 @@ def show(r, core=None, only_core=False):
     core = core_names() if core is None else core
     names, green, total = core_view(r["checks"], core, only_core)
     print("SWEEP %s (%s) %s to %s, %d min: %d of %d passing" % (r["commit"][:7], r.get("subject", "")[:60], r["started"], r["finished"], r["seconds"] // 60, r["passing"], r["total"]))
+    if r.get("broken"):         # item 738: not the build's result
+        print("  BROKEN on purpose (%s): a demonstration, not this build's result" % ", ".join(r["broken"]))
+    if r.get("only"):
+        print("  PARTIAL (only %s): not this build's result" % ", ".join(r["only"]))
     for k in names:
         v = r["checks"].get(k) or {"verdict": "NOT RUN", "seconds": 0, "why": "a core check this result does not hold"}
         tag = " core" if k in core and not only_core else ""
@@ -542,7 +581,7 @@ def once():
     if not b:
         return None
     h, s = b[0]
-    if os.path.exists(os.path.join(OUT, h + ".json")):
+    if swept(h):
         return None
     return sweep(h, s)
 
@@ -608,6 +647,87 @@ def lane_faults(checks, now_text):
 
 
 # ---------------------------------------------------------------- the selftest
+
+def isolation_checks(check):
+    """Item 738's controls: sweep() in a folder of its own, with a stand-in for the checkout and the runner (no Godot,
+    no git): (a) a partial run, (b) a broken run, each leaving out/<sha>.json absent, once() willing and
+    tools/manage.py's sweep_latest() with no result; (c) neither changes a full result already there, byte for byte;
+    (d) OC_SWEEP_BREAK=isolated (the single path) fails (a) to (c)."""
+    global checkout, run_all, WT
+    sys.path.insert(0, HERE)
+    import manage
+    keep = (checkout, run_all, WT)
+    seen = []
+    def stand_in(checks, wt, logdir, broken=(), cores=None, **_):
+        seen.append((sorted(c["name"] for c in checks), sorted(broken), logdir))
+        return {c["name"]: {"verdict": "PASS", "why": "", "seconds": 1, "tail": []} for c in checks}
+    out = tempfile.mkdtemp()
+    try:
+        checkout, run_all, WT = (lambda commit: None), stand_in, os.path.join(out, "no_checkout")
+        names = [c["name"] for c in load_checks(os.path.join(HERE, "sweep.json")) if not c.get("off") and "cmd" not in c]
+        one, two = names[0], names[1]
+        top = lambda sha: os.path.join(out, sha + ".json")
+        clean = lambda sha: (not os.path.exists(top(sha)) and not swept(sha, out) and manage.sweep_latest(out) == (None, None)
+                             and not os.path.exists(os.path.join(out, "running.json")))
+        a, b, c = "a7380" * 8, "b7380" * 8, "c7380" * 8
+        ra = sweep(a, "Windows 1 (x): a", only={one}, out=out, rerun=False)
+        check("(a) a partial run writes out/partial/<sha>.json and its logs beside it (item 738)",
+              os.path.isfile(os.path.join(out, "partial", a + ".json")) and seen[-1][2] == os.path.join(out, "partial", "logs", a[:7]))
+        check("(a) after a partial run out/<sha>.json is absent, once() would sweep it, sweep_latest() has no result, running.json gone (item 738)", clean(a))
+        rb = sweep(b, "Windows 2 (x): b", broken={one}, out=out, rerun=False)
+        check("(b) a broken run writes out/break/<sha>.json, broken as asked (item 738)",
+              os.path.isfile(os.path.join(out, "break", b + ".json")) and seen[-1][1] == [one] and seen[-1][2] == os.path.join(out, "break", "logs", b[:7]))
+        check("(b) after a broken run out/<sha>.json is absent, once() would sweep it, sweep_latest() has no result, running.json gone (item 738)", clean(b))
+        sweep(c, "Windows 3 (x): c", out=out, rerun=False)
+        full = open(top(c), "rb").read() if os.path.isfile(top(c)) else b""
+        got = manage.sweep_latest(out)[0]
+        check("a full run writes out/<sha>.json, which once() skips and sweep_latest() reads (item 738)",
+              bool(full) and swept(c, out) and got is not None and got["commit"] == c and got["only"] is None and not got["broken"])
+        sweep(c, "Windows 3 (x): c", only={two}, out=out, rerun=False)
+        sweep(c, "Windows 3 (x): c", broken={two}, out=out, rerun=False)
+        check("(c) a partial and a broken run after a full one leave its out/<sha>.json byte for byte, and sweep_latest() still reads it (item 738)",
+              os.path.isfile(top(c)) and open(top(c), "rb").read() == full and manage.sweep_latest(out)[0] == got
+              and not os.path.exists(os.path.join(out, "running.json")))
+        boom = RuntimeError("stand-in: the runner failed")
+        def fails(checks, wt, logdir, broken=(), cores=None, **_):
+            raise boom
+        run_all, caught, marked = fails, None, []
+        lg = log
+        def log_marked(msg):            # running.json is there while the run is under way
+            marked.append(os.path.exists(os.path.join(out, "running.json")))
+            lg(msg)
+        globals()["log"] = log_marked
+        try:
+            sweep("d7380" * 8, "Windows 4 (x): d", out=out)
+        except RuntimeError as e:
+            caught = e
+        finally:
+            globals()["log"] = lg
+            run_all = stand_in
+        check("a run whose runner raises after running.json is written leaves no running.json, and its own error goes on, unchanged (item 738)",
+              any(marked) and caught is boom and str(caught) == "stand-in: the runner failed"
+              and not os.path.exists(os.path.join(out, "running.json")) and not swept("d7380" * 8, out))
+        e_ = "e7380" * 8
+        sweep(e_, "Windows 5 (x): e", only={one, two}, broken={one}, out=out, rerun=False)
+        check("a run given both --only and --break is a broken run: out/break/<sha>.json only, not out/partial/ nor out/<sha>.json (item 738)",
+              os.path.isfile(os.path.join(out, "break", e_ + ".json")) and not os.path.exists(os.path.join(out, "partial", e_ + ".json"))
+              and not os.path.exists(top(e_)) and seen[-1][0] == sorted({one, two}) and seen[-1][1] == [one]
+              and seen[-1][2] == os.path.join(out, "break", "logs", e_[:7]))
+        buf = __import__("io").StringIO()
+        so, sys.stdout = sys.stdout, buf
+        try:
+            for r in (ra, rb, got or ra):
+                show(r, core=[])
+        finally:
+            sys.stdout = so
+        said = buf.getvalue()
+        check("show labels a partial result PARTIAL and a broken one BROKEN, and a full one neither (item 738)",
+              said.count("PARTIAL (only %s)" % one) == 1 and said.count("BROKEN on purpose (%s)" % one) == 1
+              and "PARTIAL" not in said.split("SWEEP " + c[:7])[1] and "BROKEN" not in said.split("SWEEP " + c[:7])[1])
+    finally:
+        checkout, run_all, WT = keep
+        shutil.rmtree(out, ignore_errors=True)
+
 
 def selftest():
     global OUT
@@ -768,6 +888,7 @@ def selftest():
     check("show --core lists the core checks alone, one not run among them, and counts the green of them",
           core_view(fake, ["a", "b", "c"]) == (["a", "b", "c"], 1, 3))
     check("plain show lists every check and counts the core the same", core_view(fake, ["a", "b", "c"], only=False) == (["a", "b", "c", "d", "e"], 1, 3))
+    isolation_checks(check)
     if BREAK_SELF:
         check("OC_SWEEP_BREAK: made to fail", False)
     src = open(os.path.abspath(__file__), encoding="utf-8").read().split("\ndef selftest")[0]
@@ -807,7 +928,8 @@ def main(argv):
         print("REGRADE: %d saved passes fail on their guest's log" % len(flips))
         return 0
     if cmd == "show":
-        rs = results(opts.get("out"))
+        d = opts.get("out") or OUT
+        rs = results(os.path.join(d, "partial") if "partial" in opts else os.path.join(d, "break") if "broken" in opts else d)
         if pos:
             rs = [r for r in rs if r["commit"].startswith(pos[0])]
         if not rs:
