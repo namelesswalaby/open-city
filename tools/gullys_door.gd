@@ -8,13 +8,14 @@ extends Node
 ##      as they cross, both glass columns are clear, no drawn leaf touches them and the frame has not moved; the door
 ##      stays open for a second person who comes as the first goes, and is shut again, felt and drawn, behind them;
 ##   G3 the player walks in and out again by the walk key, the door swinging and clearing them the same way;
+##   G6 the player stands still 2 m and 3 m outside, the door shut, then walks or runs straight at it: cleared the same way;
 ##   G4 the square unloaded leaves no door behind; loaded again it has one, shut as in G1;
 ##   G5 the unchanged kit cafe of oxgate_strip_1e (square [-64, 76]) has no such body: its doorway is open.
 ##     godot --headless --path . tools/gullys_door.tscn -- --solo --map=base:region
-## --gullys-door-only=walk stops after G3, =reload does G1, G5 and G4 (each about a minute, side by side).
+## --gullys-door-only=walk stops after G6, =short does G1 and G6, =reload does G1, G5 and G4 (each about a minute, side by side).
 ## Ends with GULLYS_DOOR: PASS or FAIL. Faults that must each fail it: --break (the door's body taken away),
 ## --gullys-door-decoy (another body stands in front of it), --gullys-door-stuck (one leaf never moves),
-## --gullys-door-stranger (the walker is in no list, so the door never opens for it), --gullys-door-shuts (the door
+## --gullys-door-slow (it takes its usual time whoever is coming), --gullys-door-stranger (the walker is in no list, so the door never opens for it), --gullys-door-shuts (the door
 ## shuts on the second person).
 
 const GULLYS := Vector2i(-64, 78)
@@ -315,11 +316,17 @@ func run() -> void:
 		var spare := Node3D.new()
 		keeper.leaves[1].get_parent().add_child(spare)
 		keeper.leaves[1] = spare
+	if "--gullys-door-slow" in args:
+		keeper.set("hurries", false)
 	await _until_shut(5.0)
 
 	# --- G1: shut while nobody is near.
 	_shut(c, "G1 nobody within reach (player %.1f m off, people near: %s)" % [me.global_position.distance_to(c.global_transform * Vector3(0, 0, DOOR_Z)), "no" if _nobody_near(c) else "yes"])
 
+	if "--gullys-door-only=short" in args:
+		await _shorts(c, away)
+		_done()
+		return
 	if not "--gullys-door-only=reload" in args:
 		await _walks(c, args, away)
 	if not "--gullys-door-only=walk" in args:
@@ -382,6 +389,26 @@ func _walks(c: Node3D, args: PackedStringArray, away: Vector3) -> void:
 	Input.action_release("sprint")
 	_say(ok, "G3 the player runs in: at z %.2f, up to %.1f m/s" % [(c.global_transform.affine_inverse() * me.global_position).z, seen_in.get("speed", 0.0)])
 	_crossed(seen_in, "G3 running in", 0.35)
+	await _shorts(c, away)
+
+
+## The player standing still just outside the shut door, then straight at it (Codex, New Crucible row 256): the door has
+## only their first strides to open in.
+func _shorts(c: Node3D, away: Vector3) -> void:
+	for case in [["walks from 2 m", 2.0, false], ["runs from 3 m", 3.0, true], ["runs from 2 m", 2.0, true]]:
+		_stand_player(c, away)
+		await _until_shut(5.0)
+		_stand_player(c, Vector3(0.0, 0, DOOR_Z + float(case[1])))
+		await _wait(1.8)
+		var what := "G6 the player %s, from standing" % case[0]
+		_shut(c, what + ", before")
+		var seen := {}
+		if case[2]:
+			Input.action_press("sprint")
+		var ok := await _player_to(c, Vector3(0.0, 0, 5.5), 8.0, seen)
+		Input.action_release("sprint")
+		_say(ok, "%s: at z %.2f, up to %.1f m/s" % [what, (c.global_transform.affine_inverse() * me.global_position).z, seen.get("speed", 0.0)])
+		_crossed(seen, what, 0.35)
 
 
 func _reload(away: Vector3) -> void:

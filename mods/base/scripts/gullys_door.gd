@@ -1,7 +1,7 @@
 extends Node
 ## Elm Street Center only: Gully's front door. Two glass leaves (art/oxgate_gullys_doors.py) swing out as a player on
-## foot or any person comes within REACH of the doorway, from either side, sooner for one coming fast (LEAD), so they
-## are open by the time anybody is in it; and swing shut when nobody is (walaby, 2026-12-21: "the front door has no collision"; Windows 623 made it solid, item 687a's mend made it swing).
+## foot or any person comes within REACH of the doorway, from either side, sooner for one coming fast (LEAD), and faster
+## for one who starts close (CLEAR), so they are open by the time anybody is in it; and swing shut when nobody is (walaby, 2026-12-21: "the front door has no collision"; Windows 623 made it solid, item 687a's mend made it swing).
 ## What stops a body is a door box (core/door_box.gd, as a shut shop's) filling the kit's 1.80 x 2.30 m opening. It is
 ## solid only while the leaves are quite shut: gone as they start to open, back when they have closed. The leaves are
 ## drawn only, so an open one never pins anybody.
@@ -18,9 +18,12 @@ const MIDDLE := Vector3(0.0, 1.23, 8.86)
 const SIZE := Vector3(1.80, 2.30, 0.10)
 const REACH := 1.8          # metres, across the ground, from the doorway's middle
 const LEAD := 0.5           # seconds ahead: a body that will be within REACH by then, at the speed it is closing
-const EVERY := 0.1          # seconds between looks
+const NEAR := 12.0          # metres: who is looked at each step; the list of them is made anew EVERY seconds
+const EVERY := 0.1
+const CLEAR := 1.2          # metres from the doorway's middle: the leaves must be out of the way of a body that near (a leaf's 0.82 and their 0.35)
 const SWING := 90.0         # degrees, out over the path
-const OPENS := 0.45         # seconds to swing open
+const OPENS := 0.45         # seconds to swing open, with nobody about to walk into them
+const SNATCH := 0.08        # seconds: the fastest they are ever pulled open
 const CLOSES := 1.3         # seconds the closer takes to bring them back
 
 var holder: Node3D          # all of it hangs here
@@ -30,7 +33,10 @@ var open := 0.0             # 0 shut, 1 open (read by the check)
 var cell := Vector2i(1 << 30, 0)
 var _look := 0.0
 var _want := false
-var _was := {}              # how far each body near the door was at the last look, by its id
+var _near: Array = []             # the people near enough to be looked at
+var _was := {}              # how far each of them was at the last step, by their id
+var _due := INF             # seconds until the soonest of them is CLEAR of the doorway
+var hurries := true         # the check's fault: always takes OPENS (tools/gullys_door.gd, --gullys-door-slow)
 
 
 func _ready() -> void:
@@ -62,7 +68,8 @@ func _on_loaded(info: Dictionary) -> void:
 	holder.add_child(pair)
 	Finish.finish(pair)
 	leaves = [pair.get_node("leaf_w"), pair.get_node("leaf_e")]
-	_want = _wanted()
+	_look = 0.0
+	_want = _wanted(1.0 / 60.0)
 	_swing(1.0 if _want else 0.0)
 
 
@@ -77,33 +84,47 @@ func _drop() -> void:
 	holder = null
 	door = {}
 	leaves = []
+	_near = []
 	_was = {}
 
 
-## Whether anybody on foot is near the doorway's middle, or soon will be. Speed is taken from where they were at the
-## last look, so it holds for a body moved by another machine as well.
-func _wanted() -> bool:
-	var here := (door["body"] as Node3D).global_position
+## The players on foot and the people within NEAR of the doorway.
+func _gather(here: Vector3) -> void:
+	_near = []
+	var all: Array = get_tree().get_nodes_in_group("npcs")
 	var main := get_tree().current_scene
+	if main != null and main.get("players") != null:
+		all += main.players.get_children()
+	for n in all:
+		if n is Node3D and (n as Node3D).global_position.distance_to(here) < NEAR:
+			_near.append(n)
+
+
+## Whether anybody on foot is near the doorway's middle, or soon will be; and how soon (_due). Speed is taken from where
+## they were a step ago, so it holds for a body moved by another machine as well.
+func _wanted(delta: float) -> bool:
+	var here := (door["body"] as Node3D).global_position
+	_look -= delta
+	if _look <= 0.0:
+		_look = EVERY
+		_gather(here)
 	var now := {}
 	var found := false
-	var near := func(n: Node) -> bool:
-		if not n is Node3D:
-			return false
-		var d := (n as Node3D).global_position - here
+	_due = INF
+	for n in _near:
+		if not is_instance_valid(n) or not n.is_inside_tree() or n.get("vehicle") != null:
+			continue
+		var d: Vector3 = n.global_position - here
+		if absf(d.y) >= 2.5:
+			continue
 		var far := Vector2(d.x, d.z).length()
-		if absf(d.y) >= 2.5 or far > 12.0:
-			return false
-		now[n.get_instance_id()] = far
-		var closing := maxf(float(_was.get(n.get_instance_id(), far)) - far, 0.0) / EVERY
-		return far - minf(closing, 9.0) * LEAD < REACH
-	if main != null and main.get("players") != null:
-		for p in main.players.get_children():
-			if p.get("vehicle") == null and near.call(p):
-				found = true
-	for n in get_tree().get_nodes_in_group("npcs"):
-		if near.call(n):
+		var id: int = n.get_instance_id()
+		now[id] = far
+		var closing := clampf((float(_was.get(id, far)) - far) / delta, 0.0, 9.0)
+		if far - closing * LEAD < REACH:
 			found = true
+			if closing > 0.1:
+				_due = minf(_due, maxf(far - CLEAR, 0.0) / closing)
 	_was = now
 	return found
 
@@ -123,10 +144,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(door["body"]):
 		_drop()
 		return
-	_look -= delta
-	if _look <= 0.0:
-		_look = EVERY
-		_want = _wanted()
-	var goal := 1.0 if _want else 0.0
-	if open != goal:
-		_swing(move_toward(open, goal, delta / (OPENS if _want else CLOSES)))
+	_want = _wanted(delta)
+	if _want and open < 1.0:
+		var step := delta / OPENS
+		if hurries:                # what is left of the swing, in the time they leave it
+			step = maxf(step, minf((1.0 - open) * delta / maxf(_due, 0.001), delta / SNATCH))
+		_swing(minf(open + step, 1.0))
+	elif not _want and open > 0.0:
+		_swing(maxf(open - delta / CLOSES, 0.0))

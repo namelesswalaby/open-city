@@ -77795,6 +77795,42 @@ The first piece of the Oxgate stretch walaby released the PC for (New Crucible r
 
 - Item 774, next: south's RT2 after the merge rule (why entrants wait 25 s: trace one, and check the arc rule against a ring car that has stopped). Then the lakes and traffic with exit 0, and junctions one kind at a time. The import in this slot's checkout is owed first.
 
+## Windows 629 (2026-12-21 18:20): Gully's doors open in time for somebody who starts right outside them
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.759
+
+Codex stood still 2 m and 3 m from the shut doors, then walked or ran straight at them, and went through swinging glass (New Crucible row 256). The check of Windows 628 only had people coming from farther off.
+
+**What was wrong**
+
+- The door looked at who was near ten times a second and always took 0.45 s to open. Somebody starting close leaves it about 0.2 s.
+
+**What changed** (`mods/base/scripts/gullys_door.gd`)
+
+- It looks every physics step at the people within 12 m, and makes that list anew ten times a second.
+- It opens as fast as the soonest of them needs, so the leaves are clear before they are 1.2 m from the doorway. With nobody about to walk into it, it still takes 0.45 s. It is never pulled open faster than 0.08 s.
+- It is still shut and solid with somebody standing 2 m away.
+- `tools/gullys_door.gd` has a new part, G6: walking from 2 m, running from 3 m, and running from 2 m, each from standing with the door shut. `--gullys-door-only=short` runs it alone, in about a minute.
+
+**What was checked**
+
+- On the door as it was, G6 failed all three: the nearest leaf came to 0.29, 0.15 and 0.03 m of the middle of the player, who is 0.35 m round.
+- Now `GULLYS_DOOR: PASS`, both halves, 44 checks. The nearest leaf is 0.71 m away in all three, with both glass columns clear in the doorway, and all nine rays are on the door's own body before each start.
+- Six faults each turn it red: the five of Windows 628, and `--gullys-door-slow`, a door that takes its usual time whoever is coming.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified**
+
+- How a door pulled open in a tenth of a second or two looks. It was measured without a window.
+- A second machine, as before. A guest's door works from bodies the network moves, whose speed is rougher.
+- What it costs each step was not measured. It is a distance to each person within 12 m, only while Gully's square is loaded.
+
+**Backlog**
+
+- 687b-2, a shoved person who really falls: built and tested, held back until this door is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
