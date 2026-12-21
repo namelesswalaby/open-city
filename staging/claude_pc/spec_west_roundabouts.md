@@ -125,11 +125,13 @@ Nothing changes off roundabouts. The `junctions` tool and the `traffic` sweep ch
 **The check (new), `tools/roundabout_traffic.gd`.** It runs on `--map=base:region`, one ring a run (`--rbt=<way name>`), with the player held over the ring's centre and traffic 16, for 180 s. Its verdicts, each a line, then `RBTRAFFIC: PASS` or `FAIL`:
 - **RT1, in the lane:** every traffic car on a ring stretch keeps its middle within 1.0 m of the lane's middle radius, measured after its first 5 m on the ring. Today: 2.4 to 5.4 m off. **FAIL.**
 - **RT2, no standing:** no car stands more than 8 s within 25 m of the lane, unless it is held at its give-way line with ring traffic within GAP. No car is held at a line more than `GIVE_WAY_LIMIT` (25 s). Today: 8 to 10 cars a run stood over 8 s, up to 25 s. **FAIL.**
-- **RT3, one lap at most:** every car that enters leaves within 360 degrees plus the angle to its exit, and within 60 s. Today: up to 2060 degrees. **FAIL.**
+- **RT3, the chosen exit on its first encounter** (revised after Codex's review, 2026-12-20 22:59; the old wording, 360 degrees plus the exit angle, let a car miss its exit: on the north ring node 0 to ramp 4 is four edges, and twenty edges in 30 s is 450 degrees, still inside it): every car takes the exit it chose on entry the first time it reaches it. A deliberate extra lap is a separate control that must fail. Today: up to 2060 degrees round. **FAIL.**
 - **RT4, no harm:** no traffic car loses health on the ring. Today: up to 102. **FAIL.**
-- **RT5, enough traffic:** at least 10 cars enter the ring in the run, so a quiet run cannot pass. Today: 18 to 27. ok.
+- **RT5, every through movement covered** (revised the same way: ten cars making the same trip would pass the old test): each through movement by map node is seen at least once, north 0→4, 0→8, 8→0, 8→4 and south 0→8, 4→0, 4→8, 8→0 (the ramp at node 4 is outbound only on the north ring and inbound only on the south), and at least 10 cars enter, so a quiet run cannot pass.
 - **Break:** `--rbt-break=aim` restores today's aim (`look_on` 10, `turn_at` 9 on rings). RT1 and RT3 must turn red. That this check can fail is already shown above: today's code is the broken case.
 - **Sweep:** four entries, one per ring, `secs` 300, `weight` 2, lane Mac. Not core.
+
+Which rings: walaby says the east end's pair (2026-12-20 22:59), so the first run is East End South, then North; the lake rings after.
 
 **Done when:** RT1 to RT5 pass at all four rings on one recorded revision. The break turns RT1 red. `junctions` (one six-arm pick) and `traffic` are unchanged against the same revision. One windowed look at Lake Fields at 1080p on the PC, by a reader who did not build it, against these criteria written now:
 1. cars round the ring stay between its edge lines;
