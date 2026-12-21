@@ -25,6 +25,12 @@ repository in a temporary folder, with a stand-in `claude` that ends as a real s
   1b  RS 0, the item's line doubled in the PC's queue, then an own commit   nothing marked, the claim left in
       hand, one note for review, and the next look commits nothing (item 735's second mend)
   7e  the same, met by stale_claim (a claim in hand, no session on it)
+
+  8a  item 773: a HOLD ("- PC (all slots) · HOLD until: ...") lands on origin between the watcher's claim and the start
+      (origin's post-receive hook adds it on top of the claim commit)   no session starts, the claim is given back in
+      one more commit, the item's line untouched, one "WATCH: hold:" line; a second look starts and commits nothing
+  8b  item 773: the refresh just before the start fails (origin's upload-pack refuses the first fetch after the claim)
+      no session starts, the claim is given back, the item's line untouched, one "WATCH: hold:" line naming the refresh
 Every case also has an identical copy of the item's line under "For walaby to try", before the PC's queue
 (Codex 19:41): it is never marked.
 
@@ -33,6 +39,7 @@ a merged 735, and 735 again (once its state allows) after an open one.
 
   python tools/watch_finish_test.py [--case 1,4a]        ends WATCH_FINISH: PASS or WATCH_FINISH: FAIL
   OC_WATCH_BREAK=finish python tools/watch_finish_test.py   the old rule (the item taken out): its cases FAIL
+  OC_WATCH_BREAK=holdcheck python tools/watch_finish_test.py --case 8a,8b   no fresh look before the start: both FAIL
 
 On Windows it runs Git's own bash (OC_BASH names another); where bash's python3 is the Microsoft Store's
 stand-in, or shasum is missing, a shim in the temporary folder stands in (nothing is installed), and python is
@@ -51,7 +58,7 @@ NOW = ("# Who\n\n## In hand\n\n## For walaby to try\n\n%s\n\n## Queue for the Ma
        "## Queue for the PC (Claude), in order\n\n%s\n%s\n%s\n\n"
        "## Pool\n\nAny idle slot takes the top line.\n\n## Back to Claudia\n\n## Back to Claude\n") % (ITEM, ITEM, CARRIED, NEXT)
 MERGED = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **The watcher's test item**"
-CASES = ["1", "1b", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d", "7e"]
+CASES = ["1", "1b", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d", "7e", "8a", "8b"]
 BUS, TRAM = "735. [bea] (red) **Verify the bus**", "735. [vera] **Check the tram**"   # Codex's lines, 19:09
 NOWBUS = NOW.replace(ITEM, BUS)
 BUSCLAIM = "- PC · item 735: Verify the bus · the files its item names · since 2026-12-20 18:40\n"
@@ -132,7 +139,7 @@ def fake_claude(case):
         sh += ["echo '%s'" % (RESULT_CAP % ""), "exit 1"]
     elif case == "5b":
         sh += ["echo '%s'" % (RESULT_CAP % ',"result":"Looked and found it mended.\\nNOTHING TO DO: item 735"'), "exit 1"]
-    else:                # 7a, 7b: the watcher must not start a session at all
+    else:                # 7a, 7b, 8a, 8b: the watcher must not start a session at all
         sh += ["echo '{\"type\":\"result\",\"is_error\":true}'", "exit 1"]
     return "\n".join(sh) + "\n"
 
@@ -319,7 +326,79 @@ def dup_case(case, bash, env0, tmp):
     return checks, said
 
 
+# Item 773: origin's post-receive hook. On the watcher's claim of item 735 it lands a HOLD (8a: a commit of its own on
+# top of the claim, made with git's plumbing inside the bare repository) or arms one refused fetch (8b: a flag file
+# that tools/watch_finish_test's upload-pack stand-in reads). Once only.
+HOLD_LINE = "- PC (all slots) · HOLD until: the test lifts it · landed between the claim and the start · since 2026-12-21 07:00"
+HOOK = """#!/bin/sh
+while read old new ref; do
+  [ "$ref" = refs/heads/main ] || continue
+  [ -f "%(done)s" ] && continue
+  [ "$(git log -1 --format=%%s "$new")" = "NOW: PC takes item 735" ] || continue
+  : > "%(done)s"
+  if [ "%(case)s" = 8b ]; then : > "%(fail)s"; continue; fi
+  idx="%(idx)s"; rm -f "$idx"
+  GIT_INDEX_FILE="$idx" git read-tree "$new"
+  blob=$(git show "$new:NOW.md" | awk -v h="%(line)s" '{print} $0=="## In hand"{print h}' | git hash-object -w --stdin)
+  GIT_INDEX_FILE="$idx" git update-index --cacheinfo 100644,"$blob",NOW.md
+  tree=$(GIT_INDEX_FILE="$idx" git write-tree)
+  c=$(git commit-tree "$tree" -p "$new" -m "NOW: every PC slot on HOLD (the test, between the claim and the start)")
+  git update-ref refs/heads/main "$c" "$new"
+  rm -f "$idx"
+done
+"""
+UPLOAD = """#!/bin/sh
+if [ -f "%(fail)s" ]; then rm -f "%(fail)s"; echo "fatal: the test's origin refuses this one fetch" >&2; exit 128; fi
+exec git upload-pack "$@"
+"""
+
+
+def hold_case(case, bash, env0, tmp):
+    """8a and 8b (item 773): between the claim and the start, a HOLD lands on origin (8a) or the refresh fails (8b)."""
+    d, root = make_root(case, tmp, NOW)
+    origin = os.path.join(d, "origin.git")
+    for k, v in (("user.email", "origin@test"), ("user.name", "origin")):
+        git(origin, "config", k, v)
+    keys = {"done": fwd(os.path.join(d, "hook_done")), "fail": fwd(os.path.join(d, "fail_next_fetch")),
+            "idx": fwd(os.path.join(d, "hook_index")), "case": case, "line": HOLD_LINE}
+    hook = os.path.join(origin, "hooks", "post-receive")
+    open(hook, "w", encoding="utf-8", newline="\n").write(HOOK % keys)
+    os.chmod(hook, 0o755)
+    up = os.path.join(d, "upload-pack.sh")
+    open(up, "w", encoding="utf-8", newline="\n").write(UPLOAD % keys)
+    os.chmod(up, 0o755)
+    git(root, "config", "remote.origin.uploadpack", fwd(up))
+    head0 = git(root, "rev-parse", "origin/main").stdout.strip()
+    watch, ran = watcher(case, root, d, bash, env0)
+    said = watch()
+    git(root, "fetch", "-q", "origin")
+    log = git(root, "log", "--format=%s", "%s..origin/main" % head0).stdout.splitlines()
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    q = section(final, "## Queue for the PC")
+    hand = section(final, "## In hand")
+    holds = [l for l in said.splitlines() if "WATCH: hold:" in l]
+    checks = [("the watcher claimed item 735 (its claim commit is on origin)", "NOW: PC takes item 735" in log),
+              ("no session was started", runs(ran) == 0),
+              ("the claim was given back in a commit of its own", any(l.startswith("NOW: PC gives back item 735 before starting") for l in log)),
+              ("the claim is out of In hand", not any(l.startswith("- PC · item 735:") for l in hand)),
+              ("the item's line is untouched in the PC's queue", [l for l in q if l.startswith("735. ")] == [ITEM]),
+              ("the identical copy under For walaby to try is untouched", tried_ok(final, ITEM)),
+              ("one line says why: %s" % ("a HOLD now covers PC" if case == "8a" else "the refresh failed"),
+               len(holds) == 1 and ("a HOLD now covers PC" if case == "8a" else "the refresh of origin/main failed") in holds[0])]
+    if case == "8a":
+        checks.insert(1, ("the HOLD landed on origin after the claim", HOLD_LINE in hand and log.index("NOW: PC takes item 735") > 0))
+        head1 = git(root, "rev-parse", "origin/main").stdout.strip()
+        said += watch()
+        git(root, "fetch", "-q", "origin")
+        checks.append(("a second look, under the HOLD, starts nothing and commits nothing",
+                       runs(ran) == 0 and git(root, "rev-parse", "origin/main").stdout.strip() == head1))
+    subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+    return checks, said
+
+
 def one_case(case, bash, env0, tmp):
+    if case in ("8a", "8b"):
+        return hold_case(case, bash, env0, tmp)
     if case in ("7c", "7d"):
         return vera_case(case, bash, env0, tmp)
     if case in ("1b", "7e"):

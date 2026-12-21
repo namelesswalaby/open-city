@@ -76565,6 +76565,43 @@ Item 738, built on the PC on walaby's word (the acting gate through 23:45 ET) an
 - The three PC-only reds, for their lane: `manage.py`'s "the gate's figure"; `sweep.py`'s "a timed-out run is stopped" and its temporary folder across drives.
 - Mark's saved results from `--only` or `--break` runs at the top level: list them, and say whether to move them (walaby's or the Mac's call; nothing here moves them).
 
+## Windows 610 (2026-12-21 07:08): A HOLD stops every slot of its machine, checked again before a session starts (item 773)
+
+*Written by Claude, on the PC.*
+
+Item 773, Gemini Desktop's order at 06:50, built on the PC by hand (the watchers are not running); the files are the Mac's (`tools/pool.py`, `tools/watch.sh`, `tools/watch_finish_test.py`). From Codex's finding at 22:36: a HOLD line under "In hand" bound only the slot it named, because `look()` matched the exact claim name, so with "- Mac · HOLD" and "- PC · HOLD" in hand a probe pool line "P99999. (any)" made Mac slots 3 to 6 and PC slots 2 to 6 eligible, and a "(slot 3)" queue line passed qtake. And `tools/watch.sh` claimed and started a session with no fresh look at NOW.md in between.
+
+**Changed**
+- **The HOLD lines** (`tools/pool.py`, its usage text): `- Mac (all slots) · HOLD until: <event or time> · ...` holds every Mac slot, `- PC (all slots) · HOLD until: ...` every PC slot, `- All machines · HOLD until: ...` every slot of both. "HOLD" is read in any case. A held slot is busy: `look()` says `busy|<the hold line>`, so `qtake`/`qclaim` and the pool's `claim` take nothing, whatever the line's (any), (pc), (alongside) or (slot N) tag. A slot's own claim in hand is still said first, so a dead claim can be released while the hold stands.
+- **The per-slot lines keep their meaning, by choice**: `- Mac · HOLD ...` still holds the Mac's slot 1 only, and `- Mac 2 · HOLD ...` slot 2 only, so nothing changes for the lines already in NOW.md. To hold a whole machine, write its "(all slots)" line.
+- `pool.py held --machine M --slot N`: prints the In hand line of a HOLD that covers the slot (machine-wide, all machines, or the slot's own), exit 0; nothing and exit 3 when none.
+- `pool.py qunclaim --why` and `release --why`: a claim given back before its session started says why in its commit message ("NOW: PC gives back item 735 before starting (a HOLD now covers PC)"), and a pool line goes back on top of the pool unmarked, since nothing was tried.
+- `tools/watch.sh`, `hold_recheck`: just before a session starts (after the claim, the slot's checkout and the fast-forward, before the state is written), origin/main is fetched afresh and `pool.py held` asked. If a HOLD now covers the slot, or the fetch failed, nothing starts: the claim is given back (`qunclaim`, or `release --why` for a pool line), one `WATCH: hold:` line is logged, and the state is not written, so the item is taken afresh once the hold is lifted. A claim that cannot be given back stays in hand but is no longer counted as this process's own, so `stale_claim` releases it on a later look. The fetch the watcher made straight after a claim is now this one (the claim's own push already moves `origin/main` to the claim commit, which is what `CLAIMSHA` needs).
+- Made faults: `OC_POOL_BREAK=machinehold` (a machine-wide or all-machines line binds no slot but slot 1, as before) and `OC_WATCH_BREAK=holdcheck` (no fresh look before the start; the old fetch after the claim comes back).
+- New checks: `hold_checks()` in the pool self-test (Codex's probe NOW.md: the per-slot lines, then each of the three new lines beside them, slots 1 to 6 of both machines, `look()` and `qtake()`; HOLD in any case; a held slot with nothing queued offered no (any) or (pc) pool line; the slot's own claim said first), `held()`, and `give_back` with a reason. `watch_finish_test.py` cases 8a and 8b, the real `tools/watch.sh --once` in Git's bash as the PC's slot 1 on a private origin: in 8a origin's post-receive hook lands "- PC (all slots) · HOLD" on top of the claim commit; in 8b a stand-in upload-pack refuses the first fetch after the claim.
+- **One old check changed**: the pool self-test's "the watcher keeps what claim and release say, errors too (2>&1)" counted exactly 2 lines of `watch.sh` that call `pool.py claim` or `release`; `hold_recheck` adds a third, so it counts exactly 3. As strict as before: every such line must still keep `2>&1`.
+
+**Verified** (on the PC, Python 3.14, Git's bash, base 82fb6a89c, `PYTHONUTF8=1`)
+- `python tools/pool.py selftest`: `POOL: PASS` (the watcher end to end is skipped on Windows, as before).
+- `OC_POOL_BREAK=machinehold python tools/pool.py selftest`: `POOL: FAIL (13)`: every new check fails but three, the per-slot lines keeping their meaning, `held()` on a per-slot line, and the unmarked give-back, none of which reads a machine-wide line.
+- The new pool cases against the base's `pool.py` (a temporary copy, `hold_checks` run on its `look()` and `qtake()`): 12 of 13 fail; the one that passes is the per-slot lines keeping their meaning, which is the base's behaviour. On the base: with "- Mac (all slots) · HOLD", Mac slots 2 to 6 stayed eligible; with "- All machines · HOLD", Mac and PC slots 2 to 6.
+- `python tools/watch_finish_test.py`: `WATCH_FINISH: PASS (16 cases)`: the 14 existing cases and 8a and 8b.
+- `OC_WATCH_BREAK=holdcheck python tools/watch_finish_test.py --case 8a,8b`: both FAIL (a session started, no "WATCH: hold:" line, no give-back commit).
+- The new `watch_finish_test.py` against the base's `tools/` (a temporary copy), `--case 8a,8b`: both FAIL the same way.
+- The base's own `watch_finish_test.py` on the base: 14 of 14 PASS.
+- No Godot run (no game file changed).
+
+**Not verified**
+- No run on the Mac or on Mark: `watch.sh` on macOS's bash with a real NOW.md and real slots 2 to 6. The pool self-test's watcher end to end (slot 9) runs only where bash is on the PATH, so it did not run here.
+- Slots 2 and up through `watch.sh` (their own checkout's `slot_wt` fetch comes before `hold_recheck`; a `slot_wt` failure after a claim keeps its old path, the claim left for a human), and a pool line given back by `hold_recheck` end to end: the cases run slot 1 on a queue item only.
+- Mail: slot 1 still answers an urgent `[ask!]` while busy, a machine HOLD included, as it did under a per-slot HOLD. Whether a HOLD should stop mail sessions too is not decided here.
+- Codex's independent verification; Gemini's acceptance.
+
+**Backlog**
+- 773 waits for Codex's verification and Gemini's (or Codex's, under the 06:50 anti-stall rule) acceptance. Once accepted, the Mac's two HOLD lines can be one "- Mac (all slots) · HOLD" line, if Gemini wants it so (NOW.md is not touched here).
+- 774 (the east end's roundabouts) is the Mac's next, after 773.
+- Whether a HOLD stops `[ask!]` mail sessions: Gemini's to say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

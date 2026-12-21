@@ -382,6 +382,45 @@ stale_claim() {
   return 0
 }
 
+# Item 773 (Codex 2026-12-20 22:36; Gemini's order 2026-12-21 06:50): the look and the claim read NOW.md once, and the
+# session started with no fresh look in between, so a HOLD that landed after the look started a session anyway. Just
+# before a session starts, origin/main is fetched afresh and tools/pool.py held asks whether a HOLD now covers this
+# slot (its machine's "(all slots)" line, "All machines", or the slot's own). If one does, or the refresh failed,
+# nothing starts: the watcher's claim is given back (qunclaim for a queue item, release --why for a pool line, which
+# goes back on top of the pool unmarked), and one line is logged. Its state is not written, so the item is taken
+# afresh once the hold is lifted. A claim that cannot be given back (no checkout, or the push fails) stays in hand but
+# is no longer counted as this process's own, so stale_claim releases it on a later look. Returns 1 when it stopped.
+# OC_WATCH_BREAK=holdcheck is the made fault: no fresh look (the old fetch after the claim, and the start).
+hold_recheck() {
+  local why h ro="" rrc=1
+  if [ "${OC_WATCH_BREAK:-}" = holdcheck ]; then return 0; fi
+  if ! fetch_main; then
+    why="the refresh of origin/main failed"
+  else
+    h=$(nowtext | python3 "$ROOTDIR/tools/pool.py" held --machine "$MACHINE" --slot "$SLOT" - 2>/dev/null)
+    [ -n "$h" ] || return 0
+    why="a HOLD now covers $CLAIM: $(printf %s "${h:0:110}" | sed 's/\[ask/(ask/g')"
+  fi
+  if [ "$KIND" = pool ] || [ "$WCLAIM" = 1 ]; then
+    if mkwt; then
+      if [ "$KIND" = pool ]; then
+        ro=$( { cd "$WORKDIR" && python3 "$ROOTDIR/tools/pool.py" release --machine "$MACHINE" --slot "$SLOT" --line "$TEXT" --time "$(date '+%Y-%m-%d %H:%M')" --why "${why%%:*}"; } 2>&1 ); rrc=$?
+      else
+        ro=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line - --why "${why%%:*}"; } 2>&1 ); rrc=$?
+      fi
+      rmwt; printf '%s\n' "$ro" >> "$LOG"; ro=$(printf '%s\n' "$ro" | { grep -m1 -E '^(QUEUE|POOL): ' || true; } | sed -E 's/^(QUEUE|POOL): //')
+    fi
+    if [ "$rrc" != 0 ]; then
+      { grep -vx "$$ ${TEXT%%.*}" "$MINE" 2>/dev/null || true; } > "$MINE.t"; mv "$MINE.t" "$MINE"
+      ro="the claim could not be given back (${ro:-no checkout could be made}); stale_claim releases it on a later look"
+    fi
+  else
+    ro="no claim of the watcher's to give back"
+  fi
+  log "WATCH: hold: $why; nothing started on ${TEXT:0:60}; $ro"
+  return 1
+}
+
 step() {
   C=$(find_claude); [ -x "$C" ] || { log "WATCH: STOP: no claude program found (set OC_CLAUDE)"; return 1; }
   [ -n "$FIXTURE" ] || fetch_main || { log "WATCH: fetch failed, will try again"; return 0; }
@@ -481,7 +520,7 @@ step() {
     # item 395: a race may hand the slot the next pool line, so its role is read from the line taken
     IFS=$'\t' read -r ROLE MODEL EFFORT MINUTES BRIEF <<< "$(python3 "$ROOTDIR/tools/watch_role.py" resolve "$TEXT")"
     WCLAIM=0; [ "$ROLE" != verifier ] && WCLAIM=1
-    fetch_main
+    [ "${OC_WATCH_BREAK:-}" = holdcheck ] && fetch_main   # item 773: the refresh after a claim is hold_recheck's, just before the start
   fi
   QCLAIM=""
   if [ "$KIND" = work ] && [ "$WCLAIM" = 1 ]; then   # item 194: the claim is the watcher's commit, not the session's
@@ -509,7 +548,7 @@ step() {
       fetch_main; return 0
     fi
     echo "$$ ${TEXT%%.*}" >> "$MINE"   # item 333: this watcher's own claim, so stale_claim leaves it
-    fetch_main
+    [ "${OC_WATCH_BREAK:-}" = holdcheck ] && fetch_main   # item 773: the refresh after a claim is hold_recheck's, just before the start
   fi
   CLAIMSHA=$(git rev-parse origin/main)
 
@@ -519,6 +558,7 @@ step() {
   elif [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
     clear_incoming; git merge --ff-only origin/main >>"$LOG" 2>&1 || { log "WATCH: STOP: cannot fast-forward; a human decides (CLAUDE.md, Two machines)"; return 1; }
   fi
+  hold_recheck || return 0   # item 773: a HOLD that landed since the look, or a refresh that failed, starts nothing
   NAME=$(python3 "$ROOTDIR/tools/watch_role.py" name "$ROLE")
   compose
   echo "$ID" > "$STATE"

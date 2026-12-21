@@ -29,13 +29,29 @@ marked "(failed once ...)", and drops the claim; a line that fails a second time
         when the slot has something else now (exit 3); `POOL: FAIL ...` (exit 1).
   pool.py release --machine mac --slot N --line "<pool line>" --time "..." [--dir CHECKOUT]
         a failed session's claim out of In hand, and the line back at the top of the pool once
+        (--why "<reason>", item 773: a claim given back before its session started, the line put back unmarked;
+        qunclaim takes --why too, for its commit message)
   pool.py qmark_merged --machine pc --slot N --line - --sha <own commit> [--dir CHECKOUT]   (item 735)
         the slot's claim out of In hand, and the numbered queue item marked in place, after its tags,
         "**Merged, awaiting verification: <sha>; primary reader Codex, acceptance Gemini.**" (a pool line: qfinish);
         only in this machine's own queue; exit 3, nothing changed, when no one line there can be identified
   pool.py count [NOW.md]   the pool's lines: `all mac pc`
+  pool.py held --machine pc --slot N [NOW.md]   (item 773) the In hand line of a HOLD that covers this slot, exit 0;
+        nothing and exit 3 when none. tools/watch.sh asks it on a fresh origin/main just before a session starts.
+
+  HOLD lines under "## In hand" (item 773):
+        - Mac (all slots) · HOLD until: <event or time> · <why> · since <time>   every Mac slot (1, 2, 3, ...)
+        - PC (all slots) · HOLD until: ...                                       every PC slot
+        - All machines · HOLD until: ...                                         every slot of both machines
+        A slot under one of these is busy: look() says `busy|<the hold line>`, so qtake/qclaim and claim take
+        nothing, from its own queue or from the pool, whatever the line's (any), (pc), (alongside) or (slot N) tag.
+        A slot's own claim in hand is still said first (so a dead claim can be released while the hold stands).
+        The per-slot form keeps its old meaning: `- Mac · HOLD ...` holds the Mac's slot 1 only, `- Mac 2 · HOLD ...`
+        slot 2 only. "HOLD" may be written in any case; "until:" keeps tools/queue_lint.py's hold rule satisfied.
+
   pool.py selftest [--break <rule>] [--watch <watch.sh>]   ends POOL: PASS or POOL: FAIL; --break (or
-                           OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason, settled), to show
+                           OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason, settled,
+                           machinehold: a machine-wide or all-machines HOLD binds no slot but slot 1, as before item 773), to show
                            the test can fail; it also runs tools/watch.sh end to end (slot 9, a private origin, a
                            stand-in claude), or the copy --watch names (item 103: an old one shows the fault)
 """
@@ -81,11 +97,42 @@ def pool_lines(text, machine=None):
     return out
 
 
+# Item 773 (Codex 2026-12-20 22:36; Gemini's order 2026-12-21 06:50): a HOLD line bound only the slot it named (look()
+# matched the exact claim name), so with "- Mac · HOLD" and "- PC · HOLD" in hand a pool line "(any)" made Mac 3-6 and
+# PC 2-6 eligible, and a "(slot 3)" queue line passed qtake. A machine-wide line holds every slot of its machine, and an
+# all-machines line every slot of both. The per-slot form keeps its meaning (the slot it names only).
+MACHINE_HOLD = re.compile(r"^- (?:(mac|pc) \(all slots\)|(all machines)) · hold\b", re.I)
+
+
+def machine_hold(line, machine):
+    """True for an In hand line that holds every slot of `machine`: its own (all slots) form, or the all-machines one."""
+    if "machinehold" in BREAK:
+        return False
+    m = MACHINE_HOLD.match(line)
+    return bool(m and (m.group(2) or m.group(1).lower() == machine))
+
+
+def slot_hold(line, machine, slot):
+    """The per-slot form: '- Mac · HOLD ...' holds the Mac's slot 1 only, '- Mac 3 · HOLD ...' its slot 3 only."""
+    return re.match(r"^- %s · hold\b" % re.escape(claim_name(machine, slot)), line, re.I) is not None
+
+
+def held(text, machine, slot):
+    """The first In hand line of a HOLD that covers this slot (machine-wide, all machines, or its own), else ''."""
+    sec = ""
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            sec = l.rstrip()
+        elif sec == IN_HAND and (machine_hold(l, machine) or slot_hold(l, machine, slot)):
+            return l
+    return ""
+
+
 def look(text, machine, slot):
     slot = int(slot)
     claim = "- %s " % claim_name(machine, slot)
     queue = QUEUES[machine][1]
-    busy = top = None
+    busy = top = hold = None
     sec = ""
     for l in text.split("\n"):
         if l.startswith("## "):
@@ -93,11 +140,15 @@ def look(text, machine, slot):
             continue
         if busy is None and sec.rstrip() == IN_HAND and (l.startswith(claim + "·") or l.startswith(claim + "(")):
             busy = l
+        if hold is None and sec.rstrip() == IN_HAND and machine_hold(l, machine):
+            hold = l
         if top is None and sec.startswith(queue) and re.match(r"^[0-9]+\. ", l) and own_takes(l, slot) \
                 and ("settled" in BREAK or not is_settled(l)):     # item 735: a merged or done item is never claimed again
             top = l
     if busy:
         return "busy", busy[:90]
+    if hold:                 # item 773: the slot's own claim first (stale_claim may settle it); then the machine's hold
+        return "busy", hold[:90]
     if top and "own-first" not in BREAK:
         return "work", top
     pl = pool_lines(text, machine)
@@ -142,8 +193,10 @@ def take(text, machine, slot, line, when):
     return "\n".join(L), c
 
 
-def give_back(text, machine, slot, line, when):
-    """A failed session's claim out of In hand; its line back on top of the pool, unless it failed before."""
+def give_back(text, machine, slot, line, when, why=""):
+    """A failed session's claim out of In hand; its line back on top of the pool, unless it failed before.
+    With `why` (item 773: given back before its session started, under a HOLD or a failed refresh) the line goes back
+    as it was, unmarked, since nothing was tried."""
     L = text.split("\n")
     m = LINE.match(line)
     pre = "- %s · pool P%s:" % (claim_name(machine, slot), m.group(1) if m else "?")
@@ -157,14 +210,14 @@ def give_back(text, machine, slot, line, when):
         out.append(l)
     if not dropped:
         return None, "its claim is not in hand any more (the session finished, or took it out)"
-    back = "(failed once" not in line
+    back = bool(why) or "(failed once" not in line
     if back:
         i = [x.rstrip() for x in out].index(POOL) + 1 if POOL in [x.rstrip() for x in out] else None
         if i is None:
             return None, "no Pool section"
         while i < len(out) and not LINE.match(out[i]) and not out[i].startswith("## "):
             i += 1
-        out.insert(i, "%s (failed once at %s, %s)" % (line.rstrip(), when, claim_name(machine, slot)))
+        out.insert(i, line.rstrip() if why else "%s (failed once at %s, %s)" % (line.rstrip(), when, claim_name(machine, slot)))
     return "\n".join(out), ("put back on top of the pool" if back else "failed twice: not put back")
 
 
@@ -223,9 +276,10 @@ def claim(d, machine, slot, when):
     return rc, [("POOL: none " if rc == 3 else "POOL: FAIL ") + info]
 
 
-def release(d, machine, slot, line, when):
-    rc, info = _push_loop(d, lambda t: give_back(t, machine, slot, line, when),
-                          lambda i: "NOW: %s's pool session failed; its line %s" % (claim_name(machine, slot), i))
+def release(d, machine, slot, line, when, why=""):
+    rc, info = _push_loop(d, lambda t: give_back(t, machine, slot, line, when, why),
+                          (lambda i: "NOW: %s gives back pool %s before starting (%s); its line %s" % (claim_name(machine, slot), line.split(".")[0], why, i))
+                          if why else (lambda i: "NOW: %s's pool session failed; its line %s" % (claim_name(machine, slot), i)))
     return rc, ["POOL: %s %s" % ("released," if rc == 0 else "not released:", info)]
 
 
@@ -461,9 +515,10 @@ def qmark_merged(d, machine, slot, line, sha):
     return rc, ["QUEUE: %s %s" % ("merged at %s, awaiting verification:" % sha[:9] if rc == 0 else "not marked merged:", info)]
 
 
-def qunclaim(d, machine, slot, line):
+def qunclaim(d, machine, slot, line, why=""):
     rc, info = _push_loop(d, lambda t: unclaim(t, machine, slot, line),
-                          lambda i: "NOW: %s's session on %s failed; its claim out for the retry" % (claim_name(machine, slot), item_label(line)))
+                          (lambda i: "NOW: %s gives back %s before starting (%s); the item stays queued" % (claim_name(machine, slot), item_label(line), why))
+                          if why else (lambda i: "NOW: %s's session on %s failed; its claim out for the retry" % (claim_name(machine, slot), item_label(line))))
     return rc, ["QUEUE: %s %s" % ("claim taken out," if rc == 0 else "claim not taken out:", info)]
 
 
@@ -630,6 +685,20 @@ def selftest():
     # relative LOG its 2>>"$LOG" failed, the claim never ran, and the slot sat idle saying nothing.
     # So every file the watcher writes is named from $ROOTDIR, and claim's errors come back with it.
     # (OC_POOL_WATCH points this at another copy of watch.sh, to show the check fails on the old one.)
+    hold_checks(check, sys.modules[__name__])
+    # item 773: held(), which the watcher asks on a fresh origin/main just before a session starts
+    ht = HOLD_NOW % ("- PC · HOLD until item 773 lands · nothing · since 2026-12-21 06:51\n"
+                     "- PC 3 · item 9: PC three · the files its item names · since 2026-12-21 06:51\n")
+    check("held(): the per-slot '- PC · HOLD' covers the PC's slot 1 only, and a claim line is no hold",
+          held(ht, "pc", 1).startswith("- PC · HOLD") and held(ht, "pc", 2) == "" and held(ht, "pc", 3) == "" and held(ht, "mac", 1) == "")
+    check("held(): '- PC (all slots) · HOLD' covers PC slots 1 to 6 and no Mac slot; '- All machines · HOLD' covers all twelve",
+          all(held(HOLD_NOW % PC_ALL, "pc", n) == PC_ALL.rstrip("\n") for n in range(1, 7))
+          and all(held(HOLD_NOW % PC_ALL, "mac", n) == "" for n in range(1, 7))
+          and all(held(HOLD_NOW % ALL_M, m, n) == ALL_M.rstrip("\n") for m in ("mac", "pc") for n in range(1, 7)))
+    gb, gwhy = give_back(t.replace("## In hand\n", "## In hand\n- Mac 4 · pool P1: First pool job · x\n").replace("P1. [bea] **First pool job**\n", ""),
+                         "mac", 4, "P1. [bea] **First pool job**", "2026-12-21 07:00", "a HOLD now covers Mac 4")
+    check("a pool claim given back before its session started (release --why) goes back on top unmarked, its claim out",
+          gb is not None and pool_lines(gb)[0] == "P1. [bea] **First pool job**" and " · pool P1:" not in gb)
     wpath = os.environ.get("OC_POOL_WATCH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch.sh")
     wsh = open(wpath, encoding="utf-8").read()
     files = re.findall(r'(?m)(?:^|;\s*)(STATE|LOG|LOCK|MAILSEEN)="([^"]*)"', wsh)
@@ -638,10 +707,63 @@ def selftest():
           len(files) >= 4 and all(v.startswith("$ROOTDIR/") for _, v in files))
     cl = [l for l in wsh.splitlines() if 'pool.py" claim' in l or 'pool.py" release' in l]
     check("the watcher keeps what claim and release say, errors too (2>&1), not a redirect inside the checkout",
-          len(cl) == 2 and all("2>&1" in l and '2>>"$LOG"' not in l for l in cl))
+          len(cl) == 3 and all("2>&1" in l and '2>>"$LOG"' not in l for l in cl))   # item 773 added hold_recheck's release
     watcher_e2e(wpath, check)
     print("POOL: " + ("FAIL (%d): %s" % (len(bad), "; ".join(bad)) if bad else "PASS"))
     return 1 if bad else 0
+
+
+# Item 773's cases. NOW.md with the probe Codex used (2026-12-20 22:36): a pool line (any), a (pc) and a Mac one; queue
+# lines untagged, (alongside) and (slot 3) to (slot 6) on both machines. HOLD_NOW % <In hand lines>.
+HOLD_NOW = ("# Who\n\n## In hand\n%s\n## Queue for the Mac (Claudia), in order\n\n"
+            "1. [bea] **Mac one**\n2. [bea] (alongside) **Mac two**\n3. [bea] (slot 3) **Mac three**\n4. [bea] (slot 4) **Mac four**\n"
+            "5. [bea] (slot 5) **Mac five**\n6. [bea] (slot 6) **Mac six**\n\n## Queue for the PC (Claude), in order\n\n"
+            "11. [bea] **PC one**\n12. [bea] (alongside) **PC two**\n13. [bea] (slot 3) **PC three**\n14. [bea] (slot 4) **PC four**\n"
+            "15. [bea] (slot 5) **PC five**\n16. [bea] (slot 6) **PC six**\n\n"
+            "## Pool\n\nAny idle slot takes the top line.\n\nP99999. [bea] (any) **The probe**\nP2. [bea] (pc) **A PC job**\nP3. [bea] **A Mac job**\n\n"
+            "## Back to Claudia\n\n")
+PER_SLOT = ("- Mac · HOLD until item 773 lands · nothing · since 2026-12-21 06:51\n"
+            "- PC · HOLD until item 773 lands · nothing · since 2026-12-21 06:51\n")
+MAC_ALL = "- Mac (all slots) · HOLD until: item 773 is accepted · the gate before any Mark watcher restarts · since 2026-12-21 07:00\n"
+PC_ALL = "- PC (all slots) · HOLD until: item 773 is accepted · since 2026-12-21 07:00\n"
+ALL_M = "- All machines · HOLD until: walaby says go · since 2026-12-21 07:00\n"
+
+
+def hold_checks(check, P):
+    """Item 773: a machine-wide and an all-machines HOLD bind every slot, through P.look and P.qtake only, so the same
+    cases run against an older copy of pool.py (they fail on the one before item 773)."""
+    S = range(1, 7)
+    when = "2026-12-21 07:00"
+    def eligible(t, m):
+        return [n for n in S if P.look(t, m, n)[0] != "busy"]
+    def takes(t, m):
+        return [n for n in S if P.qtake(t, m, n, when)[0] is not None]
+    t = HOLD_NOW % PER_SLOT
+    check("the per-slot lines keep their meaning: '- Mac · HOLD' and '- PC · HOLD' hold slot 1 only (Codex's probe: the rest stay eligible)",
+          eligible(t, "mac") == [2, 3, 4, 5, 6] and eligible(t, "pc") == [2, 3, 4, 5, 6]
+          and P.look(t, "mac", 3) == ("work", "3. [bea] (slot 3) **Mac three**"))
+    # beside today's per-slot lines, which still hold each machine's slot 1
+    for name, line, macs, pcs in (("'- Mac (all slots) · HOLD'", MAC_ALL, [], [2, 3, 4, 5, 6]),
+                                   ("'- PC (all slots) · HOLD'", PC_ALL, [2, 3, 4, 5, 6], []),
+                                   ("'- All machines · HOLD'", ALL_M, [], [])):
+        t = HOLD_NOW % (PER_SLOT + line)
+        check("%s: busy for slots 1 to 6 of what it holds (eligible: Mac %s, PC %s; wanted Mac %s, PC %s)"
+              % (name, eligible(t, "mac"), eligible(t, "pc"), macs, pcs),
+              eligible(t, "mac") == macs and eligible(t, "pc") == pcs)
+        check("%s: qtake/qclaim takes no queue line, untagged, (alongside) or (slot N), on a held slot" % name,
+              takes(t, "mac") == [n for n in macs] and takes(t, "pc") == [n for n in pcs])
+        held_slots = [(m, n) for m, ok in (("mac", macs), ("pc", pcs)) for n in S if n not in ok]
+        check("%s: says the hold line as the slot's busy text, and no held slot is offered the (any) probe or any pool line" % name,
+              all(P.look(t, m, n) == ("busy", line.rstrip("\n")[:90]) or (n == 1 and P.look(t, m, n)[0] == "busy") for m, n in held_slots))
+    t = HOLD_NOW % MAC_ALL.replace("(all slots) · HOLD until:", "(all slots) · hold: until")
+    check("the word HOLD is read in any case", eligible(t, "mac") == [])
+    nq = HOLD_NOW.replace("13. [bea] (slot 3) **PC three**\n", "").replace("14. [bea] (slot 4) **PC four**\n", "") % PC_ALL
+    check("with nothing of its own queued, a held PC slot 4 still takes no pool line, (any) or (pc)",
+          P.look(nq, "pc", 4)[0] == "busy" and P.look((HOLD_NOW % "").replace("14. [bea] (slot 4) **PC four**\n", ""), "pc", 4)
+          == ("pool", "P99999. [bea] (any) **The probe**"))
+    own = HOLD_NOW % (MAC_ALL + "- Mac 3 · item 3: Mac three · the files its item names · since 2026-12-21 06:00\n")
+    check("a slot's own claim in hand is still said first under a machine HOLD (so a dead claim can be released)",
+          P.look(own, "mac", 3)[1].startswith("- Mac 3 · item 3:") and P.look(own, "mac", 4)[1].startswith("- Mac (all slots) · HOLD"))
 
 
 def watcher_e2e(wpath, check):
@@ -707,7 +829,7 @@ def read_now(argv, skip):
 
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
-    flags = ("--machine", "--slot", "--time", "--dir", "--line", "--sha")
+    flags = ("--machine", "--slot", "--time", "--dir", "--line", "--sha", "--why")
     machine = (opt(argv, "--machine", "mac") or "mac").lower()
     slot = int(opt(argv, "--slot", "1"))
     if cmd == "look":
@@ -723,6 +845,11 @@ def main(argv):
     if cmd == "qleft":   # item 496: items in this machine's queue
         print(queue_count(read_now(argv, flags), machine))
         return 0
+    if cmd == "held":    # item 773: the HOLD that covers this slot, if any
+        line = held(read_now(argv, flags), machine, slot)
+        if line:
+            print(line)
+        return 0 if line else 3
     if cmd == "count":
         print("%d %d %d" % count(read_now(argv, flags)))
         return 0
@@ -738,7 +865,7 @@ def main(argv):
             line = opt(argv, "--line")
             if line == "-":
                 line = sys.stdin.read().strip("\r\n")
-            rc, out = release(d, machine, slot, line, when)
+            rc, out = release(d, machine, slot, line, when, opt(argv, "--why", "") or "")
         print("\n".join(out))
         return rc
     if cmd == "qmark_merged":   # item 735: the claim out, the item marked merged in place (a pool line: qfinish)
@@ -764,7 +891,10 @@ def main(argv):
             line = opt(argv, "--line") or ""
             if line == "-":
                 line = sys.stdin.read().strip("\r\n")
-            rc, out = (qfinish if cmd == "qfinish" else qunclaim)(d, machine, slot, line)
+            if cmd == "qfinish":
+                rc, out = qfinish(d, machine, slot, line)
+            else:
+                rc, out = qunclaim(d, machine, slot, line, opt(argv, "--why", "") or "")
         print("\n".join(out))
         return rc
     if cmd == "qpreview":   # the dry run's view of qclaim: no git, NOW.md from a file or stdin
