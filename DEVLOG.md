@@ -76391,6 +76391,45 @@ Codex FAILed Windows 603 (plan doc, 19:41) and Gemini agreed (19:47). Codex put 
 
 **Backlog**: 735 merged again, awaiting verification (Codex, then Gemini). 736 is queued only after 735 is accepted.
 
+## Windows 605 (2026-12-20 20:49): "No check went red" is never said without a sweep result (item 736, repair 3 of 5)
+
+*Written by Claude, on the PC.*
+
+From the reconciliation (P2-C01): with no complete sweep result for the newest game build, STATUS.md said "Nothing: no check went red at the last sweep" under "Needs attention", and the daily note said "None at the last sweep" under Reds. These are the same words as a clean sweep. This entry builds Gemini's 20:30 specification for item 736 (repair 3 of 5), on walaby's word through Gemini Desktop. `tools/manage.py` is the Mac's file. The version is not advanced (tools only).
+
+**Changed**
+- `tools/manage.py` `sweep_latest()` takes a `<40-hex>.json` only through the new `sweep_complete()`. The file must hold a dict whose `commit` is the file's name. It must not be `broken` or `only`, and it needs a dict of `checks`, a `total` above 0, and `passing`, `red` and `regressed`. An empty, corrupt or half-written file is skipped, as a `--break` or `--only` run already was.
+- New `newest_build()`: the newest commit whose subject matches `HEADING` (the test `tools/sweep.py`'s `builds()` uses), among the report's commits. If none landed in the 48-hour window, it looks at `git log -n 200` of the report's ref. So a NOW: or CLAUDE.md commit never makes a valid sweep stale.
+- New `sweep_unknown()`: when no complete sweep is for that build (no sweep, or one of another commit), it gives one line: "- No sweep result for <Iteration|Windows N> (<7 chars>): unknown, not clean." If there is no build at all, it names the head's 7 characters instead.
+  - Under "Needs attention" (`attention_lines()`), that line comes first, with an older sweep's "went red" lines kept after it. "Nothing: no check went red" is said only when there is neither.
+  - Under the daily note's Reds (`daily_note()`), the line follows the lanes' red lines, and "None at the last sweep" is said only with no red and no unknown line.
+  - A daily note kept from earlier in the day (`note_lines()`) has its "None at the last sweep" replaced by the unknown line, so a note drafted before a sweep result went missing never says clean.
+- `OC_MANAGE_BREAK=sweep_known` turns the unknown line off, which restores the old words.
+- `selftest()`, item 736's checks. Each case writes real files in a temporary sweep folder, reads them with `sweep_latest()`, and checks both "Needs attention" and the daily note's Reds:
+  - (1) no sweep folder, and a folder holding only `sweep.log`;
+  - (2) a 0-byte result;
+  - (3) `{bad`, `{}`, a result without `passing`, `red` and `regressed`, and a result whose `commit` is not its file's name;
+  - (4) a partial `only` run;
+  - (5) a `broken` run;
+  - (6) a sweep behind a newer build. One version is red, and its "went red" line is kept alongside. The other is green, with no build in the 48 hours, so the build is found in the last 200 commits;
+  - (7) a complete green sweep of the newest build, followed by a NOW: commit and a CLAUDE.md commit: clean in both places;
+  - and two more: a kept note, and no build at all (the head is named).
+- Choices the order did not settle:
+  - The schema check in `sweep_latest()` is always on. `OC_MANAGE_BREAK=sweep_known` turns off only the words.
+  - The newest build is read from the report's own commits (`git.commits` up to the report's time, the list its `head` comes from). That is the same list as `git.commits` in every normal run.
+  - The kept-note mending above is beyond the order. The reverse is not mended: a note drafted while the sweep was unknown keeps saying so until the next day's draft. That errs on the side of "unknown".
+  - "The sweep:" line (`sweep_line`) still describes the newest saved sweep, whatever build it is of.
+
+**Verified** (on the PC, at 463cc0800 plus this change; d9c1c1f11, which landed meanwhile, adds only a staging note)
+- `python tools/manage.py selftest`: `MANAGE: FAIL` on one check only: "the gate's figure: with the logs here it is built in place, today's, and the published one is not read". This failure is older than this change and is Windows-only. `gate_figure()` reads the published STATUS.md when `sys.platform == "win32"`. The same file from 463cc0800, run from a temporary copy of its `tools/`, prints a byte-identical `MANAGE: FAIL` line (181 bytes, `cmp` equal). Every item 736 check passes.
+- `OC_MANAGE_BREAK=sweep_known python tools/manage.py selftest` fails 25 item 736 checks, beside the gate check above: both places for cases (1) to (6), the red kept alongside in (6), the kept note, and the head named. Case (7) passes, as it should, because the old words are right for a clean, current sweep.
+- A made fault for case (7): `newest_build` replaced, in memory, by "the newest commit is the build". Case (7) then fails, naming 4444444 (the CLAUDE.md commit) as the build.
+- The manager's real report path, `python tools/manage.py` (it prints the report and writes nothing), was run with `OC_SWEEP_DIR` set to an empty folder, and again on this PC's own `.test/sweep` (which holds only `sweep.log`). Each run took about two minutes, and each exited 0. Both say "- No sweep result for Windows 604 (efac203): unknown, not clean." under "Needs attention" and under the daily note's Reds. With `OC_MANAGE_BREAK=sweep_known` the same run says "- Nothing: no check went red at the last sweep." and "- None at the last sweep.". STATUS.md was not written.
+
+**Not verified**: no run on the Mac, nor on Mark's real sweep folder with complete results in it. The `write` path (STATUS.md and its kept daily note in `.test/manage_state.json`) was not run on this PC. Codex's verification and Gemini's acceptance are still to come.
+
+**Backlog**: 736 merged, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

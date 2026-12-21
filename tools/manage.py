@@ -373,6 +373,15 @@ def sweep_dir():
     return os.environ.get("OC_SWEEP_DIR") or os.path.join(TEST, "sweep")
 
 
+def sweep_complete(r, name):
+    """Item 736 (a): is <r>, read from the file <name>, a whole sweep of one build? A dict whose `commit` is its file's
+    name, not `broken` (a demonstration), not `only` (a part-sweep), with a dict of checks, a total above 0, and its
+    passing, red and regressed. An empty, corrupt or half-written file is not a result."""
+    return (isinstance(r, dict) and r.get("commit") == name[:-5] and not r.get("broken") and not r.get("only")
+            and isinstance(r.get("checks"), dict) and r.get("total", 0) > 0
+            and all(k in r for k in ("passing", "red", "regressed")))
+
+
 def sweep_latest(d=None):
     """(the newest saved sweep or None, the one running or None)."""
     d = d or sweep_dir()
@@ -382,7 +391,7 @@ def sweep_latest(d=None):
             try:
                 if re.match(r"^[0-9a-f]{40}\.json$", f):
                     r = json.load(open(os.path.join(d, f), encoding="utf-8"))
-                    if not r.get("broken") and not r.get("only"):   # a demonstration or a part-sweep is not the build's sweep
+                    if sweep_complete(r, f):
                         rs.append(r)
                 elif f == "running.json":
                     running = json.load(open(os.path.join(d, f), encoding="utf-8"))
@@ -446,6 +455,39 @@ def sweep_attention(r):
             name, build_name(r), r["commit"][:7], (x.get("last_pass") or "?")[:7],
             (x.get("last_pass") or "?")[:7], r["commit"][:7], plain(x.get("why", ""), 160)))
     return out
+
+
+# Item 736 (the reconciliation's P2-C01, repair 3 of 5): "Nothing: no check went red" and the daily note's "None at the
+# last sweep" are said only when a complete sweep result is for the newest game build. The newest build is the newest
+# commit whose subject is a DEVLOG heading (as tools/sweep.py's builds() finds them), so a NOW: or CLAUDE.md commit after
+# it never makes its sweep stale; with no build in the report's 48 hours, the last 200 commits are read. With no
+# complete sweep for that build both places say "No sweep result for <build>: unknown, not clean." (an older sweep's
+# lines kept alongside). OC_MANAGE_BREAK=sweep_known restores the old words (its selftest fails).
+def newest_build(commits, log=lambda: ""):
+    """(hash, subject) of the newest game build in <commits> (time, hash, subject, files; oldest first), else in
+    <log>() ("<hash>\\t<subject>" lines, newest first: `git log -n 200`), else (None, None)."""
+    for t, h, subj, files in reversed(commits):
+        if HEADING.match(subj):
+            return h, subj
+    for l in log().splitlines():
+        h, _, subj = l.partition("\t")
+        if HEADING.match(subj):
+            return h, subj
+    return None, None
+
+
+def sweep_unknown(sw, build, head=""):
+    """[one line] when no complete sweep result is for the newest game build <build> (hash, subject), else []."""
+    sha, subj = build
+    if not on("sweep_known") or (sw and sha and sw.get("commit") == sha):
+        return []
+    name = "%s (%s)" % (HEADING.match(subj).group(0), sha[:7]) if sha else (head[:7] or "no commit yet")
+    return ["- No sweep result for %s: unknown, not clean." % name]
+
+
+def attention_lines(sw, unknown):
+    """'Needs attention', the sweep's part: the unknown line, each check that went red; "Nothing" only with neither."""
+    return (unknown + sweep_attention(sw)) or ["- Nothing: no check went red at the last sweep."]
 
 
 SWEEP_FLOOD = 5   # more checks than this going red in one sweep are queued as one item
@@ -1562,9 +1604,10 @@ def note_due(now):
     return at if now >= at else at - dt.timedelta(days=1)
 
 
-def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno):
+def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno, unknown=()):
     """The note's lines. lands: [(time, subject)] landed in the 24 h before <at>; tries: walaby's "to try" lines;
-    pace_all: pace()'s dict or None; reds: {check: lane}; qd: questions_dated(); sayno: bullet lines."""
+    pace_all: pace()'s dict or None; reds: {check: lane}; qd: questions_dated(); sayno: bullet lines;
+    unknown: sweep_unknown()'s line, when no complete sweep is for the newest build (item 736)."""
     L = ["## The daily note (%s; drafted by `tools/manage.py` at %s, kept until tomorrow's)" % (at.strftime(NOW_FMT), drafted.strftime(NOW_FMT)), ""]
     mac = sum(1 for t, s in lands if s.startswith("Iteration"))
     L += ["### What landed", "", "- %d item%s in the 24 hours to %s: %d from the Mac, %d from the PC." % (
@@ -1581,7 +1624,8 @@ def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno):
     for lane in sorted(set(reds.values())):
         ns = sorted(n for n, l in reds.items() if l == lane)
         L.append("- %d in the %s's lane: %s%s" % (len(ns), lane, ", ".join(ns[:8]), " and %d more" % (len(ns) - 8) if len(ns) > 8 else ""))
-    L += [] if reds else ["- None at the last sweep."]
+    L += list(unknown)
+    L += [] if reds or unknown else ["- None at the last sweep."]
     L += ["", "### Say no by tomorrow if you disagree", ""]
     L += sayno or ["- Nothing."]
     L += ["", "### Questions, with the date each default is taken", ""]
@@ -1592,16 +1636,18 @@ def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno):
     return L
 
 
-def note_lines(devlog, git, now, st, tries, b, reds, write):
+def note_lines(devlog, git, now, st, tries, b, reds, write, unknown=()):
     """The daily note now due: the one kept in <st> if it is for that hour, else a new draft (kept when <write>)."""
     at = note_due(now)
     kept = st.get("daily_note") or {}
     if kept.get("at") == at.strftime(NOW_FMT) and kept.get("lines"):
         lines = kept["lines"]
+        # item 736: a note kept from earlier in the day never says "None at the last sweep" while the build's sweep is unknown
+        lines = [x for l in lines for x in (list(unknown) if unknown and l == "- None at the last sweep." else [l])]
     else:
         lands = [(t, s) for t, h, s, m, r, j in landed(git, None) if at - dt.timedelta(days=1) < t <= at]
         sayno = [l for l in last_section(devlog, "Say no by tomorrow").splitlines() if l.startswith("- ")]
-        lines = daily_note(at, now, lands, tries, pace(now, b), reds, questions_dated(devlog), sayno)
+        lines = daily_note(at, now, lands, tries, pace(now, b), reds, questions_dated(devlog), sayno, unknown)
         if write:
             st["daily_note"] = {"at": at.strftime(NOW_FMT), "lines": lines}
     mine = [l for l in last_section(devlog, "Claudia's note").splitlines() if l.startswith("- ")][:3]
@@ -1781,6 +1827,8 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     L += [trim_line(st), ""]
     sw, sw_run = sweep_latest()
     track_reds(sw, st, now)     # item 401: each red's age (saved with the state when the report writes)
+    # item 736: is the newest saved sweep the newest game build's? If not, both places below say it is unknown
+    unknown = sweep_unknown(sw, newest_build(commits, lambda: sh("git", "log", "-n", "200", "--format=%H\t%s", git.ref)), head)
     L += [sweep_line(sw, sw_run), ""]
     try:
         rl = runner_line(json.load(open(os.path.join(sweep_dir(), "where.json"))), now)
@@ -1809,10 +1857,10 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     claudia = waits_lines(waits) + claudia
     claudia += ["- %d ask%s past the clock (24 h, 2 for `[ask!]`): the asker's default stands, and the manager's next write "
                 "clears %s (item 396)" % (len(past), "" if len(past) == 1 else "s", "it" if len(past) == 1 else "them")] if past else []
-    note = note_lines(devlog, git, now, st, try_list(now_text), b, reds_of(sw), write)   # item 411: the daily note
+    note = note_lines(devlog, git, now, st, try_list(now_text), b, reds_of(sw), write, unknown)   # item 411: the daily note
     L[2:2] = rounds_block(now, rl) + note    # the Rounds under the "Written" line, which main() and html_page() read first
     L += ["## Needs Claudia", ""] + (claudia or ["- Nothing: `tools/queue_lint.py` finds no fault in the queues."]) + [""]
-    L += ["## Needs attention", ""] + (sweep_attention(sw) or ["- Nothing: no check went red at the last sweep."]) + red_age_lines(sw, st, now) + [""]
+    L += ["## Needs attention", ""] + attention_lines(sw, unknown) + red_age_lines(sw, st, now) + [""]
     L += ["## In hand", ""] + (["- " + n for n in notes] or ["- Nothing in hand."])
     L += ["- **FLAG** " + x[2] for x in flags] + [""]
     L += ["## Landed (the last 24 hours, newest first; Vera's verdict where she has checked it)", ""]
@@ -3178,6 +3226,69 @@ def selftest():
     json.dump(dict(sw, commit="e" * 40, finished="2026-12-06 15:40:00", broken=["kerbs"]), open(os.path.join(d_, "e" * 40 + ".json"), "w"))
     got, _ = sweep_latest(d_)
     check("a sweep run with --break is not taken as the build's sweep", got and got["commit"] == "c" * 40)
+    # item 736: "no check went red" only with a complete sweep of the newest game build; else "unknown, not clean" in
+    # Needs attention and the daily note's Reds (OC_MANAGE_BREAK=sweep_known fails the unknown checks)
+    B, B0 = "9" * 40, "8" * 40
+    tb = dt.datetime(2026, 12, 20, 18, 0)
+    built = [(tb - dt.timedelta(hours=2), B0, "Windows 8 (2026-12-20 16:00): older build", ["tools/x.py"]),
+             (tb, B, "Windows 9 (2026-12-20 18:00): the build", ["tools/x.py", "DEVLOG.md"])]
+    green = {"commit": B, "subject": built[1][2], "started": "2026-12-20 18:05:00", "finished": "2026-12-20 18:30:00",
+             "seconds": 1500, "broken": [], "only": None, "passing": 2, "total": 2, "red": [], "regressed": [], "flaky": [],
+             "checks": {"load": P, "walk": P}}
+
+    def both(sw_, commits_, log_=lambda: ""):
+        """(Needs attention's sweep lines, the daily note's Reds lines) for a sweep and the commits after it."""
+        un = sweep_unknown(sw_, newest_build(commits_, log_), commits_[-1][1] if commits_ else "")
+        nl_ = daily_note(nat, nat, [], [], None, reds_of(sw_, {}), [], [], un)
+        i = nl_.index("### Reds")
+        return attention_lines(sw_, un), nl_[i + 2: nl_.index("", i + 2)]
+
+    def unknown_case(label, files, commits_=built, log_=lambda: ""):
+        d7 = tempfile.mkdtemp() if files is not None else os.path.join(tempfile.mkdtemp(), "no_sweep")
+        for name, body in files or []:
+            with open(os.path.join(d7, name), "w", encoding="utf-8") as fh:
+                fh.write(body)
+        sw7, _ = sweep_latest(d7)
+        att7, red7 = both(sw7, commits_, log_)
+        want = "- No sweep result for Windows 9 (9999999): unknown, not clean."
+        check("736 %s: Needs attention says the newest build's sweep is unknown, not clean (%s)" % (label, att7),
+              want in att7 and not any("Nothing: no check went red" in l for l in att7))
+        check("736 %s: the daily note's Reds says unknown, not clean (%s)" % (label, red7),
+              want in red7 and "- None at the last sweep." not in red7)
+        return att7
+    unknown_case("(1) no sweep folder", None)
+    unknown_case("(1) an empty sweep folder", [("sweep.log", "x\n")])
+    unknown_case("(2) a 0-byte result", [(B + ".json", "")])
+    unknown_case("(3) corrupt JSON", [(B + ".json", "{bad")])
+    unknown_case("(3) an empty dict", [(B + ".json", "{}")])
+    unknown_case("(3) a result with no passing, red or regressed", [(B + ".json", json.dumps({"commit": B, "total": 2, "checks": {"load": P}}))])
+    unknown_case("(3) a result whose commit is not its name", [(B + ".json", json.dumps(dict(green, commit=B0)))])
+    unknown_case("(4) a partial --only run", [(B + ".json", json.dumps(dict(green, only=["load"])))])
+    unknown_case("(5) a --break run", [(B + ".json", json.dumps(dict(green, broken=["walk"])))])
+    stale = dict(green, commit=B0, subject=built[0][2], regressed=["walk"], red=["walk"], passing=1,
+                 checks={"load": P, "walk": dict(red, last_pass="7" * 40)})
+    att6 = unknown_case("(6) a sweep behind a newer build", [(B0 + ".json", json.dumps(stale))])
+    check("736 (6): the older sweep's red is kept alongside the unknown line", len(att6) == 2 and "`walk` went red at Windows 8" in att6[1])
+    unknown_case("(6) a green sweep behind a newer build, no build in the 48 hours (found in the last 200 commits)",
+                 [(B0 + ".json", json.dumps(dict(green, commit=B0, subject=built[0][2])))],
+                 [(tb + dt.timedelta(hours=1), "6" * 40, "NOW: a queue line", ["NOW.md"])],
+                 lambda: "%s\tNOW: a queue line\n%s\t%s\n%s\t%s\n" % ("6" * 40, B, built[1][2], B0, built[0][2]))
+    d7 = tempfile.mkdtemp()
+    json.dump(green, open(os.path.join(d7, B + ".json"), "w"))
+    sw7, _ = sweep_latest(d7)
+    after = built + [(tb + dt.timedelta(hours=1), "5" * 40, "NOW: 736 merged", ["NOW.md"]),
+                     (tb + dt.timedelta(hours=2), "4" * 40, "CLAUDE.md: a rule", ["CLAUDE.md"])]
+    att7, red7 = both(sw7, after)
+    check("736 (7): a complete green sweep of the newest build, then NOW: and CLAUDE.md commits, is clean in both places (%s; %s)" % (att7, red7),
+          sw7 is not None and att7 == ["- Nothing: no check went red at the last sweep."] and red7 == ["- None at the last sweep."])
+    kst = {"daily_note": {"at": nat.strftime(NOW_FMT), "lines": daily_note(nat, nat, [], [], None, {}, [], [])}}
+    un7 = sweep_unknown(None, newest_build(built))
+    kl = note_lines("", None, nat + dt.timedelta(hours=1), kst, [], None, {}, False, un7)
+    check("736: a daily note kept from earlier in the day says unknown, not clean, not \"None at the last sweep\" (%s)" % kl[kl.index("### Reds"):kl.index("### Reds") + 4],
+          "- No sweep result for Windows 9 (9999999): unknown, not clean." in kl and "- None at the last sweep." not in kl
+          and "- None at the last sweep." in kst["daily_note"]["lines"])
+    check("736: with no build in the 48 hours or the last 200 commits, the head is named",
+          sweep_unknown(None, newest_build([(tb, "3" * 40, "NOW: x", [])]), "3" * 40) == ["- No sweep result for 3333333: unknown, not clean."])
     # item 57: the manager's own process. A (slot 2) tag no watcher reads is a fault under "Needs Claudia";
     # a slot with an item it may take and no session is idle; a session with no entry, a wait, the cost
     pq = ("## In hand\n\n## Queue for the Mac (Claudia), in order\n\n"
