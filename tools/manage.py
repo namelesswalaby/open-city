@@ -373,13 +373,36 @@ def sweep_dir():
     return os.environ.get("OC_SWEEP_DIR") or os.path.join(TEST, "sweep")
 
 
+SWEEP_VERDICTS = ("PASS", "FAIL", "TIMEOUT", "OFF")   # what tools/sweep.py writes: judge(), and OFF for a check turned off
+
+
 def sweep_complete(r, name):
     """Item 736 (a): is <r>, read from the file <name>, a whole sweep of one build? A dict whose `commit` is its file's
-    name, not `broken` (a demonstration), not `only` (a part-sweep), with a dict of checks, a total above 0, and its
-    passing, red and regressed. An empty, corrupt or half-written file is not a result."""
-    return (isinstance(r, dict) and r.get("commit") == name[:-5] and not r.get("broken") and not r.get("only")
-            and isinstance(r.get("checks"), dict) and r.get("total", 0) > 0
-            and all(k in r for k in ("passing", "red", "regressed")))
+    name, not `broken` (a demonstration), not `only` (a part-sweep), with a non-empty dict of checks, each a dict with a
+    verdict tools/sweep.py writes; and its counts as sweep.py's summary() writes them and agreeing with those verdicts,
+    counted the way summary() counts them (OFF left out): `total` (above 0) and `passing` ints, `red` and `regressed`
+    (and `flaky`, where it is there) lists of check names. An empty, corrupt, half-written or inconsistent file is not
+    a result; this never raises."""
+    try:
+        if not (isinstance(r, dict) and r.get("commit") == name[:-5] and not r.get("broken") and not r.get("only")):
+            return False
+        checks = r.get("checks")
+        if not (isinstance(checks, dict) and checks and all(isinstance(v, dict) and v.get("verdict") in SWEEP_VERDICTS
+                                                             for v in checks.values())):
+            return False
+        on_ = {k: v for k, v in checks.items() if v["verdict"] != "OFF"}
+        want = {"passing": sum(1 for v in on_.values() if v["verdict"] == "PASS"), "total": len(on_),
+                "red": sorted(k for k, v in on_.items() if v["verdict"] != "PASS"),
+                "regressed": sorted(k for k, v in on_.items() if v.get("regressed")),
+                "flaky": sorted(k for k, v in on_.items() if v.get("flaky"))}
+        count = lambda x: isinstance(x, int) and not isinstance(x, bool) and x >= 0
+        names = lambda x: isinstance(x, list) and all(isinstance(n, str) for n in x)
+        return (count(r.get("total")) and count(r.get("passing")) and r["total"] > 0
+                and r["total"] == want["total"] and r["passing"] == want["passing"]
+                and all(names(r.get(k)) and sorted(r[k]) == want[k] for k in ("red", "regressed"))
+                and ("flaky" not in r or (names(r["flaky"]) and sorted(r["flaky"]) == want["flaky"])))
+    except Exception:
+        return False
 
 
 def sweep_latest(d=None):
@@ -3260,8 +3283,11 @@ def selftest():
         for name, body in files or []:
             with open(os.path.join(d7, name), "w", encoding="utf-8") as fh:
                 fh.write(body)
-        sw7, _ = sweep_latest(d7)
-        att7, red7 = both(sw7, commits_, log_)
+        try:    # never a crash: a file that cannot be read as a whole sweep is unknown
+            sw7, _ = sweep_latest(d7)
+            att7, red7 = both(sw7, commits_, log_)
+        except Exception as e:
+            att7 = red7 = ["raised %s: %s" % (type(e).__name__, e)]
         want = "- No sweep result for Windows 9 (9999999): unknown, not clean."
         check("736 %s: Needs attention says the newest build's sweep is unknown, not clean (%s)" % (label, att7),
               want in att7 and not any("Nothing: no check went red" in l for l in att7))
@@ -3279,6 +3305,35 @@ def selftest():
     unknown_case("(5) a --break run", [(B + ".json", json.dumps(dict(green, broken=["walk"])))])
     stale = dict(green, commit=B0, subject=built[0][2], regressed=["walk"], red=["walk"], passing=1,
                  checks={"load": P, "walk": dict(red, last_pass="7" * 40)})
+    # the second mend (Codex, 20:53): the counts must be summary()'s, of its types, and agree with the checks' verdicts
+    one = dict(green, total=1, passing=1, red=[], regressed=[], flaky=[])
+    bad7 = [("checks {}", dict(one, checks={})),
+            ("checks {\"zones\": null}", dict(one, checks={"zones": None})),
+            ("passing null", dict(green, passing=None)),
+            ("red null", dict(green, red=None)),
+            ("regressed null", dict(green, regressed=None)),
+            ("a passing count that disagrees with the checks", dict(green, passing=1)),
+            ("a total that disagrees with the checks", dict(green, total=3)),
+            ("a red list that disagrees with the checks", dict(green, red=["walk"])),
+            ("a regressed list that disagrees with the checks", dict(stale, commit=B, subject=built[1][2], regressed=[])),
+            ("a total of the wrong type (\"2\")", dict(green, total="2")),
+            ("a passing of the wrong type (2.0)", dict(green, passing=2.0)),
+            ("a passing of the wrong type (true)", dict(one, passing=True)),
+            ("a red of the wrong type (a string)", dict(green, red="")),
+            ("a verdict sweep.py never writes", dict(green, checks={"load": P, "walk": dict(P, verdict="MAYBE")})),
+            ("a check that is not a dict", dict(green, checks={"load": P, "walk": "PASS"})),
+            ("a flaky list that disagrees with the checks", dict(green, flaky=["walk"])),
+            ("only OFF checks", dict(green, total=0, passing=0, checks={"load": dict(P, verdict="OFF")}))]
+    for label, body in bad7:
+        unknown_case("(3) " + label, [(B + ".json", json.dumps(body))])
+        try:
+            ok7 = sweep_complete(json.loads(json.dumps(body)), B + ".json")
+        except Exception as e:
+            ok7 = "raised %s" % type(e).__name__
+        check("736 (3) %s: sweep_complete() says no and never raises (%s)" % (label, ok7), ok7 is False)
+    check("736: a whole sweep with an OFF check, a regressed red and a flaky pass is still a result",
+          sweep_complete(dict(stale, commit=B, total=2, checks={"load": dict(P, flaky=True), "walk": dict(red), "zz": dict(P, verdict="OFF")},
+                              flaky=["load"]), B + ".json") is True)
     att6 = unknown_case("(6) a sweep behind a newer build", [(B0 + ".json", json.dumps(stale))])
     check("736 (6): the older sweep's red is kept alongside the unknown line", len(att6) == 2 and "`walk` went red at Windows 8" in att6[1])
     unknown_case("(6) a green sweep behind a newer build, no build in the 48 hours (found in the last 200 commits)",
@@ -3323,6 +3378,19 @@ def selftest():
         check("736 kept note, %s (%s)" % (label, reds7), reds7 == want and nA not in g_ and "walk" not in "".join(reds7))
         check("736 kept note, %s: every other line of the dated note is kept as drafted" % label, rest and len(g_) == len(k_) - len(
             k_[k_.index("### Reds") + 2: k_.index("", k_.index("### Reds") + 2)]) + len(reds7))
+    # the second mend: a note kept green, then B's current sweep with a red, read from its file
+    d8 = tempfile.mkdtemp()
+    json.dump(dict(stale, commit=B, subject=built[1][2]), open(os.path.join(d8, B + ".json"), "w"))
+    sw8, _ = sweep_latest(d8)
+    un8 = sweep_unknown(sw8, newest_build(built))
+    k8, g8, reds8, rest8 = kept_after({}, [], reds_of(sw8, {}), un8)
+    check("736 kept note, green, then B's current sweep with a red (from its file): B's red (%s)" % reds8,
+          sw8 is not None and sw8.get("commit") == B and un8 == [] and reds8 == ["- 1 in the Mac's lane: walk"]
+          and "- None at the last sweep." in k8 and "- None at the last sweep." not in g8)
+    check("736 kept note, green, then B's current sweep with a red: every other line of the dated note is kept as drafted", rest8)
+    att8 = attention_lines(sw8, un8)
+    check("736: B's current sweep with a red: Needs attention names it at B, and no unknown line (%s)" % att8,
+          len(att8) == 1 and "`walk` went red at Windows 9 (9999999)" in att8[0])
     check("736: with no build in the 48 hours or the last 200 commits, the head is named",
           sweep_unknown(None, newest_build([(tb, "3" * 40, "NOW: x", [])]), "3" * 40) == ["- No sweep result for 3333333: unknown, not clean."])
     # item 57: the manager's own process. A (slot 2) tag no watcher reads is a fault under "Needs Claudia";

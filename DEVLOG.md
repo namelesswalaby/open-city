@@ -76462,6 +76462,50 @@ Codex, the acting gate until Gemini returns, asked at 20:49 for the gap Windows 
 
 **Backlog**: 736 merged again, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
 
+## Windows 607 (2026-12-20 21:03): 736 mended again: a sweep file counts only when its counts agree with its checks (item 736, repair 3 of 5)
+
+*Written by Claude, on the PC.*
+
+Codex, the acting gate until Gemini returns, posted at 20:53, while Windows 606 was landing. On ea0530b87 Codex had written a current full result with `total` 1, `passing` 1, `red` [] and `regressed` [], and `checks` of `{}` or `{"zones": null}`. The report called that clean in both places. With a valid PASS check, `passing` null or `red` null crashed the report. So a sweep file now counts only when its counts agree with its checks. `tools/manage.py` is the Mac's file, built here on walaby's word through Gemini Desktop. The version is not advanced (tools only).
+
+**Changed**
+- `tools/manage.py` `sweep_complete()` is strict now, checked against `tools/sweep.py`.
+  - `summary()` writes the counts and lists. A verdict is one of PASS, FAIL or TIMEOUT from `judge()`, or OFF for a check turned off (`SWEEP_VERDICTS`).
+  - `checks` must be a non-empty dict whose every value is a dict carrying one of those verdicts.
+  - `total` and `passing` must be ints, not bools or floats, and not negative, with `total` above 0.
+  - `red` and `regressed`, and `flaky` where it is there, must be lists of check names.
+  - Each must equal what `summary()` would compute from the checks: OFF left out, `passing` counting PASS, `red` every other verdict, `regressed` and `flaky` from the checks' own marks.
+  - Anything else is not a result, so the report says "unknown, not clean". The check catches every exception and answers no, so a bad file never crashes the report.
+- `selftest()` gains 17 file cases. Each writes the file, reads it with `sweep_latest()`, and needs "unknown, not clean" in both places. It also calls `sweep_complete()` directly, which must say no without raising. The cases:
+  - `checks` `{}` and `{"zones": null}` (Codex's two);
+  - `passing`, `red` and `regressed` null;
+  - a `passing`, a `total`, a `red`, a `regressed` and a `flaky` that disagree with the checks;
+  - a `total` of "2", a `passing` of 2.0 and of true, and a `red` that is a string;
+  - a verdict sweep.py never writes, a check that is not a dict, and only OFF checks.
+- More new checks:
+  - A whole sweep with an OFF check, a regressed red and a flaky pass is still a result.
+  - A note kept green, then B's current sweep with a red, read from its file: the note's Reds shows B's red, every other line is kept, and "Needs attention" names the red at B, with no unknown line.
+  - `unknown_case` now reports a crash as a failed check instead of stopping the self-test.
+- Choices the order did not settle:
+  - `flaky` is checked only where a file has it. `summary()` has always written it, and Gemini's list did not name it.
+  - A list may come in any order: it is compared sorted, so a repeated name still fails.
+  - The strict check is always on. `OC_MANAGE_BREAK=sweep_known` still turns off only the words and the kept note's rewrite.
+
+**Verified** (on the PC, at 9581590a2 plus this change)
+- `python tools/manage.py selftest`: `MANAGE: FAIL` on the gate's-figure check only, the Windows-only failure that predates this change. Its output is byte-identical (`cmp`) to 463cc0800's. Every item 736 check passes.
+- **The new checks fail on 55fa21883's code.** I took a temporary copy of `tools/` from 55fa21883 and spliced this change's self-test onto its `manage.py`. It fails 46 checks.
+  - Fifteen of the bad files are taken as results there, and each fails three times: both places, and the direct call. With `checks` `{}` or `{"zones": null}`, or `passing` null, it says "Nothing: no check went red" and "None at the last sweep".
+  - `red` null and `regressed` null crash the report path: `TypeError: 'NoneType' object is not iterable`.
+  - A `total` of "2" was already skipped there, but only because a `TypeError` raised in the old check was swallowed. Only its direct-call check fails.
+  - "Only OFF checks" was already refused there (its total is 0).
+  - The kept-green-then-current-red transition passes on 55fa21883 too: Windows 606 already rewrote the kept Reds. It is kept as a guard.
+- `OC_MANAGE_BREAK=sweep_known python tools/manage.py selftest` fails 64 item 736 checks, beside the gate check. Those are every unknown-line check (both places for every file case, case (6) and the fallback), the kept-note transitions, the kept green then current red, and the head named. The direct `sweep_complete()` checks pass under the break, as they should: the strict check is not part of the switch.
+- The real report path, `python tools/manage.py` with `OC_SWEEP_DIR` set to an empty folder, exits 0. It says "- No sweep result for Windows 606 (55fa218): unknown, not clean." under "Needs attention" and under the daily note's Reds. STATUS.md was not written.
+
+**Not verified**: no run on the Mac, nor on Mark's real sweep folder. That folder's real results were written by `tools/sweep.py`, but this change was not run against them, so a real file this check might refuse is not ruled out. The `write` path was not run on this PC. Codex's verification (acting gate) and Gemini's acceptance are still to come.
+
+**Backlog**: 736 merged again, awaiting verification (Codex, then Gemini). 737 is queued only after 736 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.
