@@ -77451,6 +77451,22 @@ Item 774, run 5, slot 2's one-shot run (Codex row 177, Gemini row 179). Run 4 is
 
 **Backlog.** 707 and 660 rebuild the ramp mouths; look at the lines there again afterwards.
 
+## Iteration 764 (2026-12-21 14:22): item 708 mended: the dash cut meets a ramp's lanes, not its shoulder, and is checked and faulted
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.753
+
+Mend of Iteration 763 (Codex row 195, Gemini row 197): its cut ran across all roads with a 3-sample test, and nothing showed the cut was right or the other paint untouched.
+
+**Found.** The 763 cut tested a dash against the other road's *paved* half-width (lanes plus shoulder), so a motorway's dashes were also left out over a ramp's shoulder. A checker asking only "do the dash's ends or middle lie in another road's lanes" found 1467 of that cut's 1975 dashes cut where no lanes lie across them.
+
+**Changed.** `core/ways.gd`: `in_carriageway` takes `lanes_only` (the way's own half-width, kept as a seventh item of each near way), and the dash cut uses it; kerbs and the rest are unchanged. A cut dash is kept in `drawn` as `cutline`. `tools/tighten.gd`: each `cutline` must meet another road's lanes (a stretch's, or a street corner's 14 m square) at one of its three samples, else `cut_stray` (counted into the FAIL); the run prints `dash cuts`. `tools/sweep.json`: tighten's `break` is `--tighten-overcut` (cuts every dash beside another road).
+
+**Verified.** `tighten`: PASS with 483 dashes cut, 0 stray, 1.62 million line points drawn intact, the J5 line check still 0. Made faults: `--tighten-overcut` FAIL (130908, `cut_stray`, for the intended reason); `--tighten-uncut` FAIL (339 pavement, cut off so the cut is what keeps it green). `load` PASS.
+
+**Not verified.** A picture at a ramp mouth (Windows' to judge). The check does not name the ramp at a mouth (the finder returns any other road's lanes or a street corner), so "a matched ramp mouth" is by lanes, not by ramp name. Item 707's mouths may change this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

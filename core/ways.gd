@@ -1561,6 +1561,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					(job["kerb_todo"] as Array).append([sub, s, paved, kerb_w, kerb_h, outer, _kerb_gaps(p, off), own if kerb_clear else -2, off, kerb.get("grind", true) and kerb_grind_marks, 0])
 	# The paint.
 	var slip_near: bool = not roads_near.is_empty()
+	var cut_all := OS.get_cmdline_user_args().has("--tighten-overcut")     # (--tighten-overcut: every dash beside another road cut, whether or not it meets that road's lanes: the finder's "cut_stray" must come back)
 	var edge0 := _intact_shoulder(p["ends"][0], p["ends"][1]) if inner0 != m0 else 0.0
 	var edge1 := -_intact_shoulder(p["ends"][1], p["ends"][0]) if inner1 != m1 else 0.0
 	for paint in look.get("paint", []):
@@ -1587,7 +1588,9 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					var to := minf(s + on, finish)
 					# A slip leaves the through lanes' paint on, but not where the ramp's own
 					# lanes lie across it (J5: a dash's ends and middle in another road's lanes).
-					if to > from and slip_near and _dash_in_carriageway(roads_near, st, c, from, to, off):
+					if to > from and slip_near and (cut_all or _dash_in_carriageway(roads_near, st, c, from, to, off)):
+						if keep_drawn:
+							_keep_line(st, c, from, to, p, off, "cutline")
 						to = from
 					if to > from:
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
@@ -3610,18 +3613,18 @@ func _cut_from(id: int, j: Vector2i, depth: int) -> float:
 func _dash_in_carriageway(near: Dictionary, st: Array, c: float, from: float, to: float, off: Vector3) -> bool:
 	for d: float in [from, (from + to) * 0.5, to]:
 		var at := _station(st, d)
-		if in_carriageway(near, at[0] + at[1] * c + off):
+		if in_carriageway(near, at[0] + at[1] * c + off, true):
 			return true
 	return false
 
 
 # What a dash of paint drew, kept for the finder: its two ends and its middle, in the world.
-func _keep_line(st: Array, c: float, from: float, to: float, p: Dictionary, off: Vector3) -> void:
+func _keep_line(st: Array, c: float, from: float, to: float, p: Dictionary, off: Vector3, what := "line") -> void:
 	var pts := PackedVector3Array()
 	for d: float in [from, (from + to) * 0.5, to]:
 		var at := _station(st, d)
 		pts.append(at[0] + at[1] * c + off)
-	drawn.append({"what": "line", "own": edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1), "name": str(p["name"]), "points": pts})
+	drawn.append({"what": what, "own": edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1), "name": str(p["name"]), "points": pts})
 
 
 # The carriageways near a piece that its kerbs may not lie in (J1): other ways' stretches
@@ -3647,7 +3650,7 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 				var s := _ready_seg(id)
 				if maxf(s[0], s[2]) < lo.x or minf(s[0], s[2]) > hi.x or maxf(s[1], s[3]) < lo.y or minf(s[1], s[3]) > hi.y:
 					continue
-				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5]])
+				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5], float(list[seg_way[id]]["width"]) * 0.5])
 	var streets: Array = []
 	var corners: Array = []
 	var done: Dictionary = {}
@@ -3671,14 +3674,14 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 
 
 ## Does a place in the world lie in one of these carriageways, within 3 m of its height?
-func in_carriageway(near: Dictionary, at: Vector3) -> bool:
+func in_carriageway(near: Dictionary, at: Vector3, lanes_only := false) -> bool:
 	var p := Vector2(at.x, at.z)
 	for w: Array in near.get("ways", []):
 		var a: Vector2 = w[0]
 		var ab: Vector2 = w[1] - a
 		var t := clampf((p - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
 		var c := a + ab * t
-		if p.distance_to(c) < float(w[2]):
+		if p.distance_to(c) < float(w[6] if lanes_only else w[2]):
 			var y: float = lerpf(w[4], w[5], t) if w[3] else city.height(c.x, c.y)
 			if absf(y - at.y) < 3.0:
 				return true

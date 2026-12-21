@@ -205,6 +205,18 @@ func _square(k: Vector2i) -> void:
 			(paving if d["what"] == "paving" else walks).append(rec)
 			if d["what"] == "kerb" and d.has("h") and not d.has("poly"):
 				_kerbq.append({"own": int(d["own"]), "name": str(d["name"]), "pts": d["points"], "h": d["h"], "sq": k})
+		if d["what"] == "cutline":
+			# Item 708: a dash left out at a ramp's mouth must have met another road's lanes
+			# (one of its ends or its middle): else it was cut where nothing lies across it.
+			_dash_cuts += 1
+			var met := false
+			for q: Vector3 in d["points"]:
+				if _in_lanes_of(int(d["own"]), q, false) != "" or _at_street_corner(q):
+					met = true
+			if not met:
+				_dash_stray += 1
+				_dash_stray_at.append("%s at (%.0f, %.0f)" % [d["name"], d["points"][1].x, d["points"][1].z])
+			continue
 		if d["what"] == "paving" or d.has("poly"):
 			continue
 		for q: Vector3 in d["points"]:
@@ -683,6 +695,9 @@ const END_PROBE := 0.15
 const GROUND_OUT := 0.3
 const GROUND_TOL := 0.05
 const KERB_STEP := 0.02                # two kerb ends meeting in an L at tops further apart than this: a step, an end in mid-air
+var _dash_cuts := 0                     # dashes of lane and centre line left out at another road's lanes (item 708)
+var _dash_stray := 0                    # of those, cut where no end nor the middle meets another road's lanes
+var _dash_stray_at: Array = []
 var _kerb_steps := 0                    # L joins with a step (_kerb_counts)
 var _bare_way_ends := 0                 # ends at a stretch's bare end (core/ways.gd _bare_end)
 func _kerb_counts() -> void:
@@ -970,6 +985,21 @@ func _rail_given(look: Dictionary) -> bool:
 ## The way or street whose lanes a point lies in, at its height ("" for none): any stretch
 ## near it but `own` and the stretches of the same way that touch `own`; then the squares'
 ## own streets (no way along them) on the land.
+## Whether a point lies in the 14 m square of a grid corner where a street meets (the squares' own streets
+## that no way runs along: a junction's ground, where a dash of another road is cut too).
+func _at_street_corner(at: Vector3) -> bool:
+	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			var c: Vector2i = k + Vector2i(dx, dz)
+			if (city.roads.get(c, []) as Array).is_empty():
+				continue
+			var f: Vector2 = city.corner_flat(c)
+			if absf(at.x - f.x) < city.ROAD_HALF and absf(at.z - f.y) < city.ROAD_HALF:
+				return true
+	return false
+
+
 func _in_lanes_of(own: int, at: Vector3, square_ends := false) -> String:
 	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
 	var keys: Array = W.seg_keys[own] if own >= 0 else []
@@ -1184,6 +1214,10 @@ func _report(began: int) -> void:
 	var bad_j := int(counts.get("lamps", 0)) + int(counts.get("things", 0)) + int(counts.get("tipped", 0))
 	bad_j += int(counts.get("overlap", 0)) + int(counts.get("join", 0))
 	bad_j += deck_ends_bad.size()
+	bad_j += _dash_stray
+	for sa: String in _dash_stray_at.slice(0, 10):
+		print("TIGHTEN cut_stray: a dash of %s cut where no road's lanes lie across it" % sa)
+	print("TIGHTEN dash cuts (item 708): %d dashes left out at another road's lanes, %d of them with no lanes across them; %d line points drawn intact" % [_dash_cuts, _dash_stray, line_points])
 	# Item 34 (paint and slots) took way_lamps, posts and crossings to 0, with its own four: they
 	# fail the run now. Paving and corners (the circle) still only with --tighten-junctions.
 	for c: String in ["way_lamps", "posts", "crossings", "paint", "waiting", "slot_lamps", "kept_out"]:
