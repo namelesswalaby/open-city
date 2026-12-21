@@ -22,6 +22,12 @@ repository in a temporary folder, with a stand-in `claude` that ends as a real s
       nothing settled: the [vera] line untouched, the claim left in hand, one note under Back to Claudia, and
       the second look commits nothing
 
+  1b  RS 0, the item's line doubled in the PC's queue, then an own commit   nothing marked, the claim left in
+      hand, one note for review, and the next look commits nothing (item 735's second mend)
+  7e  the same, met by stale_claim (a claim in hand, no session on it)
+Every case also has an identical copy of the item's line under "For walaby to try", before the PC's queue
+(Codex 19:41): it is never marked.
+
 In cases 1 to 7c the numbered item stays in NOW, with the line carried under it. The look then claims 736 after
 a merged 735, and 735 again (once its state allows) after an open one.
 
@@ -39,11 +45,13 @@ MACHINE, CLAIM = "pc", "PC"
 ITEM = "735. [bea] (red) **The watcher's test item**"
 CARRIED = "   - a line carried under it"
 NEXT = "736. [bea] **The next item**"
-NOW = ("# Who\n\n## In hand\n\n## Queue for the Mac (Claudia), in order\n\n"
+# Item 735's second mend (Codex 19:41): an identical copy of the item's line sits earlier in NOW, under "For walaby to
+# try", before the PC's queue, in every case; it must never be marked
+NOW = ("# Who\n\n## In hand\n\n## For walaby to try\n\n%s\n\n## Queue for the Mac (Claudia), in order\n\n"
        "## Queue for the PC (Claude), in order\n\n%s\n%s\n%s\n\n"
-       "## Pool\n\nAny idle slot takes the top line.\n\n## Back to Claudia\n\n## Back to Claude\n") % (ITEM, CARRIED, NEXT)
+       "## Pool\n\nAny idle slot takes the top line.\n\n## Back to Claudia\n\n## Back to Claude\n") % (ITEM, ITEM, CARRIED, NEXT)
 MERGED = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **The watcher's test item**"
-CASES = ["1", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d"]
+CASES = ["1", "1b", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d", "7e"]
 BUS, TRAM = "735. [bea] (red) **Verify the bus**", "735. [vera] **Check the tram**"   # Codex's lines, 19:09
 NOWBUS = NOW.replace(ITEM, BUS)
 BUSCLAIM = "- PC · item 735: Verify the bus · the files its item names · since 2026-12-20 18:40\n"
@@ -105,6 +113,9 @@ def fake_claude(case):
         sh.append(own % "Windows 602 (2026-12-20 19:00): the test's own work (item 735, repair 2 of 5)")
     elif case == "6":
         sh.append(own % "Iteration 9 (2026-12-20 19:00): mended under the cap (#735)")
+    elif case == "1b":   # someone doubles the item's line in the PC's queue, then the session's own commit lands
+        sh.append('python3 "$OC_FAKE_DUP" NOW.md && git commit -qam "NOW: a second copy of 735 by hand" && git push -q origin HEAD:main')
+        sh.append(own % "Windows 602 (2026-12-20 19:00): the test's own work (item 735, repair 2 of 5)")
     elif case == "4a":   # another machine's commit, merged in: on the second parent, and naming other numbers
         sh += ["git checkout -q -b foreign",
                'echo f > foreign.txt && git add foreign.txt && git commit -q -m "Iteration 999 (2026-12-20 19:00): another machine (item 7350, #7350, item 999)"',
@@ -113,7 +124,7 @@ def fake_claude(case):
     elif case == "4b":   # another machine's commit on the first-parent line (as after a rebase), naming other numbers
         sh.append('echo f > foreign.txt && git add foreign.txt && git commit -q -m "Iteration 999 (2026-12-20 19:00): another machine" '
                   '-m "Names item 7350, #7350 and item 999, never the test item." && git push -q origin HEAD:main')
-    if case in ("1", "2", "4a", "4b"):
+    if case in ("1", "1b", "2", "4a", "4b"):
         sh += ["echo '%s'" % (RESULT_OK % "Done what there was."), "exit 0"]
     elif case == "3":
         sh += ["echo '%s'" % (RESULT_OK % "Already mended elsewhere.\\nNOTHING TO DO: item 735"), "exit 0"]
@@ -124,6 +135,41 @@ def fake_claude(case):
     else:                # 7a, 7b: the watcher must not start a session at all
         sh += ["echo '{\"type\":\"result\",\"is_error\":true}'", "exit 1"]
     return "\n".join(sh) + "\n"
+
+
+# Doubles the item's line inside the PC's queue (a copy put just above 736), as a hand edit might
+DUP = """import sys
+p = sys.argv[1]
+L = open(p, encoding="utf-8").read().split("\\n")
+sec, item = "", None
+for i, l in enumerate(L):
+    if l.startswith("## "):
+        sec = l
+    elif sec.startswith("## Queue for the PC") and l.startswith("735. [bea]") and item is None:
+        item = l
+    elif sec.startswith("## Queue for the PC") and l.startswith("736. ") and item:
+        L.insert(i, item)
+        break
+open(p, "w", encoding="utf-8", newline="\\n").write("\\n".join(L))
+"""
+
+
+def doubled(text):
+    """NOW.md with the PC queue's 735 line doubled, as DUP does it."""
+    d = tempfile.mkdtemp()
+    try:
+        f = os.path.join(d, "NOW.md")
+        open(f, "w", encoding="utf-8", newline="\n").write(text)
+        open(os.path.join(d, "dup.py"), "w", encoding="utf-8").write(DUP)
+        subprocess.run([sys.executable, os.path.join(d, "dup.py"), f], check=True)
+        return open(f, encoding="utf-8").read()
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def tried_ok(final, line):
+    """The copy under "For walaby to try" is still exactly the item's line as seeded."""
+    return [l for l in section(final, "## For walaby to try") if l.strip()] == [line]
 
 
 def section(text, head):
@@ -171,7 +217,9 @@ def watcher(case, root, d, bash, env0):
     open(fake, "w", newline="\n").write(fake_claude(case))
     os.chmod(fake, 0o755)
     ran = os.path.join(d, "ran.txt")
-    env = dict(env0, OC_MACHINE=MACHINE, OC_SLOT="1", OC_CLAUDE=fwd(fake), OC_FAKE_RAN=fwd(ran), OC_WATCH_RETRY_WAIT="0",
+    open(os.path.join(d, "dup.py"), "w", encoding="utf-8").write(DUP)
+    env = dict(env0, OC_MACHINE=MACHINE, OC_SLOT="1", OC_CLAUDE=fwd(fake), OC_FAKE_RAN=fwd(ran), OC_FAKE_DUP=fwd(os.path.join(d, "dup.py")),
+               OC_WATCH_RETRY_WAIT="0",
                OC_POOL_WAIT="0", OC_FETCH_RETRY_WAIT="0", OC_WATCH_MINUTES="3")
     env.pop("OC_POOL_BREAK", None)
 
@@ -199,7 +247,7 @@ def vera_case(case, bash, env0, tmp):
     write_now(root, NOWBUS.replace("## In hand\n", "## In hand\n" + BUSCLAIM), "NOW: PC takes item 735")
     t = open(os.path.join(root, "NOW.md"), encoding="utf-8").read()
     if case == "7c":    # the check put above the claimed builder before the recovery
-        write_now(root, t.replace(BUS + "\n", TRAM + "\n" + BUS + "\n"), "NOW: a check of 735's tram queued")
+        write_now(root, t.replace(BUS + "\n" + CARRIED + "\n", TRAM + "\n" + BUS + "\n" + CARRIED + "\n"), "NOW: a check of 735's tram queued")
     else:               # the claimed builder (and its carried line) taken out by hand, the check of its number left
         write_now(root, t.replace(BUS + "\n" + CARRIED + "\n", TRAM + "\n"), "NOW: 735's builder line out by hand; its check queued")
     own_work(root, "Windows 602 (2026-12-20 18:50): the bus (item 735, repair 2 of 5)")
@@ -213,7 +261,8 @@ def vera_case(case, bash, env0, tmp):
     hand = section(final, "## In hand")
     back = [l for l in section(final, "## Back to Claudia") if "claimed builder could not be identified" in l]
     trams = [l for l in q if l.startswith("735. [vera]")]
-    checks = [("the [vera] line is untouched", trams == [TRAM])]
+    checks = [("the [vera] line is untouched", trams == [TRAM]),
+              ("the identical copy under For walaby to try is untouched", tried_ok(final, BUS))]
     if case == "7c":
         bus = [l for l in q if l.startswith("735. [bea]")]
         merged = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **Verify the bus**" % sha
@@ -238,9 +287,43 @@ def vera_case(case, bash, env0, tmp):
     return checks, said
 
 
+def dup_case(case, bash, env0, tmp):
+    """1b and 7e (item 735's second mend): two lines in the PC's queue could be the claimed one. Nothing is marked;
+    the claim stays in hand; one note for review; the next look commits nothing."""
+    d, root = make_root(case, tmp, NOW)
+    if case == "7e":
+        claimed = NOW.replace("## In hand\n", "## In hand\n- PC · item 735: The watcher's test item · the files its item names · since 2026-12-20 18:40\n")
+        write_now(root, claimed, "NOW: PC takes item 735")
+        write_now(root, doubled(claimed), "NOW: a second copy of 735 by hand")
+        own_work(root, "Windows 602 (2026-12-20 18:50): the test's own work (item 735, repair 2 of 5)")
+        git(root, "push", "-q", "origin", "HEAD:main")
+    watch, ran = watcher(case, root, d, bash, env0)
+    said = watch()
+    git(root, "fetch", "-q", "origin")
+    head1 = git(root, "rev-parse", "origin/main").stdout.strip()
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    said += watch()
+    git(root, "fetch", "-q", "origin")
+    head2 = git(root, "rev-parse", "origin/main").stdout.strip()
+    final2 = git(root, "show", "origin/main:NOW.md").stdout
+    q = section(final, "## Queue for the PC")
+    notes = [l for l in section(final, "## Back to Claudia") if "item 735's merge could not be marked" in l]
+    notes2 = [l for l in section(final2, "## Back to Claudia") if "item 735's merge could not be marked" in l]
+    checks = [("both lines in the PC's queue stay as they were, neither marked", [l for l in q if l.startswith("735. ")] == [ITEM, ITEM]),
+              ("the identical copy under For walaby to try is untouched", tried_ok(final, ITEM)),
+              ("the claim is left in hand for review", any(l.startswith("- PC · item 735:") for l in section(final, "## In hand"))),
+              ("one note under Back to Claudia says the merge could not be marked", len(notes) == 1),
+              ("a second look posts no second note and commits nothing", len(notes2) == 1 and head1 == head2),
+              ("the session ran %s" % ("once" if case == "1b" else "never"), runs(ran) == (1 if case == "1b" else 0))]
+    subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+    return checks, said
+
+
 def one_case(case, bash, env0, tmp):
     if case in ("7c", "7d"):
         return vera_case(case, bash, env0, tmp)
+    if case in ("1b", "7e"):
+        return dup_case(case, bash, env0, tmp)
     d, root = make_root(case, tmp, NOW)
     if case in ("7a", "7b"):   # a claim the watcher made earlier ("NOW: PC takes item 735"), and no session of this watcher on it
         t = NOW.replace("## In hand\n", "## In hand\n- PC · item 735: The watcher's test item · the files its item names · since 2026-12-20 18:40\n")
@@ -270,6 +353,7 @@ def one_case(case, bash, env0, tmp):
     look = look_at(final)
     ran_n = runs(ran)
     checks = [("the numbered item stays in NOW", line is not None),
+              ("the identical copy under For walaby to try is untouched", tried_ok(final, ITEM)),
               ("... with the line carried under it", line is not None and q[q.index(line) + 1] == CARRIED),
               ("the claim is out of In hand", not any(l.startswith("- PC · item 735:") for l in section(final, "## In hand")))]
     if merged:

@@ -305,6 +305,16 @@ own_commit() {
   return 0
 }
 
+# Item 735's second mend (Codex 19:41, Gemini 19:47): pool.py qmark_merged marks the item only in this machine's own
+# queue, and exits non-zero, changing nothing, when no one line there can be identified (two lines could be it, or
+# none). The claim then stays in hand, and one note says so under "Back to Claudia" (once: returns 1 when the note
+# is already there). Arguments: the item's number, why.
+merge_review_note() {
+  nowtext | awk '/^## /{s=($0=="## Back to Claudia")} s' | grep -qF "item $1's merge could not be marked" && return 1
+  post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $1's merge could not be marked in the $LABEL queue ($(printf %s "${2:0:160}" | sed 's/\[ask/(ask/g')); nothing settled, claim left in hand for review"
+  return 0
+}
+
 # Item 333: a claim of this slot in hand while the watcher has no session running is settled or released,
 # never idled under (2026-12-08: slot 1 sat two hours on item 292 after a restart; slot 2 on item 322, whose
 # work was pushed but whose finish met a failed fetch). Only an item claim the watcher made ("NOW: <slot>
@@ -317,7 +327,7 @@ own_commit() {
 # A claim this watcher made and left (no work pushed, the turn cap, two failures) stays, for a human.
 # Both post one line under "Back to Claudia". Returns 1 when it did nothing.
 stale_claim() {
-  local n csha done own ql cql act out qid
+  local n csha done own ql cql act out qid arc
   n=$(printf '%s\n' "$TEXT" | sed -nE "s/^- $CLAIM · item ([0-9]+):.*/\1/p")
   [ -n "$n" ] || return 1
   csha=$(git log -1 --format=%H -E --grep="^NOW: $CLAIM takes item $n\$" origin/main 2>/dev/null)
@@ -352,9 +362,12 @@ stale_claim() {
     log "WATCH: DRY: would $act item $n, a claim in hand with no session of this watcher on it"; return 0
   fi
   mkwt || { idle "WATCH: could not make a checkout to settle the claim on item $n; will try again"; return 0; }
-  out=$( { cd "$WORKDIR" && printf '%s\n' "$ql" | python3 "$ROOTDIR/tools/pool.py" "$act" --machine "$MACHINE" --slot "$SLOT" --line - ${own:+--sha "$own"}; } 2>&1 )
+  out=$( { cd "$WORKDIR" && printf '%s\n' "$ql" | python3 "$ROOTDIR/tools/pool.py" "$act" --machine "$MACHINE" --slot "$SLOT" --line - ${own:+--sha "$own"}; } 2>&1 ); arc=$?
   rmwt; printf '%s\n' "$out" >> "$LOG"; out=$(printf '%s\n' "$out" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
-  if [ "$act" = qmark_merged ]; then
+  if [ "$act" = qmark_merged ] && [ "$arc" != 0 ]; then
+    idle "WATCH: queue: item $n's own commit is on origin but its merge could not be marked (exit $arc): $out; the claim stays in hand"
+    merge_review_note "$n" "own commit $own; ${out:-pool.py qmark_merged printed nothing}" || return 1
+  elif [ "$act" = qmark_merged ]; then
     log "WATCH: queue: item $n's own commit is on origin ($done): $out"
     post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n's claim was still in hand and its own commit is on origin ($(printf %s "${done:0:90}" | sed 's/\[ask/(ask/g')); $out; the item stays in NOW, merged, awaiting verification (Codex, then Gemini)"
   elif [ "$act" = qfinish ]; then
@@ -562,13 +575,18 @@ step() {
       [ -n "$SH" ] && HEADON=$(git merge-base "$SH" origin/main 2>/dev/null)   # the session's HEAD, as far as it is on origin
       [ -n "$HEADON" ] && OWN=$(own_commit "${TEXT%%.*}" "$CLAIMSHA" "$HEADON")
       if [ -n "$OWN" ]; then
-        FO="not marked merged: no checkout could be made; the claim is left in hand"
+        FO="not marked merged: no checkout could be made; the claim is left in hand"; FRC=1
         if mkwt; then
-          FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qmark_merged --machine "$MACHINE" --slot "$SLOT" --line - --sha "$OWN"; } 2>&1 )
+          FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qmark_merged --machine "$MACHINE" --slot "$SLOT" --line - --sha "$OWN"; } 2>&1 ); FRC=$?
           rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
         fi
         log "WATCH: queue: $LBL's own commit $OWN is on origin: $FO"
-        FINNOTE="its own commit $OWN: $FO; awaiting verification (Codex, then Gemini) · "
+        if [ "$FRC" = 0 ]; then
+          FINNOTE="its own commit $OWN: $FO; awaiting verification (Codex, then Gemini) · "
+        else   # item 735's second mend: nothing marked, the claim stays in hand, one note for review
+          FINNOTE="its own commit $OWN, but its merge could not be marked: $FO; claim left in hand for review · "
+          fetch_main; merge_review_note "${TEXT%%.*}" "own commit $OWN; ${FO:-pool.py qmark_merged printed nothing}"
+        fi
       else
         UO=""; if mkwt; then
           UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )

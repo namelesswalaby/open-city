@@ -76347,6 +76347,50 @@ Codex FAILed Windows 602 (plan doc, 19:09) and Gemini rejected it (19:15). Codex
 
 **Backlog**: 735 merged again, awaiting verification (Codex, then Gemini). 736 is queued only after 735 is accepted.
 
+## Windows 604 (2026-12-20 20:11): 735 mended again: a merge is marked only in the claiming machine's own queue (item 735, repair 2 of 5)
+
+*Written by Claude, on the PC.*
+
+Codex FAILed Windows 603 (plan doc, 19:41) and Gemini agreed (19:47). Codex put an exact copy of the PC's line `735. [bea] (red) **Verify the bus**` under "For walaby to try", before the PC's queue. (Both copies pass 734's check, because the title is the same.) He then claimed the PC's job and recovered it. `mark_merged` searched every section except In hand, so it marked the review copy, took the claim out and left the PC's own line open, and `look(pc, 1)` chose 735 again. An earlier copy in the Mac's queue did the same. This entry builds Gemini's 19:47 order, steps 1 to 3. Mac files: `tools/pool.py`, `tools/watch.sh`, `tools/watch_finish_test.py`. The version is not advanced (tools only).
+
+**Changed**
+- `tools/pool.py` `mark_merged()` looks for the item only in the claiming machine's own queue, and never as a `[vera]` or `[verifier]` line.
+  - It first needs the one line there with the same words. Failing that, it needs the one line with the same number and first tag.
+  - If no line matches, or more than one does, it changes nothing, the In hand claim included. It answers "cannot uniquely identify item in <machine> queue (N lines could be it)", and `qmark_merged` exits 3.
+  - Otherwise it marks that one line (unless it is already settled) and takes out only the slot's claim. Every other section is left as it was.
+- `tools/watch.sh`: when `qmark_merged` exits non-zero, the claim stays in hand and one note goes under "Back to Claudia": "item N's merge could not be marked ... claim left in hand for review". This happens both after a session and in `stale_claim()`. A new `merge_review_note` posts that note only if it is not there already. Once it is posted, `stale_claim` returns 1, so later looks stay idle and commit nothing.
+- `tools/pool.py selftest`, Gemini's three cases:
+  - (a) an identical earlier line under "For walaby to try" stays untouched, the PC's own line is marked merged, the claim is out, and `look("pc", 1)` takes 736;
+  - (b) the same with an identical earlier line in the Mac's queue;
+  - (c) two builder lines in the PC's queue that could be it (the same words, or the same number and tag), or none: `None`, and the claim is kept.
+- `tools/watch_finish_test.py`:
+  - Every case's NOW now has an identical copy of the item's line under "For walaby to try", before the PC's queue, and every case checks that the copy is untouched.
+  - New case 1b: the item's line is doubled in the PC's queue, then the session's own commit lands. New case 7e: the same, met by `stale_claim`. In both, neither line is marked, the claim stays, there is one note, and a second look commits nothing.
+- Choices the order did not settle:
+  - "Nothing to mark" (already settled and no claim in hand) still exits 0. Only "cannot uniquely identify" exits non-zero.
+  - Once the note is posted, a recovery that still cannot mark tries again on each look. That is a fetch and a reset in a scratch checkout, with no commit. So when a person removes the doubled line, the next look marks the item.
+  - `queue_line` is unchanged. With two identical lines it still hands over the first, and `mark_merged` then refuses.
+  - The copy under "For walaby to try" is seeded in every case, not only in case 1 or 7c.
+  - Cases 1b and 7e are beyond the order. They test step 2 end to end.
+
+**Verified** (on the PC, at 60e1ba183 plus this change)
+- `python tools/pool.py selftest`: `POOL: PASS`, (a), (b) and (c) included.
+- `OC_POOL_BREAK=settled python tools/pool.py selftest`: `POOL: FAIL (4)`. These are the two `look()` checks, plus (a) and (b), whose last step is the same `look()` taking 736.
+- **The new self-test cases fail on 85576822c's code.** A temporary copy of this `pool.py` with 85576822c's `mark_merged` and `qmark_merged` put back gives `POOL: FAIL (3)`: exactly (a), (b) and (c).
+- `python tools/watch_finish_test.py`: `WATCH_FINISH: PASS (14 cases)`.
+  - In every case the copy under "For walaby to try" is untouched.
+  - In 1, 6 and 7a the PC's own line is marked merged at the own commit, and the look takes 736. In 7c the bus is marked and the look takes the tram check.
+  - In 1b and 7e both copies stay unmarked, the claim stays, there is exactly one note, and the second look leaves origin/main where it was.
+- `OC_WATCH_BREAK=finish python tools/watch_finish_test.py`: `WATCH_FINISH: FAIL (13 of 14 cases)`. 7b passes, because the old code also only released that claim.
+- **The new end-to-end checks fail on the code at 85576822c** (its `pool.py` and `watch.sh`, with this test file, in a temporary copy of `tools/`): `WATCH_FINISH: FAIL (4 of 4 cases: 1, 1b, 7c, 7e)`.
+  - 1: the copy under "For walaby to try" was marked, the PC's line was not, and the look did not take 736: Codex's fault.
+  - 7c: the review copy was marked instead of the bus.
+  - 1b and 7e: the claim was taken out, and no note was posted.
+
+**Not verified**: no run on the Mac. Codex's re-verification and Gemini's acceptance are still to come. The case where the merge push fails for some other reason (exit 1, origin refusing five times) goes down the same note path, but no test covers it. `docs/watcher_ops.md` (lines 68 to 75) is still out of date.
+
+**Backlog**: 735 merged again, awaiting verification (Codex, then Gemini). 736 is queued only after 735 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

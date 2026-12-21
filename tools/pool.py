@@ -31,7 +31,8 @@ marked "(failed once ...)", and drops the claim; a line that fails a second time
         a failed session's claim out of In hand, and the line back at the top of the pool once
   pool.py qmark_merged --machine pc --slot N --line - --sha <own commit> [--dir CHECKOUT]   (item 735)
         the slot's claim out of In hand, and the numbered queue item marked in place, after its tags,
-        "**Merged, awaiting verification: <sha>; primary reader Codex, acceptance Gemini.**" (a pool line: qfinish)
+        "**Merged, awaiting verification: <sha>; primary reader Codex, acceptance Gemini.**" (a pool line: qfinish);
+        only in this machine's own queue; exit 3, nothing changed, when no one line there can be identified
   pool.py count [NOW.md]   the pool's lines: `all mac pc`
   pool.py selftest [--break <rule>] [--watch <watch.sh>]   ends POOL: PASS or POOL: FAIL; --break (or
                            OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason, settled), to show
@@ -347,26 +348,39 @@ def merged_status(sha):
 
 def mark_merged(text, machine, slot, line, sha):
     """A builder's own commit landed: only the slot's In hand claim comes out, and the numbered queue item is prefixed
-    in place, right after its tags, with the merged status (its carried lines kept). A pool line keeps finish()."""
+    in place, right after its tags, with the merged status (its carried lines kept). A pool line keeps finish().
+    Item 735's second mend (Codex 19:41, Gemini 19:47): the item is looked for only in this machine's own queue, and
+    never as a [vera] or [verifier] line, so a copy of its words under "For walaby to try" or in the other machine's
+    queue is never marked. First the one line there with the same words, else the one with the same number and first
+    tag (same_item); none, or two, and nothing is changed, the claim included: it stays in hand for review."""
     if not ITEM.match(line):
         return finish(text, machine, slot, line)
-    pre = claim_prefix(machine, slot, line)
-    out, sec, claim, seen, marked = [], "", False, False, False
-    for l in text.split("\n"):
+    pre, queue = claim_prefix(machine, slot, line), QUEUES[machine][1]
+    L, sec, exact, same = text.split("\n"), "", [], []
+    for i, l in enumerate(L):
+        if l.startswith("## "):
+            sec = l.rstrip()
+        elif sec.startswith(queue) and ITEM.match(l) and not VERIFIER.match(l) and line.strip():
+            if l.strip() == line.strip():
+                exact.append(i)
+            elif same_item(sec, l, line):
+                same.append(i)
+    at = exact if exact else same
+    if len(at) != 1:
+        return None, "cannot uniquely identify item in %s queue (%d lines could be it)" % (machine, len(at))
+    out, sec, claim, marked = [], "", False, False
+    for i, l in enumerate(L):
         if l.startswith("## "):
             sec = l.rstrip()
         elif sec == IN_HAND and l.startswith(pre):
             claim = True
             continue
-        elif not seen and sec != IN_HAND and ITEM.match(l) and line.strip() \
-                and (l.strip() == line.strip() or same_item(sec, l, line)):
-            seen = True                      # the first line of this number and tag only: a [vera] line is not it
-            if not is_settled(l):
-                k = QTAGS.match(l).end()
-                l, marked = l[:k] + merged_status(sha) + l[k:], True
+        elif i == at[0] and not is_settled(l):
+            k = QTAGS.match(l).end()
+            l, marked = l[:k] + merged_status(sha) + l[k:], True
         out.append(l)
     if not claim and not marked:
-        return None, "nothing to mark (no claim in hand, and the item is gone or already settled)"
+        return None, "nothing to mark (no claim in hand, and the item is already settled)"
     return "\n".join(out), " and ".join(w for w, on in (("claim out", claim), ("item marked", marked)) if on)
 
 
@@ -442,7 +456,7 @@ def qfinish(d, machine, slot, line):
 def qmark_merged(d, machine, slot, line, sha):
     rc, info = _push_loop(d, lambda t: mark_merged(t, machine, slot, line, sha),
                           lambda i: "NOW: %s merged %s at %s, awaiting verification (the watcher: %s)" % (claim_name(machine, slot), item_label(line), sha[:9], i))
-    if rc == 3:
+    if rc == 3 and not info.startswith("cannot uniquely identify"):
         return 0, ["QUEUE: merged, " + info]
     return rc, ["QUEUE: %s %s" % ("merged at %s, awaiting verification:" % sha[:9] if rc == 0 else "not marked merged:", info)]
 
@@ -524,6 +538,25 @@ def selftest():
           and queue_line(base % ("", "", ""), "pc", "735", 1) == ""
           and queue_line(base % ("", "735. [bea] (slot 3) **Three**\n735. [bea] (slot 4) **Four**\n", ""), "pc", "735", 1) == ""
           and queue_line(base % ("", "735. [bea] **One**\n735. [opus] **Also one**\n", ""), "pc", "735", 1) == "")
+    # item 735's second mend (Codex 19:41): the same words earlier in NOW, under "For walaby to try" or in the Mac's
+    # queue, were the line mark_merged marked; the PC's own line stayed open and look() took it again
+    claimpc = "- PC · item 735: Verify the bus · the files its item names · since 2026-12-20 19:30\n"
+    def nowx(try_, mac, pc):
+        return ("# Who\n\n## In hand\n%s\n## For walaby to try\n\n%s\n## Queue for the Mac (Claudia), in order\n\n%s\n"
+                "## Queue for the PC (Claude), in order\n\n%s\n## Back to Claudia\n\n") % (claimpc, try_, mac, pc)
+    pcq = "%s\n736. [bea] **Next**\n" % bus
+    mbus = "735. [bea] (red) **Merged, awaiting verification: 012345678; primary reader Codex, acceptance Gemini.** **Verify the bus**"
+    for name, t0 in (("(a) an identical earlier line under For walaby to try", nowx(bus + "\n", "", pcq)),
+                     ("(b) an identical earlier line in the Mac's queue", nowx("", bus + "\n", pcq))):
+        got, said = mark_merged(t0, "pc", 1, bus, "0123456789abcdef")
+        check("%s stays untouched, the PC's own line is marked merged, the claim is out, and look(pc, 1) takes 736" % name,
+              got is not None and got.count(bus + "\n") == 1 and (mbus + "\n") in got and got.index(bus) < got.index(mbus)
+              and "- PC · item 735:" not in got and look(got, "pc", 1) == ("work", "736. [bea] **Next**"))
+    amb, why = mark_merged(nowx("", "", "%s\n%s\n736. [bea] **Next**\n" % (bus, bus)), "pc", 1, bus, "0123456789")
+    amb2, why2 = mark_merged(nowx("", "", "%s\n%s\n" % (bus.replace("bus**", "bus, A**"), bus.replace("bus**", "bus, B**"))), "pc", 1, bus, "0123456789")
+    gone, why3 = mark_merged(nowx("", "", "736. [bea] **Next**\n"), "pc", 1, bus, "0123456789")
+    check("(c) two builder lines that could be it, by words or by number and tag, or none: nothing changed, the claim kept for review",
+          amb is None and amb2 is None and gone is None and all(w.startswith("cannot uniquely identify item in pc queue") for w in (why, why2, why3)))
     own = base % ("7. [bea] (slot 3) **Its own job**\n", "", pool2)
     check("a slot with an item of its own takes that, not the pool", look(own, "mac", 3) == ("work", "7. [bea] (slot 3) **Its own job**"))
     check("... while a slot whose queue has nothing for it takes the pool", look(own, "mac", 4)[0] == "pool")
