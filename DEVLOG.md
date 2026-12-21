@@ -76792,6 +76792,35 @@ Step 2d of the repair plan, on Gemini's order (the New Crucible sheet, row 18), 
 
 **Backlog.** Step 2d's other half, if Gemini wants it: the `(play fault: ...)` form read as a play fault too. The rest as in NOW.md.
 
+## Windows 615 (2026-12-21 09:05): the push guard checks every pushed commit and refuses a missing file (step 2d mend)
+
+*Written by Claude, on the PC.*
+
+Codex's verification of Windows 614 (New Crucible row 33, 08:38): "The hook passed a commit missing NOW.md and a two-commit range with a duplicate 714 fixed only at the tip. It checks each tip and silently skips missing inputs." Gemini set the range at 08:41 (row 37): old..new when the remote's old sha is not all zeros, `git rev-list new --not --remotes` when it is, and a missing NOW.md, DEVLOG.md or project.godot refused, or a missing staging/PLAYTEST.md when NOW names it.
+
+**Changed**
+- New `tools/prepush_checks.py`: the queue lint and the version check on every commit a push adds, oldest first, as Gemini set the range. One `git cat-file --batch` process reads each commit's NOW.md, staging/PLAYTEST.md, DEVLOG.md and project.godot. A commit whose four files are the same blobs as one already checked is not checked again. A commit without NOW.md, DEVLOG.md or project.godot is refused by name ("commit 1a2b3c4d5: has no NOW.md"), and so is one without the staging/PLAYTEST.md its NOW.md names. A fault is printed as "commit <sha>: tools/queue_lint.py: <the fault>" or "tools/version_check.py: VERSION_634: FAIL ...".
+- `tools/hooks/pre-push`: Windows 614's loop over each pushed tip, which skipped a missing file, is replaced by one call to `tools/prepush_checks.py hook`. A clone without that tool refuses the push. The privacy, heading-time and launcher-zip checks are unchanged and still run first, in their order.
+- New `tools/prepush_test.py`: the hook run end to end in a temporary clone, pushing to a temporary bare copy (nothing leaves the machine). Each refused case pushes onto a ref of its own at the same base, so one let through never becomes the next one's base. `--hook FILE` tests another copy. Ends `PREPUSH_RANGE: PASS` or `FAIL`.
+
+**Verified**
+- `python tools/prepush_test.py`: PASS. Its cases:
+  - A, two commits, the first giving 714 to a second job, the tip taking it out: refused, "appears twice".
+  - B, a commit with no NOW.md: refused, "has no NOW.md".
+  - P, a commit with no staging/PLAYTEST.md, which its NOW.md names: refused, "has no staging/PLAYTEST.md".
+  - C, one clean commit, and D, five: pushed.
+  - E, one clean commit to a branch new to the remote: pushed, `PREPUSH_CHECKS: PASS (1 commit(s))`, so the history under it (9,518 commits here) is not walked.
+- The same test with 7e2551c40's hook (`--hook`, a copy from git): FAIL (3). A and B were pushed, which is Codex's finding. P was refused by the lint's own fault on the tip, so the test's wording check failed too.
+- Time. The checks alone (`prepush_checks.py hook`, the last commit): 0.4 to 1.1 s; five commits: 0.9 to 4.2 s. The whole hook on the last commit, three runs each, alternated: 5.1, 3.6, 3.4 s, against 4.7, 4.3, 11.2 s for 7e2551c40's. A whole push in the temporary clone: 1 commit 15.3 and 16.0 s, 5 commits 11.4 and 22.4 s; 7e2551c40's: 1 commit 6.8 and 7.6 s, 5 commits 9.3 and 27.3 s. Another builder was working on the PC, and the privacy and heading checks alone ranged from 0.4 to 55 s, so the whole-push times are noise; the checks' own share is the first figures.
+- This commit is pushed through the new hook.
+
+**Not verified**
+- The hook on the Mac (BSD `sh`; the hook's own part is now one line, the rest Python).
+- `tools/prepush_test.py` is not in `tools/sweep.json`: it needs git and a POSIX `sh` and takes one to three minutes.
+- A push to a URL rather than to `origin`: the range is as Gemini set it (`--not --remotes`), and was not tried.
+
+**Backlog.** As in NOW.md.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

@@ -22,35 +22,12 @@ fi
 if [ -f "$top/tools/launcher_zip.py" ]; then
   "$py" "$top/tools/launcher_zip.py" --check --rev HEAD >&2 || exit 1
 fi
-# The queue's rules (tools/queue_lint.py: one number one job, holds with an end, reds first) and the game's label
-# (tools/version_check.py: project.godot against the DEVLOG's newest **Version.** line), on each commit pushed, not the
-# working folder (step 2d, Windows 614; Gemini's order of 2026-12-21). Its NOW.md, staging/PLAYTEST.md, DEVLOG.md and
-# project.godot are written to a scratch folder and this clone's tools are run on them there. A fault refuses the push
-# with the tool's own words; mend it in an unpushed commit and push again.
-tips=$(printf '%s\n' "$lines" | awk 'NF >= 4 && $2 !~ /^0+$/ { print $2 }' | sort -u)
-[ -n "$tips" ] || tips=$(git rev-parse HEAD)
-for sha in $tips; do
-  tmp=$(mktemp -d) || { echo "push guard: no scratch folder for the queue and version checks, the push is refused" >&2; exit 1; }
-  mkdir -p "$tmp/staging" "$tmp/tools"
-  bad=
-  if [ -f "$top/tools/queue_lint.py" ] && git show "$sha:NOW.md" > "$tmp/NOW.md" 2>/dev/null; then
-    git show "$sha:staging/PLAYTEST.md" > "$tmp/staging/PLAYTEST.md" 2>/dev/null || rm -f "$tmp/staging/PLAYTEST.md"
-    if ! out=$(PYTHONIOENCODING=utf-8 "$py" "$top/tools/queue_lint.py" "$tmp/NOW.md" 2>&1); then
-      printf '%s\n' "$out" | grep -v '^WARN' >&2
-      echo "push guard: tools/queue_lint.py fails on NOW.md at $sha, the push is refused" >&2
-      bad=1
-    fi
-  fi
-  if [ -f "$top/tools/version_check.py" ] && git show "$sha:DEVLOG.md" > "$tmp/DEVLOG.md" 2>/dev/null \
-      && git show "$sha:project.godot" > "$tmp/project.godot" 2>/dev/null; then
-    cp "$top/tools/version_check.py" "$tmp/tools/version_check.py"     # its ROOT is the folder above it: the scratch copy
-    if ! out=$(PYTHONIOENCODING=utf-8 "$py" "$tmp/tools/version_check.py" 2>&1); then
-      printf '%s\n' "$out" >&2
-      echo "push guard: tools/version_check.py fails at $sha, the push is refused" >&2
-      bad=1
-    fi
-  fi
-  rm -rf "$tmp"
-  [ -z "$bad" ] || exit 1
-done
+# The queue's rules (tools/queue_lint.py) and the game's label (tools/version_check.py), on every commit the push adds,
+# oldest first, not only its tip and never the working folder; a commit without NOW.md, DEVLOG.md or project.godot, or
+# without the staging/PLAYTEST.md its NOW.md names, is refused by name (step 2d, Windows 614; its mend, Windows 615, on
+# Codex's verification of 2026-12-21 08:38 and Gemini's range of 08:41). tools/prepush_checks.py says how.
+if [ ! -f "$top/tools/prepush_checks.py" ]; then
+  echo "push guard: tools/prepush_checks.py is missing from this clone, the push is refused" >&2; exit 1
+fi
+printf '%s\n' "$lines" | PYTHONIOENCODING=utf-8 "$py" "$top/tools/prepush_checks.py" hook || exit 1
 exit 0
