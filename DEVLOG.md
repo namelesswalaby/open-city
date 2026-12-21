@@ -76876,6 +76876,50 @@ Item 687a, an addendum to Windows 616 (a0ceb9523), on Codex's check at 09:36 (Ne
 
 **Backlog**: 687a: 160 N s every way, its film, then the steps' look.
 
+## Iteration 755 (2026-12-21 10:37): traffic drives the east end's roundabouts in the lane and leaves by its chosen exit, NOT FINISHED: RT4 and one in three runs still red (item 774)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, walaby's play fault (2026-12-20 21:23), to the spec `staging/claude_pc/spec_west_roundabouts.md` (section 6). Version 0.1.745.
+
+**What changed** (`mods/base/scripts/ambient.gd`; only on a way named `roundabout_*`, closed and one-way; `_ring()` tells one):
+- **The aim.** On a ring a car steers for a point `RING_LOOK` (5.5 m) along the lane's own arc from where it is, not a chord to the place after next.
+- **The steering.** On a ring the lock comes from pure pursuit off the back axle (wheelbase from the car's own wheels), not angle x 1.6. The proportional steering left the Borg 220 short of the lock a 17.5 m ring needs, settled 1.3 m outside.
+- **Progress.** On the ring a car moves on only once past a place (`turn_at` 0). It turns off `RING_OUT_AT` (5 m) before its exit's place. Off the rings the 9 m is unchanged.
+- **The exit.** A car coming onto a ring chooses its exit once (`_next_for`): every way off weighs the same, staying on weighs nothing, and the road it came by is left out. It leaves there: at most one lap.
+- **The car ahead.** On a ring, any car on the ring's lane ahead along the arc counts as the leader, including one on the next 7 m stretch or one just turning off. Rear-ends came from cars the old same-stretch test and the nose ray both missed.
+- **The dodge.** A car stuck on a ring dodges outward only. Backing up, it turns its tail outward.
+- **The check.** New: `tools/roundabout_traffic.gd` / `.tscn`, with sweep entries `rbtraffic_south`, `_north`, `_lakefields` and `_laketown` (300 s, weight 2, lane Mac, not core). It runs RT1 to RT5 as the spec words them, with two readings set here:
+  - RT1 is measured from 5 m of arc after a car's middle first comes over the ring's lane.
+  - RT4 counts on the ring only: on a ring stretch, or within 3.75 m of the lane's middle radius. A bump in a queue out on an arm is the arm's, not the ring's.
+  - The controls are `--rbt-break=aim` (the rings as before), `lap` (each car passes its exit once) and `hold` (the first car on held 61 s).
+  - Each car that comes on prints one `on` line. The first 40 stands or hurts print a `why` line.
+
+**Verified** (Mark, headless, `--map=base:region`, clear, 13:00, traffic 16, 180 s a run):
+- **South ring, before vs after.** Before, the spec measured cars 2.4 to 5.4 m inside the lane, up to 5.7 laps and 25 s stands. After, four runs on the final code or nearly:
+  - RT1: worst 0.73, 0.90, 1.30 and 1.40 m (1.0 allowed).
+  - RT2: green every run. The longest hold at a line was 25.0 s once, against 25 allowed.
+  - RT3: green in three runs. In the fourth, one Borg 220 took 75 s to leave.
+  - RT4: green in one run, red in three, but by 1 to 9 health, against up to 102 before.
+  - RT5: all four movements seen in three of four runs. Twice before that, 0>8 was missed: the bridge arm is quiet after the first 15 s.
+- **North ring, one run.** RT2, RT3 and RT5 ok, 28 cars on and 27 left by their exits. RT1 was 1.13 m, a pickup just after backing up. RT4 lost 5 to 16 health: two Borg 220s met at place 8's two-way arm (one coming on, one leaving), and one car had been pushed 31 m off the ring.
+- **Unchanged elsewhere.** `traffic`: PASS (170 s). `load`: `LOAD: PASS` (`fixed=311`).
+
+**Not verified**:
+- **The controls are unknown.** `check.py --break=rbtraffic_south` ran the normal run, not the three breaks, so the aim, lap and hold controls have not been shown to fail.
+- The lake rings were not run.
+- `junctions` was not run.
+- No picture was taken.
+- Rain and night were not run.
+
+**Left for item 774**, in order:
+1. RT4 and RT1 on the long vehicles at a two-way arm's mouth: a car coming on gives way to one leaving at the same place, or the exit turns later.
+2. Run the three controls, each by itself.
+3. North again, then `rbtraffic_lakefields` and `_laketown`.
+4. RT5 can miss a quiet arm in 180 s. Either watch on until every movement is seen (up to 240 s), or give quiet arms' cars the least-tried exit, as `junction_traffic.gd` does.
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

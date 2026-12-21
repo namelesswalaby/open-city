@@ -163,6 +163,15 @@ var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
 var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
+# A single-lane roundabout (a way named roundabout_*, closed and one-way; item 774, the spec
+# staging/claude_pc/spec_west_roundabouts.md): its places are 7 m apart round a 17.5 m lane, nearer than
+# the 9 m a car moves on before a place and the 10 m it looks ahead, so it steered for the place after
+# next, settled on a smaller circle and drove onto the island. On a ring a car aims RING_LOOK along the
+# lane's own arc, moves on only once past a place, takes the exit it chose coming on, and dodges outward.
+const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
+const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
+var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
+var rbt_break := ""             # tests only (tools/roundabout_traffic.gd): "aim" drives the rings as before item 774; "lap" passes the chosen exit once
 
 
 func _ready() -> void:
@@ -173,6 +182,9 @@ func _ready() -> void:
 		var file: Dictionary = Mods.data_by_id("traffic").get("base:reach", {})
 		for key in reach:
 			reach[key] = float(file.get(key, reach[key]))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--rbt-break="):
+			rbt_break = arg.get_slice("=", 1)
 	if OS.get_cmdline_user_args().has("--think-all"):       # (perf/overnight's switch: every car decides every step, as before)
 		reach["think_every"] = 1.0
 	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
@@ -662,6 +674,7 @@ func _keep_population(main: Node) -> void:
 				node.linear_velocity = flat.normalized() * CAR_STARTS_AT
 				stats["cars_sent"] = int(stats.get("cars_sent", 0)) + 1
 				var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": lane}
+				car["next"] = _next_for(city, car)      # (on a roundabout: its exit, chosen now, item 774)
 				if way != null:
 					stats["way_cars_sent"] += 1
 					if city.ways.is_deck(a, b):
@@ -1144,6 +1157,20 @@ func _drive(main: Node, delta: float) -> void:
 				var aim_way: float = clampf(done + look, 7.0, span.length())
 				target = from + dir * aim_way + _right(dir) * (_lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_way, done, span.length())) + aside)
 			_watch_way(city, c, v, way)
+		# On a roundabout, a point RING_LOOK along the lane's own arc from the car's place on it, not a
+		# chord to the place after next (item 774). Its lane is taken outward or inward from the arc, and a
+		# dodge goes outward only, never onto the island.
+		var ring: Dictionary = _ring(city, way) if on_way and rbt_break != "aim" else {}
+		if not ring.is_empty():
+			var mid: Vector2 = ring["c"]
+			var rel := Vector2(v.global_position.x, v.global_position.z) - mid
+			var spin: float = signf(rel.cross(Vector2(dir.x, dir.z)))
+			var out_side: float = signf(_right(dir).dot(Vector3(rel.x, 0.0, rel.y).normalized()))
+			var off: float = _lane_off(city, c["a"], c["b"], c["lane"]) + (float(c["round_aside"]) if c.get("round") != null else 0.0)
+			var radial: float = float(ring["r"]) + out_side * off + (3.4 if c["dodge"] > 0.0 and c.get("round") == null else 0.0)
+			var ang: float = rel.angle() + (spin if spin != 0.0 else 1.0) * RING_LOOK / float(ring["r"])
+			target = Vector3(mid.x + cos(ang) * radial, v.global_position.y, mid.y + sin(ang) * radial)
+			c["side"] = out_side              # (backing up, it turns its tail outward too)
 		# A turning that doubles back is begun well before the junction, round an arc.
 		var hairpin: bool = c["next"] != c["a"] and dist < 45.0 and c["back"] <= 0.0 and _hairpin(city, c["a"], c["b"], c["next"])
 		var round_done := 0.0
@@ -1167,6 +1194,10 @@ func _drive(main: Node, delta: float) -> void:
 			var w2 := _heading(city, c["b"], c["next"])
 			if w1.x * w2.y - w1.y * w2.x <= 0:
 				turn_at -= float(c["half"]) - CAR_HALF
+		if not ring.is_empty():
+			# On the ring it moves on once past the place; to leave, a little before its exit's place.
+			var leaving: bool = _ring(city, city.way_of(c["b"], c["next"])).is_empty()
+			turn_at = RING_OUT_AT if leaving else 0.0
 		if dist < turn_at or round_done > 0.5:      # at the junction (or half round a turning that doubles back, which never comes that near its middle): on to the road it chose on the way here, and choose the one after
 			if c.get("through", false):       # it had the right of way and went straight on: how fast?
 				stats["through"] += 1
@@ -1176,7 +1207,7 @@ func _drive(main: Node, delta: float) -> void:
 			c["came"] = c["a"]            # (the tests ask which way a car in a junction came from)
 			c["a"] = c["b"]
 			c["b"] = onward
-			c["next"] = c["bus"].next_of(c) if c.has("bus") else _pick_next(city, c["a"], c["b"])      # (a bus keeps to its route)
+			c["next"] = c["bus"].next_of(c) if c.has("bus") else _next_for(city, c)      # (a bus keeps to its route)
 			c["line"] = ""
 			c["through"] = false
 			c["over"] = false
@@ -1200,7 +1231,27 @@ func _drive(main: Node, delta: float) -> void:
 		# that has stood at a line slightly askew): how much road there is to it.
 		var leader: Dictionary = {}
 		var room := INF
+		# On a ring a stretch is 7 m: the car ahead is as often on the next stretch, or just turning off by
+		# its exit, and the look along the nose misses it round the curve. There, any car on the ring's lane
+		# ahead along its arc (item 774).
+		var ring_mid := Vector2.INF
+		var ring_at := 0.0
+		var ring_spin := 1.0
+		if not ring.is_empty():
+			ring_mid = ring["c"]
+			var me_rel := Vector2(v.global_position.x, v.global_position.z) - ring_mid
+			ring_at = me_rel.angle()
+			ring_spin = 1.0 if me_rel.cross(Vector2(dir.x, dir.z)) >= 0.0 else -1.0
 		for o in cars:
+			if ring_mid != Vector2.INF and not is_same(o, c) and is_instance_valid(o["node"]) and o["back"] <= 0.0:
+				var o_rel := Vector2(o["node"].global_position.x, o["node"].global_position.z) - ring_mid
+				if absf(o_rel.length() - float(ring["r"])) < 4.0:
+					var arc: float = wrapf((o_rel.angle() - ring_at) * ring_spin, -PI, PI) * float(ring["r"])
+					var ring_gap: float = arc - c["half"] - float(o["half"])
+					if arc > 0.0 and ring_gap > -1.0 and ring_gap < room:
+						room = ring_gap
+						leader = o
+					continue
 			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or o["back"] > 0.0:
 				continue
 			var gap_to: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done - c["half"] - float(o["half"])
@@ -1500,6 +1551,17 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_brake = 0.0
 			continue
 		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
+		if not ring.is_empty() and not hairpin:
+			# On a ring, the lock the arc to the aim needs from the back axle (pure pursuit), not a share of
+			# the bearing: a share of it left a long car (the Borg 220's 8.3 m turning circle) short of the
+			# lock a 17.5 m ring needs, and it settled 1.3 m outside the lane (item 774).
+			if not c.has("wb"):
+				var zs: Array = v.find_children("*", "VehicleWheel3D", true, false).map(func(w): return w.position.z)
+				c["wb"] = clampf(zs.max() - zs.min(), 1.5, 8.0) if zs.size() >= 2 else 2.6
+			var wb: float = c["wb"]
+			var lz: float = local.z + wb * 0.5
+			var ld2: float = maxf(1.0, local.x * local.x + lz * lz)
+			v.in_steer = clampf(atan(wb * 2.0 * local.x / ld2) / maxf(0.05, float(v.max_steer)), -1.0, 1.0)
 		if hold:
 			v.in_throttle = 0.0
 			v.in_brake = 1.0
@@ -1855,6 +1917,78 @@ func _pick_next(city: Node, a: Vector2i, b: Vector2i) -> Vector2i:
 		if roll <= 0.0:
 			return options[i]
 	return options[-1]
+
+
+## The single-lane roundabout a way is, or {} (item 774): named roundabout_*, closed and one-way, as
+## tools/check_ways.py tells one. Its middle and its lane's middle radius are worked out once.
+func _ring(city: Node, way) -> Dictionary:
+	if way == null or not bool(way.get("closed", false)) or not bool(way.get("one_way", false)) or not String(way["name"]).begins_with("roundabout_"):
+		return {}
+	var i: int = int(way["index"])
+	if not _rings.has(i):
+		var pts: Array = []
+		for k: Vector2i in way["keys"]:
+			var f: Vector2 = city.corner_flat(k)
+			if pts.is_empty() or (pts[0] as Vector2).distance_to(f) > 0.1:
+				pts.append(f)
+		var mid := Vector2.ZERO
+		for f: Vector2 in pts:
+			mid += f
+		mid /= maxf(1.0, pts.size())
+		var r := 0.0
+		for f: Vector2 in pts:
+			r += f.distance_to(mid)
+		_rings[i] = {"c": mid, "r": r / maxf(1.0, pts.size()), "index": i}
+	return _rings[i]
+
+
+## The place after k round the ring, or k itself if there is none.
+func _ring_on(city: Node, ring: Dictionary, k: Vector2i) -> Vector2i:
+	for n: Vector2i in city.roads.get(k, []):
+		var w = city.way_of(k, n)
+		if w != null and int(w["index"]) == int(ring["index"]) and not city.traffic_closed(k, n):
+			return n
+	return k
+
+
+## The road a car takes on from its stretch's far end. Off a roundabout, _pick_next. Coming onto one
+## (its stretch now on the ring), it chooses its exit once, by the same weight for every way off and
+## none for staying on, as a driver does; on the ring it keeps round to that place and leaves there:
+## at most one lap, never round and round as STAY_ON had it (item 774).
+func _next_for(city: Node, c: Dictionary) -> Vector2i:
+	var a: Vector2i = c["a"]
+	var b: Vector2i = c["b"]
+	var ring: Dictionary = {} if rbt_break == "aim" else _ring(city, city.way_of(a, b))
+	if ring.is_empty():
+		c["rb_ring"] = -1
+		return _pick_next(city, a, b)
+	if int(c.get("rb_ring", -1)) != int(ring["index"]):
+		c["rb_ring"] = int(ring["index"])
+		c["rb_lapped"] = false
+		var ways_off: Array = []
+		var prev := a
+		var k := b
+		var seen := {}
+		while not seen.has(k):
+			seen[k] = true
+			for n: Vector2i in _choices(city, prev, k):
+				var w = city.way_of(k, n)
+				if (w == null or int(w["index"]) != int(ring["index"])) and not (k == a and n == c.get("came", Vector2i(-99999, -99999))):
+					ways_off.append([k, n])
+			var on := _ring_on(city, ring, k)
+			if on == k:
+				break
+			prev = k
+			k = on
+		c["rb_exit"] = ways_off.pick_random() if not ways_off.is_empty() else []
+	var out: Array = c.get("rb_exit", [])
+	if not out.is_empty() and b == out[0]:
+		if rbt_break == "lap" and not bool(c.get("rb_lapped", false)):
+			c["rb_lapped"] = true             # (the break: past its exit once, the extra lap RT3 must see)
+		else:
+			return out[1]
+	var on := _ring_on(city, ring, b)
+	return on if on != b else _pick_next(city, a, b)
 
 
 ## The roads a car coming from a into b may take on from b (tools/junction_traffic.gd asks
@@ -2685,6 +2819,7 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 		node.autopilot = true
 		node.linear_velocity = dir.normalized() * float(h[3])
 		var car := {"node": node, "a": a, "b": b, "next": _pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": int(road[2])}
+		car["next"] = _next_for(city, car)
 		car.merge(_new_driver(node))
 		cars.append(car)
 		stats["handed_over"] = int(stats.get("handed_over", 0)) + 1
