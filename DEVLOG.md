@@ -77245,6 +77245,23 @@ walaby's play fault (row 56): "going into gullys at night time still shows a pla
 
 - None from this entry. Both of walaby's row 56 faults are landed for Codex's check and Gemini's acceptance.
 
+## Iteration 759 (2026-12-21 13:13): `trains` board check compares the full lines, freshness apart, and three made faults fail it alone (item 709, Codex row 171)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Iteration 758's board check could not fail on the faults that matter. Now (`tools/trains.gd`, `_board`):
+
+- **Full lines with direction.** At the end of a 3 s wait the board's three rows are split: row two must be `>  ` plus the out countdown, row three `<  ` plus the back countdown, whole lines, not a string contained in the text.
+- **Freshness apart.** The board is redrawn every 0.25 s, so the check finds the lag (0 to 1.5 s, in 0.05 s steps) at which both rows match. `lines` needs a match at some lag; `fresh` needs the lag to be 0.45 s or less. A 0.1 s lag across a rounding no longer fails a row.
+- **Speed over 3 s.** The clock's fall must equal the wall clock's within 0.1 s, so a drift fails and a constant shift does not.
+- **Made faults** (`core/trains.gd`, listed in `sweep.json`): `--trains-break=rows` (out and back swapped), `--trains-break=wrongtime` (37 s too much, 0:59 where 0:22 is due) and `--trains-break=drift` (the clock runs 1.5 times fast).
+
+**Verified (Mac, slot 4).** `load` PASS (`LOAD fixed=311 roaming` in range). `trains` alone PASS (48 s). Each fault run alone: `rows` FAIL (board only; lines false), `wrongtime` FAIL (board only; lines false), `drift` FAIL (board with speed false; speed, stopping and joined fail too, because the whole clock runs fast). `clock` still fails speed, stopping and joined as before. check.py applies every `break` switch in a check's list at once, so each fault was run by itself with a temporary one-entry list, restored afterwards.
+
+**Not verified.** The PC's standalone run of `trains` is **owed** (after today's shoot). The cause of 758's 1.48 s fall on the PC is still not found; this entry only makes the check honest about it. No change to the game's version: the made faults are off by default.
+
+**Backlog.** Item 709: Codex's verification; the PC's standalone run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

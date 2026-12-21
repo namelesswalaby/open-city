@@ -53,6 +53,9 @@ var circuits: Dictionary = {}
 var shown: Dictionary = {}          # "line/n" -> [car bodies]
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
+var break_rows := false             # made fault (--trains-break=rows): the board's out and back rows swapped (tools/trains.gd's "board" must FAIL)
+var break_wrongtime := false        # made fault (--trains-break=wrongtime): the board shows 37 s too much (0:59 where 0:22 is due)
+var break_drift := false            # made fault (--trains-break=drift): the trains' clock runs half as fast again as the wall's
 var break_patience := false         # made fault (--lines-break=patience): a train held by something heavy never ploughs
 var break_aboard := false           # made fault (--trainharm-break=aboard): anyone who names a train car as theirs is passed through, car or no car, as before item 209 (tools/train_harm.gd must FAIL)
 var break_train_fade := OS.get_cmdline_user_args().has("--square-fade-old")     # item 315: (with tools/heli_popin.gd's break) the cars made whole at once, as before
@@ -126,6 +129,12 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--trains-break=clock":
 			break_clock = 1.0
+		elif arg == "--trains-break=rows":
+			break_rows = true
+		elif arg == "--trains-break=wrongtime":
+			break_wrongtime = true
+		elif arg == "--trains-break=drift":
+			break_drift = true
 		elif arg == "--lines-break=patience":
 			break_patience = true
 		elif arg == "--lines-break=stands":
@@ -150,15 +159,19 @@ func setup(m: Node) -> void:
 	main = m
 
 
+var _t0 := Time.get_ticks_usec() / 1000000.0
+
+
 func local_s() -> float:
 	return Time.get_ticks_usec() / 1000000.0
 
 
 ## Seconds on the trains' clock: the host's.
 func now() -> float:
+	var drift := (local_s() - _t0) * 0.5 if break_drift else 0.0
 	if multiplayer.is_server():
-		return local_s() + resume_off + break_clock
-	return local_s() + clock_off + break_clock
+		return local_s() + resume_off + break_clock + drift
+	return local_s() + clock_off + break_clock + drift
 
 
 func clock_known() -> bool:
@@ -2136,4 +2149,12 @@ func _board_text(b: Array) -> void:
 		var w: String = voice.board_words(b[1], b[2])
 		if w != "":
 			top = w
-	(b[0] as Label3D).text = "%s\n>  %s\n<  %s" % [top, countdown(next_at(b[1], b[2], "out")), countdown(next_at(b[1], b[2], "back"))]
+	var o: float = next_at(b[1], b[2], "out")
+	var k: float = next_at(b[1], b[2], "back")
+	if break_wrongtime:
+		o += 37.0
+	if break_rows:
+		var t := o
+		o = k
+		k = t
+	(b[0] as Label3D).text = "%s\n>  %s\n<  %s" % [top, countdown(o), countdown(k)]

@@ -28,8 +28,9 @@ extends Node
 ##   stopping  the same, under 20 m/s (braking, standing, setting off): within 0.5 m
 ##   joined    the guest had train 1's lateness from joining and train 2's from the change,
 ##             and its trains 1 and 2 are within 0.5 m
-## Made fault: --trains-break=clock (either copy): that copy's clock a second out; speed and
-## stopping FAIL. Ends with TRAINS: PASS or TRAINS: FAIL.
+## Made faults: --trains-break=clock (either copy): that copy's clock a second out; speed and
+## stopping FAIL. --trains-break=rows (board rows swapped), --trains-break=wrongtime (the board shows 0:59
+## for a 0:22 due) and --trains-break=drift (the clock runs 1.5 times fast) each FAIL board. Ends with TRAINS: PASS or TRAINS: FAIL.
 
 const NAME := "tool_line"
 const STATION := "tool_station"
@@ -241,17 +242,32 @@ func _board() -> void:
 	if b.is_empty():
 		_verdict("board", false, "no board at the station")
 		return
-	await _until(func(): return trains.next_at(NAME, STATION, "out") > 4.0, 60.0)
+	await _until(func(): return trains.next_at(NAME, STATION, "out") > 8.0 and trains.next_at(NAME, STATION, "back") > 8.0, 90.0)
 	var first: float = trains.next_at(NAME, STATION, "out")
 	var w0: float = trains.local_s()
 	var shown_text: String = (b[0] as Label3D).text
-	await _wait(1.0)
+	await _wait(3.0)
 	var then: float = trains.next_at(NAME, STATION, "out")
 	var real: float = trains.local_s() - w0       # the wall clock the board runs on: a slow frame stretches the wait, not the board
 	var later: String = (b[0] as Label3D).text
 	var falls := first - then
-	var ok: bool = falls > 0.8 and absf(falls - real) < 0.1 and later.contains(trains.countdown(then)) and later.contains(trains.countdown(trains.next_at(NAME, STATION, "back")).left(2)) and shown_text != later
-	_verdict("board", ok, "the next train out in %.2f s, a second later %.2f s (it fell %.2f s in %.2f s of the clock); the board reads %s" % [first, then, falls, real, later.replace("\n", " | ")])
+	# (1) the full lines, each with its direction: row two is ">  " and the countdown out, row three "<  " and the countdown back.
+	# The board is redrawn every quarter second, so what it shows was true a little while ago: find that lag, 0 to 1.5 s.
+	var rows: PackedStringArray = later.split("\n")
+	var lag := -1.0
+	if rows.size() == 3:
+		for k in 31:
+			var l: float = k * 0.05
+			if rows[1] == ">  " + trains.countdown(then + l) and rows[2] == "<  " + trains.countdown(trains.next_at(NAME, STATION, "back") + l):
+				lag = l
+				break
+	var lines_ok: bool = lag >= 0.0
+	# (2) freshness, apart: the lag is within a refresh (0.25 s) and a frame or two, so one rounding across a refresh does not fail it.
+	var fresh_ok: bool = lag >= 0.0 and lag <= 0.45
+	# (3) the board's clock keeps the wall clock's speed over the wait (a drift fails here; a constant shift would not).
+	var speed_ok: bool = falls > 2.5 and absf(falls - real) < 0.1
+	var ok: bool = lines_ok and fresh_ok and speed_ok and shown_text != later
+	_verdict("board", ok, "the next train out in %.2f s, %.2f s of the clock later %.2f s (it fell %.2f s); lines %s, fresh %s (lag %.2f s), speed %s; the board reads %s" % [first, real, then, falls, lines_ok, fresh_ok, lag, speed_ok, later.replace("\n", " | ")])
 
 
 func _doors(c: Dictionary) -> void:
