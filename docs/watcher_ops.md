@@ -64,10 +64,18 @@ the watcher's report under "Back to Claudia" ends `its note: ...`. (One builder,
 no commit; a report with `[ask]`, a failure (`FAILED`, `hit the turn cap`, `STOP`) or one that closes a queue item is
 still committed into `NOW.md`. The budget gate, `tools/manage.py gate`, builds its figure on the Mac from
 `.test/usage.csv`, `usage_pc.csv` and `plan.csv`, and needs no published `STATUS.md` (it reads the published one only where those logs are missing or cannot be read).) When the session ends well and its checkout's
-`HEAD` is on `origin/main` with a commit since the claim that is not a `NOW:` or `STATUS:` one, one watcher commit
-(`tools/pool.py qfinish`) takes the item's line and the claim out together (a pool session's claim the same way). A
-session that ends well with no work of its own pushed has its claim taken out (`qunclaim`, item 395: one once sat
-6.5 hours in hand), its line staying on the queue, and is not started again by itself; the report says so. If the
+`HEAD` is on `origin/main` with a commit of its own since the claim (item 735, Windows 602 to 604: a first-parent,
+non-merge commit, not a `NOW:` or `STATUS:` one, that names the item as `item N` or `#N`), one watcher commit
+(`tools/pool.py qmark_merged`) takes the claim out and marks the item's line in the claiming machine's own queue
+`**Merged, awaiting verification: <sha>; primary reader Codex, acceptance Gemini.**`. The line stays in `NOW.md` until
+it is independently accepted; `is_settled()` makes `look()` skip it, so no slot takes it again. If that line cannot be
+found once and only once in the machine's own queue, nothing is marked, the claim stays in hand and one note goes under
+"Back to Claudia" for review. A pool session's claim is still finished by `qfinish`. A session that ends well with no
+commit of its own (none, `NOTHING TO DO:`, or only another's merged work) has its claim taken out (`qunclaim`, item
+395: one once sat 6.5 hours in hand), its line staying open on the queue, a "NO COMMIT OF ITS OWN" note under "Back to
+Claudia", and is not started again by itself. `stale_claim()` follows the same rules, settling the builder line it
+claimed and never a `[vera]` line of the same number. Check: `python tools/watch_finish_test.py` ends
+`WATCH_FINISH: PASS (14 cases)`; `OC_WATCH_BREAK=finish` brings the old removal back and fails it. If the
 line `qclaim` took is not the one the watcher looked at (a line pushed on top in between, as the manager's
 `0. [vera]` lines are), the role was read from the wrong line: the claim is given back and the next cycle looks
 again (`python3 tools/check_watch_vera.py`, `WATCHVERA: PASS`; `--break=race` undoes both). A failed
